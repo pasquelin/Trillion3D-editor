@@ -1,21 +1,29 @@
 import type { Object3D } from 'trillion3d'
 import type { Actor } from '@/model/level'
-import type { TrackProperty } from '@/model/sequence'
-import { channelsOfPacked, packedColour } from '@shared/domain/color'
+import type { FieldTarget, FieldType, TrackKind } from '@/model/sequence'
+import { channelsOfPacked, packedColour, toSrgb } from '@shared/domain/color'
+import { withoutNulls } from '@shared/collections'
 import { snap } from '@shared/numeric'
 import { DEG } from '@shared/vec3'
-import { lightOf, materialsOf } from './actors'
+import { fieldOwners, isColour } from './fieldOwners'
+import { lensFields, lensOf } from './lens'
+import { lightParameters } from './lightParams'
+import { materialRecipe } from './materialParams'
 import { effectAt } from './particles/effects'
 
 /** Four decimals: what a key holds is read back from an object, not carried to the last bit. */
 const PRECISION = 0.0001
 
+/** Each channel read, or undefined where nothing gives it. */
+type ReadValues = (number | undefined)[]
+
 /**
  * What the object shows now, one number per channel — what « Add key » keys, as a sequencer keys the
- * actor as it stands in the viewport. Without an object (no viewport), the scene file's values.
+ * actor as it stands in the viewport. Without an object (no viewport), the scene file's values; a
+ * field neither gives (one the engine works out, a camera's in the viewport) is undefined.
  */
-export function currentValues(property: TrackProperty, actor: Actor, object: Object3D | null) {
-  switch (property) {
+export function currentValues(kind: TrackKind, actor: Actor, object: Object3D | null): ReadValues {
+  switch (kind.property) {
     case 'transform': {
       if (!object) {
         const { position, rotation, scale } = actor.transform
@@ -28,29 +36,63 @@ export function currentValues(property: TrackProperty, actor: Actor, object: Obj
     }
     case 'visible':
       return [(object ? object.visible : actor.visible) ? 1 : 0]
-    case 'lightIntensity': {
-      if (actor.kind !== 'light') return [0]
-      const light = object ? lightOf(object) : null
-      return [light ? light.intensity : actor.intensity]
-    }
-    case 'lightColor': {
-      if (actor.kind !== 'light') return [1, 1, 1]
-      const light = object ? lightOf(object) : null
-      const colour = light ? light.color.getHex() : (packedColour(actor.color) ?? 0)
-      return channelsOfPacked(colour).map(value => snap(value, PRECISION))
-    }
-    case 'materialColor': {
-      if (actor.kind !== 'mesh') return [1, 1, 1]
-      const material = object ? materialsOf(object)[0] : undefined
-      const colour = material ? material.color.getHex() : (packedColour(actor.material.color) ?? 0)
-      return channelsOfPacked(colour).map(value => snap(value, PRECISION))
-    }
-    case 'fov':
-      return [actor.kind === 'camera' ? actor.fov : 60]
     case 'active': {
       const effect = object ? effectAt(object) : null
       if (effect) return [effect.active ? 1 : 0]
       return [actor.kind === 'particleEffect' && actor.autoActivate === false ? 0 : 1]
     }
+    case 'field': {
+      const [owner] = object ? fieldOwners(kind.target, actor, object, null) : []
+      const held = owner ? Reflect.get(owner, kind.field) : undefined
+      return channelsOf(held ?? documentValue(actor, kind.target, kind.field), kind.type)
+    }
   }
+}
+
+/**
+ * What the editor writes in an actor's engine field of `target`, by the engine's name: the
+ * values it models (a light's colour and strength, a material's own, a lens) under the engine
+ * fields set by name (`actor.engine`). Undefined for one it leaves to the engine.
+ */
+export function documentValue(actor: Actor, target: FieldTarget, field: string): unknown {
+  return documentFields(actor, target)[field]
+}
+
+function documentFields(actor: Actor, target: FieldTarget): Readonly<Record<string, unknown>> {
+  const set = (fields: Record<string, unknown> | undefined) => withoutNulls(fields ?? {})
+  if (target === 'light' && actor.kind === 'light')
+    return { ...lightParameters(actor), ...set(actor.engine?.light) }
+  if (target === 'camera' && actor.kind === 'camera') return lensFields(lensOf(actor))
+  if (actor.kind !== 'mesh') return {}
+  if (target === 'object') return { castShadow: actor.castShadow, ...set(actor.engine?.object) }
+  const own = materialRecipe(actor.material, actor.shape === 'plane', actor.engine?.material)
+  return { ...own.parameters, ...set(actor.engine?.material) }
+}
+
+/**
+ * A field's value as its track's channels: a number, a bool as 0 or 1, a colour in sRGB from an
+ * engine colour (linear), a `#rrggbb` or a linear triple, a scale per channel as it is.
+ */
+export function channelsOf(value: unknown, type: FieldType): ReadValues {
+  if (type === 'bool') return [typeof value === 'boolean' ? (value ? 1 : 0) : undefined]
+  if (type === 'number' || type === 'integer')
+    return [typeof value === 'number' ? snap(value, PRECISION) : undefined]
+  const shown = type === 'color' ? srgbOf(value) : linearOf(value)
+  return shown ? shown.map(channel => snap(channel, PRECISION)) : [undefined, undefined, undefined]
+}
+
+/** A colour's sRGB channels: a picked `#rrggbb`'s as they are, a linear one's converted. */
+function srgbOf(value: unknown): readonly number[] | null {
+  const packed = typeof value === 'string' ? packedColour(value) : null
+  if (packed !== null) return channelsOfPacked(packed)
+  return linearOf(value)?.map(toSrgb) ?? null
+}
+
+const isTriple = (value: unknown): value is readonly number[] =>
+  Array.isArray(value) && value.length === 3 && value.every(part => typeof part === 'number')
+
+/** A colour's linear channels: an engine colour's own, or a triple's (the schema's defaults). */
+function linearOf(value: unknown): readonly number[] | null {
+  if (isColour(value)) return [value.r, value.g, value.b]
+  return isTriple(value) ? value : null
 }

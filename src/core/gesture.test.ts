@@ -9,7 +9,7 @@ import { SEQUENCE_ACTIONS } from '@/features/sequencer/actions'
 import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
 import { emptyLevel, meshActor } from '@/model/factory'
 import type { Actor } from '@/model/level'
-import { emptySequence } from '@/model/sequence'
+import { emptySequence, LIGHT_INTENSITY } from '@/model/sequence'
 import { ensureTrack, setKeys, trackById } from '@/model/sequenceEdits'
 import { createFileDocuments } from '@/stores/fileDocuments'
 import { editLevel, openLevel, undoLevel, useLevelStore } from '@/stores/level'
@@ -150,7 +150,7 @@ describe('an edit that is not the hand’s, landing inside a gesture', () => {
 
   it('stays its own step in a file document, whose actions read before they write', async () => {
     let serial = 0
-    const made = ensureTrack(emptySequence('custom', null), crate, 'lightIntensity', () => {
+    const made = ensureTrack(emptySequence('custom', null), crate, LIGHT_INTENSITY, () => {
       serial += 1
       return `id${serial}`
     })

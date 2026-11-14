@@ -2,10 +2,11 @@ import { SECOND } from '@shared/domain/time'
 import { newId } from '@/helpers/ids'
 import type { ActorOf } from '@/model/level'
 import {
+  CAMERA_FOV,
   emptySequence,
   type Sequence,
   type SequenceTemplate,
-  type TrackProperty,
+  type TrackKind,
 } from '@/model/sequence'
 import { addCut, ensureTrack } from '@/model/sequenceEdits'
 import { presetOf } from './draft'
@@ -16,8 +17,8 @@ import { camerasOf, type PresetScene } from './stage'
 function withCamerasBound(sequence: Sequence, cameras: readonly ActorOf<'camera'>[]): Sequence {
   let next = sequence
   for (const camera of cameras)
-    for (const property of ['transform', 'fov'] satisfies TrackProperty[])
-      next = ensureTrack(next, camera, property, newId).sequence
+    for (const kind of [{ property: 'transform' }, CAMERA_FOV] satisfies TrackKind[])
+      next = ensureTrack(next, camera, kind, newId).sequence
   return next
 }
 

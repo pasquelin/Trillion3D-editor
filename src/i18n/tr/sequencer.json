@@ -61,23 +61,16 @@
     "property": {
       "transform": "Dönüşüm",
       "visible": "Görünürlük",
-      "lightIntensity": "Şiddet",
-      "lightColor": "Işık rengi",
-      "materialColor": "Malzeme rengi",
-      "fov": "Görüş açısı",
       "active": "Etkin",
       "animation": "Animasyon"
     },
     "propertyHint": {
       "transform": "Aktörün durduğu yer, nasıl döndüğü ve boyutu; eksen eksen",
       "visible": "Aktörü bir anahtardan diğerine, geçiş olmadan gösterir veya gizler",
-      "lightIntensity": "Işığın gücü",
-      "lightColor": "Işığın tonu: kırmızı, yeşil ve mavi",
-      "materialColor": "Nesnenin malzemesinin temel rengi",
-      "fov": "Kameranın ne kadar geniş gördüğü, derece cinsinden: daraldıkça yakınlaştırma",
       "active": "Parçacık efektini bir anahtardan diğerine etkinleştirir veya devre dışı bırakır: 0’da doğuş durur, parçacıklar ömrünü tamamlar",
       "animation": "Karakterin oynattığı klipler, bant üzerinde bloklar halinde, kendi animasyonunun üzerine: birbirlerine ve kendi animasyonuna karışırlar"
     },
+    "fieldHint": "Aktörün {{name}} motor ayarı, sekansın akışı boyunca anahtarlarla canlandırılır",
     "unbind": "{{name}} öğesini sekanstan kaldır",
     "unbindHint": "Aktörün satırını izleri ve anahtarlarıyla birlikte kaldırır. Aktör sahnede kalır",
     "keyTrackHint": "Bu izin üzerine, aktörün şu an gösterdiği değerle bir anahtar koyar",
@@ -171,11 +164,9 @@
       "scaleY": "Ölçek Y",
       "scaleZ": "Ölçek Z",
       "visible": "Görünür",
-      "intensity": "Şiddet",
       "r": "Kırmızı",
       "g": "Yeşil",
       "b": "Mavi",
-      "fov": "Görüş açısı (°)",
       "active": "Etkin"
     },
     "channelHint": {
@@ -189,11 +180,9 @@
       "scaleY": "Bu anda aktörün Y ekseninde boyutu: 1 modelin kendi boyutu, 2 iki katı",
       "scaleZ": "Bu anda aktörün Z ekseninde boyutu: 1 modelin kendi boyutu, 2 iki katı",
       "visible": "İşaretliyse aktör bu anahtardan itibaren görünür; işaret kaldırılmışsa bir sonraki anahtara kadar kaybolur",
-      "intensity": "Bu anda ışığın gücü, bu ışığın biriminde: yükseldikçe dokunduğu yer daha aydınlık olur",
       "r": "Bu anda renkteki kırmızının payı, 0 ile 1 arasında",
       "g": "Bu anda renkteki yeşilin payı, 0 ile 1 arasında",
       "b": "Bu anda renkteki mavinin payı, 0 ile 1 arasında",
-      "fov": "Bu anda kameranın görüş açısı: daha az derece bir zoom gibi daraltır, daha çok derece genişletir",
       "active": "İşaretliyse efekt bu anahtardan itibaren parçacık üretir; işaret kaldırılmışsa üretmeyi keser ve uçuştaki parçacıklar ömrünü tamamlar"
     },
     "arrive": "Varış eğimi (/sn)",

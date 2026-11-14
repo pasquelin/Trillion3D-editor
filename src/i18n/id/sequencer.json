@@ -61,23 +61,16 @@
     "property": {
       "transform": "Transformasi",
       "visible": "Visibilitas",
-      "lightIntensity": "Intensitas",
-      "lightColor": "Warna cahaya",
-      "materialColor": "Warna material",
-      "fov": "Sudut pandang",
       "active": "Aktif",
       "animation": "Animasi"
     },
     "propertyHint": {
       "transform": "Di mana aktor berdiri, bagaimana ia diputar, dan ukurannya, sumbu demi sumbu",
       "visible": "Menampilkan atau menyembunyikan aktor, dari satu key ke key berikutnya, tanpa transisi",
-      "lightIntensity": "Seberapa kuat cahayanya",
-      "lightColor": "Rona cahaya, merah, hijau dan biru",
-      "materialColor": "Warna dasar material objek",
-      "fov": "Lebar pandang kamera, dalam derajat: zoom saat menyempit",
       "active": "Mengaktifkan atau menonaktifkan efek partikel, dari satu key ke key berikutnya: pada 0 efek berhenti memunculkan partikel, dan partikel yang ada menyelesaikan masa hidupnya",
       "animation": "Klip yang dimainkan karakter, sebagai blok di pita, di atas animasinya sendiri: klip-klip itu menyatu satu sama lain dan dengan animasinya sendiri"
     },
+    "fieldHint": "Pengaturan mesin {{name}} milik aktor, dianimasikan dengan key sepanjang waktu sekuens",
     "unbind": "Hapus {{name}} dari sekuens",
     "unbindHint": "Menghapus baris aktor beserta trek dan key-nya. Aktor tetap berada di adegan",
     "keyTrackHint": "Pasang key pada trek ini, dengan nilai yang kini ditampilkan aktor",
@@ -171,11 +164,9 @@
       "scaleY": "Skala Y",
       "scaleZ": "Skala Z",
       "visible": "Terlihat",
-      "intensity": "Intensitas",
       "r": "Merah",
       "g": "Hijau",
       "b": "Biru",
-      "fov": "Bidang pandang (°)",
       "active": "Aktif"
     },
     "channelHint": {
@@ -189,11 +180,9 @@
       "scaleY": "Ukuran aktor pada sumbu Y saat ini: 1 ukuran modelnya, 2 dua kali lipat",
       "scaleZ": "Ukuran aktor pada sumbu Z saat ini: 1 ukuran modelnya, 2 dua kali lipat",
       "visible": "Jika dicentang, aktor terlihat mulai dari key ini; jika tidak, ia menghilang hingga key berikutnya",
-      "intensity": "Kekuatan cahaya pada saat ini, dalam satuan cahaya ini: makin tinggi, makin terang yang disinarinya",
       "r": "Porsi merah pada warna saat ini, dari 0 hingga 1",
       "g": "Porsi hijau pada warna saat ini, dari 0 hingga 1",
       "b": "Porsi biru pada warna saat ini, dari 0 hingga 1",
-      "fov": "Lebar pandang kamera pada saat ini: derajat lebih sedikit menyempit seperti zoom, lebih banyak melebarkan",
       "active": "Jika dicentang, efek memunculkan partikel mulai dari key ini; jika tidak, efek berhenti memunculkannya dan partikel yang sedang terbang menyelesaikan masa hidupnya"
     },
     "arrive": "Kemiringan masuk (/s)",

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { SECOND } from '@shared/domain/time'
 import { newKey } from '@/runtime/sequenceCurve'
 import { createActor } from './factory'
-import { emptySequence, Sequence } from './sequence'
+import { emptySequence, LIGHT_COLOR, LIGHT_INTENSITY, Sequence } from './sequence'
 import {
   addCut,
   bindActors,
@@ -29,7 +29,7 @@ function everyPart(): Sequence {
   const camera = sequence.bindings[0]?.tracks[0]?.id ?? ''
   sequence = setKeys(sequence, camera, 333_333, [1, 2, 3, 0, 90, 0, 1, 1, 1])
   sequence = setKeys(sequence, camera, 2 * SECOND, [4, 5, 6, 10, 20, 30, 2, 2, 2], 'linear')
-  const light = ensureTrack(sequence, lamp, 'lightColor', fresh)
+  const light = ensureTrack(sequence, lamp, LIGHT_COLOR, fresh)
   sequence = setKeys(light.sequence, light.trackId, SECOND, [1, 0.5, 0.25])
   const anim = ensureAnimTrack(sequence, hero, fresh)
   const section = { offset: 0, playRate: 1, loop: false, fadeIn: 0, fadeOut: 0 }
@@ -115,6 +115,33 @@ describe('a Level Sequence in its .seq.json', () => {
     expect(legacyPlaybackOf(bare)).toMatchObject({ playRate: 1, pauseAtEnd: false })
   })
 
+  // Written before any engine setting was keyable: its tracks named what they drove, a file the
+  // schema of field tracks refused whole.
+  it('reads the light, material and lens tracks of an older file as the field tracks they were', () => {
+    const film = everyPart()
+    const named = { lightIntensity: 1, lightColor: 3, materialColor: 3, fov: 1 }
+    const tracks = Object.entries(named).map(([property, channels]) => ({
+      id: property,
+      property,
+      channels: Array.from({ length: channels }, () => ({ keys: [newKey(SECOND, 0.5, 'linear')] })),
+    }))
+    const old = JSON.parse(JSON.stringify({ ...film, bindings: [{ ...film.bindings[0], tracks }] }))
+
+    const read = sequenceOf(old).bindings[0]?.tracks ?? []
+
+    expect(
+      read.map(track => (track.property === 'field' ? [track.target, track.field] : [])),
+    ).toEqual([
+      ['light', 'intensity'],
+      ['light', 'color'],
+      ['material', 'color'],
+      ['camera', 'fov'],
+    ])
+    expect(read.map(track => track.channels.map(channel => channel.keys[0]?.value))).toEqual(
+      tracks.map(track => track.channels.map(() => 0.5)),
+    )
+  })
+
   it('keeps a binding marked as the player’s', () => {
     const film = everyPart()
     const marked = markPlayer(film, [film.bindings[0]?.id ?? ''], true)
@@ -141,7 +168,7 @@ describe('a Level Sequence in its .seq.json', () => {
     const made = ensureTrack(
       emptySequence('cinematic', 'level-1'),
       lamp,
-      'lightIntensity',
+      LIGHT_INTENSITY,
       () => 't',
     )
     // Three rising auto keys with the slopes nobody worked out, as a file written elsewhere has.

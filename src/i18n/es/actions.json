@@ -323,6 +323,7 @@
       "list": "Listar las secuencias",
       "get": "Leer una secuencia",
       "evaluate": "Leer una secuencia en un instante",
+      "fields": "Listar los ajustes animables de un actor",
       "create": "Nueva secuencia",
       "set": "Reemplazar una secuencia",
       "save": "Guardar la secuencia",

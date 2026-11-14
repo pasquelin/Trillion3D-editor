@@ -323,6 +323,7 @@
       "list": "List sequences",
       "get": "Read a sequence",
       "evaluate": "Read a sequence at a time",
+      "fields": "List the keyable settings of an actor",
       "create": "New sequence",
       "set": "Replace a sequence",
       "save": "Save sequence",

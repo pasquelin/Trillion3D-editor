@@ -326,6 +326,7 @@
     "list": "578a41",
     "get": "fced6b",
     "evaluate": "5457ff",
+    "fields": "aef2ca",
     "create": "60bdff",
     "set": "a08d0c",
     "save": "a5a793",
@@ -7943,6 +7944,21 @@
      "targetBehavior": "8e7171",
      "targetGrids": "8a7878",
      "shapes": "bb16fd"
+    },
+    "camera": {
+     "fov": "8ca2a6",
+     "near": "243372",
+     "far": "ed5afb",
+     "aspect": "7ffc60",
+     "zoom": "18e5cf",
+     "left": "689015",
+     "right": "84d924",
+     "top": "a4a308",
+     "bottom": "fde58f",
+     "overscan": "29497e",
+     "fitAspect": "08bf8a",
+     "constrainAspectRatio": "b13822",
+     "postProcessBlendWeight": "e9dbad"
     }
    },
    "compiler": {
@@ -10612,6 +10628,21 @@
       "targetBehavior": "b8481c",
       "targetGrids": "4db119",
       "shapes": "5377b6"
+     },
+     "camera": {
+      "fov": "3d7aa0",
+      "near": "641a46",
+      "far": "888771",
+      "aspect": "4f334e",
+      "zoom": "8552cc",
+      "left": "6bc05e",
+      "right": "961293",
+      "top": "861deb",
+      "bottom": "f3e2dd",
+      "overscan": "72ca9b",
+      "fitAspect": "032cc9",
+      "constrainAspectRatio": "0bc455",
+      "postProcessBlendWeight": "c35616"
      }
     },
     "compiler": {
@@ -19794,23 +19825,16 @@
    "property": {
     "transform": "de562b",
     "visible": "098edc",
-    "lightIntensity": "babcd4",
-    "lightColor": "8e65a9",
-    "materialColor": "798410",
-    "fov": "5c0a2b",
     "active": "95b5cf",
     "animation": "1ac879"
    },
    "propertyHint": {
     "transform": "db948d",
     "visible": "4bb331",
-    "lightIntensity": "a40300",
-    "lightColor": "0c57c0",
-    "materialColor": "692f2f",
-    "fov": "8ecb68",
     "active": "fadbfa",
     "animation": "061587"
    },
+   "fieldHint": "49ee38",
    "unbind": "0a38e9",
    "unbindHint": "1ba4a1",
    "keyTrackHint": "b21a7d",
@@ -19904,11 +19928,9 @@
     "scaleY": "060c8c",
     "scaleZ": "3e82a6",
     "visible": "fc1a67",
-    "intensity": "babcd4",
     "r": "cd2471",
     "g": "7c02c2",
     "b": "aa0b21",
-    "fov": "3d7aa0",
     "active": "95b5cf"
    },
    "channelHint": {
@@ -19922,11 +19944,9 @@
     "scaleY": "19694d",
     "scaleZ": "331468",
     "visible": "9cde2f",
-    "intensity": "fb969c",
     "r": "fcd9d6",
     "g": "6e3abc",
     "b": "38a49e",
-    "fov": "dd3f2d",
     "active": "849da1"
    },
    "arrive": "db5039",

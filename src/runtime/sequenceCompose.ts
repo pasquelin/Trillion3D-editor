@@ -1,14 +1,8 @@
 import type { Us } from '@shared/domain/time'
 import type { Actor } from '@/model/level'
-import {
-  TRACK_PROPERTIES,
-  type Sequence,
-  type SequenceAudio,
-  type SequenceEvent,
-  type SequenceSub,
-} from '@/model/sequence'
+import type { Sequence, SequenceAudio, SequenceEvent, SequenceSub } from '@/model/sequence'
 import { movedChannel } from './sequenceCurve'
-import { frameAt, type BindingFrame, type SequenceFrame } from './sequenceEval'
+import { frameAt, type BindingFrame, type ChannelValues, type SequenceFrame } from './sequenceEval'
 
 /**
  * A sequence with the sub-sequences it plays — the Subsequences and Shots tracks: each one
@@ -151,11 +145,10 @@ function merged(over: SequenceFrame, under: SequenceFrame): SequenceFrame {
       bindings.set(below.actorId, below)
       continue
     }
-    const values: BindingFrame['values'] = { ...below.values }
-    for (const property of TRACK_PROPERTIES) {
-      const top = above.values[property]
-      const bottom = below.values[property]
-      if (top) values[property] = bottom ? top.map((value, at) => value ?? bottom[at]) : top
+    const values: Record<string, ChannelValues> = { ...below.values }
+    for (const [key, top] of Object.entries(above.values)) {
+      const bottom = below.values[key]
+      values[key] = bottom ? top.map((value, at) => value ?? bottom[at]) : top
     }
     // A model's animation is one track, not channels: the outer one's, else the shot's.
     const animation = above.animation ?? below.animation

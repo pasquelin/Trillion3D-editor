@@ -12,7 +12,7 @@ import {
   type Interpolation,
   type Sequence,
   type SequenceTemplate,
-  type TrackProperty,
+  type TrackKind,
 } from '@/model/sequence'
 import { addCut, carryActors, ensureTrack, putEvent, setKeys } from '@/model/sequenceEdits'
 import { ZERO, type Quat } from '@/runtime/animation/quat'
@@ -98,7 +98,7 @@ export const FRAMING = 6
 const PARTNER_GAP = 1.8
 
 type Channel = 'px' | 'py' | 'pz' | 'rx' | 'ry' | 'rz' | 'sx' | 'sy' | 'sz'
-/** In the order of a transform track's channels (`TRACK_FACTS`). */
+/** In the order of a transform track's channels (`trackFacts`). */
 const CHANNELS: readonly Channel[] = ['px', 'py', 'pz', 'rx', 'ry', 'rz', 'sx', 'sy', 'sz']
 /** A transform's channels by name: those not named keep the actor's own value. */
 export type Channels = Partial<Record<Channel, number>>
@@ -131,15 +131,15 @@ export type Draft = {
   radiusOf(actor: Actor): number
   key(
     actor: Actor,
-    property: TrackProperty,
+    kind: TrackKind,
     at: number,
     values: readonly number[],
     interpolation?: Interpolation,
   ): void
-  /** A colour track keyed with a `#rrggbb`. */
+  /** A colour field's track (`LIGHT_COLOR`, `MATERIAL_COLOR`) keyed with a `#rrggbb`. */
   colour(
     actor: Actor,
-    property: 'lightColor' | 'materialColor',
+    kind: TrackKind,
     at: number,
     colour: string,
     interpolation?: Interpolation,
@@ -291,17 +291,17 @@ export function createDraft(scene: PresetScene, setup: Setup): Draft {
     return placed
   }
 
-  const key: Draft['key'] = (actor, property, at, values, interpolation) => {
-    const made = ensureTrack(sequence, actor, property, newId)
+  const key: Draft['key'] = (actor, kind, at, values, interpolation) => {
+    const made = ensureTrack(sequence, actor, kind, newId)
     sequence = setKeys(made.sequence, made.trackId, frameOf(at), values.map(round), interpolation)
   }
 
-  const colour: Draft['colour'] = (actor, property, at, hex, interpolation) => {
-    key(actor, property, at, channelsOfPacked(packedColour(hex) ?? 0), interpolation)
+  const colour: Draft['colour'] = (actor, kind, at, hex, interpolation) => {
+    key(actor, kind, at, channelsOfPacked(packedColour(hex) ?? 0), interpolation)
   }
 
   const transform: Draft['transform'] = (actor, at, channels, interpolation) => {
-    const made = ensureTrack(sequence, actor, 'transform', newId)
+    const made = ensureTrack(sequence, actor, { property: 'transform' }, newId)
     const values = CHANNELS.map(name => {
       const value = channels[name]
       return value === undefined ? undefined : round(value)

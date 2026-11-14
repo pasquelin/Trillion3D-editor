@@ -61,23 +61,16 @@
     "property": {
       "transform": "Transformation",
       "visible": "Visibilité",
-      "lightIntensity": "Intensité",
-      "lightColor": "Couleur de la lumière",
-      "materialColor": "Couleur du matériau",
-      "fov": "Angle de vue",
       "active": "Actif",
       "animation": "Animation"
     },
     "propertyHint": {
       "transform": "Où l’acteur se tient, comment il est tourné et sa taille, axe par axe",
       "visible": "Montre ou cache l’acteur, d’une clé à la suivante, sans transition",
-      "lightIntensity": "La force de la lumière",
-      "lightColor": "La teinte de la lumière, rouge, vert et bleu",
-      "materialColor": "La couleur de base du matériau de l’objet",
-      "fov": "L’ouverture de la caméra, en degrés : un zoom quand elle se resserre",
       "active": "Active ou désactive l’effet de particules, d’une clé à la suivante : à 0 il cesse de produire, ses particules finissent leur vie",
       "animation": "Les clips que le personnage joue, en blocs sur la bande, par-dessus sa propre animation : ils se fondent l’un dans l’autre et dans la sienne"
     },
+    "fieldHint": "Le réglage moteur {{name}} de l’acteur, animé par clés au fil de la séquence",
     "unbind": "Retirer {{name}} de la séquence",
     "unbindHint": "Retire la ligne de l’acteur avec ses pistes et ses clés. L’acteur reste dans la scène",
     "keyTrackHint": "Pose une clé sur cette piste, avec la valeur que l’acteur montre maintenant",
@@ -171,11 +164,9 @@
       "scaleY": "Échelle Y",
       "scaleZ": "Échelle Z",
       "visible": "Visible",
-      "intensity": "Intensité",
       "r": "Rouge",
       "g": "Vert",
       "b": "Bleu",
-      "fov": "Angle de vue (°)",
       "active": "Actif"
     },
     "channelHint": {
@@ -189,11 +180,9 @@
       "scaleY": "La taille de l’acteur sur l’axe Y à cet instant : 1 celle du modèle, 2 le double",
       "scaleZ": "La taille de l’acteur sur l’axe Z à cet instant : 1 celle du modèle, 2 le double",
       "visible": "Coché, l’acteur se voit à partir de cette clé ; décoché, il disparaît jusqu’à la clé suivante",
-      "intensity": "La force de la lumière à cet instant, dans l’unité de cette lumière : plus haut, ce qu’elle touche est plus clair",
       "r": "La part de rouge de la couleur à cet instant, de 0 à 1",
       "g": "La part de vert de la couleur à cet instant, de 0 à 1",
       "b": "La part de bleu de la couleur à cet instant, de 0 à 1",
-      "fov": "L’ouverture de la caméra à cet instant : moins de degrés resserre comme un zoom, plus de degrés élargit",
       "active": "Coché, l’effet produit des particules à partir de cette clé ; décoché, il cesse d’en produire et celles en vol finissent leur vie"
     },
     "arrive": "Pente avant (/s)",

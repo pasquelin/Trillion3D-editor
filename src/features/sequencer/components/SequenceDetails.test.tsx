@@ -11,6 +11,8 @@ import { createActor, emptyLevel, meshActor } from '@/model/factory'
 import {
   emptySequence,
   type EventThen,
+  LIGHT_COLOR,
+  LIGHT_INTENSITY,
   type SequenceAnimLane,
   type SequenceAnimSection,
   type SequenceKey,
@@ -152,7 +154,7 @@ describe('what the panel shows of a sequence', () => {
   }
   const intensity = (...keys: SequenceKey[]): SequenceTrack => ({
     id: 'track',
-    property: 'lightIntensity',
+    ...LIGHT_INTENSITY,
     channels: [{ keys }],
   })
 
@@ -269,7 +271,7 @@ describe('what the panel shows of a sequence', () => {
     withTrack(
       {
         id: 'track',
-        property: 'lightColor',
+        ...LIGHT_COLOR,
         channels: [0.5, 0.5, 0.5].map(value => ({
           keys: [newKey(0, value, 'cubic')],
         })),

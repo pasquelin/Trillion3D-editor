@@ -2505,6 +2505,21 @@
         "targetBehavior": "Come si legge l’elenco delle griglie di destinazione: «Solo queste» carica le griglie che nomina, tutte se è vuoto; «Tutte tranne queste» carica tutte le altre. «Solo queste» per impostazione predefinita.",
         "targetGrids": "I nomi delle griglie della scena costruita che la sorgente carica o lascia, senza distinzione tra maiuscole e minuscole: la griglia principale si chiama MainPartition, o MainGrid con lo schema di griglia spaziale, quando nessuna impostazione la nomina. Vuoto per impostazione predefinita: tutte le griglie.",
         "shapes": "Le zone attorno all’attore in cui la sorgente carica, ciascuna una sfera o un settore posto rispetto a lui (portata di ogni griglia o raggio proprio, scala, centro, asse, angolo). Vuoto per impostazione predefinita: una sfera della distanza di caricamento di ogni griglia."
+      },
+      "camera": {
+        "fov": "L’apertura della camera, dall’alto verso il basso, in gradi: meno la restringe come uno zoom, più la allarga",
+        "near": "La distanza più vicina che la camera disegna, in metri: ciò che è più vicino viene tagliato",
+        "far": "La distanza più lontana che una camera ortografica disegna, in metri; una camera prospettica disegna fino all’infinito e qui legge la portata delle sue ombre",
+        "aspect": "La larghezza dell’immagine divisa per la sua altezza: la forma che mantiene finché il suo rapporto d’aspetto è imposto",
+        "zoom": "Ingrandimento: con 2, tutto appare grande il doppio",
+        "left": "Dove termina a sinistra il volume di vista di una camera ortografica, in metri dal suo centro",
+        "right": "Dove termina a destra il volume di vista di una camera ortografica, in metri dal suo centro",
+        "top": "Dove termina in alto il volume di vista di una camera ortografica, in metri dal suo centro",
+        "bottom": "Dove termina in basso il volume di vista di una camera ortografica, in metri dal suo centro",
+        "overscan": "Di quanto la camera disegna oltre il proprio campo, da 0 a 1: ogni metà dell’immagine cresce di questa parte",
+        "fitAspect": "Se attivato, una camera ortografica mantiene l’altezza e il centro del suo volume e ricava la larghezza dalla forma dell’immagine: uno schermo ridimensionato non deforma mai il disegno",
+        "constrainAspectRatio": "Se attivato, l’immagine mantiene la forma indicata dal suo rapporto d’aspetto, con bande nere intorno, qualunque sia lo schermo",
+        "postProcessBlendWeight": "La parte della post-elaborazione propria della camera che la vista assume rispetto a quella del mondo, da 0 a 1"
       }
     },
     "compiler": {
@@ -5174,6 +5189,21 @@
           "targetBehavior": "Lettura delle griglie",
           "targetGrids": "Griglie di destinazione",
           "shapes": "Forme"
+        },
+        "camera": {
+          "fov": "Angolo di visione (°)",
+          "near": "Piano vicino (m)",
+          "far": "Piano lontano (m)",
+          "aspect": "Rapporto d’aspetto",
+          "zoom": "Zoom (×)",
+          "left": "Bordo sinistro del volume",
+          "right": "Bordo destro del volume",
+          "top": "Bordo superiore del volume",
+          "bottom": "Bordo inferiore del volume",
+          "overscan": "Sbordo",
+          "fitAspect": "Volume adattato all’immagine",
+          "constrainAspectRatio": "Imponi il rapporto d’aspetto",
+          "postProcessBlendWeight": "Peso della post-elaborazione"
         }
       },
       "compiler": {

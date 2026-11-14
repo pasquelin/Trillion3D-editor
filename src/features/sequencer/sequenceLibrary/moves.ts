@@ -2,7 +2,7 @@ import { clamp, lerp } from '@shared/numeric'
 import { createRandom } from '@shared/random'
 import { DEG } from '@shared/vec3'
 import type { Actor, ActorOf, Vec3 } from '@/model/level'
-import type { Interpolation } from '@/model/sequence'
+import { CAMERA_FOV, LIGHT_INTENSITY, type Interpolation } from '@/model/sequence'
 import { distance, sub } from '@/runtime/animation/quat'
 import { createDraft, FRAMING, ownChannels, type Draft, type Recipe, type Setup } from './draft'
 import { flatDirection, forwardOf, lookAt, mix, mixLook, plus, type Look, type Pose } from './pose'
@@ -262,8 +262,8 @@ export function zoom(
   until = draft.end,
   interpolation?: Interpolation,
 ) {
-  draft.key(camera, 'fov', from, [camera.fov], interpolation)
-  draft.key(camera, 'fov', until, [lensFov(camera.fov * share)], interpolation)
+  draft.key(camera, CAMERA_FOV, from, [camera.fov], interpolation)
+  draft.key(camera, CAMERA_FOV, until, [lensFov(camera.fov * share)], interpolation)
 }
 
 /** The light's intensity keyed as a share of what the scene gives it. */
@@ -274,5 +274,5 @@ export function lightShare(
   share: number,
   interpolation?: Interpolation,
 ) {
-  draft.key(light, 'lightIntensity', at, [light.intensity * share], interpolation)
+  draft.key(light, LIGHT_INTENSITY, at, [light.intensity * share], interpolation)
 }

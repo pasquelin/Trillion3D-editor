@@ -96,33 +96,107 @@ export const SequenceChannel = z.object({
 export type SequenceChannel = z.infer<typeof SequenceChannel>
 
 /**
- * What a track drives on its actor. A transform is nine channels; a colour three, in
- * sRGB from 0 to 1; visibility one, 0 or 1, held from key to key.
+ * What a track drives on its actor, beside an engine setting of it (a `field` track): its transform
+ * (nine channels), its visibility (one, 0 or 1, held from key to key), a particle effect's spawning
+ * (one, held).
  */
-export const TrackProperty = z.enum([
-  'transform',
-  'visible',
-  'lightIntensity',
-  'lightColor',
-  'materialColor',
-  'fov',
-  'active',
-])
-export type TrackProperty = z.infer<typeof TrackProperty>
-export const TRACK_PROPERTIES = TrackProperty.options
+export const OwnProperty = z.enum(['transform', 'visible', 'active'])
+export type OwnProperty = z.infer<typeof OwnProperty>
+export const OWN_PROPERTIES = OwnProperty.options
 
-type PropertyFacts = {
+/**
+ * The engine object a field track keys on its actor: a mesh's node (`object`) or its material, a
+ * light actor's light, a camera actor's camera — the one its cuts look through.
+ */
+export const FieldTarget = z.enum(['object', 'material', 'light', 'camera'])
+export type FieldTarget = z.infer<typeof FieldTarget>
+
+/** The actors whose engine object a target is. */
+const TARGET_KINDS: Record<FieldTarget, ActorKind> = {
+  object: 'mesh',
+  material: 'mesh',
+  light: 'light',
+  camera: 'camera',
+}
+
+/** The targets an actor of `kind` has. */
+export const fieldTargetsOf = (kind: ActorKind): FieldTarget[] =>
+  FieldTarget.options.filter(target => TARGET_KINDS[target] === kind)
+
+/**
+ * A field's value as its track keys it: a number; a whole number, written rounded; a bool, 0 or 1,
+ * held from key to key; a colour picked, r g b in sRGB from 0 to 1; a scale per channel
+ * (`linearColor`), r g b as the engine holds them.
+ */
+export const FieldType = z.enum(['number', 'integer', 'bool', 'color', 'linearColor'])
+export type FieldType = z.infer<typeof FieldType>
+
+/** One engine setting of an actor, as a field track names it: its object, its name, its type. */
+const TrackField = z.object({
+  target: FieldTarget,
+  field: z
+    .string()
+    .min(1)
+    .describe("The engine field's name, as levelSequence.fields lists it ('intensity')"),
+  type: FieldType,
+})
+/** A field track's kind: the engine setting it keys. */
+type FieldKind = { property: 'field' } & z.infer<typeof TrackField>
+
+/** What a track drives, apart from its keys: one of its own properties, or an engine field. A
+ *  track is one. */
+export type TrackKind = { property: OwnProperty } | FieldKind
+
+/** The field tracks the editor's own tools key: a light's strength and colour, a material's
+ *  colour, a lens's angle. */
+export const LIGHT_INTENSITY: FieldKind = {
+  property: 'field',
+  target: 'light',
+  field: 'intensity',
+  type: 'number',
+}
+export const LIGHT_COLOR: FieldKind = {
+  property: 'field',
+  target: 'light',
+  field: 'color',
+  type: 'color',
+}
+export const MATERIAL_COLOR: FieldKind = {
+  property: 'field',
+  target: 'material',
+  field: 'color',
+  type: 'color',
+}
+export const CAMERA_FOV: FieldKind = {
+  property: 'field',
+  target: 'camera',
+  field: 'fov',
+  type: 'number',
+}
+
+/**
+ * The tracks the editor's own tools make: the actor's own properties and the engine fields it
+ * models itself — what « + Track » offers and Auto Key keys. An agent keys any other field.
+ */
+export const EDITOR_TRACKS: readonly TrackKind[] = [
+  ...OWN_PROPERTIES.map(property => ({ property })),
+  LIGHT_INTENSITY,
+  LIGHT_COLOR,
+  MATERIAL_COLOR,
+  CAMERA_FOV,
+]
+
+/** How a track's keys read: its channels and the key a new one is. */
+type TrackFacts = {
   /** The channels, by name, in their order. */
   channels: readonly string[]
-  /** The actors it applies to; absent, every kind. */
-  kinds?: readonly ActorKind[]
   /** What a new key of it takes when nothing is asked. */
   interpolation: Interpolation
   /** A bool: its keys hold until the next one, whatever is asked. */
   holds?: boolean
 }
 
-export const TRACK_FACTS: Record<TrackProperty, PropertyFacts> = {
+const OWN_FACTS: Record<OwnProperty, TrackFacts & { kinds?: readonly ActorKind[] }> = {
   transform: {
     channels: [
       'locationX',
@@ -137,12 +211,7 @@ export const TRACK_FACTS: Record<TrackProperty, PropertyFacts> = {
     ],
     interpolation: 'cubic',
   },
-  // A bool: it holds until the next key, whatever is asked.
   visible: { channels: ['visible'], interpolation: 'constant', holds: true },
-  lightIntensity: { channels: ['intensity'], kinds: ['light'], interpolation: 'cubic' },
-  lightColor: { channels: ['r', 'g', 'b'], kinds: ['light'], interpolation: 'cubic' },
-  materialColor: { channels: ['r', 'g', 'b'], kinds: ['mesh'], interpolation: 'cubic' },
-  fov: { channels: ['fov'], kinds: ['camera'], interpolation: 'cubic' },
   // A particle effect's track: the effect spawns while 1, stops spawning at 0.
   active: {
     channels: ['active'],
@@ -152,23 +221,57 @@ export const TRACK_FACTS: Record<TrackProperty, PropertyFacts> = {
   },
 }
 
-/** Whether a track of this property means anything on an actor of that kind. */
-export const appliesTo = (property: TrackProperty, kind: ActorKind): boolean =>
-  TRACK_FACTS[property].kinds?.includes(kind) ?? true
+const RGB = ['r', 'g', 'b']
+
+/** A field's channels: its one value, which bears the field's name where it is shown, or a
+ *  colour's three. */
+const FIELD_FACTS: Record<FieldType, TrackFacts> = {
+  number: { channels: ['value'], interpolation: 'cubic' },
+  integer: { channels: ['value'], interpolation: 'cubic' },
+  bool: { channels: ['value'], interpolation: 'constant', holds: true },
+  color: { channels: RGB, interpolation: 'cubic' },
+  linearColor: { channels: RGB, interpolation: 'cubic' },
+}
+
+export const trackFacts = (kind: TrackKind): TrackFacts =>
+  kind.property === 'field' ? FIELD_FACTS[kind.type] : OWN_FACTS[kind.property]
+
+/**
+ * What names a track among its binding's: its property, or its field as `<target>.<field>`
+ * (`light.intensity`) — one track each, and the key a frame's values are read under.
+ */
+export const trackKey = (kind: TrackKind): string =>
+  kind.property === 'field' ? `${kind.target}.${kind.field}` : kind.property
+
+/** What an agent names a track by (`levelSequence.addKey`): its property, or its field. */
+export const trackName = (kind: TrackKind): OwnProperty | { target: FieldTarget; field: string } =>
+  kind.property === 'field' ? { target: kind.target, field: kind.field } : kind.property
+
+/** Whether a track of this kind means anything on an actor of that kind. */
+export const appliesTo = (kind: TrackKind, actor: ActorKind): boolean =>
+  kind.property === 'field'
+    ? TARGET_KINDS[kind.target] === actor
+    : (OWN_FACTS[kind.property].kinds?.includes(actor) ?? true)
+
+const TRACK_BASE = {
+  id: z.string().min(1),
+  channels: z.array(SequenceChannel),
+  completion: Completion.optional().describe(
+    'At the end: keep the last frame or restore what it found; absent, the game keeps and the preview restores',
+  ),
+}
 
 export const SequenceTrack = z
-  .object({
-    id: z.string().min(1),
-    property: TrackProperty,
-    channels: z.array(SequenceChannel),
-    completion: Completion.optional().describe(
-      'At the end: keep the last frame or restore what it found; absent, the game keeps and the preview restores',
-    ),
-  })
-  .refine(track => track.channels.length === TRACK_FACTS[track.property].channels.length, {
-    message: 'a track holds one channel per value of its property (transform: 9, colours: 3)',
+  .discriminatedUnion('property', [
+    z.object({ ...TRACK_BASE, property: OwnProperty }),
+    z.object({ ...TRACK_BASE, property: z.literal('field'), ...TrackField.shape }),
+  ])
+  .refine(track => track.channels.length === trackFacts(track).channels.length, {
+    message:
+      'a track holds one channel per value of what it drives (transform: 9, colours: 3, a number or a bool: 1)',
   })
 export type SequenceTrack = z.infer<typeof SequenceTrack>
+export type FieldTrack = Extract<SequenceTrack, { property: 'field' }>
 
 /** How fast a section may play: as fast as a model actor's clip. */
 export const SECTION_RATE = CLIP_SPEED
@@ -421,6 +524,6 @@ export const emptySequence = (template: SequenceTemplate, levelId: string | null
   subs: [],
 })
 
-/** A new channel set for a property: one empty channel per value. */
-export const emptyChannels = (property: TrackProperty): SequenceChannel[] =>
-  TRACK_FACTS[property].channels.map(() => ({ keys: [] }))
+/** A new channel set for a track: one empty channel per value. */
+export const emptyChannels = (kind: TrackKind): SequenceChannel[] =>
+  trackFacts(kind).channels.map(() => ({ keys: [] }))

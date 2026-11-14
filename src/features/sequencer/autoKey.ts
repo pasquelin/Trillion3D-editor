@@ -5,7 +5,17 @@ import { newId } from '@/helpers/ids'
 import { sameValues } from '@/helpers/objects'
 import { actorsById } from '@/model/hierarchy'
 import type { Actor, Level, Transform, Vec3 } from '@/model/level'
-import { appliesTo, TRACK_PROPERTIES, type Sequence, type TrackProperty } from '@/model/sequence'
+import {
+  appliesTo,
+  CAMERA_FOV,
+  EDITOR_TRACKS,
+  LIGHT_COLOR,
+  LIGHT_INTENSITY,
+  MATERIAL_COLOR,
+  trackKey,
+  type Sequence,
+  type TrackKind,
+} from '@/model/sequence'
 import { ensureTrack, setKeys } from '@/model/sequenceEdits'
 import { composedFrameAt, composeSequence } from '@/runtime/sequenceCompose'
 import type { ChannelValues } from '@/runtime/sequenceEval'
@@ -30,54 +40,42 @@ import { editsActedScene } from './workingScene'
 /** Below this a channel has not moved: the gizmo reads back what the preview wrote, give or take. */
 const STILL = 1e-4
 
-/** The channels of `property` the edit moved, the others undefined; null when none moved. */
+/** The channels of `kind` the edit moved, the others undefined; null when none moved. */
 function movedChannels(
-  property: TrackProperty,
+  kind: TrackKind,
   shown: ChannelValues | undefined,
   before: Actor,
   after: Actor,
 ): (number | undefined)[] | null {
-  const rest = currentValues(property, before, null)
-  const now = currentValues(property, after, null)
+  const rest = currentValues(kind, before, null)
+  const now = currentValues(kind, after, null)
   let moved = false
   const values = now.map((value, at) => {
     // What the eye saw was the sequence's value where a channel is keyed, the actor's elsewhere.
     const was = shown?.[at] ?? rest[at] ?? value
-    if (Math.abs(value - was) <= STILL) return undefined
+    if (value === undefined || was === undefined || Math.abs(value - was) <= STILL) return undefined
     moved = true
     return value
   })
   return moved ? values : null
 }
 
-/** `after` with `property` back as `before` had it: the scene keeps the actor at rest. */
-function atRest(property: TrackProperty, before: Actor, after: Actor): Actor {
-  switch (property) {
-    case 'transform':
-      return { ...after, transform: before.transform }
-    case 'visible':
-      return { ...after, visible: before.visible }
-    case 'lightIntensity':
-      return before.kind === 'light' && after.kind === 'light'
-        ? { ...after, intensity: before.intensity }
-        : after
-    case 'lightColor':
-      return before.kind === 'light' && after.kind === 'light'
-        ? { ...after, color: before.color }
-        : after
-    case 'materialColor':
-      return before.kind === 'mesh' && after.kind === 'mesh'
-        ? { ...after, material: { ...after.material, color: before.material.color } }
-        : after
-    case 'fov':
-      return before.kind === 'camera' && after.kind === 'camera'
-        ? { ...after, fov: before.fov }
-        : after
-    case 'active':
-      return before.kind === 'particleEffect' && after.kind === 'particleEffect'
-        ? { ...after, autoActivate: before.autoActivate }
-        : after
+/** `after` with what `kind` keys back as `before` had it: the scene keeps the actor at rest. */
+function atRest(kind: TrackKind, before: Actor, after: Actor): Actor {
+  const key = trackKey(kind)
+  if (key === 'transform') return { ...after, transform: before.transform }
+  if (key === 'visible') return { ...after, visible: before.visible }
+  if (key === 'active' && before.kind === 'particleEffect' && after.kind === 'particleEffect')
+    return { ...after, autoActivate: before.autoActivate }
+  if (before.kind === 'light' && after.kind === 'light') {
+    if (key === trackKey(LIGHT_INTENSITY)) return { ...after, intensity: before.intensity }
+    if (key === trackKey(LIGHT_COLOR)) return { ...after, color: before.color }
   }
+  if (key === trackKey(MATERIAL_COLOR) && before.kind === 'mesh' && after.kind === 'mesh')
+    return { ...after, material: { ...after.material, color: before.material.color } }
+  if (key === trackKey(CAMERA_FOV) && before.kind === 'camera' && after.kind === 'camera')
+    return { ...after, fov: before.fov }
+  return after
 }
 
 /**
@@ -109,13 +107,13 @@ const autoKey: LevelEditTaker = (id, before, after) => {
     if (!was || !now || was === now || was.kind !== now.kind) continue
     const shown = frame.bindings.find(one => one.actorId === binding.actorId)?.values
     let kept = now
-    for (const property of TRACK_PROPERTIES) {
-      if (!appliesTo(property, now.kind)) continue
-      const moved = movedChannels(property, shown?.[property], was, now)
+    for (const kind of EDITOR_TRACKS) {
+      if (!appliesTo(kind, now.kind)) continue
+      const moved = movedChannels(kind, shown?.[trackKey(kind)], was, now)
       if (!moved) continue
-      const made = ensureTrack(sequence, now, property, newId)
+      const made = ensureTrack(sequence, now, kind, newId)
       sequence = setKeys(made.sequence, made.trackId, time, moved)
-      kept = atRest(property, was, kept)
+      kept = atRest(kind, was, kept)
     }
     // An actor all of whose change was keyed is the scene's own again, the very same object.
     const back = sameValues(kept, was) ? was : kept

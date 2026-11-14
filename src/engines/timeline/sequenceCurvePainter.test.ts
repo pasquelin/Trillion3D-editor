@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { SECOND } from '@shared/domain/time'
-import type { SequenceChannel, SequenceKey, SequenceTrack } from '@/model/sequence'
+import {
+  LIGHT_COLOR,
+  LIGHT_INTENSITY,
+  type SequenceChannel,
+  type SequenceKey,
+  type SequenceTrack,
+} from '@/model/sequence'
 import { newKey, settledKeys } from '@/runtime/sequenceCurve'
 import {
   channelRanges,
@@ -14,7 +20,7 @@ import { RULER_HEIGHT } from './timelineGeometry'
 
 const track: SequenceTrack = {
   id: 't',
-  property: 'lightIntensity',
+  ...LIGHT_INTENSITY,
   channels: [{ keys: settledKeys([newKey(0, 2, 'cubic'), newKey(SECOND, 10, 'cubic')]) }],
 }
 const viewport = { scale: 100 / SECOND, offset: 0, scrollTop: 0 }
@@ -42,7 +48,7 @@ describe('the curve editor', () => {
   it('gives each channel its own scale in the normalized view, one shared otherwise', () => {
     const two: SequenceTrack = {
       id: 'c',
-      property: 'lightColor',
+      ...LIGHT_COLOR,
       channels: [
         { keys: [newKey(0, 0, 'linear'), newKey(SECOND, 1, 'linear')] },
         { keys: [newKey(0, 0, 'linear'), newKey(SECOND, 100, 'linear')] },

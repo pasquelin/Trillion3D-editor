@@ -2505,6 +2505,21 @@
         "targetBehavior": "Comment se lit la liste des grilles visées : « Seulement celles-ci » charge les grilles qu’elle nomme, toutes si elle est vide ; « Toutes sauf celles-ci » charge toutes les autres. « Seulement celles-ci » par défaut.",
         "targetGrids": "Les noms des grilles de la scène construite que la source charge ou laisse, sans tenir compte des majuscules : la grille principale s’appelle MainPartition, ou MainGrid avec le découpage en grille spatiale, quand aucun réglage ne la nomme. Vide par défaut : toutes les grilles.",
         "shapes": "Les zones autour de l’acteur où la source charge, chacune une sphère ou un secteur placé par rapport à lui (portée de chaque grille ou rayon propre, échelle, centre, axe, angle). Vide par défaut : une sphère de la distance de chargement de chaque grille."
+      },
+      "camera": {
+        "fov": "L’ouverture de la caméra, de haut en bas, en degrés : moins resserre comme un zoom, plus élargit",
+        "near": "La distance la plus proche que la caméra dessine, en mètres : ce qui est plus près est coupé",
+        "far": "La distance la plus lointaine qu’une caméra orthographique dessine, en mètres ; une caméra en perspective dessine jusqu’à l’infini et y lit la portée de ses ombres",
+        "aspect": "La largeur de l’image divisée par sa hauteur : la forme qu’elle garde tant que son rapport est imposé",
+        "zoom": "Grossissement : à 2, tout paraît deux fois plus grand",
+        "left": "Où s’arrête à gauche la boîte de vue d’une caméra orthographique, en mètres depuis son centre",
+        "right": "Où s’arrête à droite la boîte de vue d’une caméra orthographique, en mètres depuis son centre",
+        "top": "Où s’arrête en haut la boîte de vue d’une caméra orthographique, en mètres depuis son centre",
+        "bottom": "Où s’arrête en bas la boîte de vue d’une caméra orthographique, en mètres depuis son centre",
+        "overscan": "De combien la caméra dessine plus large que son champ, de 0 à 1 : chaque demi-côté de l’image grandit de cette part",
+        "fitAspect": "Coché, une caméra orthographique garde la hauteur et le centre de sa boîte et prend sa largeur de la forme de l’image : un écran redimensionné n’étire jamais le dessin",
+        "constrainAspectRatio": "Coché, l’image garde la forme que nomme son rapport, avec des bandes noires autour, quel que soit l’écran",
+        "postProcessBlendWeight": "La part du post-traitement propre à la caméra que la vue prend sur celui du monde, de 0 à 1"
       }
     },
     "compiler": {
@@ -5174,6 +5189,21 @@
           "targetBehavior": "Lecture des grilles",
           "targetGrids": "Grilles visées",
           "shapes": "Formes"
+        },
+        "camera": {
+          "fov": "Angle de vue (°)",
+          "near": "Plan proche (m)",
+          "far": "Plan lointain (m)",
+          "aspect": "Rapport largeur/hauteur",
+          "zoom": "Zoom (×)",
+          "left": "Bord gauche de la boîte",
+          "right": "Bord droit de la boîte",
+          "top": "Bord haut de la boîte",
+          "bottom": "Bord bas de la boîte",
+          "overscan": "Débord",
+          "fitAspect": "Boîte ajustée à l’image",
+          "constrainAspectRatio": "Imposer le rapport largeur/hauteur",
+          "postProcessBlendWeight": "Poids du post-traitement"
         }
       },
       "compiler": {

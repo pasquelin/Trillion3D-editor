@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
@@ -11,11 +12,13 @@ import { HINT_LEFT } from '@/helpers/tooltip'
 import {
   INTERPOLATIONS,
   TANGENT_MODES,
-  TRACK_FACTS,
+  trackFacts,
+  trackKey,
   WEIGHT_MODES,
   type HandleSide,
   type Interpolation,
   type Sequence,
+  type SequenceTrack,
   type TangentMode,
   type WeightMode,
 } from '@/model/sequence'
@@ -23,6 +26,7 @@ import { trackById, type KeyAt } from '@/model/sequenceEdits'
 import { sideHandle } from '@/runtime/sequenceCurve'
 import { usToSeconds } from '@shared/domain/time'
 import { EDIT_GESTURE } from '@/core/gesture'
+import { trackWords } from '../../../trackWords'
 import { keyWaits, type KeyWait } from './sequenceFieldUses'
 
 /** What to do first, for a row of a key that waits (`keyWaits`). */
@@ -49,17 +53,35 @@ const SMART_SLOPE: Need = {
   from: 'sequencer.tangentModes.smartAuto',
 }
 
+type Slider = { min: number; max: number; step: number }
+/** A range a key's value is drawn in: a slider's, or a floor alone. */
+type Range = Slider | { min: number }
+
+/** A colour picked, keyed in sRGB from 0 to 1 and held to it where the engine writes it, converted
+ *  to linear light there (`heldColour`, `sequenceSpec.ts`). */
+const COLOR_CHANNEL: Slider = { min: 0, max: 1, step: 0.01 }
+
 /**
- * The channels with a known range: a colour's, keyed in sRGB from 0 to 1 and held to it where the
- * engine writes it, converted to linear light there (`heldColour`, `sequenceSpec.ts`), and a
- * lens's, the camera actor's own (`CameraActor.fov`, `level.ts`).
+ * The fields with a known range: a lens's angle, the camera actor's own (`CameraActor.fov`,
+ * `level.ts`), and a light's strength, held at zero and up where it is written (`FLOORS`,
+ * `sequenceSpec.ts`).
  */
-const COLOR_CHANNEL = { min: 0, max: 1, step: 0.01 }
-const CHANNEL_RANGE: Readonly<Record<string, { min: number; max: number; step: number }>> = {
-  r: COLOR_CHANNEL,
-  g: COLOR_CHANNEL,
-  b: COLOR_CHANNEL,
-  fov: { min: 10, max: 150, step: 1 },
+const FIELD_RANGE: Readonly<Record<string, Range>> = {
+  'camera.fov': { min: 10, max: 150, step: 1 },
+  'light.intensity': { min: 0 },
+}
+
+/** What a channel of `track` is called and what it holds, and the range its keys take. */
+function channelOf(t: TFunction, track: SequenceTrack, name: string) {
+  const field = track.property === 'field' ? trackWords(t, track) : null
+  const single = trackFacts(track).channels.length === 1
+  // A field's one value bears the field's name; a colour's channels and a property's their own,
+  // a scale per channel saying what its field does — its channels are no share from 0 to 1.
+  const scale = track.property === 'field' && track.type === 'linearColor'
+  const label = field && single ? field.label : t(`sequencer.channel.${name}`)
+  const hint = field && (single || scale) ? field.hint : t(`sequencer.channelHint.${name}`)
+  const range = track.property === 'field' && track.type === 'color' ? COLOR_CHANNEL : undefined
+  return { label, hint, range: range ?? FIELD_RANGE[trackKey(track)] }
 }
 
 /** From where a held channel reads as on (a bool track reads a key at 0.5 or more as on). */
@@ -67,40 +89,31 @@ const HELD_ON = 0.5
 
 /** One channel's value at the key, by the control its range asks. */
 function KeyValueField({
+  track,
   name,
   value,
   holds,
   onChange,
 }: {
+  track: SequenceTrack
   name: string
   value: number
   holds: boolean
   onChange: (value: number) => void
 }) {
   const { t } = useTranslation()
-  const shared = {
-    label: t(`sequencer.channel.${name}`),
-    hint: HINT_LEFT(t(`sequencer.channelHint.${name}`)),
-    scId: `sequencer.value.${name}`,
-  }
+  const { label, hint, range } = channelOf(t, track, name)
+  const shared = { label, hint: HINT_LEFT(hint), scId: `sequencer.value.${name}` }
   if (holds)
     return (
       <ToggleField {...shared} value={value >= HELD_ON} onChange={on => onChange(on ? 1 : 0)} />
     )
-  const range = CHANNEL_RANGE[name]
-  if (range)
+  if (range && 'max' in range)
     return (
       <SliderField {...EDIT_GESTURE} {...shared} {...range} value={value} onChange={onChange} />
     )
   return (
-    <NumberField
-      {...EDIT_GESTURE}
-      {...shared}
-      value={value}
-      // The runtime holds a light's intensity at zero and up (`applyProperty`).
-      min={name === 'intensity' ? 0 : undefined}
-      onChange={onChange}
-    />
+    <NumberField {...EDIT_GESTURE} {...shared} value={value} min={range?.min} onChange={onChange} />
   )
 }
 
@@ -124,13 +137,13 @@ export function SequenceSettingsKey({
   const found = first ? trackById(sequence, first.trackId) : null
   if (!first || !found) return null
   const { track } = found
-  const names = TRACK_FACTS[track.property].channels
+  const names = trackFacts(track).channels
   const atKey = track.channels.map(channel => channel.keys.find(key => key.time === first.time))
   const shown = atKey.find(key => key !== undefined)
   // The channel the key shown stands on: what its weights are written to.
   const shownChannel = atKey.findIndex(key => key !== undefined)
   if (!shown) return null
-  const holds = TRACK_FACTS[track.property].holds === true
+  const holds = trackFacts(track).holds === true
   const ref = [{ trackId: first.trackId, time: usToSeconds(first.time) }]
   const edit = (change: Record<string, unknown>, only?: boolean) =>
     act('levelSequence.editKeys', { path, ...(only ? { keys: ref } : {}), ...change })
@@ -229,6 +242,7 @@ export function SequenceSettingsKey({
         return key ? (
           <KeyValueField
             key={name}
+            track={track}
             name={name}
             value={key.value}
             holds={holds}

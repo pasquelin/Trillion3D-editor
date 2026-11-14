@@ -1,5 +1,6 @@
 import { blend } from '@shared/domain/color'
 import type { Actor } from '@/model/level'
+import { LIGHT_COLOR, MATERIAL_COLOR } from '@/model/sequence'
 import { ownChannels, type Draft } from './draft'
 import {
   aimedPose,
@@ -92,7 +93,7 @@ const dayNightCycle = (draft: Draft) => {
     // Its beam goes down while the angle's sine is negative: above the horizon, then.
     const height = Math.max(0, -Math.sin(angle))
     lightShare(draft, sun, at, Math.max(0.02, height ** 0.5))
-    draft.colour(sun, 'lightColor', at, blend(sun.color, '#ff7a3c', Math.min(1, height * 2.5)))
+    draft.colour(sun, LIGHT_COLOR, at, blend(sun.color, '#ff7a3c', Math.min(1, height * 2.5)))
   })
 }
 
@@ -111,7 +112,7 @@ const hazardCycle = (draft: Draft) => {
     [3.6, '#ff2a1a'],
     [4, own],
   ]
-  for (const [at, colour] of steps) draft.colour(actor, 'materialColor', at, colour)
+  for (const [at, colour] of steps) draft.colour(actor, MATERIAL_COLOR, at, colour)
   draft.event(2, 'HazardOn')
   draft.event(3.6, 'HazardOff')
 }
@@ -120,9 +121,9 @@ const beaconPulse = (draft: Draft) => {
   const actor = draft.mesh({ name: 'Beacon', shape: 'cylinder' })
   const lamp = draft.light()
   const own = actor.material.color
-  draft.colour(actor, 'materialColor', 0, own)
-  draft.colour(actor, 'materialColor', 1, blend('#ffffff', own, 0.8))
-  draft.colour(actor, 'materialColor', 2, own)
+  draft.colour(actor, MATERIAL_COLOR, 0, own)
+  draft.colour(actor, MATERIAL_COLOR, 1, blend('#ffffff', own, 0.8))
+  draft.colour(actor, MATERIAL_COLOR, 2, own)
   lightShare(draft, lamp, 0, 0.3)
   lightShare(draft, lamp, 1, 1.5)
   lightShare(draft, lamp, 2, 0.3)
@@ -148,12 +149,12 @@ const raceCountdown = (draft: Draft) => {
   ]
   for (const [at, value, colour] of counts) {
     draft.event(at, 'Countdown', { value })
-    draft.colour(lamp, 'lightColor', at, colour, 'constant')
+    draft.colour(lamp, LIGHT_COLOR, at, colour, 'constant')
     lightShare(draft, lamp, at, 1.5)
     lightShare(draft, lamp, at + 0.6, 0.3)
   }
   draft.event(3, 'RaceStart')
-  draft.colour(lamp, 'lightColor', 3, '#2dff6a', 'constant')
+  draft.colour(lamp, LIGHT_COLOR, 3, '#2dff6a', 'constant')
   lightShare(draft, lamp, 3, 2)
   lightShare(draft, lamp, 4, 1)
 }

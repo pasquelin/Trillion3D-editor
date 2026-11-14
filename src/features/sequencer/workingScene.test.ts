@@ -14,7 +14,7 @@ import { documentId, setDocumentsApi, useFrontDocument } from '@/features/shell/
 import { createActor, emptyLevel } from '@/model/factory'
 import type { Level } from '@/model/level'
 import type { Actor } from '@/model/level'
-import type { Sequence } from '@/model/sequence'
+import { trackKey, type Sequence } from '@/model/sequence'
 import { isScenePath } from '@/model/project'
 import { i18n } from '@/i18n/i18n'
 import {
@@ -38,6 +38,7 @@ import { aimed } from '@/templates/build'
 import { keyRef } from '@/engines/timeline/sequenceBandRows'
 import { SECOND, snapToFrame, usToSeconds } from '@shared/domain/time'
 import { documentsCentre, SCENE } from '@/testing/documentsCentre-fixtures'
+import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
 import { act, renderHook } from '@/testing/library-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { SEQUENCE_ACTIONS } from './actions'
@@ -76,6 +77,9 @@ async function made(input: Record<string, unknown> = {}): Promise<string> {
 }
 
 const held = (path: string): Sequence => sequenceDocuments.held(path).value
+
+/** A camera's lens angle, an engine field a track keys. */
+const FOV = { target: 'camera', field: 'fov' }
 
 /** The view the actions reach, looking from `position` at `target`. */
 function viewLookingFrom(position: [number, number, number], target: [number, number, number]) {
@@ -666,6 +670,7 @@ describe('an actor the sequence carries, in Details', () => {
 
   // Asked by its id, the scene's twin was taken, where the view and the preview take the carried one.
   it('is what a key asked by its id takes, though the scene holds an actor of that id', async () => {
+    await serveEngineSchema()
     const path = await made()
     // `as`: `levelSequence.spawn` answers the actor it made.
     const { actorId } = (await ok('levelSequence.spawn', { path, kind: 'camera' })) as {
@@ -674,10 +679,10 @@ describe('an actor the sequence carries, in Details', () => {
     const twin = { ...createActor('light', { name: 'Twin' }), id: actorId }
     openLevel(SCENE, { ...main, actors: [...main.actors, twin] })
 
-    await ok('levelSequence.addKey', { path, actorIds: [actorId], property: 'fov', values: [40] })
+    await ok('levelSequence.addKey', { path, actorIds: [actorId], property: FOV, values: [40] })
 
-    const tracks = held(path).bindings[0]?.tracks.map(track => track.property)
-    expect(tracks).toContain('fov')
+    const tracks = held(path).bindings[0]?.tracks.map(trackKey)
+    expect(tracks).toContain('camera.fov')
   })
 
   // A name both an actor of the scene and one the sequence carries answer to is not guessed: an
@@ -957,6 +962,7 @@ describe('an actor the sequence carries, in Details', () => {
 
   // A value past the track's channels keyed nothing, yet its key was picked.
   it('picks no key a key added did not make, values past its channels aside', async () => {
+    await serveEngineSchema()
     const path = await made({ scene: null })
     // `as`: `levelSequence.spawn` answers the actor it made.
     const { actorId } = (await ok('levelSequence.spawn', { path, kind: 'camera' })) as {
@@ -967,7 +973,7 @@ describe('an actor the sequence carries, in Details', () => {
     await ok('levelSequence.addKey', {
       path,
       actorIds: [actorId],
-      property: 'fov',
+      property: FOV,
       time: 1,
       values: [null, 5],
     })

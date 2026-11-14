@@ -1,6 +1,7 @@
 import { clamp, lerp } from '@shared/numeric'
 import { TO_DEGREES } from '@shared/vec3'
 import type { Vec3 } from '@/model/level'
+import { CAMERA_FOV } from '@/model/sequence'
 import { distance, ZERO } from '@/runtime/animation/quat'
 import { ownChannels } from './draft'
 import {
@@ -72,7 +73,7 @@ const dollyZoom = (ratio: number) => (shot: Shot) => {
     const metres = from * lerp(1, ratio, smooth(share))
     const position = plus(focus, [away[0], rise, away[2]], metres)
     draft.pose(camera, at, aimedPose(position, focus))
-    draft.key(camera, 'fov', at, [lensFov(Math.atan(held / metres) * 2 * TO_DEGREES)])
+    draft.key(camera, CAMERA_FOV, at, [lensFov(Math.atan(held / metres) * 2 * TO_DEGREES)])
   })
 }
 

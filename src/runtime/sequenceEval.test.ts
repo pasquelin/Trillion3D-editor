@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SECOND } from '@shared/domain/time'
-import { emptySequence, type Sequence } from '@/model/sequence'
+import { emptySequence, LIGHT_INTENSITY, type Sequence } from '@/model/sequence'
 import { newKey } from './sequenceCurve'
 import { cutAt, frameAt } from './sequenceEval'
 
@@ -21,7 +21,7 @@ describe('a sequence read at an instant', () => {
             tracks: [
               {
                 id: 't',
-                property: 'lightIntensity',
+                ...LIGHT_INTENSITY,
                 channels: [{ keys: [newKey(0, 2, 'linear'), newKey(SECOND, 4, 'linear')] }],
               },
               { id: 'v', property: 'visible', channels: [{ keys: [] }] },
@@ -31,7 +31,10 @@ describe('a sequence read at an instant', () => {
       }),
       SECOND / 2,
     )
-    expect(frame.bindings[0]?.values).toEqual({ lightIntensity: [3], visible: [undefined] })
+    expect(frame.bindings[0]?.values).toEqual({
+      'light.intensity': [3],
+      visible: [undefined],
+    })
   })
 
   it('puts on air the cut covering the instant, the later start winning an overlap', () => {

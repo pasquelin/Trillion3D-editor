@@ -8,7 +8,7 @@ import { SEQUENCE_ACTIONS } from '@/features/sequencer/actions'
 import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
 import { emptyLevel, meshActor } from '@/model/factory'
 import type { Actor } from '@/model/level'
-import { emptySequence } from '@/model/sequence'
+import { emptySequence, LIGHT_INTENSITY } from '@/model/sequence'
 import { ensureTrack, setKeys } from '@/model/sequenceEdits'
 import { openLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
@@ -71,7 +71,7 @@ describe('the action a step is named after, across an await', () => {
   })
 
   it('names a file document edit after the action that read first (levelSequence.editKeys)', async () => {
-    const made = ensureTrack(emptySequence('custom', null), crate, 'lightIntensity', () => 'id1')
+    const made = ensureTrack(emptySequence('custom', null), crate, LIGHT_INTENSITY, () => 'id1')
     sequenceDocuments.hold(PATH, setKeys(made.sequence, made.trackId, SECOND, [5]))
     const first = runAction('levelSequence.editKeys', {
       path: PATH,

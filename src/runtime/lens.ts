@@ -56,24 +56,28 @@ export const BARE_LENS: Pick<Lens, 'overscan' | 'aspect' | 'post' | 'postWeight'
   postWeight: 1,
 }
 
+/**
+ * The camera's fields a lens sets, by the engine's names, in the order they are written: its
+ * projection first, switched in place, the views drawn through it following from the next image.
+ */
+export const lensFields = (lens: Lens) => ({
+  projection: lens.projection,
+  fov: lens.fov,
+  near: lens.near,
+  far: lens.far,
+  zoom: lens.zoom,
+  overscan: lens.overscan,
+  ...(lens.projection === 'orthographic' ? { top: lens.halfHeight, bottom: -lens.halfHeight } : {}),
+  // A constrained picture keeps its own shape; free, the view writes the shape it is drawn over.
+  ...(lens.aspect !== null ? { aspect: lens.aspect } : {}),
+  constrainAspectRatio: lens.aspect !== null,
+  postProcessBlendWeight: lens.postWeight,
+})
+
 /** The optics and the post-process written on `camera`; a write of what it holds costs the engine
  *  nothing and draws nothing, so each is written as it stands. */
 export function applyLens(camera: Camera, lens: Lens): void {
-  // Switched in place: the views drawn through it follow from the next image.
-  camera.projection = lens.projection
-  camera.fov = lens.fov
-  camera.near = lens.near
-  camera.far = lens.far
-  camera.zoom = lens.zoom
-  camera.overscan = lens.overscan
-  if (lens.projection === 'orthographic') {
-    camera.top = lens.halfHeight
-    camera.bottom = -lens.halfHeight
-  }
-  // A constrained picture keeps its own shape; free, the view writes the shape it is drawn over.
-  if (lens.aspect !== null) camera.aspect = lens.aspect
-  camera.constrainAspectRatio = lens.aspect !== null
-  camera.postProcessBlendWeight = lens.postWeight
+  Object.assign(camera, lensFields(lens))
   try {
     // Its fields were checked against the engine's schema as they were written
     // (`camera.setPostProcess`); the engine checks them whole again here.

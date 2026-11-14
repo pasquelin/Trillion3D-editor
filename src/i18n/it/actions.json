@@ -323,6 +323,7 @@
       "list": "Elenca le sequenze",
       "get": "Leggi una sequenza",
       "evaluate": "Leggi una sequenza a un istante",
+      "fields": "Elenca le impostazioni animabili di un attore",
       "create": "Nuova sequenza",
       "set": "Sostituisci una sequenza",
       "save": "Salva la sequenza",

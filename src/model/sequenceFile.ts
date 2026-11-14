@@ -2,7 +2,15 @@ import { z } from 'zod'
 import { isPlainRecord } from '@shared/guards'
 import { settledChannel } from '@/runtime/sequenceCurve'
 import { MAX_PLAY_RATE } from './level'
-import { Sequence, SEQUENCE_VERSION } from './sequence'
+import {
+  CAMERA_FOV,
+  LIGHT_COLOR,
+  LIGHT_INTENSITY,
+  MATERIAL_COLOR,
+  Sequence,
+  SEQUENCE_VERSION,
+  type TrackKind,
+} from './sequence'
 
 /** The playback a sequence of version 1 held, which a sequence player holds since (`level.ts`). */
 export type LegacyPlayback = {
@@ -31,14 +39,44 @@ export function legacyPlaybackOf(raw: unknown): LegacyPlayback | null {
 }
 
 /**
- * A file of version 1 brought to this one, raw JSON before the schema reads it, as
- * `levelUpgrade.ts` reads an older scene: its playback settings dropped — the project's opening
- * put them on a sequence player first (`project/sequenceMigration.ts`).
+ * The tracks a file written before any engine setting was keyable named by what they drove: each
+ * the field track of the setting it keyed, its channels and keys as they were (sRGB colours,
+ * degrees).
+ */
+const NAMED_TRACKS: ReadonlyMap<unknown, TrackKind> = new Map([
+  ['lightIntensity', LIGHT_INTENSITY],
+  ['lightColor', LIGHT_COLOR],
+  ['materialColor', MATERIAL_COLOR],
+  ['fov', CAMERA_FOV],
+])
+
+/** A raw track of an older name as the field track it was; any other as it is. */
+function fieldTrackOf(track: unknown): unknown {
+  if (!isPlainRecord(track)) return track
+  const named = NAMED_TRACKS.get(track.property)
+  return named ? { ...track, ...named } : track
+}
+
+/** A raw binding with its tracks of older names made field tracks. */
+const withFieldTracks = (binding: unknown): unknown =>
+  isPlainRecord(binding) && Array.isArray(binding.tracks)
+    ? { ...binding, tracks: binding.tracks.map(fieldTrackOf) }
+    : binding
+
+/**
+ * An older file brought to this version, raw JSON before the schema reads it, as `levelUpgrade.ts`
+ * reads an older scene: a file of version 1 without its playback settings — the project's opening
+ * put them on a sequence player first (`project/sequenceMigration.ts`) —, and the tracks it named
+ * by what they drove made the field tracks they were (`NAMED_TRACKS`), whatever its version.
  */
 export function upgradedSequence(raw: unknown): unknown {
-  if (!isPlainRecord(raw) || raw.version !== 1) return raw
+  if (!isPlainRecord(raw)) return raw
+  const bindings = Array.isArray(raw.bindings)
+    ? { bindings: raw.bindings.map(withFieldTracks) }
+    : {}
+  if (raw.version !== 1) return { ...raw, ...bindings }
   const { loop: _loop, playRate: _rate, pauseAtEnd: _hold, playOnStart: _start, ...film } = raw
-  return { ...film, version: SEQUENCE_VERSION }
+  return { ...film, ...bindings, version: SEQUENCE_VERSION }
 }
 
 /**
@@ -76,8 +114,8 @@ function settledSequence(sequence: Sequence): Sequence {
 
 /**
  * A Level Sequence read from its `.seq.json`, or from what a document of the family is handed —
- * an edit, an agent's `levelSequence.set`: the schema's JSON either way, a file of version 1
- * brought to this one (`upgradedSequence`), refused with the schema's reason.
+ * an edit, an agent's `levelSequence.set`: the schema's JSON either way, an older file brought to
+ * this version (`upgradedSequence`), refused with the schema's reason.
  */
 export function sequenceOf(value: unknown): Sequence {
   const read = Sequence.safeParse(upgradedSequence(value))

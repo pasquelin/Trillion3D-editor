@@ -323,6 +323,7 @@
       "list": "Daftar sekuens",
       "get": "Baca sekuens",
       "evaluate": "Baca sekuens pada suatu waktu",
+      "fields": "Daftar pengaturan aktor yang dapat dianimasikan",
       "create": "Sekuens baru",
       "set": "Ganti sekuens",
       "save": "Simpan sekuens",

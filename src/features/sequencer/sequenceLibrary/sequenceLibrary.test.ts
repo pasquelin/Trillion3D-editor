@@ -6,13 +6,24 @@ import type { Engine } from '@/engine/loadEngine'
 import type { BorrowedViewport } from '@/engine/viewport'
 import { at, emptyLevel, lightActor, meshActor } from '@/model/factory'
 import type { Actor, Level, Vec3 } from '@/model/level'
-import { appliesTo, Sequence, SEQUENCE_TEMPLATES, type SequenceTrack } from '@/model/sequence'
+import {
+  appliesTo,
+  CAMERA_FOV,
+  LIGHT_INTENSITY,
+  Sequence,
+  SEQUENCE_TEMPLATES,
+  trackKey,
+  type SequenceTrack,
+} from '@/model/sequence'
 import { sequenceOf } from '@/model/sequenceFile'
 import { composedTransform } from '@/model/transforms'
 import { composeSequence } from '@/runtime/sequenceCompose'
 import { valueAt } from '@/runtime/sequenceCurve'
 import { createSequencePlayer } from '@/runtime/sequencePlayer'
 import { camera, group } from '@/templates/build'
+import type { EngineSchema } from '@/engine/engineSchema'
+import schemaText from '../../../../public/engine/schema.json?raw'
+import { skippedBecause } from '../keyableFields'
 import { createSequencePreview } from '../sequencePreview'
 import { quatOf, rotated } from '@/model/transforms'
 import { forwardOf, lookAt, lookOf } from './pose'
@@ -71,7 +82,7 @@ const contentOf = (sequence: Sequence, player?: SequencePlayerSettings): string 
     events: sequence.events.map(({ at: time, name }) => [time, name]),
     tracks: sequence.bindings.map(binding =>
       binding.tracks.map(track => [
-        track.property,
+        trackKey(track),
         track.channels.map(channel =>
           channel.keys.map(key => [key.time, key.value, key.interpolation]),
         ),
@@ -153,20 +164,25 @@ describe.each(stages())('every preset, built for $name', ({ level, selection }) 
   })
 
   it('drives only what its actors have, within what the engine takes', () => {
+    // The engine's own table of fields: a field track keys one its actor has, of its type.
+    const schema: EngineSchema = JSON.parse(schemaText)
     for (const { preset, sequence } of built)
       for (const binding of sequence.bindings) {
         const actor = actorOf(sequence, level, binding.actorId)
         if (!actor) throw new Error(`${preset} binds an actor nobody holds`)
         for (const track of binding.tracks) {
-          expect(appliesTo(track.property, actor.kind), `${preset}: ${track.property}`).toBe(true)
+          const key = trackKey(track)
+          expect(appliesTo(track, actor.kind), `${preset}: ${key}`).toBe(true)
+          if (track.property === 'field')
+            expect(skippedBecause(schema, actor, null, track), `${preset}: ${key}`).toBeNull()
           const values = track.channels.flatMap(channel => channel.keys.map(key => key.value))
           for (const value of values) {
-            if (track.property === 'fov') {
+            if (key === trackKey(CAMERA_FOV)) {
               expect(value, preset).toBeGreaterThanOrEqual(10)
               expect(value, preset).toBeLessThanOrEqual(150)
             }
-            if (track.property === 'lightIntensity') expect(value, preset).toBeGreaterThanOrEqual(0)
-            if (track.property === 'lightColor' || track.property === 'materialColor') {
+            if (key === trackKey(LIGHT_INTENSITY)) expect(value, preset).toBeGreaterThanOrEqual(0)
+            if (track.property === 'field' && track.type === 'color') {
               expect(value, preset).toBeGreaterThanOrEqual(0)
               expect(value, preset).toBeLessThanOrEqual(1)
             }

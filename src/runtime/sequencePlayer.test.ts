@@ -152,7 +152,7 @@ const ids = (() => {
 
 function cinematic(box: Actor, camera: Actor): Sequence {
   const base = { ...emptySequence('cinematic', 'level'), end: 2 * SECOND }
-  const made = ensureTrack(base, box, 'transform', ids)
+  const made = ensureTrack(base, box, { property: 'transform' }, ids)
   const keyed = setKeys(
     setKeys(made.sequence, made.trackId, 0, [0, 0, 0], 'linear'),
     made.trackId,

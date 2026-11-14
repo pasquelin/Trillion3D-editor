@@ -19,7 +19,7 @@ function keyedTrack(from: (number | undefined)[], to: (number | undefined)[]) {
   const made = ensureTrack(
     { ...emptySequence('cinematic', 'a'), end: SECOND },
     createActor('mesh', { name: 'Stand-in' }),
-    'transform',
+    { property: 'transform' },
     () => `id${++serial}`,
   )
   const keyed = setKeys(
@@ -160,7 +160,7 @@ describe('a Player binding’s track with no key', () => {
     const made = ensureTrack(
       emptySequence('cinematic', 'a'),
       createActor('mesh', { name: 'Stand-in' }),
-      'transform',
+      { property: 'transform' },
       () => `id${++serial}`,
     )
     const track = made.sequence.bindings[0]?.tracks[0]

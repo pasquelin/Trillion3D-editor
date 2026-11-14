@@ -2505,6 +2505,21 @@
         "targetBehavior": "Hedef ızgara listesinin nasıl okunduğu: “Yalnızca bunlar” adını verdiği ızgaraları yükler, liste boşsa tüm ızgaraları; “Bunlar hariç tümü” diğer tüm ızgaraları yükler. Varsayılan “Yalnızca bunlar”.",
         "targetGrids": "Kaynağın yüklediği veya bıraktığı, oluşturulmuş sahnenin ızgaralarının adları, büyük küçük harf ayrımı olmadan: ana ızgara, hiçbir ayar adını vermediğinde MainPartition’dır; uzamsal ızgara şemasında ise MainGrid’dir. Varsayılan olarak boş: tüm ızgaralar.",
         "shapes": "Kaynağın yüklediği, aktörün çevresindeki alanlar; her biri ona göre yerleştirilmiş bir küre ya da bir sektör (her ızgaranın menzili ya da kendi yarıçapı, ölçek, merkez, eksen, açı). Varsayılan olarak boş: her ızgaranın yükleme mesafesinde tek bir küre."
+      },
+      "camera": {
+        "fov": "Kameranın yukarıdan aşağıya ne kadar geniş gördüğü, derece cinsinden: daha az değer zoom gibi daraltır, daha çok değer genişletir",
+        "near": "Kameranın çizdiği en yakın mesafe, metre cinsinden: bundan yakın olan her şey kesilir",
+        "far": "Ortografik bir kameranın çizdiği en uzak mesafe, metre cinsinden; perspektif kamera sonsuza kadar çizer ve bunu gölgelerinin erişimi olarak okur",
+        "aspect": "Görüntünün genişliğinin yüksekliğine bölümü: oranı sabitlendiği sürece korunan biçim",
+        "zoom": "Büyütme: 2 değerinde her şey iki kat büyük görünür",
+        "left": "Ortografik bir kameranın görüş kutusunun solda, merkezinden itibaren metre cinsinden nerede bittiği",
+        "right": "Ortografik bir kameranın görüş kutusunun sağda, merkezinden itibaren metre cinsinden nerede bittiği",
+        "top": "Ortografik bir kameranın görüş kutusunun üstte, merkezinden itibaren metre cinsinden nerede bittiği",
+        "bottom": "Ortografik bir kameranın görüş kutusunun altta, merkezinden itibaren metre cinsinden nerede bittiği",
+        "overscan": "Kameranın görüş alanından ne kadar daha geniş çizdiği, 0 ile 1 arasında: görüntünün her yarım kenarı bu oranda büyür",
+        "fitAspect": "İşaretliyse ortografik kamera kutusunun yüksekliğini ve merkezini korur, genişliğini görüntünün biçiminden alır: yeniden boyutlandırılan bir ekran çizimi asla uzatmaz",
+        "constrainAspectRatio": "İşaretliyse görüntü, en-boy oranının belirttiği biçimi etrafında siyah bantlarla korur, ekran ne olursa olsun",
+        "postProcessBlendWeight": "Görünümün, dünyanın son işlemesi yerine kameranın kendi son işlemesinden aldığı pay, 0 ile 1 arasında"
       }
     },
     "compiler": {
@@ -5174,6 +5189,21 @@
           "targetBehavior": "Izgara listesi şöyle okunur",
           "targetGrids": "Hedef ızgaralar",
           "shapes": "Şekiller"
+        },
+        "camera": {
+          "fov": "Görüş açısı (°)",
+          "near": "Yakın düzlem (m)",
+          "far": "Uzak düzlem (m)",
+          "aspect": "En-boy oranı",
+          "zoom": "Zoom (×)",
+          "left": "Kutunun sol kenarı",
+          "right": "Kutunun sağ kenarı",
+          "top": "Kutunun üst kenarı",
+          "bottom": "Kutunun alt kenarı",
+          "overscan": "Taşma",
+          "fitAspect": "Görüntüye uyarlanan kutu",
+          "constrainAspectRatio": "En-boy oranını zorunlu kıl",
+          "postProcessBlendWeight": "Son işleme ağırlığı"
         }
       },
       "compiler": {

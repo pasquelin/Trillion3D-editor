@@ -323,6 +323,7 @@
       "list": "Sekansları listele",
       "get": "Bir sekansı oku",
       "evaluate": "Bir sekansı bir anda oku",
+      "fields": "Bir aktörün anahtarlanabilir ayarlarını listele",
       "create": "Yeni sekans",
       "set": "Bir sekansı yerine koy",
       "save": "Sekansı kaydet",

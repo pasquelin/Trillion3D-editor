@@ -61,23 +61,16 @@
     "property": {
       "transform": "Biến đổi",
       "visible": "Tầm nhìn",
-      "lightIntensity": "Cường độ",
-      "lightColor": "Màu ánh sáng",
-      "materialColor": "Màu vật liệu",
-      "fov": "Trường nhìn",
       "active": "Hoạt động",
       "animation": "Hoạt ảnh"
     },
     "propertyHint": {
       "transform": "Vị trí đứng của actor, cách nó được xoay và kích thước của nó, theo từng trục",
       "visible": "Hiện hoặc ẩn actor, từ một key đến key kế tiếp, không chuyển dần",
-      "lightIntensity": "Độ mạnh của ánh sáng",
-      "lightColor": "Sắc thái của ánh sáng: đỏ, xanh lục và xanh lam",
-      "materialColor": "Màu cơ bản của vật liệu của vật thể",
-      "fov": "Camera nhìn rộng đến đâu, tính bằng độ: thu hẹp lại là zoom",
       "active": "Bật hoặc tắt hiệu ứng hạt, từ một key đến key kế tiếp: ở 0 nó ngừng sinh hạt, còn các hạt hiện có sống nốt đến hết thời gian sống",
       "animation": "Các clip mà nhân vật phát, dưới dạng khối trên dải, chồng lên hoạt ảnh riêng của nó: chúng hòa trộn vào nhau và vào hoạt ảnh của nó"
     },
+    "fieldHint": "Cài đặt động cơ {{name}} của actor, được tạo key theo dòng thời gian của chuỗi",
     "unbind": "Gỡ {{name}} khỏi chuỗi",
     "unbindHint": "Gỡ dòng của actor cùng các track và key của nó. Actor vẫn ở trong cảnh",
     "keyTrackHint": "Đặt key cho track này theo giá trị mà actor đang hiển thị",
@@ -171,11 +164,9 @@
       "scaleY": "Tỉ lệ Y",
       "scaleZ": "Tỉ lệ Z",
       "visible": "Hiển thị",
-      "intensity": "Cường độ",
       "r": "Đỏ",
       "g": "Xanh lục",
       "b": "Xanh lam",
-      "fov": "Trường nhìn (°)",
       "active": "Hoạt động"
     },
     "channelHint": {
@@ -189,11 +180,9 @@
       "scaleY": "Kích thước của actor trên trục Y tại thời điểm này: 1 là kích thước riêng của mô hình, 2 là gấp đôi",
       "scaleZ": "Kích thước của actor trên trục Z tại thời điểm này: 1 là kích thước riêng của mô hình, 2 là gấp đôi",
       "visible": "Khi chọn, actor hiện ra từ key này; khi bỏ chọn, nó biến mất cho đến key kế tiếp.",
-      "intensity": "Độ mạnh của ánh sáng tại thời điểm này, theo đơn vị của đèn này: càng cao, vật nó chiếu vào càng sáng.",
       "r": "Phần màu đỏ trong màu tại thời điểm này, từ 0 đến 1",
       "g": "Phần màu xanh lục trong màu tại thời điểm này, từ 0 đến 1",
       "b": "Phần màu xanh lam trong màu tại thời điểm này, từ 0 đến 1",
-      "fov": "Góc nhìn của camera tại thời điểm này: ít độ hơn thì thu hẹp như zoom, nhiều độ hơn thì mở rộng.",
       "active": "Khi chọn, hiệu ứng tạo hạt từ key này; khi bỏ chọn, nó ngừng tạo hạt và các hạt đang bay sẽ kết thúc vòng đời của chúng."
     },
     "arrive": "Độ dốc khi đến (/s)",
