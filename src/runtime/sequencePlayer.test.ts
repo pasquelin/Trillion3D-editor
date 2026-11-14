@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type {
+  Camera,
   Object3D,
   Sequence as EngineSequence,
   SequenceSpec,
@@ -563,6 +564,66 @@ describe('a sequence played in the game, on the engine’s own player', () => {
     expect(run.recorder.specs[0]?.tracks).toContainEqual(
       expect.objectContaining({ kind: 'cameraCut', view }),
     )
+  })
+
+  // Seen in review: a track failing as the sequence made again let its old one go kept the camera
+  // its cut gave back from the view for good, the cut asked on.
+  it('gives its cut’s camera back when letting go of the sequence made again fails', async () => {
+    const hero = createActor('model', { name: 'Hero' })
+    const walk = ensureAnimTrack(
+      { ...emptySequence('cinematic', 'level'), end: 2 * SECOND },
+      hero,
+      ids,
+    )
+    const sequence = addCut(
+      putSection(walk.sequence, walk.trackId, walk.laneId, {
+        id: 's',
+        clip: 'Walk',
+        start: 0,
+        duration: SECOND,
+        offset: 0,
+        playRate: 1,
+        loop: true,
+        fadeIn: 0,
+        fadeOut: 0,
+      }),
+      { id: 'cut', cameraId: camera.id, start: 0 },
+    )
+    const run = host([hero, camera])
+    const own = fakeObject()
+    const view = { camera: own }
+    let loaded: () => void = () => undefined
+    const player = createSequencePlayer('Intro', sequence, {
+      ...run.host,
+      // `as`: the view the session hands, its cameras the fakes' objects.
+      view: view as unknown as SequenceView,
+      model: () => ({
+        tracks: () => null,
+        onBound: told => {
+          loaded = told
+          return () => undefined
+        },
+      }),
+    })
+    player.handle.play()
+    await settle()
+    const [lent] =
+      run.recorder.specs[0]?.tracks.flatMap(track =>
+        track.kind === 'cameraCut' ? [track.view] : [],
+      ) ?? []
+    // The engine's cut track, its shot on air, then given back by a dispose that fails after it.
+    // `as`: the fakes' objects stand for the engine's cameras.
+    const shot = run.recorder.cameras[0] as unknown as Camera
+    if (lent) lent.camera = shot
+    expect(view.camera).toBe(shot)
+    run.recorder.sequence.dispose = () => {
+      // `as`: the fakes' objects stand for the engine's cameras.
+      if (lent) lent.camera = own as unknown as Camera
+      throw new Error('a track')
+    }
+    loaded()
+    await settle()
+    expect(view.camera).toBe(own)
   })
 
   it('skips a paused play to its end and ends it there: its tracks done, its camera gone', async () => {

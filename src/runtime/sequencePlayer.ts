@@ -1,5 +1,5 @@
 import type { SequenceHandle } from '@game'
-import type { Sequence as EngineSequence, SequenceView, World } from 'trillion3d'
+import type { Camera, Sequence as EngineSequence, SequenceView, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { Actor } from '@/model/level'
 import type { EventThen, Sequence } from '@/model/sequence'
@@ -156,6 +156,39 @@ export function createSequencePlayer(
   let queued = 0
   /** The calls in the order they came: each waits for the engine's sequence to exist. */
   let calls: Promise<void> = Promise.resolve()
+  /** What the engine's sequence lends its cuts to (`host.view`, else the world). */
+  const outer = host.view ?? world
+  /**
+   * Whether the sequence let go by a remake is giving its cut back, and the camera it gave back:
+   * kept from the view until the one made again has put its own cut on air or not, or until the
+   * player is let go.
+   */
+  let parking = false
+  let parked: Camera | null = null
+  /**
+   * The view the cuts are lent to. Made again, the sequence hands its cut on air to the one made
+   * again — which reads the camera given back as the view's, and gives it back in its turn —
+   * rather than put the game's camera on air while it is made, the character re-pointed at it.
+   */
+  const view: SequenceView = {
+    get camera() {
+      return parked ?? outer.camera
+    },
+    set camera(next: Camera) {
+      if (parking) {
+        parked = next
+        return
+      }
+      parked = null
+      outer.camera = next
+    },
+  }
+  /** The camera the sequence let go by a remake gave back, handed to the view now. */
+  const handBack = () => {
+    const back = parked
+    parked = null
+    if (back) outer.camera = back
+  }
 
   const spawnAll = () => {
     for (const actor of composed.spawns) {
@@ -165,18 +198,21 @@ export function createSequencePlayer(
     }
   }
 
-  /** Lets the engine's sequence go with its cameras; its sounds, kept by key, are taken over by
-   *  the one made again, and the spawns stay. */
+  /**
+   * Lets the engine's sequence go. Its cameras and its sounds, kept by key, are taken over by the
+   * one made again, and the spawns stay: a cut camera still asked meanwhile — on air again as a
+   * later play gives back — stands where its actor does.
+   */
   const release = () => {
     made?.dispose()
     made = null
-    cameras.dispose()
   }
 
   /** The sequence let go with all it brought: the engine's, its cameras, sounds and spawns. */
   const teardown = () => {
     waiting.release()
     release()
+    cameras.dispose()
     voices?.stopAll()
     for (const built of spawned.values()) built.remove()
     spawned.clear()
@@ -189,7 +225,7 @@ export function createSequencePlayer(
     const spec = await specOf(playable, {
       bound,
       camera: cameras.camera,
-      view: host.view ?? world,
+      view,
       completion: 'keep',
       model: waiting.model,
       voice: sound =>
@@ -315,16 +351,27 @@ export function createSequencePlayer(
       const { time, playing } = made
       // `held` includes playing: a play holds the frame it writes.
       const writes = held
-      release()
-      made = await make()
-      // One stopped or ended is rebuilt silent: seeking it would write the scene, and take the
-      // camera, with nobody to give them back.
-      if (!made || !writes) return
-      // Only a playing sequence told the events on its head: a seek tells none.
-      silentAt = playing ? time : null
-      made.seek(time)
-      if (playing) made.play()
-      cameras.follow(world.camera)
+      try {
+        parking = true
+        try {
+          release()
+        } finally {
+          parking = false
+        }
+        made = await make()
+        // One stopped or ended is rebuilt silent: seeking it would write the scene, and take the
+        // camera, with nobody to give them back.
+        if (!made || !writes) return
+        // Only a playing sequence told the events on its head: a seek tells none.
+        silentAt = playing ? time : null
+        made.seek(time)
+        if (playing) made.play()
+        cameras.follow(world.camera)
+      } finally {
+        // The one made again put no cut on air where it stands, or letting the old one go failed:
+        // the camera goes back now.
+        handBack()
+      }
     })
   }
 
@@ -409,7 +456,12 @@ export function createSequencePlayer(
     rewrite() {
       // The head has moved off the one a remake sought to: its first sweep is over.
       if (silentAt !== null && made && made.time !== silentAt) silentAt = null
-      if (!composed.writes || !made?.playing) return
+      if (!composed.writes || !made?.playing) {
+        // Its cut, held where it stopped, may be on air again — a later play's given back —, the
+        // character's pose written into it: it stands where its actor does.
+        cameras.follow(world.camera)
+        return
+      }
       rewriting = true
       try {
         made.update(0)
@@ -457,6 +509,9 @@ export function createSequencePlayer(
       try {
         endCourse()
       } finally {
+        // A remake still making its sequence gives the camera back now, not once it is made: the
+        // view may be another's by then.
+        handBack()
         teardown()
         finished.clear()
         course.clear()
