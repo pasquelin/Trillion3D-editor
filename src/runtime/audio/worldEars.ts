@@ -123,14 +123,14 @@ export function earsFor(world: World, options: EarsOptions = {}) {
 
 /**
  * What the world's listener asks of its sounds, read each frame: their pace (its `timeScale`
- * times the clock's dilation, none while it is paused), their level and its occlusion traces a
- * frame. One object, rewritten at each read. The game's own pause is not read here: it suspends
- * the page's audio context.
+ * times the clock's dilation, none while it or the world's clock is paused — a game's scene
+ * loading, or its pause, which also suspends the page's audio context), their level and its
+ * occlusion traces a frame. One object, rewritten at each read.
  */
 export function hearingFor({ listener, clock }: Pick<World, 'listener' | 'clock'>) {
   const heard: Hearing = { pace: 1, volume: 1, traces: 0 }
   return (): Hearing => {
-    heard.pace = listener.paused ? 0 : listener.timeScale * clock.timeDilation
+    heard.pace = listener.paused || clock.paused ? 0 : listener.timeScale * clock.timeDilation
     heard.volume = listener.volume
     heard.traces = listener.occlusionTraces
     return heard
