@@ -156,6 +156,11 @@ type SpecHost = {
   voice(sound: SequenceAudio): SequenceSoundVoice | null
   /** How it plays, which a sequence player says; absent, once at the clock's pace (`ONCE`). */
   playback?: SequencePlayback
+  /**
+   * Gives `object` a material of its own, whose `field` a material track writes: the file it wears
+   * is shared by every mesh wearing it (`ownedMaterials`). Absent, the track writes what it wears.
+   */
+  ownMaterial?(object: Object3D, field: string): void
 }
 
 /** How one play of a sequence goes: what the sequence player playing it says (`level.ts`). */
@@ -812,6 +817,9 @@ export async function specOf(composed: ComposedSequence, host: SpecHost): Promis
       )
       const camera = lens ? host.camera(binding.actorId) : null
       for (const track of binding.tracks) {
+        // Its own first, which its holders then find at its slot (`fieldHolders`).
+        if (track.property === 'field' && track.target === 'material' && hasKeys(track))
+          host.ownMaterial?.(bound.object, track.field)
         const completion = completionOf(host, track.completion, 'keep')
         laid.push(tracksOf(track, bound, window, camera, completion))
       }

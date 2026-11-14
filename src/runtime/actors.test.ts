@@ -42,6 +42,7 @@ function hero() {
     intents,
     animation: () => clip,
     ragdoll: () => ragdoll,
+    ownMaterial: () => {},
   }
   return { core, self: createActorHandle(core, world, {}), clip, act, intents }
 }

@@ -290,6 +290,23 @@ l'éditeur compris ; l'historique est dans git.
 - **À ajouter au moteur** : un interrupteur statique.
 - **Statut** : en partie fait (instances de matière).
 
+## Un matériau partagé écrit pour un seul maillage
+
+- **Constat** : un fichier de matériau construit un seul matériau pour tous les maillages de la
+  scène qui le portent. `material.instance` refuse toute écriture de champ (seuls les paramètres
+  de son graphe, par `instance.graph.set`), et son `color` est la `Color` de son parent : un
+  `setRGB` dessus repeint tous les porteurs. Le moteur n'a pas non plus de surcharge de paramètre
+  par objet. Une piste de matériau d'une séquence, ou le `setColor` d'un script, ne peut donc pas
+  écrire le matériau d'un seul maillage.
+- **En attendant** : le maillage écrit porte sa propre copie du matériau (`material.clone()`, soit
+  `copyMaterial`), qui garde le programme et les textures, sans rien compiler, le temps de la
+  lecture, de l'aperçu ou de la partie (`ownMaterialFile`, `src/runtime/materialFiles.ts` ;
+  `src/runtime/ownedMaterials.ts`). La copie est refaite à chaque construction du fichier, ce qui
+  a été écrit reporté, et rendue à la fin, le matériau partagé remis.
+- **À ajouter au moteur** : une instance qui accepte des surcharges de champs, couleurs comprises
+  (copiées, jamais partagées avec le parent), ou une surcharge de paramètre par objet.
+- **Statut** : ouvert.
+
 ## Glissement et rotation des textures : ils restent dans les UV
 
 - **Constat** : `Texture.transform` (répétition, décalage, rotation) est celle d'une texture, pas

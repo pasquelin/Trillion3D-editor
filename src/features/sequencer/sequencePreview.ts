@@ -5,6 +5,7 @@ import type { Actor, Level } from '@/model/level'
 import { pageMixer } from '@/runtime/audio/pageMixer'
 import { pageContext, soundLoader } from '@/runtime/audio/pageContext'
 import { createBlendCamera, shotBlends, type EasedShot } from '@/runtime/cutBlend'
+import { ownedMaterials } from '@/runtime/ownedMaterials'
 import type { ComposedSequence } from '@/runtime/sequenceCompose'
 import { createCutCameras } from '@/runtime/sequenceCameras'
 import {
@@ -263,6 +264,11 @@ export function createSequencePreview(viewport: Viewport) {
         },
       )
       offs.push(waiting.release)
+      // A mesh its material tracks write wears its own copy of its file while it is previewed:
+      // the scene's other wearers keep the shared one. The next build takes it over, the copy
+      // never made twice.
+      const owned = ownedMaterials()
+      offs.push(owned.release)
       const spec = await specOf(frame.composed, {
         bound,
         camera: id => {
@@ -276,6 +282,7 @@ export function createSequencePreview(viewport: Viewport) {
         model: waiting.model,
         voice: sound =>
           voices.voice(sound.path, sound.group ?? null, sound.loop === true, soundKey(sound)),
+        ownMaterial: owned.own,
       })
       // Held on its last frame at the end: the view shows the pose the head stopped on.
       const sequence = await engine.animation.sequence(world.scene, { ...spec, pauseAtEnd: true })

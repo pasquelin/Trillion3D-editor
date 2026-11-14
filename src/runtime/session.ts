@@ -37,6 +37,7 @@ import type { GameInput } from './input'
 import { createLevelSync } from './levelSync'
 import { destroyForGood } from './objectGone'
 import { unwearMaterialFile } from './materialFiles'
+import { ownedMaterials } from './ownedMaterials'
 import { groundSurfaceAt, loadGroundFiles } from './groundLayers'
 import { terrainFilesOf } from './terrainFiles'
 import { infosOf } from '@/model/landscape'
@@ -290,6 +291,10 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       id => cores.get(id)?.name ?? id,
     )
     let scripts: ScriptsOfActors | null = null
+    /** The materials of their own a script's colour gave meshes wearing a shared material file,
+     *  given back with the run — before its nodes go, the shared build worn again. */
+    const owned = ownedMaterials()
+    made('owned materials', () => owned.release())
 
     const actorWorld: ActorWorld = {
       engine,
@@ -300,6 +305,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       intents,
       animation: id => animators.control(id),
       ragdoll: id => ragdolls.control(id),
+      ownMaterial: owned.own,
     }
     /** How many actors of the run bear each name: a level actor's for the whole run, as a script
      *  may hold its handle once destroyed, a spawn's while it stands. */
