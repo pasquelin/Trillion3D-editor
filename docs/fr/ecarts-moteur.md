@@ -825,6 +825,30 @@ l'éditeur compris ; l'historique est dans git.
 - **À ajouter au moteur** : une courbe publique par points (tangentes et roulis facultatifs, comme
   `SplinePoint`) qui donne, à une part de sa longueur, un point et un repère (direction, haut),
   écrits dans des objets fournis, sans rien allouer par image.
+
+## Une profondeur de champ par caméra
+
+- **Constat** : le moteur dessine une seule profondeur de champ par monde (`effect.depthOfField`,
+  dans `world.effects`), que toutes ses vues prennent, et ni la caméra ni son post-process
+  (`Camera.postProcessSettings`, `CAMERA_POST_PROCESS_SCHEMA`) ne portent de mise au point,
+  d'ouverture ou de capteur, que la caméra de cinéma de l'éditeur de référence écrit dans les
+  réglages de post-process de sa vue. La focale non plus : la passe la déduit de l'angle de vue
+  vertical et de son capteur, dont elle tire la hauteur de la forme de l'image.
+- **En attendant** : une caméra qui fait le point (`focusMethod`) prête sa mise au point à la caméra
+  du moteur qui la montre — plan d'une séquence, fondu entre deux plans (celle du plan le plus
+  proche), caméra du jeu à qui elle prête son objectif (`lendFocus`, `cameraFocus.ts`) —, et à
+  chaque image la caméra à l'antenne pose sa distance, son ouverture, ses lamelles et son capteur
+  sur la passe du monde, par-dessus celle du niveau, dont `post.ts` reste le seul propriétaire : la
+  caméra partie, ce qu'elle avait écrit revient, et la passe faite pour elle s'en va. La largeur de
+  capteur donnée à la passe est la hauteur du capteur fois la forme de l'image dessinée, pour que
+  la passe retrouve la focale de l'objectif. Dans l'éditeur, seule la vue d'une séquence verrouillée
+  sur ses plans la pose (`focusThrough`), tant que son onglet est montré et le post-traitement
+  actif ; la vue de la scène, si elle était montrée en même temps, prendrait la même. Les volets de
+  la vue à quatre et le pilotage d'une caméra gardent la profondeur de champ du niveau.
+- **À ajouter au moteur** : la profondeur de champ parmi les réglages de post-process d'une caméra
+  (distance, ouverture et ouverture la plus grande, lamelles, capteur, compression anamorphique),
+  mêlée par son poids comme les autres et prise par chaque vue qui la regarde ; et, sur la caméra,
+  une focale et un capteur dont l'angle de vue découle.
 - **Statut** : ouvert.
 
 ## La mesure du GPU d'un monde déjà ouvert

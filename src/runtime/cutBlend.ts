@@ -1,6 +1,7 @@
 import type { Camera, Optic, Quaternion, Vector3 } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { CutBlend } from '@/model/sequence'
+import { focusLentTo, lendFocus } from './cameraFocus'
 
 /**
  * The camera blends of a sequence's cuts, which the engine's camera cut track cannot make: it puts
@@ -113,7 +114,7 @@ const MIXED: readonly Exclude<Optic, 'aspect'>[] = [
 /**
  * The camera a view shows while a blend runs, made at the first blend and posed again at each
  * frame — nothing made per frame. What cannot be mixed — its projection, its picture's shape, its
- * post-process, what it hides — is the nearer camera's.
+ * post-process, its focus, what it hides — is the nearer camera's.
  */
 export function createBlendCamera(engine: Engine) {
   let made: { camera: Camera; at: Vector3; turn: Quaternion } | null = null
@@ -164,6 +165,7 @@ function dress(camera: Camera, like: Camera) {
   if (like.constrainAspectRatio) camera.aspect = like.aspect
   camera.postProcessSettings = like.postProcessSettings
   camera.postProcessBlendWeight = like.postProcessBlendWeight
+  lendFocus(camera, focusLentTo(like))
   camera.hidden = like.hidden
   camera.showOnly = like.showOnly
   camera.owner = like.owner

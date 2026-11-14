@@ -159,7 +159,18 @@
       "alphaCutoff": "Limite de recorte",
       "overscan": "Sobrevarredura",
       "constrainAspectRatio": "Manter as proporções",
-      "aspectRatio": "Proporções (L/A)"
+      "aspectRatio": "Proporções (L/A)",
+      "focalLength": "Distância focal (mm)",
+      "sensorPreset": "Sensor",
+      "sensorWidth": "Largura do sensor (mm)",
+      "sensorHeight": "Altura do sensor (mm)",
+      "aperture": "Abertura (f/)",
+      "bladeCount": "Lâminas",
+      "focusMethod": "Método",
+      "focusDistance": "Distância (m)",
+      "focusSmoothing": "Transição (velocidade)",
+      "focusActor": "Ator seguido",
+      "focusOffset": "Ponto nítido (m)"
     },
     "fieldHints": {
       "name": "O nome do ator no Outliner; um script o encontra com game.find",
@@ -273,7 +284,18 @@
       "alphaCutoff": "O alfa abaixo do qual um pixel desaparece, de 0 a 1.",
       "overscan": "Quanto a vista desenha além do seu campo, de 0 a 1: ela mostra mais em torno do mesmo centro, no mesmo tamanho. Útil para reenquadrar ou estabilizar uma tomada depois.",
       "constrainAspectRatio": "Mantém a imagem desta câmera na sua própria proporção, com faixas pretas em volta, qualquer que seja a tela: um plano de cinema continua em 2,39:1 num monitor 16:10.",
-      "aspectRatio": "A largura sobre a altura que a imagem mantém quando as proporções são mantidas: 1,78 para 16:9, 2,39 para cinemascope, 1 para um quadrado."
+      "aspectRatio": "A largura sobre a altura que a imagem mantém quando as proporções são mantidas: 1,78 para 16:9, 2,39 para cinemascope, 1 para um quadrado.",
+      "focalLength": "A distância focal da objetiva, em milímetros: curta, abrange um campo amplo; longa, aproxima como uma teleobjetiva. Quando informada, dá o ângulo de visão junto com a altura do sensor; vazia, o ângulo de visão é ajustado manualmente.",
+      "sensorPreset": "O formato de filme ou de sensor da câmera, entre os mais comuns: ele define as duas dimensões. Com a mesma distância focal, um sensor maior mostra um campo mais amplo. “Personalizado” mantém os tamanhos digitados.",
+      "sensorWidth": "A largura do sensor, em milímetros: com uma distância focal, a imagem mantida em suas proporções assume a forma do sensor, e a profundidade de campo também a lê.",
+      "sensorHeight": "A altura do sensor, em milímetros: junto com a distância focal, dá o ângulo de visão vertical da câmera.",
+      "aperture": "O número f da objetiva durante o foco: baixo (f/1,4), só o plano focado fica nítido e o resto se desfaz; alto (f/16), quase tudo permanece nítido.",
+      "bladeCount": "O número de lâminas do diafragma: elas dão forma às manchas de luz desfocadas, um polígono com poucas lâminas, quase um disco com muitas.",
+      "focusMethod": "Como a câmera focaliza enquanto é a vista do jogo ou de uma sequência: nenhum mantém a profundidade de campo da cena; manual foca a uma distância; o acompanhamento mantém um ator nítido aonde quer que ele vá.",
+      "focusDistance": "A quantos metros à frente da objetiva fica o plano que permanece nítido.",
+      "focusSmoothing": "A velocidade com que o foco desliza para uma nova distância: com 2, percorre metade do caminho em um quarto de segundo. Com 0, muda de uma vez.",
+      "focusActor": "O ator da cena que a câmera mantém nítido, medido ao longo do seu olhar a cada quadro; se ele desaparecer, a última distância permanece.",
+      "focusOffset": "O ponto do ator seguido que permanece nítido, em metros a partir da sua origem e no seu próprio sistema de coordenadas: [0, 1,6, 0] mira a cabeça de um personagem em pé."
     },
     "physicsTypes": {
       "none": "Nenhuma",

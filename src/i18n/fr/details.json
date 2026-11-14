@@ -273,6 +273,24 @@
       "repeat": "Répéter au mètre",
       "world": "Aligner sur le monde"
     },
+    "cameraLens": "Objectif",
+    "cameraFocus": "Mise au point",
+    "focusActorNone": "Aucun",
+    "focusMethods": {
+      "none": "Aucune",
+      "manual": "Manuelle",
+      "tracking": "Suivi d’un acteur"
+    },
+    "sensorPresets": {
+      "digitalFilm": "Cinéma numérique 16:9",
+      "dslr": "Reflex 16:9",
+      "fullFrame": "Plein format 24×36",
+      "super35": "Super 35 mm",
+      "apsc": "APS-C",
+      "microFourThirds": "Micro 4/3",
+      "imax": "IMAX 70 mm",
+      "custom": "Personnalisé"
+    },
     "cameraProjections": {
       "perspective": "Perspective",
       "orthographic": "Orthographique"
@@ -417,7 +435,13 @@
         "pictureCoversColor": "L’image du fond la recouvre : choisissez d’abord « Couleur » dans « Fond ».",
         "wired": "Une connexion fournit déjà cette valeur : débranchez-la pour la régler ici.",
         "wirePosition": "Branchez d’abord quelque chose sur l’entrée Position de ce nœud.",
-        "constrainFirst": "Sans effet tant que l’image prend la forme de l’écran : cochez d’abord « Garder les proportions »."
+        "constrainFirst": "Sans effet tant que l’image prend la forme de l’écran : cochez d’abord « Garder les proportions ».",
+        "lensFov": "Suit la focale et la hauteur du capteur, dans « Objectif » : videz la focale pour régler l’angle à la main.",
+        "lensShape": "Avec une focale, l’image garde la forme du capteur : changez sa taille dans « Objectif », ou videz la focale.",
+        "sensorUnused": "Sans effet tant que la caméra n’a ni focale ni mise au point : donnez d’abord une « Focale », ou choisissez une « Méthode » de mise au point.",
+        "focusFirst": "Sans effet sans mise au point : choisissez d’abord une « Méthode » dans « Mise au point ».",
+        "focusManual": "Mettez d’abord « Méthode » sur « Manuelle ».",
+        "focusTracking": "Mettez d’abord « Méthode » sur « Suivi d’un acteur »."
       }
     },
     "multiple_many": "{{count, number}} acteurs sélectionnés : une valeur saisie s’applique à tous",

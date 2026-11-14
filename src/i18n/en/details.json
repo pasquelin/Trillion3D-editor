@@ -273,6 +273,24 @@
       "repeat": "Repeat by the metre",
       "world": "Align on the world"
     },
+    "cameraLens": "Lens",
+    "cameraFocus": "Focus",
+    "focusActorNone": "None",
+    "focusMethods": {
+      "none": "None",
+      "manual": "Manual",
+      "tracking": "Tracking"
+    },
+    "sensorPresets": {
+      "digitalFilm": "16:9 Digital Film",
+      "dslr": "16:9 DSLR",
+      "fullFrame": "Full Frame DSLR",
+      "super35": "Super 35mm",
+      "apsc": "APS-C",
+      "microFourThirds": "Micro Four Thirds",
+      "imax": "IMAX 70mm",
+      "custom": "Custom"
+    },
     "cameraProjections": {
       "perspective": "Perspective",
       "orthographic": "Orthographic"
@@ -417,7 +435,13 @@
         "pictureCoversColor": "The backdrop picture covers it: choose “Colour” in “Background” first.",
         "wired": "A wire already gives this value: unplug it to set it here.",
         "wirePosition": "Wire something to this node’s Position input first.",
-        "constrainFirst": "No effect while the picture takes the screen’s shape: tick « Constrain aspect ratio » first."
+        "constrainFirst": "No effect while the picture takes the screen’s shape: tick « Constrain aspect ratio » first.",
+        "lensFov": "Follows the focal length and the sensor’s height, under « Lens »: empty the focal length to set the angle by hand.",
+        "lensShape": "With a focal length, the picture keeps the sensor’s shape: change its size under « Lens », or empty the focal length.",
+        "sensorUnused": "No effect while the camera has neither a focal length nor a focus: give a « Focal length » first, or pick a « Focus method ».",
+        "focusFirst": "No effect without a focus: pick a « Focus method » under « Focus » first.",
+        "focusManual": "Set « Focus method » to « Manual » first.",
+        "focusTracking": "Set « Focus method » to « Tracking » first."
       }
     },
     "multiple_many": "{{count, number}} actors selected: a value you enter applies to all of them",

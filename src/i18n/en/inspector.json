@@ -159,7 +159,18 @@
       "alphaCutoff": "Cutout threshold",
       "overscan": "Overscan",
       "constrainAspectRatio": "Constrain aspect ratio",
-      "aspectRatio": "Aspect ratio (W/H)"
+      "aspectRatio": "Aspect ratio (W/H)",
+      "focalLength": "Focal length (mm)",
+      "sensorPreset": "Filmback",
+      "sensorWidth": "Sensor width (mm)",
+      "sensorHeight": "Sensor height (mm)",
+      "aperture": "Aperture (f-stop)",
+      "bladeCount": "Diaphragm blades",
+      "focusMethod": "Focus method",
+      "focusDistance": "Focus distance (m)",
+      "focusSmoothing": "Focus smoothing",
+      "focusActor": "Actor to track",
+      "focusOffset": "Point in focus (m)"
     },
     "fieldHints": {
       "name": "The actor’s name in the Outliner; a script finds it with game.find",
@@ -273,7 +284,18 @@
       "alphaCutoff": "The alpha under which a pixel disappears, from 0 to 1.",
       "overscan": "How much the view draws beyond its field, from 0 to 1: it shows more around the same centre at the same size. Useful to reframe or stabilise a shot afterwards.",
       "constrainAspectRatio": "Keeps this camera’s picture at its own shape, black bars around it, whatever the screen: a cinema shot stays 2.39:1 on a 16:10 monitor.",
-      "aspectRatio": "The width over the height the picture keeps once its aspect ratio is constrained: 1.78 for 16:9, 2.39 for cinemascope, 1 for a square."
+      "aspectRatio": "The width over the height the picture keeps once its aspect ratio is constrained: 1.78 for 16:9, 2.39 for cinemascope, 1 for a square.",
+      "focalLength": "The lens’s focal length in millimetres: short, it takes in a wide view; long, it brings things closer like a telephoto. Set, it gives the field of view with the sensor’s height; empty, the field of view is set by hand.",
+      "sensorPreset": "The camera’s film or sensor format, among the common ones: it sets both sizes. At the same focal length, a larger sensor shows wider. « Custom » keeps the sizes typed.",
+      "sensorWidth": "The sensor’s width in millimetres: with a focal length, a picture kept to its proportions takes the sensor’s shape, and the depth of field reads it too.",
+      "sensorHeight": "The sensor’s height in millimetres: with the focal length, it gives the camera’s vertical field of view.",
+      "aperture": "The lens’s f-number while it focuses: low (f/1.4), only the plane in focus is sharp and the rest melts away; high (f/16), almost everything stays sharp.",
+      "bladeCount": "How many blades the diaphragm has: they shape the blurred spots of light, a polygon with few blades, nearly a disc with many.",
+      "focusMethod": "How the camera focuses while it is the view of the game or of a sequence: none leaves the level’s depth of field; manual focuses at one distance; tracking keeps an actor sharp wherever it goes.",
+      "focusDistance": "How many metres in front of the lens the plane that stays sharp lies.",
+      "focusSmoothing": "How fast the focus glides to a new distance: at 2, it goes half the way in a quarter second. At 0, it changes at once.",
+      "focusActor": "The actor of the scene the camera keeps sharp, measured along its view at each frame; if it goes away, the last distance stays.",
+      "focusOffset": "The point of the tracked actor that stays sharp, in metres from its origin and in its own frame: [0, 1.6, 0] aims at a standing figure’s head."
     },
     "physicsTypes": {
       "none": "None",

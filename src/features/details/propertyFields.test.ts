@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { createActor, lightActor } from '@/model/factory'
-import type { ConstraintActor, LightActor, LightType, MaterialDesc } from '@/model/level'
+import type { ActorOf, ConstraintActor, LightActor, LightType, MaterialDesc } from '@/model/level'
 import {
+  cameraFields,
+  cameraFocusFields,
+  cameraLensFields,
+  cameraLensPatch,
   constraintFields,
   lightFields,
   materialFields,
@@ -177,5 +181,79 @@ describe('materialWaitsOn, the map slots', () => {
 
   it('never holds the colour, normal or occlusion maps', () => {
     for (const slot of ['map', 'normalMap', 'aoMap']) expect(slotWaits({}, slot)).toBeUndefined()
+  })
+})
+
+describe('a cine camera’s rows', () => {
+  const camera = (patch: Partial<ActorOf<'camera'>> = {}): ActorOf<'camera'> => {
+    const made = createActor('camera')
+    if (made.kind !== 'camera') throw new Error('a camera actor')
+    return { ...made, ...patch }
+  }
+  const row = (fields: readonly { name: string }[], name: string) =>
+    fields.find(field => field.name === name)
+
+  it('show the field a focal length gives, greyed, and the shape its sensor keeps', () => {
+    const lens = camera({ focalLength: 50, sensorWidth: 36, sensorHeight: 24 })
+    const constrained = { ...lens, constrainAspectRatio: true }
+
+    expect(row(cameraFields(lens), 'fov')).toMatchObject({
+      value: 26.99,
+      blocked: 'details.needs.say.lensFov',
+    })
+    expect(row(cameraFields(constrained), 'aspectRatio')).toMatchObject({
+      value: 1.5,
+      blocked: 'details.needs.say.lensShape',
+    })
+    // No focal length: the field is set by hand, as before.
+    expect(row(cameraFields(camera({ fov: 70 })), 'fov')).toMatchObject({ value: 70 })
+    expect(row(cameraFields(camera({ fov: 70 })), 'fov')).not.toHaveProperty('blocked')
+  })
+
+  it('leave the focal length empty until one is given, its reset taking it off', () => {
+    expect(row(cameraLensFields(camera()), 'focalLength')).toMatchObject({
+      optional: true,
+      unset: true,
+    })
+    expect(row(cameraLensFields(camera({ focalLength: 85 })), 'focalLength')).toMatchObject({
+      value: 85,
+    })
+  })
+
+  it('name the sensor by its preset, a size of its own as custom', () => {
+    expect(row(cameraLensFields(camera()), 'sensorPreset')).toMatchObject({ value: 'digitalFilm' })
+    expect(
+      row(cameraLensFields(camera({ sensorWidth: 30, sensorHeight: 20 })), 'sensorPreset'),
+    ).toMatchObject({ value: 'custom' })
+  })
+
+  it('write a preset as the sensor’s two sizes, the focal length kept, custom as nothing', () => {
+    expect(cameraLensPatch({ sensorPreset: 'fullFrame', aperture: 2 })).toEqual({
+      sensorWidth: 36,
+      sensorHeight: 24,
+      aperture: 2,
+    })
+    expect(cameraLensPatch({ sensorPreset: 'custom' })).toEqual({})
+  })
+
+  it('grey what waits on a lens or a focus, saying which to choose', () => {
+    const blocked = (actor: ActorOf<'camera'>) =>
+      [...cameraLensFields(actor), ...cameraFocusFields(actor)].flatMap(field =>
+        field.blocked ? [[field.name, field.blocked]] : [],
+      )
+
+    expect(Object.fromEntries(blocked(camera()))).toEqual({
+      sensorPreset: 'details.needs.say.sensorUnused',
+      sensorWidth: 'details.needs.say.sensorUnused',
+      sensorHeight: 'details.needs.say.sensorUnused',
+      aperture: 'details.needs.say.focusFirst',
+      bladeCount: 'details.needs.say.focusFirst',
+      focusDistance: 'details.needs.say.focusManual',
+      focusSmoothing: 'details.needs.say.focusFirst',
+    })
+    expect(blocked(camera({ focusMethod: 'manual' }))).toEqual([])
+    expect(Object.fromEntries(blocked(camera({ focusMethod: 'tracking' })))).toEqual({
+      focusDistance: 'details.needs.say.focusManual',
+    })
   })
 })

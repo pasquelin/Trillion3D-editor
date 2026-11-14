@@ -159,7 +159,18 @@
       "alphaCutoff": "Ausschnittschwelle",
       "overscan": "Overscan",
       "constrainAspectRatio": "Proportionen beibehalten",
-      "aspectRatio": "Seitenverhältnis (B/H)"
+      "aspectRatio": "Seitenverhältnis (B/H)",
+      "focalLength": "Brennweite (mm)",
+      "sensorPreset": "Sensor",
+      "sensorWidth": "Sensorbreite (mm)",
+      "sensorHeight": "Sensorhöhe (mm)",
+      "aperture": "Blende (f/)",
+      "bladeCount": "Lamellen",
+      "focusMethod": "Methode",
+      "focusDistance": "Entfernung (m)",
+      "focusSmoothing": "Übergang (Geschwindigkeit)",
+      "focusActor": "Verfolgter Akteur",
+      "focusOffset": "Schärfepunkt (m)"
     },
     "fieldHints": {
       "name": "Der Name des Akteurs im Outliner; ein Skript findet ihn mit game.find",
@@ -273,7 +284,18 @@
       "alphaCutoff": "Der Alpha-Wert, unter dem ein Pixel verschwindet, von 0 bis 1.",
       "overscan": "Wie weit die Ansicht über ihr Sichtfeld hinaus zeichnet, von 0 bis 1: Sie zeigt mehr rund um dieselbe Mitte, bei gleicher Größe. Nützlich, um eine Aufnahme danach neu zu rahmen oder zu stabilisieren.",
       "constrainAspectRatio": "Behält das Bild dieser Kamera in ihrem eigenen Format, mit schwarzen Balken darum herum, unabhängig vom Bildschirm: Eine Kinoaufnahme bleibt auf einem 16:10-Monitor bei 2,39:1.",
-      "aspectRatio": "Das Verhältnis von Breite zu Höhe, das das Bild behält, sobald das Seitenverhältnis festgelegt ist: 1,78 für 16:9, 2,39 für Cinemascope, 1 für ein Quadrat."
+      "aspectRatio": "Das Verhältnis von Breite zu Höhe, das das Bild behält, sobald das Seitenverhältnis festgelegt ist: 1,78 für 16:9, 2,39 für Cinemascope, 1 für ein Quadrat.",
+      "focalLength": "Die Brennweite des Objektivs in Millimetern: Kurz erfasst es einen weiten Bildausschnitt, lang holt es wie ein Teleobjektiv das Motiv näher heran. Ist sie angegeben, ergibt sie zusammen mit der Sensorhöhe den Bildwinkel; ist sie leer, wird der Bildwinkel von Hand eingestellt.",
+      "sensorPreset": "Das Film- oder Sensorformat der Kamera, aus den gebräuchlichsten ausgewählt: Es legt beide Abmessungen fest. Bei gleicher Brennweite zeigt ein größerer Sensor einen weiteren Ausschnitt. „Benutzerdefiniert“ behält die eingegebenen Größen.",
+      "sensorWidth": "Die Breite des Sensors in Millimetern: Mit einer Brennweite nimmt das Bild, dessen Seitenverhältnis beibehalten wird, die Form des Sensors an, und auch die Schärfentiefe liest sie.",
+      "sensorHeight": "Die Höhe des Sensors in Millimetern: Zusammen mit der Brennweite ergibt sie den vertikalen Bildwinkel der Kamera.",
+      "aperture": "Die Blendenzahl des Objektivs beim Fokussieren: Klein (f/1,4) ist nur die anvisierte Ebene scharf und der Rest verschwimmt; groß (f/16) bleibt fast alles scharf.",
+      "bladeCount": "Die Anzahl der Blendenlamellen: Sie geben den unscharfen Lichtflecken ihre Form, ein Vieleck bei wenigen Lamellen, fast eine Scheibe bei vielen.",
+      "focusMethod": "Wie die Kamera fokussiert, solange sie die Ansicht des Spiels oder einer Sequenz ist: Keiner belässt die Schärfentiefe der Szene; Manuell fokussiert auf eine Entfernung; Verfolgen hält einen Akteur scharf, wohin er auch geht.",
+      "focusDistance": "Wie viele Meter vor dem Objektiv die Ebene liegt, die scharf bleibt.",
+      "focusSmoothing": "Die Geschwindigkeit, mit der der Fokus zu einer neuen Entfernung gleitet: Bei 2 legt er in einer Viertelsekunde den halben Weg zurück. Bei 0 wechselt er sofort.",
+      "focusActor": "Der Akteur der Szene, den die Kamera scharf hält, in jedem Bild entlang ihrer Blickrichtung gemessen; verschwindet er, bleibt die letzte Entfernung bestehen.",
+      "focusOffset": "Der Punkt des verfolgten Akteurs, der scharf bleibt, in Metern von seinem Ursprung und in seinem eigenen Koordinatensystem: [0, 1,6, 0] zielt auf den Kopf einer stehenden Figur."
     },
     "physicsTypes": {
       "none": "Keine",

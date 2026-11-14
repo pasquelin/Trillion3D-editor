@@ -273,6 +273,24 @@
       "repeat": "Metrede tekrarla",
       "world": "Dünyaya hizala"
     },
+    "cameraLens": "Objektif",
+    "cameraFocus": "Odak",
+    "focusActorNone": "Yok",
+    "focusMethods": {
+      "none": "Yok",
+      "manual": "Elle",
+      "tracking": "Aktör takibi"
+    },
+    "sensorPresets": {
+      "digitalFilm": "Dijital sinema 16:9",
+      "dslr": "DSLR 16:9",
+      "fullFrame": "Tam kare 24×36",
+      "super35": "Süper 35 mm",
+      "apsc": "APS-C",
+      "microFourThirds": "Mikro 4/3",
+      "imax": "70 mm IMAX",
+      "custom": "Özel"
+    },
     "cameraProjections": {
       "perspective": "Perspektif",
       "orthographic": "Ortografik"
@@ -419,7 +437,13 @@
         "pictureCoversColor": "Arka plan görüntüsü onu kaplıyor: önce “Arka plan” içinden “Renk” seçin.",
         "wired": "Bir bağlantı bu değeri zaten veriyor: burada ayarlamak için bağlantıyı çıkarın.",
         "wirePosition": "Önce bu düğümün Konum girişine bir şey bağlayın.",
-        "constrainFirst": "Görüntü ekranın şeklini aldığı sürece etkisi yok: önce “Oranları koru”yu işaretleyin."
+        "constrainFirst": "Görüntü ekranın şeklini aldığı sürece etkisi yok: önce “Oranları koru”yu işaretleyin.",
+        "lensFov": "Objektif bölümündeki odak uzaklığını ve sensör yüksekliğini izler: açıyı elle ayarlamak için odak uzaklığını boşaltın.",
+        "lensShape": "Odak uzaklığı varken görüntü sensörün biçimini korur: boyutunu “Objektif” bölümünden değiştirin ya da odak uzaklığını boşaltın.",
+        "sensorUnused": "Kameranın ne odak uzaklığı ne de odağı olduğu sürece etkisizdir: önce bir “Odak uzaklığı” verin ya da bir odak “Yöntemi” seçin.",
+        "focusFirst": "Odak olmadan etkisizdir: önce “Odak” bölümünden bir “Yöntem” seçin.",
+        "focusManual": "Önce “Yöntem”i “Elle” yapın.",
+        "focusTracking": "Önce “Yöntem”i “Aktör takibi” yapın."
       }
     },
     "copyProperty": "Kopyala",

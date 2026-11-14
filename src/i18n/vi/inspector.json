@@ -159,7 +159,18 @@
       "alphaCutoff": "Ngưỡng cắt",
       "overscan": "Quét vượt",
       "constrainAspectRatio": "Giữ tỷ lệ",
-      "aspectRatio": "Tỷ lệ khung hình (R/C)"
+      "aspectRatio": "Tỷ lệ khung hình (R/C)",
+      "focalLength": "Tiêu cự (mm)",
+      "sensorPreset": "Cảm biến",
+      "sensorWidth": "Chiều rộng cảm biến (mm)",
+      "sensorHeight": "Chiều cao cảm biến (mm)",
+      "aperture": "Khẩu độ (f/)",
+      "bladeCount": "Lá khẩu",
+      "focusMethod": "Phương pháp",
+      "focusDistance": "Khoảng cách (m)",
+      "focusSmoothing": "Chuyển tiếp (tốc độ)",
+      "focusActor": "Diễn viên được theo dõi",
+      "focusOffset": "Điểm nét (m)"
     },
     "fieldHints": {
       "name": "Tên của actor trong Outliner; script tìm nó bằng game.find",
@@ -273,7 +284,18 @@
       "alphaCutoff": "Giá trị alpha mà dưới đó một điểm ảnh biến mất, từ 0 đến 1.",
       "overscan": "Mức camera vẽ vượt ra ngoài trường nhìn của nó, từ 0 đến 1: nó hiển thị thêm xung quanh cùng một tâm, ở cùng kích thước. Hữu ích để canh lại khung hình hoặc ổn định cảnh quay sau đó.",
       "constrainAspectRatio": "Giữ ảnh của camera này ở đúng tỷ lệ của nó, có viền đen xung quanh, bất kể màn hình: cảnh điện ảnh vẫn là 2,39:1 trên màn hình 16:10.",
-      "aspectRatio": "Chiều rộng chia chiều cao mà ảnh giữ lại khi tỷ lệ được khoá: 1,78 cho 16:9, 2,39 cho cinemascope, 1 cho hình vuông."
+      "aspectRatio": "Chiều rộng chia chiều cao mà ảnh giữ lại khi tỷ lệ được khoá: 1,78 cho 16:9, 2,39 cho cinemascope, 1 cho hình vuông.",
+      "focalLength": "Tiêu cự của ống kính, tính bằng milimét: ngắn thì thu được góc rộng; dài thì kéo cảnh lại gần như ống tele. Khi được đặt, cùng với chiều cao cảm biến nó cho ra góc nhìn; để trống thì góc nhìn được chỉnh bằng tay.",
+      "sensorPreset": "Khổ phim hoặc cảm biến của camera, trong số các khổ thông dụng: nó đặt cả hai kích thước. Cùng một tiêu cự, cảm biến lớn hơn cho góc rộng hơn. “Tùy chỉnh” giữ các kích thước đã nhập.",
+      "sensorWidth": "Chiều rộng cảm biến, tính bằng milimét: với một tiêu cự, hình ảnh giữ đúng tỷ lệ sẽ có hình dạng của cảm biến, và độ sâu trường ảnh cũng đọc giá trị này.",
+      "sensorHeight": "Chiều cao cảm biến, tính bằng milimét: cùng với tiêu cự, nó cho ra góc nhìn dọc của camera.",
+      "aperture": "Số f của ống kính khi lấy nét: nhỏ (f/1,4) thì chỉ mặt phẳng lấy nét rõ, phần còn lại nhòe đi; lớn (f/16) thì gần như mọi thứ đều rõ.",
+      "bladeCount": "Số lá của khẩu độ: chúng tạo hình cho các đốm sáng mờ, đa giác khi ít lá, gần như hình tròn khi nhiều lá.",
+      "focusMethod": "Cách camera lấy nét khi nó là góc nhìn của trò chơi hoặc của một trình tự: Không giữ nguyên độ sâu trường ảnh của cảnh; Thủ công lấy nét ở một khoảng cách; theo dõi giữ một diễn viên luôn nét dù đi đâu.",
+      "focusDistance": "Mặt phẳng giữ được độ nét nằm cách ống kính bao nhiêu mét.",
+      "focusSmoothing": "Tốc độ lấy nét trượt sang khoảng cách mới: ở mức 2, nó đi được nửa đường trong một phần tư giây. Ở mức 0, nó đổi ngay lập tức.",
+      "focusActor": "Diễn viên trong cảnh mà camera giữ nét, đo dọc theo hướng nhìn ở mỗi khung hình; nếu nó biến mất, khoảng cách cuối cùng được giữ lại.",
+      "focusOffset": "Điểm của diễn viên được theo dõi luôn nét, tính bằng mét từ gốc của nó và trong hệ trục riêng: [0, 1,6, 0] nhắm vào đầu một nhân vật đang đứng."
     },
     "physicsTypes": {
       "none": "Không",

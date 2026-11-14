@@ -1,6 +1,7 @@
 import type { ActorHandle, Game, GameData, SavedData, SpawnOptions, Ui } from '@game'
 import type { Material, Object3D, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
+import { pictureAspect } from '@/engine/navigationMath'
 import { at, meshActor, uniqueName } from '@/model/factory'
 import type { Actor, ActorOf, Level } from '@/model/level'
 import type { ProjectAudio } from '@/model/sound'
@@ -28,6 +29,7 @@ import { createIntents } from './intents'
 import { makeJoints } from './joints'
 import { makeVehicles } from './vehicle'
 import { createPost } from './post'
+import { createCameraFocus } from './cameraFocus'
 import { createLevelSky } from './sky/levelSky'
 import type { ScriptSource } from './contract'
 import type { PlayedLevel } from './gameSettings'
@@ -183,6 +185,9 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     made('post', () => post.undo())
     for (const reason of post.apply(level.settings.post))
       log('warning', `Level post setting refused: ${reason}`)
+    // The camera on air lays its focus over the level's depth of field, given back by `post.undo`.
+    const focus = createCameraFocus(engine, post)
+    const pictureShape = () => pictureAspect(world.canvas, world.viewport) ?? 1
     world.physics.gravity = { x: 0, y: -level.settings.gravity, z: 0 }
     const sync = createLevelSync(engine, scene, root, host.assets, { editor: false, world })
     made('level', () => {
@@ -782,6 +787,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
         animators.step(dt, object => rig.readingOf(object))
         ragdolls.step()
         rig.posed?.()
+        // The camera on air where the frame left it, a tracked focus measured from there.
+        focus.step(world.camera, pictureShape, dt)
         // An effect spawns where its actor ended the frame, a sequence's Active track applied.
         effects.step(dt)
         // Last: the listener stands where the camera ended the frame.
