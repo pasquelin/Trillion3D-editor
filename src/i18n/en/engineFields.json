@@ -2557,7 +2557,21 @@
         "fitAspect": "Ticked, an orthographic camera keeps its box’s height and centre and takes its width from the picture’s shape, so a resized screen never stretches the drawing",
         "constrainAspectRatio": "Ticked, the picture keeps the shape its aspect ratio names, with black bars around it, whatever the screen",
         "postProcessBlendWeight": "How much of the camera’s own post-process the view takes over the world’s, from 0 to 1",
-        "projection": "In perspective, far things look smaller; in orthographic, everything keeps its size and the camera sees the box of its left, right, top and bottom edges"
+        "projection": "In perspective, far things look smaller; in orthographic, everything keeps its size and the camera sees the box of its left, right, top and bottom edges",
+        "focalLength": "The lens’s focal length in millimetres: short, it takes in a wide view; long, it brings things closer like a telephoto. Given, it makes the field of view with the sensor’s height; at its default, the field of view is set by hand.",
+        "aperture": "The lens’s f-number while it focuses: low (f/1.4), only the plane in focus is sharp and the rest melts away; high (f/16), almost everything stays sharp.",
+        "focusDistance": "How many metres in front of the lens the plane that stays sharp lies, under a manual focus.",
+        "sensorWidth": "The sensor’s width in millimetres: a picture kept to its proportions takes the sensor’s shape, and the depth of field reads it too.",
+        "sensorHeight": "The sensor’s height in millimetres: with the focal length, it gives the camera’s vertical field of view.",
+        "minFocalLength": "The shortest focal length the lens reaches, in millimetres: a focal length or a field of view asked beyond it stops there.",
+        "maxFocalLength": "The longest focal length the lens reaches, in millimetres: a focal length asked beyond it stops there.",
+        "minFStop": "The lens’s widest aperture, its lowest f-number: the aperture goes no lower; wide open, the blurred spots are round, stopped down they take the blades’ shape.",
+        "maxFStop": "The lens’s narrowest aperture, its highest f-number: the aperture goes no higher.",
+        "minimumFocusDistance": "The nearest the lens focuses, in millimetres: a nearer focus stays at that distance.",
+        "squeezeFactor": "An anamorphic lens’s squeeze, 1 to 2: the picture is desqueezed by it, wider than the sensor, and its blur stretches tall.",
+        "bladeCount": "How many blades the diaphragm has: they shape the blurred spots of light, a polygon with few blades, nearly a disc with many.",
+        "cropAspectRatio": "The width over height the sensor’s picture is cropped to: 2.39 gives the scope format. At 0, no crop.",
+        "focusMethod": "What the camera gives the depth of field while it is the view of the game or of a sequence: « None » leaves the level’s; « Manual » focuses at the distance given; « Tracking » keeps an actor sharp wherever it goes; « Off » turns the depth of field off."
       }
     },
     "compiler": {
@@ -5279,7 +5293,21 @@
           "fitAspect": "Box fitted to the picture",
           "constrainAspectRatio": "Constrain aspect ratio",
           "postProcessBlendWeight": "Post-process weight",
-          "projection": "Projection"
+          "projection": "Projection",
+          "focalLength": "Focal length (mm)",
+          "aperture": "Aperture (f-stop)",
+          "focusDistance": "Focus distance (m)",
+          "sensorWidth": "Sensor width (mm)",
+          "sensorHeight": "Sensor height (mm)",
+          "minFocalLength": "Shortest focal length (mm)",
+          "maxFocalLength": "Longest focal length (mm)",
+          "minFStop": "Widest aperture (f-stop)",
+          "maxFStop": "Narrowest aperture (f-stop)",
+          "minimumFocusDistance": "Minimum focus distance (mm)",
+          "squeezeFactor": "Squeeze factor (×)",
+          "bladeCount": "Diaphragm blades",
+          "cropAspectRatio": "Crop aspect ratio",
+          "focusMethod": "Focus method"
         }
       },
       "compiler": {
@@ -7035,6 +7063,12 @@
           "projection": {
             "perspective": "Perspective",
             "orthographic": "Orthographic"
+          },
+          "focusMethod": {
+            "doNotOverride": "None",
+            "manual": "Manual",
+            "tracking": "Tracking",
+            "disable": "Off"
           }
         }
       },

@@ -1,0 +1,158 @@
+import { useCallback, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+import { DescriptorSection } from '@/components/DescriptorSection'
+import { rowState } from '@/components/fieldDisabled'
+import { PropertySection } from '@/components/PropertySection'
+import { NumberRow, Vec3Field } from '@/components/rows'
+import { SelectField } from '@/components/SelectField'
+import type { FieldSchema } from '@/engine/engineSchema'
+import { fieldKeys } from '@/features/sequencer/components/FieldKeyButton'
+import { fieldWords } from '@/features/settings/fieldWords'
+import { SchemaForm } from '@/features/settings/SchemaForm'
+import { useEngineSchema } from '@/hooks/useEngineSchema'
+import { useLatest } from '@/hooks/useLatest'
+import type { ActorOf, Vec3 } from '@/model/level'
+import { focusMethodOf, NO_FOCUS, TRACKING } from '@/runtime/lens'
+import { useActorChoices } from './actorChoices'
+import {
+  mixedKeys,
+  useCommonFields,
+  useDetailsTargets,
+  useDiffer,
+  usePatch,
+} from './detailsTargets'
+import { cineWaits, sensorPresetField, sensorPresetPatch } from './propertyFields'
+
+/**
+ * A cine camera's « Objectif » and « Mise au point », as the reference lays its lens, filmback and
+ * focus settings: every field of the engine's cine camera (`objectDefaults.fields.CineCamera` of
+ * the engine's schema), drawn from its schema — its words, default, bounds and unit — and written
+ * in the camera's `cine` under the engine's name; beside them what the engine has not, the
+ * editor's: a filmback picked by preset, and a focus tracking an actor.
+ */
+
+/** Where a camera's engine fields find their words: its lens's beside its own (`trackWords.ts`). */
+const CAMERA_WORDS = fieldWords('objects.camera')
+
+/** The cine camera's fields the focus section draws; the lens section draws the others. */
+const FOCUS_FIELDS: readonly string[] = ['focusMethod', 'focusDistance']
+
+const NO_VALUES: Record<string, unknown> = {}
+const NO_FIELDS: Record<string, FieldSchema> = {}
+
+/** The point a tracked focus keeps, where the camera names none: the actor's origin. */
+const ORIGIN: Vec3 = [0, 0, 0]
+
+/** The cine camera's fields split between the two sections, the method offering the editor's
+ *  tracking beside the engine's methods, and none of its own by default (`NO_FOCUS`). */
+function sectionsOf(schema: Readonly<Record<string, FieldSchema>> | undefined) {
+  const lens: Record<string, FieldSchema> = {}
+  const focus: Record<string, FieldSchema> = {}
+  for (const [name, field] of Object.entries(schema ?? NO_FIELDS))
+    if (!FOCUS_FIELDS.includes(name)) lens[name] = field
+    else if (name !== 'focusMethod') focus[name] = field
+    else focus[name] = { ...field, enum: [...(field.enum ?? []), TRACKING], default: NO_FOCUS }
+  return { lens, focus }
+}
+
+export function CameraLensSections({ actor }: { actor: ActorOf<'camera'> }) {
+  const { t } = useTranslation()
+  const patch = usePatch(actor)
+  const schema = useEngineSchema()?.objectDefaults?.fields?.CineCamera
+  const { lens, focus } = useMemo(() => sectionsOf(schema), [schema])
+  const { actors } = useDetailsTargets(actor)
+  // Held across renders: `SchemaForm` is memoised, and a new set each time would redraw it whole.
+  const mixed = useMemo(
+    () =>
+      mixedKeys(actors.map(one => (one.kind === 'camera' ? (one.cine ?? NO_VALUES) : NO_VALUES))),
+    [actors],
+  )
+  const values = actor.cine ?? NO_VALUES
+  const method = focusMethodOf(actor)
+  // Held while the method stays: `SchemaForm` is memoised.
+  const blocked = useMemo(
+    () =>
+      Object.fromEntries(Object.entries(cineWaits(method)).map(([name, said]) => [name, t(said)])),
+    [method, t],
+  )
+  // The writer keeps its identity for the memoised form, the patch read when called.
+  const latest = useLatest(patch)
+  const write = useCallback(
+    (name: string, value: unknown) => latest.current({ cine: { [name]: value } }),
+    [latest],
+  )
+  const film = useCommonFields(actor, one => [sensorPresetField(one, lens)])
+  // Several cameras edited together that track different actors: « Multiple Values ».
+  const differ = useDiffer(actor)
+  const mixedTarget = differ(one => one.focusActor)
+  // Any actor of the scene but the camera itself.
+  const choices = useActorChoices(one => one.id !== actor.id)
+  const tracking = method === TRACKING ? undefined : t('details.needs.say.focusTracking')
+  if (!schema) return null
+  return (
+    <>
+      <DescriptorSection
+        title={t('details.cameraLens')}
+        scId="camera.lens"
+        fields={film}
+        onChange={(_, value) => {
+          const sizes = sensorPresetPatch(value)
+          if (sizes) patch({ cine: sizes })
+        }}
+      >
+        <SchemaForm
+          fields={lens}
+          values={values}
+          scId="camera.lens"
+          words={CAMERA_WORDS}
+          mixed={mixed}
+          blocked={blocked}
+          actionFor={fieldKeys.camera}
+          onChange={write}
+        />
+      </DescriptorSection>
+      <PropertySection title={t('details.cameraFocus')} scId="camera.focus">
+        <SchemaForm
+          fields={focus}
+          values={values}
+          scId="camera.focus"
+          words={CAMERA_WORDS}
+          mixed={mixed}
+          blocked={blocked}
+          actionFor={fieldKeys.camera}
+          onChange={write}
+        />
+        <SelectField<string>
+          label={t('inspector.fields.focusActor')}
+          value={mixedTarget ? null : (actor.focusActor ?? null)}
+          unnamedLabel={t(mixedTarget ? 'details.multipleValues' : 'details.focusActorNone')}
+          options={choices}
+          {...rowState(t('inspector.fieldHints.focusActor'), tracking)}
+          scId="camera.focus.focusActor"
+          onChange={focusActor => patch({ focusActor })}
+        />
+        <Vec3Field
+          label={t('inspector.fields.focusOffset')}
+          hint={t('inspector.fieldHints.focusOffset')}
+          blocked={tracking}
+          scId="camera.focus.focusOffset"
+          value={actor.focusOffset ?? ORIGIN}
+          defaults={ORIGIN}
+          onChange={focusOffset => patch({ focusOffset })}
+        />
+        <NumberRow
+          label={t('inspector.fields.focusSmoothing')}
+          hint={t('inspector.fieldHints.focusSmoothing')}
+          blocked={tracking}
+          scId="camera.focus.focusSmoothing"
+          value={actor.focusSmoothing ?? 0}
+          mixed={differ(one => one.focusSmoothing)}
+          min={0}
+          step={0.5}
+          fallback={0}
+          onChange={focusSmoothing => patch({ focusSmoothing })}
+        />
+      </PropertySection>
+    </>
+  )
+}

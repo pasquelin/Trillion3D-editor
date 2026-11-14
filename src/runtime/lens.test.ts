@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import type { Camera } from 'trillion3d'
+import { cineCamera } from '@/engine/loadEngine'
 import { createActor } from '@/model/factory'
-import type { ActorOf } from '@/model/level'
+import { Actor, type ActorOf } from '@/model/level'
+import { testEngine } from '@/testing/engine-fixtures'
 import {
   applyLens,
-  focusOf,
+  dressCine,
+  focalLengthFor,
+  focusDistanceSkipped,
+  isCine,
   lensOf,
   ORTHO_HEIGHT,
   presetOf,
   SENSORS,
-  sensorOf,
   WIDESCREEN,
 } from './lens'
 
@@ -116,91 +120,154 @@ describe('a camera actor’s optics', () => {
   })
 })
 
-/** A sensor as a camera actor names it. */
-const sizes = ({ width, height }: { width: number; height: number }) => ({
-  sensorWidth: width,
-  sensorHeight: height,
-})
+/** `actor`'s lens on a cine camera of the engine's: what a cut or the game puts on air. */
+function dressed(actor: ActorOf<'camera'>) {
+  const lens = cineCamera()
+  return { lens, refused: dressCine(lens, actor) }
+}
 
 describe('a cine camera’s lens', () => {
-  /** The vertical field a lens gives, by the pinhole's own law. */
-  const field = (focal: number, height: number) =>
-    (2 * Math.atan(height / 2 / focal) * 180) / Math.PI
-
-  it('gives the field of view from its focal length and the sensor’s height, top to bottom', () => {
+  it('is the engine’s cine camera, its field and shape worked out by it from the lens', async () => {
     const { width, height } = SENSORS.fullFrame
-    const lens = lensOf(
-      camera({ fov: 90, focalLength: 50, sensorWidth: width, sensorHeight: height }),
+    const actor = camera({
+      fov: 90,
+      cine: { focalLength: 50, sensorWidth: width, sensorHeight: height },
+    })
+    const engine = await testEngine.camera.cine({
+      focalLength: 50,
+      sensorWidth: width,
+      sensorHeight: height,
+    })
+
+    const { lens, refused } = dressed(actor)
+
+    expect(refused).toEqual([])
+    expect(lens.isCineCamera).toBe(true)
+    // A 50 mm on a 36 × 24 film: 27° high, the engine's field being vertical; its fov unread.
+    expect(lens.fov).toBeCloseTo(engine.fov, 9)
+    expect(lens.fov).toBeCloseTo(26.99, 2)
+    expect(lensOf(actor).fov).toBeCloseTo(engine.fov, 9)
+    // The picture the film's shape once constrained, whatever aspect ratio the actor names.
+    const shaped = { ...actor, constrainAspectRatio: true, aspectRatio: 2.39 }
+    expect(lensOf(shaped).aspect).toBeCloseTo(width / height, 9)
+  })
+
+  it('writes every limit before the values it holds, whatever order the file lists them in', () => {
+    const { lens } = dressed(camera({ cine: { focalLength: 2, minFocalLength: 1 } }))
+
+    expect(lens.focalLength).toBe(2)
+    expect(lens.minFocalLength).toBe(1)
+  })
+
+  it('refuses a field the lens has not or out of its range, and writes the others', () => {
+    const { lens, refused } = dressed(
+      camera({ cine: { aperture: 99, flare: 2, bladeCount: 9, focusMethod: 'blur' } }),
     )
 
-    // A 50 mm on a 36 × 24 sensor: 27° high, the engine's field being vertical.
-    expect(lens.fov).toBeCloseTo(field(50, 24), 6)
-    expect(lens.fov).toBeCloseTo(26.99, 2)
-    // No focal length: the camera's own field, as every camera saved before.
+    expect(refused.map(reason => reason.slice(0, reason.indexOf(':')))).toEqual([
+      'aperture',
+      'flare',
+      'focusMethod',
+    ])
+    expect(lens.bladeCount).toBe(9)
+    expect(lens.aperture).toBe(2.8)
+  })
+
+  it('frames by the camera’s field of view where it names no focal length, its shape kept', () => {
+    const actor = camera({
+      fov: 40,
+      constrainAspectRatio: true,
+      aspectRatio: 2.39,
+      cine: { focusMethod: 'manual' },
+    })
+
+    const { lens } = dressed(actor)
+
+    expect(lens.fov).toBeCloseTo(40, 9)
+    expect(lens.aspect).toBeCloseTo(2.39, 9)
+    expect(lensOf(actor)).toMatchObject({ aspect: lens.aspect })
+    expect(lensOf(actor).fov).toBeCloseTo(40, 9)
+  })
+
+  it('focuses manually where the editor tracks an actor, and hands nothing by default', () => {
+    expect(dressed(camera({ cine: { focusMethod: 'tracking' } })).lens.focusMethod).toBe('manual')
+    expect(dressed(camera({ cine: { focalLength: 35 } })).lens.focusMethod).toBe('doNotOverride')
+  })
+
+  it('is no cine camera without a lens, nor an orthographic one', () => {
+    expect(isCine(camera())).toBe(false)
+    expect(isCine(camera({ cine: {} }))).toBe(false)
+    expect(isCine(camera({ cine: { focalLength: 35 } }))).toBe(true)
+    expect(isCine(camera({ projection: 'orthographic', cine: { focalLength: 35 } }))).toBe(false)
     expect(lensOf(camera({ fov: 90 })).fov).toBe(90)
   })
 
-  it('keeps its focal length when the sensor changes: the picture changes', () => {
-    const before = lensOf(camera({ focalLength: 35 }))
-    const larger = lensOf(camera({ focalLength: 35, ...sizes(SENSORS.imax) }))
+  it('keeps on a cine camera the field and the shape its lens gives, the rest written', () => {
+    const { lens } = dressed(camera({ cine: { focalLength: 85 } }))
+    const field = lens.fov
 
-    expect(larger.fov).toBeGreaterThan(before.fov)
-    expect(larger.fov).toBeCloseTo(field(35, SENSORS.imax.height), 6)
+    applyLens(lens, { ...lensOf(camera({ fov: 120, zoom: 2 })), aspect: 3 })
+
+    expect(lens.fov).toBe(field)
+    expect(lens.zoom).toBe(2)
+    expect(lens.aspect).toBeCloseTo(SENSORS.digitalFilm.width / SENSORS.digitalFilm.height, 9)
   })
 
-  it('reads the 16:9 digital film where no sensor is named, the reference’s own', () => {
-    expect(sensorOf(camera())).toEqual(SENSORS.digitalFilm)
-    expect(presetOf(sensorOf(camera()))).toBe('digitalFilm')
+  // What a library zoom keys on a cine camera: the engine's own way back from a field.
+  it('finds the focal length that gives a field of view, within the lens’ limits', () => {
+    const actor = camera({ cine: { focalLength: 35 } })
+    const focal = focalLengthFor(actor, 20)
+
+    expect(lensOf(camera({ cine: { focalLength: focal } })).fov).toBeCloseTo(20, 9)
+    expect(focalLengthFor(actor, 170)).toBe(4)
+  })
+
+  it('names a film by the reference’s presets, a size of its own by none', () => {
+    expect(presetOf(SENSORS.digitalFilm)).toBe('digitalFilm')
     expect(presetOf({ width: 30, height: 20 })).toBeNull()
-  })
-
-  it('keeps the sensor’s shape once constrained, the aspect ratio set aside', () => {
-    const { width, height } = SENSORS.fullFrame
-    const shaped = camera({ focalLength: 35, constrainAspectRatio: true, aspectRatio: 2.39 })
-
-    expect(lensOf({ ...shaped, ...sizes(SENSORS.fullFrame) }).aspect).toBeCloseTo(width / height)
-    // Without a lens, the shape it names, as before.
-    expect(lensOf(camera({ constrainAspectRatio: true, aspectRatio: 2.39 })).aspect).toBe(2.39)
   })
 })
 
-describe('a camera’s focus', () => {
-  it('is none until a method is chosen, and none on an orthographic camera', () => {
-    expect(focusOf(camera())).toBeNull()
-    expect(focusOf(camera({ focusMethod: 'none', focusDistance: 3 }))).toBeNull()
-    expect(focusOf(camera({ focusMethod: 'manual', projection: 'orthographic' }))).toBeNull()
-  })
-
-  it('holds a manual distance with the reference cine camera’s lens where none is named', () => {
-    expect(focusOf(camera({ focusMethod: 'manual', focusDistance: 4 }))).toEqual({
-      distance: 4,
-      tracked: null,
-      smoothing: 0,
-      aperture: 2.8,
-      bladeCount: 7,
-      sensorHeight: SENSORS.digitalFilm.height,
-    })
-  })
-
-  it('tracks an actor by id, at a point in its frame, its distance kept until it is found', () => {
-    const focus = focusOf(
-      camera({
-        focusMethod: 'tracking',
-        focusActor: 'hero',
-        focusOffset: [0, 1.6, 0],
-        focusSmoothing: 2,
-        aperture: 1.4,
-        bladeCount: 9,
-      }),
-    )
-
-    expect(focus).toMatchObject({
-      tracked: { actorId: 'hero', offset: [0, 1.6, 0] },
-      smoothing: 2,
+describe('a camera saved before its lens was its cine camera’s', () => {
+  it('opens with its lens and focus in it, as it played', () => {
+    const read = Actor.parse({
+      ...camera(),
+      focalLength: 50,
+      sensorWidth: 36,
       aperture: 1.4,
-      bladeCount: 9,
+      focusMethod: 'manual',
+      focusActor: 'hero',
     })
-    // Tracking nothing named: the distance it starts from, held.
-    expect(focusOf(camera({ focusMethod: 'tracking' }))?.tracked).toBeNull()
+
+    expect(read).toMatchObject({
+      cine: {
+        focalLength: 50,
+        sensorWidth: 36,
+        aperture: 1.4,
+        focusMethod: 'manual',
+        focusDistance: 10,
+      },
+      focusActor: 'hero',
+    })
+    expect(read).not.toHaveProperty('focalLength')
+    expect(Actor.parse({ ...camera(), focusMethod: 'none', focalLength: null })).not.toHaveProperty(
+      'cine.focusMethod',
+    )
+  })
+})
+
+describe('a sequence’s keys of a focus distance', () => {
+  it('show only on a manual focus, and say why elsewhere', () => {
+    const manual = camera({ cine: { focusMethod: 'manual' } })
+
+    expect(focusDistanceSkipped(manual, false)).toBeNull()
+    expect(focusDistanceSkipped(manual, true)).toMatch(/focusOn/)
+    expect(focusDistanceSkipped(camera({ cine: { focusMethod: 'tracking' } }), false)).toMatch(
+      /focusActor/,
+    )
+    expect(focusDistanceSkipped(camera(), false)).toMatch(/doNotOverride/)
+    expect(focusDistanceSkipped(camera({ projection: 'orthographic' }), false)).toMatch(
+      /orthographic/,
+    )
   })
 })

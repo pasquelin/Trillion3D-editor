@@ -29,9 +29,9 @@ import { LightingChannelsRow } from './LightingChannelsRow'
 import { BodyCapsuleSections, SpringArmSections } from './PawnPartSections'
 import { CameraRailSections } from './CameraRailSection'
 import { CameraCraneSections } from './CameraCraneSection'
+import { CameraLensSections } from './CameraLensSections'
 import { MachineRow, MachineSections } from './MachineSections'
 import { Vec3Field } from '@/components/rows'
-import { rowState } from '@/components/fieldDisabled'
 import { ParticleEffectSection } from './ParticleEffectSection'
 import { ModelAnimationSection } from '@/features/character/components/ModelAnimationSection'
 import { ModelRagdollSection } from '@/features/ragdoll/components/ModelRagdollSection'
@@ -42,9 +42,6 @@ import { PictureField } from './PictureField'
 import { TexturesSection } from './TexturesSection'
 import {
   cameraFields,
-  cameraFocusFields,
-  cameraLensFields,
-  cameraLensPatch,
   geometryFields,
   lightFields,
   materialFields,
@@ -345,65 +342,6 @@ function CameraSection({ actor }: { actor: ActorOf<'camera'> }) {
       onPatch={patch}
       actionFor={fieldKeys.camera}
     />
-  )
-}
-
-/** The point a tracked focus keeps, where the camera names none: the actor's origin. */
-const ORIGIN: [number, number, number] = [0, 0, 0]
-
-/**
- * A cine camera's « Objectif » and « Mise au point », as the reference's lens, filmback and focus
- * settings: what a focal length makes of the field, and the depth of field the camera lays over
- * the level's while it is the view.
- */
-function CameraLensSections({ actor }: { actor: ActorOf<'camera'> }) {
-  const { t } = useTranslation()
-  const patch = usePatch(actor)
-  const lens = useCommonFields(actor, cameraLensFields)
-  const focus = useCommonFields(actor, cameraFocusFields)
-  // Several cameras edited together that track different actors: « Multiple Values ».
-  const mixedTarget = useDiffer(actor)(one => one.focusActor)
-  // Any actor of the scene but the camera itself.
-  const actors = useActorChoices(one => one.id !== actor.id)
-  const tracking =
-    actor.focusMethod === 'tracking' ? undefined : t('details.needs.say.focusTracking')
-  return (
-    <>
-      <DescriptorSection
-        title={t('details.cameraLens')}
-        scId="camera.lens"
-        fields={lens}
-        onChange={(name, value) => patch(cameraLensPatch({ [name]: value }))}
-        onClear={name => patch({ [name]: undefined })}
-        onPatch={values => patch(cameraLensPatch(values))}
-      />
-      <DescriptorSection
-        title={t('details.cameraFocus')}
-        scId="camera.focus"
-        fields={focus}
-        onChange={(name, value) => patch({ [name]: value })}
-        onPatch={patch}
-      >
-        <SelectField<string>
-          label={t('inspector.fields.focusActor')}
-          value={mixedTarget ? null : (actor.focusActor ?? null)}
-          unnamedLabel={t(mixedTarget ? 'details.multipleValues' : 'details.focusActorNone')}
-          options={actors}
-          {...rowState(t('inspector.fieldHints.focusActor'), tracking)}
-          scId="camera.focus.focusActor"
-          onChange={focusActor => patch({ focusActor })}
-        />
-        <Vec3Field
-          label={t('inspector.fields.focusOffset')}
-          hint={t('inspector.fieldHints.focusOffset')}
-          blocked={tracking}
-          scId="camera.focus.focusOffset"
-          value={actor.focusOffset ?? ORIGIN}
-          defaults={ORIGIN}
-          onChange={focusOffset => patch({ focusOffset })}
-        />
-      </DescriptorSection>
-    </>
   )
 }
 

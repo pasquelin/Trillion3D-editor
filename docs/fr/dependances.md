@@ -26,10 +26,10 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
 - **Maillage :** seuil de découpe, faces, force d'émission, IOR, épaisseur, vernis, duvet,
   translucidité, friction, rebond.
 - **Caméra :** l'angle de vue et les proportions gardées suivent la focale et le capteur tant
-  qu'une focale est donnée ; le capteur attend une focale ou une mise au point ; l'ouverture, les
-  lamelles et la transition attendent une méthode de mise au point, la distance la méthode
-  manuelle, l'acteur suivi et son point le suivi (`cameraLensFields`, `cameraFocusFields`). Une
-  caméra orthographique n'a ni objectif ni mise au point : les deux sections sont cachées.
+  qu'une focale est donnée ; l'ouverture, ses limites, les lamelles et la mise au point minimale
+  attendent une méthode de mise au point, la distance la méthode manuelle, l'acteur suivi, son
+  point et la transition le suivi (`cineWaits`, `CameraLensSections`). Une caméra orthographique
+  n'a ni objectif ni mise au point : les deux sections sont cachées.
 - **Cartes de texture (maillage et fichier de matière) :** métal à 0, rugosité à 0, émission noire ou de force 0,
   vernis à 0, duvet à 0 ou effacé par le verre et le vernis, reflet sans valeur. Une carte multiplie
   sa valeur : à 0 elle n'a rien à peindre (`materialWaitsOn`).
@@ -47,7 +47,8 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
 - **Chargement et HLOD de la scène (Simple) :** les étapes sont grisées quand le chargement par zones est coupé ou sous le découpage « Hachage spatial » ; « À l’infini » attend que la chaîne de couches soit lue ; « Aperçu » reste grisé tant que le moteur ne cuit pas une scène.
 - **Son :** sans fichier ; air ; transition ; cône ; volume audio ; réverbération.
 - **Composants :** actif éteint, aller-retour, réglages de script sans fichier.
-- **Séquence :** transition, pentes, fondus, boucle, sous-piste, caméra.
+- **Séquence :** transition, pentes, fondus, boucle, sous-piste, caméra, visée (ce qui attend sa
+  cible : « Regarder », « Suivre », « Mise au point sur »).
 - **Lecteur de séquence :** chaque ligne attend une séquence ; le déclencheur, l'évènement, la scène
   et la séquence de la fin ne se montrent que pour le choix qui les lit ; la liaison « Joueur » ne
   prend aucun acteur de la scène.

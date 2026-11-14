@@ -10,6 +10,7 @@ import { DetailsPanel } from '@/features/gui/GuiPanels'
 import { documentId, useFrontDocument } from '@/features/shell/documents'
 import { i18n } from '@/i18n/i18n'
 import fieldWords from '@/i18n/fr/engineFields.json'
+import { patchedActor } from '@/model/edits'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
 import {
   emptySequence,
@@ -598,8 +599,8 @@ describe('the aim of a sequence’s camera, selected', () => {
     render(<DetailsPanel />)
     expect(section('Visée')).not.toBeNull()
     expect(control('sequencer.aimLookAt')).toHaveValue('')
-    // Look at and follow each list the other bindings, the Player binding said so.
-    expect(screen.getAllByRole('option', { name: 'Hero (joueur)' })).toHaveLength(2)
+    // Look at, follow and focus on each list the other bindings, the Player binding said so.
+    expect(screen.getAllByRole('option', { name: 'Hero (joueur)' })).toHaveLength(3)
     expect(greyed('sequencer.aimSpeed')).toBe(true)
     // Each axis of an offset says what it waits on.
     for (const scId of ['sequencer.aimLookOffset.x', 'sequencer.aimSpeed'])
@@ -612,5 +613,33 @@ describe('the aim of a sequence’s camera, selected', () => {
     expect(tipOf('sequencer.aimFollowOffset.y')).toContain('dans « Suivre »')
     choose('sequencer.aimLookAt', '')
     await waitFor(() => expect(aimOf()).not.toHaveProperty('lookAt'))
+  })
+
+  it('focuses on the binding chosen, the point on it greyed until one is', async () => {
+    selectActors([cam.id])
+    render(<DetailsPanel />)
+    expect(control('sequencer.aimFocusOn')).toHaveValue('')
+    expect(greyed('sequencer.aimFocusOffset.y')).toBe(true)
+    expect(tipOf('sequencer.aimFocusOffset.y')).toContain('dans « Mise au point sur »')
+
+    choose('sequencer.aimFocusOn', 'b-hero')
+    await waitFor(() => expect(aimOf()?.focusOn).toEqual({ bindingId: 'b-hero' }))
+    expect(greyed('sequencer.aimFocusOffset.y')).toBe(false)
+    choose('sequencer.aimFocusOn', '')
+    await waitFor(() => expect(aimOf()).not.toHaveProperty('focusOn'))
+  })
+
+  it('greys the focus of an orthographic camera, which has no lens, saying so', () => {
+    const level = useLevelStore.getState().level
+    if (!level) throw new Error('the scene is open')
+    const flat = patchedActor(cam, { projection: 'orthographic' })
+    openLevel('Scenes/Main.scene.json', { ...level, actors: [crate, flat] })
+    selectActors([cam.id])
+    render(<DetailsPanel />)
+    expect(greyed('sequencer.aimFocusOn')).toBe(true)
+    expect(tipOf('sequencer.aimFocusOn')).toContain('« Perspective »')
+    expect(greyed('sequencer.aimFocusOffset.y')).toBe(true)
+    // Where it looks still counts: a flat view still turns.
+    expect(greyed('sequencer.aimLookAt')).toBe(false)
   })
 })

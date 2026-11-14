@@ -1,74 +1,83 @@
-import type { Camera, Object3D } from 'trillion3d'
+import type { Camera, CineCamera, Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
-import { LENS_BOUNDS, type ActorOf } from '@/model/level'
-import { focusOf, type Focus } from './lens'
-import type { LensField } from './post'
+import type { ActorOf, Vec3 } from '@/model/level'
+import { focusMethodOf, isCineCamera, NO_FOCUS, TRACKING } from './lens'
 
 /**
- * A camera's focus on the world's one depth of field, as the reference's cine camera sets its own:
- * while a camera that focuses is the view, the pass takes its distance, aperture, blades and
- * sensor over the level's (`post.ts`, `lens`), and the level's comes back as the view leaves it.
- * A camera focuses once it is lent a focus (`lendFocus`) — a sequence's cut camera, the game's
- * camera a camera actor lends its lens to, a blend wearing the nearer shot's look —; any other
- * camera on air (the editor's eye, a script's) gives the level's back.
+ * A cine camera's focus on the world's one depth of field, as the reference's cine camera drives
+ * its own: while a cine camera that focuses is the view — a sequence's cut, the game's camera, a
+ * blend wearing the nearer shot's look —, it is handed the pass (`post.ts`), which takes its lens
+ * over the level's (the engine's `CineCamera.depthOfField`), and the level's comes back as the view
+ * leaves it. The engine focuses at a distance, or not at all: a focus tracking an actor is the
+ * editor's, measured here each frame and written as the camera's manual focus.
  */
 
-/** A camera's focus as it plays: the actor's settings, and the tracked actor's node by id. */
-export type FocusSource = {
-  focus: Focus
+/** A focus that tracks an actor: the point on it kept in focus, and how fast the distance eases. */
+export type Tracking = {
+  actorId: string
+  /** Metres from the actor's origin, in its own frame. */
+  offset: Vec3
+  /** How fast the distance eases to a new one (`focusSmoothing`); 0 at once. */
+  smoothing: number
   /** The tracked actor's node; null where it plays nothing yet. */
   target(actorId: string): Object3D | null
 }
 
-/** The focus each camera is lent, for as long as the camera lives. */
-const lent = new WeakMap<Camera, FocusSource>()
+/** The actor each cine camera keeps in focus, for as long as the camera lives. */
+const tracked = new WeakMap<CineCamera, Tracking>()
+/** The camera whose focus another one shows: a blend wears the nearer shot's (`cutBlend.ts`). */
+const worn = new WeakMap<Camera, Camera>()
 
-/** `camera` focuses as `source` says while it is the view; null focuses nothing of its own. */
-export function lendFocus(camera: Camera, source: FocusSource | null): void {
-  if (source) lent.set(camera, source)
-  else lent.delete(camera)
+const NO_OFFSET: Vec3 = [0, 0, 0]
+
+/** `camera` keeping `tracking`'s actor in focus; null measures nothing, its distance its own. */
+export function trackFocus(camera: CineCamera, tracking: Tracking | null): void {
+  if (tracking) tracked.set(camera, tracking)
+  else tracked.delete(camera)
 }
 
-/** The focus `camera` is lent, or null. */
-export const focusLentTo = (camera: Camera): FocusSource | null => lent.get(camera) ?? null
-
-/** `camera` focusing as `actor` says, its tracked actor's node found by `target`; an actor that
- *  focuses nothing of its own lends nothing. */
-export function lendActorFocus(
+/**
+ * `camera` tracking the actor `actor` focuses on — `on` where a sequence's binding names another
+ * to keep in focus (`focusOn`), whatever its method, which is then a manual focus —, its node found
+ * by `target`. Nothing for a camera that is no cine camera, nor one whose method tracks nothing.
+ */
+export function trackActorFocus(
   camera: Camera,
   actor: ActorOf<'camera'>,
-  target: FocusSource['target'],
+  target: Tracking['target'],
+  on: { actorId: string; offset: Vec3 } | null = null,
 ): void {
-  const focus = focusOf(actor)
-  lendFocus(camera, focus ? { focus, target } : null)
+  if (!isCineCamera(camera)) return
+  if (on) camera.focusMethod = 'manual'
+  const tracking = focusMethodOf(actor) === TRACKING && actor.focusActor
+  const point =
+    on ?? (tracking ? { actorId: tracking, offset: actor.focusOffset ?? NO_OFFSET } : null)
+  trackFocus(camera, point && { ...point, smoothing: actor.focusSmoothing ?? 0, target })
 }
 
-/** What the camera writes over the level's beside its distance: a spherical lens, the sensor's
- *  shape given by its height and the picture's (`sensorWidth`). */
-const fieldsOf = (focus: Focus, distance: number, sensorWidth: number) => ({
-  focusDistance: distance,
-  aperture: focus.aperture,
-  bladeCount: focus.bladeCount,
-  sensorWidth,
-  squeezeFactor: 1,
-  aspectRatioScalar: 1,
-})
+/** `camera` shows `like`'s focus while it is the view; null its own. */
+export function wearFocus(camera: Camera, like: Camera | null): void {
+  if (like) worn.set(camera, like)
+  else worn.delete(camera)
+}
 
-/** Metres an eased focus stops short of its distance by before it takes it: the pass is written
+/** The cine camera whose lens `camera` on air hands the pass: its own, or the one it wears; null
+ *  where none focuses (no cine camera, or one that hands its pass nothing). */
+export function focusingCamera(camera: Camera): CineCamera | null {
+  const lens = worn.get(camera) ?? camera
+  return isCineCamera(lens) && lens.focusMethod !== NO_FOCUS ? lens : null
+}
+
+/** Metres an eased focus stops short of its distance by before it takes it: the camera is written
  *  again only while the focus moves. */
 const SETTLED = 0.0001
 
-/** The post's side of the pass: the camera's fields over the level's, and one written again. */
-type LensOwner = {
-  lens(fields: Readonly<Record<LensField, number>> | null): void
-  tune(field: 'focusDistance' | 'sensorWidth', value: number): void
-}
+/** The post's side of the pass: the camera it hands it to, null for the level's alone. */
+type PassOwner = { focusBy(camera: CineCamera | null): void }
 
-export function createCameraFocus(engine: Engine, post: LensOwner) {
-  /** The focus on the pass, and what was last written of it; null while the level's is. */
-  let source: FocusSource | null = null
-  let distance = 0
-  let sensorWidth = 0
+export function createCameraFocus(engine: Engine, post: PassOwner) {
+  /** The cine camera last on air, whose tracked distance eases from one frame to the next. */
+  let last: CineCamera | null = null
   /** What a tracked distance is worked out with, made once: nothing made per frame. */
   const eye = engine.math.vector3()
   const ahead = engine.math.vector3()
@@ -78,14 +87,10 @@ export function createCameraFocus(engine: Engine, post: LensOwner) {
 
   /**
    * The tracked point's distance from `camera` along its view — the plane in focus faces the lens,
-   * as the reference measures it —, no nearer than the lens focuses; null while the actor plays
-   * nothing (absent, or hanging from nothing: a spawnable out of the world, an actor destroyed).
+   * as the reference measures it —, never behind it; null while the actor plays nothing (absent,
+   * or hanging from nothing: a spawnable out of the world, an actor destroyed).
    */
-  const trackedDistance = (
-    camera: Camera,
-    { actorId, offset }: NonNullable<Focus['tracked']>,
-    find: FocusSource['target'],
-  ) => {
+  const distanceTo = (camera: Camera, { actorId, offset, target: find }: Tracking) => {
     const target = find(actorId)
     if (!target?.parent) return null
     target.updateWorldMatrix(true, false)
@@ -97,53 +102,36 @@ export function createCameraFocus(engine: Engine, post: LensOwner) {
     camera.updateWorldMatrix(true, false)
     camera.getWorldPosition(eye)
     camera.getWorldDirection(ahead)
-    return Math.max(LENS_BOUNDS.focusDistance.min, point.sub(eye).dot(ahead))
+    return Math.max(0, point.sub(eye).dot(ahead))
   }
 
   return {
     /**
-     * Once a frame, `camera` the one on air — null for none of a view that focuses —, `shape` the
-     * width over the height of the picture it is drawn into (read only for a camera that focuses
-     * and keeps no shape of its own), `seconds` lived since the last frame (`Infinity` where the
-     * head does not run: a scrub, a pause, which focuses at once).
+     * Once a frame, `camera` the one on air — null for none of a view that focuses —, `seconds`
+     * lived since the last frame (`Infinity` where the head does not run: a scrub, a pause, which
+     * focuses at once).
      */
-    step(camera: Camera | null, shape: () => number, seconds: number) {
-      const now = camera ? (lent.get(camera) ?? null) : null
-      if (!camera || !now) {
-        if (source) post.lens(null)
-        source = null
-        return
-      }
-      const { focus } = now
-      // The pass's sensor has the picture's shape: its height is the sensor's, which the lens's
-      // field spans (`fovOfLens`), so the pass works out the lens's own focal length.
-      const wide = focus.sensorHeight * (camera.constrainAspectRatio ? camera.aspect : shape())
-      const measured = focus.tracked
-        ? trackedDistance(camera, focus.tracked, now.target)
-        : focus.distance
-      if (now !== source) {
-        // Another camera on air: its own focus at once, never eased from the last one's.
-        source = now
-        distance = measured ?? focus.distance
-        sensorWidth = wide
-        post.lens(fieldsOf(focus, distance, sensorWidth))
-        return
-      }
-      if (measured !== null && measured !== distance) {
-        const share = focus.smoothing > 0 ? Math.min(1, seconds * focus.smoothing) : 1
-        const eased = distance + (measured - distance) * share
-        distance = Math.abs(measured - eased) < SETTLED ? measured : eased
-        post.tune('focusDistance', distance)
-      }
-      if (wide !== sensorWidth) {
-        sensorWidth = wide
-        post.tune('sensorWidth', sensorWidth)
-      }
+    step(camera: Camera | null, seconds: number) {
+      const lens = camera && focusingCamera(camera)
+      // Asked again while one focuses: its method may change on air (a sequence's track).
+      if (lens || last) post.focusBy(lens)
+      const fresh = lens !== last
+      last = lens
+      const tracking = lens && tracked.get(lens)
+      // `camera` is the one on air: a blend measures from where it stands between its shots.
+      const measured = camera && tracking ? distanceTo(camera, tracking) : null
+      if (!lens || !tracking || measured === null) return
+      const now = lens.focusDistance
+      // Another camera on air: its own focus at once, never eased from the last one's.
+      const share = fresh || tracking.smoothing <= 0 ? 1 : Math.min(1, seconds * tracking.smoothing)
+      const eased = now + (measured - now) * share
+      const next = Math.abs(measured - eased) < SETTLED ? measured : eased
+      if (next !== now) lens.focusDistance = next
     },
     /** The level's depth of field back, whatever was on air. */
     release() {
-      if (source) post.lens(null)
-      source = null
+      post.focusBy(null)
+      last = null
     },
   }
 }

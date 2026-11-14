@@ -18,8 +18,10 @@ import { distanceToBody } from './components'
 import { createHeadMount } from './headMount'
 import type { GameInput } from './input'
 import type { Intents } from './intents'
-import { lendActorFocus, lendFocus } from './cameraFocus'
-import { applyLens, fovOf, lensOf } from './lens'
+import { cineCamera } from '@/engine/loadEngine'
+import { trackActorFocus } from './cameraFocus'
+import { applyLens, dressCine, isCine, lensOf } from './lens'
+import { warnRefused } from './objectFields'
 import { lookOf, pawnRig } from './pawnRig'
 import type { Car } from './vehicle'
 import { startOverNothing } from '@/model/playerGround'
@@ -219,23 +221,35 @@ export function createPlayerRig(
     (actor): actor is ActorOf<'camera'> => actor.kind === 'camera',
   )
   const shot = cameras.find(camera => camera.main) ?? cameras[0]
-  // The game's camera focuses only as the camera actor lending it its lens says, below.
-  lendFocus(world.camera, null)
-  /** A camera actor's optics on the game's camera, which a walker or a chase keeps perspective,
-   *  and its focus. */
-  const lendLens = (actor: ActorOf<'camera'>) => {
-    applyLens(world.camera, { ...lensOf(actor), projection: 'perspective' })
-    lendActorFocus(world.camera, actor, objectOf)
+  /** The world's own camera, the game's where no camera actor with a lens lends it its own. */
+  const own = world.camera
+  /** `actor`'s lens on a cine camera of its own. */
+  const dressed = (actor: ActorOf<'camera'>) => {
+    const camera = cineCamera()
+    warnRefused(camera, actor.name, dressCine(camera, actor))
+    return camera
+  }
+  /**
+   * A camera actor's optics on the game's camera, which a walker or a chase keeps perspective, and
+   * its focus: with a lens, the game's camera is that lens's cine camera, which the rig made next
+   * moves as it would the world's (`world.camera`, its controls following it).
+   */
+  const lendLens = (actor: ActorOf<'camera'>, perspective = true) => {
+    const camera = isCine(actor) ? dressed(actor) : own
+    if (world.camera !== camera) world.camera = camera
+    const lens = lensOf(actor)
+    applyLens(camera, perspective ? { ...lens, projection: 'perspective' } : lens)
+    trackActorFocus(camera, actor, objectOf)
   }
   if (!isOnFoot(mode)) {
     const actor = level.actors.find(one => one.name === pawn)
     const body = actor ? objectOf(actor.id) : null
+    // A chase camera keeps its perspective; the shot lends it its field, near, far and zoom.
+    if (actor && body && isMesh(body) && shot) lendLens(shot)
     const rig =
       actor && body && isMesh(body)
-        ? pawnRig(engine, world, level, { actor, body }, controls, shot ? fovOf(shot) : null)
+        ? pawnRig(engine, world, level, { actor, body }, controls)
         : null
-    // A chase camera keeps its perspective; the shot lends it its near, far and zoom.
-    if (rig && shot) lendLens(shot)
     if (rig) return rig
     if (!actor) controls.warn(`${mode} mode: the scene has no actor named "${pawn ?? ''}" to play`)
   }
@@ -264,10 +278,11 @@ export function createPlayerRig(
   const followed = shot ? objectOf(shot.id) : null
   if (shot && followed) {
     // The camera actor IS the view here: its projection, optics and focus are the game's.
-    applyLens(world.camera, lensOf(shot))
-    lendActorFocus(world.camera, shot, objectOf)
-    return cameraRig(engine, world, followed, fovOf(shot))
+    lendLens(shot, false)
+    return cameraRig(engine, world, followed)
   }
+  // A pawn that would not play may have lent the game a shot's lens: the orbit is the world's.
+  if (world.camera !== own) world.camera = own
   return orbitRig(world, level)
 }
 
@@ -603,10 +618,9 @@ function characterRig(
   }
 }
 
-function cameraRig(engine: Engine, world: World, followed: Object3D, fov: number): PlayerRig {
+function cameraRig(engine: Engine, world: World, followed: Object3D): PlayerRig {
   const { camera } = world
   world.controls.kind = 'none'
-  camera.fov = fov
   const position = engine.math.vector3()
   const turn = engine.math.quaternion()
   const follow = () => {

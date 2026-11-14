@@ -354,7 +354,9 @@
       "cutEaseOut": "Leave a gap after this shot first, or set the next shot’s ease in: that is what passes from one to the other.",
       "cutBlend": "Give this shot an ease in or an ease out first.",
       "lookAt": "Choose the binding the camera keeps in frame first, in “Look at”.",
-      "follow": "Choose the binding whose place the camera follows first, in “Follow”."
+      "follow": "Choose the binding whose place the camera follows first, in “Follow”.",
+      "focusOn": "Choose the binding the camera keeps sharp first, in “Focus on”.",
+      "focusLens": "Set the camera’s “Projection” to “Perspective” first: an orthographic camera has no lens, nothing of it comes into focus."
     },
     "markPlayer": "Played by the player",
     "markPlayerHint": "The binding becomes the player’s: wherever the sequence plays, its tracks animate the pawn the player plays, whatever actor it names here. The Sequencer previews it on that actor.",
@@ -373,7 +375,11 @@
       "follow": "Follow",
       "followHint": "The binding whose place this camera follows, every frame, like an attached actor: the place of its keys is read from the target’s. It does not turn with the target: “Look at” aims it.",
       "followOffset": "Follow offset (m)",
-      "followOffsetHint": "Where the camera stands from the target, in metres, in the world’s axes: 0, 2, 6 keeps it two metres above the target and six metres further along the Z axis."
+      "followOffsetHint": "Where the camera stands from the target, in metres, in the world’s axes: 0, 2, 6 keeps it two metres above the target and six metres further along the Z axis.",
+      "focusOn": "Focus on",
+      "focusOnHint": "The binding this camera keeps sharp, every frame, while it is the view, in the game as in the view through the cuts: its distance is measured along the view, whatever the camera’s focus “Method”, with its aperture and smoothing. A target that plays nothing keeps the last distance.",
+      "focusOffset": "Point in focus (m)",
+      "focusOffsetHint": "Where to focus on the target, in metres from its origin and in its own frame: the point turns with it. 0, 1.6, 0 keeps a standing figure’s eyes sharp."
     },
     "log": {
       "playerNoScene": "{{path}}: no Sequence Player was placed to play it, as no scene was open. Open the scene that is to play it, place a Sequence Player there (Place Actors), then choose this sequence in its Details.",

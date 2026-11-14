@@ -354,7 +354,9 @@
       "cutEaseOut": "Lassen Sie zuerst eine Lücke nach diesem Schnitt, oder stellen Sie die Einblendung des nächsten Schnitts ein: sie führt vom einen zum anderen.",
       "cutBlend": "Geben Sie diesem Schnitt zuerst eine Einblendung oder eine Ausblendung.",
       "lookAt": "Wählen Sie zuerst unter „Ansehen“ die Bindung, die die Kamera im Bild hält.",
-      "follow": "Wählen Sie zuerst unter „Folgen“ die Bindung, deren Position die Kamera verfolgt."
+      "follow": "Wählen Sie zuerst unter „Folgen“ die Bindung, deren Position die Kamera verfolgt.",
+      "focusOn": "Wählen Sie zuerst unter „Fokus auf“ die Bindung, die die Kamera scharf hält.",
+      "focusLens": "Stellen Sie zuerst die „Projektion“ der Kamera auf „Perspektive“: Eine orthografische Kamera hat kein Objektiv, nichts an ihr stellt scharf."
     },
     "markPlayer": "Vom Spieler gespielt",
     "markPlayerHint": "Die Bindung wird die des Spielers: Überall, wo die Sequenz abspielt, animieren ihre Spuren die Spielfigur, die der Spieler spielt, gleich welchen Akteur sie hier nennt. Der Sequencer zeigt sie in der Vorschau an diesem Akteur.",
@@ -373,7 +375,11 @@
       "follow": "Folgen",
       "followHint": "Die Bindung, deren Position diese Kamera in jedem Bild verfolgt, wie ein angehefteter Akteur: Die Position ihrer Keys wird von der des Ziels aus gelesen. Sie dreht sich nicht mit dem Ziel: „Ansehen“ zielt auf es.",
       "followOffset": "Folgeversatz (m)",
-      "followOffsetHint": "Wo die Kamera relativ zum Ziel steht, in Metern, in den Achsen der Welt: 0; 2; 6 hält sie zwei Meter über dem Ziel und sechs Meter weiter entlang der Z-Achse."
+      "followOffsetHint": "Wo die Kamera relativ zum Ziel steht, in Metern, in den Achsen der Welt: 0; 2; 6 hält sie zwei Meter über dem Ziel und sechs Meter weiter entlang der Z-Achse.",
+      "focusOn": "Fokus auf",
+      "focusOnHint": "Die Bindung, die diese Kamera in jedem Bild scharf hält, solange sie die Ansicht ist, im Spiel wie in der Ansicht durch die Kameraschnitte: Ihre Entfernung wird entlang der Blickrichtung gemessen, unabhängig von der „Fokusmethode“ der Kamera, mit ihrer Blende und ihrem Übergang. Ein Ziel, das nicht spielt, behält die letzte Entfernung.",
+      "focusOffset": "Schärfepunkt (m)",
+      "focusOffsetHint": "Wo auf dem Ziel scharfgestellt wird, in Metern von seinem Ursprung und in seinem eigenen Koordinatensystem: Der Punkt dreht sich mit ihm. 0; 1,6; 0 hält die Augen einer stehenden Figur scharf."
     },
     "log": {
       "playerNoScene": "{{path}}: Es wurde kein Sequenzabspieler platziert, um sie abzuspielen, da keine Szene geöffnet war. Öffnen Sie die Szene, die sie abspielen soll, platzieren Sie dort einen Sequenzabspieler (Akteure platzieren) und wählen Sie dann diese Sequenz in seinen Details.",

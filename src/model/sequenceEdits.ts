@@ -17,6 +17,7 @@ import {
   trackFacts,
   trackKey,
   type CameraCut,
+  type CameraFocusOn,
   type CameraFollow,
   type CameraLookAt,
   type HandleSide,
@@ -215,6 +216,7 @@ export function unbind(
     aimed(binding, {
       ...(binding.lookAt && gone.has(binding.lookAt.bindingId) ? { lookAt: null } : {}),
       ...(binding.follow && gone.has(binding.follow.bindingId) ? { follow: null } : {}),
+      ...(binding.focusOn && gone.has(binding.focusOn.bindingId) ? { focusOn: null } : {}),
     }),
   )
   return {
@@ -224,25 +226,36 @@ export function unbind(
 }
 
 /** What `aimCamera` sets of a camera's aim: a part given replaces the one held, null takes it off. */
-export type AimChange = { lookAt?: CameraLookAt | null; follow?: CameraFollow | null }
+export type AimChange = {
+  lookAt?: CameraLookAt | null
+  follow?: CameraFollow | null
+  focusOn?: CameraFocusOn | null
+}
 
 /** `binding` with the parts `change` names replaced or taken off; the same one when none is. */
 function aimed(binding: SequenceBinding, change: AimChange): SequenceBinding {
-  if (change.lookAt === undefined && change.follow === undefined) return binding
-  const { lookAt: heldLook, follow: heldFollow, ...rest } = binding
+  if (change.lookAt === undefined && change.follow === undefined && change.focusOn === undefined)
+    return binding
+  const { lookAt: heldLook, follow: heldFollow, focusOn: heldFocus, ...rest } = binding
   const lookAt = change.lookAt === undefined ? heldLook : (change.lookAt ?? undefined)
   const follow = change.follow === undefined ? heldFollow : (change.follow ?? undefined)
-  return { ...rest, ...(lookAt ? { lookAt } : {}), ...(follow ? { follow } : {}) }
+  const focusOn = change.focusOn === undefined ? heldFocus : (change.focusOn ?? undefined)
+  return {
+    ...rest,
+    ...(lookAt ? { lookAt } : {}),
+    ...(follow ? { follow } : {}),
+    ...(focusOn ? { focusOn } : {}),
+  }
 }
 
 /**
- * A camera binding's aim — where it looks (`lookAt`), where it stands (`follow`) — set or taken
- * off, each at another binding of the sequence.
+ * A camera binding's aim — where it looks (`lookAt`), where it stands (`follow`), what it keeps in
+ * focus (`focusOn`) — set or taken off, each at another binding of the sequence.
  */
 export function aimCamera(sequence: Sequence, bindingId: string, change: AimChange): Sequence {
   if (!sequence.bindings.some(binding => binding.id === bindingId))
     throw new Error(`No binding ${bindingId} in this sequence: levelSequence.get lists them`)
-  for (const part of [change.lookAt, change.follow]) {
+  for (const part of [change.lookAt, change.follow, change.focusOn]) {
     if (!part) continue
     if (part.bindingId === bindingId)
       throw new Error('A camera aims at another binding of the sequence, never at itself')

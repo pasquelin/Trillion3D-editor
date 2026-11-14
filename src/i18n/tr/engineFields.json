@@ -2557,7 +2557,21 @@
         "fitAspect": "İşaretliyse ortografik kamera kutusunun yüksekliğini ve merkezini korur, genişliğini görüntünün biçiminden alır: yeniden boyutlandırılan bir ekran çizimi asla uzatmaz",
         "constrainAspectRatio": "İşaretliyse görüntü, en-boy oranının belirttiği biçimi etrafında siyah bantlarla korur, ekran ne olursa olsun",
         "postProcessBlendWeight": "Görünümün, dünyanın son işlemesi yerine kameranın kendi son işlemesinden aldığı pay, 0 ile 1 arasında",
-        "projection": "Perspektifte uzaktaki daha küçük görünür; ortografikte her şey boyutunu korur ve kamera sol, sağ, üst ve alt kenarlarının kutusunu görür"
+        "projection": "Perspektifte uzaktaki daha küçük görünür; ortografikte her şey boyutunu korur ve kamera sol, sağ, üst ve alt kenarlarının kutusunu görür",
+        "focalLength": "Objektifin odak uzaklığı, milimetre cinsinden: kısaysa geniş bir alanı kapsar; uzunsa bir telefoto gibi yakınlaştırır. Verildiğinde, sensör yüksekliğiyle birlikte görüş açısını belirler; varsayılan değerindeyse görüş açısı elle ayarlanır.",
+        "aperture": "Objektifin odaklanırken kullandığı f sayısı: küçükse (f/1,4) yalnızca odaktaki düzlem net olur, gerisi bulanıklaşır; büyükse (f/16) hemen her şey net kalır.",
+        "focusDistance": "Manuel odakta, netliğin korunduğu düzlemin objektifin kaç metre önünde olduğu.",
+        "sensorWidth": "Sensörün genişliği, milimetre cinsinden: oranları korunan bir görüntü sensörün biçimini alır, alan derinliği de bunu esas alır.",
+        "sensorHeight": "Sensörün yüksekliği, milimetre cinsinden: odak uzaklığıyla birlikte kameranın dikey görüş açısını verir.",
+        "minFocalLength": "Objektifin ulaştığı en kısa odak uzaklığı, milimetre cinsinden: bunun ötesinde istenen bir odak uzaklığı ya da görüş açısı burada durur.",
+        "maxFocalLength": "Objektifin ulaştığı en uzun odak uzaklığı, milimetre cinsinden: bunun ötesinde istenen bir odak uzaklığı burada durur.",
+        "minFStop": "Objektifin en geniş diyaframı, yani en küçük f sayısı: diyafram bunun altına inmez; tam açıkken bulanık lekeler yuvarlaktır, kısıldıkça kanatların biçimini alır.",
+        "maxFStop": "Objektifin en dar diyaframı, yani en büyük f sayısı: diyafram bunun ötesine çıkmaz.",
+        "minimumFocusDistance": "Objektifin odaklanabildiği en yakın mesafe, milimetre cinsinden: daha yakın bir odak bu mesafede kalır.",
+        "squeezeFactor": "Anamorfik bir objektifin sıkıştırma çarpanı, 1 ile 2 arasında: görüntü bununla genişletilir, sensörden daha geniş olur ve bulanıklığı dikey yönde uzar.",
+        "bladeCount": "Diyaframın kaç kanadı olduğu: bulanık ışık lekelerinin biçimini belirler; az kanatla çokgen, çok kanatla neredeyse bir daire olur.",
+        "cropAspectRatio": "Sensör görüntüsünün kırpıldığı biçim, genişlik bölü yükseklik: 2,39 sinemaskop formatını verir. 0’da kırpma yoktur.",
+        "focusMethod": "Kamera oyunun ya da bir sekansın görünümü olduğu sürece alan derinliğine ne verdiği: “Yok” sahnenin ayarını bırakır; “Manuel” verilen mesafeye odaklanır; “Aktör takibi” bir aktörü gittiği her yerde net tutar; “Devre dışı” alan derinliğini kapatır."
       }
     },
     "compiler": {
@@ -5279,7 +5293,21 @@
           "fitAspect": "Görüntüye uyarlanan kutu",
           "constrainAspectRatio": "En-boy oranını zorunlu kıl",
           "postProcessBlendWeight": "Son işleme ağırlığı",
-          "projection": "Projeksiyon"
+          "projection": "Projeksiyon",
+          "focalLength": "Odak uzaklığı (mm)",
+          "aperture": "Diyafram (f/)",
+          "focusDistance": "Odak mesafesi (m)",
+          "sensorWidth": "Sensör genişliği (mm)",
+          "sensorHeight": "Sensör yüksekliği (mm)",
+          "minFocalLength": "En kısa odak uzaklığı (mm)",
+          "maxFocalLength": "En uzun odak uzaklığı (mm)",
+          "minFStop": "En geniş diyafram (f/)",
+          "maxFStop": "En dar diyafram (f/)",
+          "minimumFocusDistance": "En yakın odak mesafesi (mm)",
+          "squeezeFactor": "Anamorfik çarpan (×)",
+          "bladeCount": "Diyafram kanatları",
+          "cropAspectRatio": "Kırpma (genişlik/yükseklik)",
+          "focusMethod": "Odak yöntemi"
         }
       },
       "compiler": {
@@ -7035,6 +7063,12 @@
           "projection": {
             "perspective": "Perspektif",
             "orthographic": "Ortografik"
+          },
+          "focusMethod": {
+            "doNotOverride": "Yok",
+            "manual": "Manuel",
+            "tracking": "Aktör takibi",
+            "disable": "Devre dışı"
           }
         }
       },

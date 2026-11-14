@@ -342,6 +342,40 @@ export const armsOf = (file: Raw, version: number): Raw => ({
 /** `upgradedScene`'s scene alone, read where the project is not seen. */
 export const upgradedLevel = (level: unknown): unknown => upgradedScene(level).level
 
+/** A camera's lens and focus fields as it held them of its own, before they were its `cine`'s. */
+const LOOSE_LENS = [
+  'focalLength',
+  'sensorWidth',
+  'sensorHeight',
+  'aperture',
+  'bladeCount',
+  'focusMethod',
+  'focusDistance',
+]
+
+/** Metres a focusing camera kept in focus where it named none, before the engine's 1000. */
+const LOOSE_FOCUS_DISTANCE = 10
+
+/**
+ * A camera that held its lens and focus fields of its own — a scene, a sequence's spawnable or a
+ * patch written before they were the engine's cine camera's —, with them in its `cine`, by the
+ * same names: a field given null taken off there, the method `none` the default it was
+ * (`doNotOverride`), a focus with no distance at the one it had. Any other actor as it is.
+ */
+export function upgradedCamera(actor: unknown): unknown {
+  if (!isPlainRecord(actor) || actor.kind !== 'camera') return actor
+  if (!LOOSE_LENS.some(field => Object.hasOwn(actor, field))) return actor
+  const cine: Raw = { ...recordAt(actor, 'cine') }
+  const rest: Raw = {}
+  for (const [field, value] of Object.entries(actor))
+    if (!LOOSE_LENS.includes(field)) rest[field] = value
+    else if (value === null || value === 'none') delete cine[field]
+    else cine[field] = value
+  const focuses = cine.focusMethod === 'manual' || cine.focusMethod === 'tracking'
+  if (focuses && cine.focusDistance === undefined) cine.focusDistance = LOOSE_FOCUS_DISTANCE
+  return { ...rest, cine }
+}
+
 /** The engine's fields renamed since a project or a scene saved them, new name by old. */
 const RENAMED_ENGINE_FIELDS: ReadonlyMap<string, string> = new Map([
   ['contactShadowBendMaxLights', 'contactShadowMaxLights'],
