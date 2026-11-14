@@ -20,9 +20,9 @@ import { textureKey } from './materialGraph'
  * rank (`sdk-browser/src/scene/host/prepared/materials.ts`), never holding the Material. It runs
  * late, once the collector gets to it, which is why the editor's own paths do not rely on it.
  *
- * No editor path clones an engine object or material that wears shelf textures (the engine's
- * clone shares the textures, and the clone would draw them after the original's release). A copy
- * holds no claim: that is the contract, and a new path that copies must bind its copy.
+ * The engine's clone shares the textures, and would draw them after the original's release: a
+ * copy holds no claim of its own, so a path that copies binds its copy (`bindCopy`) — the one that
+ * does, a mesh's own copy of its material file while a play writes it (`ownMaterialFile`).
  */
 type Entry = {
   key: string
@@ -137,8 +137,18 @@ export function bindClaim(material: Material, claim: TextureClaim): void {
   forgotten.register(material, claim, claim)
 }
 
+/** Makes `copy`, the engine's copy of `material` (`clone`), which draws the same textures, a
+ *  holder of them too: they stay until both are disposed, whichever goes first. */
+export function bindCopy(material: Material, copy: Material): void {
+  const claim = claims.get(material)
+  if (!claim) return
+  const held: TextureClaim = new Set(claim)
+  for (const entry of held) entry.holders += 1
+  bindClaim(copy, held)
+}
+
 /** Disposes a material the shelf's textures were read for, and gives them back. A clone of it
- *  holds none: only this material's own claim is released, once. */
+ *  holds none but what `bindCopy` gave it: only this material's own claim is released, once. */
 export function disposeMaterial(material: Material): void {
   material.dispose()
   const claim = claims.get(material)

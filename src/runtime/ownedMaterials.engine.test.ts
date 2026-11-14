@@ -1,0 +1,329 @@
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import type { Material, Mesh, Object3D, SequenceSpec, World } from 'trillion3d'
+import type { Engine } from '@/engine/loadEngine'
+import { createActor, newId } from '@/model/factory'
+import { MaterialProperties, newMaterial, type MaterialAsset } from '@/model/materialAsset'
+import { emptySequence, MATERIAL_COLOR, type Sequence } from '@/model/sequence'
+import { ensureTrack, setKeys } from '@/model/sequenceEdits'
+import { SECOND } from '@shared/domain/time'
+import { testEngine } from '@/testing/engine-fixtures'
+import { framedWorld } from '@/testing/world-fixtures'
+import { actorCore, createActorHandle, type ActorWorld } from './actors'
+import type { AssetSource } from './build'
+import { createIntents } from './intents'
+import {
+  forgetMaterials,
+  materialChanged,
+  unwearMaterialFile,
+  wearMaterialFile,
+} from './materialFiles'
+import { ownedMaterials } from './ownedMaterials'
+import { createSequencePlayer } from './sequencePlayer'
+import { currentValues } from './sequenceValues'
+
+/**
+ * A material track, or a script's colour, on one of the meshes wearing a material file, on the
+ * engine's own sequence player and the engine's materials — plain code, no GPU: the file's build is
+ * shared by its wearers, so the mesh written wears a copy of its own while the play holds it. The
+ * sequence player is read from the engine checkout; its tests skip where that checkout is not
+ * there.
+ */
+
+type EngineParts = {
+  createSequence: (root: unknown, spec: SequenceSpec) => unknown
+  Object3D: new () => Object3D
+}
+
+let parts: EngineParts | null = null
+
+beforeAll(async () => {
+  const base = '../../.engine/packages/sdk-core/src/world'
+  const load = (path: string): Promise<Record<string, unknown> | null> =>
+    import(/* @vite-ignore */ `${base}/${path}`).catch(() => null)
+  const [tracks, object] = await Promise.all([
+    load('sequence/sequenceTracks.ts'),
+    load('object/object3d.ts'),
+  ])
+  if (!tracks || !object) return
+  // `as`: the engine's own modules, typed by the members this test calls.
+  parts = { createSequence: tracks.createSequence, Object3D: object.Object3D } as EngineParts
+})
+
+const ROCK = 'Materials/Rock.mtlx'
+const PICTURE = 'Textures/Rock.png'
+let files: Record<string, MaterialAsset> = {}
+const assets: AssetSource = {
+  url: async path => `memory:${path}`,
+  read: async path => {
+    const file = files[path]
+    if (!file) throw new Error(`No material at ${path}`)
+    return file
+  },
+}
+
+afterEach(() => {
+  forgetMaterials()
+  vi.restoreAllMocks()
+})
+
+const a = createActor('mesh', { name: 'A' })
+const b = createActor('mesh', { name: 'B' })
+
+/** The one material a mesh wears. */
+function worn(mesh: Mesh): Material {
+  const material = mesh.material
+  const one = Array.isArray(material) ? material[0] : material
+  if (!one) throw new Error('The mesh wears nothing')
+  return one
+}
+
+const rgb = ({ color }: Material) => [color.r, color.g, color.b]
+
+/** A and B, two meshes of one scene wearing `ROCK`, once its build is on both. */
+async function wearing(world: ReturnType<typeof framedWorld>['world']) {
+  const scene = new testEngine.Scene()
+  const [one, other] = [0, 1].map(() => {
+    const mesh = testEngine.object.mesh(
+      testEngine.geometry.box(1, 1, 1),
+      testEngine.material.meshBasic({}),
+    )
+    scene.add(mesh)
+    wearMaterialFile(testEngine, mesh, ROCK, false, assets, undefined, world)
+    return mesh
+  })
+  if (!one || !other) throw new Error('Two meshes')
+  const own = worn(one)
+  await expect.poll(() => worn(one)).not.toBe(own)
+  await expect.poll(() => worn(other)).toBe(worn(one))
+  return { one, other, shared: worn(one) }
+}
+
+/** A's material colour keyed from red at 0 s to blue at 1 s. */
+function tinted(): Sequence {
+  const made = ensureTrack(
+    { ...emptySequence('custom', 'lvl'), end: 2 * SECOND },
+    a,
+    MATERIAL_COLOR,
+    newId,
+  )
+  const red = setKeys(made.sequence, made.trackId, 0, [1, 0, 0], 'linear')
+  return setKeys(red, made.trackId, SECOND, [0, 0, 1], 'linear')
+}
+
+/** The game's player of `sequence` on the meshes standing for A and B. */
+function playing(engine: EngineParts, sequence: Sequence, one: Mesh, other: Mesh) {
+  const objects = new Map<string, Object3D>([
+    [a.id, one],
+    [b.id, other],
+  ])
+  return createSequencePlayer('Tint', sequence, {
+    // `as`: the members of the engine a sequence player reaches, its sequences the engine's own.
+    engine: {
+      animation: {
+        sequence: async (root: unknown, spec: SequenceSpec) => engine.createSequence(root, spec),
+      },
+    } as unknown as Engine,
+    // `as`: the world's members a player of no cut reads.
+    world: { scene: new engine.Object3D(), camera: {} } as unknown as World,
+    bound: id => {
+      const object = objects.get(id)
+      const actor = id === a.id ? a : id === b.id ? b : null
+      return object && actor ? { actor, object } : null
+    },
+    model: () => null,
+    emit: () => {},
+    log: (level, text) => {
+      throw new Error(`${level}: ${text}`)
+    },
+  })
+}
+
+/** Lets the player's calls, which wait for the engine's sequence, run. */
+const settle = () => new Promise<void>(done => setTimeout(done, 0))
+
+describe('a material track on one mesh of a material file several wear', () => {
+  // Seen in the Sequencer: keying the colour of one crate's material changed every crate wearing
+  // the same file, in play, the exported game and the preview.
+  it('changes that mesh alone, which wears a copy of its own of the file’s build', async ctx => {
+    const engine = parts
+    if (!engine) return ctx.skip()
+    files = { [ROCK]: newMaterial() }
+    const { world } = framedWorld()
+    const { one, other, shared } = await wearing(world)
+    const rest = rgb(shared)
+    const shown = currentValues(MATERIAL_COLOR, b, other)
+
+    const player = playing(engine, tinted(), one, other)
+    player.handle.seek(1)
+    await settle()
+
+    expect(rgb(worn(one))).toEqual([0, 0, 1])
+    expect(worn(one)).not.toBe(shared)
+    expect(worn(other)).toBe(shared)
+    expect(rgb(shared)).toEqual(rest)
+    // What « Add key » reads of each: the animated mesh's own colour, the other the file's.
+    expect(currentValues(MATERIAL_COLOR, a, one)).toEqual([0, 0, 1])
+    expect(currentValues(MATERIAL_COLOR, b, other)).toEqual(shown)
+    player.dispose()
+  })
+
+  it('gives the shared build back exactly when the play is let go, the copy freed after a frame', async ctx => {
+    const engine = parts
+    if (!engine) return ctx.skip()
+    files = { [ROCK]: newMaterial() }
+    const { world, frame } = framedWorld()
+    const { one, other, shared } = await wearing(world)
+    const rest = rgb(shared)
+    const player = playing(engine, tinted(), one, other)
+    player.handle.seek(1)
+    await settle()
+    const copy = worn(one)
+    expect(copy).not.toBe(shared)
+    const freed = vi.spyOn(copy, 'dispose')
+
+    player.dispose()
+
+    expect(worn(one)).toBe(shared)
+    expect(rgb(shared)).toEqual(rest)
+    // A frame waiting on the device may still draw it.
+    expect(freed).not.toHaveBeenCalled()
+    frame()
+    expect(freed).toHaveBeenCalledOnce()
+  })
+
+  it('follows each rebuild of the file, what the play wrote kept on its copy', async ctx => {
+    const engine = parts
+    if (!engine) return ctx.skip()
+    files = { [ROCK]: newMaterial() }
+    const { world, frame } = framedWorld()
+    const { one, other, shared } = await wearing(world)
+    const rest = rgb(shared)
+    const player = playing(engine, tinted(), one, other)
+    // Paused where it was sought: nothing writes the colour again but what the copy keeps.
+    player.handle.seek(1)
+    await settle()
+    const first = worn(one)
+
+    // A value alone: written into the shared build in place, the copy made again from it.
+    files = { [ROCK]: newMaterial({ ...newMaterial().surface, roughness: 0.2 }) }
+    materialChanged(ROCK)
+    await expect.poll(() => worn(one).roughness).toBeCloseTo(0.2)
+    expect(worn(other)).toBe(shared)
+    expect(shared.roughness).toBeCloseTo(0.2)
+    expect(rgb(shared)).toEqual(rest)
+    expect(rgb(worn(one))).toEqual([0, 0, 1])
+    const freed = vi.spyOn(first, 'dispose')
+    frame()
+    expect(freed).toHaveBeenCalledOnce()
+
+    // Another shape: a new build for both, the copy made again from the new one.
+    files = {
+      [ROCK]: { ...newMaterial(), properties: MaterialProperties.parse({ twoSided: true }) },
+    }
+    materialChanged(ROCK)
+    await expect.poll(() => worn(other).side).toBe('double')
+    await expect.poll(() => worn(one).side).toBe('double')
+    expect(worn(one)).not.toBe(worn(other))
+    expect(rgb(worn(one))).toEqual([0, 0, 1])
+    expect(rgb(worn(other))).toEqual(rest)
+    player.dispose()
+    expect(worn(one)).toBe(worn(other))
+  })
+
+  it('frees every copy and gives back the textures they held once all is let go', async ctx => {
+    const engine = parts
+    if (!engine) return ctx.skip()
+    const textures: ReturnType<typeof vi.fn>[] = []
+    vi.spyOn(testEngine.loader, 'texture').mockImplementation(async () => {
+      const texture = testEngine.texture.data(new Uint8Array(4), 1, 1)
+      const dispose = vi.fn()
+      texture.dispose = dispose
+      textures.push(dispose)
+      return texture
+    })
+    files = { [ROCK]: newMaterial({ ...newMaterial().surface, map: PICTURE }) }
+    const { world, frame } = framedWorld()
+    const { one, other, shared } = await wearing(world)
+    const copies: Material[] = []
+    const prototype: Material = Object.getPrototypeOf(shared)
+    const clone = prototype.clone
+    vi.spyOn(prototype, 'clone').mockImplementation(function (this: Material) {
+      const copy = clone.call(this)
+      copies.push(copy)
+      vi.spyOn(copy, 'dispose')
+      return copy
+    })
+    const player = playing(engine, tinted(), one, other)
+    player.handle.seek(1)
+    await settle()
+    expect(worn(one)).not.toBe(shared)
+    expect(worn(one).map).toBe(shared.map)
+
+    // A new shape: a new build, the old one and the first copy freed after a frame.
+    files = {
+      [ROCK]: {
+        ...newMaterial({ ...newMaterial().surface, map: PICTURE }),
+        properties: MaterialProperties.parse({ twoSided: true }),
+      },
+    }
+    materialChanged(ROCK)
+    await expect.poll(() => worn(one).side).toBe('double')
+    frame()
+    player.dispose()
+    frame()
+    expect(copies).toHaveLength(2)
+    for (const copy of copies) expect(copy.dispose).toHaveBeenCalledOnce()
+    // Given back as each holder went (a texture goes once its read is settled): the build worn
+    // still holds it.
+    await settle()
+    expect(textures).toHaveLength(1)
+    expect(textures[0]).not.toHaveBeenCalled()
+
+    unwearMaterialFile(one)
+    unwearMaterialFile(other)
+    await settle()
+    expect(textures[0]).toHaveBeenCalledOnce()
+  })
+})
+
+describe('a script’s colour on one mesh of a material file several wear', () => {
+  // Seen in play: `self.setColor` on one crate coloured every crate wearing the same file.
+  it('colours that mesh alone, kept through the file’s rebuilds, until the run gives it back', async () => {
+    files = { [ROCK]: newMaterial() }
+    const { world, frame } = framedWorld()
+    const { one, other, shared } = await wearing(world)
+    const rest = rgb(shared)
+    const owned = ownedMaterials()
+    const run: ActorWorld = {
+      engine: testEngine,
+      playerDistance: () => 0,
+      destroy: () => {},
+      warn: () => {},
+      intents: createIntents(),
+      animation: () => null,
+      ragdoll: () => null,
+      ownMaterial: owned.own,
+    }
+    const self = createActorHandle(actorCore(a, one), run, {})
+
+    self.setColor('#ff0000')
+
+    expect(rgb(worn(one))).toEqual([1, 0, 0])
+    expect(worn(other)).toBe(shared)
+    expect(rgb(shared)).toEqual(rest)
+    files = { [ROCK]: newMaterial({ ...newMaterial().surface, roughness: 0.2 }) }
+    materialChanged(ROCK)
+    await expect.poll(() => worn(one).roughness).toBeCloseTo(0.2)
+    expect(rgb(worn(one))).toEqual([1, 0, 0])
+    frame()
+    const copy = worn(one)
+    const freed = vi.spyOn(copy, 'dispose')
+
+    owned.release()
+
+    expect(worn(one)).toBe(shared)
+    expect(rgb(shared)).toEqual(rest)
+    frame()
+    expect(freed).toHaveBeenCalledOnce()
+  })
+})

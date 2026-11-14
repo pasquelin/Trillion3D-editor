@@ -4,9 +4,17 @@ import { beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import type { BorrowedViewport } from '@/engine/viewport'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { Actor } from '@/model/level'
-import { emptyChannels, emptySequence, type Sequence, type SequenceKey } from '@/model/sequence'
-import { addCut, bindActors, carryActors, setKeys } from '@/model/sequenceEdits'
+import { newMaterial } from '@/model/materialAsset'
+import {
+  emptyChannels,
+  emptySequence,
+  MATERIAL_COLOR,
+  type Sequence,
+  type SequenceKey,
+} from '@/model/sequence'
+import { addCut, bindActors, carryActors, ensureTrack, setKeys } from '@/model/sequenceEdits'
 import { focusingCamera } from '@/runtime/cameraFocus'
+import { forgetMaterials, wearMaterialFile } from '@/runtime/materialFiles'
 import { holderOf } from '@/runtime/mounts'
 import { leaveForGood } from '@/runtime/objectGone'
 import { createStandIns } from '@/runtime/standIns'
@@ -1156,6 +1164,106 @@ describe('a sequence previewed in the viewport', () => {
     drawn({ delta: 0 })
     expect(camera.position.toArray()).toEqual([6, 1, 0])
     preview.end()
+  })
+
+  // Seen in the Sequencer: a colour keyed on one crate's material showed on every crate wearing the
+  // same material file.
+  it('dresses a mesh its material track writes in a copy of its file, kept through a rebuild, until its end', async () => {
+    const ROCK = 'Materials/Rock.mtlx'
+    const assets = { url: async (path: string) => path, read: async () => newMaterial() }
+    const drawn = framedWorld()
+    const scene = new testEngine.Scene()
+    const [one, other] = [0, 1].map(() => {
+      const mesh = testEngine.object.mesh(
+        testEngine.geometry.box(1, 1, 1),
+        testEngine.material.meshBasic({}),
+      )
+      scene.add(mesh)
+      wearMaterialFile(testEngine, mesh, ROCK, false, assets, undefined, drawn.world)
+      return mesh
+    })
+    if (!one || !other) throw new Error('Two meshes')
+    const own = one.material
+    await vi.waitFor(() => expect(other.material).not.toBe(own))
+    await vi.waitFor(() => expect(one.material).toBe(other.material))
+    const shared = other.material
+    const crate = createActor('mesh', { name: 'Crate' })
+    const twin = createActor('mesh', { name: 'Twin' })
+    const objects = new Map<string, Object3D>([
+      [crate.id, one],
+      [twin.id, other],
+    ])
+    let made = 0
+    const viewport = {
+      engine: {
+        camera: { perspective: () => ({}) },
+        animation: {
+          sequence: async () => {
+            made += 1
+            return {
+              playing: false,
+              time: 0,
+              play: vi.fn(),
+              seek: vi.fn(),
+              pause: vi.fn(),
+              dispose: vi.fn(),
+              onFinished: () => () => undefined,
+            }
+          },
+        },
+      },
+      world: {
+        scene: {},
+        camera: {},
+        beforeFrame: () => () => undefined,
+        invalidate: vi.fn(),
+        ...still,
+      },
+      objectOf: (id: string) => objects.get(id) ?? null,
+      standInOf: () => null,
+      spawnPreview: () => UNSEEN,
+      markers: () => [],
+      setHandlesAside: vi.fn(),
+      focusThrough: vi.fn(),
+      sight: { camera: {} },
+    }
+    const track = ensureTrack(emptySequence('custom', 'level'), crate, MATERIAL_COLOR, () => 'tint')
+    const sequence = setKeys(track.sequence, track.trackId, 0, [1, 0, 0])
+    const frame = () => ({
+      composed: composeSequence(sequence, () => null),
+      time: 0,
+      level: { ...emptyLevel('Crates'), actors: [crate, twin] },
+      lockCuts: false,
+      loop: false,
+      playing: false,
+      fromEngine: false,
+      onFailed: vi.fn(),
+      onHead: vi.fn(),
+      onEnd: vi.fn(),
+    })
+    // `as`: the members of a viewport a preview uses.
+    const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
+
+    preview.show(frame())
+    await vi.waitFor(() => expect(made).toBe(1))
+    const copy = one.material
+    if (Array.isArray(copy)) throw new Error('One material')
+    expect(copy).not.toBe(shared)
+    expect(other.material).toBe(shared)
+    // Composed again: made again, the copy taken over, never made twice.
+    preview.show(frame())
+    await vi.waitFor(() => expect(made).toBe(2))
+    await new Promise<void>(done => setTimeout(done, 0))
+    expect(one.material).toBe(copy)
+    const freed = vi.spyOn(copy, 'dispose')
+
+    preview.end()
+
+    expect(one.material).toBe(shared)
+    expect(freed).not.toHaveBeenCalled()
+    drawn.frame()
+    expect(freed).toHaveBeenCalledOnce()
+    forgetMaterials()
   })
 
   // One preview per view of a sequence's tab, on the scene's world, which outlives that view.

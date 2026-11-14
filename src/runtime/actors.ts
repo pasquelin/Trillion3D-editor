@@ -73,6 +73,11 @@ export type ActorWorld = {
   animation(id: string): AnimControl | null
   /** What `self.ragdoll` drives on a model actor with its ragdoll on; null otherwise. */
   ragdoll(id: string): RagdollControl | null
+  /**
+   * Gives a mesh a material of its own for the run, whose `field` a script writes: the material
+   * file it wears is shared by every mesh wearing it (`ownedMaterials`).
+   */
+  ownMaterial(object: Object3D, field: string): void
 }
 
 export const isMesh = (object: Object3D): object is Mesh =>
@@ -327,6 +332,8 @@ function standingHandle(core: ActorCore, world: ActorWorld): Changing {
       object.lookAt(2 * px - x, 2 * py - y, 2 * pz - z)
     },
     setColor(hex) {
+      // Its own first: the other wearers of its material file keep theirs.
+      world.ownMaterial(object, 'color')
       for (const material of materialsOf(object)) material.color.set(hex)
     },
     get material() {
