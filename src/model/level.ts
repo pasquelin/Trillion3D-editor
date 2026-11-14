@@ -568,6 +568,17 @@ export const SceneTravel = z.object({
 })
 export type SceneTravel = z.infer<typeof SceneTravel>
 
+/**
+ * A change of scene the game makes with no code — a sequence event's « then », a button's click
+ * —, as a trigger's door does. Its travel may be left to choose: it then does nothing.
+ */
+export const OpenScene = z.object({
+  kind: z.literal('openScene'),
+  travel: SceneTravel.optional().describe(
+    'The scene, and the Player Start the player arrives at; absent, nothing opens',
+  ),
+})
+
 /** An invisible volume that tells scripts when the player enters or leaves it. */
 export const TriggerActor = ActorBase.extend({
   kind: z.literal('trigger'),

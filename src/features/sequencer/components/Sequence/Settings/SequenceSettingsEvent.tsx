@@ -5,12 +5,11 @@ import { usToSeconds } from '@shared/domain/time'
 import { AssetField } from '@/components/AssetField/AssetField'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
-import { SelectField } from '@/components/SelectField'
 import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
 import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
-import { SceneTravelRows } from '@/features/details/ChangeSceneSection'
+import { ThenChoiceRows } from '@/features/details/ChangeSceneSection'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import { EVENT_THEN_KINDS, type EventThen, type SequenceEvent } from '@/model/sequence'
 import { EDIT_GESTURE, ownGesture } from '@/core/gesture'
@@ -21,10 +20,6 @@ import { TIME_STEP } from './SequenceTimeFields'
  * sequence it plays as the player names its own.
  */
 const ENDS = 'details.sequencePlayer.'
-
-/** What « then » offers: nothing, or each thing an event may do then. */
-type ThenChoice = 'nothing' | EventThen['kind']
-const THEN_CHOICES: readonly ThenChoice[] = ['nothing', ...EVENT_THEN_KINDS]
 
 /** The picked event: the message it puts on the game's bus, and when. */
 export function SequenceSettingsEvent({ path, event }: { path: string; event: SequenceEvent }) {
@@ -108,38 +103,20 @@ function EventThenRows({
   onChange(then: EventThen | null): void
 }) {
   const { t } = useTranslation()
-  const kind = then?.kind ?? 'nothing'
   return (
     <>
-      <SelectField<ThenChoice>
+      <ThenChoiceRows
+        value={then}
+        kinds={EVENT_THEN_KINDS}
         label={t(`${ENDS}then`)}
-        value={kind}
-        options={THEN_CHOICES.map(end => ({ value: end, label: t(`${ENDS}ends.${end}`) }))}
-        hint={HINT_LEFT(t('sequencer.eventThenHint'))}
+        hint={t('sequencer.eventThenHint')}
+        prefix={`${ENDS}ends.`}
         scId="sequencer.eventThen"
-        onChange={ownGesture(next => {
-          if (next === kind) return
-          onChange(next === 'nothing' ? null : { kind: next })
-        })}
+        sceneHint={t('sequencer.eventSceneHint')}
+        sceneScId="sequencer.eventScene"
+        startScId="sequencer.eventStart"
+        onChange={onChange}
       />
-      {then?.kind === 'openScene' && (
-        <SceneTravelRows
-          travel={then.travel}
-          sceneMixed={false}
-          travelMixed={false}
-          sceneLabel={t(`${ENDS}endScene`)}
-          emptyLabel={t(`${ENDS}noScene`)}
-          sceneHint={t('sequencer.eventSceneHint')}
-          sceneScId="sequencer.eventScene"
-          startScId="sequencer.eventStart"
-          // The whole travel is written again: a start taken off (null) is left out.
-          onChange={travel => {
-            if (!travel) return onChange({ kind: 'openScene' })
-            const { scene, start } = travel
-            onChange({ kind: 'openScene', travel: start ? { scene, start } : { scene } })
-          }}
-        />
-      )}
       {then?.kind === 'playSequence' && (
         <AssetField
           label={t(`${ENDS}sequence`)}

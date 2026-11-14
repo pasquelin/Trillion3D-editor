@@ -21,6 +21,7 @@ import {
   SCREEN_PLACEMENT,
   UiAlign,
   UiAnchor,
+  UiClick,
   UiCursor,
   UiFit,
   UiJustify,
@@ -203,7 +204,14 @@ function elementVariant(
     return { ...base, type: 'scroll', scroll: scroll(value.scroll), children: kids }
   }
   if (type === 'button') {
-    return { ...base, type: 'button', text: text(value.text), children: kids }
+    const onClick = click(value.onClick)
+    return {
+      ...base,
+      type: 'button',
+      text: text(value.text),
+      ...(onClick && { onClick }),
+      children: kids,
+    }
   }
   if (type === 'panel') return { ...base, type: 'panel', children: kids }
   return leafElement(value, type, base)
@@ -340,6 +348,15 @@ function interaction(value: unknown): UiInteraction {
     focusable: readBoolean(value, 'focusable', false),
     cursor: oneOf(UiCursor.options, value.cursor, 'default'),
   }
+}
+
+/**
+ * What a button does on click, or nothing. Dropped whole rather than in part, as a binding is: a
+ * click whose kind or setting this build does not read cannot be guessed at.
+ */
+function click(value: unknown): UiClick | undefined {
+  const read = UiClick.safeParse(value)
+  return read.success ? read.data : undefined
 }
 
 function text(value: unknown): UiText {

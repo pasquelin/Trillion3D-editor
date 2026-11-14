@@ -90,7 +90,8 @@
       "property": "Propriedade",
       "stateKey": "Chave de game.state",
       "design": "Página (px)",
-      "shownInLevel": "Aberta no início"
+      "shownInLevel": "Aberta no início",
+      "onClick": "Ao clicar"
     },
     "hints": {
       "name": "O nome pelo qual os scripts encontram este elemento (game.ui.set) e que eles recebem em onUiAction. O Outliner também o mostra.",
@@ -153,7 +154,11 @@
       "stateKey": "O nome do valor em game.state, que os scripts escrevem. Um ponto desce um nível: player.health.",
       "resolution": "O tamanho da página sobre a qual você compõe, no editor. No jogo, a interface se assenta na janela como ela está: âncoras e tamanhos absorvem a diferença.",
       "design": "A largura e a altura da página, para um tamanho que nenhuma escolha de Resolução oferece.",
-      "shownInLevel": "Abre esta interface assim que a cena aberta começa. Uma cena que não escolhe nenhuma mostra as do projeto (painel Modo de jogo); alterar isto dá à cena a sua própria lista. Senão, um script a abre com game.ui.open."
+      "shownInLevel": "Abre esta interface assim que a cena aberta começa. Uma cena que não escolhe nenhuma mostra as do projeto (painel Modo de jogo); alterar isto dá à cena a sua própria lista. Senão, um script a abre com game.ui.open.",
+      "onClick": "O que o próprio botão faz quando o jogador clica nele, sem script, depois que os scripts receberam sua ação: nada, levar o jogador a uma cena ou reproduzir uma sequência com os ajustes de um Reprodutor de sequência.",
+      "clickScene": "A cena para a qual o jogador é levado quando clica no botão, como pela porta de um gatilho.",
+      "clickSequence": "A sequência de nível (.seq.json, feita no Sequenciador) reproduzida desde o início quando o jogador clica no botão, com os ajustes a seguir: cada um mantém seu valor padrão enquanto não for alterado. Um novo clique a reinicia desde o começo, como faria um script com game.playSequence: uma reprodução substitui a outra. Sem ela, nada é reproduzido.",
+      "clickThen": "O que acontece quando a sequência iniciada pelo botão terminou ou foi pulada, e não quando um script a interrompe: nada, levar o jogador a outra cena ou reproduzir outra sequência. Uma sequência em loop nunca termina sozinha: somente sua tecla para pular a encerra, e então acontece o que for escolhido aqui."
     },
     "anchors": {
       "topLeft": "Em cima à esquerda",
@@ -213,6 +218,11 @@
       "pointer": "Mão",
       "text": "Texto",
       "notAllowed": "Proibido"
+    },
+    "clicks": {
+      "nothing": "Nada",
+      "openScene": "Abrir a cena",
+      "playSequence": "Reproduzir a sequência"
     },
     "textAligns": {
       "left": "À esquerda",

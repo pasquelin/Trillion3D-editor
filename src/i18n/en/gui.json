@@ -90,7 +90,8 @@
       "property": "Property",
       "stateKey": "game.state key",
       "design": "Page (px)",
-      "shownInLevel": "Open at start"
+      "shownInLevel": "Open at start",
+      "onClick": "On click"
     },
     "hints": {
       "name": "The name scripts find this element by (game.ui.set) and receive in onUiAction. The Outliner shows it too.",
@@ -153,7 +154,11 @@
       "stateKey": "The name of the value in game.state, which scripts write. A dot goes down one level: player.health.",
       "resolution": "The size of the page you compose on, in the editor. In the game, the interface sits on the window as it is: anchors and sizes absorb the difference.",
       "design": "The page’s width and height, for a size no Resolution choice offers.",
-      "shownInLevel": "Opens this interface as soon as the open scene starts. A scene that chooses none shows the project’s (Game Mode panel); changing this gives the scene its own list. Otherwise, a script opens it with game.ui.open."
+      "shownInLevel": "Opens this interface as soon as the open scene starts. A scene that chooses none shows the project’s (Game Mode panel); changing this gives the scene its own list. Otherwise, a script opens it with game.ui.open.",
+      "onClick": "What the button does itself when the player clicks it, with no script, once the scripts have received its action: nothing, take the player to a scene, or play a sequence with a Sequence Player’s settings.",
+      "clickScene": "The scene the player is taken to when they click the button, as through a trigger’s door.",
+      "clickSequence": "The level sequence (.seq.json, made in the Sequencer) played from its start when the player clicks the button, with the settings below: each keeps its default until changed. Another click plays it again from the start, as a script's game.playSequence would: each replaces the other's play. Without one, nothing plays.",
+      "clickThen": "What happens once the sequence the button played has finished or was skipped, not when a script stops it: nothing, take the player to another scene, or play another sequence. A looping sequence never finishes by itself: only its skip key ends it, and what is chosen here then happens."
     },
     "anchors": {
       "topLeft": "Top left",
@@ -213,6 +218,11 @@
       "pointer": "Hand",
       "text": "Text",
       "notAllowed": "Not allowed"
+    },
+    "clicks": {
+      "nothing": "Nothing",
+      "openScene": "Open the scene",
+      "playSequence": "Play the sequence"
     },
     "textAligns": {
       "left": "Left",

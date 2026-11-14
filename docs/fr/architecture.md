@@ -1737,7 +1737,11 @@ Le format, la mise en page et le rendu sont ceux d'AI Desktop Studio, portés à
 En jeu, `runtime/ui/guiLayer.ts` charge toutes les interfaces du jeu, ouvre celles de la scène
 (`settings.gui`), lit les liaisons à chaque image, et répond au pointeur par `pickAt` (jamais par
 le DOM) : `onUiAction` et les évènements `UiOpened`, `UiClosed`, `UiAction` déclarés par ADS.
-L'export ajoute `game/gui.json` (la liste des interfaces) et `fonts/` (les polices embarquées).
+Un bouton fait aussi, sans script, ce que dit son `onClick` (Détails › Interaction › Au clic,
+`gui.updateElement`), une fois son action entendue : ouvrir une scène par le chemin de la porte
+d'un déclencheur, ou lancer une séquence avec les réglages d'un Lecteur de séquence, comme
+`game.playSequence` ; rien une fois la partie finie. L'export ajoute `game/gui.json` (la liste des
+interfaces) et `fonts/` (les polices embarquées).
 
 ## Les matières
 

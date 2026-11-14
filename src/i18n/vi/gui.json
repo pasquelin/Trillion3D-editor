@@ -90,7 +90,8 @@
       "property": "Thuộc tính",
       "stateKey": "Khóa game.state",
       "design": "Trang (px)",
-      "shownInLevel": "Mở khi bắt đầu"
+      "shownInLevel": "Mở khi bắt đầu",
+      "onClick": "Khi nhấp"
     },
     "hints": {
       "name": "Tên mà các script dùng để tìm phần tử này (game.ui.set) và nhận được trong onUiAction. Outliner cũng hiển thị nó.",
@@ -153,7 +154,11 @@
       "stateKey": "Tên của giá trị trong game.state, mà các script ghi vào. Dấu chấm đi xuống một cấp: player.health.",
       "resolution": "Kích thước của trang bạn đang dựng, trong trình chỉnh sửa. Trong trò chơi, giao diện đặt lên cửa sổ đúng như nó đang có: neo và kích thước hấp thụ phần chênh lệch.",
       "design": "Chiều rộng và chiều cao của trang, cho một kích thước mà không lựa chọn Độ phân giải nào đưa ra.",
-      "shownInLevel": "Mở giao diện này ngay khi cảnh đang mở bắt đầu. Một cảnh không chọn giao diện nào sẽ hiển thị các giao diện của dự án (bảng Chế độ trò chơi); đổi mục này sẽ cho cảnh danh sách riêng. Nếu không, một script sẽ mở nó bằng game.ui.open."
+      "shownInLevel": "Mở giao diện này ngay khi cảnh đang mở bắt đầu. Một cảnh không chọn giao diện nào sẽ hiển thị các giao diện của dự án (bảng Chế độ trò chơi); đổi mục này sẽ cho cảnh danh sách riêng. Nếu không, một script sẽ mở nó bằng game.ui.open.",
+      "onClick": "Điều mà chính nút tự làm khi người chơi nhấp vào, không cần script, sau khi các script đã nhận hành động của nó: không làm gì, đưa người chơi đến một cảnh, hoặc phát một chuỗi với các thiết lập của Trình phát chuỗi.",
+      "clickScene": "Cảnh mà người chơi được đưa đến khi nhấp vào nút, giống như đi qua cánh cửa của một bộ kích hoạt.",
+      "clickSequence": "Level Sequence (.seq.json, tạo trong Sequencer) được phát từ đầu khi người chơi nhấp vào nút, với các thiết lập bên dưới: mỗi thiết lập giữ giá trị mặc định cho đến khi được thay đổi. Một lần nhấp mới sẽ phát lại từ đầu, như một script dùng game.playSequence: cái này thay thế lượt phát của cái kia. Nếu không có, sẽ không phát gì.",
+      "clickThen": "Điều xảy ra khi chuỗi do nút phát đã kết thúc hoặc bị bỏ qua, không phải khi một script dừng nó: không làm gì, đưa người chơi đến một cảnh khác, hoặc phát một chuỗi khác. Một chuỗi lặp không bao giờ tự kết thúc: chỉ phím bỏ qua của nó mới kết thúc nó, và khi đó điều được chọn ở đây sẽ xảy ra."
     },
     "anchors": {
       "topLeft": "Trên trái",
@@ -213,6 +218,11 @@
       "pointer": "Bàn tay",
       "text": "Văn bản",
       "notAllowed": "Không cho phép"
+    },
+    "clicks": {
+      "nothing": "Không có gì",
+      "openScene": "Mở cảnh",
+      "playSequence": "Phát chuỗi"
     },
     "textAligns": {
       "left": "Trái",

@@ -624,6 +624,10 @@ describe('a sequence played in the game, on the engine’s own player', () => {
     loaded()
     await settle()
     expect(view.camera).toBe(own)
+    // The sequence that failed to go is gone all the same: a play makes a new one, never plays it.
+    player.handle.play()
+    await settle()
+    expect(run.recorder.specs).toHaveLength(2)
   })
 
   it('skips a paused play to its end and ends it there: its tracks done, its camera gone', async () => {

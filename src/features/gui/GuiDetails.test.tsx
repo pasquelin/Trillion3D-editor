@@ -7,6 +7,7 @@ import {
   DEFAULT_STACK,
   DEFAULT_STYLE,
   UiChildType,
+  type UiClick,
   type UiElement,
   type UiFill,
   type UiPlacement,
@@ -15,7 +16,8 @@ import {
   type UiStyle,
 } from '@shared/domain/ui'
 import { newUiDocument, newUiElement } from '@shared/domain/uiDocument'
-import { registerActions } from '@/core/actions/registry'
+import { registerActions, runAction } from '@/core/actions/registry'
+import { i18n } from '@/i18n/i18n'
 import { EMBEDDED_FONTS } from '@shared/domain/font'
 import { uiScreen } from '@/runtime/ui/ui-fixtures'
 import { elementById } from '@/runtime/ui/uiTree'
@@ -585,6 +587,116 @@ describe('a binding', () => {
     expect(offered()).toEqual(['visible', 'enabled'])
     expect(waiting()).toEqual(['enabled'])
     expect(rowTipOf('gui.bindProperty')).toContain('« Action »')
+  })
+})
+
+describe('what a button does on click', () => {
+  const button = (onClick?: UiClick): UiElement => ({
+    ...typed('button'),
+    ...(onClick && { onClick }),
+  })
+  const clickOf = () => {
+    const now = held()
+    return now?.type === 'button' ? now.onClick : undefined
+  }
+  const choose = async (handle: string, value: string) => {
+    fireEvent.change(field(handle) ?? document.body, { target: { value } })
+    await settle()
+  }
+
+  it('offers nothing more than its action until a choice is made, and only on a button', () => {
+    show(typed('text'))
+    expect(has('gui.onClick')).toBe(false)
+
+    show(button())
+    expect(field('gui.onClick')).toHaveValue('nothing')
+    expect(has('gui.onClick.scene')).toBe(false)
+    expect(has('gui.onClick.sequence')).toBe(false)
+  })
+
+  it('plays a sequence, its settings waiting on one until it is chosen', async () => {
+    show(button())
+    await choose('gui.onClick', 'playSequence')
+
+    expect(clickOf()).toEqual({ kind: 'playSequence' })
+    expect(field('gui.onClick.sequence')).toHaveTextContent('Aucune')
+    expect(greyed('gui.onClick.playback.loop')).toBe(true)
+    expect(tipOf('gui.onClick.playback.loop')).toContain('Choisissez d’abord une séquence')
+  })
+
+  it('writes each setting into the click, keeping the sequence, and what follows its end', async () => {
+    show(button({ kind: 'playSequence', sequence: 'Cinematics/Intro.seq.json' }))
+    unfoldAll()
+    fireEvent.click(field('gui.onClick.playback.loop') ?? document.body)
+    await settle()
+    expect(clickOf()).toEqual({
+      kind: 'playSequence',
+      sequence: 'Cinematics/Intro.seq.json',
+      loop: true,
+    })
+
+    await choose('gui.onClick.then', 'openScene')
+    expect(clickOf()).toMatchObject({ loop: true, atEnd: 'openScene' })
+    expect(has('gui.onClick.endScene')).toBe(true)
+  })
+
+  // The key wrote back the click as it stood when the capture was armed: Loop went off again.
+  it('keeps a setting changed while its skip key is being captured', async () => {
+    show(button({ kind: 'playSequence', sequence: 'Cinematics/Intro.seq.json' }))
+    unfoldAll()
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('game.inputMap.capture') }))
+    fireEvent.click(field('gui.onClick.playback.loop') ?? document.body)
+    await settle()
+    fireEvent.keyDown(window, { code: 'Space' })
+    await settle()
+
+    expect(clickOf()).toEqual({
+      kind: 'playSequence',
+      sequence: 'Cinematics/Intro.seq.json',
+      loop: true,
+      skipKey: 'Space',
+    })
+  })
+
+  it('keeps both of two settings changed before the panel draws again', async () => {
+    show(button({ kind: 'playSequence', sequence: 'Cinematics/Intro.seq.json' }))
+    unfoldAll()
+    fireEvent.click(field('gui.onClick.playback.loop') ?? document.body)
+    fireEvent.click(field('gui.onClick.playback.pauseAtEnd') ?? document.body)
+    await settle()
+
+    expect(clickOf()).toMatchObject({ loop: true, pauseAtEnd: true })
+  })
+
+  it('opens a scene in place of a sequence, its settings gone, and does nothing again', async () => {
+    show(button({ kind: 'playSequence', sequence: 'Cinematics/Intro.seq.json', loop: true }))
+    await choose('gui.onClick', 'openScene')
+
+    expect(clickOf()).toEqual({ kind: 'openScene' })
+    expect(field('gui.onClick.scene')).toHaveTextContent('Aucune')
+    expect(has('gui.onClick.sequence')).toBe(false)
+
+    await choose('gui.onClick', 'nothing')
+    expect(clickOf()).toBeUndefined()
+  })
+
+  it('is one an agent writes whole through gui.updateElement, refused misspelt or off a button', async () => {
+    show(button())
+    const update = (patch: Record<string, unknown>, id = ID) =>
+      runAction('gui.updateElement', { path: PATH, id, patch }, 'mcp')
+
+    const travel = { scene: 'Scenes/House.scene.json', start: 'Door' }
+    expect((await update({ onClick: { kind: 'openScene', travel } })).ok).toBe(true)
+    expect(clickOf()).toEqual({ kind: 'openScene', travel })
+
+    const misspelt = await update({ onClick: { kind: 'playSequence', sequnce: 'Intro' } })
+    expect(misspelt.ok).toBe(false)
+    expect(!misspelt.ok && misspelt.error).toContain('sequnce')
+    expect(clickOf()).toEqual({ kind: 'openScene', travel })
+
+    show(typed('text'))
+    const text = await update({ onClick: { kind: 'openScene' } })
+    expect(!text.ok && text.error).toContain('only a button')
   })
 })
 

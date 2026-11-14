@@ -733,7 +733,18 @@ describe('a sequence a script plays with its own settings', () => {
     expect(sequences.launch('Intro', { playRate: 0 })).toBeNull()
     expect(sequences.launch('Nothing', {})).toBeNull()
     expect(run.log).toHaveBeenCalledTimes(3)
-    expect(run.log).toHaveBeenLastCalledWith('warning', expect.stringContaining('Nothing'))
+    expect(run.log).toHaveBeenLastCalledWith(
+      'warning',
+      "game.playSequence('Nothing'): the game has no sequence Nothing to play",
+    )
+    // Asked by a button, not a script: the log names the button.
+    expect(
+      sequences.launch('Nothing', {}, "button 'Play' of interface GUI/Menu.ui.json"),
+    ).toBeNull()
+    expect(run.log).toHaveBeenLastCalledWith(
+      'warning',
+      "button 'Play' of interface GUI/Menu.ui.json: the game has no sequence Nothing to play",
+    )
     // A Sequence Player's own name: its sequence, played anew with the call's settings.
     const credits = sequences.launch('Credits', {})
     expect(credits?.name).toBe('Outro')

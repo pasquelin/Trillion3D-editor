@@ -15,6 +15,7 @@ import { createLevelSync } from './levelSync'
 import { wornMaterial } from './materialFiles'
 import type { createPlayerRig, RigControls } from './character'
 import type { SequencePlayerHost } from './sequencePlayer'
+import type { GuiBridge } from './ui/guiLayer'
 import type { SceneSequences, SequenceStage } from './sequences'
 import { startSession, type Session, type SessionHost } from './session'
 
@@ -40,6 +41,8 @@ type RunState = {
   sequencePlayers: { scene: SceneSequences; stage: SequenceStage } | null
   /** Told as the scene's sequences begin (`start`). */
   begun: (() => void) | null
+  /** Each play begun anew (`launch`): the sequence named, the settings given, who asked it. */
+  launched: [name: string, options: unknown, who: string | undefined][]
   /** What the rig reads of the player's controls. */
   rigInput: RigControls['input'] | null
   /** What the rig was told of a sequence holding its pawn, in order. */
@@ -63,6 +66,7 @@ const run = vi.hoisted(() => {
     sequences: null,
     sequencePlayers: null,
     begun: null,
+    launched: [],
     rigInput: null,
     rigHolds: [],
     rigViewed: 0,
@@ -178,6 +182,10 @@ vi.mock('./sequences', async importOriginal => ({
     run.state.sequencePlayers = { scene, stage }
     return {
       find: () => null,
+      launch: (name: string, options: unknown, who?: string) => {
+        run.state.launched.push([name, options, who])
+        return null
+      },
       triggers: new Set(),
       entered: () => {},
       start: () => run.state.begun?.(),
@@ -350,6 +358,7 @@ afterEach(() => {
   run.state.sequences = null
   run.state.sequencePlayers = null
   run.state.begun = null
+  run.state.launched = []
   run.state.rigInput = null
   run.state.rigHolds = []
   run.state.rigViewed = 0
@@ -665,6 +674,51 @@ describe('a run the game left while it was made', () => {
     expect(held.scene.children).toEqual([])
     held.frame()
     expect(held.frames.size).toBe(0)
+  })
+})
+
+describe('a button of an interface, clicked', () => {
+  // What it does itself, no script needed: through the paths game.playSequence and a trigger's
+  // door take, once a click, and never once the run is over.
+  it('plays its sequence with its settings, opens its scene once, and does nothing after the run', async () => {
+    const held = world()
+    const heard: { bridge: GuiBridge | null; scenes: [string, string | undefined][] } = {
+      bridge: null,
+      scenes: [],
+    }
+    const host = hostOf(held.world, {
+      // As the game's interfaces: their bridge let go as the run ends them.
+      gui: {
+        ...hostOf(held.world).gui,
+        begin: (_paths, bridge) => void (heard.bridge = bridge),
+        end: () => void (heard.bridge = null),
+      },
+      loadScene: (scene, start) => void heard.scenes.push([scene, start]),
+    })
+    const session = await startSession(host, levelOf())
+    const button = { gui: 'GUI/Menu.ui.json', name: 'Play' }
+    const click = (bridge: GuiBridge | null) => {
+      bridge?.click({ kind: 'playSequence', sequence: 'Intro', loop: true, hideHud: true }, button)
+      bridge?.click(
+        { kind: 'openScene', travel: { scene: 'Scenes/House.scene.json', start: 'Door' } },
+        button,
+      )
+      // Left naming nothing, a click does nothing.
+      bridge?.click({ kind: 'playSequence' }, button)
+      bridge?.click({ kind: 'openScene' }, button)
+    }
+    click(heard.bridge)
+
+    // The log names the button, not a script's call, for a sequence the game lacks.
+    expect(run.state.launched).toEqual([
+      ['Intro', { loop: true, hideHud: true }, "button 'Play' of interface GUI/Menu.ui.json"],
+    ])
+    expect(heard.scenes).toEqual([['Scenes/House.scene.json', 'Door']])
+
+    session?.dispose()
+    click(heard.bridge)
+    expect(run.state.launched).toHaveLength(1)
+    expect(heard.scenes).toHaveLength(1)
   })
 })
 

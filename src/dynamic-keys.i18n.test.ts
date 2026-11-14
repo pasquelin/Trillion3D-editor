@@ -132,6 +132,7 @@ import { FoliageField, FoliageRange } from '@/features/foliage/foliageFields'
 import { FoliageNeed } from '@/features/foliage/foliageWaits'
 import { FoliageScaling } from '@/model/foliage'
 import {
+  UI_CLICK_KINDS,
   UiAlign,
   UiAnchor,
   UiCursor,
@@ -279,6 +280,7 @@ const COMPOSED_KEYS: readonly string[] = [
   ...GUI_SAID.map(need => `gui.needs.${need}`),
   ...UiAnchor.options.map(anchor => `gui.anchors.${anchor}`),
   ...UiCursor.options.map(cursor => `gui.cursors.${cursor}`),
+  ...['nothing', ...UI_CLICK_KINDS].map(choice => `gui.clicks.${choice}`),
   ...UiTextAlign.options.map(align => `gui.textAligns.${align}`),
   // A caption's paragraph in the image editor, chosen in the same rows as a GUI text.
   ...TEXT_ALIGNS.map(align => `text.aligns.${align}`),

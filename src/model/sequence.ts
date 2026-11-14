@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { CLIP_SPEED } from '@shared/domain/sceneModel'
 import { SECOND, type Us } from '@shared/domain/time'
-import { Actor, JsonValue, SceneTravel, type ActorKind } from './level'
+import { Actor, JsonValue, OpenScene, type ActorKind } from './level'
 import { SoundGroup } from './sound'
 
 /**
@@ -286,12 +286,7 @@ export type CameraCut = z.infer<typeof CameraCut>
  * end does. What it names may be left to choose: it then does nothing.
  */
 export const EventThen = z.discriminatedUnion('kind', [
-  z.object({
-    kind: z.literal('openScene'),
-    travel: SceneTravel.optional().describe(
-      'The scene, and the Player Start the player arrives at; absent, nothing opens',
-    ),
-  }),
+  OpenScene,
   z.object({
     kind: z.literal('playSequence'),
     sequence: z

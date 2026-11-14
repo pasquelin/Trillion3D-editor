@@ -48,6 +48,7 @@ import { useLevelStore } from '@/stores/level'
 import { gameModeOf } from '@/model/gameMode'
 import { useOpenGameMode } from '@/stores/project'
 import { guiBoxOf } from './guiBoxes'
+import { GuiClickRows } from './GuiClickRows'
 import {
   bindableOf,
   bindingWaitsOn,
@@ -458,6 +459,13 @@ function InteractionSection({
         scId="gui.cursor"
         onChange={cursor => set({ cursor })}
       />
+      {element.type === 'button' && (
+        <GuiClickRows
+          elementId={element.id}
+          click={element.onClick}
+          onChange={onClick => patch({ onClick })}
+        />
+      )}
     </PropertySection>
   )
 }

@@ -78,8 +78,11 @@ const FLUSH_EVERY = 1
 /** A scene the game runs, or is about to: its file, and the Player Start it is entered by. */
 type Scene = { level: Level; path: string | null; start?: string }
 
-/** A change asked of the game, and how the log names it. */
-type Request = { what: string; run: () => Promise<void> }
+/**
+ * A change asked of the game, and how the log names it; `travel`, for a change of scene, the scene
+ * and the start it goes to as asked: asked again before it runs, it is the same one (`ask`).
+ */
+type Request = { what: string; run: () => Promise<void>; travel?: string }
 
 /** A level begun at the Player Start labelled `start`, over the one it names. */
 const enteredAt = (level: Level, start: string | undefined): Level =>
@@ -309,19 +312,20 @@ export function createGame(options: GameOptions): RunningGame {
    */
   const change = (
     what: string,
-    reading: () => Promise<Scene>,
+    reading: () => Promise<Scene | null>,
     failure: string,
     leaving: () => () => void = () => () => {},
   ): Request => ({
     what,
     run: async () => {
-      let next: Scene
+      let next: Scene | null
       try {
         next = await reading()
       } catch (error) {
         return log('error', `${failure}: ${messageOf(error)}`)
       }
-      if (disposed) return
+      // None: the scene asked is the one the game is already entering.
+      if (!next || disposed) return
       const left = current
       // The scene starts running: a change leaves no pause, slow motion nor listener setting.
       setPaused(false)
@@ -354,8 +358,12 @@ export function createGame(options: GameOptions): RunningGame {
     },
   })
 
-  /** Asks for `request`: the latest asked wins, and the one it replaces is said. */
+  /**
+   * Asks for `request`: the latest asked wins, and the one it replaces is said. A change of scene
+   * asked again before it runs — a button clicked twice in a frame — is that one travel.
+   */
   const ask = (request: Request) => {
+    if (request.travel !== undefined && pending?.travel === request.travel) return
     if (pending) warn(`${pending.what} is dropped: ${request.what} was asked after it`)
     pending = request
   }
@@ -394,15 +402,25 @@ export function createGame(options: GameOptions): RunningGame {
       'The level could not start again',
     )
 
-  const loadScene = (target: string, at?: string) =>
-    change(
-      `game.loadScene('${target}')`,
-      async () => {
-        const path = await sceneNamed(target)
-        return { level: await readScene(path), path, ...(at && { start: at }) }
-      },
-      `The scene ${target} could not be loaded`,
-    )
+  const loadScene = (target: string, at?: string): Request => {
+    // Asked while a change runs — a button clicked again as its scene is read, the scene left
+    // still playing —, the scene that change has just entered, by its name or its path, is that
+    // one travel: entered twice, its start would play again.
+    const behind = changing !== null
+    return {
+      ...change(
+        `game.loadScene('${target}')`,
+        async () => {
+          const path = await sceneNamed(target)
+          if (behind && path === current.path && (at || undefined) === current.start) return null
+          return { level: await readScene(path), path, ...(at && { start: at }) }
+        },
+        `The scene ${target} could not be loaded`,
+      ),
+      // An empty start is none, as the change reads it.
+      travel: JSON.stringify([target, at || null]),
+    }
+  }
 
   /**
    * The saved values forgotten as the start scene begins — its scripts find none — and given back
