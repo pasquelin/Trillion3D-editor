@@ -163,7 +163,9 @@
       "sensorPreset": "Capteur",
       "focusSmoothing": "Transition (vitesse)",
       "focusActor": "Acteur suivi",
-      "focusOffset": "Point net (m)"
+      "focusOffset": "Point net (m)",
+      "focusPlane": "Plan de mise au point",
+      "focusPlaneColor": "Couleur du plan"
     },
     "fieldHints": {
       "name": "Le nom de l’acteur dans l’Organiseur ; un script le retrouve avec game.find",
@@ -281,7 +283,9 @@
       "sensorPreset": "Le format de pellicule ou de capteur de la caméra, parmi les plus courants : il fixe ses deux dimensions. À focale égale, un capteur plus grand montre plus large. « Personnalisé » garde les tailles saisies.",
       "focusSmoothing": "La vitesse à laquelle la mise au point glisse vers une nouvelle distance : à 2, elle fait la moitié du chemin en un quart de seconde. À 0, elle change d’un coup.",
       "focusActor": "L’acteur de la scène que la caméra garde net, mesuré le long de son regard à chaque image ; s’il disparaît, la dernière distance reste.",
-      "focusOffset": "Le point de l’acteur suivi qui reste net, en mètres depuis son origine et dans son propre repère : [0, 1,6, 0] vise la tête d’un personnage debout."
+      "focusOffset": "Le point de l’acteur suivi qui reste net, en mètres depuis son origine et dans son propre repère : [0, 1,6, 0] vise la tête d’un personnage debout.",
+      "focusPlane": "Dessine, dans la vue de l’éditeur seulement, un plan translucide à la distance nette, face à la caméra : ce qu’il traverse est net, ce qui s’en éloigne flou. Il suit la distance que la séquence anime ou que le suivi mesure. Jamais vu dans le jeu, l’export ni la vue par la caméra.",
+      "focusPlaneColor": "La teinte du plan de mise au point, dessiné à moitié transparent : changez-la pour qu’il se détache du décor."
     },
     "physicsTypes": {
       "none": "Aucune",

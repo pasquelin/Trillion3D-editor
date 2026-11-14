@@ -438,7 +438,9 @@
         "lensShape": "设置了焦距时，画面保持传感器及其裁切的形状：请在“镜头”中更改它们，或将焦距恢复为默认值。",
         "focusFirst": "未对焦时无效：请先在“对焦”中选择一种“对焦方式”。",
         "focusManual": "请先将“对焦方式”设为“手动”。",
-        "focusTracking": "请先将“对焦方式”设为“跟踪 Actor”。"
+        "focusTracking": "请先将“对焦方式”设为“跟踪 Actor”。",
+        "focusPlaneMethod": "相机没有自己的对焦就没有平面：请先把“对焦方式”设为“手动”或“跟踪 Actor”。",
+        "focusPlane": "请先勾选“对焦平面”。"
       }
     },
     "copyProperty": "复制",

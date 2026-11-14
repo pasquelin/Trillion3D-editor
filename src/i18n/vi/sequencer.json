@@ -63,7 +63,8 @@
       "object": "Đối tượng",
       "material": "Vật liệu",
       "light": "Ánh sáng",
-      "camera": "Camera"
+      "camera": "Camera",
+      "post": "Hậu xử lý"
     },
     "trackTaken": "Actor này đã có track này: các key sẽ được đặt vào đó.",
     "pickerSearch": "Tìm kiếm…",

@@ -54,6 +54,26 @@ describe('a camera’s lens and focus in Details', () => {
     expect(live('camera.focus.focusSmoothing')).toBe(false)
   })
 
+  it('draws the plane in focus once the camera focuses, its colour once it is drawn', async () => {
+    const { unmount } = render(<CameraLensSections actor={cameraOf({})} />)
+    await waitFor(() => expect(control('camera.focus.focusPlane')).not.toBeNull())
+    expect(live('camera.focus.focusPlane')).toBe(false)
+    unmount()
+
+    const focusing = render(<CameraLensSections actor={cameraOf({ focusMethod: 'manual' })} />)
+    await waitFor(() => expect(live('camera.focus.focusPlane')).toBe(true))
+    expect(live('camera.focus.focusPlaneColor')).toBe(false)
+    const toggle = control('camera.focus.focusPlane')
+    if (!toggle) throw new Error('no focus plane switch')
+    fireEvent.click(toggle)
+    const plane = () => useLevelStore.getState().level?.actors.find(one => one.id === 'cam')
+    await waitFor(() => expect(plane()).toMatchObject({ focusPlane: true }))
+    const drawn = plane()
+    if (drawn?.kind !== 'camera') throw new Error('no camera')
+    focusing.rerender(<CameraLensSections actor={drawn} />)
+    expect(live('camera.focus.focusPlaneColor')).toBe(true)
+  })
+
   it('writes a film preset as the two sizes of the camera’s lens', async () => {
     render(<CameraLensSections actor={cameraOf({ focalLength: 50 })} />)
     await waitFor(() => expect(control('camera.lens.sensorPreset')).not.toBeNull())

@@ -438,7 +438,9 @@
         "lensShape": "Dengan panjang fokus, gambar mempertahankan bentuk sensor dan pemotongannya: ubah keduanya di “Lensa”, atau kembalikan panjang fokus ke nilai bawaannya.",
         "focusFirst": "Tidak berpengaruh tanpa fokus: pilih dulu “Metode fokus” di “Fokus”.",
         "focusManual": "Setel dulu “Metode fokus” ke “Secara manual”.",
-        "focusTracking": "Setel dulu “Metode fokus” ke “Mengikuti aktor”."
+        "focusTracking": "Setel dulu “Metode fokus” ke “Mengikuti aktor”.",
+        "focusPlaneMethod": "Tidak ada bidang tanpa fokus milik kamera: atur dulu “Metode fokus” ke “Secara manual” atau “Mengikuti aktor”.",
+        "focusPlane": "Aktifkan dulu “Bidang fokus”."
       }
     },
     "copyProperty": "Salin",

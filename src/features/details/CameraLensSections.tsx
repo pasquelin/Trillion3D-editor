@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { DescriptorSection } from '@/components/DescriptorSection'
 import { rowState } from '@/components/fieldDisabled'
 import { PropertySection } from '@/components/PropertySection'
-import { NumberRow, Vec3Field } from '@/components/rows'
+import { ColorRow, NumberRow, ToggleRow, Vec3Field } from '@/components/rows'
 import { SelectField } from '@/components/SelectField'
 import type { FieldSchema } from '@/engine/engineSchema'
 import { fieldKeys } from '@/features/sequencer/components/FieldKeyButton'
@@ -12,6 +12,7 @@ import { SchemaForm } from '@/features/settings/SchemaForm'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { useLatest } from '@/hooks/useLatest'
 import type { ActorOf, Vec3 } from '@/model/level'
+import { FOCUS_PLANE_COLOR } from '@/runtime/focusPlane'
 import { focusMethodOf, NO_FOCUS, TRACKING } from '@/runtime/lens'
 import { useActorChoices } from './actorChoices'
 import {
@@ -28,7 +29,8 @@ import { cineWaits, sensorPresetField, sensorPresetPatch } from './propertyField
  * focus settings: every field of the engine's cine camera (`objectDefaults.fields.CineCamera` of
  * the engine's schema), drawn from its schema — its words, default, bounds and unit — and written
  * in the camera's `cine` under the engine's name; beside them what the engine has not, the
- * editor's: a filmback picked by preset, and a focus tracking an actor.
+ * editor's: a filmback picked by preset, a focus tracking an actor, and the plane in focus drawn in
+ * the editor's view (`focusPlane.ts`).
  */
 
 /** Where a camera's engine fields find their words: its lens's beside its own (`trackWords.ts`). */
@@ -88,6 +90,9 @@ export function CameraLensSections({ actor }: { actor: ActorOf<'camera'> }) {
   // Any actor of the scene but the camera itself.
   const choices = useActorChoices(one => one.id !== actor.id)
   const tracking = method === TRACKING ? undefined : t('details.needs.say.focusTracking')
+  // The plane stands at a distance in focus: by hand or tracked.
+  const focusing =
+    method === 'manual' || method === TRACKING ? undefined : t('details.needs.say.focusPlaneMethod')
   if (!schema) return null
   return (
     <>
@@ -151,6 +156,22 @@ export function CameraLensSections({ actor }: { actor: ActorOf<'camera'> }) {
           step={0.5}
           fallback={0}
           onChange={focusSmoothing => patch({ focusSmoothing })}
+        />
+        <ToggleRow
+          label={t('inspector.fields.focusPlane')}
+          hint={t('inspector.fieldHints.focusPlane')}
+          blocked={focusing}
+          scId="camera.focus.focusPlane"
+          value={actor.focusPlane === true}
+          onChange={focusPlane => patch({ focusPlane })}
+        />
+        <ColorRow
+          label={t('inspector.fields.focusPlaneColor')}
+          hint={t('inspector.fieldHints.focusPlaneColor')}
+          blocked={focusing ?? (actor.focusPlane ? undefined : t('details.needs.say.focusPlane'))}
+          scId="camera.focus.focusPlaneColor"
+          value={actor.focusPlaneColor ?? FOCUS_PLANE_COLOR}
+          onChange={focusPlaneColor => patch({ focusPlaneColor })}
         />
       </PropertySection>
     </>

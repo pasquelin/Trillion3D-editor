@@ -20,10 +20,10 @@ import { channelsOf, documentValue } from '@/runtime/sequenceValues'
 /**
  * The engine settings of an actor a Level Sequence can key — the pro editors' « + Track » list of
  * every animatable property —, read from the engine's own table of its fields
- * (`objectDefaults.fields` of `public/engine/schema.json`): those whose value the engine's
- * sequence tracks write (a number, a bool, an option of a list, a colour), on an object the actor
- * has. What « + Track » and an agent list, and what a field track is checked against as it is
- * made.
+ * (`objectDefaults.fields` of `public/engine/schema.json`), and a camera's look from the table of
+ * what its post-process sets (`cameraPostProcess`): those whose value the engine's sequence tracks
+ * write (a number, a bool, an option of a list, a colour), on an object the actor has. What
+ * « + Track » and an agent list, and what a field track is checked against as it is made.
  */
 
 /** One keyable field: what names it, its type and its channels, and what the schema says of it. */
@@ -56,8 +56,12 @@ export type KeyableField = {
  */
 const LEFT_OUT: ReadonlySet<string> = new Set(['visible', 'editorHelper'])
 
+/** A target whose fields an engine type's are, in its table (`objectDefaults.fields`): all but a
+ *  camera's look, whose are the world's settings it may set (`cameraPostProcess`). */
+type ObjectTarget = Exclude<FieldTarget, 'post'>
+
 /** The engine type whose fields a target's are, in its table (`objectDefaults.fields`). */
-const OWNER: Record<FieldTarget, string> = {
+const OWNER: Record<ObjectTarget, string> = {
   object: 'Mesh',
   material: 'Material',
   light: 'Light',
@@ -69,7 +73,7 @@ const OWNER: Record<FieldTarget, string> = {
 const CINE = 'CineCamera'
 
 /** The engine types whose fields `target`'s are for `actor`: a perspective camera's lens too. */
-const ownersOf = (target: FieldTarget, actor: Actor): readonly string[] =>
+const ownersOf = (target: ObjectTarget, actor: Actor): readonly string[] =>
   target === 'camera' && actor.kind === 'camera' && actor.projection !== 'orthographic'
     ? [OWNER.camera, CINE]
     : [OWNER[target]]
@@ -99,7 +103,7 @@ function typeOf(schema: FieldSchema): FieldType | null {
 function objectOf(
   table: ObjectDefaults,
   actor: Actor,
-  target: FieldTarget,
+  target: ObjectTarget,
   object: Object3D | null,
 ): { kind: string | null; reads: (name: string) => boolean } {
   const fields = table.fields ?? {}
@@ -125,6 +129,40 @@ function objectOf(
   return { kind, reads: name => drawn(name) && (parameters?.includes(name) ?? true) }
 }
 
+/** One field of a target, its schema, and what a fresh object of the actor's kind holds there. */
+type Listed = { field: string; spec: FieldSchema; fresh: unknown }
+
+/**
+ * The fields of `target` the engine's tables list for `actor`, those its object reads: a camera's
+ * look, every world setting its post-process may set, by that setting's schema; any other target,
+ * its engine type's — a perspective camera's lens' too.
+ */
+function listedFields(
+  schema: EngineSchema,
+  table: ObjectDefaults,
+  actor: Actor,
+  target: FieldTarget,
+  object: Object3D | null,
+): Listed[] {
+  if (target === 'post')
+    return Object.entries(schema.cameraPostProcess).map(([field, { property }]) => ({
+      field,
+      spec: property,
+      fresh: property.default,
+    }))
+  const { kind, reads } = objectOf(table, actor, target, object)
+  return ownersOf(target, actor).flatMap(owner =>
+    Object.entries(table.fields?.[owner] ?? {})
+      .filter(([field]) => reads(field))
+      .map(([field, spec]) => ({
+        field,
+        spec,
+        // The lens' own table gives each field its default where no fresh object's row does.
+        fresh: engineDefault(table, owner, kind, field) ?? spec.default,
+      })),
+  )
+}
+
 /** `spec` held to the floor a track holds its field to where the engine sets none (`floorOf`). */
 function onFloor(spec: FieldSchema, target: FieldTarget, field: string): FieldSchema {
   const floor = floorOf(target, field)
@@ -140,6 +178,7 @@ export function keyedSchema(
   target: FieldTarget,
   field: string,
 ): FieldSchema | undefined {
+  if (target === 'post') return schema.cameraPostProcess[field]?.property
   const fields = schema.objectDefaults?.fields
   const spec =
     fields?.[OWNER[target]]?.[field] ?? (target === 'camera' ? fields?.[CINE]?.[field] : undefined)
@@ -157,22 +196,12 @@ export function keyableFields(
 ): KeyableField[] {
   const table = schema.objectDefaults
   if (!table) return []
-  return fieldTargetsOf(actor.kind).flatMap(target => {
-    const { kind, reads } = objectOf(table, actor, target, object)
-    return ownersOf(target, actor)
-      .flatMap(owner =>
-        Object.entries(table.fields?.[owner] ?? {}).map(([field, spec]) => ({
-          owner,
-          field,
-          spec,
-        })),
-      )
-      .flatMap(({ owner, field, spec }): KeyableField[] => {
+  return fieldTargetsOf(actor.kind).flatMap(target =>
+    listedFields(schema, table, actor, target, object).flatMap(
+      ({ field, spec, fresh }): KeyableField[] => {
         const type = typeOf(spec)
-        if (!type || LEFT_OUT.has(field) || !reads(field)) return []
+        if (!type || LEFT_OUT.has(field)) return []
         const options = optionsOf(spec) ?? undefined
-        // The lens' own table gives each field its default where no fresh object's row does.
-        const fresh = engineDefault(table, owner, kind, field) ?? spec.default
         const made = channelsOf(fresh, type, options)
         const unset = spec.nullable === true && documentValue(actor, target, field) === undefined
         return [
@@ -189,8 +218,9 @@ export function keyableFields(
             ...(unset ? { unset } : {}),
           },
         ]
-      })
-  })
+      },
+    ),
+  )
 }
 
 /** The bounds, notch and unit a field's schema gives, those it gives only. */

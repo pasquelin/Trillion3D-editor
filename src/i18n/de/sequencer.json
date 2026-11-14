@@ -63,7 +63,8 @@
       "object": "Objekt",
       "material": "Material",
       "light": "Licht",
-      "camera": "Kamera"
+      "camera": "Kamera",
+      "post": "Nachbearbeitung"
     },
     "trackTaken": "Dieser Akteur hat diese Spur bereits: Seine Keys werden darauf gesetzt.",
     "pickerSearch": "Suchen…",

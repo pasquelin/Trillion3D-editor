@@ -5,6 +5,7 @@ import type { Object3D } from 'trillion3d'
 import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
 import { COMPILER_ITEMS } from '@/features/compile/compilerItems'
 import { keyableFields } from '@/features/sequencer/keyableFields'
+import { keyedWords } from '@/features/sequencer/trackWords'
 import { childScope, COMMON_VALUES, fieldWords } from '@/features/settings/fieldWords'
 import { isSection, simpleOf } from '@/features/settings/schemaControl'
 import { schemaRuns } from '@/features/settings/search'
@@ -13,7 +14,6 @@ import { ENGLISH_COGNATES } from '@/i18n/englishCognates.testFixtures'
 import { isRecord } from '@shared/guards'
 import { LANGUAGES, type Language } from '@shared/i18n/languages'
 import { createActor } from '@/model/factory'
-import type { FieldTarget } from '@/model/sequence'
 import schemaText from '../public/engine/schema.json?raw'
 
 /** The schema the editor fetches, as `pnpm engine:schema` wrote it from the engine's tables. */
@@ -138,14 +138,6 @@ describe('every engine field the editor draws', () => {
   })
 })
 
-/** Where « + Track » reads a field's words: its class's, a camera's beside them (`trackWords.ts`). */
-const KEYED_SCOPE: Record<FieldTarget, string> = {
-  object: 'objects.object',
-  material: 'objects.material',
-  light: 'objects.light',
-  camera: 'objects.camera',
-}
-
 /**
  * Every engine setting a sequence keys (`keyableFields`): a light's, a camera's, and a mesh's under
  * each kind of material the engine has, worn as the viewport shows it.
@@ -164,7 +156,8 @@ const KEYED = [
 const KEYED_WORDS = [
   ...new Map(
     KEYED.map(field => {
-      const { labelPrefix, hintPrefix, valuePrefix } = fieldWords(KEYED_SCOPE[field.target])
+      // Where « + Track » reads them (`keyedWords`): a camera's look's by its world family.
+      const { labelPrefix, hintPrefix, valuePrefix } = keyedWords(field.target, field.field, schema)
       const words = {
         label: `${labelPrefix}.${field.field}`,
         hint: `${hintPrefix}.${field.field}`,

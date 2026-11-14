@@ -36,6 +36,7 @@ import {
   type Sequence,
   type FieldTrack,
 } from '@/model/sequence'
+import { lookOwner } from './cameraLook'
 import type { EasedShot } from './cutBlend'
 import { fieldHolders, type Colour } from './fieldOwners'
 import { effectAt } from './particles/effects'
@@ -634,6 +635,24 @@ function fieldTracks(
   }))
 }
 
+/**
+ * The track a field of a camera's look makes on the record the camera takes (`lookOwner`): a number
+ * track whatever the field holds — a flag's and an option's keys hold from one to the next, as its
+ * curve's constant keys do —, so that a field the look leaves to the world reads as no value.
+ */
+function lookTracks(
+  track: FieldTrack,
+  camera: Camera | null,
+  window: Window,
+  completion: Completion,
+): EngineTrack[] {
+  const target = camera && lookOwner(camera, track)
+  const channel = curveOf(track.channels[0], window)
+  return target && channel
+    ? [{ kind: 'number', target, property: 'value', channel, completion }]
+    : []
+}
+
 /** The tracks one binding's track makes on its object. */
 function tracksOf(
   track: SequenceTrack,
@@ -669,7 +688,9 @@ function tracksOf(
         : []
     }
     case 'field':
-      return fieldTracks(track, fieldHolders(track, actor, object, camera), window, completion)
+      return track.target === 'post'
+        ? lookTracks(track, camera, window, completion)
+        : fieldTracks(track, fieldHolders(track, actor, object, camera), window, completion)
     case 'active': {
       const target = activeOf(object)
       const channel = stepsOf(c[0], window, isOn)
@@ -811,9 +832,11 @@ export async function specOf(composed: ComposedSequence, host: SpecHost): Promis
     for (const binding of sequence.bindings) {
       const bound = host.bound(binding.actorId)
       if (!bound) continue
-      // Its lens is keyed through the engine camera: made only for a field of it that is keyed.
+      // Its lens and its look are keyed through the engine camera: made only for a field of them
+      // that is keyed.
       const lens = binding.tracks.some(
-        track => track.property === 'field' && track.target === 'camera',
+        track =>
+          track.property === 'field' && (track.target === 'camera' || track.target === 'post'),
       )
       const camera = lens ? host.camera(binding.actorId) : null
       for (const track of binding.tracks) {

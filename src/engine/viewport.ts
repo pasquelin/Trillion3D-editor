@@ -23,6 +23,7 @@ import { holderOf } from '@/runtime/mounts'
 import { createStandIns } from '@/runtime/standIns'
 import { createPost } from '@/runtime/post'
 import { createCameraFocus } from '@/runtime/cameraFocus'
+import { createFocusPlanes } from '@/runtime/focusPlane'
 import type { PaintedSkies } from '@/runtime/sky/hungPanorama'
 import { createLevelSky } from '@/runtime/sky/levelSky'
 import { readableSkyState } from '@/runtime/sky/skyDress'
@@ -313,6 +314,10 @@ export function createViewport(
   const rigAids = createRigAids(world)
   // The body each lamp is found by, hung under it as ADS hangs it.
   const lightMarkers = createLightMarkers(engine)
+  // A cinema camera's focus plane, where it focuses before each frame: a sequence's cut's as its
+  // tab previews it (`lendFocus`).
+  const focusPlanes = createFocusPlanes(engine, root, levelSync.objectOf)
+  world.beforeFrame(() => focusPlanes.place())
   // A camera's body wears the same two tokens: built again in the new ones, as the lamps are.
   const offPalette = onPaletteChange(() => {
     const { fill, edge } = markerTokens()
@@ -1305,6 +1310,7 @@ export function createViewport(
   const syncLevel = (level: Level, nextSelection: readonly string[]) => {
     levelSync.sync(level)
     lightMarkers.dress(level, levelSync.objectOf)
+    focusPlanes.sync(level)
     shown = level.actors
       .filter(actor => actor.visible)
       // A group and a bone stand at their origin: their box would be their children's.
@@ -1787,6 +1793,14 @@ export function createViewport(
         if (!through && focusedBy !== eye) return
         focusedBy = through ? eye : null
         focus.step(through, seconds)
+      },
+      /**
+       * The cameras a sequence's cuts look through, by camera actor, as its preview plays them: each
+       * focus plane stands where its cut focuses; null gives each its actor's own (`focusPlane.ts`).
+       */
+      lendFocus(lenses: ((actorId: string) => Camera | null) | null) {
+        focusPlanes.lend(lenses)
+        world.invalidate()
       },
       /**
        * Whether the view looks through a sequence's camera cut: its handles are put away while it

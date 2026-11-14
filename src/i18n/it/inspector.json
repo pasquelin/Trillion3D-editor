@@ -163,7 +163,9 @@
       "sensorPreset": "Sensore",
       "focusSmoothing": "Transizione (velocità)",
       "focusActor": "Attore inseguito",
-      "focusOffset": "Punto a fuoco (m)"
+      "focusOffset": "Punto a fuoco (m)",
+      "focusPlane": "Piano di messa a fuoco",
+      "focusPlaneColor": "Colore del piano"
     },
     "fieldHints": {
       "name": "Il nome dell’attore nell’Outliner; uno script lo ritrova con game.find",
@@ -281,7 +283,9 @@
       "sensorPreset": "Il formato di pellicola o di sensore della camera, tra i più comuni: ne fissa le due dimensioni. A parità di lunghezza focale, un sensore più grande mostra un campo più ampio. «Personalizzato» mantiene le dimensioni inserite.",
       "focusSmoothing": "La velocità con cui la messa a fuoco scivola verso una nuova distanza: con 2, percorre metà strada in un quarto di secondo. Con 0, cambia di colpo.",
       "focusActor": "L’attore della scena che la camera mantiene nitido, misurato lungo il suo sguardo a ogni fotogramma; se scompare, resta l’ultima distanza.",
-      "focusOffset": "Il punto dell’attore inseguito che resta nitido, in metri dalla sua origine e nel suo sistema di riferimento: [0, 1,6, 0] punta alla testa di un personaggio in piedi."
+      "focusOffset": "Il punto dell’attore inseguito che resta nitido, in metri dalla sua origine e nel suo sistema di riferimento: [0, 1,6, 0] punta alla testa di un personaggio in piedi.",
+      "focusPlane": "Disegna, solo nella vista dell’editor, un piano traslucido alla distanza a fuoco, rivolto verso la camera: ciò che attraversa è nitido, ciò che se ne allontana è sfocato. Segue la distanza che una sequenza anima o che l’inseguimento misura. Mai visibile nel gioco, nell’esportazione né nella vista dalla camera.",
+      "focusPlaneColor": "La tinta del piano di messa a fuoco, disegnato a metà trasparente: cambiala perché risalti sulla scena."
     },
     "physicsTypes": {
       "none": "Nessuna",
