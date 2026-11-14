@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { CLIP_SPEED } from '@shared/domain/sceneModel'
 import { SECOND, type Us } from '@shared/domain/time'
-import { Actor, JsonValue, type ActorKind } from './level'
+import { Actor, JsonValue, SceneTravel, type ActorKind } from './level'
 import { SoundGroup } from './sound'
 
 /**
@@ -281,8 +281,35 @@ export const CameraCut = z.object({
 export type CameraCut = z.infer<typeof CameraCut>
 
 /**
- * ADS's `TimelineEvent`: a call into the game, never a behaviour of its own — put on the bus
- * under its name when the head passes it, for scripts to hear through `game.on(name)`.
+ * What the game does as the head passes an event, no code needed, besides telling it: take the
+ * player to another scene, as a trigger's door does, or play a sequence, as a Sequence Player's
+ * end does. What it names may be left to choose: it then does nothing.
+ */
+export const EventThen = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('openScene'),
+    travel: SceneTravel.optional().describe(
+      'The scene, and the Player Start the player arrives at; absent, nothing opens',
+    ),
+  }),
+  z.object({
+    kind: z.literal('playSequence'),
+    sequence: z
+      .string()
+      .optional()
+      .describe(
+        'The sequence played, as game.sequence finds it — its .seq.json project path, its file name (Intro), or the name of a sequence player of the scene it plays in —: the first sequence player of that scene playing it, with its own settings, else that sequence on its own; absent, nothing plays',
+      ),
+  }),
+])
+export type EventThen = z.infer<typeof EventThen>
+/** What an event may do then, by kind: its « Then » offers these, and nothing. */
+export const EVENT_THEN_KINDS = EventThen.options.map(option => option.shape.kind.value)
+
+/**
+ * ADS's `TimelineEvent`: a call into the game — put on the bus under its name when the head
+ * passes it, for scripts to hear through `game.on(name)` —, and what the game does then
+ * (`then`), no script needed.
  */
 export const SequenceEvent = z
   .object({
@@ -294,6 +321,9 @@ export const SequenceEvent = z
     until: z.number().int().min(0).optional(),
     fireForwards: z.boolean().optional().describe('Told when playing forwards; default true'),
     fireBackwards: z.boolean().optional().describe('Told when playing backwards; default true'),
+    then: EventThen.optional().describe(
+      "What the game does as the head passes it, besides telling it: openScene takes the player to travel's scene, playSequence plays sequence. Done each time the head passes its time — a repeater's at its start only, each lap of a loop again, on a skip as its event is told —, never by the editor's preview. Absent, nothing",
+    ),
   })
   // A span that ends before it starts is one the engine refuses, and the sequence with it.
   .refine(event => event.until === undefined || event.until >= event.at, {

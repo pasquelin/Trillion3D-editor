@@ -133,4 +133,27 @@ describe('the engine’s own settings of an event and a sound, by action', () =>
     expect(event?.until).toBeUndefined()
     expect(event?.fireForwards).toBeUndefined()
   })
+
+  it('sets what the game does then, keeps it through another edit, and takes it off', async () => {
+    const path = await created()
+    const travel = { scene: 'Scenes/Town.scene.json', start: 'Gate' }
+    const made = (await ok('levelSequence.addEvent', {
+      path,
+      name: 'Door',
+      time: 1,
+      then: { kind: 'openScene', travel },
+    })) as { eventId: string }
+    const thenOf = async () => (await eventsOf(path)).events[0]?.then
+    expect(await thenOf()).toEqual({ kind: 'openScene', travel })
+    await ok('levelSequence.editEvent', { path, eventId: made.eventId, name: 'Gate' })
+    expect(await thenOf()).toEqual({ kind: 'openScene', travel })
+    const next = { kind: 'playSequence', sequence: 'Outro' }
+    await ok('levelSequence.editEvent', { path, eventId: made.eventId, then: next })
+    expect(await thenOf()).toEqual(next)
+    await expect(
+      ok('levelSequence.editEvent', { path, eventId: made.eventId, then: { kind: 'explode' } }),
+    ).rejects.toThrow()
+    await ok('levelSequence.editEvent', { path, eventId: made.eventId, then: null })
+    expect(await thenOf()).toBeUndefined()
+  })
 })

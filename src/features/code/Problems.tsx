@@ -125,6 +125,19 @@ function actorIssueWords(issue: Exclude<MapCheckIssue, { kind: 'sceneFile' }>, t
         text: t('code.mapCheck.bindingMissing', { name }),
         fix: t('code.mapCheck.bindingFix'),
       }
+    case 'eventThen': {
+      const { event, path } = issue
+      const sequence = basename(issue.sequence)
+      return {
+        text:
+          path !== null
+            ? t('code.mapCheck.thenMissing', { name, event, sequence, path })
+            : issue.what === 'scene'
+              ? t('code.mapCheck.thenNoScene', { name, event, sequence })
+              : t('code.mapCheck.thenNoSequence', { name, event, sequence }),
+        fix: t('code.mapCheck.thenFix'),
+      }
+    }
     case 'startsOverlap':
       return {
         text: t('code.mapCheck.startsOverlap', { name, other: issue.otherName }),

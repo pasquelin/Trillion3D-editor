@@ -137,6 +137,9 @@
     "eventForwardsHint": "Tells the event when the head passes it playing forwards.",
     "eventBackwards": "Backwards",
     "eventBackwardsHint": "Tells the event when the head passes it playing in reverse.",
+    "eventThenHint": "What the game does as the head passes this event, besides telling the scripts, with no code to write: nothing, take the player to another scene, or play a sequence. At each pass, each lap of a loop, and when the sequence is skipped by its key, as the event is told; never in the Sequencer’s preview.",
+    "eventSceneHint": "The scene the player is taken to as the head passes this event, as through a trigger’s door.",
+    "eventSequenceHint": "The sequence played as the head passes this event, this one playing on: by the scene’s first Sequence Player that plays it, with its own settings, else on its own, once.",
     "weightModes": {
       "none": "None",
       "noneHint": "Both tangents use a third of the segment as their handle",

@@ -137,6 +137,9 @@
     "eventForwardsHint": "Memberi tahu acara saat penanda waktu melewatinya dalam pemutaran maju.",
     "eventBackwards": "Mundur",
     "eventBackwardsHint": "Memberi tahu acara saat penanda waktu melewatinya dalam pemutaran terbalik.",
+    "eventThenHint": "Apa yang dilakukan permainan saat penanda waktu melewati acara ini, selain mengumumkannya ke skrip, tanpa kode yang perlu ditulis: tidak ada, membawa pemain ke adegan lain, atau memutar sekuens. Pada setiap lintasan, setiap putaran loop, dan saat sekuens dilewati dengan tombolnya, sama seperti acara diumumkan; tidak pernah di pratinjau Sequencer.",
+    "eventSceneHint": "Adegan tujuan pemain dibawa saat penanda waktu melewati acara ini, seperti melalui pintu sebuah pemicu.",
+    "eventSequenceHint": "Sekuens yang diputar saat penanda waktu melewati acara ini, sementara sekuens ini tetap berjalan: oleh Pemutar sekuens pertama di adegan yang memutarnya, dengan pengaturannya sendiri, jika tidak, sendirian, satu kali.",
     "weightModes": {
       "none": "Tidak ada",
       "noneHint": "Kedua tangen memakai sepertiga segmen sebagai pegangannya",

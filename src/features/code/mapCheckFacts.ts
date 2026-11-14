@@ -1,9 +1,18 @@
 import { cachedOn } from '@/engines/core/cachedOn'
-import { pathsCitedBy, type MapCheckFacts } from '@/model/mapCheck'
+import {
+  isListedSequence,
+  pathsCitedBy,
+  type MapCheckFacts,
+  type PlayedThen,
+} from '@/model/mapCheck'
 import { materialEditorState } from '@/model/materialMtlx'
 import { readPawn } from '@/model/pawn'
 import { pawnCapsuleOf, type CapsuleSize } from '@/model/pawnParts'
+import type { EventThen, Sequence } from '@/model/sequence'
+import { sequenceOf } from '@/model/sequenceFile'
+import { sequenceFinder } from '@/model/sequencePlayer'
 import { projectFiles } from '@/project/untilFilesChange'
+import { composeSequence } from '@/runtime/sequenceCompose'
 import { fileRevision } from '@/stores/project'
 import { readJson, readText, type FileEntry, type FileSystem } from '@/vfs/types'
 
@@ -30,9 +39,10 @@ function heldOf<T>(
   return one.value
 }
 
-/** What each material of a project cites, and each pawn's capsule, per project. */
+/** What each material cites, each pawn's capsule and each sequence as read, per project. */
 const citedIn = new WeakMap<FileSystem, Map<string, Held<string[]>>>()
 const capsulesIn = new WeakMap<FileSystem, Map<string, Held<CapsuleSize | undefined>>>()
+const sequencesIn = new WeakMap<FileSystem, Map<string, Held<Sequence | null>>>()
 
 async function citedBy(fs: FileSystem, path: string): Promise<string[]> {
   try {
@@ -44,6 +54,87 @@ async function citedBy(fs: FileSystem, path: string): Promise<string[]> {
   }
 }
 
+/**
+ * The sequence at `path` as the game reads it (`sequenceOf`); null for one the game cannot play,
+ * whose events never fire.
+ */
+async function sequenceRead(fs: FileSystem, path: string): Promise<Sequence | null> {
+  try {
+    return sequenceOf(await readJson(fs, path))
+  } catch {
+    // The Sequencer says what does not read; the game leaves it out.
+    return null
+  }
+}
+
+/**
+ * Each sequence of the game the scene may play, by path, read as the game reads it: those `named`
+ * (`playedSequences`), found as the game finds one by a name among its files — those the Sequence
+ * Players play (`staged`, `stagedSequences`) first; a player's own name names a sequence of
+ * `named` —, each they nest and each their events play next, a round at a time. A sequence of the
+ * game nothing of the scene leads to is never read.
+ */
+async function sequencesRead(
+  fs: FileSystem,
+  entries: ReadonlyMap<string, FileEntry>,
+  named: readonly string[],
+  staged: readonly string[],
+): Promise<Map<string, Sequence>> {
+  const held = cachedOn(sequencesIn, fs, () => new Map<string, Held<Sequence | null>>())
+  const listed = [...entries.keys()].filter(isListedSequence)
+  const playing = staged.filter(path => entries.has(path) && isListedSequence(path))
+  const find = sequenceFinder(
+    [...playing, ...listed].map(path => ({ path, found: path })),
+    [],
+  )
+  const tried = new Set<string>()
+  const read = new Map<string, Sequence>()
+  for (let next = named.flatMap(name => find(name) ?? []); next.length > 0;) {
+    const round = await Promise.all(
+      [...new Set(next)].flatMap(path => {
+        const entry = entries.get(path)
+        if (!entry || tried.has(path) || !isListedSequence(path)) return []
+        tried.add(path)
+        const sequence = heldOf(held, entry, () => sequenceRead(fs, path))
+        return [sequence.then((one): [string, Sequence | null] => [path, one])]
+      }),
+    )
+    next = []
+    for (const [path, sequence] of round) {
+      if (!sequence) continue
+      read.set(path, sequence)
+      // What it nests is looked up by path, what its events play next by name, as the game does.
+      next.push(...sequence.subs.map(sub => sub.path))
+      for (const { then } of sequence.events) {
+        const found = then?.kind === 'playSequence' && then.sequence ? find(then.sequence) : null
+        if (found) next.push(found)
+      }
+    }
+  }
+  return read
+}
+
+/**
+ * What the events do then as the game plays each sequence of `read`, by its path: its own, and
+ * those of the sequences it nests that fire within their sections, as deep as the game nests them
+ * (`composeSequence`), each once.
+ */
+function playedThens(read: ReadonlyMap<string, Sequence>): Map<string, PlayedThen[]> {
+  // A nested event is a copy keeping its own event's `then`: what tells where it comes from.
+  const origins = new Map<EventThen, PlayedThen>()
+  for (const [sequence, { events }] of read)
+    for (const { id: eventId, name: event, then } of events)
+      if (then) origins.set(then, { sequence, eventId, event, then })
+  const lookup = (path: string) => read.get(path) ?? null
+  return new Map(
+    [...read].map(([path, sequence]): [string, PlayedThen[]] => {
+      const { events } = composeSequence(sequence, lookup, [path])
+      const thens = events.flatMap(({ then }) => (then && origins.get(then)) || [])
+      return [path, [...new Set(thens)]]
+    }),
+  )
+}
+
 /** The capsule of the pawn file `path` (`spawnedPawnFile`); none for one unread. */
 async function pawnCapsule(fs: FileSystem, path: string): Promise<CapsuleSize | undefined> {
   const pawn = await readPawn(at => readJson(fs, at), path)
@@ -53,12 +144,16 @@ async function pawnCapsule(fs: FileSystem, path: string): Promise<CapsuleSize | 
 /**
  * What Map Check reads off the disk: every file of the project, what each material of `worn`
  * (`wornMaterials`) cites, read from the state a move rewrites (`materialEditorState`): the paths
- * checked are the paths a move would follow; and the capsule of the pawn the scene spawns.
+ * checked are the paths a move would follow; the capsule of the pawn the scene spawns; and what
+ * the events do then as the game plays each sequence of `played` (`playedSequences`), what they
+ * nest and what they play next, a name found first among those the players play (`staged`).
  */
 export async function mapCheckFacts(
   fs: FileSystem,
   worn: readonly string[],
   pawn: string | undefined,
+  played: readonly string[],
+  staged: readonly string[],
 ): Promise<MapCheckFacts> {
   const listing = await projectFiles(fs)
   const { files, entries } = cachedOn(byPath, listing, () => ({
@@ -68,7 +163,7 @@ export async function mapCheckFacts(
   const cited = cachedOn(citedIn, fs, () => new Map<string, Held<string[]>>())
   const capsules = cachedOn(capsulesIn, fs, () => new Map<string, Held<CapsuleSize | undefined>>())
   const body = pawn ? entries.get(pawn) : undefined
-  const [read, capsule] = await Promise.all([
+  const [read, capsule, sequences] = await Promise.all([
     Promise.all(
       worn.flatMap(path => {
         const entry = entries.get(path)
@@ -78,6 +173,7 @@ export async function mapCheckFacts(
       }),
     ),
     body ? heldOf(capsules, body, () => pawnCapsule(fs, body.path)) : undefined,
+    sequencesRead(fs, entries, played, staged).then(playedThens),
   ])
-  return { files, materials: new Map(read), capsule }
+  return { files, materials: new Map(read), capsule, sequences }
 }

@@ -137,6 +137,9 @@
     "eventForwardsHint": "Anuncia el evento cuando el cabezal lo pasa en reproducción normal.",
     "eventBackwards": "Hacia atrás",
     "eventBackwardsHint": "Anuncia el evento cuando el cabezal lo pasa en reproducción inversa.",
+    "eventThenHint": "Lo que hace el juego cuando el cabezal pasa este evento, además de anunciarlo a los scripts, sin escribir código: nada, llevar al jugador a otra escena o reproducir una secuencia. En cada paso, en cada vuelta de un bucle y cuando la secuencia se salta con su tecla, igual que se anuncia el evento; nunca en la vista previa del Secuenciador.",
+    "eventSceneHint": "La escena a la que se lleva al jugador cuando el cabezal pasa este evento, como por la puerta de un activador.",
+    "eventSequenceHint": "La secuencia que se reproduce cuando el cabezal pasa este evento, y esta continúa: mediante el primer Reproductor de secuencias de la escena que la reproduce, con sus propios ajustes; si no, sola, una vez.",
     "weightModes": {
       "none": "Ninguno",
       "noneHint": "Ambas tangentes usan un tercio del segmento como manejador",

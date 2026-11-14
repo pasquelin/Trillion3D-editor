@@ -298,7 +298,29 @@ export default defineScript({
 | `play()`, `pause()`, `stop()`         | Lire, figer, revenir au début en rendant la caméra                |
 | `seek(secondes)`                      | Aller à un instant et l'afficher                                  |
 | `time`, `duration`, `playing`, `loop` | L'horloge, la durée de la plage, l'état, la boucle                |
+| `skip()`                              | Passer : la tête court à la fin, ce qui suit la fin se joue       |
 | `onFinished(rappel)`                  | Appelé à chaque fin sans boucle ; renvoie de quoi ne plus écouter |
+
+`game.playSequence(nom, options?)` lance une séquence depuis son début, comme le ferait un
+Lecteur de séquence réglé de même. `nom` la trouve comme `game.sequence` la trouve : par son nom
+de fichier (`'Intro'`) ou son chemin dans le projet — le premier Lecteur de séquence de la scène
+qui la joue, sinon la séquence seule —, sinon par le nom d'un Lecteur de séquence de la scène ;
+les acteurs que ce Lecteur met à la place des liaisons les jouent. Les `options` sont les
+réglages d'un Lecteur, chacune au défaut du lecteur si elle manque : `loop` (boucle), `playRate`
+(vitesse, au-dessus de 0 et jusqu'à 16), `pauseAtEnd` (garder la dernière image), `lockControls`
+(bloquer les commandes), `hidePlayer` (cacher le pion), `hideHud` (cacher le HUD), `skipKey`
+(touche pour passer, un `KeyboardEvent.code` comme `'Space'`) et `atEnd` (à la fin : `'nothing'`,
+`'openScene'` avec `endScene: { scene, start? }`, ou `'playSequence'` avec `endSequence`). Elle
+rend la poignée de la lecture, déjà en marche. Ce que les options tiennent (commandes, pion, HUD)
+est rendu à la fin, à un `stop()`, à un `skip()`, au changement de scène et à la fin du jeu. Un
+second appel pour la même séquence arrête la lecture du premier, dont la poignée ne fait plus
+rien, et commence la sienne. Elle rend `null` (dit dans le journal) si aucune séquence ne porte
+ce nom, ou si une option n'en est pas une.
+
+```ts
+const intro = game.playSequence('Intro', { lockControls: true, hideHud: true, skipKey: 'Space' })
+intro?.onFinished(() => game.ui.message('À vous !'))
+```
 
 ## Les matières
 

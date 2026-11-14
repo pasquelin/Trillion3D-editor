@@ -455,7 +455,8 @@ declare module '@game' {
    * A Level Sequence (`Sequences/*.seq.json`, made in the Sequencer) as a script plays it: play,
    * pause, stop, seek. While one of its camera cuts is on air, the game is seen through that
    * camera; between cuts, once stopped and once finished, through the game's own again. At its end
-   * the actors keep their last pose. Its events go on the bus: `game.on('OpenDoor', …)`.
+   * the actors keep their last pose. Its events go on the bus: `game.on('OpenDoor', …)`; one the
+   * Sequencer says opens a scene or plays a sequence « then » does it too, no script needed.
    */
   export type SequenceHandle = {
     /** The file name: `'Intro'` for `Sequences/Intro.seq.json`. */
@@ -481,8 +482,66 @@ declare module '@game' {
      * playing or not.
      */
     seek(seconds: number): void
+    /**
+     * Skips it, as its skip key does: its head runs to its end, telling the events it passes and
+     * doing what they do then, and it ends as if it had finished — a loop too, a paused play as
+     * well —, what it does at its end included. Nothing while it does not play.
+     */
+    skip(): void
     /** Called each time it reaches its end without looping; the result stops listening. */
     onFinished(listener: () => void): () => void
+  }
+
+  /**
+   * How `game.playSequence` plays a sequence: a « Sequence Player » actor's settings, each left
+   * out at that actor's default.
+   */
+  export type PlaySequenceOptions = {
+    /** Starts over at its end instead of finishing; only a skip then ends it. Off by default. */
+    loop?: boolean
+    /**
+     * How fast its head runs, above 0 and up to 16: 2 plays twice as fast, the sounds too; 1 by
+     * default.
+     */
+    playRate?: number
+    /**
+     * Holds its last frame at its end, its camera cut kept on air, until `stop()`; off by
+     * default.
+     */
+    pauseAtEnd?: boolean
+    /**
+     * While it plays, the player's controls do nothing — walk, jump, look, drive —; scripts still
+     * read the keys. Off by default.
+     */
+    lockControls?: boolean
+    /** While it plays, the player's pawn is hidden; off by default. */
+    hidePlayer?: boolean
+    /**
+     * While it plays, the HUD's texts and messages are hidden, the interfaces kept; off by
+     * default.
+     */
+    hideHud?: boolean
+    /**
+     * A key that skips it while it plays, by `KeyboardEvent.code` (`'Space'`, `'Enter'`), as
+     * `skip()` does; the press of the frame it began on skips nothing. None by default.
+     */
+    skipKey?: string
+    /**
+     * Once it has finished or was skipped, not stopped: nothing (the default), `'openScene'`
+     * takes the player to `endScene`, `'playSequence'` plays `endSequence` as `game.sequence`
+     * finds it.
+     */
+    atEnd?: 'nothing' | 'openScene' | 'playSequence'
+    /**
+     * `atEnd: 'openScene'`: the scene, by its name or project path, and the label of the Player
+     * Start the player arrives at.
+     */
+    endScene?: { scene: string; start?: string }
+    /**
+     * `atEnd: 'playSequence'`: the sequence played next — its file name, its project path, or a
+     * Sequence Player's name.
+     */
+    endSequence?: string
   }
 
   /** A user parameter's value: a number, a vector `[x, y, z]` or a colour `'#rrggbb'`. */
@@ -784,6 +843,17 @@ declare module '@game' {
      * answers. The same handle each time.
      */
     sequence(name: string): SequenceHandle | null
+    /**
+     * Plays a sequence of the game from its start, as a « Sequence Player » with these settings
+     * would, found as `game.sequence` finds it — by its file name (`'Intro'`) or project path,
+     * else a Sequence Player's own name —, the scene's actors standing in for its bindings as the
+     * Sequence Player found says. While it plays it holds what its options ask — the controls, the
+     * pawn, the HUD —, given back at its end, a stop, a skip, a change of scene and the end of the
+     * game. A second call for the same sequence stops the play the last one began, whose handle
+     * then does nothing, and begins its own. Null, said in the log, when no sequence answers or an
+     * option is not one of these.
+     */
+    playSequence(name: string, options?: PlaySequenceOptions): SequenceHandle | null
     /** The scene's particle effect actor of that name, or null. The same handle each time. */
     effect(name: string): EffectHandle | null
     /**
