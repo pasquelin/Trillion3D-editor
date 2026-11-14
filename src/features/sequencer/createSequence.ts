@@ -1,5 +1,6 @@
 import { i18n } from '@/i18n/i18n'
 import { addActors } from '@/model/edits'
+import type { Level } from '@/model/level'
 import { sequencePlayerFor, type SequencePlayerSettings } from '@/model/sequencePlayer'
 import { SEQUENCE_EXTENSION, type Sequence } from '@/model/sequence'
 import { createFromTemplate } from '@/project/createFromTemplate'
@@ -15,20 +16,25 @@ import {
 } from '@/stores/level'
 import { sequenceDocuments } from './sequenceDocuments'
 import { presetSequence, type SequencePreset } from './sequenceLibrary'
+import { stageReached } from './workingScene'
 
 /** Why a preset's Sequence Player was placed in no scene. */
-type Unplaced = 'noScene' | 'otherScene'
+type Unplaced = 'noScene' | 'otherScene' | 'noLink' | 'sceneClosed'
 
 /** What an agent reads of it, before the call that places one. */
 const UNPLACED: Record<Unplaced, string> = {
   noScene: 'no scene was open',
   otherScene: 'another scene was opened while it was made',
+  noLink: 'it works with no scene',
+  sceneClosed: 'the scene it works with is not the one open',
 }
 
 /** What the Output Log says of it: why, and how to place one. */
 const UNPLACED_SAID: Record<Unplaced, string> = {
   noScene: 'sequencer.log.playerNoScene',
   otherScene: 'sequencer.log.playerOtherScene',
+  noLink: 'sequencer.log.playerNoLink',
+  sceneClosed: 'sequencer.log.playerSceneClosed',
 }
 
 /**
@@ -45,14 +51,16 @@ type SceneOpen = {
 /**
  * The scene a sequence is made for — what it holds, the actors picked in it — and which it is
  * (`open`), null with no scene open. A model or a pawn edited in front of it leaves it the scene:
- * their actors and their selection are none of its.
+ * their actors and their selection are none of its. Its own selection counts while it is shown,
+ * never behind a Level Sequence's own stage, which hides it (`stageReached`).
  */
 function sceneAsked() {
   const state = useLevelStore.getState()
   const scene = documentIn(state, SCENE_DOCUMENT)
+  const edited = state.document === SCENE_DOCUMENT && stageReached() === null
   return {
     level: scene?.level ?? null,
-    selection: state.document === SCENE_DOCUMENT ? state.selection : [],
+    selection: edited ? state.selection : [],
     open: scene?.level
       ? {
           opening: scene.opening,
@@ -65,17 +73,24 @@ function sceneAsked() {
 }
 
 /**
- * A sequence written from a preset for the open scene — edited, or behind a model or a pawn edited
- * in front of it —, and held so the Sequencer opens on it. The file name is the one given, else
- * the preset's own words (« Cinématique »), then -2… Its folder and its name are claimed before
- * `leave` is asked — the Sequencer settled for it —, so a name taken or a folder refused leaves the
- * Sequencer as it was; null when `leave` called it off. A preset played on start or looping places
- * its Sequence Player in that scene, in one step of its history, while it is open — that opening
- * of it, or its file opened again — (`player`, its id); else none, the log and `playerNotPlaced`
+ * A sequence written from a preset for the scene it works with — the open scene unless told
+ * (`scene`): edited, or behind a model or a pawn edited in front of it —, and held so the
+ * Sequencer opens on it. The file name is the one given, else the preset's own words
+ * (« Cinématique »), then -2… Its folder and its name are claimed before `leave` is asked — the
+ * Sequencer settled for it —, so a name taken or a folder refused leaves the Sequencer as it was;
+ * null when `leave` called it off. A preset played on start or looping places its Sequence Player
+ * in that scene, in one step of its history, while it is open — that opening of it, or its file
+ * opened again — (`player`, its id; `playerScene`, the file that holds it, null before it has one:
+ * the open scene's, a copy of its file named aside); else none, the log and `playerNotPlaced`
  * saying why, and how.
  */
 export async function createSequenceFile(options: {
   template: SequencePreset
+  /**
+   * The scene it works with when it is not the open one (`levelSequence.create`'s `scene`): one
+   * read off its file, or null for none. Unsaid, the open scene.
+   */
+  scene?: Level | null
   name?: string
   folder?: string
   leave?: () => Promise<boolean>
@@ -83,9 +98,19 @@ export async function createSequenceFile(options: {
   path: string
   sequence: Sequence
   player?: string
+  playerScene?: string | null
   playerNotPlaced?: string
 } | null> {
-  const { open, ...scene } = sceneAsked()
+  const asked = sceneAsked()
+  // Told another scene than the open one, or none: built from it alone, its player placed nowhere.
+  // The open one is told by its id, as its tab tells it (`actedScene`): a copy of its file read
+  // is that scene, shown and acted on in its tab; `unplaced` then tells whether it is still open.
+  const elsewhere =
+    options.scene !== undefined &&
+    (options.scene === null || options.scene.id !== asked.open?.levelId)
+  const { open, ...scene } = elsewhere
+    ? { level: options.scene ?? null, selection: [], open: null }
+    : asked
   const preset = presetSequence(options.template, scene)
   const made = await createFromTemplate({
     role: 'sequences',
@@ -100,8 +125,15 @@ export async function createSequenceFile(options: {
   if (!made) return null
   const { path, value: sequence } = made
   if (!preset.player) return { path, sequence }
-  const why = unplaced(open)
-  if (!why) return { path, sequence, player: place(path, preset.player) }
+  const why: Unplaced | null = elsewhere
+    ? options.scene
+      ? 'sceneClosed'
+      : 'noLink'
+    : unplaced(open)
+  if (!why) {
+    const player = place(path, preset.player)
+    return { path, sequence, player, playerScene: levelDocumentState(SCENE_DOCUMENT)?.path ?? null }
+  }
   writeLog('warning', 'level', i18n.t(UNPLACED_SAID[why], { path }), { reveal: path })
   const patch = JSON.stringify({ sequence: path, ...preset.player })
   return {

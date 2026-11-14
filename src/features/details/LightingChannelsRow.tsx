@@ -25,11 +25,12 @@ function channelsOf(set: unknown): Record<string, boolean> {
  */
 export function LightingChannelsRow({ actor }: { actor: Actor }) {
   const { t } = useTranslation()
-  const { actors } = useDetailsTargets(actor)
+  const { actors, spawn } = useDetailsTargets(actor)
   const target = actor.kind === 'light' ? 'light' : 'object'
   // The action gives each actor the channel touched, its other channels its own.
   const write = useEngineWrite(actor, target)
-  if (actor.kind !== 'light' && actor.kind !== 'mesh') return null
+  // An engine field, which a sequence's own actor's template takes none of.
+  if ((actor.kind !== 'light' && actor.kind !== 'mesh') || spawn) return null
   const channels = channelsOf(actor.engine?.[target]?.lightingChannels)
   const label = t('details.lightingChannels.label')
   return (

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { SECOND } from '@shared/domain/time'
 import { emptySequence } from '@/model/sequence'
+import { createActor } from '@/model/factory'
 import {
   addCut,
+  bindActors,
   ensureAnimTrack,
   ensureTrack,
   putAudio,
@@ -10,6 +12,7 @@ import {
   putSection,
   putSub,
   setKeys,
+  spawnActors,
 } from '@/model/sequenceEdits'
 import { hitSequence, sequenceCursorAt } from './sequenceBandHit'
 import { SUBJECT_HEIGHT, sequenceRows } from './sequenceBandRows'
@@ -98,6 +101,21 @@ describe('the Sequencer band under the pointer', () => {
   it('names an actor that is not in the scene by the name it was bound with', () => {
     const rows = band(false).rows
     expect(rows[ACTOR]).toMatchObject({ kind: 'binding', name: 'Box', missing: false })
+  })
+
+  // An actor of the scene of its id — an older file's — named the cut, which puts the carried one
+  // on air, as the view and the actions take it.
+  it('names a cut after the camera the sequence carries, an actor of the scene sharing its id', () => {
+    const own = { ...createActor('camera', { name: 'Own' }), id: 'cam' }
+    const carried = spawnActors(
+      bindActors(emptySequence('custom', 'a'), [own], () => 'b'),
+      [own],
+    )
+    const filmed = addCut(carried, { id: 'c', cameraId: 'cam', start: 0 })
+
+    const [cuts] = sequenceRows(filmed, id => (id === 'cam' ? 'Twin' : null), new Set())
+
+    expect(cuts).toMatchObject({ kind: 'cuts', bars: [{ id: 'c', name: 'Own' }] })
   })
 })
 

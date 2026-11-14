@@ -15,16 +15,31 @@ import { patchSequencerView, sequencerViewOf } from '@/stores/sequencer'
 
 export type SequenceToolsInput = {
   sequence: Sequence
-  /** The actors picked in the level, last one the anchor. */
+  /** The actors picked in the scene its tab shows, last one the anchor. */
   selection: readonly string[]
-  /** Whether the open scene is the one the sequence animates (or it animates none yet). */
-  inScene: boolean
+  /**
+   * Whether its tab shows a scene, whose selected actors the sequence binds and keys: none on its
+   * own stage.
+   */
+  sceneShown: boolean
+  /**
+   * Whether an actor of the sequence's own is picked (`levelSequence.selectSpawn`): what it keys
+   * while no actor of the scene is selected, and the one way to pick on its stage.
+   */
+  spawnPicked: boolean
   /** Whether the curve editor stands in the band's place, and on which scale. */
   curves: boolean
   normalized: boolean
   /** Auto Key: an edit of a bound actor keys it at the head. */
   autoKey: boolean
 }
+
+/**
+ * What S needs first with nothing to key: an actor selected in the scene its tab shows, or, on its
+ * own stage, which shows none, one of the sequence's own picked.
+ */
+export const keyTargetNeed = (sceneShown: boolean): string =>
+  sceneShown ? 'sequencer.needs.keyTarget' : 'sequencer.needs.keyTargetStage'
 
 /** Their host is a panel's title bar: its gauge, and its tips hang below it (ADS's `onHeader`). */
 const onHeader = (tool: ToolbarItem): ToolbarItem => ({
@@ -41,30 +56,33 @@ const onHeader = (tool: ToolbarItem): ToolbarItem => ({
 export function sequenceTools({
   sequence,
   selection,
-  inScene,
+  sceneShown,
+  spawnPicked,
   curves,
   normalized,
   autoKey,
 }: SequenceToolsInput): ToolbarItem[] {
   const bound = new Set(sequence.bindings.map(binding => binding.actorId))
-  const none = selection.length === 0 || !inScene
+  const none = selection.length === 0
   const tools: ToolbarItem[] = [
     {
       id: 'bind',
       labelKey: 'sequencer.bind',
-      descriptionKey: 'sequencer.bindHint',
+      // On its own stage, what shows a scene whose actors it binds (`levelSequence.bind` refuses it).
+      descriptionKey: sceneShown ? 'sequencer.bindHint' : 'sequencer.needs.shownScene',
       icon: mdiPlaylistPlus,
       acts: true,
-      disabled: none || selection.every(id => bound.has(id)),
+      disabled: !sceneShown || none || selection.every(id => bound.has(id)),
     },
     {
       id: 'key',
       labelKey: 'sequencer.addKey',
-      descriptionKey: 'sequencer.addKeyHint',
+      // What it keys (`levelSequence.addKey`): the actors selected, else the sequence's own picked.
+      descriptionKey: none && !spawnPicked ? keyTargetNeed(sceneShown) : 'sequencer.addKeyHint',
       icon: mdiRhombus,
       shortcut: 'S',
       acts: true,
-      disabled: none,
+      disabled: none && !spawnPicked,
     },
     {
       id: 'autoKey',

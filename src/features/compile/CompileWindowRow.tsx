@@ -13,7 +13,7 @@ import { formatPercent, kept } from '@/helpers/format'
 import { HINT_BOTTOM } from '@/helpers/tooltip'
 import { useBytes } from '@/hooks/useBytes'
 import { placedModel } from '@/model/compiledModel'
-import { useLevelStore } from '@/stores/level'
+import { useSceneRefusal } from '@/features/sequencer/workingScene'
 import { basename } from '@/vfs/types'
 import { isFinal, type CompileJob, type CompileJobState, type CompileLogLine } from './compileStore'
 import { stepProgress } from './jobProgress'
@@ -62,12 +62,15 @@ function elapsed(ms: number, language: string): string {
  * start a cancelled one again, place a written model. A failure offers its retry under the row,
  * with the compiler's words.
  *
- * « Add to level » with no level open is REFUSED rather than disabled, as `ProgressRow` refuses a
- * cancel: `aria-disabled` keeps the pointer events, so the tooltip still says why.
+ * « Add to level » with no level open, or while the level's commands reach a Level Sequence's own
+ * stage, is REFUSED rather than disabled, as `ProgressRow` refuses a cancel: `aria-disabled` keeps
+ * the pointer events, so the tooltip still says why.
  */
 function CompileWindowRowAction({ job }: { job: CompileJob }) {
   const { t } = useTranslation()
-  const hasLevel = useLevelStore(state => state.level !== null)
+  // No scene open, or the view the level's commands reach a Level Sequence's own stage — its tab in
+  // front, or edited while a tab of another kind is —, which shows none to place it in.
+  const refused = useSceneRefusal(t('compile.ui.addToLevelRefused'))
 
   if (!isFinal(job))
     return (
@@ -97,9 +100,9 @@ function CompileWindowRowAction({ job }: { job: CompileJob }) {
     <WindowButton
       variant="secondary"
       size="row"
-      aria-disabled={!hasLevel || undefined}
-      {...HINT_BOTTOM(t(hasLevel ? 'compile.ui.addToLevelHint' : 'compile.ui.addToLevelRefused'))}
-      onClick={hasLevel ? () => act('level.addActor', placedModel(manifest)) : undefined}
+      aria-disabled={refused !== null || undefined}
+      {...HINT_BOTTOM(refused ?? t('compile.ui.addToLevelHint'))}
+      onClick={refused === null ? () => act('level.addActor', placedModel(manifest)) : undefined}
     >
       {t('compile.ui.addToLevel')}
     </WindowButton>

@@ -1,17 +1,19 @@
 // @vitest-environment jsdom
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerAllActions } from '@/core/actions/catalog'
 import { act } from '@/core/actions/registry'
 import { i18n } from '@/i18n/i18n'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
 import type { Level } from '@/model/level'
 import { NOTHING_ISOLATED } from '@/engines/scene/isolation'
+import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { emptySequence } from '@/model/sequence'
 import { useEditorStore } from '@/stores/editor'
 import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { documentId, useFrontDocument } from './documents'
 import { runCommand } from './commandRunner'
-import { entryUnavailable } from './menuRunner'
+import { entryUnavailable, runEntry } from './menuRunner'
 import { REFUSALS_IN_WORDS } from './menuRefusals'
 import { entryLabelKey, menuRows, MENUS, type MenuRowEntry } from './menus'
 
@@ -138,6 +140,58 @@ describe('undo and redo', () => {
     expect(said('menus.items.redo')).toBe('Rien à rétablir.')
     act('level.updateActor', { id: box.id, patch: { name: 'Autre' } }, 'ui')
     await vi.waitFor(() => expect(said('menus.items.undo')).toBeNull())
+  })
+})
+
+describe('rows of the scene on a Level Sequence’s own stage', () => {
+  const FILM = 'Sequences/Film.seq.json'
+  const carried = () => sequenceDocuments.held(FILM).value.bindings.map(one => one.spawn)
+
+  beforeEach(() => {
+    open([box.id])
+    // Its tab in front shows a stage of its own: the scene stays edited behind it, unseen.
+    sequenceDocuments.hold(FILM, emptySequence('custom', null))
+    useFrontDocument.setState({ id: documentId('levelSequence', FILM) })
+  })
+
+  afterEach(() => sequenceDocuments.forget(FILM))
+
+  it.each([
+    'commands.sceneCut.title',
+    'commands.sceneCopy.title',
+    'menus.items.duplicate',
+    'commands.sceneGroup.title',
+    'menus.items.delete',
+    'menus.items.selectAll',
+    'commands.sceneSnapToFloor.title',
+    'commands.sceneHide.title',
+  ])('%s waits on the scene’s tab, saying why', label => {
+    expect(said(label)).toBe(i18n.t('sequencer.needs.sceneTab'))
+  })
+
+  // A player start, a trigger, a group, an audio volume or a sequence player is a scene's: none is
+  // the sequence's own.
+  it.each([
+    'details.kinds.playerStart',
+    'details.kinds.trigger',
+    'details.kinds.group',
+    'details.kinds.audioVolume',
+    'details.kinds.sequencePlayer',
+  ])('%s of the Place menu waits on the scene’s tab, saying why', label => {
+    expect(said(label)).toBe(i18n.t('sequencer.needs.sceneTab'))
+  })
+
+  // What is placed belongs to the world shown: the stage's is the sequence's own.
+  it('places what the Place menu adds as the sequence’s own actor, the scene left as it is', async () => {
+    const scene = useLevelStore.getState().level
+    const cube = rowLabelled('details.shapes.box')
+    expect(entryUnavailable(cube)).toBeNull()
+
+    runEntry(cube)
+
+    await vi.waitFor(() => expect(carried()).toHaveLength(1))
+    expect(carried()[0]).toMatchObject({ kind: 'mesh', shape: 'box' })
+    expect(useLevelStore.getState().level).toBe(scene)
   })
 })
 

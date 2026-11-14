@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import { GestureCancelled } from '@/core/historySteps'
 import type { CommandScope } from '@shared/domain/command'
 import { heldEditGesture, inEditGesture } from '@/core/gesture'
@@ -61,7 +61,10 @@ export function useFileDocument<T>({
   hears = true,
 }: FileDocumentPort<T>): FileDocument<T> {
   const entry = documents.useEntries(state => state.entries[path] ?? null)
-  const [failed, setFailed] = useState(false)
+  // A read that failed, as the family holds it: every reader of the file says the same, and it is
+  // forgotten once none shows the file any more.
+  const failed = documents.useEntries(state => state.unreadable[path] === true)
+  useEffect(() => documents.shown(path), [documents, path])
   const front = useFrontPath(kind) === path
   const loaded = entry !== null
   const keys = useMemo(() => keysOf(kind), [kind])
@@ -70,14 +73,8 @@ export function useFileDocument<T>({
   // that the action asking it then did not follow through: it would say « Loading » for good.
   useEffect(() => {
     if (loaded) return
-    let active = true
-    setFailed(false)
-    documents.ensure(path).catch(() => {
-      if (active) setFailed(true)
-    })
-    return () => {
-      active = false
-    }
+    // What refused is held by the family (`unreadable`), said below.
+    documents.ensure(path).catch(() => undefined)
   }, [documents, path, loaded])
 
   useDocumentKeys(hears && front && loaded, path, SCOPES, keys)

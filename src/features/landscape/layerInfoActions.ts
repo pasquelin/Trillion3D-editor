@@ -5,7 +5,7 @@ import { layerInfoOf, setLayerInfo } from '@/model/landscapeEdits'
 import { GroundMaterialChannel } from '@/model/world'
 import { layersOf, terrainOf } from '@/model/worldEdits'
 import { groundSurfaceAt, loadGroundFiles } from '@/runtime/groundLayers'
-import { editLevel, noLevel, requireLevel } from '@/stores/level'
+import { editLevel, noLevel, noLevelOpen, requireLevel } from '@/stores/level'
 import { editorTerrainFiles } from './terrainProject'
 
 /**
@@ -49,7 +49,7 @@ export const LAYER_INFO_ACTIONS: ActionDef[] = [
       'The ground at world x, z, as a game script reads it with game.surfaceAt: the topmost terrain there, its height in metres, the paint layer that dominates (by the engine’s rule: the most weight over the quad’s four corners, at least its Layer Info’s minimumWeight), that layer’s weight and its physicalMaterial (null when it names none); null off every terrain.',
     input: z.object({ x: z.number(), z: z.number() }),
     risk: 'read',
-    unavailable: noLevel,
+    unavailable: noLevelOpen,
     run: async ({ x, z: at }) => {
       const level = requireLevel()
       const layers = layersOf(level)

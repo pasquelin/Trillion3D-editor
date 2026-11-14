@@ -12,7 +12,6 @@ import { CLICKABLE } from '@/helpers/appRegion'
 import { cn } from '@/helpers/cn'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { useLatest } from '@/hooks/useLatest'
-import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { isSettingsDraftDirty, useSettingsDraft } from '@/stores/settingsDraft'
 import { GateProvider } from '../gates/GateProvider'
@@ -24,11 +23,11 @@ import {
   SETTINGS_SECTIONS,
   type SettingsSectionId,
 } from '../sections'
+import { useSceneRefusal } from '@/features/sequencer/workingScene'
 import { Scope } from '../scope'
 import { SettingActions } from '../Setting/SettingActions'
 import { SettingList } from '../Setting/SettingList'
 import { isShown } from '../settingDescriptor'
-import { needsScene } from '@/features/shell/menuRefusals'
 import { SettingsWindowDraftBar } from './SettingsWindowDraftBar'
 import { SettingsWindowNavigationEntry } from './SettingsWindowNavigationEntry'
 import { SettingsWindowSearchResults } from './SettingsWindowSearchResults'
@@ -60,7 +59,7 @@ export function SettingsWindow({ section, asked, onClose }: Props) {
   const [selected, setSelected] = useState<SettingsSectionId>(section ?? DEFAULT_SETTINGS_SECTION)
   const [query, setQuery] = useState('')
   const [chosenScope, setScope] = useState<Scope>('project')
-  const hasLevel = useLevelStore(state => state.level !== null)
+  const levelRefused = useSceneRefusal(t('common.needs.openScene'))
   const hasProject = useProjectStore(state => state.project !== null)
   const schema = useEngineSchema()
   // Asked for while already open: the window moves instead of reopening, which would throw away
@@ -73,8 +72,9 @@ export function SettingsWindow({ section, asked, onClose }: Props) {
     if (section) setSelected(section)
   }
 
-  // A level closed under the window takes its scope with it.
-  const scope = hasLevel ? chosenScope : 'project'
+  // A level closed under the window takes its scope with it, and so does a Level Sequence's stage
+  // coming in front, which holds the level's writes.
+  const scope = levelRefused === null ? chosenScope : 'project'
 
   // Searched over the translated title and description, so `t` has to be a dependency: the
   // same query finds different settings once the language changes. Folded when a search starts,
@@ -145,13 +145,13 @@ export function SettingsWindow({ section, asked, onClose }: Props) {
               className="ms-auto flex gap-0.5"
             >
               {Scope.options.map(id => {
-                const refused = id === 'level' && !hasLevel
+                const refused = id === 'level' && levelRefused !== null
                 const grey = greyed(refused)
                 return (
                   <WindowChip
                     key={id}
                     label={t(`quality.scope_${id}`)}
-                    hint={(refused ? needsScene() : null) ?? t(`quality.scope_${id}Hint`)}
+                    hint={(refused ? levelRefused : null) ?? t(`quality.scope_${id}Hint`)}
                     selected={id === scope}
                     // Not `disabled`: a disabled button opens no tooltip.
                     {...grey}

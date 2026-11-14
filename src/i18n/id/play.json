@@ -34,8 +34,8 @@
       "addHint": "Memberi aktor ini sesuatu untuk dilakukan selama game berjalan: berputar, bolak-balik, atau mengikuti skrip",
       "remove": "Lepaskan",
       "removeHint": "Melepaskan komponen ini dari aktor, beserta pengaturannya",
-      "empty": "Aktor ini tidak melakukan apa pun selama game berjalan.",
-      "emptyHint": "Komponen menyatakan apa yang DILAKUKAN aktor, sedangkan tipenya menyatakan apa yang digambarnya."
+      "empty": "Tidak ada komponen.",
+      "emptyHint": "Komponen memberi aktor sesuatu untuk dilakukan selama permainan berjalan (berputar, bolak-balik, mengikuti skrip), di luar apa yang dilakukan tipenya."
     },
     "components": {
       "script": {

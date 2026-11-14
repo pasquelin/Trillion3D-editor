@@ -285,7 +285,7 @@
     },
     "levelSequenceNew": {
       "title": "Nova sequência",
-      "help": "Abre a janela Novo documento na sequência: o seu nome, o seu modelo e a sua pasta"
+      "help": "Abre a janela Novo documento na sequência: nome, modelo, cena de trabalho e pasta"
     },
     "sequencerAddKey": {
       "title": "Adicionar chave",

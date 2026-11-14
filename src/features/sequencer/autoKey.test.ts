@@ -1,23 +1,46 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SECOND } from '@shared/domain/time'
+import { i18n } from '@/i18n/i18n'
 import { addActors, setTransforms } from '@/model/edits'
 import { createActor, emptyLevel } from '@/model/factory'
-import { emptySequence } from '@/model/sequence'
-import { bindActors } from '@/model/sequenceEdits'
-import { editLevel, openLevel, undoLevel, useLevelStore } from '@/stores/level'
-import { patchSequencerView, useSequencer } from '@/stores/sequencer'
-import { holdAutoKey } from './autoKey'
+import { emptySequence, type SequenceTrack } from '@/model/sequence'
+import { keyRef } from '@/engines/timeline/sequenceBandRows'
+import { addCut, bindActors } from '@/model/sequenceEdits'
+import {
+  closeLevelDocuments,
+  editLevel,
+  modelDocumentKey,
+  openLevel,
+  parkLevelDocument,
+  showLevelDocument,
+  undoLevel,
+  useLevelStore,
+} from '@/stores/level'
+import { clearLog, useLogStore } from '@/stores/editor'
+import { patchSequencerView, sequencerViewOf, useSequencer } from '@/stores/sequencer'
+import { holdAutoKey, moveSpawn } from './autoKey'
 import { sequenceDocuments } from './sequenceDocuments'
+
+// What a drag of a stand-in asks, heard: keying is `levelSequence.addKey`'s own test's.
+const acted = vi.hoisted(() => vi.fn())
+vi.mock('@/core/actions/registry', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/core/actions/registry')>()),
+  act: acted,
+}))
 
 const PATH = 'Sequences/Intro.seq.json'
 const box = createActor('mesh', { name: 'Box' })
 
-/** A scene with the box, a sequence binding it, previewed with Auto Key on, the head at 1 s. */
-function previewed(autoKey: boolean) {
+/**
+ * A scene with the box, a sequence binding it — working with that scene, or with `linked` —,
+ * previewed with Auto Key on or off, the head at 1 s.
+ */
+function previewed(autoKey: boolean, linked?: string | null) {
   const level = addActors(emptyLevel('Main'), [box])
   openLevel('Scenes/Main.scene.json', level)
   let serial = 0
-  const bound = bindActors(emptySequence('cinematic', level.id), [box], () => `id${++serial}`)
+  const sequence = emptySequence('cinematic', linked === undefined ? level.id : linked)
+  const bound = bindActors(sequence, [box], () => `id${++serial}`)
   sequenceDocuments.hold(PATH, bound)
   useSequencer.setState({ previewing: PATH })
   patchSequencerView(PATH, { autoKey, playhead: SECOND })
@@ -37,7 +60,11 @@ const keysOf = () =>
     .value.bindings[0]?.tracks[0]?.channels.map(channel => channel.keys.map(key => key.value))
 
 let release = () => {}
-afterEach(() => release())
+afterEach(() => {
+  release()
+  closeLevelDocuments()
+  patchSequencerView(PATH, { selected: [] })
+})
 
 describe("the Sequencer's Auto Key", () => {
   it('keys the channel a move changed at the head, the scene keeping the actor at rest', () => {
@@ -49,6 +76,20 @@ describe("the Sequencer's Auto Key", () => {
     expect(undoLevel()).toBe(false)
   })
 
+  // An old pick of a key gone, at the head, landed on the key the move made there.
+  it('leaves the band its live picks, an old pick at the head not landing on the key made', () => {
+    release = previewed(true)
+    const held = sequenceDocuments.held(PATH).value
+    sequenceDocuments.hold(PATH, addCut(held, { id: 'c', cameraId: box.id, start: 0 }))
+    const trackId = held.bindings[0]?.tracks[0]?.id ?? ''
+    patchSequencerView(PATH, { selected: ['cut:c', keyRef(trackId, SECOND)] })
+
+    moveTo(3, 'move:box:picks')
+
+    expect(keysOf()?.[0]).toEqual([3])
+    expect(sequencerViewOf(PATH).selected).toEqual(['cut:c'])
+  })
+
   it('makes one drag one undo step of the sequence', () => {
     release = previewed(true)
     moveTo(3, 'move:box:2')
@@ -58,11 +99,160 @@ describe("the Sequencer's Auto Key", () => {
     expect(keysOf()?.[0]).toEqual([])
   })
 
+  // Its tab on its own stage, the scene's edit is the scene's: keyed, it would snap back in Details
+  // and play on a stage that never holds the actor.
+  it('keys nothing of the scene while its tab shows its own stage', () => {
+    const cases: [number, string | null][] = [
+      [3, null],
+      [5, 'lvl-elsewhere'],
+    ]
+    for (const [at, linked] of cases) {
+      release = previewed(true, linked)
+      moveTo(at, `move:box:stage:${at}`)
+      expect(keysOf()?.[0]).toEqual([])
+      const held = useLevelStore.getState().level?.actors.find(actor => actor.id === box.id)
+      expect(held?.transform.position[0]).toBe(at)
+      release()
+      release = () => {}
+    }
+  })
+
+  // A model's tab in front edits the model, which its tab does not show.
+  it('keys nothing of a model edited beside its scene', () => {
+    release = previewed(true)
+    const model = modelDocumentKey('Models/Box.glb')
+    parkLevelDocument(model, 'Models/Box.glb', addActors(emptyLevel('Box'), [box]))
+    showLevelDocument(model)
+
+    moveTo(3, 'move:box:model')
+
+    expect(keysOf()?.[0]).toEqual([])
+    const held = useLevelStore.getState().level?.actors.find(actor => actor.id === box.id)
+    expect(held?.transform.position[0]).toBe(3)
+  })
+
   it('leaves the scene its edits while it is off', () => {
     release = previewed(false)
     moveTo(3, 'move:box:3')
     expect(keysOf()?.[0]).toEqual([])
     const held = useLevelStore.getState().level?.actors.find(actor => actor.id === box.id)
     expect(held?.transform.position[0]).toBe(3)
+  })
+})
+
+describe('a drag of the handles on an actor of the sequence’s own', () => {
+  const ghost = { ...createActor('camera', { name: 'Ghost' }), id: 'ghost' }
+
+  /** The sequence previewed carrying the ghost, Auto Key on or off, its tracks as given. */
+  const carrying = (autoKey: boolean, tracks: SequenceTrack[] = []) => {
+    sequenceDocuments.hold(PATH, {
+      ...emptySequence('cinematic', null),
+      bindings: [{ id: 'b', actorId: ghost.id, name: ghost.name, tracks, spawn: ghost }],
+    })
+    useSequencer.setState({ previewing: PATH })
+    patchSequencerView(PATH, { autoKey })
+  }
+
+  afterEach(() => {
+    useSequencer.setState({ previewing: null })
+    sequenceDocuments.forget(PATH)
+    acted.mockReset()
+    clearLog()
+  })
+
+  // Auto Key on, as for an actor of the scene: the drag keys what it moved, at the head.
+  it('keys the channels it moved in the sequence previewed, nothing for a drag that moved none', () => {
+    carrying(true)
+    const at = box.transform
+    const [x, y, z] = at.position
+
+    expect(moveSpawn('ghost', at, { ...at, position: [x + 2, y, z] })).toBe(true)
+    expect(moveSpawn('ghost', at, at)).toBe(false)
+
+    expect(acted.mock.calls).toEqual([
+      [
+        'levelSequence.addKey',
+        {
+          path: PATH,
+          actorIds: ['ghost'],
+          property: 'transform',
+          values: [x + 2, null, null, null, null, null, null, null, null],
+          // Auto Key's: the band's pick stays — it took the cut picked, Details and Delete with it.
+          keepPicks: true,
+        },
+        'ui',
+      ],
+    ])
+  })
+
+  // Auto Key off, as the reference editor moves a spawnable's own transform: where it stands at
+  // rest in the sequence, the channels the drag moved, one step of the sequence.
+  it('moves its place at rest in the sequence while Auto Key is off', () => {
+    carrying(false)
+    const at = ghost.transform
+    const [x, y, z] = at.position
+
+    expect(
+      moveSpawn('ghost', { ...at, position: [x + 5, y, z] }, { ...at, position: [x + 7, y, z] }),
+    ).toBe(true)
+
+    expect(acted.mock.calls).toEqual([
+      [
+        'levelSequence.updateSpawn',
+        {
+          path: PATH,
+          actorId: 'ghost',
+          patch: { transform: { ...at, position: [x + 7, y, z] } },
+        },
+        'ui',
+      ],
+    ])
+  })
+
+  // Its transform track's keys hold what they key: a drag moves the rest of its place at rest, and
+  // says Auto Key or a key changes the keyed ones; one that moved only those takes no step, and
+  // says it wrote nothing, so the stand-in goes back where the sequence holds it.
+  it('moves only what its track does not key while Auto Key is off, saying so', () => {
+    const keyedX: SequenceTrack = {
+      id: 't',
+      property: 'transform',
+      channels: Array.from({ length: 9 }, (_, at) => ({
+        keys:
+          at === 0
+            ? [
+                {
+                  time: 0,
+                  value: 4,
+                  interpolation: 'cubic',
+                  tangentMode: 'auto',
+                  arrive: 0,
+                  leave: 0,
+                },
+              ]
+            : [],
+      })),
+    }
+    carrying(false, [keyedX])
+    const at = ghost.transform
+    const [x, y, z] = at.position
+    const said = () => useLogStore.getState().entries.map(entry => entry.text)
+    const keyedSaid = i18n.t('sequencer.keyedDrag', { name: 'Ghost' })
+
+    expect(moveSpawn('ghost', at, { ...at, position: [x + 1, y + 2, z] })).toBe(true)
+
+    expect(acted.mock.calls).toEqual([
+      [
+        'levelSequence.updateSpawn',
+        { path: PATH, actorId: 'ghost', patch: { transform: { ...at, position: [x, y + 2, z] } } },
+        'ui',
+      ],
+    ])
+    expect(said()).toEqual([keyedSaid])
+    acted.mockReset()
+
+    expect(moveSpawn('ghost', at, { ...at, position: [x + 3, y, z] })).toBe(false)
+
+    expect(acted).not.toHaveBeenCalled()
+    expect(said()).toEqual([keyedSaid, keyedSaid])
   })
 })

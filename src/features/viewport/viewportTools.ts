@@ -49,6 +49,7 @@ import {
   ALL_ITEMS,
   placeableIn,
   SHAPE_ITEMS,
+  type PlacedIn,
   type PlaceItem,
 } from '@/features/place/placeItems'
 import { DISPLAY_GAPS, DISPLAY_MODES, type DisplayMode } from './displayModes'
@@ -121,9 +122,12 @@ const ADD_ITEMS: Readonly<Record<string, readonly PlaceItem[]>> = {
   'add:objects': OBJECT_ITEMS,
 }
 
-/** What an add menu offers the document edited: a model's, only what it holds (`placeableIn`). */
-export const addableItems = (toolId: string, model: boolean): readonly PlaceItem[] =>
-  (ADD_ITEMS[toolId] ?? []).filter(placeableIn(model))
+/**
+ * What an add menu offers where it places: a model's, only what it holds; a sequence's own stage,
+ * nothing only a scene holds (`placeableIn`).
+ */
+export const addableItems = (toolId: string, where: PlacedIn): readonly PlaceItem[] =>
+  (ADD_ITEMS[toolId] ?? []).filter(placeableIn(where))
 
 /**
  * What a level GAINS, one button per family, as the studio's `ADD_TOOLS`. The studio's figures

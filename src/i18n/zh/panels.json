@@ -271,7 +271,8 @@
     "columnIdHint": "Actor 的标识符，即动作和脚本所使用的名称。当大纲视图空间不足时，此列首先让位，以保持名称可读。",
     "openFiles": "打开 Actor 的一个文件",
     "openFilesHint": "该 Actor 由多个文件组成——模型、脚本、材质、Pawn……菜单会列出它们；每个文件都可像在内容浏览器中双击一样打开。",
-    "openFileHint": "此 Actor 的{{kind}}：{{path}}。像在内容浏览器中双击一样打开。"
+    "openFileHint": "此 Actor 的{{kind}}：{{path}}。像在内容浏览器中双击一样打开。",
+    "noStageActors": "此序列尚未带来任何 Actor：其标签页显示一个空舞台，没有任何场景的 Actor。"
   },
   "undoHistory": {
     "noLevel": "未打开场景或文档：前台场景或文档的撤销历史将显示在此处。",

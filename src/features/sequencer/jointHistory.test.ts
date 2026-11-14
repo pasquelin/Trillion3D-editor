@@ -37,13 +37,14 @@ const crateAt = () =>
   useLevelStore.getState().level?.actors.find(actor => actor.id === crate.id)?.transform.position
 const valueOf = (path: string) => sequenceDocuments.entryOf(path)?.value
 
-/** A sequence of the open scene, its tab open in front of the scene's. */
-async function sequenceOpen(): Promise<string> {
+/** A sequence of the open scene — or of `scene` —, its tab open in front of the scene's. */
+async function sequenceOpen(link: { scene?: null } = {}): Promise<string> {
   // `as`: `levelSequence.create` answers the path it wrote.
   const { path } = (await ok('levelSequence.create', {
     template: 'custom',
     name: 'Intro',
     open: false,
+    ...link,
   })) as { path: string }
   await ok('files.open', { path })
   return path
@@ -200,6 +201,19 @@ describe('one ⌘Z for a scene and the sequence open with it', () => {
       takeLevelEdits(null)
     }
     expect(steps() - before).toBe(2)
+  })
+
+  // Its tab on its own stage shows nothing of the scene: ⌘Z there never takes a scene step back.
+  it('steps a sequence whose tab shows its own stage alone, the scene’s steps aside', async () => {
+    const path = await sequenceOpen({ scene: null })
+    await ok('levelSequence.settings', { path, fps: 30 })
+    await moveCrate()
+
+    expect(await ok('levelSequence.undo', {})).toMatchObject({ undone: true })
+    expect(valueOf(path)?.fps).toBe(25)
+    expect(crateAt()).toEqual([3, 0, 0])
+    expect(await ok('level.undo', {})).toMatchObject({ undone: true })
+    expect(crateAt()).toEqual(crate.transform.position)
   })
 
   it('is followed by the Edit menu as the sequence shown changes', async () => {

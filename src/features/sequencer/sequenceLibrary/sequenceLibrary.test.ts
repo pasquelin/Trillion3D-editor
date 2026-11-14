@@ -482,7 +482,9 @@ describe('a camera the sequence carries', () => {
     const viewport = {
       engine: { camera: { perspective: () => fakeObject() }, animation: engine.animation },
       world,
-      objectOf: (id: string) => objects.get(id) ?? null,
+      objectOf: () => null,
+      // The stand-ins of what it carries, apart from the scene's actors.
+      standInOf: (id: string) => objects.get(id) ?? null,
       spawnPreview: (actor: Actor) => {
         objects.set(actor.id, fakeObject())
         const leave = () => void objects.delete(actor.id)

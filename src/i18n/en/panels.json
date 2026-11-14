@@ -271,7 +271,8 @@
     "columnIdHint": "Each actor’s identifier, the one actions and scripts name. When the Outliner runs short of room, it is the first column to give way, to keep the name readable.",
     "openFiles": "Open a file of the actor",
     "openFilesHint": "This actor is made of several files — model, script, material, pawn… The menu lists them; each opens as a double-click in the Content Browser does.",
-    "openFileHint": "{{kind}} of this actor: {{path}}. Opens as a double-click in the Content Browser does."
+    "openFileHint": "{{kind}} of this actor: {{path}}. Opens as a double-click in the Content Browser does.",
+    "noStageActors": "This sequence brings no actor yet: its tab shows an empty stage, with no scene’s actors."
   },
   "undoHistory": {
     "noLevel": "No scene or document is open: the undo history of the one in front will show here.",

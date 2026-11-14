@@ -1,10 +1,13 @@
 import { useTranslation } from 'react-i18next'
 import { Toolbar } from '@/components/Toolbar/Toolbar'
 import type { Sequence } from '@/model/sequence'
-import { useLevelStore } from '@/stores/level'
 import { useSequencerView } from '@/stores/sequencer'
+import { usePickedSpawn } from '../../../pickedSpawn'
+import { useActedScene } from '../../../workingScene'
 import { SequenceActionsTransport } from './SequenceActionsTransport'
 import { runSequenceTool, sequenceTools } from './sequenceTools'
+
+const NO_IDS: readonly string[] = []
 
 export type SequenceActionsProps = {
   path: string
@@ -22,9 +25,10 @@ export function SequenceActions({ path, sequence, bandWidth }: SequenceActionsPr
   const curves = useSequencerView(path, view => view.curves)
   const normalized = useSequencerView(path, view => view.normalized)
   const autoKey = useSequencerView(path, view => view.autoKey)
-  const selection = useLevelStore(state => state.selection)
-  const levelId = useLevelStore(state => state.level?.id ?? null)
-  const inScene = levelId !== null && (sequence.levelId === null || sequence.levelId === levelId)
+  // It binds and keys the actors of the scene its tab shows, none while it shows its own stage.
+  const selection = useActedScene(path, scene => scene?.selection ?? NO_IDS)
+  const sceneShown = useActedScene(path, scene => scene !== null)
+  const spawnPicked = usePickedSpawn(path) !== null
 
   return (
     <>
@@ -33,7 +37,15 @@ export function SequenceActions({ path, sequence, bandWidth }: SequenceActionsPr
         orientation="horizontal"
         label={t('sequencer.tools')}
         className="border-none bg-transparent p-0 shadow-none"
-        tools={sequenceTools({ sequence, selection, inScene, curves, normalized, autoKey })}
+        tools={sequenceTools({
+          sequence,
+          selection,
+          sceneShown,
+          spawnPicked,
+          curves,
+          normalized,
+          autoKey,
+        })}
         onTool={id => runSequenceTool(path, id, bandWidth(), sequence)}
       />
     </>

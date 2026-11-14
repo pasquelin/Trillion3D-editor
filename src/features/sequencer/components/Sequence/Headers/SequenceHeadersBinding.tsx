@@ -12,11 +12,11 @@ import { UiIcon } from '@/components/UiIcon'
 import { act } from '@/core/actions/registry'
 import type { BindingRow } from '@/engines/timeline/sequenceBandRows'
 import { HINT_RIGHT, TIP_RIGHT } from '@/helpers/tooltip'
-import { actorsById } from '@/model/hierarchy'
-import { appliesTo, TRACK_PROPERTIES, type Sequence, type TrackProperty } from '@/model/sequence'
-import { useLevelStore } from '@/stores/level'
+import { actorsById, inHierarchy } from '@/model/hierarchy'
+import { appliesTo, isSceneOnly, TRACK_PROPERTIES, type TrackProperty } from '@/model/sequence'
 import { patchSequencerView, sequencerViewOf } from '@/stores/sequencer'
 import { TimelineRow } from '../../../../timeline/components/Timeline/Row/TimelineRow'
+import { useActedScene } from '../../../workingScene'
 import { SequenceHeaderCell } from './SequenceHeaderCell'
 import { SequenceHeadersKey } from './SequenceHeadersKey'
 import { SequenceHeadersPicker } from './SequenceHeadersPicker'
@@ -27,23 +27,35 @@ import { SequenceHeadersPicker } from './SequenceHeadersPicker'
  * sequence spawns it (a spawnable), whether it plays the player's pawn wherever the sequence plays
  * (the Player binding), and the two buttons of a binding: « + Track » and remove.
  */
-export function SequenceHeadersBinding({
-  path,
-  sequence,
-  row,
-}: {
-  path: string
-  sequence: Sequence
-  row: BindingRow
-}) {
+export function SequenceHeadersBinding({ path, row }: { path: string; row: BindingRow }) {
   const { t } = useTranslation()
   const spawn = row.binding.spawn
   const player = row.binding.player === true
-  // Through the level's id index: a find per row would scan every actor on each gizmo step.
-  const placed = useLevelStore(state =>
-    state.level ? (actorsById(state.level).get(row.binding.actorId)?.kind ?? null) : null,
+  // In the scene its tab shows, through the level's id index: a find per row would scan every actor
+  // on each gizmo step.
+  const placed = useActedScene(path, scene =>
+    scene ? (actorsById(scene.level).get(row.binding.actorId)?.kind ?? null) : null,
   )
+  // Possessed or spawned, the actor goes to or from the scene its tab shows: none on its stage.
+  // What only a scene holds, or hangs in a hierarchy there, never becomes the sequence's own.
+  const stage = useActedScene(path, scene => scene === null)
+  const hung = useActedScene(path, scene => {
+    const actor = scene ? actorsById(scene.level).get(row.binding.actorId) : undefined
+    return scene !== null && actor !== undefined && inHierarchy(scene.level, actor)
+  })
   const kind = spawn?.kind ?? placed
+  const convertRefused = stage
+    ? t('sequencer.needs.shownScene')
+    : !spawn && kind && isSceneOnly(kind)
+      ? t('sequencer.sceneOnly')
+      : !spawn && hung
+        ? t('sequencer.needs.unparented')
+        : null
+  const convert = spawn
+    ? t('sequencer.possessHint')
+    : player
+      ? t('sequencer.spawnablePlayerHint')
+      : t('sequencer.spawnableHint')
   const held = new Set(row.binding.tracks.map(track => track.property))
   const addable: (TrackProperty | 'animation')[] = kind
     ? TRACK_PROPERTIES.filter(property => appliesTo(property, kind) && !held.has(property))
@@ -79,7 +91,7 @@ export function SequenceHeadersBinding({
           path={path}
           row={row}
           name={row.name}
-          disabled={row.missing || held.size === 0 || sequence.levelId === null}
+          disabled={row.missing || held.size === 0}
         />
         <ToolButton
           icon={mdiAccountOutline}
@@ -99,17 +111,11 @@ export function SequenceHeadersBinding({
         <ToolButton
           icon={mdiLightningBolt}
           label={spawn ? t('sequencer.possess') : t('sequencer.spawnable')}
-          description={
-            spawn
-              ? t('sequencer.possessHint')
-              : player
-                ? t('sequencer.spawnablePlayerHint')
-                : t('sequencer.spawnableHint')
-          }
+          description={convertRefused ? `${convertRefused} ${convert}` : convert}
           tooltip={TIP_RIGHT}
           variant="header"
           active={spawn !== undefined}
-          disabled={row.missing}
+          disabled={convertRefused !== null || row.missing}
           onClick={() =>
             act('levelSequence.spawnable', {
               path,

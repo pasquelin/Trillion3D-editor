@@ -285,7 +285,7 @@
     },
     "levelSequenceNew": {
       "title": "Nueva secuencia",
-      "help": "Abre la ventana Nuevo documento sobre la secuencia: su nombre, su plantilla y su carpeta"
+      "help": "Abre la ventana Nuevo documento sobre la secuencia: su nombre, su plantilla, su escena de trabajo y su carpeta"
     },
     "sequencerAddKey": {
       "title": "Añadir clave",

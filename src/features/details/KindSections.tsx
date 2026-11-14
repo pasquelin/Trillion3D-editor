@@ -61,6 +61,7 @@ import {
   useDiffer,
   useKindPeers,
   usePatch,
+  useSpawned,
 } from './detailsTargets'
 
 /**
@@ -87,19 +88,24 @@ export function GameplaySections({ actor }: { actor: Actor }) {
   return null
 }
 
-/** What the actor draws and how — the studio's descriptor sections, in its order. */
+/**
+ * What the actor draws and how — the studio's descriptor sections, in its order. A Level
+ * Sequence's own actor (`useSpawned`) is in no scene: no partition, and of its kind what its
+ * template holds alone.
+ */
 export function DrawingSections({ actor }: { actor: Actor }) {
   const model = useLevelStore(editsModel)
+  const spawned = useSpawned(actor)
   return (
     <>
-      <KindDrawingSections actor={actor} />
+      <KindDrawingSections actor={actor} spawned={spawned} />
       {/* A model's part is cut into cells and stand-ins with the scene it is placed in. */}
-      {!model && entersPartition(actor) && <ActorPartitionSection actor={actor} />}
+      {!model && !spawned && entersPartition(actor) && <ActorPartitionSection actor={actor} />}
     </>
   )
 }
 
-function KindDrawingSections({ actor }: { actor: Actor }) {
+function KindDrawingSections({ actor, spawned }: { actor: Actor; spawned: boolean }) {
   switch (actor.kind) {
     case 'mesh':
       return <MeshSections actor={actor} />
@@ -107,15 +113,17 @@ function KindDrawingSections({ actor }: { actor: Actor }) {
       return (
         <>
           <ModelSection actor={actor} />
-          <ModelAnimationSection actor={actor} />
-          <ModelRagdollSection actor={actor} />
+          {/* Its animation and its ragdoll are written on a scene's actor. */}
+          {!spawned && <ModelAnimationSection actor={actor} />}
+          {!spawned && <ModelRagdollSection actor={actor} />}
         </>
       )
     case 'camera':
       return (
         <>
           <CameraSection actor={actor} />
-          <CameraPostSection actor={actor} />
+          {/* Its post-process is written on a scene's actor. */}
+          {!spawned && <CameraPostSection actor={actor} />}
         </>
       )
     case 'light':
@@ -125,22 +133,25 @@ function KindDrawingSections({ actor }: { actor: Actor }) {
           <LightFunctionSection actor={actor} />
         </>
       )
+    // What only a scene holds (`isSceneOnly`) — where its player starts, its joints between its
+    // bodies, its audio volumes, its sequence players —: none of a sequence's own actor, though an
+    // older file or `levelSequence.set` may carry one.
     case 'playerStart':
-      return <PlayerStartSection actor={actor} />
+      return spawned ? null : <PlayerStartSection actor={actor} />
     case 'springArm':
       return <SpringArmSections actor={actor} />
     case 'bodyCapsule':
       return <BodyCapsuleSections actor={actor} />
     case 'constraint':
-      return <ConstraintSection actor={actor} />
+      return spawned ? null : <ConstraintSection actor={actor} />
     case 'particleEffect':
       return <ParticleEffectSection actor={actor} />
     case 'ambientSound':
       return <AmbientSoundSection actor={actor} />
     case 'audioVolume':
-      return <AudioVolumeSection actor={actor} />
+      return spawned ? null : <AudioVolumeSection actor={actor} />
     case 'sequencePlayer':
-      return <SequencePlayerSections actor={actor} />
+      return spawned ? null : <SequencePlayerSections actor={actor} />
     default:
       return null
   }
@@ -538,14 +549,27 @@ function StartPawnRow() {
   )
 }
 
-/** Actor › Tags: the names scripts find actors by. The studio's nodes carry none. */
+/**
+ * Actor › Tags: the names scripts find actors by. The studio's nodes carry none. A Level Sequence's
+ * own actor is named here too: it has no Transform section, whose first row names a scene's.
+ */
 export function ActorSection({ actor }: { actor: Actor }) {
   const { t } = useTranslation()
   const patch = usePatch(actor)
-  const { actors } = useDetailsTargets(actor)
+  const { actors, spawn } = useDetailsTargets(actor)
   const mixedTags = actors.some(one => !sameFieldValue(one.tags, actor.tags))
   return (
     <PropertySection title={t('inspector.actor')} scId="actor">
+      {spawn && (
+        <TextField
+          {...EDIT_GESTURE}
+          label={t('inspector.name')}
+          value={actor.name}
+          hint={HINT_LEFT(t('inspector.fieldHints.name'))}
+          scId="actor.name"
+          onChange={name => spawn({ name })}
+        />
+      )}
       <TextField
         {...EDIT_GESTURE}
         label={t('inspector.tags')}

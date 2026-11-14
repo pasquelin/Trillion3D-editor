@@ -23,7 +23,14 @@ import { checkLayerFile } from '@/features/hlod/layerFamily'
 import { HLOD_LAYER_EXTENSION } from '@/model/hlodLayer'
 import { actorById, actorsById } from '@/model/hierarchy'
 import type { Actor, JsonValue, Level } from '@/model/level'
-import { aimAtLevel, editLevel, noLevel, requireAimed, requireLevel } from '@/stores/level'
+import {
+  aimAtLevel,
+  editLevel,
+  noLevel,
+  noLevelOpen,
+  requireAimed,
+  requireLevel,
+} from '@/stores/level'
 import { withField } from '@shared/collections'
 import { isPlainRecord } from '@shared/guards'
 import {
@@ -125,7 +132,7 @@ export const PARTITION_ACTIONS: ActionDef[] = [
     description: `Reads the open scene's loading and HLOD: its grids (each a loading distance: name, cellSize, loadingRange in metres) and its default HLOD layer (a ${HLOD_LAYER_EXTENSION} path; null: the engine's default chain), and one actor's own settings when \`id\` is given, with why the build would leave it out (refused). Saved with the scene; level.buildHlod builds the scene's HLOD from them.`,
     input: z.object({ id: z.string().optional() }),
     risk: 'read',
-    unavailable: noLevel,
+    unavailable: noLevelOpen,
     run: ({ id }) => {
       const level = requireLevel()
       const actor = id ? actorById(level, id) : null

@@ -34,8 +34,8 @@
       "addHint": "Gives this actor something to do while the game runs: turn, swing back and forth, or follow a script",
       "remove": "Detach",
       "removeHint": "Takes this component off the actor, along with its settings",
-      "empty": "This actor does nothing while the game runs.",
-      "emptyHint": "A component says what the actor DOES, where its type says what it draws."
+      "empty": "No component.",
+      "emptyHint": "A component gives the actor something to do while the game runs (turn, go back and forth, follow a script), beyond what its type does."
     },
     "components": {
       "script": {

@@ -11,13 +11,15 @@ import {
   useLevelStore,
 } from '@/stores/level'
 import { sequenceDocuments } from './sequenceDocuments'
+import { editsActedScene } from './workingScene'
 
 /**
- * ONE ⌘Z for a scene and the sequence whose tab is open with it: both are worked at once — an actor
- * moved in either tab, a key set in the Sequencer —, so whichever tab is in front, ⌘Z takes back the
- * most recent step of the two histories, and ⇧⌘Z gives back the one undone last; an edit on either
- * side ends the redo of both, as in one history. Each step is stamped as it moves; a sequence shown
- * with no scene edited beside it keeps its own history alone.
+ * ONE ⌘Z for a scene and the sequence whose tab is open showing it: both are worked at once — an
+ * actor moved in either tab, a key set in the Sequencer —, so whichever tab is in front, ⌘Z takes
+ * back the most recent step of the two histories, and ⇧⌘Z gives back the one undone last; an edit
+ * on either side ends the redo of both, as in one history. Each step is stamped as it moves; a
+ * sequence whose tab shows its own stage, or shown with no scene edited beside it, keeps its own
+ * history alone.
  */
 
 /** The side a move asks for: the scene, or a sequence by its path. */
@@ -55,13 +57,15 @@ function stampMoves<S>(now: History<S> | undefined, before: History<S> | undefin
   return done.some(step => !waiting.has(step))
 }
 
-/** The sequence stepped with the scene: the one whose tab is open, while the scene is edited. */
+/**
+ * The sequence stepped with the scene: the one whose tab is open, while that tab shows the scene,
+ * edited (`editsActedScene`). A tab on its own stage shows nothing of the scene: its sequence steps
+ * alone, and ⌘Z there takes back no unseen step of the scene.
+ */
 function jointSequence(): string | null {
   const path = shownSequence()
-  const { document, level } = useLevelStore.getState()
-  return path && level && document === SCENE_DOCUMENT && sequenceDocuments.entryOf(path)
-    ? path
-    : null
+  const sequence = path ? sequenceDocuments.entryOf(path)?.value : undefined
+  return path && sequence && editsActedScene(sequence.levelId) ? path : null
 }
 
 // From the first edit on, whoever asks: the steps are stamped as the module loads, as their names

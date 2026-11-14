@@ -271,7 +271,8 @@
     "columnIdHint": "Pengidentifikasi aktor, yang dinamai oleh aksi dan skrip. Saat Outliner kekurangan ruang, kolom inilah yang pertama mengalah, agar nama tetap terbaca.",
     "openFiles": "Buka file aktor",
     "openFilesHint": "Aktor ini terdiri dari beberapa file — model, skrip, material, bidak… Menu mencantumkannya; masing-masing terbuka seperti saat diklik dua kali di Content Browser.",
-    "openFileHint": "{{kind}} aktor ini: {{path}}. Terbuka seperti saat diklik dua kali di Content Browser."
+    "openFileHint": "{{kind}} aktor ini: {{path}}. Terbuka seperti saat diklik dua kali di Content Browser.",
+    "noStageActors": "Sekuens ini belum membawa aktor apa pun: tabnya menampilkan panggung kosong, tanpa aktor dari adegan mana pun."
   },
   "undoHistory": {
     "noLevel": "Tidak ada adegan atau dokumen yang terbuka: riwayat urung dari yang ada di depan akan tampil di sini.",

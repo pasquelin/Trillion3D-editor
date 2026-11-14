@@ -24,7 +24,8 @@
     },
     "modeName": "Modo do editor",
     "modeSection": "{{mode}} · {{section}}",
-    "bookmarkNone": "Nenhum marcador sob este dígito nesta cena: defina um primeiro."
+    "bookmarkNone": "Nenhum marcador sob este dígito nesta cena: defina um primeiro.",
+    "dropRefused": "Nada a fazer com {{name}} aqui: esta vista não tem uso para ele no lugar onde foi solto."
   },
   "sceneTools": {
     "select": "Selecionar",
@@ -43,6 +44,7 @@
     "duplicateHint": "Colocar uma cópia da seleção no mesmo lugar",
     "groupHint": "Reunir a seleção sob um único grupo",
     "deleteHint": "Tirar da cena o que está selecionado",
+    "deleteSequenceHint": "Remove o que está escolhido na sequência: primeiro as chaves, cortes de câmera ou blocos escolhidos na faixa; se não houver, o ator próprio escolhido e os cortes para ele; se não houver, os atores selecionados na cena que a aba mostra",
     "quadHint": "Dividir o viewport em quatro vistas",
     "snap": "Todos os encaixes",
     "snapHint": "Ligar ou desligar os encaixes de uma vez. A barra de cima os ajusta um a um",

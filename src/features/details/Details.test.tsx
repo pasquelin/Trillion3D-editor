@@ -183,11 +183,11 @@ describe('an axis held still', () => {
 })
 
 describe('what the selected actor does while the game runs', () => {
-  it('says so when the actor does nothing yet', () => {
+  it('says so when the actor has no component yet', () => {
     selectActors(['crate'])
     const { container } = render(<Details />)
 
-    expect(container.textContent).toContain('Cet acteur ne fait rien pendant la partie.')
+    expect(container.textContent).toContain('Aucun composant.')
   })
 
   it('keeps an oscillator’s period above zero, where the game would fall back to 2 s', async () => {

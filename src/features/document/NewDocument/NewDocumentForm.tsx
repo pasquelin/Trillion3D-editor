@@ -20,6 +20,8 @@ import type { NewProject } from '@/project/projects'
 import { roleFolderOf } from '@/project/roleFolders'
 import { fileNamesIn } from '@/services/projectFolders'
 import { NewDocumentNameField } from './NewDocumentNameField'
+import { scenePathOf, useLevelStore } from '@/stores/level'
+import { NewDocumentSceneField, shownLink, type NewSequenceLink } from './NewDocumentSceneField'
 import { NewDocumentStorageField } from './NewDocumentStorageField'
 import { NewDocumentTemplateField } from './NewDocumentTemplateField'
 
@@ -70,6 +72,8 @@ export function NewDocumentForm({
   const [typed, setTyped] = useState(false)
   const [start, setStart] = useState(() => creationOf(kind).start)
   const [storage, setStorage] = useState<NewProject['storage']>('opfs')
+  // The scene open, whichever it is when the sequence is made, until none is picked.
+  const [link, setLink] = useState<NewSequenceLink>('open')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const field = useRef<HTMLInputElement>(null)
@@ -121,9 +125,18 @@ export function NewDocumentForm({
     const { action, field } = creationOf(kind)
     // A project is no file of a folder: where it lives is the storage it is kept in.
     const where = kind === 'project' ? { storage } : { folder }
+    // A sequence works with the scene open unless told none (`levelSequence.create`): told so
+    // whenever the field shows none, a scene open with no file yet included.
+    const none = shownLink(link, scenePathOf(useLevelStore.getState())) === 'none'
+    const scene = kind === 'levelSequence' && none ? { scene: null } : {}
     // A new level or project asks about the unsaved work it replaces; Cancel leaves the window
     // open. A refusal is in the Output Log, in the action's words, and the window stays too.
-    const result = await runAction(action, { name: draft.trim(), [field]: start, ...where })
+    const result = await runAction(action, {
+      name: draft.trim(),
+      [field]: start,
+      ...where,
+      ...scene,
+    })
     setBusy(false)
     if (wentAhead(result)) onMade()
     else if (!result.ok) setFailed(true)
@@ -203,6 +216,8 @@ export function NewDocumentForm({
           if (!typed) setDraft(freeDocumentName(taken, proposedName(entry), facts?.extension ?? ''))
         }}
       />
+
+      {kind === 'levelSequence' && <NewDocumentSceneField value={link} onChange={setLink} />}
 
       {failed && (
         <p role="alert" className="text-warning m-0 text-xs">

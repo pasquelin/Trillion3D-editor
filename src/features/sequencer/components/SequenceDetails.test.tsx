@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { cleanup, render, screen } from '@/testing/library-fixtures'
+import { cleanup, fireEvent, render, screen, waitFor } from '@/testing/library-fixtures'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { registerActions } from '@/core/actions/registry'
 import { clipRef, keyRef } from '@/engines/timeline/sequenceBandRows'
 import { useViewportClips } from '@/features/animation/viewportClips'
 import { DetailsPanel } from '@/features/gui/GuiPanels'
@@ -15,15 +16,18 @@ import {
   type SequenceTrack,
 } from '@/model/sequence'
 import { newKey } from '@/runtime/sequenceCurve'
-import { openLevel, selectActors } from '@/stores/level'
+import { openLevel, selectActors, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { patchSequencerView } from '@/stores/sequencer'
 import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { SEQUENCE_ACTIONS } from '../actions'
 import { sequenceDocuments } from '../sequenceDocuments'
 
 const PATH = 'Sequences/Intro.seq.json'
 const crate = { ...meshActor('box', 'Crate'), id: 'crate' }
+const OTHER = 'Scenes/Other.scene.json'
+const other = emptyLevel('Other')
 
 /** A section of the panel, by the title it wears. */
 const section = (title: string) => screen.queryByRole('button', { name: title })
@@ -35,7 +39,10 @@ const greyed = (scId: string) => control(scId)?.getAttribute('aria-disabled') ==
 const tipOf = (scId: string) =>
   (control(scId)?.getAttribute('data-tooltip-content') ?? '').replace(/ /g, ' ')
 
-beforeAll(() => serveEngineSchema())
+beforeAll(() => {
+  serveEngineSchema()
+  registerActions(SEQUENCE_ACTIONS)
+})
 
 beforeEach(() => {
   useProjectStore.setState({ fs: memoryFileSystem() })
@@ -78,6 +85,16 @@ describe('Details with a sequence in front', () => {
     expect(playback.compareDocumentPosition(transform)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 
+  // Its tab on its own stage shows none of the scene's actors: Details edits none of them.
+  it('leaves the scene’s selected actor out while its tab shows its own stage', () => {
+    sequenceDocuments.hold(PATH, emptySequence('custom', null))
+    selectActors(['crate'])
+    render(<DetailsPanel />)
+
+    expect(section('Lecture')).not.toBeNull()
+    expect(section('Transformation')).toBeNull()
+  })
+
   it('adds what the band has picked', () => {
     selectActors(['crate'])
     patchSequencerView(PATH, { selected: [clipRef('cut', 'cut')] })
@@ -85,6 +102,36 @@ describe('Details with a sequence in front', () => {
 
     expect(section('Plan')).not.toBeNull()
     expect(section('Transformation')).not.toBeNull()
+  })
+})
+
+describe('an actor the sequence carries, picked', () => {
+  const ghost = { ...createActor('camera', { name: 'Ghost Cam' }), id: 'ghost' }
+  const carrying = (levelId: string | null) =>
+    sequenceDocuments.hold(PATH, {
+      ...emptySequence('custom', levelId),
+      bindings: [{ id: 'b', actorId: ghost.id, name: ghost.name, tracks: [], spawn: ghost }],
+    })
+  const carried = () => sequenceDocuments.held(PATH).value.bindings[0]?.spawn
+
+  afterEach(() => patchSequencerView(PATH, { spawnPicked: null }))
+
+  // As any actor in the reference editor, in the scene's world and on its own stage alike: its
+  // template, saved in the sequence, never its place.
+  it.each([
+    ['the scene its tab shows', () => useLevelStore.getState().level?.id ?? null],
+    ['its own stage', () => null],
+  ])('is edited in %s, on its template', async (_, levelId) => {
+    carrying(levelId())
+    patchSequencerView(PATH, { spawnPicked: ghost.id })
+    render(<DetailsPanel />)
+
+    expect(section('Caméra')).not.toBeNull()
+    expect(section('Transformation')).toBeNull()
+    fireEvent.change(screen.getByDisplayValue('Ghost Cam'), { target: { value: 'Hero Cam' } })
+
+    await waitFor(() => expect(carried()?.name).toBe('Hero Cam'))
+    expect(useLevelStore.getState().level?.actors).toEqual([crate])
   })
 })
 
@@ -129,6 +176,19 @@ describe('what the panel shows of a sequence', () => {
     expect(tipOf('sequencer.camera')).toContain('caméra')
   })
 
+  // On its own stage no scene's camera can be added: it said to add one to the scene.
+  it('says, on its own stage, to add a camera of the sequence’s own', () => {
+    sequenceDocuments.hold(PATH, {
+      ...emptySequence('custom', null),
+      cuts: [{ id: 'cut', cameraId: 'gone', start: 0, duration: SECOND }],
+    })
+    patchSequencerView(PATH, { selected: [clipRef('cut', 'cut')] })
+    render(<DetailsPanel />)
+
+    expect(greyed('sequencer.camera')).toBe(true)
+    expect(tipOf('sequencer.camera')).toContain('caméra propre à la séquence')
+  })
+
   it('frees it once the sequence carries a camera', () => {
     sequenceDocuments.hold(PATH, {
       ...emptySequence('custom', 'scene'),
@@ -146,10 +206,48 @@ describe('what the panel shows of a sequence', () => {
     sequenceDocuments.hold(PATH, emptySequence('custom', 'another scene'))
     render(<DetailsPanel />)
 
-    for (const id of ['sequencer.start', 'sequencer.end', 'sequencer.fps'])
+    for (const id of ['sequencer.start', 'sequencer.end', 'sequencer.scene', 'sequencer.fps'])
       expect(control(id), id).not.toBeNull()
     for (const id of ['sequencer.loop', 'sequencer.playRate', 'sequencer.playOnStart'])
       expect(control(id), id).toBeNull()
+  })
+
+  // The scene it works with is any scene of the project, or none: named as the Content Browser
+  // names it, « Aucune » for none.
+  it('names the scene the sequence works with, or none', async () => {
+    useProjectStore.setState({ fs: memoryFileSystem({ 'Scenes/Main.scene.json': '{}' }) })
+    render(<DetailsPanel />)
+    await waitFor(() => expect(control('sequencer.scene')?.textContent).toBe('Main'))
+    cleanup()
+
+    sequenceDocuments.hold(PATH, emptySequence('custom', null))
+    render(<DetailsPanel />)
+    expect(control('sequencer.scene')?.textContent).toBe('Aucune')
+  })
+
+  // Linked to the open scene before it has a file: it acts on that scene, named as its tab is.
+  it('names the open scene it works with before that scene has a file', () => {
+    useLevelStore.setState({ path: null })
+    render(<DetailsPanel />)
+
+    expect(control('sequencer.scene')?.textContent).toBe('Main')
+  })
+
+  // A scene that is not open is found by its id among the project's files.
+  it('names a scene of the project it works with that is not open', async () => {
+    useProjectStore.setState({ fs: memoryFileSystem({ [OTHER]: JSON.stringify(other) }) })
+    sequenceDocuments.hold(PATH, emptySequence('custom', other.id))
+    render(<DetailsPanel />)
+
+    await waitFor(() => expect(control('sequencer.scene')?.textContent).toBe('Other'))
+  })
+
+  // A link to a scene no file holds any more: the row says so, once the project was looked through.
+  it('says when the project no longer holds the scene it works with', async () => {
+    sequenceDocuments.hold(PATH, emptySequence('custom', 'lvl-gone'))
+    render(<DetailsPanel />)
+
+    await waitFor(() => expect(control('sequencer.scene')?.textContent).toBe('Scène introuvable'))
   })
 
   it('reads a visibility key as a box to tick', () => {

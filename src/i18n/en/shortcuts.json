@@ -285,7 +285,7 @@
     },
     "levelSequenceNew": {
       "title": "New sequence",
-      "help": "Opens the New document window on the sequence: its name, its template and its folder"
+      "help": "Opens the New document window on the sequence: its name, its template, its working scene and its folder"
     },
     "sequencerAddKey": {
       "title": "Add key",
