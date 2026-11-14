@@ -11,6 +11,7 @@ import { listeners } from '@/helpers/listeners'
 import { shotBlends, type EasedShot, type ShotBlend } from './cutBlend'
 import { guarded, type ScriptLog } from './scripting'
 import { createCutCameras } from './sequenceCameras'
+import { ownedMaterials } from './ownedMaterials'
 import { composeSequence, type ComposedSequence, type SequenceLookup } from './sequenceCompose'
 import { soundKey, type SequenceVoices } from './sequenceVoice'
 import {
@@ -155,6 +156,11 @@ export function createSequencePlayer(
   const spawned = new Map<string, SpawnedActor>()
   const bound = (actorId: string) => spawned.get(actorId) ?? host.bound(actorId)
   const cameras = createCutCameras(engine, bound, composed)
+  /**
+   * The materials of their own its material tracks give the meshes they write, kept as long as the
+   * player — a stop keeps what it wrote — and given back when it is let go.
+   */
+  const owned = ownedMaterials()
   /** The shots of the sequence made, where one eases: what its blends are read from. */
   let eased: readonly EasedShot[] | null = null
   /**
@@ -285,6 +291,7 @@ export function createSequencePlayer(
         voices?.voice(sound.path, sound.group ?? null, sound.loop === true, soundKey(sound)) ??
         null,
       playback,
+      ownMaterial: owned.own,
     })
     if (disposed) {
       teardown()
@@ -602,6 +609,7 @@ export function createSequencePlayer(
         // view may be another's by then.
         handBack()
         teardown()
+        owned.release()
         finished.clear()
         course.clear()
       }

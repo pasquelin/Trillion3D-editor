@@ -33,6 +33,7 @@ import {
 } from './materialParams'
 import {
   bindClaim,
+  bindCopy,
   claimTexture,
   disposeMaterial,
   releaseClaim,
@@ -308,6 +309,9 @@ type Wearer = {
   engine: Engine
   assets: AssetSource
   built: MaterialBuild | null
+  /** The copy of its build it wears while a play writes its object's material
+   *  (`ownMaterialFile`); null while it wears the build. */
+  copy: Material | null
   /** Bumped by every build asked, so a slow one never overwrites a newer one. */
   asked: number
   /** Told the surface of each file read: where a mesh's maps go is its geometry's, no material's. */
@@ -361,8 +365,11 @@ function forget(wearer: Wearer): Material[] {
   const { object } = wearer
   if (object && byObject.get(object) === wearer) byObject.delete(object)
   wearer.asked += 1
-  const held = wearer.built ? [...wearer.replaces, wearer.built.material] : wearer.replaces
+  const held = [...wearer.replaces]
+  if (wearer.built) held.push(wearer.built.material)
+  if (wearer.copy) held.push(wearer.copy)
   wearer.built = null
+  wearer.copy = null
   wearer.replaces = []
   return held
 }
@@ -379,6 +386,56 @@ function releaseAfterFrame(materials: readonly Material[], world: FrameWorld | u
     materials.map(material => ({ dispose: () => release(material) })),
     world,
   )
+}
+
+/** What a play that writes a mesh's material carries from the copy it wore to the next one, as
+ *  its file is built again: the values it wrote (`ownMaterialFile`). */
+type KeptValues = (from: Material, to: Material) => void
+
+/** The plays writing each object's material: while one does, it wears a copy of its own of its
+ *  file's build (`ownMaterialFile`). Weak: a node gone takes its entry along. */
+const owners = new WeakMap<Object3D, Set<KeptValues>>()
+
+/**
+ * Puts on `material`, `wearer`'s build: a copy of its own while a play writes its object's
+ * material — the engine's copy (`clone`), the same program, nothing compiled, its textures held
+ * by it too (`bindCopy`) —, what each play wrote on the copy it wore carried over; the build itself
+ * otherwise. The copy it wore goes after a frame of its world, which may still draw it.
+ */
+function dress(wearer: Wearer, material: Material): void {
+  const plays = wearer.object ? owners.get(wearer.object) : undefined
+  const last = wearer.copy
+  let worn = material
+  if (plays) {
+    worn = material.clone()
+    bindCopy(material, worn)
+    if (last) for (const keep of plays) keep(last, worn)
+  }
+  wearer.copy = plays ? worn : null
+  wearer.wear(worn)
+  if (last) releaseAfterFrame([last], wearer.world)
+}
+
+/**
+ * `object` wears a copy of its own of the material file it wears, while the play that asks it
+ * writes its material — as the reference editor animates a material through a dynamic instance of
+ * it: the other wearers of the file keep the build their scene shares, at no cost. Made again from
+ * each build of the file that lands, `keep` carrying what the play wrote on the last copy. An
+ * object that wears no file now wears its copy once it does. Returns what gives it back: once no
+ * play holds it, the shared build is worn again, exactly, and the copy freed after a frame.
+ */
+export function ownMaterialFile(object: Object3D, keep: KeptValues): () => void {
+  const plays = cachedOn(owners, object, () => new Set<KeptValues>())
+  plays.add(keep)
+  const wearer = byObject.get(object)
+  if (wearer?.built && !wearer.copy && wearer.alive()) dress(wearer, wearer.built.material)
+  return () => {
+    if (!plays.delete(keep) || plays.size > 0) return
+    owners.delete(object)
+    const worn = byObject.get(object)
+    // A node destroyed with nothing let go of it keeps its copy until its wearer is dropped.
+    if (worn?.built && worn.copy && worn.alive()) dress(worn, worn.built.material)
+  }
 }
 
 /**
@@ -536,10 +593,12 @@ async function rebuild(wearer: Wearer, reread = true): Promise<void> {
     // The textures are those of the material kept, which `next`'s release does not touch.
     wearer.built = { ...next, fields, material: held.material, textures: held.textures }
     release(next.material)
+    // A copy of its own follows the edit: made again from the build, what its plays wrote kept.
+    if (wearer.copy) dress(wearer, held.material)
     return
   }
   wearer.built = next
-  wearer.wear(next.material)
+  dress(wearer, next.material)
   // What it wore until now — its last build, the files it took the place of — goes once a frame
   // drew this one.
   const off = held ? [...wearer.replaces, held.material] : wearer.replaces
@@ -589,6 +648,7 @@ function startWearing(
     engine,
     assets,
     built: null,
+    copy: null,
     asked: 0,
     read,
     wear,
@@ -785,8 +845,9 @@ export function wornMaterial(object: Object3D): WornMaterial | null {
         ? Array.isArray(program) && program.length === value.length
         : program !== undefined && !Array.isArray(program)
       // A graph's number or colour goes straight into the material, when this wearer holds it
-      // alone: nothing is built. A material its scene shares is left to the others.
-      const alone = material !== undefined && !holders.has(material)
+      // alone and wears it: nothing is built. A material its scene shares is left to the others;
+      // a copy a play writes (`ownMaterialFile`) is made again from the build.
+      const alone = material !== undefined && !holders.has(material) && !wearer.copy
       if (graph && fits && alone && (typeof value === 'number' || Array.isArray(value))) {
         graph.set(name, value)
         return
