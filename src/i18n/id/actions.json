@@ -373,7 +373,8 @@
       "autoKey": "Key otomatis",
       "loopPreview": "Putar pratinjau sekuens secara berulang",
       "deletePicked": "Hapus yang dipilih di sekuens",
-      "playerBinding": "Pengikatan pemain"
+      "playerBinding": "Pengikatan pemain",
+      "aim": "Bidik dengan kamera sekuens"
     },
     "dataTable": {
       "list": "Daftar tabel data",

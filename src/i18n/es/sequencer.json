@@ -317,12 +317,29 @@
       "deleteTarget": "Elija primero lo que hay que eliminar: una clave, un plano o un bloque en la banda, o un actor propio de la secuencia.",
       "unparented": "Separe primero este actor de su padre y de sus hijos, en el Esquematizador: un actor propio de la secuencia no depende de nada.",
       "cutEaseOut": "Deja primero un hueco después de este corte, o ajusta la transición de entrada del corte siguiente: es la que pasa de uno a otro.",
-      "cutBlend": "Da primero a este corte una transición de entrada o de salida."
+      "cutBlend": "Da primero a este corte una transición de entrada o de salida.",
+      "lookAt": "Elige primero, en «Mirar a», el enlace que la cámara mantiene en el encuadre.",
+      "follow": "Elige primero, en «Seguir», el enlace cuya posición sigue la cámara."
     },
     "markPlayer": "Jugada por el jugador",
     "markPlayerHint": "El enlace pasa a ser el del jugador: dondequiera que se reproduzca la secuencia, sus pistas animan el peón que juega el jugador, sea cual sea el actor que nombra aquí. El Secuenciador lo previsualiza en ese actor.",
     "unmarkPlayer": "Devolver a su actor",
     "unmarkPlayerHint": "El enlace ya no es el del jugador: sus pistas vuelven a animar el actor que nombra.",
+    "aim": {
+      "title": "Apuntado",
+      "none": "Ninguna",
+      "player": "{{name}} (jugador)",
+      "lookAt": "Mirar a",
+      "lookAtHint": "El enlace que esta cámara mantiene en el encuadre, en cada fotograma, en el juego como en la vista por los cortes: sustituye la rotación de sus claves. El enlace del jugador apunta al peón del jugador en el juego, y a su doble aquí. Un objetivo que no se reproduce, ausente de la escena, deja la cámara como la ponen sus claves.",
+      "lookOffset": "Punto mirado (m)",
+      "lookOffsetHint": "Dónde mirar en el objetivo, en metros desde su origen y en su propio sistema de ejes: el punto gira con él. 0; 1,6; 0 apunta a la cabeza de un personaje de pie.",
+      "speed": "Velocidad de la mirada",
+      "speedHint": "A qué velocidad se gira la cámara hacia el punto: en cada fotograma recorre del camino esta velocidad por la duración del fotograma. A 0, lo sigue sin retraso; por encima, cuanto más baja es la velocidad, más se rezaga respecto al objetivo.",
+      "follow": "Seguir",
+      "followHint": "El enlace cuya posición sigue esta cámara, en cada fotograma, como un actor adjunto: la posición de sus claves se lee a partir de la del objetivo. No gira con el objetivo: «Mirar a» la apunta.",
+      "followOffset": "Desfase de seguimiento (m)",
+      "followOffsetHint": "Dónde se sitúa la cámara respecto al objetivo, en metros, en los ejes del mundo: 0; 2; 6 la mantiene dos metros por encima del objetivo y seis metros más lejos en el eje Z."
+    },
     "log": {
       "playerNoScene": "{{path}}: no se colocó ningún reproductor de secuencias para reproducirla, porque no había ninguna escena abierta. Abra la escena que deba reproducirla, coloque en ella un reproductor de secuencias (Colocar actores) y elija después esta secuencia en sus Detalles.",
       "playerOtherScene": "{{path}}: no se colocó ningún reproductor de secuencias para reproducirla, porque se abrió otra escena mientras se creaba. Abra la escena que deba reproducirla, coloque en ella un reproductor de secuencias (Colocar actores) y elija después esta secuencia en sus Detalles.",

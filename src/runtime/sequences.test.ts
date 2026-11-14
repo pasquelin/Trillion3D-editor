@@ -113,6 +113,7 @@ function stage(down: readonly string[] = []) {
       return () => void heard.delete(event)
     },
     loadScene: ({ scene, start }) => void calls.push(`scene ${scene} ${start ?? ''}`),
+    blendReads: () => {},
   }
   return { calls, heard, stage: played }
 }
@@ -515,15 +516,15 @@ describe('the sequences of a game', () => {
     sequences.start()
     const finished = vi.fn()
     sequences.find(INTRO)?.onFinished(finished)
-    sequences.step()
+    sequences.step(0.1)
     down.push('Space')
-    sequences.step()
+    sequences.step(0.1)
     await settle()
     expect(finished).toHaveBeenCalledOnce()
     // The outro plays on from the intro: the controls stay locked throughout.
     expect(recorded.calls).toEqual(['controls true'])
     // It has no key of its own: the next frame's press skips nothing more.
-    sequences.step()
+    sequences.step(0.1)
     await settle()
     expect(recorded.calls).toEqual(['controls true'])
     // Stopped by a script, it ends without taking the player anywhere.
@@ -543,8 +544,8 @@ describe('the sequences of a game', () => {
     sequences.start()
     const finished = vi.fn()
     sequences.find('Padded')?.onFinished(finished)
-    sequences.step()
-    sequences.step()
+    sequences.step(0.1)
+    sequences.step(0.1)
     await settle()
     expect(finished).toHaveBeenCalledOnce()
     sequences.dispose()
@@ -568,8 +569,8 @@ describe('the sequences of a game', () => {
     sequences.start()
     sequences.find('Stopped')?.stop()
     // The scene's first frame, then the press: the play is skipped.
-    sequences.step()
-    sequences.step()
+    sequences.step(0.1)
+    sequences.step(0.1)
     await settle()
     expect(recorded.calls).toEqual(['scene Scenes/Town.scene.json '])
     sequences.dispose()
@@ -595,11 +596,11 @@ describe('the sequences of a game', () => {
     // A script plays it as E goes down, before the sequences' step of that frame.
     down.push('KeyE')
     recorded.heard.get('Use')?.()
-    sequences.step()
+    sequences.step(0.1)
     await settle()
     expect(finished).not.toHaveBeenCalled()
     // E pressed on a later frame skips it.
-    sequences.step()
+    sequences.step(0.1)
     await settle()
     expect(finished).toHaveBeenCalledOnce()
     sequences.dispose()
@@ -690,10 +691,10 @@ describe('a sequence a script plays with its own settings', () => {
     })
     // The press of the frame it began on skips nothing; the next frame's does.
     down.push('Space')
-    sequences.step()
+    sequences.step(0.1)
     await settle()
     expect(recorded.calls).toEqual(['controls true'])
-    sequences.step()
+    sequences.step(0.1)
     await settle()
     // What follows its end first, then the controls back.
     expect(recorded.calls.splice(0)).toEqual([
@@ -1134,8 +1135,8 @@ describe('what the game holds of its sequences from one scene to the next', () =
     await settle()
     expect(first.specs).toHaveLength(2)
     // Its settings are its own: skipped by its key from the next frame, its hold given back.
-    sequences.step()
-    sequences.step()
+    sequences.step(0.1)
+    sequences.step(0.1)
     await settle()
     expect(recorded.calls.slice(2)).toEqual(['controls false'])
     sequences.dispose()

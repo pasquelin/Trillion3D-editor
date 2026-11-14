@@ -373,7 +373,8 @@
       "autoKey": "自动关键帧",
       "loopPreview": "循环播放序列预览",
       "deletePicked": "删除序列中选中的内容",
-      "playerBinding": "玩家绑定"
+      "playerBinding": "玩家绑定",
+      "aim": "用序列的相机瞄准"
     },
     "dataTable": {
       "list": "列出数据表",

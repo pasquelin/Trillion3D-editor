@@ -383,6 +383,68 @@ describe('a scene playing its sequences, made by actions alone', () => {
     expect(unknown.ok).toBe(false)
   })
 
+  it('aims a camera at another binding, the Player’s too, a field at a time, one step each', async () => {
+    const cam = await added({ kind: 'camera', name: 'Cam' })
+    const enemy = await added({ kind: 'mesh', name: 'Enemy' })
+    const hero = await added({ kind: 'mesh', name: 'Hero' })
+    // `as`: `levelSequence.create` answers the path it wrote.
+    const { path } = (await ok('levelSequence.create', { template: 'custom', open: false })) as {
+      path: string
+    }
+    // `as`: the summary `levelSequence.bind` answers, read for the bindings it made.
+    const bound = (await ok('levelSequence.bind', { path, actorIds: [cam, enemy, hero] })) as {
+      bindings: { id: string; actorId: string }[]
+    }
+    const binding = (actor: string) => bound.bindings.find(one => one.actorId === actor)?.id ?? ''
+    await ok('levelSequence.playerBinding', { path, bindingIds: [binding(hero)] })
+    const aim = (input: object) => runAction('levelSequence.aim', { path, ...input })
+    /** The camera's binding as the sequence holds it now. */
+    const camera = async () =>
+      // `as`: the summary `levelSequence.get` answers, its sequence read.
+      ((await ok('levelSequence.get', { path })) as { sequence: Sequence }).sequence.bindings.find(
+        one => one.actorId === cam,
+      )
+
+    expect(await aim({ bindingId: binding(cam) })).toMatchObject({ ok: false })
+    expect(await aim({ bindingId: binding(cam), lookAt: { speed: 2 } })).toMatchObject({
+      ok: false,
+      error: expect.stringMatching(/bindingId/),
+    })
+    expect(
+      await aim({ bindingId: binding(enemy), lookAt: { bindingId: binding(cam) } }),
+    ).toMatchObject({ ok: false, error: expect.stringMatching(/no camera/) })
+    await ok('levelSequence.aim', {
+      path,
+      bindingId: binding(cam),
+      lookAt: { bindingId: binding(enemy), offset: [0, 1.6, 0] },
+    })
+    // A field given alone keeps the others.
+    await ok('levelSequence.aim', { path, bindingId: binding(cam), lookAt: { speed: 2 } })
+    await ok('levelSequence.aim', {
+      path,
+      bindingId: binding(cam),
+      follow: { bindingId: binding(hero), offset: [0, 2, 6] },
+    })
+    expect(await camera()).toMatchObject({
+      lookAt: { bindingId: binding(enemy), offset: [0, 1.6, 0], speed: 2 },
+      follow: { bindingId: binding(hero), offset: [0, 2, 6] },
+    })
+    // `as`: as above, its bindings as an agent reads them.
+    const read = (await ok('levelSequence.get', { path })) as {
+      bindings: { id: string; follow?: unknown }[]
+    }
+    expect(read.bindings.find(one => one.id === binding(cam))?.follow).toEqual({
+      bindingId: binding(hero),
+      offset: [0, 2, 6],
+    })
+
+    await ok('levelSequence.undo', { path })
+    expect(await camera()).not.toHaveProperty('follow')
+    expect((await camera())?.lookAt?.speed).toBe(2)
+    await ok('levelSequence.aim', { path, bindingId: binding(cam), lookAt: null })
+    expect(await camera()).not.toHaveProperty('lookAt')
+  })
+
   // Its spawn put back in the scene stood there for good: a second, idle hero in play and export.
   it('keeps a spawnable made the player’s carried, the scene untouched, in one step', async () => {
     const hero = await added({ kind: 'mesh', name: 'Hero' })

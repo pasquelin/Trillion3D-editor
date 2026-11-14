@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { CLIP_SPEED } from '@shared/domain/sceneModel'
 import { SECOND, type Us } from '@shared/domain/time'
-import { Actor, JsonValue, OpenScene, type ActorKind } from './level'
+import { Actor, JsonValue, OpenScene, Vec3, type ActorKind } from './level'
 import { SoundGroup } from './sound'
 
 /**
@@ -362,6 +362,46 @@ const SCENE_ONLY: ReadonlySet<string> = new Set<ActorKind>([
  */
 export const isSceneOnly = (kind: string): boolean => SCENE_ONLY.has(kind)
 
+/** What names the binding a camera aims at: another of its sequence, the Player binding too. */
+const AIM_TARGET = z
+  .string()
+  .min(1)
+  .describe(
+    "Another binding of the sequence, by id (levelSequence.get lists them) — the Player binding too, the player's pawn in the game, its stand-in in the Sequencer. One whose actor plays nothing leaves the camera as keyed",
+  )
+
+/**
+ * Where a camera binding keeps another binding in frame — the reference cine camera's Look at
+ * Tracking: the actor tracked, the point on it looked at, how fast the view turns to it.
+ */
+export const CameraLookAt = z.object({
+  bindingId: AIM_TARGET,
+  offset: Vec3.optional().describe(
+    "Metres from the target's origin to the point looked at, in the target's own frame — turning with it, never scaled —, as the reference's Relative Offset: [0, 1.6, 0] looks at a standing figure's head. Absent, its origin",
+  ),
+  speed: z
+    .number()
+    .min(0)
+    .optional()
+    .describe(
+      "How fast the view turns to the point, as the reference's interpolation speed: each frame it turns speed × the frame's seconds of the way there, all of it at most (2: half the way in a quarter second). Absent or 0, at once",
+    ),
+})
+export type CameraLookAt = z.infer<typeof CameraLookAt>
+
+/**
+ * Where a camera binding stands by another binding, as the reference's attach puts an actor on its
+ * parent — its place only: at the target's place plus `offset`, its keyed location read relative
+ * to that place.
+ */
+export const CameraFollow = z.object({
+  bindingId: AIM_TARGET,
+  offset: Vec3.optional().describe(
+    "Metres from the target's origin the camera stands at, in the world's axes: it goes where the target goes and never turns with it (a look at aims it). A location its transform track keys adds to it, read relative to the target as an attach reads its keys. Absent, the target's origin",
+  ),
+})
+export type CameraFollow = z.infer<typeof CameraFollow>
+
 /**
  * An actor of the scene it plays in, by its id — a possessable —, or one it carries (`spawn`), and
  * the tracks that drive it.
@@ -386,6 +426,12 @@ export const SequenceBinding = z.object({
    * an actor of the scene.
    */
   spawn: Actor.optional(),
+  lookAt: CameraLookAt.optional().describe(
+    'A camera binding: it keeps another binding in frame, every frame after its tracks are written, its keyed rotation overridden (levelSequence.aim)',
+  ),
+  follow: CameraFollow.optional().describe(
+    'A camera binding: it stands where another binding goes, plus an offset, its keyed location relative to it (levelSequence.aim)',
+  ),
 })
 export type SequenceBinding = z.infer<typeof SequenceBinding>
 

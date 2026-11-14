@@ -373,7 +373,8 @@
       "autoKey": "Otomatik anahtar",
       "loopPreview": "Sekans önizlemesini döngüde oynat",
       "deletePicked": "Sekansta seçileni sil",
-      "playerBinding": "Oyuncu bağlaması"
+      "playerBinding": "Oyuncu bağlaması",
+      "aim": "Sekansın bir kamerasıyla nişan al"
     },
     "dataTable": {
       "list": "Veri tablolarını listele",

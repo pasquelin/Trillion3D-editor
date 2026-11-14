@@ -373,7 +373,8 @@
       "autoKey": "Auto-Key",
       "loopPreview": "Vorschau der Sequenz in Schleife abspielen",
       "deletePicked": "Auswahl in der Sequenz löschen",
-      "playerBinding": "Spieler-Bindung"
+      "playerBinding": "Spieler-Bindung",
+      "aim": "Mit einer Kamera der Sequenz zielen"
     },
     "dataTable": {
       "list": "Datentabellen auflisten",

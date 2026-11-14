@@ -373,7 +373,8 @@
       "autoKey": "Clé automatique",
       "loopPreview": "Lire l’aperçu de la séquence en boucle",
       "deletePicked": "Supprimer ce qui est choisi dans la séquence",
-      "playerBinding": "Liaison du joueur"
+      "playerBinding": "Liaison du joueur",
+      "aim": "Viser avec une caméra de la séquence"
     },
     "dataTable": {
       "list": "Lister les tables de données",

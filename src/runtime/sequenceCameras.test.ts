@@ -30,10 +30,11 @@ describe('the cameras a sequence’s cuts look through', () => {
     }
     // `as`: the stand-ins carry only the members the cut cameras touch.
     const engine = { camera: { perspective: () => made } } as unknown as Engine
-    const cameras = createCutCameras(engine, () => ({
-      actor,
-      object: object as unknown as Object3D,
-    }))
+    const cameras = createCutCameras(
+      engine,
+      () => ({ actor, object: object as unknown as Object3D }),
+      new Map(),
+    )
     return { made, object, cameras }
   }
 

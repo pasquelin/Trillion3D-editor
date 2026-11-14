@@ -477,6 +477,41 @@ describe('a character while a sequence’s cut camera is on air', () => {
     rig.dispose()
   })
 
+  // The first shot's ease in from the player's camera: a blend camera on air, posed between the
+  // two each frame. Under it, the player walks on and his camera follows him, as it would on air.
+  it.each([
+    ['behind', false],
+    ['through the eyes', true],
+  ])(
+    'walks on, seen from %s, under a blend that reads the game’s camera, nothing jumping',
+    (_seen, seated) => {
+      const { game, shot, controls, rig, lend, frame, at } = onTheEngine({ walking: true, seated })
+      frame()
+      const before = at()
+      const blend = testEngine.camera.perspective()
+      lend(blend)
+      rig.underBlend?.(game)
+      for (let i = 0; i < 5; i++) {
+        frame()
+        // The view's blend poses its camera between the two, somewhere the body never goes.
+        blend.position.set(...SHOT)
+      }
+      // He walked on, his camera with him, the blend's left where the blend posed it.
+      expect(at()[2]).toBeLessThan(before[2])
+      expect(far(at())).toBe(true)
+      expect(game.position.z).toBeCloseTo(at()[2] + (seated ? -0.1 : controls.armLength), 6)
+      expect(blend.position.toArray()).toEqual(SHOT)
+      expect(controls.autoUpdate).toBe(false)
+      // The shot alone: he stands where he was.
+      lend(shot)
+      rig.underBlend?.(null)
+      const stood = at()
+      for (let i = 0; i < 3; i++) frame()
+      expect(at()).toEqual(stood)
+      rig.dispose()
+    },
+  )
+
   it('steps no camera seated through the eyes while a cut is on air', () => {
     const { shot, game, controls, rig, lend, frame, at } = onTheEngine({
       walking: true,
