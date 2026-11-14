@@ -2505,6 +2505,21 @@
         "targetBehavior": "Wie die Liste der Zielraster gelesen wird: „Nur diese“ lädt die Raster, die sie nennt, alle, wenn sie leer ist; „Alle außer diesen“ lädt alle anderen Raster. Standardmäßig „Nur diese“.",
         "targetGrids": "Die Namen der Raster der gebauten Szene, die die Quelle lädt oder auslässt, ohne Berücksichtigung der Groß- und Kleinschreibung: Das Hauptraster heißt MainPartition, oder MainGrid bei der räumlichen Rasterung, wenn keine Einstellung es benennt. Standardmäßig leer: alle Raster.",
         "shapes": "Die Bereiche um den Akteur, in denen die Quelle lädt, jeweils eine Kugel oder ein Sektor, relativ zu ihm platziert (Reichweite jedes Rasters oder ein eigener Radius, eine Skalierung, ein Mittelpunkt, eine Achse, ein Winkel). Standardmäßig leer: eine Kugel mit der Ladedistanz jedes Rasters."
+      },
+      "camera": {
+        "fov": "Der Öffnungswinkel der Kamera von oben nach unten, in Grad: weniger verengt wie bei einem Zoom, mehr weitet",
+        "near": "Die nächste Entfernung, die die Kamera zeichnet, in Metern: Was näher liegt, wird abgeschnitten",
+        "far": "Die fernste Entfernung, die eine orthografische Kamera zeichnet, in Metern; eine perspektivische Kamera zeichnet bis ins Unendliche und liest hier die Reichweite ihrer Schatten ab",
+        "aspect": "Die Breite des Bildes geteilt durch seine Höhe: die Form, die es behält, solange sein Seitenverhältnis vorgegeben ist",
+        "zoom": "Vergrößerung: Bei 2 erscheint alles doppelt so groß",
+        "left": "Wo der Sichtquader einer orthografischen Kamera links endet, in Metern ab ihrer Mitte",
+        "right": "Wo der Sichtquader einer orthografischen Kamera rechts endet, in Metern ab ihrer Mitte",
+        "top": "Wo der Sichtquader einer orthografischen Kamera oben endet, in Metern ab ihrer Mitte",
+        "bottom": "Wo der Sichtquader einer orthografischen Kamera unten endet, in Metern ab ihrer Mitte",
+        "overscan": "Um wie viel weiter als ihr Blickfeld die Kamera zeichnet, von 0 bis 1: Jede Bildhälfte wächst um diesen Anteil",
+        "fitAspect": "Angehakt behält eine orthografische Kamera die Höhe und die Mitte ihres Quaders und nimmt ihre Breite von der Form des Bildes: Ein in der Größe geänderter Bildschirm verzerrt die Darstellung nie",
+        "constrainAspectRatio": "Angehakt behält das Bild die Form, die sein Seitenverhältnis vorgibt, mit schwarzen Balken drumherum, egal welcher Bildschirm",
+        "postProcessBlendWeight": "Der Anteil der kameraeigenen Nachbearbeitung, den die Ansicht gegenüber der der Welt übernimmt, von 0 bis 1"
       }
     },
     "compiler": {
@@ -5174,6 +5189,21 @@
           "targetBehavior": "Lesart der Raster",
           "targetGrids": "Zielraster",
           "shapes": "Formen"
+        },
+        "camera": {
+          "fov": "Öffnungswinkel (°)",
+          "near": "Nahebene (m)",
+          "far": "Fernebene (m)",
+          "aspect": "Seitenverhältnis",
+          "zoom": "Zoom (×)",
+          "left": "Linker Rand des Quaders",
+          "right": "Rechter Rand des Quaders",
+          "top": "Oberer Rand des Quaders",
+          "bottom": "Unterer Rand des Quaders",
+          "overscan": "Überstand",
+          "fitAspect": "Quader ans Bild angepasst",
+          "constrainAspectRatio": "Seitenverhältnis vorgeben",
+          "postProcessBlendWeight": "Gewichtung der Nachbearbeitung"
         }
       },
       "compiler": {

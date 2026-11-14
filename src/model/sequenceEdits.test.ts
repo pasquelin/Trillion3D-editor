@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { frameDuration, SECOND, snapToFrame } from '@shared/domain/time'
-import { emptySequence, type SequenceChannel } from './sequence'
+import {
+  CAMERA_FOV,
+  emptySequence,
+  LIGHT_COLOR,
+  LIGHT_INTENSITY,
+  type SequenceChannel,
+} from './sequence'
 import {
   addCut,
   bindActors,
@@ -28,7 +34,7 @@ const ids = () => `id${++serial}`
 const box = { id: 'box', name: 'Box' }
 
 function keyed() {
-  const made = ensureTrack(emptySequence('custom', 'level'), box, 'lightIntensity', ids)
+  const made = ensureTrack(emptySequence('custom', 'level'), box, LIGHT_INTENSITY, ids)
   return { trackId: made.trackId, sequence: setKeys(made.sequence, made.trackId, SECOND, [5]) }
 }
 
@@ -43,8 +49,8 @@ describe('binding actors', () => {
   })
 
   it('gives an actor one track per property', () => {
-    const first = ensureTrack(emptySequence('custom', null), box, 'visible', ids)
-    const again = ensureTrack(first.sequence, box, 'visible', ids)
+    const first = ensureTrack(emptySequence('custom', null), box, { property: 'visible' }, ids)
+    const again = ensureTrack(first.sequence, box, { property: 'visible' }, ids)
     expect(again.trackId).toBe(first.trackId)
   })
 })
@@ -60,7 +66,7 @@ describe('keys', () => {
   })
 
   it('always holds a visibility key', () => {
-    const made = ensureTrack(emptySequence('custom', null), box, 'visible', ids)
+    const made = ensureTrack(emptySequence('custom', null), box, { property: 'visible' }, ids)
     const next = setKeys(made.sequence, made.trackId, 0, [1], 'linear')
     expect(trackById(next, made.trackId)?.track.channels[0]?.keys[0]?.interpolation).toBe(
       'constant',
@@ -79,7 +85,7 @@ describe('keys', () => {
 
   // At 30 fps a frame is 33 333 µs: a second on the frames is 999 990 µs, not 1 000 000.
   it('keeps a key on the frames on them, and moves one off them by the very step', () => {
-    const made = ensureTrack({ ...emptySequence('custom', null), fps: 30 }, box, 'fov', ids)
+    const made = ensureTrack({ ...emptySequence('custom', null), fps: 30 }, box, CAMERA_FOV, ids)
     const [one, two] = [snapToFrame(SECOND, 30), snapToFrame(2 * SECOND, 30)]
     const framed = setKeys(setKeys(made.sequence, made.trackId, one, [1]), made.trackId, two, [2])
     const moved = moveKeys(framed, [{ trackId: made.trackId, time: one }], SECOND)
@@ -92,7 +98,7 @@ describe('keys', () => {
 
   // A key a third of a frame after one on the frames, both dragged by the off one to frame 40.
   it('moves keys on and off the frames by one step, none landing on another', () => {
-    const made = ensureTrack({ ...emptySequence('custom', null), fps: 30 }, box, 'fov', ids)
+    const made = ensureTrack({ ...emptySequence('custom', null), fps: 30 }, box, CAMERA_FOV, ids)
     const [on, off, to] = [snapToFrame(SECOND, 30), 1_011_101, 40 * frameDuration(30)]
     const both = setKeys(setKeys(made.sequence, made.trackId, on, [1]), made.trackId, off, [2])
     const refs = [on, off].map(time => ({ trackId: made.trackId, time }))
@@ -100,7 +106,7 @@ describe('keys', () => {
   })
 
   it("moves one channel's key alone, as the Curve Editor moves one curve's", () => {
-    const made = ensureTrack(emptySequence('custom', 'level'), box, 'lightColor', ids)
+    const made = ensureTrack(emptySequence('custom', 'level'), box, LIGHT_COLOR, ids)
     const sequence = setKeys(made.sequence, made.trackId, SECOND, [1, 0.5, 0])
     const moved = moveKeys(sequence, [{ trackId: made.trackId, time: SECOND, channel: 1 }], SECOND)
     const times = trackById(moved, made.trackId)?.track.channels.map(one => one.keys[0]?.time)
@@ -272,7 +278,7 @@ describe('curves that belong to a block', () => {
     const made = ensureTrack(
       emptySequence('cinematic', 'level'),
       createActor('light', { name: 'L' }),
-      'lightIntensity',
+      LIGHT_INTENSITY,
       ids,
     )
     const keyed = setKeys(made.sequence, made.trackId, 0, [1], 'cubic')
@@ -293,7 +299,7 @@ describe('curves that belong to a block', () => {
 describe('the weights of a key', () => {
   const lamp = createActor('light', { name: 'L' })
   const keyed = () => {
-    const made = ensureTrack(emptySequence('cinematic', 'level'), lamp, 'lightIntensity', ids)
+    const made = ensureTrack(emptySequence('cinematic', 'level'), lamp, LIGHT_INTENSITY, ids)
     let sequence = setKeys(made.sequence, made.trackId, 0, [0], 'cubic')
     sequence = setKeys(sequence, made.trackId, SECOND, [3], 'cubic')
     sequence = setKeys(sequence, made.trackId, 2 * SECOND, [0], 'cubic')

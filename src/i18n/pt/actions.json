@@ -323,6 +323,7 @@
       "list": "Listar as sequências",
       "get": "Ler uma sequência",
       "evaluate": "Ler uma sequência em um instante",
+      "fields": "Listar as configurações animáveis de um ator",
       "create": "Nova sequência",
       "set": "Substituir uma sequência",
       "save": "Salvar a sequência",

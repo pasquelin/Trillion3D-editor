@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { newKey } from '@/runtime/sequenceCurve'
-import type {
-  Interpolation,
-  SequenceAnimSection,
-  SequenceChannel,
-  SequenceKey,
-  SequenceTrack,
+import {
+  LIGHT_COLOR,
+  LIGHT_INTENSITY,
+  type Interpolation,
+  type SequenceAnimSection,
+  type SequenceChannel,
+  type SequenceKey,
+  type SequenceTrack,
 } from '@/model/sequence'
 import { keyWaits, sectionReachesClipEnd } from './sequenceFieldUses'
 
@@ -14,7 +16,7 @@ const SECOND = 1_000_000
 /** A light's intensity track, with a key per second of each interpolation given. */
 const trackOf = (...interpolations: readonly Interpolation[]): SequenceTrack => ({
   id: 'track',
-  property: 'lightIntensity',
+  ...LIGHT_INTENSITY,
   channels: [{ keys: interpolations.map((one, at) => newKey(at * SECOND, at, one)) }],
 })
 
@@ -83,7 +85,7 @@ describe('what a key’s rows wait on, as the engine reads the segments', () => 
   it('a key answers for each channel it stands on', () => {
     const track: SequenceTrack = {
       id: 'colour',
-      property: 'lightColor',
+      ...LIGHT_COLOR,
       channels: [
         { keys: [newKey(0, 1, 'cubic')] },
         { keys: [newKey(0, 1, 'cubic'), newKey(SECOND, 0, 'cubic')] },

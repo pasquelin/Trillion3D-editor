@@ -1,0 +1,189 @@
+import type { Object3D } from 'trillion3d'
+import type { EngineSchema, FieldSchema, ObjectDefaults } from '@/engine/engineSchema'
+import { engineDefault } from '@/features/details/engineDefaults'
+import type { Actor } from '@/model/level'
+import {
+  appliesTo,
+  fieldTargetsOf,
+  trackFacts,
+  type FieldTarget,
+  type FieldType,
+  type FieldTrack,
+} from '@/model/sequence'
+import { materialsOf } from '@/runtime/actors'
+import { fieldOwners, holdsType } from '@/runtime/fieldOwners'
+import { materialRecipe } from '@/runtime/materialParams'
+import { channelsOf, documentValue } from '@/runtime/sequenceValues'
+
+/**
+ * The engine settings of an actor a Level Sequence can key — the pro editors' « + Track » list of
+ * every animatable property —, read from the engine's own table of its fields
+ * (`objectDefaults.fields` of `public/engine/schema.json`): those whose value the engine's
+ * sequence tracks write (a number, a bool, a colour), on an object the actor has. What an agent
+ * lists, and what a field track is checked against as it is made.
+ */
+
+/** One keyable field: what names it, its type and its channels, and what the schema says of it. */
+export type KeyableField = {
+  target: FieldTarget
+  field: string
+  type: FieldType
+  channels: readonly string[]
+  /** What a fresh object of the actor's kind holds, one number per channel, as keys hold it;
+   *  absent where the engine works it out. */
+  default?: readonly (number | null)[]
+  minimum?: number
+  maximum?: number
+  exclusiveMinimum?: number
+  /** The unit the engine counts it in (`metres`, `radians`…); none for a factor or a count. */
+  unit?: string
+  /** The engine leaves it unset, working it out itself, until the actor gives it a value: its
+   *  track plays nothing until then (`docs/fr/ecarts-moteur.md`). */
+  unset?: true
+}
+
+/**
+ * Fields left out though they hold a number or a bool: an actor's visibility is its Visibility
+ * track's, and the engine's mark of the editor's own helpers is no setting of a game.
+ */
+const LEFT_OUT: ReadonlySet<string> = new Set(['visible', 'editorHelper'])
+
+/** A field's type as a track keys it; none for a value no sequence track writes. */
+function typeOf(schema: FieldSchema): FieldType | null {
+  if (schema.type === 'number') return 'number'
+  if (schema.type === 'integer') return 'integer'
+  if (schema.type === 'boolean') return 'bool'
+  if (schema.type !== 'array' || schema.minItems !== 3 || schema.maxItems !== 3) return null
+  if (schema.format === 'color') return 'color'
+  return schema.format === 'linear-rgb' ? 'linearColor' : null
+}
+
+/** What `target`'s fields are for `actor`: the engine's type and kind of its object, and which of
+ *  the type's fields that object reads (all of them where the table says nothing). */
+function objectOf(
+  table: ObjectDefaults,
+  actor: Actor,
+  target: FieldTarget,
+  object: Object3D | null,
+): { type: string; kind: string | null; reads: (name: string) => boolean } {
+  const fields = table.fields ?? {}
+  if (target === 'light' && actor.kind === 'light')
+    return { type: 'Light', kind: actor.light, reads: () => true }
+  if (target === 'camera' && actor.kind === 'camera') {
+    // The camera its cuts look through is never drawn: a node's fields (every mesh's) mean nothing.
+    const node = fields.Mesh ?? {}
+    return {
+      type: 'Camera',
+      kind: actor.projection ?? 'perspective',
+      reads: name => !Object.hasOwn(node, name),
+    }
+  }
+  if (target === 'object') return { type: 'Mesh', kind: 'triangles', reads: () => true }
+  // The material it wears in the viewport, a material file's among them; else its own.
+  const worn = object ? materialsOf(object)[0]?.kind : undefined
+  const own =
+    actor.kind === 'mesh' ? materialRecipe(actor.material, actor.shape === 'plane').member : null
+  const kind = worn ?? own
+  const material = table.reads?.Material
+  const parameters = kind ? material?.kinds[kind]?.parameters : undefined
+  const notDrawn = material?.notDrawn ?? {}
+  const drawn = (name: string) => !Object.hasOwn(notDrawn, name)
+  return {
+    type: 'Material',
+    kind,
+    reads: name => drawn(name) && (parameters?.includes(name) ?? true),
+  }
+}
+
+/**
+ * Every engine setting of `actor` a field track can key, target by target. `object`, the actor's
+ * engine object in the viewport where there is one, says what it wears and holds now.
+ */
+export function keyableFields(
+  schema: EngineSchema,
+  actor: Actor,
+  object: Object3D | null = null,
+): KeyableField[] {
+  const table = schema.objectDefaults
+  if (!table) return []
+  return fieldTargetsOf(actor.kind).flatMap(target => {
+    const { type: owner, kind, reads } = objectOf(table, actor, target, object)
+    return Object.entries(table.fields?.[owner] ?? {}).flatMap(([field, spec]): KeyableField[] => {
+      const type = typeOf(spec)
+      if (!type || LEFT_OUT.has(field) || !reads(field)) return []
+      const made = channelsOf(engineDefault(table, owner, kind, field), type)
+      const unset = spec.nullable === true && documentValue(actor, target, field) === undefined
+      return [
+        {
+          target,
+          field,
+          type,
+          channels: trackFacts({ property: 'field', target, field, type }).channels,
+          ...(made.some(one => one !== undefined) ? { default: made.map(one => one ?? null) } : {}),
+          ...bounds(spec),
+          ...(unset ? { unset } : {}),
+        },
+      ]
+    })
+  })
+}
+
+/** The bounds and unit a field's schema gives, those it gives only. */
+function bounds(
+  field: FieldSchema,
+): Pick<KeyableField, 'minimum' | 'maximum' | 'exclusiveMinimum' | 'unit'> {
+  const { minimum, maximum, exclusiveMinimum, unit } = field
+  const items = field.items?.minimum
+  return {
+    ...(minimum !== undefined ? { minimum } : items !== undefined ? { minimum: items } : {}),
+    ...(maximum !== undefined ? { maximum } : {}),
+    ...(exclusiveMinimum !== undefined ? { exclusiveMinimum } : {}),
+    ...(unit !== undefined ? { unit } : {}),
+  }
+}
+
+/** The keyable field of `actor` that `target` and `field` name, or why there is none. */
+export function keyableField(
+  schema: EngineSchema,
+  actor: Actor,
+  object: Object3D | null,
+  target: FieldTarget,
+  field: string,
+): KeyableField | string {
+  if (!fieldTargetsOf(actor.kind).includes(target))
+    return `A ${actor.kind} actor has no ${target}: its targets are ${fieldTargetsOf(actor.kind).join(', ') || 'none'}`
+  const found = keyableFields(schema, actor, object).find(
+    one => one.target === target && one.field === field,
+  )
+  return (
+    found ??
+    `${actor.name} has no keyable ${target} field ${field}: levelSequence.fields lists those it has`
+  )
+}
+
+/**
+ * Why a field track plays nothing on `actor`, null when it plays: an actor of another kind, a
+ * field its object no longer has or holds as another type — the engine changed, the mesh wears
+ * another material —, what the sequence player then leaves out (`sequenceSpec.ts`).
+ */
+export function skippedBecause(
+  schema: EngineSchema,
+  actor: Actor,
+  object: Object3D | null,
+  track: FieldTrack,
+): string | null {
+  const { target, field, type } = track
+  if (!appliesTo(track, actor.kind)) return `a ${actor.kind} actor has no ${target}`
+  const found = keyableField(schema, actor, object, target, field)
+  if (typeof found === 'string') return `${target} has no keyable field ${field} now`
+  if (found.type !== type) return `${target}.${field} holds a ${found.type} now, not a ${type}`
+  // What the viewport's object wears says the last word: a material file's kind may lack it, a
+  // field left unset holds nothing yet.
+  const owners = object ? fieldOwners(target, actor, object, null) : []
+  const holds =
+    owners.length > 0 ? owners.some(owner => holdsType(owner, field, type)) : !found.unset
+  if (holds) return null
+  return found.unset
+    ? `the engine leaves ${target}.${field} unset until the actor gives it a value (engine.setActorFields)`
+    : `the ${target} it has now holds no ${type} ${field}`
+}

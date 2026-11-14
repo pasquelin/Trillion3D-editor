@@ -180,7 +180,7 @@ describe('the effects of a world', () => {
     const keyed = ensureTrack(
       { ...emptySequence('custom', 'level'), end: 2_000_000 },
       actor,
-      'active',
+      { property: 'active' },
       () => 't',
     )
     const sequence = setKeys(keyed.sequence, keyed.trackId, 0, [1], 'constant')

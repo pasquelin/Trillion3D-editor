@@ -120,9 +120,10 @@ import { PARTICLE_TEMPLATES } from '@/model/particleTemplates'
 import {
   EVENT_THEN_KINDS,
   INTERPOLATIONS,
+  LIGHT_COLOR,
+  OWN_PROPERTIES,
   TANGENT_MODES,
-  TRACK_FACTS,
-  TRACK_PROPERTIES,
+  trackFacts,
   WEIGHT_MODES,
 } from '@/model/sequence'
 import { COMMAND_SCOPES } from '@shared/domain/command'
@@ -561,13 +562,14 @@ const COMPOSED_KEYS: readonly string[] = [
       `details.sequencePlayer.fieldHints.${field}`,
     ],
   ),
-  // The Sequencer: a track's word and hint, and the name of each of its channels.
-  ...TRACK_PROPERTIES.flatMap(property => [
+  // The Sequencer: a track's word and hint, and the name of each of its channels — a field's one
+  // value is named after the field, a colour's channels are their own.
+  ...OWN_PROPERTIES.flatMap(property => [
     `sequencer.property.${property}`,
     `sequencer.propertyHint.${property}`,
   ]),
-  ...Object.values(TRACK_FACTS).flatMap(facts =>
-    facts.channels.flatMap(channel => [
+  ...[...OWN_PROPERTIES.map(property => ({ property })), LIGHT_COLOR].flatMap(kind =>
+    trackFacts(kind).channels.flatMap(channel => [
       `sequencer.channel.${channel}`,
       `sequencer.channelHint.${channel}`,
     ]),

@@ -61,23 +61,16 @@
     "property": {
       "transform": "Transform",
       "visible": "Visibility",
-      "lightIntensity": "Intensity",
-      "lightColor": "Light colour",
-      "materialColor": "Material colour",
-      "fov": "Field of view",
       "active": "Active",
       "animation": "Animation"
     },
     "propertyHint": {
       "transform": "Where the actor stands, how it is turned and its size, axis by axis",
       "visible": "Shows or hides the actor, from one key to the next, with no blend",
-      "lightIntensity": "How strong the light is",
-      "lightColor": "The hue of the light, red, green and blue",
-      "materialColor": "The base colour of the object’s material",
-      "fov": "How wide the camera sees, in degrees: a zoom as it narrows",
       "active": "Activates or deactivates the particle effect, from one key to the next: at 0 it stops spawning, its particles finish their lives",
       "animation": "The clips the character plays, as blocks on the band, over its own animation: they blend into one another and into its own"
     },
+    "fieldHint": "The engine setting {{name}} of the actor, keyed over the sequence’s clock",
     "unbind": "Remove {{name}} from the sequence",
     "unbindHint": "Removes the actor’s line with its tracks and keys. The actor stays in the scene",
     "keyTrackHint": "Keys this track with the value the actor shows now",
@@ -171,11 +164,9 @@
       "scaleY": "Scale Y",
       "scaleZ": "Scale Z",
       "visible": "Visible",
-      "intensity": "Intensity",
       "r": "Red",
       "g": "Green",
       "b": "Blue",
-      "fov": "Field of view (°)",
       "active": "Active"
     },
     "channelHint": {
@@ -189,11 +180,9 @@
       "scaleY": "The actor’s size on the Y axis at this instant: 1 the model’s own, 2 double",
       "scaleZ": "The actor’s size on the Z axis at this instant: 1 the model’s own, 2 double",
       "visible": "Ticked, the actor shows from this key on; unticked, it is gone until the next key",
-      "intensity": "How strong the light is at this instant, in this light’s unit: higher, what it touches is brighter",
       "r": "The share of red in the colour at this instant, from 0 to 1",
       "g": "The share of green in the colour at this instant, from 0 to 1",
       "b": "The share of blue in the colour at this instant, from 0 to 1",
-      "fov": "How wide the camera sees at this instant: fewer degrees narrow it like a zoom, more widen it",
       "active": "Ticked, the effect spawns particles from this key on; unticked, it stops spawning and those in flight finish their lives"
     },
     "arrive": "Slope in (/s)",

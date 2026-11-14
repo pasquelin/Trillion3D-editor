@@ -25,7 +25,7 @@ function band(expanded: boolean) {
   const made = ensureTrack(
     emptySequence('custom', 'a'),
     { id: 'box', name: 'Box' },
-    'visible',
+    { property: 'visible' },
     () => 't',
   )
   const keyed = setKeys(made.sequence, made.trackId, SECOND, [1])

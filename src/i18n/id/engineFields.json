@@ -2505,6 +2505,21 @@
         "targetBehavior": "Cara membaca daftar kisi target: “Hanya ini” memuat kisi yang disebutkannya, semua kisi jika kosong; “Semua kecuali ini” memuat semua kisi lainnya. “Hanya ini” secara bawaan.",
         "targetGrids": "Nama kisi adegan yang sudah dibangun yang dimuat atau dibiarkan oleh sumber, tanpa membedakan huruf besar: kisi utama bernama MainPartition, atau MainGrid pada skema kisi spasial, jika tidak ada pengaturan yang menamainya. Kosong secara bawaan: semua kisi.",
         "shapes": "Area di sekitar aktor tempat sumber memuat, masing-masing berupa bola atau sektor yang diposisikan relatif terhadapnya (jangkauan tiap kisi atau radius sendiri, skala, pusat, sumbu, sudut). Kosong secara bawaan: satu bola sebesar jarak muat tiap kisi."
+      },
+      "camera": {
+        "fov": "Seberapa lebar kamera melihat, dari atas ke bawah, dalam derajat: makin kecil makin menyempit seperti zoom, makin besar makin melebar",
+        "near": "Jarak terdekat yang digambar kamera, dalam meter: apa pun yang lebih dekat terpotong",
+        "far": "Jarak terjauh yang digambar kamera ortografik, dalam meter; kamera perspektif menggambar hingga tak terhingga dan membacanya sebagai jangkauan bayangannya",
+        "aspect": "Lebar gambar dibagi tingginya: bentuk yang dipertahankannya selama rasio aspeknya dipaksakan",
+        "zoom": "Pembesaran: pada 2, semuanya tampak dua kali lebih besar",
+        "left": "Tempat kotak pandang kamera ortografik berakhir di kiri, dalam meter dari pusatnya",
+        "right": "Tempat kotak pandang kamera ortografik berakhir di kanan, dalam meter dari pusatnya",
+        "top": "Tempat kotak pandang kamera ortografik berakhir di atas, dalam meter dari pusatnya",
+        "bottom": "Tempat kotak pandang kamera ortografik berakhir di bawah, dalam meter dari pusatnya",
+        "overscan": "Seberapa lebih lebar dari bidang pandangnya kamera menggambar, dari 0 hingga 1: setiap setengah sisi gambar bertambah sebesar bagian itu",
+        "fitAspect": "Jika dicentang, kamera ortografik mempertahankan tinggi dan pusat kotaknya dan mengambil lebarnya dari bentuk gambar: layar yang diubah ukurannya tidak pernah meregangkan gambar",
+        "constrainAspectRatio": "Jika dicentang, gambar mempertahankan bentuk yang disebut rasio aspeknya, dengan bilah hitam di sekelilingnya, apa pun layarnya",
+        "postProcessBlendWeight": "Seberapa besar pascaproses milik kamera yang diambil tampilan dari pascaproses dunia, dari 0 hingga 1"
       }
     },
     "compiler": {
@@ -5174,6 +5189,21 @@
           "targetBehavior": "Daftar kisi dibaca sebagai",
           "targetGrids": "Kisi target",
           "shapes": "Bentuk"
+        },
+        "camera": {
+          "fov": "Sudut pandang (°)",
+          "near": "Bidang dekat (m)",
+          "far": "Bidang jauh (m)",
+          "aspect": "Rasio aspek",
+          "zoom": "Zoom (×)",
+          "left": "Tepi kiri kotak",
+          "right": "Tepi kanan kotak",
+          "top": "Tepi atas kotak",
+          "bottom": "Tepi bawah kotak",
+          "overscan": "Luapan",
+          "fitAspect": "Kotak disesuaikan dengan gambar",
+          "constrainAspectRatio": "Paksakan rasio aspek",
+          "postProcessBlendWeight": "Bobot pascaproses"
         }
       },
       "compiler": {

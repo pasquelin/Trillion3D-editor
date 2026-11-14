@@ -1,13 +1,16 @@
 import { lerp } from '@shared/numeric'
 import { blend } from '@shared/domain/color'
 import type { Actor, Vec3 } from '@/model/level'
-import type { Interpolation } from '@/model/sequence'
+import { MATERIAL_COLOR, type Interpolation, type TrackKind } from '@/model/sequence'
 import { qmul } from '@/runtime/animation/quat'
 import { ownChannels, type Draft, type Setup, type StandIn } from './draft'
 import { cue, easeIn, easeOut, shake, smooth, wave, type Ease, type Recipes } from './moves'
 import { quatOf, rotated } from '@/model/transforms'
 import { plus } from './pose'
 import { halfSizeOf } from './stage'
+
+/** The track that shows and hides a thing. */
+const VISIBLE: TrackKind = { property: 'visible' }
 
 /**
  * Things that move: each cue moves the selected actor (or the scene's first prop, or a stand-in of
@@ -354,8 +357,8 @@ export const OBJECT_MOVES = {
     scaleKey(thing, 0, 1)
     scaleKey(thing, 0.12, 1.15)
     scaleKey(thing, 0.36, 0.001)
-    draft.key(actor, 'visible', 0, [1])
-    draft.key(actor, 'visible', 0.36, [0])
+    draft.key(actor, VISIBLE, 0, [1])
+    draft.key(actor, VISIBLE, 0.36, [0])
   }),
   scalePulse: moved(
     1,
@@ -379,9 +382,9 @@ export const OBJECT_MOVES = {
     draft => {
       const actor = draft.mesh(PICKUP)
       const own = actor.material.color
-      draft.colour(actor, 'materialColor', 0, own)
-      draft.colour(actor, 'materialColor', 0.8, blend('#ffffff', own, 0.7))
-      draft.colour(actor, 'materialColor', 1.6, own)
+      draft.colour(actor, MATERIAL_COLOR, 0, own)
+      draft.colour(actor, MATERIAL_COLOR, 0.8, blend('#ffffff', own, 0.7))
+      draft.colour(actor, MATERIAL_COLOR, 1.6, own)
     },
     { loop: true },
   ),
@@ -398,23 +401,23 @@ export const OBJECT_MOVES = {
         [5, '#b62dff'],
         [6, '#ff2d2d'],
       ] satisfies [number, string][])
-        draft.colour(actor, 'materialColor', at, colour, 'linear')
+        draft.colour(actor, MATERIAL_COLOR, at, colour, 'linear')
     },
     { loop: true },
   ),
   damageFlash: cue(0.4, draft => {
     const actor = draft.mesh(BALL)
     const own = actor.material.color
-    draft.colour(actor, 'materialColor', 0, own)
-    draft.colour(actor, 'materialColor', 0.08, '#ff2a1a')
-    draft.colour(actor, 'materialColor', 0.4, own)
+    draft.colour(actor, MATERIAL_COLOR, 0, own)
+    draft.colour(actor, MATERIAL_COLOR, 0.08, '#ff2a1a')
+    draft.colour(actor, MATERIAL_COLOR, 0.4, own)
   }),
   blink: moved(
     1,
     PICKUP,
     ({ draft, actor }) => {
-      draft.key(actor, 'visible', 0, [1])
-      draft.key(actor, 'visible', 0.48, [0])
+      draft.key(actor, VISIBLE, 0, [1])
+      draft.key(actor, VISIBLE, 0.48, [0])
     },
     { loop: true },
   ),

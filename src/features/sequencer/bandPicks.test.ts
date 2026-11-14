@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { SECOND } from '@shared/domain/time'
 import { keyRef } from '@/engines/timeline/sequenceBandRows'
-import { emptySequence } from '@/model/sequence'
+import { CAMERA_FOV, emptySequence } from '@/model/sequence'
 import { ensureTrack, removeTracks, setKeys } from '@/model/sequenceEdits'
 import { patchSequencerView } from '@/stores/sequencer'
 import { act, renderHook } from '@/testing/library-fixtures'
@@ -19,8 +19,8 @@ describe('the track the Curve Editor shows', () => {
   it('is that of the first key picked whose track still stands', () => {
     let serial = 0
     const ids = () => `t${++serial}`
-    const moved = ensureTrack(emptySequence('custom', null), lens, 'transform', ids)
-    const lensed = ensureTrack(moved.sequence, lens, 'fov', ids)
+    const moved = ensureTrack(emptySequence('custom', null), lens, { property: 'transform' }, ids)
+    const lensed = ensureTrack(moved.sequence, lens, CAMERA_FOV, ids)
     const keyed = setKeys(lensed.sequence, lensed.trackId, SECOND, [40])
     patchSequencerView(PATH, {
       selected: [keyRef(moved.trackId, SECOND), keyRef(lensed.trackId, SECOND)],
@@ -33,7 +33,12 @@ describe('the track the Curve Editor shows', () => {
 
   // It followed the whole pick: a key more picked on the same track drew the Curve Editor again.
   it('is followed by its id alone, a pick on the same track drawing nothing again', () => {
-    const moved = ensureTrack(emptySequence('custom', null), lens, 'transform', () => 't')
+    const moved = ensureTrack(
+      emptySequence('custom', null),
+      lens,
+      { property: 'transform' },
+      () => 't',
+    )
     const keyed = setKeys(setKeys(moved.sequence, 't', SECOND, [1]), 't', 2 * SECOND, [2])
     patchSequencerView(PATH, { selected: [keyRef('t', SECOND)] })
     let drawn = 0

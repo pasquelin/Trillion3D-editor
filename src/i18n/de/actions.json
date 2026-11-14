@@ -323,6 +323,7 @@
       "list": "Sequenzen auflisten",
       "get": "Sequenz lesen",
       "evaluate": "Sequenz zu einem Zeitpunkt lesen",
+      "fields": "Animierbare Einstellungen eines Akteurs auflisten",
       "create": "Neue Sequenz",
       "set": "Sequenz ersetzen",
       "save": "Sequenz speichern",
