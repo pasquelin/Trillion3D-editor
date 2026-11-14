@@ -18,7 +18,8 @@ import { distanceToBody } from './components'
 import { createHeadMount } from './headMount'
 import type { GameInput } from './input'
 import type { Intents } from './intents'
-import { applyLens, lensOf } from './lens'
+import { lendActorFocus, lendFocus } from './cameraFocus'
+import { applyLens, fovOf, lensOf } from './lens'
 import { lookOf, pawnRig } from './pawnRig'
 import type { Car } from './vehicle'
 import { startOverNothing } from '@/model/playerGround'
@@ -218,15 +219,23 @@ export function createPlayerRig(
     (actor): actor is ActorOf<'camera'> => actor.kind === 'camera',
   )
   const shot = cameras.find(camera => camera.main) ?? cameras[0]
+  // The game's camera focuses only as the camera actor lending it its lens says, below.
+  lendFocus(world.camera, null)
+  /** A camera actor's optics on the game's camera, which a walker or a chase keeps perspective,
+   *  and its focus. */
+  const lendLens = (actor: ActorOf<'camera'>) => {
+    applyLens(world.camera, { ...lensOf(actor), projection: 'perspective' })
+    lendActorFocus(world.camera, actor, objectOf)
+  }
   if (!isOnFoot(mode)) {
     const actor = level.actors.find(one => one.name === pawn)
     const body = actor ? objectOf(actor.id) : null
     const rig =
       actor && body && isMesh(body)
-        ? pawnRig(engine, world, level, { actor, body }, controls, shot?.fov ?? null)
+        ? pawnRig(engine, world, level, { actor, body }, controls, shot ? fovOf(shot) : null)
         : null
     // A chase camera keeps its perspective; the shot lends it its near, far and zoom.
-    if (rig && shot) lendLens(world, shot)
+    if (rig && shot) lendLens(shot)
     if (rig) return rig
     if (!actor) controls.warn(`${mode} mode: the scene has no actor named "${pawn ?? ''}" to play`)
   }
@@ -241,7 +250,7 @@ export function createPlayerRig(
     // The player's own camera, under its start, else the scene's: its optics are the game's.
     const own = playerCameraOf(level, under)
     const lens = own ?? shot
-    if (lens) lendLens(world, lens)
+    if (lens) lendLens(lens)
     const marker = objectOf(start.id)
     const seat = seatOf(engine, marker, own ? objectOf(own.id) : null)
     const body = level.actors.flatMap(actor => {
@@ -254,16 +263,13 @@ export function createPlayerRig(
   world.controls.autoUpdate = true
   const followed = shot ? objectOf(shot.id) : null
   if (shot && followed) {
-    // The camera actor IS the view here: its projection and optics are the game's.
+    // The camera actor IS the view here: its projection, optics and focus are the game's.
     applyLens(world.camera, lensOf(shot))
-    return cameraRig(engine, world, followed, shot.fov)
+    lendActorFocus(world.camera, shot, objectOf)
+    return cameraRig(engine, world, followed, fovOf(shot))
   }
   return orbitRig(world, level)
 }
-
-/** A camera actor's optics on the game's camera, which a walker or a chase keeps perspective. */
-const lendLens = (world: World, actor: ActorOf<'camera'>) =>
-  applyLens(world.camera, { ...lensOf(actor), projection: 'perspective' })
 
 /**
  * Where the camera actor stands in the Player Start's frame — x to its right, y up from its feet,

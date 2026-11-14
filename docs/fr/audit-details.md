@@ -136,6 +136,8 @@ Ambiante et hémisphère n'existent pas dans l'éditeur de référence ; l'édit
 | Aspect Ratio, Constrain Aspect Ratio, Overscan    | absent                     | manque au moteur                           | —                                        | bandes noires, sur-cadrage                 |
 | Post Process Settings, Blend Weight               | `CameraPost`               | manque au moteur                           | —                                        | post-process par caméra                    |
 | Clip plane, hidden / show only, owner             | absent                     | `clipPlane`, `hidden`, `showOnly`, `owner` | à faire                                  | —                                          |
+| Filmback, Lens Settings, Current Focal Length (Cine Camera) | absent | ni focale ni capteur sur `Camera` | fait : `focalLength`, `sensorWidth` et `sensorHeight` (sept préréglages), section « Objectif » ; l'angle de vue en découle, vertical, sur la hauteur du capteur, grisé dans « Caméra » ; une image aux proportions gardées prend celles du capteur | piste de focale (Sequencer) |
+| Focus Settings, Current Aperture, Diaphragm Blade Count (Cine Camera) | absent | une profondeur de champ par monde (`effect.depthOfField`) | fait : `focusMethod` (aucune, manuelle, suivi d'un acteur), `focusDistance`, `focusActor` et `focusOffset`, `focusSmoothing`, `aperture`, `bladeCount`, sections « Objectif » et « Mise au point » ; posée sur la profondeur de champ du niveau tant que la caméra est la vue (`cameraFocus.ts`, `docs/fr/ecarts-moteur.md`) | suivi d'une liaison de séquence ; pistes d'ouverture et de distance |
 
 ## Corps physique (`BodyInstance`, `BodySetup`)
 

@@ -2,6 +2,7 @@ import type { Camera, Object3D, Quaternion, Vector3 } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { Vec3 } from '@/model/level'
 import type { SequenceBinding } from '@/model/sequence'
+import { lendActorFocus } from './cameraFocus'
 import { applyLens, lensOf } from './lens'
 import type { ComposedSequence } from './sequenceCompose'
 import type { BoundActor } from './sequenceSpec'
@@ -102,6 +103,19 @@ export function createCutCameras(
     return one.object
   }
 
+  /**
+   * The node of the actor a camera's focus tracks, found once it plays and kept: a frame reads it
+   * and makes nothing. Out of the world (its Spawned track, its section), it hangs from nothing,
+   * which the focus reads as playing nothing (`cameraFocus.ts`).
+   */
+  const trackerOf = () => {
+    let found: BoundActor | null = null
+    return (actorId: string): Object3D | null => {
+      found ??= bound(actorId)
+      return found?.object ?? null
+    }
+  }
+
   /** The camera at the target's place plus the offset, plus the location the keys give `object`. */
   const stand = (camera: Camera, object: Object3D, follow: NonNullable<CameraAim['follow']>) => {
     const target = targetOf(follow.actorId)
@@ -153,6 +167,7 @@ export function createCutCameras(
       if (!target || target.actor.kind !== 'camera') return null
       const camera: Camera = engine.camera.perspective({ fov: target.actor.fov })
       applyLens(camera, lensOf(target.actor))
+      lendActorFocus(camera, target.actor, trackerOf())
       const aim = aims.get(actorId) ?? null
       const eases = (aim?.lookAt?.speed ?? 0) > 0
       const entry: Made = {

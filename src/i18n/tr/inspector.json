@@ -159,7 +159,18 @@
       "alphaCutoff": "Maske eşiği",
       "overscan": "Taşma",
       "constrainAspectRatio": "Oranları koru",
-      "aspectRatio": "En-boy oranı (G/Y)"
+      "aspectRatio": "En-boy oranı (G/Y)",
+      "focalLength": "Odak uzaklığı (mm)",
+      "sensorPreset": "Sensör",
+      "sensorWidth": "Sensör genişliği (mm)",
+      "sensorHeight": "Sensör yüksekliği (mm)",
+      "aperture": "Diyafram (f/)",
+      "bladeCount": "Diyafram bıçakları",
+      "focusMethod": "Yöntem",
+      "focusDistance": "Mesafe (m)",
+      "focusSmoothing": "Geçiş (hız)",
+      "focusActor": "Takip edilen aktör",
+      "focusOffset": "Net nokta (m)"
     },
     "fieldHints": {
       "name": "Aktörün Anahat panelindeki adı; bir betik onu game.find ile bulur",
@@ -273,7 +284,18 @@
       "alphaCutoff": "Bir pikselin kaybolduğu alfa değeri, 0 ile 1 arasında.",
       "overscan": "Görünümün alanının ötesinde ne kadar çizdiği, 0 ile 1 arasında: aynı merkezin çevresinde, aynı boyutta daha fazlasını gösterir. Bir çekimi sonradan yeniden kadrajlamak ya da sabitlemek için kullanışlı.",
       "constrainAspectRatio": "Bu kameranın görüntüsünü, ekran ne olursa olsun, çevresinde siyah şeritlerle kendi biçiminde tutar: sinema çekimi 16:10 bir monitörde 2,39:1 kalır.",
-      "aspectRatio": "Oranlar korunduğunda görüntünün koruduğu genişliğin yüksekliğe oranı: 16:9 için 1,78, sinemaskop için 2,39, kare için 1."
+      "aspectRatio": "Oranlar korunduğunda görüntünün koruduğu genişliğin yüksekliğe oranı: 16:9 için 1,78, sinemaskop için 2,39, kare için 1.",
+      "focalLength": "Objektifin odak uzaklığı, milimetre cinsinden: kısaysa geniş bir alanı kapsar; uzunsa bir tele objektif gibi yakınlaştırır. Girildiğinde sensörün yüksekliğiyle birlikte görüş açısını verir; boşsa görüş açısı elle ayarlanır.",
+      "sensorPreset": "Kameranın film ya da sensör biçimi, yaygın olanlar arasından: iki boyutunu da belirler. Aynı odak uzaklığında daha büyük bir sensör daha geniş gösterir. “Özel” girilen boyutları korur.",
+      "sensorWidth": "Sensörün genişliği, milimetre cinsinden: odak uzaklığıyla birlikte, oranları korunan görüntü sensörün biçimini alır ve alan derinliği de bunu okur.",
+      "sensorHeight": "Sensörün yüksekliği, milimetre cinsinden: odak uzaklığıyla birlikte kameranın dikey görüş açısını verir.",
+      "aperture": "Objektifin odaklanırken kullandığı f sayısı: küçükse (f/1,4) yalnızca odaktaki düzlem net olur, gerisi erir; büyükse (f/16) hemen her şey net kalır.",
+      "bladeCount": "Diyaframın kaç bıçağı olduğu: bulanık ışık lekelerinin biçimini belirler; az bıçakla çokgen, çok bıçakla neredeyse bir disk olur.",
+      "focusMethod": "Kamera oyunun ya da bir sekansın görüntüsü olduğu sürece nasıl odaklanır: Yok sahnenin alan derinliğini olduğu gibi bırakır; Elle tek bir mesafeye odaklanır; takip, bir aktörü nereye giderse gitsin net tutar.",
+      "focusDistance": "Net kalan düzlemin objektifin kaç metre önünde olduğu.",
+      "focusSmoothing": "Odağın yeni bir mesafeye ne kadar hızlı kaydığı: 2’de yolun yarısını çeyrek saniyede alır. 0’da bir anda değişir.",
+      "focusActor": "Kameranın net tuttuğu sahnedeki aktör; her karede bakışı boyunca ölçülür; kaybolursa son mesafe korunur.",
+      "focusOffset": "Takip edilen aktörün net kalan noktası; kendi eksen takımında, başlangıç noktasından metre olarak: [0, 1,6, 0] ayakta duran bir karakterin başını hedefler."
     },
     "physicsTypes": {
       "none": "Yok",

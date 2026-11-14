@@ -273,6 +273,24 @@
       "repeat": "Pro Meter wiederholen",
       "world": "An der Welt ausrichten"
     },
+    "cameraLens": "Objektiv",
+    "cameraFocus": "Fokus",
+    "focusActorNone": "Keiner",
+    "focusMethods": {
+      "none": "Keiner",
+      "manual": "Manuell",
+      "tracking": "Akteur verfolgen"
+    },
+    "sensorPresets": {
+      "digitalFilm": "Digitalfilm 16:9",
+      "dslr": "DSLR 16:9",
+      "fullFrame": "Vollformat 24×36",
+      "super35": "Super-35-Format",
+      "apsc": "APS-C",
+      "microFourThirds": "Micro 4/3",
+      "imax": "IMAX-70-mm-Film",
+      "custom": "Benutzerdefiniert"
+    },
     "cameraProjections": {
       "perspective": "Perspektive",
       "orthographic": "Orthografisch"
@@ -419,7 +437,13 @@
         "pictureCoversColor": "Das Hintergrundbild überdeckt sie: Wählen Sie zuerst „Farbe“ in „Hintergrund“.",
         "wired": "Eine Verbindung liefert diesen Wert bereits: Trennen Sie sie, um ihn hier einzustellen.",
         "wirePosition": "Verbinden Sie zuerst etwas mit dem Eingang Position dieses Knotens.",
-        "constrainFirst": "Ohne Wirkung, solange das Bild die Form des Bildschirms annimmt: Aktivieren Sie zuerst „Proportionen beibehalten“."
+        "constrainFirst": "Ohne Wirkung, solange das Bild die Form des Bildschirms annimmt: Aktivieren Sie zuerst „Proportionen beibehalten“.",
+        "lensFov": "Folgt der Brennweite und der Sensorhöhe unter „Objektiv“: Leeren Sie die Brennweite, um den Winkel von Hand einzustellen.",
+        "lensShape": "Mit einer Brennweite behält das Bild die Form des Sensors: Ändern Sie seine Größe unter „Objektiv“ oder leeren Sie die Brennweite.",
+        "sensorUnused": "Ohne Wirkung, solange die Kamera weder Brennweite noch Fokus hat: Geben Sie zuerst eine „Brennweite“ an oder wählen Sie eine Fokus-„Methode“.",
+        "focusFirst": "Ohne Wirkung ohne Fokus: Wählen Sie zuerst unter „Fokus“ eine „Methode“.",
+        "focusManual": "Stellen Sie zuerst „Methode“ auf „Manuell“.",
+        "focusTracking": "Stellen Sie zuerst „Methode“ auf „Akteur verfolgen“."
       }
     },
     "copyProperty": "Kopieren",

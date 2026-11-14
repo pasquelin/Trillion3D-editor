@@ -6,6 +6,7 @@ import { createActor, emptyLevel } from '@/model/factory'
 import type { Actor } from '@/model/level'
 import { emptyChannels, emptySequence, type Sequence, type SequenceKey } from '@/model/sequence'
 import { addCut, bindActors, carryActors, setKeys } from '@/model/sequenceEdits'
+import { focusLentTo } from '@/runtime/cameraFocus'
 import { leaveForGood } from '@/runtime/objectGone'
 import { createStandIns } from '@/runtime/standIns'
 import { composeSequence } from '@/runtime/sequenceCompose'
@@ -76,6 +77,7 @@ describe('a sequence previewed in the viewport', () => {
       spawnPreview: () => UNSEEN,
       markers: () => [],
       setHandlesAside: vi.fn(),
+      focusThrough: vi.fn(),
       sight: { camera: {} },
     }
     // `as`: the members of a viewport a preview uses.
@@ -124,6 +126,7 @@ describe('a sequence previewed in the viewport', () => {
       spawnPreview: () => UNSEEN,
       markers: () => [],
       setHandlesAside: vi.fn(),
+      focusThrough: vi.fn(),
       sight: { camera: {} },
     }
     const onFailed = vi.fn()
@@ -179,6 +182,7 @@ describe('a sequence previewed in the viewport', () => {
       spawnPreview: () => UNSEEN,
       markers: () => [],
       setHandlesAside: vi.fn(),
+      focusThrough: vi.fn(),
       sight: { camera: {} },
     }
     // `as`: the members of a viewport a preview uses.
@@ -229,6 +233,7 @@ describe('a sequence previewed in the viewport', () => {
       spawnPreview: () => UNSEEN,
       markers: () => [],
       setHandlesAside: vi.fn(),
+      focusThrough: vi.fn(),
       sight: { camera: {} },
     }
     // `as`: the members of a viewport a preview uses.
@@ -287,6 +292,7 @@ describe('a sequence previewed in the viewport', () => {
       spawnPreview: (actor: Actor) => noted(order, actor.name),
       markers: () => [],
       setHandlesAside: vi.fn(),
+      focusThrough: vi.fn(),
       sight: { camera: {} },
     }
     // `as`: the members of a viewport a preview uses.
@@ -356,6 +362,7 @@ describe('a sequence previewed in the viewport', () => {
       spawnPreview: spawn ?? ((actor: Actor) => noted(order, `${actor.name} ${++built}`)),
       markers: () => [],
       setHandlesAside: vi.fn(),
+      focusThrough: vi.fn(),
       sight: { camera: {} },
     }
     // `as`: the members of a viewport a preview uses.
@@ -486,6 +493,7 @@ describe('a sequence previewed in the viewport', () => {
         throw new Error('markers refused')
       },
       setHandlesAside: vi.fn(),
+      focusThrough: vi.fn(),
       sight: { camera: {} },
     }
     const onFailed = vi.fn()
@@ -604,6 +612,7 @@ describe('a sequence previewed in the viewport', () => {
       },
       markers: () => [],
       setHandlesAside: vi.fn(),
+      focusThrough: vi.fn(),
       sight: { camera: {} },
     }
     // `as`: the members of a viewport a preview uses.
@@ -711,6 +720,7 @@ describe('a sequence previewed in the viewport', () => {
         spawnPreview: () => UNSEEN,
         markers: () => [],
         setHandlesAside: vi.fn(),
+        focusThrough: vi.fn(),
         sight: { camera: {} },
       }
       // `as`: the members of a viewport a preview uses.
@@ -829,6 +839,7 @@ describe('a sequence previewed in the viewport', () => {
       },
       markers: () => [],
       setHandlesAside: vi.fn(),
+      focusThrough: vi.fn(),
       sight: { camera: {} },
     }
     const ghost = createActor('mesh', { name: 'Ghost' })
@@ -893,6 +904,7 @@ describe('a sequence previewed in the viewport', () => {
       spawnPreview: () => UNSEEN,
       markers: () => [],
       setHandlesAside: vi.fn(),
+      focusThrough: vi.fn(),
       sight: { camera: eye },
     }
     // `as`: the members of a viewport a preview uses.
@@ -928,6 +940,63 @@ describe('a sequence previewed in the viewport', () => {
     expect(viewport.sight.camera).toBe(eye)
   })
 
+  // The world's one depth of field: the cut on air lends it its focus, the level's back at the end.
+  it('hands the view the camera on air, whose focus it lays over the level’s, until its end', async () => {
+    const made = createActor('camera', { name: 'Cam' })
+    if (made.kind !== 'camera') throw new Error('a camera actor')
+    const cam: Actor = { ...made, focusMethod: 'manual', focusDistance: 3 }
+    const node = testEngine.object.group()
+    const eye = testEngine.camera.perspective()
+    let drawn: () => void = () => undefined
+    const viewport = {
+      engine: testEngine,
+      world: {
+        scene: new testEngine.Scene(),
+        camera: eye,
+        beforeFrame: (hook: () => void) => {
+          drawn = hook
+          return () => undefined
+        },
+        invalidate: vi.fn(),
+        ...still,
+      },
+      objectOf: (id: string) => (id === cam.id ? node : null),
+      standInOf: () => null,
+      spawnPreview: () => UNSEEN,
+      markers: () => [],
+      setHandlesAside: vi.fn(),
+      focusThrough: vi.fn(),
+      sight: { camera: eye },
+    }
+    // `as`: the members of a viewport a preview uses.
+    const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
+    const sequence = addCut(
+      { ...emptySequence('custom', 'level'), end: secondsToUs(4) },
+      { id: 'cut', cameraId: cam.id, start: 0 },
+    )
+    preview.show({
+      composed: composeSequence(sequence, () => null),
+      time: secondsToUs(1),
+      level: { ...emptyLevel('Test'), actors: [cam] },
+      lockCuts: true,
+      loop: false,
+      playing: false,
+      fromEngine: false,
+      onFailed: vi.fn(),
+      onHead: vi.fn(),
+      onEnd: vi.fn(),
+    })
+    await vi.waitFor(() => expect(viewport.sight.camera).not.toBe(eye))
+    drawn()
+
+    const shot = viewport.sight.camera
+    // A head that stands: the focus taken at once.
+    expect(viewport.focusThrough).toHaveBeenLastCalledWith(shot, Number.POSITIVE_INFINITY)
+    expect(focusLentTo(shot)?.focus.distance).toBe(3)
+    preview.end()
+    expect(viewport.focusThrough).toHaveBeenLastCalledWith(null, 0)
+  })
+
   // A camera aimed at the Player binding: in the Sequencer, at the actor that stands in for the pawn.
   it('looks at and follows the Player binding’s stand-in through the cuts', async () => {
     const cam = createActor('camera', { name: 'Cam' })
@@ -957,6 +1026,7 @@ describe('a sequence previewed in the viewport', () => {
       spawnPreview: () => UNSEEN,
       markers: () => [],
       setHandlesAside: vi.fn(),
+      focusThrough: vi.fn(),
       sight: { camera: eye },
     }
     // `as`: the members of a viewport a preview uses.
@@ -1018,6 +1088,7 @@ describe('a sequence previewed in the viewport', () => {
       spawnPreview: () => UNSEEN,
       markers: () => [],
       setHandlesAside: vi.fn(),
+      focusThrough: vi.fn(),
       sight: { camera: {} },
     }
     // `as`: the members of a viewport a preview uses.

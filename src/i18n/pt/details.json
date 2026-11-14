@@ -273,6 +273,24 @@
       "repeat": "Repetir por metro",
       "world": "Alinhar ao mundo"
     },
+    "cameraLens": "Objetiva",
+    "cameraFocus": "Foco",
+    "focusActorNone": "Nenhum",
+    "focusMethods": {
+      "none": "Nenhum",
+      "manual": "Manualmente",
+      "tracking": "Seguir um ator"
+    },
+    "sensorPresets": {
+      "digitalFilm": "Cinema digital 16:9",
+      "dslr": "DSLR 16:9",
+      "fullFrame": "Full frame 24×36",
+      "super35": "Formato Super 35",
+      "apsc": "APS-C",
+      "microFourThirds": "Micro 4/3",
+      "imax": "IMAX de 70 mm",
+      "custom": "Personalizado"
+    },
     "cameraProjections": {
       "perspective": "Perspectiva",
       "orthographic": "Ortográfica"
@@ -419,7 +437,13 @@
         "pictureCoversColor": "A imagem de fundo a cobre: escolha primeiro “Cor” em “Fundo”.",
         "wired": "Uma conexão já fornece este valor: desconecte-a para ajustá-lo aqui.",
         "wirePosition": "Conecte primeiro algo à entrada Posição deste nó.",
-        "constrainFirst": "Sem efeito enquanto a imagem assumir a forma da tela: marque primeiro “Manter as proporções”."
+        "constrainFirst": "Sem efeito enquanto a imagem assumir a forma da tela: marque primeiro “Manter as proporções”.",
+        "lensFov": "Segue a distância focal e a altura do sensor, em “Objetiva”: esvazie a distância focal para ajustar o ângulo manualmente.",
+        "lensShape": "Com uma distância focal, a imagem mantém a forma do sensor: altere o tamanho dele em “Objetiva” ou esvazie a distância focal.",
+        "sensorUnused": "Sem efeito enquanto a câmera não tiver nem distância focal nem foco: informe primeiro uma “Distância focal” ou escolha um “Método” de foco.",
+        "focusFirst": "Sem efeito sem foco: escolha primeiro um “Método” em “Foco”.",
+        "focusManual": "Defina primeiro “Método” como “Manualmente”.",
+        "focusTracking": "Defina primeiro “Método” como “Seguir um ator”."
       }
     },
     "copyProperty": "Copiar",

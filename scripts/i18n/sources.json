@@ -2036,6 +2036,24 @@
     "repeat": "cc4347",
     "world": "e863c9"
    },
+   "cameraLens": "6a068d",
+   "cameraFocus": "acb73a",
+   "focusActorNone": "8fb0f5",
+   "focusMethods": {
+    "none": "4c7e35",
+    "manual": "5d995f",
+    "tracking": "d88fca"
+   },
+   "sensorPresets": {
+    "digitalFilm": "685821",
+    "dslr": "d649cd",
+    "fullFrame": "1b0db2",
+    "super35": "15baf0",
+    "apsc": "32dbb7",
+    "microFourThirds": "a24cf3",
+    "imax": "428f35",
+    "custom": "9b680b"
+   },
    "cameraProjections": {
     "perspective": "3c79ba",
     "orthographic": "0c49e6"
@@ -2182,7 +2200,13 @@
      "pictureCoversColor": "b1a8f6",
      "wired": "458d7c",
      "wirePosition": "891e78",
-     "constrainFirst": "dc52b8"
+     "constrainFirst": "dc52b8",
+     "lensFov": "313289",
+     "lensShape": "325a13",
+     "sensorUnused": "f17d0b",
+     "focusFirst": "450a14",
+     "focusManual": "1eca23",
+     "focusTracking": "3e8ce0"
     }
    },
    "copyProperty": "310a99",
@@ -17257,7 +17281,18 @@
     "alphaCutoff": "92c28e",
     "overscan": "72ca9b",
     "constrainAspectRatio": "2eb419",
-    "aspectRatio": "88cb90"
+    "aspectRatio": "88cb90",
+    "focalLength": "d0975f",
+    "sensorPreset": "a73fde",
+    "sensorWidth": "1dadd0",
+    "sensorHeight": "77f307",
+    "aperture": "734031",
+    "bladeCount": "c477d4",
+    "focusMethod": "7acf88",
+    "focusDistance": "85dcc1",
+    "focusSmoothing": "adce8e",
+    "focusActor": "62db09",
+    "focusOffset": "32f65d"
    },
    "fieldHints": {
     "name": "e05b71",
@@ -17371,7 +17406,18 @@
     "alphaCutoff": "07e41d",
     "overscan": "c1e75e",
     "constrainAspectRatio": "0d75d7",
-    "aspectRatio": "c6b092"
+    "aspectRatio": "c6b092",
+    "focalLength": "9a726b",
+    "sensorPreset": "e4df11",
+    "sensorWidth": "d8049d",
+    "sensorHeight": "75169c",
+    "aperture": "09af6f",
+    "bladeCount": "78381b",
+    "focusMethod": "411b0a",
+    "focusDistance": "d5aec0",
+    "focusSmoothing": "3d0e91",
+    "focusActor": "bf2c42",
+    "focusOffset": "28eb81"
    },
    "physicsTypes": {
     "none": "4c7e35",

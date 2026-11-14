@@ -273,6 +273,24 @@
       "repeat": "Ulangi per meter",
       "world": "Sejajarkan dengan dunia"
     },
+    "cameraLens": "Lensa",
+    "cameraFocus": "Fokus",
+    "focusActorNone": "Tidak ada",
+    "focusMethods": {
+      "none": "Tidak ada",
+      "manual": "Secara manual",
+      "tracking": "Melacak aktor"
+    },
+    "sensorPresets": {
+      "digitalFilm": "Film Digital 16:9",
+      "dslr": "DSLR 16:9",
+      "fullFrame": "Full Frame 24×36",
+      "super35": "Format Super 35 mm",
+      "apsc": "APS-C",
+      "microFourThirds": "Mikro 4/3",
+      "imax": "Format IMAX 70 mm",
+      "custom": "Kustom"
+    },
     "cameraProjections": {
       "perspective": "Perspektif",
       "orthographic": "Ortografis"
@@ -419,7 +437,13 @@
         "pictureCoversColor": "Gambar latar menutupinya: pilih dulu “Warna” di “Latar”.",
         "wired": "Sebuah sambungan sudah memberi nilai ini: lepaskan sambungannya untuk mengaturnya di sini.",
         "wirePosition": "Hubungkan dulu sesuatu ke masukan Position simpul ini.",
-        "constrainFirst": "Tidak berpengaruh selama gambar mengikuti bentuk layar: centang dulu “Pertahankan proporsi”."
+        "constrainFirst": "Tidak berpengaruh selama gambar mengikuti bentuk layar: centang dulu “Pertahankan proporsi”.",
+        "lensFov": "Mengikuti panjang fokus dan tinggi sensor di “Lensa”: kosongkan panjang fokus untuk mengatur sudut pandang secara manual.",
+        "lensShape": "Dengan panjang fokus, gambar mempertahankan bentuk sensor: ubah ukurannya di “Lensa”, atau kosongkan panjang fokus.",
+        "sensorUnused": "Tidak berpengaruh selama kamera belum punya panjang fokus maupun fokus: beri “Panjang fokus” dulu, atau pilih “Metode” fokus.",
+        "focusFirst": "Tidak berpengaruh tanpa fokus: pilih dulu “Metode” di “Fokus”.",
+        "focusManual": "Atur dulu “Metode” ke “Manual”.",
+        "focusTracking": "Atur dulu “Metode” ke “Melacak aktor”."
       }
     },
     "copyProperty": "Salin",
