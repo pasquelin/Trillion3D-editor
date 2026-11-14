@@ -62,6 +62,13 @@ export type GameSequences = {
    * an option is not one.
    */
   launch(name: string, options: unknown): SequenceHandle | null
+  /**
+   * The game begins, its scripts' `onStart` next: the sequence players that start with the scene
+   * play from here, and those waiting on an event hear the bus. Never before: the world's frames
+   * run while the scene loads (its scripts compile), and would play a start sequence — and pass
+   * its events — before the player sees the game. Once a run; nothing once it is let go.
+   */
+  start(): void
   /** The trigger actors whose entry starts a sequence player of the scene. */
   readonly triggers: ReadonlySet<string>
   /** The player entered the trigger actor `id`: the sequence players waiting on it play. */
@@ -236,10 +243,10 @@ type Staged = Casting & { actor: ActorOf<'sequencePlayer'>; player: SequencePlay
  * The sequences of one run of a scene, each on the engine's own sequence player: every sequence of
  * the game on its own, for a script, each sequence player of the scene, an independent play
  * with its own settings and binding overrides, and each play a script begins with its own
- * (`launch`). One that starts with the scene plays from the first frame; one waiting on a trigger
- * or an event plays each time it comes. While one plays, it holds what it asks of the game — the
- * controls, the pawn, the HUD —, and gives them back as it ends. An event passed does what its
- * `then` says, as an end does.
+ * (`launch`). Nothing plays before the game begins (`start`): one that starts with the scene plays
+ * from the game's first frame; one waiting on a trigger or an event plays each time it comes.
+ * While one plays, it holds what it asks of the game — the controls, the pawn, the HUD —, and gives
+ * them back as it ends. An event passed does what its `then` says, as an end does.
  */
 export function createGameSequences(
   modules: readonly SequenceModule[],
@@ -377,19 +384,15 @@ export function createGameSequences(
   // A sequence a script plays alone asks nothing, and holds the pawn it moves too.
   for (const { path, player } of alone) staging({}, player, documentStemOf(path))
 
-  // The name without the spaces around it, as Map Check reads it: the field keeps what is typed.
-  const unhear = staged.flatMap(({ actor, player }) => {
-    const event = actor.when === 'event' ? actor.event?.trim() : undefined
-    return event ? [stage.on(event, () => player.handle.play())] : []
-  })
+  /** What stops the players waiting on an event from hearing it, once the game has begun. */
+  let unhear: (() => void)[] = []
   /** The sequence players waiting on each trigger actor, in the scene's order. */
   const waiting = new Map<string, SequencePlayer[]>()
   for (const { actor, player } of staged)
     if (actor.when === 'trigger' && actor.trigger)
       waiting.set(actor.trigger, [...(waiting.get(actor.trigger) ?? []), player])
-  // Last, each one heard: what it holds is held from the first frame.
-  for (const { actor, player } of staged)
-    if ((actor.when ?? 'start') === 'start') player.handle.play()
+  /** Whether the game has begun (`start`), or the run was let go: either way, it begins no more. */
+  let started = false
 
   /**
    * What `game.playSequence` finds by a name, in `find`'s order: a sequence player's sequence by
@@ -408,6 +411,19 @@ export function createGameSequences(
 
   return {
     find,
+    start() {
+      if (started) return
+      started = true
+      // The name without the spaces around it, as Map Check reads it: the field keeps what is
+      // typed.
+      unhear = staged.flatMap(({ actor, player }) => {
+        const event = actor.when === 'event' ? actor.event?.trim() : undefined
+        return event ? [stage.on(event, () => player.handle.play())] : []
+      })
+      // Last, each one heard: what it holds is held from the game's first frame.
+      for (const { actor, player } of staged)
+        if ((actor.when ?? 'start') === 'start') player.handle.play()
+    },
     launch(name, options) {
       // A script's `game` kept past the run plays nothing, and says nothing.
       if (!named) return null
@@ -449,7 +465,9 @@ export function createGameSequences(
       for (const player of players) player.rewrite()
     },
     dispose() {
+      started = true
       for (const off of unhear) off()
+      unhear = []
       // Given back first: the game goes on without what they held, the players stopped or not.
       for (const hold of Object.values(holds)) hold.release()
       for (const player of players) player.dispose()

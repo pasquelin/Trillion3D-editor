@@ -188,10 +188,11 @@ describe('the sequences of a game', () => {
     expect(documentStemOf(INTRO)).toBe('Intro')
   })
 
-  it('starts each Sequence Player as its « when » says, each an independent play', () => {
+  it('starts each Sequence Player as its « when » says once the game begins, each an independent play', async () => {
     const recorded = stage()
+    const run = recording()
     const players = [
-      player('Opening', { sequence: INTRO }),
+      player('Opening', { sequence: INTRO, hideHud: true }),
       player('Door', { sequence: INTRO, when: 'trigger', trigger: 'door' }),
       player('Alarm', { sequence: OUTRO, when: 'event', event: 'Alarm', loop: true }),
       player('Later', { sequence: OUTRO, when: 'script' }),
@@ -201,10 +202,23 @@ describe('the sequences of a game', () => {
       [module(INTRO), module(OUTRO)],
       { players, pawn: null },
       recorded.stage,
-      host(),
+      run.host,
     )
+    // The scene still loading, its world's frames running: nothing plays, nothing is held, no
+    // event is heard — a start sequence played now is half over once the game begins.
+    await settle()
+    expect(sequences.find('Intro')?.playing).toBe(false)
+    expect(run.specs).toEqual([])
+    expect(recorded.calls).toEqual([])
+    expect(recorded.heard.size).toBe(0)
+    sequences.start()
+    // Begun once: a second call plays nothing again.
+    sequences.start()
     // The scene's start: the first player of the intro plays it; a script finds that play.
     expect(sequences.find('Intro')?.playing).toBe(true)
+    expect(recorded.calls).toEqual(['hud true'])
+    await settle()
+    expect(run.specs).toHaveLength(1)
     expect(sequences.find('Door')?.playing).toBe(false)
     expect([...sequences.triggers]).toEqual(['door'])
     sequences.entered('elsewhere')
@@ -218,6 +232,9 @@ describe('the sequences of a game', () => {
     expect(sequences.find('Alarm')?.loop).toBe(true)
     expect(sequences.find('Later')?.playing).toBe(false)
     sequences.dispose()
+    expect(recorded.heard.size).toBe(0)
+    // Let go, the run begins no more.
+    sequences.start()
     expect(recorded.heard.size).toBe(0)
   })
 
@@ -233,6 +250,7 @@ describe('the sequences of a game', () => {
       recorded.stage,
       host(),
     )
+    sequences.start()
     recorded.heard.get('Alarm')?.()
     expect(sequences.find('Alarm')?.playing).toBe(true)
     sequences.dispose()
@@ -247,6 +265,7 @@ describe('the sequences of a game', () => {
       stage().stage,
       run,
     )
+    sequences.start()
     expect(run.log).not.toHaveBeenCalled()
     expect(sequences.find('Padded')?.playing).toBe(true)
     sequences.dispose()
@@ -340,6 +359,7 @@ describe('the sequences of a game', () => {
       stage().stage,
       run,
     )
+    sequences.start()
     await settle()
     const moved = specs[0]?.tracks.find(one => one.kind === 'transform')
     if (moved?.kind !== 'transform') throw new Error('a transform track')
@@ -409,6 +429,7 @@ describe('the sequences of a game', () => {
         stage().stage,
         run,
       )
+      sequences.start()
       await settle()
       sequences.dispose()
       const moved = specs[0]?.tracks.find(one => one.kind === 'transform')
@@ -447,6 +468,7 @@ describe('the sequences of a game', () => {
       recorded.stage,
       host(),
     )
+    sequences.start()
     expect(recorded.calls).toEqual(['controls true', 'pawn true', 'hud true'])
     sequences.find('Two')?.play()
     sequences.find('One')?.stop()
@@ -483,6 +505,7 @@ describe('the sequences of a game', () => {
       recorded.stage,
       host(),
     )
+    sequences.start()
     const finished = vi.fn()
     sequences.find(INTRO)?.onFinished(finished)
     sequences.step()
@@ -510,6 +533,7 @@ describe('the sequences of a game', () => {
       stage(['Space']).stage,
       host(),
     )
+    sequences.start()
     const finished = vi.fn()
     sequences.find('Padded')?.onFinished(finished)
     sequences.step()
@@ -534,6 +558,7 @@ describe('the sequences of a game', () => {
       recorded.stage,
       host(),
     )
+    sequences.start()
     sequences.find('Stopped')?.stop()
     // The scene's first frame, then the press: the play is skipped.
     sequences.step()
@@ -557,6 +582,7 @@ describe('the sequences of a game', () => {
       recorded.stage,
       host(),
     )
+    sequences.start()
     const finished = vi.fn()
     sequences.find('Door')?.onFinished(finished)
     // A script plays it as E goes down, before the sequences' step of that frame.
@@ -586,6 +612,8 @@ describe('the sequences of a game', () => {
       recorded.stage,
       host(),
     )
+    // The game begins: Walk plays.
+    sequences.start()
     // A pause neither ends the play nor begins another: the pawn stays held, given back once.
     sequences.find('Walk')?.pause()
     sequences.find('Walk')?.play()

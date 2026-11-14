@@ -376,6 +376,8 @@ describe('a project whose sequences said how they play', () => {
         log: vi.fn(),
       },
     )
+    // The game begins: its start players play.
+    sequences.start()
     expect(sequences.find('Intro')).toMatchObject({ playing: true, loop: true })
     sequences.dispose()
   })

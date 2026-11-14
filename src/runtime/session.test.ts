@@ -38,6 +38,8 @@ type RunState = {
   sequences: SequencePlayerHost | null
   /** The scene's sequence players, and what they do to the game while they play. */
   sequencePlayers: { scene: SceneSequences; stage: SequenceStage } | null
+  /** Told as the scene's sequences begin (`start`). */
+  begun: (() => void) | null
   /** What the rig reads of the player's controls. */
   rigInput: RigControls['input'] | null
   /** What the rig was told of a sequence holding its pawn, in order. */
@@ -60,6 +62,7 @@ const run = vi.hoisted(() => {
     joint: { joint: 'hinge' },
     sequences: null,
     sequencePlayers: null,
+    begun: null,
     rigInput: null,
     rigHolds: [],
     rigViewed: 0,
@@ -177,6 +180,7 @@ vi.mock('./sequences', async importOriginal => ({
       find: () => null,
       triggers: new Set(),
       entered: () => {},
+      start: () => run.state.begun?.(),
       step: () => {},
       dispose: run.said('sequences'),
     }
@@ -345,6 +349,7 @@ afterEach(() => {
   run.state.breaks = null
   run.state.sequences = null
   run.state.sequencePlayers = null
+  run.state.begun = null
   run.state.rigInput = null
   run.state.rigHolds = []
   run.state.rigViewed = 0
@@ -593,6 +598,37 @@ describe('a run whose level objects let go badly', () => {
 })
 
 describe('a run the game left while it was made', () => {
+  // Its intro played while its scripts compiled, its world's frames already running: half over,
+  // its camera cut gone, as the game began.
+  it('begins its sequences once its scripts compiled, just before their onStart', async () => {
+    const held = world()
+    let compiling = false
+    let compiled: () => void = () => {}
+    const heard: string[] = []
+    run.state.begun = () => void heard.push('sequences')
+    const hello = { onStart: () => void heard.push('onStart') }
+    const host = hostOf(held.world, {
+      scripts: {
+        load: () =>
+          new Promise(resolve => {
+            compiling = true
+            compiled = () => resolve({ default: hello })
+          }),
+      },
+    })
+    const scripted = { ...box(), components: [createComponent('script', { source: 'Hello.ts' })] }
+    const starting = startSession(host, levelOf(scripted))
+    await vi.waitFor(() => expect(compiling).toBe(true))
+    // The world draws while the scripts compile: the game has not begun.
+    held.frame()
+    expect(heard).toEqual([])
+
+    compiled()
+    const session = await starting
+    expect(heard).toEqual(['sequences', 'onStart'])
+    session?.dispose()
+  })
+
   // Its interface opened and its scripts started on a game and a world that were gone.
   it('opens nothing and starts no script once the game went while its scripts compiled', async () => {
     const held = world()
@@ -600,6 +636,7 @@ describe('a run the game left while it was made', () => {
     let compiling = false
     let compiled: () => void = () => {}
     const heard: string[] = []
+    run.state.begun = () => void heard.push('sequences')
     const hello = {
       onStart: () => void heard.push('onStart'),
       onDestroy: () => void heard.push('onDestroy'),
