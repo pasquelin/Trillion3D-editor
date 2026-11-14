@@ -657,7 +657,14 @@ l'éditeur compris ; l'historique est dans git.
      mise à jour suivante (`advanceCharacter`) prend ce déplacement pour celui de l'hôte : le corps
      est posé à la caméra du plan, la tête prend son orientation. Le héros quitte sa place pendant
      le plan (ses déclencheurs le suivent) et reste où était la dernière caméra ; un plan final
-     tenu (`pauseAtEnd`) est repris par le contrôleur.
+     tenu (`pauseAtEnd`) est repris par le contrôleur ;
+  7. la piste de coupes de caméra ne partage pas une vue entre plusieurs séquences : chaque
+     lecture (`cameraCutTrack.ts`, `CameraCutRun`) lit la caméra à rendre (`own = view.camera`)
+     à son premier plan, puis écrit son plan à chaque image où la vue en montre un autre ; deux
+     séquences qui jouent un plan sur la même vue y posent leurs caméras tour à tour, deux fois
+     par image, le personnage repointé à chacune (point 6), et chacune, en rendant la vue, y remet
+     la caméra qu'elle avait lue : une séquence commencée sous le plan d'une autre y remet ce
+     plan, même une fois celle-ci finie.
 - **En attendant** :
   1. « Verrouiller les commandes » laisse tourner le contrôleur (`session.ts`, `lockControls`) :
      le rig lit la carte de contrôle au repos (`lockableActions.ts`) et le pointeur ne tourne plus
@@ -689,7 +696,20 @@ l'éditeur compris ; l'historique est dans git.
      ou sauter sur place. Un plan final tenu laisse le joueur immobile jusqu'à ce qu'un script
      arrête la séquence. Une scène sans personnage ni caméra, vue en orbite, fait de même
      (`orbitRig`) : l'orbite ne fait tourner que la caméra du jeu. Jamais
-     `controls.enabled = false` (point 1).
+     `controls.enabled = false` (point 1) ;
+  7. la partie partage sa vue entre ses séquences (`sequences.ts`, `sharedView`) : chaque lecture
+     prête ses plans par une vue à elle (`lend`) et, des lectures qui demandent un plan, celle
+     commencée en dernier a la vue ; sa place, prise au début de sa lecture, est gardée jusqu'à sa
+     fin : ni ses plans suivants, ni sa séquence refaite (un modèle chargé), ni une dernière image
+     tenue ne la remettent devant une lecture commencée après elle. Le plan d'une lecture plus
+     ancienne revient quand la dernière rend le sien, la caméra du jeu quand aucune n'en demande,
+     une écriture par changement. Refaite, une séquence passe son plan à celle qui la remplace
+     (`sequencePlayer.ts`, `remake`) sans remettre la caméra du jeu entre les deux ; l'arrêt du jeu
+     ou un changement de scène rend la caméra du jeu une fois, avant de lâcher les lectures ; une
+     séquence qui ne joue pas replace à chaque image sa caméra de plan revenue à l'antenne sur son
+     acteur (`rewrite`), le personnage y ayant écrit sa pose (point 6). Une séquence cherchée
+     (`seek`) quand elle ne joue pas — jamais lancée, arrêtée ou finie — prend sa place à sa
+     première demande, comme une lecture commencée à cet instant.
 - **À ajouter au moteur** :
   1. un interrupteur des seules commandes du joueur (par exemple `controls.inputEnabled`), le
      contrôleur, le corps et le verrou du pointeur gardés ;
@@ -705,7 +725,11 @@ l'éditeur compris ; l'historique est dans git.
   6. prêter la vue à une caméra de plan sans donner au contrôleur une nouvelle caméra : une
      caméra de vue distincte de celle des contrôles (par exemple `world.viewCamera`), le
      personnage avançant et plaçant sa propre caméra pendant le plan, comme l'éditeur de
-     référence change la cible de vue sans toucher au pion.
+     référence change la cible de vue sans toucher au pion ;
+  7. un propriétaire de la vue (un gestionnaire de caméra) que les pistes de coupes interrogent
+     au lieu d'écrire la vue : chaque lecture lui demande son plan et le lui rend, le plan de la
+     dernière lecture commencée à l'antenne, la caméra du jeu rendue quand plus aucune n'en
+     demande.
 - **Statut** : ouvert.
 
 ## La mesure du GPU d'un monde déjà ouvert
