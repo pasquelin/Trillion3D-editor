@@ -405,6 +405,37 @@ l'évènement, en plus du message que les scripts entendent ; l'aperçu du Seque
 Le Sequencer prévisualise à vitesse 1, une fois, ou en boucle tant que la boucle de son transport
 est allumée (`levelSequence.loopPreview`).
 
+Une lecture peut continuer pendant un changement de scène (« Continuer pendant un changement de
+scène », `carryOver`, d'un lecteur ou de `game.playSequence`) : le jeu la tient, pas la session. Une
+lecture est faite des pièces de sa session (ses acteurs, ses animateurs, le personnage que ses plans
+préviennent), qui partent avec elle ; en finissant, la session note donc chaque lecture en cours
+qui continue — sa séquence, ses réglages, sa tête, en pause ou non — dans le `SequenceCarry` que
+`createGame` garde d'une scène à l'autre, et la session suivante la reprend dès que son jeu
+commence, là où sa tête était (`SequencePlayer.resume`, sans redire l'évènement posé là). La tête
+attend pendant le chargement, comme dans l'éditeur de référence, où charger un niveau arrête le
+monde. Ses propres acteurs (spawnables) et ses plans continuent, refaits dans la nouvelle scène, sa
+liaison Joueur prend le pion de celle-ci, et ses liaisons à la scène où elle a commencé, comme ses
+remplacements, n'y jouent plus rien, même sur un acteur qui en partage l'identifiant
+(`carriedInHost`) ; revenue dans cette scène (une scène qui recommence, un retour), elle y rejoue
+ses acteurs et ses remplacements. Un lecteur de la nouvelle scène qui démarre avec elle et joue la
+même séquence la reprend à sa tête, ses liaisons et ses réglages avec lui : une seule lecture.
+`game.sequence` atteint aussi une lecture continuée. Ce qu'elle tient (commandes, pion, HUD) est
+rendu avec l'ancienne session, repris dans la nouvelle, et rendu une fois à sa fin ou à l'arrêt du
+jeu. Chaque session a sa vue partagée (`sharedView`) : l'ancienne rend la caméra du jeu en partant,
+la nouvelle la prête ensuite, jamais deux à la fois. `game.newGame()` part sans aucune lecture
+continuée. Éteint (par défaut), un changement de scène arrête la lecture, comme avant.
+
+Le Mode de jeu peut jouer une séquence au lancement du jeu (« Séquence de départ »,
+`GameMode.startSequence`, avec les réglages de `game.playSequence`, que l'action `project.update`
+fusionne un à un) : la première session qui commence la prend dans le `SequenceCarry`, quelle que
+soit sa scène, et la joue juste après ses lecteurs qui démarrent avec elle. Commencée la dernière,
+ses plans ont la vue, comme le mode de jeu de l'éditeur de référence commence après les acteurs du
+niveau. Ni un changement de scène ni une scène qui recommence ne la rejouent ; `game.newGame()` la
+rejoue, une partie sauvegardée qui reprend non. `game.sequence` atteint sa lecture.
+Map Check (`level.check`, Problèmes) la suit comme un lecteur : celle que le projet n'a pas,
+cherchée parmi ses seules séquences, ce que sa fin ouvre ou joue et les évènements des séquences
+qu'elle joue ; une ligne sans acteur ouvre le Mode de jeu.
+
 ## L'éditeur d'images
 
 Le moteur de toile d'AI Desktop Studio est porté sans son IA dans `src/engines/canvas/` : Pixi.js 8

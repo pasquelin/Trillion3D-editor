@@ -76,6 +76,22 @@ describe('a Sequence Player in Details', () => {
     expect(field(`bindings.${crateBinding}`)).toBeNull()
   })
 
+  it('plays on through a change of scene once asked, off by default, the row saying what it does', async () => {
+    expect(greyed('whilePlaying.carryOver')).toBe(true)
+    await patch({ sequence: INTRO })
+    await settle()
+    const row = field('whilePlaying.carryOver')
+    if (!(row instanceof HTMLInputElement)) throw new Error('no carry-over row')
+    expect(row.checked).toBe(false)
+    // The row's bubble says what it does.
+    const said = [...document.querySelectorAll('[data-tooltip-content]')].map(
+      one => one.getAttribute('data-tooltip-content') ?? '',
+    )
+    expect(said.some(tip => tip.startsWith('La séquence ne s’arrête pas'))).toBe(true)
+    fireEvent.click(row)
+    expect(held()?.carryOver).toBe(true)
+  })
+
   it('starts as the scene does, else names the trigger or the event it waits on', async () => {
     await patch({ sequence: INTRO })
     await settle()

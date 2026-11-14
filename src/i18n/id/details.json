@@ -634,6 +634,7 @@
         "lockControls": "Kunci kontrol",
         "hidePlayer": "Sembunyikan bidak pemain",
         "hideHud": "Sembunyikan HUD",
+        "carryOver": "Lanjutkan saat pergantian adegan",
         "skipKey": "Tombol untuk melewati"
       },
       "fieldHints": {
@@ -643,6 +644,7 @@
         "lockControls": "Selama sekuens diputar, pemain tidak lagi berjalan, melompat, melihat sekeliling, atau mengemudi: ia menunggu di tempatnya. Skrip tetap membaca keyboard.",
         "hidePlayer": "Selama sekuens diputar, bidak pemain (karakternya, kendaraannya) disembunyikan; ia muncul lagi di akhir.",
         "hideHud": "Selama sekuens diputar, teks HUD disembunyikan. Antarmuka yang dibuka game selama itu (menu jeda) tetap tampil.",
+        "carryOver": "Sekuens tidak berhenti saat game berganti adegan: ia melanjutkan dari posisi terakhirnya begitu adegan berikutnya dimulai, dan menunggu selama adegan itu dimuat. Aktornya sendiri dan potongan kameranya terus berjalan, ikatan Pemain mengambil bidak adegan baru; apa yang dianimasikannya di adegan tempat ia dimulai, dan penimpaan ikatan, tidak memutar apa pun di sana, tetapi diputar lagi saat game kembali ke sana. Pemutar sekuens di adegan berikutnya yang memulai sekuens yang sama saat adegannya dimulai akan meneruskannya dari posisinya sekarang, tanpa menggandakannya. Game baru menghentikannya. Apa yang dikunci atau disembunyikannya tetap begitu sampai akhir. Jika dimatikan, pergantian adegan menghentikannya.",
         "skipKey": "Tombol yang melewati sekuens saat diputar: penanda waktu berlari sampai akhir, menyampaikan acaranya di sepanjang jalan, lalu apa yang mengikuti akhirnya terjadi. Kosong: tidak ada. Tombol bulat menunggu tombol berikutnya (Esc membatalkannya). Hindari Esc: di browser, tombol itu lebih dulu mengembalikan mouse."
       },
       "atEnd": "Di akhir",

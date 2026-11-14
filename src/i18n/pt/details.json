@@ -634,6 +634,7 @@
         "lockControls": "Bloquear os controles",
         "hidePlayer": "Ocultar o peão do jogador",
         "hideHud": "Ocultar o HUD",
+        "carryOver": "Continuar durante uma troca de cena",
         "skipKey": "Tecla para pular"
       },
       "fieldHints": {
@@ -643,6 +644,7 @@
         "lockControls": "Enquanto a sequência é reproduzida, o jogador não anda, não pula, não olha nem pilota: ele espera onde está. Os scripts continuam lendo o teclado.",
         "hidePlayer": "Enquanto a sequência é reproduzida, o peão do jogador (seu personagem, seu veículo) fica oculto; ele reaparece no final.",
         "hideHud": "Enquanto a sequência é reproduzida, os textos do HUD ficam ocultos. Uma interface que o jogo abre nesse meio-tempo (um menu de pausa) continua visível.",
+        "carryOver": "A sequência não para quando o jogo troca de cena: ela retoma de onde estava assim que a cena seguinte começa, e espera enquanto essa carrega. Seus próprios atores e seus cortes de câmera continuam, o vínculo do jogador assume o peão da nova cena; o que ela animava na cena em que começou, e as substituições de vínculos, não reproduzem mais nada ali, mas voltam a reproduzir quando o jogo retorna. Um reprodutor de sequência da cena seguinte que inicia a mesma sequência ao começar a retoma de onde ela está, sem duplicá-la. Um novo jogo a para. O que ela bloqueia ou oculta continua assim até o fim. Desligada, uma troca de cena a para.",
         "skipKey": "A tecla que pula a sequência enquanto ela é reproduzida: o cursor de reprodução corre até o fim emitindo seus eventos, e então o que vem depois do fim acontece. Vazio: nenhuma. O botão redondo espera a próxima tecla (Esc a cancela). Evite Esc: em um navegador, ela primeiro libera o mouse."
       },
       "atEnd": "Ao terminar",

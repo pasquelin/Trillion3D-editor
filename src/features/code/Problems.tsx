@@ -68,7 +68,10 @@ const showActors = (ids: string[]) => () => {
 type MapCheckRowWords = Pick<ProblemRowProps, 'text' | 'hint' | 'place' | 'onOpen'>
 
 /** The sentence an actor's Map Check issue says, and what to do about it. */
-function actorIssueWords(issue: Exclude<MapCheckIssue, { kind: 'sceneFile' }>, t: TFunction) {
+function actorIssueWords(
+  issue: Exclude<MapCheckIssue, { kind: 'sceneFile' | 'startSequence' | 'startSequenceThen' }>,
+  t: TFunction,
+) {
   const name = issue.actorName
   switch (issue.kind) {
     case 'missingFile':
@@ -160,6 +163,38 @@ function actorIssueWords(issue: Exclude<MapCheckIssue, { kind: 'sceneFile' }>, t
   }
 }
 
+/**
+ * The sentence an issue of the game mode's start sequence says — its own, its end's, an event's
+ * it leads to —, and what to do about it besides choosing it in the Game mode panel.
+ */
+function startIssueWords(
+  issue: Extract<MapCheckIssue, { kind: 'startSequence' | 'startSequenceThen' }>,
+  t: TFunction,
+): { text: string; fix?: string } {
+  if (issue.kind === 'startSequenceThen') {
+    const { event, path } = issue
+    const sequence = basename(issue.sequence)
+    return {
+      text:
+        path !== null
+          ? t('code.mapCheck.startThenMissing', { event, sequence, path })
+          : issue.what === 'scene'
+            ? t('code.mapCheck.startThenNoScene', { event, sequence })
+            : t('code.mapCheck.startThenNoSequence', { event, sequence }),
+      fix: t('code.mapCheck.thenFix'),
+    }
+  }
+  if (issue.field === 'sequence')
+    return { text: t('code.mapCheck.startSequence', { path: issue.path }) }
+  if (issue.path !== null) return { text: t('code.mapCheck.startEndMissing', { path: issue.path }) }
+  return {
+    text:
+      issue.field === 'endScene'
+        ? t('code.mapCheck.startEndNoScene')
+        : t('code.mapCheck.startEndNoSequence'),
+  }
+}
+
 /** A Map Check issue as a row: its sentence, what to do about it, and where a click goes. */
 function mapCheckWords(issue: MapCheckIssue, t: TFunction): MapCheckRowWords {
   if (issue.kind === 'sceneFile') {
@@ -174,6 +209,16 @@ function mapCheckWords(issue: MapCheckIssue, t: TFunction): MapCheckRowWords {
         if (issue.place === 'settings') act('level.select', { ids: [] })
         act('editor.showPanel', { panel })
       },
+    }
+  }
+  if (issue.kind === 'startSequence' || issue.kind === 'startSequenceThen') {
+    const { text, fix } = startIssueWords(issue, t)
+    const where = t('code.mapCheck.startSequenceFix', { place: t(panelSpec('gameMode').title) })
+    return {
+      text,
+      hint: fix ? `${fix} ${where}` : where,
+      place: null,
+      onOpen: () => act('editor.showPanel', { panel: 'gameMode' }),
     }
   }
   const { text, fix } = actorIssueWords(issue, t)

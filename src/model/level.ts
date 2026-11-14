@@ -873,6 +873,12 @@ const SequencePlayerActor = ActorBase.extend({
     .describe(
       "While it plays, the HUD's texts and messages (game.ui.text, game.ui.message) are hidden; the interfaces stay, a pause menu opened meanwhile shown. Off by default",
     ),
+  carryOver: z
+    .boolean()
+    .optional()
+    .describe(
+      "Plays on through a change of scene (game.loadScene, a trigger's door, an end or an event opening a scene, game.restart) instead of stopping with the scene — never into game.newGame, which starts with nothing playing: once the next scene starts it plays on from where its head stood — the head waits while that scene loads —, the actors it carries (spawnables) and its camera cuts to them going on, its Player binding on that scene's pawn. Elsewhere its bindings to actors of the scene it began in, and the binding overrides, play nothing; back in that scene, they play again. A Sequence Player of the next scene playing the same sequence as that scene starts takes it on from its head: one play. game.sequence reaches it there. What it holds (controls, pawn, HUD) is held in the next scene too, given back at its end. Off by default: a change of scene stops it",
+    ),
   skipKey: z
     .string()
     .optional()
@@ -911,6 +917,7 @@ export const SequencePlaySettings = SequencePlayerActor.pick({
   lockControls: true,
   hidePlayer: true,
   hideHud: true,
+  carryOver: true,
   skipKey: true,
   atEnd: true,
   endScene: true,

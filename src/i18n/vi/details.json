@@ -634,6 +634,7 @@
         "lockControls": "Khóa điều khiển",
         "hidePlayer": "Ẩn quân cờ của người chơi",
         "hideHud": "Ẩn HUD",
+        "carryOver": "Tiếp tục khi chuyển cảnh",
         "skipKey": "Phím bỏ qua"
       },
       "fieldHints": {
@@ -643,6 +644,7 @@
         "lockControls": "Khi chuỗi đang phát, người chơi không đi, không nhảy, không nhìn quanh cũng không lái: họ chờ tại chỗ. Các script vẫn đọc bàn phím.",
         "hidePlayer": "Khi chuỗi đang phát, quân cờ của người chơi (nhân vật, phương tiện) bị ẩn; nó xuất hiện lại khi kết thúc.",
         "hideHud": "Khi chuỗi đang phát, các văn bản của HUD bị ẩn. Một giao diện mà trò chơi mở trong lúc đó (menu tạm dừng) vẫn hiển thị.",
+        "carryOver": "Chuỗi không dừng khi trò chơi chuyển cảnh: nó tiếp tục từ chỗ đang dở ngay khi cảnh kế tiếp bắt đầu, và chờ trong lúc cảnh đó đang tải. Các diễn viên riêng và các đoạn cắt camera của nó vẫn tiếp tục, liên kết Người chơi nhận quân cờ của cảnh mới; những gì nó hoạt họa trong cảnh nó đã bắt đầu, cùng các thay thế liên kết, không còn phát gì ở đó, nhưng sẽ phát lại khi trò chơi quay về. Một Trình phát chuỗi của cảnh kế tiếp bắt đầu cùng chuỗi đó khi cảnh ấy khởi động sẽ tiếp nhận nó ở chỗ nó đang dở, không nhân đôi. Một ván mới sẽ dừng nó. Những gì nó khóa hoặc ẩn vẫn giữ nguyên đến khi nó kết thúc. Khi tắt, việc chuyển cảnh sẽ dừng nó.",
         "skipKey": "Phím bỏ qua chuỗi khi nó đang phát: đầu đọc chạy tới cuối và phát ra các sự kiện của nó, rồi những gì theo sau phần cuối sẽ diễn ra. Để trống: không có phím. Nút tròn chờ phím tiếp theo (Esc hủy nó). Tránh dùng Esc: trong trình duyệt, nó trước hết trả lại chuột."
       },
       "atEnd": "Khi kết thúc",

@@ -308,11 +308,14 @@ qui la joue, sinon la séquence seule —, sinon par le nom d'un Lecteur de séq
 les acteurs que ce Lecteur met à la place des liaisons les jouent. Les `options` sont les
 réglages d'un Lecteur, chacune au défaut du lecteur si elle manque : `loop` (boucle), `playRate`
 (vitesse, au-dessus de 0 et jusqu'à 16), `pauseAtEnd` (garder la dernière image), `lockControls`
-(bloquer les commandes), `hidePlayer` (cacher le pion), `hideHud` (cacher le HUD), `skipKey`
-(touche pour passer, un `KeyboardEvent.code` comme `'Space'`) et `atEnd` (à la fin : `'nothing'`,
+(bloquer les commandes), `hidePlayer` (cacher le pion), `hideHud` (cacher le HUD), `carryOver`
+(continuer pendant un changement de scène : la scène suivante la reprend où elle en était, ses
+propres acteurs et ses plans avec elle, sa liaison Joueur sur le nouveau pion), `skipKey` (touche
+pour passer, un `KeyboardEvent.code` comme `'Space'`) et `atEnd` (à la fin : `'nothing'`,
 `'openScene'` avec `endScene: { scene, start? }`, ou `'playSequence'` avec `endSequence`). Elle
 rend la poignée de la lecture, déjà en marche. Ce que les options tiennent (commandes, pion, HUD)
-est rendu à la fin, à un `stop()`, à un `skip()`, au changement de scène et à la fin du jeu. Un
+est rendu à la fin, à un `stop()`, à un `skip()`, au changement de scène (sauf avec `carryOver`) et
+à la fin du jeu. Un
 second appel pour la même séquence arrête la lecture du premier, dont la poignée ne fait plus
 rien, et commence la sienne. Elle rend `null` (dit dans le journal) si aucune séquence ne porte
 ce nom, ou si une option n'en est pas une.

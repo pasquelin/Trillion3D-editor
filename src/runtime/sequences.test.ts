@@ -4,7 +4,7 @@ import type { Object3D, SequenceSpec, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { patchedActor } from '@/model/edits'
 import { createActor } from '@/model/factory'
-import type { ActorOf } from '@/model/level'
+import type { Actor, ActorOf } from '@/model/level'
 import { documentStemOf } from '@/model/project'
 import { emptySequence, type EventThen, type Sequence } from '@/model/sequence'
 import {
@@ -23,7 +23,9 @@ import {
   castSequence,
   createGameSequences,
   loadSequences,
+  type CarriedPlay,
   type ScenePawn,
+  type SequenceCarry,
   type SequenceModule,
   type SequenceStage,
 } from './sequences'
@@ -979,5 +981,503 @@ describe('the actors a sequence plays in a scene', () => {
     // One frame for both: the keys are the pawn's as they are.
     const same = castSequence(sequence, { overrides: {}, pawn })
     expect(same.bindings[0]?.tracks).toBe(sequence.bindings[0]?.tracks)
+  })
+})
+
+describe('what the game holds of its sequences from one scene to the next', () => {
+  /** A node as a cut camera reads it: where it stands. */
+  const standing = (): Object3D =>
+    // `as`: a stand-in carrying only the members a cut camera reads and writes.
+    ({
+      position: {},
+      quaternion: {},
+      updateWorldMatrix: () => {},
+      updateMatrixWorld: () => {},
+      getWorldPosition: () => {},
+      getWorldQuaternion: () => {},
+    }) as unknown as Object3D
+
+  /** The engine's sequence with a head a seek moves. */
+  const seekable = () => ({
+    ...engineSequence(),
+    seek(at: number) {
+      this.time = at
+    },
+  })
+
+  /**
+   * One run of a scene: its engine keeps each spec and the sequence it made — a head that seeks,
+   * whose events and end a test tells —, and every actor id answers, as a scene sharing the ids of
+   * the last would; what the run spawns is kept.
+   */
+  function sceneRun() {
+    const specs: SequenceSpec[] = []
+    /** Each sequence made, as far as a test reads and moves its head. */
+    const made: Pick<ReturnType<typeof seekable>, 'time' | 'playing' | 'seek'>[] = []
+    const heard: Heard[] = []
+    const ends: (() => void)[] = []
+    const objects = new Map<string, Object3D>()
+    /** The node of the scene's actor `id`: one a run. */
+    const objectOf = (id: string) => {
+      const known = objects.get(id)
+      if (known) return known
+      const object = standing()
+      objects.set(id, object)
+      return object
+    }
+    const spawned: Object3D[] = []
+    const host = {
+      // `as`: the members of the engine a sequence player reaches.
+      engine: {
+        camera: { perspective: standing },
+        animation: {
+          sequence: async (_root: unknown, spec: SequenceSpec) => {
+            specs.push(spec)
+            const one = {
+              ...seekable(),
+              onEvent: (listener: Heard) => void heard.push(listener),
+              onFinished: (listener: () => void) => void ends.push(listener),
+            }
+            made.push(one)
+            return one
+          },
+        },
+      } as unknown as Engine,
+      world: {} as unknown as World,
+      bound: (id: string) => ({ actor: createActor('mesh', { name: id }), object: objectOf(id) }),
+      model: () => null,
+      emit: vi.fn(),
+      log: vi.fn(),
+      spawn: (actor: Actor) => {
+        const object = standing()
+        spawned.push(object)
+        return { actor, object, remove: () => {} }
+      },
+    }
+    /** What the `at`-th sequence made moves, by node. */
+    const moved = (at: number) =>
+      (specs[at]?.tracks ?? []).flatMap(track => (track.kind === 'transform' ? [track.target] : []))
+    const cuts = (at: number) => specs[at]?.tracks.filter(track => track.kind === 'cameraCut') ?? []
+    /** The head of the `at`-th sequence made passes every event it was given. */
+    const pass = (at: number) => {
+      for (const track of specs[at]?.tracks ?? [])
+        if (track.kind === 'event')
+          for (const key of track.keys) heard[at]?.(key.name, key.payload, key.time)
+    }
+    return { host, specs, made, ends, objectOf, spawned, moved, cuts, pass }
+  }
+
+  const crate = createActor('mesh', { name: 'Crate' })
+  const hero = createActor('mesh', { name: 'Hero' })
+  const lens = createActor('camera', { name: 'Lens' })
+
+  /**
+   * A film moving a crate of its scene, the player through his stand-in, and a camera it carries,
+   * on air from the start; an event where the head will stand as the scene changes, another later.
+   */
+  function film(): Sequence {
+    const ids = newIds()
+    let made = emptySequence('cinematic', 'a')
+    for (const actor of [crate, hero, lens]) {
+      const track = ensureTrack(made, actor, 'transform', ids)
+      made = setKeys(
+        setKeys(track.sequence, track.trackId, 0, [0, 0, 0], 'linear'),
+        track.trackId,
+        SECOND,
+        [1, 0, 0],
+        'linear',
+      )
+    }
+    const heroBinding = made.bindings.find(binding => binding.actorId === hero.id)?.id ?? ''
+    made = markPlayer(spawnActors(made, [lens]), [heroBinding], true)
+    made = putEvent(made, { id: 'e1', at: 1.5 * SECOND, name: 'AtHead' })
+    made = putEvent(made, { id: 'e2', at: 2 * SECOND, name: 'Later' })
+    return addCut(made, { id: 'cut', cameraId: lens.id, start: 0 })
+  }
+
+  const pawnIn = (id: string): ScenePawn => ({ id, frameOf: () => null })
+  const holding = { lockControls: true, hideHud: true }
+  const carriedPlayer = () => player('Film', { sequence: INTRO, carryOver: true, ...holding })
+  /** The play of a Sequence Player Film carried over from a scene before, as it was written. */
+  const carriedFilm: CarriedPlay = {
+    path: INTRO,
+    settings: {},
+    who: 'Film',
+    launched: false,
+    overrides: {},
+    time: 1,
+    playing: true,
+    told: true,
+  }
+
+  it('plays the game’s start sequence once, as the first scene begins, after the scene’s own', async () => {
+    const first = sceneRun()
+    const recorded = stage(['Space'])
+    const carry: SequenceCarry = {
+      opening: { sequence: 'Intro', lockControls: true, skipKey: 'Space' },
+      carried: [],
+    }
+    const scene = { players: [player('Own', { sequence: OUTRO, hideHud: true })], pawn: null }
+    const modules = [module(INTRO), module(OUTRO)]
+    const sequences = createGameSequences(modules, scene, recorded.stage, first.host, carry)
+    // The scene still loading: nothing of it plays yet, and the game keeps it.
+    expect(carry.opening).not.toBeNull()
+    sequences.start()
+    expect(carry.opening).toBeNull()
+    // Begun right after the scene's own start player.
+    expect(recorded.calls).toEqual(['hud true', 'controls true'])
+    await settle()
+    expect(first.specs).toHaveLength(2)
+    // Its settings are its own: skipped by its key from the next frame, its hold given back.
+    sequences.step()
+    sequences.step()
+    await settle()
+    expect(recorded.calls.slice(2)).toEqual(['controls false'])
+    sequences.dispose()
+    // The scene again, or another: the start sequence is not played again.
+    const again = sceneRun()
+    const next = createGameSequences(modules, scene, stage().stage, again.host, carry)
+    next.start()
+    await settle()
+    expect(again.specs).toHaveLength(1)
+    next.dispose()
+  })
+
+  it('says a start sequence the game lacks, and plays nothing for it', () => {
+    const run = sceneRun()
+    const carry: SequenceCarry = { opening: { sequence: 'Gone' }, carried: [] }
+    const sequences = createGameSequences(
+      [module(INTRO)],
+      { players: [], pawn: null },
+      stage().stage,
+      run.host,
+      carry,
+    )
+    sequences.start()
+    expect(run.host.log).toHaveBeenCalledWith(
+      'warning',
+      'The start sequence of the game mode: the game has no sequence Gone to play',
+    )
+    sequences.dispose()
+  })
+
+  it('plays on in the next scene a play that carries over: its own actors and cuts, the new pawn', async () => {
+    const carry: SequenceCarry = { opening: null, carried: [] }
+    const modules = [module(INTRO, film())]
+    const left = sceneRun()
+    const leftStage = stage()
+    const leaving = createGameSequences(
+      modules,
+      { players: [carriedPlayer()], pawn: pawnIn('startA') },
+      leftStage.stage,
+      left.host,
+      carry,
+    )
+    leaving.start()
+    await settle()
+    // In its own scene: the crate, the pawn and the camera it carries.
+    expect(left.moved(0)).toEqual(
+      expect.arrayContaining([left.objectOf(crate.id), left.objectOf('startA')]),
+    )
+    expect(left.moved(0)).toHaveLength(3)
+    left.made[0]?.seek(1.5)
+    // The scene changes: what it held is given back with the scene, the play is noted.
+    leaving.dispose()
+    expect(leftStage.calls).toEqual([
+      'drive true',
+      'controls true',
+      'hud true',
+      'drive false',
+      'controls false',
+      'hud false',
+    ])
+    // Of its Sequence Player, only how it plays: not the actor.
+    expect(carry.carried).toEqual([
+      expect.objectContaining({
+        path: INTRO,
+        who: 'Film',
+        time: 1.5,
+        playing: true,
+        settings: { carryOver: true, ...holding },
+      }),
+    ])
+
+    const entered = sceneRun()
+    const enteredStage = stage()
+    const arriving = createGameSequences(
+      modules,
+      { players: [], pawn: pawnIn('startB') },
+      enteredStage.stage,
+      entered.host,
+      carry,
+    )
+    // Nothing before this scene's game begins.
+    await settle()
+    expect(entered.specs).toEqual([])
+    arriving.start()
+    expect(carry.carried).toEqual([])
+    // Held again here, the next pawn moved.
+    expect(enteredStage.calls).toEqual(['drive true', 'controls true', 'hud true'])
+    await settle()
+    // Of this scene, only its pawn: the crate's binding plays nothing, an actor here sharing its id
+    // neither; the camera it carries is built again, and its cut is on air.
+    const [carriedLens] = entered.spawned
+    expect(entered.moved(0)).toHaveLength(2)
+    expect(entered.moved(0)).toEqual(
+      expect.arrayContaining([entered.objectOf('startB'), carriedLens]),
+    )
+    expect(entered.moved(0)).not.toContain(entered.objectOf(crate.id))
+    expect(entered.cuts(0)).toHaveLength(1)
+    // On from where its head stood, playing; the event standing there is not told again.
+    expect(entered.made[0]).toMatchObject({ time: 1.5, playing: true })
+    entered.pass(0)
+    expect(entered.host.emit).toHaveBeenCalledWith('Later', null)
+    expect(entered.host.emit).not.toHaveBeenCalledWith('AtHead', null)
+    // Its end gives back what it holds, once.
+    for (const end of entered.ends) end()
+    expect(enteredStage.calls.slice(3)).toEqual(['drive false', 'controls false', 'hud false'])
+    arriving.dispose()
+    expect(enteredStage.calls).toHaveLength(6)
+    // Ended, it carries on no further.
+    expect(carry.carried).toEqual([])
+  })
+
+  it('gives back what a carried play holds once at the end of the game, and carries a paused one paused', async () => {
+    const carry: SequenceCarry = {
+      opening: null,
+      carried: [{ ...carriedFilm, settings: holding, time: 0.5, playing: false }],
+    }
+    const run = sceneRun()
+    const recorded = stage()
+    const sequences = createGameSequences(
+      [module(INTRO, film())],
+      { players: [], pawn: null },
+      recorded.stage,
+      run.host,
+      carry,
+    )
+    sequences.start()
+    await settle()
+    expect(run.made[0]).toMatchObject({ time: 0.5, playing: false })
+    sequences.dispose()
+    expect(recorded.calls).toEqual(['controls true', 'hud true', 'controls false', 'hud false'])
+  })
+
+  it('stops with the scene a play that does not carry over, as a change of scene always did', async () => {
+    const carry: SequenceCarry = { opening: null, carried: [] }
+    const modules = [module(INTRO, film())]
+    const left = sceneRun()
+    const leaving = createGameSequences(
+      modules,
+      { players: [player('Film', { sequence: INTRO })], pawn: pawnIn('startA') },
+      stage().stage,
+      left.host,
+      carry,
+    )
+    leaving.start()
+    // A script's play, carrying over, ended before the change: nothing of it either.
+    leaving.launch('Intro', { carryOver: true })?.stop()
+    await settle()
+    leaving.dispose()
+    expect(carry.carried).toEqual([])
+    const entered = sceneRun()
+    const arriving = createGameSequences(
+      modules,
+      { players: [], pawn: pawnIn('startB') },
+      stage().stage,
+      entered.host,
+      carry,
+    )
+    arriving.start()
+    await settle()
+    expect(entered.specs).toEqual([])
+    arriving.dispose()
+  })
+
+  it('leaves what it carries to the next run when a run is let go before it began', () => {
+    const carried = [carriedFilm]
+    const carry: SequenceCarry = { opening: { sequence: INTRO }, carried }
+    // A scene that could not start: its run is let go before the game began there.
+    createGameSequences(
+      [module(INTRO)],
+      { players: [], pawn: null },
+      stage().stage,
+      sceneRun().host,
+      carry,
+    ).dispose()
+    expect(carry).toEqual({ opening: { sequence: INTRO }, carried })
+  })
+
+  /** A run of `scene` playing `players`, on `carry`; `pawn` the id of its pawn, none without. */
+  const runOf = (
+    modules: readonly SequenceModule[],
+    carry: SequenceCarry,
+    players: ActorOf<'sequencePlayer'>[],
+    scene: string,
+    pawn: string | null = null,
+  ) => {
+    const made = sceneRun()
+    const recorded = stage()
+    const sequences = createGameSequences(
+      modules,
+      { players, pawn: pawn === null ? null : pawnIn(pawn), scene },
+      recorded.stage,
+      made.host,
+      carry,
+    )
+    return { ...made, calls: recorded.calls, sequences }
+  }
+
+  // Music carrying over in both scenes played twice in the next: double sound, double spawnables.
+  it('goes on as the next scene’s own start player of its sequence: one play, its head taken on', async () => {
+    const carry: SequenceCarry = { opening: null, carried: [] }
+    const modules = [module(INTRO, film())]
+    const left = runOf(modules, carry, [carriedPlayer()], 'A', 'startA')
+    left.sequences.start()
+    await settle()
+    left.made[0]?.seek(1.5)
+    left.sequences.dispose()
+    const music = player('Music', { sequence: INTRO, carryOver: true, hideHud: true })
+    const entered = runOf(modules, carry, [music], 'B', 'startB')
+    entered.sequences.start()
+    await settle()
+    expect(entered.specs).toHaveLength(1)
+    expect(entered.made[0]).toMatchObject({ time: 1.5, playing: true })
+    expect(entered.sequences.find('Music')).toMatchObject({ time: 1.5, playing: true })
+    // The scene's player's own: what it holds, the actors of its scene.
+    expect(entered.calls).toEqual(['drive true', 'hud true'])
+    expect(entered.moved(0)).toContain(entered.objectOf(crate.id))
+    entered.sequences.dispose()
+  })
+
+  // Paused by a script, it came back paused, holding the controls, with no handle to reach it.
+  it('answers a script of the next scene with a carried play, paused as it was', async () => {
+    const carry: SequenceCarry = { opening: null, carried: [] }
+    const modules = [module(INTRO, film())]
+    const left = runOf(modules, carry, [carriedPlayer()], 'A')
+    left.sequences.start()
+    await settle()
+    left.made[0]?.seek(0.5)
+    left.sequences.find('Film')?.pause()
+    await settle()
+    left.sequences.dispose()
+    const entered = runOf(modules, carry, [], 'B')
+    entered.sequences.start()
+    await settle()
+    // By its sequence, and by the Sequence Player it is the play of.
+    const carried = entered.sequences.find('Intro')
+    expect(entered.sequences.find('Film')).toBe(carried)
+    expect(carried).toMatchObject({ playing: false, time: 0.5 })
+    carried?.play()
+    await settle()
+    expect(entered.made[0]?.playing).toBe(true)
+    carried?.stop()
+    entered.sequences.dispose()
+    // Held from the scene's start, given back once.
+    expect(entered.calls).toEqual(['controls true', 'hud true', 'controls false', 'hud false'])
+  })
+
+  it('answers a script with the start sequence’s play, whose end it hears', async () => {
+    const run = runOf([module(INTRO)], { opening: { sequence: 'Intro' }, carried: [] }, [], 'A')
+    run.sequences.start()
+    const opening = run.sequences.find('Intro')
+    expect(opening?.playing).toBe(true)
+    const finished = vi.fn()
+    opening?.onFinished(finished)
+    await settle()
+    for (const end of run.ends) end()
+    expect(finished).toHaveBeenCalledOnce()
+    run.sequences.dispose()
+  })
+
+  // Keyed by its sequence, the second play carried in stopped the first.
+  it('plays on every carried play of one sequence, a later call replacing only what a call began', async () => {
+    const carry: SequenceCarry = { opening: null, carried: [] }
+    const modules = [module(INTRO)]
+    const players = [
+      player('One', { sequence: INTRO, carryOver: true, lockControls: true }),
+      player('Two', { sequence: INTRO, carryOver: true, hideHud: true }),
+    ]
+    const left = runOf(modules, carry, players, 'A')
+    left.sequences.start()
+    left.sequences.launch('Intro', { carryOver: true, hidePlayer: true })
+    await settle()
+    left.sequences.dispose()
+    expect(carry.carried).toHaveLength(3)
+    const entered = runOf(modules, carry, [], 'B')
+    entered.sequences.start()
+    await settle()
+    expect(entered.calls).toEqual(['controls true', 'hud true', 'pawn true'])
+    // As in the scene it came from: the play a call began, not the Sequence Players'.
+    entered.sequences.launch('Intro', {})
+    expect(entered.calls.slice(3)).toEqual(['pawn false'])
+    entered.sequences.dispose()
+  })
+
+  // Found as `game.playSequence` finds a name, it played a Sequence Player of the first scene.
+  it('finds the start sequence among the game’s sequences only, as Map Check does', async () => {
+    const carry: SequenceCarry = { opening: { sequence: 'Opening' }, carried: [] }
+    const opening = player('Opening', { sequence: OUTRO, when: 'script' })
+    const run = runOf([module(INTRO), module(OUTRO)], carry, [opening], 'A')
+    run.sequences.start()
+    await settle()
+    expect(run.specs).toEqual([])
+    expect(run.host.log).toHaveBeenCalledWith(
+      'warning',
+      'The start sequence of the game mode: the game has no sequence Opening to play',
+    )
+    run.sequences.dispose()
+  })
+
+  // Begun in the frame the scene changed, its events at its head were told in neither scene.
+  it('tells the events on the head of a carried play the engine had not swept there yet', async () => {
+    const carry: SequenceCarry = { opening: null, carried: [] }
+    const modules = [module(INTRO, putEvent(film(), { id: 'e0', at: 0, name: 'AtStart' }))]
+    const left = runOf(modules, carry, [carriedPlayer()], 'A')
+    left.sequences.start()
+    await settle()
+    left.sequences.dispose()
+    const entered = runOf(modules, carry, [], 'B')
+    entered.sequences.start()
+    await settle()
+    entered.pass(0)
+    expect(entered.host.emit).toHaveBeenCalledWith('AtStart', null)
+    entered.sequences.dispose()
+  })
+
+  // Restarted, the scene it was begun in played only its pawn and its own actors.
+  it('plays the actors of the scene it was begun in when carried back there, as they stood in', async () => {
+    const carry: SequenceCarry = { opening: null, carried: [] }
+    const sequence = film()
+    const crateBinding = sequence.bindings.find(binding => binding.actorId === crate.id)?.id ?? ''
+    const modules = [module(INTRO, sequence)]
+    const scripted = () => [
+      player('Film', {
+        sequence: INTRO,
+        when: 'script',
+        carryOver: true,
+        bindings: { [crateBinding]: 'statue' },
+      }),
+    ]
+    const first = runOf(modules, carry, scripted(), 'A', 'startA')
+    first.sequences.start()
+    first.sequences.find('Film')?.play()
+    await settle()
+    first.made[0]?.seek(1)
+    first.sequences.dispose()
+    // Away and back: the same film, back home.
+    const away = runOf(modules, carry, [], 'B', 'startB')
+    away.sequences.start()
+    await settle()
+    expect(away.moved(0)).not.toContain(away.objectOf('statue'))
+    away.sequences.dispose()
+    const again = runOf(modules, carry, scripted(), 'A', 'startA')
+    again.sequences.start()
+    await settle()
+    expect(again.moved(0)).toEqual(
+      expect.arrayContaining([again.objectOf('statue'), again.objectOf('startA')]),
+    )
+    expect(again.moved(0)).not.toContain(again.objectOf(crate.id))
+    again.sequences.dispose()
   })
 })

@@ -634,6 +634,7 @@
         "lockControls": "Lock the controls",
         "hidePlayer": "Hide the player’s pawn",
         "hideHud": "Hide the HUD",
+        "carryOver": "Continue through a scene change",
         "skipKey": "Skip key"
       },
       "fieldHints": {
@@ -643,6 +644,7 @@
         "lockControls": "While the sequence plays, the player no longer walks, jumps, looks around or drives: they wait where they stand. Scripts still read the keyboard.",
         "hidePlayer": "While the sequence plays, the player’s pawn (their character, their vehicle) is hidden; it shows again at the end.",
         "hideHud": "While the sequence plays, the HUD’s texts are hidden. An interface the game opens meanwhile (a pause menu) still shows.",
+        "carryOver": "The sequence does not stop when the game changes scene: it picks up where it was as soon as the next scene starts, waiting while that scene loads. Its own actors and its camera cuts go on, the Player binding takes the new scene’s pawn; what it animated in the scene it began in, and the binding overrides, play nothing there, but play again once the game goes back. A Sequence Player of the next scene starting the same sequence as that scene starts takes it on where it stands, never twice. A new game stops it. What it locks or hides stays so until its end. Off, a change of scene stops it.",
         "skipKey": "The key that skips the sequence while it plays: the playhead runs to its end, telling its events on the way, then what follows its end happens. Empty: none. The round button waits for the next key (Escape cancels it). Avoid Escape: in a browser it first gives the mouse back."
       },
       "atEnd": "At its end",

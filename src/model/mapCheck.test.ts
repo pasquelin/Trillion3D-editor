@@ -8,6 +8,7 @@ import {
   type MapCheckFacts,
   type PlayedThen,
 } from './mapCheck'
+import type { StartSequence } from './gameMode'
 import type { EventThen } from './sequence'
 
 const HERO = 'Models/Hero/native/full/manifest.json'
@@ -340,6 +341,72 @@ describe('Map Check', () => {
     ])
   })
 
+  it('says the game mode’s start sequence the project lacks, found as the game finds it', () => {
+    const intro = 'Sequences/Intro.seq.json'
+    const level = scene()
+    const starting = (sequence: string) =>
+      mapCheck(level, facts([intro]), { startSequence: { sequence } })
+    // By its path, a leading slash and spaces aside, or by its file name.
+    expect(starting(` /${intro} `)).toEqual([])
+    expect(starting('Intro')).toEqual([])
+    const lacking = (path: string) => [
+      { severity: 'error', kind: 'startSequence', field: 'sequence', path },
+    ]
+    expect(starting('Sequences/Outro.seq.json')).toEqual(lacking('Sequences/Outro.seq.json'))
+    expect(starting('Outro')).toEqual(lacking('Outro'))
+    // None in the trash: the game lists none there.
+    const trashed = '.trash/Intro.seq.json'
+    expect(mapCheck(level, facts([trashed]), { startSequence: { sequence: trashed } })).toEqual(
+      lacking(trashed),
+    )
+    // Among the project's sequences only: no scene's Sequence Player answers for it by its name.
+    const opening = ofKind('sequencePlayer', { name: 'Opening', sequence: intro })
+    expect(
+      mapCheck(scene(opening), facts([intro]), { startSequence: { sequence: 'Opening' } }),
+    ).toEqual(lacking('Opening'))
+    // No game mode, or no start sequence: nothing to say.
+    expect(mapCheck(level, facts([]), {})).toEqual([])
+    expect(mapCheck(level, facts([]))).toEqual([])
+  })
+
+  it('checks what the start sequence’s end goes to as a Sequence Player’s, each said once', () => {
+    const intro = 'Sequences/Intro.seq.json'
+    const house = 'Scenes/House.scene.json'
+    const opening = ofKind('sequencePlayer', { name: 'Opening', sequence: intro })
+    const ending = (end: Omit<StartSequence, 'sequence'>) =>
+      mapCheck(scene(opening), facts([intro, house]), {
+        startSequence: { sequence: intro, ...end },
+      })
+    expect(ending({ atEnd: 'openScene', endScene: { scene: 'Scenes/Gone.scene.json' } })).toEqual([
+      {
+        severity: 'error',
+        kind: 'startSequence',
+        field: 'endScene',
+        path: 'Scenes/Gone.scene.json',
+      },
+    ])
+    expect(ending({ atEnd: 'openScene', endScene: { scene: house } })).toEqual([])
+    // A scene by its name alone is the game's to find.
+    expect(ending({ atEnd: 'openScene', endScene: { scene: 'Town' } })).toEqual([])
+    expect(ending({ atEnd: 'playSequence', endSequence: 'Outro' })).toEqual([
+      { severity: 'error', kind: 'startSequence', field: 'endSequence', path: 'Outro' },
+    ])
+    // Found as the game finds what an end plays: a file name, a Sequence Player's name.
+    expect(ending({ atEnd: 'playSequence', endSequence: 'Intro' })).toEqual([])
+    expect(ending({ atEnd: 'playSequence', endSequence: 'Opening' })).toEqual([])
+    // An end naming nothing does nothing.
+    expect(ending({ atEnd: 'openScene' })).toEqual([
+      { severity: 'warning', kind: 'startSequence', field: 'endScene', path: null },
+    ])
+    expect(ending({ atEnd: 'playSequence', endSequence: ' ' })).toEqual([
+      { severity: 'warning', kind: 'startSequence', field: 'endSequence', path: null },
+    ])
+    // Read only as its end says.
+    expect(
+      ending({ atEnd: 'nothing', endScene: { scene: 'Scenes/Gone.scene.json' }, endSequence: 'X' }),
+    ).toEqual([])
+  })
+
   it('names an image a worn material cites that the project no longer holds', () => {
     const crate = { ...meshActor('box', 'Crate'), materialFile: 'Materials/Wood.mtlx' }
     const known = facts(['Materials/Wood.mtlx'], { 'Materials/Wood.mtlx': ['Images/grain.png'] })
@@ -432,6 +499,53 @@ describe('what the events of a played sequence do then, by Map Check', () => {
         path: 'Scenes/Gone.scene.json',
       },
       expect.objectContaining({ sequence: SHOT, event: 'Cut', what: 'sequence', path: 'Credits' }),
+    ])
+  })
+
+  it('follows the game mode’s start sequence: its events, those it nests and plays next', () => {
+    const gone = 'Scenes/Gone.scene.json'
+    const issues = mapCheck(
+      scene(),
+      read({
+        [INTRO]: [
+          told(INTRO, 'Leave', { kind: 'openScene', travel: { scene: gone } }),
+          told(SHOT, 'Cut', { kind: 'playSequence', sequence: 'Credits' }),
+        ],
+        [OUTRO]: [told(OUTRO, 'Bye', { kind: 'openScene' })],
+      }),
+      { startSequence: { sequence: 'Intro', atEnd: 'playSequence', endSequence: 'Outro' } },
+    )
+    expect(issues).toEqual([
+      {
+        severity: 'error',
+        kind: 'startSequenceThen',
+        sequence: INTRO,
+        eventId: 'Leave',
+        event: 'Leave',
+        what: 'scene',
+        path: gone,
+      },
+      expect.objectContaining({ kind: 'startSequenceThen', sequence: SHOT, path: 'Credits' }),
+      expect.objectContaining({
+        severity: 'warning',
+        kind: 'startSequenceThen',
+        sequence: OUTRO,
+        path: null,
+      }),
+    ])
+  })
+
+  it('says an event the start sequence and a Sequence Player both play once, by the player', () => {
+    const player = ofKind('sequencePlayer', { id: 'p1', name: 'Opening', sequence: INTRO })
+    const leave = told(INTRO, 'Leave', {
+      kind: 'openScene',
+      travel: { scene: 'Scenes/Gone.scene.json' },
+    })
+    const issues = mapCheck(scene(player), read({ [INTRO]: [leave] }), {
+      startSequence: { sequence: INTRO },
+    })
+    expect(issues).toEqual([
+      expect.objectContaining({ kind: 'eventThen', actorId: 'p1', eventId: 'Leave' }),
     ])
   })
 

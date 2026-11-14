@@ -634,6 +634,7 @@
         "lockControls": "Blocca i comandi",
         "hidePlayer": "Nascondi la pedina del giocatore",
         "hideHud": "Nascondi l’HUD",
+        "carryOver": "Continua durante un cambio di scena",
         "skipKey": "Tasto per saltare"
       },
       "fieldHints": {
@@ -643,6 +644,7 @@
         "lockControls": "Finché la sequenza è in riproduzione, il giocatore non cammina, non salta, non guarda né guida più: aspetta dov’è. Gli script continuano a leggere la tastiera.",
         "hidePlayer": "Finché la sequenza è in riproduzione, la pedina del giocatore (il suo personaggio, il suo veicolo) è nascosta; riappare alla fine.",
         "hideHud": "Finché la sequenza è in riproduzione, i testi dell’HUD sono nascosti. Un’interfaccia che il gioco apre nel frattempo (un menu di pausa) resta visibile.",
+        "carryOver": "La sequenza non si ferma quando il gioco cambia scena: riprende da dove era appena parte la scena successiva, e attende durante il caricamento. I suoi attori e i suoi stacchi di camera continuano, il collegamento del giocatore prende la pedina della nuova scena; ciò che animava nella scena in cui è iniziata, e le sostituzioni dei collegamenti, non vi riproducono più nulla, ma riprendono quando il gioco vi torna. Un lettore di sequenze della scena successiva che avvia la stessa sequenza alla sua partenza la riprende da dove si trova, senza raddoppiarla. Una nuova partita la ferma. Ciò che blocca o nasconde resta tale fino alla sua fine. Disattivata, un cambio di scena la ferma.",
         "skipKey": "Il tasto che salta la sequenza mentre è in riproduzione: la testina corre fino alla fine, segnalando i suoi eventi lungo il percorso, poi avviene ciò che segue la fine. Vuoto: nessuno. Il pulsante rotondo attende il prossimo tasto (Esc lo annulla). Evita Esc: in un browser restituisce prima il mouse."
       },
       "atEnd": "Alla fine",
