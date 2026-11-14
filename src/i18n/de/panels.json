@@ -200,6 +200,10 @@
     },
     "turnSpeed": "Körperdrehung (°/s)",
     "turnSpeedHint": "Wie schnell sich der Körper dorthin dreht, wohin er läuft, oder in der Ich-Perspektive dorthin, wohin der Spieler schaut, in Grad pro Sekunde. 0 lässt den Körper so gedreht, wie er begonnen hat.",
+    "startSequence": "Startsequenz",
+    "startSequenceNone": "Keine",
+    "startSequenceHint": "Die Level-Sequenz, die einmal beim Start des Spiels abgespielt wird, in welcher Szene es auch beginnt, direkt nach den Sequenzabspielern, die mit dieser Szene starten: Ihre Kameraschnitte haben Vorrang vor deren Schnitten. Sie spielt weder bei einem Szenenwechsel noch beim Neustart einer Szene erneut. Keine: Das Spiel startet ohne.",
+    "startSequenceThen": "Was geschieht, wenn die Startsequenz zu Ende ist oder übersprungen wurde, nicht wenn ein Skript sie stoppt: nichts, den Spieler in eine andere Szene bringen oder eine andere Sequenz abspielen. Eine Sequenz in Schleife endet nie von selbst: Nur ihre Taste zum Überspringen beendet sie, und was hier gewählt ist, geschieht dann.",
     "chase": {
       "title": "Verfolgungskamera",
       "description": "Die Kamera, die das gesteuerte Fahrzeug oder das geflogene Flugzeug verfolgt: ein Arm, der oberhalb davon aufgehängt ist und hinter seiner Nase bleibt.",

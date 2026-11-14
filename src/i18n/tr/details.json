@@ -634,6 +634,7 @@
         "lockControls": "Kontrolleri kilitle",
         "hidePlayer": "Oyuncunun piyonunu gizle",
         "hideHud": "HUD’u gizle",
+        "carryOver": "Sahne değişirken devam et",
         "skipKey": "Atlama tuşu"
       },
       "fieldHints": {
@@ -643,6 +644,7 @@
         "lockControls": "Sekans oynatılırken oyuncu yürümez, zıplamaz, etrafına bakmaz ve araç sürmez: bulunduğu yerde bekler. Betikler klavyeyi okumaya devam eder.",
         "hidePlayer": "Sekans oynatılırken oyuncunun piyonu (karakteri, aracı) gizlenir; sonunda yeniden görünür.",
         "hideHud": "Sekans oynatılırken HUD’un metinleri gizlenir. Oyunun bu sırada açtığı bir arayüz (duraklatma menüsü) görünür kalır.",
+        "carryOver": "Oyun sahne değiştirdiğinde sekans durmaz: sonraki sahne başlar başlamaz kaldığı yerden devam eder ve o sahne yüklenirken bekler. Kendi aktörleri ve kamera kesmeleri sürer, Oyuncu bağlaması yeni sahnenin piyonunu alır; başladığı sahnede canlandırdığı şeyler ve bağlama değiştirmeleri orada artık hiçbir şey oynatmaz, ancak oyun oraya geri döndüğünde yeniden oynatır. Sonraki sahnenin, o sahne başlarken aynı sekansı başlatan bir Sekans oynatıcısı, onu bulunduğu yerden devralır, asla ikiletmez. Yeni bir oyun onu durdurur. Kilitlediği ya da gizlediği şeyler bitişine kadar öyle kalır. Kapalıyken sahne değişikliği onu durdurur.",
         "skipKey": "Sekans oynatılırken onu atlayan tuş: oynatma kafası olaylarını bildirerek sona koşar, ardından sonunun ardından gelen şey gerçekleşir. Boş: tuş yok. Yuvarlak düğme bir sonraki tuşu bekler (Esc iptal eder). Esc’ten kaçının: tarayıcıda önce fareyi serbest bırakır."
       },
       "atEnd": "Bitişte",

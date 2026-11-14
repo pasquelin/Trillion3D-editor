@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { defineAction, registerActions, runAction } from '@/core/actions/registry'
+import { NEEDS_SEQUENCE } from '@/features/details/SequencePlayerSection'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
 import { PROJECT_ACTIONS } from '@/features/project/actions'
 import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
@@ -11,6 +12,7 @@ import { useDialogStore } from '@/features/shell/dialogStore'
 import { documentId, useFrontDocument } from '@/features/shell/documents'
 import { i18n } from '@/i18n/i18n'
 import { emptyLevel } from '@/model/factory'
+import { patchedGameMode, type GameModePatch } from '@/model/gameMode'
 import type { LevelSettings } from '@/model/level'
 import { emptySequence } from '@/model/sequence'
 import type { Project } from '@/model/project'
@@ -20,13 +22,21 @@ import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { GameModePanel } from './GameModePanel'
 
-/** What `project.update` handed the project, call by call: how it merges is its own test's. */
+/**
+ * What `project.update` handed the project, call by call, its game mode laid over the project as
+ * the file takes it, so the panel draws what it wrote: how the rest merges is its own test's.
+ */
 const { handed, cleared } = vi.hoisted(() => ({ handed: new Array<unknown>(), cleared: vi.fn() }))
 
 vi.mock('@/project/projects', async importOriginal => ({
   ...(await importOriginal<typeof import('@/project/projects')>()),
-  updateProject: async (patch: Partial<Project>) => {
+  updateProject: async (patch: { game?: GameModePatch }) => {
     handed.push(patch)
+    const { project } = useProjectStore.getState()
+    if (project && patch.game)
+      useProjectStore.setState({
+        project: { ...project, game: patchedGameMode(project.game, patch.game) },
+      })
     return useProjectStore.getState().project
   },
 }))
@@ -34,6 +44,7 @@ vi.mock('@/project/projects', async importOriginal => ({
 const MAIN = 'Scenes/Main.scene.json'
 const HOUSE = 'Scenes/House.scene.json'
 const HUD = 'GUI/HUD.ui.json'
+const INTRO = 'Sequences/Intro.seq.json'
 
 const settle = () => act(() => new Promise(resolve => setTimeout(resolve, 60)))
 
@@ -91,6 +102,7 @@ async function show(
       [MAIN]: '{}',
       [HOUSE]: '{}',
       [HUD]: '{}',
+      [INTRO]: '{}',
       'Controls/hero.input.json': '{}',
     }),
   })
@@ -171,6 +183,30 @@ describe('the project’s part', () => {
     ])
   })
 
+  it('writes the sequence the game begins with, none at first', async () => {
+    await show(undefined)
+    expect(shownIn('startSequence.sequence')).toBe('Aucune')
+    pick('startSequence.sequence', 'Intro')
+    await settle()
+    expect(handed).toEqual([{ game: { startSequence: { sequence: INTRO } } }])
+  })
+
+  it('shows a start sequence named by its file name, as the game finds it', async () => {
+    const view = await show({ startSequence: { sequence: 'Intro' } })
+    expect(shownIn('startSequence.sequence')).toBe('Intro')
+    view.unmount()
+    await show({ startSequence: { sequence: ` /${INTRO} ` } })
+    expect(shownIn('startSequence.sequence')).toBe('Intro')
+  })
+
+  it('shows the start sequence the project holds, and takes it off with « none »', async () => {
+    await show({ startSequence: { sequence: INTRO, hideHud: true } })
+    expect(shownIn('startSequence.sequence')).toBe('Intro')
+    pick('startSequence.sequence', 'Aucune')
+    await settle()
+    expect(handed).toEqual([{ game: { startSequence: null } }])
+  })
+
   it('puts a value it holds back to the default, and the last scene back as the editor’s', async () => {
     await show({ player: { character: { walkSpeed: 8 } }, gui: [HUD] }, {}, { startLevel: HOUSE })
     fireEvent.click(resetOf('project.character.walkSpeed'))
@@ -219,6 +255,83 @@ describe('the project’s part', () => {
     expect(cleared).not.toHaveBeenCalled()
     await answer(true)
     expect(cleared).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('the start sequence’s settings', () => {
+  /** Drawn, refusing a change: the row's control sits in what wears it. */
+  const greyed = (id: string) => Boolean(field(id)?.closest('[aria-disabled="true"]'))
+  const tipOf = (id: string) => field(id)?.getAttribute('data-tooltip-content') ?? ''
+  const heldStart = () => useProjectStore.getState().project?.game?.startSequence
+  const choose = async (id: string, value: string) => {
+    fireEvent.change(control(id), { target: { value } })
+    await settle()
+  }
+
+  it('wait on a start sequence, saying why, and take no change meanwhile', async () => {
+    await show(undefined)
+    for (const id of ['playback.loop', 'whilePlaying.hideHud', 'skipKey', 'then'])
+      expect(greyed(`startSequence.${id}`)).toBe(true)
+    expect(tipOf('startSequence.playback.loop')).toContain(i18n.t(NEEDS_SEQUENCE))
+    fireEvent.click(field('startSequence.playback.loop') ?? document.body)
+    await settle()
+    expect(handed).toEqual([])
+  })
+
+  it('merge a setting into the start sequence held, its sequence and the others kept', async () => {
+    await show({ startSequence: { sequence: INTRO, hideHud: true } })
+    expect(greyed('startSequence.playback.loop')).toBe(false)
+    fireEvent.click(field('startSequence.playback.loop') ?? document.body)
+    await settle()
+    expect(handed).toEqual([{ game: { startSequence: { loop: true } } }])
+    expect(heldStart()).toEqual({ sequence: INTRO, hideHud: true, loop: true })
+  })
+
+  // A scene's starts are its own: the one chosen in the scene before is not carried over.
+  it('take the player to a scene at its end, a start chosen in another scene let go', async () => {
+    await show({ startSequence: { sequence: INTRO, endScene: { scene: MAIN, start: 'Door' } } })
+    await choose('startSequence.then', 'openScene')
+    pick('startSequence.endScene', 'House')
+    await settle()
+    expect(handed).toEqual([
+      { game: { startSequence: { atEnd: 'openScene' } } },
+      { game: { startSequence: { endScene: { scene: HOUSE, start: null } } } },
+    ])
+    expect(heldStart()).toEqual({
+      sequence: INTRO,
+      atEnd: 'openScene',
+      endScene: { scene: HOUSE },
+    })
+  })
+
+  // A capture writing back the settings as they stood when it was armed would loop again.
+  it('keep a setting changed while the skip key is being captured', async () => {
+    await show({ startSequence: { sequence: INTRO, loop: true } })
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('game.inputMap.capture') }))
+    fireEvent.click(field('startSequence.playback.loop') ?? document.body)
+    await settle()
+    fireEvent.keyDown(window, { code: 'Space' })
+    await settle()
+    expect(heldStart()).toEqual({ sequence: INTRO, loop: false, skipKey: 'Space' })
+  })
+
+  it('take a setting off once it is cleared: the skip key, the scene at its end', async () => {
+    await show({
+      startSequence: {
+        sequence: INTRO,
+        skipKey: 'Space',
+        atEnd: 'openScene',
+        endScene: { scene: HOUSE },
+      },
+    })
+    await choose('startSequence.skipKey', '')
+    pick('startSequence.endScene', i18n.t('details.sequencePlayer.noScene'))
+    await settle()
+    expect(handed).toEqual([
+      { game: { startSequence: { skipKey: null } } },
+      { game: { startSequence: { endScene: null } } },
+    ])
+    expect(heldStart()).toEqual({ sequence: INTRO, atEnd: 'openScene' })
   })
 })
 

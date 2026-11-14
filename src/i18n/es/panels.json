@@ -200,6 +200,10 @@
     },
     "turnSpeed": "Giro del cuerpo (°/s)",
     "turnSpeedHint": "Qué tan rápido gira el cuerpo hacia donde camina, o hacia donde mira el jugador en primera persona, en grados por segundo. 0 mantiene el cuerpo orientado como al empezar.",
+    "startSequence": "Secuencia de inicio",
+    "startSequenceNone": "Ninguna",
+    "startSequenceHint": "La secuencia de nivel que se reproduce una vez al lanzar el juego, sea cual sea la escena en la que empiece, justo después de los reproductores de secuencias que empiezan con esa escena: sus cortes de cámara prevalecen sobre los de ellos. No vuelve a reproducirse en un cambio de escena ni cuando una escena se reinicia. Ninguna: el juego empieza sin ella.",
+    "startSequenceThen": "Lo que ocurre cuando la secuencia de inicio ha terminado o se ha saltado, no cuando un script la detiene: nada, llevar al jugador a otra escena o reproducir otra secuencia. Una secuencia en bucle nunca termina por sí sola: solo su tecla para saltar la termina, y entonces ocurre lo que se elija aquí.",
     "chase": {
       "title": "Cámara de seguimiento",
       "description": "La cámara que sigue al vehículo conducido o al avión pilotado: un brazo suspendido por encima, que se mantiene detrás de su morro.",

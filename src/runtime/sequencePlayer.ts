@@ -89,6 +89,17 @@ export type SequencePlayer = {
    * had finished, a loop too, a paused one as well. Nothing while no play runs.
    */
   finish(): void
+  /**
+   * Plays on from `into` seconds into its range — a play the game carried over a change of scene
+   * —, paused there unless `playing`: a play begun, the events standing exactly there not told
+   * again where the play it carries on had told them (`told`).
+   */
+  resume(into: number, playing: boolean, told: boolean): void
+  /**
+   * Whether the events standing exactly on its head were told: the engine's head swept there,
+   * rather than a seek, a stop or its making left it there unswept.
+   */
+  told(): boolean
   /** Whether a keyed transform track of it moves the actor `id`, a sub-sequence's included. */
   moves(actorId: string): boolean
   /** Hears each play begin and end (`PlayCourse`): a pause neither ends nor begins one. */
@@ -148,6 +159,11 @@ export function createSequencePlayer(
    * and the new one's first sweep would tell them again. Cleared once the head has moved on.
    */
   let silentAt: number | null = null
+  /**
+   * Where the last seek, stop or making left the engine's head, its next sweep telling what stands
+   * there; once the head stands elsewhere, a sweep took it there and told the events up to it.
+   */
+  let placed: number | null = null
   /**
    * What the calls waiting in the queue ask — whether it plays, where its head is — until the
    * engine's sequence has caught up; null when the queue is empty.
@@ -334,7 +350,10 @@ export function createSequencePlayer(
   const run = (call: (sequence: EngineSequence) => void, builds = true, wanted = () => true) =>
     enqueue(async () => {
       if ((!made && !builds) || !wanted()) return
-      made ??= await make()
+      if (!made) {
+        made = await make()
+        if (made) placed = made.time
+      }
       if (made) {
         call(made)
         // It has written the scene: the cut cameras stand where their actors are.
@@ -433,6 +452,7 @@ export function createSequencePlayer(
       enqueue(async () => {
         held = false
         made?.stop()
+        placed = made?.time ?? null
         // What it spawned is gone with the stop, a build that spawned and failed too; the next
         // play builds it again.
         if (composed.spawns.length > 0) teardown()
@@ -444,6 +464,7 @@ export function createSequencePlayer(
       silentAt = null
       run(one => {
         one.seek(usToSeconds(sequence.start) + into)
+        placed = one.time
         held = true
       })
     },
@@ -498,6 +519,22 @@ export function createSequencePlayer(
         // Whether the engine told its end on the way or not, the play has ended.
         ended()
       })
+    },
+    resume(into, playing, told) {
+      handle.seek(into)
+      // After the seek, before the play: its first sweep would tell what stands on that head again.
+      if (told)
+        enqueue(async () => {
+          silentAt = made?.time ?? null
+          placed = null
+        })
+      handle.play()
+      if (!playing) handle.pause()
+    },
+    told() {
+      const asked = pending?.time
+      if (asked !== null && asked !== undefined) return false
+      return made !== null && made.time !== placed
     },
     moves: actorId => composed.movedIds.has(actorId),
     onCourse: listener => course.on(listener),

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { SECOND } from '@shared/domain/time'
 import { patchedActor } from '@/model/edits'
 import { createActor, emptyLevel } from '@/model/factory'
+import type { GameMode } from '@/model/gameMode'
 import type { Actor } from '@/model/level'
 import { mapCheck, playedSequences, stagedSequences } from '@/model/mapCheck'
 import { newInstance, newMaterial } from '@/model/materialAsset'
@@ -125,22 +126,29 @@ describe('what Map Check says the events of the sequences a scene plays do then'
   const playing = (name: string, patch: Record<string, unknown>): Actor =>
     patchedActor(createActor('sequencePlayer', { name }), patch)
 
-  /** The `eventThen` issues of a scene of `actors`, its sequences read off a project of `files`. */
-  async function said(actors: Actor[], files: Record<string, Sequence>) {
+  /**
+   * What a scene of `actors`, in a game mode `game`, says of its events' `then`, its sequences read
+   * off a project of `files`.
+   */
+  async function said(actors: Actor[], files: Record<string, Sequence>, game?: GameMode) {
     const written = Object.entries(files).map(([path, sequence]) => [
       path,
       JSON.stringify(sequence),
     ])
     const fs = memoryFileSystem(Object.fromEntries(written))
     const level = { ...emptyLevel('Main'), actors }
+    const start = game?.startSequence
     const facts = await mapCheckFacts(
       fs,
       [],
       undefined,
-      playedSequences(level),
+      playedSequences(level, start),
       stagedSequences(level),
+      start?.sequence,
     )
-    return mapCheck(level, facts).filter(issue => issue.kind === 'eventThen')
+    return mapCheck(level, facts, game).filter(
+      issue => issue.kind === 'eventThen' || issue.kind === 'startSequenceThen',
+    )
   }
 
   it('says a nested event only within its section, and only as deep as the game nests', async () => {
@@ -219,6 +227,27 @@ describe('what Map Check says the events of the sequences a scene plays do then'
       },
     )
     expect(issues).toEqual([])
+  })
+
+  it('reads the game mode’s start sequence, found among the project’s, and what its end plays', async () => {
+    const OUTRO = 'Sequences/Outro.seq.json'
+    const issues = await said(
+      [],
+      { [INTRO]: holding(leave('leave', 0)), [OUTRO]: holding(leave('lost', 0, 'Lost')) },
+      { startSequence: { sequence: 'Intro', atEnd: 'playSequence', endSequence: 'Outro' } },
+    )
+    expect(issues).toEqual([
+      {
+        severity: 'error',
+        kind: 'startSequenceThen',
+        sequence: INTRO,
+        eventId: 'leave',
+        event: 'Leave',
+        what: 'scene',
+        path: GONE,
+      },
+      expect.objectContaining({ kind: 'startSequenceThen', sequence: OUTRO, eventId: 'lost' }),
+    ])
   })
 
   it('says each event once, by the sequence holding it and its id, however many plays reach it', async () => {

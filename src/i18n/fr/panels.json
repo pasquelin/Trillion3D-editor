@@ -200,6 +200,10 @@
     },
     "turnSpeed": "Rotation du corps (°/s)",
     "turnSpeedHint": "À quelle vitesse le corps se tourne vers où il marche, ou vers où le joueur regarde en première personne, en degrés par seconde. 0 garde le corps tourné comme au départ.",
+    "startSequence": "Séquence de départ",
+    "startSequenceNone": "Aucune",
+    "startSequenceHint": "La séquence de niveau jouée une fois au lancement du jeu, quelle que soit la scène où il commence, juste après les lecteurs de séquence qui démarrent avec cette scène : ses plans de caméra l’emportent sur les leurs. Elle ne rejoue ni à un changement de scène, ni quand une scène recommence. Aucune : le jeu commence sans.",
+    "startSequenceThen": "Ce qui a lieu quand la séquence de départ a fini ou a été passée, pas quand un script l’arrête : rien, emmener le joueur dans une autre scène, ou jouer une autre séquence. Une séquence en boucle ne finit jamais d’elle-même : seule sa touche pour passer la termine, et ce qui est choisi ici a lieu alors.",
     "chase": {
       "title": "Caméra de poursuite",
       "description": "La caméra qui suit le véhicule ou l’avion piloté : un bras accroché au-dessus de lui, qui reste derrière son nez.",

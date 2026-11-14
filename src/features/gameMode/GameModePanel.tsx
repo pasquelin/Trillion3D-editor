@@ -1,6 +1,7 @@
 import { mdiGamepadVariantOutline } from '@mdi/js'
 import type { TFunction } from 'i18next'
-import { SCENES } from '@shared/domain/asset'
+import { useMemo } from 'react'
+import { SCENES, SEQUENCES } from '@shared/domain/asset'
 import { useTranslation } from 'react-i18next'
 import { AssetField } from '@/components/AssetField/AssetField'
 import { Button } from '@/components/Button'
@@ -10,12 +11,19 @@ import { PANEL_SCROLL } from '@/components/panelStyles'
 import { PropertyLine } from '@/components/PropertyLine'
 import { PropertySection } from '@/components/PropertySection'
 import { act, runAction } from '@/core/actions/registry'
+import {
+  NEEDS_SEQUENCE,
+  PlaySettingsSections,
+  type PlaySettingsHost,
+} from '@/features/details/SequencePlayerSection'
 import { useStageInFront } from '@/features/sequencer/workingScene'
 import { askConfirm } from '@/features/shell/dialogStore'
 import { cn } from '@/helpers/cn'
 import { HINT_LEFT } from '@/helpers/tooltip'
+import { useProjectAssets } from '@/hooks/useProjectAssets'
 import { gameModeOf, gameModeReset, holds, NO_CHARACTER, projectGameMode } from '@/model/gameMode'
 import { OnFootMode, PlayerMode, type LevelSettings } from '@/model/level'
+import { projectSequenceFinder } from '@/model/sequencePlayer'
 import { editsModel, useLevelStore } from '@/stores/level'
 import { useOpenGameMode, useProjectStore } from '@/stores/project'
 import { GameModeRows, type GameModeChange, type HintedField } from './GameModeRows'
@@ -127,6 +135,53 @@ function ProjectPart() {
   )
 }
 
+/** The start sequence's settings as `project.update` merges each: null takes one off. */
+const startSequencePatch = (fields: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(fields).map(([name, value]) => [name, value ?? null]))
+
+/**
+ * The game's start sequence (`gameMode.startSequence`): the sequence the game begins with, then a
+ * Sequence Player's settings it plays with, each waiting on a sequence until one is chosen.
+ */
+function StartSequencePart() {
+  const { t } = useTranslation()
+  const opening = useOpenGameMode()?.startSequence
+  // Held as an agent may give it — a file name, a path with spaces —, shown as the game finds it.
+  const sequences = useProjectAssets('levelSequence')
+  const findSequence = useMemo(() => projectSequenceFinder(sequences), [sequences])
+  const settings = opening ?? {}
+  const host: PlaySettingsHost = {
+    scope: 'gameMode.startSequence',
+    thenHint: 'gameMode.startSequenceThen',
+    settings,
+    // The fields changed alone, merged into the file: a skip key armed before another change
+    // cannot write that change back.
+    patch: fields => update({ game: { startSequence: startSequencePatch(fields) } }),
+    // One start sequence: nothing edited with it reads otherwise.
+    differ: () => false,
+    rows: fieldsOf => fieldsOf(settings),
+    blocked: opening ? undefined : NEEDS_SEQUENCE,
+    targets: 'gameMode.startSequence',
+  }
+  return (
+    <PropertySection title={t('gameMode.startSequence')} scId="gameMode.startSequence">
+      <AssetField
+        label={t('details.sequencePlayer.sequence')}
+        value={opening ? (findSequence(opening.sequence) ?? opening.sequence) : null}
+        accepts={SEQUENCES}
+        emptyLabel={t('gameMode.startSequenceNone')}
+        hint={HINT_LEFT(t('gameMode.startSequenceHint'))}
+        scId="gameMode.startSequence.sequence"
+        // Another sequence keeps the settings held: the defaults, or an agent's.
+        onChange={path =>
+          update({ game: { startSequence: path === null ? null : { sequence: path } } })
+        }
+      />
+      <PlaySettingsSections host={host} />
+    </PropertySection>
+  )
+}
+
 /**
  * The open scene's part (`gameMode.scene`): how it plays — each row its own value, else its
  * project's (`gameModeOf`); a change makes it the scene's own, and the reset, live only then, gives
@@ -161,7 +216,8 @@ function ScenePart({ name, settings }: { name: string; settings: LevelSettings }
 }
 
 /**
- * The game mode panel: what the whole project plays, then what the open scene plays over it.
+ * The game mode panel: what the whole project plays, the sequence the game begins with, then what
+ * the open scene plays over it.
  * Every row writes through an action (`project.update`, `level.updateSettings`, `play.clearSave`),
  * as an agent does.
  */
@@ -176,6 +232,7 @@ export function GameModePanel() {
   return (
     <div className={cn(PANEL_SCROLL, 'overflow-x-hidden')}>
       <ProjectPart />
+      <StartSequencePart />
       {settings && name !== undefined && <ScenePart name={name} settings={settings} />}
     </div>
   )

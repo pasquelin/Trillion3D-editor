@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { z } from 'zod'
 import {
   GameMode,
+  GameModePatch,
   gameModeFrom,
   gameModeOf,
   holds,
@@ -119,6 +121,34 @@ describe('patchedGameMode', () => {
     expect(patchedGameMode(undefined, { gui: ['GUI/Menu.ui.json'] })).toEqual({
       gui: ['GUI/Menu.ui.json'],
     })
+  })
+
+  it('needs a sequence for a start sequence: a setting alone has nothing to merge into', () => {
+    expect(() => patchedGameMode(undefined, { startSequence: { hideHud: true } })).toThrow()
+  })
+})
+
+describe('a project’s start sequence', () => {
+  // Written by a later editor, with a setting this one does not know: the project still opens.
+  it('opens with a setting it does not know left out', () => {
+    const read = GameMode.parse({
+      startSequence: { sequence: 'Sequences/Intro.seq.json', hideHud: true, later: 1 },
+    })
+    expect(read).toEqual({ startSequence: { sequence: 'Sequences/Intro.seq.json', hideHud: true } })
+  })
+
+  it('refuses a change naming no sequence, saying what it takes', () => {
+    const blank = GameModePatch.safeParse({ startSequence: { sequence: ' ' } })
+    if (blank.success) throw new Error('a blank sequence was taken')
+    expect(z.prettifyError(blank.error)).toContain('names its sequence')
+    expect(GameModePatch.safeParse({ startSequence: { sequence: 'Intro' } }).success).toBe(true)
+  })
+
+  // Written by hand, or before a blank was refused: the project still opens, and starts on none.
+  it('opens one naming no sequence as none', () => {
+    const read = GameMode.parse({ startSequence: { sequence: '  ', hideHud: true }, controls: 'C' })
+    expect(read).toEqual({ controls: 'C' })
+    expect(read.startSequence).toBeUndefined()
   })
 })
 

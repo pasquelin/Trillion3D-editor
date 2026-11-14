@@ -12,7 +12,7 @@ import { pawnSpawnOf, readPawn, withPawnAt } from '@/model/pawn'
 import { documentStemOf } from '@/model/project'
 import type { GameHandle, GameOptions } from './contract'
 import { createGameData, loadGameData, NO_GAME_DATA } from './gameData'
-import { createGameSave } from './gameSave'
+import { createGameSave, savedSceneOf } from './gameSave'
 import { gameSettings, playedLevel, type PlayedLevel } from './gameSettings'
 import { createHud } from './hud'
 import { createInput } from './input'
@@ -22,7 +22,7 @@ import { orElse } from '@shared/promises'
 import { installGameModule } from './scripting'
 import { isUnder } from './actors'
 import { holdPageAudio } from './audio/pageContext'
-import { loadSequences, type SequenceModule } from './sequences'
+import { loadSequences, type SequenceCarry, type SequenceModule } from './sequences'
 import { startSession, type Session } from './session'
 import { createGuiLayer } from './ui/guiLayer'
 import { keptView } from './worldView'
@@ -134,6 +134,16 @@ export function createGame(options: GameOptions): RunningGame {
   }
   let maps: ControlMaps = { listed: [], maps: [] }
   let sequences: readonly SequenceModule[] = []
+  /** The game mode's start sequence: played as a game begins anew, Play or `game.newGame()`. */
+  const opening = options.project.game?.startSequence ?? null
+  /** A visit of the exported game going on with the game it saved, in the scene it was in. */
+  const continued = Boolean(options.resume && options.save && savedSceneOf(options.save))
+  /**
+   * What the game holds of its sequences across its scenes: its start sequence, played once as it
+   * begins, whichever scene that is — none on a visit going on with its saved game —, then the
+   * plays carrying over each change of scene.
+   */
+  const carry: SequenceCarry = { opening: continued ? null : opening, carried: [] }
   let data: GameData = NO_GAME_DATA
   let paused = false
   /** A `step` of a paused game: the frames left to run, and who waits for them. */
@@ -208,7 +218,8 @@ export function createGame(options: GameOptions): RunningGame {
     return level
   }
 
-  const start = async (given: Level) => {
+  /** Runs `given`, the scene at `path` (`Scene`). */
+  const start = async (given: Level, path: string | null) => {
     viewAsMade()
     const level = await withPawn(playedLevel(options.project, given))
     const { controls, player } = level.settings
@@ -228,6 +239,8 @@ export function createGame(options: GameOptions): RunningGame {
         gui,
         log,
         sequences,
+        carry,
+        scene: path,
         data,
         audio: setup.audio,
         saved: save.data,
@@ -297,7 +310,7 @@ export function createGame(options: GameOptions): RunningGame {
     await settle(next.level)
     // Stopped meanwhile: nothing is saved, nothing is built.
     if (disposed) return
-    await start(enteredAt(next.level, next.start))
+    await start(enteredAt(next.level, next.start), next.path)
     if (disposed) return
     current = next
     if (options.resume && next.path)
@@ -423,8 +436,9 @@ export function createGame(options: GameOptions): RunningGame {
   }
 
   /**
-   * The saved values forgotten as the start scene begins — its scripts find none — and given back
-   * when it cannot be read or cannot start: a new game that fails loses nothing.
+   * The saved values forgotten as the start scene begins — its scripts find none —, nothing played
+   * on into it and its start sequence played, as Play begins a game; all given back when it cannot
+   * be read or cannot start: a new game that fails loses nothing.
    */
   const newGame = () => {
     const path = options.project.startLevel
@@ -432,7 +446,17 @@ export function createGame(options: GameOptions): RunningGame {
       'game.newGame()',
       async () => ({ level: await readScene(path), path }),
       'The game could not start again',
-      save.forget,
+      () => {
+        const giveBack = save.forget()
+        const { opening: held, carried } = carry
+        carry.opening = opening
+        carry.carried = []
+        return () => {
+          giveBack()
+          carry.opening = held
+          carry.carried = carried
+        }
+      },
     )
   }
 

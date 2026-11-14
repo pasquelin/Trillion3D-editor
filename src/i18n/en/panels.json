@@ -200,6 +200,10 @@
     },
     "turnSpeed": "Body turn (°/s)",
     "turnSpeedHint": "How fast the body turns toward where it walks, or toward where the player looks in first person, in degrees per second. 0 keeps the body facing as it started.",
+    "startSequence": "Start sequence",
+    "startSequenceNone": "None",
+    "startSequenceHint": "The Level Sequence played once as the game launches, whichever scene it starts on, right after the Sequence Players that start with that scene: its camera cuts win over theirs. It does not play again on a change of scene, nor when a scene starts over. None: the game starts without one.",
+    "startSequenceThen": "What happens once the start sequence has finished or was skipped, not when a script stops it: nothing, take the player to another scene, or play another sequence. A looping sequence never finishes by itself: only its skip key ends it, and what is chosen here then happens.",
     "chase": {
       "title": "Chase Camera",
       "description": "The camera that follows the driven vehicle or flown aeroplane: an arm hung above it that keeps behind its nose.",

@@ -634,6 +634,7 @@
         "lockControls": "Bloquer les commandes",
         "hidePlayer": "Cacher le pion du joueur",
         "hideHud": "Cacher le HUD",
+        "carryOver": "Continuer pendant un changement de scène",
         "skipKey": "Touche pour passer"
       },
       "fieldHints": {
@@ -643,6 +644,7 @@
         "lockControls": "Tant que la séquence joue, le joueur ne marche, ne saute, ne regarde ni ne pilote plus : il attend où il est. Les scripts lisent toujours le clavier.",
         "hidePlayer": "Tant que la séquence joue, le pion du joueur (son personnage, son véhicule) est caché ; il réapparaît à la fin.",
         "hideHud": "Tant que la séquence joue, les textes du HUD sont cachés. Une interface que le jeu ouvre pendant ce temps (un menu de pause) reste affichée.",
+        "carryOver": "La séquence ne s’arrête pas quand le jeu change de scène : elle reprend où elle en était dès que la scène suivante démarre, et attend pendant son chargement. Ses propres acteurs et ses plans de caméra continuent, la liaison Joueur prend le pion de la nouvelle scène ; ce qu’elle animait de la scène où elle a commencé, et les remplacements de liaisons, n’y jouent plus rien, mais rejouent quand le jeu y revient. Un lecteur de la scène suivante qui lance la même séquence à son démarrage la reprend là où elle en est, sans la doubler. Une nouvelle partie l’arrête. Ce qu’elle bloque ou cache le reste jusqu’à sa fin. Éteint, un changement de scène l’arrête.",
         "skipKey": "La touche qui passe la séquence pendant qu’elle joue : la tête court jusqu’à la fin en disant ses évènements, puis ce qui suit sa fin a lieu. Vide : aucune. Le bouton rond attend la prochaine touche (Échap l’annule). Évitez Échap : dans un navigateur, elle rend d’abord la souris."
       },
       "atEnd": "À la fin",
