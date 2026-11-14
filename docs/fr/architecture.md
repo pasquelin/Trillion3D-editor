@@ -292,9 +292,9 @@ fil ouverte. Fermer la scène ou en ouvrir une autre laisse la séquence où ell
 - **Ce que l'onglet montre.** La scène de travail ouverte : sa vue du monde de cette scène, titrée
   « Intro — Main ». Sinon — aucune scène, ou une scène fermée — une scène vide à elle
   (`useStageViewport`), titrée du seul nom de la séquence : un monde à part (`createViewport` en
-  `stage`, dont l'œil montre les doublures, et qui ne prend pas l'isolation de la scène, qui y
-  éteindrait ses lumières), dessinant la scène d'un nouveau modèle vide (ciel, lumières,
-  `stageLevel`) et la grille, où ne se tient que ce que la séquence apporte. Ce qui s'y dépose et
+  `stage`, dont l'œil montre les doublures, et qui ne prend pas l'isolation de la scène, dont les
+  acteurs n'y sont pas), dessinant une nouvelle scène vide (`stageLevel` : le ciel du moteur et son
+  soleil) et la grille, où ne se tient que ce que la séquence apporte. Ce qui s'y dépose et
   fait un acteur sur la vue de la scène (un acteur de Placer des acteurs, un son, un système de
   particules, un modèle, compilé d'abord s'il le faut, une tuile de la Bibliothèque qui en fait un)
   devient un acteur de la séquence, là où il tombe (`stageDrops`, `levelSequence.spawn`) ; une
@@ -1773,6 +1773,13 @@ Un bouton fait aussi, sans script, ce que dit son `onClick` (Détails › Intera
 d'un déclencheur, ou lancer une séquence avec les réglages d'un Lecteur de séquence, comme
 `game.playSequence` ; rien une fois la partie finie. L'export ajoute `game/gui.json` (la liste des
 interfaces) et `fonts/` (les polices embarquées).
+
+Map Check (`level.check`, Problèmes) lit ces clics dans les interfaces que la scène montre
+(`gameModeOf(…).gui`, relues quand leur fichier change) : un clic, ou la fin de la séquence qu'il
+lance, qui ne nomme rien est un avertissement, une scène ou une séquence que le jeu ne trouve pas
+une erreur, comme la fin d'un lecteur ; les évènements de cette séquence sont suivis, et la ligne
+ouvre l'interface, le bouton sélectionné. Une interface que seul un script ouvre (`game.ui.open`)
+n'est montrée par aucune scène : ses boutons ne sont pas vérifiés.
 
 ## Les matières
 

@@ -1361,7 +1361,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.moveKeys',
     title: 'actions.levelSequence.moveKeys',
     description:
-      "Moves keys by a number of seconds (negative earlier, never before 0); a key landing on another replaces it. A key given a channel moves alone, as the Curve Editor moves one curve's key; without one, every channel's key of the track at that time moves, as a diamond of the Sequencer's band. One undoable step; the moved keys stay picked.",
+      "Moves keys by a number of seconds (negative earlier, never before 0); a key landing on another replaces it. A key given a channel moves alone, as the Curve Editor moves one curve's key; without one, every channel's key of the track at that time moves, as a diamond of the Sequencer's band. One undoable step; the moved keys stay picked. A move that leaves every key where it stands — by 0, by less than half a frame for keys on the frames, earlier than 0 s for keys at 0 — is refused, saying so: nothing changes, no step is made.",
     input: z.object({
       path: PATH,
       keys: CHANNEL_KEY_REFS,
@@ -1382,6 +1382,11 @@ const EDIT_ACTIONS: ActionDef[] = [
         const refs = keysOf(at, sequence, keys)
         const step = moveStep(refs, delta, sequence.fps)
         moved = refs.map(ref => ({ ...ref, time: Math.max(0, ref.time + step) }))
+        // Refused as a call naming no key is: an answer that moved nothing reads as a move.
+        if (moved.every((ref, index) => ref.time === refs[index]?.time))
+          throw new Error(
+            `Moving these keys by ${by} s leaves them where they are: keys all on the frames move by whole frames (${usToSeconds(frameDuration(sequence.fps))} s each), and none goes before 0 s. Nothing moved`,
+          )
         return moveKeys(sequence, refs, delta)
       }
       await within(() => edit(at, move))

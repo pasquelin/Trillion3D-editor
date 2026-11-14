@@ -443,8 +443,8 @@ export function useViewport(
  * What a view takes of the editor's tools and looks — the handles' mode and snaps, the grid, the
  * display and debug views, isolation, show flags — and the quad layout and what each of its views
  * shows. A game is played in one view. A sequence's `stage` takes neither the layout, drawing one
- * view, nor the isolation, the scene's way of looking at its own actors: on the stage's own, it
- * would put its sky's lights out.
+ * view, nor the isolation, the scene's way of looking at its own actors, none of which stands on a
+ * stage.
  */
 function followEditorView(viewport: SceneViewport, { stage }: { stage: boolean }): () => void {
   let shown: unknown[] | null = null
@@ -618,7 +618,7 @@ const NOTHING_PICKED: readonly string[] = []
 
 /**
  * A sequence's own stage, for the tab `tab`: a world of its own in `canvas` (`createViewport`, as
- * a stage), drawing `level` — the sky, lights and grid a new empty scene opens on — and the
+ * a stage), drawing `level` — a new scene's: the engine's own sky, its sun lighting it — and the
  * sequence's stand-ins its preview builds, none of a scene's actors: what a sequence's tab shows
  * when it works with no scene, or with one that is not open. Its eye, navigation and lens as any
  * view's; the view the actions reach while its tab is the edited one; drawn only while `seen`.
