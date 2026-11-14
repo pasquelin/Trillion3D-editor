@@ -1,6 +1,6 @@
 import type { Mesh, Object3D } from 'trillion3d'
 import { describe, expect, it, vi } from 'vitest'
-import { isMesh } from '@/runtime/actors'
+import { isMesh } from '@/runtime/meshes'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { testEngine as engine } from '@/testing/engine-fixtures'
 import { NO_WORLD } from '@/testing/world-fixtures'

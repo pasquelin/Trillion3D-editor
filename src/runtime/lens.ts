@@ -1,7 +1,9 @@
 import type { Camera, CameraPostProcessSettings, CineCamera } from 'trillion3d'
 import { cineCamera, engineLoaded } from '@/engine/loadEngine'
-import type { ActorOf, JsonValue } from '@/model/level'
+import { cachedOn } from '@/engines/core/cachedOn'
+import { TRACKING, type ActorOf, type JsonValue } from '@/model/level'
 import { writeOrNote } from '@shared/guards'
+import { warnRefused } from './objectFields'
 
 /**
  * A camera actor's optics — its projection, field of view or orthographic height, near and far
@@ -48,9 +50,6 @@ export const presetOf = (sensor: Sensor): SensorPreset | null =>
     name => SENSORS[name].width === sensor.width && SENSORS[name].height === sensor.height,
   ) ?? null
 
-/** The focus method the editor adds to the engine's (`FOCUS_METHODS`): a distance it measures to
- *  an actor at every frame and writes as the cine camera's manual focus (`cameraFocus.ts`). */
-export const TRACKING = 'tracking'
 /** What a camera hands the world's depth of field where its lens names no method: nothing, the
  *  level's kept — the engine's cine camera focuses manually by default, an actor not. */
 export const NO_FOCUS = 'doNotOverride'
@@ -76,10 +75,19 @@ export function focusDistanceSkipped(actor: ActorOf<'camera'>, focusing: boolean
   return `the camera hands the depth of field no manual focus (cine.focusMethod ${method}): its focusDistance shows once its focusMethod is manual (level.updateActor)`
 }
 
-/** Whether `actor` is drawn through the engine's cine camera: a perspective one naming a lens. */
-export const isCine = (actor: ActorOf<'camera'>): boolean =>
-  actor.projection !== 'orthographic' &&
-  Object.values(actor.cine ?? {}).some(value => value !== null)
+/** Whether `actor`'s lens names its focal length, which then rules its field and its shape on the
+ *  engine's cine camera (`dressCine`) — a flat camera has no lens. */
+export const byFocalLength = (actor: ActorOf<'camera'>): boolean =>
+  actor.projection !== 'orthographic' && typeof actor.cine?.focalLength === 'number'
+
+/** Whether `actor` is drawn through the engine's cine camera: a perspective one naming a lens.
+ *  Asked at each frame of a view through a camera (`followCameras`): nothing made per ask. */
+export function isCine(actor: ActorOf<'camera'>): boolean {
+  const { cine } = actor
+  if (actor.projection === 'orthographic' || !cine) return false
+  for (const field in cine) if (cine[field] !== null) return true
+  return false
+}
 
 /** A cine camera's lens at the engine's defaults, read for its fields' names: made at the first
  *  ask, the engine loaded. */
@@ -125,6 +133,14 @@ export function dressCine(camera: CineCamera, actor: ActorOf<'camera'>): string[
   return refused
 }
 
+/** A cine camera of its own wearing `actor`'s lens (`dressCine`), for a view to draw through: what
+ *  the engine refused of the lens said in the log. */
+export function cineFor(actor: ActorOf<'camera'>): CineCamera {
+  const camera = cineCamera()
+  warnRefused(camera, actor.name, dressCine(camera, actor))
+  return camera
+}
+
 /** What the engine's cine camera made for a camera actor holds: its field, its shape, its lens. */
 type Reading = { fov: number; aspect: number; values: Readonly<Record<string, unknown>> }
 
@@ -140,15 +156,12 @@ const readings = new WeakMap<ActorOf<'camera'>, Reading>()
  */
 function readingOf(actor: ActorOf<'camera'>): Reading | null {
   if (actor.projection === 'orthographic' || !engineLoaded()) return null
-  let read = readings.get(actor)
-  if (!read) {
+  return cachedOn(readings, actor, () => {
     const camera = cineCamera()
     dressCine(camera, actor)
     const values = { ...camera.lens, focusMethod: camera.focusMethod }
-    read = { fov: camera.fov, aspect: camera.aspect, values }
-    readings.set(actor, read)
-  }
-  return read
+    return { fov: camera.fov, aspect: camera.aspect, values }
+  })
 }
 
 /** The field and the shape `actor`'s lens gives (`readingOf`); null for a camera without one. */

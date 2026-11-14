@@ -140,11 +140,11 @@ export async function settleLeaving(
 
 /**
  * `settleLeaving` for the documents `only` keeps, before a view of theirs goes — the sequence the
- * Sequencer stops showing (`sequencerTrail.ts`). Those said Don't save
- * are dropped in turn, as any settling drops them, but for those a view still open shows
- * (`viewed`): answered, for the caller to drop (`dropDocuments`) in the tick that view goes —
- * dropped before, the view would read one back from its file, and hold it for good —, and unsaved
- * no more to any other settling meanwhile. Null on a Cancel.
+ * Sequencer stops showing (`sequencerTrail.ts`). Those said Don't save are dropped in turn, as any
+ * settling drops them, but for those a view still open shows (`viewed`): answered, for the caller
+ * to drop (`dropDocuments`) in the tick that view goes — dropped before, the view would read one
+ * back from its file, and hold it for good —, and unsaved no more to any other settling meanwhile.
+ * Null on a Cancel.
  */
 export const settleBeforeClosing = (
   source: ActionSource,

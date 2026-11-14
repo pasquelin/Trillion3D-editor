@@ -10,6 +10,7 @@ import { emptyLevel } from '@/model/factory'
 import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { render, screen } from '@/testing/library-fixtures'
+import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { ContentMenuRows, creationRows } from './ContentMenuRows'
 
 /**
@@ -177,16 +178,21 @@ describe('what a greyed row of the Content Browser says', () => {
     expect(tipOf('Renommer en masse')).toBe('Sélectionnez au moins deux fichiers.')
   })
 
+  // The Content Browser stands in an open project: the scene is what may be missing.
   it('says to open a scene, then that no actor uses it', () => {
+    useProjectStore.setState({ fs: memoryFileSystem() })
     useLevelStore.setState({ level: null })
     groups([{ path: 'a.png', kind: 'file', asset: 'texture', name: 'a.png' }])
     expect(tipOf('Sélectionner les acteurs')).toBe('Ouvrez d’abord une scène.')
+    useProjectStore.setState({ fs: null })
   })
 
   it('says no actor of the open scene uses it', () => {
+    useProjectStore.setState({ fs: memoryFileSystem() })
     useLevelStore.setState({ level: emptyLevel('Scène') })
     groups([{ path: 'a.png', kind: 'file', asset: 'texture', name: 'a.png' }])
     expect(tipOf('Sélectionner les acteurs')).toBe('Aucun acteur de la scène ne l’utilise.')
     useLevelStore.setState({ level: null })
+    useProjectStore.setState({ fs: null })
   })
 })

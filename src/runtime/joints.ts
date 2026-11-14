@@ -2,7 +2,7 @@ import type { Joint, JointLimits, JointOptions, Object3D, SixDofAxis, World } fr
 import type { Engine } from '@/engine/loadEngine'
 import { SIX_DOF_AXES, type ActorOf, type Vec3 } from '@/model/level'
 import { DEG } from '@shared/vec3'
-import { isMesh } from './actors'
+import { isMesh } from './meshes'
 
 /**
  * The Physics constraint actors as the engine's joints (`joint.*`), made when the game starts,

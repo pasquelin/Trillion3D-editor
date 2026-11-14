@@ -3,9 +3,9 @@ import { SECOND } from '@shared/domain/time'
 import { loadEngineSchema } from '@/engine/engineSchema'
 import { i18n } from '@/i18n/i18n'
 import { addActors, replaceActor, setTransforms } from '@/model/edits'
-import { at, createActor, emptyLevel } from '@/model/factory'
+import { at, createActor, emptyLevel, rigCamera } from '@/model/factory'
 import type { ActorOf, Vec3 } from '@/model/level'
-import { emptySequence, trackKey, type SequenceTrack } from '@/model/sequence'
+import { emptySequence, trackKey, type SequenceBinding, type SequenceTrack } from '@/model/sequence'
 import { keyRef } from '@/engines/timeline/sequenceBandRows'
 import { addCut, bindActors } from '@/model/sequenceEdits'
 import {
@@ -21,6 +21,7 @@ import {
 import { clearLog, useLogStore } from '@/stores/editor'
 import { patchSequencerView, sequencerViewOf, useSequencer } from '@/stores/sequencer'
 import { holdAutoKey, moveSpawn } from './autoKey'
+import { pointInParent } from './sequenceLibrary/pose'
 import { sequenceDocuments } from './sequenceDocuments'
 import schemaText from '../../../public/engine/schema.json?raw'
 
@@ -343,6 +344,69 @@ describe('Auto Key on a camera that follows another binding', () => {
   })
 })
 
+// A camera on a turned rail hangs in the rail's frame: its transform track keys that frame, its
+// follow the world's axes from where it follows.
+describe('Auto Key on a camera that aims, hung on a turned rail', () => {
+  // `as`: `createActor` answers the union; this one is asked for a rail.
+  const made = createActor('cameraRail', { name: 'Rail' }) as ActorOf<'cameraRail'>
+  const rail: ActorOf<'cameraRail'> = {
+    ...made,
+    id: 'rail',
+    transform: { ...made.transform, rotation: [0, 45, 0] },
+  }
+  const cam = { ...rigCamera(rail), id: 'cam' }
+  const hero = { ...createActor('mesh', { name: 'Hero' }), id: 'hero' }
+
+  /** The camera on the rail aiming at the hero as `aim` says, previewed at 1 s with Auto Key on. */
+  function aiming(aim: Pick<SequenceBinding, 'lookAt' | 'follow'>, standing: Vec3) {
+    const placed = { ...hero, transform: at(standing) }
+    const level = addActors(emptyLevel('Main'), [rail, cam, placed])
+    openLevel('Scenes/Main.scene.json', level)
+    const bound = bindActors(emptySequence('cinematic', level.id), [cam, placed], () => 'b')
+    const bindings = bound.bindings.map((binding, at) =>
+      at === 0 ? { ...binding, id: 'camera', ...aim } : { ...binding, id: 'hero' },
+    )
+    sequenceDocuments.hold(PATH, { ...bound, bindings })
+    useSequencer.setState({ previewing: PATH })
+    patchSequencerView(PATH, { autoKey: true, playhead: SECOND })
+    return holdAutoKey()
+  }
+
+  /** The camera's transform keys, channel by channel. */
+  const camKeys = () =>
+    sequenceDocuments
+      .held(PATH)
+      .value.bindings.find(one => one.id === 'camera')
+      ?.tracks.find(track => track.property === 'transform')
+      ?.channels.map(channel => channel.keys.map(key => key.value))
+
+  // Seen in a review: each gizmo step keyed the turn it was left at, the aimed one, in the rail's frame.
+  it('keys the place it was dragged to, not the turn its look at gives it', () => {
+    // Straight ahead in the world: it looks along −Z, turned back 45° in the rail's frame.
+    release = aiming({ lookAt: { bindingId: 'hero', offset: [0, 0, 0] } }, [0, 1.6, -10])
+    editLevel('move:cam:rail', level =>
+      setTransforms(
+        level,
+        new Map([[cam.id, { ...cam.transform, position: [2, 1.6, 0], rotation: [0, -45, 0] }]]),
+      ),
+    )
+
+    expect(camKeys()?.slice(0, 6)).toEqual([[2], [], [], [], [], []])
+  })
+
+  // Seen in a review: the place keyed played back elsewhere than where it was dropped.
+  it('keys a following camera from where it follows, on the world’s axes', () => {
+    release = aiming({ follow: { bindingId: 'hero', offset: [4, 1, 4] } }, [0, 0, -4])
+    // Seen at [4, 1, 0] in the world, it is moved 2 m along the world's x.
+    const dropped = pointInParent(rail.transform, [6, 1, 0])
+    editLevel('move:cam:rail', level =>
+      setTransforms(level, new Map([[cam.id, { ...cam.transform, position: dropped }]])),
+    )
+
+    expect(camKeys()?.slice(0, 3)).toEqual([[2], [], []])
+  })
+})
+
 describe('a drag of the handles on an actor of the sequence’s own', () => {
   const ghost = { ...createActor('camera', { name: 'Ghost' }), id: 'ghost' }
 
@@ -411,6 +475,47 @@ describe('a drag of the handles on an actor of the sequence’s own', () => {
     const seen = at([4, 1, 0])
 
     moveSpawn('ghost', seen, { ...seen, position: [6, 1, 0] })
+
+    expect(acted).toHaveBeenCalledWith(
+      'levelSequence.addKey',
+      expect.objectContaining({ values: [2, null, null, null, null, null, null, null, null] }),
+      'ui',
+    )
+  })
+
+  // Seen in a review: under a turned rail of its own, the place keyed played back elsewhere.
+  it('keys a following one hung on a turned rail from where its target stands, on the world’s axes', () => {
+    // `as`: `createActor` answers the union; this one is asked for a rail.
+    const made = createActor('cameraRail', { name: 'Rail' }) as ActorOf<'cameraRail'>
+    const rail: ActorOf<'cameraRail'> = {
+      ...made,
+      id: 'rail',
+      transform: { ...made.transform, rotation: [0, 45, 0] },
+    }
+    const mark = { ...createActor('mesh', { name: 'Mark' }), id: 'mark', transform: at([0, 0, -4]) }
+    const hung = { ...ghost, parentId: rail.id }
+    sequenceDocuments.hold(PATH, {
+      ...emptySequence('cinematic', null),
+      bindings: [
+        { id: 'r', actorId: rail.id, name: rail.name, tracks: [], spawn: rail },
+        {
+          id: 'b',
+          actorId: ghost.id,
+          name: ghost.name,
+          tracks: [],
+          spawn: hung,
+          follow: { bindingId: 'm', offset: [4, 1, 4] },
+        },
+        { id: 'm', actorId: mark.id, name: mark.name, tracks: [], spawn: mark },
+      ],
+    })
+    useSequencer.setState({ previewing: PATH })
+    patchSequencerView(PATH, { autoKey: true, playhead: SECOND })
+    // Seen at [4, 1, 0] in the world, it is moved 2 m along the world's x.
+    const seen = { ...ghost.transform, position: pointInParent(rail.transform, [4, 1, 0]) }
+    const moved = { ...seen, position: pointInParent(rail.transform, [6, 1, 0]) }
+
+    moveSpawn('ghost', seen, moved)
 
     expect(acted).toHaveBeenCalledWith(
       'levelSequence.addKey',

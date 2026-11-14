@@ -11,12 +11,8 @@ import { PANEL_SCROLL } from '@/components/panelStyles'
 import { PropertyLine } from '@/components/PropertyLine'
 import { PropertySection } from '@/components/PropertySection'
 import { act, runAction } from '@/core/actions/registry'
-import {
-  NEEDS_SEQUENCE,
-  PlaySettingsSections,
-  type PlaySettingsHost,
-} from '@/features/details/SequencePlayerSection'
-import { useStageInFront } from '@/features/sequencer/workingScene'
+import { PlaySettingsSections, singlePlayHost } from '@/features/details/SequencePlayerSection'
+import { useSceneRefusal } from '@/features/sequencer/workingScene'
 import { askConfirm } from '@/features/shell/dialogStore'
 import { cn } from '@/helpers/cn'
 import { HINT_LEFT } from '@/helpers/tooltip'
@@ -149,20 +145,18 @@ function StartSequencePart() {
   // Held as an agent may give it — a file name, a path with spaces —, shown as the game finds it.
   const sequences = useProjectAssets('levelSequence')
   const findSequence = useMemo(() => projectSequenceFinder(sequences), [sequences])
-  const settings = opening ?? {}
-  const host: PlaySettingsHost = {
-    scope: 'gameMode.startSequence',
-    thenHint: 'gameMode.startSequenceThen',
-    settings,
-    // The fields changed alone, merged into the file: a skip key armed before another change
-    // cannot write that change back.
-    patch: fields => update({ game: { startSequence: startSequencePatch(fields) } }),
-    // One start sequence: nothing edited with it reads otherwise.
-    differ: () => false,
-    rows: fieldsOf => fieldsOf(settings),
-    blocked: opening ? undefined : NEEDS_SEQUENCE,
-    targets: 'gameMode.startSequence',
-  }
+  const host = singlePlayHost(
+    {
+      scope: 'gameMode.startSequence',
+      thenHint: 'gameMode.startSequenceThen',
+      settings: opening ?? {},
+      // The fields changed alone, merged into the file: a skip key armed before another change
+      // cannot write that change back.
+      patch: fields => update({ game: { startSequence: startSequencePatch(fields) } }),
+      targets: 'gameMode.startSequence',
+    },
+    Boolean(opening),
+  )
   return (
     <PropertySection title={t('gameMode.startSequence')} scId="gameMode.startSequence">
       <AssetField
@@ -185,17 +179,18 @@ function StartSequencePart() {
 /**
  * The open scene's part (`gameMode.scene`): how it plays — each row its own value, else its
  * project's (`gameModeOf`); a change makes it the scene's own, and the reset, live only then, gives
- * it back. Greyed, saying why, while a Level Sequence's tab in front shows a stage of its own: the
- * scene's writes do not reach a scene it does not show (`noLevel`).
+ * it back. Greyed, saying why, while the view the scene's writes reach is a Level Sequence's stage
+ * of its own: they do not reach a scene it does not show (`noLevel`).
  */
 function ScenePart({ name, settings }: { name: string; settings: LevelSettings }) {
   const { t } = useTranslation()
   const game = useOpenGameMode()
-  const stage = useStageInFront()
+  // Drawn only while a scene is open: the no-scene words never show.
+  const refused = useSceneRefusal(t('common.needs.openScene'))
   const inherited = t('details.settings.inheritHint')
   return (
     <PropertySection title={t('gameMode.scene', { name })} scId="gameMode.scene">
-      <GreyedGroup reason={stage ? t('sequencer.needs.sceneTab') : null} className="flex flex-col">
+      <GreyedGroup reason={refused} className="flex flex-col">
         <GameModeRows
           part="scene"
           modes={PlayerMode.options}

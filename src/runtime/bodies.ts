@@ -1,6 +1,6 @@
 import type { Object3D, PhysicsBodyOptions } from 'trillion3d'
 import type { Actor, ActorOf } from '@/model/level'
-import { isMesh } from './actors'
+import { isMesh } from './meshes'
 
 /**
  * A mesh actor as a body of the world's physics: its Physics and Mass from the Details panel,

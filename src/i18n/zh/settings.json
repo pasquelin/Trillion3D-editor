@@ -194,6 +194,7 @@
       "min": "至少为 {{bound}}",
       "above": "必须大于 {{bound}}",
       "max": "至多为 {{bound}}",
+      "below": "必须小于 {{bound}}",
       "text": "必须为文本"
     },
     "valueRefused": "“{{name}}”未应用：{{reason}}",

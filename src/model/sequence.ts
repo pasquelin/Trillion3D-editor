@@ -120,14 +120,16 @@ export const OWN_PROPERTIES = OwnProperty.options
  * object's (`rigSettingOf`): a rail's mount position, a crane's arm.
  */
 export type RigSetting = Extract<OwnProperty, 'mountPosition' | 'armLength' | 'armPitch' | 'armYaw'>
-const RIG_SETTINGS: ReadonlySet<OwnProperty> = new Set<RigSetting>([
+/** Every rig setting, in the own tracks' order. */
+export const RIG_SETTINGS: readonly RigSetting[] = [
   'mountPosition',
   'armLength',
   'armPitch',
   'armYaw',
-])
+]
+const rigSettings: ReadonlySet<OwnProperty> = new Set(RIG_SETTINGS)
 export const isRigSetting = (property: OwnProperty): property is RigSetting =>
-  RIG_SETTINGS.has(property)
+  rigSettings.has(property)
 
 /**
  * The engine object a field track keys on its actor: a mesh's node (`object`) or its material, a
@@ -546,6 +548,25 @@ export function playerRefusal(
   if (!spawn) return null
   if (spawn.parentId) return 'hangs'
   return sequence.bindings.some(binding => binding.spawn?.parentId === spawn.id) ? 'holds' : null
+}
+
+/**
+ * Why `family` — the actors asked, each with every actor hung below it — cannot go into the
+ * sequence (`spawn`, Convert to Spawnable) or back into its scene: the first of them hung under an
+ * actor that stays behind (`hangs`, under `parentId`), or, going in, the first that is a scene's
+ * own (`sceneOnly`, `isSceneOnly`); null where it can.
+ */
+export function spawnableRefusal(
+  family: readonly Actor[],
+  spawn: boolean,
+): { why: 'hangs'; actor: Actor; parentId: string } | { why: 'sceneOnly'; actor: Actor } | null {
+  const ids = new Set(family.map(actor => actor.id))
+  for (const actor of family) {
+    const { parentId } = actor
+    if (parentId && !ids.has(parentId)) return { why: 'hangs', actor, parentId }
+    if (spawn && isSceneOnly(actor.kind)) return { why: 'sceneOnly', actor }
+  }
+  return null
 }
 
 /** `ids` and every actor the sequence carries hung below them, at any depth: a carried family. */

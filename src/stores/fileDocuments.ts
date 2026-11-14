@@ -126,8 +126,8 @@ export function createFileDocuments<T>({
     unreadable: Readonly<Record<string, true>>
   }>(() => ({ entries: {}, unreadable: {} }))
   const reading = new Map<string, Promise<FileDocumentEntry<T>>>()
-  /** How many readers show each file (`shown`). */
-  const readers = new Map<string, number>()
+  /** The files a reader shows (`shown`), counted. */
+  const readers = keyedRuns()
   // Another project open, or none: the reads under way are that project's, refused as they end
   // (`readHeld`); the next ask reads the open project's file. What is held is let go of by the
   // documents' own pass (`startDocumentKinds`), whose `held` names every entry.
@@ -401,11 +401,10 @@ export function createFileDocuments<T>({
      */
     shown(path: string): () => void {
       const clean = normalizePath(path)
-      readers.set(clean, (readers.get(clean) ?? 0) + 1)
+      const release = readers.hold(clean)
       return () => {
-        const left = (readers.get(clean) ?? 1) - 1
-        if (left > 0) return void readers.set(clean, left)
-        readers.delete(clean)
+        release()
+        if (readers.has(clean)) return
         if (useEntries.getState().unreadable[clean])
           useEntries.setState(state => ({ unreadable: withoutKey(state.unreadable, clean) }))
       }

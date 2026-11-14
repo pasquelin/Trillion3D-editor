@@ -6,11 +6,11 @@ import { newMaterial } from '@/model/materialAsset'
 import type { Actor, ActorOf, Level } from '@/model/level'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { compiledModel, isTrial, testEngine as engine } from '@/testing/engine-fixtures'
-import { isMesh } from './actors'
+import { isMesh } from './meshes'
 import { framedWorld, NO_WORLD } from '@/testing/world-fixtures'
 import type { SyncOptions } from './levelSync'
 import { createLevelSync } from './levelSync'
-import { holderOf } from './mounts'
+import { holderOf, rigTarget, rigValueOf } from './mounts'
 import { materialChanged, wornMaterial } from './materialFiles'
 
 const NO_MODELS = { load: () => Promise.reject(new Error('no model in these tests')) }
@@ -866,6 +866,40 @@ describe('what hangs on a rig', () => {
     await sync.idle()
     expect(sync.objectOf(camera.id)).toBe(lens)
     near(worldOf(lens), [10, 1.6, -4])
+  })
+
+  // Seen in review: bending a rail while a sequence's preview moved its mount put the camera back
+  // at the document's mount position until the preview's next write.
+  it('keeps the mount position a sequence wrote on a rail built again, the document unmoved', async () => {
+    const { sync } = view({ editor: true, world: NO_WORLD })
+    // `as`: the factory's rail.
+    let rail = createActor('cameraRail') as ActorOf<'cameraRail'>
+    const camera = rigCamera(rail)
+    sync.sync(levelOf(rail, camera))
+    const drawn = sync.objectOf(rail.id)
+    const target = drawn && rigTarget(drawn, 'mountPosition')
+    if (!target) throw new Error('no rail drawn')
+    target.value = 0.5
+    const lens = sync.objectOf(camera.id)
+    near(worldOf(lens), [0, 1.6, -2])
+    // `as`: the same rail, bent: its drawing built again.
+    rail = patchedActor(rail, {
+      points: [
+        [0, 0, 0],
+        [0, 0, -2],
+        [0, 0, -8],
+      ],
+    }) as ActorOf<'cameraRail'>
+    sync.sync(levelOf(rail, camera))
+    await sync.idle()
+    const built = sync.objectOf(rail.id)
+    expect(built).not.toBe(drawn)
+    expect(built && rigValueOf(built, 'mountPosition')).toBe(0.5)
+    near(worldOf(lens), [0, 1.6, -4])
+    // Moved by the document, it goes where the document says. `as`: the same rail, moved.
+    rail = patchedActor(rail, { mountPosition: 0.25 }) as ActorOf<'cameraRail'>
+    sync.sync(levelOf(rail, camera))
+    near(worldOf(lens), [0, 1.6, -2])
   })
 
   it('swings a crane’s drawn arm and the camera on its mount as the arm moves, nothing rebuilt', () => {

@@ -194,6 +194,7 @@
       "min": "{{bound}} 이상이어야 합니다",
       "above": "{{bound}}보다 커야 합니다",
       "max": "{{bound}} 이하여야 합니다",
+      "below": "{{bound}}보다 작아야 합니다",
       "text": "텍스트여야 합니다"
     },
     "valueRefused": "“{{name}}” 값은 적용되지 않았습니다: {{reason}}",

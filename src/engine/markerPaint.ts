@@ -1,6 +1,7 @@
 import type { Color, Geometry, Mesh, Object3D } from 'trillion3d'
 import { rootColour } from '@/engines/core/palette'
-import { isMesh, isUnder } from '@/runtime/actors'
+import { isUnder } from '@/runtime/actors'
+import { isMesh } from '@/runtime/meshes'
 import type { Engine } from './loadEngine'
 
 // AI Desktop Studio's `engines/scene/markerPaint.ts`, on the engine's meshes rather than three's.
@@ -175,12 +176,14 @@ export function markersIn(root: Object3D): Object3D[] {
 export function markerOutlines(root: Object3D): Object3D[] {
   const lines: Object3D[] = []
   for (const marker of markersIn(root)) {
-    if (isSeeThrough(marker)) lines.push(marker)
+    if (isSeeThrough(marker)) {
+      lines.push(marker)
+      continue
+    }
     // Below the marker only: a trigger's box IS its marker, and its lines are all it is picked by.
-    else
-      marker.traverse(part => {
-        if (part !== marker && isMesh(part) && part.primitive !== 'triangles') lines.push(part)
-      })
+    marker.traverse(part => {
+      if (part !== marker && isMesh(part) && part.primitive !== 'triangles') lines.push(part)
+    })
   }
   return lines
 }

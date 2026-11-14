@@ -1,7 +1,7 @@
 import { fieldsWhere, withoutKey } from '@shared/collections'
 import { isPlainRecord } from '@shared/guards'
 import { DEG } from '@shared/vec3'
-import { DEFAULT_PLAYER_MODE, type CharacterFields, type Vec3 } from './level'
+import { DEFAULT_PLAYER_MODE, focusesAtDistance, type CharacterFields, type Vec3 } from './level'
 import { isPartField, PART_TAKES, partTakes, withoutParts } from './pawnParts'
 import { quatOf, rotated } from './transforms'
 
@@ -360,19 +360,22 @@ const LOOSE_FOCUS_DISTANCE = 10
  * A camera that held its lens and focus fields of its own — a scene, a sequence's spawnable or a
  * patch written before they were the engine's cine camera's —, with them in its `cine`, by the
  * same names: a field given null taken off there, the method `none` the default it was
- * (`doNotOverride`), a focus with no distance at the one it had. Any other actor as it is.
+ * (`doNotOverride`), a focus those fields gave with no distance at the one it had. A focus its
+ * `cine` already had keeps the engine's distance. Any other actor as it is.
  */
 export function upgradedCamera(actor: unknown): unknown {
   if (!isPlainRecord(actor) || actor.kind !== 'camera') return actor
   if (!LOOSE_LENS.some(field => Object.hasOwn(actor, field))) return actor
-  const cine: Raw = { ...recordAt(actor, 'cine') }
+  const held = recordAt(actor, 'cine')
+  const cine: Raw = { ...held }
   const rest: Raw = {}
   for (const [field, value] of Object.entries(actor))
     if (!LOOSE_LENS.includes(field)) rest[field] = value
     else if (value === null || value === 'none') delete cine[field]
     else cine[field] = value
-  const focuses = cine.focusMethod === 'manual' || cine.focusMethod === 'tracking'
-  if (focuses && cine.focusDistance === undefined) cine.focusDistance = LOOSE_FOCUS_DISTANCE
+  const looseFocus = Object.hasOwn(actor, 'focusMethod') && !Object.hasOwn(held, 'focusMethod')
+  if (looseFocus && focusesAtDistance(cine.focusMethod) && cine.focusDistance === undefined)
+    cine.focusDistance = LOOSE_FOCUS_DISTANCE
   return { ...rest, cine }
 }
 

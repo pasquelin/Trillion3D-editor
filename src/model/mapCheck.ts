@@ -406,19 +406,24 @@ function sequencePlayerIssues(
 }
 
 /**
- * What a `then` — an event's, an end's — names that the game does not find, as it looks for it;
- * null where it finds it: a sequence as the game finds one (`finds`), a scene by its path — one
- * named alone is the game's to find (`game.loadScene`) —, as a player's end is checked.
+ * What a `then` — an event's, an end's, a click's — naming `given` is faulted with: nothing named
+ * yet, a warning (one just set so), null for its path; what it names that the game does not find,
+ * an error (gone), with that; null where the game finds it. A sequence is looked for as the game
+ * finds one (`finds`), a scene by its path — one named alone is the game's to find
+ * (`game.loadScene`) —, as a player's end is checked.
  */
-function lacking(
+function thenFault(
   facts: MapCheckFacts,
   finds: (named: string) => string | null,
   what: 'scene' | 'sequence',
-  named: string,
-): string | null {
-  if (what === 'sequence') return finds(named) ? null : (sequencePathOf(named) ?? named)
+  given: string | undefined,
+): { severity: 'error' | 'warning'; path: string | null } | null {
+  const named = given?.trim()
+  if (!named) return { severity: 'warning', path: null }
+  if (what === 'sequence')
+    return finds(named) ? null : { severity: 'error', path: sequencePathOf(named) ?? named }
   const path = projectPath(named)
-  return isProjectPath(named) && !facts.files.has(path) ? path : null
+  return isProjectPath(named) && !facts.files.has(path) ? { severity: 'error', path } : null
 }
 
 /** The game mode's start sequence as the game plays it: its path, found among the project's. */
@@ -510,19 +515,17 @@ function eventThenIssues(
       if (said.has(key)) continue
       said.add(key)
       const what = then.kind === 'openScene' ? 'scene' : 'sequence'
-      const named = (then.kind === 'openScene' ? then.travel?.scene : then.sequence)?.trim()
-      const lacks = named ? lacking(facts, finds, what, named) : null
-      // Nothing named yet is an event just set so; a scene or a sequence gone is a fault.
-      if (named && !lacks) continue
+      const named = then.kind === 'openScene' ? then.travel?.scene : then.sequence
+      const fault = thenFault(facts, finds, what, named)
+      if (!fault) continue
       const owner = owners.get(sequence)
       issues.push({
-        severity: named ? 'error' : 'warning',
+        ...fault,
         ...(owner ?? leading),
         sequence,
         eventId,
         event,
         what,
-        path: lacks,
         // Played by its owner; else as the walk reached it: played, nested, or led to.
         led: owner ? false : led,
       })
@@ -659,13 +662,10 @@ function startSequenceIssues(
   const what =
     start.atEnd === 'openScene' ? 'scene' : start.atEnd === 'playSequence' ? 'sequence' : null
   if (!what) return issues
-  const next = (what === 'scene' ? start.endScene?.scene : start.endSequence)?.trim()
-  const path = next ? lacking(facts, finds, what, next) : null
-  // An end naming nothing yet is one just set so; a scene or a sequence gone is a fault.
-  if (!next || path) {
-    const field = what === 'scene' ? 'endScene' : 'endSequence'
-    issues.push({ severity: next ? 'error' : 'warning', kind: 'startSequence', field, path })
-  }
+  const next = what === 'scene' ? start.endScene?.scene : start.endSequence
+  const fault = thenFault(facts, finds, what, next)
+  const field = what === 'scene' ? 'endScene' : 'endSequence'
+  if (fault) issues.push({ ...fault, kind: 'startSequence', field })
   return issues
 }
 
@@ -680,20 +680,13 @@ function guiClickIssues(
   finds: (named: string) => string | null,
 ): MapCheckIssue[] {
   return (facts.clicks ?? []).flatMap(({ click, ...button }) => {
-    const said = (field: Extract<MapCheckIssue, { kind: 'guiClick' }>['field'], given?: string) => {
+    const said = (
+      field: Extract<MapCheckIssue, { kind: 'guiClick' }>['field'],
+      given?: string,
+    ): MapCheckIssue[] => {
       const what = field === 'scene' || field === 'endScene' ? 'scene' : 'sequence'
-      const named = given?.trim()
-      const path = named ? lacking(facts, finds, what, named) : null
-      // Nothing named yet is a click just set so; a scene or a sequence gone is a fault.
-      if (named && !path) return []
-      const issue: MapCheckIssue = {
-        severity: named ? 'error' : 'warning',
-        kind: 'guiClick',
-        ...button,
-        field,
-        path,
-      }
-      return [issue]
+      const fault = thenFault(facts, finds, what, given)
+      return fault ? [{ ...fault, kind: 'guiClick', ...button, field }] : []
     }
     if (click.kind === 'openScene') return said('scene', click.travel?.scene)
     const end =

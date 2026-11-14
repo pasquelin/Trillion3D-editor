@@ -2,13 +2,16 @@ import type { Geometry, LoadedModel, Material, Mesh, Object3D } from 'trillion3d
 import type { Engine } from '@/engine/loadEngine'
 import { parentsFirst } from '@/model/hierarchy'
 import type { Actor, ActorOf, Level } from '@/model/level'
+import { RIG_SETTINGS } from '@/model/sequence'
 import { runEach } from '@shared/collections'
-import { isMesh, ownOf } from './actors'
+import { ownOf } from './actors'
+import { isMesh } from './meshes'
 import {
   ACTOR_ID,
   applyTransform,
   applyValues,
   buildActor,
+  hungActors,
   loadModel,
   meshGeometry,
   letGoOwnMaterial,
@@ -23,7 +26,7 @@ import { lightPlaced, lightReady } from './lightFiles'
 import { drawnChange } from './drawnChange'
 import { drawsFile } from './fileUse'
 import { keepMaterialFileOn, unwearMaterialFile } from './materialFiles'
-import { holderOf, placeMount } from './mounts'
+import { holderOf, placeMount, rigTarget, rigValueOf } from './mounts'
 import { leaveForGood } from './objectGone'
 import { uvPlacement, type UvPlacement } from './uvTiling'
 
@@ -99,6 +102,15 @@ function shapeKey(actor: Actor): string {
     ...shape
   } = actor
   return JSON.stringify(shape, (key, value: unknown) => (UNDRAWN_KEYS.has(key) ? undefined : value))
+}
+
+/** The rig settings `from` stands at, a sequence's among them, written on `to` where it has them. */
+function carryRig(from: Object3D, to: Object3D): void {
+  for (const setting of RIG_SETTINGS) {
+    const value = rigValueOf(from, setting)
+    const target = rigTarget(to, setting)
+    if (target && value !== null) target.value = value
+  }
 }
 
 /**
@@ -215,8 +227,7 @@ export function createLevelSync(
     if (!entry) return
     entries.delete(id)
     // Children re-parent on their own pass; detach them first so they survive the removal.
-    for (const child of [...holderOf(entry.object).children])
-      if (typeof child.userData[ACTOR_ID] === 'string') root.add(child)
+    for (const child of hungActors(entry.object)) root.add(child)
     leave(entry)
   }
 
@@ -265,8 +276,10 @@ export function createLevelSync(
   const replace = (entry: Entry, object: Object3D, own: Material | null, actor: Actor) => {
     const old = entry.object
     const holder = holderOf(object)
-    for (const child of [...holderOf(old).children])
-      if (typeof child.userData[ACTOR_ID] === 'string') holder.add(child)
+    for (const child of hungActors(old)) holder.add(child)
+    // What a sequence wrote on the old rig — a preview's mount position — stays where the document
+    // did not move it (`placeMount`): never the document's for the frames until its next write.
+    carryRig(old, object)
     placeMount(object, entry.actor, actor)
     if (held.has(entry.actor.id)) {
       object.position.copy(old.position)

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SECOND } from '@shared/domain/time'
 import { createActor, emptyLevel } from '@/model/factory'
-import type { Actor, Transform } from '@/model/level'
+import type { Actor, ActorOf, Transform } from '@/model/level'
 import { emptySequence, type SequenceKey } from '@/model/sequence'
 import { ensureTrack, setKeys } from '@/model/sequenceEdits'
 import { valueAt } from './sequenceCurve'
@@ -65,6 +65,49 @@ describe('a Player binding’s keys carried to the pawn', () => {
     expect(at(0)).toBeCloseTo(90, 4)
     expect(at(SECOND * 0.75)).toBeCloseTo(225, 4)
     expect(at(SECOND)).toBeCloseTo(270, 4)
+  })
+
+  // Keyed on a camera hung on a rail, the pawn played its keys off by the mount's place.
+  it('reads keys made on a rig’s mount there, and writes the pawn on its own parent’s', () => {
+    const rail: ActorOf<'cameraRail'> = {
+      // `as`: the factory's rail, of the kind asked.
+      ...(createActor('cameraRail') as ActorOf<'cameraRail'>),
+      transform: placed([10, 0, 0]),
+      points: [
+        [0, 0, 0],
+        [4, 0, 0],
+      ],
+      mountPosition: 0.5,
+    }
+    const camera: Actor = { ...createActor('camera'), parentId: rail.id }
+    const start = createActor('playerStart')
+    const level = { ...emptyLevel('Field'), actors: [rail, camera, start] }
+    const frame = pawnFrameOf(level, camera.id, start.id)
+    if (!frame) throw new Error('the camera hangs elsewhere than the pawn')
+    const { sequence, track } = keyedTrack([0, 1, 0], [0, 1, 0])
+    const carried = carriedTrack(track, frame, sequence).channels
+    const at = (axis: number) => {
+      const channel = carried[axis]
+      return channel ? valueAt(channel.keys, SECOND / 2, channel) : undefined
+    }
+    // The rail 10 m along X, its mount halfway along its 4 m: 12 m.
+    expect(at(0)).toBeCloseTo(12, 6)
+    expect(at(1)).toBeCloseTo(1, 6)
+    // The pawn hung on that same rail's mount takes the keys as they are.
+    const held = { ...start, parentId: rail.id }
+    const under = pawnFrameOf({ ...level, actors: [rail, camera, held] }, camera.id, held.id)
+    expect(under).toBeNull()
+    // Hung on another rail, the pawn is written in that one's mount's frame.
+    const other: Actor = { ...rail, id: 'other', transform: placed([0, 0, 0]) }
+    const elsewhere = { ...start, parentId: other.id }
+    const across = pawnFrameOf(
+      { ...level, actors: [rail, camera, other, elsewhere] },
+      camera.id,
+      elsewhere.id,
+    )
+    if (!across) throw new Error('the camera hangs elsewhere than the pawn')
+    const x = carriedTrack(track, across, sequence).channels[0]
+    expect(x && valueAt(x.keys, SECOND / 2, x)).toBeCloseTo(10, 6)
   })
 
   it('writes the pawn in its own parent’s frame', () => {

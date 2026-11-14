@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import { isAtOrUnder } from '@shared/domain/folder'
 import type { FileDocuments } from '@/stores/fileDocuments'
-import { normalizePath } from '@/vfs/types'
+import { projectPathOf } from '@/vfs/types'
 import { useFilesSettled } from './useFilesSettled'
 
 /**
@@ -17,6 +18,8 @@ export function useHeldDocument<T>(
   const held = documents.useEntries(state => (path ? state.entries[path]?.value : undefined))
   const [read, setRead] = useState<{ path: string; value: T } | null>(null)
   const holds = held !== undefined
+  // Null for a path that climbs above the project: no change of it is told.
+  const watched = path ? projectPathOf(path) : null
   useFilesSettled(
     async (_fs, alive) => {
       // Held, its tab's value is shown: the file is read again once that is let go of.
@@ -25,7 +28,8 @@ export function useHeldDocument<T>(
       if (alive()) setRead(value === null ? null : { path, value })
     },
     [documents, path, holds],
-    change => path !== undefined && change.path === normalizePath(path),
+    // The file, or a folder holding it written or taken away, told by the folder's path alone.
+    change => watched !== null && isAtOrUnder(watched, change.path),
   )
   return held ?? (read && read.path === path ? read.value : null)
 }

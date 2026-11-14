@@ -194,6 +194,7 @@
       "min": "phải có giá trị ít nhất là {{bound}}",
       "above": "phải lớn hơn {{bound}}",
       "max": "phải có giá trị nhiều nhất là {{bound}}",
+      "below": "phải nhỏ hơn {{bound}}",
       "text": "phải là văn bản"
     },
     "valueRefused": "“{{name}}” chưa được áp dụng: {{reason}}",

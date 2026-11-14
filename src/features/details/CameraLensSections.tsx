@@ -11,9 +11,9 @@ import { fieldWords } from '@/features/settings/fieldWords'
 import { SchemaForm } from '@/features/settings/SchemaForm'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { useLatest } from '@/hooks/useLatest'
-import type { ActorOf, Vec3 } from '@/model/level'
+import { focusesAtDistance, TRACKING, type ActorOf, type Vec3 } from '@/model/level'
 import { FOCUS_PLANE_COLOR } from '@/runtime/focusPlane'
-import { focusMethodOf, NO_FOCUS, TRACKING } from '@/runtime/lens'
+import { focusMethodOf, NO_FOCUS } from '@/runtime/lens'
 import { useActorChoices } from './actorChoices'
 import {
   mixedKeys,
@@ -23,15 +23,6 @@ import {
   usePatch,
 } from './detailsTargets'
 import { cineWaits, sensorPresetField, sensorPresetPatch } from './propertyFields'
-
-/**
- * A cine camera's « Objectif » and « Mise au point », as the reference lays its lens, filmback and
- * focus settings: every field of the engine's cine camera (`objectDefaults.fields.CineCamera` of
- * the engine's schema), drawn from its schema — its words, default, bounds and unit — and written
- * in the camera's `cine` under the engine's name; beside them what the engine has not, the
- * editor's: a filmback picked by preset, a focus tracking an actor, and the plane in focus drawn in
- * the editor's view (`focusPlane.ts`).
- */
 
 /** Where a camera's engine fields find their words: its lens's beside its own (`trackWords.ts`). */
 const CAMERA_WORDS = fieldWords('objects.camera')
@@ -57,6 +48,14 @@ function sectionsOf(schema: Readonly<Record<string, FieldSchema>> | undefined) {
   return { lens, focus }
 }
 
+/**
+ * A cine camera's « Objectif » and « Mise au point », as the reference lays its lens, filmback and
+ * focus settings: every field of the engine's cine camera (`objectDefaults.fields.CineCamera` of
+ * the engine's schema), drawn from its schema — its words, default, bounds and unit — and written
+ * in the camera's `cine` under the engine's name; beside them what the engine has not, the
+ * editor's: a filmback picked by preset, a focus tracking an actor, and the plane in focus drawn in
+ * the editor's view (`focusPlane.ts`).
+ */
 export function CameraLensSections({ actor }: { actor: ActorOf<'camera'> }) {
   const { t } = useTranslation()
   const patch = usePatch(actor)
@@ -91,8 +90,7 @@ export function CameraLensSections({ actor }: { actor: ActorOf<'camera'> }) {
   const choices = useActorChoices(one => one.id !== actor.id)
   const tracking = method === TRACKING ? undefined : t('details.needs.say.focusTracking')
   // The plane stands at a distance in focus: by hand or tracked.
-  const focusing =
-    method === 'manual' || method === TRACKING ? undefined : t('details.needs.say.focusPlaneMethod')
+  const focusing = focusesAtDistance(method) ? undefined : t('details.needs.say.focusPlaneMethod')
   if (!schema) return null
   return (
     <>

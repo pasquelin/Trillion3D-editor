@@ -76,7 +76,7 @@ import { createMainProjection, type Projection } from './mainProjection'
 import { createLightMarkers } from './lightMarkers'
 import { onPaletteChange } from '@/engines/core/palette'
 import { repaintCameraBodies } from './cameraBody'
-import { markerOutlines, markersIn, markerTokens } from './markerPaint'
+import { isSeeThrough, markerOutlines, markersIn, markerTokens } from './markerPaint'
 import { createRigAids, rigAidsOf, rigAidsSelected, type Placed } from './rigAids'
 import { drawsNode, isolating, NOTHING_ISOLATED, type Isolation } from '@/engines/scene/isolation'
 import { DEFAULT_SHOW_FLAGS, VOLUME_KINDS, type ShowFlags } from '@/features/viewport/showFlags'
@@ -236,7 +236,6 @@ export function createViewport(
   /** What a ray through the level passes by, `extra` with it: the editor's bodies, and the
    *  sequence's stand-ins, which nothing of the level lands on. */
   const passedBy = (...extra: Object3D[]): Object3D[] => [...extra, ...markersIn(root), standInRoot]
-  const display = createDisplay(engine, world, root)
   /** The debug view asked; the wireframe display draws over it while it is on. */
   let diagnosticAsked = 'beauty'
   const showDiagnostic = () => {
@@ -268,13 +267,19 @@ export function createViewport(
     ids => levelSync.rebuildActors(ids),
     ids => levelSync.coverActors(ids),
   )
-  /** Actors in no scene file, built for a sequence's preview (its spawnables). */
+  /** Actors in no scene file, built for a sequence's preview (its spawnables), each dressed by the
+   *  display mode as it comes and as its model lands. */
   const standIns = createStandIns({
     engine,
     scene,
     parent: standInRoot,
     assets,
     options: { editor: true, world },
+    landed: () => display.refresh(),
+  })
+  const display = createDisplay(engine, world, root, {
+    group: standInRoot,
+    standing: standIns.standing,
   })
   /**
    * The terrain's and the foliage's views, with their brushes: fetched with the first viewport,
@@ -314,10 +319,6 @@ export function createViewport(
   const rigAids = createRigAids(world)
   // The body each lamp is found by, hung under it as ADS hangs it.
   const lightMarkers = createLightMarkers(engine)
-  // A cinema camera's focus plane, where it focuses before each frame: a sequence's cut's as its
-  // tab previews it (`lendFocus`).
-  const focusPlanes = createFocusPlanes(engine, root, levelSync.objectOf)
-  world.beforeFrame(() => focusPlanes.place())
   // A camera's body wears the same two tokens: built again in the new ones, as the lamps are.
   const offPalette = onPaletteChange(() => {
     const { fill, edge } = markerTokens()
@@ -343,6 +344,10 @@ export function createViewport(
   const focus = createCameraFocus(engine, post)
   /** The eye whose camera's focus the world's depth of field takes now. */
   let focusedBy: Eye | null = null
+  // A cinema camera's focus plane, where it focuses before each frame: a sequence's cut's as its
+  // tab previews it (`lendFocus`), the one a view looks through where its focus has eased to.
+  const focusPlanes = createFocusPlanes(engine, root, levelSync.objectOf, world, focus.focused)
+  world.beforeFrame(() => focusPlanes.place())
 
   let gizmoMode: GizmoMode = 'translate'
   let gizmoSpace: GizmoSpace = 'world'
@@ -483,6 +488,8 @@ export function createViewport(
   }
   /** Where the stand-in picked stood as the handles took it: what a drag of it moved from. */
   let spawnTaken: Transform | null = null
+  /** What the handles carry in the drag under way, none between two drags. */
+  let carriedNow: ReadonlySet<Object3D> = NOTHING_CARRIED
 
   const selectedObjects = (): Object3D[] => {
     const standing = pickedStandIn()
@@ -510,6 +517,8 @@ export function createViewport(
     const anchor = carried.at(-1)
     if (!anchor) return
     grabbed = new Map(carried.map(one => [one.id, poseOf(one.object)]))
+    const objects = carried.map(one => one.object)
+    carriedNow = new Set(objects)
     gesture = `move:${anchor.id}:${++gestureSerial}`
     // A sequence's stand-in is no actor of the level: what it moved is keyed as the drag lets go,
     // and the level's objects are left be — one of them may share its id.
@@ -518,7 +527,6 @@ export function createViewport(
     if (!spawnTaken) for (const { id } of carried) levelSync.hold(id, true)
     // Held first: the copies join the level while the originals are already the drag's.
     if (altPressed && !spawnTaken) events.onDuplicateDrag([...grabbed.keys()], gesture)
-    const objects = carried.map(one => one.object)
     if (object === pivot) carry(pivot, objects, scene)
     surfaceHit = null
     surfaceHeld = surfaceArmed() ? worldTurnOf(object) : null
@@ -562,6 +570,7 @@ export function createViewport(
         levelSync.settled(id)
       }
     grabbed = new Map()
+    carriedNow = NOTHING_CARRIED
     surfaceHeld = null
     surfaceHit = null
     // What a key pressed mid-drag asked for, applied now that the gesture is over.
@@ -927,7 +936,8 @@ export function createViewport(
       projection: createMainProjection(engine, sight, on, unseen),
       navigation: attachNavigation(engine, world, on, {
         root,
-        unseen,
+        // The cameras' focus planes, seen through: their group stands from the viewport's start.
+        unseen: [...unseen, ...markersIn(root).filter(isSeeThrough)],
         // Its own rectangle: the whole canvas, or the first pane of the quad layout.
         area: () => sight.viewport ?? null,
         objectOf: levelSync.objectOf,
@@ -958,12 +968,16 @@ export function createViewport(
     return eye
   }
 
-  /** What `root` holds that an eye draws, as one box: the level, a stand-in where it is seen. */
+  /**
+   * What `root` holds that an eye draws, as one box: the level, a stand-in where it is seen — never
+   * what one sees it through (the cameras' focus planes, a kilometre across at a lens's default
+   * focus), which the engine's box would count, hidden or not.
+   */
   const levelBox = (unseen: readonly Object3D[]) => {
     const box = engine.math.box3()
     const part = engine.math.box3()
     for (const child of root.children)
-      if (!unseen.includes(child)) box.union(part.setFromObject(child))
+      if (!unseen.includes(child) && !isSeeThrough(child)) box.union(part.setFromObject(child))
     return box
   }
 
@@ -1247,20 +1261,33 @@ export function createViewport(
     }
   }
 
+  /** Which selection is followed: the level's actors, or the stand-in picked — told apart from the
+   *  level's, and from another stand-in. */
+  const followedKey = (): string => (pickedStandIn() ? `spawn:${spawnPicked}` : chosen().key)
+  /** Whether `eye` follows the selection there is: one that never draws the stand-ins follows none
+   *  of them (the scene's own tab). */
+  const follows = (eye: Eye): boolean => !(pickedStandIn() && eye.unseen.includes(standInRoot))
+
   /**
    * ADS's `followSelection`, in each eye that follows: the camera and what it looks at shift
    * together by however far the selection moved, so the angle and the distance stay the hand's.
-   * Another selection is seated afresh, never leapt to.
+   * Another selection is seated afresh, never leapt to — one an eye does not draw, once it comes
+   * back.
    */
   world.onFrame(() => {
     // Measured once a frame, as the first eye that follows asks: every eye sees one selection.
     let centre: V3 | null | undefined
+    let ids: string | undefined
     for (const eye of eyes) {
       const held = eye.followed
       if (!held) continue
+      ids ??= followedKey()
+      if (!follows(eye)) {
+        held.ids = ids
+        continue
+      }
       if (centre === undefined) centre = selectionCentre()
       if (!centre) continue
-      const ids = chosen().key
       if (ids !== held.ids) {
         eye.followed = { centre, ids }
         continue
@@ -1487,6 +1514,12 @@ export function createViewport(
      * level's actor of that id, which a file written by hand may give it.
      */
     standInOf: (id: string): Object3D | null => standIns.objectOf(id),
+    /**
+     * Whether the handles carry `object` in a drag under way: what a sequence's preview leaves where
+     * the drag puts it — a camera that aims, rather than stood where it aims —, the release reading
+     * where it was dragged to.
+     */
+    heldByHandles: (object: Object3D): boolean => carriedNow.has(object),
     drawnInView,
     /** The group the document's actors hang under: a model's tree, which its motions play on. */
     root,
@@ -1665,9 +1698,11 @@ export function createViewport(
         return
       }
       if (eye.followed) return
-      frameIn(eye, chosen().list)
+      // The stand-in picked framed where the eye draws it, as F frames it.
+      const spawns = spawnPicked !== null && pickedStandIn() && follows(eye) ? [spawnPicked] : []
+      frameIn(eye, chosen().list, spawns)
       const centre = selectionCentre()
-      eye.followed = centre ? { centre, ids: chosen().key } : null
+      eye.followed = centre ? { centre, ids: followedKey() } : null
     },
     /**
      * Pilot: the camera jumps to the actor, looking where it faces, and from then on the actor
@@ -1840,6 +1875,16 @@ export function createViewport(
   /** The world's own eye closing: what was lent to it as a sequence's stage given back first. */
   const mainClosing = listeners()
 
+  /** The views of other canvases on screen (`setDrawn`), and who hears whether any is. */
+  const seenViews = new Set<Eye>()
+  const viewsSeen = listeners()
+  const seeView = (eye: Eye, seen: boolean) => {
+    const before = seenViews.size > 0
+    if (seen) seenViews.add(eye)
+    else seenViews.delete(eye)
+    if (before !== seenViews.size > 0) viewsSeen.emit()
+  }
+
   /**
    * Another canvas's view of this world (`world.addView`), as a sequence's tab looks at the scene
    * its own tab shows — ONE scene, one level synced: its own eye, opened where the scene's stands,
@@ -1887,6 +1932,7 @@ export function createViewport(
         },
         after: () => {
           eyes.splice(eyes.indexOf(eye), 1)
+          seeView(eye, false)
           // A preview left without its end: the level's depth of field back all the same.
           if (focusedBy === eye) {
             focusedBy = null
@@ -1899,13 +1945,13 @@ export function createViewport(
       },
     )
     eyes.push(eye)
+    // Seen once its tab says so (`setDrawn`): one mounting hidden builds nothing for its world.
     refreshSelection()
-    /** Whether its tab shows it (`setDrawn`): a hidden one lends the world no camera's focus. */
-    let shown = true
     return {
       ...shared,
       ...eyeMembers(eye),
-      ...sequenceMembers(eye, closing, () => shown),
+      // Lent no camera's focus while its tab hides it (`setDrawn`).
+      ...sequenceMembers(eye, closing, () => seenViews.has(eye)),
       /**
        * Whether the view is drawn: its tab hidden, the world's frames leave it out. The engine has
        * no pause for a view: it is capped at the least rate there is, whose wait between two images
@@ -1913,7 +1959,7 @@ export function createViewport(
        * (`docs/fr/ecarts-moteur.md`).
        */
       setDrawn(drawn: boolean) {
-        shown = drawn
+        seeView(eye, drawn)
         view.maxFrameRate = drawn ? Number.POSITIVE_INFINITY : Number.MIN_VALUE
         if (drawn) world.invalidate()
       },
@@ -1926,6 +1972,13 @@ export function createViewport(
     ...eyeMembers(mainEye),
     ...sequenceMembers(mainEye, mainClosing),
     addView,
+    /**
+     * Whether a view of this world drawn into another canvas (`addView`) is on screen — a
+     * sequence's tab —: what keeps the scene's models moving there while another document is edited.
+     */
+    viewSeen: () => seenViews.size > 0,
+    /** Hears `viewSeen` change. */
+    onViewSeen: viewsSeen.on,
     /**
      * One view or the four of a modelling package (ADS's `setQuadView`), in the world's own
      * canvas: the engine lays views over rectangles of that canvas alone (`ViewOptions.viewport`).
@@ -1962,6 +2015,7 @@ export function createViewport(
       for (const view of worldViews) view.dispose()
       rigAids.dispose()
       lightMarkers.dispose()
+      focusPlanes.dispose()
       offPalette()
       quad.dispose()
       for (const one of gizmos()) one.dispose()
@@ -1969,6 +2023,7 @@ export function createViewport(
       synced = null
       landings.clear()
       resized.clear()
+      viewsSeen.clear()
       closeViewport({ post, standIns, levelSync, levelSky }, world)
     },
   }
@@ -1979,9 +2034,12 @@ export type SceneViewport = ReturnType<typeof createViewport>
 
 /**
  * A view the actions reach: a document's own, or one drawn in another canvas (`addView`) — what
- * both answer, the quad layout being the world's own canvas's alone.
+ * both answer, the quad layout and the views of other canvases being the world's own canvas's.
  */
-export type Viewport = Omit<SceneViewport, 'addView' | 'setLayout' | 'setPaneViews'>
+export type Viewport = Omit<
+  SceneViewport,
+  'addView' | 'setLayout' | 'setPaneViews' | 'viewSeen' | 'onViewSeen'
+>
 
 /** A view of a scene's world drawn into a canvas of its own: a sequence's tab. */
 export type BorrowedViewport = ReturnType<SceneViewport['addView']>
@@ -2021,6 +2079,8 @@ function editorGrid(world: World) {
   }
 }
 
+/** `carriedNow` while no drag is under way. */
+const NOTHING_CARRIED: ReadonlySet<Object3D> = new Set()
 /** At most a thousand boxes of 24 numbers: an eighth of the vertices the guides may hold. */
 const BOUNDS_CEILING = 24_000
 /** The ink of the Bounds show flag's boxes: a bright blue. */

@@ -21,20 +21,21 @@ import { stageReached } from './workingScene'
 /** Why a preset's Sequence Player was placed in no scene. */
 type Unplaced = 'noScene' | 'otherScene' | 'noLink' | 'sceneClosed'
 
-/** What an agent reads of it, before the call that places one. */
-const UNPLACED: Record<Unplaced, string> = {
-  noScene: 'no scene was open',
-  otherScene: 'another scene was opened while it was made',
-  noLink: 'it works with no scene',
-  sceneClosed: 'the scene it works with is not the one open',
-}
-
-/** What the Output Log says of it: why, and how to place one. */
-const UNPLACED_SAID: Record<Unplaced, string> = {
-  noScene: 'sequencer.log.playerNoScene',
-  otherScene: 'sequencer.log.playerOtherScene',
-  noLink: 'sequencer.log.playerNoLink',
-  sceneClosed: 'sequencer.log.playerSceneClosed',
+/**
+ * What an agent reads of it, before the call that places one (`agent`), and what the Output Log
+ * says of it: why, and how to place one (`log`).
+ */
+const UNPLACED: Record<Unplaced, { agent: string; log: string }> = {
+  noScene: { agent: 'no scene was open', log: 'sequencer.log.playerNoScene' },
+  otherScene: {
+    agent: 'another scene was opened while it was made',
+    log: 'sequencer.log.playerOtherScene',
+  },
+  noLink: { agent: 'it works with no scene', log: 'sequencer.log.playerNoLink' },
+  sceneClosed: {
+    agent: 'the scene it works with is not the one open',
+    log: 'sequencer.log.playerSceneClosed',
+  },
 }
 
 /**
@@ -134,12 +135,12 @@ export async function createSequenceFile(options: {
     const player = place(path, preset.player)
     return { path, sequence, player, playerScene: levelDocumentState(SCENE_DOCUMENT)?.path ?? null }
   }
-  writeLog('warning', 'level', i18n.t(UNPLACED_SAID[why], { path }), { reveal: path })
+  writeLog('warning', 'level', i18n.t(UNPLACED[why].log, { path }), { reveal: path })
   const patch = JSON.stringify({ sequence: path, ...preset.player })
   return {
     path,
     sequence,
-    playerNotPlaced: `No sequencePlayer actor was placed to play it, as ${UNPLACED[why]}: with the scene that is to play it open and in front, level.addActor { kind: "sequencePlayer", patch: ${patch} } places one.`,
+    playerNotPlaced: `No sequencePlayer actor was placed to play it, as ${UNPLACED[why].agent}: with the scene that is to play it open and in front, level.addActor { kind: "sequencePlayer", patch: ${patch} } places one.`,
   }
 }
 

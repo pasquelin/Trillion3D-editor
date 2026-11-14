@@ -7,7 +7,7 @@ import type {
   SequenceSpec,
   World,
 } from 'trillion3d'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { cineCamera } from '@/engine/loadEngine'
 import { createActor, newId } from '@/model/factory'
 import type { Actor, ActorOf } from '@/model/level'
@@ -63,10 +63,12 @@ function onAir(actor: ActorOf<'camera'>, target: Tracking['target'] = () => null
   return eye
 }
 
-/** An actor's node standing in a scene at `z`, metres down the view. */
+/** An actor's node standing at `z`, metres down the view, under `parent`, in a world's scene. */
 function standing(z: number): { node: Object3D; parent: Object3D } {
+  const scene = new testEngine.Scene()
   const parent = testEngine.object.group()
   const node = testEngine.object.group()
+  scene.add(parent)
   parent.add(node)
   node.position.set(0, 0, z)
   return { node, parent }
@@ -151,6 +153,32 @@ describe("a cine camera's focus on the world's depth of field", () => {
     expect(lens()?.focusDistance).toBe(5)
   })
 
+  // Each change of camera wrote the level's pass again over what a script had written in it.
+  it("gives back what a script wrote in the level's pass once a shot that focuses leaves", () => {
+    const { post, lens, focus } = image()
+    post.apply({ depthOfField: { focusDistance: 5, aperture: 8 } })
+    const pass = post.handle.depthOfField
+    if (!pass) throw new Error('the level makes its pass')
+    pass.focusDistance = 12
+    pass.aperture = 3
+
+    focus.step(onAir(camera({ cine: { focusMethod: 'manual', focusDistance: 2 } })), FRAME)
+    expect(lens()?.focusDistance).toBe(2)
+    focus.step(testEngine.camera.perspective(), FRAME)
+
+    expect(lens()).toBe(pass)
+    expect(lens()).toMatchObject({ focusDistance: 12, aperture: 3 })
+  })
+
+  it("hands scripts no pass on a level without one, the one made for a shot's focus aside", () => {
+    const { post, lens, focus } = image()
+
+    focus.step(onAir(camera({ cine: { focusMethod: 'manual' } })), FRAME)
+
+    expect(lens()).toBeDefined()
+    expect(post.handle.depthOfField).toBeNull()
+  })
+
   // A sequence's track of its focus method switches it on air.
   it('takes the pass, or gives it back, as its method changes on air', () => {
     const { passes, lens, focus } = image()
@@ -219,6 +247,67 @@ describe('a tracked focus', () => {
     node.position.z = -2
     focus.step(eye, FRAME)
     expect(lens()?.focusDistance).toBeCloseTo(10)
+  })
+
+  // Still hung on its parent, it was measured where the one out of the world left it.
+  it('keeps the last distance while the actor is out of the world with the one it hangs under', () => {
+    const { lens, focus } = image()
+    const { node, parent } = standing(-10)
+    const box = testEngine.object.group()
+    node.add(box)
+    const eye = onAir(tracking(), () => box)
+    focus.step(eye, FRAME)
+    expect(lens()?.focusDistance).toBeCloseTo(10)
+
+    parent.remove(node)
+    node.position.z = -2
+    focus.step(eye, FRAME)
+    expect(lens()?.focusDistance).toBeCloseTo(10)
+  })
+
+  // The engine holds a focus to the lens' nearest: asked nearer, the camera was written each frame.
+  it('focuses a point behind the lens at its nearest, written once', () => {
+    const { focus } = image()
+    const { node } = standing(4)
+    const eye = onAir(tracking(), () => node)
+    const lensed = focusingCamera(eye)
+    if (!lensed) throw new Error('a cine camera')
+    focus.step(eye, FRAME)
+    expect(lensed.focusDistance).toBe(lensed.minimumFocusDistance / 1000)
+
+    const written = vi.spyOn(lensed, 'focusDistance', 'set')
+    focus.step(eye, FRAME)
+    focus.step(eye, FRAME)
+    expect(written).not.toHaveBeenCalled()
+  })
+
+  // Found once and kept, the node an edit had built anew left the focus where the old one stood.
+  it('finds the actor a cut camera tracks again once its node is built anew', () => {
+    const cam = tracking()
+    const hero = createActor('mesh', { name: 'Hero' })
+    const first = standing(-10)
+    const second = standing(-4)
+    let built = first.node
+    const cameras = createCutCameras(
+      testEngine,
+      id =>
+        id === cam.id
+          ? { actor: cam, object: testEngine.object.group() }
+          : id === 'hero'
+            ? { actor: hero, object: built }
+            : null,
+      composeSequence(emptySequence('custom', 'lvl'), () => null),
+    )
+    const eye = cameras.camera(cam.id)
+    if (!eye) throw new Error('a cut camera for the camera actor')
+    const { lens, focus } = image()
+    focus.step(eye, FRAME)
+    expect(lens()?.focusDistance).toBeCloseTo(10)
+
+    first.node.removeFromParent()
+    built = second.node
+    focus.step(eye, FRAME)
+    expect(lens()?.focusDistance).toBeCloseTo(4)
   })
 })
 

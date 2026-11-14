@@ -47,11 +47,14 @@ export function ownedMaterials(): OwnedMaterials {
 
 /**
  * What `from` holds of `fields`, written on `to`: a colour into its own, never shared with it. A
+ * field `from` holds none of — the mesh's own material, of another kind than its file's — or a
  * value `to` refuses leaves it the build's.
  */
 function carry(from: Material, to: Material, fields: ReadonlySet<string>): void {
   for (const field of fields) {
     const value: unknown = Reflect.get(from, field)
+    // Written, it would unset the field on `to`.
+    if (value === undefined) continue
     const into: unknown = Reflect.get(to, field)
     if (isColour(value) && isColour(into)) into.setRGB(value.r, value.g, value.b)
     else if (value !== into)

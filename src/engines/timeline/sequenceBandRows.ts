@@ -3,7 +3,7 @@ import type { Us } from '@shared/domain/time'
 import { cachedOn } from '../core/cachedOn'
 import { documentStemOf } from '@/model/project'
 import type { Sequence, SequenceBinding, SequenceEvent, SequenceTrack } from '@/model/sequence'
-import { keyTimesOf } from '@/model/sequenceEdits'
+import { keyTimesOf, type KeyAt } from '@/model/sequenceEdits'
 import { motionNameOf } from '@/runtime/animation/motionPath'
 import { ROW_PADDING } from './timelineGeometry'
 
@@ -63,6 +63,10 @@ const BARS_OF: Record<ClipKind, (sequence: Sequence) => readonly { id: string }[
 
 const isClipKind = (prefix: string): prefix is ClipKind => Object.hasOwn(BARS_OF, prefix)
 
+/** Whether a key of `track` stands at `time`, on any of its channels. */
+const keyedAt = (track: SequenceTrack, time: Us): boolean =>
+  track.channels.some(channel => channel.keys.some(key => key.time === time))
+
 /**
  * What `sequence` still holds of what is `selected` on its band — `selected` itself when all of it
  * stands —: a pick naming a key, a bar or a flag gone (an undo, a file replaced) is left out, so
@@ -91,8 +95,8 @@ export function picksIn(sequence: Sequence, selected: readonly string[]): readon
     if (colon > 0 && isClipKind(prefix)) return barsOf(prefix).has(ref.slice(colon + 1))
     const key = keyRefParts(ref)
     if (!key) return false
-    const channels = trackOf(key.trackId)?.channels ?? []
-    return channels.some(channel => channel.keys.some(one => one.time === key.time))
+    const track = trackOf(key.trackId)
+    return track !== undefined && keyedAt(track, key.time)
   }
   const kept = selected.filter(stands)
   return kept.length === selected.length ? selected : kept
@@ -271,4 +275,11 @@ export function tracksOfRow(row: SequenceRow): readonly SequenceTrack[] {
   if (row.kind === 'track') return [row.track]
   if (row.kind === 'binding') return row.binding.tracks
   return []
+}
+
+/** The keys a diamond of that row stands for at `time`: its track's, or its binding's tracks'. */
+export function refsAt(row: SequenceRow, time: Us): KeyAt[] {
+  return tracksOfRow(row)
+    .filter(track => keyedAt(track, time))
+    .map(track => ({ trackId: track.id, time }))
 }

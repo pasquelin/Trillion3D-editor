@@ -27,6 +27,7 @@ import { messageOf } from '@shared/guards'
 import { secondsToUs, usToSeconds, type Us } from '@shared/domain/time'
 import { nextFrame } from '@/helpers/nextFrame'
 import { editorAssets } from '@/vfs/projectUrls'
+import { boundObject } from './pickedSpawn'
 
 /**
  * A Level Sequence previewed in its tab's view — of the scene's world, or of its own stage —, on the
@@ -146,7 +147,11 @@ export function createSequencePreview(viewport: Viewport) {
    * world's actor — an actor of the scene may share a carried one's id, its binding being that one's.
    */
   const objectFor = (composed: ComposedSequence, id: string): Object3D | null =>
-    composed.spawns.some(one => one.id === id) ? viewport.standInOf(id) : viewport.objectOf(id)
+    boundObject(
+      viewport,
+      id,
+      composed.spawns.some(one => one.id === id),
+    )
   const boundIn = (level: Level, composed: ComposedSequence) => (actorId: string) => {
     const spawn = composed.spawns.find(one => one.id === actorId)
     const actor = spawn ?? actorsById(level).get(actorId)
@@ -221,7 +226,8 @@ export function createSequencePreview(viewport: Viewport) {
   /**
    * Each body of `aiming` given back its own place — at rest, or as its tracks give it at `time`,
    * which a head that stands does not write again —: what its cut camera reads before `aim` moves
-   * it. Out of the world (a stand-in its Spawned track leaves out), it is let be.
+   * it. Out of the world (a stand-in its Spawned track leaves out), it is let be, and so is one the
+   * handles drag (`heldByHandles`): it stands where the drag puts it, which the release reads.
    */
   const unaim = (
     composed: ComposedSequence,
@@ -230,14 +236,21 @@ export function createSequencePreview(viewport: Viewport) {
     time: Us | null,
   ) => {
     if (aiming.length === 0) return
-    const frame = time === null ? null : composedFrameAt(composed, time)
-    const byId = actorsById(level)
+    // Their places alone, read each frame the head runs: not the whole sequence.
+    const frame =
+      time === null
+        ? null
+        : composedFrameAt(
+            composed,
+            time,
+            (actorId, track) => track.property === 'transform' && aiming.includes(actorId),
+          )
+    const bound = boundIn(level, composed)
     for (const id of aiming) {
-      const actor = composed.spawns.find(one => one.id === id) ?? byId.get(id)
-      const object = objectFor(composed, id)
-      if (!actor || !object?.parent) continue
+      const body = bound(id)
+      if (!body?.object.parent || viewport.heldByHandles(body.object)) continue
       const values = frame?.bindings.find(one => one.actorId === id)?.values
-      applyTransform(object, posedActor(actor, values).transform)
+      applyTransform(body.object, posedActor(body.actor, values).transform)
     }
   }
 
@@ -246,7 +259,7 @@ export function createSequencePreview(viewport: Viewport) {
   /**
    * Each body of `aiming` where its cut camera stands now — as the reference moves the camera actor
    * its tracking aims —, in the frame of what it hangs under: seen in the view not locked on the
-   * cuts, held and dragged from there.
+   * cuts, held and dragged from there; one the handles drag stays under them.
    */
   const aim = (
     composed: ComposedSequence,
@@ -257,7 +270,7 @@ export function createSequencePreview(viewport: Viewport) {
       const object = objectFor(composed, id)
       const parent = object?.parent
       const camera = cameras.camera(id)
-      if (!object || !parent || !camera) continue
+      if (!object || !parent || !camera || viewport.heldByHandles(object)) continue
       cameras.follow(camera)
       parent.updateWorldMatrix(true, false)
       object.position.copy(camera.position)

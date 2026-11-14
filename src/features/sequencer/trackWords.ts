@@ -92,10 +92,10 @@ export function optionWord(t: TFunction, kind: TrackKind, option: string): strin
 }
 
 /** What « + Track » asks `levelSequence.addTrack` for: a property, or a field. */
-export type TrackAsk = { property: string } | { target: FieldTarget; field: string }
+type TrackAsk = { property: string } | { target: FieldTarget; field: string }
 
 /** One row of « + Track »: what it adds, its words, its group's, and why it is taken. */
-export type TrackChoice = {
+type TrackChoice = {
   key: string
   label: string
   hint: string

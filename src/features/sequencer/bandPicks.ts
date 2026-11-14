@@ -2,7 +2,12 @@ import { useMemo } from 'react'
 import { keyRefParts, picksIn } from '@/engines/timeline/sequenceBandRows'
 import type { Sequence, SequenceTrack } from '@/model/sequence'
 import { trackById } from '@/model/sequenceEdits'
-import { sequencerViewOf, useSequencer, useSequencerView } from '@/stores/sequencer'
+import {
+  patchSequencerView,
+  sequencerViewOf,
+  useSequencer,
+  useSequencerView,
+} from '@/stores/sequencer'
 import { heldSequence, sequenceDocuments } from './sequenceDocuments'
 
 /** No pick: one list, so a reader that finds none holds the same one. */
@@ -22,6 +27,15 @@ const livePicks = (sequence: Sequence | null | undefined, selected: readonly str
  */
 export const bandPicksIn = (path: string, sequence: Sequence | null): readonly string[] =>
   livePicks(sequence, sequencerViewOf(path).selected)
+
+/**
+ * Auto Key's way with the pick, before it keys `sequence`: the band of `path` keeps what of its
+ * pick still names something, so that an old pick of a key gone never lands on the key it makes.
+ */
+export function keepLivePicks(path: string, sequence: Sequence | null): void {
+  const live = bandPicksIn(path, sequence)
+  if (live !== sequencerViewOf(path).selected) patchSequencerView(path, { selected: live })
+}
 
 /** `bandPicksIn` the sequence `path` as the editor holds it now. */
 export const bandPicksOf = (path: string): readonly string[] =>

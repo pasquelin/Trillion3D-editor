@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { orElse } from '@shared/promises'
-import { runQuietly, type ActionResult } from '@/core/actions/registry'
+import { refusalOf, runQuietly, type ActionResult } from '@/core/actions/registry'
 import { i18n } from '@/i18n/i18n'
 import {
   bridgeLink,
@@ -25,7 +25,7 @@ import { writeLog } from '@/stores/editor'
 import { DownloadFailed, fetchBytes } from '@/runtime/assetRead'
 import { addActorIn, NewActor } from '@/features/level/actions'
 import { stageReached } from '@/features/sequencer/workingScene'
-import { aimAtActors, aimAtLevel, landAimed, SCENE_DOCUMENT, selectActors } from '@/stores/level'
+import { aimAtActors, aimAtLevel, landAimed, SCENE_DOCUMENT } from '@/stores/level'
 import {
   aimAtProject,
   fileRevision,
@@ -915,11 +915,9 @@ function landBehindStage(placed: object): ActionResult {
   const input = NewActor.safeParse(placed)
   if (!input.success) return { ok: false, error: z.prettifyError(input.error) }
   try {
-    const { id } = addActorIn(SCENE_DOCUMENT, input.data)
-    selectActors([id])
-    return { ok: true, data: { id } }
+    return { ok: true, data: { id: addActorIn(SCENE_DOCUMENT, input.data).id } }
   } catch (error) {
-    return { ok: false, error: messageOf(error) }
+    return refusalOf(error)
   }
 }
 

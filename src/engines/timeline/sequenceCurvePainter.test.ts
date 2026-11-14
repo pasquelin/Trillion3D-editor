@@ -175,4 +175,22 @@ describe('the curve editor', () => {
     })
     expect(labels(plain)).toEqual(['0.0', '0.2', '0.4', '0.6', '0.8', '1.0'])
   })
+
+  // Seen in a review: keys near 5e9 a few ulps apart, their span just wide enough to be drawn, gave
+  // steps a count of whole marks so large that adding one moved nothing — the tab froze.
+  it('marks nothing where a step no longer tells two marks apart, never more than the height holds', () => {
+    let written = 0
+    const words = {
+      factor: 1,
+      format: (shown: number, digits: number) => {
+        // More marks than any height holds: the loop ran away.
+        if ((written += 1) > 100) throw new Error('marks without end')
+        return shown.toFixed(digits)
+      },
+    }
+    const ulp = 2 ** -20
+    expect(valueMarks(whole({ low: 5e9, high: 5e9 + 2 * ulp }), words)).toEqual([])
+    expect(written).toBe(0)
+    expect(valueMarks(whole({ low: 0, high: 1 }), words)).toHaveLength(6)
+  })
 })

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createActor, lightActor } from '@/model/factory'
 import type { ActorOf, ConstraintActor, LightActor, LightType, MaterialDesc } from '@/model/level'
 import schemaText from '../../../public/engine/schema.json?raw'
@@ -16,6 +16,13 @@ import {
   sensorPresetField,
   sensorPresetPatch,
 } from './propertyFields'
+
+/** Whether the engine reads as loaded: off, a row reads the lens as before the engine is in. */
+const engine = vi.hoisted(() => ({ loaded: true }))
+vi.mock('@/engine/loadEngine', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/engine/loadEngine')>()
+  return { ...actual, engineLoaded: () => engine.loaded && actual.engineLoaded() }
+})
 
 const BASE: MaterialDesc = { color: '#ffffff', roughness: 0.5, metalness: 0 }
 /** The rows that act, the ones that wait on another left aside. */
@@ -216,6 +223,29 @@ describe('a cine camera’s rows', () => {
     const focused = camera({ fov: 70, cine: { focusMethod: 'manual' } })
     expect(row(cameraFields(focused), 'fov')).toMatchObject({ value: 70 })
     expect(row(cameraFields(focused), 'fov')).not.toHaveProperty('blocked')
+  })
+
+  // Freed until the engine was in, a field typed then was written, and the focal length won.
+  it('grey the field and shape a focal length sets before the engine is in, the actor’s own shown', () => {
+    engine.loaded = false
+    try {
+      const lensed = camera({
+        fov: 70,
+        constrainAspectRatio: true,
+        aspectRatio: 2,
+        cine: { focalLength: 50 },
+      })
+      expect(row(cameraFields(lensed), 'fov')).toMatchObject({
+        value: 70,
+        blocked: 'details.needs.say.lensFov',
+      })
+      expect(row(cameraFields(lensed), 'aspectRatio')).toMatchObject({
+        value: 2,
+        blocked: 'details.needs.say.lensShape',
+      })
+    } finally {
+      engine.loaded = true
+    }
   })
 
   it('name the film by its preset, the engine’s own where it names none, a size of its own as custom', () => {

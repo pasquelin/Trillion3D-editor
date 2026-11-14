@@ -1,5 +1,5 @@
 import type { ActorHandle, AnimHandle, PlayerHandle, PropValue, Vec3 } from '@game'
-import type { Light, LoadedModel, Material, Mesh, Object3D } from 'trillion3d'
+import type { Light, LoadedModel, Material, Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { Actor, Component } from '@/model/level'
 import { DEG } from '@shared/vec3'
@@ -8,6 +8,7 @@ import type { AnimControl } from './animation/modelAnimator'
 import type { RagdollControl } from './ragdolls'
 import { wornMaterial } from './materialFiles'
 import { materialHandle } from './materialHandle'
+import { isMesh } from './meshes'
 
 /**
  * An actor as the game runs it: its engine object and what the runtime keeps beside it. Scripts
@@ -79,9 +80,6 @@ export type ActorWorld = {
    */
   ownMaterial(object: Object3D, field: string): void
 }
-
-export const isMesh = (object: Object3D): object is Mesh =>
-  'isMesh' in object && object.isMesh === true
 
 /** Every material of a mesh, whether it has one or a list; none for any other node. */
 export const materialsOf = (object: Object3D): readonly Material[] => {

@@ -175,8 +175,9 @@ function OutlinerTree({ stage, elements }: { stage: boolean; elements: readonly 
     setExpandedIds(current => new Set([...current, ...fresh.map(group => group.id)]))
   }, [actors])
 
-  const items = useMemo<OutlinerItem[]>(
-    () => [
+  const items = useMemo<OutlinerItem[]>(() => {
+    const carried = new Set(elements.map(element => element.id))
+    return [
       // A stage is no scene: no root of one, and none of its actors.
       ...(stage
         ? []
@@ -195,7 +196,7 @@ function OutlinerTree({ stage, elements }: { stage: boolean; elements: readonly 
               id: spawnRow(element.id),
               // Under the one it hangs on, as the view hangs it: a rig's camera under its rig.
               parentId:
-                element.parentId && elements.some(one => one.id === element.parentId)
+                element.parentId && carried.has(element.parentId)
                   ? spawnRow(element.parentId)
                   : SEQUENCE_ROOT,
               actor: null,
@@ -203,9 +204,8 @@ function OutlinerTree({ stage, elements }: { stage: boolean; elements: readonly 
             })),
           ]
         : []),
-    ],
-    [stage, actors, elements],
-  )
+    ]
+  }, [stage, actors, elements])
   // Read by the filter alone: « Only Selected » follows the selection, nothing else does.
   const selectedForFilter = view.selectedOnly ? selection : NO_IDS
   const byMode = useMemo(() => modeShows(mode, modelFile), [mode, modelFile])
@@ -360,11 +360,15 @@ function OutlinerTree({ stage, elements }: { stage: boolean; elements: readonly 
           onSelect={(ids, mode) => {
             const own = ids.flatMap(id => ownRows.get(id) ?? [])
             const scene = ids.filter(id => !ownRows.has(id))
-            // One of the sequence's own, picked alone; else the scene's actors, the sequence's own
-            // let go — a stage shows none of the scene's to pick.
+            // One of the sequence's own, picked alone — ⌘-click on the one picked lets it go, as
+            // everywhere else —; else the scene's actors, the sequence's own let go — a stage shows
+            // none of the scene's to pick.
             const spawn = own.at(-1)
             if (spawn && scene.length === 0 && sequencePath)
-              return act('levelSequence.selectSpawn', { path: sequencePath, actorId: spawn })
+              return act('levelSequence.selectSpawn', {
+                path: sequencePath,
+                actorId: mode === 'toggle' && spawn === picked ? null : spawn,
+              })
             if (picked && sequencePath)
               act('levelSequence.selectSpawn', { path: sequencePath, actorId: null })
             if (!stage) act('level.select', { ids: scene, mode }, 'ui')

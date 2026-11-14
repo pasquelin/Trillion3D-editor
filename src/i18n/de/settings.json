@@ -194,6 +194,7 @@
       "min": "muss mindestens {{bound}} betragen",
       "above": "muss größer als {{bound}} sein",
       "max": "darf höchstens {{bound}} betragen",
+      "below": "muss kleiner als {{bound}} sein",
       "text": "muss Text sein"
     },
     "valueRefused": "„{{name}}“ wird nicht angewendet: {{reason}}",

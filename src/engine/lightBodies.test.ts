@@ -1,7 +1,7 @@
 import type { Material, Object3D } from 'trillion3d'
 import { describe, expect, it } from 'vitest'
 import { LIGHTS } from '@/model/level'
-import { isMesh } from '@/runtime/actors'
+import { isMesh } from '@/runtime/meshes'
 import { testEngine as engine } from '@/testing/engine-fixtures'
 import { heldRadius } from './gizmoSize'
 import { applyLightBody, BARN_DOOR, lightBody, type LightDescriptor } from './lightBodies'

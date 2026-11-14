@@ -8,8 +8,9 @@ import { engineSchema } from '@/engine/engineSchema'
 import { newId } from '@/helpers/ids'
 import { sameValues } from '@/helpers/objects'
 import { actorsById } from '@/model/hierarchy'
-import type { Actor, Level, Transform, Vec3 } from '@/model/level'
+import type { Actor, Level, Transform } from '@/model/level'
 import { rigSettingOf } from '@/model/mounts'
+import { composedTransform, eulerOf, quatOf } from '@/model/transforms'
 import {
   appliesTo,
   EDITOR_TRACKS,
@@ -23,16 +24,23 @@ import {
   type TrackKind,
 } from '@/model/sequence'
 import { ensureTrack, setKeys, spawnActors } from '@/model/sequenceEdits'
-import { aimedPoses, type AimedPose } from '@/runtime/sequenceAim'
+import {
+  aimedPoses,
+  transformChannels,
+  transformOfChannels,
+  type AimedPose,
+} from '@/runtime/sequenceAim'
+import { aimsOf } from '@/runtime/sequenceCameras'
 import { composedFrameAt, composeSequence, type ComposedSequence } from '@/runtime/sequenceCompose'
 import type { ChannelValues } from '@/runtime/sequenceEval'
 import { currentValues, documentFields } from '@/runtime/sequenceValues'
 import { i18n } from '@/i18n/i18n'
 import { writeLog } from '@/stores/editor'
 import { takeLevelEdits, type LevelEditTaker } from '@/stores/level'
-import { patchSequencerView, sequencerViewOf, useSequencer } from '@/stores/sequencer'
-import { bandPicksIn } from './bandPicks'
+import { sequencerViewOf, useSequencer } from '@/stores/sequencer'
+import { keepLivePicks } from './bandPicks'
 import { fieldKind, keyableFields } from './keyableFields'
+import { pointInParent, turnInParent } from './sequenceLibrary/pose'
 import { bindingCarrying, shownObject } from './pickedSpawn'
 import { heldSequence, sequenceDocuments } from './sequenceDocuments'
 import { actedScene, editsActedScene } from './workingScene'
@@ -48,6 +56,10 @@ import { actedScene, editsActedScene } from './workingScene'
 
 /** Below this a channel has not moved: the gizmo reads back what the preview wrote, give or take. */
 const STILL = 1e-4
+
+/** Whether `value` has not moved from `other`, where there is one: within `STILL`. */
+const near = (value: number, other: number | undefined): boolean =>
+  other !== undefined && Math.abs(value - other) <= STILL
 
 /**
  * The channels of `kind` the edit moved, the others undefined; null when none moved. A channel
@@ -65,8 +77,7 @@ function movedChannels(
   const values = now.map((value, at) => {
     // What the eye saw was the sequence's value where a channel is keyed, the actor's elsewhere.
     const was = shown?.[at] ?? rest[at]
-    if (value === undefined || (was !== undefined && Math.abs(value - was) <= STILL))
-      return undefined
+    if (value === undefined || near(value, was)) return undefined
     moved = true
     return value
   })
@@ -193,18 +204,21 @@ type Keyed = { sequence: Sequence; kept: Actor }
  * keys — itself, or what held a value already (a spot's angle and the inner one it bounds) —; a
  * place that sets none, a change of kind (a light turned into a spot, which brings its cone), or
  * one that sets a setting no track keys stays the actor's. `object`, the actor in the view, says
- * what it wears.
+ * what it wears. A camera its aim moves (`aimed`) is read as `aimedEdit` reads it.
  */
 function keyedEdit(
   sequence: Sequence,
   was: Actor,
-  now: Actor,
+  edited: Actor,
   time: Us,
   shown: Readonly<Record<string, ChannelValues>> | undefined,
   object: Object3D | null,
+  aimed: AimedPose | undefined,
 ): Keyed {
+  const now = aimed ? aimedEdit(was, edited, shown?.transform, aimed) : edited
   let next = sequence
-  let kept = now
+  // A camera that aims: what its aim shows of its place and turn is no edit of the scene's.
+  let kept: Actor = aimed ? { ...now, transform: was.transform } : now
   const key = (kind: TrackKind): boolean => {
     const moved = movedChannels(kind, shown?.[trackKey(kind)], was, now)
     if (!moved) return false
@@ -234,19 +248,15 @@ function keyedEdit(
   return { sequence: next, kept }
 }
 
-/** A transform's nine channels: x, y, z location, rotation in degrees, scale. */
-const channelsOf = ({ position, rotation, scale }: Transform): number[] => [
-  ...position,
-  ...rotation,
-  ...scale,
-]
-
 /**
  * The edit of a camera its aim moves (`aimedPoses`), from `was` to `now`, read as its transform
  * track plays it: a place or a turn the edit changed — away from the actor at rest and from where
- * the eye saw it (`aimed`) — keyed as it is, a place it follows from (`followed`) taken off, so
- * that it plays back where it was moved, as an attachment's; what the edit left reads as its keys
- * or its rest (`shown`), keying nothing — the aim's place and turn, which the eye saw, included.
+ * the eye saw it (`aimed`) — keyed as it is; what the edit left reads as its keys or its rest
+ * (`shown`), keying nothing — the aim's place and turn, which the eye saw, included. Each channel
+ * is read where its track plays it: its own transform's, in what it hangs under (`hungIn`, a turned
+ * rail or crane among them), the eye brought there; a place it follows from (`followed`), on the
+ * world's axes from that place, as an attachment's — the edit brought to the world, that place
+ * taken off, so that it plays back where it was moved.
  */
 function aimedEdit(
   was: Actor,
@@ -254,19 +264,26 @@ function aimedEdit(
   shown: ChannelValues | undefined,
   aimed: AimedPose,
 ): Actor {
-  const rest = channelsOf(was.transform)
-  const seen = [...aimed.position, ...aimed.rotation]
-  const read = channelsOf(now.transform).map((value, at) => {
-    const kept = shown?.[at] ?? rest[at] ?? value
+  const { hungIn, followed } = aimed
+  const rest = transformChannels(was.transform)
+  // Where the eye saw it, place and turn, in what it hangs under.
+  const eye = [
+    ...pointInParent(hungIn, aimed.position),
+    ...eulerOf(turnInParent(hungIn, quatOf(aimed.rotation))),
+  ]
+  const placed = followed ? composedTransform(hungIn, now.transform).position : null
+  const read = transformChannels(now.transform).map((value, at) => {
     // A scale no aim moves: as the edit has it.
-    const eye = seen[at]
-    if (eye === undefined) return value
-    const left = (from: number | undefined) => from !== undefined && Math.abs(value - from) <= STILL
-    if (left(rest[at]) || left(eye)) return kept
-    return value - (at < 3 ? (aimed.followed?.[at] ?? 0) : 0)
+    if (at >= 6) return value
+    const kept = shown?.[at] ?? rest[at] ?? value
+    if (near(value, rest[at])) return kept
+    // A place it follows from, on the world's axes from there; any other channel in its own frame.
+    const world = at < 3 ? placed?.[at] : undefined
+    const from = followed?.[at]
+    if (world === undefined || from === undefined) return near(value, eye[at]) ? kept : value
+    return near(world, aimed.position[at]) ? kept : world - from
   })
-  const vec = (at: number): Vec3 => [read[at] ?? 0, read[at + 1] ?? 0, read[at + 2] ?? 0]
-  return { ...now, transform: { position: vec(0), rotation: vec(3), scale: vec(6) } }
+  return { ...now, transform: transformOfChannels(read, now.transform) }
 }
 
 /** The head the sequence `path` keys an edit at: Auto Key on and the sequence previewed; else null. */
@@ -311,27 +328,22 @@ const autoKey: LevelEditTaker = (id, before, after) => {
     if (!was || !now || was === now || was.kind !== now.kind) continue
     const shown = frame.bindings.find(one => one.actorId === binding.actorId)?.values
     const object = shownObject(target.sequence, binding.actorId)
-    // A camera that aims: what its aim shows of its place and turn is no edit of the scene's.
     const aimed =
       binding.lookAt || binding.follow
-        ? (aims ??= aimedPoses(composed, before, time)).get(binding.actorId)
+        ? (aims ??= aimedPoses(composed, frame, aimsOf(composed), before, time)).get(
+            binding.actorId,
+          )
         : undefined
-    const edited = aimed ? aimedEdit(was, now, shown?.transform, aimed) : now
-    const keyed = keyedEdit(sequence, was, edited, time, shown, object)
-    sequence = keyed.sequence
-    const kept = aimed ? { ...keyed.kept, transform: was.transform } : keyed.kept
+    const made = keyedEdit(sequence, was, now, time, shown, object, aimed)
+    sequence = made.sequence
     // An actor all of whose change was keyed is the scene's own again, the very same object.
-    const back = sameValues(kept, was) ? was : kept
+    const back = sameValues(made.kept, was) ? was : made.kept
     if (back !== now)
       level = { ...level, actors: level.actors.map(actor => (actor === now ? back : actor)) }
   }
   if (sequence === target.sequence) return after
   const keyed = sequence
-  // The band's pick stays as it was — its live part: an old pick of a key gone, at the head, would
-  // land on the key made there.
-  const picks = sequencerViewOf(path).selected
-  const live = bandPicksIn(path, target.sequence)
-  if (live !== picks) patchSequencerView(path, { selected: live })
+  keepLivePicks(path, target.sequence)
   inNamedGesture(id, () => sequenceDocuments.change(path, keyed))
   // Nothing else changed: the level is handed back as it was, so it takes no step.
   const actorsBack = sameOrder(level.actors, before.actors)
@@ -352,25 +364,51 @@ export function spawnEdited(path: string, sequence: Sequence, was: Actor, now: A
   const time = autoKeyHead(path)
   if (time === null) return spawnActors(sequence, [now])
   const composed = composedOf(path, sequence)
-  const shown = composedFrameAt(composed, time).bindings.find(one => one.actorId === was.id)?.values
-  const aimed = aimOf(composed, sequence, was.id, time)
-  const edited = aimed ? aimedEdit(was, now, shown?.transform, aimed) : now
-  const keyed = keyedEdit(sequence, was, edited, time, shown, shownObject(sequence, was.id))
-  const kept = aimed ? { ...keyed.kept, transform: was.transform } : keyed.kept
-  return spawnActors(keyed.sequence, [sameValues(kept, was) ? was : kept])
+  const frame = composedFrameAt(composed, time)
+  const shown = frame.bindings.find(one => one.actorId === was.id)?.values
+  const aimed = aimOf(composed, sequence, was.id, time, frame)
+  const object = shownObject(sequence, was.id)
+  const { sequence: keyed, kept } = keyedEdit(sequence, was, now, time, shown, object, aimed)
+  return spawnActors(keyed, [sameValues(kept, was) ? was : kept])
 }
 
-/** Where the aim of the camera `id` `sequence` carries puts it at `time` (`composed`), if it aims. */
+/**
+ * Where the aim of the camera `id` `sequence` carries puts it at `time` (`composed`, read there as
+ * `frame`), if it aims.
+ */
 function aimOf(
   composed: ComposedSequence,
   sequence: Sequence,
   id: string,
   time: Us,
+  frame = composedFrameAt(composed, time),
 ): AimedPose | undefined {
   const binding = bindingCarrying(sequence, id)
   if (!binding?.lookAt && !binding?.follow) return undefined
   const scene = actedScene(sequence.levelId)?.level ?? null
-  return aimedPoses(composed, scene, time).get(id)
+  return aimedPoses(composed, frame, aimsOf(composed), scene, time).get(id)
+}
+
+/**
+ * `values`, the channels a drag from `from` to `to` moved, of a camera that follows (`aimed`): its
+ * place as its track plays it, on the world's axes from where it follows — the axes the drag moved
+ * in the world, the frame it hangs in (`hungIn`) folded in, that place taken off. Its turn and
+ * scale as they are. Unchanged where it follows none that plays.
+ */
+function followedValues(
+  values: readonly (number | null)[],
+  from: Transform,
+  to: Transform,
+  { hungIn, followed }: AimedPose,
+): readonly (number | null)[] {
+  if (!followed) return values
+  const before = composedTransform(hungIn, from).position
+  const after = composedTransform(hungIn, to).position
+  return values.map((value, at) => {
+    const now = after[at]
+    if (at >= 3 || now === undefined) return value
+    return near(now, before[at]) ? null : now - (followed[at] ?? 0)
+  })
 }
 
 let holders = 0
@@ -389,21 +427,17 @@ let holders = 0
 export function moveSpawn(id: string, from: Transform, to: Transform): boolean {
   const path = useSequencer.getState().previewing
   if (!path) return false
-  const was = channelsOf(from)
-  const values = channelsOf(to).map((value, at) =>
-    Math.abs(value - (was[at] ?? value)) <= STILL ? null : value,
-  )
+  const was = transformChannels(from)
+  const values = transformChannels(to).map((value, at) => (near(value, was[at]) ? null : value))
   if (values.every(value => value === null)) return false
   const view = sequencerViewOf(path)
   if (view.autoKey) {
     const sequence = heldSequence(path)
-    const followed =
+    const aimed =
       sequence && bindingCarrying(sequence, id)?.follow
-        ? aimOf(composedOf(path, sequence), sequence, id, view.playhead)?.followed
-        : null
-    const keyed = followed
-      ? values.map((value, at) => (value !== null && at < 3 ? value - (followed[at] ?? 0) : value))
-      : values
+        ? aimOf(composedOf(path, sequence), sequence, id, view.playhead)
+        : undefined
+    const keyed = aimed ? followedValues(values, from, to, aimed) : values
     // Auto Key's: the band's pick stays as it was, as for an actor of the scene.
     const input = { path, actorIds: [id], property: 'transform', values: keyed, keepPicks: true }
     act('levelSequence.addKey', input, 'ui')
@@ -418,9 +452,7 @@ export function moveSpawn(id: string, from: Transform, to: Transform): boolean {
     writeLog('warning', 'viewport', i18n.t('sequencer.keyedDrag', { name: binding.name }))
   const free = values.map((value, at) => (keyed(at) ? null : value))
   if (free.every(value => value === null)) return false
-  const placed = channelsOf(rest).map((value, at) => free[at] ?? value)
-  const vec = (at: number): Vec3 => [placed[at] ?? 0, placed[at + 1] ?? 0, placed[at + 2] ?? 0]
-  const transform: Transform = { position: vec(0), rotation: vec(3), scale: vec(6) }
+  const transform = transformOfChannels(free, rest)
   act('levelSequence.updateSpawn', { path, actorId: id, patch: { transform } }, 'ui')
   return true
 }

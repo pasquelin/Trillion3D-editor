@@ -1,5 +1,11 @@
 import type { Object3D } from 'trillion3d'
-import type { EngineSchema, FieldSchema, ObjectDefaults } from '@/engine/engineSchema'
+import {
+  valueRefusal,
+  type EngineSchema,
+  type FieldSchema,
+  type ObjectDefaults,
+} from '@/engine/engineSchema'
+import { ownMaterialsOf } from '@/engine/displayMode'
 import { engineDefault } from '@/features/details/engineDefaults'
 import type { Actor } from '@/model/level'
 import {
@@ -11,7 +17,6 @@ import {
   type FieldTrack,
   type TrackKind,
 } from '@/model/sequence'
-import { materialsOf } from '@/runtime/actors'
 import { fieldOwners, holdsType } from '@/runtime/fieldOwners'
 import { materialRecipe } from '@/runtime/materialParams'
 import { floorOf } from '@/runtime/sequenceSpec'
@@ -98,6 +103,11 @@ function typeOf(schema: FieldSchema): FieldType | null {
   return schema.format === 'linear-rgb' ? 'linearColor' : null
 }
 
+/** The kind of the material `object` wears in the viewport, a material file's among them — never
+ *  the stand-in a display mode draws it in —; undefined where it shows none. */
+export const wornKindOf = (object: Object3D | null): string | undefined =>
+  object ? ownMaterialsOf(object)[0]?.kind : undefined
+
 /** What `target`'s fields are for `actor`: the engine's kind of its object, and which of its
  *  type's fields that object reads (all of them where the table says nothing). */
 function objectOf(
@@ -117,8 +127,8 @@ function objectOf(
     }
   }
   if (target === 'object') return { kind: 'triangles', reads: () => true }
-  // The material it wears in the viewport, a material file's among them; else its own.
-  const worn = object ? materialsOf(object)[0]?.kind : undefined
+  // The material it wears in the viewport, else its own.
+  const worn = wornKindOf(object)
   const own =
     actor.kind === 'mesh' ? materialRecipe(actor.material, actor.shape === 'plane').member : null
   const kind = worn ?? own
@@ -173,7 +183,7 @@ function onFloor(spec: FieldSchema, target: FieldTarget, field: string): FieldSc
  * `target`'s `field` as a key of it takes it: the engine's own schema of the field, its bounds and
  * notch, on the floor a track holds it to; undefined for a field the engine's table does not list.
  */
-export function keyedSchema(
+function keyedSchema(
   schema: EngineSchema,
   target: FieldTarget,
   field: string,
@@ -183,6 +193,49 @@ export function keyedSchema(
   const spec =
     fields?.[OWNER[target]]?.[field] ?? (target === 'camera' ? fields?.[CINE]?.[field] : undefined)
   return spec && onFloor(spec, target, field)
+}
+
+/**
+ * What one channel of a key of `track`'s field holds, as the engine's own schema of the field says
+ * (`keyedSchema`): a colour's, one of its numbers; undefined where the engine's table holds no
+ * number there, or before it is read. What Details draws its row by, and what a key's value is
+ * checked against.
+ */
+export function channelSchema(
+  schema: EngineSchema | null,
+  { target, field, type }: Pick<FieldTrack, 'target' | 'field' | 'type'>,
+): FieldSchema | undefined {
+  const spec = schema ? keyedSchema(schema, target, field) : undefined
+  const one = type === 'color' || type === 'linearColor' ? spec?.items : spec
+  return one?.type === 'number' || one?.type === 'integer' ? one : undefined
+}
+
+/** A track of `kind` as an error names it: its field's `target.field`, else its property's. */
+export const trackLabel = (kind: TrackKind): string =>
+  kind.property === 'field' ? `${kind.target}.${kind.field}` : `A ${kind.property} track`
+
+/**
+ * Why `value` is no key of a track of `kind`, null where it is one: what `levelSequence.addKey`
+ * and `levelSequence.editKeys` both refuse. An option's rank its list lacks, a held state other
+ * than 0 or 1 (off or on), a number the engine's own rule of the field refuses — whole for an
+ * integer, within its bounds (`valueRefusal`), given the engine's `schema`.
+ */
+export function keyRefusal(
+  schema: EngineSchema | null,
+  kind: TrackKind,
+  value: number,
+): string | null {
+  const name = trackLabel(kind)
+  if (kind.property === 'field' && kind.options) {
+    const { options } = kind
+    if (Number.isInteger(value) && value >= 0 && value < options.length) return null
+    return `${name} keys one of its options by its rank, 0 to ${options.length - 1} (${options.join(', ')}), not ${value}`
+  }
+  if (trackFacts(kind).holds)
+    return value === 0 || value === 1 ? null : `${name} keys 0 or 1, off or on, not ${value}`
+  const channel = kind.property === 'field' ? channelSchema(schema, kind) : undefined
+  const refusal = channel ? valueRefusal(channel, value) : null
+  return refusal ? `${name} ${refusal.text}, not ${value}` : null
 }
 
 /**
@@ -304,9 +357,10 @@ export function skippedBecause(
   const dropped = droppedOptions(track, found)
   if (dropped.length > 0)
     return `the engine no longer lists ${dropped.join(', ')} among the options of ${target}.${field} (${found.options?.join(', ')}): a key holding ${dropped.length > 1 ? 'one of them' : 'it'} sets nothing`
-  // What the viewport's object wears says the last word: a material file's kind may lack it, a
-  // field left unset holds nothing yet.
-  const owners = object ? fieldOwners(target, actor, object, null) : []
+  // What the viewport's object wears says the last word — its own material, never the stand-in a
+  // display mode draws it in —: a material file's kind may lack it, a field left unset holds
+  // nothing yet.
+  const owners = object ? fieldOwners(target, actor, object, null, ownMaterialsOf) : []
   const holds =
     owners.length > 0 ? owners.some(owner => holdsType(owner, field, type)) : !found.unset
   if (holds) return null

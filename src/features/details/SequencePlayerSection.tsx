@@ -36,9 +36,10 @@ import {
 
 type Player = ActorOf<'sequencePlayer'>
 
-const WORDS = 'details.sequencePlayer.'
+/** The words a Sequence Player says, which a button and the game's start sequence say as one. */
+export const PLAYER_WORDS = 'details.sequencePlayer.'
 /** What every row but the sequence's waits on while no sequence is chosen (rule 9). */
-export const NEEDS_SEQUENCE = `${WORDS}needs.sequence`
+export const NEEDS_SEQUENCE = `${PLAYER_WORDS}needs.sequence`
 /** The choice of a binding's own actor: no override. */
 const OWN = ''
 
@@ -56,7 +57,7 @@ export function SequencePlayerSections({ actor }: { actor: Player }) {
   const blocked = [actor, ...peers].every(one => !one.sequence) ? NEEDS_SEQUENCE : undefined
   const host: PlaySettingsHost = {
     scope: 'sequencePlayer',
-    thenHint: `${WORDS}thenHint`,
+    thenHint: `${PLAYER_WORDS}thenHint`,
     settings: actor,
     patch,
     differ,
@@ -96,6 +97,20 @@ export type PlaySettingsHost = {
 }
 
 /**
+ * The host of the play settings of one thing alone — the game's start sequence, a button's click —:
+ * nothing edited with it reads otherwise, and every row waits on a sequence until it `names` one.
+ */
+export const singlePlayHost = (
+  host: Pick<PlaySettingsHost, 'scope' | 'thenHint' | 'settings' | 'patch' | 'targets'>,
+  names: boolean,
+): PlaySettingsHost => ({
+  ...host,
+  differ: () => false,
+  rows: fieldsOf => fieldsOf(host.settings),
+  blocked: names ? undefined : NEEDS_SEQUENCE,
+})
+
+/**
  * How a sequence plays, what it does to the game while it plays, and what follows its end — a
  * Sequence Player's settings, which `game.playSequence` and a button's click take too.
  */
@@ -124,17 +139,17 @@ function StartSection({ actor, blocked }: { actor: Player; blocked: string | und
   const reason = blocked && t(blocked)
   return (
     <PropertySection
-      title={t(`${WORDS}title`)}
-      description={t(`${WORDS}description`)}
+      title={t(`${PLAYER_WORDS}title`)}
+      description={t(`${PLAYER_WORDS}description`)}
       scId="sequencePlayer"
     >
       <AssetField
-        label={t(`${WORDS}sequence`)}
+        label={t(`${PLAYER_WORDS}sequence`)}
         value={mixedSequence ? null : actor.sequence || null}
         unnamedLabel={mixedSequence ? t('details.multipleValues') : undefined}
         accepts={SEQUENCES}
-        emptyLabel={t(`${WORDS}noSequence`)}
-        hint={HINT_LEFT(t(`${WORDS}sequenceHint`))}
+        emptyLabel={t(`${PLAYER_WORDS}noSequence`)}
+        hint={HINT_LEFT(t(`${PLAYER_WORDS}sequenceHint`))}
         scId="sequencePlayer.sequence"
         // Another sequence has other bindings: the overrides of the last are not carried over.
         onChange={ownGesture((sequence: string | null) =>
@@ -142,14 +157,14 @@ function StartSection({ actor, blocked }: { actor: Player; blocked: string | und
         )}
       />
       <SelectField<string>
-        label={t(`${WORDS}when`)}
+        label={t(`${PLAYER_WORDS}when`)}
         value={mixedWhen ? null : when}
         unnamedLabel={t('details.multipleValues')}
         options={SEQUENCE_PLAYER_STARTS.map(start => ({
           value: start,
-          label: t(`${WORDS}starts.${start}`),
+          label: t(`${PLAYER_WORDS}starts.${start}`),
         }))}
-        {...rowState(t(`${WORDS}whenHint`), reason)}
+        {...rowState(t(`${PLAYER_WORDS}whenHint`), reason)}
         scId="sequencePlayer.when"
         onChange={ownGesture(next => patch({ when: next }))}
       />
@@ -157,10 +172,10 @@ function StartSection({ actor, blocked }: { actor: Player; blocked: string | und
       {!mixedWhen && when === 'event' && (
         <TextField
           {...EDIT_GESTURE}
-          label={t(`${WORDS}event`)}
+          label={t(`${PLAYER_WORDS}event`)}
           value={actor.event ?? ''}
           mixed={differ(one => one.event ?? '')}
-          {...rowState(t(`${WORDS}eventHint`), reason)}
+          {...rowState(t(`${PLAYER_WORDS}eventHint`), reason)}
           scId="sequencePlayer.event"
           // As typed: a name being typed keeps the space before its next word. The game and Map
           // Check read it without the spaces around it.
@@ -181,18 +196,18 @@ function TriggerRow({ actor, reason }: { actor: Player; reason: string | undefin
   const choices = useActorChoices(isTrigger)
   return (
     <SelectField<string>
-      label={t(`${WORDS}trigger`)}
+      label={t(`${PLAYER_WORDS}trigger`)}
       value={differ(one => one.trigger) ? null : (actor.trigger ?? OWN)}
       unnamedLabel={t('details.multipleValues')}
       options={[
-        { value: OWN, label: t(`${WORDS}noTrigger`) },
+        { value: OWN, label: t(`${PLAYER_WORDS}noTrigger`) },
         ...choices,
         // Held but gone from the scene: named as such, so what plays nothing is seen.
         ...(actor.trigger && !choices.some(choice => choice.value === actor.trigger)
-          ? [{ value: actor.trigger, label: t(`${WORDS}triggerMissing`), disabled: true }]
+          ? [{ value: actor.trigger, label: t(`${PLAYER_WORDS}triggerMissing`), disabled: true }]
           : []),
       ]}
-      {...rowState(t(`${WORDS}triggerHint`), reason)}
+      {...rowState(t(`${PLAYER_WORDS}triggerHint`), reason)}
       scId="sequencePlayer.trigger"
       onChange={ownGesture(trigger => patch({ trigger: trigger || undefined }))}
     />
@@ -215,11 +230,11 @@ function PlaybackSection({ host }: { host: PlaySettingsHost }) {
   const { t } = useTranslation()
   return (
     <DescriptorSection
-      title={t(`${WORDS}playback`)}
+      title={t(`${PLAYER_WORDS}playback`)}
       scId={`${host.scope}.playback`}
       fields={waiting(host.rows(playbackFields), host.blocked)}
-      labelPrefix={`${WORDS}fields.`}
-      hintPrefix={`${WORDS}fieldHints.`}
+      labelPrefix={`${PLAYER_WORDS}fields.`}
+      hintPrefix={`${PLAYER_WORDS}fieldHints.`}
       onChange={(name, value) => host.patch({ [name]: value })}
       onPatch={host.patch}
     />
@@ -249,20 +264,20 @@ function WhilePlayingSection({ host }: { host: PlaySettingsHost }) {
   const skipKey = host.settings.skipKey ?? ''
   return (
     <DescriptorSection
-      title={t(`${WORDS}whilePlaying`)}
+      title={t(`${PLAYER_WORDS}whilePlaying`)}
       scId={`${host.scope}.whilePlaying`}
       fields={waiting(host.rows(whilePlayingFields), blocked)}
-      labelPrefix={`${WORDS}fields.`}
-      hintPrefix={`${WORDS}fieldHints.`}
+      labelPrefix={`${PLAYER_WORDS}fields.`}
+      hintPrefix={`${PLAYER_WORDS}fieldHints.`}
       onChange={(name, value) => patch({ [name]: value })}
       onPatch={patch}
     >
       <TextField
         {...EDIT_GESTURE}
-        label={t(`${WORDS}fields.skipKey`)}
+        label={t(`${PLAYER_WORDS}fields.skipKey`)}
         value={skipKey}
         mixed={host.differ(one => one.skipKey ?? '')}
-        {...rowState(t(`${WORDS}fieldHints.skipKey`), blocked && t(blocked))}
+        {...rowState(t(`${PLAYER_WORDS}fieldHints.skipKey`), blocked && t(blocked))}
         scId={`${host.scope}.skipKey`}
         onChange={key => patch({ skipKey: key.trim() || undefined })}
         actions={
@@ -287,12 +302,15 @@ function AtEndSection({ host }: { host: PlaySettingsHost }) {
   const mixedNext = differ(one => one.endSequence)
   const reason = blocked && t(blocked)
   return (
-    <PropertySection title={t(`${WORDS}atEnd`)} scId={`${scope}.atEnd`}>
+    <PropertySection title={t(`${PLAYER_WORDS}atEnd`)} scId={`${scope}.atEnd`}>
       <SelectField<string>
-        label={t(`${WORDS}then`)}
+        label={t(`${PLAYER_WORDS}then`)}
         value={mixed ? null : atEnd}
         unnamedLabel={t('details.multipleValues')}
-        options={SEQUENCE_PLAYER_ENDS.map(end => ({ value: end, label: t(`${WORDS}ends.${end}`) }))}
+        options={SEQUENCE_PLAYER_ENDS.map(end => ({
+          value: end,
+          label: t(`${PLAYER_WORDS}ends.${end}`),
+        }))}
         {...rowState(t(host.thenHint), reason)}
         scId={`${scope}.then`}
         onChange={ownGesture(next => patch({ atEnd: next }))}
@@ -302,9 +320,9 @@ function AtEndSection({ host }: { host: PlaySettingsHost }) {
           travel={settings.endScene}
           sceneMixed={differ(one => one.endScene?.scene)}
           travelMixed={differ(one => one.endScene)}
-          sceneLabel={t(`${WORDS}endScene`)}
-          emptyLabel={t(`${WORDS}noScene`)}
-          sceneHint={t(`${WORDS}endSceneHint`)}
+          sceneLabel={t(`${PLAYER_WORDS}endScene`)}
+          emptyLabel={t(`${PLAYER_WORDS}noScene`)}
+          sceneHint={t(`${PLAYER_WORDS}endSceneHint`)}
           sceneScId={`${scope}.endScene`}
           startScId={`${scope}.endStart`}
           waiting={reason}
@@ -313,12 +331,12 @@ function AtEndSection({ host }: { host: PlaySettingsHost }) {
       )}
       {!mixed && atEnd === 'playSequence' && (
         <AssetField
-          label={t(`${WORDS}endSequence`)}
+          label={t(`${PLAYER_WORDS}endSequence`)}
           value={mixedNext ? null : settings.endSequence || null}
           unnamedLabel={mixedNext ? t('details.multipleValues') : undefined}
           accepts={SEQUENCES}
-          emptyLabel={t(`${WORDS}noSequence`)}
-          hint={HINT_LEFT(t(`${WORDS}endSequenceHint`))}
+          emptyLabel={t(`${PLAYER_WORDS}noSequence`)}
+          hint={HINT_LEFT(t(`${PLAYER_WORDS}endSequenceHint`))}
           waiting={reason}
           scId={`${scope}.endSequence`}
           onChange={ownGesture((sequence: string | null) =>
@@ -347,8 +365,8 @@ function BindingsSection({ actor }: { actor: Player }) {
   if (!sequence || sequence.bindings.length === 0) return null
   return (
     <PropertySection
-      title={t(`${WORDS}bindings`)}
-      description={t(`${WORDS}bindingsDescription`)}
+      title={t(`${PLAYER_WORDS}bindings`)}
+      description={t(`${PLAYER_WORDS}bindingsDescription`)}
       scId="sequencePlayer.bindings"
     >
       <BindingRows actor={actor} sequence={sequence} />
@@ -373,8 +391,8 @@ function BindingRows({ actor, sequence }: { actor: Player; sequence: Sequence })
               key={binding.id}
               label={binding.name}
               value={OWN}
-              options={[{ value: OWN, label: t(`${WORDS}playerPawn`) }]}
-              {...rowState(t(`${WORDS}bindingHint`), t(`${WORDS}needs.notPlayer`))}
+              options={[{ value: OWN, label: t(`${PLAYER_WORDS}playerPawn`) }]}
+              {...rowState(t(`${PLAYER_WORDS}bindingHint`), t(`${PLAYER_WORDS}needs.notPlayer`))}
               scId={scId}
               onChange={() => undefined}
             />
@@ -389,13 +407,13 @@ function BindingRows({ actor, sequence }: { actor: Player; sequence: Sequence })
             value={mixed ? null : (held ?? OWN)}
             unnamedLabel={t('details.multipleValues')}
             options={[
-              { value: OWN, label: t(`${WORDS}ownActor`, { name: own }) },
+              { value: OWN, label: t(`${PLAYER_WORDS}ownActor`, { name: own }) },
               ...choices.filter(choice => choice.value !== binding.actorId),
               ...(held && !nameOf(held)
-                ? [{ value: held, label: t(`${WORDS}actorMissing`), disabled: true }]
+                ? [{ value: held, label: t(`${PLAYER_WORDS}actorMissing`), disabled: true }]
                 : []),
             ]}
-            hint={HINT_LEFT(t(`${WORDS}bindingHint`))}
+            hint={HINT_LEFT(t(`${PLAYER_WORDS}bindingHint`))}
             scId={scId}
             // One binding's own: merged into each player's overrides, null taking it off.
             onChange={ownGesture(id => patch({ bindings: { [binding.id]: id || null } }))}

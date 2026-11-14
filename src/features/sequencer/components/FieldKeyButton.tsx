@@ -97,8 +97,7 @@ function kindOf(
     return appliesTo(kind, actor.kind, spawned) ? kind : null
   }
   const keyable =
-    schema &&
-    keyablesOf(schema, actor, () => shownObject(sequence, actor.id)).get(keyOfSetting(setting))
+    schema && keyablesOf(schema, actor, shownObject(sequence, actor.id)).get(keyOfSetting(setting))
   return keyable ? fieldKind(keyable) : null
 }
 
@@ -144,10 +143,15 @@ function KeyButton({ setting }: { setting: KeyedSetting }) {
     // The scene's actors as they stand now: Details holds them with their poses aside.
     const level = useLevelStore.getState().level
     const byId = level && !spawned ? actorsById(level) : null
-    // Several actors edited together, each keyed with its own value: one undo step.
+    // Several actors edited together, each keyed with its own value: one undo step. Each by the
+    // track its own setting makes — one whose material (a file of another class) keys none of it is
+    // left out, not refused.
     inOwnGesture(() => {
       for (const one of targets.actors) {
-        const shown = currentValues(kind, byId?.get(one.id) ?? one, null)
+        const now = byId?.get(one.id) ?? one
+        const own = kindOf(setting, schema, sequence, now, spawned)
+        if (!own) continue
+        const shown = currentValues(own, now, null)
         // A Transform row keys its own three channels, the others left as they are.
         const values = channels
           ? shown.map((value, at) => (channels.includes(at) ? value : null))
@@ -157,7 +161,7 @@ function KeyButton({ setting }: { setting: KeyedSetting }) {
         act('levelSequence.addKey', {
           path,
           actorIds: [one.id],
-          property: trackName(kind),
+          property: trackName(own),
           ...given,
           // The panel stays as it is under the pointer: no key form opening above the row.
           keepPicks: true,

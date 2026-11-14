@@ -4,7 +4,7 @@ import { DEG } from '@shared/vec3'
 import type { Actor, ActorOf, Vec3 } from '@/model/level'
 import { CAMERA_FOV, LIGHT_INTENSITY, type Interpolation, type TrackKind } from '@/model/sequence'
 import { distance, sub } from '@/runtime/animation/quat'
-import { focalLengthFor, lensOf } from '@/runtime/lens'
+import { byFocalLength, focalLengthFor, lensOf } from '@/runtime/lens'
 import { createDraft, FRAMING, ownChannels, type Draft, type Recipe, type Setup } from './draft'
 import { flatDirection, forwardOf, lookAt, mix, mixLook, plus, type Look, type Pose } from './pose'
 
@@ -39,17 +39,13 @@ const FOCAL_LENGTH: TrackKind = {
   type: 'number',
 }
 
-/** Whether `camera`'s lens names its focal length, which its field then follows from. */
-const ruledByLens = (camera: ActorOf<'camera'>): boolean =>
-  typeof camera.cine?.focalLength === 'number'
-
 /**
  * The track that keys a camera's lens: a cine camera's focal length where its lens names one —
  * its fov plays no part —, as the reference's Current Focal Length; any other camera's field of
  * view.
  */
 export const lensTrackOf = (camera: ActorOf<'camera'>): TrackKind =>
-  ruledByLens(camera) ? FOCAL_LENGTH : CAMERA_FOV
+  byFocalLength(camera) ? FOCAL_LENGTH : CAMERA_FOV
 
 /**
  * The camera's lens keyed at `at` to draw a field of `fov` degrees, top to bottom: a cine camera's
@@ -63,7 +59,7 @@ export function keyLens(
   fov: number,
   interpolation?: Interpolation,
 ) {
-  const value = ruledByLens(camera) ? focalLengthFor(camera, fov) : lensFov(fov)
+  const value = byFocalLength(camera) ? focalLengthFor(camera, fov) : lensFov(fov)
   draft.key(camera, lensTrackOf(camera), at, [value], interpolation)
 }
 

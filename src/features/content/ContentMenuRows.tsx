@@ -30,11 +30,11 @@ import { useSubmenus, type Submenus } from '@/hooks/useSubmenus'
 import { creatablesOfRole, kindFacts } from '@/features/document/creatable'
 import { createDocumentOfKind } from '@/features/document/newDocument'
 import { showBulkRename } from '@/features/shell/dialogStore'
-import { needs, needsSceneTab } from '@/features/shell/menuRefusals'
+import { needs, needsSceneTab, refusalInWords } from '@/features/shell/menuRefusals'
 import { openPathOf } from '@/features/shell/documents'
 import { canHang, isSkyDocument, isSkySource, opensAsSky } from '@/model/skybox'
 import { roleFolderOf, roleOfFolder } from '@/project/roleFolders'
-import { useLevelStore } from '@/stores/level'
+import { noLevel, useLevelStore } from '@/stores/level'
 import { useOpenGameMode } from '@/stores/project'
 import { basename } from '@/vfs/types'
 import {
@@ -256,8 +256,8 @@ function groupsFor(
         {
           refused:
             needs(Boolean(only), 'content.needs.oneFile') ??
-            needsSceneTab() ??
-            needs(levelOpen, 'common.needs.openScene') ??
+            // As the action refuses it: no scene open, or a sequence's own stage in front.
+            refusalInWords(noLevel()) ??
             needs(usedInLevel, 'content.needs.unused'),
         },
       ),
@@ -395,7 +395,6 @@ function SendToRows({
   const source = isSkySource(path)
   if (entry.kind !== 'file' || isInTrash(path) || !(source || isSkyDocument(path))) return null
 
-  const opened = useLevelStore.getState().level !== null
   // Details › Backdrop › Sky's own write: one undo step, behind the clouds and the fog under a
   // physical sky (`withSkyParts`). The file is said first: no scene makes a model hang.
   const backdrop = row(
@@ -405,7 +404,7 @@ function SendToRows({
     () => act('level.updateSettings', { skybox: path }, 'menu'),
     {
       refused: canHang(path)
-        ? (needsSceneTab() ?? needs(opened, 'common.needs.openScene'))
+        ? refusalInWords(noLevel())
         : t('intents.backdropModel', { folder: roleFolderOf('skyboxes') }),
       ink: KIND_INK.level,
     },

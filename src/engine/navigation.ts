@@ -54,7 +54,8 @@ import type { Sight } from './sight'
 type NavigationHost = {
   /** What a pointer ray may meet: the level, never the grid or the handles. */
   root: Object3D
-  /** What the view does not draw under `root`: a pivot never lands on it. */
+  /** What the view does not draw under `root`, or is seen through (a camera's focus plane): a
+   *  pivot never lands on it. */
   unseen: readonly Object3D[]
   /** The rectangle of the canvas the editor's eye is drawn over — the first pane of the quad
    *  layout —, CSS pixels from its top left; the whole canvas when null. A press or a wheel outside

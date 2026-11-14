@@ -27,8 +27,8 @@ type LivePost = {
   apply(post: PostSettings | undefined): string[]
   /**
    * The cine camera on air whose lens drives the pass, null for none: the one before is taken it
-   * and what it wrote given back. A pass is made for a camera that focuses over a level that has
-   * none, and taken away with it.
+   * and what it wrote given back, the level's pass left as it stands. A pass is made for a camera
+   * that focuses over a level that has none, and taken away with it.
    */
   focusBy(camera: CineCamera | null): void
   /** The scripts' `game.post`. */
@@ -104,32 +104,41 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
   }
 
   /**
-   * The pass as the level and the camera on air say, over the pass as it was before either: what
-   * the last write set goes back first. None while neither says anything — a camera whose focus is
-   * off (`disable`) turns off only a pass the level has. Returns what it refused.
+   * The pass the level or the camera asked needs, made or taken away: none while neither says
+   * anything — a camera whose focus is off (`disable`) turns off only a pass the level has.
+   */
+  const needLens = (): DepthOfField | null => {
+    if (!levelLens && asked?.focusMethod !== 'manual') {
+      if (lens) world.effects.remove(lens)
+      lens = null
+    } else if (!lens) {
+      lens = engine.effect.depthOfField()
+      world.effects.add(lens)
+    }
+    return lens
+  }
+
+  /** The pass handed to the camera asked, what it holds of the fields the camera writes kept to
+   *  give back — the level's, or a script's written since. */
+  const hand = (pass: DepthOfField | null) => {
+    if (!pass || !asked) return
+    handedRest = Object.fromEntries(HANDED.map(field => [field, Reflect.get(pass, field)]))
+    asked.depthOfField = pass
+    handed = asked
+  }
+
+  /**
+   * The pass as the level says, over the pass as it was before it — what the last write set goes
+   * back first —, then handed to the camera asked. Returns what it refused.
    */
   const writeLens = (): string[] => {
     takeBack()
     if (lens) giveBack(lens, 'post.depthOfField', lensRest)
-    lensRest = {}
-    if (!levelLens && asked?.focusMethod !== 'manual') {
-      if (lens) world.effects.remove(lens)
-      lens = null
-      return []
-    }
-    if (!lens) {
-      lens = engine.effect.depthOfField()
-      world.effects.add(lens)
-    }
-    const wrote = writePassFields(lens, levelLens ?? {})
-    lensRest = wrote.before
-    if (asked) {
-      const pass = lens
-      handedRest = Object.fromEntries(HANDED.map(field => [field, Reflect.get(pass, field)]))
-      asked.depthOfField = pass
-      handed = asked
-    }
-    return wrote.refused.map(reason => `depthOfField.${reason}`)
+    const pass = needLens()
+    const wrote = pass && levelLens ? writePassFields(pass, levelLens) : null
+    lensRest = wrote?.before ?? {}
+    hand(pass)
+    return wrote?.refused.map(reason => `depthOfField.${reason}`) ?? []
   }
 
   /** The files joined to the image as `wanted` lists them: only one not joined yet builds. */
@@ -178,7 +187,10 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
       if (camera === asked && method === askedMethod) return
       asked = camera
       askedMethod = method
-      writeLens()
+      // The level's pass left as it stands, what a script wrote in it since included: only the
+      // camera's writes are given back.
+      takeBack()
+      hand(needLens())
     },
     handle: {
       get exposure() {
@@ -202,8 +214,9 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
       get bloom() {
         return bloom()
       },
+      // A pass made for a camera alone, over a level without one, is no script's.
       get depthOfField() {
-        return lens
+        return levelLens ? lens : null
       },
     },
     undo() {

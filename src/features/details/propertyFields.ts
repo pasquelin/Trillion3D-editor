@@ -1,6 +1,7 @@
 import { lightActor, meshActor, SHAPE_SIZES } from '@/model/factory'
 import {
   CAMERA_PROJECTIONS,
+  focusesAtDistance,
   JOINT_KINDS,
   LIGHTS,
   MATERIAL_KINDS,
@@ -25,12 +26,12 @@ import {
 } from '@/runtime/materialParams'
 import type { FieldSchema } from '@/engine/engineSchema'
 import {
-  lensOf,
+  byFocalLength,
+  opticsOf,
   ORTHO_HEIGHT,
   presetOf,
   SENSOR_PRESETS,
   SENSORS,
-  TRACKING,
   WIDESCREEN,
 } from '@/runtime/lens'
 import { uvPlacement } from '@/runtime/uvTiling'
@@ -343,9 +344,11 @@ export function lightFields(actor: LightActor): PropertyField[] {
 /** The camera's settings in order: the projection, then its field or its height. */
 export function cameraFields(actor: CameraActor): PropertyField[] {
   const projection = actor.projection ?? 'perspective'
-  // A focal length works the field and a kept shape out on the engine's cine camera (`lens.ts`):
-  // shown as it gives them, greyed.
-  const lens = typeof actor.cine?.focalLength === 'number' ? lensOf(actor) : null
+  // A focal length works the field and the shape out on the engine's cine camera (`lens.ts`) — a
+  // flat camera has no lens —: greyed, shown as it gives them once the engine is in to, the
+  // actor's own before.
+  const lensed = byFocalLength(actor)
+  const lens = lensed ? opticsOf(actor) : null
   return [
     {
       name: 'projection',
@@ -364,7 +367,7 @@ export function cameraFields(actor: CameraActor): PropertyField[] {
           value: lens ? Math.round(lens.fov * 100) / 100 : actor.fov,
           spec: { control: 'slider', min: 10, max: 150, step: 1 },
           fallback: 60,
-          ...(lens ? { blocked: 'details.needs.say.lensFov' } : {}),
+          ...(lensed ? { blocked: 'details.needs.say.lensFov' } : {}),
         }
       : {
           name: 'orthoHeight',
@@ -401,7 +404,7 @@ export function cameraFields(actor: CameraActor): PropertyField[] {
     {
       name: 'aspectRatio',
       value:
-        lens && lens.aspect !== null
+        lens && actor.constrainAspectRatio
           ? Math.round(lens.aspect * 1000) / 1000
           : (actor.aspectRatio ?? WIDESCREEN),
       spec: { control: 'number', min: 0.1, step: 0.01 },
@@ -410,7 +413,7 @@ export function cameraFields(actor: CameraActor): PropertyField[] {
       // sensor's.
       ...(!actor.constrainAspectRatio
         ? { blocked: 'details.needs.say.constrainFirst' }
-        : lens
+        : lensed
           ? { blocked: 'details.needs.say.lensShape' }
           : {}),
     },
@@ -468,9 +471,10 @@ const FOCUS_ONLY: readonly string[] = [
  * manual one.
  */
 export function cineWaits(method: string): Record<string, string> {
-  const focuses = method === 'manual' || method === TRACKING
   return Object.fromEntries([
-    ...(focuses ? [] : FOCUS_ONLY.map(name => [name, 'details.needs.say.focusFirst'])),
+    ...(focusesAtDistance(method)
+      ? []
+      : FOCUS_ONLY.map(name => [name, 'details.needs.say.focusFirst'])),
     ...(method === 'manual' ? [] : [['focusDistance', 'details.needs.say.focusManual']]),
   ])
 }

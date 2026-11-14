@@ -61,6 +61,8 @@ export function pawnRig(
   level: Level,
   pawn: { actor: Actor; body: Mesh },
   controls: RigControls,
+  /** Lends the world the shot's lens, once the pawn plays: before its arm, which reads the camera. */
+  lend?: () => void,
 ): PlayerRig | null {
   const { actor, body } = pawn
   const { input, intents, warn } = controls
@@ -82,6 +84,7 @@ export function pawnRig(
     return null
   }
 
+  lend?.()
   world.controls.kind = 'none'
   const home = { position: body.position.clone(), quaternion: body.quaternion.clone() }
   const arm = chaseArm(engine, world, body, { ...CHASE_DEFAULTS, ...player.camera })

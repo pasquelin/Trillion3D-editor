@@ -50,6 +50,9 @@ export const railLength = ({ ends }: RailCurve): number => (ends.length ? ends[e
 /** Where the curve runs at the mount, read into it: no list made per frame. */
 const way = new Float64Array(3)
 
+/** No turn, the quaternion x y z w written into `out` after the place. */
+const unturned = (out: Float64Array): Float64Array => out.fill(0, 3, 6).fill(1, 6, 7)
+
 /**
  * The mount at `share` of the rail's length (0 its first point, 1 its last), into `out`: where it
  * stands, x y z, then its turn as a quaternion x y z w — facing the way the rail runs (`lock`),
@@ -62,7 +65,7 @@ export function railPose(
   out: Float64Array,
 ): Float64Array {
   const { segments, tables, ends } = curve
-  if (segments.length === 0) return out.fill(0, 0, 6).fill(1, 6, 7)
+  if (segments.length === 0) return unturned(out.fill(0, 0, 3))
   const run = Math.min(Math.max(share, 0), 1) * railLength(curve)
   let at = 0
   while (at < ends.length - 1 && ends[at] < run) at += 1
@@ -70,7 +73,7 @@ export function railPose(
   const span = ends[at] - from
   const t = parameterAt(tables[at], span > 0 ? (run - from) / span : 0)
   curvePoint(segments[at], t, out, 0)
-  if (!lock) return out.fill(0, 3, 6).fill(1, 6, 7)
+  if (!lock) return unturned(out)
   curveDerivative(segments[at], t, way, 0)
   return facing(way, out)
 }
@@ -78,14 +81,15 @@ export function railPose(
 /**
  * The turn that points −Z, where a camera looks, along `direction`, kept upright, into `out` after
  * the place: turned about Y to its heading, then tilted about X to its slope — no roll. None for a
- * direction of no length; a heading of none for a rail running straight up or down.
+ * direction of no length; a heading of none for one straight up or down. A rail's mount facing the
+ * way it runs, and a camera turned to what it looks at (`sequenceAim.ts`), alike.
  */
-function facing(direction: Float64Array, out: Float64Array): Float64Array {
+export function facing(direction: ArrayLike<number>, out: Float64Array): Float64Array {
   const x = direction[0]
   const y = direction[1]
   const z = direction[2]
   const flat = Math.hypot(x, z)
-  if (flat + Math.abs(y) < 1e-12) return out.fill(0, 3, 6).fill(1, 6, 7)
+  if (flat + Math.abs(y) < 1e-12) return unturned(out)
   return uprightTurn(flat < 1e-12 ? 0 : Math.atan2(-x, -z), Math.atan2(y, flat), out)
 }
 

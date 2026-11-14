@@ -439,6 +439,16 @@ export const LightActor = LightObject.transform(withoutUndefinedKeys)
 const CameraProjection = z.enum(['perspective', 'orthographic'])
 export const CAMERA_PROJECTIONS = CameraProjection.options
 
+/** The focus method the editor adds to the engine's cine camera (`cine.focusMethod`): a distance
+ *  it measures to an actor at every frame (`focusActor`) and writes as the camera's manual focus. */
+export const TRACKING = 'tracking'
+
+/** Whether a camera focusing by `method` keeps a distance in focus: by hand, or tracked to an
+ *  actor. A declaration: `levelUpgrade.ts`, which this file imports, may be evaluated first. */
+export function focusesAtDistance(method: unknown): boolean {
+  return method === 'manual' || method === TRACKING
+}
+
 export const CameraActor = ActorBase.extend({
   kind: z.literal('camera'),
   fov: z.number().min(10).max(150),

@@ -1,16 +1,18 @@
 import type { Object3D } from 'trillion3d'
+import { ownMaterialsOf } from '@/engine/displayMode'
 import type { Actor } from '@/model/level'
 import { rigSettingOf } from '@/model/mounts'
 import type { FieldTarget, FieldType, TrackKind } from '@/model/sequence'
 import { channelsOfPacked, packedColour, toSrgb } from '@shared/domain/color'
 import { withoutNulls } from '@shared/collections'
 import { snap } from '@shared/numeric'
-import { DEG } from '@shared/vec3'
+import { DEG, isTriple } from '@shared/vec3'
 import { fieldOwners, isColour } from './fieldOwners'
-import { cineValueOf, lensFields, lensOf } from './lens'
+import { byFocalLength, cineValueOf, lensFields, lensOf } from './lens'
 import { lightParameters } from './lightParams'
 import { materialRecipe } from './materialParams'
 import { rigValueOf } from './mounts'
+import { transformChannels } from './sequenceAim'
 import { effectAt } from './particles/effects'
 
 /** Four decimals: what a key holds is read back from an object, not carried to the last bit. */
@@ -21,16 +23,14 @@ type ReadValues = (number | undefined)[]
 
 /**
  * What the object shows now, one number per channel — what « Add key » keys, as a sequencer keys the
- * actor as it stands in the viewport. Without an object (no viewport), the scene file's values; a
- * field neither gives (one the engine works out, a camera's in the viewport) is undefined.
+ * actor as it stands in the viewport, its own materials — never the stand-in a display mode draws
+ * it in (`ownMaterialsOf`). Without an object (no viewport), the scene file's values; a field
+ * neither gives (one the engine works out, a camera's in the viewport) is undefined.
  */
 export function currentValues(kind: TrackKind, actor: Actor, object: Object3D | null): ReadValues {
   switch (kind.property) {
     case 'transform': {
-      if (!object) {
-        const { position, rotation, scale } = actor.transform
-        return [...position, ...rotation, ...scale]
-      }
+      if (!object) return transformChannels(actor.transform)
       const { position: p, rotation: r, scale: s } = object
       return [p.x, p.y, p.z, r.x / DEG, r.y / DEG, r.z / DEG, s.x, s.y, s.z].map(value =>
         snap(value, PRECISION),
@@ -56,7 +56,7 @@ export function currentValues(kind: TrackKind, actor: Actor, object: Object3D | 
       return [rigSettingOf(actor, kind.property)]
     }
     case 'field': {
-      const [owner] = object ? fieldOwners(kind.target, actor, object, null) : []
+      const [owner] = object ? fieldOwners(kind.target, actor, object, null, ownMaterialsOf) : []
       const held = owner ? Reflect.get(owner, kind.field) : undefined
       // A camera's lens it names none of: what its cine camera holds, a focal length worked out
       // from its field of view keying the very picture it draws.
@@ -92,8 +92,8 @@ export function documentFields(
   if (target === 'post') return actor.kind === 'camera' ? set(actor.postProcess) : {}
   if (target === 'camera' && actor.kind === 'camera') {
     const { fov, aspect, ...optics } = lensFields(lensOf(actor))
-    // A focal length rules the field and the shape (`dressCine`): its own the one setting.
-    const ruled = typeof actor.cine?.focalLength === 'number'
+    // A focal length rules the field and the shape: its own the one setting.
+    const ruled = byFocalLength(actor)
     return {
       ...optics,
       ...(ruled ? {} : { fov, ...(aspect === undefined ? {} : { aspect }) }),
@@ -133,9 +133,6 @@ function srgbOf(value: unknown): readonly number[] | null {
   if (packed !== null) return channelsOfPacked(packed)
   return linearOf(value)?.map(toSrgb) ?? null
 }
-
-const isTriple = (value: unknown): value is readonly number[] =>
-  Array.isArray(value) && value.length === 3 && value.every(part => typeof part === 'number')
 
 /** A colour's linear channels: an engine colour's own, or a triple's (the schema's defaults). */
 function linearOf(value: unknown): readonly number[] | null {

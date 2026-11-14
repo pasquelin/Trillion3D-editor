@@ -1,11 +1,9 @@
 import { z } from 'zod'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
-import { gameModeOf } from '@/model/gameMode'
-import { mapCheck, playedSequences, stagedSequences, wornMaterials } from '@/model/mapCheck'
-import { spawnedPawnFile } from '@/model/pawn'
+import { mapCheck } from '@/model/mapCheck'
 import { noLevelOpen, requireLevel } from '@/stores/level'
 import { openGameMode, projectFs } from '@/stores/project'
-import { mapCheckFacts } from './mapCheckFacts'
+import { mapCheckFacts, mapCheckReads } from './mapCheckFacts'
 
 /** Build › Map Check, for an agent: the rows the Problems panel shows for the scene. */
 export const MAP_CHECK_ACTIONS: ActionDef[] = [
@@ -18,18 +16,9 @@ export const MAP_CHECK_ACTIONS: ActionDef[] = [
     risk: 'read',
     unavailable: noLevelOpen,
     run: async () => {
-      const level = requireLevel()
       const game = openGameMode()
-      const mode = gameModeOf(game, level.settings)
-      const facts = await mapCheckFacts(
-        projectFs(),
-        wornMaterials(level),
-        spawnedPawnFile(mode.player),
-        playedSequences(level, game?.startSequence),
-        stagedSequences(level),
-        game?.startSequence?.sequence,
-        mode.gui,
-      )
+      const { worn, pawn, played, staged, opening, gui } = mapCheckReads(requireLevel(), game)
+      const facts = await mapCheckFacts(projectFs(), worn, pawn, played, staged, opening, gui)
       return { issues: mapCheck(requireLevel(), facts, game) }
     },
   }),

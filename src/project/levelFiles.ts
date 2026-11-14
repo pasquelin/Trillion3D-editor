@@ -67,10 +67,11 @@ export const isSavingLevel = (path: string): boolean => saving.has(savingKey(pat
 
 /**
  * `write`, the editor's own write of the scene file `path` — a save, a settlement's edit that the
- * open scene takes as it writes —: never read back over the open scene's history meanwhile.
+ * open scene takes as it writes —, in the file's turn (`inFileTurn`): it never lands under an edit
+ * of that file, and is never read back over the open scene's history meanwhile.
  */
 export const writingScene = <T>(path: string, write: () => Promise<T>): Promise<T> =>
-  saving.during(savingKey(path), write)
+  saving.during(savingKey(path), () => inFileTurn(path, write))
 
 /**
  * The scene as its file holds it: a part of a model pasted into it keeps neither the geometry nor
@@ -94,26 +95,22 @@ export async function saveLevel(): Promise<string> {
   const { path, document } = useLevelStore.getState()
   if (!path) throw new Error('No scene is open')
   const opening = levelDocumentState(document)?.opening
-  await writingScene(path, () =>
-    // In the file's turn: an edit of it — a settlement placing a player — lands before or after,
-    // and the level written, its eye too, is the one held once the turn comes, that edit in it.
-    inFileTurn(path, () => {
-      const held = levelDocumentState(document)
-      if (!held || held.opening !== opening || held.path !== path)
-        throw new Error(
-          `Another document took the place of ${path} before it was saved: call again`,
-        )
-      // The document's own view's eye, never a sequence's tab looking at the same scene.
-      const camera = ownedView(document).viewport?.cameraPose()
-      return writeLevelDocument(document, level =>
-        writeJson(
-          projectFs(),
-          path,
-          asSceneFile(camera ? { ...level, editorCamera: camera } : level),
-        ),
-      )
-    }),
-  )
+  // In the file's turn: an edit of it — a settlement placing a player — lands before or after, and
+  // the level written, its eye too, is the one held once the turn comes, that edit in it.
+  await writingScene(path, () => {
+    const held = levelDocumentState(document)
+    if (!held || held.opening !== opening || held.path !== path)
+      throw new Error(`Another document took the place of ${path} before it was saved: call again`)
+    // The document's own view's eye, never a sequence's tab looking at the same scene.
+    const camera = ownedView(document).viewport?.cameraPose()
+    return writeLevelDocument(document, level =>
+      writeJson(
+        projectFs(),
+        path,
+        asSceneFile(camera ? { ...level, editorCamera: camera } : level),
+      ),
+    )
+  })
   return path
 }
 

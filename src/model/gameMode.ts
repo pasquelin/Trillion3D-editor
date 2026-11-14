@@ -221,11 +221,15 @@ export function withoutSame(settings: LevelSettings, game: GameMode | undefined)
 }
 
 /**
- * The scene the start sequence ends on, as a change names it: merged into the one held, so a start
- * chosen in another scene is taken off with null, that scene's own start played again.
+ * The scene the start sequence ends on, as a change names it: merged into the one held — its scene
+ * kept where it names none —, so a start chosen in another scene is taken off with null, that
+ * scene's own start played again. One that ends on no scene still is refused (`GameMode`).
  */
-const EndScenePatch = SceneTravel.extend({ start: SceneTravel.shape.start.nullable() }).describe(
-  `${StartSequence.shape.endScene.description}; merged into the one held, start: null taking its start off`,
+const EndScenePatch = SceneTravel.extend({
+  scene: SceneTravel.shape.scene.optional(),
+  start: SceneTravel.shape.start.nullable(),
+}).describe(
+  `${StartSequence.shape.endScene.description}; merged into the one held, its scene kept where none is given, start: null taking its start off`,
 )
 
 /** A change of the project's game mode, as `project.update` takes it: null puts a field back, a

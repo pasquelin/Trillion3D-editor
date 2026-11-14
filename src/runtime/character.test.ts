@@ -580,14 +580,24 @@ describe('a scene seen around, while a sequence’s cut camera is on air', () =>
     rig.dispose()
   })
 
-  // The first shot's ease in from the orbited camera: it stood still under the blend, then jumped.
-  it('orbits the game’s camera under a blend that reads it, the blend left on air', () => {
+  // Handed the game's camera for the time of a step, the engine made its orbit again, canvas
+  // listeners and all, twice a frame for the whole blend, and lost a drag in progress.
+  it('leaves the orbit at rest under a blend that reads the game’s camera, the blend on air', () => {
     const game = testEngine.camera.perspective()
     const blend = testEngine.camera.perspective()
     /** The camera on air each time the controller stepped. */
     const stepped: unknown[] = []
+    /** The cameras put on air, which the engine makes its orbit again on. */
+    const lent: unknown[] = []
+    let onAir = game
     const world = {
-      camera: game,
+      get camera() {
+        return onAir
+      },
+      set camera(next) {
+        lent.push(next)
+        onAir = next
+      },
       controls: {
         kind: 'none',
         autoUpdate: false,
@@ -623,20 +633,90 @@ describe('a scene seen around, while a sequence’s cut camera is on air', () =>
     stepped.length = 0
     world.camera = blend
     rig.viewed?.()
+    lent.length = 0
     rig.underBlend?.(game)
     rig.move?.(1 / 60)
-    expect(stepped).toEqual([game])
+    expect(stepped).toEqual([])
+    expect(lent).toEqual([])
     expect(world.camera).toBe(blend)
     expect(world.controls.autoUpdate).toBe(false)
-    // The shot alone: the orbit rests.
-    rig.underBlend?.(null)
-    rig.move?.(1 / 60)
-    expect(stepped).toEqual([game])
+    // Back on air, it orbits again.
+    world.camera = game
+    rig.viewed?.()
+    expect(world.controls.autoUpdate).toBe(true)
     rig.dispose()
   })
 })
 
 describe("the game's camera, a camera actor's", () => {
+  // Lent before the pawn was refused, the lens was made twice, its refusals said twice.
+  it('takes the shot’s lens once where the pawn cannot be driven, by the rig that plays', () => {
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const made = createActor('mesh', { name: 'Car', shape: 'box' })
+    const shot = {
+      ...createActor('camera', { name: 'Shot' }),
+      cine: { focalLength: 85, noSuchLensField: 1 },
+    }
+    const body = testEngine.object.mesh(
+      testEngine.geometry.box(1, 1, 1),
+      testEngine.material.meshBasic({}),
+    )
+    /** The cameras put on air. */
+    const lent: unknown[] = []
+    let onAir = testEngine.camera.perspective()
+    const world = {
+      get camera() {
+        return onAir
+      },
+      set camera(next) {
+        lent.push(next)
+        onAir = next
+      },
+      controls: { kind: 'orbit', autoUpdate: true },
+    }
+    const project = Project.parse({
+      format: 't3d-project',
+      version: 1,
+      id: 'parked',
+      name: 'Parked',
+      description: '',
+      startLevel: 'Scenes/Main.scene.json',
+      created: 1,
+      template: 'blank',
+    })
+    const played = playedLevel(project, { ...emptyLevel('Road'), actors: [made, shot] })
+    const level = {
+      ...played,
+      settings: {
+        ...played.settings,
+        player: { ...played.settings.player, mode: 'vehicle', pawn: 'Car' },
+      },
+    } satisfies typeof played
+    const rig = createPlayerRig(
+      testEngine,
+      // `as`: the camera and the controller's members a camera rig reads and writes.
+      world as unknown as World,
+      level,
+      id => (id === made.id ? body : id === shot.id ? testEngine.object.group() : null),
+      {
+        // `as`: the members of the control map a camera rig never reads.
+        input: {} as RigControls['input'],
+        intents: createIntents(),
+        warn: () => {},
+        info: () => {},
+        vehicles: { of: () => null },
+      },
+    )
+
+    expect(lent).toHaveLength(1)
+    expect(lent[0]).toMatchObject({ isCineCamera: true, focalLength: 85 })
+    expect(
+      warned.mock.calls.filter(([text]) => String(text).includes('noSuchLensField')),
+    ).toHaveLength(1)
+    rig.dispose()
+    warned.mockRestore()
+  })
+
   /** A world whose camera a camera rig poses, and the rig made for `actors`. */
   function played(actors: Actor[]) {
     const own = testEngine.camera.perspective()

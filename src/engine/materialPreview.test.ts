@@ -1,7 +1,7 @@
 import type { Material, Object3D } from 'trillion3d'
 import { describe, expect, it, vi } from 'vitest'
 import { newMaterial } from '@/model/materialAsset'
-import { isMesh } from '@/runtime/actors'
+import { isMesh } from '@/runtime/meshes'
 import { testEngine as engine } from '@/testing/engine-fixtures'
 import { framedWorld } from '@/testing/world-fixtures'
 import { createMaterialPreview } from './materialPreview'

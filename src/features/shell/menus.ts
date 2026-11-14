@@ -23,7 +23,6 @@ import {
   mdiContentPaste,
   mdiContentSave,
   mdiContentSaveEdit,
-  mdiCrane,
   mdiCreation,
   mdiCropFree,
   mdiCrosshairsGps,
@@ -56,7 +55,6 @@ import {
   mdiLockOutline,
   mdiMagnet,
   mdiMotionPlayOutline,
-  mdiMovieOpenPlayOutline,
   mdiPackageVariantClosed,
   mdiPerspectiveLess,
   mdiPlay,
@@ -77,7 +75,6 @@ import {
   mdiTarget,
   mdiTrashCanOutline,
   mdiUndo,
-  mdiVectorCurve,
   mdiVectorSquare,
   mdiVolumeHigh,
   mdiWeatherFog,
@@ -107,6 +104,7 @@ import {
   nothingSelected,
 } from './menuRefusals'
 import { CREATABLES, kindFacts, type CreatableKind } from '@/features/document/creatable'
+import { KIND_ICONS } from '@/features/outliner/actorIcons'
 import type { ActorKind, LightType, Shape } from '@/model/level'
 import { isSceneOnly } from '@/model/sequence'
 import {
@@ -316,6 +314,15 @@ const placing = (input: { kind: ActorKind } & Record<string, unknown>) => ({
   action: 'level.addActor',
   input,
   places: !isSceneOnly(input.kind),
+})
+
+/** The Place menu's row of an actor of `kind`, named, drawn and said as Place Actors offers it. */
+const placingKind = (kind: ActorKind): MenuEntry => ({
+  type: 'action',
+  label: `details.kinds.${kind}`,
+  ...placing({ kind }),
+  icon: KIND_ICONS[kind],
+  help: `place.descriptions.${kind}`,
 })
 
 const SHAPE_ICONS: Record<Shape, string> = {
@@ -767,27 +774,9 @@ export const MENUS: MenuDef[] = [
         help: 'place.descriptions.audioVolume',
       },
       { type: 'heading', label: 'menus.items.cinematic' },
-      {
-        type: 'action',
-        label: 'details.kinds.sequencePlayer',
-        ...placing({ kind: 'sequencePlayer' }),
-        icon: mdiMovieOpenPlayOutline,
-        help: 'place.descriptions.sequencePlayer',
-      },
-      {
-        type: 'action',
-        label: 'details.kinds.cameraRail',
-        ...placing({ kind: 'cameraRail' }),
-        icon: mdiVectorCurve,
-        help: 'place.descriptions.cameraRail',
-      },
-      {
-        type: 'action',
-        label: 'details.kinds.cameraCrane',
-        ...placing({ kind: 'cameraCrane' }),
-        icon: mdiCrane,
-        help: 'place.descriptions.cameraCrane',
-      },
+      placingKind('sequencePlayer'),
+      placingKind('cameraRail'),
+      placingKind('cameraCrane'),
     ],
   },
   {

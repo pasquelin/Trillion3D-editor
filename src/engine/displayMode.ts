@@ -1,6 +1,7 @@
 import type { Light, Material, Mesh, Object3D, Texture, World } from 'trillion3d'
 import type { DisplayMode } from '@/features/viewport/displayModes'
-import { isLight, isMesh } from '@/runtime/actors'
+import { isLight, materialsOf } from '@/runtime/actors'
+import { isMesh } from '@/runtime/meshes'
 import type { Engine } from './loadEngine'
 import { isSeeThrough } from './markerPaint'
 
@@ -53,6 +54,26 @@ function drawnMatcap(engine: Engine): Texture | null {
   return engine.texture.canvas(canvas)
 }
 
+/** What each mesh a display dressed wore before: remembered on the way in, given back on the way
+ *  out. Every display's, a mesh standing in one world alone. */
+const worn = new WeakMap<Mesh, Mesh['material']>()
+/** The materials displays dress meshes in. */
+const dressing = new WeakSet<Material>()
+
+const isDressing = (material: Mesh['material']) =>
+  Array.isArray(material) ? material.some(one => dressing.has(one)) : dressing.has(material)
+
+/**
+ * `object`'s own materials (`materialsOf`): where a view's display mode dresses it — the solid
+ * view's clay, the matcap… —, those it wore before, which its level gave it. What the editor reads
+ * an actor's settings by, never the stand-in it is drawn in.
+ */
+export function ownMaterialsOf(object: Object3D): readonly Material[] {
+  const own = isMesh(object) && isDressing(object.material) ? worn.get(object) : undefined
+  if (own === undefined) return materialsOf(object)
+  return Array.isArray(own) ? own : [own]
+}
+
 /** Triangles a mesh draws, read off its index or, without one, its positions. */
 function trianglesOf(mesh: Mesh): number {
   const index = mesh.geometry.getIndex()
@@ -69,7 +90,21 @@ type Display = {
   dispose(): void
 }
 
-export function createDisplay(engine: Engine, world: World, root: Object3D): Display {
+/** A sequence's stand-ins: the group of the level's root they hang under, and every one still
+ *  standing, in the world or out of it as its Spawned track says. */
+type StandIns = { group: Object3D; standing: () => Iterable<Object3D> }
+
+/**
+ * The display of the level under `root`, each of its top objects dressed on its own — and each of a
+ * sequence's stand-ins, out of the world too: one its Spawned track takes out comes back in the mode
+ * drawn then.
+ */
+export function createDisplay(
+  engine: Engine,
+  world: World,
+  root: Object3D,
+  standIns: StandIns,
+): Display {
   const solid = engine.material.meshStandard({ color: CLAY, roughness: 0.75, metalness: 0 })
   // Blended, so it writes no depth (`surfaceRecord.ts`): the surfaces in front cut no holes in what
   // is behind them.
@@ -96,15 +131,11 @@ export function createDisplay(engine: Engine, world: World, root: Object3D): Dis
 
   /** One material per density step, so a level of fifty objects builds at most eleven. */
   const ramp = new Map<number, Material>()
-  const mine = new Set<Material>([solid, ghost, matcap])
+  dressing.add(solid).add(ghost).add(matcap)
 
-  const worn = new WeakMap<Mesh, Mesh['material']>()
   const lights = new WeakMap<Light, boolean>()
   let mode: DisplayMode = 'shaded'
   let dressed = false
-
-  const owns = (material: Mesh['material']) =>
-    Array.isArray(material) ? material.some(one => mine.has(one)) : mine.has(material)
 
   const densityMaterial = (density: number): Material => {
     const step = Math.min(10, Math.round((Math.min(density, DENSE) / DENSE) * 10))
@@ -118,7 +149,7 @@ export function createDisplay(engine: Engine, world: World, root: Object3D): Dis
       metalness: 0,
     })
     ramp.set(step, material)
-    mine.add(material)
+    dressing.add(material)
     return material
   }
 
@@ -161,26 +192,35 @@ export function createDisplay(engine: Engine, world: World, root: Object3D): Dis
     lights.delete(light)
   }
 
+  /** `object` and all below it dressed as one in the mode drawn, its lamps out where `dark`. */
+  const dress = (object: Object3D, dark: boolean) => {
+    // What one sees the level through (the cameras' focus planes): a clay would wall the view.
+    if (isSeeThrough(object)) return
+    const stand = standIn(object)
+    const meshes: Mesh[] = []
+    object.traverse(child => {
+      if (isLight(child)) dim(child, dark)
+      else if (isSurface(child)) meshes.push(child)
+    })
+    for (const mesh of meshes) {
+      // Remembered before it is replaced, and only when it is the level's own: reading back
+      // what a previous pass left would lose the real material for good.
+      if (!isDressing(mesh.material)) worn.set(mesh, mesh.material)
+      mesh.material = stand ?? worn.get(mesh) ?? mesh.material
+      // Given back: nothing of it held past its mesh's own.
+      if (!stand) worn.delete(mesh)
+    }
+  }
+
   const refresh = () => {
     // Nothing worn and nothing asked: the level draws as it is, at no cost per sync.
     if (mode === 'shaded' && !dressed) return
     const dark = mode === 'material' || mode === 'studio'
-    for (const object of root.children) {
-      // What one sees the level through (the cameras' focus planes): a clay would wall the view.
-      if (isSeeThrough(object)) continue
-      const stand = standIn(object)
-      const meshes: Mesh[] = []
-      object.traverse(child => {
-        if (isLight(child)) dim(child, dark)
-        else if (isSurface(child)) meshes.push(child)
-      })
-      for (const mesh of meshes) {
-        // Remembered before it is replaced, and only when it is the level's own: reading back
-        // what a previous pass left would lose the real material for good.
-        if (!owns(mesh.material)) worn.set(mesh, mesh.material)
-        mesh.material = stand ?? worn.get(mesh) ?? mesh.material
-      }
-    }
+    for (const top of root.children) if (top !== standIns.group) dress(top, dark)
+    // A sequence's stand-ins each dressed on its own, not as the one group they hang under; one
+    // hung on another with it while it hangs there, on its own once its Spawned track takes it off.
+    for (const one of standIns.standing())
+      if (one.parent === null || one.parent === standIns.group) dress(one, dark)
     // The studio's light stands in for the level's own lamps. The level's sky light still adds to
     // it: dropping that too means rewriting `scene.sky`, which the level sync owns, so it is left.
     if (dark && !studio.parent) world.scene.add(studio)
@@ -204,7 +244,7 @@ export function createDisplay(engine: Engine, world: World, root: Object3D): Dis
     dispose() {
       mode = 'shaded'
       refresh()
-      for (const material of mine) material.dispose()
+      for (const material of [solid, ghost, matcap, ...ramp.values()]) material.dispose()
       matcapPicture?.dispose()
     },
   }

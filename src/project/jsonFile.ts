@@ -5,15 +5,14 @@ import { projectPathOf, readJson, writeJson, type FileSystem } from '@/vfs/types
 
 /** Every edit of a project's JSON file, one after the other per file, however its path is spelt. */
 const queue = keyedQueue()
-const edits = <T>(path: string, task: () => Promise<T>): Promise<T> =>
-  queue(projectPathOf(path) ?? path, task)
 
 /**
- * `task`, a write of the project's file `path` that `editJsonFile` cannot say — a scene saved
- * whole, a file written only when what it holds asks it —, in the file's turn: it never lands
- * under an edit of that file.
+ * `task` in the turn of the project's file `path`: an edit of it (`editJsonFile`), or a write that
+ * `editJsonFile` cannot say — a scene saved whole, a file written only when what it holds asks
+ * it —, which never lands under an edit of that file.
  */
-export const inFileTurn = <T>(path: string, task: () => Promise<T>): Promise<T> => edits(path, task)
+export const inFileTurn = <T>(path: string, task: () => Promise<T>): Promise<T> =>
+  queue(projectPathOf(path) ?? path, task)
 
 type EditOptions<T> = {
   fs?: FileSystem
@@ -50,7 +49,7 @@ export function editJsonFile<T>(
   edit: (current: unknown) => T | Promise<T>,
   { fs = projectFs(), written }: EditOptions<T> = {},
 ): Promise<T> {
-  return edits(path, async () => {
+  return inFileTurn(path, async () => {
     const next = await edit(await readJsonFile(path, { fs }))
     await writeJson(fs, path, next)
     written?.(next)

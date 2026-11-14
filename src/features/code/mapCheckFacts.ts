@@ -1,19 +1,24 @@
 import { uiFromPayload } from '@shared/domain/uiDocument'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { newId } from '@/helpers/ids'
+import { gameModeOf, type GameMode } from '@/model/gameMode'
+import type { Level } from '@/model/level'
 import {
   clickedSequences,
   pathsCitedBy,
+  playedSequences,
+  stagedSequences,
+  wornMaterials,
   type GuiClick,
   type MapCheckFacts,
   type PlayedThen,
 } from '@/model/mapCheck'
 import { materialEditorState } from '@/model/materialMtlx'
-import { readPawn } from '@/model/pawn'
+import { readPawn, spawnedPawnFile } from '@/model/pawn'
 import { pawnCapsuleOf, type CapsuleSize } from '@/model/pawnParts'
 import type { EventThen, Sequence } from '@/model/sequence'
 import { sequenceOf } from '@/model/sequenceFile'
-import { isListedSequence, projectSequenceFinder, sequenceFinder } from '@/model/sequencePlayer'
+import { isListedSequence, projectSequenceFinder } from '@/model/sequencePlayer'
 import { projectFiles } from '@/project/untilFilesChange'
 import { composeSequence } from '@/runtime/sequenceCompose'
 import { flattened } from '@/runtime/ui/uiTree'
@@ -110,15 +115,13 @@ async function sequencesRead(
   opening: string | undefined,
 ): Promise<Map<string, Sequence>> {
   const held = cachedOn(sequencesIn, fs, () => new Map<string, Held<Sequence | null>>())
-  const listed = [...entries.keys()].filter(isListedSequence)
-  const playing = staged.filter(path => entries.has(path) && isListedSequence(path))
-  const find = sequenceFinder(
-    [...playing, ...listed].map(path => ({ path, found: path })),
-    [],
-  )
+  const find = projectSequenceFinder([
+    ...staged.filter(path => entries.has(path)),
+    ...entries.keys(),
+  ])
   const tried = new Set<string>()
   const read = new Map<string, Sequence>()
-  const start = opening ? projectSequenceFinder(listed)(opening) : null
+  const start = opening ? projectSequenceFinder(entries.keys())(opening) : null
   const first = named.flatMap(name => find(name) ?? [])
   for (let next = start ? [...first, start] : first; next.length > 0;) {
     const round = await Promise.all(
@@ -224,4 +227,21 @@ export async function mapCheckFacts(
     ),
   ])
   return { files, materials: new Map(read), capsule, clicks, sequences }
+}
+
+/**
+ * What of the scene `level` Map Check reads the disk for, its project's game mode `game` with it:
+ * the arguments `mapCheckFacts` takes after the files, as `level.check` and the Problems panel
+ * give them alike.
+ */
+export function mapCheckReads(level: Level, game: GameMode | undefined) {
+  const mode = gameModeOf(game, level.settings)
+  return {
+    worn: wornMaterials(level),
+    pawn: spawnedPawnFile(mode.player),
+    played: playedSequences(level, game?.startSequence),
+    staged: stagedSequences(level),
+    opening: game?.startSequence?.sequence,
+    gui: mode.gui,
+  }
 }

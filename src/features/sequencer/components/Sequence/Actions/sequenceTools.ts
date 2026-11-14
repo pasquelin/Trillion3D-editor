@@ -93,6 +93,8 @@ export function sequenceTools({
 }: SequenceToolsInput): ToolbarItem[] {
   const bound = new Set(sequence.bindings.map(binding => binding.actorId))
   const none = selection.length === 0
+  // What it keys (`levelSequence.addKey`): the actors selected, else the sequence's own picked.
+  const keyless = none && !spawnPicked
   const tools: ToolbarItem[] = [
     {
       id: 'bind',
@@ -106,12 +108,11 @@ export function sequenceTools({
     {
       id: 'key',
       labelKey: 'sequencer.addKey',
-      // What it keys (`levelSequence.addKey`): the actors selected, else the sequence's own picked.
-      descriptionKey: none && !spawnPicked ? keyTargetNeed(sceneShown) : 'sequencer.addKeyHint',
+      descriptionKey: keyless ? keyTargetNeed(sceneShown) : 'sequencer.addKeyHint',
       icon: mdiRhombus,
       shortcut: 'S',
       acts: true,
-      disabled: none && !spawnPicked,
+      disabled: keyless,
     },
     {
       id: 'autoKey',

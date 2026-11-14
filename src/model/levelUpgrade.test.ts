@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEG } from '@shared/vec3'
+import { patchedActor } from './edits'
 import { createActor, emptyLevel } from './factory'
 import { armOfSeat } from '@/runtime/character'
 import { parseLevel, type Actor, type Level, type Vec3 } from './level'
@@ -458,5 +459,21 @@ describe('engine values saved under a field the engine renamed', () => {
       toString: 'x',
       contactShadowMaxLights: 4,
     })
+  })
+})
+
+describe('a camera patched under a lens field’s name of before its cine camera', () => {
+  const lens = createActor('camera', { name: 'Lens' })
+
+  // Only a focus the older fields gave took the 10 m it had; the engine's own focuses at 1000 m.
+  it('keeps the focus its cine camera has, its distance the engine’s', () => {
+    const focusing = patchedActor(lens, { cine: { focusMethod: 'manual' } })
+    expect(focusing).not.toHaveProperty('cine.focusDistance')
+
+    const patched = patchedActor(focusing, { aperture: 2.8 })
+
+    expect(patched).toMatchObject({ cine: { focusMethod: 'manual', aperture: 2.8 } })
+    expect(patched).not.toHaveProperty('cine.focusDistance')
+    expect(patchedActor(lens, { focusMethod: 'manual' })).toHaveProperty('cine.focusDistance', 10)
   })
 })

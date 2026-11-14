@@ -6,9 +6,8 @@ import { i18n } from '@/i18n/i18n'
 import { addActors } from '@/model/edits'
 import { actorsById } from '@/model/hierarchy'
 import { Actor, type Level } from '@/model/level'
-import { isScenePath } from '@/model/project'
+import { assetKindOf, isScenePath } from '@/model/project'
 import { sequencePathOf, sequencePlayerFor } from '@/model/sequencePlayer'
-import { SEQUENCE_EXTENSION } from '@/model/sequence'
 import { legacyPlaybackOf, upgradedSequence, type LegacyPlayback } from '@/model/sequenceFile'
 import { writeLog } from '@/stores/editor'
 import { projectPathsWhere } from '@/features/content/fileOps'
@@ -43,7 +42,7 @@ type Placed = { path: string; player: Actor }
 
 const t = (key: string, options: Record<string, string | number>) => i18n.t(key, options)
 
-const isSequencePath = (path: string): boolean => path.toLowerCase().endsWith(SEQUENCE_EXTENSION)
+const isSequencePath = (path: string): boolean => assetKindOf(path) === 'levelSequence'
 
 /** The file at `path` if it is a sequence of version 1; null for any other, or none. */
 async function legacyAt(fs: FileSystem, path: string): Promise<Legacy | null> {
@@ -162,24 +161,22 @@ async function placePlayers(
   // Read again in the file's turn: another edit, a save of the scene, may have landed since the
   // walk read it — the players with it, and then nothing is written. The editor's own write: the
   // open scene, which takes them, is not read back.
-  return writingScene(scene.path, () =>
-    inFileTurn(scene.path, async () => {
-      const current = await readJsonFile(scene.path, { fs })
-      if (!isRecord(current) || !Array.isArray(current.actors)) throw new Error('no actors')
-      const actors = current.actors
-      const placed: Placed[] = sequences
-        .filter(one => !holdsPlayerOf(actors, one.path))
-        .map(one => ({ path: one.path, player: playerOf(one) }))
-      if (placed.length === 0) return 0
-      const players = placed.map(one => one.player)
-      await writeJson(fs, scene.path, { ...current, actors: [...actors, ...players] })
-      // The open scenes take them in the file's turn: a save waiting for the turn writes them.
-      tellTabsSceneActors(project.id, scene.path, players)
-      // Another project opened meanwhile may hold a scene at the same path: it is not this one.
-      if (held && holdsOpenProject(fs)) takeIn(scene.path, placed)
-      return placed.length
-    }),
-  )
+  return writingScene(scene.path, async () => {
+    const current = await readJsonFile(scene.path, { fs })
+    if (!isRecord(current) || !Array.isArray(current.actors)) throw new Error('no actors')
+    const actors = current.actors
+    const placed: Placed[] = sequences
+      .filter(one => !holdsPlayerOf(actors, one.path))
+      .map(one => ({ path: one.path, player: playerOf(one) }))
+    if (placed.length === 0) return 0
+    const players = placed.map(one => one.player)
+    await writeJson(fs, scene.path, { ...current, actors: [...actors, ...players] })
+    // The open scenes take them in the file's turn: a save waiting for the turn writes them.
+    tellTabsSceneActors(project.id, scene.path, players)
+    // Another project opened meanwhile may hold a scene at the same path: it is not this one.
+    if (held && holdsOpenProject(fs)) takeIn(scene.path, placed)
+    return placed.length
+  })
 }
 
 /**

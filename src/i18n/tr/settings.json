@@ -194,6 +194,7 @@
       "min": "en az {{bound}} olmalı",
       "above": "{{bound}} değerinden büyük olmalı",
       "max": "en fazla {{bound}} olmalı",
+      "below": "{{bound}} değerinden küçük olmalı",
       "text": "metin olmalı"
     },
     "valueRefused": "“{{name}}” uygulanmadı: {{reason}}",

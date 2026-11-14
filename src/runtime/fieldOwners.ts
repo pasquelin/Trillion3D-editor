@@ -2,7 +2,8 @@ import type { Camera, Material, Object3D } from 'trillion3d'
 import type { Actor } from '@/model/level'
 import { fieldTargetsOf, type FieldTarget, type FieldType } from '@/model/sequence'
 import { isRecord } from '@shared/guards'
-import { isMesh, lightOf, materialsOf } from './actors'
+import { lightOf, materialsOf } from './actors'
+import { isMesh } from './meshes'
 
 /** What a colour field holds on an engine object: its linear channels, set together. */
 export type Colour = {
@@ -21,21 +22,23 @@ export const isColour = (value: unknown): value is Colour =>
 
 /**
  * The engine objects a field of `target` is read and written on for `actor`, standing as `object`:
- * its mesh, each of its materials, its light, or `camera`, the one its cuts look through. None
- * where it has no such object now — another kind of actor, a camera with no cut camera.
+ * its mesh, each of its materials — as `materials` reads a mesh's: the editor's own, past the
+ * stand-in a display mode draws it in —, its light, or `camera`, the one its cuts look through.
+ * None where it has no such object now — another kind of actor, a camera with no cut camera.
  */
 export function fieldOwners(
   target: FieldTarget,
   actor: Actor,
   object: Object3D,
   camera: Camera | null,
+  materials: (object: Object3D) => readonly Material[] = materialsOf,
 ): readonly object[] {
   if (!fieldTargetsOf(actor.kind).includes(target)) return []
   switch (target) {
     case 'object':
       return isMesh(object) ? [object] : []
     case 'material':
-      return materialsOf(object)
+      return materials(object)
     case 'light': {
       const light = lightOf(object)
       return light ? [light] : []
@@ -80,10 +83,9 @@ export function fieldHolders(
   camera: Camera | null,
 ): (() => object | null)[] {
   const owners = fieldOwners(target, actor, object, camera)
-  const at = (slot: number): object | undefined =>
-    target === 'material' ? materialAt(object, slot) : owners[slot]
-  return owners.map((_, slot) => () => {
-    const owner = at(slot)
-    return owner && holdsType(owner, field, type) ? owner : null
-  })
+  const held = (owner: object | undefined) =>
+    owner && holdsType(owner, field, type) ? owner : null
+  // A slot alone: the materials worn as the track is made are no holder's to keep.
+  if (target === 'material') return owners.map((_, slot) => () => held(materialAt(object, slot)))
+  return owners.map(owner => () => held(owner))
 }

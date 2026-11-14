@@ -8,6 +8,7 @@ import {
   clipRef,
   keyRef,
   keyRefParts,
+  refsAt,
   tracksOfRow,
   type ClipLane,
   type SequenceRow,
@@ -93,13 +94,6 @@ const hitAt = (context: SequenceCanvasInteraction, event: MouseEvent<HTMLCanvasE
 
 const seek = (context: SequenceCanvasInteraction, time: Us): void =>
   void scrubTo(context.latest.current.path, time)
-
-/** The keys a diamond of that row stands for at `time`: its track's, or its binding's tracks'. */
-function refsAt(row: SequenceRow, time: Us): KeyAt[] {
-  return tracksOfRow(row)
-    .filter(track => track.channels.some(channel => channel.keys.some(key => key.time === time)))
-    .map(track => ({ trackId: track.id, time }))
-}
 
 function pickKeys(
   context: SequenceCanvasInteraction,

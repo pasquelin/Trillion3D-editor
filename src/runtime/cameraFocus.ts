@@ -1,7 +1,10 @@
-import type { Camera, CineCamera, Object3D } from 'trillion3d'
+import type { Camera, CineCamera, Object3D, Quaternion, Vector3 } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
-import type { ActorOf, Vec3 } from '@/model/level'
-import { focusMethodOf, isCineCamera, NO_FOCUS, TRACKING } from './lens'
+import { TRACKING, type ActorOf, type Vec3 } from '@/model/level'
+import { lerp } from '@shared/numeric'
+import { ZERO } from './animation/quat'
+import { focusMethodOf, isCineCamera, NO_FOCUS } from './lens'
+import { sceneOf } from './materialFiles'
 
 /**
  * A cine camera's focus on the world's one depth of field, as the reference's cine camera drives
@@ -28,13 +31,14 @@ const tracked = new WeakMap<CineCamera, Tracking>()
 /** The camera whose focus another one shows: a blend wears the nearer shot's (`cutBlend.ts`). */
 const worn = new WeakMap<Camera, Camera>()
 
-const NO_OFFSET: Vec3 = [0, 0, 0]
-
 /** `camera` keeping `tracking`'s actor in focus; null measures nothing, its distance its own. */
 export function trackFocus(camera: CineCamera, tracking: Tracking | null): void {
   if (tracking) tracked.set(camera, tracking)
   else tracked.delete(camera)
 }
+
+/** The actor `camera` keeps in focus (`trackFocus`); null for none, its distance its own. */
+export const trackingOf = (camera: CineCamera): Tracking | null => tracked.get(camera) ?? null
 
 /**
  * `camera` tracking the actor `actor` focuses on — `on` where a sequence's binding names another
@@ -50,8 +54,7 @@ export function trackActorFocus(
   if (!isCineCamera(camera)) return
   if (on) camera.focusMethod = 'manual'
   const tracking = focusMethodOf(actor) === TRACKING && actor.focusActor
-  const point =
-    on ?? (tracking ? { actorId: tracking, offset: actor.focusOffset ?? NO_OFFSET } : null)
+  const point = on ?? (tracking ? { actorId: tracking, offset: actor.focusOffset ?? ZERO } : null)
   trackFocus(camera, point && { ...point, smoothing: actor.focusSmoothing ?? 0, target })
 }
 
@@ -68,6 +71,31 @@ export function focusingCamera(camera: Camera): CineCamera | null {
   return isCineCamera(lens) && lens.focusMethod !== NO_FOCUS ? lens : null
 }
 
+/**
+ * The point `offset` metres from `target`'s origin in its own frame, in the world, written into
+ * `point`, its world pose current; `turn` and `origin` are the caller's to write: nothing made.
+ */
+export function pointOn(
+  target: Object3D,
+  offset: Vec3,
+  point: Vector3,
+  turn: Quaternion,
+  origin: Vector3,
+): Vector3 {
+  target.getWorldQuaternion(turn)
+  return point
+    .set(offset[0], offset[1], offset[2])
+    .applyQuaternion(turn)
+    .add(target.getWorldPosition(origin))
+}
+
+/**
+ * Whether `node` stands in a world: it hangs, through each of its parents, under a scene's root
+ * (`sceneOf`). Not one off its parent, nor one under a node off its own — a spawnable out of the
+ * world, an actor destroyed, and what hangs under them.
+ */
+export const inWorld = (node: Object3D): boolean => sceneOf(node) !== null
+
 /** Metres an eased focus stops short of its distance by before it takes it: the camera is written
  *  again only while the focus moves. */
 const SETTLED = 0.0001
@@ -78,8 +106,10 @@ type PassOwner = { focusBy(camera: CineCamera | null): void }
 /**
  * How far a tracked point is in focus from an eye — `offset` metres from `target`'s origin in its
  * own frame, along the view of `eye`, which looks down its −Z as a camera and a camera actor's node
- * do: the plane in focus faces the lens, as the reference measures it —, never behind it. What it
- * works with is made once: nothing made per measure.
+ * do: the plane in focus faces the lens, as the reference measures it —, held to the lens' nearest
+ * focus, `nearest` millimetres (`minimumFocusDistance`), as the engine holds it: a point nearer, or
+ * behind the lens, is focused there. Null while its actor plays nothing (no node, or one out of the
+ * world: `inWorld`). What it works with is made once: nothing made per measure.
  */
 export function focusMeasure(engine: Engine) {
   const at = engine.math.vector3()
@@ -87,17 +117,14 @@ export function focusMeasure(engine: Engine) {
   const point = engine.math.vector3()
   const origin = engine.math.vector3()
   const turn = engine.math.quaternion()
-  return (eye: Object3D, target: Object3D, offset: Vec3): number => {
+  return (eye: Object3D, target: Object3D | null, offset: Vec3, nearest: number): number | null => {
+    if (!target || !inWorld(target)) return null
     target.updateWorldMatrix(true, false)
-    target.getWorldQuaternion(turn)
-    point
-      .set(offset[0], offset[1], offset[2])
-      .applyQuaternion(turn)
-      .add(target.getWorldPosition(origin))
+    pointOn(target, offset, point, turn, origin)
     eye.updateWorldMatrix(true, false)
     eye.getWorldPosition(at)
     ahead.set(0, 0, -1).applyQuaternion(eye.getWorldQuaternion(turn))
-    return Math.max(0, point.sub(at).dot(ahead))
+    return Math.max(point.sub(at).dot(ahead), nearest / 1000)
   }
 }
 
@@ -105,16 +132,6 @@ export function createCameraFocus(engine: Engine, post: PassOwner) {
   /** The cine camera last on air, whose tracked distance eases from one frame to the next. */
   let last: CineCamera | null = null
   const measure = focusMeasure(engine)
-
-  /**
-   * The tracked point's distance from `camera` along its view (`focusMeasure`); null while the
-   * actor plays nothing (absent, or hanging from nothing: a spawnable out of the world, an actor
-   * destroyed).
-   */
-  const distanceTo = (camera: Camera, { actorId, offset, target: find }: Tracking) => {
-    const target = find(actorId)
-    return target?.parent ? measure(camera, target, offset) : null
-  }
 
   return {
     /**
@@ -129,16 +146,28 @@ export function createCameraFocus(engine: Engine, post: PassOwner) {
       const fresh = lens !== last
       last = lens
       const tracking = lens && tracked.get(lens)
-      // `camera` is the one on air: a blend measures from where it stands between its shots.
-      const measured = camera && tracking ? distanceTo(camera, tracking) : null
+      // `camera` is the one on air: a blend measures from where it stands between its shots. Held
+      // to the lens' nearest, a point nearer is never written again every frame.
+      const measured =
+        camera && lens && tracking
+          ? measure(
+              camera,
+              tracking.target(tracking.actorId),
+              tracking.offset,
+              lens.minimumFocusDistance,
+            )
+          : null
       if (!lens || !tracking || measured === null) return
       const now = lens.focusDistance
       // Another camera on air: its own focus at once, never eased from the last one's.
       const share = fresh || tracking.smoothing <= 0 ? 1 : Math.min(1, seconds * tracking.smoothing)
-      const eased = now + (measured - now) * share
+      const eased = lerp(now, measured, share)
       const next = Math.abs(measured - eased) < SETTLED ? measured : eased
       if (next !== now) lens.focusDistance = next
     },
+    /** The cine camera whose focus the view drives now — its distance eased toward the actor it
+     *  tracks, held to its lens' nearest —; null for none. */
+    focused: (): CineCamera | null => last,
     /** The level's depth of field back, whatever was on air. */
     release() {
       post.focusBy(null)

@@ -30,12 +30,18 @@ import {
   WHOLE_BODY_SHAPES,
   type EngineTarget,
 } from '@/model/engineFields'
-import { JsonValue, type Actor, type EngineSettings } from '@/model/level'
+import { JsonValue, type Actor, type EngineSettings, type Level } from '@/model/level'
 import { machineOf } from '@/model/machine'
 import { updateProject } from '@/project/projects'
 import { refusedEdit } from '@/runtime/build'
 import { useEditorStore } from '@/stores/editor'
-import { editLevel, noLevel, useLevelStore } from '@/stores/level'
+import {
+  editLevel,
+  editLevelDocument,
+  levelDocumentState,
+  noLevel,
+  useLevelStore,
+} from '@/stores/level'
 import { noProject, useProjectStore } from '@/stores/project'
 import { withoutNulls } from '@shared/collections'
 import { isPlainRecord, messageOf } from '@shared/guards'
@@ -98,15 +104,32 @@ async function writeSettings(
   change: (current: EngineSettings) => EngineSettings,
 ) {
   refuseScope(scope)
+  return writeSettingsOf(scope, useLevelStore.getState().document, change)
+}
+
+/**
+ * `writeSettings` with the level's own written in the document `key` — let through
+ * (`refuseScope`) before work that cannot be undone —, edited or parked behind another's tab since;
+ * refused once its tab closed, which no write reaches.
+ */
+async function writeSettingsOf(
+  scope: 'project' | 'level',
+  key: string,
+  change: (current: EngineSettings) => EngineSettings,
+) {
   if (scope === 'project') {
     const project = useProjectStore.getState().project
     if (!project) throw new Error('No project is open')
     return (await updateProject({ engine: clean(change(project.engine ?? {})) })).engine
   }
-  const next = editLevel(`engine:${Date.now()}`, level =>
-    updateSettings(level, { engine: clean(change(level.settings.engine ?? {})) }),
-  )
-  return next.settings.engine
+  if (!levelDocumentState(key)?.level)
+    throw new Error(
+      `The level document's tab (${key}) is no longer open: its engine settings were not written`,
+    )
+  const edit = (level: Level) =>
+    updateSettings(level, { engine: clean(change(level.settings.engine ?? {})) })
+  editLevelDocument(key, `engine:${Date.now()}`, edit, false)
+  return levelDocumentState(key)?.level?.settings.engine
 }
 
 function clean(settings: EngineSettings): EngineSettings {
@@ -118,10 +141,15 @@ function clean(settings: EngineSettings): EngineSettings {
 const viewportFree = () => viewportUnavailable(useLevelStore.getState().level !== null)
 
 /**
- * The own view of the level edited, whose world its sky and settings are written on — the open
- * scene's for its tab and for a sequence's tab, which shows that world or a stage of its own.
+ * The own view of the level document edited — the scene's, or a model's or a pawn's opened as a
+ * scene —, whose world its sky and settings are written on, whichever view is in front: a
+ * sequence's tab shows the scene's world, or a stage of its own, which is never this one.
  */
 const levelView = () => requireLevelView(useLevelStore.getState().document)
+
+/** Whose world `levelView` reaches, as the actions that read or measure it tell an agent. */
+const EDITED_WORLD =
+  "the scene's, or that of a model or a pawn opened as a scene while its tab is the one edited"
 
 /** Why `levelView` cannot be reached: a sequence's stage in front, no scene open, stands for none. */
 const levelViewFree = () => {
@@ -346,8 +374,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'engine.quality',
     title: 'actions.engine.quality',
-    description:
-      "The quality the open scene's world draws now, as the engine resolves it — the world of the level edited, drawn in its own tab, whichever view is in front (a Level Sequence's stage is a world of its own, drawn with the project's settings alone): preset (custom once a group differs from it), each group's level, the resolution asked ({ mode, scale, dynamic }, or standard: the engine's own), renderScale and renderSize (the fraction of the display and the pixels its tab's last image was drawn at), display (its tab's canvas pixels), hardware (the GPU benchmark's indices and the scene they give each group; null before one). levels: true adds every group's levels with each engine setting they write, and each resolution mode's scale.",
+    description: `The quality the world of the level document edited draws now, as the engine resolves it — ${EDITED_WORLD} —, read whichever view is in front (a Level Sequence's stage is a world of its own, drawn with the project's settings alone, never read here): preset (custom once a group differs from it), each group's level, the resolution asked ({ mode, scale, dynamic }, or standard: the engine's own), renderScale and renderSize (the fraction of the display and the pixels its tab's last image was drawn at), display (its tab's canvas pixels), hardware (the GPU benchmark's indices and the scene they give each group; null before one). levels: true adds every group's levels with each engine setting they write, and each resolution mode's scale.`,
     input: z.object({ levels: z.boolean().optional() }),
     risk: 'read',
     unavailable: levelViewFree,
@@ -359,8 +386,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'engine.benchmark',
     title: 'actions.engine.benchmark',
-    description:
-      "Measures this machine with the engine's hardware benchmark, the measure the preset auto rests on: a few seconds of GPU and CPU work on the open scene's world — the level edited's, drawn in its own tab, whichever view is in front — while it holds still, kept for this GPU between visits. That world then draws each group at the level the result gives (never cinematic) and the preset auto is written at scope; a scene with a preset of its own keeps it. A world opened later takes the result kept; one already open with the preset auto — a model's, a Level Sequence's stage — keeps the levels it had until it opens again. Returns the quality as engine.quality reads it, hardware included (gpuIndex, cpuIndex: higher is faster).",
+    description: `Measures this machine with the engine's hardware benchmark, the measure the preset auto rests on: a few seconds of GPU and CPU work on the world of the level document edited — ${EDITED_WORLD} —, whichever view is in front, while it holds still, kept for this GPU between visits. That world then draws each group at the level the result gives (never cinematic) and the preset auto is written at scope (level: that document's own settings); a document with a preset of its own keeps it. A world opened later takes the result kept; one already open with the preset auto — the scene's while a model is edited, another model's, a Level Sequence's stage — keeps the levels it had until it opens again. Returns the quality as engine.quality reads it, hardware included (gpuIndex, cpuIndex: higher is faster).`,
     input: z.object({
       scope: Scope.default('project'),
       workScale: z
@@ -376,9 +402,12 @@ export const ENGINE_ACTIONS: ActionDef[] = [
     run: async ({ scope, workScale }) => {
       // Before the GPU works, and the scene's world takes levels its settings would not then say.
       refuseScope(scope)
+      // Its world draws the result now: its document's settings say so, whichever tab came to the
+      // front during the seconds it ran.
+      const measured = useLevelStore.getState().document
       const [{ world }, schema] = await Promise.all([levelView(), loadEngineSchema()])
       await world.quality.benchmark(workScale ? { workScale } : undefined)
-      await writeSettings(scope, settings => ({
+      await writeSettingsOf(scope, measured, settings => ({
         ...settings,
         quality: nextQuality(settings.quality, { preset: 'auto' }),
       }))
@@ -533,8 +562,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'engine.skyState',
     title: 'actions.engine.skyState',
-    description:
-      "The sky module as the engine resolved it for the open scene, on the world of the level edited, drawn in its own tab, whichever view is in front (a Level Sequence's stage draws a new empty scene's sky of its own): whether it is on, who switched it, and every part (atmosphere, sun, skyLight, heightFog, clouds) with all its fields and values. Change it with level.updateSettings { sky: { sun: { intensity: 8 } } }.",
+    description: `The sky module as the engine resolved it on the world of the level document edited — ${EDITED_WORLD} —, read whichever view is in front (a Level Sequence's stage draws a new empty scene's sky of its own, never read here): whether it is on, who switched it, and every part (atmosphere, sun, skyLight, heightFog, clouds) with all its fields and values. Change it with level.updateSettings { sky: { sun: { intensity: 8 } } }, which writes that same document.`,
     input: z.object({}),
     risk: 'read',
     unavailable: levelViewFree,

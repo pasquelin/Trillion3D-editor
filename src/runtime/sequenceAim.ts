@@ -1,15 +1,15 @@
-import { TO_DEGREES } from '@shared/vec3'
 import type { Us } from '@shared/domain/time'
+import { facing } from '@/model/cameraRail'
+import { IDENTITY } from '@/model/factory'
 import { actorsById } from '@/model/hierarchy'
 import type { Actor, Level, Transform, Vec3 } from '@/model/level'
 import { rigSettingOf } from '@/model/mounts'
 import { worldTransformOf } from '@/model/playerGround'
-import { isRigSetting, OWN_PROPERTIES } from '@/model/sequence'
+import { RIG_SETTINGS } from '@/model/sequence'
 import { eulerOf, quatOf, rotated } from '@/model/transforms'
-import { qmul } from './animation/quat'
-import { aimsOf } from './sequenceCameras'
-import { composedFrameAt, type ComposedSequence } from './sequenceCompose'
-import type { ChannelValues } from './sequenceEval'
+import type { aimsOf } from './sequenceCameras'
+import type { ComposedSequence } from './sequenceCompose'
+import type { ChannelValues, SequenceFrame } from './sequenceEval'
 import { spawnedAt } from './sequenceSpawned'
 
 /**
@@ -27,9 +27,32 @@ export type AimedPose = {
   /** Where it follows its target from: the target's place plus the offset; null where it follows
    *  none that plays. Its keyed location is added on the axes its track keys. */
   followed: Vec3 | null
+  /** The world frame its own transform is read in — what it hangs under, a rig's mount included,
+   *  as the sequence poses them —: what an edit of that transform is brought to the world by. */
+  hungIn: Transform
 }
 
-const RIG_SETTINGS = OWN_PROPERTIES.filter(isRigSetting)
+/** A transform's nine channels, as its track keys them: x y z location, rotation in degrees,
+ *  scale. */
+export const transformChannels = ({ position, rotation, scale }: Transform): number[] => [
+  ...position,
+  ...rotation,
+  ...scale,
+]
+
+/** The transform of nine channels (`transformChannels`), `rest`'s where one holds none. */
+export function transformOfChannels(
+  channels: readonly (number | null | undefined)[],
+  rest: Transform,
+): Transform {
+  const held = transformChannels(rest)
+  const at = (channel: number) => channels[channel] ?? held[channel] ?? 0
+  return {
+    position: [at(0), at(1), at(2)],
+    rotation: [at(3), at(4), at(5)],
+    scale: [at(6), at(7), at(8)],
+  }
+}
 
 /** `actor` as its tracks pose it at the head (`values`): its keyed place and rig settings over its
  *  own. */
@@ -40,17 +63,7 @@ export function posedActor(
   if (!values) return actor
   let next = actor
   const keyed = values.transform
-  if (keyed) {
-    const { position, rotation, scale } = actor.transform
-    const rest = [...position, ...rotation, ...scale]
-    const at = (channel: number) => keyed[channel] ?? rest[channel] ?? 0
-    const transform: Transform = {
-      position: [at(0), at(1), at(2)],
-      rotation: [at(3), at(4), at(5)],
-      scale: [at(6), at(7), at(8)],
-    }
-    next = { ...next, transform }
-  }
+  if (keyed) next = { ...next, transform: transformOfChannels(keyed, actor.transform) }
   for (const setting of RIG_SETTINGS) {
     const value = values[setting]?.[0]
     if (value !== undefined && rigSettingOf(next, setting) !== undefined)
@@ -61,14 +74,17 @@ export function posedActor(
 
 const plus = ([x, y, z]: Vec3, [dx, dy, dz]: Vec3): Vec3 => [x + dx, y + dy, z + dz]
 
-/** The upright turn that looks from `from` to `to`, as the engine's `lookAt` turns a camera:
- *  degrees; null where the two meet. */
+/** Where `facing` writes the turn `lookingTurn` reads, after a place it leaves: one buffer every
+ *  call shares, read at once. */
+const turned = new Float64Array(7)
+
+/** The upright turn that looks from `from` to `to`, as the engine's `lookAt` turns a camera
+ *  (`facing`): degrees; null where the two meet. */
 function lookingTurn(from: Vec3, to: Vec3): Vec3 | null {
-  const [dx, dy, dz] = [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
-  if (dx === 0 && dy === 0 && dz === 0) return null
-  const yaw = Math.atan2(-dx, -dz) * TO_DEGREES
-  const pitch = Math.atan2(dy, Math.hypot(dx, dz)) * TO_DEGREES
-  return eulerOf(qmul(quatOf([0, yaw, 0]), quatOf([pitch, 0, 0])))
+  const way = [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
+  if (way.every(axis => axis === 0)) return null
+  const [, , , x = 0, y = 0, z = 0, w = 1] = facing(way, turned)
+  return eulerOf([x, y, z, w])
 }
 
 /**
@@ -76,17 +92,19 @@ function lookingTurn(from: Vec3, to: Vec3): Vec3 | null {
  * scene's actors (`level`, null on a stage of its own) and those it carries, one carried taking
  * the place of a scene actor of its id. A target out of the world (a carried one its Spawned track
  * or its section leaves out) or in no world plays nothing: a camera none of whose targets plays is
- * left out, standing as its keys pose it.
+ * left out, standing as its keys pose it. `frame` and `aims` are the caller's reads of `composed`
+ * at `time` (`composedFrameAt`, `aimsOf`), which it holds already: read once, not again here.
  */
 export function aimedPoses(
   composed: ComposedSequence,
+  frame: SequenceFrame,
+  aims: ReturnType<typeof aimsOf>,
   level: Pick<Level, 'actors'> | null,
   time: Us,
 ): ReadonlyMap<string, AimedPose> {
   const poses = new Map<string, AimedPose>()
-  const aims = aimsOf(composed)
   if (aims.size === 0) return poses
-  const keyed = new Map(composedFrameAt(composed, time).bindings.map(one => [one.actorId, one]))
+  const keyed = new Map(frame.bindings.map(one => [one.actorId, one]))
   const carried = new Set(composed.spawns.map(actor => actor.id))
   const world = {
     actors: [
@@ -121,7 +139,8 @@ export function aimedPoses(
       const point = plus(looked.position, rotated(aim.lookAt.offset, quatOf(looked.rotation)))
       rotation = lookingTurn(position, point) ?? rotation
     }
-    poses.set(actorId, { position, rotation, followed: from })
+    const hungIn = worldTransformOf(world, { ...camera, transform: IDENTITY })
+    poses.set(actorId, { position, rotation, followed: from, hungIn })
   }
   return poses
 }

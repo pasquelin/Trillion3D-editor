@@ -20355,6 +20355,7 @@
     "keyTargetStage": "bc6992",
     "deleteTarget": "c2f281",
     "unparented": "0327e7",
+    "sceneOnlyBelow": "6d3f22",
     "hungCarried": "3c2b42",
     "playerHangs": "69f586",
     "playerHolds": "77c2e4",
@@ -20600,6 +20601,7 @@
     "min": "937487",
     "above": "5dc987",
     "max": "17d27f",
+    "below": "cc53e0",
     "text": "eb7476"
    },
    "valueRefused": "9abcda",

@@ -9,17 +9,18 @@ import { currentViewport } from '@/engine/viewportRegistry'
 import { createFields, fileFamily } from '@/features/document/fileDocumentFamily'
 import { KEPT, LeavingAnswer } from '@/features/shell/Document/unsavedDocuments'
 import { enterSequence, sequencerTrail, shownSequence } from '@/features/shell/documents'
+import { labelOf } from '@/features/settings/fieldWords'
 import { showSequencer } from '@/features/shell/panels'
+import { formatList } from '@/helpers/format'
 import { newId } from '@/helpers/ids'
 import { EDITOR_LOOK, uniqueName } from '@/model/factory'
-import { actorsById, subtreeIds } from '@/model/hierarchy'
+import { actorsById } from '@/model/hierarchy'
 import { JsonValue, SequencePlaySettings, type Actor, type Level } from '@/model/level'
 import { MixGroup, SoundGroup } from '@/model/sound'
 import {
   appliesTo,
   CameraFocusOn,
   CameraFollow,
-  carriedFamily,
   CameraLookAt,
   Completion,
   CutBlend,
@@ -37,6 +38,7 @@ import {
   Sequence,
   SEQUENCE_EXTENSION,
   SequenceSub,
+  spawnableRefusal,
   TangentMode,
   trackFacts,
   trackKey,
@@ -116,18 +118,20 @@ import { normalizePath } from '@/vfs/types'
 import { clipRef, keyRef, keyRefParts, pickedIds } from '@/engines/timeline/sequenceBandRows'
 import { CURVE_VIEWS } from '@/engines/timeline/sequenceCurvePainter'
 import { sectionClipLength, storedSectionClip } from './animationClips'
-import { bandPicksIn } from './bandPicks'
+import { bandPicksIn, keepLivePicks } from './bandPicks'
 import { createSequenceFile } from './createSequence'
 import { jointMove, SCENE_HISTORY } from './jointHistory'
 import {
   fieldKind,
   keyableField,
   keyableFields,
+  keyRefusal,
   skippedBecause,
+  trackLabel,
   type KeyableField,
 } from './keyableFields'
 import { autoKeyHead, spawnEdited } from './autoKey'
-import { pickedSpawnOf, shownObject } from './pickedSpawn'
+import { boundObject, convertedFamily, pickedSpawnOf, shownObject } from './pickedSpawn'
 import { sequenceDocuments } from './sequenceDocuments'
 import { SEQUENCE_PRESETS, SequencePreset } from './sequenceLibrary'
 import { scrubTo, setPlaying } from './sequencePlayback'
@@ -376,11 +380,30 @@ const CARRIED_PARENT = z
 /** A new actor of the sequence's own, as `levelSequence.spawn` takes it. */
 const OwnActor = NewActor.omit({ parentId: true }).extend({ parentId: CARRIED_PARENT.optional() })
 
+/** An actor's kind in words, with its article: `ambientSound`, an ambient sound. */
+function kindWords(kind: string): string {
+  const words = labelOf(kind).toLowerCase()
+  return `${/^[aeiou]/.test(words) ? 'an' : 'a'} ${words}`
+}
+
+/** Kinds of actor in words, one list an agent reads: a mesh, a light, or a camera. */
+const kindsWords = (kinds: readonly string[]): string =>
+  formatList(kinds.map(kindWords), 'en', 'disjunction')
+
+/** The kinds a sequence's own actors are made of, from the list `level.addActor` takes. */
+const OWN_KINDS = OwnActor.shape.kind.options
+
+/** What only a scene holds (`isSceneOnly`), in words. */
+const SCENE_ONLY_WORDS = kindsWords(OWN_KINDS.filter(isSceneOnly))
+
+/** What a sequence carries, every other kind, in words. */
+const CARRIED_WORDS = kindsWords(OWN_KINDS.filter(kind => !isSceneOnly(kind)))
+
 /** Refused when an actor of `kind` is a scene's alone (`isSceneOnly`): no sequence carries it. */
 function refuseSceneOnly(kind: string): void {
   if (isSceneOnly(kind))
     throw new Error(
-      `A ${kind} is a scene's own, never an actor a sequence brings itself: a sequence carries a mesh, a light, a camera, a model, a particle effect, an ambient sound, a spring arm, a body capsule, a camera rail or a camera crane`,
+      `A ${kind} is a scene's own, never an actor a sequence brings itself: a sequence carries ${CARRIED_WORDS}`,
     )
 }
 
@@ -445,16 +468,14 @@ function parentAsked(sequence: Sequence, asked: unknown): string | null {
   return carried(sequence, asked).id
 }
 
-const ACTOR_IDS = z
-  .array(z.string().min(1))
-  .optional()
-  .describe(
-    "Actor ids (or names) of the scene the sequence's tab shows — its working scene, open — or of actors the sequence carries (spawnables), which alone it acts on while its tab shows its own stage. Default: the actors selected in that scene",
-  )
+const ACTORS_SAID =
+  "Actor ids (or names) of the scene the sequence's tab shows — its working scene, open — or of actors the sequence carries (spawnables), which alone it acts on while its tab shows its own stage. Default: the actors selected in that scene"
+
+const ACTOR_IDS = z.array(z.string().min(1)).optional().describe(ACTORS_SAID)
 
 /** What keys take: as `ACTOR_IDS`, the actor of the sequence's own picked when none is selected. */
 const KEYED_IDS = ACTOR_IDS.describe(
-  "Actor ids (or names) of the scene the sequence's tab shows — its working scene, open — or of actors the sequence carries (spawnables), which alone it acts on while its tab shows its own stage. Default: the actors selected in that scene, else the actor of the sequence's own picked (levelSequence.selectSpawn) — the one way to pick on its stage",
+  `${ACTORS_SAID}, else the actor of the sequence's own picked (levelSequence.selectSpawn) — the one way to pick on its stage`,
 )
 
 const KEY_REF = z.object({
@@ -527,18 +548,20 @@ function keysOf(path: string, sequence: Sequence, keys: KeyAsked[] | undefined):
  * track the sequence lacks, a channel it lacks, or no key.
  */
 function keysAt(sequence: Sequence, keys: readonly KeyAsked[]): KeyAt[] {
-  for (const key of keys) {
+  const missing: KeyAsked[] = []
+  const found = keys.flatMap(key => {
     const channels = trackById(sequence, key.trackId)?.track.channels.length
     if (channels === undefined) throw new Error(`No track ${key.trackId} in this sequence`)
     if (key.channel !== undefined && key.channel >= channels)
       throw new Error(
         `Track ${key.trackId} has ${channels} channels: channel is 0 to ${channels - 1}`,
       )
-  }
-  const found = keys.map(key => ({ ...key, time: keyTimeOf(sequence, key) }))
-  const missing = keys.filter((_, index) => found[index]?.time === null)
+    const time = keyTimeOf(sequence, key)
+    if (time === null) missing.push(key)
+    return time === null ? [] : [{ ...key, time }]
+  })
   if (missing.length > 0) throw new Error(noKeys(missing))
-  return found.flatMap(key => (key.time === null ? [] : [{ ...key, time: key.time }]))
+  return found
 }
 
 /** The pick of the keys `refs`, each once: keys of several channels at one instant are one. */
@@ -597,6 +620,7 @@ const trackRead = (track: SequenceTrack) => ({
 function summary(path: string, schema: EngineSchema | null = null) {
   const sequence = valueOf(path)
   const scene = actedScene(sequence.levelId)?.level
+  const sceneActors = scene ? actorsById(scene) : null
   const view = sequencerViewOf(path)
   const { trail } = sequencerTrail()
   return {
@@ -604,7 +628,7 @@ function summary(path: string, schema: EngineSchema | null = null) {
     sequence,
     ...workingSceneSaid(sequence),
     bindings: sequence.bindings.map(binding => {
-      const actor = binding.spawn ?? scene?.actors.find(one => one.id === binding.actorId)
+      const actor = binding.spawn ?? sceneActors?.get(binding.actorId)
       const object = shownObject(sequence, binding.actorId)
       const focusing = binding.focusOn !== undefined
       return {
@@ -657,15 +681,14 @@ function skippableTracksOf(composed: ComposedSequence): Map<string, SequenceTrac
 }
 
 /**
- * The actor `id` binds in what `composed` plays, and what the view the actions reach shows of it:
- * one it carries first, its stand-in — an actor of the scene may share its id, the binding being
- * the carried one's (`sequencePreview.ts`) —, else the scene's.
+ * The actor `id` binds in what `composed` plays — one it or a sub-sequence carries first, else the
+ * scene's —, and what the view the actions reach shows of it (`boundObject`).
  */
 function composedActor(composed: ComposedSequence, scene: Level | undefined, id: string) {
   const viewport = currentViewport()
   const spawn = composed.spawns.find(actor => actor.id === id)
-  const actor = spawn ?? scene?.actors.find(one => one.id === id)
-  const object = viewport ? (spawn ? viewport.standInOf(id) : viewport.objectOf(id)) : null
+  const actor = spawn ?? (scene ? actorsById(scene).get(id) : undefined)
+  const object = viewport ? boundObject(viewport, id, spawn !== undefined) : null
   return { actor, object }
 }
 
@@ -730,54 +753,46 @@ function trackOf(
   return { kind: fieldKind(field), field }
 }
 
-/** The engine's schema read where `names` name a field (`trackOf`): the other tracks wait on
- *  nothing. */
-async function readFor(names: readonly TrackName[]): Promise<void> {
-  if (names.some(name => typeof name !== 'string')) await loadEngineSchema()
+/** The engine's schema, read where `names` name a field (`trackOf`): the other tracks wait on
+ *  nothing, and take none. */
+async function readFor(names: readonly TrackName[]): Promise<EngineSchema | null> {
+  return names.some(name => typeof name !== 'string') ? loadEngineSchema() : null
 }
 
 /** A key's value an agent gives: a number, or an option of an enum field by its name. */
 const KEY_VALUE = z.union([z.number(), z.string().min(1)]).nullable()
 
-/** An option's rank among `field`'s, from its name or its rank; refused for any other. */
-function rankOf(field: KeyableField, name: string, value: number | string): number {
-  const options = field.options ?? []
-  const rank = typeof value === 'string' ? options.indexOf(value) : value
-  if (Number.isInteger(rank) && rank >= 0 && rank < options.length) return rank
-  throw new Error(
-    `${name} takes one of ${options.join(', ')} (or its rank, 0 the first), not ${value}`,
-  )
-}
-
 /**
- * The numbers `values` key `field` with, refused unless `field` takes each: within its bounds,
- * whole, a bool 0 or 1, an option of its list by its name or its rank. Those past its channels
- * key nothing, as on any track (`setKeys`).
+ * The numbers `values` key a track of `kind` with, refused unless it takes each (`keyRefusal`): an
+ * option by its name or its rank, a held state 0 or 1, a number the engine's rule of its field
+ * takes. Those past its channels key nothing, as on any track (`setKeys`).
  */
 function keyValuesOf(
-  field: KeyableField | undefined,
+  schema: EngineSchema | null,
+  kind: TrackKind,
   values: readonly (number | string | null)[],
 ): (number | undefined)[] {
-  const name = field ? `${field.target}.${field.field}` : 'This track'
+  const name = trackLabel(kind)
+  const options = kind.property === 'field' ? kind.options : undefined
+  const { channels } = trackFacts(kind)
   return values.map((value, at) => {
-    if (value === null || (field && at >= field.channels.length)) return undefined
-    if (field?.type === 'enum') return rankOf(field, name, value)
-    if (typeof value === 'string') throw new Error(`${name} takes numbers, not "${value}"`)
-    if (!field) return value
-    if (field.type === 'bool' && value !== 0 && value !== 1)
-      throw new Error(`${name} is a bool: its keys are 0 or 1`)
-    if (field.type === 'integer' && !Number.isInteger(value))
-      throw new Error(`${name} is a whole number: ${value} is not`)
-    if (field.minimum !== undefined && value < field.minimum)
-      throw new Error(`${name} takes ${field.minimum} and up, not ${value}`)
-    if (field.exclusiveMinimum !== undefined && value <= field.exclusiveMinimum)
-      throw new Error(`${name} takes more than ${field.exclusiveMinimum}, not ${value}`)
-    if (field.maximum !== undefined && value > field.maximum)
-      throw new Error(`${name} takes ${field.maximum} at most, not ${value}`)
-    if (field.exclusiveMaximum !== undefined && value >= field.exclusiveMaximum)
-      throw new Error(`${name} takes less than ${field.exclusiveMaximum}, not ${value}`)
-    return value
+    if (value === null || at >= channels.length) return undefined
+    const number = typeof value === 'string' ? rankOf(name, options, value) : value
+    const refusal = keyRefusal(schema, kind, number)
+    if (refusal) throw new Error(refusal)
+    return number
   })
+}
+
+/** The rank of `option` among `options`, an enum's; refused for one it lacks, or for numbers. */
+function rankOf(name: string, options: readonly string[] | undefined, option: string): number {
+  if (!options) throw new Error(`${name} takes numbers, not "${option}"`)
+  const rank = options.indexOf(option)
+  if (rank < 0)
+    throw new Error(
+      `${name} takes one of ${options.join(', ')} (or its rank, 0 the first), not ${option}`,
+    )
+  return rank
 }
 
 const READ_ACTIONS: ActionDef[] = [
@@ -846,7 +861,7 @@ const READ_ACTIONS: ActionDef[] = [
       const skippable = skippableTracksOf(composed)
       const aims = aimsOf(composed)
       const scene = actedScene(sequence.levelId)?.level
-      const aimed = aimedPoses(composed, scene ?? null, head)
+      const aimed = aimedPoses(composed, frame, aims, scene ?? null, head)
       return {
         bindings: frame.bindings.map(binding => ({
           actorId: binding.actorId,
@@ -1224,24 +1239,18 @@ const ANIMATION_ACTIONS: ActionDef[] = [
   }),
 ]
 
-/**
- * Refused when `value` is no value of a held key of the field tracks `refs` name: an enum's other
- * than the rank of one of its options, a bool's other than 0 or 1 — as `levelSequence.addKey`
- * refuses them.
- */
-function checkHeldValue(sequence: Sequence, refs: readonly KeyAt[], value: number | undefined) {
+/** Refused when `value` is no key of a track `refs` name (`keyRefusal`), as `addKey` refuses it. */
+function checkKeyValue(
+  schema: EngineSchema | null,
+  sequence: Sequence,
+  refs: readonly KeyAt[],
+  value: number | undefined,
+) {
   if (value === undefined) return
   for (const { trackId } of refs) {
     const track = trackById(sequence, trackId)?.track
-    if (track?.property !== 'field') continue
-    const name = `${track.target}.${track.field}`
-    const { options } = track
-    if (options && !(Number.isInteger(value) && value >= 0 && value < options.length))
-      throw new Error(
-        `${name} keys one of its options by its rank, 0 to ${options.length - 1} (${options.join(', ')}), not ${value}`,
-      )
-    if (track.type === 'bool' && value !== 0 && value !== 1)
-      throw new Error(`${name} is a bool: its keys are 0 or 1, not ${value}`)
+    const refusal = track ? keyRefusal(schema, track, value) : null
+    if (refusal) throw new Error(refusal)
   }
 }
 
@@ -1287,8 +1296,7 @@ const EDIT_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'levelSequence.spawn',
     title: 'actions.levelSequence.spawn',
-    description:
-      "Adds an actor the sequence brings itself — a spawnable, in no scene file: built when the sequence plays (its tab's preview, play mode, the exported game), taken away when it stops —, bound with a transform track to key: a camera to cut to (levelSequence.addCut), a light, a mesh, a model, an effect, a camera rail or crane. Made as level.addActor makes one, with its fields (kind, shape, light, name, position, rotation, scale, patch): a camera rail or crane comes with its camera hung on its mount, the sequence's own too, bound with it (camera in the answer) — key the rig's mountPosition, or armLength, armPitch and armYaw, and cut to its camera. parentId hangs it under another actor the sequence carries, on that one's mount, its place read in that one's frame (unplaced, where level.addActor stands a new one); never under an actor of a scene. Unnamed, named apart from the actors of the scene its tab shows and the sequence's. Unplaced and hung under nothing, a camera stands where the view the actions reach looks from (the sequence's tab's view when it is in front), looking where it looks, and anything else where that view looks at. A player start, a trigger, a group, a constraint, an audio volume or a sequence player is a scene's own: refused. The sequence's tab shows it; the scene's own tab never does. On its tab's own stage, Place Actors, the Place menu, the tool column's add buttons and a drop make one. Its fields are edited with levelSequence.updateSpawn. One undoable step of the sequence; the scene is left as it is. Returns the sequence, actorId, bindingId and, for a rig, camera { actorId, bindingId }.",
+    description: `Adds an actor the sequence brings itself — a spawnable, in no scene file: built when the sequence plays (its tab's preview, play mode, the exported game), taken away when it stops —, bound with a transform track to key: a camera to cut to (levelSequence.addCut), a light, a mesh, a model, an effect, a camera rail or crane. Made as level.addActor makes one, with its fields (kind, shape, light, name, position, rotation, scale, patch): a camera rail or crane comes with its camera hung on its mount, the sequence's own too, bound with it (camera in the answer) — key the rig's mountPosition, or armLength, armPitch and armYaw, and cut to its camera. parentId hangs it under another actor the sequence carries, on that one's mount, its place read in that one's frame (unplaced, where level.addActor stands a new one); never under an actor of a scene. Unnamed, named apart from the actors of the scene its tab shows and the sequence's. Unplaced and hung under nothing, a camera stands where the view the actions reach looks from (the sequence's tab's view when it is in front), looking where it looks, and anything else where that view looks at. Refused for what only a scene holds: ${SCENE_ONLY_WORDS}. The sequence's tab shows it; the scene's own tab never does. On its tab's own stage, Place Actors, the Place menu, the tool column's add buttons and a drop make one. Its fields are edited with levelSequence.updateSpawn. One undoable step of the sequence; the scene is left as it is. Returns the sequence, actorId, bindingId and, for a rig, camera { actorId, bindingId }.`,
     input: OwnActor.extend({ path: PATH }),
     risk: 'edit',
     unavailable: noProject,
@@ -1327,14 +1335,11 @@ const EDIT_ACTIONS: ActionDef[] = [
         : given
       const { patch: stored, asked } = askedPatch(patch, () => [spawn.components])
       checkComponents(asked)
-      // Auto Key's keying leaves the band's pick as it was, what of it still names something.
-      const picks = autoKeyHead(target) === null ? null : bandPicksIn(target, valueOf(target))
+      if (autoKeyHead(target) !== null) keepLivePicks(target, valueOf(target))
       const at = await edit(target, sequence => {
         const was = carried(sequence, spawn.id)
         return spawnEdited(target, sequence, was, patchedActor(was, stored))
       })
-      if (picks && picks !== sequencerViewOf(at).selected)
-        patchSequencerView(at, { selected: picks })
       return { ...summary(at), actor: carried(valueOf(at), spawn.id) }
     },
   }),
@@ -1451,10 +1456,8 @@ const EDIT_ACTIONS: ActionDef[] = [
       const { path, actorIds, property, properties, time, values, interpolation, keepPicks } = input
       const at = await family.target(path)
       const names = properties ?? [property]
-      await readFor(names)
-      // The live picks before the edit: an old pick of a key gone, at the head, never lands on
-      // the key made there.
-      const kept = keepPicks ? bandPicksIn(at, valueOf(at)) : null
+      const schema = await readFor(names)
+      if (keepPicks) keepLivePicks(at, valueOf(at))
       const picked = new Set<string>()
       await edit(at, sequence => {
         const when = framedOr(sequence, time, sequencerViewOf(at).playhead)
@@ -1463,7 +1466,7 @@ const EDIT_ACTIONS: ActionDef[] = [
         for (const actor of actorsOf(actorIds, sequence, pickedSpawnOf(at)))
           for (const name of names) {
             const { kind, field } = trackOf(sequence, actor, name)
-            const given = properties || !values ? undefined : keyValuesOf(field, values)
+            const given = properties || !values ? undefined : keyValuesOf(schema, kind, values)
             const now =
               given ?? keyed(currentValues(kind, actor, shownObject(sequence, actor.id)), field)
             const made = ensureTrack(next, actor, kind, newId)
@@ -1475,9 +1478,7 @@ const EDIT_ACTIONS: ActionDef[] = [
         return next
       })
       // What it made is what is picked, as a cut or an event added is; Auto Key's leaves the pick.
-      if (kept) {
-        if (kept !== sequencerViewOf(at).selected) patchSequencerView(at, { selected: kept })
-      } else if (picked.size > 0) patchSequencerView(at, { selected: [...picked] })
+      if (!keepPicks && picked.size > 0) patchSequencerView(at, { selected: [...picked] })
       return summary(at)
     },
   }),
@@ -1561,9 +1562,12 @@ const EDIT_ACTIONS: ActionDef[] = [
       const asked = keys?.map(key =>
         change.channel === undefined ? key : { ...key, channel: change.channel },
       )
+      // The engine's rule of a field read where it can be: a track's own type and options hold
+      // without it.
+      const schema = change.value === undefined ? null : await orElse(loadEngineSchema(), null)
       const edited = (sequence: Sequence) => {
         const refs = keysOf(at, sequence, asked)
-        checkHeldValue(sequence, refs, change.value)
+        checkKeyValue(schema, sequence, refs, change.value)
         return editKeys(sequence, refs, change)
       }
       await within(() => edit(at, edited))
@@ -1978,8 +1982,7 @@ const EDIT_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'levelSequence.spawnable',
     title: 'actions.levelSequence.spawnable',
-    description:
-      "« Convert to Spawnable » (spawn: true): the bound actor leaves the scene the sequence's tab shows and the sequence carries it, building it when it plays and taking it away when it stops — in the preview, play mode and the exported game. spawn: false (« Convert to Possessable ») puts it back in that scene. Either way the actor takes a fresh id, which its binding and the camera cuts to it follow (levelSequence.get lists it): what the sequence carries never shares an id with an actor of a scene, whichever of the two steps is undone. The scene's own document is written, whatever tab is edited (a model's, a pawn's). Refused while its tab shows its own stage (no working scene, or one not open): open its working scene (level.open) or link it to the open scene (levelSequence.link) first. Two undoable steps: one in the sequence, one in the scene. A family goes whole, its actors hung as they were: an actor takes every actor hung below it along — into the sequence, each bound (with a transform track) where it was not; back into the scene, each the sequence carries hung below it —, and one hung under an actor that stays behind is refused (convert that one). A player start, a trigger, a group, a constraint, an audio volume or a sequence player is a scene's own and is refused.",
+    description: `« Convert to Spawnable » (spawn: true): the bound actor leaves the scene the sequence's tab shows and the sequence carries it, building it when it plays and taking it away when it stops — in the preview, play mode and the exported game. spawn: false (« Convert to Possessable ») puts it back in that scene. Either way the actor takes a fresh id, which its binding and the camera cuts to it follow (levelSequence.get lists it): what the sequence carries never shares an id with an actor of a scene, whichever of the two steps is undone. The scene's own document is written, whatever tab is edited (a model's, a pawn's). Refused while its tab shows its own stage (no working scene, or one not open): open its working scene (level.open) or link it to the open scene (levelSequence.link) first. Two undoable steps: one in the sequence, one in the scene. A family goes whole, its actors hung as they were: an actor takes every actor hung below it along — into the sequence, each bound (with a transform track) where it was not; back into the scene, each the sequence carries hung below it —, and one hung under an actor that stays behind is refused (convert that one). Refused for what only a scene holds: ${SCENE_ONLY_WORDS}.`,
     input: z.object({
       path: PATH,
       bindingIds: z.array(z.string().min(1)).min(1),
@@ -2001,24 +2004,28 @@ const EDIT_ACTIONS: ActionDef[] = [
         return binding
       })
       if (spawn) {
+        const byId = actorsById(level)
         const asked = bindings.flatMap(binding => {
           if (binding.spawn) return []
-          const actor = level.actors.find(one => one.id === binding.actorId)
+          const actor = byId.get(binding.actorId)
           if (!actor)
             throw new Error(`${binding.name} is not in the scene the sequence's tab shows`)
           return [actor]
         })
         // Each with the actors hung below it, its family kept whole: none left hanging on nothing.
-        const byId = actorsById(level)
-        const ids = [...new Set(asked.flatMap(actor => subtreeIds(level, actor.id)))]
-        const actors = ids.flatMap(id => byId.get(id) ?? [])
-        for (const actor of actors) {
-          if (actor.parentId && !ids.includes(actor.parentId))
-            throw new Error(
-              `${actor.name} hangs under ${byId.get(actor.parentId)?.name ?? actor.parentId}, which stays in the scene: unparent it, or convert that one with it`,
-            )
-          refuseSceneOnly(actor.kind)
-        }
+        const actors = convertedFamily(
+          level,
+          sequence,
+          asked.map(actor => actor.id),
+          true,
+        )
+        const ids = actors.map(actor => actor.id)
+        const refused = spawnableRefusal(actors, true)
+        if (refused?.why === 'hangs')
+          throw new Error(
+            `${refused.actor.name} hangs under ${byId.get(refused.parentId)?.name ?? refused.parentId}, which stays in the scene: unparent it, or convert that one with it`,
+          )
+        if (refused) refuseSceneOnly(refused.actor.kind)
         // Under fresh ids: what the sequence carries never shares one with an actor of a scene,
         // whichever of the two steps one ⌘Z takes back.
         const { actors: own, fresh } = freshCopies(actors)
@@ -2034,15 +2041,17 @@ const EDIT_ACTIONS: ActionDef[] = [
       } else {
         const asked = bindings.flatMap(binding => (binding.spawn ? [binding.spawn] : []))
         // Each with what it carries hung below it; one hung under another it keeps is refused.
-        const actors = carriedFamily(
+        const actors = convertedFamily(
+          level,
           sequence,
           asked.map(actor => actor.id),
-        ).map(id => carried(sequence, id))
-        for (const actor of actors)
-          if (actor.parentId && !actors.some(one => one.id === actor.parentId))
-            throw new Error(
-              `${actor.name} hangs under ${carried(sequence, actor.parentId).name}, an actor this sequence carries: convert it with the one it hangs under`,
-            )
+          false,
+        )
+        const refused = spawnableRefusal(actors, false)
+        if (refused?.why === 'hangs')
+          throw new Error(
+            `${refused.actor.name} hangs under ${carried(sequence, refused.parentId).name}, an actor this sequence carries: convert it with the one it hangs under`,
+          )
         const { actors: placed, fresh } = freshCopies(actors)
         editLevelDocument(
           SCENE_DOCUMENT,
