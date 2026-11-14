@@ -7,12 +7,15 @@ import { createFrameCoalesce } from '@/engines/core/frameCoalesce'
 import { SUBJECT_HEIGHT, sequenceRows } from '@/engines/timeline/sequenceBandRows'
 import { RULER_HEIGHT } from '@/engines/timeline/timelineGeometry'
 import { DEFAULT_VIEWPORT } from '@/engines/timeline/viewport'
+import { createActor } from '@/model/factory'
 import { emptySequence } from '@/model/sequence'
-import { putSub } from '@/model/sequenceEdits'
+import { ensureTrack, putSub, setKeys } from '@/model/sequenceEdits'
 import {
   clipDragged,
   sequenceCanvasCloseGesture,
   sequenceCanvasDoubleClick,
+  sequenceCanvasPointerDown,
+  sequenceCanvasPointerMove,
   type SequenceCanvasGrab,
 } from './sequenceCanvasInteractions'
 
@@ -192,5 +195,69 @@ describe('a sub-sequence’s section double-clicked on the band', () => {
     doubleClicked(50, subs)
 
     expect(act).not.toHaveBeenCalled()
+  })
+})
+
+describe('a key off the frames held on the band', () => {
+  const PATH = 'Sequences/Intro.seq.json'
+  const box = createActor('mesh', { name: 'Box' })
+  /** A key 5 ms past the frame at 1 s (25 frames a second: one every 40 ms), at a hundred pixels a
+   *  second. */
+  const OFF = SECOND + 5_000
+  const made = ensureTrack(
+    emptySequence('custom', 'level-1'),
+    box,
+    { property: 'transform' },
+    () => 't',
+  )
+  const sequence = setKeys(made.sequence, made.trackId, OFF, [1, 2, 3])
+  const rows = sequenceRows(sequence, () => box.name, new Set())
+  const viewport = { scale: 100 / SECOND, offset: 0, scrollTop: 0 }
+  const line = rows.findIndex(row => row.kind === 'binding')
+  const y = RULER_HEIGHT + rows.slice(0, line).reduce((sum, row) => sum + row.height, 0) + 4
+  const context = {
+    latest: { current: { path: PATH, sequence, rows, viewport } },
+    grabbed: { current: null as SequenceCanvasGrab | null },
+    frame: { current: createFrameCoalesce() },
+    setDraft: () => undefined,
+  }
+  /** A pointer event over the band at `x` pixels, its button held. */
+  const pointer = (x: number) =>
+    // `as`: the handlers read these fields alone of the event React hands it.
+    ({
+      currentTarget: {
+        getBoundingClientRect: () => ({ left: 0, top: 0 }),
+        setPointerCapture: () => undefined,
+        hasPointerCapture: () => false,
+        style: {},
+      },
+      clientX: x,
+      clientY: y,
+      buttons: 1,
+      pointerId: 1,
+      shiftKey: false,
+    }) as unknown as PointerEvent<HTMLCanvasElement>
+
+  beforeEach(() => vi.mocked(act).mockClear())
+
+  // A click, or a move by a hair within the frame it was pressed on, snapped it onto the grid.
+  it('stays where it is while the pointer stays on the frame it was pressed on', () => {
+    sequenceCanvasPointerDown(context, pointer(100.5))
+    sequenceCanvasPointerMove(context, pointer(101))
+    sequenceCanvasCloseGesture(context, pointer(101))
+
+    expect(act).not.toHaveBeenCalled()
+  })
+
+  it('lands on the frame the pointer reached, as the Curve Editor drags it', () => {
+    sequenceCanvasPointerDown(context, pointer(100.5))
+    sequenceCanvasPointerMove(context, pointer(108))
+    sequenceCanvasCloseGesture(context, pointer(108))
+
+    expect(act).toHaveBeenCalledWith('levelSequence.moveKeys', {
+      path: PATH,
+      keys: [{ trackId: 't', time: OFF / SECOND }],
+      by: (1.08 * SECOND - OFF) / SECOND,
+    })
   })
 })

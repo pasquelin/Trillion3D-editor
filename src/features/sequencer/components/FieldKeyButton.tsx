@@ -6,7 +6,6 @@ import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
 import { inOwnGesture } from '@/core/gesture'
 import type { EngineSchema } from '@/engine/engineSchema'
-import { cachedOn } from '@/engines/core/cachedOn'
 import { DetailsTargetsContext } from '@/features/details/detailsTargets'
 import { useFrontPath } from '@/features/shell/documents'
 import { TIP_LEFT } from '@/helpers/tooltip'
@@ -29,7 +28,8 @@ import {
 import { currentValues } from '@/runtime/sequenceValues'
 import { useLevelStore } from '@/stores/level'
 import { useSequencerView } from '@/stores/sequencer'
-import { fieldKind, keyableFields, type KeyableField } from '../keyableFields'
+import { keyablesOf, useMaterialLanded } from '../keyableCache'
+import { fieldKind } from '../keyableFields'
 import { bindingCarrying, carriedIn, shownObject } from '../pickedSpawn'
 import { sequenceDocuments } from '../sequenceDocuments'
 import { actedScene, editsActedScene } from '../workingScene'
@@ -42,16 +42,6 @@ const ICONS: Record<KeyState, string> = {
   animated: mdiRhombusSplit,
   keyed: mdiRhombus,
 }
-
-/** The keyable fields of each actor as Details holds it, by `target.field`: listed once per actor
- *  object, whichever of its rows asks first. */
-const keyables = new WeakMap<Actor, ReadonlyMap<string, KeyableField>>()
-
-const keyableOf = (schema: EngineSchema, sequence: Sequence, actor: Actor) =>
-  cachedOn(keyables, actor, () => {
-    const fields = keyableFields(schema, actor, shownObject(sequence, actor.id))
-    return new Map(fields.map(field => [`${field.target}.${field.field}`, field]))
-  })
 
 /**
  * What a Details row's key keys: an engine setting of the actor, or one of its own tracks — a
@@ -106,7 +96,9 @@ function kindOf(
     const kind = { property: setting.property }
     return appliesTo(kind, actor.kind, spawned) ? kind : null
   }
-  const keyable = schema && keyableOf(schema, sequence, actor).get(keyOfSetting(setting))
+  const keyable =
+    schema &&
+    keyablesOf(schema, actor, () => shownObject(sequence, actor.id)).get(keyOfSetting(setting))
   return keyable ? fieldKind(keyable) : null
 }
 
@@ -126,6 +118,8 @@ function KeyButton({ setting }: { setting: KeyedSetting }) {
   const path = useFrontPath('levelSequence')
   const schema = useEngineSchema()
   const actor = targets?.actors.at(-1) ?? null
+  // A build of the material file it wears landing may put another kind of material on it.
+  useMaterialLanded(actor)
   const spawned = targets?.spawn !== undefined
   const sequence = sequenceDocuments.useEntries(state =>
     path ? (state.entries[path]?.value ?? null) : null,

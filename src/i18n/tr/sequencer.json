@@ -352,6 +352,8 @@
       "deleteTarget": "Önce neyin silineceğini seçin: bantta bir anahtar, bir kesme ya da bir blok, veya sekansa özgü bir aktör.",
       "unparented": "Önce bu aktörü Anahat’ta üst öğesinden ayırın ya da üst öğesini dönüştürün: o, kendisine bağlı olanı da yanında götürür.",
       "hungCarried": "Önce bunun bağlı olduğu aktörü dönüştürün: o, bunu da yanında sahneye götürür.",
+      "playerHangs": "Bu aktör, sekansın birlikte taşıdığı başka bir aktöre bağlı: oyuncunun piyonu hiçbir aktöre bağlı değildir. Bunun yerine hiçbir şeye bağlı olmayan bir aktör bağlayın.",
+      "playerHolds": "Sekansın birlikte taşıdığı başka bir aktör buna bağlı: oyuncunun piyonu sekansın hiçbir aktörünü taşımaz. Önce ona bağlı olanı sekanstan çıkarın.",
       "cutEaseOut": "Önce bu planın ardında bir boşluk bırakın ya da sonraki planın giriş geçişini ayarlayın: birinden diğerine geçiren odur.",
       "cutBlend": "Önce bu plana bir giriş ya da çıkış geçişi verin.",
       "lookAt": "Önce “Bak” içinde, kameranın kadrajda tuttuğu bağlamayı seçin.",

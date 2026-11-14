@@ -42,7 +42,7 @@ import { fieldHolders, type Colour } from './fieldOwners'
 import { effectAt } from './particles/effects'
 import { rigTarget } from './mounts'
 import type { ComposedSequence } from './sequenceCompose'
-import { spawnedSteps } from './sequenceSpawned'
+import { spawnedSpans, spawnedSteps } from './sequenceSpawned'
 import { lastAtOrBefore } from './animation/curveMath'
 import {
   computes,
@@ -826,6 +826,12 @@ export async function specOf(composed: ComposedSequence, host: SpecHost): Promis
     }
   }
 
+  /** Where each camera cut to stands in the world (`spawnedSpans`), read once. */
+  const spans = new Map<string, [Us, Us][] | null>()
+  const spansOf = (actorId: string) => {
+    if (!spans.has(actorId)) spans.set(actorId, spawnedSpans(composed, actorId))
+    return spans.get(actorId) ?? null
+  }
   /**
    * The tracks laid so far, in their order: those made at once, and those waiting for a model's
    * clips (all read side by side, then put in place).
@@ -875,7 +881,9 @@ export async function specOf(composed: ComposedSequence, host: SpecHost): Promis
     for (const cut of [...sequence.cuts].sort((a, b) => a.start - b.start)) {
       const camera = host.camera(cut.cameraId)
       const placed = place(window, cut.start, cut.start + cut.duration)
-      if (camera && placed) shots.push(easedShot(cut, window.shift, placed, camera))
+      if (!camera || !placed) continue
+      for (const piece of inWorld(placed, spansOf(cut.cameraId)))
+        shots.push(easedShot(cut, window.shift, piece, camera))
     }
   }
   tracks.push(...(await Promise.all(laid)).flat())
@@ -920,8 +928,23 @@ const completionOf = (
 ): Completion => (host.completion === 'restore' ? 'restore' : (own ?? fallback))
 
 /**
+ * The pieces of a shot `placed` on the outer clock while its camera stands in the world (`spans`;
+ * null, always): out of it, as the reference's cut on a camera not spawned, the game's view shows
+ * meanwhile, and the shot comes back on the camera as it returns.
+ */
+function inWorld(placed: { start: Us; end: Us }, spans: [Us, Us][] | null) {
+  if (!spans) return [placed]
+  return spans.flatMap(([from, to]) => {
+    const start = Math.max(placed.start, from)
+    const end = Math.min(placed.end, to)
+    return end > start ? [{ start, end }] : []
+  })
+}
+
+/**
  * A cut as the cut track plays it where `placed` puts it on the outer clock: an edge the window
- * cut off eases no more — the head never passes where its ease begins.
+ * cut off eases no more — the head never passes where its ease begins, nor where its camera comes
+ * into the world or leaves it.
  */
 function easedShot(
   cut: CameraCut,

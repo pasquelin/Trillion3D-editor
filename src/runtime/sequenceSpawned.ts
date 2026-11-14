@@ -1,5 +1,5 @@
 import type { StepSpec } from 'trillion3d'
-import { usToSeconds, type Us } from '@shared/domain/time'
+import { secondsToUs, usToSeconds, type Us } from '@shared/domain/time'
 import { isSpawnable, type Extrapolation, type SequenceChannel } from '@/model/sequence'
 import { playsAt, type ComposedSequence, type SequencePass } from './sequenceCompose'
 import { isCycling, lapOf, valueAt } from './sequenceCurve'
@@ -75,6 +75,40 @@ export function spawnedAt(composed: ComposedSequence, actorId: string, time: Us)
     if (holdings.length > 0 && !holdings.some(holding => holdsAt(holding, time))) return false
   }
   return true
+}
+
+/**
+ * Where the spawnable `actorId` stands in the world over the playback range, on the outer clock:
+ * the spans its own steps and those of the ones it hangs under leave it in, joined. Null where
+ * nothing limits it, nor any of them: it stands from play to stop.
+ */
+export function spawnedSpans(composed: ComposedSequence, actorId: string): [Us, Us][] | null {
+  const times = new Set<Us>()
+  const seen = new Set<string>()
+  for (
+    let id: string | null | undefined = actorId;
+    id && !seen.has(id);
+    id = composed.spawns.find(actor => actor.id === id)?.parentId
+  ) {
+    seen.add(id)
+    for (const key of spawnedSteps(composed, id)?.keys ?? []) times.add(secondsToUs(key.time))
+  }
+  if (times.size === 0) return null
+  const { start, end } = composed.sequence
+  const edges = [...new Set([start, ...times, end])]
+    .filter(time => time >= start && time <= end)
+    .sort((a, b) => a - b)
+  const spans: [Us, Us][] = []
+  for (let at = 0; at + 1 < edges.length; at++) {
+    const from = edges[at] ?? start
+    const to = edges[at + 1] ?? end
+    // Each step holds from its edge to the next: read inside it.
+    if (!spawnedAt(composed, actorId, (from + to) / 2)) continue
+    const last = spans.at(-1)
+    if (last && last[1] === from) last[1] = to
+    else spans.push([from, to])
+  }
+  return spans
 }
 
 /** Where a held channel may change, on its own clock from `from` to `to`: its keys and laps. */

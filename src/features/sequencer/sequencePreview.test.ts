@@ -2,7 +2,7 @@
 import type { LoadedModel, Object3D, Sequence as EngineSequence } from 'trillion3d'
 import { beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import type { BorrowedViewport } from '@/engine/viewport'
-import { createActor, emptyLevel } from '@/model/factory'
+import { at, createActor, emptyLevel } from '@/model/factory'
 import type { Actor } from '@/model/level'
 import { newMaterial } from '@/model/materialAsset'
 import {
@@ -1182,6 +1182,94 @@ describe('a sequence previewed in the viewport', () => {
     drawn({ delta: 0 })
     expect(camera.position.toArray()).toEqual([6, 1, 0])
     preview.end()
+  })
+
+  // Seen in the Sequencer's view not locked on the cuts: the camera's body stood where its keys put
+  // it, not where it aims. The reference moves the camera actor its tracking aims.
+  it('stands the body of a camera that aims where its cut camera stands, and back at its end', async () => {
+    const rest: [number, number, number] = [10, 0, 0]
+    const cam = { ...createActor('camera', { name: 'Cam' }), transform: at(rest) }
+    const hero = { ...createActor('mesh', { name: 'Hero' }), transform: at([0, 0, -4]) }
+    const nodes = new Map([
+      [cam.id, testEngine.object.group()],
+      [hero.id, testEngine.object.group()],
+    ])
+    const root = testEngine.object.group()
+    for (const node of nodes.values()) root.add(node)
+    nodes.get(cam.id)?.position.set(...rest)
+    nodes.get(hero.id)?.position.set(0, 0, -4)
+    const eye = testEngine.camera.perspective()
+    let drawn: (frame: { delta: number }) => void = () => undefined
+    const viewport = {
+      engine: testEngine,
+      world: {
+        scene: new testEngine.Scene(),
+        camera: eye,
+        beforeFrame: (hook: typeof drawn) => {
+          drawn = hook
+          return () => undefined
+        },
+        invalidate: vi.fn(),
+        ...still,
+      },
+      objectOf: (id: string) => nodes.get(id) ?? null,
+      standInOf: () => null,
+      spawnPreview: () => UNSEEN,
+      markers: () => [],
+      setHandlesAside: vi.fn(),
+      focusThrough: vi.fn(),
+      lendFocus: vi.fn(),
+      sight: { camera: eye },
+    }
+    // `as`: the members of a viewport a preview uses.
+    const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
+    const sequence = {
+      ...emptySequence('custom', 'level'),
+      end: secondsToUs(8),
+      bindings: [
+        {
+          id: 'camera',
+          actorId: cam.id,
+          name: cam.name,
+          tracks: [],
+          lookAt: { bindingId: 'hero', offset: [0, 1, 0] },
+          follow: { bindingId: 'hero', offset: [4, 1, 4] },
+        },
+        { id: 'hero', actorId: hero.id, name: hero.name, tracks: [] },
+      ],
+    } satisfies Sequence
+    preview.show({
+      composed: composeSequence(sequence, () => null),
+      time: secondsToUs(1),
+      level: { ...emptyLevel('Test'), actors: [cam, hero] },
+      lockCuts: false,
+      loop: false,
+      playing: false,
+      fromEngine: false,
+      onFailed: vi.fn(),
+      onHead: vi.fn(),
+      onEnd: vi.fn(),
+    })
+    const body = nodes.get(cam.id)
+    await vi.waitFor(() => {
+      drawn({ delta: 0 })
+      expect(body?.position.toArray()).toEqual([4, 1, 0])
+    })
+    // Drawn again at a head that stands: where it aims, not that far again from there.
+    drawn({ delta: 0 })
+    expect(body?.position.toArray()).toEqual([4, 1, 0])
+    const ahead = testEngine.math
+      .vector3()
+      .set(0, 0, -1)
+      .applyQuaternion(body?.quaternion ?? eye.quaternion)
+    expect(ahead.x).toBeCloseTo(-Math.SQRT1_2)
+    expect(ahead.z).toBeCloseTo(-Math.SQRT1_2)
+    // The view keeps its own eye: not locked on the cuts.
+    expect(viewport.sight.camera).toBe(eye)
+
+    preview.end()
+    expect(body?.position.toArray()).toEqual(rest)
+    expect(body?.quaternion.w).toBeCloseTo(1)
   })
 
   // Seen in the Sequencer: a colour keyed on one crate's material showed on every crate wearing the

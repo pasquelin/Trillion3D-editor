@@ -22,7 +22,7 @@ type Box = { min: Vec3; max: Vec3 }
  * Where an actor stands in the world, its parents' transforms folded in — each child hung where
  * its parent hangs it, on a rig's mount (`hungTransform`).
  */
-export function worldTransformOf(level: Level, actor: Actor): Transform {
+export function worldTransformOf(level: Pick<Level, 'actors'>, actor: Actor): Transform {
   const byId = actorsById(level)
   let transform = actor.transform
   const seen = new Set([actor.id])

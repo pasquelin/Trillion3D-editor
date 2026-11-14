@@ -352,6 +352,8 @@
       "deleteTarget": "Elija primero lo que hay que eliminar: una clave, un plano o un bloque en la banda, o un actor propio de la secuencia.",
       "unparented": "Desacople primero este actor de su padre, en el Esquematizador, o convierta su padre: se lleva consigo lo que cuelga de él.",
       "hungCarried": "Convierta primero el actor del que cuelga este: se lo lleva consigo a la escena.",
+      "playerHangs": "Este actor cuelga de otro que la secuencia lleva consigo: el peón del jugador no cuelga de ningún actor. Enlaza mejor un actor que no cuelgue de nada.",
+      "playerHolds": "Otro actor que la secuencia lleva consigo cuelga de este: el peón del jugador no lleva ningún actor de la secuencia. Quita primero de la secuencia lo que cuelga de él.",
       "cutEaseOut": "Deja primero un hueco después de este corte, o ajusta la transición de entrada del corte siguiente: es la que pasa de uno a otro.",
       "cutBlend": "Da primero a este corte una transición de entrada o de salida.",
       "lookAt": "Elige primero, en «Mirar a», el enlace que la cámara mantiene en el encuadre.",

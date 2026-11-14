@@ -352,6 +352,8 @@
       "deleteTarget": "Choisissez d’abord ce qu’il faut supprimer : une clé, un plan ou un bloc dans la bande, ou un acteur propre à la séquence.",
       "unparented": "Détachez d’abord cet acteur de son parent, dans l’Organiseur, ou convertissez son parent : il emmène avec lui ce qui pend à lui.",
       "hungCarried": "Convertissez d’abord l’acteur auquel celui-ci pend : il l’emmène avec lui dans la scène.",
+      "playerHangs": "Cet acteur pend à un autre que la séquence emmène : le pion du joueur ne pend à aucun acteur. Liez plutôt un acteur qui ne pend à rien.",
+      "playerHolds": "Un autre acteur que la séquence emmène pend à celui-ci : le pion du joueur ne porte aucun acteur de la séquence. Retirez d’abord de la séquence ce qui pend à lui.",
       "cutEaseOut": "Laissez d’abord un vide après ce plan, ou réglez la transition d’entrée du plan suivant : c’est elle qui passe de l’un à l’autre.",
       "cutBlend": "Donnez d’abord à ce plan une transition d’entrée ou de sortie.",
       "lookAt": "Choisissez d’abord, dans « Regarder », la liaison que la caméra garde dans le cadre.",
