@@ -1,7 +1,8 @@
 /**
  * The Sequencer's curve editor, painted — the Curve Editor on one track: each channel as the
  * curve the game plays, sampled per pixel from the same evaluation (`sequenceCurve.ts`), its keys
- * as squares, the picked key's tangent handles, the ruler shared with the band — its head on a
+ * as squares, the picked key's tangent handles, the value axis in the words Details reads the
+ * field with, the ruler shared with the band — its head on a
  * layer of its own above, as the band's (`paintSequenceHead`). In the absolute view every channel
  * shares one value scale; in the normalized view each channel fills the height on its own, as a
  * « Normalized » view does.
@@ -113,6 +114,50 @@ export function valueOfY(y: number, range: ValueRange, size: Size): number {
 
 export type CurveKeyRef = { channel: number; time: Us }
 
+/**
+ * How the value axis reads a track's values, in the words its field's row in Details shows it
+ * with: an option of an enum by its name at each rank in view, any other value times `factor` —
+ * degrees for an angle the engine counts in radians —, written by `format` with `digits` decimals
+ * at most and its unit.
+ */
+export type ValueWords = {
+  options?: readonly string[]
+  factor: number
+  format: (shown: number, digits: number) => string
+}
+
+/** Value marks never crowd below this, in pixels. */
+const MARK_SPACING = 32
+
+/** The step between two marks: a 1, 2 or 5 of a power of ten, at least `least`. */
+function markStep(least: number): number {
+  const power = 10 ** Math.floor(Math.log10(least))
+  return [1, 2, 5, 10].map(factor => factor * power).find(step => step >= least) ?? 10 * power
+}
+
+/** The value axis over `range`: each mark's height and what it reads, in `words`. */
+export function valueMarks(
+  range: ValueRange,
+  size: Size,
+  words: ValueWords,
+): { y: number; label: string }[] {
+  const { options, factor, format } = words
+  if (options) {
+    const first = Math.max(0, Math.ceil(range.low))
+    const last = Math.min(options.length - 1, Math.floor(range.high))
+    return options
+      .slice(first, last + 1)
+      .map((option, at) => ({ y: yOf(first + at, range, size), label: option }))
+  }
+  const step = markStep(MARK_SPACING / (pixelsPerValue(range, size) / factor))
+  const digits = Math.max(0, -Math.floor(Math.log10(step)))
+  const marks: { y: number; label: string }[] = []
+  // Counted in whole steps from zero: added up, a step of 0.1 drifts off its own marks.
+  for (let at = Math.ceil((range.low * factor) / step); at * step <= range.high * factor; at += 1)
+    marks.push({ y: yOf((at * step) / factor, range, size), label: format(at * step + 0, digits) })
+  return marks
+}
+
 /** Where a key's two handles end on screen: along its slopes, a fixed length from it. */
 export function handlesOf(
   key: SequenceKey,
@@ -159,7 +204,12 @@ type CurvePaint = {
   ranges: readonly ValueRange[]
   /** The key picked, drawn in the accent with its handles when it is a cubic one. */
   picked: CurveKeyRef | null
+  /** How the value axis reads. */
+  words: ValueWords
 }
+
+/** How far from the view's start edge a mark's words stand, and above its line. */
+const MARK_INSET = 4
 
 const channelColour = (palette: Palette, track: SequenceTrack, index: number) =>
   track.channels.length === 1
@@ -172,12 +222,19 @@ export function paintCurves(context: CanvasRenderingContext2D, paint: CurvePaint
   context.fillStyle = palette.background
   context.fillRect(0, RULER_HEIGHT, size.width, size.height - RULER_HEIGHT)
 
-  // The zero line, when it is in view on a shared scale: what a rotation or a slope is read against.
+  // On a shared scale, the value axis — what a rotation or a slope is read against —: a line at
+  // each mark, its value in the field's own words.
   const shared = paint.ranges[0]
-  const zero = shared ? yOf(0, shared, size) : -1
-  if (paint.ranges.every(range => range === shared) && zero > RULER_HEIGHT && zero < size.height) {
-    context.fillStyle = palette.grid
-    context.fillRect(0, Math.round(zero), size.width, 1)
+  if (shared && paint.ranges.every(range => range === shared)) {
+    const ruler = readRulerStyle()
+    context.font = ruler.font
+    context.textBaseline = 'bottom'
+    for (const mark of valueMarks(shared, size, paint.words)) {
+      context.fillStyle = palette.grid
+      context.fillRect(0, Math.round(mark.y), size.width, 1)
+      context.fillStyle = ruler.text
+      context.fillText(mark.label, MARK_INSET, mark.y - 1)
+    }
   }
 
   paint.track.channels.forEach((channel, index) => {

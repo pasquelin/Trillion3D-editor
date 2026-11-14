@@ -275,7 +275,15 @@
     "possess": "Chuyển thành possessable",
     "possessHint": "Chuỗi đang mang actor này; hãy đặt nó trở lại cảnh mà tab của chuỗi hiển thị, nơi chuỗi tạo hoạt ảnh cho nó mà không mang nó",
     "autoKey": "Key tự động",
-    "autoKeyHint": "Khi bật, sửa một actor đã liên kết trong cảnh mà tab của chuỗi hiển thị (gizmo, Chi tiết) sẽ đặt một key tại đầu đọc thay vì thay đổi cảnh, và di chuyển một actor riêng của chuỗi cũng đặt một key. Khi tắt, thao tác di chuyển đó thay đổi vị trí nghỉ của actor, trừ các trục mà track biến đổi của nó giữ bằng các key",
+    "autoKeyHint": "Khi bật, việc sửa một actor đã gắn trong cảnh mà tab của chuỗi đang hiển thị (gizmo, Chi tiết), hoặc một actor riêng của chuỗi, sẽ đặt một key tại đầu đọc cho thứ vừa thay đổi — vị trí, khả năng hiển thị, mọi cài đặt động cơ mà một track làm động — thay vì thay đổi cảnh hay trạng thái nghỉ của nó. Khi tắt, di chuyển một actor riêng của chuỗi sẽ đổi vị trí nghỉ của nó, trừ trên các trục mà track biến đổi của nó giữ bằng key",
+    "fieldKey": {
+      "none": "Tạo chuyển động cho cài đặt này",
+      "noneHint": "Thêm vào chuỗi đang mở một track cho cài đặt này, gắn actor vào đó nếu chưa gắn, và đặt tại đó một key tại đầu đọc, giữ giá trị đang hiển thị",
+      "animated": "Thêm key",
+      "animatedHint": "Chuỗi đang mở tạo chuyển động cho cài đặt này, nhưng không có key tại đầu đọc: đặt một key tại đó, giữ giá trị đang hiển thị",
+      "keyed": "Key tại đầu đọc",
+      "keyedHint": "Một key của chuỗi đang mở giữ cài đặt này tại đầu đọc: đặt lại nó về giá trị đang hiển thị"
+    },
     "keyedDrag": "{{name}}: track biến đổi của nó có key trên thứ bạn vừa di chuyển, và chỉ một key mới thay đổi được. Hãy bật Key tự động, hoặc đặt một key, để thay đổi.",
     "loopPreview": "Chạy lặp",
     "loopPreviewHint": "Khi tới cuối phạm vi phát, đầu đọc quay lại điểm bắt đầu thay vì dừng. Chỉ cho bản xem trước của Sequencer: trong trò chơi, chính Trình phát chuỗi phát nó quyết định có lặp hay không.",

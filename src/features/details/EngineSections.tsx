@@ -6,6 +6,8 @@ import { SearchField } from '@/components/SearchField'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { useLatest } from '@/hooks/useLatest'
 import type { Actor } from '@/model/level'
+import { FieldTarget } from '@/model/sequence'
+import { fieldKeys } from '@/features/sequencer/components/FieldKeyButton'
 import { fieldWords } from '@/features/settings/fieldWords'
 import { clipboardFieldOf, SchemaForm } from '@/features/settings/SchemaForm'
 import { fromShown, simpleOf } from '@/features/settings/schemaControl'
@@ -105,6 +107,8 @@ function TargetRows({
     (field: string, value: unknown) => latest.current.write.set({ [field]: value }),
     [latest],
   )
+  // A field track keys an actor's node, material or light: each row of theirs its key.
+  const keyed = FieldTarget.options.find(one => one === target)
   return (
     <SchemaForm
       fields={fields}
@@ -114,6 +118,7 @@ function TargetRows({
       words={fieldWords(`objects.${CLASS_OF[target]}`)}
       mixed={mixed}
       blocked={said}
+      actionFor={keyed && fieldKeys[keyed]}
       onChange={onChange}
       onPaste={onPaste}
     />

@@ -118,6 +118,7 @@ import {
   skippedBecause,
   type KeyableField,
 } from './keyableFields'
+import { autoKeyHead, spawnEdited } from './autoKey'
 import { pickedSpawnOf, shownObject } from './pickedSpawn'
 import { sequenceDocuments } from './sequenceDocuments'
 import { SEQUENCE_PRESETS, SequencePreset } from './sequenceLibrary'
@@ -1139,6 +1140,27 @@ const ANIMATION_ACTIONS: ActionDef[] = [
   }),
 ]
 
+/**
+ * Refused when `value` is no value of a held key of the field tracks `refs` name: an enum's other
+ * than the rank of one of its options, a bool's other than 0 or 1 — as `levelSequence.addKey`
+ * refuses them.
+ */
+function checkHeldValue(sequence: Sequence, refs: readonly KeyAt[], value: number | undefined) {
+  if (value === undefined) return
+  for (const { trackId } of refs) {
+    const track = trackById(sequence, trackId)?.track
+    if (track?.property !== 'field') continue
+    const name = `${track.target}.${track.field}`
+    const { options } = track
+    if (options && !(Number.isInteger(value) && value >= 0 && value < options.length))
+      throw new Error(
+        `${name} keys one of its options by its rank, 0 to ${options.length - 1} (${options.join(', ')}), not ${value}`,
+      )
+    if (track.type === 'bool' && value !== 0 && value !== 1)
+      throw new Error(`${name} is a bool: its keys are 0 or 1, not ${value}`)
+  }
+}
+
 /** What a key takes on each channel: what was read, a field's default where nothing gave it. */
 const keyed = (read: readonly (number | undefined)[], field: KeyableField | undefined) =>
   read.map((value, at) => value ?? field?.default?.[at] ?? undefined)
@@ -1198,7 +1220,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.updateSpawn',
     title: 'actions.levelSequence.updateSpawn',
     description:
-      "Changes fields of an actor a Level Sequence carries itself (a spawnable, levelSequence.spawn), as Details does with it picked (levelSequence.selectSpawn): its default state, saved in the sequence, which it is built with whenever the sequence plays. The patch is level.updateActor's — name, visible, tags, a mesh's size and material (its maps, materialFile), a light's, a camera's, a model's source, an effect's, a sound's…, nested objects merged one level deep, a nested field null cleared; level.actorSchema lists them. transform is its place at rest — where it stands in each channel its transform track does not key, what a drag of the handles on it moves of those channels while Auto Key is off (levelSequence.autoKey); its place over the clock is that track's keys (levelSequence.addKey). Never a parent. Works whatever its tab shows, the scene's world or its own stage; the scene is left as it is. One undoable step of the sequence. Returns the sequence and the actor.",
+      "Changes fields of an actor a Level Sequence carries itself (a spawnable, levelSequence.spawn), as Details does with it picked (levelSequence.selectSpawn): its default state, saved in the sequence, which it is built with whenever the sequence plays. The patch is level.updateActor's — name, visible, tags, a mesh's size and material (its maps, materialFile), a light's, a camera's, a model's source, an effect's, a sound's…, nested objects merged one level deep, a nested field null cleared; level.actorSchema lists them. transform is its place at rest — where it stands in each channel its transform track does not key, what a drag of the handles on it moves of those channels while Auto Key is off (levelSequence.autoKey); its place over the clock is that track's keys (levelSequence.addKey). With Auto Key on (levelSequence.autoKey) while the sequence is previewed, as for an actor of the scene, what the patch changes that a track keys — its place, its visibility, any engine setting levelSequence.fields lists (a light's intensity, engine.light fields…) — is keyed at the playhead instead, its template keeping its value at rest; the rest of the patch (its name…) is its template's. Never a parent. Works whatever its tab shows, the scene's world or its own stage; the scene is left as it is. One undoable step of the sequence. Returns the sequence and the actor.",
     input: z.object({
       path: PATH,
       actorId: z.string().min(1).describe('The spawnable, by id or name'),
@@ -1213,9 +1235,14 @@ const EDIT_ACTIONS: ActionDef[] = [
       const spawn = carried(valueOf(target), actorId)
       const { patch: stored, asked } = askedPatch(patch, () => [spawn.components])
       checkComponents(asked)
-      const at = await edit(target, sequence =>
-        spawnActors(sequence, [patchedActor(carried(sequence, spawn.id), stored)]),
-      )
+      // Auto Key's keying leaves the band's pick as it was, what of it still names something.
+      const picks = autoKeyHead(target) === null ? null : bandPicksIn(target, valueOf(target))
+      const at = await edit(target, sequence => {
+        const was = carried(sequence, spawn.id)
+        return spawnEdited(target, sequence, was, patchedActor(was, stored))
+      })
+      if (picks && picks !== sequencerViewOf(at).selected)
+        patchSequencerView(at, { selected: picks })
       return { ...summary(at), actor: carried(valueOf(at), spawn.id) }
     },
   }),
@@ -1417,7 +1444,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.editKeys',
     title: 'actions.levelSequence.editKeys',
     description:
-      "Sets keys' interpolation (cubic, linear, constant), tangent mode (auto, smartAuto, user, break), slopes (arrive, leave, value per second: setting one turns an auto key to user), weights (weightMode, arriveWeight, leaveWeight) or value, on every channel of the track or on one (channel: 0 for x / r). A channel given is every key asked's own: with keys given, it names that channel's key at each time, refused when that channel holds no key there; with the picks, an instant whose channel holds no key is left as it is. Bool, enum and visibility keys always hold; an enum key's value is the rank of its option. One undoable step.",
+      "Sets keys' interpolation (cubic, linear, constant), tangent mode (auto, smartAuto, user, break), slopes (arrive, leave, value per second: setting one turns an auto key to user), weights (weightMode, arriveWeight, leaveWeight) or value, on every channel of the track or on one (channel: 0 for x / r). A channel given is every key asked's own: with keys given, it names that channel's key at each time, refused when that channel holds no key there; with the picks, an instant whose channel holds no key is left as it is. Bool, enum and visibility keys always hold; an enum key's value is the rank of its option in its track's options (0 to their count less one), a bool field's 0 or 1: another is refused. One undoable step.",
     input: z.object({
       path: PATH,
       keys: KEY_REFS,
@@ -1442,7 +1469,11 @@ const EDIT_ACTIONS: ActionDef[] = [
       const asked = keys?.map(key =>
         change.channel === undefined ? key : { ...key, channel: change.channel },
       )
-      const edited = (sequence: Sequence) => editKeys(sequence, keysOf(at, sequence, asked), change)
+      const edited = (sequence: Sequence) => {
+        const refs = keysOf(at, sequence, asked)
+        checkHeldValue(sequence, refs, change.value)
+        return editKeys(sequence, refs, change)
+      }
       await within(() => edit(at, edited))
       return summary(at)
     },
@@ -2247,7 +2278,7 @@ const VIEW_ACTIONS: ActionDef[] = [
     name: 'levelSequence.autoKey',
     title: 'actions.levelSequence.autoKey',
     description:
-      "Auto Key: while on, an edit of a bound actor in the scene the sequence's tab shows — its working scene, open and edited; the gizmo, the Details panel, level.setTransform — keys the channels it changed at the playhead instead of changing the scene, as long as this sequence is previewed in the viewport. An edit of a model's or a pawn's tab, or of the scene while the sequence's tab shows its own stage, stays that document's own. It also decides what a drag of the handles on an actor the sequence carries (levelSequence.selectSpawn) does: on, the channels moved are keyed at the playhead; off, they move its place at rest (levelSequence.updateSpawn's transform), save those its transform track keys, which only a key changes — the log says so, and a drag that moved only those changes nothing. One gizmo drag is one undo step of the sequence. Without on, it toggles. Not an edit.",
+      "Auto Key: while on, an edit of a bound actor in the scene the sequence's tab shows — its working scene, open and edited; the gizmo, the Details panel, level.setTransform, engine.setActorFields — keys what it changed at the playhead instead of changing the scene, as long as this sequence is previewed in the viewport: its place, its visibility, and any engine setting levelSequence.fields lists (a light's intensity, a material's roughness, a field set by name), its track made where it has none; what no track keys (a name, a light's kind and what that kind brings) stays the scene's. An edit of a model's or a pawn's tab, or of the scene while the sequence's tab shows its own stage, stays that document's own. An edit of an actor the sequence carries (levelSequence.updateSpawn, its Details) is keyed alike, its template kept at rest. It also decides what a drag of the handles on an actor the sequence carries (levelSequence.selectSpawn) does: on, the channels moved are keyed at the playhead; off, they move its place at rest (levelSequence.updateSpawn's transform), save those its transform track keys, which only a key changes — the log says so, and a drag that moved only those changes nothing. One gizmo drag is one undo step of the sequence. Without on, it toggles. Not an edit.",
     input: z.object({ path: PATH, on: z.boolean().optional() }),
     risk: 'read',
     unavailable: noProject,

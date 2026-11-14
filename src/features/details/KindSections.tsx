@@ -24,6 +24,7 @@ import { ActorPartitionSection } from './ActorPartitionSection'
 import { ChangeSceneSection } from './ChangeSceneSection'
 import { CollisionSection } from './CollisionSection'
 import { EngineFields } from './EngineSections'
+import { fieldKeys } from '@/features/sequencer/components/FieldKeyButton'
 import { LightingChannelsRow } from './LightingChannelsRow'
 import { BodyCapsuleSections, SpringArmSections } from './PawnPartSections'
 import { MachineRow, MachineSections } from './MachineSections'
@@ -197,6 +198,7 @@ function MeshSections({ actor }: { actor: ActorOf<'mesh'> }) {
           fields={sharedFields(actor, peers, one => materialFields(one.material))}
           onChange={setMaterial}
           onPatch={setMaterials}
+          actionFor={fieldKeys.material}
         />
       )}
       {!actor.materialFile && kindReads(kind).physical && (
@@ -206,6 +208,7 @@ function MeshSections({ actor }: { actor: ActorOf<'mesh'> }) {
           fields={sharedFields(actor, peers, one => physicalFields(one.material))}
           onChange={setMaterial}
           onPatch={setMaterials}
+          actionFor={fieldKeys.material}
         />
       )}
       {!actor.materialFile && (
@@ -326,6 +329,7 @@ function CameraSection({ actor }: { actor: ActorOf<'camera'> }) {
       fields={fields}
       onChange={(name, value) => patch({ [name]: value })}
       onPatch={patch}
+      actionFor={fieldKeys.camera}
     />
   )
 }
@@ -345,6 +349,7 @@ function LightSection({ actor }: { actor: ActorOf<'light'> }) {
       fields={fields}
       onChange={(name, value) => patch({ [name]: value })}
       onPatch={patch}
+      actionFor={fieldKeys.light}
     >
       {takesIesProfile(actor.light) && (
         <AssetField

@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import type { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
+import type { EngineSchema } from '@/engine/engineSchema'
 import type { Size } from '@/engines/core/geometry'
 import { keyRef } from '@/engines/timeline/sequenceBandRows'
 import {
@@ -9,26 +12,60 @@ import {
   valueOfY,
   type CurveKeyRef,
   type ValueRange,
+  type ValueWords,
 } from '@/engines/timeline/sequenceCurvePainter'
 import { visibleRange, xToTime, type Viewport } from '@/engines/timeline/timelineGeometry'
 import { clampScale, sameViewport } from '@/engines/timeline/viewport'
+import { shownField } from '@/features/settings/schemaControl'
+import { formatDecimal } from '@/helpers/format'
+import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { useTimelineWheel } from '@/hooks/useTimelineWheel'
 import type { Sequence, SequenceTrack } from '@/model/sequence'
 import { trackById } from '@/model/sequenceEdits'
 import { patchSequencerView, sequencerViewOf, useSequencerView } from '@/stores/sequencer'
+import { keyedSchema } from '../../../keyableFields'
 import { scrubTo, seekTo } from '../../../sequencePlayback'
+import { optionWord } from '../../../trackWords'
 import { pointIn } from '../sequenceCanvasInteractions'
 import { SequenceLayers } from '../SequenceLayers'
 import { useSequenceLayers } from '../useSequenceLayers'
 import {
   commitCurveGrab,
   curveDragged,
+  heldValue,
   keyDragged,
   type CurveGrab,
 } from './sequenceCurvesInteractions'
 
 const keyOf = (track: SequenceTrack | null, ref: CurveKeyRef) =>
   track?.channels[ref.channel]?.keys.find(key => key.time === ref.time)
+
+/**
+ * How the value axis reads `track`, as its field's row in Details and the key's form read it: an
+ * option by its word, an angle the engine counts in radians in degrees (`shownField`), any other
+ * number as it is.
+ */
+function wordsOf(
+  t: TFunction,
+  language: string,
+  schema: EngineSchema | null,
+  track: SequenceTrack | null,
+): ValueWords {
+  const number = (shown: number, digits: number) =>
+    formatDecimal(shown, language, { digits, grouped: false })
+  const plain: ValueWords = { factor: 1, format: number }
+  if (track?.property !== 'field') return plain
+  const { options } = track
+  if (options) return { ...plain, options: options.map(option => optionWord(t, track, option)) }
+  const field = schema ? keyedSchema(schema, track.target, track.field) : undefined
+  const one = track.type === 'linearColor' ? field?.items : field
+  const factor = one ? shownField(one, 1, true).value : 1
+  if (typeof factor !== 'number' || factor === 1) return plain
+  return {
+    factor,
+    format: (shown, digits) => t('snapBar.angleValue', { value: number(shown, digits) }),
+  }
+}
 
 /**
  * One track's channels as the curves the game plays — the Curve Editor. A key square
@@ -55,7 +92,13 @@ export function SequenceCurvesCanvas({
   const normalized = useSequencerView(path, view => view.normalized)
   const committed = trackById(sequence, trackId)?.track ?? null
   const shown = trackById(draft ?? sequence, trackId)?.track ?? null
-  const latest = useRef({ shown, viewport, fps: sequence.fps, picked })
+  const { t, i18n } = useTranslation()
+  const schema = useEngineSchema()
+  const words = useMemo(
+    () => wordsOf(t, i18n.language, schema, committed),
+    [t, i18n.language, schema, committed],
+  )
+  const latest = useRef({ shown, viewport, fps: sequence.fps, picked, words })
 
   const rangesOf = useCallback(
     (track: SequenceTrack | null, viewport: Viewport) => {
@@ -79,6 +122,7 @@ export function SequenceCurvesCanvas({
           fps: current.fps,
           ranges: held.current ?? rangesOf(current.shown, current.viewport),
           picked: moving ? { channel: moving.ref.channel, time: moving.at } : current.picked,
+          words: current.words,
         },
         box,
       )
@@ -88,10 +132,10 @@ export function SequenceCurvesCanvas({
   const { under, head, frame, paint } = useSequenceLayers(path, paintCurvesOn)
 
   useEffect(() => {
-    latest.current = { shown, viewport, fps: sequence.fps, picked }
+    latest.current = { shown, viewport, fps: sequence.fps, picked, words }
   })
   // What the curves draw changed; a head moving alone paints its own layer.
-  useEffect(paint, [shown, viewport, normalized, picked, sequence.fps, paint])
+  useEffect(paint, [shown, viewport, normalized, picked, sequence.fps, words, paint])
   useTimelineWheel(
     under,
     () => sequencerViewOf(path).viewport,
@@ -155,7 +199,8 @@ export function SequenceCurvesCanvas({
         : keyDragged(
             current,
             xToTime(point.x, viewport),
-            valueOfY(point.y, range, size.current),
+            // A held track's key takes the option or the state under the pointer, no value between.
+            heldValue(committed, valueOfY(point.y, range, size.current)),
             sequence.fps,
           )
     grab.current = next

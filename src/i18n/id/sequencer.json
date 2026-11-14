@@ -275,7 +275,15 @@
     "possess": "Ubah menjadi possessable",
     "possessHint": "Sekuens membawa aktor ini; kembalikan ke adegan yang ditampilkan tabnya, yang dianimasikan sekuens tanpa membawanya",
     "autoKey": "Key otomatis",
-    "autoKeyHint": "Selama aktif, mengubah aktor terikat di adegan yang ditampilkan tab sekuens (gizmo, Detail) menetapkan key di penanda waktu alih-alih mengubah adegan, dan memindahkan aktor milik sekuens menetapkan key. Saat nonaktif, pemindahan itu mengubah posisi diamnya, kecuali pada sumbu yang dipegang trek transformasinya dengan key",
+    "autoKeyHint": "Selama aktif, mengubah aktor terikat di adegan yang ditampilkan tab sekuens (gizmo, Detail), atau salah satu aktor milik sekuens, menetapkan key di penanda waktu pada apa yang berubah — posisinya, visibilitasnya, setiap pengaturan mesin yang dianimasikan sebuah trek — alih-alih mengubah adegan atau keadaan diamnya. Saat nonaktif, memindahkan aktor milik sekuens mengubah posisi diamnya, kecuali pada sumbu yang dipegang trek transformasinya dengan key",
+    "fieldKey": {
+      "none": "Animasikan pengaturan ini",
+      "noneHint": "Menambahkan trek untuk pengaturan ini ke sekuens yang terbuka, mengikat aktor ke sekuens itu jika belum terikat, dan menetapkan key di sana pada penanda waktu, dengan nilai yang ditampilkan",
+      "animated": "Tambah key",
+      "animatedHint": "Sekuens yang terbuka menganimasikan pengaturan ini, tanpa key pada penanda waktu: menetapkan satu key di sana, dengan nilai yang ditampilkan",
+      "keyed": "Key pada penanda waktu",
+      "keyedHint": "Sebuah key sekuens yang terbuka memegang pengaturan ini pada penanda waktu: mengembalikannya ke nilai yang ditampilkan"
+    },
     "keyedDrag": "{{name}}: trek transformasinya memiliki key pada hal yang Anda pindahkan, yang hanya bisa diubah oleh key. Aktifkan Key otomatis, atau tetapkan key, untuk mengubahnya.",
     "loopPreview": "Putar berulang",
     "loopPreviewHint": "Setelah mencapai ujung rentang pemutaran, penanda waktu kembali ke awal alih-alih berhenti. Hanya untuk pratinjau Sequencer: di game, Pemutar sekuens yang memutarnya yang menentukan apakah ia berulang.",

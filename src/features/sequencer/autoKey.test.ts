@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { SECOND } from '@shared/domain/time'
+import { loadEngineSchema } from '@/engine/engineSchema'
 import { i18n } from '@/i18n/i18n'
 import { addActors, replaceActor, setTransforms } from '@/model/edits'
 import { createActor, emptyLevel } from '@/model/factory'
@@ -21,6 +22,7 @@ import { clearLog, useLogStore } from '@/stores/editor'
 import { patchSequencerView, sequencerViewOf, useSequencer } from '@/stores/sequencer'
 import { holdAutoKey, moveSpawn } from './autoKey'
 import { sequenceDocuments } from './sequenceDocuments'
+import schemaText from '../../../public/engine/schema.json?raw'
 
 // What a drag of a stand-in asks, heard: keying is `levelSequence.addKey`'s own test's.
 const acted = vi.hoisted(() => vi.fn())
@@ -30,6 +32,14 @@ vi.mock('@/core/actions/registry', async importOriginal => ({
 }))
 
 const PATH = 'Sequences/Intro.seq.json'
+
+// The engine's schema, as the editor fetches it: what says which settings of an actor are keyable.
+beforeAll(() => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(schemaText)),
+  )
+})
 const box = createActor('mesh', { name: 'Box' })
 // `as`: `createActor` answers the union; this one is asked for a light.
 const lamp = createActor('light', { name: 'Lamp' }) as ActorOf<'light'>
@@ -154,6 +164,40 @@ describe("the Sequencer's Auto Key", () => {
     expect(keyed('light.color')?.map(channel => channel.keys[0]?.value)).toEqual([undefined, 0, 0])
     const held = useLevelStore.getState().level?.actors.find(actor => actor.id === lamp.id)
     expect(held).toEqual(lamp)
+  })
+
+  // Any engine setting Details writes by name, as the reference editor's Auto Key keys any
+  // property: the scene keeps the very actor it had, no step of its own.
+  it('keys any engine setting of a bound actor, the scene keeping the actor at rest', async () => {
+    await loadEngineSchema()
+    release = previewed(true)
+    const engine = { light: { ...lamp.engine?.light, diffuseShare: 0.25, mobility: 'movable' } }
+    editLevel('engine:lamp:1', level => replaceActor(level, { ...lamp, engine }))
+    const tracks = sequenceDocuments.held(PATH).value.bindings[1]?.tracks ?? []
+    const keyed = (key: string) => tracks.find(track => trackKey(track) === key)
+    expect(keyed('light.diffuseShare')?.channels[0]?.keys.map(key => key.value)).toEqual([0.25])
+    const mobility = keyed('light.mobility')
+    expect(mobility?.property === 'field' && mobility.options).toEqual([
+      'static',
+      'stationary',
+      'movable',
+    ])
+    expect(mobility?.channels[0]?.keys.map(key => key.value)).toEqual([2])
+    const held = useLevelStore.getState().level?.actors.find(actor => actor.id === lamp.id)
+    expect(held).toEqual(lamp)
+    expect(undoLevel()).toBe(false)
+  })
+
+  // A light turned into a spot brings cone angles it had none of: what the edit changed is its
+  // kind, no setting to key — the scene takes it.
+  it('keys nothing of what a change of kind brings with it', async () => {
+    await loadEngineSchema()
+    release = previewed(true)
+    editLevel('light:lamp:kind', level => replaceActor(level, { ...lamp, light: 'spot' }))
+    const tracks = sequenceDocuments.held(PATH).value.bindings[1]?.tracks ?? []
+    expect(tracks.map(trackKey)).toEqual(['transform'])
+    const held = useLevelStore.getState().level?.actors.find(actor => actor.id === lamp.id)
+    expect(held).toMatchObject({ light: 'spot' })
   })
 })
 

@@ -275,7 +275,15 @@
     "possess": "Converti in possessable",
     "possessHint": "La sequenza porta questo attore; rimetterlo nella scena mostrata dalla sua scheda, che la sequenza anima senza portarlo",
     "autoKey": "Chiave automatica",
-    "autoKeyHint": "Finché è attiva, modificare un attore collegato nella scena mostrata dalla scheda della sequenza (gizmo, Dettagli) imposta una chiave sulla testina invece di cambiare la scena, e spostare un attore proprio della sequenza imposta una chiave. Spenta, quello spostamento cambia la sua posizione a riposo, tranne sugli assi che la sua traccia di trasformazione tiene con delle chiavi",
+    "autoKeyHint": "Finché è attiva, modificare un attore collegato nella scena mostrata dalla scheda della sequenza (gizmo, Dettagli), o un attore proprio della sequenza, imposta sulla testina una chiave su ciò che è cambiato (la sua posizione, la sua visibilità, qualsiasi impostazione del motore che una traccia anima) invece di cambiare la scena o il suo stato a riposo. Spenta, spostare un attore proprio della sequenza cambia la sua posizione a riposo, tranne sugli assi che la sua traccia di trasformazione tiene con delle chiavi",
+    "fieldKey": {
+      "none": "Anima questa impostazione",
+      "noneHint": "Aggiunge alla sequenza aperta una traccia per questa impostazione, collegandole l’attore se non lo è, e vi imposta una chiave sulla testina, con il valore mostrato",
+      "animated": "Aggiungi una chiave",
+      "animatedHint": "La sequenza aperta anima questa impostazione, senza chiave sulla testina: ne imposta una lì, con il valore mostrato",
+      "keyed": "Chiave sulla testina",
+      "keyedHint": "Una chiave della sequenza aperta tiene questa impostazione sulla testina: la riporta al valore mostrato"
+    },
     "keyedDrag": "{{name}}: la sua traccia di trasformazione ha chiavi su ciò che hai spostato, e solo una chiave lo cambia. Attiva la chiave automatica, o imposta una chiave, per cambiarlo.",
     "loopPreview": "Riproduci in ciclo",
     "loopPreviewHint": "Arrivata alla fine dell’intervallo di riproduzione, la testina torna al suo inizio invece di fermarsi. Solo per l’anteprima del Sequencer: nel gioco, è il Lettore di sequenze che la riproduce a dire se va in ciclo.",

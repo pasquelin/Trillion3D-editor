@@ -275,7 +275,15 @@
     "possess": "Converter em possuível",
     "possessHint": "A sequência carrega este ator; devolva-o à cena que a aba dela mostra, que ela anima sem carregá-lo",
     "autoKey": "Chave automática",
-    "autoKeyHint": "Enquanto ativada, editar um ator vinculado na cena que a aba da sequência mostra (gizmo, Detalhes) coloca uma chave no cursor de reprodução em vez de alterar a cena, e mover um ator próprio da sequência coloca uma chave. Desativada, esse movimento altera a posição de repouso dele, exceto nos eixos que sua trilha de transformação mantém com chaves",
+    "autoKeyHint": "Enquanto ativada, editar um ator vinculado na cena que a aba da sequência mostra (gizmo, Detalhes), ou um ator próprio da sequência, coloca uma chave no cursor de reprodução sobre o que mudou (sua posição, sua visibilidade, qualquer configuração do motor que uma trilha anima) em vez de alterar a cena ou seu estado de repouso. Desativada, mover um ator próprio da sequência altera a posição de repouso dele, exceto nos eixos que sua trilha de transformação mantém com chaves",
+    "fieldKey": {
+      "none": "Animar esta configuração",
+      "noneHint": "Adiciona à sequência aberta uma trilha para esta configuração, vinculando o ator a ela se ainda não estiver, e coloca ali uma chave no cursor de reprodução, com o valor mostrado",
+      "animated": "Adicionar uma chave",
+      "animatedHint": "A sequência aberta anima esta configuração, sem chave no cursor de reprodução: coloca uma ali, com o valor mostrado",
+      "keyed": "Chave no cursor de reprodução",
+      "keyedHint": "Uma chave da sequência aberta mantém esta configuração no cursor de reprodução: devolve-a ao valor mostrado"
+    },
     "keyedDrag": "{{name}}: sua trilha de transformação tem chaves no que você moveu, e só uma chave altera isso. Ative a chave automática, ou adicione uma chave, para alterar.",
     "loopPreview": "Reproduzir em loop",
     "loopPreviewHint": "Ao chegar ao fim do intervalo de reprodução, o cursor de reprodução volta ao início em vez de parar. Somente para a prévia do Sequenciador: no jogo, é o Reprodutor de sequência que a reproduz que diz se ela repete.",

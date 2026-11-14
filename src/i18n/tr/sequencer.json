@@ -275,7 +275,15 @@
     "possess": "Sahiplenilebilire dönüştür",
     "possessHint": "Sekans bu aktörü taşıyor; onu, sekmesinin gösterdiği ve sekansın taşımadan canlandırdığı sahneye geri koyun",
     "autoKey": "Otomatik anahtar",
-    "autoKeyHint": "Açıkken, sekansın sekmesinin gösterdiği sahnede bağlı bir aktörü düzenlemek (gizmo, Ayrıntılar) sahneyi değiştirmek yerine oynatma kafasına bir anahtar koyar; sekansa özgü bir aktörü taşımak da bir anahtar koyar. Kapalıyken bu taşıma aktörün dinlenme konumunu değiştirir; dönüşüm izinin anahtarlarla tuttuğu eksenler hariç",
+    "autoKeyHint": "Açıkken, sekansın sekmesinin gösterdiği sahnedeki bağlı bir aktörü (gizmo, Ayrıntılar) ya da sekansa özgü bir aktörü düzenlemek, sahneyi veya dinlenme durumunu değiştirmek yerine, değişen şeye — konumuna, görünürlüğüne, bir izin canlandırdığı herhangi bir motor ayarına — oynatma kafasında bir anahtar koyar. Kapalıyken, sekansa özgü bir aktörü taşımak dinlenme konumunu değiştirir; dönüşüm izinin anahtarlarla tuttuğu eksenler hariç",
+    "fieldKey": {
+      "none": "Bu ayarı canlandır",
+      "noneHint": "Açık sekansa bu ayar için bir iz ekler, aktör bağlı değilse onu da bağlar ve oynatma kafasına, gösterilen değerde bir anahtar koyar",
+      "animated": "Anahtar ekle",
+      "animatedHint": "Açık sekans bu ayarı canlandırıyor, ancak oynatma kafasında anahtar yok: gösterilen değerde bir anahtar koyar",
+      "keyed": "Oynatma kafasındaki anahtar",
+      "keyedHint": "Açık sekansın bir anahtarı bu ayarı oynatma kafasında tutuyor: onu gösterilen değere geri getirir"
+    },
     "keyedDrag": "{{name}}: dönüşüm izinde taşıdığınız şey üzerinde anahtarlar var ve onu yalnızca bir anahtar değiştirebilir. Değiştirmek için Otomatik anahtarı açın ya da bir anahtar ekleyin.",
     "loopPreview": "Döngüde oynat",
     "loopPreviewHint": "Oynatma aralığının sonuna gelince oynatma kafası durmak yerine başına döner. Yalnızca Sequencer önizlemesi için: oyunda döngüye girip girmediğini onu oynatan Sekans oynatıcı belirler.",

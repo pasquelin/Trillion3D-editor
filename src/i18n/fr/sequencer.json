@@ -275,7 +275,15 @@
     "possess": "Convertir en possédé",
     "possessHint": "La séquence porte cet acteur ; le remettre dans la scène que montre son onglet, qu’elle anime sans le porter",
     "autoKey": "Clé automatique",
-    "autoKeyHint": "Tant qu’elle est active, modifier un acteur lié dans la scène que montre l’onglet de la séquence (gizmo, Détails) pose une clé à la tête de lecture au lieu de changer la scène, et déplacer un acteur propre à la séquence pose une clé. Éteinte, ce déplacement change sa place au repos, sauf sur les axes que sa piste de transformation tient par des clés",
+    "autoKeyHint": "Tant qu’elle est active, modifier un acteur lié dans la scène que montre l’onglet de la séquence (gizmo, Détails), ou un acteur propre à la séquence, pose une clé à la tête de lecture sur ce qui a changé — sa place, sa visibilité, tout réglage du moteur qu’une piste anime — au lieu de changer la scène ou son état au repos. Éteinte, déplacer un acteur propre à la séquence change sa place au repos, sauf sur les axes que sa piste de transformation tient par des clés",
+    "fieldKey": {
+      "none": "Animer ce réglage",
+      "noneHint": "Ajoute à la séquence ouverte une piste pour ce réglage, en y liant l’acteur s’il ne l’est pas, et y pose une clé à la tête de lecture, à la valeur affichée",
+      "animated": "Ajouter une clé",
+      "animatedHint": "La séquence ouverte anime ce réglage, sans clé à la tête de lecture : en pose une, à la valeur affichée",
+      "keyed": "Clé à la tête de lecture",
+      "keyedHint": "Une clé de la séquence ouverte tient ce réglage à la tête de lecture : la remet à la valeur affichée"
+    },
     "keyedDrag": "{{name}} : sa piste de transformation a des clés sur ce que vous avez déplacé, que seule une clé change. Activez la clé automatique, ou posez une clé, pour le changer.",
     "loopPreview": "Lire en boucle",
     "loopPreviewHint": "Arrivée au bout de la plage de lecture, la tête repart de son début au lieu de s’arrêter. Pour l’aperçu du Sequencer seulement : en jeu, c’est le Lecteur de séquence qui la joue qui dit si elle boucle.",

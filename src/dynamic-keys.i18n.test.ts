@@ -594,6 +594,11 @@ const COMPOSED_KEYS: readonly string[] = [
     `sequencer.cutBlends.${value}`,
     `sequencer.cutBlends.${value}Hint`,
   ]),
+  // The key of a Details row, a sequence in front: not animated, animated, keyed at the head.
+  ...['none', 'animated', 'keyed'].flatMap(state => [
+    `sequencer.fieldKey.${state}`,
+    `sequencer.fieldKey.${state}Hint`,
+  ]),
 ]
 
 /** Every component of the editor, as text: where a row's `prefix` is written. */

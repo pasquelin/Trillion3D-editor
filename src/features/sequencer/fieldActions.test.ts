@@ -6,6 +6,7 @@ import { createActor, emptyLevel } from '@/model/factory'
 import { emptySequence, type Sequence } from '@/model/sequence'
 import { openLevel } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
+import { patchSequencerView, useSequencer } from '@/stores/sequencer'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import schemaText from '../../../public/engine/schema.json?raw'
 import { SEQUENCE_ACTIONS } from './actions'
@@ -65,7 +66,10 @@ beforeEach(() => {
   )
 })
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  useSequencer.setState({ previewing: null })
+})
 
 describe('a field track, by action', () => {
   it('adds a track keying one engine setting of the actor, with its type, one per field', async () => {
@@ -170,6 +174,24 @@ describe('a field track, by action', () => {
     ).toMatch(/takes numbers/)
   })
 
+  // A key holds its option by its rank in the track's own list: a rank past it names none.
+  it('refuses an enum key set to a rank its options lack', async () => {
+    const path = await sequence()
+    const mobility = { target: 'light', field: 'mobility' }
+    const key = { path, actorIds: [lamp.id], property: mobility, time: 0, values: ['static'] }
+    await ok('levelSequence.addKey', key)
+    const trackId = (await tracksOf(path, lamp.id)).find(one => one.field === 'mobility')?.id
+    const set = (value: number) =>
+      refused('levelSequence.editKeys', { path, keys: [{ trackId, time: 0 }], value })
+    expect(await set(3)).toMatch(/rank, 0 to 2 \(static, stationary, movable\), not 3/)
+    expect(await set(-1)).toMatch(/not -1/)
+    expect(await set(0.5)).toMatch(/not 0\.5/)
+    await ok('levelSequence.editKeys', { path, keys: [{ trackId, time: 0 }], value: 2 })
+    // `as`: the summary `levelSequence.get` answers, read for the key's rank.
+    const { sequence: held } = (await ok('levelSequence.get', { path })) as { sequence: Sequence }
+    expect(held.bindings[0]?.tracks[0]?.channels[0]?.keys[0]?.value).toBe(2)
+  })
+
   it('keys a field of an actor the sequence carries, on its own stage', async () => {
     // `as`: `levelSequence.create` answers the path it wrote.
     const { path } = (await ok('levelSequence.create', {
@@ -202,6 +224,60 @@ describe('a field track, by action', () => {
     // The scene's lamp is none of the stage's.
     const scene = { path, actorIds: [lamp.id], property: intensity }
     expect(await refused('levelSequence.addKey', scene)).toMatch(/carried by this sequence/)
+  })
+
+  // Details' edit of an actor the sequence carries, Auto Key on: as an edit of an actor of the scene,
+  // what it changed is keyed at the head and its template keeps its value at rest; the rest of the
+  // edit — its name — is the template's.
+  it('keys an edit of an actor the sequence carries while Auto Key is on', async () => {
+    // `as`: `levelSequence.create` answers the path it wrote.
+    const { path } = (await ok('levelSequence.create', {
+      template: 'custom',
+      open: false,
+      scene: null,
+    })) as { path: string }
+    // `as`: `levelSequence.spawn` answers the id of the actor it made.
+    const { actorId } = (await ok('levelSequence.spawn', {
+      path,
+      kind: 'light',
+      name: 'Glow',
+      patch: { intensity: 2 },
+    })) as { actorId: string }
+    useSequencer.setState({ previewing: path })
+    patchSequencerView(path, { autoKey: true, playhead: 1_000_000 })
+
+    // `as`: the summary `levelSequence.get` answers, read for the actor the sequence carries.
+    const spawnOf = async () =>
+      ((await ok('levelSequence.get', { path })) as { sequence: Sequence }).sequence.bindings[0]
+        ?.spawn
+    const before = await spawnOf()
+    await ok('levelSequence.updateSpawn', {
+      path,
+      actorId,
+      patch: { intensity: 7, color: '#ff0000' },
+    })
+    await ok('levelSequence.updateSpawn', { path, actorId, patch: { name: 'Glow 2' } })
+
+    const fields = (await tracksOf(path, actorId)).filter(track => track.property === 'field')
+    expect(fields.map(track => [track.field, track.keys]).sort()).toEqual([
+      ['color', [1]],
+      ['intensity', [1]],
+    ])
+    // `as`: the frame `levelSequence.evaluate` answers, read for one binding's values.
+    const frame = (await ok('levelSequence.evaluate', { path, time: 1 })) as {
+      bindings: { values: Record<string, (number | null)[]> }[]
+    }
+    expect(frame.bindings[0]?.values['light.intensity']).toEqual([7])
+    // White to red: green and blue moved, red did not.
+    expect(frame.bindings[0]?.values['light.color']).toEqual([null, 0, 0])
+    expect(await spawnOf()).toEqual({ ...before, name: 'Glow 2' })
+
+    // Auto Key off, the edit is its template's.
+    patchSequencerView(path, { autoKey: false })
+    await ok('levelSequence.updateSpawn', { path, actorId, patch: { intensity: 9 } })
+    // `as`: as above.
+    const after = (await ok('levelSequence.get', { path })) as { sequence: Sequence }
+    expect(after.sequence.bindings[0]?.spawn).toMatchObject({ intensity: 9 })
   })
 
   it('lists an actor’s keyable fields, each with what the actor holds now', async () => {

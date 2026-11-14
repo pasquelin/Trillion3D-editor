@@ -185,8 +185,8 @@ export const CAMERA_FOV: FieldKind = {
 
 /**
  * The tracks the editor's own tools key: the actor's own properties and the engine fields it
- * models itself — what Auto Key keys. « + Track » offers every field of the actor
- * (`keyableFields`).
+ * models itself — what Auto Key keys until the engine's schema is read, every field « + Track »
+ * offers (`keyableFields`) once it is.
  */
 export const EDITOR_TRACKS: readonly TrackKind[] = [
   ...OWN_PROPERTIES.map(property => ({ property })),

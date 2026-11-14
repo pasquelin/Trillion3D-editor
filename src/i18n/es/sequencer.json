@@ -275,7 +275,15 @@
     "possess": "Convertir en poseíble",
     "possessHint": "La secuencia lleva este actor; devolverlo a la escena que muestra su pestaña, donde la secuencia lo anima sin llevarlo",
     "autoKey": "Clave automática",
-    "autoKeyHint": "Mientras está activa, modificar un actor vinculado en la escena que muestra la pestaña de la secuencia (gizmo, Detalles) pone una clave en el cabezal en lugar de cambiar la escena, y mover un actor propio de la secuencia pone una clave. Apagada, ese movimiento cambia su posición en reposo, salvo en los ejes que su pista de transformación sujeta con claves",
+    "autoKeyHint": "Mientras está activa, modificar un actor vinculado en la escena que muestra la pestaña de la secuencia (gizmo, Detalles), o un actor propio de la secuencia, pone una clave en el cabezal sobre lo que cambió (su posición, su visibilidad, cualquier ajuste del motor que anime una pista) en lugar de cambiar la escena o su estado en reposo. Apagada, mover un actor propio de la secuencia cambia su posición en reposo, salvo en los ejes que su pista de transformación sujeta con claves",
+    "fieldKey": {
+      "none": "Animar este ajuste",
+      "noneHint": "Añade a la secuencia abierta una pista para este ajuste, vinculándole el actor si no lo está, y pone allí una clave en el cabezal, con el valor mostrado",
+      "animated": "Añadir una clave",
+      "animatedHint": "La secuencia abierta anima este ajuste, sin clave en el cabezal: pone una allí, con el valor mostrado",
+      "keyed": "Clave en el cabezal",
+      "keyedHint": "Una clave de la secuencia abierta mantiene este ajuste en el cabezal: lo devuelve al valor mostrado"
+    },
     "keyedDrag": "{{name}}: su pista de transformación tiene claves en lo que ha movido, y solo una clave lo cambia. Active la clave automática, o ponga una clave, para cambiarlo.",
     "loopPreview": "Reproducir en bucle",
     "loopPreviewHint": "Al llegar al final del rango de reproducción, el cabezal vuelve a su inicio en lugar de detenerse. Solo para la vista previa del Secuenciador: en el juego, el reproductor de secuencias que la reproduce dice si hace bucle.",

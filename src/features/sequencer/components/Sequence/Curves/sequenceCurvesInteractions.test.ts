@@ -1,7 +1,14 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { SECOND, snapToFrame } from '@shared/domain/time'
 import { actionNamed, onAction, registerActions } from '@/core/actions/registry'
-import { emptySequence, LIGHT_COLOR, type Sequence } from '@/model/sequence'
+import {
+  emptySequence,
+  LIGHT_COLOR,
+  LIGHT_INTENSITY,
+  type Sequence,
+  type SequenceTrack,
+  type TrackKind,
+} from '@/model/sequence'
 import { ensureTrack, setKeys, trackById } from '@/model/sequenceEdits'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
@@ -10,6 +17,7 @@ import { sequenceDocuments } from '../../../sequenceDocuments'
 import {
   commitCurveGrab,
   curveDragged,
+  heldValue,
   keyDragged,
   type CurveGrab,
 } from './sequenceCurvesInteractions'
@@ -109,5 +117,29 @@ describe('a key off the frames dragged on the Curve Editor', () => {
     const moved = keyDragged(grab, 2 * SECOND + 4_000, 0.5, 30)
     expect(moved.at).toBe(snapToFrame(2 * SECOND, 30))
     expect(keyDragged(moved, 1_020_000, 0.5, 30).at).toBe(off)
+  })
+})
+
+// A held track's key holds an option by its rank, or a bool's 0 or 1: dragged anywhere between,
+// it takes the one under the pointer, never a value no key of its track holds.
+describe('a key dragged on a held curve', () => {
+  const track = (kind: TrackKind): SequenceTrack => ({
+    ...kind,
+    id: 't',
+    channels: [{ keys: [] }],
+  })
+
+  it('takes a rank of its options, or 0 or 1; a number as it is', () => {
+    const mobility = track({
+      property: 'field',
+      target: 'light',
+      field: 'mobility',
+      type: 'enum',
+      options: ['static', 'stationary', 'movable'],
+    })
+    expect([1.4, 7, -3].map(value => heldValue(mobility, value))).toEqual([1, 2, 0])
+    const visible = track({ property: 'visible' })
+    expect([0.7, 0.2, 4].map(value => heldValue(visible, value))).toEqual([1, 0, 1])
+    expect(heldValue(track(LIGHT_INTENSITY), 3.3)).toBe(3.3)
   })
 })

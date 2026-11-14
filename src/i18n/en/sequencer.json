@@ -275,7 +275,15 @@
     "possess": "Convert to possessable",
     "possessHint": "The sequence carries this actor; put it back in the scene its tab shows, which it animates without carrying it",
     "autoKey": "Auto Key",
-    "autoKeyHint": "While on, editing a bound actor in the scene the sequence’s tab shows (gizmo, Details) sets a key at the playhead instead of changing the scene, and moving one of the sequence’s own actors sets a key. Off, that move changes its place at rest, except on the axes its transform track holds with keys",
+    "autoKeyHint": "While on, editing a bound actor in the scene the sequence’s tab shows (gizmo, Details), or one of the sequence’s own actors, sets a key at the playhead on what changed — its place, its visibility, any engine setting a track animates — instead of changing the scene or its state at rest. Off, moving one of the sequence’s own actors changes its place at rest, except on the axes its transform track holds with keys",
+    "fieldKey": {
+      "none": "Animate this setting",
+      "noneHint": "Adds a track for this setting to the open sequence, binding the actor to it if it is not, and sets a key there at the playhead, holding the value shown",
+      "animated": "Add a key",
+      "animatedHint": "The open sequence animates this setting, with no key at the playhead: sets one there, holding the value shown",
+      "keyed": "Key at the playhead",
+      "keyedHint": "A key of the open sequence holds this setting at the playhead: sets it back to the value shown"
+    },
     "keyedDrag": "{{name}}: its transform track has keys on what you moved, which only a key changes. Turn Auto Key on, or add a key, to change it.",
     "loopPreview": "Loop",
     "loopPreviewHint": "At the end of the playback range, the head goes back to its start instead of stopping. For the Sequencer’s preview only: in the game, the Sequence Player that plays it says whether it loops.",
