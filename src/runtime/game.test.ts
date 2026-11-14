@@ -33,6 +33,8 @@ const run = vi.hoisted(() => {
     stopped: number
     /** The eye height and the camera each run found the world with. */
     views: { eye: unknown; camera: unknown }[]
+    /** What a run's start waits for once it was asked — its scripts compiling —, if anything. */
+    loading: Promise<void> | null
   } = {
     steps: 0,
     dts: [],
@@ -40,6 +42,7 @@ const run = vi.hoisted(() => {
     levels: [],
     stopped: 0,
     views: [],
+    loading: null,
   }
   return held
 })
@@ -83,6 +86,7 @@ vi.mock('./session', () => ({
       view.camera = { projection: 'orthographic' }
       view.controls.eyeHeight = 0.8
     }
+    await run.loading
     return {
       game: {},
       time: 0,
@@ -245,6 +249,7 @@ beforeEach(() => {
   run.levels = []
   run.stopped = 0
   run.views = []
+  run.loading = null
   engineSettings.noted = []
   engineSettings.applied = []
   engineSettings.held = undefined
@@ -323,6 +328,56 @@ describe('a paused game', () => {
   })
 })
 
+describe('a scene loading', () => {
+  /** A game whose first scene's start waits, as its scripts compile, until `compiled`. */
+  async function loading() {
+    let compiled = () => {}
+    run.loading = new Promise<void>(resolve => (compiled = resolve))
+    const shown = world()
+    const game = createGame(optionsOf(shown, () => {}))
+    await vi.waitFor(() => expect(run.host).not.toBeNull())
+    return { game, shown, compiled }
+  }
+
+  // Its bodies fell, its clips and effects ran while its scripts compiled: the first frame the
+  // player saw was not the scene's first moment.
+  it("stands its world's time while its scripts compile, and runs it once its game begins", async () => {
+    const { game, shown, compiled } = await loading()
+    // The world draws meanwhile.
+    shown.frame()
+    expect(shown.clock.paused).toBe(true)
+    expect(run.steps).toBe(0)
+
+    compiled()
+    await game.ready
+    expect(shown.clock.paused).toBe(false)
+    shown.frame()
+    expect(run.steps).toBe(1)
+    game.dispose()
+  })
+
+  it('keeps the time standing through a pause and a step asked meanwhile, then plays as paused', async () => {
+    const { game, shown, compiled } = await loading()
+    game.paused = true
+    game.paused = false
+    expect(shown.clock.paused).toBe(true)
+    game.paused = true
+    const stepped = game.step(1)
+    expect(shown.clock.paused).toBe(true)
+    shown.frame()
+    shown.frame()
+    expect(await stepped).toBe(1)
+
+    compiled()
+    await game.ready
+    // Paused as the game begins: it stands until it is resumed.
+    expect(shown.clock.paused).toBe(true)
+    game.paused = false
+    expect(shown.clock.paused).toBe(false)
+    game.dispose()
+  })
+})
+
 describe('a game’s slow motion', () => {
   it('gives the level a real frame, capped, times the dilation: a pace of 20 holds', async () => {
     const { game, pacedFrame, clock } = await started(() => {})
@@ -379,6 +434,27 @@ describe('a game of several scenes', () => {
     expect(run.stopped).toBe(1)
     expect(run.levels.map(level => level.name)).toEqual(['Main', 'Maison'])
     expect(run.levels[1]?.settings.player.start).toBe('Porte')
+  })
+
+  it("stands its world's time from the scene left to the next one's start, a pause dropped", async () => {
+    const { game, shown } = await playing(scenes())
+    game.paused = true
+    let compiled = () => {}
+    run.loading = new Promise<void>(resolve => (compiled = resolve))
+    run.host?.loadScene('Maison')
+    shown.stoodFrame()
+    await vi.waitFor(() => expect(run.levels).toHaveLength(2))
+    expect(run.stopped).toBe(1)
+    expect(game.paused).toBe(false)
+    expect(shown.clock.paused).toBe(true)
+    shown.stoodFrame()
+
+    compiled()
+    await vi.waitFor(() => expect(shown.clock.paused).toBe(false))
+    const before = run.steps
+    shown.frame()
+    expect(run.steps).toBe(before + 1)
+    game.dispose()
   })
 
   it('leaves no slow motion nor listener setting behind a change of scene', async () => {

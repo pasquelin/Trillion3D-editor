@@ -41,9 +41,7 @@ export function worldPace(
   }
   return {
     volume: () => hearing().volume,
-    // The world's sounds play on through a paused clock (the game's pause suspends the page's
-    // audio); a sequence's stand with its head.
-    rate: () => (world.clock.paused ? 0 : hearing().pace),
+    rate: () => hearing().pace,
     clock() {
       settle()
       return total

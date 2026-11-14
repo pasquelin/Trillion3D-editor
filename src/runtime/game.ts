@@ -155,13 +155,18 @@ export function createGame(options: GameOptions): RunningGame {
   }
 
   /**
-   * The game's pause on what runs on the world's frames rather than on `session.step`: its clock
-   * stands (`world.clock`), every clocked part of it with it — the physics, the particles born and
-   * in flight, the clips, the material graphs' time —, the world still drawn.
+   * The world's clock (`world.clock.paused`), the engine's one switch for what runs on the world's
+   * frames rather than on `session.step` — the physics, the particles born and in flight, the
+   * clips, the pawn's controller, the material graphs' time, the sounds —, the world still drawn.
+   * It stands while no scene plays — the first loading, then from a scene's end to the next one's
+   * start, its scripts compiling and its files landing —, so the first frame shown is the scene's
+   * first moment; and while the game is paused, but for the frames a `step` lets through.
    */
-  const hold = (held: boolean) => {
-    world.clock.paused = held
+  const hold = () => {
+    world.clock.paused = !session || (paused && !stepping)
   }
+  // The first scene loads.
+  hold()
 
   /** Warns of a write the engine refused: it must neither skip the others nor keep a scene from
    *  being entered. */
@@ -200,7 +205,7 @@ export function createGame(options: GameOptions): RunningGame {
     if (disposed || next === paused) return
     paused = next
     endStep()
-    hold(next)
+    hold()
     holdPageAudio(next)
     options.onPause?.(next)
   }
@@ -262,7 +267,10 @@ export function createGame(options: GameOptions): RunningGame {
     )
     if (!next) return
     if (disposed) return next.dispose()
+    // Its game has begun — its sequences, its scripts' onStart —: the world's time runs from the
+    // next frame on, unless the game is paused.
     session = next
+    hold()
     world.invalidate()
   }
 
@@ -353,6 +361,7 @@ export function createGame(options: GameOptions): RunningGame {
       // Disposed first: a script's onDestroy may write the pace, which must not reach the next.
       session?.dispose()
       session = null
+      hold()
       // A scene starts with no listener node: the one a scene set points into its session.
       restoreStartingPace()
       setEarsNode(null)
@@ -479,8 +488,8 @@ export function createGame(options: GameOptions): RunningGame {
     const dt = Math.min(delta, MAX_STEP * world.clock.timeDilation)
     // The last stepped frame ran with the world's clock going: held again from this one on.
     if (stepping?.left === 0) {
-      hold(true)
       endStep()
+      hold()
     }
     input.sample()
     if (!paused || stepping)
@@ -572,8 +581,9 @@ export function createGame(options: GameOptions): RunningGame {
       if (!paused || disposed) return Promise.resolve(0)
       endStep()
       const left = Math.min(Math.max(Math.trunc(frames) || 1, 1), MAX_STEPPED)
-      hold(false)
-      return new Promise(done => (stepping = { left, ran: 0, done }))
+      const ran = new Promise<number>(done => (stepping = { left, ran: 0, done }))
+      hold()
+      return ran
     },
     dispose() {
       if (disposed) return

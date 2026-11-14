@@ -142,6 +142,15 @@ jeu exporté donnent à `createGame` pour un même projet. La pause (`game.pause
 l'onglet caché du jeu exporté) est celle de `createGame` : elle fige la partie et sa physique, et
 suspend le contexte audio de la page (`holdPageAudio`).
 
+Pendant qu'une scène se charge, l'horloge du monde est arrêtée aussi (`world.clock.paused`, le seul
+interrupteur du moteur pour la physique, les clips, les particules, le contrôleur du pion, le
+`time` des matières et les sons) : à la première scène, puis à chaque changement de scène, de la
+fin de l'ancienne jusqu'au début de la nouvelle (ses scripts compilés, ses modèles et ses fichiers
+arrivés). Elle repart quand la partie commence, ses séquences lancées et les `onStart` de ses
+scripts passés : la première image montrée est le premier instant de la scène, rien n'y est déjà
+tombé ni à moitié joué. Le monde reste dessiné pendant le chargement ; une pause demandée pendant
+ce temps est gardée.
+
 L'export copie `public/player`, le bundle de `player.ts` (`pnpm player:build`). Il ne peut pas
 être périmé : `build-player.ts` écrit à côté `inputs.json`, l'empreinte de chaque fichier lu par
 esbuild ; le plugin Vite `scripts/fresh-player.ts` la compare aux sources à chaque requête
@@ -1740,10 +1749,11 @@ Le jeu les entend par Web Audio, le moteur n'ayant pas de son (`src/runtime/audi
 - `voice.ts` : un son qui joue, sa chaîne de nœuds ; `soundWorld.ts` : les sons d'un monde,
   l'écouteur du moteur (`world.listener` : son nœud, sinon la caméra), la concurrence des classes,
   les Volumes audio (réverbération, zones), l'occlusion et le rythme (`hearing`, `hearingFor` de
-  `worldEars.ts`, lu à chaque image : `timeScale` de l'écouteur × `timeDilation` de l'horloge, son
-  volume, son budget de traces → vitesse de lecture, niveau, rayons par image). L'occlusion est un
-  rayon de `world.raycast` (`drawnBetween`), qui passe par l'acteur du son et celui de l'écouteur
-  en jeu, par les marqueurs de l'éditeur dans la vue ; `reverb.ts` : la pièce d'un volume ;
+  `worldEars.ts`, lu à chaque image : `timeScale` de l'écouteur × `timeDilation` de l'horloge,
+  aucun tant que l'un ou l'autre est en pause, son volume, son budget de traces → vitesse de
+  lecture, niveau, rayons par image). L'occlusion est un rayon de `world.raycast`
+  (`drawnBetween`), qui passe par l'acteur du son et celui de l'écouteur en jeu, par les marqueurs
+  de l'éditeur dans la vue ; `reverb.ts` : la pièce d'un volume ;
 - `sessionSounds.ts`, `gameSounds.ts` : une partie (mode Jeu et jeu exporté), ses Sons ambiants et
   `game.sound`, `game.playSound`, `game.audio`.
 
