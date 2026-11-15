@@ -88,7 +88,7 @@ import {
   IMAGE_MENU,
   IMAGE_VIEW_ROWS,
 } from '@/features/image/imageMenus'
-import { SHOW_FLAGS, type ShowFlag } from '@/features/viewport/showFlags'
+import { SHOW_FLAG_MODULES, SHOW_FLAGS, type ShowFlag } from '@/features/viewport/showFlags'
 import { bookmarkMissing } from '@/features/viewport/bookmarkRows'
 import {
   needsAttachment,
@@ -423,6 +423,7 @@ export const MENUS: MenuDef[] = [
           label: `documents.kinds.${kind}`,
           icon: KIND_ICON[kind],
           binding: kindFacts(kind).command,
+          module: kindFacts(kind).module,
         })),
       },
       sep,
@@ -478,6 +479,8 @@ export const MENUS: MenuDef[] = [
       {
         type: 'submenu',
         requires: 'skybox',
+        // Every row of it the sky's: gone, keys and all, while the project switches it off.
+        module: 'sky',
         label: 'skybox.exportMenu',
         icon: mdiExport,
         entries: [
@@ -990,6 +993,8 @@ export const MENUS: MenuDef[] = [
           {
             type: 'toggle',
             label: 'menus.items.stats',
+            // The stats module's own overlay: no dead switch while the project switches it off.
+            module: 'stats',
             ...editorSwitch(state => state.engineStats, 'engine.debug', 'stats'),
             icon: mdiChartLine,
             binding: 'scene.stats',
@@ -997,6 +1002,7 @@ export const MENUS: MenuDef[] = [
           ...SHOW_FLAGS.map((flag): MenuRowEntry => ({
             type: 'toggle',
             label: `menus.showFlags.${flag}`,
+            module: SHOW_FLAG_MODULES[flag],
             ...editorSwitch(state => state.showFlags[flag], 'viewport.setShowFlags', flag),
             refuses: GAME_VIEW_DROPS.has(flag) ? needsEditorView : undefined,
             icon: SHOW_FLAG_ICONS[flag],

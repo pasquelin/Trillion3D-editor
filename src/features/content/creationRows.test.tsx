@@ -11,6 +11,7 @@ import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { render, screen } from '@/testing/library-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { projectOfModules } from '@/testing/project-fixtures'
 import { ContentMenuRows, creationRows } from './ContentMenuRows'
 
 /**
@@ -35,13 +36,21 @@ const kindsOf = (kinds: readonly CreatableKind[]) => [...kinds]
 
 beforeEach(() => {
   vi.clearAllMocks()
-  useProjectStore.setState({ roles: { ...DEFAULT_ROLE_PATHS } })
+  useProjectStore.setState({ project: null, roles: { ...DEFAULT_ROLE_PATHS } })
 })
 
 describe('what the « + » makes', () => {
   it('is what the open folder’s role makes, between New folder and Import', () => {
     expect(keys('Effects')).toEqual(['newFolder', 'new-particleSystem', 'import'])
     expect(madeIn('Skyboxes')).toEqual(['skybox'])
+  })
+
+  // A sky is the sky module's backdrop: its folder makes nothing while the project switches it off.
+  it('makes no sky while the project switches the sky off, its folder kept for Import', () => {
+    useProjectStore.setState({ project: projectOfModules({ sky: false }) })
+
+    expect(keys('Skyboxes')).toEqual(['newFolder', 'import'])
+    expect(madeIn('')).toEqual(CREATABLES.filter(kind => kind !== 'skybox'))
   })
 
   it('in Images, a new image beside Import', () => {

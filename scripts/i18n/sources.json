@@ -1194,7 +1194,8 @@
    "readoutIdle": "994061",
    "readoutGpu": "bf5d5f",
    "readoutHeap": "daca45",
-   "readoutHint": "477f7b"
+   "readoutHint": "477f7b",
+   "readoutFiguresHint": "27178d"
   },
   "help": {
    "about": {
@@ -18967,7 +18968,7 @@
     "ungroup": "6be1f8",
     "selectAll": "021cda",
     "separate": "29ebdf",
-    "modules": "d2ad47"
+    "modules": "22186b"
    },
    "showFlags": {
     "icons": "3523d1",
@@ -20915,12 +20916,12 @@
   },
   "modules": {
    "title": "bc0dc0",
-   "intro": "47913e",
+   "intro": "c44fef",
    "keeps": "428821",
    "search": "bb9bf6",
    "searchHint": "da346b",
    "none": "6b842f",
-   "switchHint": "54e821",
+   "switchHint": "e756b3",
    "requires": "d160e0",
    "requiredBy": "d9a6f4",
    "names": {
@@ -20941,7 +20942,7 @@
    "used": {
     "title": "f87ec5",
     "line": "344f2f",
-    "message": "2508e9",
+    "message": "8b32c2",
     "confirm": "ce8c25",
     "unsaved_one": "ebec4f",
     "unsaved_many": "ebec4f",
@@ -20952,7 +20953,8 @@
     "message": "0a0a1f",
     "open": "2250b0",
     "openHint": "ac1fdc",
-    "refusal": "41fd99"
+    "refusal": "41fd99",
+    "skyRows": "3a9c52"
    },
    "uses": {
     "bodies_one": "5fdf94",
@@ -20972,7 +20974,16 @@
     "physicsAssets_other": "63f630",
     "characters_one": "0c68d4",
     "characters_many": "0c68d4",
-    "characters_other": "0c68d4"
+    "characters_other": "0c68d4",
+    "skies_one": "35c361",
+    "skies_many": "35c361",
+    "skies_other": "35c361",
+    "hungSkies_one": "eb1e45",
+    "hungSkies_many": "eb1e45",
+    "hungSkies_other": "eb1e45",
+    "skyFiles_one": "b251b0",
+    "skyFiles_many": "b251b0",
+    "skyFiles_other": "b251b0"
    }
   },
   "commands": {

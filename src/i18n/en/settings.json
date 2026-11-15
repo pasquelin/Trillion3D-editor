@@ -392,12 +392,12 @@
   },
   "modules": {
     "title": "Modules",
-    "intro": "The engine’s features, each switched on or off for this whole project. A module switched off does not run — in the editor, in play or in the exported game — and the code it loads on demand is never fetched. An exported game still carries its files.",
+    "intro": "The engine’s features, each switched on or off for this whole project. A module switched off does not run in the project’s scenes — in the editor, in play or in the exported game — and the code it loads on demand is never fetched for them. An exported game still carries its files.",
     "keeps": "Switching a module off keeps everything the project holds of it: switching it back on brings it back as it was.",
     "search": "Search modules",
     "searchHint": "Shows only the modules whose name or description holds these words.",
     "none": "No module matches this search.",
-    "switchHint": "Switches this module on or off for the whole project. Off, the engine neither loads nor runs it, in the editor, in play and in the exported game; what the project holds of it stays saved.",
+    "switchHint": "Switches this module on or off for the whole project. Off, the engine neither loads nor runs it in the project’s scenes — in the editor, in play and in the exported game; what the project holds of it stays saved.",
     "requires": "Requires: {{names}}",
     "requiredBy": "Required by: {{names}}",
     "names": {
@@ -418,7 +418,7 @@
     "used": {
       "title": "Switch {{name}} off?",
       "line": "{{name}}: {{uses}}.",
-      "message": "This project uses it. {{uses}} Nothing is deleted: everything stays saved, but is no longer simulated or shown in the panels. Switching the module back on brings it all back.",
+      "message": "This project uses it. {{uses}} Nothing is deleted: everything stays saved, but no longer takes effect and is no longer shown in the panels. Switching the module back on brings it all back.",
       "confirm": "Switch off",
       "unsaved_one": "The {{names}} tab has unsaved changes: it will be saved, then closed.",
       "unsaved_many": "The {{names}} tabs have unsaved changes: they will be saved, then closed.",
@@ -429,7 +429,8 @@
       "message": "This belongs to the {{name}} module, switched off in this project. Switch it back on in the Modules window (Edit › Modules…): everything the project holds of it comes back as it was.",
       "open": "Open Modules",
       "openHint": "Opens the Modules window, where each whole feature of the engine is switched on or off for the whole project.",
-      "refusal": "The {{name}} module is switched off in this project: Edit › Modules… switches it back on."
+      "refusal": "The {{name}} module is switched off in this project: Edit › Modules… switches it back on.",
+      "skyRows": "The Sky module is switched off in this project: Edit › Modules… switches it back on."
     },
     "uses": {
       "bodies_one": "{{count, number}} physics body",
@@ -449,7 +450,16 @@
       "physicsAssets_other": "{{count, number}} physics assets",
       "characters_one": "{{count, number}} player start, whose character will no longer walk",
       "characters_many": "{{count, number}} player starts, whose characters will no longer walk",
-      "characters_other": "{{count, number}} player starts, whose characters will no longer walk"
+      "characters_other": "{{count, number}} player starts, whose characters will no longer walk",
+      "skies_one": "{{count, number}} scene under a sky",
+      "skies_many": "{{count, number}} scenes under a sky",
+      "skies_other": "{{count, number}} scenes under a sky",
+      "hungSkies_one": "{{count, number}} scene with a picture hung behind it",
+      "hungSkies_many": "{{count, number}} scenes with a picture hung behind them",
+      "hungSkies_other": "{{count, number}} scenes with a picture hung behind them",
+      "skyFiles_one": "{{count, number}} sky file",
+      "skyFiles_many": "{{count, number}} sky files",
+      "skyFiles_other": "{{count, number}} sky files"
     }
   }
 }

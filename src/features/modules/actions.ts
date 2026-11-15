@@ -29,7 +29,7 @@ export const MODULE_ACTIONS: ActionDef[] = [
     name: 'modules.list',
     title: 'actions.modules.list',
     description:
-      "Lists the engine's modules — whole features (the sky, the stats overlay, the physics…) a project switches on or off — in the engine's order: name, summary (the engine's sentence), requires (the modules it needs) and requiredBy (those that need it), whether the open project leaves it on (enabled: a module is on unless the project switched it off), and uses: what the project's scenes and files hold of it, counted over every scene (the physics: bodies, constraints, machines, ragdolls, physicsAssets, and characters — the Player Starts, whose character stands still without it).",
+      "Lists the engine's modules — whole features (the sky, the stats overlay, the physics…) a project switches on or off — in the engine's order: name, summary (the engine's sentence), requires (the modules it needs) and requiredBy (those that need it), whether the open project leaves it on (enabled: a module is on unless the project switched it off), and uses: what the project's scenes and files hold of it, counted over every scene (the physics: bodies, constraints, machines, ragdolls, physicsAssets, and characters — the Player Starts, whose character stands still without it; the sky: skies, the scenes drawn under the engine's sky, hungSkies, those with a picture hung behind them, and skyFiles; the stats: none, a project holding nothing of theirs).",
     input: z.object({}),
     risk: 'read',
     unavailable: noProject,
@@ -51,7 +51,7 @@ export const MODULE_ACTIONS: ActionDef[] = [
     name: 'modules.set',
     title: 'actions.modules.set',
     description:
-      "Switches an engine module on or off for the whole project (Edit › Modules), written in its .project.json: off, the engine neither loads nor runs it — in the editor's views and previews, in play and in the exported game — and every panel, menu row, Details section, Place Actors item, settings page and action of it is gone (an action of it is refused, saying so). Switched on, the modules it requires come on with it, and all of it comes back. Switched off, a module that modules still on require is refused unless withDependents is true, which switches them off with it; a module the project uses (modules.list gives the counts) is refused, the counts given, unless acknowledgeUse is true; and the open tabs of its documents (a physics asset's) close, their unsaved work refused unless saveFirst or discardUnsaved says what to do with it. Nothing is ever deleted: what the project holds of a module stays saved, is no longer simulated nor shown in the panels, and comes back whole when the module is switched on again; its tabs are not reopened. Returns the words written: each module switched, true on, false off.",
+      "Switches an engine module on or off for the whole project (Edit › Modules), written in its .project.json: off, the engine neither loads nor runs it — in the scenes' views, the editor's previews, play and the exported game, the studio sky the editor's thumbnails and material previews light their subject with aside — and every panel, menu row, Details section, Place Actors item, settings page and action of it is gone (an action of it is refused, saying so). Switched on, the modules it requires come on with it, and all of it comes back. Switched off, a module that modules still on require is refused unless withDependents is true, which switches them off with it; a module the project uses (modules.list gives the counts) is refused, the counts given, unless acknowledgeUse is true; and the open tabs of its documents (a physics asset's, a sky's) close, their unsaved work refused unless saveFirst or discardUnsaved says what to do with it. Nothing is ever deleted: what the project holds of a module stays saved, no longer takes effect nor shows in the panels, and comes back whole when the module is switched on again; its tabs are not reopened. Returns the words written: each module switched, true on, false off.",
     input: LeavingAnswer.extend({
       name: z.string().describe('The module, by its name in modules.list'),
       enabled: z.boolean().describe('true switches it on, false off'),
@@ -63,7 +63,7 @@ export const MODULE_ACTIONS: ActionDef[] = [
         .boolean()
         .optional()
         .describe(
-          'Switching off: what the project holds of it stays saved but is no longer simulated nor shown',
+          'Switching off: what the project holds of it stays saved but no longer takes effect nor shows',
         ),
     }),
     risk: 'files',
@@ -83,7 +83,7 @@ export const MODULE_ACTIONS: ActionDef[] = [
       const used = enabled || acknowledgeUse ? [] : usedFor(names, await projectContents())
       if (used.length > 0)
         throw new Error(
-          `The project uses ${used.map(one => `${one.name} (${said(one.uses)})`).join('; ')}. Switched off, all of it stays saved, is no longer simulated nor shown in the panels, and comes back when the module is switched on again: pass acknowledgeUse true to switch it off`,
+          `The project uses ${used.map(one => `${one.name} (${said(one.uses)})`).join('; ')}. Switched off, all of it stays saved, no longer takes effect nor shows in the panels, and comes back when the module is switched on again: pass acknowledgeUse true to switch it off`,
         )
       // Its tabs go before its surfaces do, their unsaved work settled as asked: none left open
       // on a module whose panels are gone.

@@ -42,7 +42,8 @@
     "readoutIdle": "– FPS",
     "readoutGpu": "GPU {{size}}",
     "readoutHeap": "JS {{size}}",
-    "readoutHint": "Imagens desenhadas por segundo, memória da placa de vídeo e memória da página. Um traço: o motor só desenha quando algo muda. Um clique abre o painel de estatísticas."
+    "readoutHint": "Imagens desenhadas por segundo, memória da placa de vídeo e memória da página. Um traço: o motor só desenha quando algo muda. Um clique abre o painel de estatísticas.",
+    "readoutFiguresHint": "Imagens desenhadas por segundo, memória da placa de vídeo e memória da página. Um traço: o motor só desenha se algo muda. O painel de estatísticas dele está desativado neste projeto (Editar › Módulos…)."
   },
   "help": {
     "about": {

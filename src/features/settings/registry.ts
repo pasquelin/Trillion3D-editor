@@ -227,6 +227,7 @@ export const SETTING_REGISTRY: readonly SettingDescriptor[] = [
     path: 'debug.stats',
     kind: 'boolean',
     section: 'debug',
+    module: 'stats',
     titleKey: 'settings.stats.title',
     helpKey: 'settings.stats.help',
     source: {
@@ -239,6 +240,8 @@ export const SETTING_REGISTRY: readonly SettingDescriptor[] = [
     path: 'debug.profiling',
     kind: 'boolean',
     section: 'debug',
+    // Read by the statistics panel alone (`QualityDebugSection`): nothing to show without it.
+    module: 'stats',
     titleKey: 'settings.profiling.title',
     helpKey: 'settings.profiling.help',
     source: {

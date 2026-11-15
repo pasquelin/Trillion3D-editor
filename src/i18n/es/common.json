@@ -42,7 +42,8 @@
     "readoutIdle": "– FPS",
     "readoutGpu": "GPU {{size}}",
     "readoutHeap": "JS {{size}}",
-    "readoutHint": "Imágenes dibujadas por segundo, memoria de la tarjeta gráfica y memoria de la página. Un guion: el motor solo dibuja cuando algo cambia. Un clic abre su panel de estadísticas."
+    "readoutHint": "Imágenes dibujadas por segundo, memoria de la tarjeta gráfica y memoria de la página. Un guion: el motor solo dibuja cuando algo cambia. Un clic abre su panel de estadísticas.",
+    "readoutFiguresHint": "Imágenes dibujadas por segundo, memoria de la tarjeta gráfica y memoria de la página. Un guion: el motor solo dibuja si algo cambia. Su panel de estadísticas está desactivado en este proyecto (Edición › Módulos…)."
   },
   "help": {
     "about": {

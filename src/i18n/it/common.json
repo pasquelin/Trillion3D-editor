@@ -42,7 +42,8 @@
     "readoutIdle": "– FPS",
     "readoutGpu": "GPU {{size}}",
     "readoutHeap": "JS {{size}}",
-    "readoutHint": "Immagini disegnate al secondo, memoria della scheda grafica e memoria della pagina. Un trattino: il motore disegna solo quando qualcosa cambia. Un clic apre il suo pannello delle statistiche."
+    "readoutHint": "Immagini disegnate al secondo, memoria della scheda grafica e memoria della pagina. Un trattino: il motore disegna solo quando qualcosa cambia. Un clic apre il suo pannello delle statistiche.",
+    "readoutFiguresHint": "Immagini disegnate al secondo, memoria della scheda grafica e memoria della pagina. Un trattino: il motore disegna solo se qualcosa cambia. Il suo pannello delle statistiche è disattivato in questo progetto (Modifica › Moduli…)."
   },
   "help": {
     "about": {

@@ -392,12 +392,12 @@
   },
   "modules": {
     "title": "Modüller",
-    "intro": "Motorun özellikleri; her biri bu projenin tamamı için açık veya kapalıdır. Kapalı bir modül çalışmaz — ne düzenleyicide, ne oyunda, ne de dışa aktarılan oyunda — ve isteğe bağlı yüklediği kod hiçbir zaman indirilmez. Dışa aktarılan oyun yine de dosyalarını içerir.",
+    "intro": "Motorun özellikleri; her biri bu projenin tamamı için açık veya kapalıdır. Kapalı bir modül projenin sahnelerinde çalışmaz — ne düzenleyicide, ne oyunda, ne de dışa aktarılan oyunda — ve isteğe bağlı yüklediği kod onlar için hiçbir zaman indirilmez. Dışa aktarılan oyun yine de dosyalarını içerir.",
     "keeps": "Bir modülü kapatmak, projenin ondan içerdiği her şeyi korur: yeniden açmak her şeyi olduğu gibi geri getirir.",
     "search": "Modül ara",
     "searchHint": "Yalnızca adında veya açıklamasında bu sözcükler geçen modülleri gösterir.",
     "none": "Hiçbir modül bu aramayla eşleşmiyor.",
-    "switchHint": "Bu modülü tüm proje için açar veya kapatır. Kapalıyken motor onu ne yükler ne de çalıştırır; düzenleyicide, oyunda ve dışa aktarılan oyunda; projenin ondan içerdikleri kayıtlı kalır.",
+    "switchHint": "Bu modülü tüm proje için açar veya kapatır. Kapalıyken motor onu projenin sahnelerinde ne yükler ne de çalıştırır; düzenleyicide, oyunda ve dışa aktarılan oyunda; projenin ondan içerdikleri kayıtlı kalır.",
     "requires": "Gerektirir: {{names}}",
     "requiredBy": "Şunlar için gerekli: {{names}}",
     "names": {
@@ -418,7 +418,7 @@
     "used": {
       "title": "{{name}} kapatılsın mı?",
       "line": "{{name}}: {{uses}}.",
-      "message": "Bu proje onu kullanıyor. {{uses}} Hiçbir şey silinmez: her şey kayıtlı kalır, ama artık simüle edilmez ve panellerde gösterilmez. Modülü yeniden açmak her şeyi geri getirir.",
+      "message": "Bu proje onu kullanıyor. {{uses}} Hiçbir şey silinmez: her şey kayıtlı kalır, ama artık etki etmez ve panellerde gösterilmez. Modülü yeniden açmak her şeyi geri getirir.",
       "confirm": "Kapat",
       "unsaved_one": "{{names}} sekmesinde kaydedilmemiş değişiklikler var: kaydedilecek, sonra kapatılacak.",
       "unsaved_many": "{{names}} sekmelerinde kaydedilmemiş değişiklikler var: kaydedilecek, sonra kapatılacak.",
@@ -429,7 +429,8 @@
       "message": "Bu, bu projede kapatılmış olan {{name}} modülüne ait. Modüller penceresinden (Düzenleme › Modüller…) yeniden açın: projenin ondan içerdiği her şey olduğu gibi geri gelir.",
       "open": "Modülleri aç",
       "openHint": "Motorun her bütün özelliğinin tüm proje için açılıp kapatıldığı Modüller penceresini açar.",
-      "refusal": "{{name}} modülü bu projede kapalı: Düzenleme › Modüller… onu yeniden açar."
+      "refusal": "{{name}} modülü bu projede kapalı: Düzenleme › Modüller… onu yeniden açar.",
+      "skyRows": "Gökyüzü modülü bu projede kapalı: Düzenleme › Modüller… onu yeniden açar."
     },
     "uses": {
       "bodies_one": "{{count, number}} fizik gövdesi",
@@ -449,7 +450,16 @@
       "physicsAssets_other": "{{count, number}} fizik varlığı",
       "characters_one": "{{count, number}} oyuncu başlangıcı, karakteri artık yürümeyecek",
       "characters_many": "{{count, number}} oyuncu başlangıcı, karakterleri artık yürümeyecek",
-      "characters_other": "{{count, number}} oyuncu başlangıcı, karakterleri artık yürümeyecek"
+      "characters_other": "{{count, number}} oyuncu başlangıcı, karakterleri artık yürümeyecek",
+      "skies_one": "Gökyüzü olan {{count, number}} sahne",
+      "skies_many": "Gökyüzü olan {{count, number}} sahne",
+      "skies_other": "Gökyüzü olan {{count, number}} sahne",
+      "hungSkies_one": "Arkasında görüntü asılı {{count, number}} sahne",
+      "hungSkies_many": "Arkasında görüntü asılı {{count, number}} sahne",
+      "hungSkies_other": "Arkasında görüntü asılı {{count, number}} sahne",
+      "skyFiles_one": "{{count, number}} gökyüzü dosyası",
+      "skyFiles_many": "{{count, number}} gökyüzü dosyası",
+      "skyFiles_other": "{{count, number}} gökyüzü dosyası"
     }
   }
 }

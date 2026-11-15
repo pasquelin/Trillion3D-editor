@@ -42,7 +42,8 @@
     "readoutIdle": "– FPS",
     "readoutGpu": "GPU {{size}}",
     "readoutHeap": "JS {{size}}",
-    "readoutHint": "Bilder pro Sekunde, Grafikkartenspeicher und Seitenspeicher. Ein Strich: Die Engine zeichnet nur, wenn sich etwas ändert. Ein Klick öffnet das Statistikpanel."
+    "readoutHint": "Bilder pro Sekunde, Grafikkartenspeicher und Seitenspeicher. Ein Strich: Die Engine zeichnet nur, wenn sich etwas ändert. Ein Klick öffnet das Statistikpanel.",
+    "readoutFiguresHint": "Gezeichnete Bilder pro Sekunde, Speicher der Grafikkarte und Speicher der Seite. Ein Strich: Die Engine zeichnet nur, wenn sich etwas ändert. Ihr Statistikfenster ist in diesem Projekt ausgeschaltet (Bearbeiten › Module…)."
   },
   "help": {
     "about": {

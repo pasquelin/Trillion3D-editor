@@ -70,10 +70,23 @@ describe('a world following the open project’s modules', () => {
     open('first', { physics: false })
     const { world, writes } = fakeWorld()
 
-    const stop = followProjectModules(world, { physics: false })
+    const stop = followProjectModules(world, { applied: { physics: false } })
     open('first', undefined)
     stop()
 
     expect(writes).toEqual(['editor.clear physics'])
+  })
+
+  // A thumbnail's studio sky is the editor's tool: a project without a sky gets no black shots.
+  it('leaves to its stage the modules the stage keeps, following every other', () => {
+    open('first', { sky: false, physics: false })
+    const { world, writes } = fakeWorld()
+
+    const stop = followProjectModules(world, { keeps: ['sky'] })
+    open('first', { sky: false })
+    open('first', undefined)
+    stop()
+
+    expect(writes).toEqual(['editor.set physics false', 'editor.clear physics'])
   })
 })

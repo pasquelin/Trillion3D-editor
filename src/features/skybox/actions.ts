@@ -377,4 +377,8 @@ const EDIT_ACTIONS: ActionDef[] = [
   }),
 ]
 
-export const SKYBOX_ACTIONS: ActionDef[] = [...READ_ACTIONS, ...EDIT_ACTIONS]
+/** Every one of them the sky's alone: refused while the project switches it off. */
+export const SKYBOX_ACTIONS: ActionDef[] = [...READ_ACTIONS, ...EDIT_ACTIONS].map(def => ({
+  ...def,
+  module: 'sky',
+}))

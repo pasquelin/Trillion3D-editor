@@ -540,6 +540,10 @@ export const ENGINE_ACTIONS: ActionDef[] = [
       view: z.string().optional(),
     }),
     risk: 'read',
+    // The statistics panel, and the profile only it reads: the stats module's own overlay.
+    module: ({ stats, debug }) => [
+      stats === undefined && debug === undefined ? undefined : 'stats',
+    ],
     run: async ({ stats, debug, view }) => {
       const state = useEditorStore.getState()
       if (view) {

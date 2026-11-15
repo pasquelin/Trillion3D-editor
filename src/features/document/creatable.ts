@@ -1,6 +1,7 @@
 import type { CommandId } from '@shared/domain/command'
 import { ANIMATION_GRAPH_EXTENSION } from '@shared/domain/animationGraph'
 import type { FolderRole } from '@shared/domain/folderRole'
+import { moduleOn, type ProjectModules } from '@/engine/projectModules'
 import { INPUT_MAP_EXTENSION } from '@shared/domain/inputMap'
 import { DEFAULT_UI_TEMPLATE } from '@shared/domain/uiTemplates'
 import { DATA_TABLE_EXTENSION } from '@/model/dataTable'
@@ -56,6 +57,12 @@ type KindFacts = {
   /** The keyboard command File › New file ▸ carries for it, whose help is the row's tooltip. */
   command: CommandId
   create: Creation
+  /**
+   * The engine module its documents are of (`projectModules.ts`): not offered to be made while
+   * the project switches it off — File › New file, the « Nouveau document » window, the Content
+   * Browser's rows.
+   */
+  module?: string
 }
 
 /**
@@ -114,6 +121,7 @@ const KINDS = {
     staysInRole: true,
     command: 'skybox.new',
     create: { action: 'skybox.create', field: 'template', start: '' },
+    module: 'sky',
   },
   // A picture to paint — a texture, a sky's panorama, a map a material reads —, opened in the
   // image editor. Its file is a PNG, under the pictures' role.
@@ -172,12 +180,20 @@ export const CREATABLES: readonly CreatableKind[] = idsOf(KINDS)
 
 export const kindFacts = (kind: CreatableKind): KindFacts => KINDS[kind]
 
+/** The kinds made in a project of these `modules`: none of a module it switched off. */
+const madeIn = (modules: ProjectModules): readonly CreatableKind[] =>
+  CREATABLES.filter(kind => moduleOn(modules, kindFacts(kind).module))
+
 /**
  * What a folder of `role` is for, read off the kinds table: a folder of no role takes them all,
- * so nothing is out of reach, and a role of files only brought in (sounds, films) takes none.
+ * so nothing is out of reach, and a role of files only brought in (sounds, films) takes none —
+ * none of a module the project switched off (`modules`).
  */
-export const creatablesOfRole = (role: FolderRole | null): readonly CreatableKind[] =>
-  role === null ? CREATABLES : CREATABLES.filter(kind => KINDS[kind].role === role)
+export const creatablesOfRole = (
+  role: FolderRole | null,
+  modules: ProjectModules,
+): readonly CreatableKind[] =>
+  madeIn(modules).filter(kind => role === null || KINDS[kind].role === role)
 
 /** How a project is made: on a scene template, as a level is. */
 const PROJECT_CREATION: Creation = {
@@ -191,11 +207,16 @@ export const creationOf = (kind: NewKind): Creation =>
 
 /**
  * What to offer from where one stands, likeliest first: the kind of the document in front, then
- * the rest in the table's order. All of them, always — the order is a courtesy, never a filter.
+ * the rest in the table's order. All of them — the order is a courtesy, never a filter — but those
+ * of a module the project switched off (`modules`).
  */
-export function creatablesFor(surface: CreatableKind | null): readonly CreatableKind[] {
-  if (surface === null) return CREATABLES
-  return [surface, ...CREATABLES.filter(kind => kind !== surface)]
+export function creatablesFor(
+  surface: CreatableKind | null,
+  modules: ProjectModules,
+): readonly CreatableKind[] {
+  const made = madeIn(modules)
+  if (surface === null || !made.includes(surface)) return made
+  return [surface, ...made.filter(kind => kind !== surface)]
 }
 
 /** What the window is opened on: everything it is handed, read fresh at each opening. */

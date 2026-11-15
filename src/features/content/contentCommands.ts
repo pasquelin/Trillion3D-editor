@@ -2,7 +2,7 @@ import { isAtOrUnder } from '@shared/domain/folder'
 import { runAction as run } from '@/core/actions/registry'
 import { projectModules } from '@/engine/openProjectModules'
 import { moduleOn } from '@/engine/projectModules'
-import { fileModuleOf } from '@/features/document/documentKinds'
+import { DOCUMENT_KIND_SPECS, fileModuleOf } from '@/features/document/documentKinds'
 import { offerModules } from '@/features/modules/moduleOff'
 import { askConfirm } from '@/features/shell/dialogStore'
 import { i18n } from '@/i18n/i18n'
@@ -56,7 +56,8 @@ export async function openProjectAsset(path: string, compiled: boolean): Promise
 }
 
 /**
- * A double-click: a folder is entered, a panorama of the skyboxes folder opened as its sky, any
+ * A double-click: a folder is entered, a panorama of the skyboxes folder opened as its sky — as
+ * the picture it is while the project switches the sky off (`DocumentKindSpec.module`) —, any
  * other asset opened (`openProjectAsset`).
  */
 export async function openEntry(
@@ -67,6 +68,7 @@ export async function openEntry(
   // No face asked first: the faces walk the project, and most files are no sky to begin with.
   // Unread, no face is known: a picture of the skyboxes folder then opens as its sky.
   if (
+    moduleOn(projectModules(), DOCUMENT_KIND_SPECS.skybox.module) &&
     opensAsSky(entry.path, skies, NO_FACES) &&
     opensAsSky(entry.path, skies, await projectFaces(projectFs()).catch(() => NO_FACES))
   )

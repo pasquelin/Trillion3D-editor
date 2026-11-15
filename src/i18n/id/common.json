@@ -42,7 +42,8 @@
     "readoutIdle": "– FPS",
     "readoutGpu": "GPU {{size}}",
     "readoutHeap": "JS {{size}}",
-    "readoutHint": "Gambar yang digambar per detik, memori kartu grafis, dan memori halaman. Tanda hubung: mesin hanya menggambar saat ada yang berubah. Satu klik membuka panel statistiknya."
+    "readoutHint": "Gambar yang digambar per detik, memori kartu grafis, dan memori halaman. Tanda hubung: mesin hanya menggambar saat ada yang berubah. Satu klik membuka panel statistiknya.",
+    "readoutFiguresHint": "Gambar yang digambar per detik, memori kartu grafis, dan memori halaman. Tanda hubung: mesin hanya menggambar jika ada yang berubah. Panel statistiknya dinonaktifkan di proyek ini (Edit › Modul…)."
   },
   "help": {
     "about": {

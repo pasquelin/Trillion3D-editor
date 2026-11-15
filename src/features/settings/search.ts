@@ -37,7 +37,7 @@ export const shownHits = (
 ): SearchHit[] =>
   hits.filter(
     hit =>
-      (hit.kind !== 'setting' || isShown(hit.descriptor, hasProject)) &&
+      (hit.kind !== 'setting' || isShown(hit.descriptor, hasProject, modules)) &&
       sectionModuleOff(hit.section, modules) === undefined,
   )
 

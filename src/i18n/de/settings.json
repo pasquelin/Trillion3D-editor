@@ -392,12 +392,12 @@
   },
   "modules": {
     "title": "Module",
-    "intro": "Die Funktionen der Engine, jeweils ein- oder ausgeschaltet für dieses ganze Projekt. Ein ausgeschaltetes Modul läuft nicht — weder im Editor noch im Spiel noch im exportierten Spiel — und der Code, den es bei Bedarf lädt, wird nie heruntergeladen. Das exportierte Spiel enthält weiterhin seine Dateien.",
+    "intro": "Die Funktionen der Engine, jeweils ein- oder ausgeschaltet für dieses ganze Projekt. Ein ausgeschaltetes Modul läuft in den Szenen des Projekts nicht — weder im Editor noch im Spiel noch im exportierten Spiel — und der Code, den es bei Bedarf lädt, wird für sie nie heruntergeladen. Das exportierte Spiel enthält weiterhin seine Dateien.",
     "keeps": "Das Ausschalten eines Moduls behält alles, was das Projekt davon enthält: Beim erneuten Einschalten kommt alles unverändert zurück.",
     "search": "Modul suchen",
     "searchHint": "Zeigt nur die Module, deren Name oder Beschreibung diese Wörter enthält.",
     "none": "Kein Modul passt zu dieser Suche.",
-    "switchHint": "Schaltet dieses Modul für das ganze Projekt ein oder aus. Ausgeschaltet lädt die Engine es weder noch lässt sie es laufen, im Editor, im Spiel und im exportierten Spiel; was das Projekt davon enthält, bleibt gespeichert.",
+    "switchHint": "Schaltet dieses Modul für das ganze Projekt ein oder aus. Ausgeschaltet lädt die Engine es in den Szenen des Projekts weder noch lässt sie es laufen, im Editor, im Spiel und im exportierten Spiel; was das Projekt davon enthält, bleibt gespeichert.",
     "requires": "Benötigt: {{names}}",
     "requiredBy": "Benötigt von: {{names}}",
     "names": {
@@ -418,7 +418,7 @@
     "used": {
       "title": "{{name}} ausschalten?",
       "line": "{{name}}: {{uses}}.",
-      "message": "Dieses Projekt verwendet es. {{uses}} Nichts wird gelöscht: Alles bleibt gespeichert, wird aber nicht mehr simuliert und nicht mehr in den Fenstern angezeigt. Beim erneuten Einschalten des Moduls kommt alles zurück.",
+      "message": "Dieses Projekt verwendet es. {{uses}} Nichts wird gelöscht: Alles bleibt gespeichert, hat aber keine Wirkung mehr und wird nicht mehr in den Fenstern angezeigt. Beim erneuten Einschalten des Moduls kommt alles zurück.",
       "confirm": "Ausschalten",
       "unsaved_one": "Der Tab {{names}} hat nicht gespeicherte Änderungen: Er wird gespeichert und dann geschlossen.",
       "unsaved_many": "Die Tabs {{names}} haben nicht gespeicherte Änderungen: Sie werden gespeichert und dann geschlossen.",
@@ -429,7 +429,8 @@
       "message": "Dies gehört zum Modul {{name}}, das in diesem Projekt ausgeschaltet ist. Schalten Sie es im Fenster Module (Bearbeiten › Module…) wieder ein: Alles, was das Projekt davon enthält, kommt unverändert zurück.",
       "open": "Module öffnen",
       "openHint": "Öffnet das Fenster Module, in dem jede gesamte Funktion der Engine für das ganze Projekt ein- oder ausgeschaltet wird.",
-      "refusal": "Das Modul {{name}} ist in diesem Projekt ausgeschaltet: Bearbeiten › Module… schaltet es wieder ein."
+      "refusal": "Das Modul {{name}} ist in diesem Projekt ausgeschaltet: Bearbeiten › Module… schaltet es wieder ein.",
+      "skyRows": "Das Modul Himmel ist in diesem Projekt ausgeschaltet: Bearbeiten › Module… schaltet es wieder ein."
     },
     "uses": {
       "bodies_one": "{{count, number}} Physikkörper",
@@ -449,7 +450,16 @@
       "physicsAssets_other": "{{count, number}} Physik-Assets",
       "characters_one": "{{count, number}} Spielerstart, dessen Figur nicht mehr laufen wird",
       "characters_many": "{{count, number}} Spielerstarts, deren Figuren nicht mehr laufen werden",
-      "characters_other": "{{count, number}} Spielerstarts, deren Figuren nicht mehr laufen werden"
+      "characters_other": "{{count, number}} Spielerstarts, deren Figuren nicht mehr laufen werden",
+      "skies_one": "{{count, number}} Szene unter einem Himmel",
+      "skies_many": "{{count, number}} Szenen unter einem Himmel",
+      "skies_other": "{{count, number}} Szenen unter einem Himmel",
+      "hungSkies_one": "{{count, number}} Szene mit einem Bild dahinter",
+      "hungSkies_many": "{{count, number}} Szenen mit einem Bild dahinter",
+      "hungSkies_other": "{{count, number}} Szenen mit einem Bild dahinter",
+      "skyFiles_one": "{{count, number}} Himmelsdatei",
+      "skyFiles_many": "{{count, number}} Himmelsdateien",
+      "skyFiles_other": "{{count, number}} Himmelsdateien"
     }
   }
 }

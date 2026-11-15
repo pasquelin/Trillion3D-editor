@@ -42,7 +42,8 @@
     "readoutIdle": "– FPS",
     "readoutGpu": "GPU {{size}}",
     "readoutHeap": "JS {{size}}",
-    "readoutHint": "Saniyede çizilen kare, ekran kartı belleği ve sayfa belleği. Bir tire: motor yalnızca bir şey değiştiğinde çizer. Tıklayınca istatistik paneli açılır."
+    "readoutHint": "Saniyede çizilen kare, ekran kartı belleği ve sayfa belleği. Bir tire: motor yalnızca bir şey değiştiğinde çizer. Tıklayınca istatistik paneli açılır.",
+    "readoutFiguresHint": "Saniyede çizilen kareler, ekran kartı belleği ve sayfa belleği. Bir tire: motor yalnızca bir şey değiştiğinde çizer. İstatistik paneli bu projede kapalı (Düzenleme › Modüller…)."
   },
   "help": {
     "about": {

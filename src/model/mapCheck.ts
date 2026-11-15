@@ -6,7 +6,7 @@ import { isPathLike } from '@/project/storedPaths'
 import { isCompiledManifest } from './compiledModel'
 import type { GameMode, StartSequence } from './gameMode'
 import { actorById } from './hierarchy'
-import { moduleOfKind } from './kindModules'
+import { moduleOfKind, moduleOfSetting } from './kindModules'
 import { isMaterialPath } from './materialAsset'
 import type { Actor, ActorOf, Level } from './level'
 import { capsuleSizeOf, type CapsuleSize } from './pawnParts'
@@ -625,14 +625,22 @@ function actorFileIssues(actor: Actor, facts: MapCheckFacts): MapCheckIssue[] {
   return issues
 }
 
-function sceneFileIssues(level: Level, facts: MapCheckFacts): MapCheckIssue[] {
-  const places: [ScenePlace, unknown][] = [
-    ['settings', level.settings],
-    ['world', level.world],
-    ['foliage', level.foliage],
+function sceneFileIssues(
+  level: Level,
+  facts: MapCheckFacts,
+  modules: ProjectModules,
+): MapCheckIssue[] {
+  // A setting of a module switched off (`moduleOfSetting`: the sky hung) is read by nothing.
+  const settingsOff = new Set(
+    Object.keys(level.settings).filter(field => !moduleOn(modules, moduleOfSetting(field))),
+  )
+  const places: [ScenePlace, unknown, ReadonlySet<string>][] = [
+    ['settings', level.settings, settingsOff],
+    ['world', level.world, EVERY_KEY],
+    ['foliage', level.foliage, EVERY_KEY],
   ]
-  return places.flatMap(([place, value]) =>
-    citedPaths(value)
+  return places.flatMap(([place, value, skipped]) =>
+    citedPaths(value, skipped)
       .filter(([, path]) => !facts.files.has(path))
       .map(([field, path]): MapCheckIssue => ({
         severity: 'error',
@@ -704,7 +712,8 @@ function guiClickIssues(
 /**
  * Every issue of the scene, and of the game mode `game` it plays in, errors before warnings, each
  * actor's in the scene's order. A joint of a project that switched the physics off (`modules`)
- * holds nothing the game simulates: no fault of its bodies is said, its fix being rows not shown.
+ * holds nothing the game simulates: no fault of its bodies is said, its fix being rows not shown;
+ * nor of a sky hung where it switched the sky off, which nothing reads.
  */
 export function mapCheck(
   level: Level,
@@ -730,7 +739,7 @@ export function mapCheck(
     ]),
     ...eventThenIssues(level, facts, finds, opening),
     ...overlappingStarts(level, facts.capsule ?? capsuleSizeOf(undefined)),
-    ...sceneFileIssues(level, facts),
+    ...sceneFileIssues(level, facts, modules),
     ...(start ? startSequenceIssues(start, opening, facts, finds) : []),
     ...guiClickIssues(facts, finds),
   ]

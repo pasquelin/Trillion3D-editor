@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useModuleOn } from '@/engine/openProjectModules'
 import { PropertySection } from '@/components/PropertySection'
 import { ToggleField } from '@/components/ToggleField'
 import { needOn, needSentence } from '@/features/details/fieldNeeds'
@@ -10,11 +11,14 @@ import { act } from '@/core/actions/registry'
 /**
  * What the image costs, beside how fine it is drawn — ADS puts its Statistics next to its quality.
  * The editor's, not the project's: no game ships with them. Folded: nobody sets a game's look here.
+ * The stats module's overlay: none of it while the project switches the module off.
  */
 export function QualityDebugSection() {
   const { t } = useTranslation()
+  const on = useModuleOn('stats')
   const stats = useEditorStore(state => state.engineStats)
   const debug = useEditorStore(state => state.engineDebug)
+  if (!on) return null
   const waits = !stats && !debug
   const statsFirst = needSentence(t, needOn('environment.stats'), null)
 

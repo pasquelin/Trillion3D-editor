@@ -8,9 +8,11 @@ import {
   entryLabelKey,
   entryShown,
   menuRows,
+  MENUS,
   shownMenus,
   type MenuDef,
   type MenuEntry,
+  type MenuRowEntry,
 } from './menus'
 import type { PanelState } from './panels'
 
@@ -106,5 +108,28 @@ describe('a menu row of a module the project switched off', () => {
     const [carried] = menuRows({ id: 'test', label: 'menus.file', entries: [submenu] })
 
     expect(carried && entryShown(carried, off)).toBe(false)
+  })
+})
+
+describe('the menu rows of the sky and the statistics', () => {
+  const SKY_TAB: PanelState = { documentKind: 'skybox', materialType: null }
+  /** The row of the menu bar labelled `label`, its submenu's module carried. */
+  const rowOf = (label: string): MenuRowEntry => {
+    const found = MENUS.flatMap(menuRows).find(row => entryLabelKey(row) === label)
+    if (!found) throw new Error(`no row ${label}`)
+    return found
+  }
+
+  // Each where it is offered: the overlay and the fog over a scene, a sky's export over a sky.
+  it.each([
+    ['menus.items.stats', LEVEL, { stats: false }],
+    ['menus.showFlags.fog', LEVEL, { sky: false }],
+    ['documents.kinds.skybox', LEVEL, { sky: false }],
+    ['skybox.exportHdr', SKY_TAB, { sky: false }],
+  ])('%s is gone while its module is off, and back with it', (label, state, modules) => {
+    const row = rowOf(label)
+
+    expect(entryShown(row, { ...state, modules })).toBe(false)
+    expect(entryShown(row, state)).toBe(true)
   })
 })

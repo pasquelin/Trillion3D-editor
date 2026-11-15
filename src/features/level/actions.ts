@@ -59,7 +59,12 @@ import { noProject } from '@/stores/project'
 import { templateStem, UNNAMED } from '@/features/library/templateWords'
 import { i18n } from '@/i18n/i18n'
 import { safeFileName, SKYBOX_EXTENSION, VIDEO_EXTENSIONS } from '@/model/project'
-import { moduleOfPlayerMode, modulesOfEdit, modulesOfNew } from '@/model/kindModules'
+import {
+  moduleOfPlayerMode,
+  moduleOfSetting,
+  modulesOfEdit,
+  modulesOfNew,
+} from '@/model/kindModules'
 import { askedPatch, changedProps, checkComponents, storedProps } from './componentObjects'
 
 /** Every edit of the open level an agent or a menu can make. */
@@ -557,9 +562,9 @@ export const LEVEL_ACTIONS: ActionDef[] = [
       }),
     risk: 'edit',
     unavailable: noLevel,
-    // The gravity the simulation pulls with, and a machine played: the physics' alone.
-    module: ({ gravity, player }) => [
-      gravity === undefined ? undefined : 'physics',
+    // Each setting of a module's (`moduleOfSetting`: the gravity, the sky's), and a machine played.
+    module: ({ player, ...patch }) => [
+      ...Object.keys(patch).map(moduleOfSetting),
       moduleOfPlayerMode(player?.mode),
     ],
     run: ({ inherit, ...patch }) => {

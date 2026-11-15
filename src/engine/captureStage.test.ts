@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { projectOfModules } from '@/testing/project-fixtures'
 import { THUMBNAIL_GROUND } from './thumbnailGround'
 
 /** The worlds the engine opened, each with what a shot left it drawn under. */
@@ -10,6 +11,8 @@ const opened = vi.hoisted(
     toneMapping: unknown
     films: unknown[]
     backgrounds: unknown[]
+    /** The editor's words on its modules (`world.modules.editor`), in their order. */
+    words: string[]
   }[] => [],
 )
 /** How many of the next opens fail, as a device the browser refuses does. */
@@ -25,7 +28,17 @@ vi.mock('./loadEngine', () => ({
       }
       const films: unknown[] = []
       const backgrounds: unknown[] = []
+      const words: string[] = []
       const world = {
+        modules: {
+          list: () => ['sky', 'stats', 'physics'].map(name => ({ name })),
+          editor: {
+            set: (name: string, value: unknown) => void words.push(`${name} ${String(value)}`),
+            clear: (name: string) => void words.push(`clear ${name}`),
+          },
+        },
+        invalidate: () => {},
+        words,
         scene: {
           sky: null,
           set background(value: unknown) {
@@ -204,5 +217,18 @@ describe('a clear shot’s pixels', () => {
   // The world draws no smoothing of its own: a shot twice the size, averaged, softens the outline.
   it('averages a larger shot down, the outline part-covered and the same colour', async () => {
     expect(await read([ground, gold, ground, gold], 1, 2)).toEqual([124, 81, 0, 128])
+  })
+
+  // Its sun and sky light are the editor's studio: a project without a sky gets no black shots.
+  it('follows the project’s modules but the sky its shots are lit by', async () => {
+    const capture = await fresh()
+    // The store the fresh module reads: `fresh` gave the page's modules a fresh start.
+    const { useProjectStore } = await import('@/stores/project')
+    useProjectStore.setState({ project: projectOfModules({ sky: false, physics: false }) })
+
+    await capture({ exposure: 2 }, async () => null)
+    useProjectStore.setState({ project: null })
+
+    expect(opened[0]?.words).toEqual(['physics false', 'clear physics'])
   })
 })

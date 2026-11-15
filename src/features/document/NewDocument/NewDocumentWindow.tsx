@@ -29,10 +29,12 @@ export function NewDocumentWindow({ ask, onClose }: NewDocumentWindowProps) {
   const { t } = useTranslation()
   const project = useProjectStore(state => state.project)
   const known = useKnownProjects()
-  const creatables = creatablesFor(ask.surface)
+  const creatables = creatablesFor(ask.surface, project?.modules)
   // Landing on the likeliest row rather than on a prompt: the caller either named a kind, or the
-  // surface it came from puts one first. An empty pane would be a click for everybody.
-  const [kind, setKind] = useState<NewKind>(ask.kind ?? creatables[0] ?? 'project')
+  // surface it came from puts one first. An empty pane would be a click for everybody. A kind of a
+  // module the project switched off is not landed on: it is not offered either.
+  const asked = ask.kind === 'project' || creatables.some(one => one === ask.kind) ? ask.kind : null
+  const [kind, setKind] = useState<NewKind>(asked ?? creatables[0] ?? 'project')
 
   const body =
     kind === 'project' || project ? (

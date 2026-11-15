@@ -1,6 +1,14 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { cleanup, fireEvent, render, renderHook, screen, within } from '@/testing/library-fixtures'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  within,
+} from '@/testing/library-fixtures'
 import i18n from 'i18next'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { loadEngineSchema, type EngineSchema } from '@/engine/engineSchema'
@@ -14,7 +22,9 @@ import { emptyLevel } from '@/model/factory'
 import { emptySequence } from '@/model/sequence'
 import { useEditorStore } from '@/stores/editor'
 import { closeLevel, openLevel } from '@/stores/level'
+import { useProjectStore } from '@/stores/project'
 import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
+import { projectOfModules } from '@/testing/project-fixtures'
 import { QualityDebugSection } from './QualityDebugSection'
 import { QualityPresetSection } from './QualityPresetSection'
 import { QualityResolutionSection } from './QualityResolutionSection'
@@ -151,6 +161,16 @@ describe('the diagnostics', () => {
   const open = () => fireEvent.click(screen.getByRole('button', { name: 'Diagnostic' }))
 
   beforeEach(() => useEditorStore.setState({ engineStats: false, engineDebug: false }))
+
+  // The stats module's overlay and the profile only it reads: no dead switch while it is off.
+  it('is not drawn while the project switches the stats off, and comes back with them', () => {
+    useProjectStore.setState({ project: projectOfModules({ stats: false }) })
+    const { container } = render(<QualityDebugSection />)
+
+    expect(container.textContent).toBe('')
+    act(() => useProjectStore.setState({ project: null }))
+    expect(screen.getByRole('button', { name: 'Diagnostic' })).toBeTruthy()
+  })
 
   it('starts folded: what it holds is for someone looking for a cost', () => {
     render(<QualityDebugSection />)

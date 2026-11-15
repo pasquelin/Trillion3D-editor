@@ -7,7 +7,7 @@ import { actorById, topmost } from '@/model/hierarchy'
 import { NO_HLOD_VIEW, useEditorStore } from '@/stores/editor'
 import { actorsAsked, editLevel, noLevel, requireLevel, useLevelStore } from '@/stores/level'
 import { isolationFor, isolationReport, toggledIsolation } from './levelIsolation'
-import { ShowFlagsInput } from './showFlags'
+import { SHOW_FLAG_MODULES, SHOW_FLAGS, ShowFlagsInput } from './showFlags'
 import { kindSnap } from './snapping'
 import { LENS_FOV, LENS_NEAR } from './viewLens'
 import { SURFACE_OFFSET } from '@shared/domain/settings'
@@ -147,6 +147,9 @@ export const VIEW_ACTIONS: ActionDef[] = [
       'The show flags of the editor viewport, each true (shown) or false: icons, volumes, bounds, fog, postProcess, axes (the corner readout of each view: world axes, camera position, yaw and pitch). Fields left out keep their value; the grid and the engine statistics are viewport.setTool { grid } and the View menu. Changes only what the editor draws, never the level or the game. Kept for the visit. Returns every flag.',
     input: ShowFlagsInput,
     risk: 'read',
+    // A flag of a module switched off (the fog, the sky's) is refused, as its menu row is gone.
+    module: patch =>
+      SHOW_FLAGS.flatMap(flag => (patch[flag] === undefined ? [] : [SHOW_FLAG_MODULES[flag]])),
     run: patch => {
       useEditorStore.setState(state => ({ showFlags: { ...state.showFlags, ...patch } }))
       return useEditorStore.getState().showFlags

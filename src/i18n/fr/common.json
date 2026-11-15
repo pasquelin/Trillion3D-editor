@@ -42,7 +42,8 @@
     "readoutIdle": "– FPS",
     "readoutGpu": "GPU {{size}}",
     "readoutHeap": "JS {{size}}",
-    "readoutHint": "Images dessinées par seconde, mémoire de la carte graphique et mémoire de la page. Un tiret : le moteur ne dessine que si quelque chose change. Un clic ouvre son panneau de statistiques."
+    "readoutHint": "Images dessinées par seconde, mémoire de la carte graphique et mémoire de la page. Un tiret : le moteur ne dessine que si quelque chose change. Un clic ouvre son panneau de statistiques.",
+    "readoutFiguresHint": "Images dessinées par seconde, mémoire de la carte graphique et mémoire de la page. Un tiret : le moteur ne dessine que si quelque chose change. Son panneau de statistiques est désactivé dans ce projet (Édition › Modules…)."
   },
   "help": {
     "about": {

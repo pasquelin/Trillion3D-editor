@@ -106,3 +106,24 @@ describe('Details of a module the project switched off', () => {
     expect(found('world.killZ')).not.toBeNull()
   })
 })
+
+describe('Details of a scene whose project switched the sky off', () => {
+  const section = (handle: string) => document.querySelector(`[data-sc="section:${handle}"]`)
+
+  // The scene keeps its sky in its file; its colour behind is its own, drawn without the sky.
+  it('draws the colour behind it, none of the sky’s parts nor what hangs, all back with the sky', async () => {
+    project({ sky: false })
+    render(<Details />)
+    await settle()
+
+    expect(found('world.background')).not.toBeNull()
+    expect(found('world.backdropKind')).toBeNull()
+    expect(found('world.skybox')).toBeNull()
+    expect(section('world.sky.atmosphere')).toBeNull()
+
+    project(undefined)
+    await settle()
+    expect(found('world.backdropKind')).not.toBeNull()
+    expect(section('world.sky.atmosphere')).not.toBeNull()
+  })
+})

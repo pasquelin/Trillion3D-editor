@@ -111,7 +111,7 @@
       "ungroup": "Löst die im vordersten Reiter ausgewählten Gruppen auf; was sie enthielten, bleibt unverändert an seinem Platz.",
       "selectAll": "Wählt alles aus, was der Tab im Vordergrund enthält: die Akteure der Szene, die Knoten eines Materials…",
       "separate": "Trennt jeden ausgewählten Modellteil in seine losen Stücke, jedes ein Objekt mit demselben Material; ⌘Z fügt sie wieder zusammen.",
-      "modules": "Öffnet die Liste der gesamten Funktionen der Engine (Himmel, Physik …), um sie im ganzen Projekt ein- oder auszuschalten: Ein ausgeschaltetes Modul läuft nicht, und der Code, den es bei Bedarf lädt, wird nie heruntergeladen."
+      "modules": "Öffnet die Liste der gesamten Funktionen der Engine (Himmel, Physik …), um sie im ganzen Projekt ein- oder auszuschalten: Ein ausgeschaltetes Modul läuft in den Szenen des Projekts nicht, und der Code, den es bei Bedarf lädt, wird für sie nie heruntergeladen."
     },
     "showFlags": {
       "icons": "Symbole",

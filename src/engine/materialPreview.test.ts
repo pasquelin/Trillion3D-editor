@@ -6,9 +6,20 @@ import { testEngine as engine } from '@/testing/engine-fixtures'
 import { framedWorld } from '@/testing/world-fixtures'
 import { createMaterialPreview } from './materialPreview'
 
-/** The stage the preview is shown on: a world of the engine's own scene, its frames the test's. */
-const fake = vi.hoisted((): { stage: unknown } => ({ stage: null }))
-vi.mock('./previewStage', () => ({ createPreviewStage: () => fake.stage }))
+/**
+ * The stage the preview is shown on: a world of the engine's own scene, its frames the test's, and
+ * what the preview asked of it.
+ */
+const fake = vi.hoisted((): { stage: unknown; options: unknown } => ({
+  stage: null,
+  options: null,
+}))
+vi.mock('./previewStage', () => ({
+  createPreviewStage: (_engine: unknown, _canvas: unknown, options: unknown) => {
+    fake.options = options
+    return fake.stage
+  },
+}))
 vi.mock('@/vfs/projectUrls', () => ({ editorAssets: null }))
 
 /** Every material file reads as a plain white one. */
@@ -81,6 +92,17 @@ describe('the material preview', () => {
     frame()
     expect(geometry).toHaveBeenCalledOnce()
     expect(plain).toHaveBeenCalledOnce()
+    preview.dispose()
+  })
+
+  // Its sky lights and backs the material: the editor's studio, kept whatever the project says.
+  it('keeps the sky its stage is lit by, whatever the project says of its scenes', () => {
+    staged()
+    // `as`: the stage that takes the canvas is faked; nothing reads it.
+    const canvas = {} as HTMLCanvasElement
+    const preview = createMaterialPreview(engine, canvas, 'Materials/White.mtlx', 'surface', FILES)
+
+    expect(fake.options).toMatchObject({ keeps: ['sky'] })
     preview.dispose()
   })
 })

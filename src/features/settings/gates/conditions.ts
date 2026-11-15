@@ -111,6 +111,14 @@ function passes(value: unknown, test: Test): boolean {
   return 'above' in test ? value > test.above : value < test.below
 }
 
+/** Whether the condition reads a fact of the sky: a part, a part's field, a lamp of its air. */
+export function readsSky(condition: Condition): boolean {
+  if ('all' in condition) return condition.all.some(readsSky)
+  if ('any' in condition) return condition.any.some(readsSky)
+  if ('not' in condition) return readsSky(condition.not)
+  return 'skyPart' in condition || 'skyField' in condition || 'airLight' in condition
+}
+
 /**
  * Whether the condition holds. What belongs to a scene passes with no level open: there is no sky
  * to turn on, and a row greyed for it would send the person to a screen with nothing on it.

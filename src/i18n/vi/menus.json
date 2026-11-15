@@ -111,7 +111,7 @@
       "ungroup": "Tách các nhóm đang chọn trong tab ở trên cùng; những gì chúng chứa vẫn ở nguyên vị trí, không bị dịch chuyển.",
       "selectAll": "Chọn mọi thứ tab ở phía trước đang giữ: các actor của cảnh, các nút của một vật liệu…",
       "separate": "Cắt mỗi phần đã chọn của mô hình thành các mảnh rời, mỗi mảnh là một đối tượng cùng vật liệu; ⌘Z ghép chúng lại.",
-      "modules": "Mở danh sách các chức năng trọn vẹn của engine (bầu trời, vật lý…) để bật hoặc tắt chúng cho toàn bộ dự án: mô-đun bị tắt không chạy, và mã nó tải khi cần không bao giờ được tải xuống."
+      "modules": "Mở danh sách các chức năng trọn vẹn của engine (bầu trời, vật lý…) để bật hoặc tắt chúng cho toàn bộ dự án: mô-đun bị tắt không chạy trong các cảnh của dự án, và mã nó tải khi cần không bao giờ được tải xuống cho các cảnh đó."
     },
     "showFlags": {
       "icons": "Biểu tượng",

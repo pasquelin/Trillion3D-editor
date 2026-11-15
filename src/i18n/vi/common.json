@@ -42,7 +42,8 @@
     "readoutIdle": "– FPS",
     "readoutGpu": "GPU {{size}}",
     "readoutHeap": "JS {{size}}",
-    "readoutHint": "Số khung hình vẽ mỗi giây, bộ nhớ card đồ họa và bộ nhớ trang. Dấu gạch ngang: động cơ chỉ vẽ lại khi có gì đó thay đổi. Nhấp chuột sẽ mở bảng thống kê của nó."
+    "readoutHint": "Số khung hình vẽ mỗi giây, bộ nhớ card đồ họa và bộ nhớ trang. Dấu gạch ngang: động cơ chỉ vẽ lại khi có gì đó thay đổi. Nhấp chuột sẽ mở bảng thống kê của nó.",
+    "readoutFiguresHint": "Số ảnh được vẽ mỗi giây, bộ nhớ card đồ họa và bộ nhớ trang. Dấu gạch: engine chỉ vẽ khi có gì đó thay đổi. Bảng thống kê của nó đã bị tắt trong dự án này (Chỉnh sửa › Mô-đun…)."
   },
   "help": {
     "about": {

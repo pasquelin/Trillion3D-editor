@@ -151,8 +151,9 @@ n'est écrite à la main dans l'éditeur.
   (celle d'ouvert comme elle est, modifications non enregistrées comprises, les autres telles que
   le disque les tient) et sur les fichiers, ce que le projet fait d'un module (`MODULE_USAGE`) :
   pour la physique, `bodies`, `constraints`, `machines`, `ragdolls`, `physicsAssets` et
-  `characters` (les Départs du joueur, dont le personnage reste immobile sans elle). Un module
-  sans entrée n'a aucun usage connu : il s'éteint sans question.
+  `characters` (les Départs du joueur, dont le personnage reste immobile sans elle) ; pour le ciel,
+  `skies` (les scènes sous un ciel), `hungSkies` (celles qui ont un ciel accroché) et `skyFiles`
+  (les fichiers ciel). Un module sans entrée n'a aucun usage connu : il s'éteint sans question.
 - **Comment un monde suit.** Le « éteint » du projet s'écrit comme **le mot de l'éditeur** sur
   chaque monde du moteur (`world.modules.editor.set(nom, false)`, `.clear(nom)` quand il est
   rallumé), qui l'emporte sur celui de la page, de la qualité et de la scène : un script de jeu, la
@@ -160,10 +161,13 @@ n'est écrite à la main dans l'éditeur.
   mot reste dessous, vivant dès que celui de l'éditeur est retiré. `applyProjectModules(monde,
   modules, avant)` n'écrit que ce qui a changé depuis `avant`, puis redessine le monde
   (`invalidate`) ; un nom que le moteur de ce monde ne liste pas est laissé au projet.
-  `followProjectModules(monde, appliqué)` l'applique tout de suite puis à chaque changement du store
-  (un autre projet ouvert compris), et rend la fonction qui arrête. Suivent ainsi : la vue
-  (`viewport.ts`), les aperçus d'assets (`previewStage.ts`), le monde des captures
-  (`captureStage.ts`), le jeu lancé dans l'éditeur (`usePlayGame.ts`, qui passe le mot déjà donné
+  `followProjectModules(monde, { appliqué, garde })` l'applique tout de suite puis à chaque
+  changement du store (un autre projet ouvert compris), et rend la fonction qui arrête. `garde`
+  (`keeps`) nomme les modules que le décor d'un monde exige quoi qu'en dise le projet : les
+  instruments de l'éditeur gardent le ciel, leur lumière d'atelier, soit le monde des captures
+  (`captureStage.ts`) et l'aperçu d'un matériau (`materialPreview.ts`, par l'option `keeps` de
+  `previewStage.ts`). Tout autre monde suit tous les modules : la vue (`viewport.ts`), les autres
+  aperçus d'assets (`previewStage.ts` : particules, ressource physique, onglet ciel), le jeu lancé dans l'éditeur (`usePlayGame.ts`, qui passe le mot déjà donné
   à la création) et le lecteur autonome (`src/runtime/game.ts`, qui applique le mot avant tout
   script). Un projet sans physique crée son monde sans l'option `physics`
   (`gameSettings.ts`), si bien que le moteur n'en charge pas le code ; `game.ts` dit alors que le
@@ -189,7 +193,19 @@ n'est écrite à la main dans l'éditeur.
     `engineCategories.ts` par `TARGET_MODULES`, `engineWorld.ts` par `WorldFacts.moduleOn`) ;
   - les groupes du Mode de jeu (`characterGroups.ts`, `GameModeRows.tsx`) ;
   - les curseurs de couche du paysage (`WorldToolsGroundMaterials.tsx`) ;
-  - le contrôle de la carte (`mapCheck.ts` : un joint d'un projet sans physique n'est pas contrôlé) ;
+  - les réglages de scène d'un module (`SETTING_MODULES`, `moduleOfSetting`, `src/model/kindModules.ts` :
+    `sky`, `skybox`, `skyAside` pour le ciel, `gravity` pour la physique) : `level.updateSettings`
+    les refuse module éteint ;
+  - les types de ligne et de bouton qui créent un document (`KindFacts.module`,
+    `features/document/creatable.ts`) : le ciel n'est offert ni dans Nouveau, ni dans Fichier ›
+    Nouveau fichier, ni dans le « + » du Navigateur de contenu ;
+  - les réglages à la pièce (`SettingDescriptor.module`, `isShown`, `settingDescriptor.ts`) : les
+    interrupteurs `debug.stats` et `debug.profiling` ;
+  - les règles des champs du moteur dans Détails (`Rule.module`, `engineCategories.ts`) ;
+  - les drapeaux d'affichage (`SHOW_FLAG_MODULES`, `features/viewport/showFlags.ts` : le brouillard
+    est celui du ciel) : `viewport.setShowFlags` refuse `fog` ciel éteint ;
+  - le contrôle de la carte (`mapCheck.ts` : un joint d'un projet sans physique n'est pas contrôlé,
+    ni un ciel accroché quand le ciel est éteint) ;
   - les actions (`ActionDef.module`, `src/core/actions/registry.ts`).
 
   Étiqueter une nouvelle surface : lui donner le champ `module` du registre qui la tient (le nom du
@@ -212,7 +228,7 @@ n'est écrite à la main dans l'éditeur.
   dépendent, qui s'éteignent avec lui ; ce que le projet en fait (les décomptes de `moduleUsage`) ;
   les onglets qui portent un travail non enregistré. Rien n'est supprimé.
 - **Les onglets ouverts.** `moduleTabs.ts` repère les onglets dont la sorte porte le module éteint
-  (aujourd'hui la ressource physique). `modules.set` les ferme avant d'écrire le mot, par `closeTabs`
+  (aujourd'hui la ressource physique et le ciel). `modules.set` les ferme avant d'écrire le mot, par `closeTabs`
   (`unsavedDocuments.ts`) et la réponse `LeavingAnswer` des autres fermetures : le travail non enregistré est
   enregistré (`saveFirst`) ou abandonné (`discardUnsaved`) comme demandé, sinon l'appel est refusé
   et rien ne se ferme. Les onglets ne se rouvrent pas quand le module revient. L'opération n'est
@@ -226,9 +242,9 @@ n'est écrite à la main dans l'éditeur.
   `ModuleOffNote.test.tsx` ; les actions : `modules/actions.test.ts`, `physicsActions.test.ts` ; le
   refus d'une action : `core/actions/moduleRefusal.test.ts` ; les Détails : `DetailsModules.test.tsx`.
 
-Le ciel et les statistiques ont leur interrupteur dans la fenêtre, mais leurs propres panneaux et
-lignes de menu ne suivent pas encore l'interrupteur ; la physique est le module dont toutes les
-surfaces ci-dessus sont étiquetées.
+Les statistiques n'ont aucun usage compté : les éteindre ne pose pas de question. Leur ligne de
+menu, leurs réglages Debug et la section Diagnostic du panneau Qualité suivent l'interrupteur
+(`QualityDebugSection.tsx`) ; le chiffre de l'en-tête (`EngineReadout.tsx`) reste en texte simple.
 
 ## Le jeu
 

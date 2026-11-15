@@ -111,7 +111,7 @@
       "ungroup": "Desagrupa los grupos seleccionados en la pestaña al frente; lo que contenían se queda en su sitio, sin moverse.",
       "selectAll": "Selecciona todo lo que contiene la pestaña al frente: los actores de la escena, los nodos de un material…",
       "separate": "Corta cada parte seleccionada de un modelo en sus piezas sueltas, cada una un objeto con el mismo material; ⌘Z las vuelve a unir.",
-      "modules": "Abre la lista de las funciones completas del motor (cielo, física…) para activarlas o desactivarlas en todo el proyecto: un módulo desactivado no se ejecuta, y el código que carga bajo demanda nunca se descarga."
+      "modules": "Abre la lista de las funciones completas del motor (cielo, física…) para activarlas o desactivarlas en todo el proyecto: un módulo desactivado no se ejecuta en las escenas del proyecto, y el código que carga bajo demanda nunca se descarga para ellas."
     },
     "showFlags": {
       "icons": "Iconos",
