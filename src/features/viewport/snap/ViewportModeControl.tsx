@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next'
 import { ToggleMenu } from '@/components/ToggleMenu/ToggleMenu'
 import { useSectionMenu } from '@/components/Toolbar/sectionMenu'
 import { act } from '@/core/actions/registry'
+import { useProjectModules } from '@/engine/openProjectModules'
 import { tipFor } from '@/helpers/tooltip'
 import { useEditorStore, type EditorMode } from '@/stores/editor'
 import { useSectionShown } from '@/stores/toolSections'
@@ -40,10 +41,11 @@ export function ViewportModeControl() {
   const { t } = useTranslation()
   const mode = useEditorStore(state => state.mode)
   const kind = useEditedKind()
+  const modules = useProjectModules()
   const section = useSectionShown(mode)
   const menu = useSectionMenu({
-    // The modes of the tab in front: a scene's, a model's.
-    modes: modesOf(kind).map(one => {
+    // The modes of the tab in front: a scene's, a model's — none of a module switched off.
+    modes: modesOf(kind, modules).map(one => {
       const sections = MODE_SECTIONS[one]
       const named = modeNameOf(one, kind)
       const name = t(`viewport.editorModes.${named}`)

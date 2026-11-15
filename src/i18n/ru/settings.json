@@ -403,12 +403,16 @@
     "names": {
       "sky": "Небо",
       "stats": "Статистика движка",
-      "physics": "Физика"
+      "particles": "Частицы",
+      "physics": "Физика",
+      "terrain": "Ландшафт"
     },
     "summaries": {
       "sky": "Воздух, солнце, свет неба, высотный туман, облака и фон, каждый включается отдельно.",
       "stats": "Панель измерений движка поверх вида (Окно › Показать › Статистика движка) и собираемые ею цифры: время кадра, GPU, CPU, тени, память, сцена.",
-      "physics": "Симуляция тел, соединений, транспорта, регдоллов и воды, с запросами столкновений, которые скрипты выполняют в сцене."
+      "particles": "Эффекты частиц — огонь, дым, искры, дождь… — которые проигрывают эффекты частиц сцен и скрипты игры.",
+      "physics": "Симуляция тел, соединений, транспорта, регдоллов и воды, с запросами столкновений, которые скрипты выполняют в сцене.",
+      "terrain": "Ландшафты сцен — их вылепленный рельеф, окрашенная земля, то, что на них рассеяно, — и трава, растущая на их краске: режим «Ландшафт» и трава режима «Растительность»."
     },
     "dependents": {
       "title": "Выключить {{name}}?",
@@ -458,6 +462,14 @@
       "characters_few": "{{count, number}} старта игрока, персонажи которых больше не будут ходить",
       "characters_many": "{{count, number}} стартов игрока, персонажи которых больше не будут ходить",
       "characters_other": "{{count, number}} старта игрока, персонажи которых больше не будут ходить",
+      "effects_one": "{{count, number}} эффект частиц",
+      "effects_few": "{{count, number}} эффекта частиц",
+      "effects_many": "{{count, number}} эффектов частиц",
+      "effects_other": "{{count, number}} эффекта частиц",
+      "particleSystems_one": "{{count, number}} система частиц",
+      "particleSystems_few": "{{count, number}} системы частиц",
+      "particleSystems_many": "{{count, number}} систем частиц",
+      "particleSystems_other": "{{count, number}} системы частиц",
       "skies_one": "{{count, number}} сцена с небом",
       "skies_few": "{{count, number}} сцены с небом",
       "skies_many": "{{count, number}} сцен с небом",
@@ -469,7 +481,19 @@
       "skyFiles_one": "{{count, number}} файл неба",
       "skyFiles_few": "{{count, number}} файла неба",
       "skyFiles_many": "{{count, number}} файлов неба",
-      "skyFiles_other": "{{count, number}} файла неба"
+      "skyFiles_other": "{{count, number}} файла неба",
+      "landscapes_one": "{{count, number}} сцена с ландшафтом",
+      "landscapes_few": "{{count, number}} сцены с ландшафтом",
+      "landscapes_many": "{{count, number}} сцен с ландшафтом",
+      "landscapes_other": "{{count, number}} сцены с ландшафтом",
+      "scatters_one": "{{count, number}} сцена с рассеиванием",
+      "scatters_few": "{{count, number}} сцены с рассеиванием",
+      "scatters_many": "{{count, number}} сцен с рассеиванием",
+      "scatters_other": "{{count, number}} сцены с рассеиванием",
+      "grass_one": "{{count, number}} сцена с травой",
+      "grass_few": "{{count, number}} сцены с травой",
+      "grass_many": "{{count, number}} сцен с травой",
+      "grass_other": "{{count, number}} сцены с травой"
     }
   }
 }

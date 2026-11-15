@@ -403,12 +403,16 @@
     "names": {
       "sky": "空",
       "stats": "エンジン統計",
-      "physics": "物理"
+      "particles": "パーティクル",
+      "physics": "物理",
+      "terrain": "地形"
     },
     "summaries": {
       "sky": "空気、太陽、空の光、高さフォグ、雲、背景。それぞれ個別に有効にできます。",
       "stats": "ビューの上に表示されるエンジンの計測パネル（ウィンドウ › 表示 › エンジン統計）と、それが集める数値です。フレーム時間、GPU、CPU、シャドウ、メモリ、シーン。",
-      "physics": "ボディ、接続、車両、ラグドール、水のシミュレーションと、スクリプトがシーンに対して実行する衝突クエリです。"
+      "particles": "シーンのパーティクル エフェクトとゲームのスクリプトが再生する、パーティクル エフェクト（炎、煙、火花、雨など）。",
+      "physics": "ボディ、接続、車両、ラグドール、水のシミュレーションと、スクリプトがシーンに対して実行する衝突クエリです。",
+      "terrain": "シーンの地形（彫刻した起伏、ペイントしたグラウンド、そこに分散したもの）と、そのペイント上に生える芝生：地形モードとフォリッジモードの芝生。"
     },
     "dependents": {
       "title": "{{name}}を無効にしますか？",
@@ -451,6 +455,12 @@
       "characters_one": "プレイヤースタート{{count, number}}個。そのキャラクターは歩けなくなります",
       "characters_many": "プレイヤースタート{{count, number}}個。そのキャラクターは歩けなくなります",
       "characters_other": "プレイヤースタート{{count, number}}個。そのキャラクターは歩けなくなります",
+      "effects_one": "パーティクル エフェクト {{count, number}} 件",
+      "effects_many": "パーティクル エフェクト {{count, number}} 件",
+      "effects_other": "パーティクル エフェクト {{count, number}} 件",
+      "particleSystems_one": "パーティクル システム {{count, number}} 件",
+      "particleSystems_many": "パーティクル システム {{count, number}} 件",
+      "particleSystems_other": "パーティクル システム {{count, number}} 件",
       "skies_one": "空のあるシーン{{count, number}}件",
       "skies_many": "空のあるシーン{{count, number}}件",
       "skies_other": "空のあるシーン{{count, number}}件",
@@ -459,7 +469,16 @@
       "hungSkies_other": "背後に画像が掛けられたシーン{{count, number}}件",
       "skyFiles_one": "空のファイル{{count, number}}件",
       "skyFiles_many": "空のファイル{{count, number}}件",
-      "skyFiles_other": "空のファイル{{count, number}}件"
+      "skyFiles_other": "空のファイル{{count, number}}件",
+      "landscapes_one": "地形のあるシーン {{count, number}} 件",
+      "landscapes_many": "地形のあるシーン {{count, number}} 件",
+      "landscapes_other": "地形のあるシーン {{count, number}} 件",
+      "scatters_one": "分散のあるシーン {{count, number}} 件",
+      "scatters_many": "分散のあるシーン {{count, number}} 件",
+      "scatters_other": "分散のあるシーン {{count, number}} 件",
+      "grass_one": "芝生のあるシーン {{count, number}} 件",
+      "grass_many": "芝生のあるシーン {{count, number}} 件",
+      "grass_other": "芝生のあるシーン {{count, number}} 件"
     }
   }
 }

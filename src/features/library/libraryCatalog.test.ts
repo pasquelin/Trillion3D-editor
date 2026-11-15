@@ -11,8 +11,8 @@ import {
   essentialsOf,
   familiesOf,
   hasMore,
-  LIBRARY_KINDS,
   libraryGroups,
+  libraryKindsIn,
   searchLibrary,
   templateCount,
 } from './libraryCatalog'
@@ -20,6 +20,9 @@ import { LIBRARY_ICONS } from './libraryIcons'
 import { proposedName, sceneDropOf } from './libraryMaking'
 
 const t = (key: string) => i18n.t(key)
+
+/** Every kind the library holds: a project that switched no module off. */
+const LIBRARY_KINDS = libraryKindsIn(undefined)
 
 beforeAll(() => {
   registerAllActions()
@@ -176,5 +179,15 @@ describe('browsing it', () => {
 
   it('searches by the id too, whatever the language', () => {
     expect(searchLibrary(kinds, 'muzzlePistol').map(entry => entry.id)).toEqual(['muzzlePistol'])
+  })
+})
+
+describe('the library of a project that switched the particles off', () => {
+  // Its effects would make files nothing plays: their shelf goes, every other one stays.
+  it('offers no particle effect, every other kind in its order, all back with them', () => {
+    expect(libraryKindsIn({ particles: false })).toEqual(
+      LIBRARY_KINDS.filter(kind => kind !== 'particleSystem'),
+    )
+    expect(LIBRARY_KINDS).toContain('particleSystem')
   })
 })

@@ -133,3 +133,30 @@ describe('the menu rows of the sky and the statistics', () => {
     expect(entryShown(row, state)).toBe(true)
   })
 })
+
+describe('the menu rows of the particles', () => {
+  const PARTICLES_OFF: PanelState = { ...LEVEL, modules: { particles: false } }
+
+  // Place › Particle Effect, File › New file › Particle system: both gone, the heading with them.
+  it.each(['details.kinds.particleEffect', 'documents.kinds.particleSystem'])(
+    '%s is gone while the particles are off, and back with them',
+    label => {
+      const row = MENUS.flatMap(menuRows).find(one => entryLabelKey(one) === label)
+
+      expect(row && entryShown(row, PARTICLES_OFF)).toBe(false)
+      expect(row && entryShown(row, LEVEL)).toBe(true)
+    },
+  )
+
+  it('leaves no Effects heading over nothing in the Place menu', () => {
+    const labels = shownMenus(PARTICLES_OFF).flatMap(menu =>
+      menu.entries.flatMap(entry => ('label' in entry && entry.label ? [entry.label] : [])),
+    )
+
+    expect(labels).not.toContain('menus.items.effects')
+    expect(shownMenus(LEVEL).flatMap(menu => menu.entries)).toContainEqual({
+      type: 'heading',
+      label: 'menus.items.effects',
+    })
+  })
+})

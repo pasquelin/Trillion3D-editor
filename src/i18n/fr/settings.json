@@ -403,12 +403,16 @@
     "names": {
       "sky": "Ciel",
       "stats": "Statistiques du moteur",
-      "physics": "Physique"
+      "particles": "Particules",
+      "physics": "Physique",
+      "terrain": "Paysage"
     },
     "summaries": {
       "sky": "L’air, le soleil, la lumière du ciel, le brouillard de hauteur, les nuages et un fond, chacun activé à part.",
       "stats": "Le panneau de mesures du moteur par-dessus la vue (Fenêtre › Afficher › Statistiques du moteur) et les chiffres qu’il relève : temps d’image, GPU, CPU, ombres, mémoire, scène.",
-      "physics": "La simulation des corps, des contraintes, des véhicules, des ragdolls et de l’eau, avec les tests de collision que les scripts lancent dans la scène."
+      "particles": "Les effets de particules — feu, fumée, étincelles, pluie… — que jouent les effets de particules des scènes et les scripts du jeu.",
+      "physics": "La simulation des corps, des contraintes, des véhicules, des ragdolls et de l’eau, avec les tests de collision que les scripts lancent dans la scène.",
+      "terrain": "Les terrains des scènes — leur relief sculpté, leur sol peint, ce qui y est dispersé — et l’herbe qui pousse sur leur peinture : le mode Paysage et l’herbe du mode Feuillage."
     },
     "dependents": {
       "title": "Désactiver {{name}} ?",
@@ -451,6 +455,12 @@
       "characters_one": "{{count, number}} départ de joueur, dont le personnage ne marchera plus",
       "characters_many": "{{count, number}} départs de joueur, dont les personnages ne marcheront plus",
       "characters_other": "{{count, number}} départs de joueur, dont les personnages ne marcheront plus",
+      "effects_one": "{{count, number}} effet de particules",
+      "effects_many": "{{count, number}} effets de particules",
+      "effects_other": "{{count, number}} effets de particules",
+      "particleSystems_one": "{{count, number}} système de particules",
+      "particleSystems_many": "{{count, number}} systèmes de particules",
+      "particleSystems_other": "{{count, number}} systèmes de particules",
       "skies_one": "{{count, number}} scène sous un ciel",
       "skies_many": "{{count, number}} scènes sous un ciel",
       "skies_other": "{{count, number}} scènes sous un ciel",
@@ -459,7 +469,16 @@
       "hungSkies_other": "{{count, number}} scènes avec une image derrière elles",
       "skyFiles_one": "{{count, number}} fichier de ciel",
       "skyFiles_many": "{{count, number}} fichiers de ciel",
-      "skyFiles_other": "{{count, number}} fichiers de ciel"
+      "skyFiles_other": "{{count, number}} fichiers de ciel",
+      "landscapes_one": "{{count, number}} scène avec un terrain",
+      "landscapes_many": "{{count, number}} scènes avec un terrain",
+      "landscapes_other": "{{count, number}} scènes avec un terrain",
+      "scatters_one": "{{count, number}} scène avec une dispersion",
+      "scatters_many": "{{count, number}} scènes avec une dispersion",
+      "scatters_other": "{{count, number}} scènes avec une dispersion",
+      "grass_one": "{{count, number}} scène avec de l’herbe",
+      "grass_many": "{{count, number}} scènes avec de l’herbe",
+      "grass_other": "{{count, number}} scènes avec de l’herbe"
     }
   }
 }

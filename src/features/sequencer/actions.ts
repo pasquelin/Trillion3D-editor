@@ -3,7 +3,13 @@ import { z } from 'zod'
 import { defined } from '@shared/guards'
 import { orElse } from '@shared/promises'
 import { frameDuration, secondsToUs, snapToFrame, usToSeconds, type Us } from '@shared/domain/time'
-import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
+import {
+  defineAction,
+  editContext,
+  RefusalForPerson,
+  refusalOfModules,
+  type ActionDef,
+} from '@/core/actions/registry'
 import { loadEngineSchema, requireEngineSchema, type EngineSchema } from '@/engine/engineSchema'
 import { currentViewport } from '@/engine/viewportRegistry'
 import { createFields, fileFamily } from '@/features/document/fileDocumentFamily'
@@ -15,7 +21,7 @@ import { formatList } from '@/helpers/format'
 import { newId } from '@/helpers/ids'
 import { EDITOR_LOOK, uniqueName } from '@/model/factory'
 import { actorsById } from '@/model/hierarchy'
-import { modulesOfNew } from '@/model/kindModules'
+import { modulesOfEdit, modulesOfNew } from '@/model/kindModules'
 import { JsonValue, SequencePlaySettings, type Actor, type Level } from '@/model/level'
 import { MixGroup, SoundGroup } from '@/model/sound'
 import {
@@ -33,6 +39,7 @@ import {
   isSpawnable,
   MAX_FPS,
   MIN_FPS,
+  moduleOfTrack,
   OWN_PROPERTIES,
   OwnProperty,
   SECTION_RATE,
@@ -43,6 +50,7 @@ import {
   TangentMode,
   trackFacts,
   trackKey,
+  TrackName,
   WeightMode,
   type SequenceAnimSection,
   type SequenceAudio,
@@ -714,16 +722,6 @@ function skippedIn(
 const aimedOf = (pose: AimedPose | undefined) =>
   pose ? { aimed: { position: pose.position, rotation: pose.rotation } } : {}
 
-/** A track as an agent names one (`trackName`): a property of its own, or an engine field of the
- *  actor. */
-const TRACK_NAME = z.union([
-  OwnProperty,
-  z
-    .object({ target: FieldTarget, field: z.string().min(1) })
-    .describe('An engine field of the actor, as levelSequence.fields lists it'),
-])
-type TrackName = z.infer<typeof TRACK_NAME>
-
 /**
  * The track `name` names on `actor` of `sequence`, with its field where it is one; refused where it
  * means nothing there. A field is looked up in the engine's schema, which `readFor` read first,
@@ -1321,7 +1319,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.updateSpawn',
     title: 'actions.levelSequence.updateSpawn',
     description:
-      "Changes fields of an actor a Level Sequence carries itself (a spawnable, levelSequence.spawn), as Details does with it picked (levelSequence.selectSpawn): its default state, saved in the sequence, which it is built with whenever the sequence plays. The patch is level.updateActor's — name, visible, tags, a mesh's size and material (its maps, materialFile), a light's, a camera's, a model's source, an effect's, a sound's…, nested objects merged one level deep, a nested field null cleared; level.actorSchema lists them. transform is its place at rest — where it stands in each channel its transform track does not key, what a drag of the handles on it moves of those channels while Auto Key is off (levelSequence.autoKey); its place over the clock is that track's keys (levelSequence.addKey). With Auto Key on (levelSequence.autoKey) while the sequence is previewed, as for an actor of the scene, what the patch changes that a track keys — its place, its visibility, any engine setting levelSequence.fields lists (a light's intensity, engine.light fields…) — is keyed at the playhead instead, its template keeping its value at rest; the rest of the patch (its name…) is its template's. parentId hangs it under another actor the sequence carries (by id or name; null, under none), on that one's mount, its transform kept as numbers now read in that one's frame, as level.reparent keeps them — never under an actor of a scene, a Player binding, itself or one hung below it. Works whatever its tab shows, the scene's world or its own stage; the scene is left as it is. One undoable step of the sequence. Returns the sequence and the actor.",
+      "Changes fields of an actor a Level Sequence carries itself (a spawnable, levelSequence.spawn), as Details does with it picked (levelSequence.selectSpawn): its default state, saved in the sequence, which it is built with whenever the sequence plays. The patch is level.updateActor's — name, visible, tags, a mesh's size and material (its maps, materialFile), a light's, a camera's, a model's source, an effect's, a sound's…, nested objects merged one level deep, a nested field null cleared; level.actorSchema lists them. transform is its place at rest — where it stands in each channel its transform track does not key, what a drag of the handles on it moves of those channels while Auto Key is off (levelSequence.autoKey); its place over the clock is that track's keys (levelSequence.addKey). With Auto Key on (levelSequence.autoKey) while the sequence is previewed, as for an actor of the scene, what the patch changes that a track keys — its place, its visibility, any engine setting levelSequence.fields lists (a light's intensity, engine.light fields…) — is keyed at the playhead instead, its template keeping its value at rest; the rest of the patch (its name…) is its template's. parentId hangs it under another actor the sequence carries (by id or name; null, under none), on that one's mount, its transform kept as numbers now read in that one's frame, as level.reparent keeps them — never under an actor of a scene, a Player binding, itself or one hung below it. Works whatever its tab shows, the scene's world or its own stage; the scene is left as it is. Its kind's own fields, or fields, of an engine module the project switched off (an effect's while the particles are off, modules.list) are refused, as level.updateActor refuses them. One undoable step of the sequence. Returns the sequence and the actor.",
     input: z.object({
       path: PATH,
       actorId: z.string().min(1).describe('The spawnable, by id or name'),
@@ -1330,8 +1328,13 @@ const EDIT_ACTIONS: ActionDef[] = [
     risk: 'edit',
     unavailable: noProject,
     run: async ({ path, actorId, patch: given }) => {
-      const target = await family.target(path)
+      // Read without its tab, which the step itself opens (`edit`): a refused edit opens nothing.
+      const target = await family.target(path, false)
       const spawn = carried(valueOf(target), actorId)
+      // As `level.updateActor`: its kind and fields of a module switched off are refused — read
+      // here, the actor being the sequence's, which the input names alone.
+      const off = refusalOfModules(modulesOfEdit([spawn.kind], given))
+      if (off) throw new RefusalForPerson(off.error, off.toPerson)
       const { parentId: under, ...rest } = given
       const patch = Object.hasOwn(given, 'parentId')
         ? { ...rest, parentId: parentAsked(valueOf(target), under) }
@@ -1395,7 +1398,7 @@ const EDIT_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'levelSequence.addTrack',
     title: 'actions.levelSequence.addTrack',
-    description: `Adds a track to an actor of the scene the sequence's tab shows (its working scene, open) or one the sequence carries, binding it first when it is not: a property — ${OWN_PROPERTIES.join(', ')} (active on particle effects: 1 activates, 0 deactivates; spawned on a spawnable alone, not a Player binding: 1 in the world, 0 out of it; mountPosition on camera rails: where the mount stands along the rail, 0 at its first point to 1 at its last, by length, carrying the camera on it; armLength, armPitch and armYaw on camera cranes: the arm's length in metres, its tilt and its swing round the base in degrees, carrying the camera on its mount), or animation on a model actor (a Skeletal Animation track, one lane, sections added by levelSequence.addAnimation) — or, given target and field instead, a field track keying that engine setting of the actor (levelSequence.fields lists them: a light's intensity is { target: "light", field: "intensity" }, a mesh's material colour { target: "material", field: "color" }, a camera's field of view { target: "camera", field: "fov" }, its own vignette { target: "post", field: "vignette" }). An actor has one track per property and per field. One undoable step.`,
+    description: `Adds a track to an actor of the scene the sequence's tab shows (its working scene, open) or one the sequence carries, binding it first when it is not: a property — ${OWN_PROPERTIES.join(', ')} (active on particle effects: 1 activates, 0 deactivates — refused while the project switches the particles off, modules.list; spawned on a spawnable alone, not a Player binding: 1 in the world, 0 out of it; mountPosition on camera rails: where the mount stands along the rail, 0 at its first point to 1 at its last, by length, carrying the camera on it; armLength, armPitch and armYaw on camera cranes: the arm's length in metres, its tilt and its swing round the base in degrees, carrying the camera on its mount), or animation on a model actor (a Skeletal Animation track, one lane, sections added by levelSequence.addAnimation) — or, given target and field instead, a field track keying that engine setting of the actor (levelSequence.fields lists them: a light's intensity is { target: "light", field: "intensity" }, a mesh's material colour { target: "material", field: "color" }, a camera's field of view { target: "camera", field: "fov" }, its own vignette { target: "post", field: "vignette" }). An actor has one track per property and per field. One undoable step.`,
     input: z.object({
       path: PATH,
       actorId: z.string().min(1),
@@ -1405,6 +1408,8 @@ const EDIT_ACTIONS: ActionDef[] = [
     }),
     risk: 'edit',
     unavailable: noProject,
+    // No new track of a module the project switched off; one a sequence holds stays.
+    module: ({ property }) => [moduleOfTrack(property)],
     run: async ({ path, actorId, property, target, field }) => {
       const named = target !== undefined || field !== undefined
       if (named === (property !== undefined))
@@ -1441,8 +1446,8 @@ const EDIT_ACTIONS: ActionDef[] = [
     input: z.object({
       path: PATH,
       actorIds: KEYED_IDS,
-      property: TRACK_NAME.default('transform'),
-      properties: z.array(TRACK_NAME).min(1).optional(),
+      property: TrackName.default('transform'),
+      properties: z.array(TrackName).min(1).optional(),
       time: SECONDS.optional().describe('Seconds. Default: the playhead'),
       values: z.array(KEY_VALUE).optional(),
       interpolation: Interpolation.optional(),
@@ -1455,6 +1460,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     }),
     risk: 'edit',
     unavailable: noProject,
+    module: ({ property, properties }) => (properties ?? [property]).map(moduleOfTrack),
     run: async input => {
       const { path, actorIds, property, properties, time, values, interpolation, keepPicks } = input
       const at = await family.target(path)

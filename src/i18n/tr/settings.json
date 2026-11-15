@@ -403,12 +403,16 @@
     "names": {
       "sky": "Gökyüzü",
       "stats": "Motor istatistikleri",
-      "physics": "Fizik"
+      "particles": "Parçacıklar",
+      "physics": "Fizik",
+      "terrain": "Peyzaj"
     },
     "summaries": {
       "sky": "Hava, güneş, gökyüzü ışığı, yükseklik sisi, bulutlar ve bir arka plan; her biri ayrı ayrı açılır.",
       "stats": "Görünümün üstündeki motor ölçüm paneli (Pencere › Göster › Motor istatistikleri) ve topladığı sayılar: kare süresi, GPU, CPU, gölgeler, bellek, sahne.",
-      "physics": "Gövdelerin, bağlantıların, araçların, ragdoll’ların ve suyun simülasyonu; betiklerin sahnede çalıştırdığı çarpışma sorgularıyla birlikte."
+      "particles": "Sahnelerin parçacık efektlerinin ve oyunun betiklerinin oynattığı parçacık efektleri — ateş, duman, kıvılcım, yağmur…",
+      "physics": "Gövdelerin, bağlantıların, araçların, ragdoll’ların ve suyun simülasyonu; betiklerin sahnede çalıştırdığı çarpışma sorgularıyla birlikte.",
+      "terrain": "Sahnelerin arazileri — yontulmuş kabartmaları, boyanmış zeminleri, üzerlerine dağıtılanlar — ve boyalarının üzerinde yetişen çimen: “Peyzaj” modu ve “Bitki örtüsü” modunun çimeni."
     },
     "dependents": {
       "title": "{{name}} kapatılsın mı?",
@@ -451,6 +455,12 @@
       "characters_one": "{{count, number}} oyuncu başlangıcı, karakteri artık yürümeyecek",
       "characters_many": "{{count, number}} oyuncu başlangıcı, karakterleri artık yürümeyecek",
       "characters_other": "{{count, number}} oyuncu başlangıcı, karakterleri artık yürümeyecek",
+      "effects_one": "{{count, number}} parçacık efekti",
+      "effects_many": "{{count, number}} parçacık efekti",
+      "effects_other": "{{count, number}} parçacık efekti",
+      "particleSystems_one": "{{count, number}} parçacık sistemi",
+      "particleSystems_many": "{{count, number}} parçacık sistemi",
+      "particleSystems_other": "{{count, number}} parçacık sistemi",
       "skies_one": "Gökyüzü olan {{count, number}} sahne",
       "skies_many": "Gökyüzü olan {{count, number}} sahne",
       "skies_other": "Gökyüzü olan {{count, number}} sahne",
@@ -459,7 +469,16 @@
       "hungSkies_other": "Arkasında görüntü asılı {{count, number}} sahne",
       "skyFiles_one": "{{count, number}} gökyüzü dosyası",
       "skyFiles_many": "{{count, number}} gökyüzü dosyası",
-      "skyFiles_other": "{{count, number}} gökyüzü dosyası"
+      "skyFiles_other": "{{count, number}} gökyüzü dosyası",
+      "landscapes_one": "Arazili {{count, number}} sahne",
+      "landscapes_many": "Arazili {{count, number}} sahne",
+      "landscapes_other": "Arazili {{count, number}} sahne",
+      "scatters_one": "Dağılımlı {{count, number}} sahne",
+      "scatters_many": "Dağılımlı {{count, number}} sahne",
+      "scatters_other": "Dağılımlı {{count, number}} sahne",
+      "grass_one": "Çimenli {{count, number}} sahne",
+      "grass_many": "Çimenli {{count, number}} sahne",
+      "grass_other": "Çimenli {{count, number}} sahne"
     }
   }
 }

@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next'
 import { ToolButton } from '@/components/ToolButton'
 import { UiIcon } from '@/components/UiIcon'
 import { act } from '@/core/actions/registry'
+import { useProjectModules } from '@/engine/openProjectModules'
 import type { BindingRow } from '@/engines/timeline/sequenceBandRows'
 import { HINT_RIGHT, TIP_RIGHT } from '@/helpers/tooltip'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
@@ -86,12 +87,14 @@ export function SequenceHeadersBinding({ path, row }: { path: string; row: Bindi
   const fields = useMemo(() => (listed ? [...listed.values()] : []), [listed])
   // Its Spawned track: a spawnable's alone, not the Player binding's, which the game's pawn plays.
   const spawnable = isSpawnable(row.binding)
+  // An effect's spawning is not offered while the project switches the particles off.
+  const modules = useProjectModules()
   const addable = useMemo(() => {
     if (!kind) return []
     const taken = new Set(tracks.map(track => trackKey(track)))
     if (animation) taken.add('animation')
-    return trackChoices(t, kind, fields, taken, spawnable)
-  }, [animation, fields, kind, spawnable, t, tracks])
+    return trackChoices(t, kind, fields, taken, spawnable, modules)
+  }, [animation, fields, kind, modules, spawnable, t, tracks])
 
   const toggle = (): void => {
     const open = sequencerViewOf(path).expanded

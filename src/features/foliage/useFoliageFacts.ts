@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useModuleOn } from '@/engine/openProjectModules'
 import { useLevelStore } from '@/stores/level'
 import { useWorldLayers } from '@/features/landscape/worldLayers'
 import type { FoliageFacts } from '@/features/viewport/foliageTools'
@@ -20,7 +21,9 @@ export function useFoliageFacts(): FoliageFacts {
   )
   const selected = useFoliageStore(selectedCount)
   const layers = useWorldLayers()
-  const terrains = layers.filter(layer => layer.kind === 'relief').length
+  // None the view builds while the project switches the terrain off (`landscapeBuilt`).
+  const landscape = useModuleOn('terrain')
+  const terrains = landscape ? layers.filter(layer => layer.kind === 'relief').length : 0
   // The actors Fill covers besides the terrains (`actorSurface`).
   const surfaces = useLevelStore(
     state =>

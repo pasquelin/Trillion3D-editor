@@ -1,7 +1,7 @@
 import type { GuideHandle, Object3D, World } from 'trillion3d'
 import { commandFor } from '@shared/domain/command'
 import { signatureOf } from '@shared/domain/shortcut'
-import { act } from '@/core/actions/registry'
+import { act, sayToPerson } from '@/core/actions/registry'
 import { IS_MAC } from '@/helpers/platform'
 import { takesKey } from '@/helpers/typing'
 import { currentOverrides } from '@/stores/bindings'
@@ -30,6 +30,7 @@ import {
   selectAt,
   selectionBounds,
   strokeFoliage,
+  strokeRefusal,
   terrainArea,
   type StrokeTool,
 } from '@/features/foliage/foliageOps'
@@ -293,6 +294,12 @@ export function createFoliageView(
       return clickWith('single', event, [at.x, at.z])
     const strokeTool = strokeToolOf(tool, event.shiftKey)
     if (!strokeTool) return clickWith(tool, event, [at.x, at.z], at.actorId)
+    // Refused once, as its action is, rather than at every dab of the drag.
+    const refused = strokeRefusal(strokeTool)
+    if (refused) {
+      sayToPerson('foliage.reapply', refused)
+      return
+    }
     const next: Stroke = {
       gesture: `foliage:stroke:${newId('stroke')}`,
       tool: strokeTool,

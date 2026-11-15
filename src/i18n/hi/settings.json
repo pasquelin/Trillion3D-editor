@@ -403,12 +403,16 @@
     "names": {
       "sky": "आकाश",
       "stats": "इंजन के आंकड़े",
-      "physics": "फ़िज़िक्स"
+      "particles": "पार्टिकल",
+      "physics": "फ़िज़िक्स",
+      "terrain": "लैंडस्केप"
     },
     "summaries": {
       "sky": "हवा, सूरज, आकाश की रोशनी, ऊँचाई की धुंध, बादल और एक पृष्ठभूमि, हर एक अलग से चालू होता है।",
       "stats": "व्यू के ऊपर इंजन का माप पैनल (विंडो › दिखाएं › इंजन के आंकड़े) और वे आँकड़े जो वह जुटाता है: फ़्रेम समय, GPU, CPU, छायाएँ, मेमोरी, सीन।",
-      "physics": "बॉडी, जोड़ों, वाहनों, रैगडॉल और पानी का सिमुलेशन, साथ में टकराव की वे क्वेरी जो स्क्रिप्ट सीन पर चलाती हैं।"
+      "particles": "पार्टिकल इफ़ेक्ट — आग, धुआँ, चिंगारियाँ, बारिश… — जिन्हें सीन के पार्टिकल इफ़ेक्ट और गेम की स्क्रिप्टें चलाती हैं।",
+      "physics": "बॉडी, जोड़ों, वाहनों, रैगडॉल और पानी का सिमुलेशन, साथ में टकराव की वे क्वेरी जो स्क्रिप्ट सीन पर चलाती हैं।",
+      "terrain": "सीन के टेरेन — उनकी तराशी हुई ऊँचाई-निचाई, उनकी रंगी हुई ज़मीन, उन पर बिखेरी गई चीज़ें — और उनकी पेंट पर उगने वाली घास: लैंडस्केप मोड और वनस्पति मोड की घास।"
     },
     "dependents": {
       "title": "{{name}} बंद करें?",
@@ -451,6 +455,12 @@
       "characters_one": "{{count, number}} खिलाड़ी का आरंभ बिंदु, जिसका किरदार अब चल नहीं पाएगा",
       "characters_many": "{{count, number}} खिलाड़ी के आरंभ बिंदु, जिनके किरदार अब चल नहीं पाएँगे",
       "characters_other": "{{count, number}} खिलाड़ी के आरंभ बिंदु, जिनके किरदार अब चल नहीं पाएँगे",
+      "effects_one": "{{count, number}} पार्टिकल इफ़ेक्ट",
+      "effects_many": "{{count, number}} पार्टिकल इफ़ेक्ट",
+      "effects_other": "{{count, number}} पार्टिकल इफ़ेक्ट",
+      "particleSystems_one": "{{count, number}} पार्टिकल सिस्टम",
+      "particleSystems_many": "{{count, number}} पार्टिकल सिस्टम",
+      "particleSystems_other": "{{count, number}} पार्टिकल सिस्टम",
       "skies_one": "आकाश वाला {{count, number}} सीन",
       "skies_many": "आकाश वाले {{count, number}} सीन",
       "skies_other": "आकाश वाले {{count, number}} सीन",
@@ -459,7 +469,16 @@
       "hungSkies_other": "पीछे चित्र लगे {{count, number}} सीन",
       "skyFiles_one": "{{count, number}} आकाश फ़ाइल",
       "skyFiles_many": "{{count, number}} आकाश फ़ाइलें",
-      "skyFiles_other": "{{count, number}} आकाश फ़ाइलें"
+      "skyFiles_other": "{{count, number}} आकाश फ़ाइलें",
+      "landscapes_one": "{{count, number}} सीन में टेरेन",
+      "landscapes_many": "{{count, number}} सीन में टेरेन",
+      "landscapes_other": "{{count, number}} सीन में टेरेन",
+      "scatters_one": "{{count, number}} सीन में स्कैटर",
+      "scatters_many": "{{count, number}} सीन में स्कैटर",
+      "scatters_other": "{{count, number}} सीन में स्कैटर",
+      "grass_one": "{{count, number}} सीन में घास",
+      "grass_many": "{{count, number}} सीन में घास",
+      "grass_other": "{{count, number}} सीन में घास"
     }
   }
 }

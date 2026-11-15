@@ -29,6 +29,7 @@ import { ToolButton } from '@/components/ToolButton'
 import { Tree } from '@/components/Tree'
 import { VisibilityToggle } from '@/components/VisibilityToggle'
 import { act, runAction } from '@/core/actions/registry'
+import { useModuleOn, useProjectModules } from '@/engine/openProjectModules'
 import { ChoiceRow } from '@/components/rows'
 import { cn } from '@/helpers/cn'
 import { filterLocally, LIST_ONLY, type CollectionState } from '@/helpers/collectionState'
@@ -50,6 +51,8 @@ import { isRecord } from '@shared/guards'
 import { FOLIAGE_BRUSH } from './foliageDefaults'
 import { FoliageThumbnail } from './FoliageThumbnail'
 import {
+  fieldsOff,
+  FOLIAGE_MODULES,
   REAPPLY_FLAGS,
   SinglePlacement,
   useFoliageStore,
@@ -73,6 +76,18 @@ export function useFoliage(): LevelFoliage {
   return useLevelStore(state => state.level?.foliage ?? EMPTY)
 }
 
+const NO_GRASS: readonly GrassType[] = []
+
+/**
+ * The scene's grass as the Foliage mode shows it: none while the project switches the terrain off,
+ * on whose paint it grows — the scene keeps it, and it is back with the module.
+ */
+export function useGrass(): readonly GrassType[] {
+  const grown = useModuleOn('terrain')
+  const grass = useFoliage().grass ?? NO_GRASS
+  return grown ? grass : NO_GRASS
+}
+
 const setTool = (input: Record<string, unknown>) => act('foliage.setTool', input)
 
 const NOTHING_FOLDS: ReadonlySet<string> = new Set()
@@ -92,6 +107,8 @@ export function FoliagePanel() {
   // The palette's search, in the one bar a side column carries under its title — not inside the
   // palette's section, where it scrolled away with the brush settings above it.
   const [collection, setCollection] = useState<CollectionState>(LIST_ONLY)
+  // The grass is the terrain's: its section goes, a model dropped there included, while it is off.
+  const grown = useModuleOn('terrain')
   if (!open) return <EmptyState icon={mdiSprout} message={t('foliage.noDocument')} />
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -108,7 +125,7 @@ export function FoliagePanel() {
         <Filters />
         <Palette query={collection.search} />
         <Volumes />
-        <Grass />
+        {grown && <Grass />}
       </div>
     </div>
   )
@@ -140,6 +157,7 @@ const BRUSH_WORDS: Record<BrushKey, { label: string; hint: string }> = {
 function ToolSettings() {
   const { t } = useTranslation()
   const tool = useFoliageStore(state => state.tool)
+  const modules = useProjectModules()
   const brush = useFoliageStore(
     useShallow(({ radius, paintDensity, eraseDensity }) => ({
       radius,
@@ -148,7 +166,9 @@ function ToolSettings() {
     })),
   )
   const single = useFoliageStore(state => state.single)
-  const reapply = useFoliageStore(state => state.reapply)
+  // A flag of a module switched off is neither shown nor sent back (`FOLIAGE_MODULES.reapply`).
+  const flagsOff = fieldsOff(FOLIAGE_MODULES.reapply, modules)
+  const reapply = useFoliageStore(state => state.reapply).filter(flag => !flagsOff.has(flag))
   if (!tool)
     return (
       <div className={PROPERTY_BODY}>
@@ -186,7 +206,7 @@ function ToolSettings() {
         />
       )}
       {tool === 'reapply' &&
-        REAPPLY_FLAGS.map(flag => (
+        REAPPLY_FLAGS.filter(flag => !flagsOff.has(flag)).map(flag => (
           <ToggleField
             key={flag}
             label={t(`foliage.reapply_${flag}`)}
@@ -218,16 +238,20 @@ function Filters() {
   const { t } = useTranslation()
   const tool = useFoliageStore(state => state.tool)
   const filters = useFoliageStore(state => state.filters)
+  // No terrain to land on while the project switches it off (`FOLIAGE_MODULES.filters`).
+  const filtersOff = fieldsOff(FOLIAGE_MODULES.filters, useProjectModules())
   if (!tool || !FILTERED.includes(tool)) return null
   return (
     <PropertySection title={t('foliage.filters')} scId="foliage.filters">
-      <ToggleField
-        label={t('foliage.filterLandscape')}
-        hint={HINT_LEFT(t('foliage.filterLandscapeHint'))}
-        value={filters.landscape}
-        onChange={landscape => setTool({ filters: { landscape } })}
-        scId="foliage.filterLandscape"
-      />
+      {!filtersOff.has('landscape') && (
+        <ToggleField
+          label={t('foliage.filterLandscape')}
+          hint={HINT_LEFT(t('foliage.filterLandscapeHint'))}
+          value={filters.landscape}
+          onChange={landscape => setTool({ filters: { landscape } })}
+          scId="foliage.filterLandscape"
+        />
+      )}
       <ToggleField
         label={t('foliage.filterStaticMesh')}
         hint={HINT_LEFT(t('foliage.filterStaticMeshHint'))}
@@ -481,11 +505,11 @@ type GrassNode = { id: string; parentId: null; grass: GrassType }
  */
 function Grass() {
   const { t } = useTranslation()
-  const foliage = useFoliage()
+  const grown = useGrass()
   const current = useFoliageStore(state => state.current)
   const nodes = useMemo<GrassNode[]>(
-    () => (foliage.grass ?? []).map(grass => ({ id: grass.id, parentId: null, grass })),
-    [foliage.grass],
+    () => grown.map(grass => ({ id: grass.id, parentId: null, grass })),
+    [grown],
   )
   return (
     <PropertySection title={t('foliage.grass')} scId="foliage.grass">

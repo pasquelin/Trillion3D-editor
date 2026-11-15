@@ -27,7 +27,8 @@ import {
 } from '@/stores/editor'
 import { isLevelDirty, selectActors, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
-import { modesOf } from '@/features/viewport/documentModes'
+import { projectModules } from '@/engine/openProjectModules'
+import { moduleOfMode, modesOf } from '@/features/viewport/documentModes'
 import { keepToModelMode } from '@/features/viewport/frontDocument'
 import { PANEL_IDS, panelsByTab, revealPanel } from '@/features/shell/panels'
 import {
@@ -331,7 +332,7 @@ export const EDITOR_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'editor.setMode',
     title: 'actions.editor.setMode',
-    description: `Switches the viewport mode, as the mode dropdown of the viewport’s snap bar does: in a scene's tab select (pick and move actors), landscape (the Landscape panel on the left; a left drag on a terrain sculpts or paints with the armed brush, see terrain.setBrush) or foliage (the Foliage panel on the left; a left drag paints, erases or selects foliage instances with the armed tool, see foliage.setTool); in a model's tab (model.open) select (its mesh: its objects, their materials and shapes), skeleton (its bones: the Outliner lists them, a bone's transform is its rest pose), animation (its motions: the Motions panel on the left, the transport under the view, the retarget in Details; character.preview) or sculpt; a pawn's tab has select alone. section picks which of the mode’s tools the viewport’s tool column shows, as the dropdown’s rows under each such mode do. The modes in sections, each section with the tools it shows: ${SECTIONS_SAID}. Without it the column shows the section shown last; arming a tool of another section shows that one. A section that hides or greys the tool in hand arms its first tool the level lets work (the column greys the others), as a click on it does, or puts every tool down when none can, so a drag never works with a tool the column hides or greys; a tool of no section (Select) stays in hand. Every tool stays armable by its action whatever the section. A mode the tab in front does not offer is refused, saying which it offers: landscape and foliage work in the level’s viewport, which editor.showDocument { path: "level" } brings forward. Select is always taken. Returns { mode } and, for a mode with sections, the section shown.`,
+    description: `Switches the viewport mode, as the mode dropdown of the viewport’s snap bar does: in a scene's tab select (pick and move actors), landscape (the Landscape panel on the left; a left drag on a terrain sculpts or paints with the armed brush, see terrain.setBrush; refused while the project switches the terrain module off) or foliage (the Foliage panel on the left; a left drag paints, erases or selects foliage instances with the armed tool, see foliage.setTool); in a model's tab (model.open) select (its mesh: its objects, their materials and shapes), skeleton (its bones: the Outliner lists them, a bone's transform is its rest pose), animation (its motions: the Motions panel on the left, the transport under the view, the retarget in Details; character.preview) or sculpt; a pawn's tab has select alone. section picks which of the mode’s tools the viewport’s tool column shows, as the dropdown’s rows under each such mode do. The modes in sections, each section with the tools it shows: ${SECTIONS_SAID}. Without it the column shows the section shown last; arming a tool of another section shows that one. A section that hides or greys the tool in hand arms its first tool the level lets work (the column greys the others), as a click on it does, or puts every tool down when none can, so a drag never works with a tool the column hides or greys; a tool of no section (Select) stays in hand. Every tool stays armable by its action whatever the section. A mode the tab in front does not offer is refused, saying which it offers: landscape and foliage work in the level’s viewport, which editor.showDocument { path: "level" } brings forward. Select is always taken. Returns { mode } and, for a mode with sections, the section shown.`,
     input: z
       .object({ mode: EditorModeSchema, section: z.enum(SECTION_IDS).optional() })
       .superRefine(({ mode, section }, context) => {
@@ -347,15 +348,18 @@ export const EDITOR_ACTIONS: ActionDef[] = [
           })
       }),
     risk: 'read',
+    // A mode of a module the project switched off (Landscape: the terrain) is refused, said so.
+    module: ({ mode }) => [moduleOfMode(mode)],
     run: ({ mode, section }, source) => {
       // Refused rather than answered while nothing on screen changes, as ADS refuses a scene tool
       // off a scene: each tab works in its own modes, a scene's in the level's tab.
       const front = useFrontDocument.getState().id
       const kind = frontKind()
-      const offered = modesOf(kind)
+      const modules = projectModules()
+      const offered = modesOf(kind, modules)
       if (!offered.includes(mode)) {
         const held = front ? documentOf(front)?.path : undefined
-        const scene = modesOf('level').includes(mode)
+        const scene = modesOf('level', modules).includes(mode)
         throw new Error(
           `The ${mode} mode is not one of ${held ?? 'the tab in front'}'s (${offered.join(', ')})${scene ? ': it works in the level\'s viewport, which editor.showDocument { path: "level" } brings forward, then send this again' : ''}`,
         )

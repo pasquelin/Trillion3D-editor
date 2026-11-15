@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { defineAction, ofModule, type ActionDef } from '@/core/actions/registry'
 import { createFields, fileFamily } from '@/features/document/fileDocumentFamily'
 import { newId } from '@/model/factory'
 import {
@@ -306,4 +306,9 @@ const PREVIEW_ACTIONS: ActionDef[] = [
   }),
 ]
 
-export const PARTICLE_ACTIONS: ActionDef[] = [...READ_ACTIONS, ...EDIT_ACTIONS, ...PREVIEW_ACTIONS]
+/** Every one of them the particles' alone: refused while the project switches them off. */
+export const PARTICLE_ACTIONS: ActionDef[] = ofModule('particles', [
+  ...READ_ACTIONS,
+  ...EDIT_ACTIONS,
+  ...PREVIEW_ACTIONS,
+])

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
+import { defineAction, editContext, ofModule, type ActionDef } from '@/core/actions/registry'
 import { newId, uniqueName } from '@/model/factory'
 import {
   DEFAULT_SPLINE,
@@ -99,7 +99,8 @@ export function moveSplinePoint(
   editLevel(gesture, level => patchSplinePoint(level, splineId, index, patch))
 }
 
-export const SPLINE_ACTIONS: ActionDef[] = [
+/** Every one the terrain's (`ofModule`): refused while the project switches it off. */
+export const SPLINE_ACTIONS: ActionDef[] = ofModule('terrain', [
   defineAction({
     name: 'terrain.listSplines',
     title: 'actions.terrain.listSplines',
@@ -294,4 +295,4 @@ export const SPLINE_ACTIONS: ActionDef[] = [
     // The terrain runners load on the first apply, out of the boot bundle.
     run: async ({ id, editId }) => (await import('./terrainOps')).applySplines(id, editId),
   }),
-]
+])

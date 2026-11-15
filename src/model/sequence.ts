@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { CLIP_SPEED } from '@shared/domain/sceneModel'
 import { SECOND, type Us } from '@shared/domain/time'
+import { moduleOfKind } from './kindModules'
 import { Actor, JsonValue, OpenScene, Vec3, type ActorKind } from './level'
 import { SoundGroup } from './sound'
 
@@ -238,7 +239,16 @@ type TrackFacts = {
 
 const OWN_FACTS: Record<
   OwnProperty,
-  TrackFacts & { kinds?: readonly ActorKind[]; spawnable?: boolean }
+  TrackFacts & {
+    kinds?: readonly ActorKind[]
+    spawnable?: boolean
+    /**
+     * The engine module it is of (`projectModules.ts`): no new one is made while the project
+     * switches it off — « + Track », `levelSequence.addTrack`, `levelSequence.addKey` —; one a
+     * sequence holds stays, kept.
+     */
+    module?: string
+  }
 > = {
   transform: {
     channels: [
@@ -261,6 +271,7 @@ const OWN_FACTS: Record<
     kinds: ['particleEffect'],
     interpolation: 'constant',
     holds: true,
+    module: moduleOfKind('particleEffect'),
   },
   // A spawnable's alone (`isSpawnable`): it stands in the world while 1, out of it at 0.
   spawned: { channels: ['spawned'], spawnable: true, interpolation: 'constant', holds: true },
@@ -294,9 +305,27 @@ export const trackFacts = (kind: TrackKind): TrackFacts =>
 export const trackKey = (kind: TrackKind): string =>
   kind.property === 'field' ? `${kind.target}.${kind.field}` : kind.property
 
-/** What an agent names a track by (`levelSequence.addKey`): its property, or its field. */
-export const trackName = (kind: TrackKind): OwnProperty | { target: FieldTarget; field: string } =>
+/**
+ * What an agent names a track by (`trackName`, `levelSequence.addKey`): a property of its own, or
+ * an engine field of the actor.
+ */
+export const TrackName = z.union([
+  OwnProperty,
+  z
+    .object({ target: FieldTarget, field: z.string().min(1) })
+    .describe('An engine field of the actor, as levelSequence.fields lists it'),
+])
+export type TrackName = z.infer<typeof TrackName>
+
+export const trackName = (kind: TrackKind): TrackName =>
   kind.property === 'field' ? { target: kind.target, field: kind.field } : kind.property
+
+/**
+ * The engine module a track is of, by the name an agent gives it (`trackName`, `animation` the
+ * Skeletal Animation's): an own track's (an effect's spawning: the particles'); a field's, none.
+ */
+export const moduleOfTrack = (name: TrackName | 'animation' | undefined): string | undefined =>
+  typeof name === 'string' && name !== 'animation' ? OWN_FACTS[name].module : undefined
 
 /**
  * Whether a track of this kind means anything on an actor of that kind, bound as a spawnable or

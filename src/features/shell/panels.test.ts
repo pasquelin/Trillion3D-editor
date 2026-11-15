@@ -494,3 +494,25 @@ describe('the panel of a sky’s tab, while the project switches the sky off', (
     )
   })
 })
+
+describe('the panel of a particle system’s tab, while the particles are switched off', () => {
+  const system: PanelState = { documentKind: 'particleSystem', materialType: null }
+
+  it('is not offered, and comes back with the particles', () => {
+    expect(offered(system)).toContain('details')
+    expect(offered({ ...system, modules: { particles: false } })).not.toContain('details')
+  })
+})
+
+describe('the Landscape panel, while the project switches the terrain off', () => {
+  const scene: PanelState = { documentKind: 'level', materialType: null }
+  const inLandscape = (state: PanelState) => panelsOffered('landscape', state).map(spec => spec.id)
+
+  it('is not offered, and comes back with the terrain', () => {
+    expect(inLandscape(scene)).toContain('landscape')
+    expect(inLandscape({ ...scene, modules: { terrain: false } })).not.toContain('landscape')
+    expect(panelRefusal('landscape', { ...scene, modules: { terrain: false } })).toMatch(
+      /terrain module is switched off/,
+    )
+  })
+})

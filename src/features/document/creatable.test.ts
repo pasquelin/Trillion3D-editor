@@ -18,4 +18,11 @@ describe('creatablesFor', () => {
     expect(creatablesOfRole('skyboxes', { sky: false })).toEqual([])
     expect(creatablesOfRole('skyboxes', undefined)).toEqual(['skybox'])
   })
+
+  // A particle system is the particles' alone: no file of it made while they are off.
+  it('offers no particle system while the project switches the particles off', () => {
+    expect(creatablesFor('particleSystem', { particles: false })).not.toContain('particleSystem')
+    expect(creatablesOfRole('effects', { particles: false })).not.toContain('particleSystem')
+    expect(creatablesOfRole('effects', undefined)).toContain('particleSystem')
+  })
 })
