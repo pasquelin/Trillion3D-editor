@@ -1,0 +1,108 @@
+// @vitest-environment jsdom
+import '@/testing/setup-fixtures'
+import { act, render } from '@/testing/library-fixtures'
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { registerActions } from '@/core/actions/registry'
+import { LEVEL_ACTIONS } from '@/features/level/actions'
+import { createActor, emptyLevel, meshActor } from '@/model/factory'
+import type { Actor } from '@/model/level'
+import { Project } from '@/model/project'
+import { openLevel, selectActors } from '@/stores/level'
+import { useProjectStore } from '@/stores/project'
+import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
+import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { Details } from './Details'
+
+/**
+ * Details while the project switches the physics off: what acts in the simulation alone — a body,
+ * a joint, a ragdoll, the scene's gravity — is not drawn; the actors stay, and the rest of theirs.
+ */
+
+const crate: Actor = { ...meshActor('box', 'Crate'), id: 'crate', physics: 'dynamic' }
+const joint: Actor = { ...createActor('constraint'), id: 'joint' }
+const model = createActor('model')
+const hero: Actor = model.kind === 'model' ? { ...model, id: 'hero', ragdoll: {} } : model
+
+const settle = () => act(() => new Promise(resolve => setTimeout(resolve, 0)))
+const found = (handle: string) => document.querySelector(`[data-sc="field:${handle}"]`)
+
+/** A project whose word on the modules is `modules`. */
+function project(modules?: Record<string, boolean>): void {
+  const opened = Project.parse({
+    format: 't3d-project',
+    version: 1,
+    id: 'modules',
+    name: 'Modules',
+    description: '',
+    startLevel: 'Scenes/Main.scene.json',
+    created: 1,
+    template: 'blank',
+    ...(modules && { modules }),
+  })
+  act(() => useProjectStore.setState({ project: opened, fs: memoryFileSystem() }))
+}
+
+beforeAll(async () => {
+  registerActions(LEVEL_ACTIONS)
+  await serveEngineSchema()
+})
+
+beforeEach(() => {
+  openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [crate, joint, hero] })
+})
+
+describe('Details of a module the project switched off', () => {
+  it('draws no body of a mesh, which keeps its own rows', async () => {
+    project({ physics: false })
+    selectActors(['crate'])
+    render(<Details />)
+    await settle()
+
+    expect(found('physics.physics')).toBeNull()
+    expect(found('transform.position.x')).not.toBeNull()
+  })
+
+  it('draws a mesh’s body while the physics is on', async () => {
+    project({ sky: false })
+    selectActors(['crate'])
+    render(<Details />)
+    await settle()
+
+    expect(found('physics.physics')).not.toBeNull()
+  })
+
+  it('draws none of a joint’s settings, the joint kept and placed', async () => {
+    project({ physics: false })
+    selectActors(['joint'])
+    render(<Details />)
+    await settle()
+
+    expect(found('constraint.actorA')).toBeNull()
+    expect(found('transform.position.x')).not.toBeNull()
+
+    project(undefined)
+    await settle()
+    expect(found('constraint.actorA')).not.toBeNull()
+  })
+
+  it('draws no ragdoll of a model', async () => {
+    project(undefined)
+    selectActors(['hero'])
+    render(<Details />)
+    await settle()
+    expect(found('ragdoll.on')).not.toBeNull()
+
+    project({ physics: false })
+    await settle()
+    expect(found('ragdoll.on')).toBeNull()
+  })
+
+  it('draws no gravity in the scene’s World section, its other rows kept', async () => {
+    project({ physics: false })
+    render(<Details />)
+    await settle()
+
+    expect(found('world.gravity')).toBeNull()
+    expect(found('world.killZ')).not.toBeNull()
+  })
+})

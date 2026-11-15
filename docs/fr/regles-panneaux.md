@@ -78,6 +78,15 @@ d'être écrit.
     commandes. La liste vient de l'index partagé du projet (`useProjectPaths`), jamais d'un parcours
     par champ. Un hôte qui a une règle à lui la garde (les types d'une matière, la peinture d'une
     image, les sources d'un ciel) et dessine par ce champ.
+12. **Modules.** Ce qui ne sert qu'à un module du moteur porte son `module` : un panneau, une
+    section de Détails ou de réglages, une ligne de menu, une sorte de document, un élément de Placer
+    des acteurs, un groupe du Mode de jeu, une action, un réglage. Le champ nomme le module comme
+    `schema.modules` le donne, et le registre du lieu le lit par `moduleOn` (`src/engine/projectModules.ts`) :
+    la surface disparaît quand le projet éteint le module. Jamais un second mécanisme (un drapeau
+    propre au panneau, un test de nom à la main) ni une liste de surfaces par module : une surface
+    qui n'a pas de registre appelle `moduleOn(useProjectModules(), nom)` ou `useModuleOn(nom)`.
+    Une action d'un module éteint est refusée par `ActionDef.module`, sans code propre. La
+    description complète est dans `architecture.md`, « Les modules ».
 
 ## Écarts encore ouverts
 

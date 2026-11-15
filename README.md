@@ -26,6 +26,9 @@ models, materials, lights, sky, physics, scripts, GUI, play mode and export.
 - **The whole engine.** Forms draw from `public/engine/schema.json`, generated from the engine's own
   tables, never from a hand-written list. What the engine lacks is listed in
   [`docs/fr/ecarts-moteur.md`](docs/fr/ecarts-moteur.md).
+- **Modules.** The engine's features (sky, stats, physics) are switched on or off for a whole project
+  in Edit › Modules…; the surfaces and actions tagged with a module follow it (see
+  [`architecture.md`](docs/fr/architecture.md), « Les modules »).
 - **A look of its own.** Shared components, one pattern for every panel, and 15 languages (ar de en
   es fr hi id it ja ko pt ru tr vi zh).
 - **The document is the truth.** The level file (`src/model/level.ts`) is the single source; the

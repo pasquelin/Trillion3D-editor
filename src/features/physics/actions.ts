@@ -129,7 +129,7 @@ async function problemsOf(asset: PhysicsAsset) {
   return withModel(asset.model, loaded => engine.ragdoll.check(ragdollAssetOf(asset), loaded))
 }
 
-export const PHYSICS_ASSET_ACTIONS: ActionDef[] = [
+const ACTIONS: ActionDef[] = [
   defineAction({
     name: 'physicsAsset.create',
     title: 'actions.physicsAsset.create',
@@ -265,3 +265,9 @@ export const PHYSICS_ASSET_ACTIONS: ActionDef[] = [
     redo: "Applies a physics asset's edit taken back again.",
   }),
 ]
+
+/** Every one of them the physics' alone: refused while the project switches it off. */
+export const PHYSICS_ASSET_ACTIONS: ActionDef[] = ACTIONS.map(def => ({
+  ...def,
+  module: 'physics',
+}))

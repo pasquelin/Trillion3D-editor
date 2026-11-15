@@ -184,6 +184,7 @@
       "walking": "Marche",
       "jumping": "Saut et chute",
       "body": "Corps",
+      "weight": "Poids et poussée",
       "view": "Vue",
       "crouching": "Accroupi",
       "swimming": "Nage et vol",
@@ -193,7 +194,8 @@
     "groupHints": {
       "walking": "Comment le corps se déplace au sol : vitesse, accélération, freinage, marches et pentes, et comment il se tourne.",
       "jumping": "La hauteur et le nombre des sauts, ce que le joueur garde en main en l’air, et comment il retombe.",
-      "body": "La capsule qui touche le décor, la hauteur des yeux pour le moteur, et le poids du corps.",
+      "body": "La capsule qui touche le décor et la hauteur des yeux pour le moteur.",
+      "weight": "Le poids du corps, et la force avec laquelle il pousse les objets qu’il touche.",
       "view": "Ce que fait la souris : sa sensibilité, jusqu’où le regard monte et descend, et les mouvements de l’œil en courant et à l’atterrissage.",
       "crouching": "Si le joueur peut s’accroupir, et sa taille et sa vitesse accroupi.",
       "swimming": "Comment le corps nage dans l’eau et vole dans l’air.",

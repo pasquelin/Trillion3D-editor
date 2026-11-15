@@ -389,5 +389,67 @@
     "maximizeHint": "このウィンドウをページ全体に広げ、インターフェースの上に表示します",
     "restore": "縮小",
     "restoreHint": "このウィンドウを以前のサイズに戻します"
+  },
+  "modules": {
+    "title": "モジュール",
+    "intro": "エンジンの機能を、このプロジェクト全体で個別に有効または無効にします。無効にしたモジュールは動作せず（エディター、ゲーム中、書き出したゲームのいずれでも同じです）、必要に応じて読み込まれるコードもダウンロードされません。書き出したゲームには、それでもファイルが含まれます。",
+    "keeps": "モジュールを無効にしても、プロジェクトに含まれるものはすべて保持されます。再び有効にすると、そのまま元に戻ります。",
+    "search": "モジュールを検索",
+    "searchHint": "名前または説明にこれらの語を含むモジュールだけを表示します。",
+    "none": "この検索に一致するモジュールはありません。",
+    "switchHint": "このモジュールをプロジェクト全体で有効または無効にします。無効にすると、エンジンはエディター、ゲーム中、書き出したゲームのいずれでも、これを読み込まず、動作させません。プロジェクトに含まれるものは保存されたままです。",
+    "requires": "必要: {{names}}",
+    "requiredBy": "必要とするもの: {{names}}",
+    "names": {
+      "sky": "空",
+      "stats": "エンジン統計",
+      "physics": "物理"
+    },
+    "summaries": {
+      "sky": "空気、太陽、空の光、高さフォグ、雲、背景。それぞれ個別に有効にできます。",
+      "stats": "ビューの上に表示されるエンジンの計測パネル（ウィンドウ › 表示 › エンジン統計）と、それが集める数値です。フレーム時間、GPU、CPU、シャドウ、メモリ、シーン。",
+      "physics": "ボディ、接続、車両、ラグドール、水のシミュレーションと、スクリプトがシーンに対して実行する衝突クエリです。"
+    },
+    "dependents": {
+      "title": "{{name}}を無効にしますか？",
+      "message": "これを必要とするモジュールも一緒に無効になります: {{names}}。",
+      "confirm": "すべて無効にする"
+    },
+    "used": {
+      "title": "{{name}}を無効にしますか？",
+      "line": "{{name}}: {{uses}}。",
+      "message": "このプロジェクトはこれを使っています。{{uses}} 何も削除されません。すべて保存されたままですが、シミュレーションされず、パネルにも表示されなくなります。モジュールを再び有効にすると、すべて元に戻ります。",
+      "confirm": "無効にする",
+      "unsaved_one": "{{names}}タブに未保存の変更があります。保存してから閉じます。",
+      "unsaved_many": "{{names}}タブに未保存の変更があります。保存してから閉じます。",
+      "unsaved_other": "{{names}}タブに未保存の変更があります。保存してから閉じます。"
+    },
+    "off": {
+      "title": "モジュール{{name}}は無効です",
+      "message": "これはこのプロジェクトで無効になっているモジュール{{name}}に属します。モジュールウィンドウ（編集 › モジュール…）で再び有効にすると、プロジェクトに含まれるものがそのまま戻ります。",
+      "open": "モジュールを開く",
+      "openHint": "モジュールウィンドウを開きます。ここで、エンジンの機能全体をプロジェクト全体で有効または無効にできます。",
+      "refusal": "モジュール{{name}}はこのプロジェクトで無効です。編集 › モジュール… で再び有効にできます。"
+    },
+    "uses": {
+      "bodies_one": "物理ボディ{{count, number}}個",
+      "bodies_many": "物理ボディ{{count, number}}個",
+      "bodies_other": "物理ボディ{{count, number}}個",
+      "constraints_one": "物理コンストレイント{{count, number}}個",
+      "constraints_many": "物理コンストレイント{{count, number}}個",
+      "constraints_other": "物理コンストレイント{{count, number}}個",
+      "machines_one": "車両{{count, number}}台",
+      "machines_many": "車両{{count, number}}台",
+      "machines_other": "車両{{count, number}}台",
+      "ragdolls_one": "ラグドール{{count, number}}体",
+      "ragdolls_many": "ラグドール{{count, number}}体",
+      "ragdolls_other": "ラグドール{{count, number}}体",
+      "physicsAssets_one": "物理アセット{{count, number}}個",
+      "physicsAssets_many": "物理アセット{{count, number}}個",
+      "physicsAssets_other": "物理アセット{{count, number}}個",
+      "characters_one": "プレイヤースタート{{count, number}}個。そのキャラクターは歩けなくなります",
+      "characters_many": "プレイヤースタート{{count, number}}個。そのキャラクターは歩けなくなります",
+      "characters_other": "プレイヤースタート{{count, number}}個。そのキャラクターは歩けなくなります"
+    }
   }
 }

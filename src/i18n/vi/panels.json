@@ -184,6 +184,7 @@
       "walking": "Đi bộ",
       "jumping": "Nhảy và rơi",
       "body": "Cơ thể",
+      "weight": "Trọng lượng và lực đẩy",
       "view": "Góc nhìn",
       "crouching": "Ngồi xổm",
       "swimming": "Bơi và bay",
@@ -193,7 +194,8 @@
     "groupHints": {
       "walking": "Cách cơ thể di chuyển trên mặt đất: tốc độ, gia tốc, phanh, bậc và dốc, và cách nó xoay.",
       "jumping": "Độ cao và số lần nhảy, mức điều khiển người chơi giữ được trên không, và cách họ rơi xuống.",
-      "body": "Capsule chạm vào môi trường, chiều cao mắt đối với engine, và trọng lượng của cơ thể.",
+      "body": "Capsule chạm vào môi trường và chiều cao mắt đối với engine.",
+      "weight": "Trọng lượng của cơ thể và sức mạnh khi nó đẩy các đối tượng mà nó chạm vào.",
       "view": "Chuột làm gì: độ nhạy, tầm nhìn lên và xuống, và chuyển động của mắt khi chạy và khi tiếp đất.",
       "crouching": "Người chơi có ngồi xổm được không, và kích thước và tốc độ khi ngồi xổm.",
       "swimming": "Cách cơ thể bơi trong nước và bay trên không.",

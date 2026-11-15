@@ -3,6 +3,7 @@ import type { Signature } from '@shared/domain/shortcut'
 import type { ToolbarItem } from '@/components/Toolbar/tools'
 import type { SectionedTool } from '@/components/Toolbar/toolSections'
 import type { GizmoSpace } from '@/engine/viewport'
+import type { ProjectModules } from '@/engine/projectModules'
 import type { PlacedIn } from '@/features/place/placeItems'
 import { ADD_TOOLS, addableItems, NAVIGATE_TOOL, placeMode, VIEWPORT_TOOLS } from './viewportTools'
 import type { EditorMode } from '@/stores/editor'
@@ -60,6 +61,8 @@ export type ViewportToolFacts = {
    * Level Sequence's own stage nothing only a scene holds (`placeableIn`).
    */
   placedIn: PlacedIn
+  /** The project's modules switched off: the add menus offer nothing of them (`placeableIn`). */
+  modules: ProjectModules
   landscape: LandscapeFacts
   /** In `foliage`, what the palette and the selection hold. */
   foliage: FoliageFacts
@@ -158,7 +161,7 @@ export function deriveViewportTools(facts: ViewportToolFacts): SectionedTool[] {
   // Each menu as the document takes it: one with no row has no button, and one with a single row
   // is no menu — its button adds that row, named, drawn and told as it.
   const adds = runnable(ADD_TOOLS).flatMap((tool): ToolbarItem[] => {
-    const items = addableItems(tool.id, facts.placedIn)
+    const items = addableItems(tool.id, facts.placedIn, facts.modules)
     const [sole] = items
     if (items.length === 0) return []
     if (items.length > 1 || !sole) return [{ ...tool, modes: items.map(placeMode) }]

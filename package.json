@@ -12,8 +12,8 @@
     "node": ">=22.18"
   },
   "trillion3d": {
-    "repository": "/Users/pasquelin/Applications/Trillion3D",
-    "commit": "1b714ffc44a9a5111aa4942d3c60b4c2e3d5be96"
+    "repository": "/Users/pasquelin/Applications/Trillion3D/Trillion3D-Motor",
+    "commit": "2390d52431f60cb3e7a4e4aac9126f9f4e634156"
   },
   "imports": {
     "#engine/*": "./.engine/*"

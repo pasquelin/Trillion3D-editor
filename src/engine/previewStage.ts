@@ -4,6 +4,7 @@ import { framingOf, planSystem } from '@/runtime/particles/plan'
 import { createEditStreaming } from './editStreaming'
 import { followEngineStats, watchFrames } from './frameReadout'
 import type { Engine } from './loadEngine'
+import { followProjectModules } from './openProjectModules'
 import { disposeWorld } from '@/runtime/worldGone'
 import { pictureAspect } from './navigationMath'
 import { poseTriple } from './poseTriple'
@@ -157,6 +158,8 @@ export function createPreviewStage(
   options: PreviewStageOptions,
 ): PreviewStage {
   const world: World = engine.createWorld(canvas, { controls: 'orbit' })
+  // The open project's modules, before anything of the preview switches one on.
+  const stopModules = followProjectModules(world)
   // A preview shows its subject whole: a compiled model's cells past its loading range — a tower
   // framed from 400 m — still draw as the camera turns round it, or their stand-ins once it has
   // HLOD.
@@ -204,6 +207,7 @@ export function createPreviewStage(
     dispose() {
       stats?.stop()
       stopWatching()
+      stopModules()
       disposeWorld(world)
     },
     lights,

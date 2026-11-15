@@ -4,8 +4,10 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { ActorOf } from '@/model/level'
 import { openLevel } from '@/stores/level'
+import { useProjectStore } from '@/stores/project'
 import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
-import { render, waitFor } from '@/testing/library-fixtures'
+import { projectOfModules } from '@/testing/project-fixtures'
+import { act, render, waitFor } from '@/testing/library-fixtures'
 import { SpringArmSections } from './PawnPartSections'
 
 beforeAll(async () => {
@@ -42,5 +44,21 @@ describe('a spring arm’s lag rows', () => {
     render(<SpringArmSections actor={armOf({ armRotationLag: true })} />)
     await waitFor(() => expect(live('armLagMaxTimeStep')).toBe(true))
     expect(live('armLagSpeed')).toBe(false)
+  })
+})
+
+describe('a spring arm’s collision rows', () => {
+  const row = (category: string, name: string) =>
+    document.querySelector(`[data-sc="field:springArm.${category}.${name}"]`)
+
+  // The arm's sweep against the world is a query of the physics: none to set without it.
+  it('are not drawn while the project switches the physics off, and come back with it', async () => {
+    act(() => useProjectStore.setState({ project: projectOfModules({ physics: false }) }))
+    render(<SpringArmSections actor={armOf({})} />)
+    await waitFor(() => expect(row('camera', 'armLength')).not.toBeNull())
+    expect(row('collision', 'armCollision')).toBeNull()
+
+    act(() => useProjectStore.setState({ project: projectOfModules({}) }))
+    await waitFor(() => expect(row('collision', 'armCollision')).not.toBeNull())
   })
 })

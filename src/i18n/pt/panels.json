@@ -184,6 +184,7 @@
       "walking": "Caminhada",
       "jumping": "Pulo e queda",
       "body": "Corpo",
+      "weight": "Peso e empurrão",
       "view": "Vista",
       "crouching": "Agachado",
       "swimming": "Nado e voo",
@@ -193,7 +194,8 @@
     "groupHints": {
       "walking": "Como o corpo se move no chão: velocidade, aceleração, frenagem, degraus e declives, e como ele gira.",
       "jumping": "Quão alto e quantas vezes o jogador pula, quanto controle ele mantém no ar e como ele cai.",
-      "body": "A cápsula que toca o cenário, a altura dos olhos para o motor e o peso do corpo.",
+      "body": "A cápsula que toca o cenário e a altura dos olhos para o motor.",
+      "weight": "O peso do corpo e a força com que ele empurra os objetos que toca.",
       "view": "O que o mouse faz: sua sensibilidade, até onde o olhar sobe e desce, e os movimentos do olho ao correr e ao pousar.",
       "crouching": "Se o jogador pode agachar, e seu tamanho e velocidade agachado.",
       "swimming": "Como o corpo nada na água e voa no ar.",

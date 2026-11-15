@@ -184,6 +184,7 @@
       "walking": "Camminata",
       "jumping": "Salto e caduta",
       "body": "Corpo",
+      "weight": "Peso e spinta",
       "view": "Vista",
       "crouching": "Accovacciato",
       "swimming": "Nuoto e volo",
@@ -193,7 +194,8 @@
     "groupHints": {
       "walking": "Come il corpo si muove a terra: velocità, accelerazione, frenata, gradini e pendii, e come gira.",
       "jumping": "Quanto in alto e quante volte il giocatore salta, quanto controllo conserva in aria e come ricade.",
-      "body": "La capsula che tocca l’ambiente, l’altezza degli occhi per il motore e il peso del corpo.",
+      "body": "La capsula che tocca l’ambiente e l’altezza degli occhi per il motore.",
+      "weight": "Il peso del corpo e la forza con cui spinge gli oggetti che tocca.",
       "view": "Cosa fa il mouse: la sua sensibilità, fin dove lo sguardo sale e scende, e i movimenti dell’occhio mentre corre e atterra.",
       "crouching": "Se il giocatore può accovacciarsi, e la sua dimensione e velocità da accovacciato.",
       "swimming": "Come il corpo nuota nell’acqua e vola in aria.",

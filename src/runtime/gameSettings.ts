@@ -1,5 +1,6 @@
 import type { WorldOptions } from 'trillion3d'
 import { CREATION_PHYSICS, mergedSettings, worldOptionsOf } from '@/engine/engineSettings'
+import { moduleOn } from '@/engine/projectModules'
 import { gameModeOf, type PlayedPlayer } from '@/model/gameMode'
 import type { EngineSettings, Level, LevelSettings } from '@/model/level'
 import type { Project } from '@/model/project'
@@ -31,8 +32,11 @@ export function gameSettings(project: Project, level: Level): GameSettings {
       ...worldOptionsOf(engine),
       controls: 'none',
       // The level's World Settings alone: one stored in the engine physics before
-      // `engine.setPhysicsWorld` refused it is left out.
-      physics: { ...atCreation, gravity: { x: 0, y: -level.settings.gravity, z: 0 } },
+      // `engine.setPhysicsWorld` refused it is left out. None where the project switched the
+      // physics module off: the option turns it on, its code fetched.
+      ...(moduleOn(project.modules, 'physics') && {
+        physics: { ...atCreation, gravity: { x: 0, y: -level.settings.gravity, z: 0 } },
+      }),
     },
     audio: project.audio,
   }

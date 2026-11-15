@@ -184,6 +184,7 @@
       "walking": "Gehen",
       "jumping": "Sprung und Fall",
       "body": "Körper",
+      "weight": "Gewicht und Schub",
       "view": "Ansicht",
       "crouching": "Ducken",
       "swimming": "Schwimmen und Fliegen",
@@ -193,7 +194,8 @@
     "groupHints": {
       "walking": "Wie sich der Körper am Boden bewegt: Geschwindigkeit, Beschleunigung, Bremsen, Stufen und Hänge sowie wie er sich dreht.",
       "jumping": "Wie hoch und wie oft der Spieler springt, wie viel Kontrolle er in der Luft behält und wie er fällt.",
-      "body": "Die Kapsel, die die Umgebung berührt, die Augenhöhe für die Engine und das Gewicht des Körpers.",
+      "body": "Die Kapsel, die die Umgebung berührt, und die Augenhöhe für die Engine.",
+      "weight": "Das Gewicht des Körpers und die Kraft, mit der er die Objekte schiebt, die er berührt.",
       "view": "Was die Maus bewirkt: ihre Empfindlichkeit, wie weit der Blick nach oben und unten geht und die Bewegungen des Auges beim Laufen und bei der Landung.",
       "crouching": "Ob der Spieler sich ducken kann, sowie seine Größe und Geschwindigkeit im geduckten Zustand.",
       "swimming": "Wie der Körper im Wasser schwimmt und in der Luft fliegt.",

@@ -17,7 +17,7 @@ import {
   requireViewport,
   viewportUnavailable,
 } from '@/engine/viewportRegistry'
-import { CLASS_OF } from '@/features/details/engineCategories'
+import { CLASS_OF, TARGET_MODULES } from '@/features/details/engineCategories'
 import { settingFacts } from '@/features/settings/gates/settingFacts'
 import { Scope as SettingScope } from '@/features/settings/scope'
 import { actorsById } from '@/model/hierarchy'
@@ -418,6 +418,8 @@ export const ENGINE_ACTIONS: ActionDef[] = [
     input: z.object({ scope: Scope.default('project'), values: Values }),
     risk: 'edit',
     unavailable: noProject,
+    // Project Settings › Physics: the simulation's own options.
+    module: 'physics',
     run: async ({ scope, values }) => {
       if (values.gravity !== undefined && values.gravity !== null)
         throw new Error(
@@ -464,6 +466,8 @@ export const ENGINE_ACTIONS: ActionDef[] = [
     }),
     risk: 'edit',
     unavailable: noLevel,
+    // A body's and a vehicle's fields are the physics' alone, as Details draws them.
+    module: ({ target }) => [TARGET_MODULES[target]],
     run: async ({ id, ids, target, values, patch }) => {
       const chosen = ids ?? (id ? [id] : [])
       if (chosen.length === 0 || (values === undefined) === (patch === undefined))

@@ -389,5 +389,67 @@
     "maximizeHint": "Estende esta janela por toda a página, sobre a interface",
     "restore": "Reduzir",
     "restoreHint": "Devolve a esta janela o tamanho que tinha antes"
+  },
+  "modules": {
+    "title": "Módulos",
+    "intro": "As funções do motor, cada uma ativada ou desativada para todo este projeto. Um módulo desativado não roda — nem no editor, nem no jogo, nem no jogo exportado — e o código que ele carrega sob demanda nunca é baixado. O jogo exportado continua levando seus arquivos.",
+    "keeps": "Desativar um módulo mantém tudo o que o projeto contém dele: reativá-lo traz tudo de volta como estava.",
+    "search": "Pesquisar um módulo",
+    "searchHint": "Mostra apenas os módulos cujo nome ou descrição contém essas palavras.",
+    "none": "Nenhum módulo corresponde a esta pesquisa.",
+    "switchHint": "Ativa ou desativa este módulo para todo o projeto. Desativado, o motor não o carrega nem o executa, no editor, no jogo e no jogo exportado; o que o projeto contém dele continua salvo.",
+    "requires": "Requer: {{names}}",
+    "requiredBy": "Necessário para: {{names}}",
+    "names": {
+      "sky": "Céu",
+      "stats": "Estatísticas do motor",
+      "physics": "Física"
+    },
+    "summaries": {
+      "sky": "O ar, o sol, a luz do céu, a névoa de altura, as nuvens e um fundo, cada um ativado separadamente.",
+      "stats": "O painel de medições do motor sobre a vista (Janela › Mostrar › Estatísticas do motor) e os números que ele coleta: tempo de quadro, GPU, CPU, sombras, memória, cena.",
+      "physics": "A simulação de corpos, ligações, veículos, ragdolls e água, com as consultas de colisão que os scripts executam na cena."
+    },
+    "dependents": {
+      "title": "Desativar {{name}}?",
+      "message": "Os módulos que precisam dele serão desativados junto com ele: {{names}}.",
+      "confirm": "Desativar tudo"
+    },
+    "used": {
+      "title": "Desativar {{name}}?",
+      "line": "{{name}}: {{uses}}.",
+      "message": "Este projeto o usa. {{uses}} Nada é excluído: tudo continua salvo, mas deixa de ser simulado e de aparecer nos painéis. Reativar o módulo traz tudo de volta.",
+      "confirm": "Desativar",
+      "unsaved_one": "A aba {{names}} tem alterações não salvas: ela será salva e depois fechada.",
+      "unsaved_many": "As abas {{names}} têm alterações não salvas: elas serão salvas e depois fechadas.",
+      "unsaved_other": "As abas {{names}} têm alterações não salvas: elas serão salvas e depois fechadas."
+    },
+    "off": {
+      "title": "Módulo {{name}} desativado",
+      "message": "Isto pertence ao módulo {{name}}, desativado neste projeto. Reative-o na janela Módulos (Editar › Módulos…): tudo o que o projeto contém dele volta como estava.",
+      "open": "Abrir Módulos",
+      "openHint": "Abre a janela Módulos, onde cada função inteira do motor é ativada ou desativada para todo o projeto.",
+      "refusal": "O módulo {{name}} está desativado neste projeto: Editar › Módulos… o reativa."
+    },
+    "uses": {
+      "bodies_one": "{{count, number}} corpo físico",
+      "bodies_many": "{{count, number}} de corpos físicos",
+      "bodies_other": "{{count, number}} corpos físicos",
+      "constraints_one": "{{count, number}} restrição",
+      "constraints_many": "{{count, number}} de restrições",
+      "constraints_other": "{{count, number}} restrições",
+      "machines_one": "{{count, number}} veículo",
+      "machines_many": "{{count, number}} de veículos",
+      "machines_other": "{{count, number}} veículos",
+      "ragdolls_one": "{{count, number}} ragdoll",
+      "ragdolls_many": "{{count, number}} de ragdolls",
+      "ragdolls_other": "{{count, number}} ragdolls",
+      "physicsAssets_one": "{{count, number}} asset físico",
+      "physicsAssets_many": "{{count, number}} de assets físicos",
+      "physicsAssets_other": "{{count, number}} assets físicos",
+      "characters_one": "{{count, number}} início do jogador, cujo personagem não andará mais",
+      "characters_many": "{{count, number}} de inícios do jogador, cujos personagens não andarão mais",
+      "characters_other": "{{count, number}} inícios do jogador, cujos personagens não andarão mais"
+    }
   }
 }

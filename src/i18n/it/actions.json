@@ -62,6 +62,10 @@
       "exportZip": "Esporta in zip",
       "importZip": "Importa uno zip di progetto"
     },
+    "modules": {
+      "list": "Elenca i moduli del motore",
+      "set": "Attiva o disattiva un modulo"
+    },
     "viewport": {
       "screenshot": "Cattura della vista",
       "frame": "Inquadra",

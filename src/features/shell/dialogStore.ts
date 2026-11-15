@@ -46,6 +46,8 @@ export type DialogRequest = { id: number } & (
     }
   | { kind: 'about'; resolve: () => void }
   | { kind: 'licences'; resolve: () => void }
+  /** Edit › Modules: the engine's modules the project switches on or off. */
+  | { kind: 'modules'; resolve: () => void }
   /** ADS's file information window, on one project path. */
   | { kind: 'fileInfo'; path: string; resolve: () => void }
   | { kind: 'bulkRename'; paths: readonly string[]; resolve: () => void }
@@ -145,6 +147,13 @@ export function showProjectBrowser(): Promise<void> {
   if (useDialogStore.getState().stack.some(item => item.kind === 'projects'))
     return Promise.resolve()
   return new Promise(resolve => push({ kind: 'projects', resolve }))
+}
+
+/** The modules window, once: asked again from the Edit menu or by a key, it stays as it is. */
+export function showModules(): Promise<void> {
+  if (useDialogStore.getState().stack.some(item => item.kind === 'modules'))
+    return Promise.resolve()
+  return new Promise(resolve => push({ kind: 'modules', resolve }))
 }
 
 export function showInfo(kind: 'about' | 'licences'): Promise<void> {

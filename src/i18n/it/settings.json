@@ -389,5 +389,67 @@
     "maximizeHint": "Estende questa finestra su tutta la pagina, sopra l’interfaccia",
     "restore": "Ripristina",
     "restoreHint": "Riporta questa finestra alla dimensione precedente"
+  },
+  "modules": {
+    "title": "Moduli",
+    "intro": "Le funzioni del motore, ciascuna attivata o disattivata per tutto questo progetto. Un modulo disattivato non gira — né nell’editor, né in gioco, né nel gioco esportato — e il codice che carica su richiesta non viene mai scaricato. Il gioco esportato contiene comunque i suoi file.",
+    "keeps": "Disattivare un modulo conserva tutto ciò che il progetto ne contiene: riattivarlo lo riporta tale e quale.",
+    "search": "Cerca un modulo",
+    "searchHint": "Mostra solo i moduli il cui nome o la cui descrizione contiene queste parole.",
+    "none": "Nessun modulo corrisponde a questa ricerca.",
+    "switchHint": "Attiva o disattiva questo modulo per tutto il progetto. Disattivato, il motore non lo carica né lo fa girare, nell’editor, in gioco e nel gioco esportato; ciò che il progetto ne contiene resta salvato.",
+    "requires": "Richiede: {{names}}",
+    "requiredBy": "Richiesto da: {{names}}",
+    "names": {
+      "sky": "Cielo",
+      "stats": "Statistiche del motore",
+      "physics": "Fisica"
+    },
+    "summaries": {
+      "sky": "L’aria, il sole, la luce del cielo, la nebbia in quota, le nuvole e uno sfondo, ciascuno attivato a parte.",
+      "stats": "Il pannello di misure del motore sopra la vista (Finestra › Mostra › Statistiche del motore) e i numeri che rileva: tempo di fotogramma, GPU, CPU, ombre, memoria, scena.",
+      "physics": "La simulazione di corpi, collegamenti, veicoli, ragdoll e acqua, con le interrogazioni di collisione che gli script lanciano sulla scena."
+    },
+    "dependents": {
+      "title": "Disattivare {{name}}?",
+      "message": "I moduli che ne hanno bisogno verranno disattivati con esso: {{names}}.",
+      "confirm": "Disattiva tutto"
+    },
+    "used": {
+      "title": "Disattivare {{name}}?",
+      "line": "{{name}}: {{uses}}.",
+      "message": "Questo progetto lo usa. {{uses}} Non viene eliminato nulla: tutto resta salvato, ma non è più simulato né mostrato nei pannelli. Riattivare il modulo riporta tutto.",
+      "confirm": "Disattiva",
+      "unsaved_one": "La scheda {{names}} ha modifiche non salvate: verrà salvata e poi chiusa.",
+      "unsaved_many": "Le schede {{names}} hanno modifiche non salvate: verranno salvate e poi chiuse.",
+      "unsaved_other": "Le schede {{names}} hanno modifiche non salvate: verranno salvate e poi chiuse."
+    },
+    "off": {
+      "title": "Modulo {{name}} disattivato",
+      "message": "Questo appartiene al modulo {{name}}, disattivato in questo progetto. Riattivalo nella finestra Moduli (Modifica › Moduli…): tutto ciò che il progetto ne contiene torna tale e quale.",
+      "open": "Apri Moduli",
+      "openHint": "Apre la finestra Moduli, dove ogni funzione intera del motore si attiva o si disattiva per tutto il progetto.",
+      "refusal": "Il modulo {{name}} è disattivato in questo progetto: Modifica › Moduli… lo riattiva."
+    },
+    "uses": {
+      "bodies_one": "{{count, number}} corpo fisico",
+      "bodies_many": "{{count, number}} di corpi fisici",
+      "bodies_other": "{{count, number}} corpi fisici",
+      "constraints_one": "{{count, number}} vincolo",
+      "constraints_many": "{{count, number}} di vincoli",
+      "constraints_other": "{{count, number}} vincoli",
+      "machines_one": "{{count, number}} veicolo",
+      "machines_many": "{{count, number}} di veicoli",
+      "machines_other": "{{count, number}} veicoli",
+      "ragdolls_one": "{{count, number}} ragdoll",
+      "ragdolls_many": "{{count, number}} di ragdoll",
+      "ragdolls_other": "{{count, number}} ragdoll",
+      "physicsAssets_one": "{{count, number}} asset fisico",
+      "physicsAssets_many": "{{count, number}} di asset fisici",
+      "physicsAssets_other": "{{count, number}} asset fisici",
+      "characters_one": "{{count, number}} partenza del giocatore, il cui personaggio non camminerà più",
+      "characters_many": "{{count, number}} di partenze del giocatore, i cui personaggi non cammineranno più",
+      "characters_other": "{{count, number}} partenze del giocatore, i cui personaggi non cammineranno più"
+    }
   }
 }
