@@ -1,11 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { creatablesFor, CREATABLES } from './creatable'
+import { creatablesFor, creatablesOfRole, CREATABLES } from './creatable'
 
 describe('creatablesFor', () => {
   it('puts the kind in front first, and drops none', () => {
-    const offered = creatablesFor('script')
+    const offered = creatablesFor('script', undefined)
 
     expect(offered[0]).toBe('script')
     expect([...offered].sort()).toEqual([...CREATABLES].sort())
+  })
+
+  // A sky is the sky module's backdrop: nothing of it is made while the project switches it off.
+  it('offers no kind of a module the project switched off, even the one in front', () => {
+    const offered = creatablesFor('skybox', { sky: false })
+
+    expect(offered).not.toContain('skybox')
+    expect([...offered].sort()).toEqual(CREATABLES.filter(kind => kind !== 'skybox').sort())
+    expect(creatablesOfRole('skyboxes', { sky: false })).toEqual([])
+    expect(creatablesOfRole('skyboxes', undefined)).toEqual(['skybox'])
   })
 })

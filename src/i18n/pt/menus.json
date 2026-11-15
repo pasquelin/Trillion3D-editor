@@ -111,7 +111,7 @@
       "ungroup": "Desfaz os grupos selecionados na aba em primeiro plano; o que eles continham fica no lugar, sem se mover.",
       "selectAll": "Seleciona tudo o que a aba em primeiro plano contém: os atores da cena, os nós de um material…",
       "separate": "Corta cada parte selecionada de um modelo nas suas peças soltas, cada uma um objeto com o mesmo material; ⌘Z junta-as de novo.",
-      "modules": "Abre a lista das funções inteiras do motor (céu, física…) para ativá-las ou desativá-las em todo o projeto: um módulo desativado não roda, e o código que ele carrega sob demanda nunca é baixado."
+      "modules": "Abre a lista das funções inteiras do motor (céu, física…) para ativá-las ou desativá-las em todo o projeto: um módulo desativado não roda nas cenas do projeto, e o código que ele carrega sob demanda nunca é baixado para elas."
     },
     "showFlags": {
       "icons": "Ícones",

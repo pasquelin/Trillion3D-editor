@@ -1020,9 +1020,11 @@ une recherche filtre la liste.
   (par exemple « 3 corps, 1 contrainte ») et les modules allumés qui en dépendent, qui s'éteignent
   avec lui. Si un onglet de ce module porte un travail non enregistré, il est enregistré avant
   d'être fermé.
-- **Rien n'est supprimé.** Ce que le projet contient du module reste dans les fichiers ; il n'est
-  plus simulé ni montré. Le module éteint ne tourne ni dans la vue, ni dans les aperçus, ni en jeu
-  dans l'éditeur, ni dans le jeu exporté, qui ne va pas non plus chercher son code.
+- **Rien n'est supprimé.** Ce que le projet contient du module reste dans les fichiers ; il ne
+  joue plus et n'est plus montré. Le module éteint ne tourne ni dans la vue, ni dans les aperçus, ni
+  en jeu dans l'éditeur, ni dans le jeu exporté, qui ne va pas non plus chercher son code. Seuls
+  les instruments de l'éditeur gardent leur ciel d'atelier : les vignettes et l'aperçu d'un
+  matériau.
 - **Ce qui disparaît** : les panneaux, lignes de menu, sections de Détails, éléments de Placer des
   acteurs, pages de réglages et réglages du Mode de jeu qui ne servent qu'à ce module. Ouvrir un
   fichier du module (une ressource physique, par exemple) ou une de ses pages de réglages dit qu'il
@@ -1031,8 +1033,17 @@ une recherche filtre la liste.
   ce que le projet en contenait revient tel quel. Les onglets qui avaient été fermés ne se
   rouvrent pas.
 - Ce choix est enregistré dans le projet. Cmd+Z ne le défait pas.
-- Le ciel et les statistiques ont leur interrupteur, mais leurs panneaux et lignes de menu restent
-  affichés pour l'instant.
+- **Le ciel éteint** : Détails de la scène ne montre plus que la couleur de fond (ni choix du fond,
+  ni ciel accroché, ni parties du ciel) ; les lignes de Détails qui lisent le ciel, la page de
+  réglages Rendu › Ciel, le document ciel (Nouveau, Fichier › Nouveau fichier, « + » du Navigateur
+  de contenu ; ses onglets se ferment), Fichier › Exporter le ciel et Fenêtre › Afficher ›
+  Brouillard disparaissent. Une ligne ailleurs qui attend une partie du ciel dit que le module Ciel est
+  éteint. Le Navigateur de contenu n'offre plus « Envoyer vers » un ciel, et un double-clic sur une
+  image du dossier des ciels l'ouvre comme une image. Éteindre le ciel pose d'abord la question :
+  les scènes sous un ciel, celles qui ont un ciel accroché, les fichiers ciel.
+- **Les statistiques éteintes** : la ligne Fenêtre › Afficher › Statistiques du moteur, les
+  réglages Debug « Statistiques du moteur » et « Profilage des images », et la section Diagnostic
+  du panneau Qualité disparaissent. Les chiffres de l'en-tête restent, en texte, sans interrupteur.
 
 ## Mode de jeu et scènes
 

@@ -392,12 +392,12 @@
   },
   "modules": {
     "title": "Mô-đun",
-    "intro": "Các chức năng của engine, mỗi chức năng được bật hoặc tắt cho toàn bộ dự án này. Mô-đun bị tắt không chạy — không trong trình chỉnh sửa, không trong lúc chơi, không trong game đã xuất — và mã nó tải khi cần không bao giờ được tải xuống. Game đã xuất vẫn mang theo các tệp của nó.",
+    "intro": "Các chức năng của engine, mỗi chức năng được bật hoặc tắt cho toàn bộ dự án này. Mô-đun bị tắt không chạy trong các cảnh của dự án — không trong trình chỉnh sửa, không trong lúc chơi, không trong game đã xuất — và mã nó tải khi cần không bao giờ được tải xuống cho các cảnh đó. Game đã xuất vẫn mang theo các tệp của nó.",
     "keeps": "Tắt một mô-đun vẫn giữ mọi thứ mà dự án chứa về nó: bật lại thì mọi thứ trở về như cũ.",
     "search": "Tìm một mô-đun",
     "searchHint": "Chỉ hiện các mô-đun có tên hoặc mô tả chứa những từ này.",
     "none": "Không có mô-đun nào khớp với tìm kiếm này.",
-    "switchHint": "Bật hoặc tắt mô-đun này cho toàn bộ dự án. Khi tắt, engine không tải cũng không chạy nó, trong trình chỉnh sửa, trong lúc chơi và trong game đã xuất; những gì dự án chứa về nó vẫn được lưu.",
+    "switchHint": "Bật hoặc tắt mô-đun này cho toàn bộ dự án. Khi tắt, engine không tải cũng không chạy nó trong các cảnh của dự án — trong trình chỉnh sửa, trong lúc chơi và trong game đã xuất; những gì dự án chứa về nó vẫn được lưu.",
     "requires": "Cần có: {{names}}",
     "requiredBy": "Cần cho: {{names}}",
     "names": {
@@ -418,7 +418,7 @@
     "used": {
       "title": "Tắt {{name}}?",
       "line": "{{name}}: {{uses}}.",
-      "message": "Dự án này đang dùng nó. {{uses}} Không có gì bị xóa: mọi thứ vẫn được lưu, nhưng không còn được mô phỏng hay hiện trong các bảng. Bật lại mô-đun thì mọi thứ trở về.",
+      "message": "Dự án này đang dùng nó. {{uses}} Không có gì bị xóa: mọi thứ vẫn được lưu, nhưng không còn tác dụng và không còn hiện trong các bảng. Bật lại mô-đun thì mọi thứ trở về.",
       "confirm": "Tắt",
       "unsaved_one": "Tab {{names}} có thay đổi chưa lưu: nó sẽ được lưu rồi đóng.",
       "unsaved_many": "Tab {{names}} có thay đổi chưa lưu: chúng sẽ được lưu rồi đóng.",
@@ -429,7 +429,8 @@
       "message": "Phần này thuộc mô-đun {{name}}, đã bị tắt trong dự án này. Hãy bật lại trong cửa sổ Mô-đun (Chỉnh sửa › Mô-đun…): mọi thứ dự án chứa về nó sẽ trở về như cũ.",
       "open": "Mở Mô-đun",
       "openHint": "Mở cửa sổ Mô-đun, nơi từng chức năng trọn vẹn của engine được bật hoặc tắt cho toàn bộ dự án.",
-      "refusal": "Mô-đun {{name}} đã bị tắt trong dự án này: Chỉnh sửa › Mô-đun… sẽ bật lại nó."
+      "refusal": "Mô-đun {{name}} đã bị tắt trong dự án này: Chỉnh sửa › Mô-đun… sẽ bật lại nó.",
+      "skyRows": "Mô-đun Bầu trời đã bị tắt trong dự án này: Chỉnh sửa › Mô-đun… sẽ bật lại nó."
     },
     "uses": {
       "bodies_one": "{{count, number}} vật thể vật lý",
@@ -449,7 +450,16 @@
       "physicsAssets_other": "{{count, number}} tài nguyên vật lý",
       "characters_one": "{{count, number}} điểm xuất phát người chơi, nhân vật của nó sẽ không đi được nữa",
       "characters_many": "{{count, number}} điểm xuất phát người chơi, nhân vật của chúng sẽ không đi được nữa",
-      "characters_other": "{{count, number}} điểm xuất phát người chơi, nhân vật của chúng sẽ không đi được nữa"
+      "characters_other": "{{count, number}} điểm xuất phát người chơi, nhân vật của chúng sẽ không đi được nữa",
+      "skies_one": "{{count, number}} cảnh có bầu trời",
+      "skies_many": "{{count, number}} cảnh có bầu trời",
+      "skies_other": "{{count, number}} cảnh có bầu trời",
+      "hungSkies_one": "{{count, number}} cảnh có một hình ảnh treo phía sau",
+      "hungSkies_many": "{{count, number}} cảnh có một hình ảnh treo phía sau",
+      "hungSkies_other": "{{count, number}} cảnh có một hình ảnh treo phía sau",
+      "skyFiles_one": "{{count, number}} tệp bầu trời",
+      "skyFiles_many": "{{count, number}} tệp bầu trời",
+      "skyFiles_other": "{{count, number}} tệp bầu trời"
     }
   }
 }

@@ -459,7 +459,8 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
   }),
   particleSystem: fileFamilyKind('particleSystem', particleDocuments),
   dataTable: fileFamilyKind('dataTable', dataTableDocuments),
-  skybox: fileFamilyKind('skybox', skyboxDocuments),
+  // A sky to hang behind a scene, the sky module's backdrop: the sky's alone.
+  skybox: { ...fileFamilyKind('skybox', skyboxDocuments), module: 'sky' },
   hlodLayer: fileFamilyKind('hlodLayer', hlodLayerDocuments),
   // A model's ragdoll, edited and simulated in its tab: the physics' alone.
   physicsAsset: { ...madeFamilyKind('physicsAsset', physicsAssetDocuments), module: 'physics' },

@@ -111,7 +111,7 @@
       "ungroup": "Önplandaki sekmede seçili grupları çözer; grupların içindekiler yerlerinde, kıpırdamadan kalır.",
       "selectAll": "Ön plandaki sekmenin tuttuğu her şeyi seçer: sahnenin aktörleri, bir materyalin düğümleri…",
       "separate": "Seçili her model parçasını kopuk parçalarına böler, her biri aynı malzemeyi taşıyan bir nesne olur; ⌘Z onları yeniden birleştirir.",
-      "modules": "Motorun bütün özelliklerinin (gökyüzü, fizik…) listesini açar; bunları tüm projede açıp kapatabilirsiniz: kapalı bir modül çalışmaz ve isteğe bağlı yüklediği kod hiçbir zaman indirilmez."
+      "modules": "Motorun bütün özelliklerinin (gökyüzü, fizik…) listesini açar; bunları tüm projede açıp kapatabilirsiniz: kapalı bir modül projenin sahnelerinde çalışmaz ve isteğe bağlı yüklediği kod onlar için hiçbir zaman indirilmez."
     },
     "showFlags": {
       "icons": "Simgeler",

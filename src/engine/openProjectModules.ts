@@ -1,6 +1,11 @@
 import type { World } from 'trillion3d'
 import { useProjectStore } from '@/stores/project'
-import { applyProjectModules, moduleOn, type ProjectModules } from './projectModules'
+import {
+  applyProjectModules,
+  moduleOn,
+  withModuleWords,
+  type ProjectModules,
+} from './projectModules'
 
 /**
  * The open project's word on the engine's modules (`projectModules.ts`), read from its store: what
@@ -22,20 +27,34 @@ export const useProjectModules = (): ProjectModules =>
 export const useModuleOn = (name: string | undefined): boolean =>
   useProjectStore(state => moduleOn(state.project?.modules, name))
 
+/** How a world follows the project's word, beside the world itself. */
+type Following = {
+  /** The word the world was already given as it was made (play's): not written twice. */
+  applied?: ProjectModules
+  /**
+   * The modules the world's own stage needs to show its subject, whatever the project says: an
+   * instrument of the editor's — a thumbnail, a material's preview — lit by a studio sky of its
+   * own, which is the editor's tool and never the project's scene. Said where the stage is made.
+   */
+  keeps?: readonly string[]
+}
+
 /**
  * Keeps `world` on the open project's word (`applyProjectModules`), at once and at each change —
- * another project opened included, and none, which leaves every module on —; the returned
- * function stops following, with the world. `applied` is the word the world was already given as
- * it was made (play's), so the same one is not written twice.
+ * another project opened included, and none, which leaves every module on —, but for the modules
+ * its stage `keeps`; the returned function stops following, with the world.
  */
 export function followProjectModules(
   world: Pick<World, 'modules' | 'invalidate'>,
-  applied: ProjectModules = undefined,
+  { applied, keeps = [] }: Following = {},
 ): () => void {
-  applyProjectModules(world, projectModules(), applied)
+  const kept = Object.fromEntries(keeps.map(name => [name, true]))
+  // The project's word with an on, which is no word at all, for each module the stage keeps.
+  const wordOf = (modules: ProjectModules) => withModuleWords(modules, kept)
+  applyProjectModules(world, wordOf(projectModules()), wordOf(applied))
   return useProjectStore.subscribe((state, before) => {
     const modules = state.project?.modules
     const was = before.project?.modules
-    if (modules !== was) applyProjectModules(world, modules, was)
+    if (modules !== was) applyProjectModules(world, wordOf(modules), wordOf(was))
   })
 }

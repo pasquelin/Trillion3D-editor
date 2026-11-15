@@ -1,11 +1,11 @@
 import { ActorBase, type ActorKind, type PlayerMode } from './level'
 
 /**
- * The engine module an actor kind, an actor's field or a player mode is of (`projectModules.ts`),
- * for one whose only effect is that module's: placed, edited, offered and written only while the
- * project leaves it on — Place Actors, Details, the Game Mode panel, `level.addActor`,
- * `level.updateActor`. One of no module is never hidden; what a scene already holds stays there,
- * kept, whatever the project says.
+ * The engine module an actor kind, an actor's field, a scene's setting or a player mode is of
+ * (`projectModules.ts`), for one whose only effect is that module's: placed, edited, offered and
+ * written only while the project leaves it on — Place Actors, Details, the Game Mode panel,
+ * `level.addActor`, `level.updateActor`, `level.updateSettings`, Map Check. One of no module is
+ * never hidden; what a scene already holds stays there, kept, whatever the project says.
  */
 const KIND_MODULES: Partial<Record<ActorKind, string>> = {
   // A joint holds bodies the simulation moves: nothing else reads it.
@@ -24,6 +24,18 @@ const FIELD_MODULES: Readonly<Record<string, string>> = {
 }
 
 /**
+ * A scene's settings only a module reads: the gravity the physics pulls with; the sky's parts,
+ * what hangs behind them and the parts set aside while it does. The colour behind the scene is the
+ * scene's own, drawn without the sky.
+ */
+const SETTING_MODULES: Readonly<Record<string, string>> = {
+  gravity: 'physics',
+  sky: 'sky',
+  skybox: 'sky',
+  skyAside: 'sky',
+}
+
+/**
  * What every actor holds (`ActorBase`): its name, its place, whether it shows, its tags — written
  * on an actor of a module switched off as on any other, the Outliner renaming or hiding it.
  */
@@ -33,6 +45,9 @@ const SHARED_FIELDS: ReadonlySet<string> = new Set(Object.keys(ActorBase.shape))
 export const moduleOfKind = (kind: ActorKind): string | undefined => KIND_MODULES[kind]
 
 const moduleOfField = (field: string): string | undefined => FIELD_MODULES[field]
+
+/** The module a scene's setting `field` is of (`SETTING_MODULES`); undefined for one of none. */
+export const moduleOfSetting = (field: string): string | undefined => SETTING_MODULES[field]
 
 /** The modules a new actor is of: its kind's, and those of the fields its `patch` writes. */
 export const modulesOfNew = ({

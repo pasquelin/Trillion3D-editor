@@ -125,6 +125,19 @@ describe('Map Check', () => {
     expect(kinds({ sky: false })).toEqual(['constraintBody'])
   })
 
+  // Hung while the sky is off, the picture is read by nothing: its file gone is no fault yet.
+  it('says nothing of a sky hung behind the scene while the project switches the sky off', () => {
+    const level = scene()
+    const hung = { ...level, settings: { ...level.settings, skybox: 'Skyboxes/Gone.gltf' } }
+    const paths = (modules?: Record<string, boolean>) =>
+      mapCheck(hung, facts([]), undefined, modules).flatMap(issue =>
+        issue.kind === 'sceneFile' ? [issue.path] : [],
+      )
+
+    expect(paths(undefined)).toEqual(['Skyboxes/Gone.gltf'])
+    expect(paths({ sky: false })).toEqual([])
+  })
+
   it('says a Sequence Player plays nothing: no sequence, or one the project lacks', () => {
     const idle = ofKind('sequencePlayer', { id: 's1', name: 'Idle' })
     const gone = ofKind('sequencePlayer', { id: 's2', sequence: 'Sequences/Gone.seq.json' })

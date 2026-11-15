@@ -1,5 +1,5 @@
 import type { FieldSchema } from '@/engine/engineSchema'
-import { holds, type Condition } from './conditions'
+import { holds, readsSky, type Condition } from './conditions'
 import type { SettingFacts } from './settingFacts'
 
 /** Where a field lives: its schema run (`FieldSource`), or `line`, the window's own registry. */
@@ -31,7 +31,11 @@ export const GROUP_LEVEL_REASON = reasonIn('qualityLevel')('groupLevelWrites')
 /** What a field is known by across sources, the same name meaning another field elsewhere. */
 export const gateKey = (source: GateSource, name: string): string => `${source}:${name}`
 
-/** The first failing gate of each greyed field, by `gateKey`. Run once per change of the facts. */
+/**
+ * The first failing gate of each greyed field, by `gateKey`. Run once per change of the facts. A
+ * gate that waits on the sky while the project switches the sky off says so (`skyOffReason`): the
+ * part its own reason names is turned on nowhere then.
+ */
 export function gateReasons(
   gates: readonly Gate[],
   facts: SettingFacts,
@@ -39,9 +43,10 @@ export function gateReasons(
   const reasons = new Map<string, string>()
   for (const { source = 'settings', fields, when, reason } of gates) {
     if (holds(when, facts)) continue
+    const said = facts.skyOffReason !== undefined && readsSky(when) ? facts.skyOffReason : reason
     for (const field of fields) {
       const key = gateKey(source, field)
-      if (!reasons.has(key)) reasons.set(key, reason)
+      if (!reasons.has(key)) reasons.set(key, said)
     }
   }
   // A group on a named level writes its settings after the values: one rule for all of them, below

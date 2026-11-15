@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
-import type { Actor } from '@/model/level'
+import type { Actor, LevelSettings } from '@/model/level'
 import { usedFor, usesOf } from './moduleUsage'
 
 const levelOf = (actors: Actor[]) => ({ ...emptyLevel('Main'), actors })
@@ -40,7 +40,33 @@ describe('what a project uses the physics for', () => {
   it('leaves out a module with no known use, and one the project does not use', () => {
     const bare = { levels: [levelOf([meshActor('box', 'Prop')])], files: [] }
 
-    expect(usesOf('sky', bare)).toEqual([])
-    expect(usedFor(['sky', 'physics'], bare)).toEqual([])
+    expect(usesOf('stats', bare)).toEqual([])
+    expect(usedFor(['stats', 'physics'], bare)).toEqual([])
+  })
+})
+
+describe('what a project uses the sky for', () => {
+  const sceneOf = (settings: Partial<LevelSettings>) => {
+    const level = emptyLevel('Main')
+    return { ...level, settings: { ...level.settings, ...settings } }
+  }
+
+  // Without it a scene shows its colour: the sky's parts and what hangs behind them go dark.
+  it('counts the scenes under a sky, those with a picture hung, and the sky files', () => {
+    const project = {
+      levels: [
+        sceneOf({ sky: true }),
+        sceneOf({ sky: false, skybox: 'Skyboxes/Dusk.gltf' }),
+        sceneOf({ sky: false }),
+      ],
+      files: ['Skyboxes/Dusk.gltf', 'Images/Wall.png'],
+    }
+
+    expect(usesOf('sky', project)).toEqual([
+      { use: 'skies', count: 1 },
+      { use: 'hungSkies', count: 1 },
+      { use: 'skyFiles', count: 1 },
+    ])
+    expect(usedFor(['sky'], { levels: [sceneOf({ sky: false })], files: [] })).toEqual([])
   })
 })

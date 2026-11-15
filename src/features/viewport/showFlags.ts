@@ -43,6 +43,12 @@ export type ShowFlag = (typeof SHOW_FLAGS)[number]
 
 export type ShowFlags = Record<ShowFlag, boolean>
 
+/**
+ * The engine module a flag shows a part of (`projectModules.ts`): not offered while the project
+ * switches it off — the fog is the sky's height fog.
+ */
+export const SHOW_FLAG_MODULES: Readonly<Partial<Record<ShowFlag, string>>> = { fog: 'sky' }
+
 /** The defaults: everything shown but the bounds. */
 export const DEFAULT_SHOW_FLAGS: ShowFlags = {
   icons: true,

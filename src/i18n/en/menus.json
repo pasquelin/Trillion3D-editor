@@ -111,7 +111,7 @@
       "ungroup": "Takes apart the groups selected in the tab in front; what they held stays where it is, unmoved.",
       "selectAll": "Selects everything the tab in front holds: the level’s actors, a material’s nodes…",
       "separate": "Cuts each selected part of a model into its loose pieces, each one an object wearing the same material; ⌘Z puts them back together.",
-      "modules": "Opens the list of the engine’s whole features (sky, physics…) to switch them on or off for the whole project: a module switched off does not run, and the code it loads on demand is never fetched."
+      "modules": "Opens the list of the engine’s whole features (sky, physics…) to switch them on or off for the whole project: a module switched off does not run in the project’s scenes, and the code it loads on demand is never fetched for them."
     },
     "showFlags": {
       "icons": "Icons",

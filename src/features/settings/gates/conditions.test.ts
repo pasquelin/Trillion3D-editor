@@ -43,6 +43,7 @@ const facts = (
   hasLevel: true,
   dynamicResolution: false,
   moduleOn: () => true,
+  skyOffReason: undefined,
   levelWritten: new Set(),
   ...more,
 })

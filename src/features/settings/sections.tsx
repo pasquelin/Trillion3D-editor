@@ -58,7 +58,8 @@ export const DEFAULT_SETTINGS_SECTION: SettingsSectionId = 'general'
 
 /**
  * The engine's rendering families, one screen per quality group — the groups the quality panel
- * names — and the sky's, which the schema leaves outside them. Two levels, as ADS's column has.
+ * names — and the sky's, which the schema leaves outside them: the sky module's own screen. Two
+ * levels, as ADS's column has.
  */
 const RENDERING_GROUPS: readonly SettingsSection[] = [...QUALITY_WORDS.groups, 'sky'].map(
   (group): SettingsSection => ({
@@ -67,6 +68,7 @@ const RENDERING_GROUPS: readonly SettingsSection[] = [...QUALITY_WORDS.groups, '
     Content: ({ scope }) => <EngineFamilies group={group} scope={scope} />,
     scoped: true,
     needsProject: true,
+    ...(group === 'sky' && { module: 'sky' }),
     children: [],
   }),
 )

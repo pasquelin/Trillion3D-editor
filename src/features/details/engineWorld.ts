@@ -13,11 +13,26 @@ import { useProjectStore } from '@/stores/project'
 export type WorldFacts = {
   /** An engine setting of the project and level, its schema's default where neither sets it. */
   setting: (name: string) => unknown
-  /** Whether the level's sky holds this part (`mergeModuleParts`: a part left unnamed stays on). */
+  /**
+   * Whether the level's sky holds this part (`mergeModuleParts`: a part left unnamed stays on);
+   * none while the project switches the sky module off, whatever the level keeps of it.
+   */
   skyHas: (part: SkyPartName) => boolean
   /** Whether the project leaves this engine module on (`moduleOn`); none named, always. */
   moduleOn: (name: string | undefined) => boolean
+  /**
+   * While the project switches the sky module off, the key of what a row waiting on the sky says
+   * instead of the part to turn on, which no surface shows then: the module, and where it comes
+   * back on. Undefined while the sky is on.
+   */
+  skyOffReason: string | undefined
 }
+
+/** The module the sky's facts are of (`projectModules.ts`): none of them while it is off. */
+const SKY_MODULE = 'sky'
+
+/** What a row waiting on the sky says while its module is off (`WorldFacts.skyOffReason`). */
+const SKY_OFF_REASON = 'modules.off.skyRows'
 
 const defaults = new WeakMap<EngineSchema, Map<string, unknown>>()
 
@@ -41,11 +56,14 @@ export function worldFacts(
   sky: Sky = false,
   modules: ProjectModules = undefined,
 ): WorldFacts {
-  const drawn = skyAsDrawn(sky)
+  // The level keeps its sky saved while the module is off; the world then draws none of it.
+  const skyOn = moduleOn(modules, SKY_MODULE)
+  const drawn = skyAsDrawn(skyOn ? sky : false)
   return {
     setting: name => values[name] ?? defaultsOf(schema).get(name),
     skyHas: part => isOn(partsOf(drawn)[part]),
     moduleOn: name => moduleOn(modules, name),
+    skyOffReason: skyOn ? undefined : SKY_OFF_REASON,
   }
 }
 

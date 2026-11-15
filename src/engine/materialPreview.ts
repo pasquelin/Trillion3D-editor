@@ -100,6 +100,9 @@ export function createMaterialPreview(
     background: THUMBNAIL_GROUND,
     sun: { at: [2, 3, 2.5], shadows: true },
     fill: 1.1,
+    // Its sky lights and backs the material (`PREVIEW_SKY`): the editor's studio, kept whatever
+    // the project says of its own scenes' sky.
+    keeps: ['sky'],
   })
   const { world, lights: studio } = stage
   const { scene } = world

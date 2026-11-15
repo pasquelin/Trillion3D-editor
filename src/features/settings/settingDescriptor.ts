@@ -1,4 +1,5 @@
 import type { SettingValue } from '@shared/domain/settingsPath'
+import { moduleOn, type ProjectModules } from '@/engine/projectModules'
 import type { DraftTarget } from '@/stores/settingsDraft'
 import type { SettingsSectionId } from './sections'
 
@@ -61,10 +62,22 @@ export type SettingDescriptor = {
   placeholderKey?: string
   /** Drawn only where it means something: with a project open. */
   shownWhen?: 'project'
+  /**
+   * The engine module it sets (`projectModules.ts`): not drawn, nor found, while the project
+   * switches it off — the statistics overlay's switch is the stats module's.
+   */
+  module?: string
   source: SettingSource
 }
 
-/** Whether a line means something here and now — the one rule `shownWhen` is read through. */
-export function isShown(descriptor: SettingDescriptor, hasProject: boolean): boolean {
-  return descriptor.shownWhen !== 'project' || hasProject
+/**
+ * Whether a line means something here and now — the one rule `shownWhen` is read through —: with a
+ * project open where it asks one, and its module left on.
+ */
+export function isShown(
+  descriptor: SettingDescriptor,
+  hasProject: boolean,
+  modules: ProjectModules,
+): boolean {
+  return (descriptor.shownWhen !== 'project' || hasProject) && moduleOn(modules, descriptor.module)
 }

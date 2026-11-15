@@ -220,6 +220,9 @@ export function SceneDetails() {
   const skyOptions = useLevelSkyOptions(settings?.skybox)
   const skyDocument = useSkyDocument(settings?.skybox)
   const physics = useModuleOn('physics')
+  // The engine's sky — its parts, what it hangs behind the scene —: the sky's alone. The colour
+  // behind the scene is the scene's own, drawn without it.
+  const sky = useModuleOn('sky')
   if (!settings) return null
   // A model open as a scene, or a pawn, is a piece of a scene: the sky, the world, the player and
   // the look of the image are the main scene's, where it is placed.
@@ -236,43 +239,50 @@ export function SceneDetails() {
     <div className={cn(PANEL_SCROLL, 'overflow-x-hidden')}>
       <SceneSummary />
       <PropertySection title={t('details.settings.backdrop')} scId="world.backdrop">
-        <ChoiceRow<Backdrop>
-          label={t('details.settings.backdropKind')}
-          value={backdrop}
-          options={BACKDROPS}
-          prefix="details.settings.backdrops."
-          hint={t(`details.settings.backdropHints.${backdrop}`)}
-          scId="world.backdropKind"
-          onChange={kind => {
-            const patch = backdropPatch(kind, settings, skyOptions[0])
-            if (patch) set(patch)
-          }}
-        />
-        <LevelSkyRow
-          value={settings.skybox ?? null}
-          files={skyOptions}
-          picture={skyDocument?.source?.path}
-          // Emptied, the action gives the sky back (`withSkyParts`), in the same step.
-          onChange={skybox => set({ skybox })}
-        />
+        {sky && (
+          <>
+            <ChoiceRow<Backdrop>
+              label={t('details.settings.backdropKind')}
+              value={backdrop}
+              options={BACKDROPS}
+              prefix="details.settings.backdrops."
+              hint={t(`details.settings.backdropHints.${backdrop}`)}
+              scId="world.backdropKind"
+              onChange={kind => {
+                const patch = backdropPatch(kind, settings, skyOptions[0])
+                if (patch) set(patch)
+              }}
+            />
+            <LevelSkyRow
+              value={settings.skybox ?? null}
+              files={skyOptions}
+              picture={skyDocument?.source?.path}
+              // Emptied, the action gives the sky back (`withSkyParts`), in the same step.
+              onChange={skybox => set({ skybox })}
+            />
+          </>
+        )}
         {/* `atmosphere.ts:17`: the air covers it; the sun or the clouds alone leave it drawn. A
-            picture behind the scene covers it whatever the air. */}
+            picture behind the scene covers it whatever the air. With no sky, nothing does. */}
         <ColorRow
           label={t('details.settings.background')}
           value={settings.background}
           hint={t('details.settings.backgroundHint')}
           blocked={
-            skyboxHidesColor(settings.skybox, skyDocument)
-              ? t('details.needs.say.pictureCoversColor')
-              : isOn(parts.atmosphere)
-                ? t('details.needs.say.airCoversColor')
-                : undefined
+            !sky
+              ? undefined
+              : skyboxHidesColor(settings.skybox, skyDocument)
+                ? t('details.needs.say.pictureCoversColor')
+                : isOn(parts.atmosphere)
+                  ? t('details.needs.say.airCoversColor')
+                  : undefined
           }
           scId="world.background"
           onChange={background => set({ background })}
         />
       </PropertySection>
-      {backdrop !== 'color' &&
+      {sky &&
+        backdrop !== 'color' &&
         SKY_PARTS.map(name => (
           <SkyPartSection key={name} name={name} settings={settings} schema={schema} />
         ))}

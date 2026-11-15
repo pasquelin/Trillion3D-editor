@@ -392,12 +392,12 @@
   },
   "modules": {
     "title": "Modules",
-    "intro": "Les fonctions du moteur, chacune activée ou désactivée pour tout ce projet. Un module désactivé ne tourne pas — ni dans l’éditeur, ni en jeu, ni dans le jeu exporté — et le code qu’il charge à la demande n’est jamais téléchargé. Le jeu exporté contient toujours ses fichiers.",
+    "intro": "Les fonctions du moteur, chacune activée ou désactivée pour tout ce projet. Un module désactivé ne tourne pas dans les scènes du projet — ni dans l’éditeur, ni en jeu, ni dans le jeu exporté — et le code qu’il charge à la demande n’est jamais téléchargé pour elles. Le jeu exporté contient toujours ses fichiers.",
     "keeps": "Désactiver un module garde tout ce que le projet en contient : le réactiver le ramène tel quel.",
     "search": "Rechercher un module",
     "searchHint": "Ne montre que les modules dont le nom ou la description contient ces mots.",
     "none": "Aucun module ne correspond à cette recherche.",
-    "switchHint": "Active ou désactive ce module pour tout le projet. Désactivé, le moteur ne le charge ni ne le fait tourner, dans l’éditeur, en jeu et dans le jeu exporté ; ce que le projet en contient reste enregistré.",
+    "switchHint": "Active ou désactive ce module pour tout le projet. Désactivé, le moteur ne le charge ni ne le fait tourner dans les scènes du projet — dans l’éditeur, en jeu et dans le jeu exporté ; ce que le projet en contient reste enregistré.",
     "requires": "Nécessite : {{names}}",
     "requiredBy": "Nécessaire à : {{names}}",
     "names": {
@@ -418,7 +418,7 @@
     "used": {
       "title": "Désactiver {{name}} ?",
       "line": "{{name}} : {{uses}}.",
-      "message": "Ce projet s’en sert. {{uses}} Rien n’est supprimé : tout reste enregistré, mais n’est plus simulé ni montré dans les panneaux. Réactiver le module ramène tout.",
+      "message": "Ce projet s’en sert. {{uses}} Rien n’est supprimé : tout reste enregistré, mais n’agit plus et n’est plus montré dans les panneaux. Réactiver le module ramène tout.",
       "confirm": "Désactiver",
       "unsaved_one": "L’onglet {{names}} a des modifications non enregistrées : il sera enregistré, puis fermé.",
       "unsaved_many": "Les onglets {{names}} ont des modifications non enregistrées : ils seront enregistrés, puis fermés.",
@@ -429,7 +429,8 @@
       "message": "Ceci appartient au module {{name}}, désactivé dans ce projet. Réactivez-le dans la fenêtre Modules (Édition › Modules…) : tout ce que le projet en contient revient tel quel.",
       "open": "Ouvrir Modules",
       "openHint": "Ouvre la fenêtre Modules, où chaque fonction entière du moteur s’active ou se désactive pour tout le projet.",
-      "refusal": "Le module {{name}} est désactivé dans ce projet : Édition › Modules… le réactive."
+      "refusal": "Le module {{name}} est désactivé dans ce projet : Édition › Modules… le réactive.",
+      "skyRows": "Le module Ciel est désactivé dans ce projet : Édition › Modules… le réactive."
     },
     "uses": {
       "bodies_one": "{{count, number}} corps physique",
@@ -449,7 +450,16 @@
       "physicsAssets_other": "{{count, number}} assets physiques",
       "characters_one": "{{count, number}} départ de joueur, dont le personnage ne marchera plus",
       "characters_many": "{{count, number}} départs de joueur, dont les personnages ne marcheront plus",
-      "characters_other": "{{count, number}} départs de joueur, dont les personnages ne marcheront plus"
+      "characters_other": "{{count, number}} départs de joueur, dont les personnages ne marcheront plus",
+      "skies_one": "{{count, number}} scène sous un ciel",
+      "skies_many": "{{count, number}} scènes sous un ciel",
+      "skies_other": "{{count, number}} scènes sous un ciel",
+      "hungSkies_one": "{{count, number}} scène avec une image derrière elle",
+      "hungSkies_many": "{{count, number}} scènes avec une image derrière elles",
+      "hungSkies_other": "{{count, number}} scènes avec une image derrière elles",
+      "skyFiles_one": "{{count, number}} fichier de ciel",
+      "skyFiles_many": "{{count, number}} fichiers de ciel",
+      "skyFiles_other": "{{count, number}} fichiers de ciel"
     }
   }
 }
