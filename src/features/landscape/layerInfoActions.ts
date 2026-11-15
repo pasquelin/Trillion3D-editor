@@ -31,6 +31,10 @@ export const LAYER_INFO_ACTIONS: ActionDef[] = [
     }),
     risk: 'edit',
     unavailable: noLevel,
+    // How the bodies slide and bounce on the layer: the simulation's alone; its name, the game's.
+    module: ({ friction, restitution }) => [
+      friction === undefined && restitution === undefined ? undefined : 'physics',
+    ],
     run: ({ id, channel, ...patch }) => {
       terrainOf(requireLevel(), id)
       const material = patch.physicalMaterial

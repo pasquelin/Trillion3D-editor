@@ -8,6 +8,7 @@ import { PropertySection } from '@/components/PropertySection'
 import { act } from '@/core/actions/registry'
 import { ownGesture } from '@/core/gesture'
 import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
+import { useModuleOn } from '@/engine/openProjectModules'
 import { PostMaterialsSection } from '@/features/material/components/PostMaterialsSection'
 import { useSkyDocument } from '@/features/skybox/useSkyDocument'
 import { useLevelSkyOptions } from '@/features/skybox/useSkyOptions'
@@ -218,6 +219,7 @@ export function SceneDetails() {
   const schema = useEngineSchema()
   const skyOptions = useLevelSkyOptions(settings?.skybox)
   const skyDocument = useSkyDocument(settings?.skybox)
+  const physics = useModuleOn('physics')
   if (!settings) return null
   // A model open as a scene, or a pawn, is a piece of a scene: the sky, the world, the player and
   // the look of the image are the main scene's, where it is placed.
@@ -276,16 +278,19 @@ export function SceneDetails() {
         ))}
       <ScenePartitionSection />
       <PropertySection title={t('details.settings.world')} scId="world.level">
-        <NumberRow
-          label={t('details.settings.gravity')}
-          value={settings.gravity}
-          min={0}
-          step={0.1}
-          fallback={DEFAULT_SETTINGS.gravity}
-          hint={t('details.settings.gravityHint')}
-          scId="world.gravity"
-          onChange={gravity => set({ gravity })}
-        />
+        {/* What the simulation pulls its bodies with: the physics' alone. */}
+        {physics && (
+          <NumberRow
+            label={t('details.settings.gravity')}
+            value={settings.gravity}
+            min={0}
+            step={0.1}
+            fallback={DEFAULT_SETTINGS.gravity}
+            hint={t('details.settings.gravityHint')}
+            scId="world.gravity"
+            onChange={gravity => set({ gravity })}
+          />
+        )}
         <NumberRow
           label={t('details.settings.killZ')}
           value={settings.killZ}

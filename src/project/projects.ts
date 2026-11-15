@@ -3,6 +3,7 @@ import type { RoleFolders } from '@shared/domain/folderRole'
 import { messageOf } from '@shared/guards'
 import { orElse } from '@shared/promises'
 import { i18n } from '@/i18n/i18n'
+import { withModuleWords } from '@/engine/projectModules'
 import { mergedInto } from '@/model/engineFields'
 import { newId } from '@/model/factory'
 import { patchedGameMode, type GameModePatch } from '@/model/gameMode'
@@ -404,6 +405,8 @@ type ProjectPatch = Partial<
   game?: GameModePatch
   /** `startLevel` null: the last scene opened in this browser again. */
   editor?: { autosaveSeconds?: number; startLevel?: string | null }
+  /** Modules switched on or off by name, merged over the project's (`withModuleWords`). */
+  modules?: Readonly<Record<string, boolean>>
 }
 
 /** Renames the open project (its record and its `.project.json`). */
@@ -417,12 +420,13 @@ export async function updateProject(patch: ProjectPatch): Promise<Project> {
     current => {
       const filed = Project.safeParse(current)
       const base = filed.success ? filed.data : project
-      const { game, editor, ...fields } = patch
+      const { game, editor, modules, ...fields } = patch
       return Project.parse({
         ...base,
         ...fields,
         ...(game && { game: patchedGameMode(base.game, game) }),
         ...(editor && { editor: mergedInto(base.editor, editor) }),
+        ...(modules && { modules: withModuleWords(base.modules, modules) }),
       })
     },
     {

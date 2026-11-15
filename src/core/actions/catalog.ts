@@ -41,6 +41,7 @@ import { SPLINE_ACTIONS } from '@/features/landscape/splineActions'
 import { LAYER_INFO_ACTIONS } from '@/features/landscape/layerInfoActions'
 import { PLAY_ACTIONS } from '@/features/play/actions'
 import { PROJECT_ACTIONS } from '@/features/project/actions'
+import { MODULE_ACTIONS } from '@/features/modules/actions'
 import { SEQUENCE_ACTIONS } from '@/features/sequencer/actions'
 import { SETTINGS_ACTIONS } from '@/features/settings/actions'
 import { SOUND_ACTIONS } from '@/features/sound/actions'
@@ -63,6 +64,7 @@ export function registerAllActions(): void {
     ...BINDING_ACTIONS,
     ...SETTINGS_ACTIONS,
     ...PROJECT_ACTIONS,
+    ...MODULE_ACTIONS,
     ...LEVEL_ACTIONS,
     ...PARTITION_ACTIONS,
     ...BUILD_HLOD_ACTIONS,

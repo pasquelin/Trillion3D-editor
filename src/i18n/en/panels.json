@@ -184,6 +184,7 @@
       "walking": "Walking",
       "jumping": "Jumping and falling",
       "body": "Body",
+      "weight": "Weight and push",
       "view": "View",
       "crouching": "Crouching",
       "swimming": "Swimming and flying",
@@ -193,7 +194,8 @@
     "groupHints": {
       "walking": "How the body moves on the ground: speed, acceleration, braking, steps and slopes, and how it turns.",
       "jumping": "How high and how many times the player jumps, how much control they keep in the air, and how they fall.",
-      "body": "The capsule that touches the world, the eye height for the engine, and the body's weight.",
+      "body": "The capsule that touches the world and the eye height for the engine.",
+      "weight": "The body’s weight, and how hard it pushes the objects it touches.",
       "view": "What the mouse does: its sensitivity, how far the look goes up and down, and the eye's motion when running and landing.",
       "crouching": "Whether the player can crouch, and their size and speed when crouched.",
       "swimming": "How the body swims in water and flies in the air.",

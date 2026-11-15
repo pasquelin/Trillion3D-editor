@@ -158,6 +158,7 @@ import { ANIMATION_PARAMETER_KINDS } from '@shared/domain/animationGraph'
 import { CLIP_SOURCES, RootMotion } from '@shared/domain/sceneModel'
 import { CHAIN_NAMES } from '@/runtime/animation/retargetChains'
 import { LANGUAGES, type Language } from '@shared/i18n/languages'
+import { MODULE_USAGE } from '@/features/modules/moduleUsage'
 
 function resolve(code: Language, key: string): unknown {
   // Widened, not cast: the bundle's inferred type has no index signature, and every key here is
@@ -411,6 +412,15 @@ const COMPOSED_KEYS: readonly string[] = [
   ...['auto', ...meshBodyShapes(engineSchema.collision.shapes)].map(
     shape => `details.collision.shapes.${shape}`,
   ),
+  // Edit › Modules: each module of the engine's table, its name and its sentence (the engine's
+  // own where a bundle lacks them), and the words of what a project uses each module for.
+  ...engineSchema.modules.flatMap(module => [
+    `modules.names.${module.name}`,
+    `modules.summaries.${module.name}`,
+  ]),
+  ...Object.values(MODULE_USAGE)
+    .flatMap(usage => usage({ levels: [], files: [] }))
+    .flatMap(({ use }) => [`modules.uses.${use}_one`, `modules.uses.${use}_other`]),
   // How the game is played (the Game mode panel), and how a model animates.
   ...PlayerMode.options.map(mode => `details.settings.playerModes.${mode}`),
   ...ModelAnimation.shape.mode.options.map(mode => `character.actor.modes.${mode}`),

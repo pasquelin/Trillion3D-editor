@@ -62,6 +62,10 @@
       "exportZip": "zipとして書き出す",
       "importZip": "プロジェクトのzipを読み込む"
     },
+    "modules": {
+      "list": "エンジンのモジュールを一覧",
+      "set": "モジュールを有効または無効にする"
+    },
     "viewport": {
       "screenshot": "ビューポートのキャプチャ",
       "frame": "フレーム",

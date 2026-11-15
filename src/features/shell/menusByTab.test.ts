@@ -4,7 +4,14 @@ import { registerAllActions } from '@/core/actions/catalog'
 import { onAction } from '@/core/actions/registry'
 import { runCommand } from './commandRunner'
 import { documentId, useFrontDocument } from './documents'
-import { entryLabelKey, menuRows, shownMenus, type MenuDef } from './menus'
+import {
+  entryLabelKey,
+  entryShown,
+  menuRows,
+  shownMenus,
+  type MenuDef,
+  type MenuEntry,
+} from './menus'
 import type { PanelState } from './panels'
 
 const LEVEL: PanelState = { documentKind: 'level', materialType: null }
@@ -67,5 +74,37 @@ describe('the menu bar, by the tab in front', () => {
     expect(runCommand('scene.group')).toBe(false)
     expect(runCommand('scene.viewTop')).toBe(false)
     expect(ran).toEqual([])
+  })
+})
+
+describe('a menu row of a module the project switched off', () => {
+  // `weather` stands for any module: a row or a submenu says its own, and is gone while it is off.
+  const row: MenuEntry = {
+    type: 'command',
+    command: 'modules',
+    label: 'menus.items.modules',
+    module: 'weather',
+  }
+  const submenu: MenuEntry = {
+    type: 'submenu',
+    label: 'menu.newFile',
+    icon: '',
+    module: 'weather',
+    entries: [{ type: 'command', command: 'modules', label: 'menus.items.modules' }],
+  }
+  const off: PanelState = { ...LEVEL, modules: { weather: false } }
+
+  it('is not shown, nor is its submenu, and both come back with the module', () => {
+    expect(entryShown(row, off)).toBe(false)
+    expect(entryShown(submenu, off)).toBe(false)
+    expect(entryShown(row, LEVEL)).toBe(true)
+    expect(entryShown(submenu, { ...LEVEL, modules: { weather: true } })).toBe(true)
+  })
+
+  // The shortcuts read the rows `menuRows` gives: a submenu's row carries its module.
+  it('runs no key of a submenu’s row while its module is off', () => {
+    const [carried] = menuRows({ id: 'test', label: 'menus.file', entries: [submenu] })
+
+    expect(carried && entryShown(carried, off)).toBe(false)
   })
 })

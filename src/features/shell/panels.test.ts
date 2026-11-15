@@ -13,6 +13,7 @@ import {
   followDocuments,
   followModes,
   followSequencer,
+  panelRefusal,
   panelsOffered,
   panelStateOf,
   panelsStore,
@@ -462,5 +463,22 @@ describe('the Sequencer', () => {
 
   it('refuses an agent while no sequence’s tab is on screen, saying how one comes', () => {
     expect(() => revealPanel('sequencer')).toThrow(/Level Sequence's tab on screen/)
+  })
+})
+
+describe('a panel of a module the project switched off', () => {
+  const physicsAsset: PanelState = { documentKind: 'physicsAsset', materialType: null }
+
+  it('is not offered, and comes back with the module', () => {
+    expect(offered(physicsAsset)).toContain('details')
+    expect(offered({ ...physicsAsset, modules: { physics: false } })).not.toContain('details')
+    expect(offered({ ...physicsAsset, modules: { sky: false } })).toContain('details')
+  })
+
+  it('is refused an agent, saying the module is off and where it comes back', () => {
+    const off = { ...physicsAsset, modules: { physics: false } }
+
+    expect(panelRefusal('details', off)).toMatch(/physics module is switched off.*Edit › Modules/)
+    expect(panelRefusal('details', physicsAsset)).toBeNull()
   })
 })

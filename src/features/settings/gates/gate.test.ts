@@ -16,6 +16,7 @@ const facts = (values: Record<string, unknown>): SettingFacts => ({
   editor: () => false,
   hasLevel: true,
   dynamicResolution: false,
+  moduleOn: () => true,
   levelWritten: new Set(),
 })
 

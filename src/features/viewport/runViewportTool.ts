@@ -1,4 +1,5 @@
 import { act, type ActionSource } from '@/core/actions/registry'
+import { projectModules } from '@/engine/openProjectModules'
 import { currentNavigation } from '@/engine/viewportRegistry'
 import { rememberPlaced } from '@/features/place/placeItems'
 import { placedIn, placementOf } from '@/features/place/placement'
@@ -36,7 +37,7 @@ export function runViewportTool(id: string, source: ActionSource = 'ui'): void {
     if (isFoliageAct(id)) return act(FOLIAGE_ACTS[id].action, FOLIAGE_ACTS[id].input, source)
   }
   // An add button left with a single row by the document edited adds it (`deriveViewportTools`).
-  const sole = addableItems(id, placedIn())
+  const sole = addableItems(id, placedIn(), projectModules())
   if (sole.length === 1 && sole[0]) return runViewportMode(id, sole[0].key, source)
   if (ARMS.has(id)) currentNavigation()?.setNavigating(false)
   // The display button's click is the next way of drawing, which is `scene.display`'s; its rows

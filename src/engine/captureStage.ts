@@ -5,6 +5,7 @@ import { offScreenHost } from '@/engines/core/offScreenHost'
 import { keyedQueue } from '@/helpers/keyedQueue'
 import { disposeWorld } from '@/runtime/worldGone'
 import { loadEngine, type Engine } from './loadEngine'
+import { followProjectModules } from './openProjectModules'
 import { THUMBNAIL_GROUND } from './thumbnailGround'
 
 /**
@@ -77,15 +78,21 @@ async function opened(): Promise<Held> {
   canvas.style.cssText = 'display:block;width:100%;height:100%'
   host.append(canvas)
   let world: World | null = null
+  // The open project's modules followed, whichever project the shots are drawn for.
+  let stopModules = (): void => {}
   try {
     // No temporal smoothing: a shot is one image, with no history for its jitter to settle over.
     world = engine.createWorld(canvas, { temporalAntialiasing: false, pixelRatio: 1 })
+    stopModules = followProjectModules(world)
     world.scene.sky = CAPTURE_SKY
     world.scene.background = engine.math.color(THUMBNAIL_GROUND)
     await world.ready
-    return { engine, world, host, film: world.toneMapping, clear: false }
+    const stage: Held = { engine, world, host, film: world.toneMapping, clear: false }
+    onClosed(stage, stopModules)
+    return stage
   } catch (error) {
     // Nothing of a world that did not open is left in the page: the next shot opens its own.
+    stopModules()
     if (world) disposeWorld(world)
     host.remove()
     throw error

@@ -1,5 +1,7 @@
 import { readStored, readStoredJson, writeStored } from '@/helpers/storage'
-import { documentFileOf } from '@/features/document/documentKinds'
+import { projectModules } from '@/engine/openProjectModules'
+import { moduleOn } from '@/engine/projectModules'
+import { DOCUMENT_KIND_SPECS, documentFileOf } from '@/features/document/documentKinds'
 import { isScenePath } from '@/model/project'
 import { rememberScene } from '@/project/lastScene'
 import { scenePathOf, useLevelStore } from '@/stores/level'
@@ -102,6 +104,8 @@ export async function reopenDocuments(projectId: string): Promise<void> {
     if (!here()) return
     const parts = typeof id === 'string' ? documentIdParts(id) : null
     if (!parts?.path || parts.kind === 'level') continue
+    // A tab of a module the project switched off meanwhile stays closed, its file kept.
+    if (!moduleOn(projectModules(), DOCUMENT_KIND_SPECS[parts.kind].module)) continue
     // A document held in another file (an image a model carries) stands as long as that file does.
     const entry = await projectFs()
       .stat(documentFileOf(parts.kind, parts.path))

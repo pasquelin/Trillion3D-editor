@@ -1,6 +1,7 @@
 import { uiPayload } from '@shared/domain/uiDocument'
 import { messageOf } from '@shared/guards'
-import { type ActionSource } from '@/core/actions/registry'
+import { RefusalForPerson, type ActionSource } from '@/core/actions/registry'
+import { moduleOffRefusal } from '@/features/modules/moduleOff'
 import { animationGraphDocuments } from '@/features/animation/animationGraphDocuments'
 import { audioEdits, useAudioEdits } from '@/features/audio/audioEdits'
 import { saveAudio, savesBeside as soundSavesBeside } from '@/features/audio/saveAudio'
@@ -116,6 +117,12 @@ export type DocumentHistory = {
 export type DocumentKindSpec = {
   /** The files a double-click or a drop beside the tabs opens as this kind. */
   opens?: readonly AssetKind[]
+  /**
+   * The engine module its documents are of (`projectModules.ts`): while the project switches it
+   * off, none opens — a person is offered the Modules window, an agent told — and the open ones
+   * close (`modules.set`); their files stay listed and kept.
+   */
+  module?: string
   /** What the New window offers first while this kind's tab is in front. */
   creates?: CreatableKind
   /**
@@ -454,7 +461,8 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
   dataTable: fileFamilyKind('dataTable', dataTableDocuments),
   skybox: fileFamilyKind('skybox', skyboxDocuments),
   hlodLayer: fileFamilyKind('hlodLayer', hlodLayerDocuments),
-  physicsAsset: madeFamilyKind('physicsAsset', physicsAssetDocuments),
+  // A model's ragdoll, edited and simulated in its tab: the physics' alone.
+  physicsAsset: { ...madeFamilyKind('physicsAsset', physicsAssetDocuments), module: 'physics' },
   // A sound's edits are written by « Appliquer », or as a new file where the source cannot be. A
   // take stores no path, and no game reads it: what is heard is the file.
   audio: {
@@ -504,14 +512,23 @@ export const OPENABLE: readonly AssetKind[] = DOCUMENT_KINDS.flatMap(
   kind => DOCUMENT_KIND_SPECS[kind].opens ?? [],
 )
 
+/** The engine module the tab `path` opens in is of; undefined for one of none, or no tab. */
+export function fileModuleOf(path: string): string | undefined {
+  const kind = kindOfFile(path)
+  return kind ? DOCUMENT_KIND_SPECS[kind].module : undefined
+}
+
 /**
  * What a double-click on a file of the Content Browser opens: its tab, in front, answered by its
  * kind (null when no tab opens it). A level replaces the open one through `level.open`, which
- * settles its unsaved work first: it never opens here.
+ * settles its unsaved work first: it never opens here. Refused, saying where it is switched back
+ * on, for a file of a module the project switched off.
  */
 export function openFile(path: string): Exclude<DocumentKind, 'level'> | null {
   const kind = kindOfFile(path)
   if (!kind || kind === 'level') return null
+  const off = moduleOffRefusal(DOCUMENT_KIND_SPECS[kind].module)
+  if (off) throw new RefusalForPerson(off.error, off.toPerson)
   openDocument(kind, path)
   return kind
 }

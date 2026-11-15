@@ -506,3 +506,24 @@ describe('the engine rows’ values', () => {
     expect(group?.fields.alphaTest).toMatchObject({ minimum: 0, maximum: 1 })
   })
 })
+
+describe('the engine rows of a module the project switched off', () => {
+  // A body's and a vehicle's fields act in the simulation alone: none drawn, wherever placed.
+  it('draws none of a body’s or a vehicle’s, in its section or in Engine (advanced)', () => {
+    const car: Actor = { ...meshActor('box', 'Car'), physics: 'dynamic' }
+    const on = worldFacts(schema)
+    const off = worldFacts(schema, {}, false, { physics: false })
+    const targets = (facts: ReturnType<typeof worldFacts>) =>
+      [
+        ...placedFields(schema, car, 'physics', facts),
+        ...placedFields(schema, car, 'collision', facts),
+        ...placedFields(schema, car, 'vehicle', facts),
+        ...unplacedFields(schema, car, facts),
+      ].map(group => group.target)
+
+    expect(targets(on)).toEqual(expect.arrayContaining(['physics']))
+    expect(targets(off)).not.toContain('physics')
+    expect(targets(off)).not.toContain('vehicle')
+    expect(drawn(car, 'rendering', off)).toEqual(drawn(car, 'rendering', on))
+  })
+})

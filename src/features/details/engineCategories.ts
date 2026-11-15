@@ -34,6 +34,16 @@ export const CLASS_OF = {
   vehicle: 'vehicle',
 } satisfies Record<EngineTarget, keyof EngineSchema['objects']>
 
+/**
+ * The engine module a target's fields are of (`projectModules.ts`): a body's and a vehicle's act in
+ * the simulation alone. While the project switches it off, none of them is drawn — in its section,
+ * a category or Engine (advanced) — and `engine.setActorFields` refuses them.
+ */
+export const TARGET_MODULES: Readonly<Partial<Record<EngineTarget, string>>> = {
+  physics: 'physics',
+  vehicle: 'physics',
+}
+
 /** The studio's sections that take engine rows after their own; a vehicle's, its machine's parts. */
 type HostSection = 'shadows' | 'light' | 'lightFunction' | 'physics' | 'collision' | VehiclePart
 
@@ -1090,9 +1100,11 @@ function hiddenOf(schema: EngineSchema, actor: Actor, target: EngineTarget) {
 }
 
 /** The engine classes an actor has fields of now, which Details draws: a mesh's body only once its
- *  physics makes it one, and wheels only under a dynamic one. */
-export function targetsOf(actor: Actor): EngineTarget[] {
+ *  physics makes it one, and wheels only under a dynamic one; none of a module the project
+ *  switched off (`TARGET_MODULES`). */
+export function targetsOf(actor: Actor, world: WorldFacts): EngineTarget[] {
   return targetsOfKind(actor.kind).filter(target => {
+    if (!world.moduleOn(TARGET_MODULES[target])) return false
     if (actor.kind !== 'mesh') return true
     if (target === 'physics') return actor.physics !== 'none'
     return target !== 'vehicle' || actor.physics === 'dynamic'
@@ -1137,7 +1149,7 @@ export function placedFields(
   place: Place,
   world: WorldFacts = worldFacts(schema),
 ): PlacedFields[] {
-  const named = targetsOf(actor).flatMap(target => {
+  const named = targetsOf(actor, world).flatMap(target => {
     const known = schema.objects[CLASS_OF[target]]
     const rules = RULES[target].filter(
       rule => rule.place === place && (rule.when?.(actor, world) ?? true),
@@ -1170,8 +1182,12 @@ export function placedFields(
 }
 
 /** The engine fields of `actor` no place takes and none hides: Engine (advanced) draws them. */
-export function unplacedFields(schema: EngineSchema, actor: Actor): PlacedFields[] {
-  const targets = targetsOf(actor)
+export function unplacedFields(
+  schema: EngineSchema,
+  actor: Actor,
+  world: WorldFacts = worldFacts(schema),
+): PlacedFields[] {
+  const targets = targetsOf(actor, world)
   // Read off the schema, the targets and the machine alone: keyed by them, under a name no field
   // takes.
   const machine = machineOf(actor)

@@ -65,6 +65,10 @@
     "exportZip": "4af6b0",
     "importZip": "620127"
    },
+   "modules": {
+    "list": "323302",
+    "set": "076486"
+   },
    "viewport": {
     "screenshot": "ec3374",
     "frame": "36fdf5",
@@ -6536,12 +6540,10 @@
      "screenProbeInterpolationDepthWeightFallback": "87b47d",
      "screenProbeHistoryDistanceThreshold": "253ec0",
      "screenProbeHistoryDistanceThresholdForFoliage": "fe7549",
-     "screenProbeRejectBasedOnNormal": "c95cd7",
-     "screenProbeNormalThreshold": "689fe3",
+     "screenProbeNormalThreshold": "9555df",
      "screenProbeRelativeSpeedThreshold": "b2e05c",
      "screenProbeFastUpdateFraction": "f5f694",
      "screenProbeMaxFastUpdate": "dcf83b",
-     "screenProbeFastUpdateClamp": "f8a2c6",
      "screenProbeImportanceIncomingLighting": "408611",
      "screenProbeProbeRadianceHistory": "b59595",
      "screenProbeMinPdfToTrace": "c43e4b",
@@ -7938,6 +7940,7 @@
      "simulationRange": "45bdd0",
      "step": "3e6447",
      "restitutionThreshold": "04048a",
+     "penetrationSlop": "7e2e22",
      "budget": "dd65f2",
      "budgetFields": {
       "bodies": "6498f8",
@@ -8047,7 +8050,56 @@
      "steerTime": "a110f2",
      "brakeGrip": "19c8ac",
      "maxLean": "158a2d",
-     "trackTurn": "0605c7"
+     "trackTurn": "0605c7",
+     "enabled": "e401f4",
+     "solverPriority": "7aeffc",
+     "velocitySteps": "1134e0",
+     "positionSteps": "c7b3b3",
+     "gravity": "cc0e1d",
+     "maxPitchRollAngle": "d59e50",
+     "maxWheelSlope": "2d041d",
+     "wheelTestInterval": "166af0",
+     "wheelCast": "60d030",
+     "wheelCastRounding": "7973fa",
+     "wheelSpecs": "3c63f1",
+     "grip": "1a2231",
+     "longitudinalGrip": "e50667",
+     "lateralGrip": "dcc6c6",
+     "brakeTorque": "fe46be",
+     "handbrakeTorque": "495b3a",
+     "wheelInertia": "cccab1",
+     "wheelDamping": "ad9a1c",
+     "engineInertia": "f3451a",
+     "engineDamping": "ebcabe",
+     "gearbox": "5f2456",
+     "reverseGears": "1095c0",
+     "limitedSlip": "bb3e71",
+     "centreLimitedSlip": "41f466",
+     "differentials": "064596",
+     "suspensionStiffness": "f7dcc0",
+     "suspensionDampingRate": "ec0564",
+     "suspensionPreload": "756426",
+     "suspensionDirection": "ff3d69",
+     "suspensionForcePoint": "539836",
+     "antiRollBars": "fcd180",
+     "steeringAxis": "e8b221",
+     "camber": "958e0b",
+     "toe": "8ad429",
+     "sprockets": "6ff04e",
+     "trackBrakeTorque": "d96f74",
+     "trackDamping": "bde463",
+     "trackGrip": "c9427d",
+     "trackSlide": "e34687",
+     "trackInertia": "89047d",
+     "leanControl": "3e564c",
+     "leanFrequency": "911ea4",
+     "leanDamping": "bfccd9",
+     "leanStiffness": "57044e",
+     "leanDampingRate": "611665",
+     "leanIntegral": "cc525c",
+     "leanIntegralDecay": "44a491",
+     "leanSmoothing": "c1d7dd",
+     "leanSteerLimit": "5d6b11"
     },
     "streamingSource": {
      "priority": "7d0553",
@@ -9272,12 +9324,10 @@
       "screenProbeInterpolationDepthWeightFallback": "34de56",
       "screenProbeHistoryDistanceThreshold": "f6c0ee",
       "screenProbeHistoryDistanceThresholdForFoliage": "5df250",
-      "screenProbeRejectBasedOnNormal": "34ad4d",
       "screenProbeNormalThreshold": "bdb061",
       "screenProbeRelativeSpeedThreshold": "ec96e8",
       "screenProbeFastUpdateFraction": "625b60",
       "screenProbeMaxFastUpdate": "36ac5b",
-      "screenProbeFastUpdateClamp": "84dd03",
       "screenProbeImportanceIncomingLighting": "bb5a7a",
       "screenProbeProbeRadianceHistory": "be6dd4",
       "screenProbeMinPdfToTrace": "ac6735",
@@ -10674,6 +10724,7 @@
       "simulationRange": "56f5dd",
       "step": "9df5e4",
       "restitutionThreshold": "d9a118",
+      "penetrationSlop": "f718c9",
       "budget": "bb8edf",
       "budgetFields": {
        "bodies": "bf8e16",
@@ -10783,7 +10834,56 @@
       "steerTime": "ae691f",
       "brakeGrip": "335c4e",
       "maxLean": "a23a46",
-      "trackTurn": "d88dfe"
+      "trackTurn": "d88dfe",
+      "enabled": "95b5cf",
+      "solverPriority": "2ded96",
+      "velocitySteps": "2d0f4a",
+      "positionSteps": "2f90f9",
+      "gravity": "064ebb",
+      "maxPitchRollAngle": "c98c42",
+      "maxWheelSlope": "a9451b",
+      "wheelTestInterval": "df6d48",
+      "wheelCast": "ebce13",
+      "wheelCastRounding": "1f135e",
+      "wheelSpecs": "231de9",
+      "grip": "4dbca9",
+      "longitudinalGrip": "83cf1f",
+      "lateralGrip": "5ce240",
+      "brakeTorque": "c4b671",
+      "handbrakeTorque": "4d8584",
+      "wheelInertia": "a87468",
+      "wheelDamping": "00e999",
+      "engineInertia": "320cc2",
+      "engineDamping": "141c6e",
+      "gearbox": "1686e1",
+      "reverseGears": "463772",
+      "limitedSlip": "9c335e",
+      "centreLimitedSlip": "539697",
+      "differentials": "217d1a",
+      "suspensionStiffness": "210a2d",
+      "suspensionDampingRate": "a068ae",
+      "suspensionPreload": "1cf843",
+      "suspensionDirection": "078f9e",
+      "suspensionForcePoint": "5d6edb",
+      "antiRollBars": "c4de4b",
+      "steeringAxis": "a9d8db",
+      "camber": "776cb1",
+      "toe": "aec91e",
+      "sprockets": "7f20b9",
+      "trackBrakeTorque": "e017d7",
+      "trackDamping": "6b10bf",
+      "trackGrip": "e68911",
+      "trackSlide": "612bf7",
+      "trackInertia": "733a28",
+      "leanControl": "b5814d",
+      "leanFrequency": "533209",
+      "leanDamping": "2a1e90",
+      "leanStiffness": "c1853b",
+      "leanDampingRate": "418d5c",
+      "leanIntegral": "c04e44",
+      "leanIntegralDecay": "935ed1",
+      "leanSmoothing": "31e0a7",
+      "leanSteerLimit": "cc684f"
      },
      "streamingSource": {
       "priority": "776ec9",
@@ -11435,7 +11535,9 @@
        "damping": "93349d",
        "friction": "4f1c8a",
        "hold": "ca3a42",
-       "loads": "3522b0"
+       "loads": "3522b0",
+       "positionSteps": "2f90f9",
+       "velocitySteps": "2d0f4a"
       },
       "step": "4d7f64",
       "stepFields": {
@@ -11699,7 +11801,9 @@
        "give": "4ca8c8",
        "inside": "1693b2",
        "reach": "f6e317",
-       "tone": "b31f9f"
+       "tone": "b31f9f",
+       "rise": "c0a760",
+       "speed": "641473"
       },
       "crawl": "8bf32a",
       "crawlFields": {
@@ -12548,6 +12652,11 @@
        "car": "80c851",
        "motorcycle": "ca124f",
        "tracked": "52eb96"
+      },
+      "wheelCast": {
+       "sphere": "073a01",
+       "cylinder": "63b256",
+       "ray": "125c43"
       }
      },
      "character": {
@@ -13370,7 +13479,6 @@
      "screenProbeSkipFoliageHitsOff": "ad3163",
      "screenProbeSkipHairHitsOff": "57ca37",
      "screenProbeTemporalOn": "d2542c",
-     "screenProbeRejectBasedOnNormalOn": "0efec8",
      "screenProbeImportanceSamplingOn": "fb0e2b",
      "screenProbeImportanceIncomingLightingOn": "7eb7c5",
      "screenProbeSpatialFilterOn": "a976fe",
@@ -14221,7 +14329,9 @@
       "damping": "2e1d8d",
       "friction": "7a93f1",
       "hold": "2679e0",
-      "loads": "5a7c6a"
+      "loads": "5a7c6a",
+      "positionSteps": "bd356b",
+      "velocitySteps": "a862c8"
      },
      "step": "da22f8",
      "stepFields": {
@@ -14485,7 +14595,9 @@
       "give": "5b8341",
       "inside": "d5dc66",
       "reach": "53881b",
-      "tone": "6cff04"
+      "tone": "6cff04",
+      "rise": "fe611f",
+      "speed": "758656"
      },
      "crawl": "d81f71",
      "crawlFields": {
@@ -18803,7 +18915,8 @@
     "bookmarkJump": "d08b3e",
     "bookmarkClear": "3dcb1a",
     "bookmarkClearHint": "71a58a",
-    "separate": "849f4c"
+    "separate": "849f4c",
+    "modules": "2cb758"
    },
    "actor": "b7e773",
    "window": "46dc3a",
@@ -18853,7 +18966,8 @@
     "group": "be32f0",
     "ungroup": "6be1f8",
     "selectAll": "021cda",
-    "separate": "29ebdf"
+    "separate": "29ebdf",
+    "modules": "d2ad47"
    },
    "showFlags": {
     "icons": "3523d1",
@@ -19073,6 +19187,7 @@
     "walking": "39d873",
     "jumping": "d8744e",
     "body": "3e8645",
+    "weight": "403792",
     "view": "f28e45",
     "crouching": "2841cc",
     "swimming": "2b1006",
@@ -19082,7 +19197,8 @@
    "groupHints": {
     "walking": "eeaf1a",
     "jumping": "a77cfb",
-    "body": "c1d5a4",
+    "body": "07eae4",
+    "weight": "95a82a",
     "view": "ea7031",
     "crouching": "182bed",
     "swimming": "bfebe6",
@@ -20796,6 +20912,68 @@
    "maximizeHint": "514d0a",
    "restore": "e3445f",
    "restoreHint": "3a28a5"
+  },
+  "modules": {
+   "title": "bc0dc0",
+   "intro": "47913e",
+   "keeps": "428821",
+   "search": "bb9bf6",
+   "searchHint": "da346b",
+   "none": "6b842f",
+   "switchHint": "54e821",
+   "requires": "d160e0",
+   "requiredBy": "d9a6f4",
+   "names": {
+    "sky": "67392d",
+    "stats": "382ace",
+    "physics": "8b6e1b"
+   },
+   "summaries": {
+    "sky": "5e205b",
+    "stats": "c98e88",
+    "physics": "c53142"
+   },
+   "dependents": {
+    "title": "f87ec5",
+    "message": "3393ab",
+    "confirm": "e1d9b5"
+   },
+   "used": {
+    "title": "f87ec5",
+    "line": "344f2f",
+    "message": "2508e9",
+    "confirm": "ce8c25",
+    "unsaved_one": "ebec4f",
+    "unsaved_many": "ebec4f",
+    "unsaved_other": "ebec4f"
+   },
+   "off": {
+    "title": "e56dcf",
+    "message": "0a0a1f",
+    "open": "2250b0",
+    "openHint": "ac1fdc",
+    "refusal": "41fd99"
+   },
+   "uses": {
+    "bodies_one": "5fdf94",
+    "bodies_many": "5fdf94",
+    "bodies_other": "5fdf94",
+    "constraints_one": "add802",
+    "constraints_many": "add802",
+    "constraints_other": "add802",
+    "machines_one": "05feb4",
+    "machines_many": "05feb4",
+    "machines_other": "05feb4",
+    "ragdolls_one": "f5bc42",
+    "ragdolls_many": "f5bc42",
+    "ragdolls_other": "f5bc42",
+    "physicsAssets_one": "63f630",
+    "physicsAssets_many": "63f630",
+    "physicsAssets_other": "63f630",
+    "characters_one": "0c68d4",
+    "characters_many": "0c68d4",
+    "characters_other": "0c68d4"
+   }
   },
   "commands": {
    "projectNew": {

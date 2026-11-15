@@ -3,6 +3,7 @@ import { loadEngineSchema } from '@/engine/engineSchema'
 import { loadEngine } from '@/engine/loadEngine'
 import { projectScriptSource } from '@/features/code/projectScripts'
 import { followEngineStats, watchFrames } from '@/engine/frameReadout'
+import { followProjectModules } from '@/engine/openProjectModules'
 import { readLevelFile } from '@/project/levelFiles'
 import type { RunningGame } from '@/runtime/game'
 import { gameSaveKey, readGameSave } from '@/runtime/gameSave'
@@ -74,9 +75,13 @@ export function usePlayGame(
         })
         attachGame(game)
         const stopWatching = watchFrames(game.world, engine)
+        // A module switched on or off in Edit › Modules while the game plays: the game was made on
+        // `project`'s word.
+        const stopModules = followProjectModules(game.world, project.modules)
         const stats = followEngineStats(game.world)
         stopFollowing = () => {
           stopWatching()
+          stopModules()
           stats.stop()
         }
         await game.ready

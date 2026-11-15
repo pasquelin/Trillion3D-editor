@@ -59,6 +59,7 @@ import { noProject } from '@/stores/project'
 import { templateStem, UNNAMED } from '@/features/library/templateWords'
 import { i18n } from '@/i18n/i18n'
 import { safeFileName, SKYBOX_EXTENSION, VIDEO_EXTENSIONS } from '@/model/project'
+import { moduleOfPlayerMode, modulesOfEdit, modulesOfNew } from '@/model/kindModules'
 import { askedPatch, changedProps, checkComponents, storedProps } from './componentObjects'
 
 /** Every edit of the open level an agent or a menu can make. */
@@ -170,6 +171,17 @@ function heldComponent(id: string, componentId: string) {
   return { actor, held }
 }
 
+/**
+ * The kinds of the open scene's actors `ids`, those it holds: what an edit of theirs is of, its
+ * modules read off them (`modulesOfEdit`).
+ */
+function kindsOf(ids: readonly string[]): ActorKind[] {
+  const level = useLevelStore.getState().level
+  if (!level) return []
+  const byId = actorsById(level)
+  return ids.flatMap(id => byId.get(id)?.kind ?? [])
+}
+
 export const LEVEL_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'level.get',
@@ -216,6 +228,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     input: NewActor,
     risk: 'edit',
     unavailable: noLevel,
+    module: modulesOfNew,
     run: input => {
       const actor = addActorIn(useLevelStore.getState().document, input)
       const level = requireLevel()
@@ -234,6 +247,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     input: z.object({ actors: z.array(NewActor).min(1).max(500) }),
     risk: 'edit',
     unavailable: noLevel,
+    module: ({ actors }) => actors.flatMap(actor => modulesOfNew(actor)),
     run: ({ actors }) => {
       const made = actors.flatMap(input => comingWith(makeActor(input)))
       editLevel(`addMany:${made[0]?.id}`, current => addActors(current, made))
@@ -256,6 +270,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     }),
     risk: 'edit',
     unavailable: noLevel,
+    module: ({ id, ids, patch }) => modulesOfEdit(kindsOf(ids ?? (id ? [id] : [])), patch),
     run: ({ id, ids, patch }) => {
       const chosen = ids ?? (id ? [id] : [])
       if (chosen.length === 0) throw new Error('Give id or ids')
@@ -279,6 +294,8 @@ export const LEVEL_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'level.setMachine',
     title: 'actions.level.setMachine',
+    // A vehicle or an aircraft is a body the physics drives.
+    module: 'physics',
     description:
       "Makes dynamic meshes (`id`, or `ids`: one undo step) the machine the vehicle or aircraft mode plays when the scene's player.pawn names it, Details › Physics › Machine: car, motorcycle or tracked — the engine's vehicle, its fields engine.setActorFields target vehicle sets (wheels: the names of the body's children that are its wheels; the engine, gearbox, suspension, steering and brakes of engine.schema objects=vehicle, each kind starting as its own machine, engine.schema vehicleKinds) —, aircraft — the editor's flight model, its fields the actor's aircraft (level.updateActor { aircraft: { maxThrust, wingArea, stallAngle, agility, drag } }) — or none. A vehicle made another kind keeps its wheels and the fields that kind reads; an aeroplane its flight model.",
     input: z.object({
@@ -540,6 +557,11 @@ export const LEVEL_ACTIONS: ActionDef[] = [
       }),
     risk: 'edit',
     unavailable: noLevel,
+    // The gravity the simulation pulls with, and a machine played: the physics' alone.
+    module: ({ gravity, player }) => [
+      gravity === undefined ? undefined : 'physics',
+      moduleOfPlayerMode(player?.mode),
+    ],
     run: ({ inherit, ...patch }) => {
       if (patch.skybox && !canHang(patch.skybox))
         throw new Error(

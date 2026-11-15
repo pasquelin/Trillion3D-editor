@@ -62,6 +62,26 @@ describe('a change of the project’s manifest', () => {
     expect(written).toMatchObject({ name: 'Renamed', startLevel: 'Scenes/Other.scene.json' })
     expect(useProjectStore.getState().project).toMatchObject(written)
   })
+
+  // A newer editor's module, unknown to this one, goes on being switched off in the file.
+  it('writes a module off and back on, the names it does not know kept', async () => {
+    const held = { ...project, modules: { water: false } }
+    const fs = memoryFileSystem({ [PROJECT_FILE]: JSON.stringify(held) })
+    useProjectStore.setState({
+      project: Project.parse(held),
+      fs,
+      record: { id: 'p', name: 'Game', storage: 'opfs', created: 0, opened: 0 },
+    })
+
+    await updateProject({ modules: { physics: false } })
+    expect(await readJson(fs, PROJECT_FILE)).toMatchObject({
+      modules: { water: false, physics: false },
+    })
+
+    await updateProject({ modules: { physics: true } })
+    expect(Project.parse(await readJson(fs, PROJECT_FILE)).modules).toEqual({ water: false })
+    expect(useProjectStore.getState().project?.modules).toEqual({ water: false })
+  })
 })
 
 // The centre offers its template library only once this settles: shown before, it flashes.

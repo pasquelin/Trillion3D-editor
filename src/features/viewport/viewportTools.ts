@@ -44,6 +44,7 @@ import {
 } from '@mdi/js'
 import type { ToolbarItem, ToolMode } from '@/components/Toolbar/tools'
 import type { ViewSide } from '@shared/domain/command'
+import type { ProjectModules } from '@/engine/projectModules'
 import {
   LIGHT_ITEMS,
   ALL_ITEMS,
@@ -124,10 +125,13 @@ const ADD_ITEMS: Readonly<Record<string, readonly PlaceItem[]>> = {
 
 /**
  * What an add menu offers where it places: a model's, only what it holds; a sequence's own stage,
- * nothing only a scene holds (`placeableIn`).
+ * nothing only a scene holds; nothing of a module the project switched off (`placeableIn`).
  */
-export const addableItems = (toolId: string, where: PlacedIn): readonly PlaceItem[] =>
-  (ADD_ITEMS[toolId] ?? []).filter(placeableIn(where))
+export const addableItems = (
+  toolId: string,
+  where: PlacedIn,
+  modules: ProjectModules,
+): readonly PlaceItem[] => (ADD_ITEMS[toolId] ?? []).filter(placeableIn(where, modules))
 
 /**
  * What a level GAINS, one button per family, as the studio's `ADD_TOOLS`. The studio's figures

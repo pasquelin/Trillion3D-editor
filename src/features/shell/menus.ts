@@ -59,6 +59,7 @@ import {
   mdiPerspectiveLess,
   mdiPlay,
   mdiPlus,
+  mdiPuzzleOutline,
   mdiRedo,
   mdiResize,
   mdiRobotOutline,
@@ -105,6 +106,8 @@ import {
 } from './menuRefusals'
 import { CREATABLES, kindFacts, type CreatableKind } from '@/features/document/creatable'
 import { KIND_ICONS } from '@/features/outliner/actorIcons'
+import { moduleOn } from '@/engine/projectModules'
+import { moduleOfKind } from '@/model/kindModules'
 import type { ActorKind, LightType, Shape } from '@/model/level'
 import { isSceneOnly } from '@/model/sequence'
 import {
@@ -145,6 +148,11 @@ type MenuRowFields = {
   icon?: string
   help?: string
   requires?: PanelRequirement
+  /**
+   * The engine module it is of (`projectModules.ts`): not shown, and its key doing nothing, while
+   * the project switches it off.
+   */
+  module?: string
   /** Why this row cannot run now beyond what its action says: a bookmark slot left empty. */
   refuses?: () => string | null
   /**
@@ -223,6 +231,8 @@ export type MenuSubmenuEntry = {
   icon: string
   entries: MenuRowEntry[]
   requires?: PanelRequirement
+  /** The module every row of it is of, as a row's own (`MenuRowFields.module`). */
+  module?: string
 }
 
 export type MenuEntry =
@@ -233,14 +243,16 @@ const GAME_VIEW_DROPS: ReadonlySet<ShowFlag> = new Set<ShowFlag>(['icons', 'volu
 
 /**
  * Every row a menu runs, its submenus' included, each carrying the tab its menu or submenu asks
- * for: the shortcuts and the tests read them all.
+ * for, and the module its submenu is of: the shortcuts and the tests read them all.
  */
 export function menuRows(menu: MenuDef): MenuRowEntry[] {
   const within = (entry: MenuRowEntry, requires?: PanelRequirement): MenuRowEntry =>
     entry.requires || !requires ? entry : { ...entry, requires }
+  const of = (entry: MenuRowEntry, module?: string): MenuRowEntry =>
+    entry.module || !module ? entry : { ...entry, module }
   return menu.entries.flatMap(entry =>
     entry.type === 'submenu'
-      ? entry.entries.map(row => within(row, entry.requires ?? menu.requires))
+      ? entry.entries.map(row => of(within(row, entry.requires ?? menu.requires), entry.module))
       : entry.type === 'separator' || entry.type === 'heading'
         ? []
         : [within(entry, menu.requires)],
@@ -265,12 +277,13 @@ export type MenuDef = {
 }
 
 /**
- * Whether a row is offered with this tab in front: what it asks for, and for a panel, a placement
- * the tab meets — ADS's Window › Tools lists the tools of the workspace in front, no other.
+ * Whether a row is offered with this tab in front: what it asks for, its module left on, and for
+ * a panel, a placement the tab meets — ADS's Window › Tools lists the tools of the workspace in
+ * front, no other.
  */
 export function entryShown(entry: MenuEntry, state: PanelState): boolean {
   if (entry.type === 'separator' || entry.type === 'heading') return true
-  if (!meets(entry.requires, state)) return false
+  if (!meets(entry.requires, state) || !moduleOn(state.modules, entry.module)) return false
   return entry.type !== 'panel' || panelRefusal(entry.panel, state) === null
 }
 
@@ -308,12 +321,14 @@ const SCENE: PanelRequirement = 'levelDocument'
 
 /**
  * A row of the Place menu: `level.addActor` of `input`, placed where the tab in front places
- * (`places`) — save what only a scene holds (`isSceneOnly`), greyed on a sequence's stage.
+ * (`places`) — save what only a scene holds (`isSceneOnly`), greyed on a sequence's stage —, and
+ * of the module its kind is of (`moduleOfKind`), gone while the project switches it off.
  */
 const placing = (input: { kind: ActorKind } & Record<string, unknown>) => ({
   action: 'level.addActor',
   input,
   places: !isSceneOnly(input.kind),
+  module: moduleOfKind(input.kind),
 })
 
 /** The Place menu's row of an actor of `kind`, named, drawn and said as Place Actors offers it. */
@@ -691,6 +706,17 @@ export const MENUS: MenuDef[] = [
         action: 'content.findActorAssets',
         icon: mdiFolderSearchOutline,
         binding: 'scene.findInContentBrowser',
+      },
+      sep,
+      // At the foot of Edit, after the rows that edit, where an editor keeps the window that
+      // switches its whole features on or off for the project.
+      {
+        type: 'command',
+        refuses: needsProject,
+        label: 'menus.items.modules',
+        help: 'menus.hints.modules',
+        command: 'modules',
+        icon: mdiPuzzleOutline,
       },
     ],
   },

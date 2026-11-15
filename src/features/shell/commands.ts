@@ -12,6 +12,7 @@ import {
   askExtendMargins,
   askText,
   showInfo,
+  showModules,
   showProjectBrowser,
   showSettings,
 } from './dialogStore'
@@ -63,6 +64,7 @@ export const COMMANDS = {
   },
   resetLayout,
   projectSettings: () => void showSettings(),
+  modules: () => void showModules(),
   about: () => void showInfo('about'),
   licences: () => void showInfo('licences'),
   // The settings section ADS gives its own way in; the status bar's AI indicator opens it too.

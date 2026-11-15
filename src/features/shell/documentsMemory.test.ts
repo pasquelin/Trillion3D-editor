@@ -10,6 +10,7 @@ import {
   SCENE,
 } from '@/testing/documentsCentre-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { projectOfModules } from '@/testing/project-fixtures'
 import {
   closePanel,
   documentId,
@@ -135,6 +136,28 @@ describe('a project left', () => {
     await reopening
 
     expect(useFrontDocument.getState().id).toBe(hud)
+  })
+
+  // Its file kept: the tab comes back with its module, never on a module switched off.
+  it('leaves closed the tab of a module the project switched off meanwhile', async () => {
+    const ragdoll = documentId('physicsAsset', 'Models/Hero.physics.json')
+    const files = memoryFileSystem({ ...FILES, 'Models/Hero.physics.json': '{}' })
+    for (const id of ['tenth', 'eleventh'])
+      localStorage.setItem(
+        `trillion3d.openDocuments.${id}`,
+        JSON.stringify([MATERIAL_TAB, ragdoll]),
+      )
+    useProjectStore.setState({
+      project: projectOfModules({ physics: false }, { id: 'tenth' }),
+      fs: files,
+    })
+
+    await reopenDocuments('tenth')
+    expect(openDocumentIds()).toEqual(['level', MATERIAL_TAB])
+
+    useProjectStore.setState({ project: { id: 'eleventh' } as Project, fs: files })
+    await reopenDocuments('eleventh')
+    expect(openDocumentIds()).toEqual(['level', MATERIAL_TAB, ragdoll])
   })
 
   it('closes them when no project follows', () => {

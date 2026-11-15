@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type { EngineSchema } from '@/engine/engineSchema'
 import { mergedSettings } from '@/engine/engineSettings'
+import { moduleOn, type ProjectModules } from '@/engine/projectModules'
 import { cachedOn } from '@/engines/core/cachedOn'
 import type { Sky, SkyPartName } from '@/model/level'
 import { skyAsDrawn } from '@/model/skyDrawn'
@@ -14,6 +15,8 @@ export type WorldFacts = {
   setting: (name: string) => unknown
   /** Whether the level's sky holds this part (`mergeModuleParts`: a part left unnamed stays on). */
   skyHas: (part: SkyPartName) => boolean
+  /** Whether the project leaves this engine module on (`moduleOn`); none named, always. */
+  moduleOn: (name: string | undefined) => boolean
 }
 
 const defaults = new WeakMap<EngineSchema, Map<string, unknown>>()
@@ -36,11 +39,13 @@ export function worldFacts(
   schema: EngineSchema,
   values: Record<string, unknown> = {},
   sky: Sky = false,
+  modules: ProjectModules = undefined,
 ): WorldFacts {
   const drawn = skyAsDrawn(sky)
   return {
     setting: name => values[name] ?? defaultsOf(schema).get(name),
     skyHas: part => isOn(partsOf(drawn)[part]),
+    moduleOn: name => moduleOn(modules, name),
   }
 }
 
@@ -55,6 +60,7 @@ export function useWorldFacts(schema: EngineSchema | null): WorldFacts | null {
         schema,
         mergedSettings(project, settings ? { settings } : null).values,
         settings?.sky,
+        project?.modules,
       ),
     [schema, project, settings],
   )

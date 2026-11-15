@@ -7,6 +7,8 @@ import { WindowNav } from '@/components/WindowNav/WindowNav'
 import { WindowNote } from '@/components/WindowNote'
 import { WindowSearch } from '@/components/WindowSearch'
 import { WINDOW_CAPTION } from '@/components/windowStyles'
+import { useProjectModules } from '@/engine/openProjectModules'
+import { ModuleOffNote } from '@/features/modules/ModuleOffNote'
 import { askConfirm } from '@/features/shell/dialogStore'
 import { CLICKABLE } from '@/helpers/appRegion'
 import { cn } from '@/helpers/cn'
@@ -16,18 +18,18 @@ import { useProjectStore } from '@/stores/project'
 import { isSettingsDraftDirty, useSettingsDraft } from '@/stores/settingsDraft'
 import { GateProvider } from '../gates/GateProvider'
 import { descriptorsIn } from '../registry'
-import { indexFields, matchSettings } from '../search'
+import { indexFields, matchSettings, shownHits } from '../search'
 import {
   DEFAULT_SETTINGS_SECTION,
   findSection,
-  SETTINGS_SECTIONS,
+  sectionModuleOff,
+  shownSections,
   type SettingsSectionId,
 } from '../sections'
 import { useSceneRefusal } from '@/features/sequencer/workingScene'
 import { Scope } from '../scope'
 import { SettingActions } from '../Setting/SettingActions'
 import { SettingList } from '../Setting/SettingList'
-import { isShown } from '../settingDescriptor'
 import { SettingsWindowDraftBar } from './SettingsWindowDraftBar'
 import { SettingsWindowNavigationEntry } from './SettingsWindowNavigationEntry'
 import { SettingsWindowSearchResults } from './SettingsWindowSearchResults'
@@ -81,15 +83,21 @@ export function SettingsWindow({ section, asked, onClose }: Props) {
   // not when the window opens: some 1 800 fields, the bulk of what opening it cost.
   const searching = query.trim() !== ''
   const fields = useMemo(() => (searching ? indexFields(schema, t) : []), [searching, schema, t])
+  const modules = useProjectModules()
   const found = useMemo(
     () =>
-      matchSettings(query, t, hasProject ? fields : [], schema?.quality.groups ?? []).filter(
-        hit => hit.kind !== 'setting' || isShown(hit.descriptor, hasProject),
+      shownHits(
+        matchSettings(query, t, hasProject ? fields : [], schema?.quality.groups ?? []),
+        hasProject,
+        modules,
       ),
-    [query, t, fields, hasProject, schema],
+    [query, t, fields, hasProject, schema, modules],
   )
+  const sections = useMemo(() => shownSections(modules), [modules])
 
   const current = findSection(selected)
+  // A page of a module switched off, asked for by name (a link, a section kept open): it says so.
+  const off = current ? sectionModuleOff(current.id, modules) : undefined
   const go = (id: SettingsSectionId) => {
     setQuery('')
     setSelected(id)
@@ -169,7 +177,7 @@ export function SettingsWindow({ section, asked, onClose }: Props) {
             <WindowSearch label={t('settings.search')} value={query} onChange={setQuery} />
 
             <WindowNav>
-              {SETTINGS_SECTIONS.map(entry => (
+              {sections.map(entry => (
                 <SettingsWindowNavigationEntry
                   key={entry.id}
                   section={entry}
@@ -196,6 +204,8 @@ export function SettingsWindow({ section, asked, onClose }: Props) {
               )}
               {current.needsProject && !hasProject ? (
                 <WindowNote>{t('common.noProject')}</WindowNote>
+              ) : off !== undefined ? (
+                <ModuleOffNote name={off} />
               ) : (
                 <>
                   <SettingList descriptors={descriptorsIn(current.id)} />

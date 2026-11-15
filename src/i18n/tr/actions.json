@@ -62,6 +62,10 @@
       "exportZip": "Zip olarak dışa aktar",
       "importZip": "Proje zip dosyası içe aktar"
     },
+    "modules": {
+      "list": "Motorun modüllerini listele",
+      "set": "Bir modülü aç veya kapat"
+    },
     "viewport": {
       "screenshot": "Görünüm alanını yakala",
       "frame": "Çerçevele",

@@ -5,6 +5,7 @@ import { useShortcutLabel } from '@/hooks/useShortcutLabel'
 import { useBindingOverrides } from '@/stores/bindings'
 import { useEditorStore } from '@/stores/editor'
 import { usePlacedIn } from '@/features/place/placement'
+import { useProjectModules } from '@/engine/openProjectModules'
 import { useHasBandPicks } from '@/features/sequencer/bandPicks'
 import { usePickedSpawn } from '@/features/sequencer/pickedSpawn'
 import { useFrontPath } from '@/features/shell/documents'
@@ -39,6 +40,7 @@ export function useViewportTools(): SectionedTool[] {
   // A number, not the level: the column redraws when the count moves, not on every edit.
   const selected = useLevelStore(state => state.selection.length)
   const placedIn = usePlacedIn()
+  const modules = useProjectModules()
   const sequence = useFrontPath('levelSequence')
   const picked = usePickedSpawn(sequence) !== null
   const bandPicked = useHasBandPicks(sequence)
@@ -57,6 +59,7 @@ export function useViewportTools(): SectionedTool[] {
         isolated,
         mode,
         placedIn,
+        modules,
         landscape,
         foliage,
       }),
@@ -71,6 +74,7 @@ export function useViewportTools(): SectionedTool[] {
       isolated,
       mode,
       placedIn,
+      modules,
       landscape,
       foliage,
     ],

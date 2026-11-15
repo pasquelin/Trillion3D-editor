@@ -1,4 +1,5 @@
 import type { FC } from 'react'
+import { moduleOn, type ProjectModules } from '@/engine/projectModules'
 import { QUALITY_WORDS } from '@/features/quality/qualityWords'
 import { AccountSettings } from './AccountSettings/AccountSettings'
 import { EngineFamilies } from './Engine/EngineFamilies'
@@ -45,6 +46,11 @@ export type SettingsSection = {
   scoped?: true
   /** Kept in the project: nothing to show without one open. */
   needsProject?: true
+  /**
+   * The engine module it sets (`projectModules.ts`): not listed while the project switches it off,
+   * and shown, asked for by name, as a page that says so and opens the Modules window.
+   */
+  module?: string
   children: readonly SettingsSection[]
 }
 
@@ -131,6 +137,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     Content: ({ scope }) => <SchemaRun section="physics" scope={scope} />,
     scoped: true,
     needsProject: true,
+    module: 'physics',
     children: [],
   },
   {
@@ -193,6 +200,23 @@ export const ALL_SECTIONS: readonly SettingsSection[] = SETTINGS_SECTIONS.flatMa
 
 export function findSection(id: string): SettingsSection | null {
   return ALL_SECTIONS.find(section => section.id === id) ?? null
+}
+
+/**
+ * The tree the column lists: the sections, and their sub-sections, of no module the project
+ * switched off (`modules`).
+ */
+export const shownSections = (modules: ProjectModules): readonly SettingsSection[] =>
+  SETTINGS_SECTIONS.flatMap(section =>
+    moduleOn(modules, section.module)
+      ? [{ ...section, children: section.children.filter(one => moduleOn(modules, one.module)) }]
+      : [],
+  )
+
+/** The module the section `id` sets that the project switched off; undefined while it is on. */
+export function sectionModuleOff(id: string, modules: ProjectModules): string | undefined {
+  const module = findSection(id)?.module
+  return moduleOn(modules, module) ? undefined : module
 }
 
 /** The section a family of the engine's schema is shown in. */

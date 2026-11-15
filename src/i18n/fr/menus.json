@@ -59,7 +59,8 @@
       "bookmarkJump": "Aller au signet",
       "bookmarkClear": "Effacer les signets",
       "bookmarkClearHint": "Retire tous les signets de la scène. ⌘Z les rend.",
-      "separate": "Séparer en morceaux"
+      "separate": "Séparer en morceaux",
+      "modules": "Modules…"
     },
     "actor": "Acteur",
     "window": "Fenêtre",
@@ -109,7 +110,8 @@
       "group": "Range sous un même groupe ce qui est sélectionné dans l’onglet au premier plan : les acteurs de la scène, les calques d’une image. ⌘Z défait le rangement.",
       "ungroup": "Défait les groupes sélectionnés dans l’onglet au premier plan ; ce qu’ils tenaient reste à sa place, sans bouger.",
       "selectAll": "Sélectionne tout ce que tient l’onglet au premier plan : les acteurs de la scène, les nœuds d’une matière…",
-      "separate": "Coupe chaque pièce de modèle sélectionnée en ses morceaux détachés, chacun devenant un objet avec la même matière ; ⌘Z les recolle."
+      "separate": "Coupe chaque pièce de modèle sélectionnée en ses morceaux détachés, chacun devenant un objet avec la même matière ; ⌘Z les recolle.",
+      "modules": "Ouvre la liste des fonctions entières du moteur (ciel, physique…) pour les activer ou les désactiver dans tout le projet : un module désactivé ne tourne pas, et le code qu’il charge à la demande n’est jamais téléchargé."
     },
     "showFlags": {
       "icons": "Icônes",

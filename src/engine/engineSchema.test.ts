@@ -42,6 +42,7 @@ describe('the fields’ sentences, apart from the schema', () => {
       compiler: { properties: {} },
       // Every class: a schema that lacks one is refused as written before it.
       objects: Object.fromEntries(EngineObjectClass.options.map(name => [name, {}])),
+      modules: [],
       descriptions: 'schema-descriptions.json?v=1',
     }
     const served: Record<string, unknown> = {
@@ -61,6 +62,42 @@ describe('the fields’ sentences, apart from the schema', () => {
     expect(heard).toHaveBeenCalledTimes(2)
     stop()
     vi.unstubAllGlobals()
+  })
+})
+
+describe('the engine’s modules, in the schema', () => {
+  // `pnpm engine:schema` reads them off the engine's one table: its order, its sentences.
+  it('lists every module of the engine’s table, in its order, with what the manager reads', async () => {
+    const { ENGINE_MODULES } = await import('#engine/packages/sdk-core/src/modules/table.ts')
+    const schema: unknown = JSON.parse(schemaText)
+    const listed = isRecord(schema) ? schema.modules : undefined
+
+    expect(listed).toEqual(
+      ENGINE_MODULES.map(({ name, summary, requires, parts, enabledByDefault }) => ({
+        name,
+        summary,
+        requires: [...requires],
+        parts: [...parts],
+        enabledByDefault,
+      })),
+    )
+  })
+
+  it('refuses a schema written before the modules were listed', async () => {
+    vi.resetModules()
+    const fresh = await import('./engineSchema')
+    const old = {
+      families: [],
+      world: {},
+      compiler: { properties: {} },
+      objects: Object.fromEntries(EngineObjectClass.options.map(name => [name, {}])),
+    }
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify(old)))
+    onTestFinished(() => {
+      vi.unstubAllGlobals()
+    })
+
+    await expect(fresh.loadEngineSchema()).rejects.toThrow('lists no modules')
   })
 })
 

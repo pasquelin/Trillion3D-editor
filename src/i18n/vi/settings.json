@@ -389,5 +389,67 @@
     "maximizeHint": "Mở rộng cửa sổ này trên toàn bộ trang, phía trên giao diện",
     "restore": "Khôi phục",
     "restoreHint": "Đưa cửa sổ này về kích thước trước đó"
+  },
+  "modules": {
+    "title": "Mô-đun",
+    "intro": "Các chức năng của engine, mỗi chức năng được bật hoặc tắt cho toàn bộ dự án này. Mô-đun bị tắt không chạy — không trong trình chỉnh sửa, không trong lúc chơi, không trong game đã xuất — và mã nó tải khi cần không bao giờ được tải xuống. Game đã xuất vẫn mang theo các tệp của nó.",
+    "keeps": "Tắt một mô-đun vẫn giữ mọi thứ mà dự án chứa về nó: bật lại thì mọi thứ trở về như cũ.",
+    "search": "Tìm một mô-đun",
+    "searchHint": "Chỉ hiện các mô-đun có tên hoặc mô tả chứa những từ này.",
+    "none": "Không có mô-đun nào khớp với tìm kiếm này.",
+    "switchHint": "Bật hoặc tắt mô-đun này cho toàn bộ dự án. Khi tắt, engine không tải cũng không chạy nó, trong trình chỉnh sửa, trong lúc chơi và trong game đã xuất; những gì dự án chứa về nó vẫn được lưu.",
+    "requires": "Cần có: {{names}}",
+    "requiredBy": "Cần cho: {{names}}",
+    "names": {
+      "sky": "Bầu trời",
+      "stats": "Thống kê engine",
+      "physics": "Vật lý"
+    },
+    "summaries": {
+      "sky": "Không khí, mặt trời, ánh sáng bầu trời, sương mù theo độ cao, mây và một phông nền, mỗi thứ được bật riêng.",
+      "stats": "Bảng số đo của engine nằm trên khung nhìn (Cửa sổ › Hiện › Thống kê engine) và các con số nó thu thập: thời gian khung hình, GPU, CPU, bóng đổ, bộ nhớ, cảnh.",
+      "physics": "Mô phỏng các vật thể, khớp nối, phương tiện, ragdoll và nước, cùng các truy vấn va chạm mà script chạy trên cảnh."
+    },
+    "dependents": {
+      "title": "Tắt {{name}}?",
+      "message": "Các mô-đun cần đến nó sẽ bị tắt cùng: {{names}}.",
+      "confirm": "Tắt tất cả"
+    },
+    "used": {
+      "title": "Tắt {{name}}?",
+      "line": "{{name}}: {{uses}}.",
+      "message": "Dự án này đang dùng nó. {{uses}} Không có gì bị xóa: mọi thứ vẫn được lưu, nhưng không còn được mô phỏng hay hiện trong các bảng. Bật lại mô-đun thì mọi thứ trở về.",
+      "confirm": "Tắt",
+      "unsaved_one": "Tab {{names}} có thay đổi chưa lưu: nó sẽ được lưu rồi đóng.",
+      "unsaved_many": "Tab {{names}} có thay đổi chưa lưu: chúng sẽ được lưu rồi đóng.",
+      "unsaved_other": "Tab {{names}} có thay đổi chưa lưu: chúng sẽ được lưu rồi đóng."
+    },
+    "off": {
+      "title": "Mô-đun {{name}} đã tắt",
+      "message": "Phần này thuộc mô-đun {{name}}, đã bị tắt trong dự án này. Hãy bật lại trong cửa sổ Mô-đun (Chỉnh sửa › Mô-đun…): mọi thứ dự án chứa về nó sẽ trở về như cũ.",
+      "open": "Mở Mô-đun",
+      "openHint": "Mở cửa sổ Mô-đun, nơi từng chức năng trọn vẹn của engine được bật hoặc tắt cho toàn bộ dự án.",
+      "refusal": "Mô-đun {{name}} đã bị tắt trong dự án này: Chỉnh sửa › Mô-đun… sẽ bật lại nó."
+    },
+    "uses": {
+      "bodies_one": "{{count, number}} vật thể vật lý",
+      "bodies_many": "{{count, number}} vật thể vật lý",
+      "bodies_other": "{{count, number}} vật thể vật lý",
+      "constraints_one": "{{count, number}} ràng buộc vật lý",
+      "constraints_many": "{{count, number}} ràng buộc vật lý",
+      "constraints_other": "{{count, number}} ràng buộc vật lý",
+      "machines_one": "{{count, number}} phương tiện",
+      "machines_many": "{{count, number}} phương tiện",
+      "machines_other": "{{count, number}} phương tiện",
+      "ragdolls_one": "{{count, number}} ragdoll",
+      "ragdolls_many": "{{count, number}} ragdoll",
+      "ragdolls_other": "{{count, number}} ragdoll",
+      "physicsAssets_one": "{{count, number}} tài nguyên vật lý",
+      "physicsAssets_many": "{{count, number}} tài nguyên vật lý",
+      "physicsAssets_other": "{{count, number}} tài nguyên vật lý",
+      "characters_one": "{{count, number}} điểm xuất phát người chơi, nhân vật của nó sẽ không đi được nữa",
+      "characters_many": "{{count, number}} điểm xuất phát người chơi, nhân vật của chúng sẽ không đi được nữa",
+      "characters_other": "{{count, number}} điểm xuất phát người chơi, nhân vật của chúng sẽ không đi được nữa"
+    }
   }
 }

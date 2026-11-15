@@ -62,6 +62,10 @@
       "exportZip": "Export as zip",
       "importZip": "Import a project zip"
     },
+    "modules": {
+      "list": "List the engine modules",
+      "set": "Switch a module on or off"
+    },
     "viewport": {
       "screenshot": "Screenshot",
       "frame": "Frame",

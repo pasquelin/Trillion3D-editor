@@ -389,5 +389,67 @@
     "maximizeHint": "Erweitert dieses Fenster über die ganze Seite, über der Oberfläche",
     "restore": "Verkleinern",
     "restoreHint": "Gibt diesem Fenster seine vorherige Größe zurück"
+  },
+  "modules": {
+    "title": "Module",
+    "intro": "Die Funktionen der Engine, jeweils ein- oder ausgeschaltet für dieses ganze Projekt. Ein ausgeschaltetes Modul läuft nicht — weder im Editor noch im Spiel noch im exportierten Spiel — und der Code, den es bei Bedarf lädt, wird nie heruntergeladen. Das exportierte Spiel enthält weiterhin seine Dateien.",
+    "keeps": "Das Ausschalten eines Moduls behält alles, was das Projekt davon enthält: Beim erneuten Einschalten kommt alles unverändert zurück.",
+    "search": "Modul suchen",
+    "searchHint": "Zeigt nur die Module, deren Name oder Beschreibung diese Wörter enthält.",
+    "none": "Kein Modul passt zu dieser Suche.",
+    "switchHint": "Schaltet dieses Modul für das ganze Projekt ein oder aus. Ausgeschaltet lädt die Engine es weder noch lässt sie es laufen, im Editor, im Spiel und im exportierten Spiel; was das Projekt davon enthält, bleibt gespeichert.",
+    "requires": "Benötigt: {{names}}",
+    "requiredBy": "Benötigt von: {{names}}",
+    "names": {
+      "sky": "Himmel",
+      "stats": "Engine-Statistiken",
+      "physics": "Physik"
+    },
+    "summaries": {
+      "sky": "Die Luft, die Sonne, das Himmelslicht, der Höhennebel, die Wolken und ein Hintergrund, jeweils einzeln eingeschaltet.",
+      "stats": "Das Messfenster der Engine über der Ansicht (Fenster › Anzeigen › Engine-Statistiken) und die Zahlen, die es erfasst: Bildzeit, GPU, CPU, Schatten, Speicher, Szene.",
+      "physics": "Die Simulation von Körpern, Verbindungen, Fahrzeugen, Ragdolls und Wasser, mit den Kollisionsabfragen, die Skripte in der Szene starten."
+    },
+    "dependents": {
+      "title": "{{name}} ausschalten?",
+      "message": "Die Module, die es brauchen, werden mit ihm ausgeschaltet: {{names}}.",
+      "confirm": "Alle ausschalten"
+    },
+    "used": {
+      "title": "{{name}} ausschalten?",
+      "line": "{{name}}: {{uses}}.",
+      "message": "Dieses Projekt verwendet es. {{uses}} Nichts wird gelöscht: Alles bleibt gespeichert, wird aber nicht mehr simuliert und nicht mehr in den Fenstern angezeigt. Beim erneuten Einschalten des Moduls kommt alles zurück.",
+      "confirm": "Ausschalten",
+      "unsaved_one": "Der Tab {{names}} hat nicht gespeicherte Änderungen: Er wird gespeichert und dann geschlossen.",
+      "unsaved_many": "Die Tabs {{names}} haben nicht gespeicherte Änderungen: Sie werden gespeichert und dann geschlossen.",
+      "unsaved_other": "Die Tabs {{names}} haben nicht gespeicherte Änderungen: Sie werden gespeichert und dann geschlossen."
+    },
+    "off": {
+      "title": "Modul {{name}} ausgeschaltet",
+      "message": "Dies gehört zum Modul {{name}}, das in diesem Projekt ausgeschaltet ist. Schalten Sie es im Fenster Module (Bearbeiten › Module…) wieder ein: Alles, was das Projekt davon enthält, kommt unverändert zurück.",
+      "open": "Module öffnen",
+      "openHint": "Öffnet das Fenster Module, in dem jede gesamte Funktion der Engine für das ganze Projekt ein- oder ausgeschaltet wird.",
+      "refusal": "Das Modul {{name}} ist in diesem Projekt ausgeschaltet: Bearbeiten › Module… schaltet es wieder ein."
+    },
+    "uses": {
+      "bodies_one": "{{count, number}} Physikkörper",
+      "bodies_many": "{{count, number}} Physikkörper",
+      "bodies_other": "{{count, number}} Physikkörper",
+      "constraints_one": "{{count, number}} Physik-Constraint",
+      "constraints_many": "{{count, number}} Physik-Constraints",
+      "constraints_other": "{{count, number}} Physik-Constraints",
+      "machines_one": "{{count, number}} Fahrzeug",
+      "machines_many": "{{count, number}} Fahrzeuge",
+      "machines_other": "{{count, number}} Fahrzeuge",
+      "ragdolls_one": "{{count, number}} Ragdoll",
+      "ragdolls_many": "{{count, number}} Ragdolls",
+      "ragdolls_other": "{{count, number}} Ragdolls",
+      "physicsAssets_one": "{{count, number}} Physik-Asset",
+      "physicsAssets_many": "{{count, number}} Physik-Assets",
+      "physicsAssets_other": "{{count, number}} Physik-Assets",
+      "characters_one": "{{count, number}} Spielerstart, dessen Figur nicht mehr laufen wird",
+      "characters_many": "{{count, number}} Spielerstarts, deren Figuren nicht mehr laufen werden",
+      "characters_other": "{{count, number}} Spielerstarts, deren Figuren nicht mehr laufen werden"
+    }
   }
 }

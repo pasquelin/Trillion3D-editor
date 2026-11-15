@@ -62,6 +62,10 @@
       "exportZip": "导出为 zip",
       "importZip": "导入项目 zip"
     },
+    "modules": {
+      "list": "列出引擎模块",
+      "set": "启用或停用模块"
+    },
     "viewport": {
       "screenshot": "视口截图",
       "frame": "框显",

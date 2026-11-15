@@ -2,6 +2,8 @@ import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PropertySection } from '@/components/PropertySection'
 import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
+import { useProjectModules } from '@/engine/openProjectModules'
+import { moduleOn, type ProjectModules } from '@/engine/projectModules'
 import { fieldWords } from '@/features/settings/fieldWords'
 import { SchemaForm } from '@/features/settings/SchemaForm'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
@@ -20,12 +22,20 @@ import { needSentence } from './fieldNeeds'
  * engine adds and no category names lands in « Other ».
  */
 
-/** A category's rows in order, engine character fields by name. */
-type Category = { id: string; rows: readonly string[] }
+/**
+ * A category's rows in order, engine character fields by name, and the engine module they act
+ * through (`projectModules.ts`): not drawn while the project switches it off.
+ */
+type Category = { id: string; rows: readonly string[]; module?: string }
 
 const ARM_CATEGORIES: readonly Category[] = [
   { id: 'camera', rows: ['armLength', 'armOffset', 'armTargetOffset'] },
-  { id: 'collision', rows: ['armCollision', 'armProbeRadius', 'armProbeChannel'] },
+  // The arm's sweep against the world is a query of the physics: none without it.
+  {
+    id: 'collision',
+    rows: ['armCollision', 'armProbeRadius', 'armProbeChannel'],
+    module: 'physics',
+  },
   {
     id: 'cameraSettings',
     rows: ['armFollowsLook', 'armInheritPitch', 'armInheritYaw', 'armInheritRoll'],
@@ -76,16 +86,25 @@ type Words = 'details.springArm' | 'details.bodyCapsule'
 /** A category as drawn: the engine's fields of its rows the schema names, in order. */
 type Drawn = { id: string; fields: Record<string, FieldSchema> }
 
-/** The part's categories, and « Other » holding the engine fields of its own none of them names. */
-function categoriesOf(part: Part['kind'], schema: Record<string, FieldSchema>): Drawn[] {
+/**
+ * The part's categories, and « Other » holding the engine fields of its own none of them names;
+ * none of a module the project switched off.
+ */
+function categoriesOf(
+  part: Part['kind'],
+  schema: Record<string, FieldSchema>,
+  modules: ProjectModules,
+): Drawn[] {
   const named = part === 'springArm' ? ARM_CATEGORIES : CAPSULE_CATEGORIES
   const listed = new Set(named.flatMap(category => category.rows))
   const other = Object.keys(schema).filter(field => PART_TAKES[part](field) && !listed.has(field))
-  const all = other.length ? [...named, { id: 'other', rows: other }] : named
-  return all.map(({ id, rows }) => ({
-    id,
-    fields: Object.fromEntries(rows.flatMap(row => (schema[row] ? [[row, schema[row]]] : []))),
-  }))
+  const all: readonly Category[] = other.length ? [...named, { id: 'other', rows: other }] : named
+  return all
+    .filter(category => moduleOn(modules, category.module))
+    .map(({ id, rows }) => ({
+      id,
+      fields: Object.fromEntries(rows.flatMap(row => (schema[row] ? [[row, schema[row]]] : []))),
+    }))
 }
 
 const NO_VALUES: Record<string, unknown> = {}
@@ -159,10 +178,11 @@ function PartCategory({
 /** A part's categories, once the schema is read. */
 function PartSections({ part, words }: { part: Part; words: Words }) {
   const engine = useEngineSchema()
+  const modules = useProjectModules()
   const schema = engine?.objects.character
   const categories = useMemo(
-    () => (schema ? categoriesOf(part.kind, boundedFields(CHARACTER, schema)) : []),
-    [part.kind, schema],
+    () => (schema ? categoriesOf(part.kind, boundedFields(CHARACTER, schema), modules) : []),
+    [part.kind, schema, modules],
   )
   if (!engine) return null
   return categories.map(category => (

@@ -62,6 +62,10 @@
       "exportZip": "Als ZIP exportieren",
       "importZip": "Projekt-ZIP importieren"
     },
+    "modules": {
+      "list": "Die Module der Engine auflisten",
+      "set": "Ein Modul ein- oder ausschalten"
+    },
     "viewport": {
       "screenshot": "Bildschirmfoto des Viewports",
       "frame": "Einrahmen",

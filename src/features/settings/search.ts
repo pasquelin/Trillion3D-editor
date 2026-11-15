@@ -1,14 +1,15 @@
 import { COMMAND_REGISTRY, type CommandDescriptor } from '@shared/domain/command'
 import { foldForSearch } from '@shared/text'
 import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
+import type { ProjectModules } from '@/engine/projectModules'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { BRIDGE_FIELDS } from '@/features/compile/options'
 import { ACTION_REGISTRY, SETTING_REGISTRY, type SettingAction } from './registry'
 import { fieldSearchText } from './fieldSearch'
 import { fieldWords } from './fieldWords'
 import { shownFields } from './gates/gateContext'
-import { ALL_SECTIONS, familySection, type SettingsSectionId } from './sections'
-import type { SettingDescriptor } from './settingDescriptor'
+import { ALL_SECTIONS, familySection, sectionModuleOff, type SettingsSectionId } from './sections'
+import { isShown, type SettingDescriptor } from './settingDescriptor'
 import type { FieldSource } from './SettingSchemaList'
 
 /**
@@ -24,6 +25,21 @@ export type SearchHit =
   | ({ kind: 'fields' } & FieldRun)
   /** A line drawn by its page alone: shown with its words, and a way to that page. */
   | { kind: 'line'; section: SettingsSectionId; titleKey: string; helpKey: string }
+
+/**
+ * The hits the window lists: a setting where it is shown (`isShown`), and nothing of a page of a
+ * module the project switched off (`sectionModuleOff`), as its column lists none of them.
+ */
+export const shownHits = (
+  hits: readonly SearchHit[],
+  hasProject: boolean,
+  modules: ProjectModules,
+): SearchHit[] =>
+  hits.filter(
+    hit =>
+      (hit.kind !== 'setting' || isShown(hit.descriptor, hasProject)) &&
+      sectionModuleOff(hit.section, modules) === undefined,
+  )
 
 /** One run of schema fields — a family, the world, the physics, the compiler — and its screen. */
 export type FieldRun = {

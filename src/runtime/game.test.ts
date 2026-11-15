@@ -1082,3 +1082,42 @@ describe('the pawn a scene plays on foot', () => {
     expect(played?.actors.find(actor => actor.kind === 'camera')?.parentId).toBe(root?.id)
   })
 })
+
+describe('the modules a project switched off', () => {
+  // Play and the exported game alike: no script, nor the world's own options, switches one on.
+  it('are the editor’s word on the world, written as it is made, its physics left unfetched', async () => {
+    const said: string[] = []
+    const made: unknown[] = []
+    const physics = {
+      set enabled(on: boolean) {
+        said.push(`page physics ${String(on)}`)
+      },
+    }
+    const shown = Object.assign(world(), {
+      physics,
+      modules: {
+        list: () => [{ name: 'sky' }, { name: 'stats' }, { name: 'physics' }],
+        editor: {
+          set: (name: string, value: unknown) => void said.push(`editor ${name} ${String(value)}`),
+          clear: (name: string) => void said.push(`editor clear ${name}`),
+        },
+      },
+    })
+    const project = { ...PROJECT, modules: { physics: false } }
+    const createWorld = (_canvas: unknown, options: unknown) => {
+      made.push(options)
+      said.push('made')
+      return shown
+    }
+    createGame({
+      ...optionsOf(shown, () => {}),
+      // `as`: the world is all the game asks of the engine once the session is faked.
+      engine: { createWorld } as unknown as Engine,
+      project,
+    })
+    await vi.waitFor(() => expect(run.levels).toHaveLength(1))
+
+    expect(said).toEqual(['made', 'editor physics false', 'page physics true'])
+    expect(made[0]).not.toHaveProperty('physics')
+  })
+})

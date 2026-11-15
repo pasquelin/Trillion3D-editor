@@ -59,7 +59,8 @@
       "bookmarkJump": "Ir al marcador",
       "bookmarkClear": "Borrar los marcadores",
       "bookmarkClearHint": "Retira todos los marcadores de la escena. ⌘Z los devuelve.",
-      "separate": "Separar en piezas"
+      "separate": "Separar en piezas",
+      "modules": "Módulos…"
     },
     "actor": "Actor",
     "window": "Ventana",
@@ -109,7 +110,8 @@
       "group": "Pone bajo un mismo grupo lo seleccionado en la pestaña al frente: los actores de la escena, las capas de una imagen. ⌘Z deshace la agrupación.",
       "ungroup": "Desagrupa los grupos seleccionados en la pestaña al frente; lo que contenían se queda en su sitio, sin moverse.",
       "selectAll": "Selecciona todo lo que contiene la pestaña al frente: los actores de la escena, los nodos de un material…",
-      "separate": "Corta cada parte seleccionada de un modelo en sus piezas sueltas, cada una un objeto con el mismo material; ⌘Z las vuelve a unir."
+      "separate": "Corta cada parte seleccionada de un modelo en sus piezas sueltas, cada una un objeto con el mismo material; ⌘Z las vuelve a unir.",
+      "modules": "Abre la lista de las funciones completas del motor (cielo, física…) para activarlas o desactivarlas en todo el proyecto: un módulo desactivado no se ejecuta, y el código que carga bajo demanda nunca se descarga."
     },
     "showFlags": {
       "icons": "Iconos",

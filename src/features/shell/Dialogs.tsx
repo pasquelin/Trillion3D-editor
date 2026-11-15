@@ -20,6 +20,9 @@ const SettingsWindow = lazy(async () => ({
 const LicencesWindow = lazy(async () => ({
   default: (await import('./LicencesWindow')).LicencesWindow,
 }))
+const ModulesWindow = lazy(async () => ({
+  default: (await import('@/features/modules/ModulesWindow')).ModulesWindow,
+}))
 const NewDocumentWindow = lazy(async () => ({
   default: (await import('@/features/document/NewDocument/NewDocumentWindow')).NewDocumentWindow,
 }))
@@ -83,6 +86,8 @@ function DialogFor({ request }: { request: DialogRequest }) {
       )
     case 'licences':
       return <LicencesWindow onClose={() => settle(request)} />
+    case 'modules':
+      return <ModulesWindow onClose={() => settle(request)} />
     case 'fileInfo':
       return <FileInfoWindow path={request.path} onClose={() => settle(request)} />
     case 'bulkRename':

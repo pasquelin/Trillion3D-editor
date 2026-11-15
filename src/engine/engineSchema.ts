@@ -104,6 +104,21 @@ export type ObjectDefaults = {
   }
 }
 
+/**
+ * A module of the engine (`ENGINE_MODULES`): a whole feature a project switches on or off. `summary`
+ * is the engine's one English sentence, what the list shows where no word of the editor's is.
+ */
+export type EngineModule = {
+  name: string
+  summary: string
+  /** The modules it needs: each one runs whenever this one does. */
+  requires: string[]
+  /** Its sub-features, each switched alone. */
+  parts: string[]
+  /** Whether it runs when no source holds a word for it. */
+  enabledByDefault: boolean
+}
+
 /** A field a camera's post-process may set: its world family, its blend, the world's field. */
 export type CameraPostField = { family: string; blend: 'lerp' | 'set'; property: FieldSchema }
 
@@ -141,6 +156,8 @@ export type EngineSchema = {
     Record<string, FieldSchema>
   >
   collision: CollisionSchema
+  /** Every module of the engine, in its table's order: what the module manager lists. */
+  modules: EngineModule[]
 }
 
 export type VehicleKind = {
@@ -194,6 +211,9 @@ async function readEngineSchema(): Promise<EngineSchema> {
   const unlisted = EngineObjectClass.options.filter(name => !schema.objects?.[name])
   if (unlisted.length)
     throw new Error(`The engine schema lists no ${unlisted.join(', ')}: run \`pnpm engine:schema\``)
+  // One written before the modules were listed: the module manager would list none.
+  if (!Array.isArray(schema.modules))
+    throw new Error('The engine schema lists no modules: run `pnpm engine:schema`')
   // The engine's `prepare` defaults to `slice`, but the editor compiles whole models, in the
   // page and on the bridge alike (`pageOptions`): the form shows the default the editor applies.
   const scope = schema.compiler.properties.scope

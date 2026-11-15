@@ -1,10 +1,12 @@
 import { cachedOn } from '@/engines/core/cachedOn'
+import { moduleOn, type ProjectModules } from '@/engine/projectModules'
 import type { UiClick } from '@shared/domain/ui'
 import { isRecord } from '@shared/guards'
 import { isPathLike } from '@/project/storedPaths'
 import { isCompiledManifest } from './compiledModel'
 import type { GameMode, StartSequence } from './gameMode'
 import { actorById } from './hierarchy'
+import { moduleOfKind } from './kindModules'
 import { isMaterialPath } from './materialAsset'
 import type { Actor, ActorOf, Level } from './level'
 import { capsuleSizeOf, type CapsuleSize } from './pawnParts'
@@ -701,9 +703,16 @@ function guiClickIssues(
 
 /**
  * Every issue of the scene, and of the game mode `game` it plays in, errors before warnings, each
- * actor's in the scene's order.
+ * actor's in the scene's order. A joint of a project that switched the physics off (`modules`)
+ * holds nothing the game simulates: no fault of its bodies is said, its fix being rows not shown.
  */
-export function mapCheck(level: Level, facts: MapCheckFacts, game?: GameMode): MapCheckIssue[] {
+export function mapCheck(
+  level: Level,
+  facts: MapCheckFacts,
+  game?: GameMode,
+  modules?: ProjectModules,
+): MapCheckIssue[] {
+  const joints = moduleOn(modules, moduleOfKind('constraint'))
   // Made once a check, when a Sequence Player's end or an event first names a sequence.
   let found: ((named: string) => string | null) | null = null
   const finds = (named: string) => (found ??= sequencesFound(level, facts))(named)
@@ -716,7 +725,7 @@ export function mapCheck(level: Level, facts: MapCheckFacts, game?: GameMode): M
       ...ownIssues(actor, facts),
       // A constraint is judged by the bodies it names too, elsewhere in the level: never kept;
       // a Sequence Player by the actors and the sequences it names there.
-      ...(actor.kind === 'constraint' ? constraintIssues(level, actor) : []),
+      ...(actor.kind === 'constraint' && joints ? constraintIssues(level, actor) : []),
       ...(actor.kind === 'sequencePlayer' ? sequencePlayerIssues(level, actor, finds) : []),
     ]),
     ...eventThenIssues(level, facts, finds, opening),

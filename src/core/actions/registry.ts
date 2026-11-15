@@ -11,6 +11,7 @@ import {
 } from '@/core/gesture'
 import { GestureCancelled } from '@/core/historySteps'
 import { listeners } from '@/helpers/listeners'
+import { moduleOffRefusal } from '@/features/modules/moduleOff'
 import type { WireTool } from '@/mcp/protocol'
 import { writeLog } from '@/stores/editor'
 
@@ -45,6 +46,12 @@ export type ActionDef<I extends z.ZodType = z.ZodType> = {
   risk: ActionRisk
   /** `null` when the action can run now, else the reason in English (`'no project is open'`). */
   unavailable?: () => string | null
+  /**
+   * The engine module it belongs to (`projectModules.ts`), or the modules what its input asks for
+   * belongs to (an actor of a kind): while the project switches one off, the action is refused,
+   * saying which and where it is switched back on — still listed, for an agent to find it.
+   */
+  module?: string | ((input: z.infer<I>) => readonly (string | undefined)[])
   run: (input: z.infer<I>, source: ActionSource) => unknown
 }
 
@@ -197,6 +204,10 @@ async function settle(
   if (def.risk !== 'read' && isCancelled(gesture)) return { ok: true, data: { done: true } }
   const parsed = def.input.safeParse(input ?? {})
   if (!parsed.success) return { ok: false, error: z.prettifyError(parsed.error) }
+  const modules: readonly (string | undefined)[] =
+    typeof def.module === 'function' ? def.module(parsed.data) : [def.module]
+  const off = modules.map(moduleOffRefusal).find(refusal => refusal !== null)
+  if (off) return { ok: false, ...off }
   const asked: RunningAction = {
     name,
     title: def.title,

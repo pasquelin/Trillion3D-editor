@@ -389,5 +389,67 @@
     "maximizeHint": "Étend cette fenêtre sur toute la page, par-dessus l’interface",
     "restore": "Réduire",
     "restoreHint": "Rend à cette fenêtre sa taille d’avant"
+  },
+  "modules": {
+    "title": "Modules",
+    "intro": "Les fonctions du moteur, chacune activée ou désactivée pour tout ce projet. Un module désactivé ne tourne pas — ni dans l’éditeur, ni en jeu, ni dans le jeu exporté — et le code qu’il charge à la demande n’est jamais téléchargé. Le jeu exporté contient toujours ses fichiers.",
+    "keeps": "Désactiver un module garde tout ce que le projet en contient : le réactiver le ramène tel quel.",
+    "search": "Rechercher un module",
+    "searchHint": "Ne montre que les modules dont le nom ou la description contient ces mots.",
+    "none": "Aucun module ne correspond à cette recherche.",
+    "switchHint": "Active ou désactive ce module pour tout le projet. Désactivé, le moteur ne le charge ni ne le fait tourner, dans l’éditeur, en jeu et dans le jeu exporté ; ce que le projet en contient reste enregistré.",
+    "requires": "Nécessite : {{names}}",
+    "requiredBy": "Nécessaire à : {{names}}",
+    "names": {
+      "sky": "Ciel",
+      "stats": "Statistiques du moteur",
+      "physics": "Physique"
+    },
+    "summaries": {
+      "sky": "L’air, le soleil, la lumière du ciel, le brouillard de hauteur, les nuages et un fond, chacun activé à part.",
+      "stats": "Le panneau de mesures du moteur par-dessus la vue (Fenêtre › Afficher › Statistiques du moteur) et les chiffres qu’il relève : temps d’image, GPU, CPU, ombres, mémoire, scène.",
+      "physics": "La simulation des corps, des contraintes, des véhicules, des ragdolls et de l’eau, avec les tests de collision que les scripts lancent dans la scène."
+    },
+    "dependents": {
+      "title": "Désactiver {{name}} ?",
+      "message": "Les modules qui en ont besoin seront désactivés avec lui : {{names}}.",
+      "confirm": "Tout désactiver"
+    },
+    "used": {
+      "title": "Désactiver {{name}} ?",
+      "line": "{{name}} : {{uses}}.",
+      "message": "Ce projet s’en sert. {{uses}} Rien n’est supprimé : tout reste enregistré, mais n’est plus simulé ni montré dans les panneaux. Réactiver le module ramène tout.",
+      "confirm": "Désactiver",
+      "unsaved_one": "L’onglet {{names}} a des modifications non enregistrées : il sera enregistré, puis fermé.",
+      "unsaved_many": "Les onglets {{names}} ont des modifications non enregistrées : ils seront enregistrés, puis fermés.",
+      "unsaved_other": "Les onglets {{names}} ont des modifications non enregistrées : ils seront enregistrés, puis fermés."
+    },
+    "off": {
+      "title": "Module {{name}} désactivé",
+      "message": "Ceci appartient au module {{name}}, désactivé dans ce projet. Réactivez-le dans la fenêtre Modules (Édition › Modules…) : tout ce que le projet en contient revient tel quel.",
+      "open": "Ouvrir Modules",
+      "openHint": "Ouvre la fenêtre Modules, où chaque fonction entière du moteur s’active ou se désactive pour tout le projet.",
+      "refusal": "Le module {{name}} est désactivé dans ce projet : Édition › Modules… le réactive."
+    },
+    "uses": {
+      "bodies_one": "{{count, number}} corps physique",
+      "bodies_many": "{{count, number}} corps physiques",
+      "bodies_other": "{{count, number}} corps physiques",
+      "constraints_one": "{{count, number}} contrainte",
+      "constraints_many": "{{count, number}} contraintes",
+      "constraints_other": "{{count, number}} contraintes",
+      "machines_one": "{{count, number}} véhicule",
+      "machines_many": "{{count, number}} véhicules",
+      "machines_other": "{{count, number}} véhicules",
+      "ragdolls_one": "{{count, number}} ragdoll",
+      "ragdolls_many": "{{count, number}} ragdolls",
+      "ragdolls_other": "{{count, number}} ragdolls",
+      "physicsAssets_one": "{{count, number}} asset physique",
+      "physicsAssets_many": "{{count, number}} assets physiques",
+      "physicsAssets_other": "{{count, number}} assets physiques",
+      "characters_one": "{{count, number}} départ de joueur, dont le personnage ne marchera plus",
+      "characters_many": "{{count, number}} départs de joueur, dont les personnages ne marcheront plus",
+      "characters_other": "{{count, number}} départs de joueur, dont les personnages ne marcheront plus"
+    }
   }
 }

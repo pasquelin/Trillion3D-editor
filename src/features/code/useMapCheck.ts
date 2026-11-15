@@ -1,5 +1,6 @@
 import { useDeferredValue, useMemo } from 'react'
 import { messageOf } from '@shared/guards'
+import { useProjectModules } from '@/engine/openProjectModules'
 import { useFilesAnswer } from '@/hooks/useFilesAnswer'
 import { mapCheck, type MapCheckFacts, type MapCheckIssue } from '@/model/mapCheck'
 import { writeLog } from '@/stores/editor'
@@ -22,6 +23,7 @@ const listOf = (lines: string): string[] => (lines ? lines.split('\n') : [])
 export function useMapCheck(): readonly MapCheckIssue[] {
   const level = useDeferredValue(useLevelStore(state => state.level))
   const game = useOpenGameMode()
+  const modules = useProjectModules()
   const reads = useMemo(() => (level ? mapCheckReads(level, game) : null), [level, game])
   // Read again, never on a move, when the scene starts or stops wearing a material; when a Sequence
   // Player of the scene, or the game mode's start sequence, starts or stops playing a sequence, or
@@ -44,5 +46,8 @@ export function useMapCheck(): readonly MapCheckIssue[] {
       deps: [worn, pawn, played, staged, opening, gui],
     },
   )
-  return useMemo(() => (level && facts ? mapCheck(level, facts, game) : NONE), [level, facts, game])
+  return useMemo(
+    () => (level && facts ? mapCheck(level, facts, game, modules) : NONE),
+    [level, facts, game, modules],
+  )
 }

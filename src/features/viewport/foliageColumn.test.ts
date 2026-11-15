@@ -15,6 +15,7 @@ const facts = (foliage: FoliageFacts): ViewportToolFacts => ({
   isolated: false,
   mode: 'foliage',
   placedIn: 'scene',
+  modules: undefined,
   landscape: { terrains: 0, scatters: 0, freeEdit: false, otherMask: false },
   foliage,
 })

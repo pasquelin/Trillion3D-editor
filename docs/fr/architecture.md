@@ -128,6 +128,108 @@ Le `risk` dit ce qu'une action peut faire :
 - **Application des réglages** : `src/engine/engineSettings.ts` fusionne le projet et la scène,
   puis écrit chaque famille par `world.<membre> = { champ: valeur }`.
 
+## Les modules
+
+Les fonctions du moteur sont des **modules** (aujourd'hui : le ciel, les statistiques, la physique),
+chacun allumé ou éteint pour tout un projet. Le moteur en déclare la liste : `schema.json` porte
+`modules` (nom, phrase, `requires`), que lit `src/engine/engineSchema.ts`. Aucune liste de modules
+n'est écrite à la main dans l'éditeur.
+
+- **Où vit l'état.** `Project.modules` (`src/model/project.ts`, écrit dans `.project.json` par
+  `updateProject`) : un nom à `false` est un module éteint ; un nom absent est allumé, et seul un
+  « éteint » s'écrit (`withModuleWords` retire le mot d'un module rallumé, et le champ disparaît
+  quand il est vide). Un projet qui n'en nomme aucun fait tourner tous les modules. La règle est
+  dans `src/engine/projectModules.ts`, en un seul prédicat : `moduleOn(modules, nom)`, vrai pour un
+  nom absent et pour `undefined` (une surface sans module est toujours allumée). `openProjectModules.ts`
+  le lit dans le store du projet (`projectModules()`, et pour un composant `useProjectModules`,
+  `useModuleOn`). « Allumé » est la permission du projet, pas un démarrage : le module tourne là où
+  quelque chose l'allume (le ciel d'une scène, la physique du jeu, la surimpression des
+  statistiques), comme le moteur le décide.
+- **Dépendances et usage.** `moduleSwitch.ts` lit `requires` dans la table du moteur : allumer un
+  module allume ceux qu'il demande ; l'éteindre éteint, une fois demandé, ceux qui le demandent et
+  sont encore allumés (`dependents`). `moduleUsage.ts` compte, sur toutes les scènes du projet
+  (celle d'ouvert comme elle est, modifications non enregistrées comprises, les autres telles que
+  le disque les tient) et sur les fichiers, ce que le projet fait d'un module (`MODULE_USAGE`) :
+  pour la physique, `bodies`, `constraints`, `machines`, `ragdolls`, `physicsAssets` et
+  `characters` (les Départs du joueur, dont le personnage reste immobile sans elle). Un module
+  sans entrée n'a aucun usage connu : il s'éteint sans question.
+- **Comment un monde suit.** Le « éteint » du projet s'écrit comme **le mot de l'éditeur** sur
+  chaque monde du moteur (`world.modules.editor.set(nom, false)`, `.clear(nom)` quand il est
+  rallumé), qui l'emporte sur celui de la page, de la qualité et de la scène : un script de jeu, la
+  surimpression des statistiques ou un aperçu qui écrit le mot de la page ne rallume rien, et ce
+  mot reste dessous, vivant dès que celui de l'éditeur est retiré. `applyProjectModules(monde,
+  modules, avant)` n'écrit que ce qui a changé depuis `avant`, puis redessine le monde
+  (`invalidate`) ; un nom que le moteur de ce monde ne liste pas est laissé au projet.
+  `followProjectModules(monde, appliqué)` l'applique tout de suite puis à chaque changement du store
+  (un autre projet ouvert compris), et rend la fonction qui arrête. Suivent ainsi : la vue
+  (`viewport.ts`), les aperçus d'assets (`previewStage.ts`), le monde des captures
+  (`captureStage.ts`), le jeu lancé dans l'éditeur (`usePlayGame.ts`, qui passe le mot déjà donné
+  à la création) et le lecteur autonome (`src/runtime/game.ts`, qui applique le mot avant tout
+  script). Un projet sans physique crée son monde sans l'option `physics`
+  (`gameSettings.ts`), si bien que le moteur n'en charge pas le code ; `game.ts` dit alors que le
+  jeu en a une (`world.physics.enabled`, son mot gardé sous celui de l'éditeur) : une partie qui
+  voit le module rallumé simule de nouveau. Un jeu exporté n'exécute pas un module éteint et ne va
+  jamais chercher le code que le moteur charge à la demande ; l'export emporte pourtant les
+  fichiers du moteur.
+- **Les surfaces suivent par un seul mécanisme.** Chaque entrée d'un registre porte un `module`
+  facultatif, et `moduleOn` décide. Les registres :
+  - les panneaux (`PanelSpec.module`, `features/shell/panels.ts`) : un placement d'un module éteint
+    n'est pas offert, et `panelRefusal` dit à un agent quel module le retient ;
+  - les lignes et sous-menus de menu (`features/shell/menus.ts`) : la ligne est cachée, et sa
+    touche ne fait rien ;
+  - les sortes de document (`DocumentKindSpec.module`, `features/document/documentKinds.ts`) :
+    `openFile` refuse d'ouvrir un fichier d'un module éteint ; le fichier reste listé et gardé ;
+  - les sections et sous-sections des réglages (`SettingsSection.module`,
+    `features/settings/sections.tsx`) et leur recherche (`shownHits`, `search.ts`) ;
+  - les éléments de Placer des acteurs (`PlaceItem.module`, `placeableIn`) ;
+  - les sortes d'acteur, les champs d'acteur et les modes du joueur (`src/model/kindModules.ts` :
+    `moduleOfKind`, `modulesOfNew`, `modulesOfEdit`, `moduleOfPlayerMode`) : Détails
+    (`KindSections.tsx`), `level.addActor`, `level.updateActor`, le Mode de jeu ;
+  - les sections et les champs du moteur dans Détails (`PawnPartSections.tsx`, `SceneDetails.tsx`,
+    `engineCategories.ts` par `TARGET_MODULES`, `engineWorld.ts` par `WorldFacts.moduleOn`) ;
+  - les groupes du Mode de jeu (`characterGroups.ts`, `GameModeRows.tsx`) ;
+  - les curseurs de couche du paysage (`WorldToolsGroundMaterials.tsx`) ;
+  - le contrôle de la carte (`mapCheck.ts` : un joint d'un projet sans physique n'est pas contrôlé) ;
+  - les actions (`ActionDef.module`, `src/core/actions/registry.ts`).
+
+  Étiqueter une nouvelle surface : lui donner le champ `module` du registre qui la tient (le nom du
+  module, comme `schema.modules` le donne), rien d'autre ; une surface hors d'un registre appelle
+  `moduleOn(useProjectModules(), nom)` (ou `useModuleOn(nom)`) et n'ajoute ni liste ni second
+  prédicat. Une surface sans `module` n'est jamais cachée. Ce que la scène contient d'un module
+  éteint y reste, gardé : seule la surface disparaît.
+- **Une action d'un module éteint est refusée.** `ActionDef.module` est un nom, ou une fonction de
+  l'entrée qui rend les modules que cet appel touche (`level.addActor` : celui de la sorte et des
+  champs écrits ; `engine.setActorFields` : `TARGET_MODULES[target]`). `settle` (le cœur de `runAction`) la refuse avant
+  de l'exécuter, avec une seule phrase partagée (`moduleOffRefusal`, `moduleOff.ts`) qui dit que le
+  module est éteint pour ce projet et où le rallumer (`Edit › Modules…`, `modules.set { name,
+  enabled: true }`) ; la personne reçoit la même phrase dans sa langue. L'action reste dans la
+  liste de l'agent. Un fichier d'un module éteint, ouvert depuis le Navigateur de contenu, ou une
+  page de réglages de ce module montrent la même chose (`offerModules`, `ModuleOffNote`), avec un
+  accès à la fenêtre Modules.
+- **La fenêtre Modules** (Édition › Modules…, `ModulesWindow.tsx`) liste les modules du schéma avec
+  leur phrase, ce qu'ils demandent et ce qui les demande, et un interrupteur. Son interrupteur lance
+  `modules.set`, comme l'appel d'un agent. Éteindre demande d'abord : les modules allumés qui en
+  dépendent, qui s'éteignent avec lui ; ce que le projet en fait (les décomptes de `moduleUsage`) ;
+  les onglets qui portent un travail non enregistré. Rien n'est supprimé.
+- **Les onglets ouverts.** `moduleTabs.ts` repère les onglets dont la sorte porte le module éteint
+  (aujourd'hui la ressource physique). `modules.set` les ferme avant d'écrire le mot, par `closeTabs`
+  (`unsavedDocuments.ts`) et la réponse `LeavingAnswer` des autres fermetures : le travail non enregistré est
+  enregistré (`saveFirst`) ou abandonné (`discardUnsaved`) comme demandé, sinon l'appel est refusé
+  et rien ne se ferme. Les onglets ne se rouvrent pas quand le module revient. L'opération n'est
+  pas dans l'historique : Cmd+Z ne la défait pas.
+- **Les actions.** `modules.list` (lecture : pour chaque module, `name`, `summary`, `requires`,
+  `requiredBy`, `enabled`, `uses`) et `modules.set` (risque `files` : `name`, `enabled`,
+  `withDependents`, `acknowledgeUse`, `saveFirst` / `discardUnsaved`).
+- **Ce qui est testé, où.** La règle et l'application sur un monde : `projectModules.test.ts`,
+  `openProjectModules.test.ts` ; les dépendances, l'usage et les onglets : `moduleSwitch.test.ts`,
+  `moduleUsage.test.ts`, `moduleTabs.test.ts` ; la fenêtre et la note : `ModulesWindow.test.tsx`,
+  `ModuleOffNote.test.tsx` ; les actions : `modules/actions.test.ts`, `physicsActions.test.ts` ; le
+  refus d'une action : `core/actions/moduleRefusal.test.ts` ; les Détails : `DetailsModules.test.tsx`.
+
+Le ciel et les statistiques ont leur interrupteur dans la fenêtre, mais leurs propres panneaux et
+lignes de menu ne suivent pas encore l'interrupteur ; la physique est le module dont toutes les
+surfaces ci-dessus sont étiquetées.
+
 ## Le jeu
 
 `src/runtime/` ne dépend pas de React : le même code tourne en mode Jeu et dans le jeu exporté

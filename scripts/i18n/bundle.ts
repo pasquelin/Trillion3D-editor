@@ -20,7 +20,7 @@ export const MEMORY = resolve(import.meta.dirname, 'sources.json')
 export const ROUND = resolve(ROOT, '.i18n-round')
 /** AI Desktop Studio's bundles: the words a new line starts from, when ADS already said it. */
 export const ADS_I18N =
-  process.env.ADS_I18N ?? resolve(ROOT, '../AI Desktop Studio/src/shared/i18n')
+  process.env.ADS_I18N ?? resolve(ROOT, '../../AI Desktop Studio/src/shared/i18n')
 
 export type Target =
   'de' | 'es' | 'hi' | 'id' | 'it' | 'ja' | 'ko' | 'pt' | 'ru' | 'tr' | 'vi' | 'zh' | 'ar'

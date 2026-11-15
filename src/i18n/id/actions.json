@@ -62,6 +62,10 @@
       "exportZip": "Ekspor sebagai zip",
       "importZip": "Impor zip proyek"
     },
+    "modules": {
+      "list": "Daftarkan modul mesin",
+      "set": "Aktifkan atau nonaktifkan sebuah modul"
+    },
     "viewport": {
       "screenshot": "Tangkapan viewport",
       "frame": "Bingkai",

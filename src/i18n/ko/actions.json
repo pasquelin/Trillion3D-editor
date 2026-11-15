@@ -62,6 +62,10 @@
       "exportZip": "zip으로 내보내기",
       "importZip": "프로젝트 zip 가져오기"
     },
+    "modules": {
+      "list": "엔진 모듈 목록 보기",
+      "set": "모듈 켜기 또는 끄기"
+    },
     "viewport": {
       "screenshot": "뷰포트 캡처",
       "frame": "화면에 맞추기",

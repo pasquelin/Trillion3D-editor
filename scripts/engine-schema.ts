@@ -13,7 +13,9 @@
  *   (`vehicle.car`, `motorcycle`, `tracked`), with `vehicleKinds`: each kind's own machine
  *   (`VEHICLE_SPECS`) and the options it never reads (`VEHICLE_UNREAD_OPTIONS`);
  * - `objectDefaults`: what a fresh object of each type holds, and the cine camera's lens and focus
- *   (`CINE_CAMERA_SCHEMA`, under `fields.CineCamera`).
+ *   (`CINE_CAMERA_SCHEMA`, under `fields.CineCamera`);
+ * - `modules`: every module of the engine (`ENGINE_MODULES`), in its table's order — its name, its
+ *   one-sentence summary, the modules it requires, its parts and whether it runs by default.
  *
  *   pnpm engine:schema
  */
@@ -57,7 +59,9 @@ export { HUMAN_BODY } from '${ENGINE}/packages/sdk-core/src/collision/characterS
 export { HEAD_DEFAULTS } from '${ENGINE}/packages/sdk-browser/src/camera/controls/look.ts'
 export { ARM_DEFAULTS } from '${ENGINE}/packages/sdk-browser/src/camera/controls/characterArm.ts'
 export { STREAMING_SOURCE_RULES, STREAMING_SHAPE_RULES } from '${ENGINE}/packages/sdk-core/src/contracts/streamingSourceOptions.ts'
-export { VEHICLE_SPECS, VEHICLE_UNREAD_OPTIONS } from '${ENGINE}/packages/sdk-core/src/physics/vehicle/vehicleSpec.ts'
+export { VEHICLE_SPECS } from '${ENGINE}/packages/sdk-core/src/physics/vehicle/vehicleSpec.ts'
+export { VEHICLE_UNREAD_OPTIONS } from '${ENGINE}/packages/sdk-core/src/physics/vehicle/vehicleUnread.ts'
+export { ENGINE_MODULES } from '${ENGINE}/packages/sdk-core/src/modules/table.ts'
 `
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json }
@@ -400,6 +404,28 @@ function vehicleKinds(specs: VehicleKinds, unread: VehicleKinds) {
   )
 }
 
+type ModuleDescriptor = {
+  name: string
+  summary: string
+  requires: readonly string[]
+  parts: readonly string[]
+  enabledByDefault: boolean
+}
+
+/**
+ * Every module of the engine's table, in its order, as an editor's module manager lists it: the
+ * fields a list, a switch and its dependencies read, the module's own data fields left out. The
+ * summary stays in `schema.json`: the list shows it before any sentence is fetched.
+ */
+const modulesOf = (modules: readonly ModuleDescriptor[]) =>
+  modules.map(({ name, summary, requires, parts, enabledByDefault }) => ({
+    name,
+    summary,
+    requires: [...requires],
+    parts: [...parts],
+    enabledByDefault,
+  }))
+
 /** An English sentence of the engine's, which `schema.json` leaves to `DESCRIPTIONS`. */
 const isText = (key: string, value: unknown): boolean =>
   key === 'description' && typeof value === 'string'
@@ -555,6 +581,7 @@ async function main() {
       ),
     },
     vehicleKinds: vehicleKinds(tables.VEHICLE_SPECS, tables.VEHICLE_UNREAD_OPTIONS),
+    modules: modulesOf(tables.ENGINE_MODULES),
   }
   await mkdir(resolve(OUT, '..'), { recursive: true })
   const words = JSON.stringify(descriptionsIn(schema))
@@ -574,7 +601,7 @@ async function main() {
     .join(', ')
   console.log(`sky parts: ${sky}`)
   console.log(
-    `engine schema: ${familyList.length} families, ${count} settings, ${Object.keys(world).length} world options, objects: ${objects} → ${OUT}`,
+    `engine schema: ${familyList.length} families, ${count} settings, ${Object.keys(world).length} world options, ${schema.modules.length} modules, objects: ${objects} → ${OUT}`,
   )
 }
 

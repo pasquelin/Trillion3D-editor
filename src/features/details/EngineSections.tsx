@@ -224,9 +224,10 @@ function CategoryClipboard({
 export function EngineSections({ actor }: { actor: Actor }) {
   const { t } = useTranslation()
   const schema = useEngineSchema()
+  const world = useWorldFacts(schema)
   const [query, setQuery] = useState('')
-  if (!schema) return null
-  const groups = unplacedFields(schema, actor)
+  if (!schema || !world) return null
+  const groups = unplacedFields(schema, actor, world)
   if (groups.length === 0) return null
   const filter = foldForSearch(query.trim()) || undefined
 

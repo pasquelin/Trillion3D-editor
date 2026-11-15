@@ -6,6 +6,8 @@ import { i18n } from '@/i18n/i18n'
 import { emptyLevel } from '@/model/factory'
 import type { ReliefLayer, ScatterLayer, WorldLayer } from '@/model/world'
 import { useLevelStore } from '@/stores/level'
+import { useProjectStore } from '@/stores/project'
+import { projectOfModules } from '@/testing/project-fixtures'
 import { useLandscapeStore, type ArmedWorld } from './landscapeStore'
 import { useLandscapeAddRows, useLandscapeRemoveRows } from './LandscapeMenus'
 import { useRegionStore } from './region'
@@ -55,6 +57,7 @@ const waitsThen = (reason: string, hint: string) => `${i18n.t(reason)} ${i18n.t(
 beforeEach(() => {
   useLandscapeStore.setState({ armedWorld: null })
   useRegionStore.setState({ region: null })
+  useProjectStore.setState({ project: null })
 })
 
 describe('the region’s switches', () => {
@@ -175,6 +178,17 @@ describe('a layer’s hardness', () => {
     expect(why(field('world.layerFriction'))).toBe(
       waitsThen('world.needPhysicalMaterial', 'world.layerFrictionHint'),
     )
+  })
+
+  // How bodies slide and bounce on it is the simulation's alone; its name, a script reads too.
+  it('draws no friction nor bounce while the project switches the physics off, its name kept', () => {
+    open([painted])
+    useLandscapeStore.setState({ armedWorld: armed })
+    useProjectStore.setState({ project: projectOfModules({ physics: false }) })
+    render(<WorldToolsGroundMaterials terrain={painted} />)
+    expect(field('world.layerFriction')).toBeNull()
+    expect(field('world.layerRestitution')).toBeNull()
+    expect(field('world.layerPhysicalMaterial')).not.toBeNull()
   })
 
   it('acts once it is ticked', () => {

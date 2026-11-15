@@ -1,5 +1,9 @@
 import { isAtOrUnder } from '@shared/domain/folder'
 import { runAction as run } from '@/core/actions/registry'
+import { projectModules } from '@/engine/openProjectModules'
+import { moduleOn } from '@/engine/projectModules'
+import { fileModuleOf } from '@/features/document/documentKinds'
+import { offerModules } from '@/features/modules/moduleOff'
 import { askConfirm } from '@/features/shell/dialogStore'
 import { i18n } from '@/i18n/i18n'
 import { placedModel } from '@/model/compiledModel'
@@ -39,9 +43,14 @@ export function viewContent(change: ContentViewChange): void {
  * Opens an asset as a double-click in the Content Browser does: a compiled model (`compiled`, its
  * folder as the browser lists it) in its own tab — never from the trash —, any other file by
  * `files.open`. The one door the browser and the Outliner's rows open a file through, each saying
- * what its listing already knows: no disk read between the click and the tab.
+ * what its listing already knows: no disk read between the click and the tab. A file whose editor
+ * is of a module the project switched off opens nothing: the person is told, and offered the
+ * Modules window.
  */
 export async function openProjectAsset(path: string, compiled: boolean): Promise<void> {
+  const module = compiled ? undefined : fileModuleOf(path)
+  if (module !== undefined && !moduleOn(projectModules(), module))
+    return void (await offerModules(module))
   if (!compiled) return void (await run('files.open', { path }))
   if (!isInTrash(path)) await run('model.open', { model: path })
 }

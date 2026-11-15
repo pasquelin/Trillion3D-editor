@@ -14,6 +14,8 @@ export const RAGDOLL_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'model.setRagdoll',
     title: 'actions.model.setRagdoll',
+    // A skeleton simulated: the physics' alone.
+    module: 'physics',
     description:
       "Sets a model actor's ragdoll (`id`, or several at once with `ids`) — its Details › Ragdoll, as a skeletal mesh's Simulate Physics and physical animation: on (true: in play its skeleton is simulated by the ragdoll its compile fitted, model.ragdoll; false: none), and values, its controls as the engine's RAGDOLL_SCHEMA.ragdoll names them (engine.schema { ragdoll: true }): mode (animated follows the animation, active is pulled toward it by its muscles and reacts to hits, limp falls as a rag doll: how it moves when the game starts), strength, hold; and reflexes, each 0 to 1, as RAGDOLL_SCHEMA.reflexes names them: balance (steps to catch a push, else falls), brace (hands out when falling), protectHead, writhe (moves weakly once down), getUp (gets up by itself), stagger (yields to a hit). A value null goes back to its default; values or reflexes alone turn it on. asset names a physics asset (physicsAsset.create, a .physics.json) its ragdoll is made of in place of the compiled one, as a skeletal mesh's Physics Asset Override; null goes back to the compiled one. Scripts drive it in play: self.ragdoll (fall, hit, recover, mode, reflexes) and the RagdollStumbled, RagdollLostBalance, RagdollBraced, RagdollFallen, RagdollSettled and RagdollGotUp events. A model compiled before the engine fitted ragdolls has none: compile it again (model.compile). One undo step. Returns the actor's ragdoll.",
     input: z.object({

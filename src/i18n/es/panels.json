@@ -184,6 +184,7 @@
       "walking": "Caminar",
       "jumping": "Salto y caída",
       "body": "Cuerpo",
+      "weight": "Peso y empuje",
       "view": "Vista",
       "crouching": "Agachado",
       "swimming": "Nado y vuelo",
@@ -193,7 +194,8 @@
     "groupHints": {
       "walking": "Cómo se mueve el cuerpo por el suelo: velocidad, aceleración, frenado, escalones y pendientes, y cómo gira.",
       "jumping": "La altura y el número de saltos, el control que el jugador conserva en el aire y cómo cae.",
-      "body": "La cápsula que toca el escenario, la altura de los ojos para el motor y el peso del cuerpo.",
+      "body": "La cápsula que toca el escenario y la altura de los ojos para el motor.",
+      "weight": "El peso del cuerpo y la fuerza con la que empuja los objetos que toca.",
       "view": "Lo que hace el ratón: su sensibilidad, hasta dónde sube y baja la mirada, y los movimientos del ojo al correr y al aterrizar.",
       "crouching": "Si el jugador puede agacharse, y su tamaño y velocidad agachado.",
       "swimming": "Cómo nada el cuerpo en el agua y vuela en el aire.",

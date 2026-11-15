@@ -20,6 +20,7 @@ const facts = (
   editor: name => editor[name] === true,
   hasLevel: true,
   dynamicResolution: false,
+  moduleOn: () => true,
   levelWritten: new Set(),
 })
 

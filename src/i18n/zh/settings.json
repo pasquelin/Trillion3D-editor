@@ -389,5 +389,67 @@
     "maximizeHint": "将此窗口扩展到整个页面，覆盖在界面之上",
     "restore": "还原",
     "restoreHint": "恢复此窗口之前的大小"
+  },
+  "modules": {
+    "title": "模块",
+    "intro": "引擎的各项功能，每项都可在整个项目中启用或停用。停用的模块不会运行（编辑器中、游戏中、导出的游戏中都是如此），它按需加载的代码也永远不会被下载。导出的游戏仍然包含其文件。",
+    "keeps": "停用模块会保留项目中与它有关的一切：重新启用后原样恢复。",
+    "search": "搜索模块",
+    "searchHint": "只显示名称或说明中包含这些词的模块。",
+    "none": "没有与此搜索相符的模块。",
+    "switchHint": "在整个项目中启用或停用此模块。停用后，引擎在编辑器、游戏中和导出的游戏中既不加载也不运行它；项目中与它有关的内容仍会保存。",
+    "requires": "需要：{{names}}",
+    "requiredBy": "被以下模块需要：{{names}}",
+    "names": {
+      "sky": "天空",
+      "stats": "引擎统计",
+      "physics": "物理"
+    },
+    "summaries": {
+      "sky": "空气、太阳、天空光、高度雾、云和背景，各自单独启用。",
+      "stats": "视图上方的引擎测量面板（窗口 › 显示 › 引擎统计）及其采集的数字：帧时间、GPU、CPU、阴影、内存、场景。",
+      "physics": "对物体、连接、车辆、布娃娃和水的模拟，以及脚本在场景中发起的碰撞查询。"
+    },
+    "dependents": {
+      "title": "停用{{name}}？",
+      "message": "需要它的模块也将一并停用：{{names}}。",
+      "confirm": "全部停用"
+    },
+    "used": {
+      "title": "停用{{name}}？",
+      "line": "{{name}}：{{uses}}。",
+      "message": "本项目正在使用它。{{uses}} 不会删除任何内容：一切仍会保存，但不再被模拟，也不再显示在面板中。重新启用该模块即可全部恢复。",
+      "confirm": "停用",
+      "unsaved_one": "{{names}}标签页有未保存的更改：将先保存，再关闭。",
+      "unsaved_many": "{{names}}标签页有未保存的更改：将先保存，再关闭。",
+      "unsaved_other": "{{names}}标签页有未保存的更改：将先保存，再关闭。"
+    },
+    "off": {
+      "title": "模块{{name}}已停用",
+      "message": "这属于模块{{name}}，该模块在本项目中已停用。请在“模块”窗口（编辑 › 模块…）中重新启用：项目中与它有关的一切都会原样恢复。",
+      "open": "打开“模块”",
+      "openHint": "打开“模块”窗口，在其中可以为整个项目启用或停用引擎的各项完整功能。",
+      "refusal": "模块{{name}}在本项目中已停用：编辑 › 模块… 可重新启用。"
+    },
+    "uses": {
+      "bodies_one": "{{count, number}} 个物理体",
+      "bodies_many": "{{count, number}} 个物理体",
+      "bodies_other": "{{count, number}} 个物理体",
+      "constraints_one": "{{count, number}} 个物理约束",
+      "constraints_many": "{{count, number}} 个物理约束",
+      "constraints_other": "{{count, number}} 个物理约束",
+      "machines_one": "{{count, number}} 辆车辆",
+      "machines_many": "{{count, number}} 辆车辆",
+      "machines_other": "{{count, number}} 辆车辆",
+      "ragdolls_one": "{{count, number}} 个布娃娃",
+      "ragdolls_many": "{{count, number}} 个布娃娃",
+      "ragdolls_other": "{{count, number}} 个布娃娃",
+      "physicsAssets_one": "{{count, number}} 个物理资产",
+      "physicsAssets_many": "{{count, number}} 个物理资产",
+      "physicsAssets_other": "{{count, number}} 个物理资产",
+      "characters_one": "{{count, number}} 个玩家出生点，其角色将无法再行走",
+      "characters_many": "{{count, number}} 个玩家出生点，其角色将无法再行走",
+      "characters_other": "{{count, number}} 个玩家出生点，其角色将无法再行走"
+    }
   }
 }

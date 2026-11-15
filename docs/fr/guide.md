@@ -1009,6 +1009,31 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   physique, le débogage, les options du compilateur et l'éditeur. Chaque réglage existe à deux
   portées : le projet, ou la scène seule, qui prend le pas sur le projet.
 
+## Les modules
+
+Les grandes fonctions du moteur (le ciel, les statistiques, la physique) sont des **modules**, que
+l'on allume ou éteint pour tout le projet : **Édition › Modules…**. La fenêtre les liste avec une
+phrase qui dit ce que chacun fait, ce qu'il demande et ce qui le demande, et un interrupteur ;
+une recherche filtre la liste.
+
+- **Éteindre un module** que le projet utilise pose d'abord la question, et dit ce qui l'utilise
+  (par exemple « 3 corps, 1 contrainte ») et les modules allumés qui en dépendent, qui s'éteignent
+  avec lui. Si un onglet de ce module porte un travail non enregistré, il est enregistré avant
+  d'être fermé.
+- **Rien n'est supprimé.** Ce que le projet contient du module reste dans les fichiers ; il n'est
+  plus simulé ni montré. Le module éteint ne tourne ni dans la vue, ni dans les aperçus, ni en jeu
+  dans l'éditeur, ni dans le jeu exporté, qui ne va pas non plus chercher son code.
+- **Ce qui disparaît** : les panneaux, lignes de menu, sections de Détails, éléments de Placer des
+  acteurs, pages de réglages et réglages du Mode de jeu qui ne servent qu'à ce module. Ouvrir un
+  fichier du module (une ressource physique, par exemple) ou une de ses pages de réglages dit qu'il
+  est éteint et propose d'ouvrir la fenêtre Modules. Les acteurs du module restent dans la scène.
+- **Le rallumer** : le même interrupteur. Les modules qu'il demande se rallument avec lui, et tout
+  ce que le projet en contenait revient tel quel. Les onglets qui avaient été fermés ne se
+  rouvrent pas.
+- Ce choix est enregistré dans le projet. Cmd+Z ne le défait pas.
+- Le ciel et les statistiques ont leur interrupteur, mais leurs panneaux et lignes de menu restent
+  affichés pour l'instant.
+
 ## Mode de jeu et scènes
 
 Un jeu est fait de plusieurs scènes : une ville, la maison où l'on entre, un menu. Ce qu'elles ont

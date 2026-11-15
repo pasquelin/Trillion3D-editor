@@ -1,6 +1,20 @@
 import type { FrameVerdict } from 'trillion3d'
 import { afterEach, describe, expect, it } from 'vitest'
-import { readFrames, watchFrames } from './frameReadout'
+import { Project } from '@/model/project'
+import { useProjectStore } from '@/stores/project'
+import { readFrames, showEngineStats, watchFrames } from './frameReadout'
+
+/** A project as its file holds it. */
+const PROJECT = {
+  format: 't3d-project',
+  version: 1,
+  id: 'stats',
+  name: 'Stats',
+  description: '',
+  startLevel: 'Scenes/Main.scene.json',
+  created: 1,
+  template: 'blank',
+}
 
 type Frame = {
   metrics: {
@@ -111,5 +125,26 @@ describe('the readout of the frames', () => {
     stop()
 
     expect(readFrames(0.5)).toEqual({ fps: null, gpuBytes: null })
+  })
+})
+
+describe('the engine’s statistics panel', () => {
+  // The project's off is the editor's word on the world (`applyProjectModules`), over this one.
+  it('is the page’s word on its module, whatever the project says of it', () => {
+    useProjectStore.setState({ project: Project.parse({ ...PROJECT, modules: { stats: false } }) })
+    const writes: string[] = []
+    const world = {
+      modules: {
+        set: (name: string, value: unknown) => void writes.push(`set ${name} ${String(value)}`),
+        clear: (name: string) => void writes.push(`clear ${name}`),
+      },
+      invalidate: () => {},
+    }
+
+    // `as`: the panel writes the world's modules and asks a frame, nothing else of it.
+    showEngineStats(world as unknown as Parameters<typeof showEngineStats>[0], true)
+    showEngineStats(world as unknown as Parameters<typeof showEngineStats>[0], false)
+
+    expect(writes).toEqual(['set stats true', 'clear stats'])
   })
 })
