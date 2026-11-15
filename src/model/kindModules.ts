@@ -1,4 +1,5 @@
-import { ActorBase, type ActorKind, type PlayerMode } from './level'
+import { actorsById, subtreeIds } from './hierarchy'
+import { ActorBase, type ActorKind, type Level, type PlayerMode } from './level'
 
 /**
  * The engine module an actor kind, an actor's field, a scene's setting or a player mode is of
@@ -12,6 +13,8 @@ const KIND_MODULES: Partial<Record<ActorKind, string>> = {
   constraint: 'physics',
   // The size of the body the physics walks the player as (`capsuleHeight`, `capsuleRadius`).
   bodyCapsule: 'physics',
+  // A Particle Effect plays a particle system where it stands: the particles' alone.
+  particleEffect: 'particles',
 }
 
 /** An actor's fields only the simulation reads: a body, its mass, its flight model, its ragdoll. */
@@ -69,6 +72,19 @@ export function modulesOfEdit(
   const fields = Object.keys(patch)
   const own = fields.some(field => !SHARED_FIELDS.has(field))
   return [...fields.map(moduleOfField), ...(own ? kinds.map(moduleOfKind) : [])]
+}
+
+/**
+ * The modules of what duplicating `ids` in `level` makes: the kind of each actor chosen and of
+ * everything under it (`moduleOfKind`) — `level.duplicate` and the viewport's Alt+drag alike. The
+ * fields of a copy are not read: it holds what the scene already holds.
+ */
+export function modulesOfDuplicate(level: Level, ids: readonly string[]): (string | undefined)[] {
+  const byId = actorsById(level)
+  return ids
+    .flatMap(id => subtreeIds(level, id))
+    .flatMap(id => byId.get(id)?.kind ?? [])
+    .map(moduleOfKind)
 }
 
 /** A vehicle's or an aeroplane's mode drives a body the physics moves; on foot, none. */

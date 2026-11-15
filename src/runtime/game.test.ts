@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EngineSchema } from '@/engine/engineSchema'
+import type { ProjectModules } from '@/engine/projectModules'
 import type { Engine } from '@/engine/loadEngine'
 import { dataTableTemplate } from '@/model/dataTableTemplates'
 import { createActor, emptyLevel } from '@/model/factory'
@@ -13,6 +14,7 @@ import { gameSaveKey, readGameSave, savedSceneOf } from './gameSave'
 import { pageContext } from './audio/pageContext'
 import type { CarriedPlay } from './sequences'
 import type { SessionHost } from './session'
+import { reliefLayer } from '@/shared/domain/world'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 
 /**
@@ -581,6 +583,32 @@ describe('a game of several scenes', () => {
     }
   })
 
+  // A switch during Play (Edit › Modules, an agent) is heard by the next scene entered.
+  it('builds each scene it enters by the project’s word on the modules then', async () => {
+    let word: ProjectModules = undefined
+    const hilly = (name: string): Level => ({
+      ...emptyLevel(name),
+      world: { layers: [reliefLayer({ assetId: 'Terrain/Hills/height.exr' }, { id: 'hills' })] },
+    })
+    const { frame } = await playing({
+      level: hilly('Main'),
+      levelPath: MAIN,
+      scenes: {
+        list: async () => [MAIN, HOUSE],
+        read: async path => hilly(path === HOUSE ? 'Maison' : 'Main'),
+      },
+      modules: () => word,
+    })
+    word = { terrain: false }
+    run.host?.loadScene('Maison')
+    await frame()
+    word = undefined
+    run.host?.loadScene('Main')
+    await frame()
+
+    expect(run.levels.map(level => level.world?.layers.length ?? 0)).toEqual([1, 0, 1])
+  })
+
   it('begins at the start it is given, and restarts there', async () => {
     const { game } = await playing({ ...scenes(), start: 'Porte' })
     await game.restart()
@@ -1119,5 +1147,21 @@ describe('the modules a project switched off', () => {
 
     expect(said).toEqual(['made', 'editor physics false', 'page physics true'])
     expect(made[0]).not.toHaveProperty('physics')
+  })
+
+  // The exported game: no editor's word, the project's own read as each scene is entered.
+  it('build a scene by the project’s own word when the game is given none', async () => {
+    const shown = Object.assign(world(), {
+      modules: { list: () => [], editor: { set: () => {}, clear: () => {} } },
+    })
+    const hills = reliefLayer({ assetId: 'Terrain/Hills/height.exr' }, { id: 'hills' })
+    createGame({
+      ...optionsOf(shown, () => {}),
+      project: { ...PROJECT, modules: { terrain: false } },
+      level: { ...emptyLevel('Main'), world: { layers: [hills] } },
+    })
+    await vi.waitFor(() => expect(run.levels).toHaveLength(1))
+
+    expect(run.levels[0]?.world).toBeUndefined()
   })
 })

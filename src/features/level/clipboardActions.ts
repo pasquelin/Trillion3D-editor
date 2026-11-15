@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { clipOf, pastedActors, type ActorClip } from '@/model/clipboard'
 import { addActors, removeActors } from '@/model/edits'
+import { moduleOfKind } from '@/model/kindModules'
 import { actorsAsked, editLevel, noLevel, requireLevel, selectActors } from '@/stores/level'
 
 /**
@@ -55,11 +56,15 @@ export const CLIPBOARD_ACTIONS: ActionDef[] = [
     name: 'level.paste',
     title: 'actions.level.paste',
     description:
-      'Puts what level.copy or level.cut holds into the open scene, at its root, and selects it (⌘V): new ids, names made unique, each copied actor where it stood in the world. Pasting twice makes two separate sets. One undo step. Returns the pasted root ids.',
+      'Puts what level.copy or level.cut holds into the open scene, at its root, and selects it (⌘V): new ids, names made unique, each copied actor where it stood in the world. Pasting twice makes two separate sets. Refused, as level.addActor, when the clipboard holds an actor of a kind of an engine module the project switched off (modules.list). One undo step. Returns the pasted root ids.',
     input: z.object({}),
     risk: 'edit',
     unavailable: () =>
       noLevel() ?? (useActorClipboard.getState().clip ? null : 'Nothing copied yet: level.copy'),
+    // The kinds of what it makes (`moduleOfKind`), none of a module the project switched off — a
+    // copy taken while it was on, or in another project; a copy's fields are not read.
+    module: () =>
+      useActorClipboard.getState().clip?.actors.map(actor => moduleOfKind(actor.kind)) ?? [],
     run: () => {
       const clip = useActorClipboard.getState().clip
       if (!clip) throw new Error('Nothing copied yet: level.copy')

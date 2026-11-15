@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { usToSeconds } from '@shared/domain/time'
 import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
+import { projectModules } from '@/engine/openProjectModules'
+import { moduleOn } from '@/engine/projectModules'
 import {
   refsAt,
   tracksOfRow,
@@ -10,7 +12,7 @@ import {
   type TrackRow,
 } from '@/engines/timeline/sequenceBandRows'
 import { TIP_RIGHT } from '@/helpers/tooltip'
-import { trackName } from '@/model/sequence'
+import { moduleOfTrack, trackName } from '@/model/sequence'
 import { sequencerViewOf, useSequencerView } from '@/stores/sequencer'
 
 /**
@@ -50,7 +52,16 @@ export function SequenceHeadersKey({
       })
       return
     }
-    act('levelSequence.addKey', { path, actorIds: [actorId], properties: tracks.map(trackName) })
+    // A track of a module the project switched off stays held, unkeyed: the line keys the others,
+    // as « + Track » leaves it out. Its own line alone still asks, and is told the module is off.
+    const names = tracks.map(trackName)
+    const modules = projectModules()
+    const on = names.filter(one => moduleOn(modules, moduleOfTrack(one)))
+    act('levelSequence.addKey', {
+      path,
+      actorIds: [actorId],
+      properties: on.length > 0 ? on : names,
+    })
   }
 
   const hint = subject

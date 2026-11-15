@@ -115,7 +115,7 @@ import {
   PARTICLE_PASSES,
   PARTICLE_STAGES,
 } from '@/model/particleSystem'
-import { entriesOf, familiesOf, familyKey, LIBRARY_KINDS } from '@/features/library/libraryCatalog'
+import { entriesOf, familiesOf, familyKey, libraryKindsIn } from '@/features/library/libraryCatalog'
 import { PARTICLE_TEMPLATES } from '@/model/particleTemplates'
 import {
   CUT_BLENDS,
@@ -521,7 +521,7 @@ const COMPOSED_KEYS: readonly string[] = [
   ...['torso', 'arms', 'legs', 'fingers'].map(group => `character.retarget.groups.${group}`),
   ...CHAIN_NAMES.map(chain => `character.retarget.chainNames.${chain}`),
   // The library: a name and a sentence per starting point of every kind, a name per family.
-  ...LIBRARY_KINDS.flatMap(kind => [
+  ...libraryKindsIn(undefined).flatMap(kind => [
     ...entriesOf(kind).flatMap(entry => [entry.caption, entry.hint]),
     ...familiesOf(kind).map(family => familyKey(family.id)),
   ]),

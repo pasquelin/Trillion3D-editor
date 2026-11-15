@@ -62,6 +62,7 @@ import { safeFileName, SKYBOX_EXTENSION, VIDEO_EXTENSIONS } from '@/model/projec
 import {
   moduleOfPlayerMode,
   moduleOfSetting,
+  modulesOfDuplicate,
   modulesOfEdit,
   modulesOfNew,
 } from '@/model/kindModules'
@@ -421,10 +422,15 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     name: 'level.duplicate',
     title: 'actions.level.duplicate',
     description:
-      'Copies actors (and their children) under the same parent and at the very same place, and selects the copies. `offset` (metres) nudges them. Defaults to the selection.',
+      'Copies actors (and their children) under the same parent and at the very same place, and selects the copies. `offset` (metres) nudges them. Defaults to the selection. Refused, as level.addActor, when one of them is of a kind of an engine module the project switched off (modules.list).',
     input: z.object({ ids: z.array(z.string()).optional(), offset: Vec3.optional() }),
     risk: 'edit',
     unavailable: noLevel,
+    // The kinds of what it makes: the actors chosen and all under them (`modulesOfDuplicate`).
+    module: ({ ids }) => {
+      const { level, selection } = useLevelStore.getState()
+      return level ? modulesOfDuplicate(level, ids ?? selection) : []
+    },
     run: ({ ids, offset }) => {
       const chosen = ids ?? useLevelStore.getState().selection
       if (!chosen.length) throw new Error('Nothing to duplicate')

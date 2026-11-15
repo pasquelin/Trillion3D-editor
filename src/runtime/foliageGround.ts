@@ -42,6 +42,12 @@ export type FoliageGround = {
   layerWeight(x: number, z: number, channel: GroundMaterialChannel): number | null
   /** Whether a box overlaps a scene mesh; absent, nothing blocks. */
   blocked?(box: WorldBox): boolean
+  /**
+   * A type's placement fields this ground gives no effect to — its terrains' paint while the
+   * project switches the terrain off (`FOLIAGE_MODULES.placement`) —: judged as if unset, the type
+   * keeping them. Absent, every rule holds.
+   */
+  unruled?: ReadonlySet<string>
 }
 
 /**

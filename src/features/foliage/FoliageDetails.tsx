@@ -16,6 +16,7 @@ import { ToggleField } from '@/components/ToggleField'
 import { ToolButton } from '@/components/ToolButton'
 import { VectorField } from '@/components/VectorField'
 import { act } from '@/core/actions/registry'
+import { useProjectModules } from '@/engine/openProjectModules'
 import { COMPILED_MODELS } from '@/hooks/useProjectAssets'
 import { MODELS, type AssetType } from '@shared/domain/asset'
 import { cn } from '@/helpers/cn'
@@ -47,9 +48,9 @@ import {
   foliageVolume,
 } from './foliageDefaults'
 import type { FoliageField } from './foliageFields'
-import { useFoliage } from './FoliagePanel'
+import { useFoliage, useGrass } from './FoliagePanel'
 import { GrassDetails } from './GrassDetails'
-import { useFoliageStore } from './foliageStore'
+import { fieldsOff, FOLIAGE_MODULES, useFoliageStore } from './foliageStore'
 import {
   blockingRowWaitsOn,
   holdsTerrainPaint,
@@ -74,13 +75,14 @@ import { clamp } from '@shared/numeric'
 /** Whether the Foliage mode has something for Details to show instead of an actor. */
 export function useFoliageDetails(): boolean {
   const foliage = useFoliage()
+  const grown = useGrass()
   const current = useFoliageStore(state => state.current)
   return Boolean(
     current &&
     (foliage.types.some(type => type.id === current) ||
       foliage.volumes.some(volume => volume.id === current) ||
       (foliage.blockingVolumes ?? []).some(volume => volume.id === current) ||
-      (foliage.grass ?? []).some(grass => grass.id === current)),
+      grown.some(grass => grass.id === current)),
   )
 }
 
@@ -90,7 +92,7 @@ export function FoliageDetails() {
   const type = foliage.types.find(one => one.id === current)
   const volume = foliage.volumes.find(one => one.id === current)
   const blocking = (foliage.blockingVolumes ?? []).find(one => one.id === current)
-  const grass = (foliage.grass ?? []).find(one => one.id === current)
+  const grass = useGrass().find(one => one.id === current)
   return (
     <div className={cn(PANEL_SCROLL, 'overflow-x-hidden')}>
       {type ? (
@@ -115,6 +117,17 @@ const COUNT = { min: 0, max: 100, step: 1 }
 const VOLUME_DEFAULTS = foliageVolume({ id: 'defaults', tag: 1 })
 const BLOCKING_DEFAULTS = foliageBlockingVolume({ id: 'defaults' })
 
+/**
+ * The rows of the Layers section: the type's placement on the terrains' paint. Each row asks its
+ * own field's module (`FOLIAGE_MODULES.placement` names one per field, which need not stay the
+ * same for all three), the section shown while one of them is.
+ */
+const LAYER_ROWS: readonly (keyof FoliagePlacement)[] = [
+  'landscapeLayers',
+  'minimumLayerWeight',
+  'exclusionLandscapeLayers',
+]
+
 /** A row of the type drawn by name alone: both its label's key and what it waits on. */
 type NamedRow = Extract<TypeRow, FoliageField>
 
@@ -134,6 +147,9 @@ function TypeDetails({ type, grown }: { type: FoliageType; grown: boolean }) {
     state => state.tool === 'reapply' && state.reapply.includes('density'),
   )
   const painted = useLevelStore(state => state.level !== null && holdsTerrainPaint(state.level))
+  // The terrains' paint layers it grows on: the terrain's, gone while the project switches it off.
+  const placementOff = fieldsOff(FOLIAGE_MODULES.placement, useProjectModules())
+  const shown = (field: keyof FoliagePlacement) => !placementOff.has(field)
   const p = type.painting
   const l = type.placement
   const g = type.procedural
@@ -347,40 +363,48 @@ function TypeDetails({ type, grown }: { type: FoliageType; grown: boolean }) {
           scId="foliage.randomPitchAngle"
         />
       </PropertySection>
-      <PropertySection
-        title={t('foliage.layers')}
-        description={t('foliage.layersHint')}
-        scId="foliage.layers"
-        defaultOpen={false}
-      >
-        <ChannelsField
-          label={t('foliage.landscapeLayers')}
-          {...state('landscapeLayers')}
-          value={l.landscapeLayers}
-          onChange={landscapeLayers => placement({ landscapeLayers })}
-        />
-        <SliderField
-          label={t('foliage.minimumLayerWeight')}
-          {...state('minimumLayerWeight')}
-          value={l.minimumLayerWeight}
-          min={0}
-          max={1}
-          step={0.01}
-          onChange={minimumLayerWeight => placement({ minimumLayerWeight })}
-          onReset={resetTo(
-            l.minimumLayerWeight,
-            DEFAULT_PLACEMENT.minimumLayerWeight,
-            minimumLayerWeight => placement({ minimumLayerWeight }),
+      {LAYER_ROWS.some(shown) && (
+        <PropertySection
+          title={t('foliage.layers')}
+          description={t('foliage.layersHint')}
+          scId="foliage.layers"
+          defaultOpen={false}
+        >
+          {shown('landscapeLayers') && (
+            <ChannelsField
+              label={t('foliage.landscapeLayers')}
+              {...state('landscapeLayers')}
+              value={l.landscapeLayers}
+              onChange={landscapeLayers => placement({ landscapeLayers })}
+            />
           )}
-          scId="foliage.minimumLayerWeight"
-        />
-        <ChannelsField
-          label={t('foliage.exclusionLandscapeLayers')}
-          {...state('exclusionLandscapeLayers')}
-          value={l.exclusionLandscapeLayers}
-          onChange={exclusionLandscapeLayers => placement({ exclusionLandscapeLayers })}
-        />
-      </PropertySection>
+          {shown('minimumLayerWeight') && (
+            <SliderField
+              label={t('foliage.minimumLayerWeight')}
+              {...state('minimumLayerWeight')}
+              value={l.minimumLayerWeight}
+              min={0}
+              max={1}
+              step={0.01}
+              onChange={minimumLayerWeight => placement({ minimumLayerWeight })}
+              onReset={resetTo(
+                l.minimumLayerWeight,
+                DEFAULT_PLACEMENT.minimumLayerWeight,
+                minimumLayerWeight => placement({ minimumLayerWeight }),
+              )}
+              scId="foliage.minimumLayerWeight"
+            />
+          )}
+          {shown('exclusionLandscapeLayers') && (
+            <ChannelsField
+              label={t('foliage.exclusionLandscapeLayers')}
+              {...state('exclusionLandscapeLayers')}
+              value={l.exclusionLandscapeLayers}
+              onChange={exclusionLandscapeLayers => placement({ exclusionLandscapeLayers })}
+            />
+          )}
+        </PropertySection>
+      )}
       <PropertySection
         title={t('foliage.brushTests')}
         description={t('foliage.brushTestsHint')}

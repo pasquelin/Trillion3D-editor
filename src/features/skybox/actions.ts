@@ -14,7 +14,7 @@ import {
 } from '@shared/domain/skybox'
 import { isUnder } from '@shared/domain/folder'
 import { defined, messageOf } from '@shared/guards'
-import { defineAction, isPersonSource, type ActionDef } from '@/core/actions/registry'
+import { defineAction, isPersonSource, ofModule, type ActionDef } from '@/core/actions/registry'
 import { freePath, splitName } from '@/features/content/fileOps'
 import { existingFile } from '@/features/content/fileReadActions'
 import { fileFamily } from '@/features/document/fileDocumentFamily'
@@ -378,7 +378,4 @@ const EDIT_ACTIONS: ActionDef[] = [
 ]
 
 /** Every one of them the sky's alone: refused while the project switches it off. */
-export const SKYBOX_ACTIONS: ActionDef[] = [...READ_ACTIONS, ...EDIT_ACTIONS].map(def => ({
-  ...def,
-  module: 'sky',
-}))
+export const SKYBOX_ACTIONS: ActionDef[] = ofModule('sky', [...READ_ACTIONS, ...EDIT_ACTIONS])

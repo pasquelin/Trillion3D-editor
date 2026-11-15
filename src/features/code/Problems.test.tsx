@@ -13,10 +13,12 @@ import type { Project } from '@/model/project'
 import { emptySequence } from '@/model/sequence'
 import { putEvent } from '@/model/sequenceEdits'
 import { INPUT_MAP_VERSION } from '@/runtime/inputMap'
+import { reliefLayer } from '@/shared/domain/world'
 import { closeLevel, openLevel } from '@/stores/level'
 import { useProjectStore, watchedFileSystem } from '@/stores/project'
 import { fireEvent, render, screen, waitFor } from '@/testing/library-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { projectOfModules } from '@/testing/project-fixtures'
 import { useCodeProblems } from './codeProblems'
 import { Problems } from './Problems'
 
@@ -147,6 +149,24 @@ describe('the Problems panel', () => {
     fireEvent.click(row)
 
     await waitFor(() => expect(selected).toEqual([[start.id]]))
+  })
+
+  // The game builds no terrain while the terrain is off: the start then stands over nothing.
+  it('says a Player Start over a terrain stands on nothing while the terrain is off', async () => {
+    const start: Actor = {
+      ...createActor('playerStart', { name: 'PS-A' }),
+      transform: at([0, 0, 1]),
+    }
+    const origin = { x: -10, z: -10 }
+    const hills = reliefLayer({ assetId: 'Terrain/Hills/height.exr' }, { id: 'hills', origin })
+    const level = { ...emptyLevel('Main'), actors: [start], world: { layers: [hills] } }
+    useProjectStore.setState({ project: projectOfModules({ terrain: false }) })
+    openLevel('Scenes/Main.scene.json', level)
+    render(<Problems />)
+
+    await screen.findByRole('button', { name: /ne repose sur rien/ })
+    useProjectStore.setState({ project: projectOfModules({}) })
+    await screen.findByText('Aucun problème')
   })
 
   it('names an actor citing a file the project lacks, and selects it', async () => {

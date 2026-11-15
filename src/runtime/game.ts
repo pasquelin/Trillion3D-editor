@@ -231,10 +231,15 @@ export function createGame(options: GameOptions): RunningGame {
     return level
   }
 
+  /** The project's word on the modules now: what each scene entered is built by. */
+  const modulesNow = options.modules ?? (() => options.project.modules)
+
   /** Runs `given`, the scene at `path` (`Scene`). */
   const start = async (given: Level, path: string | null) => {
     viewAsMade()
-    const level = await withPawn(playedLevel(options.project, given))
+    // The project as it stands as the scene is entered: a module switched since Play is heard.
+    const project = { ...options.project, modules: modulesNow() }
+    const level = await withPawn(playedLevel(project, given))
     const { controls, player } = level.settings
     // Its maps, its player's over the context it plays (`playedInputMaps`), before its scripts.
     const played = playedInputMaps(maps, { controls, mode: player.mode }, path =>

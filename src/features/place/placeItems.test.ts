@@ -14,6 +14,13 @@ describe('what Place Actors offers of a module the project switched off', () => 
     )
   })
 
+  it('leaves out the Particle Effect while the particles are off, and nothing else', () => {
+    const all = keys(undefined)
+
+    expect(all).toContain('particleEffect')
+    expect(keys({ particles: false })).toEqual(all.filter(key => key !== 'particleEffect'))
+  })
+
   // `weather` stands for any module: an item says its own, and goes while it is off.
   it('leaves out an item of any module off, wherever it would land', () => {
     const rain: PlaceItem = {

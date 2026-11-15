@@ -136,3 +136,17 @@ describe('a module switched off while a tab of its holds unsaved work', () => {
     expect(useProjectStore.getState().project?.modules).toBeUndefined()
   })
 })
+
+describe('the particles switched off while a particle system is open', () => {
+  // Its tab is the particles' (`DocumentKindSpec.module`): it closes with them, its file kept.
+  it('names its tab among those that close, and no other', () => {
+    const fire = 'Effects/Fire.particles.json'
+    documentsCentre([
+      ['material', MATERIAL],
+      ['particleSystem', fire],
+    ])
+
+    expect(moduleTabs(['particles'])).toEqual([`particleSystem:${fire}`])
+    expect(moduleTabs(['physics'])).toEqual([])
+  })
+})

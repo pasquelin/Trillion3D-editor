@@ -23,7 +23,7 @@ export const moduleNameOf = (t: TFunction, name: string): string =>
 const nameNow = (name: string): string => i18n.t(nameKey(name), { defaultValue: name })
 
 /** An action's refusal: the agent's sentence, and the person's, in their language. */
-type ModuleRefusal = { error: string; toPerson: readonly string[] }
+export type ModuleRefusal = { error: string; toPerson: readonly string[] }
 
 /** That module `name` is switched off, and where it is switched back on, as an agent is told. */
 export const moduleOffSaid = (name: string): string =>

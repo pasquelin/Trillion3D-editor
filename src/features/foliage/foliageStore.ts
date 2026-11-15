@@ -1,9 +1,12 @@
 import { create } from 'zustand'
 import { z } from 'zod'
 import { withoutKey } from '@shared/collections'
-import type { FoliageInstances } from '@/model/foliage'
+import { moduleOn, type ProjectModules } from '@/engine/projectModules'
+import type { FoliageInstances, FoliagePlacement } from '@/model/foliage'
 import { foliageOf } from '@/model/foliageEdits'
 import type { Level } from '@/model/level'
+import { layersOf } from '@/model/worldEdits'
+import { enabledTerrains } from '@/shared/domain/world'
 import { useLevelStore } from '@/stores/level'
 import { FOLIAGE_BRUSH } from './foliageDefaults'
 
@@ -45,6 +48,57 @@ export const ReapplyFlag = z.enum([
 ])
 export type ReapplyFlag = z.infer<typeof ReapplyFlag>
 export const REAPPLY_FLAGS: readonly ReapplyFlag[] = ReapplyFlag.options
+
+/** Each of `K`, the engine module it is of; one of none absent. */
+type ModulesBy<K extends string> = Readonly<Partial<Record<K, string>>>
+
+/**
+ * What of the Foliage mode only an engine module gives effect to, by where it is set — a Reapply
+ * flag, a stroke's filter, a type's placement field (`FoliagePlacement`'s, kept here beside the
+ * flag and the filter that read the same terrains' paint) —: the terrain's for the terrains' paint
+ * layers and for landing on them. One table, read by the panel and Details (what is shown), the
+ * actions' `module` (what is refused), the stroke (the flags it applies) and the ground's rules
+ * (`placementFits`: the fields it leaves out). The scene keeps what is set, and its rule is back
+ * with the module.
+ */
+export const FOLIAGE_MODULES: {
+  reapply: ModulesBy<ReapplyFlag>
+  filters: ModulesBy<keyof FoliageState['filters']>
+  placement: ModulesBy<keyof FoliagePlacement>
+} = {
+  reapply: { landscapeLayers: 'terrain' },
+  filters: { landscape: 'terrain' },
+  placement: {
+    landscapeLayers: 'terrain',
+    minimumLayerWeight: 'terrain',
+    exclusionLandscapeLayers: 'terrain',
+  },
+}
+
+/** A part of `FOLIAGE_MODULES`, read by the names it is set by. */
+type ModulePart = Readonly<Partial<Record<string, string>>>
+
+/** The modules the fields `written` names are of, by `part` (`ActionDef.module`). */
+export const modulesWritten = (
+  part: ModulePart,
+  written: Iterable<string> | undefined,
+): (string | undefined)[] => [...(written ?? [])].map(field => part[field])
+
+/** The fields of `part` of a module the project switched off (`modules`): given no effect. */
+export const fieldsOff = (part: ModulePart, modules: ProjectModules): ReadonlySet<string> =>
+  new Set(Object.keys(part).filter(field => !moduleOn(modules, part[field])))
+
+/**
+ * The modules of an operation that judges or regrows the instances the scene holds against the
+ * ground — Reapply, Resimulate, the invalid ones selected, a snap to the ground —: the terrain's
+ * while the open scene holds a terrain, the ground reading none of it while the terrain is off:
+ * what stands on it would be judged floating, then removed or moved. What places new instances
+ * (Paint, Fill, Single) lands on the ground as the view builds it.
+ */
+export function groundJudgedModules(): (string | undefined)[] {
+  const level = useLevelStore.getState().level
+  return [level && enabledTerrains(layersOf(level)).length > 0 ? 'terrain' : undefined]
+}
 
 type FoliageState = {
   tool: FoliageTool | null

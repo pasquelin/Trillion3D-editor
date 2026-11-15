@@ -403,12 +403,16 @@
     "names": {
       "sky": "Sky",
       "stats": "Engine Statistics",
-      "physics": "Physics"
+      "particles": "Particles",
+      "physics": "Physics",
+      "terrain": "Landscape"
     },
     "summaries": {
       "sky": "The air, the sun, the sky light, the height fog, the clouds and a backdrop, each switched on alone.",
       "stats": "The engine’s measurements panel over the view (Window › Show › Engine Statistics) and the figures it gathers: frame time, GPU, CPU, shadows, memory, scene.",
-      "physics": "The simulation of bodies, constraints, vehicles, ragdolls and water, and the collision queries scripts run against the scene."
+      "particles": "Particle effects — fire, smoke, sparks, rain… — played by the scenes’ particle effects and the game’s scripts.",
+      "physics": "The simulation of bodies, constraints, vehicles, ragdolls and water, and the collision queries scripts run against the scene.",
+      "terrain": "The scenes’ terrains — their sculpted relief, their painted ground, what is scattered over them — and the grass grown on their paint: the Landscape mode and the Foliage mode’s grass."
     },
     "dependents": {
       "title": "Switch {{name}} off?",
@@ -451,6 +455,12 @@
       "characters_one": "{{count, number}} player start, whose character will no longer walk",
       "characters_many": "{{count, number}} player starts, whose characters will no longer walk",
       "characters_other": "{{count, number}} player starts, whose characters will no longer walk",
+      "effects_one": "{{count, number}} particle effect",
+      "effects_many": "{{count, number}} particle effects",
+      "effects_other": "{{count, number}} particle effects",
+      "particleSystems_one": "{{count, number}} particle system",
+      "particleSystems_many": "{{count, number}} particle systems",
+      "particleSystems_other": "{{count, number}} particle systems",
       "skies_one": "{{count, number}} scene under a sky",
       "skies_many": "{{count, number}} scenes under a sky",
       "skies_other": "{{count, number}} scenes under a sky",
@@ -459,7 +469,16 @@
       "hungSkies_other": "{{count, number}} scenes with a picture hung behind them",
       "skyFiles_one": "{{count, number}} sky file",
       "skyFiles_many": "{{count, number}} sky files",
-      "skyFiles_other": "{{count, number}} sky files"
+      "skyFiles_other": "{{count, number}} sky files",
+      "landscapes_one": "{{count, number}} scene with a terrain",
+      "landscapes_many": "{{count, number}} scenes with a terrain",
+      "landscapes_other": "{{count, number}} scenes with a terrain",
+      "scatters_one": "{{count, number}} scene with a scatter",
+      "scatters_many": "{{count, number}} scenes with a scatter",
+      "scatters_other": "{{count, number}} scenes with a scatter",
+      "grass_one": "{{count, number}} scene with grass",
+      "grass_many": "{{count, number}} scenes with grass",
+      "grass_other": "{{count, number}} scenes with grass"
     }
   }
 }

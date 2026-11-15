@@ -403,12 +403,16 @@
     "names": {
       "sky": "سماء",
       "stats": "إحصاءات المحرّك",
-      "physics": "فيزياء"
+      "particles": "جسيمات",
+      "physics": "فيزياء",
+      "terrain": "منظر طبيعي"
     },
     "summaries": {
       "sky": "الهواء والشمس وضوء السماء وضباب الارتفاع والغيوم وخلفية، كلٌّ منها يُفعَّل على حدة.",
       "stats": "لوحة قياسات المحرّك فوق المنظر (نافذة › إظهار › إحصاءات المحرّك) والأرقام التي تجمعها: زمن الإطار، وGPU، وCPU، والظلال، والذاكرة، والمشهد.",
-      "physics": "محاكاة الأجسام والوصلات والمركبات والدمى الرخوة والماء، مع استعلامات التصادم التي تشغّلها السكربتات على المشهد."
+      "particles": "تأثيرات الجسيمات — النار والدخان والشرر والمطر… — التي تشغّلها تأثيرات الجسيمات في المشاهد وسكربتات اللعبة.",
+      "physics": "محاكاة الأجسام والوصلات والمركبات والدمى الرخوة والماء، مع استعلامات التصادم التي تشغّلها السكربتات على المشهد.",
+      "terrain": "تضاريس المشاهد — بروزها المنحوت وأرضها المرسومة وما نُثر عليها — والعشب النابت على طلائها: وضع المنظر الطبيعي وعشب وضع النباتات."
     },
     "dependents": {
       "title": "تعطيل {{name}}؟",
@@ -472,6 +476,18 @@
       "characters_few": "{{count, number}} نقاط بداية اللاعب، لن تمشي شخصياتها بعد الآن",
       "characters_many": "{{count, number}} نقطة بداية اللاعب، لن تمشي شخصياتها بعد الآن",
       "characters_other": "{{count, number}} نقطة بداية اللاعب، لن تمشي شخصياتها بعد الآن",
+      "effects_zero": "{{count, number}} تأثير جسيمات",
+      "effects_one": "{{count, number}} تأثير جسيمات",
+      "effects_two": "{{count, number}} تأثيرا جسيمات",
+      "effects_few": "{{count, number}} تأثيرات جسيمات",
+      "effects_many": "{{count, number}} تأثير جسيمات",
+      "effects_other": "{{count, number}} تأثير جسيمات",
+      "particleSystems_zero": "{{count, number}} نظام جسيمات",
+      "particleSystems_one": "{{count, number}} نظام جسيمات",
+      "particleSystems_two": "{{count, number}} نظاما جسيمات",
+      "particleSystems_few": "{{count, number}} أنظمة جسيمات",
+      "particleSystems_many": "{{count, number}} نظام جسيمات",
+      "particleSystems_other": "{{count, number}} نظام جسيمات",
       "skies_zero": "{{count, number}} مشهد تحت سماء",
       "skies_one": "{{count, number}} مشهد تحت سماء",
       "skies_two": "{{count, number}} مشهدان تحت سماء",
@@ -489,7 +505,25 @@
       "skyFiles_two": "{{count, number}} ملفا سماء",
       "skyFiles_few": "{{count, number}} ملفات سماء",
       "skyFiles_many": "{{count, number}} ملف سماء",
-      "skyFiles_other": "{{count, number}} ملف سماء"
+      "skyFiles_other": "{{count, number}} ملف سماء",
+      "landscapes_zero": "{{count, number}} مشهد بتضاريس",
+      "landscapes_one": "{{count, number}} مشهد بتضاريس",
+      "landscapes_two": "{{count, number}} مشهدان بتضاريس",
+      "landscapes_few": "{{count, number}} مشاهد بتضاريس",
+      "landscapes_many": "{{count, number}} مشهدًا بتضاريس",
+      "landscapes_other": "{{count, number}} مشهد بتضاريس",
+      "scatters_zero": "{{count, number}} مشهد بنثر",
+      "scatters_one": "{{count, number}} مشهد بنثر",
+      "scatters_two": "{{count, number}} مشهدان بنثر",
+      "scatters_few": "{{count, number}} مشاهد بنثر",
+      "scatters_many": "{{count, number}} مشهدًا بنثر",
+      "scatters_other": "{{count, number}} مشهد بنثر",
+      "grass_zero": "{{count, number}} مشهد بعشب",
+      "grass_one": "{{count, number}} مشهد بعشب",
+      "grass_two": "{{count, number}} مشهدان بعشب",
+      "grass_few": "{{count, number}} مشاهد بعشب",
+      "grass_many": "{{count, number}} مشهدًا بعشب",
+      "grass_other": "{{count, number}} مشهد بعشب"
     }
   }
 }

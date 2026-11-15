@@ -403,12 +403,16 @@
     "names": {
       "sky": "하늘",
       "stats": "엔진 통계",
-      "physics": "물리"
+      "particles": "파티클",
+      "physics": "물리",
+      "terrain": "랜드스케이프"
     },
     "summaries": {
       "sky": "공기, 태양, 하늘빛, 높이 안개, 구름, 배경. 각각 따로 켤 수 있습니다.",
       "stats": "뷰 위에 표시되는 엔진의 측정 패널(창 › 표시 › 엔진 통계)과 그것이 수집하는 수치입니다. 프레임 시간, GPU, CPU, 그림자, 메모리, 씬.",
-      "physics": "바디, 연결, 차량, 래그돌, 물의 시뮬레이션과, 스크립트가 씬에 대해 실행하는 충돌 쿼리입니다."
+      "particles": "씬의 파티클 이펙트와 게임 스크립트가 재생하는 파티클 이펙트(불, 연기, 불꽃, 비 등).",
+      "physics": "바디, 연결, 차량, 래그돌, 물의 시뮬레이션과, 스크립트가 씬에 대해 실행하는 충돌 쿼리입니다.",
+      "terrain": "씬의 지형(조각한 기복, 칠한 땅, 그 위에 뿌려진 것)과 그 페인트 위에 자라는 풀: 랜드스케이프 모드와 폴리지 모드의 풀."
     },
     "dependents": {
       "title": "{{name}}을(를) 끌까요?",
@@ -451,6 +455,12 @@
       "characters_one": "플레이어 시작 지점 {{count, number}}개, 그 캐릭터는 더 이상 걷지 못합니다",
       "characters_many": "플레이어 시작 지점 {{count, number}}개, 그 캐릭터는 더 이상 걷지 못합니다",
       "characters_other": "플레이어 시작 지점 {{count, number}}개, 그 캐릭터는 더 이상 걷지 못합니다",
+      "effects_one": "파티클 이펙트 {{count, number}}개",
+      "effects_many": "파티클 이펙트 {{count, number}}개",
+      "effects_other": "파티클 이펙트 {{count, number}}개",
+      "particleSystems_one": "파티클 시스템 {{count, number}}개",
+      "particleSystems_many": "파티클 시스템 {{count, number}}개",
+      "particleSystems_other": "파티클 시스템 {{count, number}}개",
       "skies_one": "하늘이 있는 씬 {{count, number}}개",
       "skies_many": "하늘이 있는 씬 {{count, number}}개",
       "skies_other": "하늘이 있는 씬 {{count, number}}개",
@@ -459,7 +469,16 @@
       "hungSkies_other": "뒤에 이미지가 걸려 있는 씬 {{count, number}}개",
       "skyFiles_one": "하늘 파일 {{count, number}}개",
       "skyFiles_many": "하늘 파일 {{count, number}}개",
-      "skyFiles_other": "하늘 파일 {{count, number}}개"
+      "skyFiles_other": "하늘 파일 {{count, number}}개",
+      "landscapes_one": "지형이 있는 씬 {{count, number}}개",
+      "landscapes_many": "지형이 있는 씬 {{count, number}}개",
+      "landscapes_other": "지형이 있는 씬 {{count, number}}개",
+      "scatters_one": "스캐터가 있는 씬 {{count, number}}개",
+      "scatters_many": "스캐터가 있는 씬 {{count, number}}개",
+      "scatters_other": "스캐터가 있는 씬 {{count, number}}개",
+      "grass_one": "풀이 있는 씬 {{count, number}}개",
+      "grass_many": "풀이 있는 씬 {{count, number}}개",
+      "grass_other": "풀이 있는 씬 {{count, number}}개"
     }
   }
 }
