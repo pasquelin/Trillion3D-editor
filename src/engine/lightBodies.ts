@@ -1,4 +1,5 @@
 import type { Geometry, Mesh, Object3D } from 'trillion3d'
+import { ownMaterialOf } from '@/runtime/dressing'
 import { isMesh } from '@/runtime/meshes'
 import type { Engine } from './loadEngine'
 import { asMarker, lit, shadowless, solid } from './markerPaint'
@@ -60,13 +61,17 @@ export function applyLightBody(engine: Engine, body: Object3D, light: LightDescr
       part.rotation.x = doorAngle(light.angle)
       return
     }
-    if (!isMesh(part) || Array.isArray(part.material)) return
+    if (!isMesh(part)) return
+    // Its own, beneath the clay a display mode may draw it in: written, that would tint every
+    // surface of the view.
+    const own = ownMaterialOf(part)
+    if (Array.isArray(own)) return
 
-    if (part.name === GLOW) part.material.color.copy(lit(engine, colourOf(light)))
+    if (part.name === GLOW) own.color.copy(lit(engine, colourOf(light)))
     if (part.name === SKY && light.kind === 'hemisphere')
-      part.material.color.copy(lit(engine, light.skyColor))
+      own.color.copy(lit(engine, light.skyColor))
     if (part.name === GROUND && light.kind === 'hemisphere') {
-      part.material.color.copy(lit(engine, light.groundColor))
+      own.color.copy(lit(engine, light.groundColor))
     }
   })
 }

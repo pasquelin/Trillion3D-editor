@@ -7,6 +7,7 @@ import {
   closeLevelDocument,
   closeLevelDocuments,
   editLevel,
+  editLevelDocument,
   isDocumentDirty,
   isLevelDirty,
   levelDocumentState,
@@ -28,6 +29,7 @@ import {
 } from './level'
 
 const rename = (name: string) => editLevel('rename', level => ({ ...level, name }))
+const MODEL = 'Models/Car.glb'
 
 describe('the open level', () => {
   // Saved, undone, then edited again: the step it was saved on is gone from the history.
@@ -155,7 +157,6 @@ describe('what a drop that lands later is aimed at', () => {
 })
 
 describe('a model open as a scene beside the scene', () => {
-  const MODEL = 'Models/Car.glb'
   const key = modelDocumentKey(MODEL)
   const open = () => {
     closeLevelDocuments()
@@ -213,7 +214,6 @@ describe('a model open as a scene beside the scene', () => {
 })
 
 describe('a pawn open beside a model', () => {
-  const MODEL = 'Models/Car.glb'
   const PAWN = 'Pawns/Car.pawn.json'
   const open = () => {
     closeLevelDocuments()
@@ -243,7 +243,6 @@ describe('a level document written', () => {
   // A scene's linked file rewritten while a model open as a scene is saved: the model's save is
   // marked as it was written, the scene's rewrite not carried into it.
   it('marks saved a document its file moved while it was written', async () => {
-    const MODEL = 'Models/Car.glb'
     const key = modelDocumentKey(MODEL)
     openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
     parkLevelDocument(key, MODEL, emptyLevel('Car'))
@@ -262,7 +261,6 @@ describe('a level document written', () => {
   })
 
   it('marks saved as written, a rebase of another document left out', async () => {
-    const MODEL = 'Models/Car.glb'
     const key = modelDocumentKey(MODEL)
     openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
     parkLevelDocument(key, MODEL, emptyLevel('Car'))
@@ -282,5 +280,20 @@ describe('a level document written', () => {
     revertLevel()
     expect(useLevelStore.getState().level?.settings.gui).not.toEqual(['GUI/HUD.ui.json'])
     closeLevelDocuments()
+  })
+})
+
+describe('a level document edited from elsewhere', () => {
+  // A write to a scene closed meanwhile did nothing and said nothing: the caller went on as if its
+  // actor had landed (« Convertir », a compiled model placed, a sequence's player).
+  it('refuses a write to a document no tab holds, saying so', () => {
+    openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
+    const key = modelDocumentKey(MODEL)
+
+    expect(() => editLevelDocument(key, 'add', level => level, false)).toThrow(/no longer open/)
+    closeLevelDocuments()
+    expect(() => editLevelDocument(SCENE_DOCUMENT, 'add', level => level, false)).toThrow(
+      /no longer open/,
+    )
   })
 })

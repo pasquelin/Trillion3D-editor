@@ -221,6 +221,7 @@ function changeDocument(key: string, change: (held: DocumentState) => DocumentSt
 /**
  * `change` on document `key` as one undo step of its own history, edited or parked — a scene's
  * paths rewritten while a model is in front —; marked saved again when `stillSaved` and it was.
+ * Refused where no tab holds it any more: the caller would go on as if it had been written.
  */
 export function editLevelDocument(
   key: string,
@@ -229,7 +230,10 @@ export function editLevelDocument(
   stillSaved: boolean,
 ): void {
   const held = documentIn(get(), key)
-  if (!held?.level) return
+  if (!held?.level)
+    throw new Error(
+      `The level document's tab (${key}) is no longer open: nothing was written to it`,
+    )
   const clean = !isLevelDirty(held)
   if (get().document === key) editLevel(id, change)
   else

@@ -23,6 +23,7 @@ import { applyMaterialFields, checkedParameters, fieldOf, warnRefused } from './
 import { blendingOf, blendsOwnWay } from './blendReading'
 import type { AssetSource } from './build'
 import { freeAfterFrame, type FrameWorld } from './afterFrame'
+import { ownMaterialOf, wearOwn } from './dressing'
 import { isMesh } from './meshes'
 import { drawableMaterialFields } from './drawableFields'
 import { buildGraph, graphTextures, resolveGraph, textureKey } from './materialGraph'
@@ -397,10 +398,11 @@ type KeptValues = (from: Material, to: Material) => void
  *  file's build (`ownMaterialFile`). Weak: a node gone takes its entry along. */
 const owners = new WeakMap<Object3D, Set<KeptValues>>()
 
-/** The one material `object` wears, a mesh's: what a play wrote on before its file built. */
+/** The one material `object` wears as its own, a mesh's, past a view's dressing: what a play wrote
+ *  on before its file built. */
 function wornBy(object: Object3D | null): Material | null {
   if (!object || !isMesh(object)) return null
-  const { material } = object
+  const material = ownMaterialOf(object)
   return Array.isArray(material) ? null : material
 }
 
@@ -707,9 +709,7 @@ export function wearMaterialFile(
   read?: (surface: MaterialDesc) => void,
   world?: FrameWorld,
 ): void {
-  const wear = (material: Material) => {
-    mesh.material = material
-  }
+  const wear = (material: Material) => wearOwn(mesh, material)
   startWearing(engine, mesh, path, doubleSided, assets, wear, read, world)
 }
 

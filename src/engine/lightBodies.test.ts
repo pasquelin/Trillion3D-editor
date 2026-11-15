@@ -1,6 +1,7 @@
 import type { Material, Object3D } from 'trillion3d'
 import { describe, expect, it } from 'vitest'
 import { LIGHTS } from '@/model/level'
+import { addDressings, dressMesh } from '@/runtime/dressing'
 import { isMesh } from '@/runtime/meshes'
 import { testEngine as engine } from '@/testing/engine-fixtures'
 import { heldRadius } from './gizmoSize'
@@ -189,5 +190,27 @@ describe('lightBody', () => {
     const body = lightBody(engine, { kind: 'point', color: '#ffffff' }, FILL, EDGE)
 
     expect(heldRadius(boxOf(body), engine.math.vector3())).toBeCloseTo(0.27, 1)
+  })
+})
+
+describe('a lamp drawn in a display mode’s clay', () => {
+  // Seen in the solid view: a lamp's colour edited in Details was written on the clay the view
+  // draws every surface in, which took the lamp's colour everywhere.
+  it('repaints its own glow, the clay left as it is', () => {
+    const body = lightBody(engine, { kind: 'point', color: '#00ffff' }, FILL, EDGE)
+    const clay = engine.material.meshStandard({ color: '#b8b8b8' })
+    addDressings(clay)
+    const rest = clay.color.getHex()
+    body.traverse(part => {
+      if (isMesh(part)) dressMesh(part, clay)
+    })
+
+    applyLightBody(engine, body, { kind: 'point', color: '#ff8000' })
+
+    expect(clay.color.getHex()).toBe(rest)
+    body.traverse(part => {
+      if (isMesh(part)) dressMesh(part, null)
+    })
+    expect(carriesHue(body, 0.0837)).toBe(true)
   })
 })

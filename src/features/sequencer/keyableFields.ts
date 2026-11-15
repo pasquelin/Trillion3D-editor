@@ -5,7 +5,6 @@ import {
   type FieldSchema,
   type ObjectDefaults,
 } from '@/engine/engineSchema'
-import { ownMaterialsOf } from '@/engine/displayMode'
 import { engineDefault } from '@/features/details/engineDefaults'
 import type { Actor } from '@/model/level'
 import {
@@ -17,6 +16,7 @@ import {
   type FieldTrack,
   type TrackKind,
 } from '@/model/sequence'
+import { ownMaterialsOf } from '@/runtime/dressing'
 import { fieldOwners, holdsType } from '@/runtime/fieldOwners'
 import { materialRecipe } from '@/runtime/materialParams'
 import { floorOf } from '@/runtime/sequenceSpec'
@@ -360,7 +360,7 @@ export function skippedBecause(
   // What the viewport's object wears says the last word — its own material, never the stand-in a
   // display mode draws it in —: a material file's kind may lack it, a field left unset holds
   // nothing yet.
-  const owners = object ? fieldOwners(target, actor, object, null, ownMaterialsOf) : []
+  const owners = object ? fieldOwners(target, actor, object, null) : []
   const holds =
     owners.length > 0 ? owners.some(owner => holdsType(owner, field, type)) : !found.unset
   if (holds) return null

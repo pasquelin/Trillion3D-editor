@@ -1,5 +1,4 @@
 import type { Object3D } from 'trillion3d'
-import { ownMaterialsOf } from '@/engine/displayMode'
 import type { Actor } from '@/model/level'
 import { rigSettingOf } from '@/model/mounts'
 import type { FieldTarget, FieldType, TrackKind } from '@/model/sequence'
@@ -56,7 +55,7 @@ export function currentValues(kind: TrackKind, actor: Actor, object: Object3D | 
       return [rigSettingOf(actor, kind.property)]
     }
     case 'field': {
-      const [owner] = object ? fieldOwners(kind.target, actor, object, null, ownMaterialsOf) : []
+      const [owner] = object ? fieldOwners(kind.target, actor, object, null) : []
       const held = owner ? Reflect.get(owner, kind.field) : undefined
       // A camera's lens it names none of: what its cine camera holds, a focal length worked out
       // from its field of view keying the very picture it draws.

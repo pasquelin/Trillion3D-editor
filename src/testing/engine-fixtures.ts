@@ -1,4 +1,4 @@
-import type { LoadedModel } from 'trillion3d'
+import type { LoadedModel, World } from 'trillion3d'
 import { vi } from 'vitest'
 import { loadEngine, type Engine } from '@/engine/loadEngine'
 
@@ -28,4 +28,15 @@ export function compiledModel() {
   Object.defineProperty(group, 'isLoadedModel', { value: true })
   // `as`: a group standing for the model, which the runtime tells apart by `isLoadedModel` alone.
   return { model: group as unknown as LoadedModel, destroyed: vi.spyOn(group, 'destroy') }
+}
+
+/** The members of a world a view's display mode writes (`displayMode.ts`): its scene, its
+ *  diagnostic edges, a frame asked. */
+export function displayWorld(): World {
+  // `as`: what a display reads of a world; the rest is never reached.
+  return {
+    scene: new testEngine.Scene(),
+    diagnostic: { meshEdges: null },
+    invalidate: () => undefined,
+  } as unknown as World
 }

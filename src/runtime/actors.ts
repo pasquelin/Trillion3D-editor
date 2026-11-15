@@ -6,6 +6,7 @@ import { DEG } from '@shared/vec3'
 import type { Intents } from './intents'
 import type { AnimControl } from './animation/modelAnimator'
 import type { RagdollControl } from './ragdolls'
+import { ownMaterialsOf } from './dressing'
 import { wornMaterial } from './materialFiles'
 import { materialHandle } from './materialHandle'
 import { isMesh } from './meshes'
@@ -79,12 +80,6 @@ export type ActorWorld = {
    * file it wears is shared by every mesh wearing it (`ownedMaterials`).
    */
   ownMaterial(object: Object3D, field: string): void
-}
-
-/** Every material of a mesh, whether it has one or a list; none for any other node. */
-export const materialsOf = (object: Object3D): readonly Material[] => {
-  if (!isMesh(object)) return []
-  return Array.isArray(object.material) ? object.material : [object.material]
 }
 
 /** The material a mesh was built in: its own, before a material file covers it. */
@@ -332,7 +327,7 @@ function standingHandle(core: ActorCore, world: ActorWorld): Changing {
     setColor(hex) {
       // Its own first: the other wearers of its material file keep theirs.
       world.ownMaterial(object, 'color')
-      for (const material of materialsOf(object)) material.color.set(hex)
+      for (const material of ownMaterialsOf(object)) material.color.set(hex)
     },
     get material() {
       const worn = wornMaterial(object)
