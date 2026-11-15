@@ -15,6 +15,7 @@ import { formatList } from '@/helpers/format'
 import { newId } from '@/helpers/ids'
 import { EDITOR_LOOK, uniqueName } from '@/model/factory'
 import { actorsById } from '@/model/hierarchy'
+import { modulesOfNew } from '@/model/kindModules'
 import { JsonValue, SequencePlaySettings, type Actor, type Level } from '@/model/level'
 import { MixGroup, SoundGroup } from '@/model/sound'
 import {
@@ -1300,6 +1301,8 @@ const EDIT_ACTIONS: ActionDef[] = [
     input: OwnActor.extend({ path: PATH }),
     risk: 'edit',
     unavailable: noProject,
+    // As `level.addActor`: a kind, or a field, of a module switched off is placed nowhere.
+    module: modulesOfNew,
     run: async ({ path, ...asked }) => {
       const at = await family.target(path)
       const [actor, lens] = ownActors(valueOf(at), asked)

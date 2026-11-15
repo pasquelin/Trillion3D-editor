@@ -59,7 +59,8 @@
       "bookmarkJump": "Yer imine git",
       "bookmarkClear": "Yer imlerini temizle",
       "bookmarkClearHint": "Sahnedeki tüm yer imlerini kaldırır. ⌘Z bunları geri getirir.",
-      "separate": "Parçalara ayır"
+      "separate": "Parçalara ayır",
+      "modules": "Modüller…"
     },
     "actor": "Aktör",
     "window": "Pencere",
@@ -109,7 +110,8 @@
       "group": "Önplandaki sekmede seçili olanı tek bir grup altında toplar: sahnenin aktörlerini, bir resmin katmanlarını. ⌘Z gruplamayı geri alır.",
       "ungroup": "Önplandaki sekmede seçili grupları çözer; grupların içindekiler yerlerinde, kıpırdamadan kalır.",
       "selectAll": "Ön plandaki sekmenin tuttuğu her şeyi seçer: sahnenin aktörleri, bir materyalin düğümleri…",
-      "separate": "Seçili her model parçasını kopuk parçalarına böler, her biri aynı malzemeyi taşıyan bir nesne olur; ⌘Z onları yeniden birleştirir."
+      "separate": "Seçili her model parçasını kopuk parçalarına böler, her biri aynı malzemeyi taşıyan bir nesne olur; ⌘Z onları yeniden birleştirir.",
+      "modules": "Motorun bütün özelliklerinin (gökyüzü, fizik…) listesini açar; bunları tüm projede açıp kapatabilirsiniz: kapalı bir modül çalışmaz ve isteğe bağlı yüklediği kod hiçbir zaman indirilmez."
     },
     "showFlags": {
       "icons": "Simgeler",

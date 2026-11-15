@@ -34,6 +34,7 @@ import { changedMembers } from '@shared/collections'
 import { DEFAULT_SETTINGS } from '@shared/domain/settings'
 import { messageOf } from '@shared/guards'
 import { showEngineStats, watchFrames } from './frameReadout'
+import { followProjectModules } from './openProjectModules'
 import { closeViewport } from './viewportClose'
 import type { Engine } from './loadEngine'
 import { MODEL_LIGHT, studioLights } from './previewStage'
@@ -211,6 +212,7 @@ export function createViewport(
   // that poses the camera itself.
   world.controls.kind = 'none'
   const stopWatching = watchFrames(world, engine)
+  const stopModules = followProjectModules(world)
   const { scene } = world
   /** The editor's own eye. The first pane of the quad layout may look through a side instead. */
   const main = world.camera
@@ -2004,6 +2006,7 @@ export function createViewport(
       // A rebuild still on its way is dropped, not placed in a world that is going.
       levelSync.stop()
       stopWatching()
+      stopModules()
       stopFiles()
       // Its navigation and projection with the pointer over it, as an added view's go.
       mainEye.close()

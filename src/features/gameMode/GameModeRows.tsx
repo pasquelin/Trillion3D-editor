@@ -10,6 +10,8 @@ import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
 import { EDIT_GESTURE, ownGesture } from '@/core/gesture'
 import type { FieldSchema } from '@/engine/engineSchema'
+import { useProjectModules } from '@/engine/openProjectModules'
+import { moduleOn } from '@/engine/projectModules'
 import { useSettingChange } from '@/features/compile/compilerItems'
 import { SchemaForm } from '@/features/settings/SchemaForm'
 import { fieldWords } from '@/features/settings/fieldWords'
@@ -27,6 +29,7 @@ import {
   type PlayCamera,
   type PlayerMode,
 } from '@/model/level'
+import { moduleOfPlayerMode } from '@/model/kindModules'
 import { machineOf } from '@/model/machine'
 import { useLevelStore } from '@/stores/level'
 import { PAWNS, type AssetType } from '@shared/domain/asset'
@@ -235,14 +238,18 @@ function CharacterRows(props: GameModeRowsProps) {
   const { t } = useTranslation()
   const schema = useEngineSchema()
   const fields = schema?.objects.character
+  const modules = useProjectModules()
   const { inherited } = character
   // Held across renders: a scrub redraws its own row of the memoised forms, not every other one.
   const groups = useMemo(
     () =>
       fields
-        ? characterGroupsOf(withInheritedDefaults(boundedFields(CHARACTER, fields), inherited))
+        ? characterGroupsOf(
+            withInheritedDefaults(boundedFields(CHARACTER, fields), inherited),
+            modules,
+          )
         : [],
-    [fields, inherited],
+    [fields, inherited, modules],
   )
   const onChange = useSettingChange((name, value) => write({ field: 'character', name, value }))
   if (!fields) return null
@@ -340,13 +347,18 @@ function DocumentRow({
 export function GameModeRows(props: GameModeRowsProps) {
   const { part, modes, shown, hintOf, resetOf, write } = props
   const { t } = useTranslation()
+  const modules = useProjectModules()
   const { player, gui } = shown
+  // A vehicle or an aeroplane is a body the physics drives (`moduleOfPlayerMode`): neither offered
+  // nor set up while the project switches it off; a scene that plays one keeps it.
+  const offered = modes.filter(mode => moduleOn(modules, moduleOfPlayerMode(mode)))
+  const machineOn = moduleOn(modules, moduleOfPlayerMode(player.mode))
   return (
     <>
       <ChoiceRow
         label={t('details.settings.playerMode')}
         value={player.mode}
-        options={modes}
+        options={offered}
         prefix="details.settings.playerModes."
         hint={hintOf('mode')}
         scId={`gameMode.${part}.mode`}
@@ -360,15 +372,17 @@ export function GameModeRows(props: GameModeRowsProps) {
           <CharacterRows {...props} />
         </>
       ) : (
-        <>
-          <PawnRow
-            pawn={player.pawn}
-            flown={player.mode === 'aircraft'}
-            scId={`gameMode.${part}.pawn`}
-            write={write}
-          />
-          <ChaseSection camera={player.camera} part={part} write={write} />
-        </>
+        machineOn && (
+          <>
+            <PawnRow
+              pawn={player.pawn}
+              flown={player.mode === 'aircraft'}
+              scId={`gameMode.${part}.pawn`}
+              write={write}
+            />
+            <ChaseSection camera={player.camera} part={part} write={write} />
+          </>
+        )
       )}
       <DocumentRow
         field="gui"

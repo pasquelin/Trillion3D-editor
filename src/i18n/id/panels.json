@@ -184,6 +184,7 @@
       "walking": "Berjalan",
       "jumping": "Lompat dan jatuh",
       "body": "Badan",
+      "weight": "Berat dan dorongan",
       "view": "Tampilan",
       "crouching": "Jongkok",
       "swimming": "Berenang dan terbang",
@@ -193,7 +194,8 @@
     "groupHints": {
       "walking": "Cara badan bergerak di tanah: kecepatan, akselerasi, pengereman, undakan dan lereng, serta cara berbelok.",
       "jumping": "Seberapa tinggi dan berapa kali pemain melompat, seberapa besar kendali yang dipertahankan di udara, dan cara mereka jatuh.",
-      "body": "Kapsul yang menyentuh lingkungan, tinggi mata untuk mesin, dan berat badan.",
+      "body": "Kapsul yang menyentuh lingkungan dan tinggi mata untuk mesin.",
+      "weight": "Berat badan, dan seberapa kuat ia mendorong objek yang disentuhnya.",
       "view": "Yang dilakukan mouse: sensitivitasnya, seberapa jauh pandangan naik dan turun, dan gerak mata saat berlari dan mendarat.",
       "crouching": "Apakah pemain bisa jongkok, serta ukuran dan kecepatannya saat jongkok.",
       "swimming": "Cara badan berenang di air dan terbang di udara.",

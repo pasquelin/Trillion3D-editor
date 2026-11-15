@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_ROLE_PATHS } from '@shared/domain/folderRole'
 import { faceFileNames } from '@shared/domain/skybox'
+import { settle, useDialogStore } from '@/features/shell/dialogStore'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { projectOfModules } from '@/testing/project-fixtures'
 import { openEntries, openEntry, openProjectAsset, placeModel } from './contentCommands'
 import type { EntryKind } from './fileOps'
 
@@ -109,5 +111,32 @@ describe('a double-click in the Content Browser', () => {
       'files.open',
       'files.open',
     ])
+  })
+})
+
+describe('a file of a module switched off', () => {
+  // Its file stays listed: opened, it says the module is off and offers where to switch it on.
+  it('opens nothing and offers the Modules window, which a yes opens', async () => {
+    useProjectStore.setState({ project: projectOfModules({ physics: false }) })
+    useDialogStore.setState({ stack: [] })
+
+    const opening = openProjectAsset('Models/Hero.physics.json', false)
+    await vi.waitFor(() => expect(useDialogStore.getState().stack.at(-1)?.kind).toBe('confirm'))
+    const question = useDialogStore.getState().stack.at(-1)
+    if (question?.kind !== 'confirm') throw new Error('no question was asked')
+    expect(question.message).toContain('Physique')
+    settle(question, true)
+    await opening
+
+    expect(useDialogStore.getState().stack.map(item => item.kind)).toEqual(['modules'])
+    expect(runAction).not.toHaveBeenCalled()
+  })
+
+  it('opens a file of a module left on as ever', async () => {
+    useProjectStore.setState({ project: projectOfModules({ sky: false }) })
+
+    await openProjectAsset('Models/Hero.physics.json', false)
+
+    expect(runAction).toHaveBeenCalledWith('files.open', { path: 'Models/Hero.physics.json' })
   })
 })

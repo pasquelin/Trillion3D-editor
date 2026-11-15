@@ -5,6 +5,7 @@ import { SliderField } from '@/components/SliderField'
 import { TextField } from '@/components/TextField'
 import { rowState } from '@/components/fieldDisabled'
 import { act } from '@/core/actions/registry'
+import { useModuleOn } from '@/engine/openProjectModules'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { DEFAULT_LAYER_INFO, LAYER_BLENDS } from '@/model/landscape'
@@ -138,7 +139,8 @@ function LayerInfoFields({
     : followed
       ? undefined
       : t('world.needErosionHardness')
-  // Read by the physics once the layer names a physical material.
+  // Read by the physics once the layer names a physical material: none to set without it.
+  const physics = useModuleOn('physics')
   const physicalWaits = held.physicalMaterial ? undefined : t('world.needPhysicalMaterial')
   const set = (patch: Record<string, unknown>) =>
     act('terrain.setLayerInfo', { id: terrain.id, channel, ...patch })
@@ -185,21 +187,22 @@ function LayerInfoFields({
         onChange={blend => set({ blend })}
         scId="world.layerBlend"
       />
-      {PHYSICAL_SLIDERS.map(({ field, labelKey, hintKey, max, step }) => (
-        <SliderField
-          key={field}
-          label={t(labelKey)}
-          {...rowState(t(hintKey), physicalWaits)}
-          value={held[field]}
-          min={0}
-          max={max}
-          step={step}
-          onChange={value => set({ [field]: value })}
-          onReset={() => set({ [field]: DEFAULT_LAYER_INFO[field] })}
-          scId={labelKey}
-          {...EDIT_GESTURE}
-        />
-      ))}
+      {physics &&
+        PHYSICAL_SLIDERS.map(({ field, labelKey, hintKey, max, step }) => (
+          <SliderField
+            key={field}
+            label={t(labelKey)}
+            {...rowState(t(hintKey), physicalWaits)}
+            value={held[field]}
+            min={0}
+            max={max}
+            step={step}
+            onChange={value => set({ [field]: value })}
+            onReset={() => set({ [field]: DEFAULT_LAYER_INFO[field] })}
+            scId={labelKey}
+            {...EDIT_GESTURE}
+          />
+        ))}
     </>
   )
 }

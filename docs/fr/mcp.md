@@ -247,6 +247,31 @@ Un site qui publie l’éditeur doit envoyer `Cross-Origin-Opener-Policy: same-o
 `Cross-Origin-Embedder-Policy: credentialless` (ou `require-corp`), comme le serveur de
 développement.
 
+## Modules du moteur
+
+Les fonctions du moteur (le ciel, les statistiques, la physique) sont des modules, allumés ou
+éteints pour tout le projet (Édition › Modules…, écrit dans `.project.json` sous `modules` : seul
+un module éteint y figure).
+
+- `modules.list` (lecture) : pour chaque module, dans l’ordre du moteur, `name`, `summary`,
+  `requires`, `requiredBy`, `enabled` et `uses`, ce que les scènes et les fichiers du projet en
+  contiennent, compté sur toutes les scènes (pour la physique : `bodies`, `constraints`,
+  `machines`, `ragdolls`, `physicsAssets`, `characters`).
+- `modules.set {name, enabled, withDependents?, acknowledgeUse?, saveFirst?, discardUnsaved?}`
+  (risque `files`). Allumer rallume aussi les modules qu’il demande. Éteindre est refusé, avec la
+  raison, tant que des modules encore allumés le demandent (sauf `withDependents: true`, qui les
+  éteint avec lui) et tant que le projet l’utilise, décomptes à l’appui (sauf `acknowledgeUse:
+  true`). Les onglets ouverts de ses documents (une ressource physique) sont fermés ; un onglet
+  qui porte un travail non enregistré est refusé, et rien ne se ferme, sauf `saveFirst` (enregistre
+  puis ferme) ou `discardUnsaved` (abandonne). Rien n’est supprimé : ce que le projet contient du
+  module reste enregistré et revient en le rallumant ; les onglets ne se rouvrent pas. La réponse
+  donne le mot écrit pour chaque module touché : `true` allumé, `false` éteint.
+- **Une action d’un module éteint est refusée** (elle reste dans la liste), par une erreur qui dit
+  que le module est éteint pour ce projet et comment le rallumer : `modules.set { "name": "…",
+  "enabled": true }`. Cela vaut aussi pour `level.addActor` / `level.updateActor` (la sorte ou les
+  champs d’un module éteint), `engine.setActorFields` (les champs d’un corps, d’un véhicule) et
+  l’ouverture d’un panneau ou d’un fichier du module. Une scène garde ce qu’elle contient du module.
+
 ## Bibliothèque de modèles
 
 `library.list { kind?, family?, search? }` liste les modèles de départ, sans remplir le contexte de

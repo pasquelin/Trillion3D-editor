@@ -34,7 +34,10 @@ import {
   mdiRun,
 } from '@mdi/js'
 import { act } from '@/core/actions/registry'
+import { projectModules, useProjectModules } from '@/engine/openProjectModules'
+import { moduleOn, type ProjectModules } from '@/engine/projectModules'
 import { PICTURE_KINDS } from '@/features/image/pictureKinds'
+import { moduleOffSaid } from '@/features/modules/moduleOff'
 import { isPaintedPicture } from '@/model/project'
 import { materialDocuments } from '@/features/material/materialDocuments'
 import { settledWithin } from '@/helpers/settledWithin'
@@ -121,6 +124,11 @@ type PanelPlacement = {
   slot: 'primary' | 'secondary'
   /** What the tab in front must be for this placement to be offered; absent, any. */
   requires?: PanelRequirement
+  /**
+   * The engine module it is of (`projectModules.ts`): not offered while the project switches it
+   * off, so a panel shown there goes as a tab that does not offer it makes it go.
+   */
+  module?: string
 }
 
 /**
@@ -237,6 +245,7 @@ const PANEL_PLACEMENTS: readonly PanelPlacement[] = [
     zone: 'right',
     slot: 'primary',
     requires: 'physicsAsset',
+    module: 'physics',
   },
   // A data table's: the column whole, the picked row and the columns; the rows are the centre.
   {
@@ -391,6 +400,8 @@ export type PanelState = {
   picture?: boolean
   /** Whether a sequence's tab is on screen, the tab in front or beside it (`sequenceTabSeen`). */
   sequence?: boolean
+  /** The open project's modules switched off (`projectModules.ts`); absent, every one on. */
+  modules?: ProjectModules
 }
 
 type MaterialType = PanelState['materialType']
@@ -400,6 +411,7 @@ function panelStateFrom(
   frontId: string | null,
   typeOf: (path: string) => MaterialType,
   sequence: boolean,
+  modules: ProjectModules,
 ): PanelState {
   const front = documentIdParts(frontId)
   const path = front?.kind === 'material' ? front.path : null
@@ -409,6 +421,7 @@ function panelStateFrom(
     materialType: path ? typeOf(path) : null,
     picture,
     sequence,
+    modules,
   }
 }
 
@@ -429,6 +442,7 @@ export const panelStateOf = (): PanelState =>
     frontOf(useFrontDocument.getState().id, sceneComing()),
     materialTypeOf,
     sequenceTabSeen(),
+    projectModules(),
   )
 
 /** `panelStateOf`, followed: each tab brought forward keeps its own. */
@@ -442,9 +456,10 @@ export function usePanelState(): PanelState {
   // Read through the store, so a material read after it came forward redraws what reads this.
   const materialType = materialDocuments.useEntries(() => (path ? materialTypeOf(path) : null))
   const sequence = useSequenceTabSeen()
+  const modules = useProjectModules()
   return useMemo(
-    () => panelStateFrom(front, () => materialType, sequence),
-    [front, materialType, sequence],
+    () => panelStateFrom(front, () => materialType, sequence, modules),
+    [front, materialType, sequence, modules],
   )
 }
 
@@ -480,6 +495,10 @@ export function meets(requires: PanelRequirement | undefined, state: PanelState)
 const offeredIn = (spec: PanelPlacement, mode: EditorMode): boolean =>
   PANELS[spec.id].modes?.includes(mode) ?? true
 
+/** Whether the tab in front offers a placement: what it asks for, and its module left on. */
+const offered = (spec: PanelPlacement, state: PanelState): boolean =>
+  meets(spec.requires, state) && moduleOn(state.modules, spec.module)
+
 const firstOfEach = (specs: readonly PanelPlacement[]): readonly PanelPlacement[] =>
   specs.filter((spec, at) => specs.findIndex(one => one.id === spec.id) === at)
 
@@ -492,7 +511,7 @@ const firstOfEach = (specs: readonly PanelPlacement[]): readonly PanelPlacement[
 export function panelsOffered(mode: EditorMode, state: PanelState): readonly OfferedPanel[] {
   const opens = OPENS_BY_VIEW[documentView(state)] ?? {}
   return firstOfEach(
-    PANEL_PLACEMENTS.filter(spec => offeredIn(spec, mode) && meets(spec.requires, state)),
+    PANEL_PLACEMENTS.filter(spec => offeredIn(spec, mode) && offered(spec, state)),
   ).map(spec => ({ ...spec, opens: opens[spec.zone] }))
 }
 
@@ -500,14 +519,17 @@ export function panelsOffered(mode: EditorMode, state: PanelState): readonly Off
 export const PANELS_ONCE: readonly PanelId[] = firstOfEach(PANEL_PLACEMENTS).map(spec => spec.id)
 
 /**
- * What keeps a panel off with this tab in front, as every tab that brings it, or null when one of
- * its placements is offered.
+ * What keeps a panel off with this tab in front, as an agent asking for it is told — the module the
+ * project switched off that the tab's placement is of, else every tab that brings it —, or null
+ * when one of its placements is offered.
  */
 export function panelRefusal(id: PanelId, state: PanelState = panelStateOf()): string | null {
   const placements = PANEL_PLACEMENTS.filter(spec => spec.id === id)
-  if (placements.some(spec => meets(spec.requires, state))) return null
+  if (placements.some(spec => offered(spec, state))) return null
+  const off = placements.find(spec => meets(spec.requires, state))?.module
+  if (off !== undefined) return `The ${id} panel of this tab: ${moduleOffSaid(off)}`
   const words = placements.flatMap(spec => (spec.requires ? [REFUSAL_WORDS[spec.requires]] : []))
-  return [...new Set(words)].join(' or ')
+  return `The ${id} panel is offered while ${[...new Set(words)].join(' or ')} is the tab in front: editor.showDocument brings it forward`
 }
 
 /**
@@ -571,10 +593,7 @@ const DECLARED_WITHIN_MS = 2000
  */
 export function revealPanel(id: PanelId): Promise<void> {
   const refusal = panelRefusal(id)
-  if (refusal)
-    throw new Error(
-      `The ${id} panel is offered while ${refusal} is the tab in front: editor.showDocument brings it forward`,
-    )
+  if (refusal) throw new Error(refusal)
   if (enterModeOf(id)) return Promise.resolve()
   if (isDeclared(panelsStore.getState(), id)) {
     panelsStore.getState().show(id)

@@ -114,6 +114,17 @@ describe('Map Check', () => {
     ])
   })
 
+  // Its fix — a body given physics — is rows the project's off hides: the joint simulates nothing.
+  it('says nothing of a constraint while the project switches the physics off', () => {
+    const gone = ofKind('constraint', { id: 'k2', name: 'Door', actorA: 'nobody' })
+    const kinds = (modules?: Record<string, boolean>) =>
+      mapCheck(scene(gone), facts([]), undefined, modules).map(issue => issue.kind)
+
+    expect(kinds(undefined)).toEqual(['constraintBody'])
+    expect(kinds({ physics: false })).toEqual([])
+    expect(kinds({ sky: false })).toEqual(['constraintBody'])
+  })
+
   it('says a Sequence Player plays nothing: no sequence, or one the project lacks', () => {
     const idle = ofKind('sequencePlayer', { id: 's1', name: 'Idle' })
     const gone = ofKind('sequencePlayer', { id: 's2', sequence: 'Sequences/Gone.seq.json' })

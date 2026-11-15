@@ -184,6 +184,7 @@
       "walking": "Yürüme",
       "jumping": "Zıplama ve düşme",
       "body": "Gövde",
+      "weight": "Ağırlık ve itme",
       "view": "Görünüm",
       "crouching": "Eğilme",
       "swimming": "Yüzme ve uçma",
@@ -193,7 +194,8 @@
     "groupHints": {
       "walking": "Gövdenin zeminde nasıl hareket ettiği: hız, ivme, fren, basamaklar ve eğimler, ve nasıl döndüğü.",
       "jumping": "Oyuncunun kaç kez ve ne kadar yükseğe zıpladığı, havada ne kadar kontrol tuttuğu ve nasıl düştüğü.",
-      "body": "Ortama değen kapsül, motor için göz yüksekliği ve gövdenin ağırlığı.",
+      "body": "Ortama değen kapsül ve motor için göz yüksekliği.",
+      "weight": "Gövdenin ağırlığı ve dokunduğu nesneleri ne kadar güçlü ittiği.",
       "view": "Farenin ne yaptığı: hassasiyeti, bakışın yukarı ve aşağı ne kadar gittiği, koşarken ve inerken gözün hareketi.",
       "crouching": "Oyuncunun eğilip eğilemediği ve eğilmişken boyutu ile hızı.",
       "swimming": "Gövdenin suda nasıl yüzdüğü ve havada nasıl uçtuğu.",

@@ -1,15 +1,30 @@
 import type { FieldSchema } from '@/engine/engineSchema'
+import { moduleOn, type ProjectModules } from '@/engine/projectModules'
 import { isPartField } from '@/model/pawnParts'
 
 /** A group of the character's fields, as the Game mode panel folds them. */
 type CharacterGroupId =
-  'walking' | 'jumping' | 'body' | 'view' | 'crouching' | 'swimming' | 'simulation' | 'other'
+  | 'walking'
+  | 'jumping'
+  | 'body'
+  | 'weight'
+  | 'view'
+  | 'crouching'
+  | 'swimming'
+  | 'simulation'
+  | 'other'
 
 type CharacterGroup = {
   id: CharacterGroupId
   /** Open on sight: what a game is tuned by first. */
   open: boolean
   fields: readonly string[]
+  /**
+   * The engine module its fields act through (`projectModules.ts`): not drawn while the project
+   * switches it off. The body moves by the physics alone: without it, the engine's resting body
+   * stands where it was put, and none of these fields is read.
+   */
+  module?: string
 }
 
 /**
@@ -20,6 +35,7 @@ type CharacterGroup = {
 const GROUPS: readonly CharacterGroup[] = [
   {
     id: 'walking',
+    module: 'physics',
     open: true,
     fields: [
       'walkSpeed',
@@ -34,6 +50,7 @@ const GROUPS: readonly CharacterGroup[] = [
   },
   {
     id: 'jumping',
+    module: 'physics',
     open: true,
     fields: [
       'jumpSpeed',
@@ -53,7 +70,13 @@ const GROUPS: readonly CharacterGroup[] = [
   {
     id: 'body',
     open: false,
-    fields: ['eyeHeight', 'mass', 'pushStrength'],
+    fields: ['eyeHeight'],
+  },
+  {
+    id: 'weight',
+    module: 'physics',
+    open: false,
+    fields: ['mass', 'pushStrength'],
   },
   {
     id: 'view',
@@ -62,11 +85,13 @@ const GROUPS: readonly CharacterGroup[] = [
   },
   {
     id: 'crouching',
+    module: 'physics',
     open: false,
     fields: ['canCrouch', 'crouchedHeight', 'crouchedSpeed', 'crouchKeepsBase'],
   },
   {
     id: 'swimming',
+    module: 'physics',
     open: false,
     fields: [
       'canSwim',
@@ -81,6 +106,7 @@ const GROUPS: readonly CharacterGroup[] = [
   },
   {
     id: 'simulation',
+    module: 'physics',
     open: false,
     fields: [
       'brakingSubStepTime',
@@ -103,16 +129,18 @@ type DrawnGroup = {
 /**
  * The groups drawn, each with its fields as the schema has them: every field of the schema once —
  * a field the engine adds that no group names lands in `other` —, those of the pawn's parts aside
- * (its spring arm's, its capsule's: `isPartField`), an empty group left out.
+ * (its spring arm's, its capsule's: `isPartField`), an empty group left out, and none of a module
+ * the project switched off (`modules`).
  */
-export function characterGroupsOf(schema: Record<string, FieldSchema>): DrawnGroup[] {
+export function characterGroupsOf(
+  schema: Record<string, FieldSchema>,
+  modules: ProjectModules,
+): DrawnGroup[] {
   const pick = (fields: readonly string[]) =>
     Object.fromEntries(fields.flatMap(field => (schema[field] ? [[field, schema[field]]] : [])))
-  const drawn: DrawnGroup[] = GROUPS.map(group => ({
-    id: group.id,
-    open: group.open,
-    fields: pick(group.fields),
-  }))
+  const drawn: DrawnGroup[] = GROUPS.filter(group => moduleOn(modules, group.module)).map(
+    group => ({ id: group.id, open: group.open, fields: pick(group.fields) }),
+  )
   const other: DrawnGroup = {
     id: 'other',
     open: false,

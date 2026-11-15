@@ -62,6 +62,10 @@
       "exportZip": "Xuất thành zip",
       "importZip": "Nhập một tệp zip dự án"
     },
+    "modules": {
+      "list": "Liệt kê các mô-đun của engine",
+      "set": "Bật hoặc tắt một mô-đun"
+    },
     "viewport": {
       "screenshot": "Chụp khung nhìn",
       "frame": "Căn khung",

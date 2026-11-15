@@ -1,3 +1,5 @@
+import { moduleOn, type ProjectModules } from '@/engine/projectModules'
+import { moduleOfKind } from '@/model/kindModules'
 import { LIGHTS, SHAPES, type ActorKind, type LightType, type Shape } from '@/model/level'
 import { isSceneOnly } from '@/model/sequence'
 import { KIND_ICONS, LIGHT_ICONS, SHAPE_ICONS } from '@/features/outliner/actorIcons'
@@ -11,6 +13,9 @@ export type PlaceItem = {
   description: string
   icon: string
   input: { kind: ActorKind; shape?: Shape; light?: LightType }
+  /** The engine module it is of (`projectModules.ts`): not offered while the project switches it
+   *  off. */
+  module?: string
 }
 
 /** One choice of the bar's Category list: its id, and the i18n key of its name. */
@@ -52,6 +57,7 @@ const actor = (kind: ActorKind): PlaceItem => ({
   description: `place.descriptions.${kind}`,
   icon: KIND_ICONS[kind],
   input: { kind },
+  module: moduleOfKind(kind),
 })
 
 export const SHAPE_ITEMS = SHAPES.map(shape)
@@ -142,12 +148,13 @@ export type PlacedIn = 'scene' | 'model' | 'stage'
 
 /**
  * Whether `item` may be placed where it lands: anything in a scene, a part or a group in a model,
- * nothing only a scene holds on a sequence's stage (`isSceneOnly`) — Place Actors, its recents and
- * the column's add menus alike.
+ * nothing only a scene holds on a sequence's stage (`isSceneOnly`) — and nothing of a module the
+ * project switched off (`modules`) — Place Actors, its recents and the column's add menus alike.
  */
-export const placeableIn = (where: PlacedIn) => (item: PlaceItem) =>
-  where === 'scene' ||
-  (where === 'model' ? IN_MODEL.has(item.input.kind) : !isSceneOnly(item.input.kind))
+export const placeableIn = (where: PlacedIn, modules: ProjectModules) => (item: PlaceItem) =>
+  moduleOn(modules, item.module) &&
+  (where === 'scene' ||
+    (where === 'model' ? IN_MODEL.has(item.input.kind) : !isSceneOnly(item.input.kind)))
 
 const RECENT_KEY = 't3d-editor.recentlyPlaced'
 

@@ -14,6 +14,7 @@ const facts = (patch: Partial<ViewportToolFacts> = {}): ViewportToolFacts => ({
   isolated: false,
   mode: 'select',
   placedIn: 'scene',
+  modules: undefined,
   landscape: { terrains: 0, scatters: 0, freeEdit: false, otherMask: false },
   foliage: { types: 0, active: 0, terrains: 0, selected: 0 },
   ...patch,

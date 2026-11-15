@@ -315,7 +315,8 @@ export const AIRCRAFT_DEFAULTS: AircraftSettings = {
   drag: 0.04,
 }
 
-const ActorBase = z.object({
+/** What every actor holds, whatever its kind: its name, its place, whether it shows, its tags. */
+export const ActorBase = z.object({
   id: z.string().min(1),
   name: z.string(),
   parentId: z.string().nullable(),

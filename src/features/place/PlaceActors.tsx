@@ -5,6 +5,7 @@ import { CategoryPanel, type CategorySection } from '@/components/CategoryPanel/
 import { EmptyState } from '@/components/EmptyState'
 import { PanelFoldButton } from '@/components/TreeFoldButton'
 import { act } from '@/core/actions/registry'
+import { useProjectModules } from '@/engine/openProjectModules'
 import { KIND_TINTS } from '@/features/outliner/actorIcons'
 import { useLevelStore } from '@/stores/level'
 import { placementOf, usePlacedIn } from './placement'
@@ -40,21 +41,22 @@ export function PlaceActors() {
   const { t } = useTranslation()
   const open = useLevelStore(state => state.level !== null)
   const where = usePlacedIn()
+  const modules = useProjectModules()
   const sections = useMemo(
     (): readonly CategorySection<PlaceItem>[] =>
       CATEGORIES.map(one => ({
         id: one.id,
         title: t(one.label),
-        items: (ITEMS_BY_CATEGORY[one.id] ?? []).filter(placeableIn(where)),
+        items: (ITEMS_BY_CATEGORY[one.id] ?? []).filter(placeableIn(where, modules)),
       })).filter(one => one.items.length > 0),
-    [t, where],
+    [t, where, modules],
   )
   const recents = useMemo(
     () => ({
       title: t('place.categories.recent'),
-      read: () => recentItems().filter(placeableIn(where)),
+      read: () => recentItems().filter(placeableIn(where, modules)),
     }),
-    [t, where],
+    [t, where, modules],
   )
   const describe = useCallback(
     (item: PlaceItem) => ({

@@ -6,6 +6,8 @@ import { gameModeOf } from '@/model/gameMode'
 import { isPawnPath } from '@/model/pawn'
 import { isIesPath, takesIesProfile, takesSourceTexture } from '@/model/engineFields'
 import { useOpenGameMode } from '@/stores/project'
+import { useModuleOn } from '@/engine/openProjectModules'
+import { moduleOfKind } from '@/model/kindModules'
 import { DescriptorSection } from '@/components/DescriptorSection'
 import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
@@ -75,14 +77,16 @@ import {
  * the studio shows them.
  */
 export function GameplaySections({ actor }: { actor: Actor }) {
+  // A mesh's body, its machine and its collision act in the simulation alone.
+  const physics = useModuleOn('physics')
   if (actor.kind === 'mesh')
-    return (
+    return physics ? (
       <>
         <PhysicsSection actor={actor} />
         {actor.physics === 'dynamic' && <MachineSections actor={actor} />}
         <CollisionSection actor={actor} />
       </>
-    )
+    ) : null
   if (actor.kind === 'trigger')
     return (
       <>
@@ -111,9 +115,14 @@ export function DrawingSections({ actor }: { actor: Actor }) {
 }
 
 function KindDrawingSections({ actor, spawned }: { actor: Actor; spawned: boolean }) {
+  // A kind of a module the project switched off (`moduleOfKind`): kept in the scene, with nothing
+  // to set while it does nothing.
+  const kindOn = useModuleOn(moduleOfKind(actor.kind))
+  // A skeleton simulated: the physics' alone.
+  const ragdolls = useModuleOn('physics')
   // What only a scene holds — its player starts, joints, audio volumes, sequence players —: none of
   // a sequence's own actor, though an older file or `levelSequence.set` may carry one.
-  if (spawned && isSceneOnly(actor.kind)) return null
+  if ((spawned && isSceneOnly(actor.kind)) || !kindOn) return null
   switch (actor.kind) {
     case 'mesh':
       return <MeshSections actor={actor} />
@@ -123,7 +132,7 @@ function KindDrawingSections({ actor, spawned }: { actor: Actor; spawned: boolea
           <ModelSection actor={actor} />
           {/* Its animation and its ragdoll are written on a scene's actor. */}
           {!spawned && <ModelAnimationSection actor={actor} />}
-          {!spawned && <ModelRagdollSection actor={actor} />}
+          {!spawned && ragdolls && <ModelRagdollSection actor={actor} />}
         </>
       )
     case 'camera':

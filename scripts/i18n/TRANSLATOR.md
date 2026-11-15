@@ -1,7 +1,7 @@
 # Translating the Trillion3D Editor — brief for one part
 
 You translate one part of a translation round into one language. Work from the editor's folder,
-`/Users/pasquelin/Applications/Trillion3D-Editor`; every path below is relative to it.
+`/Users/pasquelin/Applications/Trillion3D/Trillion3D-Editor`; every path below is relative to it.
 
 The Trillion3D Editor is a web game editor on the Trillion3D WebGPU engine: scenes, actors,
 landscape (terrain, scatter, foliage), materials, lights, sky, physics, scripts, GUI editor,

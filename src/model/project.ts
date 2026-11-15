@@ -129,6 +129,12 @@ export const Project = z.object({
     .optional(),
   /** Project Settings > Audio: the sound classes, applied in the editor, in play and in the game. */
   audio: ProjectAudio.optional(),
+  /**
+   * Edit › Modules: the engine's modules the project switched off, each `false` by its name
+   * (`engine/projectModules.ts` holds the rule). A name the engine does not list — a newer
+   * editor's — is kept as it is.
+   */
+  modules: z.record(z.string(), z.boolean()).optional(),
 })
 export type Project = z.infer<typeof Project>
 

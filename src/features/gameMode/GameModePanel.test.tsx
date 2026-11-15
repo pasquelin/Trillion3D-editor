@@ -93,9 +93,10 @@ async function show(
   game: Project['game'],
   settings: Partial<LevelSettings> = {},
   editor: Project['editor'] = undefined,
+  modules: Project['modules'] = undefined,
 ) {
-  // `as`: the panel reads the project's start scenes and game mode alone.
-  const project = { startLevel: MAIN, game, editor } as Project
+  // `as`: the panel reads the project's start scenes, game mode and modules alone.
+  const project = { startLevel: MAIN, game, editor, modules } as Project
   useProjectStore.setState({
     project,
     fs: memoryFileSystem({
@@ -425,5 +426,45 @@ describe('the scene’s part', () => {
     await settle()
     expect(ownSettings()?.gui).toBeUndefined()
     expect(shownIn('scene.gui')).toBe('HUD')
+  })
+})
+
+describe('the game mode of a project that switched the physics off', () => {
+  const OFF = { physics: false }
+
+  // A machine is a body the physics drives: a scene that plays one keeps it, with nothing to set.
+  it('offers no vehicle nor aeroplane, and sets up no machine a scene still plays', async () => {
+    await show(undefined, { player: { mode: 'vehicle' } }, undefined, OFF)
+    // `as`: the mode's choices have no picture, so the row is a native list.
+    const modes = [...(control('scene.mode') as HTMLSelectElement).options].map(one => one.value)
+    expect(modes).toEqual(expect.arrayContaining(['firstPerson', 'thirdPerson', 'topDown']))
+    expect(modes).not.toContain('vehicle')
+    expect(modes).not.toContain('aircraft')
+    expect(field('scene.pawn')).toBeNull()
+    expect(screen.queryAllByText('Caméra de poursuite')).toHaveLength(0)
+  })
+
+  // Without the physics the engine's resting body stands where it was put: its moves read nothing.
+  it('draws the look and the eyes, none of the body’s moves nor its weight', async () => {
+    await show(undefined, {}, undefined, OFF)
+    const group = (id: string) =>
+      document.querySelector(`[data-sc="section:gameMode.project.${id}"]`)
+    expect(field('project.character.lookSpeed')).not.toBeNull()
+    // The body's group is drawn folded: its eyes show once it is opened.
+    fireEvent.click(group('body') ?? document.body)
+    expect(field('project.character.eyeHeight')).not.toBeNull()
+    expect(field('project.character.walkSpeed')).toBeNull()
+    // A folded group draws no field: its head tells whether it is there.
+    for (const id of ['walking', 'jumping', 'crouching', 'swimming', 'simulation', 'weight'])
+      expect(group(id), id).toBeNull()
+  })
+
+  it('refuses an agent a vehicle played, and the gravity', async () => {
+    await show(undefined, {}, undefined, OFF)
+    for (const settings of [{ player: { mode: 'vehicle' } }, { gravity: 3 }]) {
+      const result = await runAction('level.updateSettings', settings, 'mcp')
+      expect(result.ok ? '' : result.error).toMatch(/physics module is switched off/)
+    }
+    expect(ownSettings()?.player.mode).toBeUndefined()
   })
 })

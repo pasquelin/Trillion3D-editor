@@ -6,6 +6,7 @@ import {
   noteEngineSettings,
   writtenOn,
 } from '@/engine/engineSettings'
+import { applyProjectModules, moduleOn } from '@/engine/projectModules'
 import { sameValues } from '@/helpers/objects'
 import type { Level } from '@/model/level'
 import { pawnSpawnOf, readPawn, withPawnAt } from '@/model/pawn'
@@ -95,6 +96,13 @@ export function createGame(options: GameOptions): RunningGame {
   installGameModule()
   const setup = gameSettings(options.project, options.level)
   const world = engine.createWorld(canvas, setup.world)
+  // The project's modules switched off, as the editor's word, before any script runs: none of them
+  // switches one on. Made without its physics where the project switched it off — the option
+  // fetches its code —, the game still says it runs one, its word kept beneath the editor's: a play
+  // that sees the module switched back on (Edit › Modules) simulates again, the level's gravity
+  // written by each scene.
+  applyProjectModules(world, options.project.modules)
+  if (!moduleOn(options.project.modules, 'physics')) world.physics.enabled = true
   // Each scene's rig starts from the camera and controls the world was made with.
   const viewAsMade = keptView(world)
   // What the world was made with, so a scene changed to puts back what it leaves out (`settle`);

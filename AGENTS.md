@@ -16,7 +16,7 @@ What the author asked for, and what every change is measured against:
    over MCP (`bridge/`) and WebMCP (`src/mcp/webmcp.ts`). A button calls an action; nothing the
    UI can do is out of an agent's reach. An agent must be able to build and ship a game alone.
 2. **The whole engine, 100 %.** Every engine setting, quality group, debug view, per-object,
-   per-material, per-light and per-body field, module (the sky and those to come), and compiler
+   per-material, per-light and per-body field, module (the sky, the stats, the physics and those to come), and compiler
    option is reachable in the UI and by action. `public/engine/schema.json` is generated from the
    engine's own tables (`pnpm engine:schema`); forms draw from it, never from a hand-written list.
    What the engine lacks goes into `docs/fr/ecarts-moteur.md` (Constat / En attendant / À ajouter
@@ -114,7 +114,7 @@ in your last word to the author.
 - The engine is pinned: `package.json` → `trillion3d.commit`. `pnpm engine` checks it out
   (sparse) into `.engine/` and emits its types into `.engine-types/` (mapped as `trillion3d`).
   Never edit `.engine/` or `.engine-types/`: they are rebuilt.
-- The engine repository is `/Users/pasquelin/Applications/Trillion3D` and has its own
+- The engine repository is `/Users/pasquelin/Applications/Trillion3D/Trillion3D-Motor` and has its own
   `AGENTS.md`. An engine addition or cure goes there, under those rules, asked of the session that
   holds the engine when one runs; then the pin moves here.
 - A workaround here for what the engine lacks is an engine defect: listed in
@@ -122,7 +122,7 @@ in your last word to the author.
   carries the cure.
 - The runtime bundle is `public/engine/engine.js`, loaded with `loadEngine()`.
 - Settings are written through the engine's own surfaces: `world.<member> = { field: value }`
-  for families, `createWorld` options, `world.quality`, `world.modules` (`stats`, `sky`),
+  for families, `createWorld` options, `world.quality`, `world.modules` (`stats`, `sky`, `physics`; the editor's own word, the project's switched-off modules, is `world.modules.editor`),
   `scene.sky`, `world.diagnostic`. `src/engine/engineSettings.ts` merges project and level.
 
 ## Architecture
