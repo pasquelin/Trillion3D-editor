@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { Mesh, World } from 'trillion3d'
+import type { Mesh } from 'trillion3d'
 import { describe, expect, it } from 'vitest'
 import type { EngineSchema } from '@/engine/engineSchema'
 import { keyablesOf } from '@/features/sequencer/keyableCache'
@@ -7,30 +7,21 @@ import { keyableFields, skippedBecause } from '@/features/sequencer/keyableField
 import { createActor } from '@/model/factory'
 import type { ActorOf } from '@/model/level'
 import { MATERIAL_COLOR, type FieldTrack } from '@/model/sequence'
+import { ownMaterialsOf } from '@/runtime/dressing'
 import { currentValues } from '@/runtime/sequenceValues'
-import { testEngine } from '@/testing/engine-fixtures'
+import { displayWorld, testEngine } from '@/testing/engine-fixtures'
 import schemaText from '../../public/engine/schema.json?raw'
-import { createDisplay, ownMaterialsOf } from './displayMode'
+import { createDisplay } from './displayMode'
 
 /** The schema the editor fetches, as `pnpm engine:schema` wrote it from the engine's tables. */
 const schema: EngineSchema = JSON.parse(schemaText)
-
-/** The members of a world a display writes: its scene, its diagnostic edges, a frame asked. */
-function quietWorld(): World {
-  // `as`: what a display reads of a world; the rest is never reached.
-  return {
-    scene: new testEngine.Scene(),
-    diagnostic: { meshEdges: null },
-    invalidate: () => undefined,
-  } as unknown as World
-}
 
 /** A level's root with a sequence's stand-ins' group under it, and its display. */
 function displayed() {
   const root = testEngine.object.group()
   const standIns = testEngine.object.group()
   root.add(standIns)
-  const display = createDisplay(testEngine, quietWorld(), root, {
+  const display = createDisplay(testEngine, displayWorld(), root, {
     group: standIns,
     standing: () => standIns.children,
   })

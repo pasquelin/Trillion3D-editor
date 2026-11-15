@@ -1,6 +1,7 @@
 import type { Light, Material, Mesh, Object3D, Texture, World } from 'trillion3d'
 import type { DisplayMode } from '@/features/viewport/displayModes'
-import { isLight, materialsOf } from '@/runtime/actors'
+import { isLight } from '@/runtime/actors'
+import { addDressings, dressMesh } from '@/runtime/dressing'
 import { isMesh } from '@/runtime/meshes'
 import type { Engine } from './loadEngine'
 import { isSeeThrough } from './markerPaint'
@@ -52,26 +53,6 @@ function drawnMatcap(engine: Engine): Texture | null {
   context.fillStyle = gradient
   context.fillRect(0, 0, size, size)
   return engine.texture.canvas(canvas)
-}
-
-/** What each mesh a display dressed wore before: remembered on the way in, given back on the way
- *  out. Every display's, a mesh standing in one world alone. */
-const worn = new WeakMap<Mesh, Mesh['material']>()
-/** The materials displays dress meshes in. */
-const dressing = new WeakSet<Material>()
-
-const isDressing = (material: Mesh['material']) =>
-  Array.isArray(material) ? material.some(one => dressing.has(one)) : dressing.has(material)
-
-/**
- * `object`'s own materials (`materialsOf`): where a view's display mode dresses it — the solid
- * view's clay, the matcap… —, those it wore before, which its level gave it. What the editor reads
- * an actor's settings by, never the stand-in it is drawn in.
- */
-export function ownMaterialsOf(object: Object3D): readonly Material[] {
-  const own = isMesh(object) && isDressing(object.material) ? worn.get(object) : undefined
-  if (own === undefined) return materialsOf(object)
-  return Array.isArray(own) ? own : [own]
 }
 
 /** Triangles a mesh draws, read off its index or, without one, its positions. */
@@ -131,7 +112,7 @@ export function createDisplay(
 
   /** One material per density step, so a level of fifty objects builds at most eleven. */
   const ramp = new Map<number, Material>()
-  dressing.add(solid).add(ghost).add(matcap)
+  addDressings(solid, ghost, matcap)
 
   const lights = new WeakMap<Light, boolean>()
   let mode: DisplayMode = 'shaded'
@@ -149,7 +130,7 @@ export function createDisplay(
       metalness: 0,
     })
     ramp.set(step, material)
-    dressing.add(material)
+    addDressings(material)
     return material
   }
 
@@ -202,14 +183,7 @@ export function createDisplay(
       if (isLight(child)) dim(child, dark)
       else if (isSurface(child)) meshes.push(child)
     })
-    for (const mesh of meshes) {
-      // Remembered before it is replaced, and only when it is the level's own: reading back
-      // what a previous pass left would lose the real material for good.
-      if (!isDressing(mesh.material)) worn.set(mesh, mesh.material)
-      mesh.material = stand ?? worn.get(mesh) ?? mesh.material
-      // Given back: nothing of it held past its mesh's own.
-      if (!stand) worn.delete(mesh)
-    }
+    for (const mesh of meshes) dressMesh(mesh, stand)
   }
 
   const refresh = () => {

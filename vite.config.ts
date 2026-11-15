@@ -48,5 +48,6 @@ export default defineConfig({
     // A stylesheet read as text stays text, as ADS's config has it: served empty, the guards that
     // read it would pass on nothing.
     css: { include: [/\.css\?raw$/] },
+    setupFiles: ['src/testing/language-fixtures.ts'],
   },
 })
