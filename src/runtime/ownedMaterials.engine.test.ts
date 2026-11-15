@@ -1,14 +1,17 @@
+// @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Material, Mesh, Object3D, SequenceSpec, World } from 'trillion3d'
+import { createDisplay } from '@/engine/displayMode'
 import type { Engine } from '@/engine/loadEngine'
 import { createActor, newId } from '@/model/factory'
 import { MaterialProperties, newMaterial, type MaterialAsset } from '@/model/materialAsset'
 import { emptySequence, MATERIAL_COLOR, type Sequence, type TrackKind } from '@/model/sequence'
 import { ensureTrack, setKeys } from '@/model/sequenceEdits'
 import { SECOND } from '@shared/domain/time'
-import { testEngine } from '@/testing/engine-fixtures'
+import { displayWorld, testEngine } from '@/testing/engine-fixtures'
 import { framedWorld } from '@/testing/world-fixtures'
 import { actorCore, createActorHandle, type ActorWorld } from './actors'
+import { ownMaterialOf } from './dressing'
 import type { AssetSource } from './build'
 import { createIntents } from './intents'
 import {
@@ -70,29 +73,37 @@ afterEach(() => {
 const a = createActor('mesh', { name: 'A' })
 const b = createActor('mesh', { name: 'B' })
 
-/** The one material a mesh wears. */
-function worn(mesh: Mesh): Material {
-  const material = mesh.material
+/** The first of a mesh's materials, its one or the first of its list. */
+function firstOf(material: Mesh['material']): Material {
   const one = Array.isArray(material) ? material[0] : material
   if (!one) throw new Error('The mesh wears nothing')
   return one
 }
 
+/** The one material a mesh wears. */
+const worn = (mesh: Mesh) => firstOf(mesh.material)
+
 const rgb = ({ color }: Material) => [color.r, color.g, color.b]
 
-/** A and B, two meshes of one scene wearing `ROCK`, once its build is on both. */
-async function wearing(world: ReturnType<typeof framedWorld>['world']) {
+/** A and B, two box meshes of one scene, each in its own `made` material, then given to `each`. */
+function twoMeshes(made: () => Material, each: (mesh: Mesh) => void = () => undefined) {
   const scene = new testEngine.Scene()
   const [one, other] = [0, 1].map(() => {
-    const mesh = testEngine.object.mesh(
-      testEngine.geometry.box(1, 1, 1),
-      testEngine.material.meshBasic({}),
-    )
+    const mesh = testEngine.object.mesh(testEngine.geometry.box(1, 1, 1), made())
     scene.add(mesh)
-    wearMaterialFile(testEngine, mesh, ROCK, false, assets, undefined, world)
+    each(mesh)
     return mesh
   })
   if (!one || !other) throw new Error('Two meshes')
+  return { one, other }
+}
+
+/** A and B, two meshes of one scene wearing `ROCK`, once its build is on both. */
+async function wearing(world: ReturnType<typeof framedWorld>['world']) {
+  const { one, other } = twoMeshes(
+    () => testEngine.material.meshBasic({}),
+    mesh => wearMaterialFile(testEngine, mesh, ROCK, false, assets, undefined, world),
+  )
   const own = worn(one)
   await expect.poll(() => worn(one)).not.toBe(own)
   await expect.poll(() => worn(other)).toBe(worn(one))
@@ -114,17 +125,10 @@ function wearingLate() {
     },
   }
   const { world } = framedWorld()
-  const scene = new testEngine.Scene()
-  const [one, other] = [0, 1].map(() => {
-    const mesh = testEngine.object.mesh(
-      testEngine.geometry.box(1, 1, 1),
-      testEngine.material.meshBasic({}),
-    )
-    scene.add(mesh)
-    wearMaterialFile(testEngine, mesh, ROCK, false, gated, undefined, world)
-    return mesh
-  })
-  if (!one || !other) throw new Error('Two meshes')
+  const { one, other } = twoMeshes(
+    () => testEngine.material.meshBasic({}),
+    mesh => wearMaterialFile(testEngine, mesh, ROCK, false, gated, undefined, world),
+  )
   return { one, other, own: worn(one), otherOwn: worn(other), open }
 }
 
@@ -491,5 +495,74 @@ describe('a script’s colour on one mesh of a material file several wear', () =
     expect(rgb(shared)).toEqual(rest)
     frame()
     expect(freed).toHaveBeenCalledOnce()
+  })
+})
+
+/** The solid view of the scene `one` stands in: every surface of it in the one clay it shares. */
+function solidView(one: Mesh) {
+  const root = one.parent
+  if (!root) throw new Error('The mesh stands in no scene')
+  const display = createDisplay(testEngine, displayWorld(), root, {
+    group: testEngine.object.group(),
+    standing: () => [],
+  })
+  display.setMode('solid')
+  const clay = worn(one)
+  return { display, clay, rest: rgb(clay) }
+}
+
+/** What `mesh` wears as its own, past the view's clay. */
+const own = (mesh: Mesh) => firstOf(ownMaterialOf(mesh))
+
+describe('a material track played in the solid view', () => {
+  // Seen in the Sequencer's preview: in the solid or matcap view, a material track wrote the clay
+  // the view draws every surface in, which took the animated colour everywhere.
+  it('writes the mesh’s own material, the clay left as it is', async ctx => {
+    const engine = parts
+    if (!engine) return ctx.skip()
+    const { one, other } = twoMeshes(() => testEngine.material.meshStandard({ color: '#ffffff' }))
+    const mine = worn(one)
+    const { display, clay, rest } = solidView(one)
+
+    const player = playing(engine, tinted(), one, other)
+    player.handle.seek(1)
+    await settle()
+
+    expect(rgb(clay)).toEqual(rest)
+    expect(worn(one)).toBe(clay)
+    expect(rgb(own(one))).toEqual([0, 0, 1])
+    display.setMode('shaded')
+    expect(worn(one)).toBe(mine)
+    expect(rgb(mine)).toEqual([0, 0, 1])
+    player.dispose()
+    display.dispose()
+  })
+
+  it('puts the copy of a material file beneath the clay, which keeps its colour', async ctx => {
+    const engine = parts
+    if (!engine) return ctx.skip()
+    files = { [ROCK]: newMaterial() }
+    const { world } = framedWorld()
+    const { one, other, shared } = await wearing(world)
+    const fileRest = rgb(shared)
+    const { display, clay, rest } = solidView(one)
+
+    const player = playing(engine, tinted(), one, other)
+    player.handle.seek(1)
+    await settle()
+
+    expect(worn(one)).toBe(clay)
+    expect(rgb(clay)).toEqual(rest)
+    expect(own(one)).not.toBe(shared)
+    expect(rgb(own(one))).toEqual([0, 0, 1])
+    expect(own(other)).toBe(shared)
+    expect(rgb(shared)).toEqual(fileRest)
+    // Let go: the shared build back beneath the clay, and on the mesh once the view is lit.
+    player.dispose()
+    expect(worn(one)).toBe(clay)
+    expect(own(one)).toBe(shared)
+    display.setMode('shaded')
+    expect(worn(one)).toBe(shared)
+    display.dispose()
   })
 })

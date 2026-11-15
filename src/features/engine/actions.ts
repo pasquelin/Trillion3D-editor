@@ -122,10 +122,6 @@ async function writeSettingsOf(
     if (!project) throw new Error('No project is open')
     return (await updateProject({ engine: clean(change(project.engine ?? {})) })).engine
   }
-  if (!levelDocumentState(key)?.level)
-    throw new Error(
-      `The level document's tab (${key}) is no longer open: its engine settings were not written`,
-    )
   const edit = (level: Level) =>
     updateSettings(level, { engine: clean(change(level.settings.engine ?? {})) })
   editLevelDocument(key, `engine:${Date.now()}`, edit, false)
