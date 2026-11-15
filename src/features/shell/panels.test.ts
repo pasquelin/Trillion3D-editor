@@ -482,3 +482,15 @@ describe('a panel of a module the project switched off', () => {
     expect(panelRefusal('details', physicsAsset)).toBeNull()
   })
 })
+
+describe('the panel of a sky’s tab, while the project switches the sky off', () => {
+  const skybox: PanelState = { documentKind: 'skybox', materialType: null }
+
+  it('is not offered, and comes back with the sky', () => {
+    expect(offered(skybox)).toContain('details')
+    expect(offered({ ...skybox, modules: { sky: false } })).not.toContain('details')
+    expect(panelRefusal('details', { ...skybox, modules: { sky: false } })).toMatch(
+      /sky module is switched off/,
+    )
+  })
+})

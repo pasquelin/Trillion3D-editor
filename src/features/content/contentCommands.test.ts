@@ -29,6 +29,7 @@ beforeEach(() => {
     `.trash/stamp/${MANIFEST}`,
   ]
   useProjectStore.setState({
+    project: null,
     roles: { ...DEFAULT_ROLE_PATHS },
     fs: memoryFileSystem(Object.fromEntries(files.map(path => [path, 'a']))),
   })
@@ -97,6 +98,15 @@ describe('a double-click in the Content Browser', () => {
     await openEntry({ path: 'Skyboxes/Peak_Up.png', asset: 'texture' })
     expect(runAction).toHaveBeenCalledWith('skybox.openPicture', { source: 'Skyboxes/Dusk.png' })
     expect(runAction).toHaveBeenCalledWith('skybox.openPicture', { source: 'Skyboxes/Peak_Up.png' })
+  })
+
+  // The sky switched off by the project: the panorama is the picture it is, opened as one.
+  it('opens a panorama of the skyboxes folder as a picture while the sky is off', async () => {
+    useProjectStore.setState({ project: projectOfModules({ sky: false }) })
+
+    await openEntry({ path: 'Skyboxes/Dusk.png', asset: 'texture' })
+
+    expect(runAction.mock.calls).toEqual([['files.open', { path: 'Skyboxes/Dusk.png' }]])
   })
 
   it('opens any other picture, an exported face and a video as themselves', async () => {

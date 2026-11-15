@@ -12,6 +12,7 @@ import {
   OPEN_CATEGORIES,
   placedFields,
   placedNames,
+  skyWaitingNames,
   unplacedFields,
   type Place,
 } from './engineCategories'
@@ -525,5 +526,34 @@ describe('the engine rows of a module the project switched off', () => {
     expect(targets(off)).not.toContain('physics')
     expect(targets(off)).not.toContain('vehicle')
     expect(drawn(car, 'rendering', off)).toEqual(drawn(car, 'rendering', on))
+  })
+})
+
+describe('the engine rows that read the sky, while the project switches it off', () => {
+  // A sun's air and clouds, the shafts it casts through the fog: nothing reads them without it.
+  it('draws none of a sun’s air, clouds and fogged shafts, its other rows kept', () => {
+    const sun = light('directional')
+    const on = worldFacts(schema, {}, true)
+    const off = worldFacts(schema, {}, true, { sky: false })
+
+    expect(drawn(sun, 'atmosphereAndCloud', on)).toContain('atmosphereSun')
+    expect(drawn(sun, 'cloudShadow', on)).toContain('castCloudShadows')
+    expect(drawn(sun, 'atmosphereAndCloud', off)).toEqual([])
+    expect(drawn(sun, 'cloudShadow', off)).toEqual([])
+    expect(drawn(sun, 'lightShafts', off)).not.toContain('shaftOcclusion')
+    expect(drawn(sun, 'lightShafts', off)).toContain('shaftBloom')
+  })
+})
+
+describe('the sky’s facts in Details, while the project switches the sky off', () => {
+  // The level keeps its sky saved: the world draws none of it.
+  it('holds no part of the sky, whatever the level keeps of it', () => {
+    expect(worldFacts(schema, {}, true).skyHas('atmosphere')).toBe(true)
+    expect(worldFacts(schema, {}, true, { sky: false }).skyHas('atmosphere')).toBe(false)
+  })
+
+  // A part is turned on nowhere then: every row that waits on one is the sky's, and goes with it.
+  it('has every row that waits on a part of the sky go with the sky', () => {
+    for (const target of TARGETS) expect(skyWaitingNames(target), target).toEqual([])
   })
 })

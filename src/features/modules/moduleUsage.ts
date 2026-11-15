@@ -1,4 +1,5 @@
 import { projectPathsWhere } from '@/features/content/fileOps'
+import { backdropOf } from '@/features/details/backdrop'
 import { parseLevel, type Actor, type Level } from '@/model/level'
 import { machineOf, NO_MACHINE } from '@/model/machine'
 import { assetKindOf, isScenePath } from '@/model/project'
@@ -10,8 +11,8 @@ import { orElse } from '@shared/promises'
 import { readJson } from '@/vfs/types'
 
 /**
- * What a project uses each module for: what switching it off leaves saved but no longer simulated
- * nor shown. Counted over every scene of the project, never the open one alone.
+ * What a project uses each module for: what switching it off leaves saved but no longer taking
+ * effect nor shown. Counted over every scene of the project, never the open one alone.
  */
 
 /** What a project holds: every scene it has, and the path of every file. */
@@ -49,6 +50,12 @@ export const MODULE_USAGE: Readonly<Record<string, Usage>> = {
     // The player's character, spawned at a Player Start, is a body the physics walks: without it,
     // it stands where it was put, its keys unheard (the engine's resting body).
     { use: 'characters', count: counted(levels, actor => actor.kind === 'playerStart') },
+  ],
+  // Without it a scene shows its colour behind: no air, no sun, no clouds, nothing hung.
+  sky: ({ levels, files }) => [
+    { use: 'skies', count: levels.filter(level => backdropOf(level.settings) === 'sky').length },
+    { use: 'hungSkies', count: levels.filter(level => Boolean(level.settings.skybox)).length },
+    { use: 'skyFiles', count: files.filter(path => assetKindOf(path) === 'skybox').length },
   ],
 }
 

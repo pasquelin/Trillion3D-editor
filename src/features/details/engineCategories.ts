@@ -114,6 +114,12 @@ type Rule = {
   fields: readonly string[]
   when?: Condition
   needs?: readonly Requirement[]
+  /**
+   * The engine module the rows act through (`projectModules.ts`): none drawn while the project
+   * switches it off — a sun's air and clouds, a material's fog are the sky's — and, placed, none
+   * left over to Engine (advanced) either.
+   */
+  module?: string
 }
 
 const both =
@@ -501,12 +507,14 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
     },
     {
       place: 'lightShafts',
+      module: 'sky',
       fields: ['shaftOcclusion'],
       when: SUN,
       needs: [skyHolds('atmosphere', 'heightFog')],
     },
     {
       place: 'lightShafts',
+      module: 'sky',
       fields: ['shaftOcclusionDarkness'],
       when: SUN,
       needs: [lightOn('shaftOcclusion')],
@@ -538,24 +546,45 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
       when: SUN,
       needs: [lightOn('shaftBloom')],
     },
-    { place: 'atmosphereAndCloud', fields: ['atmosphereSun'], when: SUN },
-    { place: 'atmosphereAndCloud', fields: ['atmosphereSunIndex'], when: SUN, needs: [SKY_SUN] },
+    { place: 'atmosphereAndCloud', module: 'sky', fields: ['atmosphereSun'], when: SUN },
     {
       place: 'atmosphereAndCloud',
+      module: 'sky',
+      fields: ['atmosphereSunIndex'],
+      when: SUN,
+      needs: [SKY_SUN],
+    },
+    {
+      place: 'atmosphereAndCloud',
+      module: 'sky',
       fields: ['sunDiskTint', 'transmittancePerPixel'],
       when: SUN,
       needs: SUN_IN_AIR,
     },
     {
       place: 'atmosphereAndCloud',
+      module: 'sky',
       fields: ['shadowsAir'],
       when: SUN,
       needs: [...SUN_IN_AIR, CAST],
     },
-    { place: 'cloudShadow', fields: ['castCloudShadows'], when: SUN, needs: CLOUD_SHADOW_MAP },
-    { place: 'cloudShadow', fields: ['cloudShadowStrength'], when: SUN, needs: CLOUD_SHADOW },
     {
       place: 'cloudShadow',
+      module: 'sky',
+      fields: ['castCloudShadows'],
+      when: SUN,
+      needs: CLOUD_SHADOW_MAP,
+    },
+    {
+      place: 'cloudShadow',
+      module: 'sky',
+      fields: ['cloudShadowStrength'],
+      when: SUN,
+      needs: CLOUD_SHADOW,
+    },
+    {
+      place: 'cloudShadow',
+      module: 'sky',
       fields: [
         'cloudShadowOnSurfaceStrength',
         'cloudShadowOnAtmosphereStrength',
@@ -569,6 +598,7 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
     },
     {
       place: 'cloudShadow',
+      module: 'sky',
       fields: ['shadowsClouds'],
       when: SUN,
       needs: [
@@ -583,6 +613,7 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
     // `cloudShadow.ts:43`: the sun's light inside the clouds, whether or not they cast.
     {
       place: 'cloudShadow',
+      module: 'sky',
       fields: ['cloudScatteredLuminanceScale'],
       when: SUN,
       needs: SUN_IN_CLOUDS,
@@ -815,12 +846,14 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
     // `fogCompose.ts:110`: no fog or haze to work out for each pixel.
     {
       place: 'translucency',
+      module: 'sky',
       fields: ['computeFogPerPixel'],
       when: OWN_MATERIAL,
       needs: [SEE_THROUGH, skyHolds('atmosphere', 'heightFog')],
     },
     {
       place: 'translucency',
+      module: 'sky',
       fields: ['cloudFog'],
       when: OWN_MATERIAL,
       needs: [SEE_THROUGH, ...CLOUDS, settingLeftOn('cloudRenderTarget')],
@@ -1152,7 +1185,8 @@ export function placedFields(
   const named = targetsOf(actor, world).flatMap(target => {
     const known = schema.objects[CLASS_OF[target]]
     const rules = RULES[target].filter(
-      rule => rule.place === place && (rule.when?.(actor, world) ?? true),
+      rule =>
+        rule.place === place && world.moduleOn(rule.module) && (rule.when?.(actor, world) ?? true),
     )
     const hidden = hiddenOf(schema, actor, target)
     const names = rules.flatMap(rule => rule.fields).filter(name => name in known && !hidden(name))
@@ -1207,3 +1241,12 @@ export function unplacedFields(
 /** Every field a rule places, by target: what a test holds against the schema. */
 export const placedNames = (target: EngineTarget) => RULES[target].flatMap(rule => rule.fields)
 export const hiddenNames = (target: EngineTarget) => [...HIDDEN[target]]
+/**
+ * The fields of the rules that wait on a part of the sky without being the sky's (`Rule.module`):
+ * none. Such a row would be drawn while the project switches the sky off, waiting on a part no
+ * surface turns on then.
+ */
+export const skyWaitingNames = (target: EngineTarget) =>
+  RULES[target]
+    .filter(rule => rule.module !== 'sky' && rule.needs?.some(one => 'parts' in one.need))
+    .flatMap(rule => rule.fields)

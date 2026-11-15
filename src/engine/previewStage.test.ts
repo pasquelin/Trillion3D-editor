@@ -70,4 +70,37 @@ describe('a preview’s world', () => {
 
     expect(said).toEqual(['editor sky false', 'scene sky false'])
   })
+
+  // A material's preview is lit by a sky of its own: the editor's studio, never the project's.
+  it('keeps the modules its studio needs, whatever the project says of them', () => {
+    useProjectStore.setState({ project: projectOfModules({ sky: false, physics: false }) })
+    const said: string[] = []
+    const world = {
+      modules: {
+        list: () => [{ name: 'sky' }, { name: 'physics' }],
+        editor: {
+          set: (name: string, value: unknown) => void said.push(`editor ${name} ${String(value)}`),
+          clear: (name: string) => void said.push(`editor clear ${name}`),
+        },
+      },
+      invalidate: () => {},
+      scene: { sky: null, background: null, add: () => {} },
+    }
+    const lamp = () => ({ add: () => {}, position: { set: () => {} } })
+    // `as`: the engine as the stage asks it for a world, its colours and its lamps.
+    const engine = {
+      createWorld: () => world,
+      math: { color: () => ({}) },
+      object: { group: lamp },
+      light: { directional: lamp, hemisphere: lamp },
+    } as unknown as Engine
+
+    // `as`: the canvas goes to the world made of it, which is faked.
+    const canvas = {} as HTMLCanvasElement
+    const stage = createPreviewStage(engine, canvas, { ...MODEL_LIGHT, keeps: ['sky'] })
+    stage.dispose()
+    useProjectStore.setState({ project: null })
+
+    expect(said).toEqual(['editor physics false'])
+  })
 })

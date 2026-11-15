@@ -2,7 +2,9 @@
 // The settings' registry comes with these tables, and it reads the page's address.
 import { describe, expect, it } from 'vitest'
 import type { EngineSchema } from '@/engine/engineSchema'
+import { TRANSLATIONS } from '@/i18n'
 import type { Level } from '@/model/level'
+import { isRecord } from '@shared/guards'
 import schemaText from '../../../../../public/engine/schema.json?raw'
 import { gateKey, gateReasons } from '../gate'
 import { settingFacts, type FactSources } from '../settingFacts'
@@ -138,5 +140,51 @@ describe('what a quality preset writes', () => {
       project: project({ quality: { preset: 'smooth', groups: { shadows: 'max' } } }),
     })
     expect(reasonOf(own, name)).not.toBe('engineFields.gates.shadows.shadowQualityAbove0')
+  })
+})
+
+describe('the sky’s facts while the project switches the sky off', () => {
+  const skyOff = { modules: { sky: false } } as unknown as FactSources['project'] // what is read
+  const factsWith = (sources: Partial<FactSources> = {}) =>
+    settingFacts(schema, {
+      project: null,
+      level: newLevel,
+      staged: {},
+      hardwareGroups: null,
+      lines: {},
+      editor: {},
+      ...sources,
+    })
+
+  // The level keeps its sky saved; the world draws none of it, and no lamp lights an air.
+  it('holds no part, no part’s field and no lamp of the air', () => {
+    const on = factsWith()
+    const off = factsWith({ project: skyOff })
+
+    expect(on.skyHas('atmosphere')).toBe(true)
+    expect(on.airLights).toHaveLength(1)
+    expect(off.skyHas('atmosphere')).toBe(false)
+    expect(off.skyField('atmosphere', 'rayleighScattering')).toBeUndefined()
+    expect(off.airLights).toEqual([])
+  })
+
+  // The clouds' own sentence names a part no surface shows then: the row says the module is off.
+  it('greys a row waiting on the clouds saying the sky module is off, its own reason once on', () => {
+    expect(reasonOf(reasonsWith(), 'textureMaxAnisotropy')).toBe(
+      'engineFields.gates.viewDistance.cloudsPart',
+    )
+    expect(reasonOf(reasonsWith({ project: skyOff }), 'textureMaxAnisotropy')).toBe(
+      'modules.off.skyRows',
+    )
+  })
+
+  // A reason is shown by its key: one no bundle holds would be read as the key itself.
+  it('says it with a sentence the French and the English bundles hold', () => {
+    const reason = factsWith({ project: skyOff }).skyOffReason ?? ''
+    const sentence = (bundle: unknown) =>
+      reason.split('.').reduce<unknown>((at, part) => (isRecord(at) ? at[part] : undefined), bundle)
+
+    expect(sentence(TRANSLATIONS.fr)).toEqual(expect.stringContaining('Ciel'))
+    expect(sentence(TRANSLATIONS.en)).toEqual(expect.stringContaining('Sky'))
   })
 })

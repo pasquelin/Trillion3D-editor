@@ -249,12 +249,12 @@ off is written there).
 - `modules.list` (read): for each module, in the engine's order, `name`, `summary`, `requires`,
   `requiredBy`, `enabled` and `uses`, what the project's scenes and files hold of it, counted over
   every scene (the physics: `bodies`, `constraints`, `machines`, `ragdolls`, `physicsAssets`,
-  `characters`).
+  `characters`; the sky: `skies`, `hungSkies`, `skyFiles`).
 - `modules.set {name, enabled, withDependents?, acknowledgeUse?, saveFirst?, discardUnsaved?}`
   (risk `files`). Switching on also switches on the modules it requires. Switching off is refused,
   with the reason, while modules still on require it (unless `withDependents: true`, which switches
   them off with it) and while the project uses it, the counts given (unless `acknowledgeUse:
-  true`). The open tabs of its documents (a physics asset) are closed; a tab with unsaved work is
+  true`). The open tabs of its documents (a physics asset, a sky) are closed; a tab with unsaved work is
   refused and nothing closes, unless `saveFirst` (saves, then closes) or `discardUnsaved` (drops
   it). Nothing is deleted: what the project holds of the module stays saved and comes back when it
   is switched on again; the tabs are not reopened. The answer gives the word written for each module

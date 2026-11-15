@@ -260,6 +260,7 @@ const PANEL_PLACEMENTS: readonly PanelPlacement[] = [
     zone: 'right',
     slot: 'primary',
     requires: 'skybox',
+    module: 'sky',
   },
   // AI Desktop Studio's generator, on every tab's rail as in every ADS space: in the left half,
   // after each view's own panel there, so a material still opens on its preview, and opened by a

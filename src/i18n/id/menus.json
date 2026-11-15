@@ -111,7 +111,7 @@
       "ungroup": "Membubarkan grup yang dipilih di tab paling depan; isinya tetap di tempatnya, tidak berpindah.",
       "selectAll": "Memilih semua yang dimuat tab di depan: aktor adegan, simpul material…",
       "separate": "Memotong setiap bagian model yang dipilih menjadi potongan-potongan lepasnya, masing-masing objek dengan material yang sama; ⌘Z menyatukannya kembali.",
-      "modules": "Membuka daftar fitur utuh mesin (langit, fisika…) untuk mengaktifkan atau menonaktifkannya di seluruh proyek: modul yang nonaktif tidak berjalan, dan kode yang dimuatnya sesuai kebutuhan tidak pernah diunduh."
+      "modules": "Membuka daftar fitur utuh mesin (langit, fisika…) untuk mengaktifkan atau menonaktifkannya di seluruh proyek: modul yang nonaktif tidak berjalan di adegan proyek, dan kode yang dimuatnya sesuai kebutuhan tidak pernah diunduh untuk adegan itu."
     },
     "showFlags": {
       "icons": "Ikon",

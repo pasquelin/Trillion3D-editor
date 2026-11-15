@@ -22,6 +22,7 @@ import { commandHelpKey } from '@shared/domain/command'
 import { renderMenuRows, type MenuRowSpec } from '@/components/menuRows'
 import { closingRow } from '@/components/closingRow'
 import { act } from '@/core/actions/registry'
+import { projectModules, useModuleOn } from '@/engine/openProjectModules'
 import { Separator } from '@/components/Separator'
 import { SubmenuRow } from '@/components/SubmenuRow'
 import { commandChord } from '@/hooks/useShortcutLabel'
@@ -112,7 +113,7 @@ function makers(folder: string, t: TFunction) {
     folder: make('newFolder', mdiFolderPlusOutline, 'explorer.newFolder', () => {
       void createFolder(folder)
     }),
-    kinds: creatablesOfRole(roleOfFolder(folder)).map(kind =>
+    kinds: creatablesOfRole(roleOfFolder(folder), projectModules()).map(kind =>
       row(
         `new-${kind}`,
         KIND_ICON[kind],
@@ -309,28 +310,40 @@ const BASE_COLOUR_REFUSALS = {
 /**
  * Where a picture or a 360° video goes besides the scene: into the sky being edited, onto the
  * material, then the row of the file itself (ADS's `assetMenu.ts`). Read at the press that opened
- * the menu, as `openPathOf` is: a menu is open for a moment.
+ * the menu, as `openPathOf` is: a menu is open for a moment. Nothing goes to a sky while the
+ * project switches the sky off (`sky`): the picture is shown as a picture, never opened as one.
  */
-function sourceRows(entry: ListedEntry, faces: ReadonlySet<string>, t: TFunction): MenuRowSpec[] {
+function sourceRows(
+  entry: ListedEntry,
+  faces: ReadonlySet<string>,
+  t: TFunction,
+  sky: boolean,
+): MenuRowSpec[] {
   const { path } = entry
-  const sky = openPathOf('skybox')
+  const open = openPathOf('skybox')
   const asSky = opensAsSky(path, roleFolderOf('skyboxes'), faces)
   const { level, selection } = useLevelStore.getState()
   const meshes = baseColourTargets(level, selection)
   // ADS's `PICTURES`: a material is coloured by a picture, never by a film.
   const colours = entry.asset === 'texture'
   return [
-    row(
-      'useAsSky',
-      KIND_ICON.skybox,
-      {
-        label: t('intents.skyboxSource'),
-        // Named, as several skies may be open: the one in front, else the first.
-        hint: t('intents.skyboxSourceHint', { sky: sky ? splitName(basename(sky))[0] : '' }),
-      },
-      () => sky && act('skybox.setSource', { path: sky, source: path }, 'menu'),
-      { refused: sky ? null : t('intents.skyboxSourceNone'), ink: KIND_INK.skybox },
-    ),
+    ...(sky
+      ? [
+          row(
+            'useAsSky',
+            KIND_ICON.skybox,
+            {
+              label: t('intents.skyboxSource'),
+              // Named, as several skies may be open: the one in front, else the first.
+              hint: t('intents.skyboxSourceHint', {
+                sky: open ? splitName(basename(open))[0] : '',
+              }),
+            },
+            () => open && act('skybox.setSource', { path: open, source: path }, 'menu'),
+            { refused: open ? null : t('intents.skyboxSourceNone'), ink: KIND_INK.skybox },
+          ),
+        ]
+      : []),
     ...(colours
       ? [
           row(
@@ -354,21 +367,27 @@ function sourceRows(entry: ListedEntry, faces: ReadonlySet<string>, t: TFunction
         ]
       : []),
     // The one a double-click does not do: a picture of the skyboxes folder opens as its sky.
-    asSky
-      ? row(
-          'showPicture',
-          KIND_ICON.texture,
-          words(t, 'content.menu.showPicture'),
-          () => act('files.open', { path }, 'menu'),
-          { ink: KIND_INK.texture },
-        )
-      : row(
-          'openAsSky',
-          KIND_ICON.skybox,
-          words(t, 'content.menu.openAsSky'),
-          () => act('skybox.openPicture', { source: path }, 'menu'),
-          { ink: KIND_INK.skybox },
-        ),
+    ...(asSky
+      ? [
+          row(
+            'showPicture',
+            KIND_ICON.texture,
+            words(t, 'content.menu.showPicture'),
+            () => act('files.open', { path }, 'menu'),
+            { ink: KIND_INK.texture },
+          ),
+        ]
+      : sky
+        ? [
+            row(
+              'openAsSky',
+              KIND_ICON.skybox,
+              words(t, 'content.menu.openAsSky'),
+              () => act('skybox.openPicture', { source: path }, 'menu'),
+              { ink: KIND_INK.skybox },
+            ),
+          ]
+        : []),
   ]
 }
 
@@ -391,6 +410,8 @@ function SendToRows({
   submenus: Submenus
 }) {
   const { t } = useTranslation()
+  // A sky switched off by the project: nothing is hung nor opened as one.
+  const sky = useModuleOn('sky')
   const { path } = entry
   const source = isSkySource(path)
   if (entry.kind !== 'file' || isInTrash(path) || !(source || isSkyDocument(path))) return null
@@ -410,7 +431,8 @@ function SendToRows({
     },
   )
   // A sky document hangs whole: no sky takes it as its picture, and a double-click opens it.
-  const rows = [backdrop, ...(source ? sourceRows(entry, faces, t) : [])]
+  const rows = [...(sky ? [backdrop] : []), ...(source ? sourceRows(entry, faces, t, sky) : [])]
+  if (rows.length === 0) return null
 
   return (
     <>

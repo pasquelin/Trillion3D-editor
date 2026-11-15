@@ -85,6 +85,11 @@ type PreviewStageOptions = {
   exposure?: number
   /** Answers the editor's statistics switch: a world that fills a tab, not a small preview. */
   followsStats?: boolean
+  /**
+   * The modules its studio lights the subject with, kept whatever the project says
+   * (`followProjectModules`): a material's preview is lit by a sky of its own.
+   */
+  keeps?: readonly string[]
 }
 
 /** The light on a model alone: a character's tab and a model's look the same. */
@@ -159,7 +164,7 @@ export function createPreviewStage(
 ): PreviewStage {
   const world: World = engine.createWorld(canvas, { controls: 'orbit' })
   // The open project's modules, before anything of the preview switches one on.
-  const stopModules = followProjectModules(world)
+  const stopModules = followProjectModules(world, { keeps: options.keeps })
   // A preview shows its subject whole: a compiled model's cells past its loading range — a tower
   // framed from 400 m — still draw as the camera turns round it, or their stand-ins once it has
   // HLOD.

@@ -77,7 +77,7 @@ export function usePlayGame(
         const stopWatching = watchFrames(game.world, engine)
         // A module switched on or off in Edit › Modules while the game plays: the game was made on
         // `project`'s word.
-        const stopModules = followProjectModules(game.world, project.modules)
+        const stopModules = followProjectModules(game.world, { applied: project.modules })
         const stats = followEngineStats(game.world)
         stopFollowing = () => {
           stopWatching()

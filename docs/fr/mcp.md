@@ -256,12 +256,12 @@ un module éteint y figure).
 - `modules.list` (lecture) : pour chaque module, dans l’ordre du moteur, `name`, `summary`,
   `requires`, `requiredBy`, `enabled` et `uses`, ce que les scènes et les fichiers du projet en
   contiennent, compté sur toutes les scènes (pour la physique : `bodies`, `constraints`,
-  `machines`, `ragdolls`, `physicsAssets`, `characters`).
+  `machines`, `ragdolls`, `physicsAssets`, `characters` ; le ciel : `skies`, `hungSkies`, `skyFiles`).
 - `modules.set {name, enabled, withDependents?, acknowledgeUse?, saveFirst?, discardUnsaved?}`
   (risque `files`). Allumer rallume aussi les modules qu’il demande. Éteindre est refusé, avec la
   raison, tant que des modules encore allumés le demandent (sauf `withDependents: true`, qui les
   éteint avec lui) et tant que le projet l’utilise, décomptes à l’appui (sauf `acknowledgeUse:
-  true`). Les onglets ouverts de ses documents (une ressource physique) sont fermés ; un onglet
+  true`). Les onglets ouverts de ses documents (une ressource physique, un ciel) sont fermés ; un onglet
   qui porte un travail non enregistré est refusé, et rien ne se ferme, sauf `saveFirst` (enregistre
   puis ferme) ou `discardUnsaved` (abandonne). Rien n’est supprimé : ce que le projet contient du
   module reste enregistré et revient en le rallumant ; les onglets ne se rouvrent pas. La réponse

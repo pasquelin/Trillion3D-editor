@@ -118,10 +118,11 @@ describe('the modules window', () => {
   it('switches a module nothing uses through modules.set, asking nothing', async () => {
     render(<ModulesWindow onClose={() => {}} />)
 
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Ciel' }))
+    // The stats: a project holds nothing of theirs.
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Statistiques du moteur' }))
     await waitFor(() =>
       expect(act).toHaveBeenCalledWith('modules.set', {
-        name: 'sky',
+        name: 'stats',
         enabled: false,
         withDependents: true,
         acknowledgeUse: true,
@@ -179,6 +180,19 @@ describe('the modules window', () => {
     await waitFor(() =>
       expect(act).toHaveBeenCalledWith('modules.set', expect.objectContaining({ saveFirst: true })),
     )
+  })
+
+  // Both scenes stand under the engine's sky, as every new scene does: switching it off asks.
+  it('asks before switching off the sky the scenes stand under, with their count', async () => {
+    render(<ModulesWindow onClose={() => {}} />)
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Ciel' }))
+    const used = await asked()
+
+    expect(used.message).toContain('2 scènes sous un ciel')
+    settle(used, false)
+    await waitFor(() => expect(useDialogStore.getState().stack).toEqual([]))
+    expect(act).not.toHaveBeenCalled()
   })
 
   it('switches nothing off when the question is answered no', async () => {

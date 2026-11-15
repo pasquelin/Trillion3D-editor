@@ -43,7 +43,8 @@ export type SettingFacts = WorldFacts & {
 }
 
 export type FactSources = {
-  project: Pick<Project, 'engine' | 'compiler'> | null
+  /** `modules`: the sky switched off has the world hold no part of it (`worldFacts`). */
+  project: Pick<Project, 'engine' | 'compiler' | 'modules'> | null
   /** `actors` for the lights of the air: unset, the scene holds none. */
   level: (Pick<Level, 'settings'> & Partial<Pick<Level, 'actors'>>) | null
   /** What the scene holds, read once per change of it (`useGateScene`); none where unset. */
@@ -260,7 +261,7 @@ export function settingFacts(schema: EngineSchema, sources: FactSources): Settin
   const drawn = skyAsDrawn(sources.level?.settings.sky ?? false)
   const defaults = worldFacts(schema)
   const effect = inEffect(schema, merged, sources.hardwareGroups, defaults.setting)
-  const world = worldFacts(schema, effect.values, drawn)
+  const world = worldFacts(schema, effect.values, drawn, sources.project?.modules)
   const compilerValues = withStaged(sources.project?.compiler, sources.staged, 'compiler.')
   const skyField: SettingFacts['skyField'] = (part, field) => {
     if (!world.skyHas(part)) return undefined
@@ -275,7 +276,13 @@ export function settingFacts(schema: EngineSchema, sources: FactSources): Settin
     hasLevel: sources.level !== null,
     levelWritten: effect.written,
     skyField,
-    airLights: world.skyHas('sun') ? [field => skyField('sun', field), ...lamps] : lamps,
+    // No lamp lights an air the world does not draw: the sky switched off by the project.
+    airLights:
+      world.skyOffReason !== undefined
+        ? []
+        : world.skyHas('sun')
+          ? [field => skyField('sun', field), ...lamps]
+          : lamps,
     compiler: path => atPath(compilerValues, path) ?? defaultAt(schema.compiler.properties, path),
     physics: name => merged.physics?.[name] ?? schema.objects.physicsWorld[name]?.default,
     post: path => atPath(sources.level?.settings.post, path) ?? POST_DEFAULTS[path],

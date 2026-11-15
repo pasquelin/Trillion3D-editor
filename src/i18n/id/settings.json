@@ -392,12 +392,12 @@
   },
   "modules": {
     "title": "Modul",
-    "intro": "Fitur-fitur mesin, masing-masing diaktifkan atau dinonaktifkan untuk seluruh proyek ini. Modul yang nonaktif tidak berjalan — baik di editor, di dalam permainan, maupun di permainan yang diekspor — dan kode yang dimuatnya sesuai kebutuhan tidak pernah diunduh. Permainan yang diekspor tetap membawa file-filenya.",
+    "intro": "Fitur-fitur mesin, masing-masing diaktifkan atau dinonaktifkan untuk seluruh proyek ini. Modul yang nonaktif tidak berjalan di adegan proyek — baik di editor, di dalam permainan, maupun di permainan yang diekspor — dan kode yang dimuatnya sesuai kebutuhan tidak pernah diunduh untuk adegan itu. Permainan yang diekspor tetap membawa file-filenya.",
     "keeps": "Menonaktifkan modul mempertahankan semua yang dimuat proyek darinya: mengaktifkannya kembali mengembalikan semuanya seperti semula.",
     "search": "Cari modul",
     "searchHint": "Hanya menampilkan modul yang namanya atau deskripsinya memuat kata-kata ini.",
     "none": "Tidak ada modul yang cocok dengan pencarian ini.",
-    "switchHint": "Mengaktifkan atau menonaktifkan modul ini untuk seluruh proyek. Jika nonaktif, mesin tidak memuat maupun menjalankannya, di editor, di dalam permainan, dan di permainan yang diekspor; yang dimuat proyek darinya tetap tersimpan.",
+    "switchHint": "Mengaktifkan atau menonaktifkan modul ini untuk seluruh proyek. Jika nonaktif, mesin tidak memuat maupun menjalankannya di adegan proyek — di editor, di dalam permainan, dan di permainan yang diekspor; yang dimuat proyek darinya tetap tersimpan.",
     "requires": "Membutuhkan: {{names}}",
     "requiredBy": "Dibutuhkan oleh: {{names}}",
     "names": {
@@ -418,7 +418,7 @@
     "used": {
       "title": "Nonaktifkan {{name}}?",
       "line": "{{name}}: {{uses}}.",
-      "message": "Proyek ini memakainya. {{uses}} Tidak ada yang dihapus: semuanya tetap tersimpan, tetapi tidak lagi disimulasikan atau ditampilkan di panel. Mengaktifkan kembali modul mengembalikan semuanya.",
+      "message": "Proyek ini memakainya. {{uses}} Tidak ada yang dihapus: semuanya tetap tersimpan, tetapi tidak lagi berpengaruh dan tidak lagi ditampilkan di panel. Mengaktifkan kembali modul mengembalikan semuanya.",
       "confirm": "Nonaktifkan",
       "unsaved_one": "Tab {{names}} memiliki perubahan yang belum disimpan: akan disimpan, lalu ditutup.",
       "unsaved_many": "Tab {{names}} memiliki perubahan yang belum disimpan: akan disimpan, lalu ditutup.",
@@ -429,7 +429,8 @@
       "message": "Ini milik modul {{name}}, yang dinonaktifkan di proyek ini. Aktifkan kembali di jendela Modul (Edit › Modul…): semua yang dimuat proyek darinya kembali seperti semula.",
       "open": "Buka Modul",
       "openHint": "Membuka jendela Modul, tempat setiap fitur utuh mesin diaktifkan atau dinonaktifkan untuk seluruh proyek.",
-      "refusal": "Modul {{name}} dinonaktifkan di proyek ini: Edit › Modul… mengaktifkannya kembali."
+      "refusal": "Modul {{name}} dinonaktifkan di proyek ini: Edit › Modul… mengaktifkannya kembali.",
+      "skyRows": "Modul Langit dinonaktifkan di proyek ini: Edit › Modul… mengaktifkannya kembali."
     },
     "uses": {
       "bodies_one": "{{count, number}} badan fisika",
@@ -449,7 +450,16 @@
       "physicsAssets_other": "{{count, number}} aset fisika",
       "characters_one": "{{count, number}} titik awal pemain, yang karakternya tidak akan berjalan lagi",
       "characters_many": "{{count, number}} titik awal pemain, yang karakternya tidak akan berjalan lagi",
-      "characters_other": "{{count, number}} titik awal pemain, yang karakternya tidak akan berjalan lagi"
+      "characters_other": "{{count, number}} titik awal pemain, yang karakternya tidak akan berjalan lagi",
+      "skies_one": "{{count, number}} adegan dengan langit",
+      "skies_many": "{{count, number}} adegan dengan langit",
+      "skies_other": "{{count, number}} adegan dengan langit",
+      "hungSkies_one": "{{count, number}} adegan dengan gambar di belakangnya",
+      "hungSkies_many": "{{count, number}} adegan dengan gambar di belakangnya",
+      "hungSkies_other": "{{count, number}} adegan dengan gambar di belakangnya",
+      "skyFiles_one": "{{count, number}} file langit",
+      "skyFiles_many": "{{count, number}} file langit",
+      "skyFiles_other": "{{count, number}} file langit"
     }
   }
 }

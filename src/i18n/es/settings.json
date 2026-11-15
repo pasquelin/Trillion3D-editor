@@ -392,12 +392,12 @@
   },
   "modules": {
     "title": "Módulos",
-    "intro": "Las funciones del motor, cada una activada o desactivada para todo este proyecto. Un módulo desactivado no se ejecuta — ni en el editor, ni en el juego, ni en el juego exportado — y el código que carga bajo demanda nunca se descarga. El juego exportado sigue incluyendo sus archivos.",
+    "intro": "Las funciones del motor, cada una activada o desactivada para todo este proyecto. Un módulo desactivado no se ejecuta en las escenas del proyecto — ni en el editor, ni en el juego, ni en el juego exportado — y el código que carga bajo demanda nunca se descarga para ellas. El juego exportado sigue incluyendo sus archivos.",
     "keeps": "Desactivar un módulo conserva todo lo que el proyecto contiene de él: al reactivarlo, vuelve tal cual.",
     "search": "Buscar un módulo",
     "searchHint": "Solo muestra los módulos cuyo nombre o descripción contiene estas palabras.",
     "none": "Ningún módulo coincide con esta búsqueda.",
-    "switchHint": "Activa o desactiva este módulo para todo el proyecto. Desactivado, el motor no lo carga ni lo ejecuta, ni en el editor, ni en el juego, ni en el juego exportado; lo que el proyecto contiene de él sigue guardado.",
+    "switchHint": "Activa o desactiva este módulo para todo el proyecto. Desactivado, el motor no lo carga ni lo ejecuta en las escenas del proyecto, ni en el editor, ni en el juego, ni en el juego exportado; lo que el proyecto contiene de él sigue guardado.",
     "requires": "Requiere: {{names}}",
     "requiredBy": "Requerido por: {{names}}",
     "names": {
@@ -418,7 +418,7 @@
     "used": {
       "title": "¿Desactivar {{name}}?",
       "line": "{{name}}: {{uses}}.",
-      "message": "Este proyecto lo usa. {{uses}} No se elimina nada: todo sigue guardado, pero ya no se simula ni se muestra en los paneles. Al reactivar el módulo, todo vuelve.",
+      "message": "Este proyecto lo usa. {{uses}} No se elimina nada: todo sigue guardado, pero ya no tiene efecto ni se muestra en los paneles. Al reactivar el módulo, todo vuelve.",
       "confirm": "Desactivar",
       "unsaved_one": "La pestaña {{names}} tiene cambios sin guardar: se guardará y luego se cerrará.",
       "unsaved_many": "Las pestañas {{names}} tienen cambios sin guardar: se guardarán y luego se cerrarán.",
@@ -429,7 +429,8 @@
       "message": "Esto pertenece al módulo {{name}}, desactivado en este proyecto. Reactívalo en la ventana Módulos (Edición › Módulos…): todo lo que el proyecto contiene de él vuelve tal cual.",
       "open": "Abrir Módulos",
       "openHint": "Abre la ventana Módulos, donde cada función completa del motor se activa o se desactiva para todo el proyecto.",
-      "refusal": "El módulo {{name}} está desactivado en este proyecto: Edición › Módulos… lo reactiva."
+      "refusal": "El módulo {{name}} está desactivado en este proyecto: Edición › Módulos… lo reactiva.",
+      "skyRows": "El módulo Cielo está desactivado en este proyecto: Edición › Módulos… lo reactiva."
     },
     "uses": {
       "bodies_one": "{{count, number}} cuerpo físico",
@@ -449,7 +450,16 @@
       "physicsAssets_other": "{{count, number}} recursos físicos",
       "characters_one": "{{count, number}} inicio del jugador, cuyo personaje ya no caminará",
       "characters_many": "{{count, number}} de inicios del jugador, cuyos personajes ya no caminarán",
-      "characters_other": "{{count, number}} inicios del jugador, cuyos personajes ya no caminarán"
+      "characters_other": "{{count, number}} inicios del jugador, cuyos personajes ya no caminarán",
+      "skies_one": "{{count, number}} escena bajo un cielo",
+      "skies_many": "{{count, number}} escenas bajo un cielo",
+      "skies_other": "{{count, number}} escenas bajo un cielo",
+      "hungSkies_one": "{{count, number}} escena con una imagen detrás",
+      "hungSkies_many": "{{count, number}} escenas con una imagen detrás",
+      "hungSkies_other": "{{count, number}} escenas con una imagen detrás",
+      "skyFiles_one": "{{count, number}} archivo de cielo",
+      "skyFiles_many": "{{count, number}} archivos de cielo",
+      "skyFiles_other": "{{count, number}} archivos de cielo"
     }
   }
 }

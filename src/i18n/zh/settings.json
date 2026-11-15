@@ -392,12 +392,12 @@
   },
   "modules": {
     "title": "模块",
-    "intro": "引擎的各项功能，每项都可在整个项目中启用或停用。停用的模块不会运行（编辑器中、游戏中、导出的游戏中都是如此），它按需加载的代码也永远不会被下载。导出的游戏仍然包含其文件。",
+    "intro": "引擎的各项功能，每项都可在整个项目中启用或停用。停用的模块不会在项目的场景中运行（编辑器中、游戏中、导出的游戏中都是如此），它按需加载的代码也永远不会为这些场景下载。导出的游戏始终包含其文件。",
     "keeps": "停用模块会保留项目中与它有关的一切：重新启用后原样恢复。",
     "search": "搜索模块",
     "searchHint": "只显示名称或说明中包含这些词的模块。",
     "none": "没有与此搜索相符的模块。",
-    "switchHint": "在整个项目中启用或停用此模块。停用后，引擎在编辑器、游戏中和导出的游戏中既不加载也不运行它；项目中与它有关的内容仍会保存。",
+    "switchHint": "在整个项目中启用或停用此模块。停用后，引擎不会在项目的场景中加载或运行它（编辑器中、游戏中和导出的游戏中都是如此）；项目中与它有关的内容仍会保存。",
     "requires": "需要：{{names}}",
     "requiredBy": "被以下模块需要：{{names}}",
     "names": {
@@ -418,7 +418,7 @@
     "used": {
       "title": "停用{{name}}？",
       "line": "{{name}}：{{uses}}。",
-      "message": "本项目正在使用它。{{uses}} 不会删除任何内容：一切仍会保存，但不再被模拟，也不再显示在面板中。重新启用该模块即可全部恢复。",
+      "message": "本项目正在使用它。{{uses}} 不会删除任何内容：一切仍会保存，但不再生效，也不再显示在面板中。重新启用该模块即可全部恢复。",
       "confirm": "停用",
       "unsaved_one": "{{names}}标签页有未保存的更改：将先保存，再关闭。",
       "unsaved_many": "{{names}}标签页有未保存的更改：将先保存，再关闭。",
@@ -429,7 +429,8 @@
       "message": "这属于模块{{name}}，该模块在本项目中已停用。请在“模块”窗口（编辑 › 模块…）中重新启用：项目中与它有关的一切都会原样恢复。",
       "open": "打开“模块”",
       "openHint": "打开“模块”窗口，在其中可以为整个项目启用或停用引擎的各项完整功能。",
-      "refusal": "模块{{name}}在本项目中已停用：编辑 › 模块… 可重新启用。"
+      "refusal": "模块{{name}}在本项目中已停用：编辑 › 模块… 可重新启用。",
+      "skyRows": "模块“天空”在本项目中已停用：编辑 › 模块… 可重新启用。"
     },
     "uses": {
       "bodies_one": "{{count, number}} 个物理体",
@@ -449,7 +450,16 @@
       "physicsAssets_other": "{{count, number}} 个物理资产",
       "characters_one": "{{count, number}} 个玩家出生点，其角色将无法再行走",
       "characters_many": "{{count, number}} 个玩家出生点，其角色将无法再行走",
-      "characters_other": "{{count, number}} 个玩家出生点，其角色将无法再行走"
+      "characters_other": "{{count, number}} 个玩家出生点，其角色将无法再行走",
+      "skies_one": "{{count, number}} 个带天空的场景",
+      "skies_many": "{{count, number}} 个带天空的场景",
+      "skies_other": "{{count, number}} 个带天空的场景",
+      "hungSkies_one": "{{count, number}} 个背后挂着图像的场景",
+      "hungSkies_many": "{{count, number}} 个背后挂着图像的场景",
+      "hungSkies_other": "{{count, number}} 个背后挂着图像的场景",
+      "skyFiles_one": "{{count, number}} 个天空文件",
+      "skyFiles_many": "{{count, number}} 个天空文件",
+      "skyFiles_other": "{{count, number}} 个天空文件"
     }
   }
 }

@@ -10,6 +10,7 @@ import { closeLevel, openLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { render, screen, waitFor } from '@/testing/library-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { projectOfModules } from '@/testing/project-fixtures'
 import userEvent from '@/testing/userEvent-fixtures'
 import { ContentMenuRows } from './ContentMenuRows'
 import type { ListedEntry } from './fileOps'
@@ -50,7 +51,11 @@ const worn: ActorOf<'mesh'> = { ...meshActor(), materialFile: 'Materials/Rust.mt
 beforeAll(() => registerActions(LEVEL_ACTIONS))
 
 beforeEach(() => {
-  useProjectStore.setState({ fs: memoryFileSystem({}), roles: { ...DEFAULT_ROLE_PATHS } })
+  useProjectStore.setState({
+    project: null,
+    fs: memoryFileSystem({}),
+    roles: { ...DEFAULT_ROLE_PATHS },
+  })
   closeLevel()
   openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [mesh, light, worn] })
 })
@@ -211,5 +216,31 @@ describe('« Utiliser comme couleur de base »', () => {
     await sendTo(FILM)
 
     expect(screen.queryByRole('menuitem', { name: 'Utiliser comme couleur de base' })).toBeNull()
+  })
+})
+
+describe('« Envoyer vers » while the project switches the sky off', () => {
+  beforeEach(() => useProjectStore.setState({ project: projectOfModules({ sky: false }) }))
+
+  // A picture still colours a mesh; nothing is hung behind the scene nor put in a sky.
+  it('offers a picture nothing of a sky, its base colour kept', async () => {
+    await sendTo(PICTURE)
+
+    expect(baseColour()).toBeTruthy()
+    expect(screen.queryByRole('menuitem', { name: 'Mettre derrière la scène' })).toBeNull()
+    expect(screen.queryByRole('menuitem', OPEN_SKY)).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: 'Ouvrir comme ciel' })).toBeNull()
+  })
+
+  // A sky document goes nowhere but behind a scene, which the sky alone draws.
+  it('is not offered for a sky document', () => {
+    render(
+      <ContentMenuRows
+        target={{ folder: 'Skyboxes', entries: [SKY], creates: false }}
+        onClose={() => {}}
+      />,
+    )
+
+    expect(screen.queryByRole('menuitem', { name: /Envoyer vers/ })).toBeNull()
   })
 })

@@ -78,7 +78,15 @@ describe('modules.list', () => {
     expect(result).toEqual({
       ok: true,
       data: [
-        { name: 'sky', summary: 'The sky.', requires: [], requiredBy: [], enabled: true, uses: {} },
+        {
+          name: 'sky',
+          summary: 'The sky.',
+          requires: [],
+          requiredBy: [],
+          enabled: true,
+          // Both scenes stand under the engine's sky, as every new scene does.
+          uses: { skies: 2, hungSkies: 0, skyFiles: 0 },
+        },
         {
           name: 'physics',
           summary: 'The physics.',
