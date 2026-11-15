@@ -189,12 +189,13 @@ const PANEL_PLACEMENTS: readonly PanelPlacement[] = [
     slot: 'primary',
     requires: 'levelDocument',
   },
-  // Landscape mode's tools, where a mode's panel goes: in Place Actors' place.
+  // Landscape mode's tools, where a mode's panel goes: in Place Actors' place. The terrain's.
   {
     id: 'landscape',
     zone: 'left',
     slot: 'primary',
     requires: 'sceneDocument',
+    module: 'terrain',
   },
   // Foliage mode's palette and brush, in Place Actors' place too.
   {
@@ -238,6 +239,7 @@ const PANEL_PLACEMENTS: readonly PanelPlacement[] = [
     zone: 'right',
     slot: 'primary',
     requires: 'particleSystem',
+    module: 'particles',
   },
   // A physics asset's: the column whole, its parts and the picked one's body and joint.
   {

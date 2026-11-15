@@ -1,6 +1,7 @@
 import { foldForSearch, searchWords } from '@shared/text'
 import { KIND_ICON } from '@/features/content/kindStyle'
-import { CREATABLES, type CreatableKind } from '@/features/document/creatable'
+import type { ProjectModules } from '@/engine/projectModules'
+import { creatablesFor, type CreatableKind } from '@/features/document/creatable'
 import { ANIMATION_FAMILIES } from '@/features/animation/animationLibrary'
 import { FOLIAGE_FAMILIES } from '@/features/foliage/foliageTemplates'
 import { GUI_FAMILIES } from '@/features/gui/guiLibrary'
@@ -48,10 +49,16 @@ const FAMILIES: Record<CreatableKind, readonly TemplateFamily[]> = {
   script: SCRIPT_FAMILIES,
 }
 
-/** The kinds in the rail's order: the window's own, so one word reads the same in both. */
-export const LIBRARY_KINDS: readonly CreatableKind[] = CREATABLES.filter(
-  kind => FAMILIES[kind].length > 0,
-)
+/** A kind with starting points to show: one made from nothing has no shelf. */
+const shelved = (kind: CreatableKind): boolean => FAMILIES[kind].length > 0
+
+/**
+ * The kinds the library offers in a project of these `modules`, in the rail's order — the
+ * window's own, so one word reads the same in both —: none of a module it switched off
+ * (`creatablesFor`), whose starting points would make nothing.
+ */
+export const libraryKindsIn = (modules: ProjectModules): readonly CreatableKind[] =>
+  creatablesFor(null, modules).filter(shelved)
 
 export const familiesOf = (kind: CreatableKind): readonly TemplateFamily[] => FAMILIES[kind]
 

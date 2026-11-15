@@ -3,7 +3,7 @@ import '@/testing/setup-fixtures'
 import type { DockviewApi, DockviewGroupPanel, IWatermarkPanelProps } from 'dockview-react'
 import { act, fireEvent, render, screen, within } from '@/testing/library-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LibraryPanel } from '@/features/library/LibraryPanel'
 import { emptyLevel } from '@/model/factory'
 import type { Project } from '@/model/project'
@@ -178,5 +178,47 @@ describe('the centre while a project opens', () => {
 
     act(() => closeLevel())
     expect(await screen.findByText(START_TITLE)).toBeInTheDocument()
+  })
+})
+
+describe('the library of a project that switched the particles off', () => {
+  /** The row of the band's column whose label starts with `label`. */
+  const row = (band: ParentNode, label: string) =>
+    [...band.querySelectorAll<HTMLElement>('li > button')].find(one =>
+      one.textContent?.startsWith(label),
+    )
+
+  // The band put back on the particles' kind, whole, as the suites before and after find it.
+  afterEach(() => {
+    act(() => useProjectStore.setState({ project: PROJECT }))
+    const particles = row(render(<LibraryPanel />).container, 'Système de particules')
+    if (particles) fireEvent.click(particles)
+  })
+
+  // Its effects would make files nothing plays: the band stands on the next kind, then comes back.
+  it('offers no particle effect, every one back with the particles', () => {
+    useProjectStore.setState({ project: { ...PROJECT, modules: { particles: false } } })
+    const band = render(<LibraryPanel />).container
+
+    expect(railInFront(band)).not.toMatch(/^Système de particules/)
+    expect(band.querySelector('[data-sc="field:document.template.particleSystem.fire"]')).toBeNull()
+
+    act(() => useProjectStore.setState({ project: PROJECT }))
+    expect(railInFront(band)).toMatch(/^Système de particules/)
+  })
+
+  // A family of the hidden kind is none of the next: the grid stood empty, no row of it lit.
+  it('stands on every family of the next kind, from a family of the particles', () => {
+    useProjectStore.setState({ project: PROJECT })
+    const band = render(<LibraryPanel />).container
+    const explosions = row(band, 'Explosions')
+    if (!explosions) throw new Error('no family Explosions')
+    fireEvent.click(explosions)
+    expect(railInFront(band)).toMatch(/^Explosions/)
+
+    act(() => useProjectStore.setState({ project: { ...PROJECT, modules: { particles: false } } }))
+
+    expect(railInFront(band)).not.toBe('')
+    expect(band.querySelector('[data-sc^="field:document.template."]')).not.toBeNull()
   })
 })

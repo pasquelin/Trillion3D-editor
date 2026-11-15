@@ -11,7 +11,7 @@ import {
 } from '@/core/gesture'
 import { GestureCancelled } from '@/core/historySteps'
 import { listeners } from '@/helpers/listeners'
-import { moduleOffRefusal } from '@/features/modules/moduleOff'
+import { moduleOffRefusal, type ModuleRefusal } from '@/features/modules/moduleOff'
 import type { WireTool } from '@/mcp/protocol'
 import { writeLog } from '@/stores/editor'
 
@@ -98,6 +98,20 @@ const events = listeners<ActionEvent>()
  * and the bridge, WebMCP and `listActions` all ask for the whole list.
  */
 let descriptors: WireTool[] | null = null
+
+/**
+ * `defs`, every one of the engine module `name` (`ActionDef.module`): refused while the project
+ * switches it off, said so with where it comes back — beside the modules its own input asks for
+ * (a Layer Info's friction and restitution, the physics').
+ */
+export const ofModule = (name: string, defs: readonly ActionDef[]): ActionDef[] =>
+  defs.map(def => {
+    const own = def.module
+    return {
+      ...def,
+      module: (input: unknown) => [name, ...(typeof own === 'function' ? own(input) : [own])],
+    }
+  })
 
 export function registerActions(defs: readonly ActionDef[]): void {
   for (const def of defs) {
@@ -204,10 +218,10 @@ async function settle(
   if (def.risk !== 'read' && isCancelled(gesture)) return { ok: true, data: { done: true } }
   const parsed = def.input.safeParse(input ?? {})
   if (!parsed.success) return { ok: false, error: z.prettifyError(parsed.error) }
-  const modules: readonly (string | undefined)[] =
-    typeof def.module === 'function' ? def.module(parsed.data) : [def.module]
-  const off = modules.map(moduleOffRefusal).find(refusal => refusal !== null)
-  if (off) return { ok: false, ...off }
+  const off = refusalOfModules(
+    typeof def.module === 'function' ? def.module(parsed.data) : [def.module],
+  )
+  if (off) return off
   const asked: RunningAction = {
     name,
     title: def.title,
@@ -284,6 +298,18 @@ function sayRefusal(name: string, refused: Refused, gesture: EditGesture | null)
   const said = `${gesture}\u0000${name}\u0000${refused.error}`
   if (gesture === null || said !== saidInGesture) sayToPerson(name, refused)
   saidInGesture = gesture === null ? null : said
+}
+
+/**
+ * The refusal of what touches `modules` — an action's, or a gesture's that makes what an action
+ * would (Alt+drag's copies) —: the first the project switched off, said with where it comes back;
+ * null while every one is on.
+ */
+export function refusalOfModules(
+  modules: readonly (string | undefined)[],
+): (Refused & ModuleRefusal) | null {
+  const off = modules.map(moduleOffRefusal).find(refusal => refusal !== null)
+  return off ? { ok: false, ...off } : null
 }
 
 /** What was thrown, as a refusal: a `RefusalForPerson` keeps the person's own lines. */

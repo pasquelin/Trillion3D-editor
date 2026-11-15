@@ -11,6 +11,8 @@ import {
 } from './mapCheck'
 import type { StartSequence } from './gameMode'
 import type { EventThen } from './sequence'
+import { grassType, grassVariety } from '@/features/foliage/foliageDefaults'
+import { reliefLayer } from '@/shared/domain/world'
 
 const HERO = 'Models/Hero/native/full/manifest.json'
 
@@ -136,6 +138,37 @@ describe('Map Check', () => {
 
     expect(paths(undefined)).toEqual(['Skyboxes/Gone.gltf'])
     expect(paths({ sky: false })).toEqual([])
+  })
+
+  // Its fix — a system picked, a file found — is rows the project's off hides: it plays nothing.
+  it('says nothing of a particle effect while the project switches the particles off', () => {
+    const idle = ofKind('particleEffect', { id: 'e1', name: 'Idle' })
+    const system = 'Effects/Gone.particles.json'
+    const gone = ofKind('particleEffect', { id: 'e2', name: 'Fire', system })
+    const kinds = (modules?: Record<string, boolean>) =>
+      mapCheck(scene(idle, gone), facts([]), undefined, modules).map(issue => issue.kind)
+
+    expect(kinds(undefined)).toEqual(['missingFile', 'nothingToPlay'])
+    expect(kinds({ particles: false })).toEqual([])
+    expect(kinds({ physics: false })).toEqual(['missingFile', 'nothingToPlay'])
+  })
+
+  // Built nowhere while the terrain is off: its heightmap and its grass's models are read by none.
+  it('says nothing of a landscape while the project switches the terrain off', () => {
+    const hills = reliefLayer({ assetId: 'Terrain/Hills/height.exr' }, { id: 'hills' })
+    const blades = grassVariety({ mesh: 'Models/Blades/native/full/manifest.json' })
+    const level: Level = {
+      ...scene(),
+      world: { layers: [hills] },
+      foliage: { types: [], volumes: [], grass: [grassType({ id: 'g', varieties: [blades] })] },
+    }
+    const places = (modules?: Record<string, boolean>) =>
+      mapCheck(level, facts([]), undefined, modules).flatMap(issue =>
+        issue.kind === 'sceneFile' ? [issue.place] : [],
+      )
+
+    expect(places(undefined)).toEqual(['world', 'foliage'])
+    expect(places({ terrain: false })).toEqual([])
   })
 
   it('says a Sequence Player plays nothing: no sequence, or one the project lacks', () => {

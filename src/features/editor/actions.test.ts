@@ -22,7 +22,9 @@ import { createActor, emptyLevel } from '@/model/factory'
 import { forgetCanvas, markCanvasSaved, useCanvases } from '@/stores/canvases'
 import { i18n } from '@/i18n/i18n'
 import { useEditorStore, useLogStore } from '@/stores/editor'
+import { useProjectStore } from '@/stores/project'
 import { useToolSections } from '@/stores/toolSections'
+import { projectOfModules } from '@/testing/project-fixtures'
 import {
   closeLevelDocuments,
   editLevel,
@@ -304,6 +306,42 @@ function openPictures(): void {
   openDocument('image', PHOTO)
   openDocument('image', SKETCH)
 }
+
+describe('the Landscape mode while the project switches the terrain off', () => {
+  /** The open project's word on the terrain. */
+  const terrain = (on: boolean) =>
+    useProjectStore.setState({ project: projectOfModules(on ? {} : { terrain: false }) })
+  afterEach(() => useProjectStore.setState({ project: null }))
+
+  it('is refused, told where the terrain comes back', async () => {
+    await asAgent('editor.showDocument', { path: 'level' })
+    terrain(false)
+
+    await expect(asAgent('editor.setMode', { mode: 'landscape' })).resolves.toMatchObject({
+      ok: false,
+      error: expect.stringMatching(/The terrain module is switched off/),
+    })
+    await expect(asAgent('editor.setMode', { mode: 'foliage' })).resolves.toMatchObject({
+      ok: true,
+    })
+  })
+
+  // Its panel and its tools go with it: nothing of the landscape stays in front.
+  it('falls back to Select when the terrain goes while it is in front', async () => {
+    const stop = followFrontTab()
+    await asAgent('editor.showDocument', { path: 'level' })
+    await asAgent('editor.setMode', { mode: 'landscape' })
+
+    terrain(false)
+    expect(useEditorStore.getState().mode).toBe('select')
+
+    terrain(true)
+    await expect(asAgent('editor.setMode', { mode: 'landscape' })).resolves.toMatchObject({
+      ok: true,
+    })
+    stop()
+  })
+})
 
 describe('closing a tab', () => {
   beforeEach(openPictures)

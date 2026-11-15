@@ -242,19 +242,19 @@ bridge. A site that publishes the editor must send `Cross-Origin-Opener-Policy: 
 
 ## Engine modules
 
-The engine's features (the sky, the stats overlay, the physics) are modules, switched on or off for
+The engine's features (the sky, the stats overlay, the physics, the particles, the terrain) are modules, switched on or off for
 the whole project (Edit › Modules…, saved in `.project.json` under `modules`: only a module switched
 off is written there).
 
 - `modules.list` (read): for each module, in the engine's order, `name`, `summary`, `requires`,
   `requiredBy`, `enabled` and `uses`, what the project's scenes and files hold of it, counted over
   every scene (the physics: `bodies`, `constraints`, `machines`, `ragdolls`, `physicsAssets`,
-  `characters`; the sky: `skies`, `hungSkies`, `skyFiles`).
+  `characters`; the sky: `skies`, `hungSkies`, `skyFiles`; the particles: `effects`, `particleSystems`; the terrain: `landscapes`, `scatters`, `grass`).
 - `modules.set {name, enabled, withDependents?, acknowledgeUse?, saveFirst?, discardUnsaved?}`
   (risk `files`). Switching on also switches on the modules it requires. Switching off is refused,
   with the reason, while modules still on require it (unless `withDependents: true`, which switches
   them off with it) and while the project uses it, the counts given (unless `acknowledgeUse:
-  true`). The open tabs of its documents (a physics asset, a sky) are closed; a tab with unsaved work is
+  true`). The open tabs of its documents (a physics asset, a sky, a particle system) are closed; a tab with unsaved work is
   refused and nothing closes, unless `saveFirst` (saves, then closes) or `discardUnsaved` (drops
   it). Nothing is deleted: what the project holds of the module stays saved and comes back when it
   is switched on again; the tabs are not reopened. The answer gives the word written for each module
@@ -262,7 +262,7 @@ off is written there).
 - **An action of a switched-off module is refused** (it stays listed), with an error saying the
   module is switched off for this project and how to switch it back on: `modules.set { "name": "…",
   "enabled": true }`. This holds for `level.addActor` / `level.updateActor` (the kind or fields of a
-  switched-off module), `engine.setActorFields` (a body's or a vehicle's fields) and opening a
+  switched-off module), `level.duplicate` / `level.paste` (an actor of a kind of the module), `levelSequence.spawn` / `updateSpawn` (a particle effect), the `particleSystem.*`, `terrain.*` and `foliage.addGrass` / `updateGrass` / `removeGrass` actions, what judges the foliage placed against the ground of a scene that has a terrain (`foliage.reapply`, `foliage.resimulate`, `foliage.select` in `invalid` mode, `foliage.transformSelected` with `snapToGround`), `engine.setActorFields` (a body's or a vehicle's fields) and opening a
   panel or a file of the module. A scene keeps what it holds of the module.
 
 ## Template library

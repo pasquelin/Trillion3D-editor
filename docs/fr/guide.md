@@ -178,7 +178,8 @@ Modèle   [▣ Hero                 ▾]  ←  🔍  ↗  ↺
 
 ## Le paysage (mode Paysage)
 
-- **Menu de mode**, tout à gauche de la barre du viewport : **Mode sélection** ou **Paysage**.
+- **Menu de mode**, tout à gauche de la barre du viewport : **Mode sélection** ou **Paysage** (le
+  mode Paysage n'est pas offert tant que le module Paysage est éteint).
   En Paysage, le panneau **Paysage** remplace Placer des acteurs à gauche.
 - **Les outils sont dans la colonne d'outils du viewport** : Nouveau paysage, Importer une carte
   de hauteur, Générer, Composants, Spline, Sculpter (Maj : creuser), Effacer, Lisser, Aplanir,
@@ -1011,7 +1012,7 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
 
 ## Les modules
 
-Les grandes fonctions du moteur (le ciel, les statistiques, la physique) sont des **modules**, que
+Les grandes fonctions du moteur (le ciel, les statistiques, la physique, les particules, le paysage) sont des **modules**, que
 l'on allume ou éteint pour tout le projet : **Édition › Modules…**. La fenêtre les liste avec une
 phrase qui dit ce que chacun fait, ce qu'il demande et ce qui le demande, et un interrupteur ;
 une recherche filtre la liste.
@@ -1024,7 +1025,8 @@ une recherche filtre la liste.
   joue plus et n'est plus montré. Le module éteint ne tourne ni dans la vue, ni dans les aperçus, ni
   en jeu dans l'éditeur, ni dans le jeu exporté, qui ne va pas non plus chercher son code. Seuls
   les instruments de l'éditeur gardent leur ciel d'atelier : les vignettes et l'aperçu d'un
-  matériau.
+  matériau ; les vignettes gardent aussi les particules, si bien que celle d'un fichier de
+  particules se dessine toujours.
 - **Ce qui disparaît** : les panneaux, lignes de menu, sections de Détails, éléments de Placer des
   acteurs, pages de réglages et réglages du Mode de jeu qui ne servent qu'à ce module. Ouvrir un
   fichier du module (une ressource physique, par exemple) ou une de ses pages de réglages dit qu'il
@@ -1044,6 +1046,30 @@ une recherche filtre la liste.
 - **Les statistiques éteintes** : la ligne Fenêtre › Afficher › Statistiques du moteur, les
   réglages Debug « Statistiques du moteur » et « Profilage des images », et la section Diagnostic
   du panneau Qualité disparaissent. Les chiffres de l'en-tête restent, en texte, sans interrupteur.
+- **Les particules éteintes** : l'acteur Effet de particules n'est plus offert (Placer des acteurs,
+  menus d'ajout, Détails) et aucun effet ne se joue dans la vue. Le système de particules (le
+  fichier) ne s'ouvre plus, ses onglets se ferment, et Nouveau, Fichier › Nouveau fichier et le
+  « + » du Navigateur de contenu ne l'offrent plus ; la Bibliothèque ne propose aucune sorte de
+  particules. Les actions de particules sont refusées — un effet ne se duplique plus, ni par
+  Dupliquer ni en le glissant avec Alt (le glisser le déplace sans le copier) —, et la piste Actif du Sequencer n'est plus
+  offerte par « Ajouter une piste » (celles qu'une séquence tient déjà restent). « Vérifier la
+  scène » ne dit rien d'un acteur dont le module est éteint. Éteindre les particules pose d'abord
+  la question : les effets des scènes, les fichiers de particules.
+- **Le paysage éteint** : les scènes se jouent comme si elles n'avaient pas de paysage, dans la
+  vue, en jeu dans l'éditeur et dans le jeu exporté (un Départ du joueur au-dessus d'un terrain est
+  dit se tenir au-dessus de rien), et « Vérifier la scène » comme le panneau Problèmes n'en disent
+  rien. Le mode Paysage et son panneau disparaissent (le mode de devant retombe sur Sélection), ainsi que
+  les actions du terrain. L'herbe suit : sa section dans le panneau Feuillage et la section
+  « Couches du terrain » d'un type sont cachées, les actions d'herbe et Remplir sur un terrain sont
+  refusées (Remplir sur une boîte ou un plan marche). Sur une scène qui a un terrain, Réappliquer,
+  Resimuler, Sélectionner les invalides et Poser au sol sont refusés aussi : ils jugeraient le
+  feuillage posé sur le terrain contre un sol sans terrain, et l'enlèveraient. Le filtre Paysage
+  du pinceau et le drapeau « Couches permises » de Réappliquer sont cachés (le drapeau reste
+  coché et revient avec le module), et les couches
+  permises ou exclues d'un type restent sans effet tant que le paysage est éteint. Le reste du
+  mode Feuillage demeure. Pendant une partie lancée dans l'éditeur, le changement est pris à la
+  scène suivante où le jeu entre. Tout est gardé dans la scène et revient avec le module. Éteindre le paysage pose d'abord la question :
+  les scènes qui ont un relief, une dispersion, de l'herbe.
 
 ## Mode de jeu et scènes
 

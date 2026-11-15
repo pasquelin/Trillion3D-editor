@@ -79,12 +79,14 @@ async function opened(): Promise<Held> {
   host.append(canvas)
   let world: World | null = null
   // The open project's modules followed, whichever project the shots are drawn for — but the sky,
-  // the studio's own light (`CAPTURE_SKY`): a project without one gets no black thumbnails.
+  // the studio's own light (`CAPTURE_SKY`): a project without one gets no black thumbnails; and
+  // the particles, a particle system file's picture being its particles, drawn whatever the
+  // project says.
   let stopModules = (): void => {}
   try {
     // No temporal smoothing: a shot is one image, with no history for its jitter to settle over.
     world = engine.createWorld(canvas, { temporalAntialiasing: false, pixelRatio: 1 })
-    stopModules = followProjectModules(world, { keeps: ['sky'] })
+    stopModules = followProjectModules(world, { keeps: ['sky', 'particles'] })
     world.scene.sky = CAPTURE_SKY
     world.scene.background = engine.math.color(THUMBNAIL_GROUND)
     await world.ready

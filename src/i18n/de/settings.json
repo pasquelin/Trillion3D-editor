@@ -403,12 +403,16 @@
     "names": {
       "sky": "Himmel",
       "stats": "Engine-Statistiken",
-      "physics": "Physik"
+      "particles": "Partikel",
+      "physics": "Physik",
+      "terrain": "Landschaft"
     },
     "summaries": {
       "sky": "Die Luft, die Sonne, das Himmelslicht, der Höhennebel, die Wolken und ein Hintergrund, jeweils einzeln eingeschaltet.",
       "stats": "Das Messfenster der Engine über der Ansicht (Fenster › Anzeigen › Engine-Statistiken) und die Zahlen, die es erfasst: Bildzeit, GPU, CPU, Schatten, Speicher, Szene.",
-      "physics": "Die Simulation von Körpern, Verbindungen, Fahrzeugen, Ragdolls und Wasser, mit den Kollisionsabfragen, die Skripte in der Szene starten."
+      "particles": "Partikeleffekte – Feuer, Rauch, Funken, Regen … –, die von den Partikeleffekten der Szenen und von den Skripten des Spiels abgespielt werden.",
+      "physics": "Die Simulation von Körpern, Verbindungen, Fahrzeugen, Ragdolls und Wasser, mit den Kollisionsabfragen, die Skripte in der Szene starten.",
+      "terrain": "Die Gelände der Szenen – ihr modelliertes Relief, ihr gemalter Boden, alles, was darauf gestreut ist – und das Gras, das auf ihrer Bemalung wächst: der Modus „Landschaft“ und das Gras des Modus „Blattwerk“."
     },
     "dependents": {
       "title": "{{name}} ausschalten?",
@@ -451,6 +455,12 @@
       "characters_one": "{{count, number}} Spielerstart, dessen Figur nicht mehr laufen wird",
       "characters_many": "{{count, number}} Spielerstarts, deren Figuren nicht mehr laufen werden",
       "characters_other": "{{count, number}} Spielerstarts, deren Figuren nicht mehr laufen werden",
+      "effects_one": "{{count, number}} Partikeleffekt",
+      "effects_many": "{{count, number}} Partikeleffekte",
+      "effects_other": "{{count, number}} Partikeleffekte",
+      "particleSystems_one": "{{count, number}} Partikelsystem",
+      "particleSystems_many": "{{count, number}} Partikelsysteme",
+      "particleSystems_other": "{{count, number}} Partikelsysteme",
       "skies_one": "{{count, number}} Szene unter einem Himmel",
       "skies_many": "{{count, number}} Szenen unter einem Himmel",
       "skies_other": "{{count, number}} Szenen unter einem Himmel",
@@ -459,7 +469,16 @@
       "hungSkies_other": "{{count, number}} Szenen mit einem Bild dahinter",
       "skyFiles_one": "{{count, number}} Himmelsdatei",
       "skyFiles_many": "{{count, number}} Himmelsdateien",
-      "skyFiles_other": "{{count, number}} Himmelsdateien"
+      "skyFiles_other": "{{count, number}} Himmelsdateien",
+      "landscapes_one": "{{count, number}} Szene mit einem Gelände",
+      "landscapes_many": "{{count, number}} Szenen mit einem Gelände",
+      "landscapes_other": "{{count, number}} Szenen mit einem Gelände",
+      "scatters_one": "{{count, number}} Szene mit einer Streuung",
+      "scatters_many": "{{count, number}} Szenen mit einer Streuung",
+      "scatters_other": "{{count, number}} Szenen mit einer Streuung",
+      "grass_one": "{{count, number}} Szene mit Gras",
+      "grass_many": "{{count, number}} Szenen mit Gras",
+      "grass_other": "{{count, number}} Szenen mit Gras"
     }
   }
 }

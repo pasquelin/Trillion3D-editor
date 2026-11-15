@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
 import type { Actor, LevelSettings } from '@/model/level'
+import { grassType } from '@/features/foliage/foliageDefaults'
+import { scatterLayer } from '@/shared/domain/scatter'
+import { reliefLayer } from '@/shared/domain/world'
 import { usedFor, usesOf } from './moduleUsage'
 
 const levelOf = (actors: Actor[]) => ({ ...emptyLevel('Main'), actors })
@@ -68,5 +71,47 @@ describe('what a project uses the sky for', () => {
       { use: 'skyFiles', count: 1 },
     ])
     expect(usedFor(['sky'], { levels: [sceneOf({ sky: false })], files: [] })).toEqual([])
+  })
+})
+
+describe('what a project uses the particles for', () => {
+  // Without them no effect plays: the actors and the files stay, saved.
+  it('counts the effects of every scene and the particle system files', () => {
+    const fire = createActor('particleEffect')
+    const project = {
+      levels: [levelOf([fire, meshActor('box', 'Prop')]), levelOf([fire, fire])],
+      files: ['Effects/Fire.particles.json', 'Effects/Smoke.particles.json', 'Images/Wall.png'],
+    }
+
+    expect(usesOf('particles', project)).toEqual([
+      { use: 'effects', count: 3 },
+      { use: 'particleSystems', count: 2 },
+    ])
+    expect(usedFor(['particles'], { levels: [levelOf([])], files: [] })).toEqual([])
+  })
+})
+
+describe('what a project uses the terrain for', () => {
+  // Without it a scene has no ground of its own: its terrains, scatters and grass stay, saved.
+  it('counts the scenes with a terrain, those with a scatter layer and those with grass', () => {
+    const hills = reliefLayer({ assetId: 'Terrain/Hills/height.exr' }, { id: 'hills' })
+    const rocks = scatterLayer({ id: 'rocks' })
+    const grass = grassType({ id: 'grass' })
+    const project = {
+      levels: [
+        { ...levelOf([]), world: { layers: [hills, rocks] } },
+        { ...levelOf([]), world: { layers: [hills] } },
+        { ...levelOf([]), foliage: { types: [], volumes: [], grass: [grass] } },
+        levelOf([]),
+      ],
+      files: [],
+    }
+
+    expect(usesOf('terrain', project)).toEqual([
+      { use: 'landscapes', count: 2 },
+      { use: 'scatters', count: 1 },
+      { use: 'grass', count: 1 },
+    ])
+    expect(usedFor(['terrain'], { levels: [levelOf([])], files: [] })).toEqual([])
   })
 })

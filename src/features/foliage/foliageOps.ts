@@ -1,5 +1,6 @@
 import type { FoliageType } from '@/model/foliage'
 import type { Level } from '@/model/level'
+import { landscapeBuilt } from '@/model/landscapeModule'
 import { layersOf } from '@/model/worldEdits'
 import {
   foliageOf,
@@ -35,6 +36,8 @@ import {
 import type { Random } from '@/runtime/foliageRandom'
 import { OFF_GROUND_THRESHOLD } from './foliageDefaults'
 import { actorSurface, staticColliders } from '@/runtime/foliageTrace'
+import { projectModules } from '@/engine/openProjectModules'
+import type { ProjectModules } from '@/engine/projectModules'
 import { projectFs, useProjectStore } from '@/stores/project'
 import { readText } from '@/vfs/types'
 import {
@@ -64,7 +67,14 @@ import { containsXZ } from '@/shared/domain/relief'
 import type { V3 } from '@shared/vec3'
 import { resimulateVolume } from './foliageSimulation'
 import { withoutKey } from '@shared/collections'
-import { useFoliageStore, type ReapplyFlag } from './foliageStore'
+import { refusalOfModules } from '@/core/actions/registry'
+import {
+  fieldsOff,
+  FOLIAGE_MODULES,
+  groundJudgedModules,
+  useFoliageStore,
+  type ReapplyFlag,
+} from './foliageStore'
 
 /**
  * The foliage tools on the open level: each reads the ground, runs the pure brush of
@@ -93,34 +103,50 @@ function typesFor(level: Level, ids?: readonly string[]): FoliageType[] {
 /** The ground last read, and what it was read from: a stroke changes the foliage, never these. */
 let groundHeld: { ground: FoliageGround; read: GroundSource } | null = null
 
-type GroundSource = { world: Level['world']; actors: Level['actors']; files: number }
+type GroundSource = {
+  world: Level['world']
+  actors: Level['actors']
+  files: number
+  modules: ProjectModules
+}
 
-const groundSourceOf = (level: Level): GroundSource => ({
+const groundSourceOf = (level: Level, modules: ProjectModules): GroundSource => ({
   world: level.world,
   actors: level.actors,
   // A heightmap or a material file written anew changes what the ground reads.
   files: useProjectStore.getState().filesRevision,
+  // The rules the ground gives effect to follow the project's word on the modules.
+  modules,
 })
 
 /**
  * The ground under the open level, its files read first: read again only when its terrains, its
- * actors or the project's files change, as each dab of a stroke asks for it.
+ * actors, the project's files or its modules change, as each dab of a stroke asks for it — its
+ * terrains as the view builds them (`landscapeBuilt`): none while the project switches the
+ * terrain off, the placement rules on their paint then given no effect (`unruled`). What places
+ * new instances reads it as it is; what judges those the scene holds is refused over a terrain
+ * meanwhile (`groundJudgedModules`).
  */
 export async function groundNow(): Promise<FoliageGround> {
-  const level = requireLevel()
+  const modules = projectModules()
+  const level = landscapeBuilt(requireLevel(), modules)
   const held = groundHeld
-  const now = groundSourceOf(level)
+  const now = groundSourceOf(level, modules)
   if (
     held &&
     held.read.world === now.world &&
     held.read.actors === now.actors &&
-    held.read.files === now.files
+    held.read.files === now.files &&
+    held.read.modules === now.modules
   )
     return held.ground
   await loadFoliageGround(level, editorTerrainFiles, readProjectText)
-  const read = requireLevel()
-  const ground = foliageGroundOf(read, editorTerrainFiles)
-  groundHeld = { ground, read: groundSourceOf(read) }
+  const read = landscapeBuilt(requireLevel(), modules)
+  const ground: FoliageGround = {
+    ...foliageGroundOf(read, editorTerrainFiles),
+    unruled: fieldsOff(FOLIAGE_MODULES.placement, modules),
+  }
+  groundHeld = { ground, read: groundSourceOf(read, modules) }
   return ground
 }
 
@@ -213,7 +239,9 @@ export function strokeFoliage(
   }
   const done = input.done ?? new Set<string>()
   const snapshots = input.snapshots ?? new Map<string, CellEdit>()
-  const flags = new Set<ReapplyFlag>(input.flags ?? state.reapply)
+  // None of a module switched off, held from before though it be (`FOLIAGE_MODULES.reapply`).
+  const flagsOff = fieldsOff(FOLIAGE_MODULES.reapply, projectModules())
+  const flags = new Set((input.flags ?? state.reapply).filter(flag => !flagsOff.has(flag)))
   const follow: Record<string, string[]> = {}
   commit(gesture, types, (type, cells) => {
     for (const [x, z] of input.dabs) {
@@ -311,6 +339,14 @@ export function terrainArea(level: Level, at: XZ | null, terrainId?: string): Ar
       : terrains[0]
   return terrain ? areaOf(terrain) : null
 }
+
+/**
+ * Why a stroke of `tool` the viewport starts is refused now, as its action is (`foliage.reapply`'s
+ * `module`): Reapply judging what stands over a terrain the ground cannot read
+ * (`groundJudgedModules`). Null while it may run.
+ */
+export const strokeRefusal = (tool: StrokeTool) =>
+  tool === 'reapply' ? refusalOfModules(groundJudgedModules()) : null
 
 /** Fill (Paint Bucket) on a terrain: covers it, or with `remove` clears it. */
 export function fillTerrain(

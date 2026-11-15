@@ -3,7 +3,7 @@ import { loadEngineSchema } from '@/engine/engineSchema'
 import { loadEngine } from '@/engine/loadEngine'
 import { projectScriptSource } from '@/features/code/projectScripts'
 import { followEngineStats, watchFrames } from '@/engine/frameReadout'
-import { followProjectModules } from '@/engine/openProjectModules'
+import { followProjectModules, projectModules } from '@/engine/openProjectModules'
 import { readLevelFile } from '@/project/levelFiles'
 import type { RunningGame } from '@/runtime/game'
 import { gameSaveKey, readGameSave } from '@/runtime/gameSave'
@@ -65,6 +65,8 @@ export function usePlayGame(
           scripts: projectScriptSource,
           log: gameLog,
           project,
+          // A module switched during Play: the next scene entered is built by the word then.
+          modules: projectModules,
           guis: projectDocuments('gui'),
           controls: projectDocuments('inputMap'),
           sequences: projectDocuments('levelSequence'),

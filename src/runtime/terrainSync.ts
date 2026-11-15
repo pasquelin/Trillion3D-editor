@@ -12,6 +12,9 @@ import { createTerrainSurface, type TerrainSurfaceHost } from './terrainSurface'
  */
 type WorldLayersHost = TerrainSurfaceHost & Parameters<typeof createScatterSurface>[1]
 
+/** The layers of a level with none — its landscape left unbuilt included: one list, by identity. */
+const NO_LAYERS: readonly WorldLayer[] = Object.freeze([])
+
 export function createWorldLayersSync(root: Object3D, host: WorldLayersHost) {
   const terrain = createTerrainSurface(root, host)
   const scatter = createScatterSurface(root, host)
@@ -26,7 +29,7 @@ export function createWorldLayersSync(root: Object3D, host: WorldLayersHost) {
      * edit replaces them). The infos name the terrain's paint layers' blend and physical material.
      */
     sync(level: Level) {
-      const layers = level.world?.layers ?? []
+      const layers = level.world?.layers ?? NO_LAYERS
       const infos = infosOf(level)
       if (layers === applied && infos === appliedInfos) return
       const sameLayers = layers === applied

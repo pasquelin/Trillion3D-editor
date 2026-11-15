@@ -27,6 +27,19 @@ export const useProjectModules = (): ProjectModules =>
 export const useModuleOn = (name: string | undefined): boolean =>
   useProjectStore(state => moduleOn(state.project?.modules, name))
 
+/**
+ * Hears the open project's word on the modules change — another project opened and none
+ * included —, told the word and the one before it; the returned function stops hearing.
+ */
+export const onProjectModules = (
+  heard: (modules: ProjectModules, was: ProjectModules) => void,
+): (() => void) =>
+  useProjectStore.subscribe((state, before) => {
+    const modules = state.project?.modules
+    const was = before.project?.modules
+    if (modules !== was) heard(modules, was)
+  })
+
 /** How a world follows the project's word, beside the world itself. */
 type Following = {
   /** The word the world was already given as it was made (play's): not written twice. */
@@ -52,9 +65,7 @@ export function followProjectModules(
   // The project's word with an on, which is no word at all, for each module the stage keeps.
   const wordOf = (modules: ProjectModules) => withModuleWords(modules, kept)
   applyProjectModules(world, wordOf(projectModules()), wordOf(applied))
-  return useProjectStore.subscribe((state, before) => {
-    const modules = state.project?.modules
-    const was = before.project?.modules
-    if (modules !== was) applyProjectModules(world, wordOf(modules), wordOf(was))
-  })
+  return onProjectModules((modules, was) =>
+    applyProjectModules(world, wordOf(modules), wordOf(was)),
+  )
 }

@@ -144,6 +144,7 @@ const KINDS = {
     role: 'effects',
     command: 'particleSystem.new',
     create: { action: 'particleSystem.create', field: 'template', start: 'fire' },
+    module: 'particles',
   },
   // A data table: named rows and typed columns, in the editor's own `data` role.
   dataTable: {

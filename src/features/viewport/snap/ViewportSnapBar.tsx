@@ -9,6 +9,7 @@ import { ToggleMenu } from '@/components/ToggleMenu/ToggleMenu'
 import { besideColumn } from '@/components/Toolbar/paneColumn'
 import { Toolbar } from '@/components/Toolbar/Toolbar'
 import { act } from '@/core/actions/registry'
+import { useProjectModules } from '@/engine/openProjectModules'
 import { cn } from '@/helpers/cn'
 import { HINT_BOTTOM, tipFor } from '@/helpers/tooltip'
 import { widestOf } from '@/helpers/widest'
@@ -58,6 +59,7 @@ export function ViewportSnapBar({ after, overGame, extra, kind: tab }: ViewportS
   const model = useLevelStore(editsModel)
   const edited = useEditedKind()
   const kind = tab ?? edited
+  const modules = useProjectModules()
   const snap = useEditorStore(
     useShallow(state => ({
       snapping: state.snapping,
@@ -109,7 +111,7 @@ export function ViewportSnapBar({ after, overGame, extra, kind: tab }: ViewportS
       extras={
         <>
           {/* The modes of the tab in front: a tab with one (a pawn's) has nothing to choose. */}
-          {modesOf(kind).length > 1 && (
+          {modesOf(kind, modules).length > 1 && (
             <>
               <GreyedGroup
                 reason={said(waits.bar)}

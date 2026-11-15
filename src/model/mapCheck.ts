@@ -7,6 +7,7 @@ import { isCompiledManifest } from './compiledModel'
 import type { GameMode, StartSequence } from './gameMode'
 import { actorById } from './hierarchy'
 import { moduleOfKind, moduleOfSetting } from './kindModules'
+import { landscapeBuilt } from './landscapeModule'
 import { isMaterialPath } from './materialAsset'
 import type { Actor, ActorOf, Level } from './level'
 import { capsuleSizeOf, type CapsuleSize } from './pawnParts'
@@ -634,10 +635,13 @@ function sceneFileIssues(
   const settingsOff = new Set(
     Object.keys(level.settings).filter(field => !moduleOn(modules, moduleOfSetting(field))),
   )
+  // A landscape the project's worlds do not build (`landscapeBuilt`: the terrain switched off) —
+  // its terrains, the grass grown on their paint — cites files nothing reads.
+  const built = landscapeBuilt(level, modules)
   const places: [ScenePlace, unknown, ReadonlySet<string>][] = [
     ['settings', level.settings, settingsOff],
-    ['world', level.world, EVERY_KEY],
-    ['foliage', level.foliage, EVERY_KEY],
+    ['world', built.world, EVERY_KEY],
+    ['foliage', built.foliage, EVERY_KEY],
   ]
   return places.flatMap(([place, value, skipped]) =>
     citedPaths(value, skipped)
@@ -711,9 +715,10 @@ function guiClickIssues(
 
 /**
  * Every issue of the scene, and of the game mode `game` it plays in, errors before warnings, each
- * actor's in the scene's order. A joint of a project that switched the physics off (`modules`)
- * holds nothing the game simulates: no fault of its bodies is said, its fix being rows not shown;
- * nor of a sky hung where it switched the sky off, which nothing reads.
+ * actor's in the scene's order. An actor of a kind of a module the project switched off
+ * (`modules`, `moduleOfKind`) — a joint while the physics is, an effect while the particles are —
+ * plays no part in the game: no fault of it is said, its fix being rows not shown; nor of a sky
+ * hung where it switched the sky off, which nothing reads.
  */
 export function mapCheck(
   level: Level,
@@ -721,7 +726,6 @@ export function mapCheck(
   game?: GameMode,
   modules?: ProjectModules,
 ): MapCheckIssue[] {
-  const joints = moduleOn(modules, moduleOfKind('constraint'))
   // Made once a check, when a Sequence Player's end or an event first names a sequence.
   let found: ((named: string) => string | null) | null = null
   const finds = (named: string) => (found ??= sequencesFound(level, facts))(named)
@@ -730,13 +734,15 @@ export function mapCheck(
   const path = start ? inProject(facts)(start.sequence) : null
   const opening = start && path ? { path, settings: start } : null
   const issues = [
-    ...level.actors.flatMap(actor => [
-      ...ownIssues(actor, facts),
-      // A constraint is judged by the bodies it names too, elsewhere in the level: never kept;
-      // a Sequence Player by the actors and the sequences it names there.
-      ...(actor.kind === 'constraint' && joints ? constraintIssues(level, actor) : []),
-      ...(actor.kind === 'sequencePlayer' ? sequencePlayerIssues(level, actor, finds) : []),
-    ]),
+    ...level.actors
+      .filter(actor => moduleOn(modules, moduleOfKind(actor.kind)))
+      .flatMap(actor => [
+        ...ownIssues(actor, facts),
+        // A constraint is judged by the bodies it names too, elsewhere in the level: never kept;
+        // a Sequence Player by the actors and the sequences it names there.
+        ...(actor.kind === 'constraint' ? constraintIssues(level, actor) : []),
+        ...(actor.kind === 'sequencePlayer' ? sequencePlayerIssues(level, actor, finds) : []),
+      ]),
     ...eventThenIssues(level, facts, finds, opening),
     ...overlappingStarts(level, facts.capsule ?? capsuleSizeOf(undefined)),
     ...sceneFileIssues(level, facts, modules),

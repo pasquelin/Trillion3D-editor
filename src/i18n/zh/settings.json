@@ -403,12 +403,16 @@
     "names": {
       "sky": "天空",
       "stats": "引擎统计",
-      "physics": "物理"
+      "particles": "粒子",
+      "physics": "物理",
+      "terrain": "地形"
     },
     "summaries": {
       "sky": "空气、太阳、天空光、高度雾、云和背景，各自单独启用。",
       "stats": "视图上方的引擎测量面板（窗口 › 显示 › 引擎统计）及其采集的数字：帧时间、GPU、CPU、阴影、内存、场景。",
-      "physics": "对物体、连接、车辆、布娃娃和水的模拟，以及脚本在场景中发起的碰撞查询。"
+      "particles": "由场景的粒子特效和游戏脚本播放的粒子特效，如火、烟、火花、雨等。",
+      "physics": "对物体、连接、车辆、布娃娃和水的模拟，以及脚本在场景中发起的碰撞查询。",
+      "terrain": "场景的地形（雕刻的起伏、绘制的地面、散布其上的内容）以及生长在其绘制层上的草：地形模式和植被模式的草。"
     },
     "dependents": {
       "title": "停用{{name}}？",
@@ -451,6 +455,12 @@
       "characters_one": "{{count, number}} 个玩家出生点，其角色将无法再行走",
       "characters_many": "{{count, number}} 个玩家出生点，其角色将无法再行走",
       "characters_other": "{{count, number}} 个玩家出生点，其角色将无法再行走",
+      "effects_one": "{{count, number}} 个粒子特效",
+      "effects_many": "{{count, number}} 个粒子特效",
+      "effects_other": "{{count, number}} 个粒子特效",
+      "particleSystems_one": "{{count, number}} 个粒子系统",
+      "particleSystems_many": "{{count, number}} 个粒子系统",
+      "particleSystems_other": "{{count, number}} 个粒子系统",
       "skies_one": "{{count, number}} 个带天空的场景",
       "skies_many": "{{count, number}} 个带天空的场景",
       "skies_other": "{{count, number}} 个带天空的场景",
@@ -459,7 +469,16 @@
       "hungSkies_other": "{{count, number}} 个背后挂着图像的场景",
       "skyFiles_one": "{{count, number}} 个天空文件",
       "skyFiles_many": "{{count, number}} 个天空文件",
-      "skyFiles_other": "{{count, number}} 个天空文件"
+      "skyFiles_other": "{{count, number}} 个天空文件",
+      "landscapes_one": "{{count, number}} 个带地形的场景",
+      "landscapes_many": "{{count, number}} 个带地形的场景",
+      "landscapes_other": "{{count, number}} 个带地形的场景",
+      "scatters_one": "{{count, number}} 个带散布的场景",
+      "scatters_many": "{{count, number}} 个带散布的场景",
+      "scatters_other": "{{count, number}} 个带散布的场景",
+      "grass_one": "{{count, number}} 个带草的场景",
+      "grass_many": "{{count, number}} 个带草的场景",
+      "grass_other": "{{count, number}} 个带草的场景"
     }
   }
 }

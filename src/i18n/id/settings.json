@@ -403,12 +403,16 @@
     "names": {
       "sky": "Langit",
       "stats": "Statistik mesin",
-      "physics": "Fisika"
+      "particles": "Partikel",
+      "physics": "Fisika",
+      "terrain": "Lanskap"
     },
     "summaries": {
       "sky": "Udara, matahari, cahaya langit, kabut ketinggian, awan, dan latar, masing-masing diaktifkan sendiri-sendiri.",
       "stats": "Panel pengukuran mesin di atas tampilan (Jendela › Tampilkan › Statistik mesin) dan angka-angka yang dikumpulkannya: waktu bingkai, GPU, CPU, bayangan, memori, adegan.",
-      "physics": "Simulasi benda, sambungan, kendaraan, ragdoll, dan air, beserta kueri tabrakan yang dijalankan skrip pada adegan."
+      "particles": "Efek partikel (api, asap, percikan, hujan…) yang dimainkan oleh efek partikel pada adegan dan skrip gim.",
+      "physics": "Simulasi benda, sambungan, kendaraan, ragdoll, dan air, beserta kueri tabrakan yang dijalankan skrip pada adegan.",
+      "terrain": "Terrain pada adegan (relief yang dipahat, tanah yang dicat, apa yang disebar di atasnya) dan rumput yang tumbuh di atas catnya: mode Lanskap dan rumput pada mode Vegetasi."
     },
     "dependents": {
       "title": "Nonaktifkan {{name}}?",
@@ -451,6 +455,12 @@
       "characters_one": "{{count, number}} titik awal pemain, yang karakternya tidak akan berjalan lagi",
       "characters_many": "{{count, number}} titik awal pemain, yang karakternya tidak akan berjalan lagi",
       "characters_other": "{{count, number}} titik awal pemain, yang karakternya tidak akan berjalan lagi",
+      "effects_one": "{{count, number}} efek partikel",
+      "effects_many": "{{count, number}} efek partikel",
+      "effects_other": "{{count, number}} efek partikel",
+      "particleSystems_one": "{{count, number}} sistem partikel",
+      "particleSystems_many": "{{count, number}} sistem partikel",
+      "particleSystems_other": "{{count, number}} sistem partikel",
       "skies_one": "{{count, number}} adegan dengan langit",
       "skies_many": "{{count, number}} adegan dengan langit",
       "skies_other": "{{count, number}} adegan dengan langit",
@@ -459,7 +469,16 @@
       "hungSkies_other": "{{count, number}} adegan dengan gambar di belakangnya",
       "skyFiles_one": "{{count, number}} file langit",
       "skyFiles_many": "{{count, number}} file langit",
-      "skyFiles_other": "{{count, number}} file langit"
+      "skyFiles_other": "{{count, number}} file langit",
+      "landscapes_one": "{{count, number}} adegan dengan terrain",
+      "landscapes_many": "{{count, number}} adegan dengan terrain",
+      "landscapes_other": "{{count, number}} adegan dengan terrain",
+      "scatters_one": "{{count, number}} adegan dengan scatter",
+      "scatters_many": "{{count, number}} adegan dengan scatter",
+      "scatters_other": "{{count, number}} adegan dengan scatter",
+      "grass_one": "{{count, number}} adegan dengan rumput",
+      "grass_many": "{{count, number}} adegan dengan rumput",
+      "grass_other": "{{count, number}} adegan dengan rumput"
     }
   }
 }

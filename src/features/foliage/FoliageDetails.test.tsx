@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { i18n } from '@/i18n/i18n'
 import { emptyLevel } from '@/model/factory'
 import {
@@ -19,7 +19,9 @@ import type { Level } from '@/model/level'
 import { addWorldLayer } from '@/model/worldEdits'
 import { reliefLayer } from '@/shared/domain/world'
 import { openLevel, useLevelStore } from '@/stores/level'
+import { useProjectStore } from '@/stores/project'
 import { act, fireEvent, render, screen, tips } from '@/testing/library-fixtures'
+import { projectOfModules } from '@/testing/project-fixtures'
 import {
   foliageBlockingVolume,
   foliageType,
@@ -470,5 +472,27 @@ describe('the scaling menu', () => {
     expect(document.querySelector('[data-sc="field:foliage.scaling"]')?.textContent).toContain(
       i18n.t('foliage.scaling_lockXY'),
     )
+  })
+})
+
+/** What the terrains' paint is read for — a type's layers, the grass — is the terrain's. */
+describe('the terrain’s rows, while the project switches the terrain off', () => {
+  afterEach(() => useProjectStore.setState({ project: null }))
+  const terrainOff = () =>
+    useProjectStore.setState({ project: projectOfModules({ terrain: false }) })
+
+  it('draws no Layers section of a type', () => {
+    terrainOff()
+    details(typed(), 'pine')
+
+    expect(shows('foliage.layers')).toBe(false)
+    expect(shows('foliage.painting')).toBe(true)
+  })
+
+  it('draws nothing of a grass type', () => {
+    terrainOff()
+    grassWith({})
+
+    expect(shows('foliage.grassLayer')).toBe(false)
   })
 })

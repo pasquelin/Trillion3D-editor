@@ -1,16 +1,17 @@
-import type { ComponentProps } from 'react'
+import { useMemo, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore, type StoreApi } from 'zustand'
 import { Button } from '@/components/Button'
 import { PanelFoldButton } from '@/components/TreeFoldButton'
 import { CollectionBar } from '@/components/CollectionBar/CollectionBar'
+import { useProjectModules } from '@/engine/openProjectModules'
 import type { CreatableKind } from '@/features/document/creatable'
 import { LIST_ONLY } from '@/helpers/collectionState'
 import { HINT_TOP } from '@/helpers/tooltip'
 import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import type { TreeFoldPanel } from '@/stores/treeFolds'
-import { LIBRARY_KINDS, type LibraryEntry } from './libraryCatalog'
+import { libraryKindsIn, type LibraryEntry } from './libraryCatalog'
 import { LibraryGrid } from './LibraryGrid'
 import { makeFromLibrary, sceneDropOf } from './libraryMaking'
 import { LibraryPreview } from './LibraryPreview'
@@ -36,19 +37,14 @@ function noteOf(entry: LibraryEntry, sceneBeside: boolean): string {
 
 type TilesProps = Pick<
   ComponentProps<typeof LibraryGrid>,
-  'kind' | 'family' | 'chosen' | 'onTake' | 'canDrag' | 'foldSlot'
+  'kinds' | 'kind' | 'family' | 'chosen' | 'onTake' | 'canDrag' | 'foldSlot'
 > & { view: StoreApi<LibraryView> }
 
 /** The one part a key typed in the search changes. */
 function Tiles({ view, ...props }: TilesProps) {
   const search = useStore(view, state => state.search)
   return (
-    <LibraryGrid
-      {...props}
-      kinds={LIBRARY_KINDS}
-      search={search}
-      onChoose={entry => view.setState({ chosen: entry })}
-    />
+    <LibraryGrid {...props} search={search} onChoose={entry => view.setState({ chosen: entry })} />
   )
 }
 
@@ -67,9 +63,18 @@ type LibraryBrowserProps = {
  */
 export function LibraryBrowser({ view, foldSlot, compact }: LibraryBrowserProps) {
   const { t } = useTranslation()
-  const kind = useStore(view, state => state.kind)
-  const family = useStore(view, state => state.family)
-  const chosen = useStore(view, state => state.chosen)
+  const modules = useProjectModules()
+  const kinds = useMemo(() => libraryKindsIn(modules), [modules])
+  const asked = useStore(view, state => state.kind)
+  const stored = useStore(view, state => state.family)
+  const held = useStore(view, state => state.chosen)
+  // A kind of a module the project switched off is not offered (`libraryKindsIn`): the view stands
+  // on the first one offered instead, every family of it, and nothing of the hidden kind stays
+  // picked to preview or make.
+  const offered = kinds.includes(asked)
+  const kind = offered ? asked : (kinds[0] ?? asked)
+  const family = offered ? stored : null
+  const chosen = held && kinds.includes(held.kind) ? held : null
   const open = useProjectStore(state => state.fs !== null)
   // A scene open, for a tile to be dragged onto — in front or in a group beside it: not in the
   // empty centre, where there is none.
@@ -83,7 +88,7 @@ export function LibraryBrowser({ view, foldSlot, compact }: LibraryBrowserProps)
     <div className="flex h-full min-h-0">
       <div className="border-border flex w-[clamp(9rem,22%,14rem)] shrink-0 flex-col overflow-y-auto border-e p-2">
         <LibraryRail
-          kinds={LIBRARY_KINDS}
+          kinds={kinds}
           kind={kind}
           family={family}
           onPick={(picked, pickedFamily) =>
@@ -94,6 +99,7 @@ export function LibraryBrowser({ view, foldSlot, compact }: LibraryBrowserProps)
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <Tiles
           view={view}
+          kinds={kinds}
           kind={kind}
           family={family}
           chosen={chosen}

@@ -55,6 +55,7 @@ import { noteFoliageAsset } from './foliageAssetSync'
 import { FOLIAGE_TEMPLATES, FoliageTemplate, templateSettings } from './foliageTemplates'
 import { dabsOf, type XZ as GroundXZ } from '@/engine/brushStroke'
 import { requireFoliageView } from '@/engine/foliageViewRegistry'
+import { projectModules } from '@/engine/openProjectModules'
 import {
   DEFAULT_SURFACES,
   FOLIAGE_BRUSH,
@@ -67,7 +68,11 @@ import {
 import { eachInstance, instanceCount } from '@/model/foliageInstances'
 import type { StrokeInput, StrokeTool } from './foliageOps'
 import {
+  fieldsOff,
+  FOLIAGE_MODULES,
   FoliageTool,
+  groundJudgedModules,
+  modulesWritten,
   ReapplyFlag,
   SinglePlacement,
   selectedCount,
@@ -194,6 +199,10 @@ const TypeSettings = {
     ),
 }
 
+/** The modules a type's settings `placement` writes are of (`FOLIAGE_MODULES.placement`). */
+const placementModules = ({ placement }: { placement?: object }): (string | undefined)[] =>
+  modulesWritten(FOLIAGE_MODULES.placement, Object.keys(placement ?? {}))
+
 const merge = <T extends object>(held: T, patch: Partial<T> | undefined): T | undefined =>
   patch ? { ...held, ...patch } : undefined
 
@@ -261,6 +270,7 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
       }),
     risk: 'edit',
     unavailable: noLevel,
+    module: placementModules,
     run: async ({ mesh, asset, name, painting, placement, instance, procedural }) => {
       const within = editContext()
       const shared = asset ? await readFoliageAsset(asset) : null
@@ -345,6 +355,7 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
     }),
     risk: 'edit',
     unavailable: noLevel,
+    module: placementModules,
     run: ({ id, painting, placement, instance, procedural, ...patch }) => {
       const held = foliageTypeOf(requireLevel(), id)
       const groups = {
@@ -402,10 +413,20 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
       reapply: z.array(ReapplyFlag).optional(),
     }),
     risk: 'read',
-    run: ({ filters, ...input }) => {
+    // A filter or a Reapply flag of a module switched off; Reapply armed over a terrain unread.
+    module: ({ tool, filters, reapply }) => [
+      ...modulesWritten(FOLIAGE_MODULES.filters, Object.keys(filters ?? {})),
+      ...modulesWritten(FOLIAGE_MODULES.reapply, reapply),
+      ...(tool === 'reapply' ? groundJudgedModules() : []),
+    ],
+    run: ({ filters, reapply, ...input }) => {
+      // A flag of a module switched off is hidden, not unticked: kept beside the flags given (none
+      // of them such a flag: `module` refuses it), it acts again with its module.
+      const hidden = fieldsOff(FOLIAGE_MODULES.reapply, projectModules())
       useFoliageStore.setState(state => ({
         ...defined(input),
         ...(filters ? { filters: { ...state.filters, ...filters } } : {}),
+        ...(reapply ? { reapply: [...reapply, ...state.reapply.filter(f => hidden.has(f))] } : {}),
       }))
       const { selection: _selection, ...state } = useFoliageStore.getState()
       return state
@@ -456,6 +477,11 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
     }),
     risk: 'edit',
     unavailable: noLevel,
+    // It judges what stands against the ground: never over a terrain the ground cannot read.
+    module: ({ flags }) => [
+      ...groundJudgedModules(),
+      ...modulesWritten(FOLIAGE_MODULES.reapply, flags),
+    ],
     run: input => brushStroke('reapply', input),
   }),
   defineAction({
@@ -492,6 +518,8 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
       }),
     risk: 'edit',
     unavailable: noLevel,
+    // A terrain filled is the terrain's; a box or a plane, of no module.
+    module: ({ actorId }) => [actorId ? undefined : 'terrain'],
     run: async ({ terrainId, actorId, types, remove }) => {
       const gesture = `foliage:fill:${newId('click')}`
       const { fillActor, fillTerrain, groundNow, terrainArea } = await ops()
@@ -519,6 +547,8 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
     }),
     risk: 'read',
     unavailable: noLevel,
+    // The invalid ones are judged against the ground: never over a terrain it cannot read.
+    module: ({ mode }) => (mode === 'invalid' ? groundJudgedModules() : []),
     run: async ({ mode, at, reach, add, points, deselect, types, radius }) => {
       const { groundNow, selectAt, selectWhich } = await ops()
       if (mode === 'at') {
@@ -556,6 +586,8 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
     }),
     risk: 'edit',
     unavailable: noLevel,
+    // Dropped onto the ground: never onto what lies under a terrain it cannot read.
+    module: ({ snapToGround }) => (snapToGround ? groundJudgedModules() : []),
     run: async ({ offset, yaw, scale, snapToGround }) => {
       const { groundNow, transformSelected } = await ops()
       const ground = snapToGround ? await groundNow() : null
@@ -607,6 +639,8 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
     }),
     risk: 'edit',
     unavailable: noLevel,
+    // Grown on the terrains' paint: the terrain's, as each grass action is.
+    module: 'terrain',
     run: ({ layer, mesh, name }) => {
       const grass = grassType({
         id: newId('grass'),
@@ -634,6 +668,7 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
     }),
     risk: 'edit',
     unavailable: noLevel,
+    module: 'terrain',
     run: ({ id, varieties, ...patch }) => {
       const changed = {
         ...defined(patch),
@@ -652,6 +687,7 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
     input: z.object({ id: z.string() }),
     risk: 'edit',
     unavailable: noLevel,
+    module: 'terrain',
     run: ({ id }) => {
       editLevel(`foliage:grass:remove:${id}`, level => removeGrassType(level, id))
       useFoliageStore.setState(state => ({ current: state.current === id ? null : state.current }))
@@ -756,6 +792,8 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
     input: z.object({ id: z.string() }),
     risk: 'edit',
     unavailable: noLevel,
+    // Grown again on the ground: never over a terrain it cannot read, which would lose its plants.
+    module: () => groundJudgedModules(),
     run: async ({ id }) => {
       const { groundNow, resimulate } = await ops()
       return {

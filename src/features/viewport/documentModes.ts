@@ -1,3 +1,4 @@
+import { moduleOn, type ProjectModules } from '@/engine/projectModules'
 import type { DocumentKind } from '@/features/shell/documents'
 import { editsModelFile, editsPawn, useLevelStore, type LevelState } from '@/stores/level'
 import type { Actor } from '@/model/level'
@@ -17,9 +18,24 @@ const MODES_OF: Partial<Record<DocumentKind, readonly EditorMode[]>> = {
   model: ['select', 'skeleton', 'animation', 'sculpt'],
 }
 
-/** The modes the tab of `kind` offers. */
-export const modesOf = (kind: DocumentKind | null): readonly EditorMode[] =>
-  (kind && MODES_OF[kind]) || ['select']
+/**
+ * The engine module a mode works through (`projectModules.ts`): not offered while the project
+ * switches it off — the mode menu, `editor.setMode`, the mode in front falling back to Select.
+ */
+const MODE_MODULES: Partial<Record<EditorMode, string>> = {
+  // The terrains it sculpts and paints, the layers it scatters over them: the terrain's.
+  landscape: 'terrain',
+}
+
+/** The module mode `mode` is of; undefined for one of none. */
+export const moduleOfMode = (mode: EditorMode): string | undefined => MODE_MODULES[mode]
+
+/** The modes the tab of `kind` offers in a project of `modules`, none of a module switched off. */
+export const modesOf = (
+  kind: DocumentKind | null,
+  modules: ProjectModules,
+): readonly EditorMode[] =>
+  ((kind && MODES_OF[kind]) || ['select']).filter(mode => moduleOn(modules, moduleOfMode(mode)))
 
 /** The kind of the level document edited — the scene, a model, a pawn —: the one the viewport
  *  shows, whose modes it works in, whichever tab is in front of the centre. */

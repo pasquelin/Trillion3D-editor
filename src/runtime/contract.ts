@@ -1,6 +1,7 @@
 import type { ScriptDefinition } from '@game'
 import type { SettingsSchema } from '@/engine/engineSchema'
 import type { Engine } from '@/engine/loadEngine'
+import type { ProjectModules } from '@/engine/projectModules'
 import type { Level } from '@/model/level'
 import type { Project } from '@/model/project'
 import type { AssetSource, DocumentSource } from './build'
@@ -59,6 +60,12 @@ export type GameOptions = {
   /** The project's manifest, whole: the game takes what it applies of it (`gameSettings`). A
    *  caller that picked fields once shipped exported games without Project Settings › Engine. */
   project: Project
+  /**
+   * The project's word on the modules as it stands, read as each scene is entered — its landscape
+   * built or not (`playedLevel`): the editor's open project's (`projectModules`), which a switch
+   * during Play changes. Absent, the project's own (`project.modules`), the exported game's.
+   */
+  modules?: () => ProjectModules
   /** The game's interfaces (`.ui.json`). Absent: `game.ui.open` finds none. */
   guis?: DocumentSource
   /** The project's control maps (`Controls/*.input.json`). Absent, or for a context none

@@ -403,12 +403,16 @@
     "names": {
       "sky": "Bầu trời",
       "stats": "Thống kê engine",
-      "physics": "Vật lý"
+      "particles": "Hạt",
+      "physics": "Vật lý",
+      "terrain": "Cảnh quan"
     },
     "summaries": {
       "sky": "Không khí, mặt trời, ánh sáng bầu trời, sương mù theo độ cao, mây và một phông nền, mỗi thứ được bật riêng.",
       "stats": "Bảng số đo của engine nằm trên khung nhìn (Cửa sổ › Hiện › Thống kê engine) và các con số nó thu thập: thời gian khung hình, GPU, CPU, bóng đổ, bộ nhớ, cảnh.",
-      "physics": "Mô phỏng các vật thể, khớp nối, phương tiện, ragdoll và nước, cùng các truy vấn va chạm mà script chạy trên cảnh."
+      "particles": "Các hiệu ứng hạt (lửa, khói, tia lửa, mưa…) do hiệu ứng hạt của các cảnh và các tập lệnh của trò chơi phát.",
+      "physics": "Mô phỏng các vật thể, khớp nối, phương tiện, ragdoll và nước, cùng các truy vấn va chạm mà script chạy trên cảnh.",
+      "terrain": "Các địa hình của cảnh (độ nhấp nhô đã điêu khắc, mặt đất đã sơn, những gì được rải trên đó) và cỏ mọc trên lớp sơn của chúng: chế độ Cảnh quan và cỏ của chế độ Thảm thực vật."
     },
     "dependents": {
       "title": "Tắt {{name}}?",
@@ -451,6 +455,12 @@
       "characters_one": "{{count, number}} điểm xuất phát người chơi, nhân vật của nó sẽ không đi được nữa",
       "characters_many": "{{count, number}} điểm xuất phát người chơi, nhân vật của chúng sẽ không đi được nữa",
       "characters_other": "{{count, number}} điểm xuất phát người chơi, nhân vật của chúng sẽ không đi được nữa",
+      "effects_one": "{{count, number}} hiệu ứng hạt",
+      "effects_many": "{{count, number}} hiệu ứng hạt",
+      "effects_other": "{{count, number}} hiệu ứng hạt",
+      "particleSystems_one": "{{count, number}} hệ thống hạt",
+      "particleSystems_many": "{{count, number}} hệ thống hạt",
+      "particleSystems_other": "{{count, number}} hệ thống hạt",
       "skies_one": "{{count, number}} cảnh có bầu trời",
       "skies_many": "{{count, number}} cảnh có bầu trời",
       "skies_other": "{{count, number}} cảnh có bầu trời",
@@ -459,7 +469,16 @@
       "hungSkies_other": "{{count, number}} cảnh có một hình ảnh treo phía sau",
       "skyFiles_one": "{{count, number}} tệp bầu trời",
       "skyFiles_many": "{{count, number}} tệp bầu trời",
-      "skyFiles_other": "{{count, number}} tệp bầu trời"
+      "skyFiles_other": "{{count, number}} tệp bầu trời",
+      "landscapes_one": "{{count, number}} cảnh có địa hình",
+      "landscapes_many": "{{count, number}} cảnh có địa hình",
+      "landscapes_other": "{{count, number}} cảnh có địa hình",
+      "scatters_one": "{{count, number}} cảnh có vùng rải",
+      "scatters_many": "{{count, number}} cảnh có vùng rải",
+      "scatters_other": "{{count, number}} cảnh có vùng rải",
+      "grass_one": "{{count, number}} cảnh có cỏ",
+      "grass_many": "{{count, number}} cảnh có cỏ",
+      "grass_other": "{{count, number}} cảnh có cỏ"
     }
   }
 }

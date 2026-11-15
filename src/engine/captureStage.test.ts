@@ -31,7 +31,7 @@ vi.mock('./loadEngine', () => ({
       const words: string[] = []
       const world = {
         modules: {
-          list: () => ['sky', 'stats', 'physics'].map(name => ({ name })),
+          list: () => ['sky', 'stats', 'physics', 'particles'].map(name => ({ name })),
           editor: {
             set: (name: string, value: unknown) => void words.push(`${name} ${String(value)}`),
             clear: (name: string) => void words.push(`clear ${name}`),
@@ -225,6 +225,18 @@ describe('a clear shot’s pixels', () => {
     // The store the fresh module reads: `fresh` gave the page's modules a fresh start.
     const { useProjectStore } = await import('@/stores/project')
     useProjectStore.setState({ project: projectOfModules({ sky: false, physics: false }) })
+
+    await capture({ exposure: 2 }, async () => null)
+    useProjectStore.setState({ project: null })
+
+    expect(opened[0]?.words).toEqual(['physics false', 'clear physics'])
+  })
+
+  // A particle system file's picture is its particles: drawn whatever the project says of them.
+  it('keeps the particles a particle system’s shot is made of', async () => {
+    const capture = await fresh()
+    const { useProjectStore } = await import('@/stores/project')
+    useProjectStore.setState({ project: projectOfModules({ particles: false, physics: false }) })
 
     await capture({ exposure: 2 }, async () => null)
     useProjectStore.setState({ project: null })

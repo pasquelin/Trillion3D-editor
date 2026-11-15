@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next'
 import { engineSchema, type EngineSchema } from '@/engine/engineSchema'
+import { moduleOn, type ProjectModules } from '@/engine/projectModules'
 import {
   fieldChoice,
   fieldHint,
@@ -11,6 +12,7 @@ import {
 import type { ActorKind } from '@/model/level'
 import {
   appliesTo,
+  moduleOfTrack,
   OWN_PROPERTIES,
   trackFacts,
   trackKey,
@@ -110,7 +112,8 @@ type TrackChoice = {
  * every engine setting it can key (`keyableFields`), grouped by what holds it — its node, its
  * material, its light, its camera, its camera's look with its weight —, each named as Details
  * names it. A track `held` already (by `trackKey`, `animation` for the Skeletal Animation track)
- * stays listed, greyed, saying so.
+ * stays listed, greyed, saying so. None of a module the project switched off (`modules`,
+ * `moduleOfTrack`): an effect's spawning while the particles are.
  */
 export function trackChoices(
   t: TFunction,
@@ -118,10 +121,12 @@ export function trackChoices(
   fields: readonly KeyableField[],
   held: ReadonlySet<string>,
   spawnable = false,
+  modules?: ProjectModules,
 ): TrackChoice[] {
   const actor = t('sequencer.targets.actor')
-  const own: TrackChoice[] = OWN_PROPERTIES.filter(property =>
-    appliesTo({ property }, kind, spawnable),
+  const own: TrackChoice[] = OWN_PROPERTIES.filter(
+    property =>
+      appliesTo({ property }, kind, spawnable) && moduleOn(modules, moduleOfTrack(property)),
   ).map(property => ({
     key: property,
     ...trackWords(t, { property }),

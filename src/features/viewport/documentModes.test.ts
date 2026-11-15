@@ -10,10 +10,17 @@ const ON_PARTS: EditorMode[] = ['select', 'sculpt']
 
 describe('the modes of a tab', () => {
   it('gives a scene its landscape and foliage, a model its skeleton, motions and sculpting', () => {
-    expect(modesOf('level')).toEqual(['select', 'landscape', 'foliage'])
-    expect(modesOf('model')).toEqual(['select', 'skeleton', 'animation', 'sculpt'])
-    expect(modesOf('pawn')).toEqual(['select'])
-    expect(modesOf(null)).toEqual(['select'])
+    expect(modesOf('level', undefined)).toEqual(['select', 'landscape', 'foliage'])
+    expect(modesOf('model', undefined)).toEqual(['select', 'skeleton', 'animation', 'sculpt'])
+    expect(modesOf('pawn', undefined)).toEqual(['select'])
+    expect(modesOf(null, undefined)).toEqual(['select'])
+  })
+
+  // The Landscape mode sculpts and paints the terrains: none of it while the terrain is off.
+  it('offers a scene no Landscape mode while the project switches the terrain off', () => {
+    expect(modesOf('level', { terrain: false })).toEqual(['select', 'foliage'])
+    expect(modesOf('level', { physics: false })).toEqual(['select', 'landscape', 'foliage'])
+    expect(modesOf('pawn', { terrain: false })).toEqual(['select'])
   })
 
   it('calls a model’s Select its mesh, and a scene’s Select itself', () => {

@@ -130,7 +130,7 @@ Le `risk` dit ce qu'une action peut faire :
 
 ## Les modules
 
-Les fonctions du moteur sont des **modules** (aujourd'hui : le ciel, les statistiques, la physique),
+Les fonctions du moteur sont des **modules** (aujourd'hui : le ciel, les statistiques, la physique, les particules, le paysage),
 chacun allumé ou éteint pour tout un projet. Le moteur en déclare la liste : `schema.json` porte
 `modules` (nom, phrase, `requires`), que lit `src/engine/engineSchema.ts`. Aucune liste de modules
 n'est écrite à la main dans l'éditeur.
@@ -153,7 +153,9 @@ n'est écrite à la main dans l'éditeur.
   pour la physique, `bodies`, `constraints`, `machines`, `ragdolls`, `physicsAssets` et
   `characters` (les Départs du joueur, dont le personnage reste immobile sans elle) ; pour le ciel,
   `skies` (les scènes sous un ciel), `hungSkies` (celles qui ont un ciel accroché) et `skyFiles`
-  (les fichiers ciel). Un module sans entrée n'a aucun usage connu : il s'éteint sans question.
+  (les fichiers ciel) ; pour les particules, `effects` (les acteurs effet de particules, sur toutes
+  les scènes) et `particleSystems` (les fichiers) ; pour le paysage, `landscapes`, `scatters` et
+  `grass` (les scènes qui ont un relief, une dispersion, de l'herbe). Un module sans entrée n'a aucun usage connu : il s'éteint sans question.
 - **Comment un monde suit.** Le « éteint » du projet s'écrit comme **le mot de l'éditeur** sur
   chaque monde du moteur (`world.modules.editor.set(nom, false)`, `.clear(nom)` quand il est
   rallumé), qui l'emporte sur celui de la page, de la qualité et de la scène : un script de jeu, la
@@ -165,7 +167,8 @@ n'est écrite à la main dans l'éditeur.
   changement du store (un autre projet ouvert compris), et rend la fonction qui arrête. `garde`
   (`keeps`) nomme les modules que le décor d'un monde exige quoi qu'en dise le projet : les
   instruments de l'éditeur gardent le ciel, leur lumière d'atelier, soit le monde des captures
-  (`captureStage.ts`) et l'aperçu d'un matériau (`materialPreview.ts`, par l'option `keeps` de
+  (`captureStage.ts`, qui garde aussi les particules : la vignette d'un fichier de particules se
+  dessine toujours, `keeps: ['sky', 'particles']`) et l'aperçu d'un matériau (`materialPreview.ts`, par l'option `keeps` de
   `previewStage.ts`). Tout autre monde suit tous les modules : la vue (`viewport.ts`), les autres
   aperçus d'assets (`previewStage.ts` : particules, ressource physique, onglet ciel), le jeu lancé dans l'éditeur (`usePlayGame.ts`, qui passe le mot déjà donné
   à la création) et le lecteur autonome (`src/runtime/game.ts`, qui applique le mot avant tout
@@ -175,6 +178,28 @@ n'est écrite à la main dans l'éditeur.
   voit le module rallumé simule de nouveau. Un jeu exporté n'exécute pas un module éteint et ne va
   jamais chercher le code que le moteur charge à la demande ; l'export emporte pourtant les
   fichiers du moteur.
+- **Le paysage et les particules dans un monde.** Les particules : la vue ne joue aucun effet
+  (`features/particles/viewportEffects.ts`) tant que le module est éteint. Le paysage n'a qu'une
+  décision, `landscapeBuilt(niveau, modules)` (`src/model/landscapeModule.ts`) : elle rend la scène
+  sans son paysage (`world`, `landscape`, `foliage.grass`) à chaque monde qui en construit un — la
+  vue (`syncWorldViews`, `viewport.ts`, qui reconstruit ou lâche aussitôt que le module change), le
+  jeu lancé et le jeu exporté (`playedLevel`, `src/runtime/gameSettings.ts`, qui lit le mot du projet
+  à chaque scène où le jeu entre : `GameOptions.modules`, `src/runtime/game.ts`) —, et au contrôle
+  de la carte et au panneau Problèmes. Le document n'est jamais touché : tout reste enregistré et revient
+  avec le module. Un jeu joué sans paysage joue une scène sans paysage : rien n'est demandé au
+  moteur, `game.surfaceAt` ne lit rien, et un Départ du joueur au-dessus d'un terrain est dit se
+  tenir au-dessus de rien. L'herbe est la part du paysage : `foliage.addGrass`, `updateGrass` et
+  `removeGrass` refusent, la section Herbe du panneau Feuillage et la section « Couches du
+  terrain » d'un type sont cachées, et `foliage.fill` sur un terrain refuse (dans la vue, aucun
+  terrain n'est construit : un clic de Remplir n'en touche aucun ; sur une boîte ou un plan, il
+  marche). Ce qui juge ou refait pousser le
+  feuillage déjà posé contre le sol — Réappliquer, Resimuler, Sélectionner les invalides, Poser au
+  sol — refuse tant que la scène tient un terrain (`groundJudgedModules`, `foliageStore.ts`) : rien
+  de ce qui est posé sur le terrain n'est retiré. Les drapeaux de Réappliquer, les filtres du
+  pinceau et les champs de placement d'un type qui ne lisent que le terrain sont d'une seule
+  table, `FOLIAGE_MODULES` (`foliageStore.ts`), lue par le panneau, par les actions et par le coup
+  de pinceau ; le sol que rend `groundNow` laisse ces règles sans effet (`unruled`) tant qu'aucun
+  terrain n'est construit, le type gardant ses données. Le reste du mode Feuillage demeure.
 - **Les surfaces suivent par un seul mécanisme.** Chaque entrée d'un registre porte un `module`
   facultatif, et `moduleOn` décide. Les registres :
   - les panneaux (`PanelSpec.module`, `features/shell/panels.ts`) : un placement d'un module éteint
@@ -188,7 +213,20 @@ n'est écrite à la main dans l'éditeur.
   - les éléments de Placer des acteurs (`PlaceItem.module`, `placeableIn`) ;
   - les sortes d'acteur, les champs d'acteur et les modes du joueur (`src/model/kindModules.ts` :
     `moduleOfKind`, `modulesOfNew`, `modulesOfEdit`, `moduleOfPlayerMode`) : Détails
-    (`KindSections.tsx`), `level.addActor`, `level.updateActor`, le Mode de jeu ;
+    (`KindSections.tsx`), `level.addActor`, `level.updateActor`, `level.duplicate`, `level.paste`,
+    le Mode de jeu ; une copie est des modules de chaque acteur choisi et de tout ce qui est
+    dessous (`modulesOfDuplicate`), pour `level.duplicate` comme pour le glisser avec Alt de la
+    vue (`duplicateDragged`, `features/level/duplicateDrag.ts`), qui ne copie alors rien et
+    déplace la sélection ; l'acteur effet de particules est celui des particules, et
+    `levelSequence.spawn` comme `levelSequence.updateSpawn` le refusent aussi ;
+  - les pistes du Sequencer (`OWN_FACTS.<piste>.module`, `moduleOfTrack`, `src/model/sequence.ts` :
+    la piste Actif est celle des particules) : « Ajouter une piste », `levelSequence.addTrack` et
+    `addKey` n'en font plus une ; les pistes qu'une séquence tient déjà restent, et la clé d'une
+    ligne de liaison pose celles de ses autres pistes, pas la sienne ;
+  - les modes du viewport (`MODE_MODULES`, `moduleOfMode`, `modesOf(sorte, modules)`,
+    `features/viewport/documentModes.ts` : le mode Paysage est celui du paysage) : le menu de mode,
+    la barre d'accrochage et `editor.setMode` suivent, et le mode de devant retombe sur Sélection
+    (`keepToOfferedMode`, `frontDocument.ts`) ;
   - les sections et les champs du moteur dans Détails (`PawnPartSections.tsx`, `SceneDetails.tsx`,
     `engineCategories.ts` par `TARGET_MODULES`, `engineWorld.ts` par `WorldFacts.moduleOn`) ;
   - les groupes du Mode de jeu (`characterGroups.ts`, `GameModeRows.tsx`) ;
@@ -198,15 +236,22 @@ n'est écrite à la main dans l'éditeur.
     les refuse module éteint ;
   - les types de ligne et de bouton qui créent un document (`KindFacts.module`,
     `features/document/creatable.ts`) : le ciel n'est offert ni dans Nouveau, ni dans Fichier ›
-    Nouveau fichier, ni dans le « + » du Navigateur de contenu ;
+    Nouveau fichier, ni dans le « + » du Navigateur de contenu, et le système de particules non
+    plus ; la Bibliothèque n'offre aucune sorte de particules (`libraryKindsIn(modules)`,
+    `libraryCatalog.ts`), `library.list` la laisse de côté et la refuse par son nom ;
   - les réglages à la pièce (`SettingDescriptor.module`, `isShown`, `settingDescriptor.ts`) : les
     interrupteurs `debug.stats` et `debug.profiling` ;
   - les règles des champs du moteur dans Détails (`Rule.module`, `engineCategories.ts`) ;
   - les drapeaux d'affichage (`SHOW_FLAG_MODULES`, `features/viewport/showFlags.ts` : le brouillard
     est celui du ciel) : `viewport.setShowFlags` refuse `fog` ciel éteint ;
-  - le contrôle de la carte (`mapCheck.ts` : un joint d'un projet sans physique n'est pas contrôlé,
-    ni un ciel accroché quand le ciel est éteint) ;
-  - les actions (`ActionDef.module`, `src/core/actions/registry.ts`).
+  - le contrôle de la carte (`mapCheck.ts` : une seule règle générale sur `moduleOfKind(acteur.kind)`,
+    qui ne dit rien d'un acteur dont la sorte est d'un module éteint — un joint sans physique, un
+    effet sans particules —, ni d'un ciel accroché quand le ciel est éteint) ;
+  - les actions (`ActionDef.module`, `src/core/actions/registry.ts`) : une liste entière porte le
+    mot là où elle est assemblée, par `ofModule(nom, [...])` — les 13 `particleSystem.*`, les
+    quelque 47 `terrain.*`, celles du ciel —, à côté des modules que l'entrée de chaque action
+    demande ;
+  - le panneau Paysage (`panels.ts`) et la section Herbe du panneau Feuillage.
 
   Étiqueter une nouvelle surface : lui donner le champ `module` du registre qui la tient (le nom du
   module, comme `schema.modules` le donne), rien d'autre ; une surface hors d'un registre appelle
@@ -218,7 +263,9 @@ n'est écrite à la main dans l'éditeur.
   champs écrits ; `engine.setActorFields` : `TARGET_MODULES[target]`). `settle` (le cœur de `runAction`) la refuse avant
   de l'exécuter, avec une seule phrase partagée (`moduleOffRefusal`, `moduleOff.ts`) qui dit que le
   module est éteint pour ce projet et où le rallumer (`Edit › Modules…`, `modules.set { name,
-  enabled: true }`) ; la personne reçoit la même phrase dans sa langue. L'action reste dans la
+  enabled: true }`) ; la personne reçoit la même phrase dans sa langue. Un geste de la vue qui
+  fait ce qu'une action ferait — le glisser avec Alt, l'appui de Réappliquer — lit le même refus
+  (`refusalOfModules`, `registry.ts`) et le dit à la personne (`sayToPerson`). L'action reste dans la
   liste de l'agent. Un fichier d'un module éteint, ouvert depuis le Navigateur de contenu, ou une
   page de réglages de ce module montrent la même chose (`offerModules`, `ModuleOffNote`), avec un
   accès à la fenêtre Modules.
@@ -228,7 +275,7 @@ n'est écrite à la main dans l'éditeur.
   dépendent, qui s'éteignent avec lui ; ce que le projet en fait (les décomptes de `moduleUsage`) ;
   les onglets qui portent un travail non enregistré. Rien n'est supprimé.
 - **Les onglets ouverts.** `moduleTabs.ts` repère les onglets dont la sorte porte le module éteint
-  (aujourd'hui la ressource physique et le ciel). `modules.set` les ferme avant d'écrire le mot, par `closeTabs`
+  (aujourd'hui la ressource physique, le ciel et le système de particules). `modules.set` les ferme avant d'écrire le mot, par `closeTabs`
   (`unsavedDocuments.ts`) et la réponse `LeavingAnswer` des autres fermetures : le travail non enregistré est
   enregistré (`saveFirst`) ou abandonné (`discardUnsaved`) comme demandé, sinon l'appel est refusé
   et rien ne se ferme. Les onglets ne se rouvrent pas quand le module revient. L'opération n'est

@@ -31,7 +31,7 @@ import {
   selectActors,
   useLevelStore,
 } from '@/stores/level'
-import { duplicateActors, setTransforms } from '@/model/edits'
+import { setTransforms } from '@/model/edits'
 import { EDITOR_LOOK } from '@/model/factory'
 import { useSettings } from '@/stores/appearance'
 import { NO_HLOD_VIEW, resetLooking, useEditorStore, writeLog } from '@/stores/editor'
@@ -41,6 +41,7 @@ import { attachViewportAnimation } from '@/features/animation/viewportAnimation'
 import { attachViewportSounds } from '@/features/sound/viewportSounds'
 import { attachViewportLoading } from '@/features/level/viewportLoading'
 import { followBuiltWorld, useBuiltWorld } from '@/features/level/builtWorld'
+import { duplicateDragged } from '@/features/level/duplicateDrag'
 import { gizmoSnap } from './snapping'
 import { useEditedTab } from './frontDocument'
 import { applyEngineSettings, mergedSettings } from '@/engine/engineSettings'
@@ -267,8 +268,7 @@ export function useViewport(
           'ui',
         ),
       // Under the drag's own id, so the copies and the move are one ⌘Z.
-      onDuplicateDrag: (ids, gesture) =>
-        editLevel(gesture, level => duplicateActors(level, ids).level),
+      onDuplicateDrag: duplicateDragged,
       pawn: isPawnDocument(document),
       model: isModelDocument(document),
       document,

@@ -5,7 +5,7 @@ import { runAction } from '@/core/actions/registry'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
 import type { Actor } from '@/model/level'
 import { Project } from '@/model/project'
-import { openLevel } from '@/stores/level'
+import { openLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 
@@ -89,5 +89,13 @@ describe('an agent setting the physics up while the project switches it off', ()
 
     expect(await said('level.updateActor', { id: 'crate', patch: { mass: 3 } })).toBe('')
     expect(await said('level.addActor', { kind: 'constraint' })).toBe('')
+  })
+
+  // ⌘D, or ⌘C then ⌘V, made the joint `level.addActor` refuses.
+  it('duplicates and pastes no joint', async () => {
+    expect(await said('level.duplicate', { ids: ['joint'] })).toMatch(OFF)
+    expect(await said('level.copy', { ids: ['joint'] })).toBe('')
+    expect(await said('level.paste', {})).toMatch(OFF)
+    expect(useLevelStore.getState().level?.actors).toEqual([crate, joint, hero])
   })
 })

@@ -457,7 +457,8 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     // (`materialLive.ts`).
     readHolding: async path => (await materialDocuments.ensure(path)).value,
   }),
-  particleSystem: fileFamilyKind('particleSystem', particleDocuments),
+  // A particle system, edited and played in its tab: the particles' alone.
+  particleSystem: { ...fileFamilyKind('particleSystem', particleDocuments), module: 'particles' },
   dataTable: fileFamilyKind('dataTable', dataTableDocuments),
   // A sky to hang behind a scene, the sky module's backdrop: the sky's alone.
   skybox: { ...fileFamilyKind('skybox', skyboxDocuments), module: 'sky' },

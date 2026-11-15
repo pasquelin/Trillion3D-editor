@@ -127,3 +127,23 @@ describe('Details of a scene whose project switched the sky off', () => {
     expect(section('world.sky.atmosphere')).not.toBeNull()
   })
 })
+
+describe('Details of a particle effect whose project switched the particles off', () => {
+  const effect: Actor = { ...createActor('particleEffect'), id: 'effect' }
+
+  // Kept in the scene, it plays nothing: none of its settings is offered, its place is.
+  it('draws none of its settings, the effect kept and placed, all back with them', async () => {
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [effect] })
+    project({ particles: false })
+    selectActors(['effect'])
+    render(<Details />)
+    await settle()
+
+    expect(found('particleEffect.autoActivate')).toBeNull()
+    expect(found('transform.position.x')).not.toBeNull()
+
+    project(undefined)
+    await settle()
+    expect(found('particleEffect.autoActivate')).not.toBeNull()
+  })
+})

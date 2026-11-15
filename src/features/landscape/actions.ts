@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
+import { defineAction, editContext, ofModule, type ActionDef } from '@/core/actions/registry'
 import { newId } from '@/model/factory'
 import { dropTerrainLandscape } from '@/model/landscapeEdits'
 import {
@@ -155,7 +155,8 @@ const maskSummary = (mask: z.infer<typeof ReliefMask>) =>
 
 const arm = (armed: z.infer<typeof ArmedWorld>) => useLandscapeStore.setState({ armedWorld: armed })
 
-export const TERRAIN_ACTIONS: ActionDef[] = [
+/** Every one the terrain's (`ofModule`): refused while the project switches it off. */
+export const TERRAIN_ACTIONS: ActionDef[] = ofModule('terrain', [
   defineAction({
     name: 'terrain.list',
     title: 'actions.terrain.list',
@@ -709,7 +710,7 @@ export const TERRAIN_ACTIONS: ActionDef[] = [
       return brush
     },
   }),
-]
+])
 
 /**
  * The layer a brush works on: the armed one when it is of the brush's kind, else the first of

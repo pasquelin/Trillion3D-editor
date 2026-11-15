@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { defineAction, ofModule, type ActionDef } from '@/core/actions/registry'
 import { currentTerrainView } from '@/engine/terrainViewRegistry'
 import type { ReliefLayer } from '@/model/world'
 import { layersOf } from '@/model/worldEdits'
@@ -62,7 +62,8 @@ function gizmoWith(patch: z.infer<typeof Gizmo>): PasteGizmo {
   }
 }
 
-export const SCULPT_ACTIONS: ActionDef[] = [
+/** Every one the terrain's (`ofModule`): refused while the project switches it off. */
+export const SCULPT_ACTIONS: ActionDef[] = ofModule('terrain', [
   defineAction({
     name: 'terrain.grow',
     title: 'actions.terrain.grow',
@@ -272,7 +273,7 @@ export const SCULPT_ACTIONS: ActionDef[] = [
       })
     },
   }),
-]
+])
 
 /** A terrain as these actions answer it: where it lies and how it is cut, not its packed deltas. */
 function summaryOf(terrain: ReliefLayer) {

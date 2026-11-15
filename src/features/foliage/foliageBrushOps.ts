@@ -1,4 +1,4 @@
-import type { FoliageType } from '@/model/foliage'
+import type { FoliagePlacement, FoliageType } from '@/model/foliage'
 import { modelBoxOf } from '@/model/foliageBounds'
 import type { FoliageFilters, FoliageGround, GroundHit } from '@/runtime/foliageGround'
 import { interpolate, randomScale, type Random } from '@/runtime/foliageRandom'
@@ -146,7 +146,10 @@ function layerWeightFits(
   ground: FoliageGround,
   random: Random,
 ): number | null {
-  const { landscapeLayers, exclusionLandscapeLayers, minimumLayerWeight } = type.placement
+  const { landscapeLayers, exclusionLandscapeLayers, minimumLayerWeight } = layerRulesOf(
+    type,
+    ground,
+  )
   for (const channel of exclusionLandscapeLayers)
     if ((ground.layerWeight(x, z, channel) ?? 0) >= 1e-6) return null
   if (!landscapeLayers.length) return 1
@@ -154,10 +157,42 @@ function layerWeightFits(
   return weight < Math.max(1e-6, minimumLayerWeight, random()) ? null : weight
 }
 
+type LayerRules = Pick<
+  FoliagePlacement,
+  'landscapeLayers' | 'exclusionLandscapeLayers' | 'minimumLayerWeight'
+>
+
+/** Each ground's reading of each type's placement, made once: it is asked at every point tried. */
+const rulesRead = new WeakMap<FoliageGround, WeakMap<FoliagePlacement, LayerRules>>()
+
+/**
+ * A type's rules on the paint layers as `ground` judges them: a field it gives no effect to
+ * (`unruled`, the terrain switched off) read as unset — no layer asked for, none excluded, no
+ * least weight —, the type keeping what it holds.
+ */
+function layerRulesOf({ placement }: FoliageType, ground: FoliageGround): LayerRules {
+  const { unruled } = ground
+  if (!unruled?.size) return placement
+  let read = rulesRead.get(ground)
+  if (!read) rulesRead.set(ground, (read = new WeakMap()))
+  const held = read.get(placement)
+  if (held) return held
+  const ruled = (field: keyof LayerRules) => !unruled.has(field)
+  const rules: LayerRules = {
+    landscapeLayers: ruled('landscapeLayers') ? placement.landscapeLayers : [],
+    exclusionLandscapeLayers: ruled('exclusionLandscapeLayers')
+      ? placement.exclusionLandscapeLayers
+      : [],
+    minimumLayerWeight: ruled('minimumLayerWeight') ? placement.minimumLayerWeight : 0,
+  }
+  read.set(placement, rules)
+  return rules
+}
+
 /** The heaviest of the type's landscape layers at (x, z): what a painted point is kept by. */
 function layerWeightOf(type: FoliageType, ground: FoliageGround, x: number, z: number): number {
   let weight = 0
-  for (const channel of type.placement.landscapeLayers)
+  for (const channel of layerRulesOf(type, ground).landscapeLayers)
     weight = Math.max(weight, ground.layerWeight(x, z, channel) ?? 0)
   return weight
 }
@@ -275,7 +310,7 @@ function addForBrush(input: Omit<PaintInput, 'paintDensity'>, desired: number): 
   if (desired <= existing.length) return 0
 
   const buckets = new Array<number>(BUCKETS).fill(0)
-  const layered = type.placement.landscapeLayers.length > 0
+  const layered = layerRulesOf(type, ground).landscapeLayers.length > 0
   if (layered) {
     for (const { instance } of existing) {
       const weight = layerWeightOf(type, ground, instance.x, instance.z)

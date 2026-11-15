@@ -80,7 +80,7 @@ d'être écrit.
     image, les sources d'un ciel) et dessine par ce champ.
 12. **Modules.** Ce qui ne sert qu'à un module du moteur porte son `module` : un panneau, une
     section de Détails ou de réglages, une ligne de menu, une sorte de document, un élément de Placer
-    des acteurs, un groupe du Mode de jeu, une action, un réglage. Le champ nomme le module comme
+    des acteurs, un mode, un groupe du Mode de jeu, une action, un réglage. Le champ nomme le module comme
     `schema.modules` le donne, et le registre du lieu le lit par `moduleOn` (`src/engine/projectModules.ts`) :
     la surface disparaît quand le projet éteint le module. Jamais un second mécanisme (un drapeau
     propre au panneau, un test de nom à la main) ni une liste de surfaces par module : une surface

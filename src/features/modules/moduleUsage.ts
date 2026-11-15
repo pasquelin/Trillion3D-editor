@@ -2,6 +2,8 @@ import { projectPathsWhere } from '@/features/content/fileOps'
 import { backdropOf } from '@/features/details/backdrop'
 import { parseLevel, type Actor, type Level } from '@/model/level'
 import { machineOf, NO_MACHINE } from '@/model/machine'
+import type { WorldLayer } from '@/model/world'
+import { layersOf } from '@/model/worldEdits'
 import { assetKindOf, isScenePath } from '@/model/project'
 import { READ_AT_ONCE } from '@/project/storedPaths'
 import { levelDocumentState, SCENE_DOCUMENT } from '@/stores/level'
@@ -22,6 +24,10 @@ export type ProjectContents = { levels: readonly Level[]; files: readonly string
 export type ModuleUse = { use: string; count: number }
 
 type Usage = (project: ProjectContents) => ModuleUse[]
+
+/** How many of the scenes hold a world layer of `kind`: a terrain, a scatter. */
+const holding = (levels: readonly Level[], kind: WorldLayer['kind']): number =>
+  levels.filter(level => layersOf(level).some(layer => layer.kind === kind)).length
 
 /** How many of the actors of every scene `test` takes. */
 const counted = (levels: readonly Level[], test: (actor: Actor) => boolean): number =>
@@ -56,6 +62,21 @@ export const MODULE_USAGE: Readonly<Record<string, Usage>> = {
     { use: 'skies', count: levels.filter(level => backdropOf(level.settings) === 'sky').length },
     { use: 'hungSkies', count: levels.filter(level => Boolean(level.settings.skybox)).length },
     { use: 'skyFiles', count: files.filter(path => assetKindOf(path) === 'skybox').length },
+  ],
+  // Without them no effect plays, in the scenes nor in the game: the actors and files stay.
+  particles: ({ levels, files }) => [
+    { use: 'effects', count: counted(levels, actor => actor.kind === 'particleEffect') },
+    {
+      use: 'particleSystems',
+      count: files.filter(path => assetKindOf(path) === 'particleSystem').length,
+    },
+  ],
+  // Without it a scene has no ground of its own: no terrain built, nothing scattered over it, no
+  // grass grown on its paint — all of it kept.
+  terrain: ({ levels }) => [
+    { use: 'landscapes', count: holding(levels, 'relief') },
+    { use: 'scatters', count: holding(levels, 'scatter') },
+    { use: 'grass', count: levels.filter(level => Boolean(level.foliage?.grass?.length)).length },
   ],
 }
 

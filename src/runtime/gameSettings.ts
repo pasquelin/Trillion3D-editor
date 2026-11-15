@@ -3,6 +3,7 @@ import { CREATION_PHYSICS, mergedSettings, worldOptionsOf } from '@/engine/engin
 import { moduleOn } from '@/engine/projectModules'
 import { gameModeOf, type PlayedPlayer } from '@/model/gameMode'
 import type { EngineSettings, Level, LevelSettings } from '@/model/level'
+import { landscapeBuilt } from '@/model/landscapeModule'
 import type { Project } from '@/model/project'
 import type { ProjectAudio } from '@/model/sound'
 
@@ -45,7 +46,10 @@ export function gameSettings(project: Project, level: Level): GameSettings {
 /**
  * A level as the game plays it: its player's mode, moves and jumps, its interfaces and its keys
  * settled against its project's game mode (`gameModeOf`), so nothing it runs falls back on a
- * default the project overrides.
+ * default the project overrides; its landscape as its project's modules build it
+ * (`landscapeBuilt`): none where the terrain is switched off, the game then played as a scene
+ * without one — its terrains neither asked of the engine nor walked on, `game.surfaceAt` reading
+ * none, a Player Start over one said to stand over nothing.
  */
 export type PlayedLevel = Level & {
   settings: LevelSettings & { player: PlayedPlayer; gui: string[]; controls: string | null }
@@ -53,5 +57,6 @@ export type PlayedLevel = Level & {
 
 export function playedLevel(project: Project, level: Level): PlayedLevel {
   const { player, gui, controls } = gameModeOf(project.game, level.settings)
-  return { ...level, settings: { ...level.settings, player, gui: [...gui], controls } }
+  const built = landscapeBuilt(level, project.modules)
+  return { ...built, settings: { ...level.settings, player, gui: [...gui], controls } }
 }

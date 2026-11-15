@@ -82,6 +82,14 @@ describe('« + Track » of a bound actor', () => {
     expect(own(true)).toEqual(['transform', 'visible', 'spawned'])
   })
 
+  // An effect's spawning is the particles': no new track of it while the project switches them off.
+  it('offers no Active track to an effect while the particles are off', () => {
+    const own = (modules?: Record<string, boolean>) =>
+      trackChoices(i18n.t, 'particleEffect', [], new Set(), false, modules).map(one => one.key)
+    expect(own(undefined)).toEqual(['transform', 'visible', 'active'])
+    expect(own({ particles: false })).toEqual(['transform', 'visible'])
+  })
+
   // The reference Sequencer keeps one track per property: the one held stays listed, greyed.
   it('lists a track the binding has as taken, saying so', () => {
     const { choices } = choicesOf('light', ['transform', 'light.intensity'])

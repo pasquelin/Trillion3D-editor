@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { defineAction, ofModule, type ActionDef } from '@/core/actions/registry'
 import { infosOf, LAYER_BLENDS } from '@/model/landscape'
 import { layerInfoOf, setLayerInfo } from '@/model/landscapeEdits'
 import { GroundMaterialChannel } from '@/model/world'
@@ -11,9 +11,10 @@ import { editorTerrainFiles } from './terrainProject'
 /**
  * The Layer Info of a terrain's paint layers: the physical material a game reads underfoot, the
  * hardness the Erosion tool meets, and the least weight a layer needs to count as the ground.
- * Kept in the scene's landscape field, beside the paint layers ADS's format holds.
+ * Kept in the scene's landscape field, beside the paint layers ADS's format holds. Every one the
+ * terrain's (`ofModule`), a physical material's sliding and bouncing the physics' too.
  */
-export const LAYER_INFO_ACTIONS: ActionDef[] = [
+export const LAYER_INFO_ACTIONS: ActionDef[] = ofModule('terrain', [
   defineAction({
     name: 'terrain.setLayerInfo',
     title: 'actions.terrain.setLayerInfo',
@@ -63,4 +64,4 @@ export const LAYER_INFO_ACTIONS: ActionDef[] = [
       }
     },
   }),
-]
+])

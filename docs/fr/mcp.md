@@ -249,19 +249,19 @@ développement.
 
 ## Modules du moteur
 
-Les fonctions du moteur (le ciel, les statistiques, la physique) sont des modules, allumés ou
+Les fonctions du moteur (le ciel, les statistiques, la physique, les particules, le paysage) sont des modules, allumés ou
 éteints pour tout le projet (Édition › Modules…, écrit dans `.project.json` sous `modules` : seul
 un module éteint y figure).
 
 - `modules.list` (lecture) : pour chaque module, dans l’ordre du moteur, `name`, `summary`,
   `requires`, `requiredBy`, `enabled` et `uses`, ce que les scènes et les fichiers du projet en
   contiennent, compté sur toutes les scènes (pour la physique : `bodies`, `constraints`,
-  `machines`, `ragdolls`, `physicsAssets`, `characters` ; le ciel : `skies`, `hungSkies`, `skyFiles`).
+  `machines`, `ragdolls`, `physicsAssets`, `characters` ; le ciel : `skies`, `hungSkies`, `skyFiles` ; les particules : `effects`, `particleSystems` ; le paysage : `landscapes`, `scatters`, `grass`).
 - `modules.set {name, enabled, withDependents?, acknowledgeUse?, saveFirst?, discardUnsaved?}`
   (risque `files`). Allumer rallume aussi les modules qu’il demande. Éteindre est refusé, avec la
   raison, tant que des modules encore allumés le demandent (sauf `withDependents: true`, qui les
   éteint avec lui) et tant que le projet l’utilise, décomptes à l’appui (sauf `acknowledgeUse:
-  true`). Les onglets ouverts de ses documents (une ressource physique, un ciel) sont fermés ; un onglet
+  true`). Les onglets ouverts de ses documents (une ressource physique, un ciel, un système de particules) sont fermés ; un onglet
   qui porte un travail non enregistré est refusé, et rien ne se ferme, sauf `saveFirst` (enregistre
   puis ferme) ou `discardUnsaved` (abandonne). Rien n’est supprimé : ce que le projet contient du
   module reste enregistré et revient en le rallumant ; les onglets ne se rouvrent pas. La réponse
@@ -269,7 +269,7 @@ un module éteint y figure).
 - **Une action d’un module éteint est refusée** (elle reste dans la liste), par une erreur qui dit
   que le module est éteint pour ce projet et comment le rallumer : `modules.set { "name": "…",
   "enabled": true }`. Cela vaut aussi pour `level.addActor` / `level.updateActor` (la sorte ou les
-  champs d’un module éteint), `engine.setActorFields` (les champs d’un corps, d’un véhicule) et
+  champs d’un module éteint), `level.duplicate` / `level.paste` (un acteur d’une sorte du module), `levelSequence.spawn` / `updateSpawn` (un effet de particules), les actions `particleSystem.*`, `terrain.*` et `foliage.addGrass` / `updateGrass` / `removeGrass`, ce qui juge le feuillage posé contre le sol d’une scène qui a un terrain (`foliage.reapply`, `foliage.resimulate`, `foliage.select` en mode `invalid`, `foliage.transformSelected` avec `snapToGround`), `engine.setActorFields` (les champs d’un corps, d’un véhicule) et
   l’ouverture d’un panneau ou d’un fichier du module. Une scène garde ce qu’elle contient du module.
 
 ## Bibliothèque de modèles

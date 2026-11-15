@@ -16,6 +16,7 @@ import { boneAt, type BoneOnScreen } from './bonePicking'
 import { boneLinksOf } from '@/model/hierarchy'
 import type { GameMode } from '@/model/gameMode'
 import type { Actor, Level, Transform, Vec3 } from '@/model/level'
+import { landscapeBuilt } from '@/model/landscapeModule'
 import { firstUp } from '@/runtime/actors'
 import { actorIdOf, applyTransform, type AssetSource } from '@/runtime/build'
 import { createLevelSync } from '@/runtime/levelSync'
@@ -34,7 +35,7 @@ import { changedMembers } from '@shared/collections'
 import { DEFAULT_SETTINGS } from '@shared/domain/settings'
 import { messageOf } from '@shared/guards'
 import { showEngineStats, watchFrames } from './frameReadout'
-import { followProjectModules } from './openProjectModules'
+import { followProjectModules, onProjectModules, projectModules } from './openProjectModules'
 import { closeViewport } from './viewportClose'
 import type { Engine } from './loadEngine'
 import { MODEL_LIGHT, studioLights } from './previewStage'
@@ -294,6 +295,18 @@ export function createViewport(
     dispose(): void
   }[] = []
   let viewsWanted = true
+  /**
+   * The level's landscape to the terrain's and the foliage's views as the project's modules build
+   * it (`landscapeBuilt`): none while it switches the terrain off, the scene kept whole.
+   */
+  const syncWorldViews = (level: Level) => {
+    const built = landscapeBuilt(level, projectModules())
+    for (const view of worldViews) view.sync(built)
+  }
+  // The terrain switched off or back on (Edit › Modules, another project): built or let go at once.
+  const stopLandscape = onProjectModules(() => {
+    if (synced) syncWorldViews(synced)
+  })
   void Promise.all([import('./terrainBrush'), import('./foliageView')])
     .then(([{ createTerrainView }, { createFoliageView }]) => {
       if (!viewsWanted) return
@@ -303,7 +316,7 @@ export function createViewport(
         createTerrainView(engine, world, canvas, root, scene, viewRay),
         createFoliageView(engine, world, canvas, root, scene, viewRay),
       )
-      if (synced) for (const view of worldViews) view.sync(synced)
+      if (synced) syncWorldViews(synced)
     })
     // A dev server restarted under the page, a chunk gone after a new build: said, not silent.
     .catch((error: unknown) =>
@@ -1352,7 +1365,7 @@ export function createViewport(
       // A group and a bone stand at their origin: their box would be their children's.
       .map(actor => ({ id: actor.id, atOrigin: actor.kind === 'group' || actor.kind === 'bone' }))
     display.refresh()
-    for (const view of worldViews) view.sync(level)
+    syncWorldViews(level)
     const aids = rigAidsOf(level, placed, world.controls, gameMode, events.pawn)
     rigAids.show(aids, rigAidsSelected(level, aids, nextSelection))
     levelSky.apply(level.settings, skyInView(level, flags.fog))
@@ -2007,6 +2020,7 @@ export function createViewport(
       levelSync.stop()
       stopWatching()
       stopModules()
+      stopLandscape()
       stopFiles()
       // Its navigation and projection with the pointer over it, as an added view's go.
       mainEye.close()
