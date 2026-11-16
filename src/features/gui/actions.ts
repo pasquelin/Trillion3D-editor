@@ -9,7 +9,14 @@ import {
 } from '@shared/domain/ui'
 import { UI_RESOLUTIONS, UiResolutionPreset, uiResolutionOf } from '@shared/domain/uiResolution'
 import { uiJsonSchema } from '@shared/domain/uiSchema'
-import { defineAction, editContext, runPart, type ActionDef } from '@/core/actions/registry'
+import {
+  defineAction,
+  editContext,
+  RefusalForPerson,
+  refusalOfModules,
+  runPart,
+  type ActionDef,
+} from '@/core/actions/registry'
 import { composed, type Command } from '@/core/history'
 import {
   duplicateUiElements,
@@ -50,7 +57,14 @@ import { normalizePath } from '@/vfs/types'
 import { addUiElementOfType } from './guiEdits'
 import { createGuiFile, ensureGui, saveGui } from './guiFiles'
 import { GUI_TEMPLATE_IDS, GuiTemplate } from './guiLibrary'
-import { clickRefused, elementNamed, patchKey, patchedElement } from './guiPatch'
+import {
+  clickRefused,
+  elementNamed,
+  modulesOfClick,
+  modulesOfCopies,
+  patchKey,
+  patchedElement,
+} from './guiPatch'
 import { fitGuiToPanel, guiToActualSize, setGuiResolution, zoomGuiIn, zoomGuiOut } from './guiView'
 
 /**
@@ -311,6 +325,7 @@ const GUI_EDIT_ACTIONS: ActionDef[] = [
     }),
     risk: 'edit',
     unavailable: noProject,
+    module: ({ props }) => (props ? modulesOfClick(props) : []),
     run: async ({ path, type, parentId, index, name, props }) => {
       const refused = props && clickRefused(type, props)
       if (refused) throw new Error(refused)
@@ -332,6 +347,8 @@ const GUI_EDIT_ACTIONS: ActionDef[] = [
     input: z.object({ path: PATH, id: z.string().describe('Element id or name'), patch: PATCH }),
     risk: 'edit',
     unavailable: noProject,
+    // A click of a module the project switched off (playing a sequence) refused, as is its action.
+    module: ({ patch }) => modulesOfClick(patch),
     run: async ({ path, id, patch }) => {
       const within = editContext()
       const at = await target(path)
@@ -395,7 +412,14 @@ const GUI_EDIT_ACTIONS: ActionDef[] = [
     unavailable: noGui,
     run: async ({ path, ids }) => {
       const at = await target(path)
-      step(at, duplicateUiElements(idsOf(at, ids), newId), 'Nothing to duplicate')
+      const chosen = idsOf(at, ids)
+      // A copy writes its clicks again: one of a module switched off is refused, as by
+      // `gui.addElement` — read here, the elements being the interface's, which the input names.
+      const { root } = stateOf(at).document
+      const copied = chosen.flatMap(id => elementById(root, id) ?? [])
+      const off = refusalOfModules(modulesOfCopies(copied))
+      if (off) throw new RefusalForPerson(off.error, off.toPerson)
+      step(at, duplicateUiElements(chosen, newId), 'Nothing to duplicate')
       return { ids: stateOf(at).selectedIds }
     },
   }),

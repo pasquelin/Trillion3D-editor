@@ -233,6 +233,12 @@ export function createSoundWorld(deps: SoundWorldDeps) {
     let attempt = 0
     let volume = request.volume ?? 1
     let pitch = request.pitch ?? 1
+    /**
+     * Ended for want of sound — stopped as the world's sound went off (`soundGone`), or started
+     * while it was off —, not by its end nor by an ask: an Ambient Sound so ended plays again once
+     * the sound is back (`soundBack`).
+     */
+    let waiting = false
 
     /** Silent again, without a word: what a start over does first. */
     const halt = () => {
@@ -258,12 +264,20 @@ export function createSoundWorld(deps: SoundWorldDeps) {
       fade: { seconds: number; level: number; curve: FadeCurve },
     ) {
       halt()
+      waiting = false
       const mine = attempt
       state = 'loading'
-      const mixer = deps.mixer()
-      const buffer = await bufferOf(request.sound)
+      // A world that makes no sound — the project switching the audio off (`worldAudio`), a page
+      // with no Web Audio — decodes nothing: the sound ends as it starts.
+      const buffer = await (deps.mixer() ? bufferOf(request.sound) : null)
       if (attempt !== mine) return
-      if (!mixer || !buffer) return done()
+      // Read again: the sound may have gone off while the file decoded.
+      const mixer = deps.mixer()
+      if (!mixer) {
+        waiting = true
+        return done()
+      }
+      if (!buffer) return done()
       mixer.wake()
       const place = placeOf(request)
       if (!admit(request.group ?? null, place?.position ?? null, mixer)) return done()
@@ -342,6 +356,7 @@ export function createSoundWorld(deps: SoundWorldDeps) {
       },
       /** Down to `level` over `seconds`, then stopped: a fade out is a delayed stop. */
       fadeOut(seconds: number, level = 0, curve: FadeCurve = 'linear') {
+        waiting = false
         if (state === 'loading') return done()
         entry?.voice.fade(Math.max(0, level), Math.max(0, seconds), curve, 'stop')
       },
@@ -349,9 +364,22 @@ export function createSoundWorld(deps: SoundWorldDeps) {
       adjustVolume(seconds: number, level: number, curve: FadeCurve = 'linear') {
         entry?.voice.fade(Math.max(0, level), Math.max(0, seconds), curve, 'hold')
       },
-      stop: done,
+      stop() {
+        waiting = false
+        done()
+      },
       /** Called each time it ends on its own or is stopped; the result stops listening. */
       onFinished: finished.on,
+      /** Ended for want of sound, to play again once it is back (`waiting`). */
+      get waiting() {
+        return waiting
+      },
+      /** Stopped as the world's sound goes off: its end told, waiting for the sound's return. */
+      mute() {
+        if (state === 'idle') return
+        waiting = true
+        done()
+      },
     }
     return instance
   }
@@ -600,6 +628,22 @@ export function createSoundWorld(deps: SoundWorldDeps) {
     },
     /** Silence: every sound stopped, the Ambient Sounds forgotten. */
     stopAll,
+    /**
+     * The world's sound gone (the audio switched off, `WorldAudio.onSwitch`): none kept suspended —
+     * every sound stopped, its end told —, the Ambient Sounds kept, those that played waiting for
+     * the sound to come back (`soundBack`).
+     */
+    soundGone() {
+      for (const held of ambient.values()) held.instance.mute()
+      for (const one of [...playing]) one.voice.stop()
+    },
+    /**
+     * The world's sound back: each Ambient Sound its absence stopped, or kept from starting, plays
+     * again as the scene starts it — one a script stopped meanwhile stays stopped.
+     */
+    soundBack() {
+      for (const held of ambient.values()) if (held.instance.waiting) held.instance.play()
+    },
     dispose() {
       stopAll()
       for (const held of reverbs.values()) dropRoom(held)

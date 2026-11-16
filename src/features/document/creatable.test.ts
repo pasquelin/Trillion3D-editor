@@ -25,4 +25,13 @@ describe('creatablesFor', () => {
     expect(creatablesOfRole('effects', { particles: false })).not.toContain('particleSystem')
     expect(creatablesOfRole('effects', undefined)).toContain('particleSystem')
   })
+
+  // A sequence and an animation graph are the animation's: none made while it is off.
+  it('offers no sequence nor animation graph while the project switches the animation off', () => {
+    const all = creatablesOfRole(null, undefined)
+    const still = creatablesOfRole(null, { animation: false })
+
+    expect(all).toEqual(expect.arrayContaining(['levelSequence', 'animationGraph']))
+    expect(still).toEqual(all.filter(kind => kind !== 'levelSequence' && kind !== 'animationGraph'))
+  })
 })

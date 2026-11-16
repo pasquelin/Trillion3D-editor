@@ -99,20 +99,24 @@ const KINDS = {
     role: 'animations',
     command: 'animationGraph.new',
     create: { action: 'animationGraph.create', field: 'preset', start: 'character' },
+    module: 'animation',
   },
-  // A Level Sequence, in the editor's own role.
+  // A Level Sequence, in the editor's own role. The animation's, as the graph is.
   levelSequence: {
     extension: SEQUENCE_EXTENSION,
     role: 'sequences',
     command: 'levelSequence.new',
     create: { action: 'levelSequence.create', field: 'template', start: 'cinematic' },
+    module: 'animation',
   },
-  // A foliage type, the asset the Foliage mode's palette holds.
+  // A foliage type, the asset the Foliage mode's palette holds. The foliage's: the files made stay
+  // listed and kept while it is off.
   foliageType: {
     extension: FOLIAGE_TYPE_EXTENSION,
     role: 'models',
     command: 'foliageType.new',
     create: { action: 'foliage.createTypeAsset', field: 'template', start: 'default' },
+    module: 'foliage',
   },
   // ADS's skyboxes role and format. Made from nothing, as ADS's: no starting point to pick.
   skybox: {

@@ -1,6 +1,15 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { act, cleanup, fireEvent, render, screen, tips, within } from '@/testing/library-fixtures'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  scElement,
+  screen,
+  tips,
+  within,
+} from '@/testing/library-fixtures'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PropertyClipboard } from '@/components/PropertyClipboard'
 import { heldEditGesture } from '@/core/gesture'
@@ -239,7 +248,7 @@ describe('an engine form’s row that waits on another option', () => {
     )
     return changed
   }
-  const handle = (name: string) => document.querySelector(`[data-sc$="t.${name}"]`)
+  const handle = (name: string) => scElement(`t.${name}`)
 
   it('is greyed, and says first what to turn on', () => {
     draw()
@@ -331,7 +340,7 @@ describe('an engine form’s nested section', () => {
     fireEvent.click(screen.getByText('Film'))
     return changed
   }
-  const handle = (name: string) => document.querySelector(`[data-sc$="t.film.${name}"]`)
+  const handle = (name: string) => scElement(`t.film.${name}`)
 
   it('greys a child by its own gate, `section.child`, and not its sibling', () => {
     draw({ 'film.roughness': WHY })

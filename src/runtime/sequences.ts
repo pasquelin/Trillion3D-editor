@@ -8,12 +8,14 @@ import type { EventThen, Sequence, SequenceBinding } from '@/model/sequence'
 import { sequenceOf } from '@/model/sequenceFile'
 import { playedSequenceOf, sequenceFinder } from '@/model/sequencePlayer'
 import { cachedOn } from '@/engines/core/cachedOn'
+import { listeners } from '@/helpers/listeners'
 import { messageOf } from '@shared/guards'
 import type { Us } from '@shared/domain/time'
 import type { DocumentSource } from './build'
 import { createBlendCamera, type BlendCamera, type ShotBlend } from './cutBlend'
 import { composeSequence, type ComposedSequence, type SequenceLookup } from './sequenceCompose'
 import { carriedTrack, type PawnFrame } from './sequencePawnFrame'
+import { guarded, type ScriptLog } from './scripting'
 import {
   createSequencePlayer,
   type SequencePlayer,
@@ -550,6 +552,144 @@ function carriedInHost(host: SequencePlayerHost, pawnId: string | null): Sequenc
         }
       },
     }),
+  }
+}
+
+/** A still sequence (`stillSequences`): its handle, how it plays — its last launch's settings, else
+ *  its Sequence Player's —, and who hears its end. */
+type Still = {
+  handle: SequenceHandle
+  settings: SequencePlaySettings
+  finished: ReturnType<typeof listeners<void>>
+}
+
+/**
+ * The sequences of a run whose project switches the animation off: none plays and none is asked of
+ * the engine (`animation.sequence`). Whatever a script, a button or an end names answers a still
+ * handle, silently — nothing thrown, nothing said, never null —, one per name for the run, which
+ * keeps what a script sets on it (`loop`) and changes nothing by it: at rest, no time, no length,
+ * never playing. Nothing waits for ever on a module that is off: played, launched or skipped, it
+ * ends at the next step — never during the call, so a listener added after `play` hears it —, its
+ * `onFinished` listeners told and then what the settings of its last launch ask at its end done (a
+ * scene opened, a sequence played, which ends the same way a step later). A Sequence Player of the
+ * scene (`scene.players`, its sequence taken out with the animation) answers by its own name with
+ * its own settings, and ends so too where it would play: as the game begins, as its trigger is
+ * entered, as its event is heard. As the game begins, the plays a scene before carried over and
+ * the game mode's start sequence (`carry`) end so too, each taken out of the carry.
+ */
+export function stillSequences(
+  scene: Pick<SceneSequences, 'players'>,
+  stage: Pick<SequenceStage, 'loadScene' | 'on'>,
+  log: ScriptLog,
+  carry: SequenceCarry = { opening: null, carried: [] },
+): GameSequences {
+  /** The scene's Sequence Players by their own name, as `stillOf` keys a name. */
+  const players = new Map(scene.players.map(actor => [documentStemOf(actor.name), actor]))
+  /** Each name's, made at its first ask; by file name, as a path or its file name finds it. */
+  const stills = new Map<string, Still>()
+  /** The ones whose end is told at the next step. */
+  const ending = new Set<Still>()
+  /** Once the game began here (`start`), once let go (`dispose`). */
+  let begun = false
+  let over = false
+  const end = (still: Still) => {
+    if (!over) ending.add(still)
+  }
+  const stillOf = (name: string): Still => {
+    const key = documentStemOf(name)
+    const kept = stills.get(key)
+    if (kept) return kept
+    const finished = listeners()
+    const player = players.get(key)
+    const still: Still = {
+      settings: player ? playSettingsOf(player) : {},
+      finished,
+      handle: {
+        name: key,
+        playing: false,
+        time: 0,
+        duration: 0,
+        // Taken and kept, changing nothing: a script setting it reads back what it set.
+        loop: false,
+        play: () => end(still),
+        pause: () => {},
+        // Ended without finishing: its end, asked since the last step, is told no more.
+        stop: () => void ending.delete(still),
+        seek: () => {},
+        skip: () => end(still),
+        onFinished: listener => finished.on(() => guarded(`${key}.onFinished`, listener, log)),
+      },
+    }
+    stills.set(key, still)
+    return still
+  }
+  /** `name` played with `settings` — a call's, the start sequence's, a carried play's. */
+  const launched = (name: string, settings: SequencePlaySettings): SequenceHandle => {
+    const still = stillOf(name)
+    still.settings = settings
+    end(still)
+    return still.handle
+  }
+  /** A Sequence Player of the scene, where it would play: ended. */
+  const played = (actor: ActorOf<'sequencePlayer'>) => end(stillOf(actor.name))
+  /** The Sequence Players waiting on each trigger actor. */
+  const waiting = new Map<string, ActorOf<'sequencePlayer'>[]>()
+  for (const actor of scene.players)
+    if (actor.when === 'trigger' && actor.trigger)
+      waiting.set(actor.trigger, [...(waiting.get(actor.trigger) ?? []), actor])
+  /** What stops the players waiting on an event from hearing it. */
+  let unhear: (() => void)[] = []
+  return {
+    find: name => stillOf(name).handle,
+    launch: (name, options) => {
+      // An option that is no setting plays as none were given: nothing is said while it is off.
+      const asked = SequencePlaySettings.safeParse(options ?? {})
+      return launched(name, asked.success ? asked.data : {})
+    },
+    start() {
+      if (begun || over) return
+      begun = true
+      const { opening, carried } = carry
+      carry.opening = null
+      carry.carried = []
+      for (const play of carried) launched(play.path, play.settings)
+      // The name without the spaces around it, as the game's own players hear it.
+      unhear = scene.players.flatMap(actor => {
+        const event = actor.when === 'event' ? actor.event?.trim() : undefined
+        return event ? [stage.on(event, () => played(actor))] : []
+      })
+      for (const actor of scene.players) if ((actor.when ?? 'start') === 'start') played(actor)
+      // Last, as the game's own: what its end asks is asked after the scene's.
+      if (opening) {
+        const { sequence, ...settings } = opening
+        launched(sequence, settings)
+      }
+    },
+    triggers: new Set(waiting.keys()),
+    entered(id) {
+      for (const actor of waiting.get(id) ?? []) played(actor)
+    },
+    step() {
+      // Those asked now — by a listener, by an end — end at the step after.
+      const now = [...ending]
+      ending.clear()
+      for (const still of now) {
+        still.finished.emit()
+        const next = endOf(still.settings)
+        if (next?.kind === 'openScene') {
+          if (next.travel) stage.loadScene(next.travel)
+        } else if (next?.sequence) stillOf(next.sequence).handle.play()
+      }
+    },
+    dispose() {
+      over = true
+      for (const off of unhear) off()
+      unhear = []
+      waiting.clear()
+      ending.clear()
+      for (const still of stills.values()) still.finished.clear()
+      stills.clear()
+    },
   }
 }
 

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { defineAction, ofModule, type ActionDef } from '@/core/actions/registry'
 import { noProject } from '@/stores/project'
 import { characterViewOf } from './characterDocs'
 import { ModelFile } from './motionSource'
@@ -55,7 +55,8 @@ const answer = async (target: NotifyTarget) => {
   }
 }
 
-export const NOTIFY_ACTIONS: ActionDef[] = [
+/** A motion's notifies: the animation's, refused while the project switches it off. */
+export const NOTIFY_ACTIONS: ActionDef[] = ofModule('animation', [
   defineAction({
     name: 'character.listNotifies',
     title: 'actions.character.listNotifies',
@@ -117,4 +118,4 @@ export const NOTIFY_ACTIONS: ActionDef[] = [
       return answer(target)
     },
   }),
-]
+])

@@ -1,7 +1,7 @@
 import { COMMAND_REGISTRY, type CommandDescriptor } from '@shared/domain/command'
 import { foldForSearch } from '@shared/text'
 import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
-import type { ProjectModules } from '@/engine/projectModules'
+import { moduleOn, type ProjectModules } from '@/engine/projectModules'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { BRIDGE_FIELDS } from '@/features/compile/options'
 import { ACTION_REGISTRY, SETTING_REGISTRY, type SettingAction } from './registry'
@@ -27,18 +27,21 @@ export type SearchHit =
   | { kind: 'line'; section: SettingsSectionId; titleKey: string; helpKey: string }
 
 /**
- * The hits the window lists: a setting where it is shown (`isShown`), and nothing of a page of a
- * module the project switched off (`sectionModuleOff`), as its column lists none of them.
+ * The hits the window lists: a setting where it is shown (`isShown`), no family of a module the
+ * project switched off, and nothing of a page of one (`sectionModuleOff`), as its column lists
+ * none of them.
  */
 export const shownHits = (
   hits: readonly SearchHit[],
   hasProject: boolean,
   modules: ProjectModules,
+  schema: Pick<EngineSchema, 'families'> | null,
 ): SearchHit[] =>
   hits.filter(
     hit =>
       (hit.kind !== 'setting' || isShown(hit.descriptor, hasProject, modules)) &&
-      sectionModuleOff(hit.section, modules) === undefined,
+      (hit.kind !== 'fields' || moduleOn(modules, hit.module)) &&
+      sectionModuleOff(hit.section, modules, schema) === undefined,
   )
 
 /** One run of schema fields — a family, the world, the physics, the compiler — and its screen. */
@@ -48,6 +51,8 @@ export type FieldRun = {
   scope: string
   source: FieldSource
   section: SettingsSectionId
+  /** The module through which alone a family acts (the schema's `module`): hidden while off. */
+  module?: string
   fields: Record<string, FieldSchema>
 }
 
@@ -86,6 +91,7 @@ export function schemaRuns(schema: EngineSchema): readonly FieldRun[] {
       scope: `families.${family.name}`,
       source: 'settings',
       section: familySection(family.group),
+      ...(family.module !== undefined && { module: family.module }),
       fields: shownFields('settings', family.fields),
     })),
     {

@@ -23,6 +23,12 @@ describe('the modes of a tab', () => {
     expect(modesOf('pawn', { terrain: false })).toEqual(['select'])
   })
 
+  // The Animation mode shows a model's motions; its Skeleton mode edits bones, the file's data.
+  it('offers a model no Animation mode while the project switches the animation off', () => {
+    expect(modesOf('model', { animation: false })).toEqual(['select', 'skeleton', 'sculpt'])
+    expect(modesOf('level', { animation: false })).toEqual(['select', 'landscape', 'foliage'])
+  })
+
   it('calls a model’s Select its mesh, and a scene’s Select itself', () => {
     expect(modeNameOf('select', 'model')).toBe('mesh')
     expect(modeNameOf('select', 'level')).toBe('select')

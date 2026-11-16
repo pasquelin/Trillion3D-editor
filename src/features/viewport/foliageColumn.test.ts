@@ -78,4 +78,13 @@ describe('the tool column in Foliage mode', () => {
     expect(armedTool({ ...at, foliage: 'erase' })).toBe('erase')
     expect(armedTool({ ...at, foliage: null })).toBe('select')
   })
+
+  // The mode holds the terrain's grass alone then, worked from its panel: Select picks instances.
+  it('only moves the view while the project switches the foliage off', () => {
+    const full = { types: 1, active: 1, terrains: 1, selected: 3 }
+    const off = shownTools(deriveViewportTools({ ...facts(full), modules: { foliage: false } }))
+
+    expect(off.map(tool => tool.id)).toEqual(['navigate', 'display', 'quad'])
+    expect(column(full).map(tool => tool.id)).toContain('paint')
+  })
 })

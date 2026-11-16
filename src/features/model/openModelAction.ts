@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { defineAction, runPart, type ActionDef } from '@/core/actions/registry'
 import { openDocument } from '@/features/shell/documents'
+import { moduleOfMode } from '@/features/viewport/documentModes'
 import { isGltfPath } from '@/runtime/gltfContainer'
 import { EditorModeSchema } from '@/stores/editor'
 import { noProject } from '@/stores/project'
@@ -21,6 +22,8 @@ const OPEN: ActionDef = defineAction({
   }),
   risk: 'read',
   unavailable: noProject,
+  // A mode of a module the project switched off (Animation) refused before the tab opens.
+  module: ({ mode }) => [mode && moduleOfMode(mode)],
   run: async ({ model, mode }, how) => {
     // Imported on the way, as the compile's actions are: its modules arrive with the first call.
     const { resolveModel } = await import('@/features/compile/modelTarget')

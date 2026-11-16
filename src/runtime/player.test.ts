@@ -29,7 +29,12 @@ vi.mock('./game', () => ({
     return { ready: Promise.resolve(), dispose: () => {} }
   },
 }))
-vi.mock('@/engine/loadEngine', () => ({ loadEngine: async () => ({}) }))
+/** How many times the engine's cine camera was asked for (`loadCineCamera`). */
+const cine = vi.hoisted(() => ({ asked: 0 }))
+vi.mock('@/engine/loadEngine', () => ({
+  loadEngine: async () => ({}),
+  loadCineCamera: async () => void (cine.asked += 1),
+}))
 
 const PROJECT = Project.parse({
   format: 't3d-project',
@@ -109,5 +114,28 @@ describe('the exported player', () => {
     // The live ones are written on the world as it is made (`noteEngineSettings`).
     expect(settings.engine.physics).toMatchObject({ timeScale: 0.5 })
     expect(settings.audio).toEqual(PROJECT.audio)
+  })
+})
+
+describe('the cine camera of a game that plays its animation', () => {
+  // One place decides the wait: the game, at each scene it enters, by the modules then
+  // (`createGame`, game.test.ts). Play mode and the player waited for it besides, a second
+  // time and by the word of the project as it began.
+  it('is left to the game: neither Play nor the exported player asks for it', async () => {
+    vi.resetModules()
+    cine.asked = 0
+    useProjectStore.setState({ project: PROJECT })
+    useLevelStore.setState({ level: level() })
+    const canvas = { current: document.createElement('canvas') }
+    const overlay = { current: document.createElement('div') }
+    const play = renderHook(() => usePlayGame(canvas, overlay))
+    await waitFor(() => expect(started.options).toHaveLength(1))
+    play.unmount()
+
+    serveGame({ 'project.json': PROJECT, [PROJECT.startLevel]: level() })
+    await import('./player')
+    await waitFor(() => expect(started.options).toHaveLength(2))
+
+    expect(cine.asked).toBe(0)
   })
 })

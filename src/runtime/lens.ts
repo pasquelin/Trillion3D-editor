@@ -1,6 +1,8 @@
 import type { Camera, CameraPostProcessSettings, CineCamera } from 'trillion3d'
-import { cineCamera, engineLoaded } from '@/engine/loadEngine'
+import { cineCamera, cineLoaded, loadCineCamera, type Engine } from '@/engine/loadEngine'
+import type { ProjectModules } from '@/engine/projectModules'
 import { cachedOn } from '@/engines/core/cachedOn'
+import { animationPlayed } from '@/model/animationModule'
 import { TRACKING, type ActorOf, type JsonValue } from '@/model/level'
 import { writeOrNote } from '@shared/guards'
 import { warnRefused } from './objectFields'
@@ -98,6 +100,17 @@ let lensAtRest: Readonly<Record<string, number>> | null = null
 export const isCineField = (field: string): boolean =>
   field === 'focusMethod' || field in (lensAtRest ??= cineCamera().lens)
 
+/**
+ * The engine's cine camera, fetched for the worlds of a project of `modules` once it leaves the
+ * animation on (`animationPlayed`, `loadCineCamera`) — the editor's open project's, an exported
+ * game's own, whose export then carries its code: never asked of a project that switches the
+ * animation off, whose worlds draw no lens, and settled at once then. The engine cannot refuse it
+ * by a world's word. Beside the lenses rather than in the model, which reads no loader, or in
+ * `openProjectModules.ts`, which reads the editor's store the exported game holds none of.
+ */
+export const cineCameraFor = (engine: Engine, modules: ProjectModules): Promise<void> =>
+  animationPlayed(modules) ? loadCineCamera(engine) : Promise.resolve()
+
 /** Whether `camera` is the engine's cine camera. */
 export const isCineCamera = (camera: Camera): camera is CineCamera => 'isCineCamera' in camera
 
@@ -151,11 +164,11 @@ const readings = new WeakMap<ActorOf<'camera'>, Reading>()
  * What `actor`'s lens gives, as the engine's cine camera works it out — on one made for the
  * reading (`dressCine`) —: its field of view, its shape, and every field of its lens and its
  * method, those it names none of worked out (a focal length from its field of view) or the
- * engine's; null for an orthographic camera, which has no lens, or before the engine is in, which
- * draws nothing yet.
+ * engine's; null for an orthographic camera, which has no lens, or before the cine camera is in
+ * (`loadCineCamera`): none while the project switches the animation off, whose worlds draw none.
  */
 function readingOf(actor: ActorOf<'camera'>): Reading | null {
-  if (actor.projection === 'orthographic' || !engineLoaded()) return null
+  if (actor.projection === 'orthographic' || !cineLoaded()) return null
   return cachedOn(readings, actor, () => {
     const camera = cineCamera()
     dressCine(camera, actor)

@@ -55,6 +55,12 @@ type SettingFamily = {
   name: string
   member: string
   group: string | null
+  /**
+   * The engine module through which alone the family acts (`EngineModule`'s name): while the
+   * project switches it off, nothing the family holds changes an image, so it is neither shown
+   * nor written. None for a family of no module.
+   */
+  module?: string
   fields: Record<string, FieldSchema>
 }
 

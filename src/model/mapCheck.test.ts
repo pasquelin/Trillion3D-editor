@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { at, createActor, createComponent, emptyLevel, meshActor } from './factory'
+import { ofKind } from '@/testing/actor-fixtures'
+import { at, createComponent, emptyLevel, meshActor } from './factory'
 import type { Actor, ActorOf, Level } from './level'
 import {
   isProjectPath,
@@ -22,12 +23,6 @@ const facts = (files: string[], materials: Record<string, string[]> = {}): MapCh
 })
 
 const scene = (...actors: Actor[]): Level => ({ ...emptyLevel('Main'), actors })
-
-function ofKind<K extends Actor['kind']>(kind: K, patch: Partial<ActorOf<K>> = {}): ActorOf<K> {
-  const made = createActor(kind)
-  // `as`: `createActor` answers the union, and `kind` picked the member it made.
-  return { ...(made as ActorOf<K>), ...patch }
-}
 
 describe('Map Check', () => {
   it('says nothing of a scene whose actors cite files that are there', () => {
@@ -169,6 +164,22 @@ describe('Map Check', () => {
 
     expect(places(undefined)).toEqual(['world', 'foliage'])
     expect(places({ terrain: false })).toEqual([])
+  })
+
+  // Played nowhere while the animation is off: no sequence, no clip a model plays, is read.
+  it('says nothing of what plays while the project switches the animation off', () => {
+    const idle = ofKind('sequencePlayer', { id: 's1', name: 'Idle' })
+    const clip = 'Animations/Gone.glb'
+    const walker = ofKind('model', { id: 'm1', source: HERO, animation: { mode: 'asset', clip } })
+    const opening = { startSequence: { sequence: 'Sequences/Gone.seq.json' } }
+    const kinds = (modules?: Record<string, boolean>) =>
+      mapCheck(scene(idle, walker), facts([HERO]), opening, modules).map(issue => issue.kind)
+
+    expect(kinds(undefined)).toEqual(
+      expect.arrayContaining(['missingFile', 'startSequence', 'nothingToPlay']),
+    )
+    expect(kinds({ animation: false })).toEqual([])
+    expect(kinds({ physics: false })).toEqual(kinds(undefined))
   })
 
   it('says a Sequence Player plays nothing: no sequence, or one the project lacks', () => {
@@ -710,6 +721,22 @@ describe('what the buttons of the interfaces a scene shows do when clicked, by M
       ['warning', 'Intro', 'endScene', null],
     ])
     expect(issues[0]).toMatchObject({ gui: HUD, elementId: 'away' })
+  })
+
+  // A played game ignores a click playing a sequence while the animation is off, and the panel no
+  // longer offers it: nothing is said of it; a door's click is said as ever.
+  it('says nothing of a click playing a sequence while the animation is off', () => {
+    const clicks = [
+      button('Away', { kind: 'openScene', travel: { scene: gone } }),
+      button('Film', { kind: 'playSequence', sequence: 'Missing' }),
+    ]
+    const named = (modules?: Record<string, boolean>) =>
+      mapCheck(scene(), read(clicks), undefined, modules).flatMap(issue =>
+        issue.kind === 'guiClick' ? [issue.elementName] : [],
+      )
+
+    expect(named(undefined)).toEqual(['Away', 'Film'])
+    expect(named({ animation: false })).toEqual(['Away'])
   })
 
   it('follows the sequence a click plays: its events, and those of what its end plays', () => {

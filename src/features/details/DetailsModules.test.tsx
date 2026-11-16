@@ -6,11 +6,11 @@ import { registerActions } from '@/core/actions/registry'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
 import type { Actor } from '@/model/level'
-import { Project } from '@/model/project'
 import { openLevel, selectActors } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { parsedProject } from '@/testing/project-fixtures'
 import { Details } from './Details'
 
 /**
@@ -28,18 +28,7 @@ const found = (handle: string) => document.querySelector(`[data-sc="field:${hand
 
 /** A project whose word on the modules is `modules`. */
 function project(modules?: Record<string, boolean>): void {
-  const opened = Project.parse({
-    format: 't3d-project',
-    version: 1,
-    id: 'modules',
-    name: 'Modules',
-    description: '',
-    startLevel: 'Scenes/Main.scene.json',
-    created: 1,
-    template: 'blank',
-    ...(modules && { modules }),
-  })
-  act(() => useProjectStore.setState({ project: opened, fs: memoryFileSystem() }))
+  act(() => useProjectStore.setState({ project: parsedProject(modules), fs: memoryFileSystem() }))
 }
 
 beforeAll(async () => {
@@ -145,5 +134,59 @@ describe('Details of a particle effect whose project switched the particles off'
     project(undefined)
     await settle()
     expect(found('particleEffect.autoActivate')).not.toBeNull()
+  })
+})
+
+describe('Details of a model and a camera whose project switched the animation off', () => {
+  const section = (handle: string) => document.querySelector(`[data-sc="section:${handle}"]`)
+  const shot: Actor = { ...createActor('camera'), id: 'shot' }
+
+  // Kept in the scene, the model stands still: what it plays is not offered, its source is.
+  it('draws nothing a model plays, all back with the animation', async () => {
+    project({ animation: false })
+    selectActors(['hero'])
+    render(<Details />)
+    await settle()
+
+    expect(section('animation')).toBeNull()
+    expect(found('model.source')).not.toBeNull()
+
+    project(undefined)
+    await settle()
+    expect(section('animation')).not.toBeNull()
+  })
+
+  // The camera draws as a plain one: its field of view stays, its lens and its focus go.
+  it('draws no lens nor focus of a camera, its own rows kept, back with the animation', async () => {
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [shot] })
+    project({ animation: false })
+    selectActors(['shot'])
+    render(<Details />)
+    await settle()
+
+    expect(section('camera.focus')).toBeNull()
+    expect(found('camera.fov')).not.toBeNull()
+
+    project(undefined)
+    await settle()
+    expect(section('camera.focus')).not.toBeNull()
+  })
+  // Its lens names its focal length, which rules its field while the animation is on; off, the
+  // worlds draw it by its own field of view (`actorBuilt`), which its row then sets.
+  it('lets its own field of view be set, no longer ruled by its lens', async () => {
+    const made = createActor('camera')
+    const lensed: Actor = made.kind === 'camera' ? { ...made, cine: { focalLength: 35 } } : made
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [lensed] })
+    project(undefined)
+    selectActors([lensed.id])
+    render(<Details />)
+    await settle()
+    const ruled = () => found('camera.fov')?.closest('[aria-disabled="true"]') ?? null
+    expect(found('camera.fov')).not.toBeNull()
+    expect(ruled()).not.toBeNull()
+
+    project({ animation: false })
+    await settle()
+    expect(ruled()).toBeNull()
   })
 })

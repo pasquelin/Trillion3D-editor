@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { GameModePatch } from '@/model/gameMode'
+import { moduleOfGameMode } from '@/model/kindModules'
 import { DEFAULT_PLAYER_MODE, SequencePlaySettings } from '@/model/level'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { KEPT, LeavingAnswer, settleLeaving } from '@/features/shell/Document/unsavedDocuments'
@@ -140,6 +141,8 @@ export const PROJECT_ACTIONS: ActionDef[] = [
     }),
     risk: 'files',
     unavailable: noProject,
+    // A game mode field of a module the project switched off (the start sequence) is refused.
+    module: ({ game }) => Object.keys(game ?? {}).map(moduleOfGameMode),
     // Merged over the file, not over what the store held: two changes made together both land.
     run: patch => updateProject(patch),
   }),

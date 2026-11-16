@@ -1,3 +1,4 @@
+import { onProjectModules, projectModules } from '@/engine/openProjectModules'
 import { createSoundAids } from '@/engine/soundAids'
 import type { Viewport } from '@/engine/viewport'
 import type { Level } from '@/model/level'
@@ -5,9 +6,10 @@ import { isSoundPath } from '@/model/project'
 import { attenuationOf } from '@/model/sound'
 import { followPose } from '@/runtime/audio/gameSounds'
 import { soundLoader } from '@/runtime/audio/pageContext'
-import { pageMixer, setPageAudio } from '@/runtime/audio/pageMixer'
+import { setPageAudio } from '@/runtime/audio/pageMixer'
 import { forgetSound } from '@/runtime/audio/soundBuffers'
 import { createSoundWorld, type SoundWorld } from '@/runtime/audio/soundWorld'
+import { worldAudio } from '@/runtime/audio/worldAudio'
 import {
   ambientEntries,
   drawnBetween,
@@ -30,14 +32,17 @@ export const viewportSounds = (): SoundWorld | null => heard
  * Ambient Sound's attenuation drawn round it (the « Audio Radius » show flag), and, only while
  * real-time audio is on (`sound.setRealtime`, Window › Son en temps réel), every auto-activated
  * one heard from the viewport's camera, through the Audio Volumes, at the project's class volumes.
- * While a game runs over the viewport they go quiet: the game plays its own.
+ * While a game runs over the viewport they go quiet: the game plays its own. While the project
+ * switches the audio module off (`worldAudio`), neither is: nothing drawn round a sound, no sound
+ * made, none decoded — the actors kept, heard again once the module is back.
  */
 export function attachViewportSounds(viewport: Viewport): () => void {
+  const audio = worldAudio(projectModules)
   const aids = createSoundAids(viewport.world)
   // The editor's own bodies (this speaker's among them) are no walls.
   const ears = earsFor(viewport.world, { extra: () => viewport.markers() })
   const sounds = createSoundWorld({
-    mixer: pageMixer,
+    mixer: audio.mixer,
     load: soundLoader(editorAssets),
     warn: text => writeLog('warning', 'engine', text),
     listener: ears.pose,
@@ -71,16 +76,15 @@ export function attachViewportSounds(viewport: Viewport): () => void {
   const sync = () => {
     const { level, selection } = useLevelStore.getState()
     const { play, realtimeAudio } = useEditorStore.getState()
-    const editing = play === 'editing'
-    const placed = level ? placedOf(level) : []
+    // Nothing of a sound while a game runs over the view, nor while the audio is switched off.
+    const editing = play === 'editing' && audio.on()
+    const placed = level && editing ? placedOf(level) : []
     aids.show(
-      editing
-        ? placed.flatMap(({ actor, object }) =>
-            actor.kind === 'ambientSound' && selection.includes(actor.id)
-              ? [{ settings: attenuationOf(actor.attenuation), pose: followPose(object)() }]
-              : [],
-          )
-        : [],
+      placed.flatMap(({ actor, object }) =>
+        actor.kind === 'ambientSound' && selection.includes(actor.id)
+          ? [{ settings: attenuationOf(actor.attenuation), pose: followPose(object)() }]
+          : [],
+      ),
     )
     const hearing = editing && realtimeAudio && level !== null
     if (!hearing) {
@@ -100,6 +104,7 @@ export function attachViewportSounds(viewport: Viewport): () => void {
   const offEditor = useEditorStore.subscribe((state, previous) => {
     if (state.play !== previous.play || state.realtimeAudio !== previous.realtimeAudio) later()
   })
+  const offModules = onProjectModules(later)
   setPageAudio(useProjectStore.getState().project?.audio)
   const offProject = useProjectStore.subscribe((state, previous) => {
     if (state.project?.audio !== previous.project?.audio) setPageAudio(state.project?.audio)
@@ -115,6 +120,7 @@ export function attachViewportSounds(viewport: Viewport): () => void {
   return () => {
     offLevel()
     offEditor()
+    offModules()
     offProject()
     offFiles()
     run(false)

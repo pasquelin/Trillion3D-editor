@@ -45,6 +45,7 @@ export function usePlayGame(
     const start = async () => {
       try {
         // The game's runtime comes with the first Play, beside the engine, not at start-up.
+        // A lens put on air is the cine camera's, which the game awaits at each scene (`game.ts`).
         const [engine, { createGame }] = await Promise.all([loadEngine(), import('@/runtime/game')])
         if (cancelled) return
         game = createGame({

@@ -8,6 +8,7 @@ import {
 } from '@/engine/engineSettings'
 import { applyProjectModules, moduleOn } from '@/engine/projectModules'
 import { sameValues } from '@/helpers/objects'
+import { animationBuilt, animationPlayed } from '@/model/animationModule'
 import type { Level } from '@/model/level'
 import { pawnSpawnOf, readPawn, withPawnAt } from '@/model/pawn'
 import { documentStemOf } from '@/model/project'
@@ -19,11 +20,13 @@ import { createHud } from './hud'
 import { createInput } from './input'
 import { loadInputMaps, playedInputMaps, type ControlMaps } from './inputMap'
 import { messageOf } from '@shared/guards'
-import { orElse } from '@shared/promises'
+import { keptOnce, orElse } from '@shared/promises'
 import { installGameModule } from './scripting'
 import { isUnder } from './actors'
+import { cineCameraFor } from './lens'
 import { holdPageAudio } from './audio/pageContext'
-import { loadSequences, type SequenceCarry, type SequenceModule } from './sequences'
+import { worldAudio } from './audio/worldAudio'
+import { loadSequences, type SequenceCarry } from './sequences'
 import { startSession, type Session } from './session'
 import { createGuiLayer } from './ui/guiLayer'
 import { keptView } from './worldView'
@@ -141,7 +144,11 @@ export function createGame(options: GameOptions): RunningGame {
     ...(options.start && { start: options.start }),
   }
   let maps: ControlMaps = { listed: [], maps: [] }
-  let sequences: readonly SequenceModule[] = []
+  /**
+   * The game's Level Sequences, read once, when a scene first plays its animation
+   * (`animationPlayed`): a game the project switches it off for reads none, its files kept.
+   */
+  const readSequences = keptOnce(() => loadSequences(options.sequences, warn))
   /** The game mode's start sequence: played as a game begins anew, Play or `game.newGame()`. */
   const opening = options.project.game?.startSequence ?? null
   /** A visit of the exported game going on with the game it saved, in the scene it was in. */
@@ -233,13 +240,25 @@ export function createGame(options: GameOptions): RunningGame {
 
   /** The project's word on the modules now: what each scene entered is built by. */
   const modulesNow = options.modules ?? (() => options.project.modules)
+  /** The game's sound, none made while that word switches the audio off (`worldAudio`). */
+  const sound = worldAudio(modulesNow)
 
   /** Runs `given`, the scene at `path` (`Scene`). */
   const start = async (given: Level, path: string | null) => {
     viewAsMade()
     // The project as it stands as the scene is entered: a module switched since Play is heard.
     const project = { ...options.project, modules: modulesNow() }
-    const level = await withPawn(playedLevel(project, given))
+    // The scene as the project's modules build it (`playedLevel`, `sceneBuilt`), its pawn's
+    // animation so too: the pawn, read from its file as the scene is entered, joins the scene once
+    // built, and of the modules' decisions only the animation's reads an actor (`animationBuilt`,
+    // the scene's own actors kept as they were built). With the animation off, no model plays, no
+    // lens, no sequence — none asked of the engine, none read —, whatever a script asks of one
+    // still (`stillSequences`), and the start sequence left in the carry for a scene that plays it.
+    const level = animationBuilt(await withPawn(playedLevel(project, given)), project.modules)
+    const sequences = animationPlayed(project.modules) ? await readSequences() : null
+    // Its lenses are drawn through the engine's cine camera, fetched apart (`cineCameraFor`): a game
+    // begun with the animation off has none until a scene entered with it on asks for it.
+    await cineCameraFor(engine, project.modules)
     const { controls, player } = level.settings
     // Its maps, its player's over the context it plays (`playedInputMaps`), before its scripts.
     const played = playedInputMaps(maps, { controls, mode: player.mode }, path =>
@@ -261,6 +280,7 @@ export function createGame(options: GameOptions): RunningGame {
         scene: path,
         data,
         audio: setup.audio,
+        sound,
         saved: save.data,
         restart: () => ask(restart()),
         loadScene: (scene, at) => ask(loadScene(scene, at)),
@@ -534,14 +554,14 @@ export function createGame(options: GameOptions): RunningGame {
   const first = (async () => {
     // Independent chains of index and document fetches: one after another, an exported game paid
     // three round trips of each before its first frame.
-    const [, controls, read, loaded] = await Promise.all([
+    const [, controls, loaded] = await Promise.all([
       gui.load(),
       loadInputMaps(options.controls, warn),
-      loadSequences(options.sequences, warn),
       loadGameData(options.dataTables, options.dataFiles, warn),
+      // Beside them, for a first scene that plays its animation (`readSequences`).
+      animationPlayed(modulesNow()) && readSequences(),
     ])
     maps = controls
-    sequences = read
     data = createGameData(loaded)
     try {
       await enter(current)

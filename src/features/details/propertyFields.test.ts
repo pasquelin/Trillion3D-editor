@@ -21,7 +21,7 @@ import {
 const engine = vi.hoisted(() => ({ loaded: true }))
 vi.mock('@/engine/loadEngine', async importOriginal => {
   const actual = await importOriginal<typeof import('@/engine/loadEngine')>()
-  return { ...actual, engineLoaded: () => engine.loaded && actual.engineLoaded() }
+  return { ...actual, cineLoaded: () => engine.loaded && actual.cineLoaded() }
 })
 
 const BASE: MaterialDesc = { color: '#ffffff', roughness: 0.5, metalness: 0 }

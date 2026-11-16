@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { SettingValue } from '@shared/domain/settingsPath'
 import { useDraftValue, useSettingsDraft, useSettingStaged } from '@/stores/settingsDraft'
 import type { SettingDescriptor } from '../settingDescriptor'
+import { rowModule } from '../sections'
 import { helpIdOf } from '@/components/Setting/SettingLine'
 import { GateableLine } from './GateableLine'
 import { SettingRowControl } from './SettingRowControl'
@@ -35,10 +36,14 @@ export const SettingRow = memo(function SettingRow({
   const staged = useSettingStaged(descriptor.path)
   const stage = useSettingsDraft(state => state.stage)
   const reason = waitsOn === undefined ? null : t(waitsOn)
+  const title = t(descriptor.titleKey)
   const write = (next: SettingValue | undefined) => {
     if (reason !== null) return
     stage(descriptor.path, {
       section: descriptor.section,
+      module: rowModule(descriptor.module, descriptor.section),
+      // What the Output Log names it by, should the value be refused or its module switched off.
+      label: title,
       value: next,
       target: descriptor.source.target,
     })
@@ -52,7 +57,6 @@ export const SettingRow = memo(function SettingRow({
   const id = `setting-${descriptor.path}`
   const describedBy = helpIdOf(id)
 
-  const title = t(descriptor.titleKey)
   const control = (
     <SettingRowControl
       descriptor={descriptor}

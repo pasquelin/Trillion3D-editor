@@ -133,6 +133,10 @@ declare module '@game' {
    * the editor's library (`'Jump'`), retargeted onto the model. Notifies and graph markers go on
    * the bus: `game.on('Footstep', …)`, and `game.on('AnimationEvent', e => …)` with
    * `{ actor, clip | state, event }`; a clip that does not loop ends with `AnimationFinished`.
+   * While the project switches the animation module off, no model plays: its handle is still —
+   * `state` `''`, `time` 0, `playing` false, no `clips`, `speed` kept as set and changing nothing,
+   * every call doing nothing —, nothing thrown, but a clip played with `loop: false` ends at the
+   * next frame with `AnimationFinished`, as it would have.
    */
   export type AnimHandle = {
     /** The clip playing, or in graph mode the state the graph stands in; `''` for none. */
@@ -457,6 +461,13 @@ declare module '@game' {
    * camera; between cuts, once stopped and once finished, through the game's own again. At its end
    * the actors keep their last pose. Its events go on the bus: `game.on('OpenDoor', …)`; one the
    * Sequencer says opens a scene or plays a sequence « then » does it too, no script needed.
+   * While the project switches the animation module off, no sequence plays: every handle is still,
+   * the same one for a name — `playing` false, `time` and `duration` 0, `loop` kept as set and
+   * changing nothing, `pause` and `seek` doing nothing —, nothing thrown, and nothing waits on it
+   * for ever: `play`, `skip` and a `game.playSequence` end it at the next frame, its `onFinished`
+   * listeners called then, what its `atEnd` asks done after (a scene opened, a sequence played,
+   * which ends so too), unless `stop` is called first; the game mode's start sequence, and a
+   * « Sequence Player » where it would play (with the scene, its trigger, its event), end so too.
    */
   export type SequenceHandle = {
     /** The file name: `'Intro'` for `Sequences/Intro.seq.json`. */
@@ -725,7 +736,9 @@ declare module '@game' {
 
   /**
    * The sound classes, live: volume overrides over Project Settings › Audio.
-   * An override lasts until it is cleared or the game ends.
+   * An override lasts until it is cleared or the game ends. While the project switches the audio
+   * module off nothing is heard, yet `getVolume` answers the project's volume under the overrides,
+   * and an override set or cleared then holds once the audio is back.
    */
   export type GameAudio = {
     /** The volume a class plays at now, 0 to 1: `master`, `music`, `sfx` or `voice`. */
@@ -856,7 +869,9 @@ declare module '@game' {
      * mode's start sequence, one carried on from the scene before (`carryOver`) —, else the
      * sequence on its own — once, at the clock's pace. A name no sequence has may be a Sequence
      * Player's own name, of this scene, else of the one a carried play came from. Null when none
-     * answers. The same handle each time, but for a play a `playSequence` call replaced.
+     * answers. The same handle each time, but for a play a `playSequence` call replaced. While the
+     * project switches the animation module off, a still handle (`SequenceHandle`) for any name,
+     * the same each time, never null.
      */
     sequence(name: string): SequenceHandle | null
     /**
@@ -867,7 +882,9 @@ declare module '@game' {
      * pawn, the HUD —, given back at its end, a stop, a skip, a change of scene (unless it carries
      * over, `carryOver`) and the end of the game. A second call for the same sequence stops the
      * play the last one began, whose handle then does nothing, and begins its own. Null, said in
-     * the log, when no sequence answers or an option is not one of these.
+     * the log, when no sequence answers or an option is not one of these. While the project
+     * switches the animation module off, nothing plays and nothing is said: the name's still
+     * handle, which ends at the next frame, what `atEnd` asks done then (`SequenceHandle`).
      */
     playSequence(name: string, options?: PlaySequenceOptions): SequenceHandle | null
     /** The scene's particle effect actor of that name, or null. The same handle each time. */
@@ -884,6 +901,9 @@ declare module '@game' {
     /**
      * Plays a sound — its project path (`'Audio/Boom.wav'`) or its file name in `Audio/`
      * (`'Boom.wav'`): at `position`, on `attachTo`, or 2D (heard the same everywhere) with neither.
+     * While the project switches the audio module off, nothing is heard: the sound ends as it
+     * starts, and nothing is thrown. A sound playing as the audio is switched off stops then, its
+     * `onFinished` called, as one asked while it is off; an Ambient Sound plays again once back.
      */
     playSound(sound: string, options?: PlaySoundOptions): SoundHandle
     /**

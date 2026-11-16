@@ -113,7 +113,8 @@ type TrackChoice = {
  * material, its light, its camera, its camera's look with its weight —, each named as Details
  * names it. A track `held` already (by `trackKey`, `animation` for the Skeletal Animation track)
  * stays listed, greyed, saying so. None of a module the project switched off (`modules`,
- * `moduleOfTrack`): an effect's spawning while the particles are.
+ * `moduleOfTrack`): an effect's spawning while the particles are, a camera's aperture or focus
+ * while the effects are.
  */
 export function trackChoices(
   t: TFunction,
@@ -142,15 +143,17 @@ export function trackChoices(
       group: actor,
       ask: { property: 'animation' },
     })
-  const engine = fields.map((field): TrackChoice => {
-    const track = fieldKind(field)
-    return {
-      key: trackKey(track),
-      ...trackWords(t, track),
-      group: t(`sequencer.targets.${groupOf(field)}`),
-      ask: { target: field.target, field: field.field },
-    }
-  })
+  const engine = fields
+    .filter(({ target, field }) => moduleOn(modules, moduleOfTrack({ target, field })))
+    .map((field): TrackChoice => {
+      const track = fieldKind(field)
+      return {
+        key: trackKey(track),
+        ...trackWords(t, track),
+        group: t(`sequencer.targets.${groupOf(field)}`),
+        ask: { target: field.target, field: field.field },
+      }
+    })
   const taken = t('sequencer.trackTaken')
   return [...own, ...engine].map(choice => (held.has(choice.key) ? { ...choice, taken } : choice))
 }

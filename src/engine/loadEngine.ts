@@ -1,5 +1,6 @@
 import type { CineCamera, Fields } from 'trillion3d'
 import { FILE_LIST } from '@/features/export/layout'
+import { listeners } from '@/helpers/listeners'
 import { keptOnce, orElse } from '@shared/promises'
 
 /** The engine's public browser module: typed from its declarations (`.engine-types/`, built by
@@ -28,8 +29,10 @@ export async function servedFolder(dir: string): Promise<string[]> {
   return listed.filter(name => name !== FILE_LIST)
 }
 
-/** The engine, its fields by name and a cine camera at its defaults, once loaded. */
-let loaded: { engine: Engine; byName: Fields; cine: CineCamera } | null = null
+/** The engine and its fields by name, once loaded. */
+let loaded: { engine: Engine; byName: Fields } | null = null
+/** A cine camera at the engine's defaults, once fetched (`loadCineCamera`). */
+let cine: CineCamera | null = null
 /** The address the next load reads: the last one asked, the editor's own unless one was given. */
 let asked = ''
 
@@ -39,8 +42,7 @@ const load = keptOnce(async (): Promise<Engine> => {
     const tried = asked
     try {
       const engine: Engine = await import(/* @vite-ignore */ tried)
-      const [byName, cine] = await Promise.all([engine.fields(), engine.camera.cine()])
-      loaded = { engine, byName, cine }
+      loaded = { engine, byName: await engine.fields() }
       return engine
     } catch (error) {
       // Another address asked while this one was read: that one is tried before saying so.
@@ -53,8 +55,8 @@ const load = keptOnce(async (): Promise<Engine> => {
  * One engine per page, fetched on first use with its fields by name (`fields()`, held for
  * `fieldsByName`): the editor's, or an exported game's beside it — once one has loaded, every call
  * answers it. The family loads with the engine: a scene built without it would draw its saved
- * fields wrong until each actor is edited; and so does the cine camera's (`cineCamera`). A load
- * that failed, any part, is tried again by the next call, at the address asked last.
+ * fields wrong until each actor is edited. Its cine camera is fetched apart (`loadCineCamera`). A
+ * load that failed, any part, is tried again by the next call, at the address asked last.
  */
 export function loadEngine(url?: string): Promise<Engine> {
   if (loaded) return Promise.resolve(loaded.engine)
@@ -72,6 +74,9 @@ export function loadedEngine(): Engine {
   return loaded.engine
 }
 
+/** The engine once loaded (`loadEngine`), else null: what waits on it only once it is in. */
+export const engineIfLoaded = (): Engine | null => loaded?.engine ?? null
+
 /**
  * The engine's fields by name, loaded with it: how a field a form, a file or an agent names is
  * written on a material, a light, a mesh or an effect pass — checked, a colour set in place,
@@ -82,15 +87,43 @@ export function fieldsByName(): Fields {
   return loaded.byName
 }
 
+/** The fetch of the cine camera under way or done; none before the first, or after one failed. */
+let fetchingCine: Promise<void> | null = null
+/** Who reads a lens and waits for the cine camera, told once it is in. */
+const cineArrival = listeners()
+
+/**
+ * Fetches `engine`'s cine camera at its defaults (`camera.cine`), once — tried again after a
+ * fetch that failed —: what a camera's lens is drawn and read through (`cineCamera`). The engine's
+ * animation module holds its code, and the engine cannot refuse it by a world's word: it is asked
+ * only for a project that leaves the animation on (`cineCameraFor`) — the editor's open project
+ * (`cineCameraAsked`), an exported game's own —, whose export carries that code.
+ */
+export function loadCineCamera(engine: Engine): Promise<void> {
+  // Rejected, never thrown at the call: an engine without its camera family is a fetch that failed.
+  fetchingCine ??= (async () => {
+    cine = await engine.camera.cine()
+    cineArrival.emit()
+  })().catch((error: unknown) => {
+    fetchingCine = null
+    throw error
+  })
+  return fetchingCine
+}
+
 /**
  * A cine camera of the engine's (`camera.cine`) at its defaults, made at once: the engine makes
  * one only asynchronously, its family fetched on first use, and a camera a cut or the game puts on
- * air is never a frame late. One is made with the engine; each is a copy of it (`clone`).
+ * air is never a frame late. One is fetched once (`loadCineCamera`); each is a copy of it.
  */
 export function cineCamera(): CineCamera {
-  if (!loaded) throw new Error('The engine is not loaded: its cine camera is not either')
-  return loaded.cine.clone(false)
+  if (!cine) throw new Error('The cine camera is not loaded: the animation is off, or on its way')
+  return cine.clone(false)
 }
 
-/** Whether the engine is loaded: what reads its cine camera on paper waits for it. */
-export const engineLoaded = (): boolean => loaded !== null
+/** Whether the cine camera is in (`loadCineCamera`): what reads a lens on paper waits for it. */
+export const cineLoaded = (): boolean => cine !== null
+
+/** Hears the cine camera come in (`cineLoaded` true from then on): what read a lens before it,
+ *  without it, reads it again — a panel through `useSyncExternalStore`. */
+export const onCineLoaded = cineArrival.on

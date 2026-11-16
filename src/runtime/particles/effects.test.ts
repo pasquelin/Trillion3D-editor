@@ -59,6 +59,7 @@ function fakeWorld() {
             burst() {},
             advance() {},
             restart() {},
+            restarts: 0,
             alive: 0,
             dispose: () => void (pool.disposed = true),
           }

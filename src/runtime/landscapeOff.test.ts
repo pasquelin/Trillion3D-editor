@@ -3,8 +3,8 @@ import type { Engine } from '@/engine/loadEngine'
 import { grassVariety, grassType } from '@/features/foliage/foliageDefaults'
 import { emptyLevel } from '@/model/factory'
 import type { Level } from '@/model/level'
-import { Project } from '@/model/project'
 import { reliefLayer } from '@/shared/domain/world'
+import { parsedProject } from '@/testing/project-fixtures'
 import { playedLevel } from './gameSettings'
 import type { TerrainFiles } from './terrainFiles'
 import { createWorldLayersSync } from './terrainSync'
@@ -16,19 +16,6 @@ import { createWorldLayersSync } from './terrainSync'
  */
 
 const HEIGHTS = 'Terrain/Hills/height.exr'
-
-const projectOf = (modules?: Record<string, boolean>) =>
-  Project.parse({
-    format: 't3d-project',
-    version: 1,
-    id: 'terrain',
-    name: 'Terrain',
-    description: '',
-    startLevel: 'Scenes/Main.scene.json',
-    created: 1,
-    template: 'blank',
-    ...(modules && { modules }),
-  })
 
 /** A scene with a terrain, and grass grown on its paint. */
 const hilly = (): Level => ({
@@ -74,7 +61,7 @@ function landscape() {
 describe('a game’s landscape while the project switches the terrain off', () => {
   it('asks the engine for no terrain and reads none of its files', async () => {
     const level = hilly()
-    const played = playedLevel(projectOf({ terrain: false }), level)
+    const played = playedLevel(parsedProject({ terrain: false }), level)
     const { layers, create, loadHeightmap, warned } = landscape()
 
     layers.sync(played)
@@ -91,7 +78,7 @@ describe('a game’s landscape while the project switches the terrain off', () =
   })
 
   it('reads its terrain once the project leaves the terrain on', async () => {
-    const played = playedLevel(projectOf(undefined), hilly())
+    const played = playedLevel(parsedProject(undefined), hilly())
     const { layers, loadHeightmap } = landscape()
 
     layers.sync(played)

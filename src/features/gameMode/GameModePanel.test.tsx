@@ -184,6 +184,17 @@ describe('the project’s part', () => {
     ])
   })
 
+  // A game the animation is switched off for plays no sequence: the one held stays in the file.
+  it('offers no start sequence while the animation is off, the one held kept', async () => {
+    const still = { animation: false }
+    const view = await show({ startSequence: { sequence: INTRO } }, {}, undefined, still)
+    expect(field('startSequence.sequence')).toBeNull()
+    expect(useProjectStore.getState().project?.game?.startSequence?.sequence).toBe(INTRO)
+    view.unmount()
+    await show({ startSequence: { sequence: INTRO } })
+    expect(field('startSequence.sequence')).not.toBeNull()
+  })
+
   it('writes the sequence the game begins with, none at first', async () => {
     await show(undefined)
     expect(shownIn('startSequence.sequence')).toBe('Aucune')

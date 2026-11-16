@@ -984,8 +984,9 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   les obstacles. Un **Volume audio** donne une réverbération à la caméra qui y entre et étouffe les
   sons de l'autre côté de ses murs ; décoché, sa priorité, sa réverbération et ses murs sont grisés.
 - La vue reste muette pendant l'édition : **Fenêtre › Son en temps réel** fait entendre la scène
-  depuis sa caméra. Le mode Jeu et le jeu exporté jouent toujours leurs sons, entendus depuis la
-  caméra du jeu.
+  depuis sa caméra. Le mode Jeu et le jeu exporté jouent leurs sons, entendus depuis la caméra du
+  jeu, tant que le module Audio est allumé (**Édition › Modules…**) : éteint, rien ne s'entend nulle
+  part.
 - **Paramètres du projet › Audio** règle les classes de son (Master, Musique, Effets sonores,
   Voix) : leur volume, et combien de leurs sons jouent à la fois. Un son du Sequencer a aussi sa
   classe. En jeu, un script joue et règle les sons (`game.sound`, `game.playSound`, `game.audio`,
@@ -1012,10 +1013,13 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
 
 ## Les modules
 
-Les grandes fonctions du moteur (le ciel, les statistiques, la physique, les particules, le paysage) sont des **modules**, que
-l'on allume ou éteint pour tout le projet : **Édition › Modules…**. La fenêtre les liste avec une
-phrase qui dit ce que chacun fait, ce qu'il demande et ce qui le demande, et un interrupteur ;
-une recherche filtre la liste.
+Les grandes fonctions du moteur sont des **modules**, que l'on allume ou éteint pour tout le
+projet : **Édition › Modules…**. La fenêtre les liste avec une phrase qui dit ce que chacun fait,
+ce qu'il demande et ce qui le demande, et un interrupteur ; une recherche filtre la liste. Le
+moteur en liste aujourd'hui cinq : le ciel, les statistiques, la physique, les particules et le
+paysage. L'éditeur est déjà prêt pour quatre autres, l'animation, l'audio, les effets d'image et le
+feuillage, qui s'ajouteront à la fenêtre dès que le moteur les listera : les paragraphes qui les
+concernent ci-dessous décrivent ce qui se passera alors.
 
 - **Éteindre un module** que le projet utilise pose d'abord la question, et dit ce qui l'utilise
   (par exemple « 3 corps, 1 contrainte ») et les modules allumés qui en dépendent, qui s'éteignent
@@ -1023,7 +1027,8 @@ une recherche filtre la liste.
   d'être fermé.
 - **Rien n'est supprimé.** Ce que le projet contient du module reste dans les fichiers ; il ne
   joue plus et n'est plus montré. Le module éteint ne tourne ni dans la vue, ni dans les aperçus, ni
-  en jeu dans l'éditeur, ni dans le jeu exporté, qui ne va pas non plus chercher son code. Seuls
+  en jeu dans l'éditeur, ni dans le jeu exporté, qui ne va pas non plus chercher son code et dont l'archive n'emporte pas
+  les fichiers du moteur que seuls les modules éteints demandent. Seuls
   les instruments de l'éditeur gardent leur ciel d'atelier : les vignettes et l'aperçu d'un
   matériau ; les vignettes gardent aussi les particules, si bien que celle d'un fichier de
   particules se dessine toujours.
@@ -1067,9 +1072,51 @@ une recherche filtre la liste.
   du pinceau et le drapeau « Couches permises » de Réappliquer sont cachés (le drapeau reste
   coché et revient avec le module), et les couches
   permises ou exclues d'un type restent sans effet tant que le paysage est éteint. Le reste du
-  mode Feuillage demeure. Pendant une partie lancée dans l'éditeur, le changement est pris à la
+  mode Feuillage demeure tant que le feuillage est allumé. Pendant une partie lancée dans l'éditeur, le changement est pris à la
   scène suivante où le jeu entre. Tout est gardé dans la scène et revient avec le module. Éteindre le paysage pose d'abord la question :
   les scènes qui ont un relief, une dispersion, de l'herbe.
+- **Le feuillage éteint** : aucune plante posée n'est dessinée, dans la vue, en jeu dans l'éditeur
+  et dans le jeu exporté, et « Vérifier la scène » ne compte plus les modèles de ses types. Le mode
+  Feuillage reste offert tant que le paysage est allumé, pour l'herbe seule (sa liste ne montre
+  que l'herbe) ; il disparaît, avec son panneau, quand le feuillage et le paysage sont éteints
+  tous deux. La palette, le pinceau, les volumes de pousse et les volumes bloquants n'existent plus
+  (les actions du mode sont refusées), un type de feuillage ne s'offre plus dans Nouveau, Fichier ›
+  Nouveau fichier ni le « + » du Navigateur de contenu, et la fenêtre Modules compte pour lui les
+  scènes qui ont du feuillage posé et les fichiers de type. Tous les types et toutes les instances
+  restent dans la scène et reviennent avec le module.
+- **L'animation éteinte** : tout reste immobile, dans la vue, en jeu dans l'éditeur et dans le jeu
+  exporté. Un modèle ne joue plus de mouvement ni de graphe, une caméra se dessine par son seul
+  angle de vue (plus d'objectif de cinéma, de mise au point ni de plan de mise au point), un Lecteur
+  de séquence ne joue rien. Le Sequencer et le mode Animation d'un modèle (le mode Squelette
+  demeure) disparaissent avec leurs panneaux, ainsi que la ligne Fenêtre › Animations en temps
+  réel ; le Lecteur de séquence n'est plus offert dans Placer des acteurs ; les graphes
+  d'animation et les séquences ne s'ouvrent plus (leurs onglets se ferment) et ne se créent plus
+  par Nouveau, Fichier › Nouveau fichier ni le « + » du Navigateur de contenu. Le choix « Lancer la
+  séquence » n'est plus offert au clic d'un bouton d'interface, et la séquence de départ n'est plus
+  proposée dans le Mode de jeu. Un script qui demande une séquence (`game.sequence`,
+  `game.playSequence`) n'obtient jamais `null` : une séquence immobile, sans erreur, que rien ne
+  fait jouer, et qui finit tout de suite — ce que sa fin demande est fait, si bien qu'une
+  introduction qui ouvre le premier niveau à sa fin l'ouvre aussitôt. « Vérifier la scène » ne lit plus ni mouvement, ni objectif, ni séquence. Le jeu
+  exporté ne charge ni le code de l'objectif de cinéma ni les fichiers de séquence. Éteindre
+  l'animation pose d'abord la question : les scènes avec un Lecteur de séquence, les séquences, les
+  modèles animés, les graphes, les fichiers de mouvement, les caméras à objectif de cinéma. Les
+  mouvements et les séquences enregistrés reviennent avec le module.
+- **L'audio éteint** : rien ne s'entend, ni dans la vue, ni en jeu dans l'éditeur, ni dans le jeu
+  exporté, et l'éditeur ne fait même pas de contexte audio. Les Sons ambiants, les Volumes audio et
+  les sons des séquences restent dans la scène ; un script qui joue un son n'entend rien et n'a
+  pas d'erreur. La ligne Fenêtre › Son en temps réel, la page Paramètres du projet › Audio, les
+  actions de son et l'éditeur de prise disparaissent (ses onglets se ferment), et la rangée des
+  sons du Sequencer n'est plus dessinée, ses clips restant dans la séquence. Éteindre l'audio pose
+  d'abord la question : les sons ambiants, les volumes audio, les fichiers son.
+- **Les effets d'image éteints** : plus de halo lumineux, de profondeur de champ ni de flou de
+  mouvement, dans la vue, en jeu et dans le jeu exporté. Dans la vue d'édition seulement, le contour
+  de la sélection reste. Les sections Halo lumineux et Profondeur de champ de Détails de la scène,
+  et les champs de profondeur de champ d'une caméra (mise au point, ouverture, plan de mise au
+  point), disparaissent, et les pistes de profondeur de champ d'une caméra ne s'ajoutent plus au
+  Sequencer. La profondeur de champ d'une caméra suit deux modules : il faut les effets d'image et
+  l'animation allumés pour la voir. Éteindre les effets pose d'abord la question : les scènes avec
+  un halo ou une profondeur de champ réglés, les caméras qui font le point. Les réglages
+  enregistrés reviennent avec le module.
 
 ## Mode de jeu et scènes
 
@@ -1504,7 +1551,10 @@ porte le nom et le fichier. Un agent fait de même avec `model.listImages`, puis
 ## Exporter
 
 **Construire › Exporter le jeu** produit une archive HTML/JS jouable hors de l'éditeur, avec le
-moteur, les scènes et les scripts compilés. Le README joint explique comment la servir. La
+moteur, les scènes et les scripts compilés. Le README joint explique comment la servir. L'archive
+est plus légère quand le projet éteint des modules : les fichiers du moteur que seuls ces modules
+demandent n'y sont pas (sans physique, ni son worker ni son WebAssembly), le jeu n'allant jamais
+les chercher. La
 compilation encore en cours d'un modèle qu'une scène place est attendue d'abord, et le journal dit
 lesquelles ; si la dernière compilation d'un tel modèle a échoué ou a été arrêtée, l'export est
 annulé en nommant le modèle : recompilez-le, puis exportez. Le HLOD d'une scène en construction

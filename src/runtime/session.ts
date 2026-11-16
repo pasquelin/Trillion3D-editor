@@ -16,7 +16,7 @@ import {
   type ActorWorld,
 } from './actors'
 import { makeBody } from './bodies'
-import { createAnimators } from './animator'
+import { createAnimators, stillAnimators } from './animator'
 import { createRagdolls } from './ragdolls'
 import { createGameEffects } from './particles/gameEffects'
 import { createSessionSounds } from './audio/sessionSounds'
@@ -53,6 +53,7 @@ import { createGameStreaming } from './gameStreaming'
 import { createStreamingSources } from './sessionStreaming'
 import {
   createGameSequences,
+  stillSequences,
   type SequenceCarry,
   type SequenceModule,
   type SequenceStage,
@@ -65,7 +66,8 @@ import { holderOf } from './mounts'
 import { standIn } from './standIns'
 import { worldPace } from './sequencePace'
 import { createSequenceVoices } from './sequenceVoice'
-import { pageContext, soundLoader } from './audio/pageContext'
+import { soundLoader } from './audio/pageContext'
+import type { WorldAudio } from './audio/worldAudio'
 import type { GuiLayer } from './ui/guiLayer'
 
 /**
@@ -95,8 +97,12 @@ export type SessionHost = {
   /** The interfaces this run opens, binds and hears gestures from. */
   gui: GuiLayer
   log: ScriptLog
-  /** The game's Level Sequences, read once for every run. */
-  sequences?: readonly SequenceModule[]
+  /**
+   * The game's Level Sequences, read once for every run; null while the project switches the
+   * animation off: none plays, and whatever is asked of one answers a still handle
+   * (`stillSequences`); no model plays either, `self.anim` still (`stillAnimators`).
+   */
+  sequences?: readonly SequenceModule[] | null
   /**
    * What the game holds of its sequences from one run to the next: its start sequence, the plays
    * carrying over a change of scene (`SequenceCarry`). Absent, none.
@@ -111,6 +117,12 @@ export type SessionHost = {
   data: GameData
   /** Project Settings › Audio: the sound classes' volumes and concurrency. */
   audio?: ProjectAudio
+  /**
+   * The page's sound as the game reaches it (`worldAudio`): its Ambient Sounds, its scripts' and
+   * its sequences' sounds play through it, and none is made while the project switches the audio
+   * off.
+   */
+  sound: WorldAudio
   /** `game.saved`: the game's, for every scene and visit (`gameSave.ts`). */
   saved: SavedData
   /** A script asked for the level from the start; the game does it between two frames. */
@@ -156,6 +168,8 @@ function modelUnder(level: Level, id: string): string | null {
 export async function startSession(host: SessionHost, level: PlayedLevel): Promise<Session | null> {
   const { engine, world, log } = host
   const { scene } = world
+  /** Whether the project leaves the animation on: its models and its sequences play. */
+  const animated = host.sequences !== null
   /**
    * What the run made, each part listed with what lets it go as soon as it is made: `dispose` lets
    * them go the last made first — the interface and the scripts, the sequences before the ragdolls
@@ -516,6 +530,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       assets: host.assets,
       log,
       audio: host.audio,
+      sound: host.sound,
       actors: () => cores.values(),
       actorObjects,
       pawn: () => rig.pawn,
@@ -567,13 +582,12 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     const models = [...cores.values()].flatMap(core =>
       core.actor.kind === 'model' ? [{ actor: core.actor, object: core.object }] : [],
     )
-    const animators = createAnimators({
-      engine,
-      assets: host.assets,
-      log,
-      emit: (event, data) => api.game.emit(event, data),
-      models,
-    })
+    const emit = (event: string, data: Record<string, unknown>) => api.game.emit(event, data)
+    // With the animation off, no model asks the engine for a mixer nor reads a clip or a graph:
+    // `self.anim` answers a still control.
+    const animators = animated
+      ? createAnimators({ engine, assets: host.assets, log, emit, models })
+      : stillAnimators({ emit, models })
     made('animators', () => animators.dispose())
     // Before the animators go, each reading its clip as it stands, and before the nodes: from now on
     // every handle answers where its actor stood as the run ended, and gives out no node — one
@@ -676,12 +690,14 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       log,
       voices: () =>
         createSequenceVoices(
-          pageContext,
+          host.sound.context,
           soundLoader(host.assets),
           text => log('warning', text),
           group => sounds.bus(group),
           // The sounds of a sequence keep its pace: the world's clock, and its ears.
           worldPace(world),
+          // Cut while the audio is off, started again where the clock says once it is back.
+          host.sound.onSwitch,
         ),
       // A spawnable is drawn and animated; scripts and physics know the scene's actors only. One
       // hung under another rides its mount, a camera rig's.
@@ -751,7 +767,9 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       },
     }
     // After the ragdolls and animators: it goes before them, which pose what it spawned.
-    const cinematics = createGameSequences(host.sequences ?? [], players, stage, lent, host.carry)
+    const cinematics = animated
+      ? createGameSequences(host.sequences ?? [], players, stage, lent, host.carry)
+      : stillSequences(players, stage, log, host.carry)
     made('cinematics', () => cinematics.dispose())
     // Side by side: the sources' code is fetched while the scripts compile. Held as soon as they
     // stand, so an actor destroyed meanwhile takes its own away; a refusal is said where awaited.

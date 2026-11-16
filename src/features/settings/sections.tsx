@@ -1,4 +1,5 @@
 import type { FC } from 'react'
+import type { EngineSchema } from '@/engine/engineSchema'
 import { moduleOn, type ProjectModules } from '@/engine/projectModules'
 import { QUALITY_WORDS } from '@/features/quality/qualityWords'
 import { AccountSettings } from './AccountSettings/AccountSettings'
@@ -58,8 +59,8 @@ export const DEFAULT_SETTINGS_SECTION: SettingsSectionId = 'general'
 
 /**
  * The engine's rendering families, one screen per quality group — the groups the quality panel
- * names — and the sky's, which the schema leaves outside them: the sky module's own screen. Two
- * levels, as ADS's column has.
+ * names — and the sky's, which the schema leaves outside them. Two levels, as ADS's column has.
+ * A screen whose every family acts through one module is that module's (`sectionModule`).
  */
 const RENDERING_GROUPS: readonly SettingsSection[] = [...QUALITY_WORDS.groups, 'sky'].map(
   (group): SettingsSection => ({
@@ -68,7 +69,6 @@ const RENDERING_GROUPS: readonly SettingsSection[] = [...QUALITY_WORDS.groups, '
     Content: ({ scope }) => <EngineFamilies group={group} scope={scope} />,
     scoped: true,
     needsProject: true,
-    ...(group === 'sky' && { module: 'sky' }),
     children: [],
   }),
 )
@@ -147,6 +147,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     labelKey: 'settings.audio',
     descriptionKey: 'settings.audioDescription',
     needsProject: true,
+    module: 'audio',
     children: [],
   },
   {
@@ -205,19 +206,50 @@ export function findSection(id: string): SettingsSection | null {
 }
 
 /**
+ * The module a row of the section `section` sets: its own (`own`: a setting's, a family's), else
+ * its page's. Switched off, a value of it staged leaves the draft (`StagedSetting.module`).
+ */
+export const rowModule = (own: string | undefined, section: string): string | undefined =>
+  own ?? findSection(section)?.module
+
+/** What the sections read of the engine's schema: its families, by screen and module. */
+type SchemaFamilies = Pick<EngineSchema, 'families'> | null
+
+/**
+ * The module the section `id` sets: its own (`module`), else — a rendering screen — the one module
+ * every family it shows acts through, as the engine's schema names it (`families[].module`): none
+ * while the schema is not read.
+ */
+function sectionModule(id: string, schema: SchemaFamilies): string | undefined {
+  const own = findSection(id)?.module
+  if (own !== undefined || !schema) return own
+  const owners = new Set(
+    schema.families.filter(family => familySection(family.group) === id).map(one => one.module),
+  )
+  return owners.size === 1 ? [...owners][0] : undefined
+}
+
+/**
  * The tree the column lists: the sections, and their sub-sections, of no module the project
  * switched off (`modules`).
  */
-export const shownSections = (modules: ProjectModules): readonly SettingsSection[] =>
-  SETTINGS_SECTIONS.flatMap(section =>
-    moduleOn(modules, section.module)
-      ? [{ ...section, children: section.children.filter(one => moduleOn(modules, one.module)) }]
-      : [],
+export function shownSections(
+  modules: ProjectModules,
+  schema: SchemaFamilies,
+): readonly SettingsSection[] {
+  const on = (section: SettingsSection) => moduleOn(modules, sectionModule(section.id, schema))
+  return SETTINGS_SECTIONS.flatMap(section =>
+    on(section) ? [{ ...section, children: section.children.filter(on) }] : [],
   )
+}
 
 /** The module the section `id` sets that the project switched off; undefined while it is on. */
-export function sectionModuleOff(id: string, modules: ProjectModules): string | undefined {
-  const module = findSection(id)?.module
+export function sectionModuleOff(
+  id: string,
+  modules: ProjectModules,
+  schema: SchemaFamilies,
+): string | undefined {
+  const module = sectionModule(id, schema)
   return moduleOn(modules, module) ? undefined : module
 }
 

@@ -130,10 +130,15 @@ Le `risk` dit ce qu'une action peut faire :
 
 ## Les modules
 
-Les fonctions du moteur sont des **modules** (aujourd'hui : le ciel, les statistiques, la physique, les particules, le paysage),
-chacun allumé ou éteint pour tout un projet. Le moteur en déclare la liste : `schema.json` porte
-`modules` (nom, phrase, `requires`), que lit `src/engine/engineSchema.ts`. Aucune liste de modules
-n'est écrite à la main dans l'éditeur.
+Les fonctions du moteur sont des **modules**, chacun allumé ou éteint pour tout un projet. Le moteur
+en déclare la liste : `schema.json` porte `modules` (nom, phrase, `requires`), que lit
+`src/engine/engineSchema.ts`. Aucune liste de modules n'est écrite à la main dans l'éditeur.
+Aujourd'hui le moteur en liste cinq : le ciel, les statistiques, la physique, les particules et le
+paysage. L'éditeur suit déjà, par leur nom, quatre autres que le moteur ne liste pas encore :
+l'animation (« Animation »), l'audio (« Audio »), les effets d'image (« Effets d’image ») et le
+feuillage (« Feuillage »). La fenêtre Modules ne montre un module que lorsque le schéma du moteur
+le liste, et `modules.set` refuse un nom que le moteur n'a pas : tant que ce n'est pas le cas, ces
+quatre-là ne s'éteignent pas depuis l'éditeur et leurs surfaces restent offertes.
 
 - **Où vit l'état.** `Project.modules` (`src/model/project.ts`, écrit dans `.project.json` par
   `updateProject`) : un nom à `false` est un module éteint ; un nom absent est allumé, et seul un
@@ -155,37 +160,67 @@ n'est écrite à la main dans l'éditeur.
   `skies` (les scènes sous un ciel), `hungSkies` (celles qui ont un ciel accroché) et `skyFiles`
   (les fichiers ciel) ; pour les particules, `effects` (les acteurs effet de particules, sur toutes
   les scènes) et `particleSystems` (les fichiers) ; pour le paysage, `landscapes`, `scatters` et
-  `grass` (les scènes qui ont un relief, une dispersion, de l'herbe). Un module sans entrée n'a aucun usage connu : il s'éteint sans question.
+  `grass` (les scènes qui ont un relief, une dispersion, de l'herbe) ; pour l'animation,
+  `sequencePlayers` (les scènes avec un Lecteur de séquence), `sequences`, `animatedModels` (les
+  modèles qui jouent un mouvement ou un graphe, ceux des scènes et ceux des pions), `animationGraphs`, `motions` (les fichiers de
+  mouvement du dossier des animations) et `cineCameras` (les caméras à objectif de cinéma) ; pour
+  l'audio, `ambientSounds`, `audioVolumes` et `soundFiles` (les sons d'une séquence ne sont pas
+  comptés : le décompte ne lit aucun fichier de séquence) ; pour les effets d'image, `bloomScenes`
+  et `focusScenes` (les scènes qui règlent un halo, une profondeur de champ) et `focusCameras` (les
+  caméras qui font le point) ; pour le feuillage, `plantedScenes` (les scènes avec au moins une
+  instance posée), `unplantedScenes` (celles sans rien de posé qui gardent un type, un volume
+  procédural ou un volume bloquant) et `foliageTypes` (les fichiers de type de feuillage). Un
+  module sans entrée n'a aucun usage connu : il s'éteint sans question.
 - **Comment un monde suit.** Le « éteint » du projet s'écrit comme **le mot de l'éditeur** sur
   chaque monde du moteur (`world.modules.editor.set(nom, false)`, `.clear(nom)` quand il est
   rallumé), qui l'emporte sur celui de la page, de la qualité et de la scène : un script de jeu, la
-  surimpression des statistiques ou un aperçu qui écrit le mot de la page ne rallume rien, et ce
-  mot reste dessous, vivant dès que celui de l'éditeur est retiré. `applyProjectModules(monde,
-  modules, avant)` n'écrit que ce qui a changé depuis `avant`, puis redessine le monde
-  (`invalidate`) ; un nom que le moteur de ce monde ne liste pas est laissé au projet.
-  `followProjectModules(monde, { appliqué, garde })` l'applique tout de suite puis à chaque
-  changement du store (un autre projet ouvert compris), et rend la fonction qui arrête. `garde`
-  (`keeps`) nomme les modules que le décor d'un monde exige quoi qu'en dise le projet : les
-  instruments de l'éditeur gardent le ciel, leur lumière d'atelier, soit le monde des captures
-  (`captureStage.ts`, qui garde aussi les particules : la vignette d'un fichier de particules se
-  dessine toujours, `keeps: ['sky', 'particles']`) et l'aperçu d'un matériau (`materialPreview.ts`, par l'option `keeps` de
-  `previewStage.ts`). Tout autre monde suit tous les modules : la vue (`viewport.ts`), les autres
-  aperçus d'assets (`previewStage.ts` : particules, ressource physique, onglet ciel), le jeu lancé dans l'éditeur (`usePlayGame.ts`, qui passe le mot déjà donné
-  à la création) et le lecteur autonome (`src/runtime/game.ts`, qui applique le mot avant tout
-  script). Un projet sans physique crée son monde sans l'option `physics`
+  surimpression des statistiques ou un aperçu qui écrit le mot de la page ne rallume rien, et ce mot
+  reste dessous, vivant dès que celui de l'éditeur est retiré. `applyProjectModules(monde, modules,
+  avant)` n'écrit que ce qui a changé depuis `avant`, puis redessine le monde (`invalidate`) ; un
+  nom que le moteur de ce monde ne liste pas est laissé au projet. `followProjectModules(monde, {
+  appliqué, garde })` l'applique tout de suite puis à chaque changement du store (un autre projet
+  ouvert compris), et rend la fonction qui arrête. `garde` (`keeps`) nomme les modules que le décor
+  d'un monde exige quoi qu'en dise le projet : les instruments de l'éditeur gardent le ciel, leur
+  lumière d'atelier, soit le monde des captures (`captureStage.ts`, qui garde aussi les particules :
+  la vignette d'un fichier de particules se dessine toujours, `keeps: ['sky', 'particles']`) et
+  l'aperçu d'un matériau (`materialPreview.ts`, par l'option `keeps` de `previewStage.ts`).
+  `keepsParts` (`KeptParts`) nomme, par module, les parties qu'un monde garde quand le projet éteint
+  le module, les autres parties suivant le projet : `applyProjectModules(monde, modules, avant,
+  gardées)` écrit alors le mot de l'éditeur comme un module allumé dont les autres parties sont à
+  `false` (`{ bloom: false, … }`, `offWord`), non comme un module à `false`. La vue d'édition garde
+  ainsi la partie `outline` des effets (`followProjectModules(monde, { keepsParts: { effects:
+  ['outline'] } })`, `viewport.ts`) : projet sans effets d'image, elle ne dessine ni halo, ni
+  profondeur de champ, ni flou de mouvement, mais le contour de la sélection reste. Tout autre monde
+  suit tous les modules, sans rien garder : les autres aperçus d'assets (`previewStage.ts` :
+  particules, ressource physique, onglet ciel), le jeu lancé dans l'éditeur (`usePlayGame.ts`, qui
+  passe le mot déjà donné à la création) et le lecteur autonome (`src/runtime/game.ts`, qui applique
+  le mot avant tout script). Un projet sans physique crée son monde sans l'option `physics`
   (`gameSettings.ts`), si bien que le moteur n'en charge pas le code ; `game.ts` dit alors que le
   jeu en a une (`world.physics.enabled`, son mot gardé sous celui de l'éditeur) : une partie qui
   voit le module rallumé simule de nouveau. Un jeu exporté n'exécute pas un module éteint et ne va
-  jamais chercher le code que le moteur charge à la demande ; l'export emporte pourtant les
-  fichiers du moteur.
-- **Le paysage et les particules dans un monde.** Les particules : la vue ne joue aucun effet
-  (`features/particles/viewportEffects.ts`) tant que le module est éteint. Le paysage n'a qu'une
-  décision, `landscapeBuilt(niveau, modules)` (`src/model/landscapeModule.ts`) : elle rend la scène
-  sans son paysage (`world`, `landscape`, `foliage.grass`) à chaque monde qui en construit un — la
-  vue (`syncWorldViews`, `viewport.ts`, qui reconstruit ou lâche aussitôt que le module change), le
-  jeu lancé et le jeu exporté (`playedLevel`, `src/runtime/gameSettings.ts`, qui lit le mot du projet
-  à chaque scène où le jeu entre : `GameOptions.modules`, `src/runtime/game.ts`) —, et au contrôle
-  de la carte et au panneau Problèmes. Le document n'est jamais touché : tout reste enregistré et revient
+  jamais chercher le code que le moteur charge à la demande, et l'export ne l'emporte pas : le build
+  du moteur écrit `public/engine/modules.json` (`scripts/build-engine.ts`), qui liste les fichiers
+  que seuls des modules demandent, chacun avec les modules qui le demandent ; `buildGame` lit le
+  manifeste une seule fois, puis `engineFilesOf` (`features/export/engineFiles.ts`) écarte du
+  dossier `engine/` chaque fichier dont tous les demandeurs sont éteints dans le projet et qu'aucun
+  module resté allumé ne demande à son tour (`requires`), cartes de sources comprises. Un projet qui
+  n'éteint rien emporte tout ; un jeu sans physique est plus léger de son worker et de son
+  WebAssembly. Le manifeste emporté est celui qui a décidé des fichiers : un module éteint pendant
+  l'export n'y change rien.
+- **Ce qu'un monde fait d'un module éteint.** Les particules : la vue ne joue aucun effet
+  (`features/particles/viewportEffects.ts`) tant que le module est éteint. Ce qu'un monde
+  construit d'une scène se décide en UN endroit, `sceneBuilt(niveau, modules)`
+  (`src/model/sceneBuilt.ts`), qui enchaîne les décisions des modules — le paysage, le feuillage
+  posé, l'animation, chacune dans son fichier — et rend le même objet pour la même scène sous les
+  mêmes mots (un monde à qui l'on redit la même scène ne reconstruit rien). La vue l'appelle
+  (`syncLevel`, `viewport.ts`, qui reconstruit ou lâche aussitôt qu'un module change ;
+  `syncWorldViews` et les mouvements joués dans la vue lisent le même objet), le jeu lancé et le
+  jeu exporté aussi (`playedLevel`, `src/runtime/gameSettings.ts`, qui lit le mot du projet à
+  chaque scène où le jeu entre : `GameOptions.modules`, `src/runtime/game.ts`), ainsi que le
+  contrôle de la carte et le panneau Problèmes. Un module de plus y entre en une ligne
+  (`SCENE_DECISIONS`). La décision du paysage est `landscapeBuilt(niveau, modules)`
+  (`src/model/landscapeModule.ts`) : elle rend la scène sans son paysage (`world`, `landscape`,
+  `foliage.grass`). Le document n'est jamais touché : tout reste enregistré et revient
   avec le module. Un jeu joué sans paysage joue une scène sans paysage : rien n'est demandé au
   moteur, `game.surfaceAt` ne lit rien, et un Départ du joueur au-dessus d'un terrain est dit se
   tenir au-dessus de rien. L'herbe est la part du paysage : `foliage.addGrass`, `updateGrass` et
@@ -199,32 +234,148 @@ n'est écrite à la main dans l'éditeur.
   pinceau et les champs de placement d'un type qui ne lisent que le terrain sont d'une seule
   table, `FOLIAGE_MODULES` (`foliageStore.ts`), lue par le panneau, par les actions et par le coup
   de pinceau ; le sol que rend `groundNow` laisse ces règles sans effet (`unruled`) tant qu'aucun
-  terrain n'est construit, le type gardant ses données. Le reste du mode Feuillage demeure.
+  terrain n'est construit, le type gardant ses données. Tant que le feuillage est allumé, le reste
+  du mode Feuillage demeure ; son extinction est dite plus bas.
+
+  Le feuillage posé a lui aussi une seule décision, `foliageBuilt(niveau, modules)`
+  (`src/model/foliageModule.ts`), qui s'appuie sur `foliageShown(feuillage, modules)` : feuillage
+  éteint, la scène n'a plus ni type, ni instance, ni volume de pousse ni volume bloquant (l'herbe,
+  elle, est celle du paysage et reste). Aucune instance n'est dessinée ni demandée au moteur,
+  aucun volume n'est tracé, aucun modèle de type n'est lu. Elle est la deuxième de la chaîne de
+  `sceneBuilt` : la vue, le jeu lancé, le jeu exporté et le contrôle de la carte la suivent par
+  là, et la liste des fichiers que cite le contrôle ne compte plus les modèles des types.
+  Le mode Feuillage n'est offert que tant que le feuillage **ou** le paysage est allumé
+  (`FOLIAGE_MODE = ['foliage', 'terrain']`, `foliageModule.ts`) : sa liste (`foliage.list`) rend
+  l'herbe seule quand le feuillage est éteint, et refuse quand les deux le sont.
+
+  L'animation a la sienne, `animationBuilt(niveau, modules)` (`src/model/animationModule.ts`) :
+  animation éteinte, la scène est immobile — aucun modèle ne joue de mouvement ni de graphe
+  (`animation`, `animator`), aucune caméra n'est la caméra de cinéma du moteur (`cine`, avec sa mise
+  au point et son plan de mise au point : elle se dessine par son seul angle de vue), aucun Lecteur
+  de séquence ne joue sa séquence —, et rien de tout cela n'est demandé au moteur ni lu dans un
+  fichier. La scène enregistrée garde tout. Troisième de la chaîne de `sceneBuilt`, elle
+  s'applique à la vue (les plans de mise au point suivent la même scène), au jeu lancé et au jeu
+  exporté — où `game.ts` l'applique une fois de plus, seule, aux acteurs du pion, lus dans leur
+  fichier une fois la scène construite —, au contrôle de la carte (qui ne lit
+  plus un mouvement, un objectif ni une séquence, ne vérifie plus le « Ensuite » des évènements et
+  laisse de côté les clics qui jouent une séquence). `actorBuilt(acteur, modules)` rend un acteur
+  ainsi pour Détails, et `animationPlayed(modules)` dit seulement si le monde joue de l'animation.
+  La caméra de cinéma n'est plus chargée avec le moteur : `loadCineCamera(moteur)` (`loadEngine.ts`)
+  la demande à part, une seule fois, et une seule fonction décide de la demander,
+  `cineCameraFor(moteur, modules)` (`lens.ts`) : seulement si le projet garde l'animation. La
+  partie l'attend à l'entrée de chaque scène (`game.ts`, avec les modules d'alors), seule, en jeu
+  comme dans le jeu exporté : un jeu sans animation ne télécharge pas ce code. `cineCameraAsked`
+  (`openProjectModules.ts`) la demande pour le projet ouvert — la vue à sa création, à chaque
+  changement de modules et, tant qu'elle n'est pas arrivée, à chaque synchronisation, si bien
+  qu'un échec se rattrape —, et les actions qui lisent un objectif sur le papier
+  (`levelSequence.create`, `.fields`, `.addKey`, `.updateSpawn`) l'attendent d'abord
+  (`cineCameraIn`). Son
+  export l'emporte pourtant toujours — le moteur ne déclare aucun fichier pour l'animation, ses
+  fabriques ne nommant aucun monde (`module-files.ts` du moteur). Pour les scripts, une
+  partie sans animation ne lit aucun fichier de séquence (`readSequences`, `keptOnce`, `game.ts`) et
+  la session reçoit `sequences: null` : `stillSequences` (`src/runtime/sequences.ts`) répond une
+  poignée immobile à tout nom (`game.sequence`, `game.playSequence`, un bouton, la fin d'une
+  séquence), la même pour un nom — jamais `null`, rien de jeté ni de journalisé, `loop` gardé tel
+  qu'écrit —, et rien n'attend pour toujours un module éteint : jouée, lancée ou passée, elle finit
+  à l'étape suivante, ses `onFinished` appelés puis ce que sa fin demande fait (une scène ouverte,
+  une séquence jouée, qui finit de même) ; la séquence de départ et les lectures reportées d'une
+  scène d'avant finissent ainsi au début de la partie, et un Lecteur de séquence là où il jouerait
+  (avec la scène, à son déclencheur, à son évènement), avec ses propres réglages. Aucun modèle ne joue non plus :
+  `stillAnimators` (`animator.ts`) ne demande au moteur ni mixeur ni clip, et `self.anim` rend une
+  commande immobile qui garde sa `speed` et finit à l'étape suivante, par `AnimationFinished`, un
+  clip demandé sans boucle. La vue de l'éditeur ne fait aucun animateur (`viewportAnimation.ts`).
+
+  Le son a la sienne, `worldAudio(modules)` (`src/runtime/audio/worldAudio.ts`) : elle rend le
+  contexte audio unique de la page et ses classes de son (`context()`, `mixer()`), ou rien tant que
+  le projet éteint l'audio, et se relit à chaque demande, si bien qu'un monde qui survit au
+  changement le suit. Chaque sorte de monde la demande là où il fait son son : la vue
+  (`viewportSounds.ts`), l'aperçu d'une séquence (`sequencePreview.ts`) et la partie
+  (`SessionHost.sound`, `session.ts`). Audio éteint, le monde ne fait aucun contexte, ne décode rien
+  et ne joue rien ; ses Sons ambiants, ses Volumes audio et les sons d'une séquence restent dans la
+  scène et les fichiers, et un script qui joue un son n'entend rien, sans erreur (`game.d.ts` le
+  dit). Un contexte déjà fait avant l'extinction est retenu muet : `holdSoundWhileAudioOff()`
+  (`features/sound/audioOff.ts`, lancé par `main.tsx`) pose la retenue `audioOff` de
+  `holdPageAudio`, puis dit le changement à chaque monde (`audioSwitched`, entendu par
+  `WorldAudio.onSwitch`). La règle, un seul signal : audio éteint, rien ne garde un son suspendu —
+  les voix d'une séquence coupent leur son et gardent leur demande, datée sur l'horloge du monde ;
+  la partie arrête ses sons, dont `onFinished` est appelé — ; audio rallumé, ce qui doit sonner
+  repart là où l'horloge du monde le place : chaque voix à `offset + (horloge − date) × pitch`, les
+  Sons ambiants de la partie, et les volumes qu'un script a posés (gardés par la partie, lus par
+  `getVolume` sur les réglages du projet tant qu'il n'y a pas de classes). La fin d'une partie rend
+  ses volumes sur le mixeur de la page s'il existe, quel que soit le mot du module.
+
+  Les effets d'image ont la leur, `effectsBuilt(niveau, modules)` (`src/model/effectsModule.ts`),
+  quatrième de la chaîne de `sceneBuilt` : effets éteints, aucune caméra ne demande son plan de
+  mise au point, que l'éditeur dessine lui-même ; la scène garde le mot de chaque caméra. Le reste
+  — le flou lumineux et la profondeur de champ de la scène (`settings.post`), l'objectif qu'une
+  caméra passe à la profondeur de champ — est écrit au moteur comme toujours : son module garde ce
+  qui est déclaré pendant qu'il est éteint et n'en dessine rien (l'exposition physique lit même
+  l'ouverture d'une profondeur de champ déclarée, dessinée ou non). Les mondes suivent le mot du
+  module, la vue d'édition gardant seulement la partie `outline` (`keepsParts`, plus haut).
 - **Les surfaces suivent par un seul mécanisme.** Chaque entrée d'un registre porte un `module`
   facultatif, et `moduleOn` décide. Les registres :
   - les panneaux (`PanelSpec.module`, `features/shell/panels.ts`) : un placement d'un module éteint
-    n'est pas offert, et `panelRefusal` dit à un agent quel module le retient ;
+    n'est pas offert, et `panelRefusal` dit à un agent quel module le retient. Le champ `module` de
+    tout registre est un `ModuleTag` (`projectModules.ts`) : un nom, ou plusieurs, la surface étant
+    alors offerte tant que l'un d'eux est allumé (`moduleOn`) et la phrase de refus nommant le
+    premier (`moduleSaid`) — le panneau et le mode Feuillage sont `FOLIAGE_MODE`. Le Sequencer et
+    le panneau des mouvements du mode Animation sont ceux de l'animation ;
   - les lignes et sous-menus de menu (`features/shell/menus.ts`) : la ligne est cachée, et sa
-    touche ne fait rien ;
+    touche ne fait rien (« Son en temps réel » est celle de l'audio, la lecture des animations
+    dans la vue celle de l'animation) ;
   - les sortes de document (`DocumentKindSpec.module`, `features/document/documentKinds.ts`) :
-    `openFile` refuse d'ouvrir un fichier d'un module éteint ; le fichier reste listé et gardé ;
+    `openFile` refuse d'ouvrir un fichier d'un module éteint ; le fichier reste listé et gardé
+    (le graphe d'animation et la séquence de niveau sont à l'animation, la prise de son à l'audio) ;
   - les sections et sous-sections des réglages (`SettingsSection.module`,
-    `features/settings/sections.tsx`) et leur recherche (`shownHits`, `search.ts`) ;
-  - les éléments de Placer des acteurs (`PlaceItem.module`, `placeableIn`) ;
+    `features/settings/sections.tsx`) et leur recherche (`shownHits`, `search.ts`). La page
+    Paramètres du projet › Audio est celle de l'audio. Un écran de Rendu, lui, n'écrit le module
+    d'aucune liste : `sectionModule(id, schéma)` le lit dans le schéma du moteur, que
+    `shownSections` et `sectionModuleOff` reçoivent — le module que `families[].module` donne à
+    chaque famille de l'écran, quand toutes en donnent le même ; le schéma d'aujourd'hui n'en nomme
+    qu'un, `skyQuality` (le ciel), si bien que seul l'écran Ciel a son module. `EngineFamilies.tsx`
+    ne dessine pas non plus une famille d'un module éteint. Le brouillon de la fenêtre
+    (`settingsDraft.ts`) laisse tomber les valeurs d'un module que le projet vient d'éteindre
+    (`dropModulesOff`, via `StagedSetting.module`) et le dit une fois dans le Journal de sortie :
+    Appliquer les enverrait à une action qui les refuse, et avec elles tout l'appel ;
+  - les éléments de Placer des acteurs (`PlaceItem.module`, `placeableIn`) : le Lecteur de séquence
+    est à l'animation, la palette du Feuillage à `FOLIAGE_MODE` ;
   - les sortes d'acteur, les champs d'acteur et les modes du joueur (`src/model/kindModules.ts` :
-    `moduleOfKind`, `modulesOfNew`, `modulesOfEdit`, `moduleOfPlayerMode`) : Détails
-    (`KindSections.tsx`), `level.addActor`, `level.updateActor`, `level.duplicate`, `level.paste`,
-    le Mode de jeu ; une copie est des modules de chaque acteur choisi et de tout ce qui est
-    dessous (`modulesOfDuplicate`), pour `level.duplicate` comme pour le glisser avec Alt de la
-    vue (`duplicateDragged`, `features/level/duplicateDrag.ts`), qui ne copie alors rien et
-    déplace la sélection ; l'acteur effet de particules est celui des particules, et
-    `levelSequence.spawn` comme `levelSequence.updateSpawn` le refusent aussi ;
+    `moduleOfKind`, `moduleOfField`, `modulesOfNew`, `modulesOfEdit`, `moduleOfPlayerMode`) : le Son
+    ambiant et le Volume audio sont de l'audio, le Lecteur de séquence de l'animation, dont sont
+    aussi les champs `animation` et `animator` d'un modèle et ceux d'une caméra qui lisent sa caméra
+    de cinéma (`cine`, `focusActor`, `focusOffset`, `focusSmoothing`, `focusPlane`,
+    `focusPlaneColor`). Une caméra, un rail et une grue restent à tout le monde : seuls leur
+    objectif et leurs clés sont de l'animation. Détails (`KindSections.tsx`), `level.addActor`,
+    `level.updateActor`, `level.duplicate`, `level.paste`, le Mode de jeu ; une copie est des
+    modules de chaque acteur choisi et de tout ce qui est dessous (`modulesOfDuplicate`), pour
+    `level.duplicate` comme pour le glisser avec Alt de la vue (`duplicateDragged`,
+    `features/level/duplicateDrag.ts`), qui ne copie alors rien et déplace la sélection ; l'acteur
+    effet de particules est celui des particules, et `levelSequence.spawn` comme
+    `levelSequence.updateSpawn` le refusent aussi. La profondeur de champ d'une caméra (la méthode
+    et la distance de mise au point, l'acteur suivi avec son point et son adoucissement, le plan de
+    mise au point et sa couleur, l'ouverture et ses bornes, la mise au point la plus proche, les
+    lames) est un champ de **deux** modules, l'animation de l'objectif et les effets de la passe :
+    `DEPTH_OF_FIELD`, la seule liste de ces champs (`kindModules.ts`, d'où Détails tire sa section
+    Mise au point et les champs qui attendent une mise au point), et `moduleOfLens` ajoute le
+    second, et il faut les deux allumés pour la montrer ou l'écrire ; la focale et le capteur ne
+    sont pas des effets ;
   - les pistes du Sequencer (`OWN_FACTS.<piste>.module`, `moduleOfTrack`, `src/model/sequence.ts` :
-    la piste Actif est celle des particules) : « Ajouter une piste », `levelSequence.addTrack` et
-    `addKey` n'en font plus une ; les pistes qu'une séquence tient déjà restent, et la clé d'une
-    ligne de liaison pose celles de ses autres pistes, pas la sienne ;
+    la piste Actif est celle des particules ; une piste de caméra sur un champ de profondeur de
+    champ est celle des effets, `moduleOfTrack({ target: 'camera', champ })`) : « Ajouter une
+    piste », `levelSequence.addTrack` et `addKey` n'en font plus une ; les pistes qu'une séquence
+    tient déjà restent, mais ne sont plus des lignes du Sequencer (`trackShown`,
+    `sequenceRows(…, modules)` : ni leur ligne, ni leurs clés sur celle de leur liaison), aucune de
+    leurs clés ne reste choisie à la lecture (`picksIn`, l'Éditeur de courbes compris) et les
+    actions qui les nomment refusent (`moveKeys`, `editKeys`, `removeKeys`, `selectKeys`,
+    `trackSettings`, `removeTrack`) ; la séquence les garde, clés comprises. Les sons d'une séquence sont une rangée de clips : `LANE_MODULES`
+    (`src/engines/timeline/sequenceBandRows.ts`) dit que la rangée audio est celle de l'audio ;
+    audio éteint, `sequenceRows(…, modules)` ne la dessine plus et `picksIn(…, modules)` écarte ses
+    sélections, la séquence gardant chaque clip. Le Sequencer, enfin, est entier de l'animation
+    (le panneau, la sorte de document, les actions `levelSequence.*`) ;
   - les modes du viewport (`MODE_MODULES`, `moduleOfMode`, `modesOf(sorte, modules)`,
-    `features/viewport/documentModes.ts` : le mode Paysage est celui du paysage) : le menu de mode,
+    `features/viewport/documentModes.ts` : le mode Paysage est celui du paysage, le mode Animation
+    d'un modèle celui de l'animation, son mode Squelette n'étant d'aucun, et le mode Feuillage est
+    `FOLIAGE_MODE`) : le menu de mode,
     la barre d'accrochage et `editor.setMode` suivent, et le mode de devant retombe sur Sélection
     (`keepToOfferedMode`, `frontDocument.ts`) ;
   - les sections et les champs du moteur dans Détails (`PawnPartSections.tsx`, `SceneDetails.tsx`,
@@ -233,12 +384,25 @@ n'est écrite à la main dans l'éditeur.
   - les curseurs de couche du paysage (`WorldToolsGroundMaterials.tsx`) ;
   - les réglages de scène d'un module (`SETTING_MODULES`, `moduleOfSetting`, `src/model/kindModules.ts` :
     `sky`, `skybox`, `skyAside` pour le ciel, `gravity` pour la physique) : `level.updateSettings`
-    les refuse module éteint ;
+    les refuse module éteint. L'image de la scène (`settings.post`) a sa table, `POST_MODULES`
+    (`moduleOfPost`, `modulesOfPost`) : le halo (`bloom`) et la profondeur de champ
+    (`depthOfField`) sont des effets, l'exposition, la courbe, la vignette, la netteté et les
+    matières de post-traitement n'en sont pas. `level.updateSettings` ne refuse un `post` que s'il
+    change l'un des deux (écrit tel quel, il ne touche rien ; retiré, il touche le module), et
+    Détails ne montre plus ces deux sections (`PostSettingsSection.tsx`). Les champs du Mode
+    de jeu sont aussi suivis : `GAME_MODE_MODULES` (`moduleOfGameMode`) met `startSequence` à
+    l'animation, et le panneau Mode de jeu comme `project.update` s'y rangent ;
   - les types de ligne et de bouton qui créent un document (`KindFacts.module`,
     `features/document/creatable.ts`) : le ciel n'est offert ni dans Nouveau, ni dans Fichier ›
     Nouveau fichier, ni dans le « + » du Navigateur de contenu, et le système de particules non
     plus ; la Bibliothèque n'offre aucune sorte de particules (`libraryKindsIn(modules)`,
-    `libraryCatalog.ts`), `library.list` la laisse de côté et la refuse par son nom ;
+    `libraryCatalog.ts`), `library.list` la laisse de côté et la refuse par son nom. Le graphe
+    d'animation et la séquence de niveau sont à l'animation, le type de feuillage au feuillage ;
+  - ce qu'un bouton d'interface fait au clic (`CLICK_MODULES`, `moduleOfClick`, `kindModules.ts` :
+    « Jouer une séquence », `playSequence`, est de l'animation) : le choix « Au clic » du panneau
+    ne l'offre plus, `gui.addElement` et `gui.updateElement` refusent d'écrire ce clic
+    (`modulesOfClick`, `guiPatch.ts`), le contrôle de la carte ne le compte plus, et un jeu joué
+    l'ignore ;
   - les réglages à la pièce (`SettingDescriptor.module`, `isShown`, `settingDescriptor.ts`) : les
     interrupteurs `debug.stats` et `debug.profiling` ;
   - les règles des champs du moteur dans Détails (`Rule.module`, `engineCategories.ts`) ;
@@ -246,21 +410,37 @@ n'est écrite à la main dans l'éditeur.
     est celui du ciel) : `viewport.setShowFlags` refuse `fog` ciel éteint ;
   - le contrôle de la carte (`mapCheck.ts` : une seule règle générale sur `moduleOfKind(acteur.kind)`,
     qui ne dit rien d'un acteur dont la sorte est d'un module éteint — un joint sans physique, un
-    effet sans particules —, ni d'un ciel accroché quand le ciel est éteint) ;
+    effet sans particules —, ni d'un ciel accroché quand le ciel est éteint ; il lit la scène telle
+    que les mondes la construisent, par `sceneBuilt`, et ne tient plus compte
+    de la séquence de départ du Mode de jeu ni des clics qui jouent une séquence quand l'animation
+    est éteinte) ;
   - les actions (`ActionDef.module`, `src/core/actions/registry.ts`) : une liste entière porte le
     mot là où elle est assemblée, par `ofModule(nom, [...])` — les 13 `particleSystem.*`, les
-    quelque 47 `terrain.*`, celles du ciel —, à côté des modules que l'entrée de chaque action
-    demande ;
-  - le panneau Paysage (`panels.ts`) et la section Herbe du panneau Feuillage.
+    quelque 47 `terrain.*`, celles du ciel, tous les `sound.*` et `audio.*` (l'audio), les
+    `animationGraph.*`, les `levelSequence.*` (hors les pistes, voir plus haut) et les notifications
+    d'un mouvement (l'animation ; parmi elles `levelSequence.addAudio`, `editAudio` et `removeAudio`
+    sont une liste de l'audio aussi, `AUDIO_CLIP_ACTIONS`), les actions de palette, de pinceau, de vue et de volumes du mode
+    Feuillage (le feuillage ; l'herbe est au paysage, et la liste à `FOLIAGE_MODE`) —, à côté des
+    modules que l'entrée de chaque action demande ; `model.open` refuse le mode d'un module éteint
+    (Animation) avant d'ouvrir l'onglet ;
+  - le panneau Paysage (`panels.ts`) et la section Herbe du panneau Feuillage, qui restent au
+    paysage quand le feuillage est éteint.
 
   Étiqueter une nouvelle surface : lui donner le champ `module` du registre qui la tient (le nom du
   module, comme `schema.modules` le donne), rien d'autre ; une surface hors d'un registre appelle
   `moduleOn(useProjectModules(), nom)` (ou `useModuleOn(nom)`) et n'ajoute ni liste ni second
   prédicat. Une surface sans `module` n'est jamais cachée. Ce que la scène contient d'un module
   éteint y reste, gardé : seule la surface disparaît.
-- **Une action d'un module éteint est refusée.** `ActionDef.module` est un nom, ou une fonction de
-  l'entrée qui rend les modules que cet appel touche (`level.addActor` : celui de la sorte et des
-  champs écrits ; `engine.setActorFields` : `TARGET_MODULES[target]`). `settle` (le cœur de `runAction`) la refuse avant
+- **Une action d'un module éteint est refusée.** `ActionDef.module` est un `ModuleTag` (un nom, ou
+  plusieurs : refusée une fois chacun éteint), ou une fonction de l'entrée qui rend les modules que
+  cet appel touche (`level.addActor` : celui de la sorte et des champs écrits ;
+  `engine.setActorFields` : `TARGET_MODULES[target]` ; `level.updateSettings` : ceux des réglages
+  et du `post` changé ; `project.update` : ceux des champs du Mode de jeu ; `gui.addElement` et
+  `gui.updateElement` : celui du clic écrit ; `levelSequence.*` : celui de la piste ou du champ
+  de caméra ; `model.open` : celui du mode demandé). `engine.setSettings` lit le module de chaque
+  champ dans le schéma du moteur (`familyOf(schéma, champ)?.module`, `families[].module`) et
+  refuse tout l'appel dès qu'un champ est d'une famille dont le module est éteint ; le schéma que
+  `engine.schema` rend nomme ce module. `settle` (le cœur de `runAction`) la refuse avant
   de l'exécuter, avec une seule phrase partagée (`moduleOffRefusal`, `moduleOff.ts`) qui dit que le
   module est éteint pour ce projet et où le rallumer (`Edit › Modules…`, `modules.set { name,
   enabled: true }`) ; la personne reçoit la même phrase dans sa langue. Un geste de la vue qui
@@ -275,7 +455,9 @@ n'est écrite à la main dans l'éditeur.
   dépendent, qui s'éteignent avec lui ; ce que le projet en fait (les décomptes de `moduleUsage`) ;
   les onglets qui portent un travail non enregistré. Rien n'est supprimé.
 - **Les onglets ouverts.** `moduleTabs.ts` repère les onglets dont la sorte porte le module éteint
-  (aujourd'hui la ressource physique, le ciel et le système de particules). `modules.set` les ferme avant d'écrire le mot, par `closeTabs`
+  (la ressource physique, le ciel, le système de particules, le graphe d'animation, la séquence de
+  niveau, la prise de son : toute sorte de document qui porte `module`). `modules.set` les ferme
+  avant d'écrire le mot, par `closeTabs`
   (`unsavedDocuments.ts`) et la réponse `LeavingAnswer` des autres fermetures : le travail non enregistré est
   enregistré (`saveFirst`) ou abandonné (`discardUnsaved`) comme demandé, sinon l'appel est refusé
   et rien ne se ferme. Les onglets ne se rouvrent pas quand le module revient. L'opération n'est
@@ -286,8 +468,13 @@ n'est écrite à la main dans l'éditeur.
 - **Ce qui est testé, où.** La règle et l'application sur un monde : `projectModules.test.ts`,
   `openProjectModules.test.ts` ; les dépendances, l'usage et les onglets : `moduleSwitch.test.ts`,
   `moduleUsage.test.ts`, `moduleTabs.test.ts` ; la fenêtre et la note : `ModulesWindow.test.tsx`,
-  `ModuleOffNote.test.tsx` ; les actions : `modules/actions.test.ts`, `physicsActions.test.ts` ; le
-  refus d'une action : `core/actions/moduleRefusal.test.ts` ; les Détails : `DetailsModules.test.tsx`.
+  `ModuleOffNote.test.tsx` ; les actions : `modules/actions.test.ts`, `physicsActions.test.ts`,
+  `animationActions.test.ts`, `audioActions.test.ts`, `effectsActions.test.ts`,
+  `foliageActions.test.ts` ; le refus d'une action : `core/actions/moduleRefusal.test.ts` ; les
+  Détails : `DetailsModules.test.tsx`, `DetailsEffects.test.tsx` ; les parties gardées d'un monde :
+  `keptParts.test.ts` ; la scène telle qu'un monde la construit : `animationModule.test.ts`,
+  `foliageModule.test.ts` ; le son : `audioOff.test.ts` (`runtime/audio/`, `features/sound/`) ; les
+  fichiers du moteur d'un jeu exporté : `engineFiles.test.ts`, `scripts/build-engine.test.ts`.
 
 Les statistiques n'ont aucun usage compté : les éteindre ne pose pas de question. Leur ligne de
 menu, leurs réglages Debug et la section Diagnostic du panneau Qualité suivent l'interrupteur
@@ -305,7 +492,8 @@ Les deux reçoivent le manifeste du projet entier (`GameOptions.project`), jamai
 de la scène, la qualité, la physique, › Audio). `player.test.ts` compare ce que le mode Jeu et le
 jeu exporté donnent à `createGame` pour un même projet. La pause (`game.pause()`, `play.pause`,
 l'onglet caché du jeu exporté) est celle de `createGame` : elle fige la partie et sa physique, et
-suspend le contexte audio de la page (`holdPageAudio`).
+suspend le contexte audio de la page (`holdPageAudio`, retenue `paused` ; l'audio éteint pose la
+sienne, `audioOff`, et le contexte ne reprend qu'une fois toutes levées).
 
 Pendant qu'une scène se charge, l'horloge du monde est arrêtée aussi (`world.clock.paused`, le seul
 interrupteur du moteur pour la physique, les clips, les particules, le contrôleur du pion, le
@@ -559,9 +747,9 @@ Le `.seq.json` ne tient que le film (version 2) : ce qui le joue dans une scène
 Lecteur de séquence (`sequencePlayer`, `model/level.ts`), comme le Level Sequence Actor de l'éditeur
 de référence. Il dit quand il démarre (`when` : au démarrage de la scène, à l'entrée du joueur dans
 un déclencheur, sur un évènement du bus, ou par un script seul), comment il joue (boucle, vitesse,
-dernière image gardée), ce qu'il fait au jeu pendant la lecture (commandes bloquées, pion caché,
-HUD caché, touche pour passer) et à la fin (rien, ouvrir une scène, jouer une autre séquence), et
-quels acteurs de la scène jouent les liaisons de la séquence à la place des leurs (`bindings`). Une
+dernière image gardée), ce qu'il fait au jeu pendant la lecture (commandes bloquées, pion caché, HUD
+caché, touche pour passer) et à la fin (rien, ouvrir une scène, jouer une autre séquence), et quels
+acteurs de la scène jouent les liaisons de la séquence à la place des leurs (`bindings`). Une
 liaison marquée « Joueur » (`SequenceBinding.player`) joue partout le pion du joueur, son modèle
 prenant la piste Skeletal Animation. `runtime/sequences.ts` donne à chaque lecteur de la scène sa
 propre lecture (`castSequence` pose les liaisons, `createSequencePlayer` joue), compte ce que les
@@ -569,11 +757,12 @@ lecteurs tiennent (`counted`) et le rend à la fin ; la session lui prête le je
 le regard immobile, `world.controls.lookSpeed` à 0, et les actions de la carte au repos,
 `lockableActions`, la visibilité du pion, le calque du HUD) et les déclencheurs que les scripts
 surveillent déjà (`sessionScripts.ts`). `game.sequence(nom)` rend la lecture du premier lecteur de
-cette séquence, sinon la séquence seule, une fois à la vitesse de l'horloge. Un fichier de version 1
-tenait sa lecture : à l'ouverture du projet, `project/sequenceMigration.ts` la passe sur un lecteur
-ajouté à la scène de la séquence, puis réécrit le fichier sans elle. Un évènement de la séquence
-peut aussi agir sans code (« Ensuite » dans ses Détails, `then` dans le fichier, `EventThen`) :
-ouvrir une scène (`openScene`, comme la porte d'un déclencheur) ou jouer une séquence
+cette séquence, sinon la séquence seule, une fois à la vitesse de l'horloge ; animation éteinte,
+elle rend une poignée immobile (`stillSequences`, « Les modules »), jamais `null`. Un fichier de
+version 1 tenait sa lecture : à l'ouverture du projet, `project/sequenceMigration.ts` la passe sur
+un lecteur ajouté à la scène de la séquence, puis réécrit le fichier sans elle. Un évènement de la
+séquence peut aussi agir sans code (« Ensuite » dans ses Détails, `then` dans le fichier,
+`EventThen`) : ouvrir une scène (`openScene`, comme la porte d'un déclencheur) ou jouer une séquence
 (`playSequence`, trouvée comme `game.sequence` la trouve). Le jeu le fait quand la tête passe
 l'évènement, en plus du message que les scripts entendent ; l'aperçu du Sequencer ne le fait jamais.
 Le Sequencer prévisualise à vitesse 1, une fois, ou en boucle tant que la boucle de son transport
@@ -1906,11 +2095,14 @@ Le jeu les entend par Web Audio, le moteur n'ayant pas de son (`src/runtime/audi
 
 - `attenuation.ts` : l'atténuation (formes, courbes, absorption de l'air), pure ;
 - `pageContext.ts` : le contexte audio unique de la page (la vue, le Sequencer, l'éditeur de prise,
-  le jeu), que la pause d'une partie suspend ; `soundBuffers.ts` : le décodeur et le cache uniques
-  des sons, un décodage par version d'un fichier (l'URL porte sa révision), relu après
-  « Appliquer » ou un fichier remplacé (`forgetSound`) ;
+  le jeu), que la pause d'une partie suspend, et l'audio éteint (`holdPageAudio`) ;
+  `soundBuffers.ts` : le décodeur et le cache uniques des sons, un décodage par version d'un fichier
+  (l'URL porte sa révision), relu après « Appliquer » ou un fichier remplacé (`forgetSound`) ;
 - `mixer.ts`, `pageMixer.ts` : les classes Master, Music, SFX, Voice sur le contexte unique de la
   page, réglées par Paramètres du projet › Audio (`project.audio`) et surchargées par `game.audio` ;
+- `worldAudio.ts` : le contexte et les classes tels qu'un monde les atteint sous le mot du projet
+  sur les modules (`worldAudio(modules)`), ou rien quand l'audio est éteint — la seule décision, que
+  la vue, l'aperçu d'une séquence et la partie demandent à chaque fois (« Les modules ») ;
 - `voice.ts` : un son qui joue, sa chaîne de nœuds ; `soundWorld.ts` : les sons d'un monde,
   l'écouteur du moteur (`world.listener` : son nœud, sinon la caméra), la concurrence des classes,
   les Volumes audio (réverbération, zones), l'occlusion et le rythme (`hearing`, `hearingFor` de

@@ -1,3 +1,4 @@
+import { vi } from 'vitest'
 import type { Hearing } from './soundWorld'
 
 /**
@@ -219,6 +220,33 @@ export function fakeContext(options: { strict?: boolean } = {}) {
     },
   }
   return { context, sources, gains, panners, convolvers, destination }
+}
+
+/** A context of `fakeContext`'s, suspended and resumed as the page holds Web Audio's. */
+export type CountedContext = ReturnType<typeof fakeContext>['context'] & {
+  suspend: ReturnType<typeof vi.fn>
+  resume: ReturnType<typeof vi.fn>
+}
+
+/**
+ * Web Audio's context, counted: `Context` is a class to stub `AudioContext` with, each made one
+ * the fake the sound worlds drive (`fakeContext`), suspended and resumed, and kept in `made`, in
+ * order — the page holding one for all its worlds.
+ */
+export function countedContexts(): { made: CountedContext[]; Context: new () => object } {
+  const made: CountedContext[] = []
+  class Context {
+    constructor() {
+      const counted: CountedContext = Object.assign(fakeContext().context, {
+        suspend: vi.fn(async () => void (counted.state = 'suspended')),
+        resume: vi.fn(async () => void (counted.state = 'running')),
+      })
+      made.push(counted)
+      // The object a constructor returns is the instance: the fake is what the page holds.
+      return counted
+    }
+  }
+  return { made, Context }
 }
 
 /** A parameter's value now: what the speakers get from a strict one, else what it holds. */

@@ -1,5 +1,5 @@
 import type { Camera, Mesh, Object3D } from 'trillion3d'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { cineCamera } from '@/engine/loadEngine'
 import { markerOutlines, markersIn } from '@/engine/markerPaint'
 import { createActor, emptyLevel } from '@/model/factory'
@@ -9,6 +9,17 @@ import { framedWorld } from '@/testing/world-fixtures'
 import { trackActorFocus } from './cameraFocus'
 import { createFocusPlanes } from './focusPlane'
 import { dressCine, WIDESCREEN } from './lens'
+
+/** Whether the cine camera reads as in: off, as before its code arrived (`loadCineCamera`). */
+const cine = vi.hoisted(() => ({ loaded: true }))
+vi.mock('@/engine/loadEngine', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/engine/loadEngine')>()
+  return { ...actual, cineLoaded: () => cine.loaded && actual.cineLoaded() }
+})
+
+beforeEach(() => {
+  cine.loaded = true
+})
 
 /**
  * A cinema camera's focus plane, the editor's aid, on the engine's own nodes and cameras: hidden
@@ -74,6 +85,20 @@ describe("a cinema camera's focus plane", () => {
     expect(plane().position.z).toBeCloseTo(-5)
     expect(plane().scale.y).toBeCloseTo(heightAt(5, 40))
     expect(plane().scale.x).toBeCloseTo(heightAt(5, 40) * WIDESCREEN)
+  })
+
+  // The cine camera's code arrives apart, after the first image: the plane read no focus then, and
+  // kept none for the camera until it was edited.
+  it('stands once the cine camera arrives, a frame drawn before it', () => {
+    const { plane, planes, frame } = stage()
+    cine.loaded = false
+    frame(camera({ cine: manual, focusPlane: true }))
+    expect(plane().visible).toBe(false)
+
+    cine.loaded = true
+    planes.place()
+    expect(plane().visible).toBe(true)
+    expect(plane().position.z).toBeCloseTo(-5)
   })
 
   it('shows none for a camera that hands no focus, nor once turned off', () => {

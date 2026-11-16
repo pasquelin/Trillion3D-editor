@@ -20,6 +20,7 @@ import { startModelPreparing } from '@/features/compile/prepareModels'
 import { buildHlodOnSave } from '@/features/level/buildHlodOnSave'
 import { guardUnsavedWork } from '@/features/shell/Document/unsavedDocuments'
 import { startDocumentsMemory } from '@/features/shell/documentsMemory'
+import { holdSoundWhileAudioOff } from '@/features/sound/audioOff'
 import { App } from './App'
 
 registerAllActions()
@@ -33,6 +34,7 @@ startModelPreparing()
 buildHlodOnSave()
 guardUnsavedWork(window)
 holdPageZoom(window)
+holdSoundWhileAudioOff()
 
 // What an agent does is written down where a person can read it.
 onAction(event => {

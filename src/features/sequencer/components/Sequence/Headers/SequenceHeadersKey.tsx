@@ -53,7 +53,8 @@ export function SequenceHeadersKey({
       return
     }
     // A track of a module the project switched off stays held, unkeyed: the line keys the others,
-    // as « + Track » leaves it out. Its own line alone still asks, and is told the module is off.
+    // as « + Track » leaves it out — a band built without the project's word (`sequenceRows`)
+    // lists it too.
     const names = tracks.map(trackName)
     const modules = projectModules()
     const on = names.filter(one => moduleOn(modules, moduleOfTrack(one)))

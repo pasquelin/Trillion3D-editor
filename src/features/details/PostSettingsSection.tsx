@@ -4,6 +4,8 @@ import { SliderField } from '@/components/SliderField'
 import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { HINT_LEFT } from '@/helpers/tooltip'
+import { useModuleOn } from '@/engine/openProjectModules'
+import { moduleOfPost } from '@/model/kindModules'
 import { ToneMapping, type JsonValue, type PostSettings } from '@/model/level'
 import { useLevelStore } from '@/stores/level'
 import { ChoiceRow, NumberRow, ToggleRow } from '@/components/rows'
@@ -36,7 +38,8 @@ const numberOf = (
  * The scene's picture, in the scene's Details: the level's `settings.post` as AI Desktop Studio's
  * post-processing section lays it out, one section per effect with its parameters. Each change is
  * `level.updateSettings`, one undo step per gesture. The post-process materials are the next
- * section (`PostMaterialsSection`).
+ * section (`PostMaterialsSection`). The bloom and the depth of field are the effects module's
+ * (`moduleOfPost`): not shown while the project switches it off, what the scene holds of them kept.
  */
 export function PostSettingsSection() {
   const { t } = useTranslation()
@@ -54,6 +57,8 @@ export function PostSettingsSection() {
   const auto = current.exposure === undefined || current.exposure === 'auto'
   const lensOn = current.depthOfField !== undefined
   const sharpness = current.sharpness ?? DEFAULTS.sharpness
+  const blooms = useModuleOn(moduleOfPost('bloom'))
+  const focuses = useModuleOn(moduleOfPost('depthOfField'))
 
   return (
     <>
@@ -124,76 +129,80 @@ export function PostSettingsSection() {
           onChange={value => write({ sharpness: value })}
         />
       </PropertySection>
-      <PropertySection
-        title={t('details.post.bloom')}
-        description={t('details.post.bloomHint')}
-        scId="world.post.bloomSection"
-      >
-        <NumberRow
-          label={t('details.post.intensity')}
-          {...num('bloom', 'intensity', DEFAULTS.bloomIntensity)}
-          min={0}
-          step={0.05}
-          hint={t('details.post.intensityHint')}
-          scId="world.post.bloomIntensity"
-        />
-        <NumberRow
-          label={t('details.post.threshold')}
-          {...num('bloom', 'threshold', DEFAULTS.bloomThreshold)}
-          min={-1}
-          step={0.05}
-          hint={t('details.post.thresholdHint')}
-          scId="world.post.bloomThreshold"
-        />
-        <NumberRow
-          label={t('details.post.radius')}
-          {...num('bloom', 'sizeScale', DEFAULTS.bloomSize)}
-          min={0}
-          step={0.1}
-          hint={t('details.post.radiusHint')}
-          scId="world.post.bloomSize"
-        />
-      </PropertySection>
-      <PropertySection
-        title={t('details.post.depthOfField')}
-        description={t('details.post.depthOfFieldHint')}
-        scId="world.post.depthOfFieldSection"
-      >
-        <ToggleRow
-          label={t('details.post.enabled')}
-          value={lensOn}
-          hint={t('details.post.enabledHint')}
-          scId="world.post.depthOfField"
-          onChange={on =>
-            write({
-              depthOfField: on
-                ? { focusDistance: DEFAULTS.focusDistance, aperture: DEFAULTS.aperture }
-                : undefined,
-            })
-          }
-        />
-        {lensOn && (
-          <>
-            <NumberRow
-              label={t('details.post.focusDistance')}
-              {...num('depthOfField', 'focusDistance', DEFAULTS.focusDistance)}
-              min={0.01}
-              step={0.5}
-              hint={t('details.post.focusDistanceHint')}
-              scId="world.post.dofFocus"
-            />
-            <NumberRow
-              label={t('details.post.aperture')}
-              {...num('depthOfField', 'aperture', DEFAULTS.aperture)}
-              min={1}
-              max={32}
-              step={0.1}
-              hint={t('details.post.apertureHint')}
-              scId="world.post.dofAperture"
-            />
-          </>
-        )}
-      </PropertySection>
+      {blooms && (
+        <PropertySection
+          title={t('details.post.bloom')}
+          description={t('details.post.bloomHint')}
+          scId="world.post.bloomSection"
+        >
+          <NumberRow
+            label={t('details.post.intensity')}
+            {...num('bloom', 'intensity', DEFAULTS.bloomIntensity)}
+            min={0}
+            step={0.05}
+            hint={t('details.post.intensityHint')}
+            scId="world.post.bloomIntensity"
+          />
+          <NumberRow
+            label={t('details.post.threshold')}
+            {...num('bloom', 'threshold', DEFAULTS.bloomThreshold)}
+            min={-1}
+            step={0.05}
+            hint={t('details.post.thresholdHint')}
+            scId="world.post.bloomThreshold"
+          />
+          <NumberRow
+            label={t('details.post.radius')}
+            {...num('bloom', 'sizeScale', DEFAULTS.bloomSize)}
+            min={0}
+            step={0.1}
+            hint={t('details.post.radiusHint')}
+            scId="world.post.bloomSize"
+          />
+        </PropertySection>
+      )}
+      {focuses && (
+        <PropertySection
+          title={t('details.post.depthOfField')}
+          description={t('details.post.depthOfFieldHint')}
+          scId="world.post.depthOfFieldSection"
+        >
+          <ToggleRow
+            label={t('details.post.enabled')}
+            value={lensOn}
+            hint={t('details.post.enabledHint')}
+            scId="world.post.depthOfField"
+            onChange={on =>
+              write({
+                depthOfField: on
+                  ? { focusDistance: DEFAULTS.focusDistance, aperture: DEFAULTS.aperture }
+                  : undefined,
+              })
+            }
+          />
+          {lensOn && (
+            <>
+              <NumberRow
+                label={t('details.post.focusDistance')}
+                {...num('depthOfField', 'focusDistance', DEFAULTS.focusDistance)}
+                min={0.01}
+                step={0.5}
+                hint={t('details.post.focusDistanceHint')}
+                scId="world.post.dofFocus"
+              />
+              <NumberRow
+                label={t('details.post.aperture')}
+                {...num('depthOfField', 'aperture', DEFAULTS.aperture)}
+                min={1}
+                max={32}
+                step={0.1}
+                hint={t('details.post.apertureHint')}
+                scId="world.post.dofAperture"
+              />
+            </>
+          )}
+        </PropertySection>
+      )}
     </>
   )
 }

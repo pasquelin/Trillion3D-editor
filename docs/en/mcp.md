@@ -242,19 +242,27 @@ bridge. A site that publishes the editor must send `Cross-Origin-Opener-Policy: 
 
 ## Engine modules
 
-The engine's features (the sky, the stats overlay, the physics, the particles, the terrain) are modules, switched on or off for
-the whole project (Edit › Modules…, saved in `.project.json` under `modules`: only a module switched
-off is written there).
+The engine's features are modules, switched on or off for the whole project (Edit › Modules…,
+saved in `.project.json` under `modules`: only a module switched off is written there). The engine
+lists five today: the sky, the stats overlay, the physics, the particles and the terrain. The editor
+already follows four more by name: the animation (`animation`), the audio (`audio`), the image
+effects (`effects`) and the foliage (`foliage`). `modules.list` returns them once the engine ships
+with them, and `modules.set` refuses a name the engine does not have.
 
 - `modules.list` (read): for each module, in the engine's order, `name`, `summary`, `requires`,
   `requiredBy`, `enabled` and `uses`, what the project's scenes and files hold of it, counted over
   every scene (the physics: `bodies`, `constraints`, `machines`, `ragdolls`, `physicsAssets`,
-  `characters`; the sky: `skies`, `hungSkies`, `skyFiles`; the particles: `effects`, `particleSystems`; the terrain: `landscapes`, `scatters`, `grass`).
+  `characters`; the sky: `skies`, `hungSkies`, `skyFiles`; the particles: `effects`,
+  `particleSystems`; the terrain: `landscapes`, `scatters`, `grass`; the animation:
+  `sequencePlayers`, `sequences`, `animatedModels`, `animationGraphs`, `motions`, `cineCameras`;
+  the audio: `ambientSounds`, `audioVolumes`, `soundFiles`; the image effects: `bloomScenes`,
+  `focusScenes`, `focusCameras`; the foliage: `plantedScenes`, `unplantedScenes`, `foliageTypes`).
 - `modules.set {name, enabled, withDependents?, acknowledgeUse?, saveFirst?, discardUnsaved?}`
   (risk `files`). Switching on also switches on the modules it requires. Switching off is refused,
   with the reason, while modules still on require it (unless `withDependents: true`, which switches
   them off with it) and while the project uses it, the counts given (unless `acknowledgeUse:
-  true`). The open tabs of its documents (a physics asset, a sky, a particle system) are closed; a tab with unsaved work is
+  true`). The open tabs of its documents (a physics asset, a sky, a particle system, an animation graph, a
+  sequence, a sound take) are closed; a tab with unsaved work is
   refused and nothing closes, unless `saveFirst` (saves, then closes) or `discardUnsaved` (drops
   it). Nothing is deleted: what the project holds of the module stays saved and comes back when it
   is switched on again; the tabs are not reopened. The answer gives the word written for each module
@@ -262,8 +270,32 @@ off is written there).
 - **An action of a switched-off module is refused** (it stays listed), with an error saying the
   module is switched off for this project and how to switch it back on: `modules.set { "name": "…",
   "enabled": true }`. This holds for `level.addActor` / `level.updateActor` (the kind or fields of a
-  switched-off module), `level.duplicate` / `level.paste` (an actor of a kind of the module), `levelSequence.spawn` / `updateSpawn` (a particle effect), the `particleSystem.*`, `terrain.*` and `foliage.addGrass` / `updateGrass` / `removeGrass` actions, what judges the foliage placed against the ground of a scene that has a terrain (`foliage.reapply`, `foliage.resimulate`, `foliage.select` in `invalid` mode, `foliage.transformSelected` with `snapToGround`), `engine.setActorFields` (a body's or a vehicle's fields) and opening a
-  panel or a file of the module. A scene keeps what it holds of the module.
+  switched-off module), `level.duplicate` / `level.paste` (an actor of a kind of the module), `levelSequence.spawn` / `updateSpawn` (a particle effect), the `particleSystem.*`, `terrain.*` and
+  `foliage.addGrass` / `updateGrass` / `removeGrass` actions (the grass actions, which are the
+  terrain's), what judges the foliage placed against the ground of a scene that has a terrain
+  (`foliage.reapply`, `foliage.resimulate`, `foliage.select` in `invalid` mode,
+  `foliage.transformSelected` with `snapToGround`), `engine.setActorFields` (a body's or a
+  vehicle's fields) and opening a panel or a file of the module. The modules added:
+  - the animation refuses the `levelSequence.*` and `animationGraph.*` actions, a motion's
+    notifies, `model.open` in Animation mode, the animation fields of `level.addActor` /
+    `updateActor` (`animation`, `animator`, `cine` and a camera's focus), the Sequence Player,
+    `project.update` on `game.startSequence`, and `gui.addElement` / `gui.updateElement` writing a
+    button's « play a sequence » click (`playSequence`), `gui.duplicateElements` copying one; it lets a script ask for a sequence:
+    `game.sequence` and `game.playSequence` then answer a still handle, never `null`;
+  - the audio refuses every `sound.*` and `audio.*` action and the Sequencer's audio-lane actions
+    (sound clips); `game.sound` and `game.playSound` can still be called and do nothing;
+  - the image effects refuse `level.updateSettings` when its `post` changes or takes away the bloom
+    (`bloom`) or the depth of field (`depthOfField`) — the exposure, the curve, the vignette, the
+    sharpening and the materials are not concerned —, and a camera's depth-of-field fields, which
+    also need the animation;
+  - the foliage refuses the Foliage mode's actions, the grass apart (the terrain's); `foliage.list`
+    is refused only when both the foliage and the terrain are off, and lists the grass alone when
+    only the foliage is;
+  - `engine.setSettings` reads each family's module from the engine's schema (`engine.schema`,
+    `families[].module`) and refuses the call as soon as one of its fields is of a family whose
+    module is off (the sky's quality, for one).
+
+  A scene keeps what it holds of the module.
 
 ## Template library
 
@@ -304,8 +336,9 @@ one undo step), `terrain.setMask`, `terrain.addEdit`, `terrain.setGroundMaterial
 
 ## Web export
 
-`export_game` builds a zip that plays in any WebGPU browser: `index.html`, the engine, the game
-runtime, the project's content and every script compiled to JavaScript. `{"download": false}` only
+`export_game` builds a zip that plays in any WebGPU browser: `index.html`, the engine (less the
+files only the project's switched-off modules ask: without the physics, neither its worker nor its
+WebAssembly), the game runtime, the project's content and every script compiled to JavaScript. `{"download": false}` only
 builds and checks it (a script that does not compile refuses with its file and line). Unzip it and
 serve the folder over HTTP, for example `npx serve .`.
 

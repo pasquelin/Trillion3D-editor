@@ -37,6 +37,7 @@ function fakeSink() {
           burst: (count: number) => void pool.bursts.push(count),
           advance: () => {},
           restart: () => {},
+          restarts: 0,
           // The GPU's count, as the engine reads it back: every particle spawned so far.
           get alive() {
             return pool.bursts.reduce((sum, count) => sum + count, 0)

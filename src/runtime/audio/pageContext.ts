@@ -14,29 +14,39 @@ export function pageContext(): AudioContext | null {
   if (typeof AudioContext === 'undefined') return null
   if (!shared) {
     shared = new AudioContext()
-    if (held) void shared.suspend().catch(() => undefined)
+    if (holders.size > 0) void shared.suspend().catch(() => undefined)
   }
   return shared
 }
 
-/** Whether a paused game holds the page's sound: nothing may start it again meanwhile. */
-let held = false
+/**
+ * What holds the page's sound: a paused game; the editor's project switching the audio module off
+ * (`holdSoundWhileAudioOff`), a context made before the switch then held silent.
+ */
+type PageHold = 'paused' | 'audioOff'
 
-/** The page's context running again, as a gesture or a press of play asks, unless a paused game
- *  holds it. */
+/** Each hold on the page's sound now: nothing may start it again while one is. */
+const holders = new Set<PageHold>()
+
+/** The page's context running again, as a gesture or a press of play asks, unless a hold keeps
+ *  it. */
 export function wakePageAudio(): void {
-  if (shared?.state === 'suspended' && !held) void shared.resume().catch(() => undefined)
+  if (shared?.state !== 'suspended' || holders.size > 0) return
+  void shared.resume().catch(() => undefined)
 }
 
 /**
- * A paused game's sounds: the page's context suspended, every sound held where it stands (the
- * Ambient Sounds, `playSound`, the sequences', the take editor's), and running again once let go.
+ * The page's sounds held by `by` (a paused game, by default): the page's context suspended, every
+ * sound held where it stands (the Ambient Sounds, `playSound`, the sequences', the take editor's),
+ * and running again once the last hold lets go.
  */
-export function holdPageAudio(hold: boolean): void {
-  if (held === hold) return
-  held = hold
-  if (!shared) return
-  void (hold ? shared.suspend() : shared.resume()).catch(() => undefined)
+export function holdPageAudio(hold: boolean, by: PageHold = 'paused'): void {
+  const was = holders.size > 0
+  if (hold) holders.add(by)
+  else holders.delete(by)
+  const now = holders.size > 0
+  if (was === now || !shared) return
+  void (now ? shared.suspend() : shared.resume()).catch(() => undefined)
 }
 
 /** A sound file of the project, decoded for the page's context once per version of it. */
