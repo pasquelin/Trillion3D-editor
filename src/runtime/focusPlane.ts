@@ -1,6 +1,6 @@
 import type { Camera, Material, Object3D } from 'trillion3d'
 import { readNumber } from '@shared/guards'
-import type { Engine } from '@/engine/loadEngine'
+import { cineLoaded, type Engine } from '@/engine/loadEngine'
 import { asSeeThrough, shadowless } from '@/engine/markerPaint'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { focusesAtDistance, TRACKING, type ActorOf, type Level } from '@/model/level'
@@ -36,8 +36,11 @@ type Focus = { distance: number; fov: number; aspect: number; minimum: number }
 /** Each camera actor's own focus, read once per actor: none for one that focuses nothing. */
 const rests = new WeakMap<ActorOf<'camera'>, Focus | null>()
 
-const restOf = (actor: ActorOf<'camera'>): Focus | null =>
-  cachedOn(rests, actor, () => {
+/** `actor`'s own focus (`rests`); none, and none kept, before the cine camera its lens is read
+ *  through is in (`loadCineCamera`): read once it is, its plane then shows. */
+function restOf(actor: ActorOf<'camera'>): Focus | null {
+  if (!cineLoaded()) return null
+  return cachedOn(rests, actor, () => {
     const optics = focusesAtDistance(focusMethodOf(actor)) ? opticsOf(actor) : null
     const distance = optics?.values.focusDistance
     if (!optics || typeof distance !== 'number') return null
@@ -45,6 +48,7 @@ const restOf = (actor: ActorOf<'camera'>): Focus | null =>
     const minimum = readNumber(optics.values, 'minimumFocusDistance', 0)
     return { distance, fov: optics.fov, aspect, minimum }
   })
+}
 
 /**
  * The focus planes of the camera actors of the level a view of `world` shows, under `root`, each

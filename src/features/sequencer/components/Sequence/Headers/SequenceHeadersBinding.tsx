@@ -124,7 +124,7 @@ export function SequenceHeadersBinding({ path, row }: { path: string; row: Bindi
           path={path}
           row={row}
           name={row.name}
-          disabled={row.missing || tracks.length === 0}
+          disabled={row.missing || row.tracks.length === 0}
         />
         <ToolButton
           icon={mdiAccountOutline}

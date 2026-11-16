@@ -9,6 +9,7 @@ import {
 import { readUiElement } from '@shared/domain/uiDocument'
 import { isPlainRecord } from '@shared/guards'
 import { patchedFields } from '@/model/edits'
+import { moduleOfClick } from '@/model/kindModules'
 import { flattened } from '@/runtime/ui/uiTree'
 
 /**
@@ -89,6 +90,24 @@ export function patchedElement(element: UiElement, patch: Json, newId: () => str
     ? { ...read, id: element.id, children: element.children }
     : { ...read, id: element.id }
 }
+
+/**
+ * The module of the click a patch writes (`moduleOfClick`): a button playing a sequence, the
+ * animation's — refused while the project switches it off, as every action of a module off is.
+ */
+export function modulesOfClick(patch: Json): (string | undefined)[] {
+  const click = expandedPatch(patch).onClick
+  return isPlainRecord(click) && typeof click.kind === 'string' ? [moduleOfClick(click.kind)] : []
+}
+
+/**
+ * The modules of the clicks `elements` and all they hold write again once copied (`moduleOfClick`):
+ * a copy is refused while one is off, as the click written by hand is.
+ */
+export const modulesOfCopies = (elements: readonly UiElement[]): (string | undefined)[] =>
+  elements
+    .flatMap(flattened)
+    .flatMap(one => (one.type === 'button' && one.onClick ? [moduleOfClick(one.onClick.kind)] : []))
 
 /**
  * Why a patch's `onClick` cannot stand on an element of `type`, or null: a button's alone, a whole

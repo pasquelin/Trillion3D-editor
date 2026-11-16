@@ -1,15 +1,18 @@
 // @vitest-environment jsdom
 import type { MouseEvent, PointerEvent } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SECOND } from '@shared/domain/time'
 import { act } from '@/core/actions/registry'
 import { createFrameCoalesce } from '@/engines/core/frameCoalesce'
-import { SUBJECT_HEIGHT, sequenceRows } from '@/engines/timeline/sequenceBandRows'
+import { clipRef, keyRef, SUBJECT_HEIGHT, sequenceRows } from '@/engines/timeline/sequenceBandRows'
 import { RULER_HEIGHT } from '@/engines/timeline/timelineGeometry'
 import { DEFAULT_VIEWPORT } from '@/engines/timeline/viewport'
 import { createActor } from '@/model/factory'
 import { emptySequence } from '@/model/sequence'
-import { ensureTrack, putSub, setKeys } from '@/model/sequenceEdits'
+import { ensureTrack, putAudio, putSub, setKeys } from '@/model/sequenceEdits'
+import { useProjectStore } from '@/stores/project'
+import { patchSequencerView, sequencerViewOf } from '@/stores/sequencer'
+import { parsedProject } from '@/testing/project-fixtures'
 import {
   clipDragged,
   sequenceCanvasCloseGesture,
@@ -259,5 +262,64 @@ describe('a key off the frames held on the band', () => {
       keys: [{ trackId: 't', time: OFF / SECOND }],
       by: (1.08 * SECOND - OFF) / SECOND,
     })
+  })
+})
+
+describe('a key Shift-clicked on the band while the audio is off', () => {
+  const PATH = 'Sequences/Talk.seq.json'
+  const box = createActor('mesh', { name: 'Box' })
+  const made = ensureTrack(
+    emptySequence('custom', 'level-1'),
+    box,
+    { property: 'transform' },
+    () => 't',
+  )
+  /** A key at 1 s and a sound, at a hundred pixels a second. */
+  const keyed = setKeys(made.sequence, made.trackId, SECOND, [1, 2, 3])
+  const sequence = putAudio(keyed, {
+    id: 'theme',
+    path: 'Audio/Theme.mp3',
+    start: 0,
+    duration: SECOND,
+    offset: 0,
+    volume: 1,
+  })
+  // The band as the audio off draws it: no audio track.
+  const rows = sequenceRows(sequence, () => box.name, new Set(), { audio: false })
+  const viewport = { scale: 100 / SECOND, offset: 0, scrollTop: 0 }
+  const line = rows.findIndex(row => row.kind === 'binding')
+  const y = RULER_HEIGHT + rows.slice(0, line).reduce((sum, row) => sum + row.height, 0) + 4
+  const context = {
+    latest: { current: { path: PATH, sequence, rows, viewport } },
+    // `as`: nothing is grabbed before the press.
+    grabbed: { current: null as SequenceCanvasGrab | null },
+    frame: { current: createFrameCoalesce() },
+    setDraft: () => undefined,
+  }
+  // `as`: the handler reads these fields alone of the event React hands it.
+  const shiftClick = {
+    currentTarget: {
+      getBoundingClientRect: () => ({ left: 0, top: 0 }),
+      setPointerCapture: () => undefined,
+      hasPointerCapture: () => false,
+      style: {},
+    },
+    clientX: 100,
+    clientY: y,
+    buttons: 1,
+    pointerId: 1,
+    shiftKey: true,
+  } as unknown as PointerEvent<HTMLCanvasElement>
+
+  afterEach(() => useProjectStore.setState({ project: null }))
+
+  // Its sound is picked again once the audio is back on.
+  it('adds the key to the pick, the sound picked kept', () => {
+    useProjectStore.setState({ project: parsedProject({ audio: false }) })
+    patchSequencerView(PATH, { selected: [clipRef('audio', 'theme')] })
+
+    sequenceCanvasPointerDown(context, shiftClick)
+
+    expect(sequencerViewOf(PATH).selected).toEqual([clipRef('audio', 'theme'), keyRef('t', SECOND)])
   })
 })

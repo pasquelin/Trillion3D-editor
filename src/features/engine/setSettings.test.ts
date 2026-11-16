@@ -1,8 +1,9 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
+import type { EngineSchema } from '@/engine/engineSchema'
 import { emptyLevel } from '@/model/factory'
 import { Project } from '@/model/project'
-import { openLevel } from '@/stores/level'
+import { openLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { ENGINE_ACTIONS } from './actions'
@@ -35,6 +36,35 @@ const open = (quality?: object) => {
     settings: { ...level.settings, ...(quality ? { engine: { quality } } : {}) },
   })
 }
+
+describe('engine.setSettings while the project switches a module off', () => {
+  // The family the engine's schema names as acting through the sky alone (`families[].module`);
+  // `as`: the file `pnpm engine:schema` writes, which the editor reads as typed.
+  const sky = (JSON.parse(schemaText) as EngineSchema).families.find(one => one.module === 'sky')
+  beforeEach(() => {
+    open()
+    useProjectStore.setState({ project: { ...project(), modules: { sky: false } } })
+  })
+
+  it('refuses a setting of a family of that module, saying so, and writes nothing', async () => {
+    if (!sky) throw new Error('The engine schema names no family of the sky: pnpm engine:schema')
+    const field = Object.keys(sky.fields)[0] ?? ''
+    const result = await runAction('engine.setSettings', {
+      scope: 'level',
+      values: { [field]: null },
+    })
+    expect(result.ok ? '' : result.error).toContain('The sky module is switched off')
+    expect(useLevelStore.getState().level?.settings.engine).toBeUndefined()
+  })
+
+  it('takes a setting of no module', async () => {
+    const result = await runAction('engine.setSettings', {
+      scope: 'level',
+      values: { bounce: false },
+    })
+    expect(result.ok ? '' : result.error).toBe('')
+  })
+})
 
 describe('engine.setSettings under a quality group on a named level', () => {
   beforeEach(() => open({ groups: { edgeSmoothing: 'smooth' } }))

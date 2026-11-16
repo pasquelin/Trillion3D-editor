@@ -150,3 +150,22 @@ describe('the particles switched off while a particle system is open', () => {
     expect(moduleTabs(['physics'])).toEqual([])
   })
 })
+
+describe('the animation switched off while a sequence and an animation graph are open', () => {
+  // Both kinds are the animation's (`DocumentKindSpec.module`): they close with it, files kept.
+  it('names their tabs among those that close, and no other', () => {
+    const intro = 'Sequences/Intro.seq.json'
+    const hero = 'Animations/Hero.anim.json'
+    documentsCentre([
+      ['material', MATERIAL],
+      ['animationGraph', hero],
+      ['levelSequence', intro],
+    ])
+
+    expect([...moduleTabs(['animation'])].sort()).toEqual([
+      `animationGraph:${hero}`,
+      `levelSequence:${intro}`,
+    ])
+    expect(moduleTabs(['particles'])).toEqual([])
+  })
+})

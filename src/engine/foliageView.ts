@@ -51,6 +51,8 @@ import { createFoliageGizmo } from './foliageGizmo'
 import { holdFoliageView } from './foliageViewRegistry'
 import type { Engine } from './loadEngine'
 import { framingSideOf, groundDistance, pictureAspect } from './navigationMath'
+import { projectModules } from './openProjectModules'
+import { moduleOn } from './projectModules'
 import { poseTriple } from './poseTriple'
 import { currentTerrainView } from './terrainViewRegistry'
 import { accentInk, createGuideSet, GUIDE_COLOR, pathSegments, ringSegments } from './viewAids'
@@ -397,7 +399,9 @@ export function createFoliageView(
    * click of Paint into one instance.
    */
   const key = (event: KeyboardEvent) => {
+    // The foliage's keys, none while the project switches it off: the mode holds the grass alone.
     if (useEditorStore.getState().mode !== 'foliage' || takesKey(event)) return
+    if (!moduleOn(projectModules(), 'foliage')) return
     const state = useFoliageStore.getState()
     const { radius } = FOLIAGE_BRUSH
     const grown = (factor: number) => clamp(state.radius * factor, radius.min, radius.max)
@@ -436,13 +440,18 @@ export function createFoliageView(
     singleHeld = false
   }
 
+  // The level as it stands, not as last built: a selection names instances the document holds, and
+  // may change with them in one edit, before the view is told the scene. It names none the view
+  // does not build: the foliage switched off lets it go, refuses to make one and gives none back at
+  // an undo (`foliageStore`), and the terrain's decision leaves every type and instance as it is.
   const stopSelection = useFoliageStore.subscribe((state, previous) => {
     if (state.selection !== previous.selection) drawMarks(useLevelStore.getState().level)
   })
   const stopMode = useEditorStore.subscribe((state, previous) => {
     if (state.mode === previous.mode) return
-    drawMarks(useLevelStore.getState().level)
-    void drawVolumes(useLevelStore.getState().level)
+    // The foliage as the view builds it (`sceneBuilt`): no volume outlined while it is off.
+    drawMarks(shown)
+    void drawVolumes(shown)
     // Leaving or entering the Foliage mode changes the density scaling: the next frame weighs it.
     world.invalidate()
   })

@@ -12,7 +12,7 @@ import { moduleOn, type ProjectModules } from '@/engine/projectModules'
  * table's order; a name the table does not hold is no module.
  */
 function reached(
-  modules: readonly EngineModule[],
+  modules: readonly Pick<EngineModule, 'name'>[],
   name: string,
   next: (name: string) => readonly string[],
 ): string[] {
@@ -25,7 +25,10 @@ function reached(
 }
 
 /** Every module `name` needs, and what those need in turn. */
-export const requiredOf = (modules: readonly EngineModule[], name: string): string[] =>
+export const requiredOf = (
+  modules: readonly Pick<EngineModule, 'name' | 'requires'>[],
+  name: string,
+): string[] =>
   reached(modules, name, at => modules.find(module => module.name === at)?.requires ?? [])
 
 /** Every module that needs `name`, and what needs those in turn. */

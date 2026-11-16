@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { Project } from '@/model/project'
 import { useProjectStore } from '@/stores/project'
+import { parsedProject } from '@/testing/project-fixtures'
 import { allActions, defineAction, registerActions, runAction, toolDescriptors } from './registry'
 
 /** How many times an action of the `weather` module — any module — ran. */
@@ -30,18 +30,7 @@ const sky = defineAction({
 })
 
 function project(modules?: Record<string, boolean>): void {
-  const opened = Project.parse({
-    format: 't3d-project',
-    version: 1,
-    id: 'modules',
-    name: 'Modules',
-    description: '',
-    startLevel: 'Scenes/Main.scene.json',
-    created: 1,
-    template: 'blank',
-    ...(modules && { modules }),
-  })
-  useProjectStore.setState({ project: opened })
+  useProjectStore.setState({ project: parsedProject(modules) })
 }
 
 beforeAll(() => registerActions([raining, sky]))

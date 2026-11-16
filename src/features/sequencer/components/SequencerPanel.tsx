@@ -5,6 +5,7 @@ import type { CommandScope } from '@shared/domain/command'
 import { Crumbs } from '@/components/Crumbs'
 import { UnsavedName } from '@/components/UnsavedName'
 import { act } from '@/core/actions/registry'
+import { useProjectModules } from '@/engine/openProjectModules'
 import { sequenceRows, type ActorName } from '@/engines/timeline/sequenceBandRows'
 import { actorsById } from '@/model/hierarchy'
 import type { Level } from '@/model/level'
@@ -172,9 +173,11 @@ function SequencerTracks({ path }: { path: string }) {
   useEffect(() => () => setPlaying(path, false), [path])
 
   const nameOf = useCallback<ActorName>(id => named[id] ?? null, [named])
+  // A lane of a module switched off is no row: the audio track while the audio is off.
+  const modules = useProjectModules()
   const rowsOf = useCallback(
-    (shown: Sequence) => sequenceRows(shown, nameOf, new Set(expandedList)),
-    [nameOf, expandedList],
+    (shown: Sequence) => sequenceRows(shown, nameOf, new Set(expandedList), modules),
+    [nameOf, expandedList, modules],
   )
   const rows = useMemo(() => (sequence ? rowsOf(sequence) : []), [sequence, rowsOf])
 

@@ -23,6 +23,7 @@ import {
   castSequence,
   createGameSequences,
   loadSequences,
+  stillSequences,
   type CarriedPlay,
   type ScenePawn,
   type SequenceCarry,
@@ -1498,5 +1499,174 @@ describe('what the game holds of its sequences from one scene to the next', () =
     )
     expect(again.moved(0)).not.toContain(again.objectOf(crate.id))
     again.sequences.dispose()
+  })
+})
+
+describe('the sequences of a game whose project switches the animation off', () => {
+  /** The still sequences of a run of a scene of `players`: the scenes they open told to `opened`,
+   *  a listener's throw to `logged`, the events they hear in `heard`. */
+  function stillRun(carry?: SequenceCarry, players: ActorOf<'sequencePlayer'>[] = []) {
+    const opened: string[] = []
+    const logged: string[] = []
+    const heard = new Map<string, () => void>()
+    const still = stillSequences(
+      { players },
+      {
+        loadScene: ({ scene }) => void opened.push(scene),
+        on: (event, listener) => {
+          heard.set(event, listener)
+          return () => void heard.delete(event)
+        },
+      },
+      (_level, text) => void logged.push(text),
+      carry,
+    )
+    return { still, opened, logged, heard }
+  }
+
+  // A script asks as ever and goes on: nothing plays, nothing is thrown, nothing is said.
+  it('answers every name with a still handle, the same for a name, which keeps what is set', () => {
+    const { still } = stillRun()
+    const intro = still.find('Sequences/Intro.seq.json')
+
+    expect(intro).toMatchObject({ name: 'Intro', playing: false, time: 0, duration: 0 })
+    expect(() => {
+      intro?.seek(2)
+      intro?.pause()
+      still.start()
+      still.entered('door')
+      still.step(1)
+    }).not.toThrow()
+    if (intro) intro.loop = true
+    expect(still.find('Intro')).toBe(intro)
+    expect(still.find('Intro')?.loop).toBe(true)
+    expect(still.launch('Intro', { loop: false })).toBe(intro)
+    expect(intro).toMatchObject({ playing: false, time: 0 })
+    expect([...still.triggers]).toEqual([])
+  })
+
+  // A game waiting for its intro to end — to open its first scene — waited for ever.
+  it('ends what is played, launched or skipped at the next step, never during the call', () => {
+    const { still, logged } = stillRun()
+    const finished: string[] = []
+    const intro = still.launch('Intro', {})
+    intro?.onFinished(() => void finished.push('launched'))
+    expect(finished).toEqual([])
+    still.step(0.016)
+    expect(finished).toEqual(['launched'])
+    still.step(0.016)
+    expect(finished).toEqual(['launched'])
+
+    intro?.play()
+    still.step(0.016)
+    intro?.skip()
+    still.step(0.016)
+    expect(finished).toEqual(['launched', 'launched', 'launched'])
+
+    // Stopped before the step: it ends without finishing.
+    intro?.play()
+    intro?.stop()
+    still.step(0.016)
+    expect(finished).toHaveLength(3)
+
+    // A listener that throws is said, the others still told; one taken off hears nothing.
+    const off = intro?.onFinished(() => void finished.push('off'))
+    off?.()
+    intro?.onFinished(() => {
+      throw new Error('broken')
+    })
+    intro?.play()
+    still.step(0.016)
+    expect(finished).toEqual(['launched', 'launched', 'launched', 'launched'])
+    expect(logged).toEqual([expect.stringContaining('Intro.onFinished')])
+  })
+
+  it('does what the end of a launch asks: a scene opened, a sequence played, which ends too', () => {
+    const { still, opened } = stillRun()
+    const outro: string[] = []
+    still.find('Outro')?.onFinished(() => void outro.push('ended'))
+    still.launch('Intro', { atEnd: 'playSequence', endSequence: 'Outro' })
+    still.step(0.016)
+    expect(outro).toEqual([])
+    still.step(0.016)
+    expect(outro).toEqual(['ended'])
+
+    still.launch('Menu', { atEnd: 'openScene', endScene: { scene: 'Scenes/Level1.scene.json' } })
+    still.step(0.016)
+    expect(opened).toEqual(['Scenes/Level1.scene.json'])
+  })
+
+  // The game mode's start sequence opening the first scene at its end: the game stayed on its
+  // intro scene. The plays carried over from a scene before end so too, taken out of the carry.
+  it('ends the start sequence and the carried plays as the game begins', () => {
+    const carry: SequenceCarry = {
+      opening: {
+        sequence: 'Intro',
+        atEnd: 'openScene',
+        endScene: { scene: 'Scenes/Level1.scene.json' },
+      },
+      carried: [
+        {
+          path: 'Sequences/Ride.seq.json',
+          launched: true,
+          overrides: {},
+          settings: { atEnd: 'openScene', endScene: { scene: 'Scenes/Town.scene.json' } },
+          who: 'Ride',
+          time: 1,
+          playing: true,
+          told: false,
+        },
+      ],
+    }
+    const { still, opened } = stillRun(carry)
+    still.start()
+    expect(carry).toEqual({ opening: null, carried: [] })
+    expect(opened).toEqual([])
+    still.step(0.016)
+    expect(opened).toEqual(['Scenes/Town.scene.json', 'Scenes/Level1.scene.json'])
+  })
+
+  // An intro scene whose Sequence Player opens the first level at its end stood there for ever.
+  it('ends a Sequence Player where it would play, its own end done', () => {
+    const toScene = (scene: string) => ({ atEnd: 'openScene', endScene: { scene } })
+    const players = [
+      player('Intro', toScene('Scenes/Start.scene.json')),
+      player('Door', { when: 'trigger', trigger: 'gate', ...toScene('Scenes/Hall.scene.json') }),
+      player('Alarm', { when: 'event', event: ' Ring ', ...toScene('Scenes/Out.scene.json') }),
+    ]
+    const { still, opened, heard } = stillRun(undefined, players)
+
+    expect([...still.triggers]).toEqual(['gate'])
+    still.start()
+    still.step(0.016)
+    expect(opened).toEqual(['Scenes/Start.scene.json'])
+
+    still.entered('gate')
+    heard.get('Ring')?.()
+    still.step(0.016)
+    expect(opened).toEqual([
+      'Scenes/Start.scene.json',
+      'Scenes/Hall.scene.json',
+      'Scenes/Out.scene.json',
+    ])
+
+    // Found by its own name, it plays with its own settings.
+    still.find('Door')?.play()
+    still.step(0.016)
+    expect(opened.at(-1)).toBe('Scenes/Hall.scene.json')
+    still.dispose()
+    expect([...heard.keys()]).toEqual([])
+  })
+
+  it('tells nothing more once the run is let go', () => {
+    const { still } = stillRun()
+    const finished = vi.fn()
+    const intro = still.launch('Intro', {})
+    intro?.onFinished(finished)
+    still.dispose()
+    still.step(0.016)
+    intro?.play()
+    still.step(0.016)
+    expect(finished).not.toHaveBeenCalled()
   })
 })

@@ -4,6 +4,7 @@
     "doneFolder": "Đã xuất game vào thư mục {{folder}} ({{files}} tệp)",
     "waitingCompiles": "Việc xuất game chờ các lần biên dịch đang diễn ra trước khi dựng game: {{models}}.",
     "hlodBuilding": "HLOD của {{scenes}} vẫn đang được xây dựng: việc xuất lấy HLOD đã hoàn thành gần nhất của mỗi cảnh.",
+    "engineWhole": "Engine được cung cấp không cho biết những tệp nào chỉ do các mô-đun của nó yêu cầu: game đã xuất chứa toàn bộ engine, kể cả các tệp của mô-đun bị tắt.",
     "compileFailed": "Chưa xuất game: lần biên dịch gần nhất của {{model}} đã thất bại ({{reason}}), và game sẽ giao một mô hình không còn khớp với nguồn của nó. Hãy biên dịch lại, rồi xuất.",
     "compileCancelled": "Chưa xuất game: lần biên dịch gần nhất của {{model}} đã bị dừng, và game sẽ giao một mô hình không còn khớp với nguồn của nó. Hãy biên dịch lại, rồi xuất.",
     "behindHlod": "Chưa xuất game: việc biên dịch {{models}} đang chờ đến lượt sau HLOD của {{scene}}, và HLOD này có thể tính tới nửa giờ — trang chỉ biên dịch một việc tại một thời điểm. Hãy đợi nó kết thúc, hoặc dừng nó trong cửa sổ Biên dịch mô hình, rồi xuất.",

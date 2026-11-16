@@ -1,5 +1,6 @@
-import { moduleOn, type ProjectModules } from '@/engine/projectModules'
+import { moduleOn, type ModuleTag, type ProjectModules } from '@/engine/projectModules'
 import type { DocumentKind } from '@/features/shell/documents'
+import { FOLIAGE_MODE } from '@/model/foliageModule'
 import { editsModelFile, editsPawn, useLevelStore, type LevelState } from '@/stores/level'
 import type { Actor } from '@/model/level'
 import type { EditorMode } from '@/stores/editor'
@@ -22,13 +23,18 @@ const MODES_OF: Partial<Record<DocumentKind, readonly EditorMode[]>> = {
  * The engine module a mode works through (`projectModules.ts`): not offered while the project
  * switches it off — the mode menu, `editor.setMode`, the mode in front falling back to Select.
  */
-const MODE_MODULES: Partial<Record<EditorMode, string>> = {
+const MODE_MODULES: Partial<Record<EditorMode, ModuleTag>> = {
   // The terrains it sculpts and paints, the layers it scatters over them: the terrain's.
   landscape: 'terrain',
+  // The foliage's types and tools, and the terrain's grass: offered while either is on.
+  foliage: FOLIAGE_MODE,
+  // A model's motions shown, retargeted and written: the animation's. Its Skeleton mode edits
+  // bones, which are the file's data, read and drawn without the module.
+  animation: 'animation',
 }
 
 /** The module mode `mode` is of; undefined for one of none. */
-export const moduleOfMode = (mode: EditorMode): string | undefined => MODE_MODULES[mode]
+export const moduleOfMode = (mode: EditorMode): ModuleTag | undefined => MODE_MODULES[mode]
 
 /** The modes the tab of `kind` offers in a project of `modules`, none of a module switched off. */
 export const modesOf = (

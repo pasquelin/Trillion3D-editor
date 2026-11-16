@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 import { projectModules } from '@/engine/openProjectModules'
-import { moduleOn } from '@/engine/projectModules'
+import { moduleOn, moduleSaid, type ModuleTag } from '@/engine/projectModules'
 import { askConfirm, showModules } from '@/features/shell/dialogStore'
 import { i18n } from '@/i18n/i18n'
 
@@ -29,9 +29,13 @@ export type ModuleRefusal = { error: string; toPerson: readonly string[] }
 export const moduleOffSaid = (name: string): string =>
   `The ${name} module is switched off for this project: Edit › Modules… switches it back on (modules.set { "name": "${name}", "enabled": true }), and what the project holds of it comes back whole`
 
-/** Why something of module `name` is refused now; null while the project leaves it on. */
-export function moduleOffRefusal(name: string | undefined): ModuleRefusal | null {
-  if (name === undefined || moduleOn(projectModules(), name)) return null
+/**
+ * Why something of module `tag` is refused now, naming the module that brings it back
+ * (`moduleSaid`); null while the project leaves it on.
+ */
+export function moduleOffRefusal(tag: ModuleTag | undefined): ModuleRefusal | null {
+  if (tag === undefined || moduleOn(projectModules(), tag)) return null
+  const name = moduleSaid(tag)
   return {
     error: moduleOffSaid(name),
     toPerson: [i18n.t('modules.off.refusal', { name: nameNow(name) })],

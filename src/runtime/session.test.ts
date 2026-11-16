@@ -10,6 +10,7 @@ import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { compiledModel, testEngine as engine } from '@/testing/engine-fixtures'
 import { NO_WORLD } from '@/testing/world-fixtures'
 import { ownOf } from './actors'
+import { createAnimators } from './animator'
 import { isMesh } from './meshes'
 import { playedLevel } from './gameSettings'
 import { createLevelSync } from './levelSync'
@@ -195,14 +196,15 @@ vi.mock('./sequences', async importOriginal => ({
     }
   },
 }))
-vi.mock('./animator', () => ({
-  createAnimators: () => ({
+vi.mock('./animator', async importOriginal => ({
+  ...(await importOriginal<typeof import('./animator')>()),
+  createAnimators: vi.fn(() => ({
     step: () => {},
     adopt: () => run.said('animated spawn'),
     sequenceModel: () => null,
     control: () => null,
     dispose: run.said('animators'),
-  }),
+  })),
 }))
 vi.mock('./ragdolls', () => ({
   createRagdolls: () => ({
@@ -1316,5 +1318,33 @@ describe('a Sequence Player of the scene', () => {
     stage?.hideHud(false)
     expect(shown).toEqual([false, true])
     session?.dispose()
+  })
+})
+
+describe('a run whose project switches the animation off', () => {
+  // `self.anim.play('Wave')` played the clip, each model asking the engine for a mixer and its
+  // clips, though nothing plays while the animation is off.
+  it('makes no animator: a model’s anim is still, keeps its speed, ends a clip asked once', async () => {
+    vi.mocked(createAnimators).mockClear()
+    const held = world()
+    const walker = statue('Walker')
+    const session = await startSession(hostOf(held.world, { sequences: null }), levelOf(walker))
+    if (!session) throw new Error('the run was let go')
+    const heard: unknown[] = []
+    session.game.on('AnimationFinished', data => void heard.push(data))
+    const anim = session.game.find('Walker')?.anim
+
+    expect(createAnimators).not.toHaveBeenCalled()
+    expect(anim).toMatchObject({ state: '', time: 0, playing: false, clips: [] })
+    if (anim) anim.speed = 0.5
+    expect(session.game.find('Walker')?.anim.speed).toBe(0.5)
+    anim?.play('Wave')
+    anim?.play('Jump', { loop: false })
+    expect(heard).toEqual([])
+    played(session, held)
+    expect(heard).toEqual([{ actor: 'Walker', clip: 'Jump' }])
+    played(session, held)
+    expect(heard).toHaveLength(1)
+    session.dispose()
   })
 })

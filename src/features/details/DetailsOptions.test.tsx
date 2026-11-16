@@ -32,6 +32,20 @@ const south: Actor = { ...createActor('playerStart', { name: 'South' }), id: 'so
 const hinge = createActor('constraint')
 const pin: Actor = hinge.kind === 'constraint' ? { ...hinge, id: 'pin', actorA: 'crate' } : hinge
 
+/** The cine camera as Details finds it: in, or on its way (`loaded` false), and who waits for it. */
+const cine = vi.hoisted(() => ({ loaded: true, waiting: new Set<() => void>() }))
+vi.mock('@/engine/loadEngine', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/engine/loadEngine')>()
+  return {
+    ...actual,
+    cineLoaded: () => cine.loaded && actual.cineLoaded(),
+    onCineLoaded: (heard: () => void) => {
+      cine.waiting.add(heard)
+      return () => void cine.waiting.delete(heard)
+    },
+  }
+})
+
 const settle = () => act(() => new Promise(resolve => setTimeout(resolve, 0)))
 const actor = (id: string) => useLevelStore.getState().level?.actors.find(one => one.id === id)
 
@@ -77,6 +91,7 @@ beforeAll(() => {
 })
 
 beforeEach(() => {
+  cine.loaded = true
   useProjectStore.setState({ fs: memoryFileSystem() })
   openLevel('Scenes/Main.scene.json', {
     ...emptyLevel('Main'),
@@ -248,6 +263,26 @@ describe('a camera in Details', () => {
 
     expect(container.textContent).toContain('Hauteur vue (m)')
     expect(container.textContent).not.toContain('Angle de vue')
+  })
+
+  // Its lens is read through the cine camera, fetched apart from the engine: Details showed the
+  // camera's own field until the next render, which nothing asked.
+  it('shows the field its lens gives once the cine camera is in', async () => {
+    const made = createActor('camera')
+    const lensed: Actor =
+      made.kind === 'camera' ? { ...made, id: 'lensed', fov: 90, cine: { focalLength: 35 } } : made
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [lensed] })
+    cine.loaded = false
+    selectActors(['lensed'])
+    render(<Details />)
+    await settle()
+    expect(control('camera.fov').value).toBe('90')
+
+    cine.loaded = true
+    act(() => {
+      for (const heard of cine.waiting) heard()
+    })
+    expect(control('camera.fov').value).not.toBe('90')
   })
 })
 

@@ -3,8 +3,16 @@ import { folderField } from '@shared/domain/folderRole'
 import { templateStem, UNNAMED } from '@/features/library/templateWords'
 import { defined } from '@shared/guards'
 import { TO_DEGREES } from '@shared/vec3'
-import { defineAction, editContext, runPart, type ActionDef } from '@/core/actions/registry'
+import {
+  defineAction,
+  editContext,
+  ofModule,
+  runPart,
+  type ActionDef,
+} from '@/core/actions/registry'
 import { newId } from '@/model/factory'
+import { FOLIAGE_MODE } from '@/model/foliageModule'
+import { sceneBuilt } from '@/model/sceneBuilt'
 import { Vec3 } from '@/model/level'
 import {
   DensityFalloff,
@@ -212,17 +220,23 @@ function summary(type: FoliageType) {
   return { ...rest, instanceCount: instanceCount(instances) }
 }
 
-export const FOLIAGE_ACTIONS: ActionDef[] = [
+/**
+ * The Foliage mode's listing and its view's numbers: of the foliage and of the terrain, which its
+ * grass is of — refused once both are off, the foliage's part left out while it is.
+ */
+const LISTING: ActionDef[] = [
   defineAction({
     name: 'foliage.list',
     title: 'actions.foliage.list',
     description:
-      'Lists the scene’s foliage, as the Foliage mode palette shows it: each foliage type (one compiled model and its Painting, Placement, Instance Settings and Procedural settings, with its instance count), each procedural foliage volume and blocking volume, the grass types, then the tool, the brush and the palette’s checked types. Start here before any foliage.* call.',
+      'Lists the scene’s foliage, as the Foliage mode palette shows it: each foliage type (one compiled model and its Painting, Placement, Instance Settings and Procedural settings, with its instance count), each procedural foliage volume and blocking volume, the grass types, then the tool, the brush and the palette’s checked types. Start here before any foliage.* call. It lists what the scene’s world builds, each part by its module (modules.list), the scene keeping the rest: while the project switches the foliage module off, the types and volumes are left out and only the grass is listed; while it switches the terrain off, the grass is left out. tool.active and tool.current name only what is listed.',
     input: z.object({}),
     risk: 'read',
     unavailable: noLevelOpen,
+    module: FOLIAGE_MODE,
     run: () => {
-      const foliage = foliageOf(requireLevel())
+      // What a world builds, each part by its module (`sceneBuilt`): what the panel shows.
+      const foliage = foliageOf(sceneBuilt(requireLevel(), projectModules()))
       const {
         tool,
         active,
@@ -234,6 +248,14 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
         single,
         reapply,
       } = useFoliageStore.getState()
+      // The checked types and the one in Details as far as they are listed: none left out named.
+      const ids = (entries: readonly { id: string }[]) => entries.map(entry => entry.id)
+      const listed = new Set([
+        ...ids(foliage.types),
+        ...ids(foliage.volumes),
+        ...ids(foliage.blockingVolumes ?? []),
+        ...ids(foliage.grass ?? []),
+      ])
       return {
         types: foliage.types.map(summary),
         volumes: foliage.volumes,
@@ -241,8 +263,8 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
         grass: foliage.grass ?? [],
         tool: {
           tool,
-          active,
-          current,
+          active: active.filter(id => listed.has(id)),
+          current: current !== null && listed.has(current) ? current : null,
           radius,
           paintDensity,
           eraseDensity,
@@ -254,6 +276,30 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
       }
     },
   }),
+  defineAction({
+    name: 'foliage.stats',
+    title: 'actions.foliage.stats',
+    description:
+      'How the viewport draws the foliage now: instances (placed in the scene), placements built (each instance near enough is one placement of its model), how many are visible after the cull distances and the density scaling, the budget past which the farthest cells are not built, and densityScale {foliageDensityScale, grassDensityScale}, the shares the foliage types and the grass types with enableDensityScaling are drawn at now (the engine’s, the grass’s up to 1: above it the grass grows denser; both 1 in the Foliage mode, which shows all while painting). While the project switches the foliage module off (modules.list), instances, placements and visible read 0: no world builds them.',
+    input: z.object({}),
+    risk: 'read',
+    unavailable: noLevelOpen,
+    // The grass's numbers are the terrain's: offered as the mode is.
+    module: FOLIAGE_MODE,
+    run: () => {
+      const stats = requireFoliageView().stats()
+      const built = sceneBuilt(requireLevel(), projectModules())
+      const instances = foliageOf(built).types.reduce(
+        (sum, type) => sum + instanceCount(type.instances),
+        0,
+      )
+      return { instances, ...stats }
+    },
+  }),
+]
+
+/** The palette, the brush and the selection: the foliage's (`ofModule`, `FOLIAGE_ACTIONS`). */
+const PALETTE_AND_BRUSH: ActionDef[] = [
   defineAction({
     name: 'foliage.addType',
     title: 'actions.foliage.addType',
@@ -627,6 +673,10 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
       return { count: instanceCount(type.instances), instances: first }
     },
   }),
+]
+
+/** The grass, the terrain's alone: it works with the foliage off. */
+const GRASS: ActionDef[] = [
   defineAction({
     name: 'foliage.addGrass',
     title: 'actions.foliage.addGrass',
@@ -694,24 +744,10 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
       return { removed: id }
     },
   }),
-  defineAction({
-    name: 'foliage.stats',
-    title: 'actions.foliage.stats',
-    description:
-      'How the viewport draws the foliage now: placements built (each instance near enough is one placement of its model), how many are visible after the cull distances and the density scaling, the budget past which the farthest cells are not built, and densityScale {foliageDensityScale, grassDensityScale}, the shares the foliage types and the grass types with enableDensityScaling are drawn at now (the engine’s, the grass’s up to 1: above it the grass grows denser; both 1 in the Foliage mode, which shows all while painting).',
-    input: z.object({}),
-    risk: 'read',
-    unavailable: noLevelOpen,
-    run: () => {
-      const stats = requireFoliageView().stats()
-      const level = requireLevel()
-      const instances = foliageOf(level).types.reduce(
-        (sum, type) => sum + instanceCount(type.instances),
-        0,
-      )
-      return { instances, ...stats }
-    },
-  }),
+]
+
+/** The camera on the selection, and the procedural volumes: the foliage's. */
+const VIEW_AND_VOLUMES: ActionDef[] = [
   defineAction({
     name: 'foliage.frame',
     title: 'actions.foliage.frame',
@@ -886,4 +922,16 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
       return { removed: id }
     },
   }),
+]
+
+/**
+ * The Foliage mode as actions, in its order. Its own work is the foliage's (`ofModule`): refused
+ * while the project switches it off, the scene keeping every type and instance; its grass, the
+ * terrain's, works on.
+ */
+export const FOLIAGE_ACTIONS: ActionDef[] = [
+  ...LISTING,
+  ...ofModule('foliage', PALETTE_AND_BRUSH),
+  ...GRASS,
+  ...ofModule('foliage', VIEW_AND_VOLUMES),
 ]

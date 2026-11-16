@@ -77,3 +77,61 @@ export function createAnimators(deps: {
     },
   }
 }
+
+type Animators = ReturnType<typeof createAnimators>
+
+/**
+ * `self.anim` on a model that plays nothing: at rest, no clip, no time, never playing, its speed
+ * kept as a script sets it and changing nothing; every call does nothing, but a clip asked not to
+ * loop is told to `ends`, which ends it as it would have ended.
+ */
+function stillControl(ends: (clip: string) => void): AnimControl {
+  const played = (clip: string, options?: { loop?: boolean }) => {
+    if (options?.loop === false) ends(clip)
+  }
+  return {
+    state: '',
+    time: 0,
+    playing: false,
+    clips: [],
+    speed: 1,
+    play: played,
+    crossfade: (clip, _seconds, options) => played(clip, options),
+    stop: () => {},
+    pause: () => {},
+    resume: () => {},
+    seek: () => {},
+    set: () => {},
+  }
+}
+
+/**
+ * The game's models while the project switches the animation off (`animationPlayed`), shaped as
+ * `createAnimators`: none asks the engine for a mixer, none reads a clip or a graph, and
+ * `self.anim` on each answers a still control of its own (`stillControl`). Nothing a script waits
+ * for waits for ever: a clip asked not to loop ends at the next step with `AnimationFinished`, as
+ * it would have.
+ */
+export function stillAnimators(deps: {
+  emit(event: string, data: Record<string, unknown>): void
+  models: readonly { actor: ActorOf<'model'> }[]
+}): Animators {
+  /** The clips asked since the last step that end at the next, by model. */
+  const ending: { actor: string; clip: string }[] = []
+  const controls = new Map<string, AnimControl>()
+  for (const { actor } of deps.models)
+    controls.set(
+      actor.id,
+      stillControl(clip => ending.push({ actor: actor.name, clip })),
+    )
+  return {
+    // Those a listener asks end at the step after.
+    step: () => {
+      for (const ended of ending.splice(0)) deps.emit('AnimationFinished', ended)
+    },
+    adopt: () => () => {},
+    sequenceModel: () => null,
+    control: id => controls.get(id) ?? null,
+    dispose: () => void ending.splice(0),
+  }
+}

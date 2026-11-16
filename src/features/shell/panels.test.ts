@@ -516,3 +516,20 @@ describe('the Landscape panel, while the project switches the terrain off', () =
     )
   })
 })
+
+describe('the Sequencer and the Motions panel, while the animation is switched off', () => {
+  const sequence: PanelState = { documentKind: 'levelSequence', materialType: null, sequence: true }
+  const model: PanelState = { documentKind: 'model', materialType: null }
+  const still = { animation: false }
+  const inAnimation = (state: PanelState) => panelsOffered('animation', state).map(spec => spec.id)
+
+  it('offers neither, and both come back with the animation', () => {
+    expect(offered(sequence)).toContain('sequencer')
+    expect(offered({ ...sequence, modules: still })).not.toContain('sequencer')
+    expect(inAnimation(model)).toContain('motions')
+    expect(inAnimation({ ...model, modules: still })).not.toContain('motions')
+    expect(panelRefusal('sequencer', { ...sequence, modules: still })).toMatch(
+      /animation module is switched off/,
+    )
+  })
+})

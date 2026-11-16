@@ -3,7 +3,7 @@ import type { Signature } from '@shared/domain/shortcut'
 import type { ToolbarItem } from '@/components/Toolbar/tools'
 import type { SectionedTool } from '@/components/Toolbar/toolSections'
 import type { GizmoSpace } from '@/engine/viewport'
-import type { ProjectModules } from '@/engine/projectModules'
+import { moduleOn, type ProjectModules } from '@/engine/projectModules'
 import type { PlacedIn } from '@/features/place/placeItems'
 import { ADD_TOOLS, addableItems, NAVIGATE_TOOL, placeMode, VIEWPORT_TOOLS } from './viewportTools'
 import type { EditorMode } from '@/stores/editor'
@@ -250,12 +250,15 @@ const FOLIAGE_NEEDS = {
 /**
  * The column in Foliage mode, the foliage toolbar: Select (an instance by a click) and
  * Navigate, the selection tools, the painting tools — greyed while the palette lacks what they
- * work with — what acts on the selection, dropped while nothing is selected, and the view.
+ * work with — what acts on the selection, dropped while nothing is selected, and the view. Every
+ * tool of it is the foliage's, Select picking instances: while the project switches it off, the
+ * mode holds the grass alone, worked from its panel, and the column only moves the view.
  */
 function deriveFoliageTools(facts: ViewportToolFacts): ToolbarItem[] {
   const { foliage } = facts
   const kept = (ids: readonly string[]) =>
     viewTools(ids, facts, { descriptionKey: 'foliage.tools.selectHint' })
+  if (!moduleOn(facts.modules, 'foliage')) return kept([NAVIGATE_TOOL, 'display', 'quad'])
   const needing = (tool: ToolbarItem): ToolbarItem => {
     const need = foliageToolNeed(tool.id, foliage)
     return need ? { ...tool, disabled: true, descriptionKey: FOLIAGE_NEEDS[need] } : tool

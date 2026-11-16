@@ -1,8 +1,11 @@
 import { create } from 'zustand'
+import { partition } from '@shared/collections'
 import { isRecord, messageOf } from '@shared/guards'
 import { waitUntil } from '@shared/promises'
 import { runAction } from '@/core/actions/registry'
 import { refusalSentence, type Refusal } from '@/engine/engineSchema'
+import { onProjectModules } from '@/engine/openProjectModules'
+import { moduleOn, type ModuleTag, type ProjectModules } from '@/engine/projectModules'
 import { i18n } from '@/i18n/i18n'
 import { writeLog } from './editor'
 
@@ -31,6 +34,11 @@ export type StagedSetting = {
   section: string
   /** The row's name as the person reads it, for the line said of a value refused. */
   label?: string
+  /**
+   * The engine module the row sets (a family's, its page's): switched off by the project, the
+   * value leaves the draft, its row gone and its action refusing it (`dropModulesOff`).
+   */
+  module?: ModuleTag
   value: unknown
   target: DraftTarget
 }
@@ -169,6 +177,25 @@ export const useSettingsDraft = create<DraftState>()((set, get, store) => ({
 
   idle: () => waitUntil(() => !get().writing, [wake => store.subscribe(wake)]),
 }))
+
+/**
+ * The values of the draft of a module `modules` switches off leave it, said once in the Output
+ * Log; the others stay. Their rows are gone, and Apply would send them to an action that refuses
+ * them — and with them every value of the same call, which only Cancel would then free.
+ */
+function dropModulesOff(modules: ProjectModules): void {
+  const staged = Object.entries(useSettingsDraft.getState().staged)
+  const [kept, off] = partition(staged, ([, entry]) => moduleOn(modules, entry.module))
+  if (off.length === 0) return
+  useSettingsDraft.setState({ staged: Object.fromEntries(kept) })
+  const names = off.map(([key, entry]) => entry.label ?? key).join(', ')
+  writeLog('warning', 'settings', i18n.t('settings.valuesOfModuleOff', { names }))
+}
+
+// Heard as long as the editor runs: the draft is one, the window's. A hot reload of this file lets
+// go of the listener it replaces, which would say each drop once more.
+const stopDropping = onProjectModules(dropModulesOff)
+import.meta.hot?.dispose(stopDropping)
 
 /** Whether anything is waiting to be applied. */
 export function isSettingsDraftDirty(state: Pick<DraftState, 'staged'>): boolean {

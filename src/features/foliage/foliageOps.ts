@@ -123,9 +123,10 @@ const groundSourceOf = (level: Level, modules: ProjectModules): GroundSource => 
  * The ground under the open level, its files read first: read again only when its terrains, its
  * actors, the project's files or its modules change, as each dab of a stroke asks for it — its
  * terrains as the view builds them (`landscapeBuilt`): none while the project switches the
- * terrain off, the placement rules on their paint then given no effect (`unruled`). What places
- * new instances reads it as it is; what judges those the scene holds is refused over a terrain
- * meanwhile (`groundJudgedModules`).
+ * terrain off, the placement rules on their paint then given no effect (`unruled`). The terrain's
+ * decision alone (not `sceneBuilt`): the ground is the terrains and the actors under the brush,
+ * which no other module's decision changes. What places new instances reads it as it is; what
+ * judges those the scene holds is refused over a terrain meanwhile (`groundJudgedModules`).
  */
 export async function groundNow(): Promise<FoliageGround> {
   const modules = projectModules()

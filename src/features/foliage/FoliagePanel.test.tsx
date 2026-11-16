@@ -9,6 +9,7 @@ import { useProjectStore } from '@/stores/project'
 import { fireEvent, render, screen } from '@/testing/library-fixtures'
 import { projectOfModules } from '@/testing/project-fixtures'
 import { foliageType, grassType } from './foliageDefaults'
+import { useFoliageDetails } from './FoliageDetails'
 import { FoliagePanel } from './FoliagePanel'
 import { useFoliageStore } from './foliageStore'
 
@@ -83,5 +84,55 @@ describe('the Reapply flags, while the project switches the terrain off', () => 
 
     expect(screen.queryByText(i18n.t('foliage.reapply_landscapeLayers'))).toBeNull()
     expect(screen.queryAllByText(i18n.t('foliage.reapply_scale'))).not.toHaveLength(0)
+  })
+})
+
+/** The foliage's own part of the panel: gone with its module, the terrain's grass left alone. */
+describe('the foliage panel, while the project switches the foliage off', () => {
+  afterEach(() => {
+    useProjectStore.setState({ project: null })
+    useFoliageStore.setState({ current: null })
+  })
+
+  /** Shows whether Details has a palette row to show instead of an actor. */
+  function DetailsProbe() {
+    return <output aria-label="details">{String(useFoliageDetails())}</output>
+  }
+
+  /** A scene with a fir type and a meadow, the fir shown in Details, under the word `modules`. */
+  function plantedIn(modules: Record<string, boolean>): void {
+    useProjectStore.setState({ project: projectOfModules(modules) })
+    const meadow = grassType({ id: 'g', name: 'Meadow' })
+    const fir = foliageType({ id: 'fir', name: 'Fir', mesh: MESH })
+    const level = addFoliageType(
+      { ...emptyLevel('Main'), foliage: { types: [], volumes: [], grass: [meadow] } },
+      fir,
+    )
+    openLevel('Scenes/Main.scene.json', level)
+    useFoliageStore.setState({ current: 'fir' })
+    render(
+      <>
+        <FoliagePanel />
+        <DetailsProbe />
+      </>,
+    )
+  }
+
+  it('shows the Grass section alone, no type, no tool, no search, nothing for Details', () => {
+    plantedIn({ foliage: false })
+
+    expect(screen.queryByText('Meadow')).not.toBeNull()
+    expect(screen.queryByText('Fir')).toBeNull()
+    expect(screen.queryByText(i18n.t('foliage.palette'))).toBeNull()
+    expect(screen.queryByText(i18n.t('foliage.volumes'))).toBeNull()
+    expect(screen.queryByRole('searchbox')).toBeNull()
+    expect(screen.getByRole('status', { name: 'details' }).textContent).toBe('false')
+  })
+
+  it('shows the palette and the type in Details while it is on', () => {
+    plantedIn({})
+
+    expect(screen.queryByText('Fir')).not.toBeNull()
+    expect(screen.getByRole('status', { name: 'details' }).textContent).toBe('true')
   })
 })

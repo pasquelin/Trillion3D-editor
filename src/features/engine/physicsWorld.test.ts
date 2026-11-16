@@ -4,11 +4,11 @@ import schemaText from '../../../public/engine/schema.json?raw'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { noteEngineSettings } from '@/engine/engineSettings'
 import { emptyLevel } from '@/model/factory'
-import { Project } from '@/model/project'
 import { gameSettings } from '@/runtime/gameSettings'
 import { openLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { parsedProject } from '@/testing/project-fixtures'
 import { ENGINE_ACTIONS } from './actions'
 
 /**
@@ -17,16 +17,7 @@ import { ENGINE_ACTIONS } from './actions'
  * second gravity a game would not play with.
  */
 
-const PROJECT = Project.parse({
-  format: 't3d-project',
-  version: 1,
-  id: 'gravity',
-  name: 'Gravity',
-  description: '',
-  startLevel: 'Scenes/Main.scene.json',
-  created: 1,
-  template: 'blank',
-})
+const PROJECT = parsedProject()
 
 beforeAll(() => {
   registerActions(ENGINE_ACTIONS)

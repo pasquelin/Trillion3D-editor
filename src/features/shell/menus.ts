@@ -944,6 +944,8 @@ export const MENUS: MenuDef[] = [
         ...editorSwitch(state => state.realtimeAudio, 'sound.setRealtime', 'on'),
         icon: mdiVolumeHigh,
         help: 'menus.items.realtimeAudioHint',
+        // The scene heard in the view: no dead switch while the audio is off.
+        module: 'audio',
       },
       {
         type: 'toggle',
@@ -952,6 +954,8 @@ export const MENUS: MenuDef[] = [
         ...editorSwitch(state => state.realtime, 'viewport.setRealtime', 'on'),
         icon: mdiMotionPlayOutline,
         help: 'menus.items.realtimeHint',
+        // The models' animations played live: no dead switch while the animation is off.
+        module: 'animation',
       },
       // The Show menu: the Game View, the immersive view, then what the view draws.
       {

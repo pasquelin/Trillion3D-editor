@@ -4,6 +4,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { at, createActor, emptyLevel } from '@/model/factory'
 import type { Actor, ActorOf, Level, Vec3 } from '@/model/level'
 import { PAINTED_SKIES } from '@/stores/livePictures'
+import { useProjectStore } from '@/stores/project'
+import { projectOfModules } from '@/testing/project-fixtures'
 import { isRecord } from '@shared/guards'
 import { isMesh } from '@/runtime/meshes'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
@@ -524,6 +526,28 @@ describe('a camera’s focus plane', () => {
     expect(plane).toBeDefined()
     // By identity: a deep comparison walks the engine's whole node.
     expect(skipped.includes(plane)).toBe(true)
+  })
+})
+
+describe('a scene’s view while the project switches the animation off', () => {
+  /** The focus planes a view of `root` draws now. */
+  const planes = (root: Object3D) => markersIn(root).find(isSeeThrough)?.children.length ?? 0
+
+  // A lens is the animation's (`animationBuilt`): the switch is heard at once, the scene unchanged.
+  it('draws no camera’s focus plane, and draws it again once the animation is back', () => {
+    const view = createViewport(testEngine, canvasInPage(), NO_ASSETS, EVENTS)
+    scene = view
+    view.sync({ ...emptyLevel('Main'), actors: [lensWithPlane()] }, [])
+    expect(planes(view.root)).toBe(1)
+
+    try {
+      useProjectStore.setState({ project: projectOfModules({ animation: false }) })
+      expect(planes(view.root)).toBe(0)
+      useProjectStore.setState({ project: projectOfModules({}) })
+      expect(planes(view.root)).toBe(1)
+    } finally {
+      useProjectStore.setState({ project: null })
+    }
   })
 })
 

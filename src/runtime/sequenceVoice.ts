@@ -4,6 +4,7 @@ import type { SoundGroup } from '@/model/sound'
 import { messageOf } from '@shared/guards'
 import { wakePageAudio } from './audio/pageContext'
 import { soundVersion } from './audio/soundBuffers'
+import type { WorldAudio } from './audio/worldAudio'
 import type { Pace } from './sequencePace'
 
 /**
@@ -13,8 +14,9 @@ import type { Pace } from './sequencePace'
  * the track can find a drift. Where a `Pace` is given (the world's), the sounds follow it: they
  * play at its rate and loudness, held while the world is, and tell its clock to the track, so a
  * dilated sequence and its dialogue stay together. A voice made with a `keep` key outlives the
- * sequence it was made for (see `SequenceVoices.voice`). Shared by the editor's preview, play mode
- * and the exported game.
+ * sequence it was made for (see `SequenceVoices.voice`). While the world's sound is off
+ * (`worldAudio`), a voice keeps no sound and only its ask: told the sound is back, it starts where
+ * its clock says the sound stands. Shared by the editor's preview, play mode and the exported game.
  */
 
 /** A sound of a sequence, for what makes it the same one: its file, and where it plays. The
@@ -65,6 +67,8 @@ type Line = {
   silence(): void
   /** Plays at the pace and loudness the world has now. */
   retime(): void
+  /** The world's sound gone (`on` false): the sound cut, its ask kept; back: started from it. */
+  follow(on: boolean): void
   clock(): number | undefined
 }
 
@@ -76,6 +80,8 @@ export function createSequenceVoices(
   bus?: (group: SoundGroup | null) => AudioNode | null,
   /** The world's pace; absent, the sounds play at their own. */
   pace?: Pace,
+  /** The world's sound going off and coming back (`WorldAudio.onSwitch`); absent, it never does. */
+  switched?: WorldAudio['onSwitch'],
 ): SequenceVoices {
   /** Each file's buffer at the version the page last heard of (`forgetSound`), if loaded. */
   const buffers = new Map<string, Loading>()
@@ -84,6 +90,17 @@ export function createSequenceVoices(
   const kept = new Map<string, Line>()
   /** The one listener on the world's clock, fanned out to every sound. */
   let offChange: (() => void) | undefined
+  /** The one listener on the world's sound going off and coming back, fanned out too. */
+  let offSwitch: (() => void) | undefined
+
+  /**
+   * The voices' clock, in seconds: the world's where paced — it runs while the audio is off, as
+   * the sequence's head does —, else the context's; none with neither.
+   */
+  const clockNow = (): number | undefined => (pace ? pace.clock() : out()?.currentTime)
+  /** The clock's seconds from `at` to `now`, none where either is unknown. */
+  const elapsed = (at: number | undefined, now: number | undefined): number =>
+    at === undefined || now === undefined ? 0 : Math.max(0, now - at)
 
   /**
    * The buffer of a file, or null while it loads: `then`, if given, is called once it has, whoever
@@ -112,8 +129,11 @@ export function createSequenceVoices(
   function makeLine(path: string, group: SoundGroup | null, loop: boolean): Line {
     let source: AudioBufferSourceNode | null = null
     let gain: GainNode | null = null
-    /** Where in the file the sound was asked to be, and when: a file read late starts there. */
-    let asked: { offset: number; at: number } | null = null
+    /**
+     * Where in the file the sound was asked to be, and when on the voices' clock (`clockNow`): a
+     * file read late, or a sound back after the audio was off, starts where it stands by now.
+     */
+    let asked: { offset: number; at: number | undefined } | null = null
     /** The file's length once it plays: what a looping sound's position wraps round. */
     let length = 0
     /** Whether this sound already waits for its file: the latest ask is the one it starts on. */
@@ -128,18 +148,15 @@ export function createSequenceVoices(
       ask,
       silence,
       retime,
-      clock: () => {
-        const context = out()
-        if (context?.state !== 'running') return undefined
-        return pace ? pace.clock() : context.currentTime
-      },
+      follow,
+      clock: () => (out()?.state === 'running' ? clockNow() : undefined),
     }
     /** The gain and the rate the world sets on top of the track's volume and pitch. */
     const loudness = () => line.volume * (pace?.volume() ?? 1)
     const speed = () => line.pitch * (pace?.rate() ?? 1)
 
-    function silence() {
-      asked = null
+    /** The sound under way stopped, its ask kept. */
+    function cut() {
       if (!source) return
       try {
         source.stop()
@@ -150,6 +167,16 @@ export function createSequenceVoices(
       source = null
       gain?.disconnect()
       gain = null
+    }
+
+    function silence() {
+      asked = null
+      cut()
+    }
+
+    function follow(on: boolean) {
+      if (!on) cut()
+      else if (asked && !source) start()
     }
 
     function retime() {
@@ -164,13 +191,18 @@ export function createSequenceVoices(
 
     function start() {
       const context = out()
+      // The audio off (`worldAudio`), or a page with no Web Audio: no sound kept — the one under
+      // way cut —, none decoded; the ask stands, started from once the sound is back (`follow`).
+      if (!context) return cut()
       const buffer = bufferOf(path, pending ? undefined : loaded)
       if (!buffer) pending = true
-      if (!context || !buffer || !asked) return
-      const late = Math.max(0, context.currentTime - asked.at)
-      const from = asked.offset + late * speed()
-      if (source) silence()
-      asked = { offset: from, at: context.currentTime }
+      if (!buffer || !asked) return
+      const now = clockNow()
+      // Where the sound stands by now: the clock's seconds since the ask, at its pitch — the
+      // world's clock already carries its pause and its dilation.
+      const from = asked.offset + elapsed(asked.at, now) * line.pitch
+      cut()
+      asked = { offset: from, at: now }
       length = buffer.duration
       source = context.createBufferSource()
       source.buffer = buffer
@@ -184,16 +216,17 @@ export function createSequenceVoices(
     }
 
     /** Whether the sound sounds about at `offset` now: a lap away counts, for a loop. */
-    function standsNear(offset: number, now: number): boolean {
+    function standsNear(offset: number, now: number | undefined): boolean {
       if (!source || !asked) return false
-      const apart = asked.offset + (now - asked.at) * speed() - offset
+      const apart = asked.offset + elapsed(asked.at, now) * line.pitch - offset
       const wrapped = loop && length > 0 ? ((apart % length) + length) % length : Math.abs(apart)
       return Math.min(wrapped, loop && length > 0 ? length - wrapped : wrapped) <= RETIME
     }
 
     function ask(offset: number) {
       wakePageAudio()
-      const now = out()?.currentTime ?? 0
+      // Dated on the world's clock, which runs while the audio is off.
+      const now = clockNow()
       // Sounding about there already: re-timed from now on, not restarted.
       const near = standsNear(offset, now)
       asked = { offset, at: now }
@@ -210,6 +243,8 @@ export function createSequenceVoices(
       kept.clear()
       offChange?.()
       offChange = undefined
+      offSwitch?.()
+      offSwitch = undefined
     },
     keepOnly(keys) {
       for (const [key, line] of kept)
@@ -233,6 +268,9 @@ export function createSequenceVoices(
         // The world's clock changed: every sound plays from where it is at the new pace.
         offChange ??= pace?.onChange(() => {
           for (const one of lines) one.retime()
+        })
+        offSwitch ??= switched?.(on => {
+          for (const one of lines) one.follow(on)
         })
       }
       const sound = line
