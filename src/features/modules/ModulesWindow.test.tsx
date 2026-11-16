@@ -98,12 +98,17 @@ describe('the modules window', () => {
     expect(tipOf(switches[0] ?? null)).not.toBe('')
   })
 
-  // The exported game's folder carries the engine whole: its code is never fetched, not left out.
-  it('says a module switched off is never fetched, its files still in an exported game', () => {
+  // The exported game's folder leaves out the files only modules switched off ask
+  // (`engineFilesOf`, `features/export/engineFiles.ts`), where the engine keeps them apart: four
+  // modules of nine have no file of their own, the sky only its cloud tables, so no weight is
+  // promised.
+  it('says a module switched off is never fetched, its files left out of an exported game', () => {
     render(<ModulesWindow onClose={() => {}} />)
 
     expect(screen.getByText(/jamais téléchargé/)).toBeInTheDocument()
-    expect(screen.getByText(/Le jeu exporté contient toujours ses fichiers/)).toBeInTheDocument()
+    const words = /laisse de côté les fichiers que seuls les modules désactivés demandent, là où/
+    expect(screen.getByText(words)).toBeInTheDocument()
+    expect(screen.queryByText(/plus léger/)).toBeNull()
   })
 
   it('shows the modules whose name or sentence holds the words searched', async () => {

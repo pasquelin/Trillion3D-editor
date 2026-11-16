@@ -4,7 +4,7 @@ import { newUiElement } from '@shared/domain/uiDocument'
 import { uiFromTemplate } from '@shared/domain/uiTemplates'
 import { uiDocumentSchema } from '@shared/domain/uiSchema'
 import { guiFileText, readGuiText } from './guiFiles'
-import { clickRefused, elementNamed, patchKey, patchedElement } from './guiPatch'
+import { clickRefused, elementNamed, modulesOfCopies, patchKey, patchedElement } from './guiPatch'
 
 let counter = 0
 const newId = () => `made-${(counter += 1)}`
@@ -90,6 +90,15 @@ describe('what a button does on click, edited', () => {
     ...newUiElement('button', () => 'b'),
     onClick: { kind: 'playSequence', sequence: 'Intro', loop: true, hideHud: true },
   }
+
+  // A copy writes its clicks again: `gui.duplicateElements` refuses one of a module switched off.
+  it('names the modules of the clicks a copy writes again, those held inside included', () => {
+    const box = { ...newUiElement('panel', () => 'p'), children: [playing] }
+    const door: UiElement = { ...newUiElement('button', () => 'd'), onClick: { kind: 'openScene' } }
+
+    expect(modulesOfCopies([box])).toEqual(['animation'])
+    expect(modulesOfCopies([door, newUiElement('text', () => 't')])).toEqual([undefined])
+  })
 
   // Merged, a scene opened would keep the settings of the sequence it replaced.
   it('replaces the click whole, and null takes it off', () => {

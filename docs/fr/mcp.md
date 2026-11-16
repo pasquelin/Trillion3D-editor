@@ -249,19 +249,27 @@ développement.
 
 ## Modules du moteur
 
-Les fonctions du moteur (le ciel, les statistiques, la physique, les particules, le paysage) sont des modules, allumés ou
-éteints pour tout le projet (Édition › Modules…, écrit dans `.project.json` sous `modules` : seul
-un module éteint y figure).
+Les fonctions du moteur sont des modules, allumés ou éteints pour tout le projet (Édition ›
+Modules…, écrit dans `.project.json` sous `modules` : seul un module éteint y figure). Le moteur en
+liste aujourd'hui cinq : le ciel, les statistiques, la physique, les particules et le paysage.
+L'éditeur suit déjà, par leur nom, quatre autres : l'animation (`animation`), l'audio (`audio`),
+les effets d'image (`effects`) et le feuillage (`foliage`). `modules.list` ne les rend qu'une fois
+le moteur publié avec eux, et `modules.set` refuse un nom que le moteur n'a pas.
 
 - `modules.list` (lecture) : pour chaque module, dans l’ordre du moteur, `name`, `summary`,
   `requires`, `requiredBy`, `enabled` et `uses`, ce que les scènes et les fichiers du projet en
   contiennent, compté sur toutes les scènes (pour la physique : `bodies`, `constraints`,
-  `machines`, `ragdolls`, `physicsAssets`, `characters` ; le ciel : `skies`, `hungSkies`, `skyFiles` ; les particules : `effects`, `particleSystems` ; le paysage : `landscapes`, `scatters`, `grass`).
+  `machines`, `ragdolls`, `physicsAssets`, `characters` ; le ciel : `skies`, `hungSkies`, `skyFiles` ;
+  les particules : `effects`, `particleSystems` ; le paysage : `landscapes`, `scatters`, `grass` ;
+  l'animation : `sequencePlayers`, `sequences`, `animatedModels`, `animationGraphs`, `motions`,
+  `cineCameras` ; l'audio : `ambientSounds`, `audioVolumes`, `soundFiles` ; les effets d'image :
+  `bloomScenes`, `focusScenes`, `focusCameras` ; le feuillage : `plantedScenes`, `unplantedScenes`, `foliageTypes`).
 - `modules.set {name, enabled, withDependents?, acknowledgeUse?, saveFirst?, discardUnsaved?}`
   (risque `files`). Allumer rallume aussi les modules qu’il demande. Éteindre est refusé, avec la
   raison, tant que des modules encore allumés le demandent (sauf `withDependents: true`, qui les
   éteint avec lui) et tant que le projet l’utilise, décomptes à l’appui (sauf `acknowledgeUse:
-  true`). Les onglets ouverts de ses documents (une ressource physique, un ciel, un système de particules) sont fermés ; un onglet
+  true`). Les onglets ouverts de ses documents (une ressource physique, un ciel, un système de particules, un
+  graphe d'animation, une séquence, une prise de son) sont fermés ; un onglet
   qui porte un travail non enregistré est refusé, et rien ne se ferme, sauf `saveFirst` (enregistre
   puis ferme) ou `discardUnsaved` (abandonne). Rien n’est supprimé : ce que le projet contient du
   module reste enregistré et revient en le rallumant ; les onglets ne se rouvrent pas. La réponse
@@ -269,8 +277,34 @@ un module éteint y figure).
 - **Une action d’un module éteint est refusée** (elle reste dans la liste), par une erreur qui dit
   que le module est éteint pour ce projet et comment le rallumer : `modules.set { "name": "…",
   "enabled": true }`. Cela vaut aussi pour `level.addActor` / `level.updateActor` (la sorte ou les
-  champs d’un module éteint), `level.duplicate` / `level.paste` (un acteur d’une sorte du module), `levelSequence.spawn` / `updateSpawn` (un effet de particules), les actions `particleSystem.*`, `terrain.*` et `foliage.addGrass` / `updateGrass` / `removeGrass`, ce qui juge le feuillage posé contre le sol d’une scène qui a un terrain (`foliage.reapply`, `foliage.resimulate`, `foliage.select` en mode `invalid`, `foliage.transformSelected` avec `snapToGround`), `engine.setActorFields` (les champs d’un corps, d’un véhicule) et
-  l’ouverture d’un panneau ou d’un fichier du module. Une scène garde ce qu’elle contient du module.
+  champs d’un module éteint), `level.duplicate` / `level.paste` (un acteur d’une sorte du module), `levelSequence.spawn` / `updateSpawn` (un effet de particules), les actions `particleSystem.*`,
+  `terrain.*` et `foliage.addGrass` / `updateGrass` / `removeGrass` (celles de l’herbe, qui est du
+  paysage), ce qui juge le feuillage posé contre le sol d’une scène qui a un terrain
+  (`foliage.reapply`, `foliage.resimulate`, `foliage.select` en mode `invalid`,
+  `foliage.transformSelected` avec `snapToGround`), `engine.setActorFields` (les champs d’un corps,
+  d’un véhicule) et l’ouverture d’un panneau ou d’un fichier du module. Les modules ajoutés :
+  - l’animation refuse les `levelSequence.*`, les `animationGraph.*`, les notifications d’un
+    mouvement, `model.open` en mode Animation, les champs d’animation de `level.addActor` /
+    `updateActor` (`animation`, `animator`, `cine` et la mise au point d’une caméra), le Lecteur de
+    séquence, `project.update` sur `game.startSequence`, et `gui.addElement` / `gui.updateElement`
+    qui écrivent le clic « jouer une séquence » (`playSequence`) d’un bouton, `gui.duplicateElements`
+    qui le copient ; elle laisse un
+    script demander une séquence : `game.sequence` et `game.playSequence` rendent alors une poignée
+    immobile, jamais `null` ;
+  - l’audio refuse tous les `sound.*` et `audio.*` et les actions de la rangée audio du Sequencer
+    (clips de son) ; `game.sound` et `game.playSound` restent appelables et ne font rien ;
+  - les effets d’image refusent `level.updateSettings` quand son `post` change ou retire le halo
+    (`bloom`) ou la profondeur de champ (`depthOfField`) — l’exposition, la courbe, la vignette, la
+    netteté et les matières ne sont pas concernées —, et les champs de profondeur de champ d’une
+    caméra, qui demandent aussi l’animation ;
+  - le feuillage refuse les actions du mode Feuillage, sauf l’herbe (au paysage) ; `foliage.list`
+    n’est refusée que si le feuillage et le paysage sont tous deux éteints, et ne rend que l’herbe
+    quand seul le feuillage l’est ;
+  - `engine.setSettings` lit le module de chaque famille dans le schéma du moteur
+    (`engine.schema`, `families[].module`) et refuse l’appel dès qu’un de ses champs est d’une
+    famille dont le module est éteint (la qualité du ciel, par exemple).
+
+  Une scène garde ce qu’elle contient du module.
 
 ## Bibliothèque de modèles
 
@@ -311,8 +345,9 @@ une étape d’annulation), `terrain.setMask`, `terrain.addEdit`, `terrain.setGr
 
 ## Export web
 
-`export_game` construit un zip jouable dans tout navigateur WebGPU : `index.html`, le moteur, le
-runtime du jeu, le contenu du projet et chaque script compilé en JavaScript. `{"download": false}`
+`export_game` construit un zip jouable dans tout navigateur WebGPU : `index.html`, le moteur (moins
+les fichiers que seuls les modules éteints du projet demandent : sans physique, ni son worker ni
+son WebAssembly), le runtime du jeu, le contenu du projet et chaque script compilé en JavaScript. `{"download": false}`
 se contente de le construire et de le vérifier (un script qui ne compile pas refuse l’export avec
 son fichier et sa ligne). Décompressez-le et servez le dossier en HTTP, par exemple `npx serve .`.
 

@@ -3,10 +3,10 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { registerAllActions } from '@/core/actions/catalog'
 import { runAction } from '@/core/actions/registry'
 import { emptyLevel } from '@/model/factory'
-import { Project } from '@/model/project'
 import { openLevel } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { parsedProject } from '@/testing/project-fixtures'
 
 /**
  * The editor's actions as an agent finds them, against the whole catalog: every one that sets
@@ -18,18 +18,10 @@ const DUSK = 'Skyboxes/Dusk.gltf'
 
 /** A project whose word on the modules is `modules`, a sky on its disk. */
 function project(modules?: Record<string, boolean>): void {
-  const opened = Project.parse({
-    format: 't3d-project',
-    version: 1,
-    id: 'modules',
-    name: 'Modules',
-    description: '',
-    startLevel: 'Scenes/Main.scene.json',
-    created: 1,
-    template: 'blank',
-    ...(modules && { modules }),
+  useProjectStore.setState({
+    project: parsedProject(modules),
+    fs: memoryFileSystem({ [DUSK]: '{}' }),
   })
-  useProjectStore.setState({ project: opened, fs: memoryFileSystem({ [DUSK]: '{}' }) })
 }
 
 /** The refusal of an action of a module switched off (`moduleOffSaid`). */

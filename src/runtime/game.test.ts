@@ -6,7 +6,7 @@ import type { Engine } from '@/engine/loadEngine'
 import { dataTableTemplate } from '@/model/dataTableTemplates'
 import { createActor, emptyLevel } from '@/model/factory'
 import { pawnFileOf } from '@/model/pawn'
-import type { Level } from '@/model/level'
+import type { Actor, Level } from '@/model/level'
 import { Project } from '@/model/project'
 import type { GameOptions } from './contract'
 import { createGame } from './game'
@@ -16,6 +16,7 @@ import type { CarriedPlay } from './sequences'
 import type { SessionHost } from './session'
 import { reliefLayer } from '@/shared/domain/world'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
+import { parsedProject } from '@/testing/project-fixtures'
 
 /**
  * The game's pause (`game.pause()`): the level's steps, the world's clock and the page's sound
@@ -133,9 +134,20 @@ vi.mock('./inputMap', async importOriginal => ({
   ...(await importOriginal<typeof import('./inputMap')>()),
   loadInputMaps: async () => ({ listed: [], maps: [] }),
 }))
+/** Each time the engine's cine camera was asked for: how many scenes had started by then. */
+const cine = vi.hoisted(() => ({ asked: new Array<number>() }))
+vi.mock('@/engine/loadEngine', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/engine/loadEngine')>()),
+  loadCineCamera: async () => void cine.asked.push(run.levels.length),
+}))
+/** How many times the game read its sequence files. */
+const sequenceReads = vi.hoisted(() => ({ count: 0 }))
 vi.mock('./sequences', async importOriginal => ({
   ...(await importOriginal<typeof import('./sequences')>()),
-  loadSequences: async () => [],
+  loadSequences: async () => {
+    sequenceReads.count += 1
+    return []
+  },
 }))
 
 /** The page's audio context, as far as a pause reaches it. */
@@ -149,16 +161,7 @@ class FakeContext {
   }
 }
 
-const PROJECT = Project.parse({
-  format: 't3d-project',
-  version: 1,
-  id: 'pause',
-  name: 'Pause',
-  description: '',
-  startLevel: 'Scenes/Main.scene.json',
-  created: 1,
-  template: 'blank',
-})
+const PROJECT = parsedProject()
 
 type FrameHook = (frame: { delta: number; realDelta: number }) => void
 
@@ -252,6 +255,7 @@ beforeEach(() => {
   run.stopped = 0
   run.views = []
   run.loading = null
+  cine.asked = []
   engineSettings.noted = []
   engineSettings.applied = []
   engineSettings.held = undefined
@@ -607,6 +611,21 @@ describe('a game of several scenes', () => {
     await frame()
 
     expect(run.levels.map(level => level.world?.layers.length ?? 0)).toEqual([1, 0, 1])
+  })
+
+  // Begun with the animation off, which fetched no cine camera: switched on since, a scene with a
+  // lens could not start — its camera is the cine camera's.
+  it('fetches the cine camera before the scene it enters once the animation is on', async () => {
+    let word: ProjectModules = { animation: false }
+    const { frame } = await playing({ ...scenes(), modules: () => word })
+    expect(cine.asked).toEqual([])
+
+    word = undefined
+    run.host?.loadScene('Maison')
+    await frame()
+
+    expect(run.levels.map(level => level.name)).toEqual(['Main', 'Maison'])
+    expect(cine.asked).toEqual([1])
   })
 
   it('begins at the start it is given, and restarts there', async () => {
@@ -1163,5 +1182,55 @@ describe('the modules a project switched off', () => {
     await vi.waitFor(() => expect(run.levels).toHaveLength(1))
 
     expect(run.levels[0]?.world).toBeUndefined()
+  })
+
+  // The engine is asked for no sequence while the animation is off: none read, none started.
+  it('reads no sequence and hands a scene still ones while the animation is off', async () => {
+    const shown = Object.assign(world(), {
+      modules: { list: () => [], editor: { set: () => {}, clear: () => {} } },
+    })
+    const made = createActor('model')
+    const walker: Actor = made.kind === 'model' ? { ...made, animation: { mode: 'graph' } } : made
+    const game = { startSequence: { sequence: 'Sequences/Intro.seq.json' } }
+    sequenceReads.count = 0
+    createGame({
+      ...optionsOf(shown, () => {}),
+      project: Project.parse({ ...PROJECT, game, modules: { animation: false } }),
+      level: { ...emptyLevel('Main'), actors: [walker] },
+    })
+    await vi.waitFor(() => expect(run.levels).toHaveLength(1))
+
+    expect(run.host?.sequences).toBeNull()
+    expect(sequenceReads.count).toBe(0)
+    // The start sequence is handed to the scene in the carry, whose still sequences end it there
+    // as the game begins, what its end asks done (`stillSequences`).
+    expect(run.host?.carry).toEqual({ opening: game.startSequence, carried: [] })
+    // Its model stands still, the scene's own keeping what it plays.
+    expect(run.levels[0]?.actors[0]).not.toHaveProperty('animation')
+    expect(walker).toHaveProperty('animation')
+  })
+})
+
+describe('a game while the project switches the audio off', () => {
+  // Its scenes' sounds, its scripts' and its sequences' all reach the page's through it.
+  it('hands each scene a sound of no audio context, the page’s once back on', async () => {
+    let word: ProjectModules = { audio: false }
+    const shown = Object.assign(world(), {
+      modules: { list: () => [], editor: { set: () => {}, clear: () => {} } },
+    })
+    createGame({
+      ...optionsOf(shown, () => {}),
+      project: { ...PROJECT, modules: { audio: false } },
+      modules: () => word,
+    })
+    await vi.waitFor(() => expect(run.levels).toHaveLength(1))
+
+    expect(run.host?.sound.on()).toBe(false)
+    expect(run.host?.sound.context()).toBeNull()
+    expect(run.host?.sound.mixer()).toBeNull()
+
+    word = undefined
+
+    expect(run.host?.sound.context()).toBe(context)
   })
 })

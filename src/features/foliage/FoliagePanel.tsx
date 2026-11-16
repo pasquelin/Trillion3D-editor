@@ -38,6 +38,7 @@ import { resetTo } from '@/helpers/resetTo'
 import { HINT_LEFT, HINT_TOP, TIP_RIGHT } from '@/helpers/tooltip'
 import { modelNameOf } from '@/model/compiledModel'
 import { isFoliageTypePath } from '@/model/foliageAsset'
+import { foliageShown } from '@/model/foliageModule'
 import type {
   FoliageBlockingVolume,
   FoliageType,
@@ -72,8 +73,13 @@ import { useContextMenu } from '@/hooks/useContextMenu'
 
 const EMPTY: LevelFoliage = { types: [], volumes: [] }
 
+/**
+ * The scene's foliage as the Foliage mode shows it (`foliageShown`): its grass alone while the
+ * project switches the foliage off — the scene keeps its types and instances, back with the module.
+ */
 export function useFoliage(): LevelFoliage {
-  return useLevelStore(state => state.level?.foliage ?? EMPTY)
+  const foliage = useLevelStore(state => state.level?.foliage ?? EMPTY)
+  return foliageShown(foliage, useProjectModules())
 }
 
 const NO_GRASS: readonly GrassType[] = []
@@ -109,22 +115,31 @@ export function FoliagePanel() {
   const [collection, setCollection] = useState<CollectionState>(LIST_ONLY)
   // The grass is the terrain's: its section goes, a model dropped there included, while it is off.
   const grown = useModuleOn('terrain')
+  // The rest is the foliage's — the tool, the palette and its search, the volumes —: gone while it
+  // is off, the Grass section left alone.
+  const planted = useModuleOn('foliage')
   if (!open) return <EmptyState icon={mdiSprout} message={t('foliage.noDocument')} />
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <CollectionBar
-        scId="foliage"
-        state={collection}
-        onChange={setCollection}
-        layout="inline"
-        growSearch
-        display={false}
-      />
+      {planted && (
+        <CollectionBar
+          scId="foliage"
+          state={collection}
+          onChange={setCollection}
+          layout="inline"
+          growSearch
+          display={false}
+        />
+      )}
       <div className={cn(PANEL_SCROLL, 'overflow-x-hidden')}>
-        <ToolSettings />
-        <Filters />
-        <Palette query={collection.search} />
-        <Volumes />
+        {planted && (
+          <>
+            <ToolSettings />
+            <Filters />
+            <Palette query={collection.search} />
+            <Volumes />
+          </>
+        )}
         {grown && <Grass />}
       </div>
     </div>

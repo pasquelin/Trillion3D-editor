@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { CLIP_SPEED } from '@shared/domain/sceneModel'
 import { SECOND, type Us } from '@shared/domain/time'
-import { moduleOfKind } from './kindModules'
+import { moduleOfKind, moduleOfLens } from './kindModules'
 import { Actor, JsonValue, OpenScene, Vec3, type ActorKind } from './level'
 import { SoundGroup } from './sound'
 
@@ -322,10 +322,23 @@ export const trackName = (kind: TrackKind): TrackName =>
 
 /**
  * The engine module a track is of, by the name an agent gives it (`trackName`, `animation` the
- * Skeletal Animation's): an own track's (an effect's spawning: the particles'); a field's, none.
+ * Skeletal Animation's): an own track's (an effect's spawning: the particles'); a camera's field
+ * that sets its depth of field, the effects' (`moduleOfLens`: its aperture, its focus); any other
+ * field's, none.
  */
-export const moduleOfTrack = (name: TrackName | 'animation' | undefined): string | undefined =>
-  typeof name === 'string' && name !== 'animation' ? OWN_FACTS[name].module : undefined
+export function moduleOfTrack(name: TrackName | 'animation' | undefined): string | undefined {
+  if (typeof name === 'object')
+    return name.target === 'camera' ? moduleOfLens(name.field) : undefined
+  return name !== undefined && name !== 'animation' ? OWN_FACTS[name].module : undefined
+}
+
+/**
+ * The engine module a track a sequence holds is of (`moduleOfTrack`, by its name): while the
+ * project switches it off the track is no line of the Sequencer and its keys are neither picked
+ * nor changed — the sequence keeps them as they are, and they come back with the module.
+ */
+export const moduleOfHeldTrack = (track: TrackKind): string | undefined =>
+  moduleOfTrack(trackName(track))
 
 /**
  * Whether a track of this kind means anything on an actor of that kind, bound as a spawnable or

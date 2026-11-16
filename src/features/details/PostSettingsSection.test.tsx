@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { act, fireEvent, render } from '@/testing/library-fixtures'
+import { act, fireEvent, render, scElement } from '@/testing/library-fixtures'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { registerActions } from '@/core/actions/registry'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
@@ -23,7 +23,7 @@ async function draw(post?: PostSettings) {
 }
 
 const row = (id: string) => {
-  const found = document.querySelector(`[data-sc$="world.post.${id}"]`)
+  const found = scElement(`world.post.${id}`)
   if (!(found instanceof HTMLInputElement) && !(found instanceof HTMLSelectElement))
     throw new Error(`no row ${id}`)
   return found

@@ -873,8 +873,9 @@ l'éditeur compris ; l'historique est dans git.
   taille, sans nom. Elle ne se fait qu'en promesse (`camera.cine`, sa famille chargée au premier
   usage), et l'angle de vue d'un objectif ne se lit que sur une caméra faite.
 - **En attendant** : une caméra qui nomme un objectif (`cine`) est la caméra de cinéma du moteur —
-  plan d'une séquence, caméra du jeu —, faite à l'instant par copie (`clone`) d'une caméra faite
-  au chargement du moteur (`cineCamera`, `loadEngine.ts`) ; l'éditeur lit l'angle de vue et la
+  plan d'une séquence, caméra du jeu —, faite à l'instant par copie (`clone`) d'une caméra de cinéma demandée à part du moteur
+  (`loadCineCamera`, `cineCamera`, `loadEngine.ts`), et seulement pour un projet qui garde le
+  module d'animation ; l'éditeur lit l'angle de vue et la
   forme qu'un objectif donne sur une telle copie (`opticsOf`, `lens.ts`). La caméra à l'antenne
   qui fait le point reçoit la passe du monde (`focusBy`, `post.ts`, seul propriétaire de la
   passe) : son objectif s'y pose par-dessus celui du niveau, qui revient quand elle part. Le suivi
@@ -931,4 +932,25 @@ l'éditeur compris ; l'historique est dans git.
 - **À ajouter au moteur** : un monde en `auto` qui suit le résultat gardé pour son adaptateur quand
   une mesure de la page le change (un événement du magasin des résultats), ou une relecture à la
   demande (`world.quality.reread()`).
+- **Statut** : ouvert.
+
+## Les fichiers que seuls les modules demandent, pour une autre construction du moteur
+
+- **Constat** : le moteur dit, pour son propre paquet, quels fichiers seuls ses modules demandent
+  (`bundleModules`, `scripts/build/build-bundle.ts`, qui écrit
+  `trillion3d.module.js.modules.json`). Mais cette fonction est liée à la forme de sa construction
+  — son point d'entrée `trillion3d.module.js`, ses morceaux nommés dans `dist/` — et elle importe
+  les outils git du moteur (`scripts/git/repository-files.ts`), hors de la copie partielle que
+  l'éditeur prend (`packages`, `scripts/build`) : l'éditeur ne peut ni l'importer ni l'appliquer à
+  sa propre construction du moteur.
+- **En attendant** : `scripts/build-engine.ts` (`engineModuleFiles`) refait ce travail pour la
+  construction de l'éditeur avec les tables et la règle du moteur (`MODULE_FILES`,
+  `FAMILY_MODULES`, `moduleRoots`, `filesOfModules`) : il trouve le morceau de chaque famille dans
+  le `metafile` de sa construction, et refuse une construction qui n'en a pas fait un pour une
+  famille. Il écrit `public/engine/modules.json`, que l'export lit pour laisser de côté les fichiers
+  des modules désactivés.
+- **À ajouter au moteur** : une variante de `bundleModules` libre de la forme de sa construction —
+  le `metafile`, le nom du point d'entrée et un moyen de nommer le morceau d'une famille donnés par
+  l'appelant —, dans `scripts/build/module-files.ts` ou un fichier qui n'importe que des modules
+  `node:` et les listes de la construction.
 - **Statut** : ouvert.

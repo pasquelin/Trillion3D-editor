@@ -6,11 +6,13 @@ import { frameDuration, secondsToUs, snapToFrame, usToSeconds, type Us } from '@
 import {
   defineAction,
   editContext,
+  ofModule,
   RefusalForPerson,
   refusalOfModules,
   type ActionDef,
 } from '@/core/actions/registry'
 import { loadEngineSchema, requireEngineSchema, type EngineSchema } from '@/engine/engineSchema'
+import { cineCameraIn } from '@/engine/openProjectModules'
 import { currentViewport } from '@/engine/viewportRegistry'
 import { createFields, fileFamily } from '@/features/document/fileDocumentFamily'
 import { KEPT, LeavingAnswer } from '@/features/shell/Document/unsavedDocuments'
@@ -21,7 +23,7 @@ import { formatList } from '@/helpers/format'
 import { newId } from '@/helpers/ids'
 import { EDITOR_LOOK, uniqueName } from '@/model/factory'
 import { actorsById } from '@/model/hierarchy'
-import { modulesOfEdit, modulesOfNew } from '@/model/kindModules'
+import { moduleOfLens, modulesOfEdit, modulesOfNew } from '@/model/kindModules'
 import { JsonValue, SequencePlaySettings, type Actor, type Level } from '@/model/level'
 import { MixGroup, SoundGroup } from '@/model/sound'
 import {
@@ -39,6 +41,7 @@ import {
   isSpawnable,
   MAX_FPS,
   MIN_FPS,
+  moduleOfHeldTrack,
   moduleOfTrack,
   OWN_PROPERTIES,
   OwnProperty,
@@ -553,8 +556,24 @@ function keysOf(path: string, sequence: Sequence, keys: KeyAsked[] | undefined):
 }
 
 /**
+ * Refused, as `levelSequence.addKey` refuses a key of it, when a track `trackIds` names is of a
+ * module the project switched off (`moduleOfHeldTrack`): the band shows none of it, and the
+ * sequence keeps its keys and settings as they are until the module is back.
+ */
+function refuseTracksOff(sequence: Sequence, trackIds: readonly string[]): void {
+  const off = refusalOfModules(
+    trackIds.map(id => {
+      const track = trackById(sequence, id)?.track
+      return track ? moduleOfHeldTrack(track) : undefined
+    }),
+  )
+  if (off) throw new RefusalForPerson(off.error, off.toPerson)
+}
+
+/**
  * The keys `keys` name, each at its instant (`keyTimeOf`): refused, saying which, when one names a
- * track the sequence lacks, a channel it lacks, or no key.
+ * track the sequence lacks, a channel it lacks, or no key — and when one names a track of a module
+ * the project switched off (`refuseTracksOff`).
  */
 function keysAt(sequence: Sequence, keys: readonly KeyAsked[]): KeyAt[] {
   const missing: KeyAsked[] = []
@@ -570,6 +589,10 @@ function keysAt(sequence: Sequence, keys: readonly KeyAsked[]): KeyAt[] {
     return time === null ? [] : [{ ...key, time }]
   })
   if (missing.length > 0) throw new Error(noKeys(missing))
+  refuseTracksOff(
+    sequence,
+    found.map(key => key.trackId),
+  )
   return found
 }
 
@@ -906,7 +929,8 @@ const READ_ACTIONS: ActionDef[] = [
       const sequence = valueOf(at)
       const bound = bindingId ? sequence.bindings.find(one => one.id === bindingId) : undefined
       if (bindingId && !bound) throw new Error(`No binding ${bindingId} in this sequence`)
-      const schema = await loadEngineSchema()
+      // A camera's lens it names none of is read off the cine camera (`currentValues`).
+      const [schema] = await Promise.all([loadEngineSchema(), cineCameraIn()])
       const ids = bound ? [bound.actorId] : actorIds
       const actors = actorsOf(ids, sequence, pickedSpawnOf(at))
       return {
@@ -1000,6 +1024,8 @@ const FILE_ACTIONS: ActionDef[] = [
       const from = typeof scene === 'string' ? await linkedScene(scene) : scene
       // Needing no wait, said before its folder is laid down.
       if (open) refuseUnsaidTrail(source, answer)
+      // A template keys a cine camera's focal length for the field it draws (`keyLens`).
+      await cineCameraIn()
       // Its folder and name claimed first, the Sequencer settled then, before the file is made: a
       // name taken drops nothing, and a refusal leaves no file nobody asked for.
       const { leave, drop } = leaving(() => settleSequencer(source, answer))
@@ -1238,6 +1264,99 @@ const ANIMATION_ACTIONS: ActionDef[] = [
   }),
 ]
 
+/**
+ * The audio track's: sounds the audio module plays, beside the sequence's own animation — refused
+ * while the project switches either off.
+ */
+const AUDIO_CLIP_ACTIONS: ActionDef[] = ofModule('audio', [
+  defineAction({
+    name: 'levelSequence.addAudio',
+    title: 'actions.levelSequence.addAudio',
+    description:
+      "Puts a sound of the project on the sequence's clock (the audio track): it plays from time for its whole length (or duration seconds), from offset seconds into the file, at volume (1 as the file is), in its sound class (group: music, sfx or voice of Project Settings › Audio; absent, Master alone). Play mode, the exported game and the editor's preview play it. One undoable step.",
+    input: z.object({
+      path: PATH,
+      sound: z.string().min(1).describe('A sound file of the project, e.g. "Audio/Theme.mp3"'),
+      time: SECONDS.optional().describe('Seconds. Default: the playhead'),
+      offset: SECONDS.optional().describe('Seconds into the file. Default: 0'),
+      duration: z.number().positive().optional().describe("Seconds. Default: to the file's end"),
+      volume: z.number().min(0).max(4).optional(),
+      group: SoundGroup.optional().describe('Its sound class; absent, Master alone'),
+      ...AUDIO_FIELDS,
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, sound, time, offset, duration, volume, group, ...fields }) => {
+      const at = await family.target(path)
+      const length = await soundLength(sound)
+      const id = newId()
+      await edit(at, sequence => {
+        const into = secondsToUs(offset ?? 0)
+        if (into >= length)
+          throw new Error(`${sound} lasts ${usToSeconds(length)} s: offset is past its end`)
+        return putAudio(sequence, {
+          id,
+          path: sound,
+          start: framedOr(sequence, time, sequencerViewOf(at).playhead),
+          offset: into,
+          // Without a duration, what its file lasts: that is off the frames, and kept.
+          duration: Math.min(length - into, framedOr(sequence, duration, length)),
+          volume: volume ?? 1,
+          ...(group ? { group } : {}),
+          ...audioExtras(fields),
+        })
+      })
+      patchSequencerView(at, { selected: [clipRef('audio', id)] })
+      return { ...summary(at), audioId: id }
+    },
+  }),
+  defineAction({
+    name: 'levelSequence.editAudio',
+    title: 'actions.levelSequence.editAudio',
+    description:
+      'Moves (time), trims (offset, duration, in seconds) or changes the volume, the sound class (group: music, sfx, voice, or master for Master alone), loop, easeIn, easeOut (seconds), pitch or volumeCurve (curves of keys) of a sound of the sequence. One undoable step.',
+    input: z.object({
+      path: PATH,
+      audioId: z.string().min(1),
+      time: SECONDS.optional(),
+      offset: SECONDS.optional(),
+      duration: z.number().positive().optional(),
+      volume: z.number().min(0).max(4).optional(),
+      group: MixGroup.optional().describe('music, sfx, voice; master takes it out of any class'),
+      ...AUDIO_FIELDS,
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, audioId, time, offset, duration, volume, group, ...fields }) => {
+      const at = await edit(path, sequence => {
+        const sound = sequence.audio.find(one => one.id === audioId)
+        if (!sound) throw new Error(`No sound ${audioId} in this sequence`)
+        return putAudio(sequence, {
+          ...sound,
+          start: framedOr(sequence, time, sound.start),
+          offset: usOr(offset, sound.offset),
+          duration: framedOr(sequence, duration, sound.duration),
+          volume: volume ?? sound.volume,
+          group: group === undefined ? sound.group : group === 'master' ? undefined : group,
+          ...audioExtras(fields, sound),
+        })
+      })
+      return summary(at)
+    },
+  }),
+  defineAction({
+    name: 'levelSequence.removeAudio',
+    title: 'actions.levelSequence.removeAudio',
+    description:
+      'Takes sounds off the sequence (the files stay in the project). One undoable step.',
+    input: z.object({ path: PATH, audioIds: z.array(z.string().min(1)).min(1) }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, audioIds }) =>
+      summary(await edit(path, sequence => removeAudio(sequence, audioIds))),
+  }),
+])
+
 /** Refused when `value` is no key of a track `refs` name (`keyRefusal`), as `addKey` refuses it. */
 function checkKeyValue(
   schema: EngineSchema | null,
@@ -1341,6 +1460,8 @@ const EDIT_ACTIONS: ActionDef[] = [
         : given
       const { patch: stored, asked } = askedPatch(patch, () => [spawn.components])
       checkComponents(asked)
+      // Auto Key reads what a camera's lens held before and after off the cine camera.
+      await cineCameraIn()
       if (autoKeyHead(target) !== null) keepLivePicks(target, valueOf(target))
       const at = await edit(target, sequence => {
         const was = carried(sequence, spawn.id)
@@ -1409,7 +1530,9 @@ const EDIT_ACTIONS: ActionDef[] = [
     risk: 'edit',
     unavailable: noProject,
     // No new track of a module the project switched off; one a sequence holds stays.
-    module: ({ property }) => [moduleOfTrack(property)],
+    module: ({ property, target, field }) => [
+      moduleOfTrack(target && field ? { target, field } : property),
+    ],
     run: async ({ path, actorId, property, target, field }) => {
       const named = target !== undefined || field !== undefined
       if (named === (property !== undefined))
@@ -1432,12 +1555,17 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.removeTrack',
     title: 'actions.levelSequence.removeTrack',
     description:
-      'Removes tracks (and their keys) from a Level Sequence — a Skeletal Animation track (its trackId) with its lanes and sections. One undoable step.',
+      "Removes tracks (and their keys) from a Level Sequence — a Skeletal Animation track (its trackId) with its lanes and sections. A track of a module the project switches off (modules.list: a camera's aperture or focus while the effects are, an effect's Active track while the particles are) is kept as it is, and refused here. One undoable step.",
     input: z.object({ path: PATH, trackIds: z.array(z.string().min(1)).min(1) }),
     risk: 'edit',
     unavailable: noProject,
     run: async ({ path, trackIds }) =>
-      summary(await edit(path, sequence => removeTracks(sequence, trackIds))),
+      summary(
+        await edit(path, sequence => {
+          refuseTracksOff(sequence, trackIds)
+          return removeTracks(sequence, trackIds)
+        }),
+      ),
   }),
   defineAction({
     name: 'levelSequence.addKey',
@@ -1465,7 +1593,8 @@ const EDIT_ACTIONS: ActionDef[] = [
       const { path, actorIds, property, properties, time, values, interpolation, keepPicks } = input
       const at = await family.target(path)
       const names = properties ?? [property]
-      const schema = await readFor(names)
+      // A camera's lens it names none of is keyed off the cine camera (`currentValues`).
+      const [schema] = await Promise.all([readFor(names), cineCameraIn()])
       if (keepPicks) keepLivePicks(at, valueOf(at))
       const picked = new Set<string>()
       await edit(at, sequence => {
@@ -1494,7 +1623,8 @@ const EDIT_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'levelSequence.removeKeys',
     title: 'actions.levelSequence.removeKeys',
-    description: "Removes keys (every channel's key of the track at that time). One undoable step.",
+    description:
+      "Removes keys (every channel's key of the track at that time). A track of a module the project switches off (modules.list: a camera's aperture or focus while the effects are, an effect's Active track while the particles are) is kept as it is, and refused here. One undoable step.",
     input: z.object({ path: PATH, keys: KEY_REFS }),
     risk: 'edit',
     unavailable: noProject,
@@ -1509,7 +1639,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.moveKeys',
     title: 'actions.levelSequence.moveKeys',
     description:
-      "Moves keys by a number of seconds (negative earlier, never before 0); a key landing on another replaces it. A key given a channel moves alone, as the Curve Editor moves one curve's key; without one, every channel's key of the track at that time moves, as a diamond of the Sequencer's band. One undoable step; the moved keys stay picked. A move that leaves every key where it stands — by 0, by less than half a frame for keys on the frames, earlier than 0 s for keys at 0 — is refused, saying so: nothing changes, no step is made.",
+      "Moves keys by a number of seconds (negative earlier, never before 0); a key landing on another replaces it. A key given a channel moves alone, as the Curve Editor moves one curve's key; without one, every channel's key of the track at that time moves, as a diamond of the Sequencer's band. A track of a module the project switches off (modules.list: a camera's aperture or focus while the effects are, an effect's Active track while the particles are) is kept as it is, and refused here. One undoable step; the moved keys stay picked. A move that leaves every key where it stands — by 0, by less than half a frame for keys on the frames, earlier than 0 s for keys at 0 — is refused, saying so: nothing changes, no step is made.",
     input: z.object({
       path: PATH,
       keys: CHANNEL_KEY_REFS,
@@ -1546,7 +1676,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.editKeys',
     title: 'actions.levelSequence.editKeys',
     description:
-      "Sets keys' interpolation (cubic, linear, constant), tangent mode (auto, smartAuto, user, break), slopes (arrive, leave, value per second: setting one turns an auto key to user), weights (weightMode, arriveWeight, leaveWeight) or value, on every channel of the track or on one (channel: 0 for x / r). A channel given is every key asked's own: with keys given, it names that channel's key at each time, refused when that channel holds no key there; with the picks, an instant whose channel holds no key is left as it is. Bool, enum and visibility keys always hold; an enum key's value is the rank of its option in its track's options (0 to their count less one), a bool field's 0 or 1: another is refused. One undoable step.",
+      "Sets keys' interpolation (cubic, linear, constant), tangent mode (auto, smartAuto, user, break), slopes (arrive, leave, value per second: setting one turns an auto key to user), weights (weightMode, arriveWeight, leaveWeight) or value, on every channel of the track or on one (channel: 0 for x / r). A channel given is every key asked's own: with keys given, it names that channel's key at each time, refused when that channel holds no key there; with the picks, an instant whose channel holds no key is left as it is. Bool, enum and visibility keys always hold; an enum key's value is the rank of its option in its track's options (0 to their count less one), a bool field's 0 or 1: another is refused. A track of a module the project switches off (modules.list: a camera's aperture or focus while the effects are, an effect's Active track while the particles are) is kept as it is, and refused here. One undoable step.",
     input: z.object({
       path: PATH,
       keys: KEY_REFS,
@@ -1587,7 +1717,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.trackSettings',
     title: 'actions.levelSequence.trackSettings',
     description:
-      "Sets what a track does at the end — completion: keep holds its last frame, restore gives back what it found (absent: the game keeps, the editor's preview restores; a Skeletal Animation track restores by default) — and, on a property track, what its channels give before their first key and after their last (preInfinity, postInfinity: constant, linear, cycle, cycleWithOffset, oscillate, none). One undoable step.",
+      "Sets what a track does at the end — completion: keep holds its last frame, restore gives back what it found (absent: the game keeps, the editor's preview restores; a Skeletal Animation track restores by default) — and, on a property track, what its channels give before their first key and after their last (preInfinity, postInfinity: constant, linear, cycle, cycleWithOffset, oscillate, none). A track of a module the project switches off (modules.list: a camera's aperture or focus while the effects are, an effect's Active track while the particles are) is kept as it is, and refused here. One undoable step.",
     input: z.object({
       path: PATH,
       trackId: z.string().min(1),
@@ -1598,7 +1728,12 @@ const EDIT_ACTIONS: ActionDef[] = [
     risk: 'edit',
     unavailable: noProject,
     run: async ({ path, trackId, ...change }) =>
-      summary(await edit(path, sequence => setTrackSettings(sequence, trackId, change))),
+      summary(
+        await edit(path, sequence => {
+          refuseTracksOff(sequence, [trackId])
+          return setTrackSettings(sequence, trackId, change)
+        }),
+      ),
   }),
   defineAction({
     name: 'levelSequence.addCut',
@@ -1768,92 +1903,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     run: async ({ path, eventIds }) =>
       summary(await edit(path, sequence => removeEvents(sequence, eventIds))),
   }),
-  defineAction({
-    name: 'levelSequence.addAudio',
-    title: 'actions.levelSequence.addAudio',
-    description:
-      "Puts a sound of the project on the sequence's clock (the audio track): it plays from time for its whole length (or duration seconds), from offset seconds into the file, at volume (1 as the file is), in its sound class (group: music, sfx or voice of Project Settings › Audio; absent, Master alone). Play mode, the exported game and the editor's preview play it. One undoable step.",
-    input: z.object({
-      path: PATH,
-      sound: z.string().min(1).describe('A sound file of the project, e.g. "Audio/Theme.mp3"'),
-      time: SECONDS.optional().describe('Seconds. Default: the playhead'),
-      offset: SECONDS.optional().describe('Seconds into the file. Default: 0'),
-      duration: z.number().positive().optional().describe("Seconds. Default: to the file's end"),
-      volume: z.number().min(0).max(4).optional(),
-      group: SoundGroup.optional().describe('Its sound class; absent, Master alone'),
-      ...AUDIO_FIELDS,
-    }),
-    risk: 'edit',
-    unavailable: noProject,
-    run: async ({ path, sound, time, offset, duration, volume, group, ...fields }) => {
-      const at = await family.target(path)
-      const length = await soundLength(sound)
-      const id = newId()
-      await edit(at, sequence => {
-        const into = secondsToUs(offset ?? 0)
-        if (into >= length)
-          throw new Error(`${sound} lasts ${usToSeconds(length)} s: offset is past its end`)
-        return putAudio(sequence, {
-          id,
-          path: sound,
-          start: framedOr(sequence, time, sequencerViewOf(at).playhead),
-          offset: into,
-          // Without a duration, what its file lasts: that is off the frames, and kept.
-          duration: Math.min(length - into, framedOr(sequence, duration, length)),
-          volume: volume ?? 1,
-          ...(group ? { group } : {}),
-          ...audioExtras(fields),
-        })
-      })
-      patchSequencerView(at, { selected: [clipRef('audio', id)] })
-      return { ...summary(at), audioId: id }
-    },
-  }),
-  defineAction({
-    name: 'levelSequence.editAudio',
-    title: 'actions.levelSequence.editAudio',
-    description:
-      'Moves (time), trims (offset, duration, in seconds) or changes the volume, the sound class (group: music, sfx, voice, or master for Master alone), loop, easeIn, easeOut (seconds), pitch or volumeCurve (curves of keys) of a sound of the sequence. One undoable step.',
-    input: z.object({
-      path: PATH,
-      audioId: z.string().min(1),
-      time: SECONDS.optional(),
-      offset: SECONDS.optional(),
-      duration: z.number().positive().optional(),
-      volume: z.number().min(0).max(4).optional(),
-      group: MixGroup.optional().describe('music, sfx, voice; master takes it out of any class'),
-      ...AUDIO_FIELDS,
-    }),
-    risk: 'edit',
-    unavailable: noProject,
-    run: async ({ path, audioId, time, offset, duration, volume, group, ...fields }) => {
-      const at = await edit(path, sequence => {
-        const sound = sequence.audio.find(one => one.id === audioId)
-        if (!sound) throw new Error(`No sound ${audioId} in this sequence`)
-        return putAudio(sequence, {
-          ...sound,
-          start: framedOr(sequence, time, sound.start),
-          offset: usOr(offset, sound.offset),
-          duration: framedOr(sequence, duration, sound.duration),
-          volume: volume ?? sound.volume,
-          group: group === undefined ? sound.group : group === 'master' ? undefined : group,
-          ...audioExtras(fields, sound),
-        })
-      })
-      return summary(at)
-    },
-  }),
-  defineAction({
-    name: 'levelSequence.removeAudio',
-    title: 'actions.levelSequence.removeAudio',
-    description:
-      'Takes sounds off the sequence (the files stay in the project). One undoable step.',
-    input: z.object({ path: PATH, audioIds: z.array(z.string().min(1)).min(1) }),
-    risk: 'edit',
-    unavailable: noProject,
-    run: async ({ path, audioIds }) =>
-      summary(await edit(path, sequence => removeAudio(sequence, audioIds))),
-  }),
+  ...AUDIO_CLIP_ACTIONS,
   ...ANIMATION_ACTIONS,
   defineAction({
     name: 'levelSequence.deletePicked',
@@ -2144,7 +2194,7 @@ const AIM_ACTIONS: ActionDef[] = [
     name: 'levelSequence.aim',
     title: 'actions.levelSequence.aim',
     description:
-      "Aims a camera binding of a Level Sequence at another of its bindings, as the reference's cine camera tracks an actor and its attach follows one — an enemy that moves, the Player binding (the player's pawn in the game, its stand-in in the Sequencer). lookAt keeps the target in frame, every frame after the tracks are written, the keyed rotation overridden: bindingId the target, offset the point looked at in metres in the target's own frame (turning with it, never scaled: [0, 1.6, 0] a standing figure's head; absent, its origin), speed how fast the view turns to it (each frame speed × the frame's seconds of the way, all of it at most; absent or 0, at once). follow keeps the camera at the target's place plus offset, in the world's axes (it never turns with the target), a location its transform track keys added, read relative to the target as an attach reads its keys. focusOn keeps the target in focus while the camera is the view, as the reference's tracking focus: bindingId the target, offset the point kept in focus in its own frame; whatever focus method its lens names (cine.focusMethod), with its own lens and smoothing (level.updateActor), the camera the engine's cine camera, its distance measured along the view at each frame, a target that plays nothing (out of the world, a Player binding with no pawn) keeping the last distance — an orthographic camera has no lens and focuses nothing. A target whose actor plays nothing (not in the scene, a Player binding with no pawn) leaves the camera as keyed. The fields given change, the others are kept; bindingId is needed the first time; null takes the part off. Seen in play mode, the exported game, and the Sequencer's view while it looks through the cuts. The camera is of the scene its tab shows or one the sequence carries. One undoable step of the sequence.",
+      "Aims a camera binding of a Level Sequence at another of its bindings, as the reference's cine camera tracks an actor and its attach follows one — an enemy that moves, the Player binding (the player's pawn in the game, its stand-in in the Sequencer). lookAt keeps the target in frame, every frame after the tracks are written, the keyed rotation overridden: bindingId the target, offset the point looked at in metres in the target's own frame (turning with it, never scaled: [0, 1.6, 0] a standing figure's head; absent, its origin), speed how fast the view turns to it (each frame speed × the frame's seconds of the way, all of it at most; absent or 0, at once). follow keeps the camera at the target's place plus offset, in the world's axes (it never turns with the target), a location its transform track keys added, read relative to the target as an attach reads its keys. focusOn keeps the target in focus while the camera is the view, as the reference's tracking focus: bindingId the target, offset the point kept in focus in its own frame; whatever focus method its lens names (cine.focusMethod), with its own lens and smoothing (level.updateActor), the camera the engine's cine camera, its distance measured along the view at each frame, a target that plays nothing (out of the world, a Player binding with no pawn) keeping the last distance — an orthographic camera has no lens and focuses nothing. A target whose actor plays nothing (not in the scene, a Player binding with no pawn) leaves the camera as keyed. The fields given change, the others are kept; bindingId is needed the first time; null takes the part off. Seen in play mode, the exported game, and the Sequencer's view while it looks through the cuts. The camera is of the scene its tab shows or one the sequence carries. focusOn, the camera's depth of field, is refused while the project switches the effects module off. One undoable step of the sequence.",
     input: z.object({
       path: PATH,
       bindingId: z
@@ -2163,6 +2213,8 @@ const AIM_ACTIONS: ActionDef[] = [
     }),
     risk: 'edit',
     unavailable: noProject,
+    // A focus set or taken off: the camera's depth of field, the effects' (`moduleOfLens`).
+    module: ({ focusOn }) => [focusOn === undefined ? undefined : moduleOfLens('focusActor')],
     run: async ({ path, bindingId, lookAt, follow, focusOn }) => {
       if (lookAt === undefined && follow === undefined && focusOn === undefined)
         throw new Error('Nothing to aim: give lookAt, follow, focusOn or several')
@@ -2316,7 +2368,7 @@ const VIEW_ACTIONS: ActionDef[] = [
     name: 'levelSequence.selectKeys',
     title: 'actions.levelSequence.selectKeys',
     description:
-      'Picks keys in the Sequencer (what removeKeys, moveKeys and editKeys act on when given none). An empty list clears the pick; a key the sequence does not hold is refused, saying which, nothing picked. Not an edit.',
+      'Picks keys in the Sequencer (what removeKeys, moveKeys and editKeys act on when given none). An empty list clears the pick; a key the sequence does not hold is refused, saying which, nothing picked, as is a key of a track of a module the project switches off (modules.list). Not an edit.',
     input: z.object({ path: PATH, keys: z.array(KEY_REF) }),
     risk: 'read',
     unavailable: noProject,
@@ -2450,10 +2502,15 @@ const VIEW_ACTIONS: ActionDef[] = [
   }),
 ]
 
-export const SEQUENCE_ACTIONS: ActionDef[] = [
+/**
+ * Every one of them the animation's — a sequence is the engine's `animation.sequence` —: refused
+ * while the project switches it off, beside the modules a track or an actor of their input is of
+ * (the Active track, the particles': both must be on).
+ */
+export const SEQUENCE_ACTIONS: ActionDef[] = ofModule('animation', [
   ...READ_ACTIONS,
   ...FILE_ACTIONS,
   ...EDIT_ACTIONS,
   ...AIM_ACTIONS,
   ...VIEW_ACTIONS,
-]
+])

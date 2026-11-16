@@ -45,6 +45,11 @@ vi.mock('@/engine/engineSettings', async importOriginal => ({
   ...(await importOriginal<typeof import('@/engine/engineSettings')>()),
   noteEngineSettings: () => [],
 }))
+// The cine camera a scene's lenses are drawn through, fetched apart: none of the clock's concern.
+vi.mock('@/engine/loadEngine', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/engine/loadEngine')>()),
+  loadCineCamera: async () => {},
+}))
 
 /** The world's clock as the engine's frames hand it the real seconds of each frame. */
 type Clock = {

@@ -4,7 +4,7 @@ import { i18n } from '@/i18n/i18n'
 import fieldWords from '@/i18n/fr/engineFields.json'
 import { createActor } from '@/model/factory'
 import schemaText from '../../../public/engine/schema.json?raw'
-import { keyableFields } from './keyableFields'
+import { keyableFields, type KeyableField } from './keyableFields'
 import { trackChoices } from './trackWords'
 
 /** The schema the editor fetches, as `pnpm engine:schema` wrote it from the engine's tables. */
@@ -88,6 +88,21 @@ describe('« + Track » of a bound actor', () => {
       trackChoices(i18n.t, 'particleEffect', [], new Set(), false, modules).map(one => one.key)
     expect(own(undefined)).toEqual(['transform', 'visible', 'active'])
     expect(own({ particles: false })).toEqual(['transform', 'visible'])
+  })
+
+  // A camera's aperture and focus set its depth of field, the effects': its framing is no module's.
+  it('offers no key of a camera’s focus while the effects are off, its framing kept', () => {
+    const field = (name: string): KeyableField => ({
+      target: 'camera',
+      field: name,
+      type: 'number',
+      channels: ['value'],
+    })
+    const fields = [field('focalLength'), field('aperture'), field('focusDistance')]
+    const keys = (modules?: Record<string, boolean>) =>
+      trackChoices(i18n.t, 'camera', fields, new Set(), false, modules).map(one => one.key)
+    expect(keys(undefined)).toContain('camera.aperture')
+    expect(keys({ effects: false })).toEqual(['transform', 'visible', 'camera.focalLength'])
   })
 
   // The reference Sequencer keeps one track per property: the one held stays listed, greyed.

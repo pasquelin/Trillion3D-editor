@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import type { LoadedModel, Object3D, Sequence as EngineSequence } from 'trillion3d'
 import { beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
+import type { Engine } from '@/engine/loadEngine'
 import type { BorrowedViewport } from '@/engine/viewport'
 import { at, createActor, emptyLevel } from '@/model/factory'
 import type { Actor } from '@/model/level'
@@ -29,6 +30,33 @@ import { compiledModel, testEngine } from '@/testing/engine-fixtures'
 import { framedWorld } from '@/testing/world-fixtures'
 import { secondsToUs } from '@shared/domain/time'
 import { createSequencePreview } from './sequencePreview'
+
+/**
+ * The cine camera as a preview finds it: in, or on its way (`loaded` false: none made nor read), and
+ * what a build waits for it through (`arrival`); the editor's own fetch where none is set.
+ */
+const cine = vi.hoisted((): { loaded: boolean; arrival: Promise<void> | null } => ({
+  loaded: true,
+  arrival: null,
+}))
+vi.mock('@/engine/loadEngine', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/engine/loadEngine')>()
+  return {
+    ...actual,
+    cineLoaded: () => cine.loaded && actual.cineLoaded(),
+    cineCamera: () => {
+      if (!cine.loaded) throw new Error('The cine camera is not loaded')
+      return actual.cineCamera()
+    },
+  }
+})
+vi.mock('@/engine/openProjectModules', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/engine/openProjectModules')>()
+  return {
+    ...actual,
+    cineCameraAsked: (engine: Engine) => cine.arrival ?? actual.cineCameraAsked(engine),
+  }
+})
 
 vi.mock('@/runtime/sequenceVoice', async importOriginal => ({
   ...(await importOriginal<typeof import('@/runtime/sequenceVoice')>()),
@@ -64,7 +92,11 @@ const still = {
 }
 
 describe('a sequence previewed in the viewport', () => {
-  beforeEach(() => useLogStore.setState({ entries: [] }))
+  beforeEach(() => {
+    useLogStore.setState({ entries: [] })
+    cine.loaded = true
+    cine.arrival = null
+  })
 
   // Every other viewport preview tells it there: a person and an agent (`log.read`) both read it.
   it('tells a sound it cannot play in the Output Log', async () => {
@@ -1047,6 +1079,71 @@ describe('a sequence previewed in the viewport', () => {
     expect(viewport.sight.camera.position.x).toBeCloseTo(10)
     preview.end()
     expect(viewport.sight.camera).toBe(eye)
+  })
+
+  // A sequence's tab reopened at start builds its preview before the cine camera's code came: its
+  // cut's lens threw, and the preview stayed failed until the sequence changed.
+  it('waits for the cine camera before making its cuts, then looks through the lens', async () => {
+    const made = createActor('camera', { name: 'Cam' })
+    if (made.kind !== 'camera') throw new Error('a camera actor')
+    const cam: Actor = { ...made, cine: { focusMethod: 'manual', focusDistance: 3 } }
+    let arrive: () => void = () => undefined
+    cine.loaded = false
+    cine.arrival = new Promise<void>(resolve => (arrive = resolve))
+    const node = testEngine.object.group()
+    const eye = testEngine.camera.perspective()
+    let drawn: () => void = () => undefined
+    const viewport = {
+      engine: testEngine,
+      world: {
+        scene: new testEngine.Scene(),
+        camera: eye,
+        beforeFrame: (hook: () => void) => {
+          drawn = hook
+          return () => undefined
+        },
+        invalidate: vi.fn(),
+        ...still,
+      },
+      objectOf: (id: string) => (id === cam.id ? node : null),
+      standInOf: () => null,
+      spawnPreview: () => UNSEEN,
+      markers: () => [],
+      setHandlesAside: vi.fn(),
+      focusThrough: vi.fn(),
+      lendFocus: vi.fn(),
+      sight: { camera: eye },
+    }
+    // `as`: the members of a viewport a preview uses.
+    const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
+    const sequence = addCut(
+      { ...emptySequence('custom', 'level'), end: secondsToUs(4) },
+      { id: 'cut', cameraId: cam.id, start: 0 },
+    )
+    const onFailed = vi.fn()
+    preview.show({
+      composed: composeSequence(sequence, () => null),
+      time: secondsToUs(1),
+      level: { ...emptyLevel('Test'), actors: [cam] },
+      lockCuts: true,
+      loop: false,
+      playing: false,
+      fromEngine: false,
+      onFailed,
+      onHead: vi.fn(),
+      onEnd: vi.fn(),
+    })
+    await new Promise<void>(done => setTimeout(done, 50))
+    expect(onFailed).not.toHaveBeenCalled()
+    expect(viewport.sight.camera).toBe(eye)
+
+    cine.loaded = true
+    arrive()
+    await vi.waitFor(() => expect(viewport.sight.camera).not.toBe(eye))
+    drawn()
+    expect(focusingCamera(viewport.sight.camera)?.focusDistance).toBe(3)
+    expect(onFailed).not.toHaveBeenCalled()
+    preview.end()
   })
 
   // The world's one depth of field: the cut on air drives it, the level's back at the end.

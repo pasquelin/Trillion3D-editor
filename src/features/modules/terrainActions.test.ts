@@ -3,11 +3,11 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { registerAllActions } from '@/core/actions/catalog'
 import { runAction } from '@/core/actions/registry'
 import { emptyLevel } from '@/model/factory'
-import { Project } from '@/model/project'
 import { reliefLayer } from '@/shared/domain/world'
 import { openLevel } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { parsedProject } from '@/testing/project-fixtures'
 
 /**
  * The editor's actions as an agent finds them, against the whole catalog: every one that works the
@@ -18,18 +18,7 @@ import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 
 /** A project whose word on the modules is `modules`. */
 function project(modules?: Record<string, boolean>): void {
-  const opened = Project.parse({
-    format: 't3d-project',
-    version: 1,
-    id: 'terrain',
-    name: 'Terrain',
-    description: '',
-    startLevel: 'Scenes/Main.scene.json',
-    created: 1,
-    template: 'blank',
-    ...(modules && { modules }),
-  })
-  useProjectStore.setState({ project: opened, fs: memoryFileSystem({}) })
+  useProjectStore.setState({ project: parsedProject(modules), fs: memoryFileSystem({}) })
 }
 
 /** The refusal of an action of a module switched off (`moduleOffSaid`). */

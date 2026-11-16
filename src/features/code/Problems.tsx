@@ -11,8 +11,8 @@ import { useInputMapProblems } from '@/features/input/useInputMapProblems'
 import { cn } from '@/helpers/cn'
 import { HINT_TOP } from '@/helpers/tooltip'
 import type { MapCheckIssue, ScenePlace } from '@/model/mapCheck'
-import { landscapeBuilt } from '@/model/landscapeModule'
 import { startOverNothing } from '@/model/playerGround'
+import { sceneBuilt } from '@/model/sceneBuilt'
 import { panelSpec, type PanelId } from '@/features/shell/panels'
 import { useLevelStore } from '@/stores/level'
 import { basename } from '@/vfs/types'
@@ -337,10 +337,11 @@ export function Problems() {
   const maps = useInputMapProblems()
   // Deferred as the Map Check is: a drag's frames go first.
   const level = useDeferredValue(useLevelStore(state => state.level))
-  // The ground as the game builds it: no terrain holds the start while the project switches it off.
+  // The scene as the game builds it (`sceneBuilt`): no terrain holds the start while the project
+  // switches it off.
   const modules = useProjectModules()
   const bare = useMemo(
-    () => (level ? startOverNothing(landscapeBuilt(level, modules)) : null),
+    () => (level ? startOverNothing(sceneBuilt(level, modules)) : null),
     [level, modules],
   )
   const issues = useMapCheck()

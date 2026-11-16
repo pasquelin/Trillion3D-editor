@@ -35,9 +35,10 @@ import {
 } from '@mdi/js'
 import { act } from '@/core/actions/registry'
 import { projectModules, useProjectModules } from '@/engine/openProjectModules'
-import { moduleOn, type ProjectModules } from '@/engine/projectModules'
+import { moduleOn, moduleSaid, type ModuleTag, type ProjectModules } from '@/engine/projectModules'
 import { PICTURE_KINDS } from '@/features/image/pictureKinds'
 import { moduleOffSaid } from '@/features/modules/moduleOff'
+import { FOLIAGE_MODE } from '@/model/foliageModule'
 import { isPaintedPicture } from '@/model/project'
 import { materialDocuments } from '@/features/material/materialDocuments'
 import { settledWithin } from '@/helpers/settledWithin'
@@ -128,7 +129,7 @@ type PanelPlacement = {
    * The engine module it is of (`projectModules.ts`): not offered while the project switches it
    * off, so a panel shown there goes as a tab that does not offer it makes it go.
    */
-  module?: string
+  module?: ModuleTag
 }
 
 /**
@@ -197,19 +198,22 @@ const PANEL_PLACEMENTS: readonly PanelPlacement[] = [
     requires: 'sceneDocument',
     module: 'terrain',
   },
-  // Foliage mode's palette and brush, in Place Actors' place too.
+  // Foliage mode's palette and brush, in Place Actors' place too. The foliage's, and the terrain's
+  // for its grass: offered while either is on.
   {
     id: 'foliage',
     zone: 'left',
     slot: 'primary',
     requires: 'sceneDocument',
+    module: FOLIAGE_MODE,
   },
-  // A model's Animation mode: the motions it can play, in Place Actors' place.
+  // A model's Animation mode: the motions it can play, in Place Actors' place. The animation's.
   {
     id: 'motions',
     zone: 'left',
     slot: 'primary',
     requires: 'levelDocument',
+    module: 'animation',
   },
   // The material in front, lit on its shape, in the corner the level gives Place Actors: the
   // centre is the graph's. Not an instance's, whose centre is this preview already.
@@ -337,12 +341,14 @@ const PANEL_PLACEMENTS: readonly PanelPlacement[] = [
     requires: 'materialGraph',
   },
   // The Sequencer, the tracks of the sequence whose tab is on screen, across the band where the
-  // files are, as the reference editor docks it: its view is the tab, its timeline the band.
+  // files are, as the reference editor docks it: its view is the tab, its timeline the band. The
+  // animation's: a sequence is.
   {
     id: 'sequencer',
     zone: 'bottomLeft',
     slot: 'primary',
     requires: 'sequenceDocument',
+    module: 'animation',
   },
   {
     id: 'content',
@@ -530,7 +536,7 @@ export function panelRefusal(id: PanelId, state: PanelState = panelStateOf()): s
   const placements = PANEL_PLACEMENTS.filter(spec => spec.id === id)
   if (placements.some(spec => offered(spec, state))) return null
   const off = placements.find(spec => meets(spec.requires, state))?.module
-  if (off !== undefined) return `The ${id} panel of this tab: ${moduleOffSaid(off)}`
+  if (off !== undefined) return `The ${id} panel of this tab: ${moduleOffSaid(moduleSaid(off))}`
   const words = placements.flatMap(spec => (spec.requires ? [REFUSAL_WORDS[spec.requires]] : []))
   return `The ${id} panel is offered while ${[...new Set(words)].join(' or ')} is the tab in front: editor.showDocument brings it forward`
 }

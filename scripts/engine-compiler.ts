@@ -25,11 +25,8 @@ import { isPlainRecord, messageOf } from '../src/shared/guards.ts'
 import { ENGINE, pinnedEngine } from './engine.ts'
 
 export const COMPILER_MODULE = 'trillion3d-compiler.wasm'
-/** The workers `prepareInBrowser` starts beside the engine's module, as `build-engine` names them. */
-export const COMPILER_WORKERS = [
-  'compiler/compilerHostWorker.ts',
-  'compiler/compilerThreadWorker.ts',
-]
+/** The workers `prepareInBrowser` starts beside the engine's module. */
+const COMPILER_WORKERS = ['compiler/compilerHostWorker.ts', 'compiler/compilerThreadWorker.ts']
 /** What a game never runs: an export leaves these out of the engine folder it copies. */
 export const COMPILER_FILES = new Set([
   COMPILER_MODULE,

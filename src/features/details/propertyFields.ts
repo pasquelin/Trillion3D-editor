@@ -1,4 +1,5 @@
 import { lightActor, meshActor, SHAPE_SIZES } from '@/model/factory'
+import { DEPTH_OF_FIELD } from '@/model/kindModules'
 import {
   CAMERA_PROJECTIONS,
   focusesAtDistance,
@@ -456,25 +457,16 @@ export function sensorPresetPatch(value: FieldValue): Record<string, number> | n
   return { sensorWidth: width, sensorHeight: height }
 }
 
-/** The lens fields only a focus reads: the depth of field's. */
-const FOCUS_ONLY: readonly string[] = [
-  'aperture',
-  'minFStop',
-  'maxFStop',
-  'bladeCount',
-  'minimumFocusDistance',
-]
-
 /**
  * The cine camera's fields that wait on its focus method (`focusMethodOf`), each with the words
- * saying which to pick: the depth of field's lens under a focus, the manual distance under a
- * manual one.
+ * saying which to pick: the lens fields only a focus reads (`DEPTH_OF_FIELD.blur`) under a focus,
+ * the manual distance under a manual one.
  */
 export function cineWaits(method: string): Record<string, string> {
   return Object.fromEntries([
     ...(focusesAtDistance(method)
       ? []
-      : FOCUS_ONLY.map(name => [name, 'details.needs.say.focusFirst'])),
+      : DEPTH_OF_FIELD.blur.map(name => [name, 'details.needs.say.focusFirst'])),
     ...(method === 'manual' ? [] : [['focusDistance', 'details.needs.say.focusManual']]),
   ])
 }

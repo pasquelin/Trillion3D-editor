@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { SECOND, type Us } from '@shared/domain/time'
-import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { defineAction, ofModule, type ActionDef } from '@/core/actions/registry'
 import { durationOf, DEFAULT_TARGET_LUFS, silentBounds } from '@/engines/audio/audioData'
 import {
   boundsOf,
@@ -126,7 +126,8 @@ function rendered({ source, take }: Held): Uint8Array<ArrayBuffer> {
   return encodeWav(replayEdits(source, take.chain.edits, boundsOf(take, source)).data)
 }
 
-export const AUDIO_ACTIONS: ActionDef[] = [
+/** Every one of them the audio's: a take is heard, and edits a sound only the audio plays. */
+export const AUDIO_ACTIONS: ActionDef[] = ofModule('audio', [
   defineAction({
     name: 'audio.open',
     title: 'actions.audio.open',
@@ -326,4 +327,4 @@ export const AUDIO_ACTIONS: ActionDef[] = [
       return { redone: audioEdits.redo(held.path), ...report(held) }
     },
   }),
-]
+])

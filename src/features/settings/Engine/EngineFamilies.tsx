@@ -2,6 +2,8 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Spinner } from '@/components/Spinner'
 import { WINDOW_GROUP_LABEL } from '@/components/windowStyles'
+import { useProjectModules } from '@/engine/openProjectModules'
+import { moduleOn } from '@/engine/projectModules'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { schemaRuns } from '../search'
 import { SettingSchemaList } from '../SettingSchemaList'
@@ -14,13 +16,19 @@ import { familySection, type Scope } from '../sections'
 export function EngineFamilies({ group, scope }: { group: string; scope: Scope }) {
   const { t } = useTranslation()
   const schema = useEngineSchema()
+  const modules = useProjectModules()
   // Every family's fields, sorted once per schema rather than at each render.
   const runs = useMemo(() => (schema ? schemaRuns(schema) : []), [schema])
   if (!schema) return <Spinner label={t('common.loading')} />
   const section = familySection(group)
-  // A family with nothing left to show is not drawn either: a heading over nothing says nothing.
+  // A family with nothing left to show is not drawn either: a heading over nothing says nothing;
+  // nor one of a module the project switched off, which nothing it holds would change.
   const families = runs.filter(
-    run => run.source === 'settings' && run.section === section && Object.keys(run.fields).length,
+    run =>
+      run.source === 'settings' &&
+      run.section === section &&
+      moduleOn(modules, run.module) &&
+      Object.keys(run.fields).length,
   )
   return (
     <div className="flex flex-col gap-4">

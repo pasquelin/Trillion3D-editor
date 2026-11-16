@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Viewport } from '@/engine/viewport'
 import { listeners } from '@/helpers/listeners'
 import { createActor, emptyLevel } from '@/model/factory'
-import type { Level } from '@/model/level'
+import type { Actor, Level } from '@/model/level'
 import { createModelAnimator } from '@/runtime/animation/modelAnimator'
 import {
   closeLevelDocuments,
@@ -13,6 +13,8 @@ import {
   SCENE_DOCUMENT,
   showLevelDocument,
 } from '@/stores/level'
+import { useProjectStore } from '@/stores/project'
+import { projectOfModules } from '@/testing/project-fixtures'
 import { attachViewportAnimation, sequenceViewportModel } from './viewportAnimation'
 
 // No pawn stands at a start: each level is drawn as it is.
@@ -87,5 +89,36 @@ describe("the viewport's models animated", () => {
 
     expect(sequenceViewportModel(viewport, statue.id)).not.toBeNull()
     detach()
+  })
+
+  // The project's word switched off: no model asks the engine for a mixer — the one made is let
+  // go —, and one is made again once the animation is back, the scene kept.
+  it('make no animator while the project switches the animation off, the scene kept', async () => {
+    const made = createActor('model', { name: 'Walker' })
+    const walker: Actor = made.kind === 'model' ? { ...made, animation: { mode: 'graph' } } : made
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [walker] })
+    const { viewport } = sceneView(walker, () => ({}))
+    const detach = attachViewportAnimation(viewport)
+    try {
+      await Promise.resolve()
+      const animators = vi.mocked(createModelAnimator)
+      const before = animators.mock.calls.length
+      const first = animators.mock.results.at(-1)?.value
+
+      useProjectStore.setState({ project: projectOfModules({ animation: false }) })
+      await Promise.resolve()
+      expect(first?.dispose).toHaveBeenCalled()
+      expect(animators.mock.calls).toHaveLength(before)
+      expect(sequenceViewportModel(viewport, walker.id)).toBeNull()
+      expect(walker).toHaveProperty('animation')
+
+      useProjectStore.setState({ project: projectOfModules({}) })
+      await Promise.resolve()
+      expect(animators.mock.calls).toHaveLength(before + 1)
+      expect(animators).toHaveBeenLastCalledWith(walker, expect.anything(), expect.anything())
+    } finally {
+      detach()
+      useProjectStore.setState({ project: null })
+    }
   })
 })

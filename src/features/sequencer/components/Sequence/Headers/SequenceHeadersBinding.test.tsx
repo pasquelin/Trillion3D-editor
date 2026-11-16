@@ -54,6 +54,7 @@ const row: BindingRow = {
   name: plate.name,
   missing: false,
   expanded: false,
+  tracks: [],
   keys: [],
 }
 

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { z } from 'zod'
 import { withoutKey } from '@shared/collections'
+import { onProjectModules, projectModules } from '@/engine/openProjectModules'
 import { moduleOn, type ProjectModules } from '@/engine/projectModules'
 import type { FoliageInstances, FoliagePlacement } from '@/model/foliage'
 import { foliageOf } from '@/model/foliageEdits'
@@ -143,12 +144,16 @@ const NOTHING: readonly string[] = []
  */
 const selectedOn = new WeakMap<FoliageInstances, readonly string[]>()
 
+const typesOf = (level: Level | null) => (level ? foliageOf(level).types : [])
+
 useLevelStore.subscribe((state, previous) => {
   if (state.level?.foliage === previous.level?.foliage) return
+  // While the foliage is off the store holds no selection and gives none back at an undo: each
+  // state keeps what it was left with (the one in front, at the switch below), given back with it.
+  if (!moduleOn(projectModules(), 'foliage')) return
   const { selection } = useFoliageStore.getState()
-  const types = (level: Level | null) => (level ? foliageOf(level).types : [])
-  const now = new Map(types(state.level).map(type => [type.id, type.instances]))
-  const was = new Map(types(previous.level).map(type => [type.id, type.instances]))
+  const now = new Map(typesOf(state.level).map(type => [type.id, type.instances]))
+  const was = new Map(typesOf(previous.level).map(type => [type.id, type.instances]))
   for (const [id, instances] of was)
     if (now.get(id) !== instances) selectedOn.set(instances, selection[id] ?? NOTHING)
   let next = selection
@@ -158,6 +163,31 @@ useLevelStore.subscribe((state, previous) => {
     next = held.length ? { ...next, [id]: held } : withoutKey(next, id)
   }
   if (next !== selection) useFoliageStore.setState({ selection: next })
+})
+
+/**
+ * The foliage switched off puts its tool down and lets its selection go, as the mode in front falls
+ * back to Select (`keepToOfferedMode`): no brush in hand, no handle up over instances no world
+ * builds. The brush's settings and the checked types stay, and the selection is kept on the state
+ * in front (`selectedOn`): switched on again, each type gets back what was selected on the state it
+ * stands at then. Another module's switch changes nothing here.
+ */
+onProjectModules((modules, was) => {
+  const on = moduleOn(modules, 'foliage')
+  if (on === moduleOn(was, 'foliage')) return
+  const types = typesOf(useLevelStore.getState().level)
+  if (on) {
+    const back = types.flatMap((type): [string, readonly string[]][] => {
+      const held = selectedOn.get(type.instances)
+      return held?.length ? [[type.id, held]] : []
+    })
+    if (back.length > 0) useFoliageStore.setState({ selection: Object.fromEntries(back) })
+    return
+  }
+  const { tool, selection } = useFoliageStore.getState()
+  for (const type of types) selectedOn.set(type.instances, selection[type.id] ?? NOTHING)
+  if (tool !== null || Object.keys(selection).length > 0)
+    useFoliageStore.setState({ tool: null, selection: {} })
 })
 
 /** How many instances are selected, every type together. */

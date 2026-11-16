@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MODELS, PAWNS, type AssetType } from '@shared/domain/asset'
 import { AssetField } from '@/components/AssetField/AssetField'
@@ -6,8 +7,10 @@ import { gameModeOf } from '@/model/gameMode'
 import { isPawnPath } from '@/model/pawn'
 import { isIesPath, takesIesProfile, takesSourceTexture } from '@/model/engineFields'
 import { useOpenGameMode } from '@/stores/project'
-import { useModuleOn } from '@/engine/openProjectModules'
-import { moduleOfKind } from '@/model/kindModules'
+import { cineLoaded, onCineLoaded } from '@/engine/loadEngine'
+import { useModuleOn, useProjectModules } from '@/engine/openProjectModules'
+import { actorBuilt } from '@/model/animationModule'
+import { moduleOfField, moduleOfKind } from '@/model/kindModules'
 import { DescriptorSection } from '@/components/DescriptorSection'
 import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
@@ -120,6 +123,9 @@ function KindDrawingSections({ actor, spawned }: { actor: Actor; spawned: boolea
   const kindOn = useModuleOn(moduleOfKind(actor.kind))
   // A skeleton simulated: the physics' alone.
   const ragdolls = useModuleOn('physics')
+  // What a model plays and a camera's lens: the animation's, as their fields are (`moduleOfField`).
+  const animated = useModuleOn(moduleOfField('animation'))
+  const lensed = useModuleOn(moduleOfField('cine'))
   // What only a scene holds — its player starts, joints, audio volumes, sequence players —: none of
   // a sequence's own actor, though an older file or `levelSequence.set` may carry one.
   if ((spawned && isSceneOnly(actor.kind)) || !kindOn) return null
@@ -131,7 +137,7 @@ function KindDrawingSections({ actor, spawned }: { actor: Actor; spawned: boolea
         <>
           <ModelSection actor={actor} />
           {/* Its animation and its ragdoll are written on a scene's actor. */}
-          {!spawned && <ModelAnimationSection actor={actor} />}
+          {!spawned && animated && <ModelAnimationSection actor={actor} />}
           {!spawned && ragdolls && <ModelRagdollSection actor={actor} />}
         </>
       )
@@ -140,7 +146,7 @@ function KindDrawingSections({ actor, spawned }: { actor: Actor; spawned: boolea
         <>
           <CameraSection actor={actor} />
           {/* A lens and a focus are a perspective's: an orthographic view has no field to give. */}
-          {(actor.projection ?? 'perspective') === 'perspective' && (
+          {lensed && (actor.projection ?? 'perspective') === 'perspective' && (
             <CameraLensSections actor={actor} />
           )}
           {/* Its post-process is written on a scene's actor. */}
@@ -342,7 +348,11 @@ function ModelSection({ actor }: { actor: ActorOf<'model'> }) {
 function CameraSection({ actor }: { actor: ActorOf<'camera'> }) {
   const { t } = useTranslation()
   const patch = usePatch(actor)
-  const fields = useCommonFields(actor, cameraFields)
+  // Its field as the worlds draw it: by its lens only while the animation is on (`actorBuilt`).
+  const modules = useProjectModules()
+  // Its lens is read through the cine camera, fetched apart: read again once it is in.
+  useSyncExternalStore(onCineLoaded, cineLoaded)
+  const fields = useCommonFields(actor, one => cameraFields(actorBuilt(one, modules)))
   return (
     <DescriptorSection
       title={t('inspector.camera')}

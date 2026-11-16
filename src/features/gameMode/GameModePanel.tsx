@@ -17,7 +17,9 @@ import { askConfirm } from '@/features/shell/dialogStore'
 import { cn } from '@/helpers/cn'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { useProjectAssets } from '@/hooks/useProjectAssets'
+import { useModuleOn } from '@/engine/openProjectModules'
 import { gameModeOf, gameModeReset, holds, NO_CHARACTER, projectGameMode } from '@/model/gameMode'
+import { moduleOfGameMode } from '@/model/kindModules'
 import { OnFootMode, PlayerMode, type LevelSettings } from '@/model/level'
 import { projectSequenceFinder } from '@/model/sequencePlayer'
 import { editsModel, useLevelStore } from '@/stores/level'
@@ -222,12 +224,14 @@ export function GameModePanel() {
   // The settings and the name alone: an actor dragged in the viewport does not redraw the panel.
   const settings = useLevelStore(state => (editsModel(state) ? undefined : state.level?.settings))
   const name = useLevelStore(state => state.level?.name)
+  // A game the animation is switched off for plays no sequence: no start sequence to choose.
+  const sequences = useModuleOn(moduleOfGameMode('startSequence'))
   if (!hasProject)
     return <EmptyState icon={mdiGamepadVariantOutline} message={t('common.noProject')} />
   return (
     <div className={cn(PANEL_SCROLL, 'overflow-x-hidden')}>
       <ProjectPart />
-      <StartSequencePart />
+      {sequences && <StartSequencePart />}
       {settings && name !== undefined && <ScenePart name={name} settings={settings} />}
     </div>
   )

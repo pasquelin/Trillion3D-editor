@@ -3,7 +3,6 @@ import { registerActions, runAction } from '@/core/actions/registry'
 import type { SceneViewport } from '@/engine/viewport'
 import { setOwnedView, setViewportStatus } from '@/engine/viewportRegistry'
 import { emptyLevel } from '@/model/factory'
-import { Project } from '@/model/project'
 import {
   closeLevel,
   holdLevelCommands,
@@ -13,6 +12,7 @@ import {
 } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { parsedProject } from '@/testing/project-fixtures'
 import { ENGINE_ACTIONS } from './actions'
 import schemaText from '../../../public/engine/schema.json?raw'
 
@@ -21,18 +21,6 @@ import schemaText from '../../../public/engine/schema.json?raw'
  * sky and the quality are the level's, on the world its own tab draws; a frame's metrics are the
  * view's in front.
  */
-
-const project = () =>
-  Project.parse({
-    format: 't3d-project',
-    version: 1,
-    id: 'p',
-    name: 'P',
-    description: '',
-    startLevel: 'Scenes/Main.scene.json',
-    created: 1,
-    template: 'blank',
-  })
 
 /** A view of a world named `name`, as far as these actions read it. */
 function viewNamed(name: string) {
@@ -67,7 +55,7 @@ beforeAll(() => {
 })
 
 beforeEach(() => {
-  useProjectStore.setState({ project: project(), fs: memoryFileSystem() })
+  useProjectStore.setState({ project: parsedProject(), fs: memoryFileSystem() })
   openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
   // The scene's own tab stands; a sequence's stage, a world of its own, is in front.
   setOwnedView(SCENE_DOCUMENT, 'ready', scene.view)

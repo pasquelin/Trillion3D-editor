@@ -160,3 +160,32 @@ describe('the menu rows of the particles', () => {
     })
   })
 })
+
+describe('the menu rows of the animation', () => {
+  const STILL: PanelState = { ...LEVEL, modules: { animation: false } }
+
+  // Place › Sequence Player, File › New file › its two documents, Window › Realtime: all gone.
+  it.each([
+    'details.kinds.sequencePlayer',
+    'documents.kinds.levelSequence',
+    'documents.kinds.animationGraph',
+    'menus.items.realtime',
+  ])('%s is gone while the animation is off, and back with it', label => {
+    const row = MENUS.flatMap(menuRows).find(one => entryLabelKey(one) === label)
+
+    expect(row && entryShown(row, STILL)).toBe(false)
+    expect(row && entryShown(row, LEVEL)).toBe(true)
+  })
+
+  // A camera rail and a crane hold their camera still without it: the heading stays over them.
+  it('keeps the camera rail, the crane and their heading in the Place menu', () => {
+    const labels = shownMenus(STILL).flatMap(menu =>
+      menu.entries.flatMap(entry => ('label' in entry && entry.label ? [entry.label] : [])),
+    )
+
+    expect(labels).toEqual(
+      expect.arrayContaining(['menus.items.cinematic', 'details.kinds.cameraRail']),
+    )
+    expect(labels).not.toContain('details.kinds.sequencePlayer')
+  })
+})

@@ -601,3 +601,10 @@ export const tips = (): (string | null)[] =>
 /** What a control's tooltip says: the sentence that explains it. */
 export const tipOf = (element: Element | null): string =>
   element?.getAttribute('data-tooltip-content') ?? ''
+
+/** The element drawn whose handle (`data-sc`, `scHandle.ts`) ends with `scId`; null for none. */
+export const scElement = (scId: string): Element | null =>
+  document.querySelector(`[data-sc$="${scId}"]`)
+
+/** Whether a row or a section whose id ends with `scId` is drawn. */
+export const shown = (scId: string): boolean => scElement(scId) !== null

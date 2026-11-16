@@ -2,8 +2,9 @@ import type { Object3D, Quaternion, Sequence as EngineSequence } from 'trillion3
 import type { Viewport } from '@/engine/viewport'
 import { actorsById, parentsFirst } from '@/model/hierarchy'
 import type { Actor, Level } from '@/model/level'
-import { pageMixer } from '@/runtime/audio/pageMixer'
-import { pageContext, soundLoader } from '@/runtime/audio/pageContext'
+import { cineCameraAsked, projectModules } from '@/engine/openProjectModules'
+import { soundLoader } from '@/runtime/audio/pageContext'
+import { worldAudio } from '@/runtime/audio/worldAudio'
 import { createBlendCamera, shotBlends, type EasedShot } from '@/runtime/cutBlend'
 import { ownedMaterials } from '@/runtime/ownedMaterials'
 import { applyTransform } from '@/runtime/build'
@@ -91,16 +92,20 @@ export function createSequencePreview(viewport: Viewport) {
   const views = sharedView(sight, blender)
   /**
    * The sounds, for the preview's life: a sequence made again while it plays (an edit) takes the
-   * sounds over, kept by what each is (`soundKey`), instead of restarting the dialogue.
+   * sounds over, kept by what each is (`soundKey`), instead of restarting the dialogue. None made
+   * nor decoded while the project switches the audio off (`worldAudio`).
    */
+  const audio = worldAudio(projectModules)
   const voices = createSequenceVoices(
-    pageContext,
+    audio.context,
     soundLoader(editorAssets),
     text => writeLog('warning', 'engine', text),
     // Through the project's sound classes, as the game plays them.
-    group => pageMixer()?.input(group) ?? null,
+    audio.input,
     // At the pace of the viewport's world, as the game's sounds are.
     worldPace(world),
+    // Cut while the audio is off, started again where the clock says once it is back.
+    audio.onSwitch,
   )
   const soundKeys = (composed: ComposedSequence): ReadonlySet<string> =>
     new Set(composed.audio.map(soundKey))
@@ -302,6 +307,26 @@ export function createSequencePreview(viewport: Viewport) {
   const build = async (frame: PreviewFrame, made: Made) => {
     const mine = ++generation
     attempt = { made, state: 'building' }
+    /** Still the build asked for, none newer having replaced it. */
+    const stands = () => mine === generation
+    /** The build could not make its sequence: remembered, so the same input is not tried again. */
+    const failed = (error: unknown) => {
+      voices.keepOnly(current?.sounds ?? new Set())
+      // A build another has replaced is no one's failure: it is not remembered, nor told.
+      if (!stands()) return
+      attempt = { made, state: 'failed' }
+      told(error)
+      // Nothing plays: the transport stops as it does on Stop, rather than run on a frozen head.
+      wanted?.onFailed()
+    }
+    // The cuts' lenses are the engine's cine camera, fetched apart from it: none is made nor read
+    // before it is in — a tab reopened at start builds before it came.
+    try {
+      await cineCameraAsked(engine)
+    } catch (error) {
+      return failed(error)
+    }
+    if (!stands()) return
     const bound = boundIn(frame.level, frame.composed)
     const cameras = createCutCameras(engine, bound, frame.composed)
     /** The engine's sequence once made, and its shots where one eases: what its blends read. */
@@ -323,8 +348,6 @@ export function createSequencePreview(viewport: Viewport) {
       runEach([...offs, () => cameras.dispose(), () => unhold(held)], step => step())
     /** What it holds went to the sequence that stands (`current`), which lets it go. */
     let handed = false
-    /** Still the build asked for, none newer having replaced it. */
-    const stands = () => mine === generation
     // From the hold on, whatever throws lets go of what the build holds (`finally`).
     try {
       /** The view's markers, walked once per build rather than on each frame. */
@@ -406,14 +429,7 @@ export function createSequencePreview(viewport: Viewport) {
         rebuild()
       }
     } catch (error) {
-      voices.keepOnly(current?.sounds ?? new Set())
-      // A build another has replaced is no one's failure: it is not remembered, nor told.
-      if (stands()) {
-        attempt = { made, state: 'failed' }
-        told(error)
-        // Nothing plays: the transport stops as it does on Stop, rather than run on a frozen head.
-        wanted?.onFailed()
-      }
+      failed(error)
     } finally {
       if (stands() && attempt?.state === 'building') attempt = null
       if (!handed) free()

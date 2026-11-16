@@ -11,7 +11,7 @@ import {
 import { BODY_PARTS } from '@shared/domain/humanoid'
 import { RootMotion } from '@shared/domain/sceneModel'
 import { withItemAt } from '@shared/collections'
-import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { defineAction, ofModule, type ActionDef } from '@/core/actions/registry'
 import { createFields, fileFamily } from '@/features/document/fileDocumentFamily'
 import { noProject } from '@/stores/project'
 import { animationGraphDocuments } from './animationGraphDocuments'
@@ -218,7 +218,8 @@ const ANIMATION_GRAPH_EDIT_ACTIONS: ActionDef[] = [
   }),
 ]
 
-export const ANIMATION_GRAPH_ACTIONS: ActionDef[] = [
+/** Every one of them the animation's (its part `graph`), refused while the project has it off. */
+export const ANIMATION_GRAPH_ACTIONS: ActionDef[] = ofModule('animation', [
   ...ANIMATION_GRAPH_READ_ACTIONS,
   ...ANIMATION_GRAPH_EDIT_ACTIONS,
-]
+])

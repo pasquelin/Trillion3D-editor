@@ -450,8 +450,13 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     history: { store: useGuis, jump: jumpGui, clear: clearGuiHistory },
   },
   inputMap: fileFamilyKind('inputMap', inputMapDocuments),
-  animationGraph: fileFamilyKind('animationGraph', animationGraphDocuments),
-  levelSequence: fileFamilyKind('levelSequence', sequenceDocuments),
+  // What a model plays, by its graph (the engine's `animation.graph`), and a Level Sequence (its
+  // `animation.sequence`): the animation's alone.
+  animationGraph: {
+    ...fileFamilyKind('animationGraph', animationGraphDocuments),
+    module: 'animation',
+  },
+  levelSequence: { ...fileFamilyKind('levelSequence', sequenceDocuments), module: 'animation' },
   material: fileFamilyKind('material', materialDocuments, {
     // Held as it is read: an edit of it, or of a parent, then builds again what wears it
     // (`materialLive.ts`).
@@ -466,8 +471,10 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
   // A model's ragdoll, edited and simulated in its tab: the physics' alone.
   physicsAsset: { ...madeFamilyKind('physicsAsset', physicsAssetDocuments), module: 'physics' },
   // A sound's edits are written by « Appliquer », or as a new file where the source cannot be. A
-  // take stores no path, and no game reads it: what is heard is the file.
+  // take stores no path, and no game reads it: what is heard is the file. Its tab plays the sound:
+  // the audio's alone, the file listed and kept without it.
   audio: {
+    module: 'audio',
     opens: ['audio'],
     save: saveAudio,
     savesBeside: path => (soundSavesBeside(path) ? 'format' : null),

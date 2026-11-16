@@ -25,6 +25,7 @@ import { emptyLevel } from '@/model/factory'
 import { guiOf, holdGui, useGuis } from '@/stores/gui'
 import { closeLevel, openLevel } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
+import { projectOfModules } from '@/testing/project-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { GUI_ACTIONS } from './actions'
 import { GuiDetails } from './GuiDetails'
@@ -612,6 +613,24 @@ describe('what a button does on click', () => {
     expect(field('gui.onClick')).toHaveValue('nothing')
     expect(has('gui.onClick.scene')).toBe(false)
     expect(has('gui.onClick.sequence')).toBe(false)
+  })
+
+  // A game the animation is switched off for plays no sequence: the choice goes, the click stays.
+  it('offers no sequence to play while the animation is off, the one held kept', () => {
+    const intro: UiClick = { kind: 'playSequence', sequence: 'Cinematics/Intro.seq.json' }
+    useProjectStore.setState({ project: projectOfModules({ animation: false }) })
+    try {
+      show(button(intro))
+      const choice = field('gui.onClick')
+      const offered = choice instanceof HTMLSelectElement ? [...choice.options] : []
+
+      expect(offered.map(option => option.value)).not.toContain('playSequence')
+      expect(choice).toHaveValue('nothing')
+      expect(has('gui.onClick.sequence')).toBe(false)
+      expect(clickOf()).toEqual(intro)
+    } finally {
+      useProjectStore.setState({ project: null })
+    }
   })
 
   it('plays a sequence, its settings waiting on one until it is chosen', async () => {

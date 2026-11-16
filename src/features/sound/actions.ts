@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { defineAction, ofModule, type ActionDef } from '@/core/actions/registry'
 import { runningGame } from '@/features/play/play'
 import { ConcurrencyRule, groupSettingsOf, MIX_GROUPS, MixGroup } from '@/model/sound'
 import { updateProject } from '@/project/projects'
@@ -16,12 +16,13 @@ function classes() {
   return Object.fromEntries(MIX_GROUPS.map(group => [group, groupSettingsOf(audio, group)]))
 }
 
-export const SOUND_ACTIONS: ActionDef[] = [
+/** Every one of them the audio's: what plays, and how loud, has no sense while none does. */
+export const SOUND_ACTIONS: ActionDef[] = ofModule('audio', [
   defineAction({
     name: 'sound.setRealtime',
     title: 'actions.sound.setRealtime',
     description:
-      "Real-time audio: on, the open scene's Ambient Sounds play in the viewport while editing, heard from the viewport's camera through the Audio Volumes; off (the default), the viewport is silent. Play mode and exported games always play their sounds.",
+      "Real-time audio: on, the open scene's Ambient Sounds play in the viewport while editing, heard from the viewport's camera through the Audio Volumes; off (the default), the viewport is silent. Play mode and exported games always play their sounds, unless the project switches the audio module off (modules.set), when nothing anywhere makes a sound and every sound.* action is refused.",
     input: z.object({ on: z.boolean() }),
     risk: 'read',
     run: ({ on }) => {
@@ -84,4 +85,4 @@ export const SOUND_ACTIONS: ActionDef[] = [
       }
     },
   }),
-]
+])

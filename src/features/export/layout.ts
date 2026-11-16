@@ -40,6 +40,11 @@ export const DOCUMENT_INDEXES = {
 }
 /** Every runtime folder lists its files here (`scripts/build-engine.ts`, `build-player.ts`). */
 export const FILE_LIST = 'files.json'
+/**
+ * Beside the engine (`scripts/build-engine.ts`), the files of its build only modules ask, each
+ * with the modules that ask it: what the export leaves out of a project's game. No game reads it.
+ */
+export const MODULE_FILE_LIST = 'modules.json'
 
 /** Where a project script's compiled module lives, under `game/`. */
 export const scriptModulePath = (projectPath: string) =>

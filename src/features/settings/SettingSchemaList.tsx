@@ -28,7 +28,7 @@ import { helpIdOf } from '@/components/Setting/SettingLine'
 import { GateableLine } from './Setting/GateableLine'
 import { SettingRowControl } from './Setting/SettingRowControl'
 import type { FieldRun } from './search'
-import type { Scope, SettingsSectionId } from './sections'
+import { rowModule, type Scope, type SettingsSectionId } from './sections'
 
 /**
  * Where a run of schema fields is kept, and so which action Apply runs for it: the engine's
@@ -103,6 +103,7 @@ function draftTarget(
  */
 export function SettingSchemaList({ run, scope }: { run: FieldRun; scope: Scope }) {
   const { fields, source, section } = run
+  const module = rowModule(run.module, section)
   // The run's own scope — the schema path its words are found under —, not the prop `scope` (the
   // project's or the level's): one object per path (`fieldWords`), so the lines keep their props.
   const words = fieldWords(run.scope)
@@ -120,6 +121,7 @@ export function SettingSchemaList({ run, scope }: { run: FieldRun; scope: Scope 
           source={source}
           scope={scope}
           section={section}
+          module={module}
           words={words}
           waitsOn={reasons.get(gateKey(source, name))}
           levelStored={levelOwn[name]}
@@ -136,6 +138,7 @@ type LineProps = {
   source: FieldSource
   scope: Scope
   section: SettingsSectionId
+  module: string | undefined
   words: FieldWords
   /** The key of what this line waits on: it is greyed, and takes no change, until it is met. */
   waitsOn: string | undefined
@@ -151,6 +154,7 @@ const SchemaLine = memo(function SchemaLine({
   source,
   scope,
   section,
+  module,
   words,
   waitsOn,
   levelStored,
@@ -184,6 +188,7 @@ const SchemaLine = memo(function SchemaLine({
     // Built when it is staged, never for each row at each render.
     stage(key, {
       section,
+      module,
       label: title,
       value: next,
       target: draftTarget(source, scope, name, schema),

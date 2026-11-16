@@ -7,6 +7,7 @@ import type { Project } from '@/model/project'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { MODULE_ACTIONS } from './actions'
+import { MODULE_USAGE, usesOf } from './moduleUsage'
 
 const engineModule = (name: string, requires: string[] = []): EngineModule => ({
   name,
@@ -112,6 +113,18 @@ describe('modules.list', () => {
         },
       ],
     })
+  })
+
+  // A count its description does not name is a number an agent cannot read: the effects', the
+  // foliage's and the animation's were not.
+  it('says what each count of each module counts', () => {
+    const said = MODULE_ACTIONS.find(action => action.name === 'modules.list')?.description ?? ''
+    const none = { levels: [], files: [] }
+    const unnamed = Object.keys(MODULE_USAGE)
+      .flatMap(name => usesOf(name, none).map(({ use }) => use))
+      .filter(use => !said.includes(use))
+
+    expect(unnamed).toEqual([])
   })
 })
 

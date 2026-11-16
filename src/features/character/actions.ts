@@ -3,7 +3,7 @@ import { folderField } from '@shared/domain/folderRole'
 import { withProgress } from '@/features/compile/followJobs'
 import { i18n } from '@/i18n/i18n'
 import { modelNameOf } from '@/model/compiledModel'
-import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { defineAction, ofModule, type ActionDef } from '@/core/actions/registry'
 import { actorById } from '@/model/hierarchy'
 import { replaceActor } from '@/model/edits'
 import { ModelAnimation, PLAY_RATE, type ActorOf } from '@/model/level'
@@ -292,24 +292,6 @@ const MAPPING_ACTIONS: ActionDef[] = [
     run: ({ model }) => saveProfiles(model),
   }),
   defineAction({
-    name: 'character.restoreSource',
-    title: 'actions.character.restoreSource',
-    description:
-      "Puts a model's source file back as it was before its first saved edit (an image saved into it, its materials), and recompiles it and every other model compiled from that source, which wears it too (compiles: each model with its job, or the error that kept it from compiling, this model first). Works from any of those models, one compiled after the first edit too. What was saved since is lost, with no undo.",
-    input: z.object({ model: CompiledModel }),
-    risk: 'destructive',
-    unavailable: noProject,
-    run: ({ model }) =>
-      withProgress(`${i18n.t('actions.character.restoreSource')} · ${modelNameOf(model)}`, () =>
-        inModelSourceTurn(model, async source => {
-          const compiles = await rewriteSource(source, model, models =>
-            restoreOriginal(source, models),
-          )
-          return { source, compiles }
-        }),
-      ),
-  }),
-  defineAction({
     name: 'character.undo',
     title: 'actions.character.undo',
     description:
@@ -331,8 +313,30 @@ const MAPPING_ACTIONS: ActionDef[] = [
   }),
 ]
 
-export const CHARACTER_ACTIONS: ActionDef[] = [
-  ...MAPPING_ACTIONS,
+/**
+ * A model's source file given back as it was: its pictures and its materials, the model's own
+ * edits, of no module — kept apart from the animation's.
+ */
+const RESTORE_SOURCE = defineAction({
+  name: 'character.restoreSource',
+  title: 'actions.character.restoreSource',
+  description:
+    "Puts a model's source file back as it was before its first saved edit (an image saved into it, its materials), and recompiles it and every other model compiled from that source, which wears it too (compiles: each model with its job, or the error that kept it from compiling, this model first). Works from any of those models, one compiled after the first edit too. What was saved since is lost, with no undo.",
+  input: z.object({ model: CompiledModel }),
+  risk: 'destructive',
+  unavailable: noProject,
+  run: ({ model }) =>
+    withProgress(`${i18n.t('actions.character.restoreSource')} · ${modelNameOf(model)}`, () =>
+      inModelSourceTurn(model, async source => {
+        const compiles = await rewriteSource(source, model, models =>
+          restoreOriginal(source, models),
+        )
+        return { source, compiles }
+      }),
+    ),
+})
+
+const PLAY_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'model.setAnimation',
     title: 'actions.model.setAnimation',
@@ -537,4 +541,13 @@ export const CHARACTER_ACTIONS: ActionDef[] = [
       return { realtime: on }
     },
   }),
+]
+
+/**
+ * The bone mapping, the motions, what a model actor plays and the viewport's Realtime: the
+ * animation's, refused while the project switches it off; a source given back is not.
+ */
+export const CHARACTER_ACTIONS: ActionDef[] = [
+  ...ofModule('animation', [...MAPPING_ACTIONS, ...PLAY_ACTIONS]),
+  RESTORE_SOURCE,
 ]

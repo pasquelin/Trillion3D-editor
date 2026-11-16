@@ -32,6 +32,12 @@ export function pageMixer(): Mixer | null {
 }
 
 /**
+ * The page's sound classes if they were made, read without making them nor a context: what a
+ * game's end lets go of whatever the project says of the audio (`gameSounds.ts`).
+ */
+export const madePageMixer = (): Mixer | null => mixer
+
+/**
  * The project's classes, held for the page: applied now when the page already plays sound, and
  * when it first does otherwise — no audio context is made for them alone.
  */

@@ -1,7 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Project } from '@/model/project'
 import { useProjectStore } from '@/stores/project'
-import { followProjectModules } from './openProjectModules'
+import type { Engine } from './loadEngine'
+import { cineCameraAsked, followProjectModules, onProjectModules } from './openProjectModules'
+
+/** The engine's cine camera, as far as it is asked for (`loadCineCamera`). */
+const cine = vi.hoisted(() => ({ asked: 0 }))
+vi.mock('./loadEngine', async importOriginal => ({
+  ...(await importOriginal<typeof import('./loadEngine')>()),
+  loadCineCamera: async () => void (cine.asked += 1),
+}))
 
 /** A world as the project's word reaches it, and every word written on it, the editor's or not. */
 function fakeWorld() {
@@ -88,5 +96,38 @@ describe('a world following the open project’s modules', () => {
     stop()
 
     expect(writes).toEqual(['editor.set physics false', 'editor.clear physics'])
+  })
+})
+
+describe('who hears the open project’s modules', () => {
+  // Each write of the project parses it anew: a rename re-synced the whole scene of every view.
+  it('is told no update that switches no module', () => {
+    open('first', { physics: false })
+    const heard = vi.fn()
+    const stop = onProjectModules(heard)
+
+    open('first', { physics: false })
+    // An on is no word: the same word.
+    open('first', { physics: false, sky: true })
+    open('first', { sky: false })
+    stop()
+
+    expect(heard.mock.calls).toEqual([[{ sky: false }, { physics: false, sky: true }]])
+  })
+})
+
+describe('the cine camera the editor asks the engine for', () => {
+  // The engine cannot refuse it by a world's word: a project with the animation off never asks.
+  it('is asked while the animation is on, never while the project has it off', async () => {
+    cine.asked = 0
+    // `as`: the engine is handed on to the fetch, which is counted here.
+    const engine = {} as Engine
+    open('still', { animation: false })
+    await cineCameraAsked(engine)
+    expect(cine.asked).toBe(0)
+
+    open('moving', { physics: false })
+    await cineCameraAsked(engine)
+    expect(cine.asked).toBe(1)
   })
 })

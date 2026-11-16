@@ -4,6 +4,7 @@
     "doneFolder": "Jeu exporté dans le dossier {{folder}} ({{files}} fichiers)",
     "waitingCompiles": "L’export attend la fin des compilations en cours avant de construire le jeu : {{models}}.",
     "hlodBuilding": "Le HLOD de {{scenes}} est encore en construction : l’export prend le dernier HLOD fini de chaque scène.",
+    "engineWhole": "Le moteur servi ne dit pas quels fichiers seuls ses modules demandent : le jeu exporté contient tout le moteur, même les fichiers des modules désactivés.",
     "compileFailed": "Jeu non exporté : la dernière compilation de {{model}} a échoué ({{reason}}), et le jeu livrerait un modèle qui ne correspond plus à sa source. Recompilez-le, puis exportez.",
     "compileCancelled": "Jeu non exporté : la dernière compilation de {{model}} a été arrêtée, et le jeu livrerait un modèle qui ne correspond plus à sa source. Recompilez-le, puis exportez.",
     "behindHlod": "Jeu non exporté : la compilation de {{models}} attend son tour derrière le HLOD de {{scene}}, qui peut calculer une demi-heure — la page compile une chose à la fois. Attendez qu’il finisse, ou arrêtez-le dans la fenêtre Compilation des modèles, puis exportez.",

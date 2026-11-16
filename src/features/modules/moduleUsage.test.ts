@@ -4,7 +4,11 @@ import type { Actor, LevelSettings } from '@/model/level'
 import { grassType } from '@/features/foliage/foliageDefaults'
 import { scatterLayer } from '@/shared/domain/scatter'
 import { reliefLayer } from '@/shared/domain/world'
-import { usedFor, usesOf } from './moduleUsage'
+import { pawnFileOf, pawnText } from '@/model/pawn'
+import { useProjectStore } from '@/stores/project'
+import { ofKind } from '@/testing/actor-fixtures'
+import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { projectContents, usedFor, usesOf } from './moduleUsage'
 
 const levelOf = (actors: Actor[]) => ({ ...emptyLevel('Main'), actors })
 
@@ -113,5 +117,99 @@ describe('what a project uses the terrain for', () => {
       { use: 'grass', count: 1 },
     ])
     expect(usedFor(['terrain'], { levels: [levelOf([])], files: [] })).toEqual([])
+  })
+})
+
+describe('what a project uses the effects for', () => {
+  // Without them the picture has no bloom nor depth of field: the settings and the focus stay.
+  it('counts the scenes with a bloom or a depth of field, and the cameras that focus', () => {
+    const camera = createActor('camera')
+    if (camera.kind !== 'camera') throw new Error('a camera actor')
+    const focusing = (focusMethod: string): Actor => ({ ...camera, cine: { focusMethod } })
+    // A flat camera has no lens, whatever its focus names.
+    const flat: Actor = { ...camera, projection: 'orthographic', cine: { focusMethod: 'manual' } }
+    const set = (post: LevelSettings['post']) => {
+      const level = levelOf([])
+      return { ...level, settings: { ...level.settings, post } }
+    }
+    const project = {
+      levels: [
+        set({ bloom: { intensity: 2 }, depthOfField: { aperture: 2 } }),
+        set({ bloom: {}, exposure: 2 }),
+        set({ vignette: 0 }),
+        levelOf([focusing('manual'), focusing('tracking'), focusing('disable'), camera, flat]),
+      ],
+      files: [],
+    }
+
+    expect(usesOf('effects', project)).toEqual([
+      { use: 'bloomScenes', count: 2 },
+      { use: 'focusScenes', count: 1 },
+      { use: 'focusCameras', count: 2 },
+    ])
+    expect(usedFor(['effects'], { levels: [set({ exposure: 2 })], files: [] })).toEqual([])
+  })
+})
+
+describe('what a project uses the animation for', () => {
+  // Without it nothing plays: its players, models, lenses and files stay, saved.
+  it('counts the scenes with a sequence player, its animated models and lenses, its files', () => {
+    const player = createActor('sequencePlayer')
+    const walker = ofKind('model', { animation: { mode: 'asset', clip: 'Walk' } })
+    const lensed = ofKind('camera', { cine: { focalLength: 35 } })
+    // A flat camera has no lens, whatever it names.
+    const flat = ofKind('camera', { cine: { focalLength: 35 }, projection: 'orthographic' })
+    const project = {
+      levels: [
+        levelOf([player, player, walker, lensed]),
+        levelOf([createActor('model'), createActor('camera'), flat]),
+        levelOf([player]),
+      ],
+      files: [
+        'Sequences/Intro.seq.json',
+        'Animations/Hero.anim.json',
+        'Animations/Run.glb',
+        'Models/Tree.glb',
+        'Images/Wall.png',
+      ],
+    }
+
+    expect(usesOf('animation', project)).toEqual([
+      { use: 'sequencePlayers', count: 2 },
+      { use: 'sequences', count: 1 },
+      { use: 'animatedModels', count: 1 },
+      { use: 'animationGraphs', count: 1 },
+      { use: 'motions', count: 1 },
+      { use: 'cineCameras', count: 1 },
+    ])
+    expect(usedFor(['animation'], { levels: [levelOf([flat])], files: [] })).toEqual([])
+  })
+
+  // A project whose only animated thing was the player's pawn: switched off unasked, the
+  // character froze.
+  it('counts the animated models of its pawns, read from their files', async () => {
+    const feet = ofKind('mesh', { name: 'Feet' })
+    const look = ofKind('model', {
+      parentId: feet.id,
+      animation: { mode: 'asset', clip: 'Idle' },
+    })
+    const hero = pawnText(pawnFileOf('Hero', [feet, look]))
+    useProjectStore.setState({
+      fs: memoryFileSystem({
+        'Pawns/Hero.pawn.json': hero,
+        'Pawns/Broken.pawn.json': '{',
+        'Scenes/Main.scene.json': JSON.stringify(levelOf([createActor('model')])),
+      }),
+    })
+    try {
+      const contents = await projectContents()
+
+      expect(contents.pawnActors).toHaveLength(2)
+      expect(usedFor(['animation'], contents)).toEqual([
+        { name: 'animation', uses: [{ use: 'animatedModels', count: 1 }] },
+      ])
+    } finally {
+      useProjectStore.setState({ fs: null })
+    }
   })
 })

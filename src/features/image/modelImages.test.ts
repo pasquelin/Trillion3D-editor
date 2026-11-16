@@ -694,7 +694,7 @@ describe('a game exported with a model image unsaved', () => {
     })
     exporting.buildGame.mockReset().mockImplementation(async () => {
       packed = decoder.decode(await fs.read(MANIFEST))
-      return { files: new Map(), scripts: [], content: 0, runtime: 0 }
+      return { files: new Map(), scripts: [], content: 0, runtime: 0, notes: [] }
     })
     exporting.folder.mockReset().mockReturnValue(memoryFileSystem())
     vi.stubGlobal('showDirectoryPicker', async () => ({ name: 'Out' }))

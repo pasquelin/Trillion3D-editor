@@ -4,6 +4,7 @@
     "doneFolder": "Oyun {{folder}} klasörüne dışa aktarıldı ({{files}} dosya)",
     "waitingCompiles": "Dışa aktarma, oyunu oluşturmadan önce devam eden derlemelerin bitmesini bekler: {{models}}.",
     "hlodBuilding": "{{scenes}} HLOD’u hâlâ oluşturuluyor: dışa aktarma, her sahnenin en son tamamlanan HLOD’unu alır.",
+    "engineWhole": "Sunulan motor, hangi dosyaları yalnızca modüllerinin istediğini söylemiyor: dışa aktarılan oyun motorun tamamını taşır, kapalı modüllerin dosyaları da dahil.",
     "compileFailed": "Oyun dışa aktarılmadı: {{model}} için son derleme başarısız oldu ({{reason}}); oyun kaynağıyla artık eşleşmeyen bir modeli dağıtırdı. Yeniden derleyin, sonra dışa aktarın.",
     "compileCancelled": "Oyun dışa aktarılmadı: {{model}} için son derleme durduruldu; oyun kaynağıyla artık eşleşmeyen bir modeli dağıtırdı. Yeniden derleyin, sonra dışa aktarın.",
     "behindHlod": "Oyun dışa aktarılmadı: {{models}} derlemesi, {{scene}} sahnesinin HLOD’u arkasında sırasını bekliyor; bu HLOD yarım saate kadar hesaplayabilir, çünkü sayfa aynı anda yalnızca bir şey derler. Bitmesini bekleyin ya da Derleme penceresinde durdurun, sonra dışa aktarın.",

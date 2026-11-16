@@ -1,6 +1,9 @@
 import type { Object3D, World } from 'trillion3d'
 import type { Viewport } from '@/engine/viewport'
+import { projectModules } from '@/engine/openProjectModules'
+import { animationPlayed } from '@/model/animationModule'
 import type { ActorOf, Level } from '@/model/level'
+import { sceneBuilt } from '@/model/sceneBuilt'
 import { readAnimationGraph } from '@/runtime/animator'
 import {
   createModelAnimator,
@@ -63,11 +66,11 @@ export function attachViewportAnimation(viewport: Viewport): () => void {
     animators.clear()
   }
 
-  /** The view's own level as it draws it: the pawn standing at a start is animated as the scene's
-   *  own models. */
+  /** The view's own level as it draws it (`sceneBuilt`, the scene the view's objects are built
+   *  from): the pawn standing at a start is animated as the scene's own models. */
   const shownLevel = (): Level | null => {
     const level = levelDocumentState(viewport.document)?.level
-    return level ? previewedLevel(level, openGameMode()) : null
+    return level ? sceneBuilt(previewedLevel(level, openGameMode()), projectModules()) : null
   }
   let shown: { level: Level | null; playing: boolean } | null = null
   const sync = () => {
@@ -75,7 +78,8 @@ export function attachViewportAnimation(viewport: Viewport): () => void {
     const playing = useEditorStore.getState().play === 'playing'
     if (shown?.level === level && shown.playing === playing) return
     shown = { level, playing }
-    if (!level || playing) return clear()
+    // The project switching the animation off: no model asks the engine for a mixer, each at rest.
+    if (!level || playing || !animationPlayed(projectModules())) return clear()
     const alive = new Set<string>()
     for (const actor of level.actors) {
       if (actor.kind !== 'model') continue

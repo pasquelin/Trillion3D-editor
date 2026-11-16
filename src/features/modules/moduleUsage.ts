@@ -1,24 +1,37 @@
 import { projectPathsWhere } from '@/features/content/fileOps'
 import { backdropOf } from '@/features/details/backdrop'
-import { parseLevel, type Actor, type Level } from '@/model/level'
+import { focusesAtDistance, parseLevel, type Actor, type Level } from '@/model/level'
+import { instanceCount } from '@/model/foliageInstances'
 import { machineOf, NO_MACHINE } from '@/model/machine'
+import { isPawnPath, readPawn } from '@/model/pawn'
 import type { WorldLayer } from '@/model/world'
 import { layersOf } from '@/model/worldEdits'
-import { assetKindOf, isScenePath } from '@/model/project'
+import { assetKindOf, isScenePath, type AssetKind } from '@/model/project'
 import { READ_AT_ONCE } from '@/project/storedPaths'
 import { levelDocumentState, SCENE_DOCUMENT } from '@/stores/level'
 import { projectFs } from '@/stores/project'
 import { inBatches } from '@shared/collections'
 import { orElse } from '@shared/promises'
 import { readJson } from '@/vfs/types'
+import { roleFolderOf } from '@/project/roleFolders'
+import { isMotionPath } from '@/runtime/animation/motionPath'
+import { focusMethodOf, isCine } from '@/runtime/lens'
+import { isUnder } from '@shared/domain/folder'
 
 /**
  * What a project uses each module for: what switching it off leaves saved but no longer taking
  * effect nor shown. Counted over every scene of the project, never the open one alone.
  */
 
-/** What a project holds: every scene it has, and the path of every file. */
-export type ProjectContents = { levels: readonly Level[]; files: readonly string[] }
+/**
+ * What a project holds: every scene it has, the path of every file, and every actor of its pawns
+ * (`.pawn.json`, spawned at a Player Start), absent for none.
+ */
+export type ProjectContents = {
+  levels: readonly Level[]
+  files: readonly string[]
+  pawnActors?: readonly Actor[]
+}
 
 /** One thing a module is used for, by its word (`modules.uses.<use>`), and how many there are. */
 export type ModuleUse = { use: string; count: number }
@@ -32,6 +45,43 @@ const holding = (levels: readonly Level[], kind: WorldLayer['kind']): number =>
 /** How many of the actors of every scene `test` takes. */
 const counted = (levels: readonly Level[], test: (actor: Actor) => boolean): number =>
   levels.reduce((sum, level) => sum + level.actors.filter(test).length, 0)
+
+/** How many of the project's files are of `kind`. */
+const filesOf = (files: readonly string[], kind: AssetKind): number =>
+  files.filter(path => assetKindOf(path) === kind).length
+
+/** How many of the scenes hold an actor `test` takes. */
+const holdingActor = (levels: readonly Level[], test: (actor: Actor) => boolean): number =>
+  levels.filter(level => level.actors.some(test)).length
+
+/** A scene that holds one placed foliage instance at least. */
+const holdsPlanted = (level: Level): boolean =>
+  (level.foliage?.types ?? []).some(type => instanceCount(type.instances) > 0)
+
+/**
+ * A scene with nothing placed whose Foliage panel still holds the foliage's: a type in its palette,
+ * a procedural volume not yet simulated, a blocking volume — gone from the panel with the module.
+ */
+const holdsUnplanted = (level: Level): boolean =>
+  !holdsPlanted(level) &&
+  [level.foliage?.types, level.foliage?.volumes, level.foliage?.blockingVolumes].some(
+    held => (held?.length ?? 0) > 0,
+  )
+
+/** A model actor that plays a clip or a graph of its own. */
+const playsAnimation = (actor: Actor): boolean =>
+  actor.kind === 'model' && (actor.animation !== undefined || actor.animator !== undefined)
+
+/** A camera whose lens hands the world a depth of field: its focus by hand, or on an actor. A flat
+ *  camera has no lens, whatever its focus names. */
+const focuses = (actor: Actor): boolean =>
+  actor.kind === 'camera' &&
+  actor.projection !== 'orthographic' &&
+  focusesAtDistance(focusMethodOf(actor))
+
+/** A motion file: a glTF under the animations' folder, as a model's motions are listed. */
+const isMotionFile = (path: string): boolean =>
+  isMotionPath(path) && isUnder(path, roleFolderOf('animations'))
 
 /**
  * What each module is used for, by the module's name: a module with no entry has no use the editor
@@ -49,10 +99,7 @@ export const MODULE_USAGE: Readonly<Record<string, Usage>> = {
       use: 'ragdolls',
       count: counted(levels, actor => actor.kind === 'model' && actor.ragdoll !== undefined),
     },
-    {
-      use: 'physicsAssets',
-      count: files.filter(path => assetKindOf(path) === 'physicsAsset').length,
-    },
+    { use: 'physicsAssets', count: filesOf(files, 'physicsAsset') },
     // The player's character, spawned at a Player Start, is a body the physics walks: without it,
     // it stands where it was put, its keys unheard (the engine's resting body).
     { use: 'characters', count: counted(levels, actor => actor.kind === 'playerStart') },
@@ -61,15 +108,32 @@ export const MODULE_USAGE: Readonly<Record<string, Usage>> = {
   sky: ({ levels, files }) => [
     { use: 'skies', count: levels.filter(level => backdropOf(level.settings) === 'sky').length },
     { use: 'hungSkies', count: levels.filter(level => Boolean(level.settings.skybox)).length },
-    { use: 'skyFiles', count: files.filter(path => assetKindOf(path) === 'skybox').length },
+    { use: 'skyFiles', count: filesOf(files, 'skybox') },
+  ],
+  // Without it nothing is heard, in the scenes nor in the game, and no sound is edited: the actors,
+  // the sequences' sounds and the files stay.
+  audio: ({ levels, files }) => [
+    { use: 'ambientSounds', count: counted(levels, actor => actor.kind === 'ambientSound') },
+    { use: 'audioVolumes', count: counted(levels, actor => actor.kind === 'audioVolume') },
+    { use: 'soundFiles', count: filesOf(files, 'audio') },
   ],
   // Without them no effect plays, in the scenes nor in the game: the actors and files stay.
   particles: ({ levels, files }) => [
     { use: 'effects', count: counted(levels, actor => actor.kind === 'particleEffect') },
+    { use: 'particleSystems', count: filesOf(files, 'particleSystem') },
+  ],
+  // Without it the picture has no bloom, no depth of field, no motion blur: the scenes' settings
+  // and the cameras' focus stay.
+  effects: ({ levels }) => [
     {
-      use: 'particleSystems',
-      count: files.filter(path => assetKindOf(path) === 'particleSystem').length,
+      use: 'bloomScenes',
+      count: levels.filter(level => level.settings.post?.bloom !== undefined).length,
     },
+    {
+      use: 'focusScenes',
+      count: levels.filter(level => level.settings.post?.depthOfField !== undefined).length,
+    },
+    { use: 'focusCameras', count: counted(levels, focuses) },
   ],
   // Without it a scene has no ground of its own: no terrain built, nothing scattered over it, no
   // grass grown on its paint — all of it kept.
@@ -77,6 +141,33 @@ export const MODULE_USAGE: Readonly<Record<string, Usage>> = {
     { use: 'landscapes', count: holding(levels, 'relief') },
     { use: 'scatters', count: holding(levels, 'scatter') },
     { use: 'grass', count: levels.filter(level => Boolean(level.foliage?.grass?.length)).length },
+  ],
+  // Without it no placed foliage is drawn nor edited, in the scenes nor in the game: every
+  // instance, type, volume and type file stays. The grass is the terrain's.
+  foliage: ({ levels, files }) => [
+    { use: 'plantedScenes', count: levels.filter(holdsPlanted).length },
+    { use: 'unplantedScenes', count: levels.filter(holdsUnplanted).length },
+    { use: 'foliageTypes', count: filesOf(files, 'foliageType') },
+  ],
+  // Without it nothing plays: no model moves, no sequence runs, no camera keeps its lens — the
+  // actors and the files stay.
+  animation: ({ levels, files, pawnActors = [] }) => [
+    {
+      use: 'sequencePlayers',
+      count: holdingActor(levels, actor => actor.kind === 'sequencePlayer'),
+    },
+    { use: 'sequences', count: filesOf(files, 'levelSequence') },
+    // The pawns' too: the player's character, its only animated model, would freeze unasked.
+    {
+      use: 'animatedModels',
+      count: counted(levels, playsAnimation) + pawnActors.filter(playsAnimation).length,
+    },
+    { use: 'animationGraphs', count: filesOf(files, 'animationGraph') },
+    { use: 'motions', count: files.filter(isMotionFile).length },
+    {
+      use: 'cineCameras',
+      count: counted(levels, actor => actor.kind === 'camera' && isCine(actor)),
+    },
   ],
 }
 
@@ -102,15 +193,24 @@ async function savedLevel(path: string): Promise<Level | null> {
   return parsed?.ok ? parsed.level : null
 }
 
+/** A saved pawn's actors; none for one that cannot be read, which counts nothing. */
+async function savedPawnActors(path: string): Promise<readonly Actor[]> {
+  const pawn = await readPawn(at => readJson(projectFs(), at), path)
+  return pawn?.actors ?? []
+}
+
 /**
- * The open project's contents: its scene open as it stands, unsaved edits included, and every
- * other scene as saved.
+ * The open project's contents: its scene open as it stands, unsaved edits included, every other
+ * scene as saved, and its pawns as saved.
  */
 export async function projectContents(): Promise<ProjectContents> {
   const open = levelDocumentState(SCENE_DOCUMENT)
   const files = await projectPathsWhere(projectFs(), () => true)
   const saved = files.filter(path => isScenePath(path) && path !== open?.path)
-  const read = await inBatches(saved, READ_AT_ONCE, savedLevel)
+  const [read, pawns] = await Promise.all([
+    inBatches(saved, READ_AT_ONCE, savedLevel),
+    inBatches(files.filter(isPawnPath), READ_AT_ONCE, savedPawnActors),
+  ])
   const levels = [open?.level ?? null, ...read].filter(level => level !== null)
-  return { levels, files }
+  return { levels, files, pawnActors: pawns.flat() }
 }

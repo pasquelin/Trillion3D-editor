@@ -6,12 +6,13 @@ import { isPathLike } from '@/project/storedPaths'
 import { isCompiledManifest } from './compiledModel'
 import type { GameMode, StartSequence } from './gameMode'
 import { actorById } from './hierarchy'
-import { moduleOfKind, moduleOfSetting } from './kindModules'
-import { landscapeBuilt } from './landscapeModule'
+import { animationPlayed } from './animationModule'
+import { moduleOfClick, moduleOfGameMode, moduleOfKind, moduleOfSetting } from './kindModules'
 import { isMaterialPath } from './materialAsset'
 import type { Actor, ActorOf, Level } from './level'
 import { capsuleSizeOf, type CapsuleSize } from './pawnParts'
 import { worldTransformOf } from './playerGround'
+import { sceneBuilt } from './sceneBuilt'
 import type { EventThen } from './sequence'
 import {
   isListedSequence,
@@ -626,8 +627,15 @@ function actorFileIssues(actor: Actor, facts: MapCheckFacts): MapCheckIssue[] {
   return issues
 }
 
+/**
+ * The files the scene `level` cites outside its actors that are not there — `built` being the
+ * scene as the project's worlds build it (`sceneBuilt`): a landscape they do not build (the
+ * terrain switched off) — its terrains, the grass grown on their paint — cites files nothing
+ * reads; so does placed foliage they do not build (the foliage switched off), its types' models.
+ */
 function sceneFileIssues(
   level: Level,
+  built: Level,
   facts: MapCheckFacts,
   modules: ProjectModules,
 ): MapCheckIssue[] {
@@ -635,9 +643,6 @@ function sceneFileIssues(
   const settingsOff = new Set(
     Object.keys(level.settings).filter(field => !moduleOn(modules, moduleOfSetting(field))),
   )
-  // A landscape the project's worlds do not build (`landscapeBuilt`: the terrain switched off) —
-  // its terrains, the grass grown on their paint — cites files nothing reads.
-  const built = landscapeBuilt(level, modules)
   const places: [ScenePlace, unknown, ReadonlySet<string>][] = [
     ['settings', level.settings, settingsOff],
     ['world', built.world, EVERY_KEY],
@@ -726,28 +731,40 @@ export function mapCheck(
   game?: GameMode,
   modules?: ProjectModules,
 ): MapCheckIssue[] {
+  // The scene as the project's worlds build it (`sceneBuilt`): with the animation off, no clip,
+  // graph nor lens a model or a camera names is read, no sequence played, no event of one.
+  const built = sceneBuilt(level, modules)
   // Made once a check, when a Sequence Player's end or an event first names a sequence.
   let found: ((named: string) => string | null) | null = null
-  const finds = (named: string) => (found ??= sequencesFound(level, facts))(named)
-  // One naming no sequence is none, as the game reads it.
-  const start = game?.startSequence?.sequence.trim() ? game.startSequence : undefined
+  const finds = (named: string) => (found ??= sequencesFound(built, facts))(named)
+  // One naming no sequence is none, as the game reads it; none of a module switched off.
+  const start =
+    game?.startSequence?.sequence.trim() && moduleOn(modules, moduleOfGameMode('startSequence'))
+      ? game.startSequence
+      : undefined
   const path = start ? inProject(facts)(start.sequence) : null
   const opening = start && path ? { path, settings: start } : null
+  // The buttons' clicks the game plays: none of a module switched off (`moduleOfClick`: playing a
+  // sequence, the animation's), which a played game ignores and the panel no longer offers.
+  const clicked: MapCheckFacts = {
+    ...facts,
+    clicks: facts.clicks?.filter(({ click }) => moduleOn(modules, moduleOfClick(click.kind))),
+  }
   const issues = [
-    ...level.actors
+    ...built.actors
       .filter(actor => moduleOn(modules, moduleOfKind(actor.kind)))
       .flatMap(actor => [
         ...ownIssues(actor, facts),
         // A constraint is judged by the bodies it names too, elsewhere in the level: never kept;
         // a Sequence Player by the actors and the sequences it names there.
-        ...(actor.kind === 'constraint' ? constraintIssues(level, actor) : []),
-        ...(actor.kind === 'sequencePlayer' ? sequencePlayerIssues(level, actor, finds) : []),
+        ...(actor.kind === 'constraint' ? constraintIssues(built, actor) : []),
+        ...(actor.kind === 'sequencePlayer' ? sequencePlayerIssues(built, actor, finds) : []),
       ]),
-    ...eventThenIssues(level, facts, finds, opening),
+    ...(animationPlayed(modules) ? eventThenIssues(built, clicked, finds, opening) : []),
     ...overlappingStarts(level, facts.capsule ?? capsuleSizeOf(undefined)),
-    ...sceneFileIssues(level, facts, modules),
+    ...sceneFileIssues(level, built, facts, modules),
     ...(start ? startSequenceIssues(start, opening, facts, finds) : []),
-    ...guiClickIssues(facts, finds),
+    ...guiClickIssues(clicked, finds),
   ]
   // Stable: an error stays where the scene puts its actor, ahead of every warning.
   return issues.sort(

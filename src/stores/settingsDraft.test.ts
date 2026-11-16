@@ -15,6 +15,8 @@ vi.mock('@/i18n/i18n', () => ({
 }))
 
 const { isSettingsDraftDirty, useSettingsDraft } = await import('./settingsDraft')
+const { useProjectStore } = await import('./project')
+const { projectOfModules } = await import('@/testing/project-fixtures')
 
 describe('the settings draft', () => {
   beforeEach(() => {
@@ -235,5 +237,56 @@ describe('the settings draft', () => {
 
     expect(await apply()).toBe(true)
     expect(isSettingsDraftDirty(useSettingsDraft.getState())).toBe(false)
+  })
+})
+
+describe('the settings draft while the project switches a module off', () => {
+  const target = (field: string) => ({
+    action: 'engine.setSettings',
+    input: { scope: 'project' },
+    field: ['values', field],
+  })
+  beforeEach(() => {
+    runAction.mockReset()
+    runAction.mockResolvedValue({ ok: true, data: {} })
+    writeLog.mockClear()
+    useSettingsDraft.getState().cancel()
+    useProjectStore.setState({ project: projectOfModules({}, { name: 'P' }) })
+  })
+
+  // Its row gone and its action refusing it, a value of the module would sink the whole call.
+  it('drops the values of that module, says so once, and applies the others', async () => {
+    const { stage, apply } = useSettingsDraft.getState()
+    stage('engine.project.cloud', {
+      section: 's',
+      module: 'sky',
+      value: 1,
+      target: target('cloud'),
+    })
+    stage('engine.project.bloom', { section: 's', value: 2, target: target('bloom') })
+
+    useProjectStore.setState({ project: projectOfModules({ sky: false }, { name: 'P' }) })
+    expect(Object.keys(useSettingsDraft.getState().staged)).toEqual(['engine.project.bloom'])
+    expect(writeLog).toHaveBeenCalledTimes(1)
+    expect(writeLog).toHaveBeenCalledWith('warning', 'settings', 'settings.valuesOfModuleOff')
+
+    await apply()
+    expect(runAction.mock.calls).toEqual([
+      ['engine.setSettings', { scope: 'project', values: { bloom: 2 } }],
+    ])
+  })
+
+  it('keeps every value while the modules switched off are not theirs', () => {
+    const { stage } = useSettingsDraft.getState()
+    stage('engine.project.cloud', {
+      section: 's',
+      module: 'sky',
+      value: 1,
+      target: target('cloud'),
+    })
+
+    useProjectStore.setState({ project: projectOfModules({ physics: false }, { name: 'P' }) })
+    expect(Object.keys(useSettingsDraft.getState().staged)).toEqual(['engine.project.cloud'])
+    expect(writeLog).not.toHaveBeenCalled()
   })
 })

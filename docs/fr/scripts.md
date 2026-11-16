@@ -301,6 +301,16 @@ export default defineScript({
 | `skip()`                              | Passer : la tête court à la fin, ce qui suit la fin se joue       |
 | `onFinished(rappel)`                  | Appelé à chaque fin sans boucle ; renvoie de quoi ne plus écouter |
 
+Si le projet éteint le module d'animation (Édition › Modules…), aucune séquence ne joue :
+`game.sequence` et `game.playSequence` rendent quand même une poignée, jamais `null`, la même
+pour un nom, mais immobile (`playing` à `false`, `time` et `duration` à 0, `loop` gardé tel
+qu'écrit, `pause()` et `seek()` ne font rien), sans erreur ni message. Rien ne l'attend pour
+toujours : `play()`, `skip()` ou `game.playSequence` la finissent à l'image suivante, ses
+`onFinished` appelés puis ce que sa fin demande fait (ouvrir une scène, jouer une séquence), sauf
+`stop()` d'ici là ; la séquence de départ du Mode de jeu et un Lecteur de séquence là où il
+jouerait finissent de même. `self.anim` d'un modèle est immobile aussi (aucun clip, `speed` gardée),
+et un clip joué avec `loop: false` finit à l'image suivante par `AnimationFinished`.
+
 `game.playSequence(nom, options?)` lance une séquence depuis son début, comme le ferait un
 Lecteur de séquence réglé de même. `nom` la trouve comme `game.sequence` la trouve : par son nom
 de fichier (`'Intro'`) ou son chemin dans le projet — le premier Lecteur de séquence de la scène
@@ -589,6 +599,10 @@ et `attenuation` quand il a une place : `{ radius: 4, falloffDistance: 36, curve
 ou `voice`, de 0 à 1), `clearVolumes(secondes = 1)` et `stopAll()`. Ce qu'un script règle là s'en va
 à la fin du jeu. Une classe peut limiter combien de ses sons jouent à la fois (Master : 32) ; au-delà,
 le plus lointain cède sa place, sinon le plus ancien.
+
+Si le projet éteint le module Audio (Édition › Modules…), rien ne s'entend : `game.playSound` et le
+reste de `game.sound` et `game.audio` s'appellent comme avant, ne font rien et ne jettent rien
+(`game.d.ts` le dit).
 
 ## Les données
 

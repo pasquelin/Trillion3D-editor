@@ -2,6 +2,9 @@ import { useTranslation } from 'react-i18next'
 import { SEQUENCES } from '@shared/domain/asset'
 import { UI_CLICK_KINDS, type UiClick } from '@shared/domain/ui'
 import { AssetField } from '@/components/AssetField/AssetField'
+import { useProjectModules } from '@/engine/openProjectModules'
+import { moduleOn } from '@/engine/projectModules'
+import { moduleOfClick } from '@/model/kindModules'
 import { ToggleRow } from '@/components/rows'
 import { ownGesture } from '@/core/gesture'
 import { ThenChoiceRows } from '@/features/details/ChangeSceneSection'
@@ -38,11 +41,17 @@ export function GuiClickRows({
   onChange: ClickChange
 }) {
   const { t } = useTranslation()
+  // The kinds of a module the project switched off (`moduleOfClick`: playing a sequence, the
+  // animation's) are not offered; a button holding one keeps it, and reads as doing nothing, as
+  // the game then plays it.
+  const modules = useProjectModules()
+  const kinds = UI_CLICK_KINDS.filter(kind => moduleOn(modules, moduleOfClick(kind)))
+  const shown = click && kinds.includes(click.kind) ? click : undefined
   return (
     <>
       <ThenChoiceRows
-        value={click}
-        kinds={UI_CLICK_KINDS}
+        value={shown}
+        kinds={kinds}
         label={t('gui.fields.onClick')}
         hint={t('gui.hints.onClick')}
         prefix="gui.clicks."
@@ -61,8 +70,8 @@ export function GuiClickRows({
           onChange={closeInterface => onChange({ ...click, closeInterface })}
         />
       )}
-      {click?.kind === 'playSequence' && (
-        <PlayRows elementId={elementId} click={click} onChange={onChange} />
+      {shown?.kind === 'playSequence' && (
+        <PlayRows elementId={elementId} click={shown} onChange={onChange} />
       )}
     </>
   )

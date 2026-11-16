@@ -11,7 +11,14 @@ import type {
 import type { Object3D } from 'trillion3d'
 import type { ActorOf } from '@/model/level'
 import { AUDIO_EXTENSIONS, isSoundPath } from '@/model/project'
-import { Attenuation, attenuationOf, MixGroup, SoundGroup } from '@/model/sound'
+import {
+  Attenuation,
+  attenuationOf,
+  groupSettingsOf,
+  MixGroup,
+  SoundGroup,
+  type ProjectAudio,
+} from '@/model/sound'
 import type { ScriptLog } from '../scripting'
 import { blankPose, IDENTITY, type Pose } from './attenuation'
 import { FadeCurve } from './fades'
@@ -77,11 +84,20 @@ const curveOf = (curve: unknown): FadeCurve => oneOf(FadeCurve.options, curve, '
  * `game.sound`, `game.playSound` and `game.audio`: the run's sounds as scripts drive them — an
  * Ambient Sound actor's, a sound played at a place, attached to an actor or in 2D, and the
  * classes' volume overrides. The scene's Ambient Sounds play from the start, each as its Auto
- * Activate says.
+ * Activate says. A script's volumes are its own, kept while there are no classes to set them on
+ * (the audio switched off) and set on them once there are (`soundBack`).
  */
 export function createGameSounds(deps: {
   world: SoundWorld
+  /** The classes the world plays through now; none while its sound is off (`worldAudio`). */
   mixer: () => Mixer | null
+  /**
+   * The classes a script's volumes were set on, if ever made, read without making them: what a
+   * clear and the game's end let go of, whatever the project says of the audio. Absent, `mixer`.
+   */
+  madeMixer?: () => Mixer | null
+  /** Project Settings › Audio: a class's volume, read while there are no classes. */
+  settings?: ProjectAudio
   log: ScriptLog
   /** The scene's Ambient Sound of that name, still in the game. */
   ambient(name: string): { actor: ActorOf<'ambientSound'>; object: Object3D } | null
@@ -89,6 +105,9 @@ export function createGameSounds(deps: {
   objectOf(actor: ActorHandle | string): Object3D | null
 }) {
   const handles = new Map<SoundInstance, SoundHandle>()
+  /** The script's volumes over the project's, by class: set on the classes again once back. */
+  const overrides = new Map<MixGroup, number>()
+  const madeMixer = deps.madeMixer ?? deps.mixer
 
   /** A script's handle on a sound; an Ambient Sound's is kept, so it is the same each time. */
   function handle(
@@ -167,17 +186,24 @@ export function createGameSounds(deps: {
   const audio: GameAudio = {
     getVolume(group) {
       const read = MixGroup.safeParse(group)
-      return read.success ? (deps.mixer()?.volumeOf(read.data) ?? 0) : 0
+      if (!read.success) return 0
+      const mixer = deps.mixer()
+      if (mixer) return mixer.volumeOf(read.data)
+      // No classes now (the audio off): the project's volume, the script's over it.
+      return groupSettingsOf(deps.settings, read.data).volume * (overrides.get(read.data) ?? 1)
     },
     setVolume(group, volume, seconds = 1) {
       const read = MixGroup.safeParse(group)
       if (!read.success)
         return deps.log('warning', `game.audio.setVolume: no sound class '${String(group)}'`)
-      deps
-        .mixer()
-        ?.override(read.data, Math.min(1, Math.max(0, finite(volume, 1))), finite(seconds, 1))
+      const level = Math.min(1, Math.max(0, finite(volume, 1)))
+      overrides.set(read.data, level)
+      deps.mixer()?.override(read.data, level, finite(seconds, 1))
     },
-    clearVolumes: (seconds = 1) => deps.mixer()?.clearOverrides(finite(seconds, 1)),
+    clearVolumes: (seconds = 1) => {
+      overrides.clear()
+      madeMixer()?.clearOverrides(finite(seconds, 1))
+    },
     stopAll: () => deps.world.stopAll(),
   }
 
@@ -241,9 +267,16 @@ export function createGameSounds(deps: {
         move: there ? at => (there.position = at) : undefined,
       })
     },
+    /** The world's sound back: the script's volumes on the classes again, at once. */
+    soundBack() {
+      const mixer = deps.mixer()
+      if (mixer) for (const [group, level] of overrides) mixer.override(group, level, 0)
+    },
+    /** The run over: its sounds stopped, its volumes let go of on the classes, if ever made. */
     dispose() {
       deps.world.dispose()
-      deps.mixer()?.clearOverrides()
+      madeMixer()?.clearOverrides()
+      overrides.clear()
       handles.clear()
     },
   }

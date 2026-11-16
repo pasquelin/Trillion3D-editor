@@ -1,9 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { EngineObjectClass } from '@/engine/engineSchema'
 import type { Project } from '@/model/project'
 import { dataTableTemplate } from '@/model/dataTableTemplates'
 import { createGameData, loadGameData } from '@/runtime/gameData'
+import { i18n } from '@/i18n/i18n'
+import { clearLog, useLogStore } from '@/stores/editor'
 import { useProjectStore } from '@/stores/project'
+import { projectOfModules } from '@/testing/project-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { zipFiles } from '@/features/content/zip'
 import { decoder } from '@/vfs/types'
@@ -12,9 +16,32 @@ import { DOCUMENT_INDEXES } from './layout'
 
 vi.mock('@/features/character/exportClips', () => ({ libraryClipsFor: async () => [] }))
 
-/** The editor's runtime folders as empty lists, and every font as one byte. */
-const served = async (url: string | URL | Request) =>
-  String(url).endsWith('files.json') ? new Response('[]') : new Response(new Uint8Array(1))
+/** The engine's schema as `loadEngineSchema` takes it: its classes, its compiler, its modules. */
+const SCHEMA = JSON.stringify({
+  families: [],
+  world: {},
+  objects: Object.fromEntries(EngineObjectClass.options.map(name => [name, {}])),
+  compiler: { properties: {} },
+  modules: ['sky', 'stats', 'physics'].map(name => ({
+    name,
+    summary: '',
+    requires: [],
+    parts: [],
+    enabledByDefault: false,
+  })),
+})
+
+/**
+ * The editor's runtime folders as empty lists, the engine's schema, no file only modules ask, and
+ * every font as one byte.
+ */
+const served = async (url: string | URL | Request) => {
+  const path = String(url)
+  if (path.endsWith('files.json')) return new Response('[]')
+  if (path.endsWith('engine/modules.json')) return new Response('{}')
+  if (path.endsWith('engine/schema.json')) return new Response(SCHEMA)
+  return new Response(new Uint8Array(1))
+}
 
 describe('buildGame', () => {
   beforeEach(() => {
@@ -137,6 +164,117 @@ describe('a game’s data in the export', () => {
     expect(data.table('Items')?.row('Sword')?.Price).toBe(120)
     expect(data.table('Other/Enemies.table.json')?.keys()).toContain('Dragon')
     expect(data.json('config')).toEqual({ speed: 3 })
+  })
+})
+
+describe('the engine in the export of a project that switched a module off', () => {
+  /** The engine's build: its module, a part the physics and the stats share, the physics' own. */
+  const ENGINE_FILES = [
+    'engine.js',
+    'chunk-shared-A.js',
+    'chunk-session-B.js',
+    'chunk-session-B.js.map',
+    'physicsWorker.js',
+    'joltPhysics.wasm',
+  ]
+  const MODULE_FILES = {
+    'chunk-shared-A.js': ['physics', 'stats'],
+    'chunk-session-B.js': ['physics'],
+    'physicsWorker.js': ['physics'],
+    'joltPhysics.wasm': ['physics'],
+  }
+  const engineServed = async (url: string | URL | Request) => {
+    const path = String(url)
+    if (path.endsWith('engine/files.json')) return new Response(JSON.stringify(ENGINE_FILES))
+    if (path.endsWith('engine/modules.json')) return new Response(JSON.stringify(MODULE_FILES))
+    return served(url)
+  }
+  /** The manifest of a project switching `modules` off, as `.project.json` holds it. */
+  const manifestOf = (modules: Project['modules']) => JSON.stringify(modules ? { modules } : {})
+  const exported = async (modules: Project['modules']) => {
+    useProjectStore.setState({
+      project: projectOfModules(modules ?? {}, { name: 'Test' }),
+      fs: memoryFileSystem({ '.project.json': manifestOf(modules) }),
+    })
+    const { files } = await buildGame()
+    return [...files.keys()].filter(path => path.startsWith('engine/')).sort()
+  }
+  beforeEach(() => vi.stubGlobal('fetch', vi.fn(engineServed)))
+  afterEach(() => vi.unstubAllGlobals())
+
+  // An agent, or Edit › Modules, switches the physics back on while the export reads the engine:
+  // the game's manifest and the engine's files it carries still say the same.
+  it('carries the manifest its engine’s files follow, a switch made meanwhile aside', async () => {
+    const disk = memoryFileSystem({ '.project.json': manifestOf({ physics: false }) })
+    useProjectStore.setState({
+      project: projectOfModules({ physics: false }, { name: 'Test' }),
+      fs: disk,
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        if (String(url).endsWith('engine/files.json')) {
+          await disk.write('.project.json', manifestOf(undefined))
+          useProjectStore.setState({ project: projectOfModules({}, { name: 'Test' }) })
+        }
+        return engineServed(url)
+      }),
+    )
+    const { files } = await buildGame()
+    const manifest: Pick<Project, 'modules'> = JSON.parse(
+      decoder.decode(files.get('game/project.json')),
+    )
+    expect(files.has('engine/physicsWorker.js')).toBe(manifest.modules?.physics !== false)
+  })
+
+  it('carries every file of the engine while the project switches nothing off', async () => {
+    expect(await exported(undefined)).toEqual([
+      'engine/chunk-session-B.js',
+      'engine/chunk-shared-A.js',
+      'engine/engine.js',
+      'engine/joltPhysics.wasm',
+      'engine/physicsWorker.js',
+      'engine/schema.json',
+    ])
+  })
+
+  it('leaves out what only the physics asks, the part the stats share kept', async () => {
+    expect(await exported({ physics: false })).toEqual([
+      'engine/chunk-shared-A.js',
+      'engine/engine.js',
+      'engine/schema.json',
+    ])
+  })
+
+  // An engine built before its list, served by a dev server that answers its page for a file it
+  // does not hold: the game runs with the whole engine, so it is exported whole, never refused.
+  it('carries the whole engine where its list of module files cannot be read, and says so', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) =>
+        String(url).endsWith('engine/modules.json')
+          ? new Response('<!doctype html><html></html>')
+          : engineServed(url),
+      ),
+    )
+    clearLog()
+    useProjectStore.setState({
+      project: projectOfModules({ physics: false }, { name: 'Test' }),
+      fs: memoryFileSystem({ '.project.json': manifestOf({ physics: false }) }),
+    })
+    const { files, notes } = await buildGame()
+    expect([...files.keys()].filter(path => path.startsWith('engine/')).sort()).toEqual([
+      'engine/chunk-session-B.js',
+      'engine/chunk-shared-A.js',
+      'engine/engine.js',
+      'engine/joltPhysics.wasm',
+      'engine/physicsWorker.js',
+      'engine/schema.json',
+    ])
+    expect(notes).toEqual([expect.stringContaining('engine/modules.json')])
+    expect(useLogStore.getState().entries.map(entry => entry.text)).toContain(
+      i18n.t('export.engineWhole'),
+    )
   })
 })
 

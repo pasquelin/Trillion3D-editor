@@ -82,7 +82,9 @@ d'être écrit.
     section de Détails ou de réglages, une ligne de menu, une sorte de document, un élément de Placer
     des acteurs, un mode, un groupe du Mode de jeu, une action, un réglage. Le champ nomme le module comme
     `schema.modules` le donne, et le registre du lieu le lit par `moduleOn` (`src/engine/projectModules.ts`) :
-    la surface disparaît quand le projet éteint le module. Jamais un second mécanisme (un drapeau
+    la surface disparaît quand le projet éteint le module. Une entrée peut nommer **plusieurs**
+    modules (`ModuleTag` : un nom, ou une liste, comme `FOLIAGE_MODE`, le feuillage et le paysage
+    pour l'herbe) : elle est offerte tant que l'un d'eux est allumé, et le refus nomme le premier. Jamais un second mécanisme (un drapeau
     propre au panneau, un test de nom à la main) ni une liste de surfaces par module : une surface
     qui n'a pas de registre appelle `moduleOn(useProjectModules(), nom)` ou `useModuleOn(nom)`.
     Une action d'un module éteint est refusée par `ActionDef.module`, sans code propre. La

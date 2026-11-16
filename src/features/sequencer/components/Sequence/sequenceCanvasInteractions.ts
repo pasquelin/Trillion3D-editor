@@ -26,7 +26,7 @@ import {
   type KeyAt,
 } from '@/model/sequenceEdits'
 import { patchSequencerView } from '@/stores/sequencer'
-import { bandPicksIn } from '../../bandPicks'
+import { bandPicksKept } from '../../bandPicks'
 import { scrubTo } from '../../sequencePlayback'
 
 /**
@@ -104,7 +104,8 @@ function pickKeys(
   const row = rows.find(one => one.id === hit.rowId)
   if (!row || tracksOfRow(row).length === 0) return null
   const under = refsAt(row, hit.time).map(ref => keyRef(ref.trackId, ref.time))
-  const before = bandPicksIn(path, sequence)
+  // Written back: a pick of a lane whose module is off is kept (`bandPicksKept`).
+  const before = bandPicksKept(path, sequence)
   // A press on a key already picked keeps the pick, so several keys are dragged together.
   const kept = under.every(id => before.includes(id))
   const selected = additive ? [...new Set([...before, ...under])] : kept ? [...before] : under

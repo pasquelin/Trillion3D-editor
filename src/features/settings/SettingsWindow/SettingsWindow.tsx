@@ -90,14 +90,15 @@ export function SettingsWindow({ section, asked, onClose }: Props) {
         matchSettings(query, t, hasProject ? fields : [], schema?.quality.groups ?? []),
         hasProject,
         modules,
+        schema,
       ),
     [query, t, fields, hasProject, schema, modules],
   )
-  const sections = useMemo(() => shownSections(modules), [modules])
+  const sections = useMemo(() => shownSections(modules, schema), [modules, schema])
 
   const current = findSection(selected)
   // A page of a module switched off, asked for by name (a link, a section kept open): it says so.
-  const off = current ? sectionModuleOff(current.id, modules) : undefined
+  const off = current ? sectionModuleOff(current.id, modules, schema) : undefined
   const go = (id: SettingsSectionId) => {
     setQuery('')
     setSelected(id)

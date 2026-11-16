@@ -21,6 +21,14 @@ describe('what Place Actors offers of a module the project switched off', () => 
     expect(keys({ particles: false })).toEqual(all.filter(key => key !== 'particleEffect'))
   })
 
+  // A camera, its rail and its crane draw and hold still without the module: they stay.
+  it('leaves out the Sequence Player while the animation is off, and nothing else', () => {
+    const all = keys(undefined)
+
+    expect(all).toEqual(expect.arrayContaining(['sequencePlayer', 'camera', 'cameraRail']))
+    expect(keys({ animation: false })).toEqual(all.filter(key => key !== 'sequencePlayer'))
+  })
+
   // `weather` stands for any module: an item says its own, and goes while it is off.
   it('leaves out an item of any module off, wherever it would land', () => {
     const rain: PlaceItem = {

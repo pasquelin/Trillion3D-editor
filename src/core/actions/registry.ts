@@ -11,6 +11,7 @@ import {
 } from '@/core/gesture'
 import { GestureCancelled } from '@/core/historySteps'
 import { listeners } from '@/helpers/listeners'
+import type { ModuleTag } from '@/engine/projectModules'
 import { moduleOffRefusal, type ModuleRefusal } from '@/features/modules/moduleOff'
 import type { WireTool } from '@/mcp/protocol'
 import { writeLog } from '@/stores/editor'
@@ -49,9 +50,10 @@ export type ActionDef<I extends z.ZodType = z.ZodType> = {
   /**
    * The engine module it belongs to (`projectModules.ts`), or the modules what its input asks for
    * belongs to (an actor of a kind): while the project switches one off, the action is refused,
-   * saying which and where it is switched back on — still listed, for an agent to find it.
+   * saying which and where it is switched back on — still listed, for an agent to find it. One
+   * naming several (`ModuleTag`) is refused once each of them is off.
    */
-  module?: string | ((input: z.infer<I>) => readonly (string | undefined)[])
+  module?: ModuleTag | ((input: z.infer<I>) => readonly (ModuleTag | undefined)[])
   run: (input: z.infer<I>, source: ActionSource) => unknown
 }
 
@@ -306,7 +308,7 @@ function sayRefusal(name: string, refused: Refused, gesture: EditGesture | null)
  * null while every one is on.
  */
 export function refusalOfModules(
-  modules: readonly (string | undefined)[],
+  modules: readonly (ModuleTag | undefined)[],
 ): (Refused & ModuleRefusal) | null {
   const off = modules.map(moduleOffRefusal).find(refusal => refusal !== null)
   return off ? { ok: false, ...off } : null

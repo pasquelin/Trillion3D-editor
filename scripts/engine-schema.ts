@@ -2,7 +2,8 @@
  * The engine's whole settings surface as one JSON file, `public/engine/schema.json`, read by the
  * editor to draw its settings windows and by agents to know every option — generated from the
  * engine's own tables so it never drifts:
- * - `families`: every run-time setting family (`SETTING_FAMILIES`), its world accessor and its
+ * - `families`: every run-time setting family (`SETTING_FAMILIES`), its world accessor, the module
+ *   through which alone it acts (`MODULE_SETTING_FAMILIES`: the sky's quality) and its
  *   fields with the engine's descriptions, defaults and bounds (`EXPLORER_OPTIONS_SCHEMA`);
  * - `world`: the other world options (budgets, pixel ratio…);
  * - `quality`, `diagnostics`, `compiler` (`COMPILER_OPTIONS_SCHEMA`, HLOD included);
@@ -62,6 +63,7 @@ export { STREAMING_SOURCE_RULES, STREAMING_SHAPE_RULES } from '${ENGINE}/package
 export { VEHICLE_SPECS } from '${ENGINE}/packages/sdk-core/src/physics/vehicle/vehicleSpec.ts'
 export { VEHICLE_UNREAD_OPTIONS } from '${ENGINE}/packages/sdk-core/src/physics/vehicle/vehicleUnread.ts'
 export { ENGINE_MODULES } from '${ENGINE}/packages/sdk-core/src/modules/table.ts'
+export { MODULE_SETTING_FAMILIES } from '${ENGINE}/packages/sdk-core/src/modules/settingFamilies.ts'
 `
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json }
@@ -454,6 +456,9 @@ async function main() {
   // in the engine's own schema of them (`WORLD_SETTINGS_SCHEMA`), which also words a field the
   // option leaves undescribed.
   const settings: Record<string, { property: Schema }> = tables.WORLD_SETTINGS_SCHEMA
+  // The module through which alone a family acts, by the family, as the engine's table holds it:
+  // hidden and refused with it.
+  const familyModules: Record<string, string | undefined> = tables.MODULE_SETTING_FAMILIES
   const explorer: Record<string, Schema> = Object.fromEntries(
     Object.entries<Schema>(tables.EXPLORER_OPTIONS_SCHEMA.properties).map(
       ([field, schema]): [string, Schema] => {
@@ -471,7 +476,14 @@ async function main() {
       fields[field] =
         explorer[field] ?? withRegistryDescription({ description: '' }, settings[field]?.property)
     }
-    return { name, member: tables.memberOf(name), group: family.group, fields }
+    const module = familyModules[name]
+    return {
+      name,
+      member: tables.memberOf(name),
+      group: family.group,
+      ...(module !== undefined && { module }),
+      fields,
+    }
   })
   const world = Object.fromEntries(
     Object.entries(explorer).filter(

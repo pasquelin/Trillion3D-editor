@@ -4,6 +4,7 @@
     "doneFolder": "Spiel in den Ordner {{folder}} exportiert ({{files}} Dateien)",
     "waitingCompiles": "Der Export wartet auf das Ende der laufenden Kompilierungen, bevor er das Spiel erstellt: {{models}}.",
     "hlodBuilding": "Das HLOD von {{scenes}} wird noch erstellt: Der Export nimmt das zuletzt fertiggestellte HLOD jeder Szene.",
+    "engineWhole": "Die ausgelieferte Engine sagt nicht, welche Dateien nur ihre Module anfordern: Das exportierte Spiel enthält die ganze Engine, auch die Dateien ausgeschalteter Module.",
     "compileFailed": "Spiel nicht exportiert: Die Kompilierung von {{model}} ist fehlgeschlagen ({{reason}}), und das Spiel würde ein Modell ausliefern, das nicht mehr zu seiner Quelle passt. Kompilieren Sie es erneut und exportieren Sie dann.",
     "compileCancelled": "Spiel nicht exportiert: Die Kompilierung von {{model}} wurde abgebrochen, und das Spiel würde ein Modell ausliefern, das nicht mehr zu seiner Quelle passt. Kompilieren Sie es erneut und exportieren Sie dann.",
     "behindHlod": "Spiel nicht exportiert: Die Kompilierung von {{models}} wartet hinter dem HLOD von {{scene}} auf ihren Platz, das bis zu einer halben Stunde rechnen kann, denn die Seite kompiliert jeweils nur eines. Warten Sie, bis es fertig ist, oder stoppen Sie es im Fenster „Kompilierung der Modelle“, und exportieren Sie dann.",

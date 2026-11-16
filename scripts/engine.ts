@@ -20,8 +20,11 @@ export const ENGINE = resolve(ROOT, '.engine')
 /** The engine's declarations, which the editor's `tsconfig.json` maps `trillion3d` to. */
 export const ENGINE_TYPES = resolve(ROOT, '.engine-types')
 
-/** The engine folders the editor reads: the browser SDK, its workers and WebAssembly, the maths. */
-const SPARSE = ['packages']
+/**
+ * The engine folders the editor reads: the browser SDK, its workers and WebAssembly, the maths;
+ * and the build's lists, which say what files each module alone asks (`build-engine.ts`).
+ */
+const SPARSE = ['packages', 'scripts/build']
 
 type Pin = { repository: string; commit: string }
 

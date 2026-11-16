@@ -1,8 +1,15 @@
 import { z } from 'zod'
-import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
+import {
+  defineAction,
+  editContext,
+  RefusalForPerson,
+  refusalOfModules,
+  type ActionDef,
+} from '@/core/actions/registry'
 import {
   checkValue,
   EngineObjectClass,
+  familyOf,
   loadEngineDescriptions,
   loadEngineSchema,
   settingField,
@@ -276,6 +283,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
         families: schema.families.map(f => ({
           name: f.name,
           qualityGroup: f.group,
+          ...(f.module && { module: f.module }),
           fields: Object.keys(f.fields).length,
         })),
         world: Object.keys(schema.world),
@@ -308,19 +316,24 @@ export const ENGINE_ACTIONS: ActionDef[] = [
     name: 'engine.setSettings',
     title: 'actions.engine.setSettings',
     description:
-      'Sets engine settings by field name, e.g. { "values": { "bloomQuality": "high", "volumetricFog": true } }. Each field is checked against the engine schema; null puts a field back to its default. Applies live to the worlds drawn (project settings to every one, the stage of a Level Sequence included; level settings to the world of that scene) and to the game. A field a quality group on a named level writes is kept but has no effect: the answer lists it in noEffect (engine.setQuality puts the group back on "preset").',
+      'Sets engine settings by field name, e.g. { "values": { "bloomQuality": "high", "volumetricFog": true } }. Each field is checked against the engine schema; null puts a field back to its default. Applies live to the worlds drawn (project settings to every one, the stage of a Level Sequence included; level settings to the world of that scene) and to the game. A field a quality group on a named level writes is kept but has no effect: the answer lists it in noEffect (engine.setQuality puts the group back on "preset"). A field of a family that acts through one module alone (engine.schema families: module, the sky\'s quality) is refused while the project switches that module off.',
     input: z.object({ scope: Scope.default('project'), values: Values }),
     risk: 'edit',
     unavailable: noProject,
     run: async ({ scope, values }) => {
       const valid = await checked(values)
+      // A field of a family that acts through one module alone, as the engine's schema names it,
+      // read here where the schema is known: refused while the project switches it off.
+      const schema = await loadEngineSchema()
+      const off = refusalOfModules(Object.keys(valid).map(field => familyOf(schema, field)?.module))
+      if (off) throw new RefusalForPerson(off.error, off.toPerson)
       const saved = await writeSettings(scope, current => ({
         ...current,
         values: { ...current.values, ...valid },
       }))
       // A group standing on a named level writes these over the value at each apply: kept, but
       // with no effect until that group goes back to « preset » (engine.setQuality).
-      const facts = settingFacts(await loadEngineSchema(), {
+      const facts = settingFacts(schema, {
         project: useProjectStore.getState().project,
         level: useLevelStore.getState().level,
         staged: {},

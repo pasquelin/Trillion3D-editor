@@ -16,7 +16,9 @@ What the author asked for, and what every change is measured against:
    over MCP (`bridge/`) and WebMCP (`src/mcp/webmcp.ts`). A button calls an action; nothing the
    UI can do is out of an agent's reach. An agent must be able to build and ship a game alone.
 2. **The whole engine, 100 %.** Every engine setting, quality group, debug view, per-object,
-   per-material, per-light and per-body field, module (the sky, the stats, the physics, the particles, the terrain and those to come), and compiler
+   per-material, per-light and per-body field, module (the five the engine lists today: the sky, the stats, the physics, the particles, the terrain;
+   the editor already follows, by name, the animation, the audio, the image effects and the
+   foliage, and those to come), and compiler
    option is reachable in the UI and by action. `public/engine/schema.json` is generated from the
    engine's own tables (`pnpm engine:schema`); forms draw from it, never from a hand-written list.
    What the engine lacks goes into `docs/fr/ecarts-moteur.md` (Constat / En attendant / À ajouter
@@ -122,7 +124,9 @@ in your last word to the author.
   carries the cure.
 - The runtime bundle is `public/engine/engine.js`, loaded with `loadEngine()`.
 - Settings are written through the engine's own surfaces: `world.<member> = { field: value }`
-  for families, `createWorld` options, `world.quality`, `world.modules` (`stats`, `sky`, `physics`, `particles`, `terrain`; the editor's own word, the project's switched-off modules, is `world.modules.editor`),
+  for families, `createWorld` options, `world.quality`, `world.modules` (`stats`, `sky`, `physics`, `particles`, `terrain` today; the editor already
+  follows `animation`, `audio`, `effects` and `foliage` by name; its own word, the project's
+  switched-off modules, is `world.modules.editor`),
   `scene.sky`, `world.diagnostic`. `src/engine/engineSettings.ts` merges project and level.
 
 ## Architecture

@@ -1,8 +1,15 @@
 import { nameOf } from '@shared/domain/folder'
 import type { Us } from '@shared/domain/time'
 import { cachedOn } from '../core/cachedOn'
+import { moduleOn, type ProjectModules } from '@/engine/projectModules'
 import { documentStemOf } from '@/model/project'
-import type { Sequence, SequenceBinding, SequenceEvent, SequenceTrack } from '@/model/sequence'
+import {
+  moduleOfHeldTrack,
+  type Sequence,
+  type SequenceBinding,
+  type SequenceEvent,
+  type SequenceTrack,
+} from '@/model/sequence'
 import { keyTimesOf, type KeyAt } from '@/model/sequenceEdits'
 import { motionNameOf } from '@/runtime/animation/motionPath'
 import { ROW_PADDING } from './timelineGeometry'
@@ -63,16 +70,47 @@ const BARS_OF: Record<ClipKind, (sequence: Sequence) => readonly { id: string }[
 
 const isClipKind = (prefix: string): prefix is ClipKind => Object.hasOwn(BARS_OF, prefix)
 
+/**
+ * The engine module a lane of clips plays through (`projectModules.ts`): the audio track's sounds
+ * are the audio's. While the project switches it off the lane is no row of the band and no pick of
+ * it stands — nothing of it shown, picked, dragged, set nor deleted —; the sequence keeps every
+ * clip of it.
+ */
+const LANE_MODULES: Readonly<Partial<Record<ClipKind, string>>> = { audio: 'audio' }
+
+/**
+ * Whether `track` is a line of the band under the project's word `modules`: none of a module
+ * switched off (`moduleOfHeldTrack`: a camera's aperture or focus while the effects are, an
+ * effect's Active track while the particles are) — not shown, no key of it picked, so none
+ * dragged, set nor deleted —; the sequence keeps it, keys and all.
+ */
+export const trackShown = (track: SequenceTrack, modules: ProjectModules): boolean =>
+  moduleOn(modules, moduleOfHeldTrack(track))
+
+/** `tracks` the band shows (`trackShown`): the list itself while every one is. */
+const shownTracks = (
+  tracks: readonly SequenceTrack[],
+  modules: ProjectModules,
+): readonly SequenceTrack[] =>
+  tracks.every(track => trackShown(track, modules))
+    ? tracks
+    : tracks.filter(track => trackShown(track, modules))
+
 /** Whether a key of `track` stands at `time`, on any of its channels. */
 const keyedAt = (track: SequenceTrack, time: Us): boolean =>
   track.channels.some(channel => channel.keys.some(key => key.time === time))
 
 /**
  * What `sequence` still holds of what is `selected` on its band — `selected` itself when all of it
- * stands —: a pick naming a key, a bar or a flag gone (an undo, a file replaced) is left out, so
- * that no reader takes it. Only the kinds picked are looked at.
+ * stands —: a pick naming a key, a bar or a flag gone (an undo, a file replaced), or a bar of a
+ * lane or a key of a track whose module the project switched off (`modules`, `LANE_MODULES`,
+ * `trackShown`), is left out, so that no reader takes it. Only the kinds picked are looked at.
  */
-export function picksIn(sequence: Sequence, selected: readonly string[]): readonly string[] {
+export function picksIn(
+  sequence: Sequence,
+  selected: readonly string[],
+  modules?: ProjectModules,
+): readonly string[] {
   if (selected.length === 0) return selected
   const bars = new Map<ClipKind, ReadonlySet<string>>()
   const barsOf = (kind: ClipKind): ReadonlySet<string> => {
@@ -92,11 +130,12 @@ export function picksIn(sequence: Sequence, selected: readonly string[]): readon
   const stands = (ref: string): boolean => {
     const colon = ref.indexOf(':')
     const prefix = ref.slice(0, colon)
-    if (colon > 0 && isClipKind(prefix)) return barsOf(prefix).has(ref.slice(colon + 1))
+    if (colon > 0 && isClipKind(prefix))
+      return moduleOn(modules, LANE_MODULES[prefix]) && barsOf(prefix).has(ref.slice(colon + 1))
     const key = keyRefParts(ref)
     if (!key) return false
     const track = trackOf(key.trackId)
-    return track !== undefined && keyedAt(track, key.time)
+    return track !== undefined && trackShown(track, modules) && keyedAt(track, key.time)
   }
   const kept = selected.filter(stands)
   return kept.length === selected.length ? selected : kept
@@ -130,7 +169,9 @@ export type BindingRow = {
   /** The actor is not in the open scene: its tracks play on nothing. */
   missing: boolean
   expanded: boolean
-  /** Every key of every track, merged: what the folded line shows. */
+  /** Its tracks the band shows (`trackShown`): what its line keys and its diamonds stand for. */
+  tracks: readonly SequenceTrack[]
+  /** Every key of every track shown, merged: what the folded line shows. */
   keys: readonly Us[]
 }
 
@@ -187,6 +228,9 @@ export function sequenceRows(
   sequence: Sequence,
   actorName: ActorName,
   expanded: ReadonlySet<string>,
+  /** The project's word on the modules (`LANE_MODULES`, `trackShown`); absent, every lane and
+   *  every track is shown. */
+  modules?: ProjectModules,
 ): SequenceRow[] {
   const rows: SequenceRow[] = [
     {
@@ -212,17 +256,21 @@ export function sequenceRows(
       bars: sequence.subs.map(sub => ({ ...sub, name: documentStemOf(sub.path) })),
     },
     { kind: 'events', id: 'events', height: SUBJECT_HEIGHT, events: sequence.events },
-    {
+  ]
+  // A lane of a module switched off is not built at all: none of its sounds named.
+  if (moduleOn(modules, LANE_MODULES.audio))
+    rows.push({
       kind: 'clips',
       id: 'audio',
       height: SUBJECT_HEIGHT,
       bars: sequence.audio.map(sound => ({ ...sound, name: nameOf(sound.path) })),
-    },
-  ]
+    })
   for (const binding of sequence.bindings) {
     // A spawnable is named as the sequence carries it: it is in no scene.
     const actor = binding.spawn?.name ?? actorName(binding.actorId)
     const open = expanded.has(binding.id)
+    // A track of a module switched off is no line, and its keys none of the binding's line's.
+    const tracks = shownTracks(binding.tracks, modules)
     rows.push({
       kind: 'binding',
       id: binding.id,
@@ -231,10 +279,11 @@ export function sequenceRows(
       name: actor ?? binding.name,
       missing: actor === null,
       expanded: open,
-      keys: timesOfBinding(binding.tracks),
+      tracks,
+      keys: timesOfBinding(tracks),
     })
     if (!open) continue
-    for (const track of binding.tracks)
+    for (const track of tracks)
       rows.push({
         kind: 'track',
         id: track.id,
@@ -270,10 +319,10 @@ export function sequenceRows(
   return rows
 }
 
-/** The tracks a key on that row stands for: its own, or all of its binding's. */
+/** The tracks a key on that row stands for: its own, or all of its binding's the band shows. */
 export function tracksOfRow(row: SequenceRow): readonly SequenceTrack[] {
   if (row.kind === 'track') return [row.track]
-  if (row.kind === 'binding') return row.binding.tracks
+  if (row.kind === 'binding') return row.tracks
   return []
 }
 

@@ -16,7 +16,7 @@ import { boneAt, type BoneOnScreen } from './bonePicking'
 import { boneLinksOf } from '@/model/hierarchy'
 import type { GameMode } from '@/model/gameMode'
 import type { Actor, Level, Transform, Vec3 } from '@/model/level'
-import { landscapeBuilt } from '@/model/landscapeModule'
+import { sceneBuilt } from '@/model/sceneBuilt'
 import { firstUp } from '@/runtime/actors'
 import { actorIdOf, applyTransform, type AssetSource } from '@/runtime/build'
 import { createLevelSync } from '@/runtime/levelSync'
@@ -35,9 +35,14 @@ import { changedMembers } from '@shared/collections'
 import { DEFAULT_SETTINGS } from '@shared/domain/settings'
 import { messageOf } from '@shared/guards'
 import { showEngineStats, watchFrames } from './frameReadout'
-import { followProjectModules, onProjectModules, projectModules } from './openProjectModules'
+import {
+  cineCameraAsked,
+  followProjectModules,
+  onProjectModules,
+  projectModules,
+} from './openProjectModules'
 import { closeViewport } from './viewportClose'
-import type { Engine } from './loadEngine'
+import { cineLoaded, type Engine } from './loadEngine'
 import { MODEL_LIGHT, studioLights } from './previewStage'
 import { createDisplay } from './displayMode'
 import {
@@ -213,7 +218,14 @@ export function createViewport(
   // that poses the camera itself.
   world.controls.kind = 'none'
   const stopWatching = watchFrames(world, engine)
-  const stopModules = followProjectModules(world)
+  // The editor's own tools whatever the project says: its guides and handles, and the measure of
+  // this machine its view's Auto quality reads (`keeps`); the selection's outline, drawn by the
+  // engine's effects, kept while the project switches the effects off, its bloom, depth of field
+  // and motion blur gone (`keepsParts`).
+  const stopModules = followProjectModules(world, {
+    keeps: ['guides', 'benchmark'],
+    keepsParts: { effects: ['outline'] },
+  })
   const { scene } = world
   /** The editor's own eye. The first pane of the quad layout may look through a side instead. */
   const main = world.camera
@@ -296,17 +308,15 @@ export function createViewport(
   }[] = []
   let viewsWanted = true
   /**
-   * The level's landscape to the terrain's and the foliage's views as the project's modules build
-   * it (`landscapeBuilt`): none while it switches the terrain off, the scene kept whole.
+   * The level to the terrain's and the foliage's views as the project's modules build it
+   * (`sceneBuilt`): no landscape while it switches the terrain off, no placed foliage while it
+   * switches the foliage off, the scene kept whole: the very object `syncLevel` builds the scene's
+   * objects from, made once for both.
    */
   const syncWorldViews = (level: Level) => {
-    const built = landscapeBuilt(level, projectModules())
+    const built = sceneBuilt(level, projectModules())
     for (const view of worldViews) view.sync(built)
   }
-  // The terrain switched off or back on (Edit › Modules, another project): built or let go at once.
-  const stopLandscape = onProjectModules(() => {
-    if (synced) syncWorldViews(synced)
-  })
   void Promise.all([import('./terrainBrush'), import('./foliageView')])
     .then(([{ createTerrainView }, { createFoliageView }]) => {
       if (!viewsWanted) return
@@ -1357,9 +1367,17 @@ export function createViewport(
   let gameMode: GameMode | undefined
 
   const syncLevel = (level: Level, nextSelection: readonly string[]) => {
-    levelSync.sync(level)
+    // A fetch of the cine camera that failed — at the project's opening, say — is tried again here
+    // rather than at the next module switch alone: lenses, focus planes and lens keys then show.
+    if (!cineLoaded()) askCine()
+    // The scene as the project's modules build it (`sceneBuilt`): with the animation off, its
+    // cameras with no lens and no focus plane, its Sequence Players with no sequence; with the
+    // effects off, no focus plane; the views of its terrain and foliage told the same scene
+    // (`syncWorldViews`). The scene kept whole.
+    const built = sceneBuilt(level, projectModules())
+    levelSync.sync(built)
     lightMarkers.dress(level, levelSync.objectOf)
-    focusPlanes.sync(level)
+    focusPlanes.sync(built)
     shown = level.actors
       .filter(actor => actor.visible)
       // A group and a bone stand at their origin: their box would be their children's.
@@ -1381,6 +1399,30 @@ export function createViewport(
     drawBounds()
     world.invalidate()
   }
+  /** The ask under way, none once it settled: one at a time, asked again after one that failed. */
+  let askingCine: Promise<void> | null = null
+  /** The cine camera a lens is drawn through, asked while the project leaves the animation on. */
+  const askCine = () => {
+    askingCine ??= cineCameraAsked(engine)
+      // Drawn again with it, unless the view went meanwhile (`viewsWanted`, false once disposed).
+      .then(() => {
+        if (viewsWanted) world.invalidate()
+      })
+      .catch((error: unknown) =>
+        writeLog('error', 'engine', `Camera lenses cannot be shown: ${messageOf(error)}`),
+      )
+      .finally(() => {
+        askingCine = null
+      })
+  }
+  askCine()
+  // A module switched off or back on (Edit › Modules, another project) — the animation, the
+  // effects, the terrain, the foliage —: the scene and its terrain's and foliage's views built
+  // again at once.
+  const stopRebuilds = onProjectModules(() => {
+    askCine()
+    if (synced) syncLevel(synced, [...selection])
+  })
 
   /** Who follows the scene's objects from outside the view, told whenever one lands. */
   const landings = listeners()
@@ -2020,7 +2062,7 @@ export function createViewport(
       levelSync.stop()
       stopWatching()
       stopModules()
-      stopLandscape()
+      stopRebuilds()
       stopFiles()
       // Its navigation and projection with the pointer over it, as an added view's go.
       mainEye.close()
