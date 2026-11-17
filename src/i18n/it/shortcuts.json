@@ -734,8 +734,8 @@
       "help": "Apre la finestra Nuovo documento sul livello HLOD: il suo nome, il suo modello di partenza e la sua cartella"
     },
     "avatarNew": {
-      "title": "Nuova pedina",
-      "help": "Apre la finestra Nuovo documento sulla pedina: il suo nome e la sua cartella. Nasce con un braccio di camera e la sua camera, pronta a ricevere un modello e degli script"
+      "title": "Nuovo avatar",
+      "help": "Apre la finestra Nuovo documento sull’avatar: il suo nome e la sua cartella. Nasce con un braccio di camera e la sua camera, pronto a ricevere un modello e degli script"
     },
     "canvasLastFilter": {
       "title": "Ultimo filtro",

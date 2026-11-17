@@ -2,7 +2,7 @@
   "material": {
     "loading": "Apertura del materiale…",
     "paletteNeeds": {
-      "material": "Porta in primo piano un materiale o una funzione di materiale: la Palette mostra i nodi che il suo grafo può contenere.",
+      "material": "Porta in primo piano un materiale o una parte di materiale: la Palette mostra i nodi che il suo grafo può contenere.",
       "instance": "Un’istanza di materiale non ha grafo: usa quello del materiale padre, che si apre per aggiungere nodi."
     },
     "loadFailed": "Non è stato possibile leggere questo materiale: il file MaterialX è assente o illeggibile.",
@@ -94,7 +94,7 @@
       "id": {
         "sceneColor": "Immagine della scena",
         "sceneDepth": "Profondità della scena",
-        "markedDepth": "Profondità personalizzata",
+        "markedDepth": "Profondità marcata",
         "customStencil": "Stencil personalizzato",
         "postProcessInput0": "Immagine in corso"
       },
@@ -116,10 +116,10 @@
       }
     },
     "domain": "Utilizzo",
-    "domainHint": "Ciò che porta il materiale: una superficie di mesh, una luce che filtra (funzione di luce), l’intera immagine (post-elaborazione), oppure il cubo di una mesh riempito di foschia (volume)",
+    "domainHint": "Ciò che porta il materiale: una superficie di mesh, una luce che filtra (motivo di luce), l’intera immagine (post-elaborazione), oppure il cubo di una mesh riempito di foschia (volume)",
     "domains": {
       "surface": "Superficie",
-      "lightPattern": "Funzione di luce",
+      "lightPattern": "Motivo di luce",
       "postProcess": "Post-elaborazione",
       "volume": "Volume"
     },
@@ -157,7 +157,7 @@
     "fileHint": "Un file di materiale (.mtlx) che questa mesh applica al posto del proprio materiale; segue ogni modifica del file",
     "noFile": "Nessuno (materiale proprio)",
     "noFunction": "Nessuna funzione",
-    "noFunctionHint": "Il progetto non ha alcuna funzione di materiale: Nuovo… › Materiale › Funzione ne crea una, che questo nodo può poi richiamare",
+    "noFunctionHint": "Il progetto non ha alcuna parte di materiale: Nuovo… › Materiale › Funzione ne crea una, che questo nodo può poi richiamare",
     "extract": "Estrai in un file di materiale",
     "extractHint": "Scrive il materiale proprio di questa mesh in un file .mtlx della cartella Materials e gliela fa applicare: altre mesh e istanze possono allora riprenderlo",
     "colorSpaces": {
@@ -267,7 +267,7 @@
       "rotator": "Fa girare una texture da sola: un’elica, un vortice. Fa ruotare delle coordinate attorno a un centro, a una velocità in radianti al secondo; da mettere tra le coordinate e il campione",
       "worldPosition": "La posizione del punto disegnato, in metri, nel mondo",
       "cameraPosition": "La posizione della camera nel mondo",
-      "objectPosition": "La posizione dell’oggetto che porta il materiale (della luce, per una funzione di luce)",
+      "objectPosition": "La posizione dell’oggetto che porta il materiale (della luce, per un motivo di luce)",
       "vertexNormal": "La normale della geometria, nel mondo",
       "pixelNormal": "La normale del pixel, mappa delle normali inclusa, nel mondo",
       "vertexColor": "Il colore dipinto sui vertici",
@@ -315,7 +315,7 @@
       "desaturation": "Avvicina un colore al suo grigio, in base alla frazione",
       "contrast": "Allontana i valori dal perno, in base alla quantità",
       "staticSwitch": "Sceglie uno dei suoi due rami al momento della costruzione del materiale: un’istanza può disattivare un intero ramo",
-      "functionCall": "Calcola una funzione di materiale: i suoi pin di ingresso e di uscita sono quelli della funzione, per nome",
+      "functionCall": "Calcola una parte di materiale: i suoi pin di ingresso e di uscita sono quelli della funzione, per nome",
       "functionInput": "Un pin che alimenta una chiamata della funzione; il suo valore serve quando la chiamata non vi collega nulla",
       "functionOutput": "Un valore che la funzione restituisce a chi la chiama, sotto il suo nome",
       "reroute": "Una curva su un filo: passa oltre ciò che legge il suo ingresso, senza costare nulla una volta costruito il materiale",
@@ -356,7 +356,7 @@
       "metallic": "0 per un isolante, 1 per un metallo",
       "specular": "Il riflesso di un isolante visto frontalmente: 0,5 dà il 4%",
       "roughness": "0 è uno specchio, 1 una superficie opaca",
-      "emissive": "La luce che la superficie emette da sola; il colore di una superficie non illuminata e di una funzione di luce",
+      "emissive": "La luce che la superficie emette da sola; il colore di una superficie non illuminata e di un motivo di luce",
       "opacity": "Traslucido: quanto la superficie nasconde ciò che c’è dietro",
       "opacityMask": "Mascherato: il pixel viene tagliato sotto il valore di ritaglio",
       "normal": "La normale nello spazio tangente: il rilievo di una mappa delle normali",
@@ -505,7 +505,7 @@
       "source": "Il nodo della scena che cita il volume",
       "address": "Ciò che legge una coordinata fuori dal volume",
       "attributes": "Quale delle due texture di attributi viene letta",
-      "function": "Il file di funzione di materiale (.mtlx) che questo nodo calcola; sceglierlo di nuovo rilegge i suoi pin",
+      "function": "Il file della parte di materiale (.mtlx) che questo nodo calcola; sceglierlo di nuovo rilegge i suoi pin",
       "pinName": "Il nome del pin, così come una chiamata della funzione lo mostra e lo collega",
       "pinValue": "Il valore dell’input quando la chiamata non vi collega nulla",
       "outputs": "Quanti valori dà la chiamata di funzione, un pin di uscita ciascuno",
@@ -534,7 +534,7 @@
       "hair": "Capelli",
       "cloth": "Tessuto",
       "eye": "Occhio",
-      "thinWater": "Acqua a strato singolo",
+      "thinWater": "Acqua sottile",
       "thinTranslucent": "Traslucido sottile",
       "fromMaterialExpression": "Dal grafo"
     },

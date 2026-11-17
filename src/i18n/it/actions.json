@@ -443,7 +443,7 @@
       "save": "Salva il materiale",
       "undo": "Annulla nel materiale",
       "redo": "Ripristina nel materiale",
-      "describeFunction": "Descrivi una funzione di materiale",
+      "describeFunction": "Descrivi una parte di materiale",
       "setPostMaterials": "Scegli i materiali di post-elaborazione della scena",
       "insertReroute": "Inserisci un nodo di reindirizzamento",
       "addComment": "Aggiungi un commento al grafo",
@@ -694,9 +694,9 @@
       "createChain": "Crea una catena HLOD completa"
     },
     "avatar": {
-      "open": "Apri una pedina",
-      "save": "Salva una pedina",
-      "create": "Crea una pedina"
+      "open": "Apri un avatar",
+      "save": "Salva un avatar",
+      "create": "Crea un avatar"
     },
     "physicsAsset": {
       "create": "Crea un asset fisico",

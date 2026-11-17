@@ -43,10 +43,10 @@
       "playerStart": "Dove compare il giocatore quando il gioco si avvia",
       "trigger": "Una scatola invisibile che avvisa gli script quando il giocatore ci entra",
       "camera": "Un punto di vista; la camera principale avvia il gioco senza giocatore",
-      "armCamera": "L’asta a cui è appesa la camera della pedina: la tiene arretrata e la avvicina prima di un muro.",
+      "armCamera": "L’asta a cui è appesa la camera dell’avatar: la tiene arretrata e la avvicina prima di un muro.",
       "cameraRail": "Un binario su cui scorre una camera per un carrello: una sequenza anima la sua posizione sul binario. Arriva con la sua camera posata sopra",
       "cameraCrane": "Una gru il cui braccio porta una camera per inquadrature dall’alto: una sequenza ne anima la lunghezza, l’inclinazione e la rotazione. Arriva con la sua camera sul supporto",
-      "bodyCapsule": "Il corpo della pedina come lo tiene la fisica: cammina, urta e cade alla sua misura.",
+      "bodyCapsule": "Il corpo dell’avatar come lo tiene la fisica: cammina, urta e cade alla sua misura.",
       "group": "Un attore vuoto per raccogliere e spostare insieme altri attori",
       "sphere": "Una sfera liscia, 48 segmenti per 24",
       "plane": "Un rettangolo piatto, visibile da entrambi i lati",
@@ -163,7 +163,7 @@
     "group_foliage": "Fogliame",
     "group_foliageHint": "La quota di piante che la vista disegna, tra quelle il cui tipo di fogliame accetta di essere diradato, e la densità dell’erba del terreno: nulla in Fluida, 40 % in Equilibrata, 80 % in Dettagliata, tutto in Max e Cinematografico. Da abbassare se una foresta o un prato fa crollare i fotogrammi al secondo.",
     "group_indirectLight": "Luce indiretta",
-    "group_indirectLightHint": "Illuminazione globale: la luce che rimbalza e i riflessi (sonde a schermo, riflessi tracciati, luce del cielo, illuminazione dei traslucidi). In Fluida, né rimbalzo né riflessi tracciati. Uno dei gruppi più costosi: abbassalo presto se la vista va a scatti.",
+    "group_indirectLightHint": "Illuminazione globale: la luce che rimbalza e i riflessi (sonde di vista, riflessi tracciati, luce del cielo, illuminazione dei traslucidi). In Fluida, né rimbalzo né riflessi tracciati. Uno dei gruppi più costosi: abbassalo presto se la vista va a scatti.",
     "needs": {
       "scene": "Apri prima una scena."
     },
@@ -175,9 +175,9 @@
   "gameMode": {
     "project": "Progetto (tutte le scene)",
     "scene": "Questa scena: {{name}}",
-    "avatar": "Pedina",
+    "avatar": "Avatar",
     "avatarNone": "Nessuna (solo la partenza)",
-    "avatarHint": "Ciò che il giocatore controlla: una pedina del progetto (Avatars/…), definita una volta con il suo corpo, il suo braccio di camera e i suoi script, che appare sulla Partenza del giocatore da cui inizia la scena. Il pulsante Apri, o un doppio clic sulla riga, la apre nella sua scheda per modificarla.",
+    "avatarHint": "Ciò che il giocatore controlla: un avatar del progetto (Avatars/…), definito una volta con il suo corpo, il suo braccio di camera e i suoi script, che appare sulla Partenza del giocatore da cui inizia la scena. Il pulsante Apri, o un doppio clic sulla riga, lo apre nella sua scheda per modificarlo.",
     "clearSaveTitle": "Cancellare i dati di gioco salvati?",
     "clearSaveMessage": "Il gioco dimenticherà, qui nell’editor, tutto ciò che i suoi script hanno conservato in game.saved. Non si può annullare. Il gioco esportato mantiene il proprio salvataggio, presso i suoi giocatori.",
     "groups": {
@@ -278,7 +278,7 @@
     "columnId": "Identificatore",
     "columnIdHint": "L’identificatore dell’attore, quello citato dalle azioni e dagli script. Quando l’Outliner ha poco spazio, è la prima colonna a cedere, per mantenere leggibile il nome.",
     "openFiles": "Apri un file dell’attore",
-    "openFilesHint": "Questo attore è composto da più file — modello, script, materiale, pedina… Il menu li elenca; ciascuno si apre con un doppio clic nel Content Browser.",
+    "openFilesHint": "Questo attore è composto da più file — modello, script, materiale, avatar… Il menu li elenca; ciascuno si apre con un doppio clic nel Content Browser.",
     "openFileHint": "{{kind}} di questo attore: {{path}}. Si apre con un doppio clic nel Content Browser.",
     "noStageActors": "Questa sequenza non porta ancora nessun attore: la sua scheda mostra un palco vuoto, senza gli attori di una scena."
   },
