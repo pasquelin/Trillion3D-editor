@@ -734,8 +734,8 @@
       "help": "Abre a janela Novo documento na camada HLOD: o seu nome, o seu ponto de partida e a sua pasta"
     },
     "avatarNew": {
-      "title": "Novo peão",
-      "help": "Abre a janela Novo documento para o peão: seu nome e sua pasta. Ele nasce com um braço de câmera e sua câmera, pronto para receber um modelo e scripts"
+      "title": "Novo avatar",
+      "help": "Abre a janela Novo documento para o avatar: seu nome e sua pasta. Ele nasce com um braço de câmera e sua câmera, pronto para receber um modelo e scripts"
     },
     "canvasLastFilter": {
       "title": "Último filtro",
