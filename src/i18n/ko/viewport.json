@@ -181,7 +181,7 @@
       "materials": "머티리얼",
       "temporal": "템포럴 AA",
       "lighting": "조명",
-      "surfaceAtlas": "서피스 캐시",
+      "surfaceAtlas": "서피스 아틀라스",
       "hair": "헤어",
       "volumes": "볼륨",
       "sampledLights": "샘플링된 조명",
@@ -299,7 +299,7 @@
       },
       "surface-atlas-albedo": {
         "label": "알베도",
-        "hint": "메시 카드 아틀라스 전체의 저장된 그대로의 알베도 레이어, 캡처된 것이 없는 곳은 검은색. 캡처를 보려면 카드 래스터가 연결되어 있어야 합니다"
+        "hint": "메시 임프린트 아틀라스 전체의 저장된 그대로의 알베도 레이어, 캡처된 것이 없는 곳은 검은색. 캡처를 보려면 카드 래스터가 연결되어 있어야 합니다"
       },
       "surface-atlas-normal": {
         "label": "노멀",
@@ -339,39 +339,39 @@
       },
       "density-volumes-dda-marching": {
         "label": "DDA 마칭",
-        "hint": "카메라에서 불투명 표면까지 셀 단위로(DDA) 걸어간 직교 및 프러스텀 복셀 그리드의 투과율. 불균질 볼륨과 densityVolumesShadowsPipeline 1 필요"
+        "hint": "카메라에서 불투명 표면까지 셀 단위로(DDA) 걸어간 직교 및 프러스텀 복셀 그리드의 투과율. 밀도 볼륨과 densityVolumesShadowsPipeline 1 필요"
       },
       "density-volumes-sample-marching": {
         "label": "샘플 마칭",
-        "hint": "각 픽셀 레이를 따라 복셀 하나씩 나아가며 샘플로 구한 직교 그리드의 투과율. 불균질 볼륨과 densityVolumesShadowsPipeline 1 필요"
+        "hint": "각 픽셀 레이를 따라 복셀 하나씩 나아가며 샘플로 구한 직교 그리드의 투과율. 밀도 볼륨과 densityVolumesShadowsPipeline 1 필요"
       },
       "density-volumes-sample-majorant": {
         "label": "마조런트 샘플링",
-        "hint": "각 스텝 아래 셀의 마조런트를 샘플링한 직교 그리드의 투과율. 불균질 볼륨과 densityVolumesShadowsPipeline 1 필요"
+        "hint": "각 스텝 아래 셀의 마조런트를 샘플링한 직교 그리드의 투과율. 밀도 볼륨과 densityVolumesShadowsPipeline 1 필요"
       },
       "density-volumes-sample-max-majorant": {
         "label": "최대 마조런트 샘플링",
-        "hint": "그리드의 가장 큰 마조런트를 샘플링한 직교 그리드의 투과율. 불균질 볼륨과 densityVolumesShadowsPipeline 1 필요"
+        "hint": "그리드의 가장 큰 마조런트를 샘플링한 직교 그리드의 투과율. 밀도 볼륨과 densityVolumesShadowsPipeline 1 필요"
       },
       "density-volumes-sample-majorant-dda": {
         "label": "마조런트 DDA 샘플링",
-        "hint": "마조런트 그리드의 셀을 차례로 걸으며 샘플로 구한 직교 그리드의 투과율. 불균질 볼륨과 densityVolumesShadowsPipeline 1 필요"
+        "hint": "마조런트 그리드의 셀을 차례로 걸으며 샘플로 구한 직교 그리드의 투과율. 밀도 볼륨과 densityVolumesShadowsPipeline 1 필요"
       },
       "density-volumes-delta-tracking": {
         "label": "가중 델타 트래킹",
-        "hint": "스펙트럴 가중 델타 트래킹으로 구한 직교 그리드의 투과율, 픽셀마다 랜덤 워크 하나. 불균질 볼륨과 densityVolumesShadowsPipeline 1 필요"
+        "hint": "스펙트럴 가중 델타 트래킹으로 구한 직교 그리드의 투과율, 픽셀마다 랜덤 워크 하나. 밀도 볼륨과 densityVolumesShadowsPipeline 1 필요"
       },
       "density-volumes-ratio-tracking": {
         "label": "비율 트래킹",
-        "hint": "비율 트래킹으로 구한 직교 그리드의 투과율, 픽셀마다 랜덤 워크 하나. 불균질 볼륨과 densityVolumesShadowsPipeline 1 필요"
+        "hint": "비율 트래킹으로 구한 직교 그리드의 투과율, 픽셀마다 랜덤 워크 하나. 밀도 볼륨과 densityVolumesShadowsPipeline 1 필요"
       },
       "density-volumes-spectral-ratio-tracking": {
         "label": "스펙트럴 비율 트래킹",
-        "hint": "스펙트럴 비율 트래킹으로 구한 직교 그리드의 투과율, 픽셀마다 랜덤 워크 하나. 불균질 볼륨과 densityVolumesShadowsPipeline 1 필요"
+        "hint": "스펙트럴 비율 트래킹으로 구한 직교 그리드의 투과율, 픽셀마다 랜덤 워크 하나. 밀도 볼륨과 densityVolumesShadowsPipeline 1 필요"
       },
       "density-volumes-tracking-majorant-dda": {
         "label": "델타 트래킹 (DDA)",
-        "hint": "마조런트 그리드의 셀을 차례로 걸으며 델타 트래킹으로 구한 직교 그리드의 투과율. 불균질 볼륨과 densityVolumesShadowsPipeline 1 필요"
+        "hint": "마조런트 그리드의 셀을 차례로 걸으며 델타 트래킹으로 구한 직교 그리드의 투과율. 밀도 볼륨과 densityVolumesShadowsPipeline 1 필요"
       },
       "sampled-lights-overview": {
         "label": "개요",
@@ -403,7 +403,7 @@
       },
       "sampled-lights-complexity-translucent-light-volume": {
         "label": "반투명 복잡도",
-        "hint": "사용할 수 없음: 반투명 조명 볼륨의 조명 복잡도는 아직 그려지지 않으며, 표면과 가장 가까운 반투명 레이어만 그려집니다"
+        "hint": "사용할 수 없음: 반투명 라이트 볼륨의 조명 복잡도는 아직 그려지지 않으며, 표면과 가장 가까운 반투명 레이어만 그려집니다"
       },
       "subsurface-profiles": {
         "label": "서브서피스 프로파일",
@@ -415,47 +415,47 @@
       },
       "paged-shadow-map-clipmap-virtual-space": {
         "label": "클립맵 가상 공간",
-        "hint": "첫째 태양의 그림자 클립맵을 각 수준의 가상 공간에서 회색 이미지 위에. 그림자와 가상 그림자 맵 필요"
+        "hint": "첫째 태양의 그림자 클립맵을 각 수준의 가상 공간에서 회색 이미지 위에. 그림자와 페이지드 그림자 맵 필요"
       },
       "paged-shadow-map-shadow-factor": {
         "label": "그림자 계수",
-        "hint": "표면에 닿는 빛의 비율, 빛을 받으면 노랑, 그림자는 짙은 파랑, 회색 이미지 위에. 그림자와 가상 그림자 맵 필요"
+        "hint": "표면에 닿는 빛의 비율, 빛을 받으면 노랑, 그림자는 짙은 파랑, 회색 이미지 위에. 그림자와 페이지드 그림자 맵 필요"
       },
       "paged-shadow-map-clipmap-or-mip": {
         "label": "클립맵 또는 밉 수준",
-        "hint": "각 픽셀이 읽는 클립맵 또는 밉 수준, 수준마다 색 하나, 회색 이미지 위에. 그림자와 가상 그림자 맵 필요"
+        "hint": "각 픽셀이 읽는 클립맵 또는 밉 수준, 수준마다 색 하나, 회색 이미지 위에. 그림자와 페이지드 그림자 맵 필요"
       },
       "paged-shadow-map-virtual-page": {
         "label": "가상 페이지",
-        "hint": "각 픽셀이 읽는 가상 페이지, 페이지마다 색 하나, 회색 이미지 위에. 그림자와 가상 그림자 맵 필요"
+        "hint": "각 픽셀이 읽는 가상 페이지, 페이지마다 색 하나, 회색 이미지 위에. 그림자와 페이지드 그림자 맵 필요"
       },
       "paged-shadow-map-cached-page": {
         "label": "캐시된 페이지",
-        "hint": "각 픽셀이 읽는 페이지가 캐시되었는지 무효화되었는지, 회색 이미지 위에, 범례와 함께. 그림자와 가상 그림자 맵 필요"
+        "hint": "각 픽셀이 읽는 페이지가 캐시되었는지 무효화되었는지, 회색 이미지 위에, 범례와 함께. 그림자와 페이지드 그림자 맵 필요"
       },
       "paged-shadow-map-ray-count": {
         "label": "레이 수",
-        "hint": "각 픽셀에서 추적한 레이 수를 최대 대비로, 초록에서 빨강으로, 이미지 위에. 그림자와 가상 그림자 맵 필요"
+        "hint": "각 픽셀에서 추적한 레이 수를 최대 대비로, 초록에서 빨강으로, 이미지 위에. 그림자와 페이지드 그림자 맵 필요"
       },
       "paged-shadow-map-general-debug": {
         "label": "오클루더 거리",
-        "hint": "각 픽셀에서 오클루더까지의 거리를 회색으로, 이미지 위에. 그림자와 가상 그림자 맵 필요"
+        "hint": "각 픽셀에서 오클루더까지의 거리를 회색으로, 이미지 위에. 그림자와 페이지드 그림자 맵 필요"
       },
       "paged-shadow-map-dirty-page": {
         "label": "다시 그린 페이지",
-        "hint": "이번 프레임에 그린 페이지, 회색 이미지 위에. 그림자와 가상 그림자 맵 필요"
+        "hint": "이번 프레임에 그린 페이지, 회색 이미지 위에. 그림자와 페이지드 그림자 맵 필요"
       },
       "paged-shadow-map-gpu-invalidated-page": {
         "label": "GPU가 무효화한 페이지",
-        "hint": "캐스터가 무효화한 페이지, 회색 이미지 위에. 그림자와 가상 그림자 맵 필요"
+        "hint": "캐스터가 무효화한 페이지, 회색 이미지 위에. 그림자와 페이지드 그림자 맵 필요"
       },
       "paged-shadow-map-merged-page": {
         "label": "병합된 페이지",
-        "hint": "정적 레이어가 병합된 페이지, 회색 이미지 위에. 그림자와 가상 그림자 맵 필요"
+        "hint": "정적 레이어가 병합된 페이지, 회색 이미지 위에. 그림자와 페이지드 그림자 맵 필요"
       },
       "paged-shadow-map-overdraw": {
         "label": "그림자 오버드로",
-        "hint": "그림자 래스터가 각 텍셀을 그린 횟수, 회색 이미지 위에. 그림자와 가상 그림자 맵 필요"
+        "hint": "그림자 래스터가 각 텍셀을 그린 횟수, 회색 이미지 위에. 그림자와 페이지드 그림자 맵 필요"
       },
       "rect-light-atlas": {
         "label": "사각 조명 아틀라스",
@@ -467,11 +467,11 @@
       },
       "surface-atlas-direct-stats": {
         "label": "직접 갱신 통계",
-        "hint": "서피스 캐시의 직접광 갱신 표(우선순위 버킷별 타일 히스토그램, 예산, 조명된 페이지와 타일)를 이미지 위에. 메시에 카드가 있는 씬 필요"
+        "hint": "서피스 아틀라스의 직접광 갱신 표(우선순위 버킷별 타일 히스토그램, 예산, 조명된 페이지와 타일)를 이미지 위에. 메시에 카드가 있는 씬 필요"
       },
       "surface-atlas-indirect-stats": {
         "label": "간접 갱신 통계",
-        "hint": "서피스 캐시의 간접광 갱신 표를 이미지 위에. 메시에 카드가 있는 씬 필요"
+        "hint": "서피스 아틀라스의 간접광 갱신 표를 이미지 위에. 메시에 카드가 있는 씬 필요"
       },
       "surface-atlas-direct-lighting-stats": {
         "label": "직접 조명",
@@ -479,27 +479,27 @@
       },
       "surface-atlas-scene-stats": {
         "label": "씬 통계",
-        "hint": "서피스 캐시의 배치, 메시 카드, 카드 수를 이미지 위에. 메시에 카드가 있는 씬 필요"
+        "hint": "서피스 아틀라스의 배치, 메시 임프린트, 카드 수를 이미지 위에. 메시에 카드가 있는 씬 필요"
       },
       "surface-atlas-primitive-groups": {
         "label": "프리미티브 그룹",
-        "hint": "메시 카드가 있는 모든 배치의 박스를 흰색으로. 메시에 카드가 있는 씬 필요"
+        "hint": "메시 임프린트가 있는 모든 배치의 박스를 흰색으로. 메시에 카드가 있는 씬 필요"
       },
       "probe-cache-stats": {
-        "label": "래디언스 캐시 통계",
-        "hint": "월드 프로브 갱신 통계를 이미지 위에(아틀라스 안, 채워지지 않음, 갱신 중, 거부됨, 대기 중, 표시된 셀). 래디언스 캐시를 쓰는 스크린 프로브 필요"
+        "label": "프로브 캐시 통계",
+        "hint": "월드 프로브 갱신 통계를 이미지 위에(아틀라스 안, 채워지지 않음, 갱신 중, 거부됨, 대기 중, 표시된 셀). 프로브 캐시를 쓰는 뷰 프로브 필요"
       },
       "view-probe-gather-debug": {
-        "label": "스크린 프로브 수",
-        "hint": "균일 및 적응형 스크린 프로브 수를 이미지 위에. 스크린 프로브 필요"
+        "label": "뷰 프로브 수",
+        "hint": "균일 및 적응형 뷰 프로브 수를 이미지 위에. 뷰 프로브 필요"
       },
       "view-probe-placement": {
         "label": "프로브 배치",
-        "hint": "스크린 프로브가 놓인 곳, 각 프로브 픽셀에 쿼드 하나, 이미지 위에. 스크린 프로브 필요"
+        "hint": "뷰 프로브가 놓인 곳, 각 프로브 픽셀에 쿼드 하나, 이미지 위에. 뷰 프로브 필요"
       },
       "view-probe-traces": {
         "label": "프로브 트레이스",
-        "hint": "커서에 가장 가까운 스크린 프로브의 레이를 래디언스로 색을 입힌 선으로, 이미지 위에. 스크린 프로브 필요"
+        "hint": "커서에 가장 가까운 뷰 프로브의 레이를 래디언스로 색을 입힌 선으로, 이미지 위에. 뷰 프로브 필요"
       },
       "reflection-traces": {
         "label": "반사 트레이스",
@@ -511,7 +511,7 @@
       },
       "scene-visualization": {
         "label": "캐시된 씬",
-        "hint": "카메라에서 추적한 씬을 각 적중 지점에서 서피스 캐시가 담은 것으로 비추어, 이미지 위에. 서피스 캐시 필요"
+        "hint": "카메라에서 추적한 씬을 각 적중 지점에서 서피스 아틀라스가 담은 것으로 비추어, 이미지 위에. 서피스 아틀라스 필요"
       },
       "material-properties": {
         "label": "머티리얼 속성",
@@ -519,7 +519,7 @@
       },
       "view-probe-tile-stats": {
         "label": "타일 모드",
-        "hint": "스크린 프로브 통합 모드별 타일을 이미지 위에, 범례와 함께. 통합의 타일 분류를 쓰는 스크린 프로브 필요"
+        "hint": "뷰 프로브 통합 모드별 타일을 이미지 위에, 범례와 함께. 통합의 타일 분류를 쓰는 뷰 프로브 필요"
       }
     },
     "needs": {
