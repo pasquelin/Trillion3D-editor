@@ -6,7 +6,7 @@
       "camera": "Kamera",
       "group": "Grup",
       "bone": "Kemik",
-      "armCamera": "Yaylı kol",
+      "armCamera": "Kol kamerası",
       "cameraRail": "Kamera rayı",
       "cameraCrane": "Kamera vinci",
       "bodyCapsule": "Kapsül",
@@ -303,7 +303,7 @@
       "lightShafts": "Işık ışınları",
       "atmosphereAndCloud": "Güneş ve atmosfer",
       "cloudShadow": "Bulut gölgesi ve ışığı",
-      "fieldShadowCascade": "Uzaklık alanı gölgeleri",
+      "fieldShadowCascade": "Alan gölgeleri",
       "hairShadow": "Saç gölgesi",
       "performance": "Performans"
     },
@@ -311,7 +311,7 @@
       "materialOverrides": "Materyalin arkasındakilerle nasıl karıştığı ve hangi yüzleri çizdiği",
       "translucency": "Yarı saydam bir yüzeyin aldığı ışık, sis ve gölgeler ile ne zaman çizildiği",
       "translucencySelfShadowing": "Yarı saydam bir yüzeyin sahneye ve kendisine düşürdüğü gölge; klasik gölgeler ve projenin anahtarıyla birlikte",
-      "rendering": "Nesnenin nasıl çizildiği: yarı saydamlar arasındaki sıra, son işleme için özel derinlik, alfa deliği, gölge önbelleği",
+      "rendering": "Nesnenin nasıl çizildiği: yarı saydamlar arasındaki sıra, son işleme için işaretli derinlik, alfa deliği, gölge önbelleği",
       "lightSource": "Kaynağın boyutu ve ışığının mesafeyle nasıl azaldığı",
       "lightAdvanced": "Işığı parlamalar, sıçramalar ve sis arasında paylaştırın; neyi aydınlattığını seçin",
       "contactShadow": "Nesnelerin bir yüzeye değdiği yerlerde ekranda çizilen ince bir gölge",
@@ -341,7 +341,7 @@
       "sphere": "Küre",
       "capsule": "Kapsül"
     },
-    "lightPattern": "Işık fonksiyonu",
+    "lightPattern": "Işık deseni",
     "jointKinds": {
       "fixed": "Kaynak",
       "point": "Küresel",
@@ -668,7 +668,7 @@
       "title": "Sekans oynatıcı",
       "description": "Bu sahnede bir level sequence oynatır, hem Oyun modunda hem dışa aktarılan oyunda. Editörde görünür, oyunda asla görünmez.",
       "sequence": "Sekans",
-      "sequenceHint": "Bu aktörün oynattığı level sequence (.seq.json, Sequence editor’da oluşturulur). Olmadan hiçbir şey oynatmaz.",
+      "sequenceHint": "Bu aktörün oynattığı level sequence (.seq.json, Sekans düzenleyicisinde oluşturulur). Olmadan hiçbir şey oynatmaz.",
       "noSequence": "Yok: hiçbir şey oynatmaz",
       "when": "Başlangıç",
       "whenHint": "Sekansın ne zaman başladığı: sahne başladığında, oyuncu bir tetikleyiciye girdiğinde, oyunun veri yoluna bir olay geldiğinde veya yalnızca bir betik onu başlattığında (game.sequence).",
@@ -691,7 +691,7 @@
         "playRate": "Oynatma hızı",
         "pauseAtEnd": "Son kareyi tut",
         "lockControls": "Kontrolleri kilitle",
-        "hidePlayer": "Oyuncunun piyonunu gizle",
+        "hidePlayer": "Oyuncunun avatarını gizle",
         "hideHud": "HUD’u gizle",
         "carryOver": "Sahne değişirken devam et",
         "skipKey": "Atlama tuşu"
@@ -701,9 +701,9 @@
         "playRate": "Oynatma kafasının hızı: 1 oyun saatini izler, 2 iki kat hızlı oynatır. Sesler hızı izler.",
         "pauseAtEnd": "Sonunda sekans bitmek yerine son karesinde durur: izleri tamamlanmaz, poz ve kamera kesmesi kalır. Bu şekilde tutulan bir kamera kesmesi, bir betik sekansı durdurana kadar yaya oyuncuyu hareketsiz bırakır.",
         "lockControls": "Sekans oynatılırken oyuncu yürümez, zıplamaz, etrafına bakmaz ve araç sürmez: bulunduğu yerde bekler. Betikler klavyeyi okumaya devam eder.",
-        "hidePlayer": "Sekans oynatılırken oyuncunun piyonu (karakteri, aracı) gizlenir; sonunda yeniden görünür.",
+        "hidePlayer": "Sekans oynatılırken oyuncunun avatarı (karakteri, aracı) gizlenir; sonunda yeniden görünür.",
         "hideHud": "Sekans oynatılırken HUD’un metinleri gizlenir. Oyunun bu sırada açtığı bir arayüz (duraklatma menüsü) görünür kalır.",
-        "carryOver": "Oyun sahne değiştirdiğinde sekans durmaz: sonraki sahne başlar başlamaz kaldığı yerden devam eder ve o sahne yüklenirken bekler. Kendi aktörleri ve kamera kesmeleri sürer, Oyuncu bağlaması yeni sahnenin piyonunu alır; başladığı sahnede canlandırdığı şeyler ve bağlama değiştirmeleri orada artık hiçbir şey oynatmaz, ancak oyun oraya geri döndüğünde yeniden oynatır. Sonraki sahnenin, o sahne başlarken aynı sekansı başlatan bir Sekans oynatıcısı, onu bulunduğu yerden devralır, asla ikiletmez. Yeni bir oyun onu durdurur. Kilitlediği ya da gizlediği şeyler bitişine kadar öyle kalır. Kapalıyken sahne değişikliği onu durdurur.",
+        "carryOver": "Oyun sahne değiştirdiğinde sekans durmaz: sonraki sahne başlar başlamaz kaldığı yerden devam eder ve o sahne yüklenirken bekler. Kendi aktörleri ve kamera kesmeleri sürer, Oyuncu bağlaması yeni sahnenin avatarını alır; başladığı sahnede canlandırdığı şeyler ve bağlama değiştirmeleri orada artık hiçbir şey oynatmaz, ancak oyun oraya geri döndüğünde yeniden oynatır. Sonraki sahnenin, o sahne başlarken aynı sekansı başlatan bir Sekans oynatıcısı, onu bulunduğu yerden devralır, asla ikiletmez. Yeni bir oyun onu durdurur. Kilitlediği ya da gizlediği şeyler bitişine kadar öyle kalır. Kapalıyken sahne değişikliği onu durdurur.",
         "skipKey": "Sekans oynatılırken onu atlayan tuş: oynatma kafası olaylarını bildirerek sona koşar, ardından sonunun ardından gelen şey gerçekleşir. Boş: tuş yok. Yuvarlak düğme bir sonraki tuşu bekler (Esc iptal eder). Esc’ten kaçının: tarayıcıda önce fareyi serbest bırakır."
       },
       "atEnd": "Bitişte",
@@ -724,10 +724,10 @@
       "bindingHint": "Sekansın bu bağlamasını oynatan bu sahnenin aktörü: izleri, adını verdiği aktör yerine onu canlandırır ve değiştirilen bir kameranın kesmeleri onu izler.",
       "ownActor": "Kendi aktörü ({{name}})",
       "actorMissing": "Aktör bulunamadı",
-      "playerAvatar": "Oyuncunun piyonu",
+      "playerAvatar": "Oyuncunun avatarı",
       "needs": {
         "sequence": "Önce “Sekans” satırından bir sekans seçin.",
-        "notPlayer": "Bu bağlama oyuncunundur: oyuncunun oynadığı piyon, sekansın oynadığı her yerde onu üstlenir (bağlamanın Oyuncu düğmesi, Sequence editor’da)."
+        "notPlayer": "Bu bağlama oyuncunundur: oyuncunun oynadığı avatar, sekansın oynadığı her yerde onu üstlenir (bağlamanın Oyuncu düğmesi, Sekans düzenleyicisinde)."
       }
     }
   }

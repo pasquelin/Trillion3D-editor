@@ -14,7 +14,7 @@
     "landscape": "Peyzaj",
     "quality": "Render kalitesi",
     "gameMode": "Oyun modu",
-    "sequenceEditor": "SequenceEditor",
+    "sequenceEditor": "Sekans düzenleyicisi",
     "foliage": "Bitki örtüsü",
     "history": "Geri alma geçmişi",
     "preview": "Önizleme",
@@ -43,10 +43,10 @@
       "playerStart": "Oyun başladığında oyuncunun belirdiği yer",
       "trigger": "Oyuncu içine girdiğinde betiklere haber veren görünmez bir kutu",
       "camera": "Bir bakış açısı; ana kamera oyunu oyuncu olmadan başlatır",
-      "armCamera": "Piyonun kamerasının asılı olduğu kol: kamerayı geride tutar ve bir duvarın önünde yaklaştırır",
+      "armCamera": "Avatarın kamerasının asılı olduğu kol: kamerayı geride tutar ve bir duvarın önünde yaklaştırır",
       "cameraRail": "Bir kameranın kamera kaydırma çekimi için üzerinde kaydığı ray: bir sekans rayın üzerindeki konumunu canlandırır. Üzerine yerleştirilmiş kamerasıyla gelir",
       "cameraCrane": "Kolu yüksekten çekimler için bir kamera taşıyan bir vinç: bir sekans onun uzunluğunu, eğimini ve yatay dönüşünü canlandırır. Kamerası montajın üzerine yerleştirilmiş olarak gelir",
-      "bodyCapsule": "Fiziğin tuttuğu haliyle piyonun gövdesi: yürür, çarpar ve kendi boyunda düşer",
+      "bodyCapsule": "Fiziğin tuttuğu haliyle avatarın gövdesi: yürür, çarpar ve kendi boyunda düşer",
       "group": "Diğer aktörleri bir arada tutup taşımak için boş bir aktör",
       "sphere": "Pürüzsüz bir küre, 48 × 24 segmentli",
       "plane": "Her iki yüzünden de görünen düz bir dikdörtgen",
@@ -163,7 +163,7 @@
     "group_foliage": "Bitki örtüsü",
     "group_foliageHint": "Görünümün çizdiği bitki payı; bitki örtüsü türü seyreltilmesine izin verenler arasından, ve arazinin çimeninin yoğunluğu: Akıcı’da hiçbiri, Dengeli’de %40, İnce’de %80, Maksimum ve Sinematik’te tümü. Bir orman ya da çayır saniyedeki kareleri düşürüyorsa azaltın.",
     "group_indirectLight": "Dolaylı ışık",
-    "group_indirectLightHint": "Küresel aydınlatma: sıçrayan ışık ve yansımalar (ekran sondaları, izlenen yansımalar, gökyüzü ışığı, yarı saydam şeylerin aydınlatması). Akıcı düzeyinde ne sıçrama ne izlenen yansıma var. En pahalı gruplardan biri: görünüm takılıyorsa erken düşürün.",
+    "group_indirectLightHint": "Küresel aydınlatma: sıçrayan ışık ve yansımalar (görünüm sondaları, izlenen yansımalar, gökyüzü ışığı, yarı saydam şeylerin aydınlatması). Akıcı düzeyinde ne sıçrama ne izlenen yansıma var. En pahalı gruplardan biri: görünüm takılıyorsa erken düşürün.",
     "needs": {
       "scene": "Önce bir sahne açın."
     },
@@ -175,9 +175,9 @@
   "gameMode": {
     "project": "Proje (tüm sahneler)",
     "scene": "Bu sahne: {{name}}",
-    "avatar": "Piyon",
+    "avatar": "Avatar",
     "avatarNone": "Yok (yalnızca başlangıç)",
-    "avatarHint": "Oyuncunun yönettiği şey: projenin bir piyonu (Avatars/…); gövdesi, kamera koluyla ve betikleriyle bir kez tanımlanır ve sahnenin başladığı Oyuncu başlangıcında belirir. Aç düğmesi ya da satıra çift tıklama, piyonu düzenlemek için kendi sekmesinde açar.",
+    "avatarHint": "Oyuncunun yönettiği şey: projenin bir avatarı (Avatars/…); gövdesi, kamera koluyla ve betikleriyle bir kez tanımlanır ve sahnenin başladığı Oyuncu başlangıcında belirir. Aç düğmesi ya da satıra çift tıklama, avatarı düzenlemek için kendi sekmesinde açar.",
     "clearSaveTitle": "Kaydedilmiş oyun verileri silinsin mi?",
     "clearSaveMessage": "Oyun, burada düzenleyicide, komut dosyalarının game.saved içinde tuttuğu her şeyi unutacak. Bu geri alınamaz. Dışa aktarılan oyun kendi kaydını oyuncularının yanında tutar.",
     "groups": {
@@ -278,7 +278,7 @@
     "columnId": "Tanımlayıcı",
     "columnIdHint": "Aktörün, eylemlerin ve betiklerin adıyla andığı tanımlayıcısı. Anahat’ta yer azaldığında ilk olarak bu sütun yer verir; böylece ad okunabilir kalır.",
     "openFiles": "Aktörün bir dosyasını aç",
-    "openFilesHint": "Bu aktör birkaç dosyadan oluşuyor — model, betik, materyal, piyon… Menü bunları listeler; her biri İçerik Tarayıcısı’nda yapılan çift tıklamayla açılır.",
+    "openFilesHint": "Bu aktör birkaç dosyadan oluşuyor — model, betik, materyal, avatar… Menü bunları listeler; her biri İçerik Tarayıcısı’nda yapılan çift tıklamayla açılır.",
     "openFileHint": "Bu aktörün {{kind}}: {{path}}. İçerik Tarayıcısı’nda yapılan çift tıklamayla açılır.",
     "noStageActors": "Bu sekans henüz hiçbir aktör getirmiyor: sekmesi, bir sahnenin aktörleri olmadan boş bir sahne gösteriyor."
   },
