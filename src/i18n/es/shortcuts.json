@@ -734,8 +734,8 @@
       "help": "Abre la ventana Nuevo documento en la capa HLOD: su nombre, su punto de partida y su carpeta"
     },
     "avatarNew": {
-      "title": "Nuevo peón",
-      "help": "Abre la ventana Nuevo documento sobre el peón: su nombre y su carpeta. Nace con un brazo de cámara y su cámara, listo para recibir un modelo y scripts"
+      "title": "Nuevo avatar",
+      "help": "Abre la ventana Nuevo documento sobre el avatar: su nombre y su carpeta. Nace con un brazo de cámara y su cámara, listo para recibir un modelo y scripts"
     },
     "canvasLastFilter": {
       "title": "Último filtro",

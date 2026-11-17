@@ -57,7 +57,7 @@
       "skybox": "Skybox",
       "hlodLayer": "Capa HLOD",
       "physicsAsset": "Recurso físico",
-      "avatar": "Peón"
+      "avatar": "Avatar"
     },
     "trashEmpty": "La papelera está vacía.",
     "menu": {
@@ -160,7 +160,7 @@
         "other": "Otros archivos",
         "skybox": "Cielos",
         "hlodLayer": "Capas HLOD",
-        "avatar": "Peones"
+        "avatar": "Avatares"
       }
     },
     "collections": {
@@ -218,12 +218,12 @@
       "gui": "Las interfaces del juego: HUD, menús; cada una se abre en el editor de interfaz",
       "inputMap": "Los mapas de controles del juego: qué tecla o qué botón dispara cada acción",
       "animationGraph": "Los grafos de animación: qué clip reproduce un personaje y cuándo pasa a otro",
-      "levelSequence": "Las secuencias del juego: cinemáticas y animaciones con scripts, que abre el Secuenciador",
+      "levelSequence": "Las secuencias del juego: cinemáticas y animaciones con scripts, que abre el Editor de secuencias",
       "material": "Los materiales e instancias de material que llevan las mallas; cada uno se abre en el editor de materiales",
       "particleSystem": "Los sistemas de partículas: fuego, humo, chispas… un actor de efecto reproduce uno en la escena",
       "skybox": "Los cielos: una imagen o un vídeo a 360°, su sol y su gradación de color; cada uno se abre en su propio editor, y un doble clic en una imagen archivada aquí crea un cielo con ella",
       "hlodLayer": "Las capas HLOD: las recetas de los modelos simplificados que sustituyen a los objetos lejanos; cada una se abre en su pestaña",
-      "avatar": "Los peones: lo que maneja el jugador —un personaje, un vehículo—, con su cámara y sus scripts; cada uno se abre en su pestaña, donde se edita como una escena"
+      "avatar": "Los avatares: lo que maneja el jugador —un personaje, un vehículo—, con su cámara y sus scripts; cada uno se abre en su pestaña, donde se edita como una escena"
     },
     "importing": {
       "writing": "Escribiendo…",
@@ -378,7 +378,7 @@
         "skybox": "Elegir una skybox",
         "hlodLayer": "Elegir una capa HLOD",
         "physicsAsset": "Elegir un asset físico",
-        "avatar": "Elegir un peón",
+        "avatar": "Elegir un avatar",
         "other": "Elegir un archivo"
       },
       "anyFile": "Elegir un archivo"

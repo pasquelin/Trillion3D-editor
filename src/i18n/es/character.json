@@ -223,7 +223,7 @@
     },
     "graph": {
       "title": "{{state}} — mezcla y marcadores",
-      "description": "Lo que el editor añade a un estado: un espacio de fusión 1D de clips según un parámetro (Blend Grid 1D), y los marcadores que oye el juego.",
+      "description": "Lo que el editor añade a un estado: una cuadrícula de fusión 1D de clips según un parámetro (Blend Grid 1D), y los marcadores que oye el juego.",
       "blend": "Espacio de fusión 1D",
       "blendHint": "El estado mezcla varios clips colocados a lo largo de un parámetro numérico —una caminata a 1,4 m/s, una carrera a 4— según su valor, con sus pasos sincronizados.",
       "param": "Parámetro",

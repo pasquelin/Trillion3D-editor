@@ -2,7 +2,7 @@
   "material": {
     "loading": "Abriendo el material…",
     "paletteNeeds": {
-      "material": "Ponga un material o una función de material en primer plano: la Paleta muestra los nodos que puede contener su grafo.",
+      "material": "Ponga un material o una parte de material en primer plano: la Paleta muestra los nodos que puede contener su grafo.",
       "instance": "Una instancia de material no tiene grafo: toma el de su material padre, que se abre para añadir nodos."
     },
     "loadFailed": "No se pudo leer este material: el archivo MaterialX falta o es ilegible.",
@@ -94,7 +94,7 @@
       "id": {
         "sceneColor": "Imagen de la escena",
         "sceneDepth": "Profundidad de la escena",
-        "markedDepth": "Profundidad personalizada",
+        "markedDepth": "Profundidad marcada",
         "customStencil": "Stencil personalizado",
         "postProcessInput0": "Imagen en curso"
       },
@@ -116,10 +116,10 @@
       }
     },
     "domain": "Usado en",
-    "domainHint": "Lo que lleva el material: una superficie de malla, una luz que filtra (función de luz), la imagen entera (posprocesado) o la caja de una malla llena de niebla (volumen)",
+    "domainHint": "Lo que lleva el material: una superficie de malla, una luz que filtra (patrón de luz), la imagen entera (posprocesado) o la caja de una malla llena de niebla (volumen)",
     "domains": {
       "surface": "Superficie",
-      "lightPattern": "Función de luz",
+      "lightPattern": "Patrón de luz",
       "postProcess": "Posprocesado",
       "volume": "Volumen"
     },
@@ -157,7 +157,7 @@
     "fileHint": "Un archivo de material (.mtlx) que esta malla usa en lugar de su material propio; sigue cada modificación del archivo",
     "noFile": "Ninguno (material propio)",
     "noFunction": "Ninguna función",
-    "noFunctionHint": "El proyecto no tiene ninguna función de material: Nuevo… › Material › Función crea una, que este nodo puede llamar",
+    "noFunctionHint": "El proyecto no tiene ninguna parte de material: Nuevo… › Material › Función crea una, que este nodo puede llamar",
     "extract": "Extraer a un archivo de material",
     "extractHint": "Escribe el material propio de esta malla en un archivo .mtlx de la carpeta Materials y hace que lo use: otras mallas e instancias pueden entonces reutilizarlo",
     "colorSpaces": {
@@ -267,7 +267,7 @@
       "rotator": "Hace girar una textura sola: una hélice, un remolino. Gira las coordenadas alrededor de un centro, a una velocidad en radianes por segundo; para colocar entre las coordenadas y la lectura de textura",
       "worldPosition": "La posición del punto dibujado, en metros, en el mundo",
       "cameraPosition": "La posición de la cámara en el mundo",
-      "objectPosition": "La posición del objeto que lleva el material (de la luz, para una función de luz)",
+      "objectPosition": "La posición del objeto que lleva el material (de la luz, para un patrón de luz)",
       "vertexNormal": "La normal de la geometría, en el mundo",
       "pixelNormal": "La normal del píxel, con el mapa de normales incluido, en el mundo",
       "vertexColor": "El color pintado en los vértices",
@@ -315,7 +315,7 @@
       "desaturation": "Acerca un color a su gris, según la fracción",
       "contrast": "Aleja los valores del pivote, según la cantidad",
       "staticSwitch": "Elige una de sus dos ramas al construir el material: una instancia puede desactivar una rama entera",
-      "functionCall": "Calcula una función de material: sus pines de entrada y salida son los de la función, por nombre",
+      "functionCall": "Calcula una parte de material: sus pines de entrada y salida son los de la función, por nombre",
       "functionInput": "Un pin que una llamada a la función alimenta; su valor sirve cuando la llamada no conecta nada en él",
       "functionOutput": "Un valor que la función da a quien la llama, bajo su nombre",
       "reroute": "Un codo en un cable: transmite lo que lee su entrada, sin coste alguno una vez construido el material",
@@ -356,7 +356,7 @@
       "metallic": "0 para un dieléctrico, 1 para un metal",
       "specular": "El reflejo de un dieléctrico visto de frente: 0,5 da un 4 %",
       "roughness": "0 un espejo, 1 una superficie mate",
-      "emissive": "La luz que la superficie emite por sí misma; el color de una superficie sin iluminación y de una función de luz",
+      "emissive": "La luz que la superficie emite por sí misma; el color de una superficie sin iluminación y de un patrón de luz",
       "opacity": "Translúcido: cuánto oculta la superficie lo que hay detrás",
       "opacityMask": "Enmascarado: el píxel se recorta por debajo del valor de recorte",
       "normal": "La normal en espacio tangente: el relieve de un mapa de normales",
@@ -505,7 +505,7 @@
       "source": "El nodo de la escena que cita el volumen",
       "address": "Lo que lee una coordenada fuera del volumen",
       "attributes": "Cuál de las dos texturas de atributos se lee",
-      "function": "El archivo de función de material (.mtlx) que calcula este nodo; al elegirlo de nuevo, se vuelven a leer sus pines",
+      "function": "El archivo de parte de material (.mtlx) que calcula este nodo; al elegirlo de nuevo, se vuelven a leer sus pines",
       "pinName": "El nombre del pin, tal como lo muestra y lo conecta una llamada a la función",
       "pinValue": "El valor de la entrada cuando la llamada no conecta nada en ella",
       "outputs": "Cuántos valores da la llamada a la función, un pin de salida cada uno",
@@ -534,7 +534,7 @@
       "hair": "Cabello",
       "cloth": "Tela",
       "eye": "Ojo",
-      "thinWater": "Agua de capa única",
+      "thinWater": "Agua fina",
       "thinTranslucent": "Translúcido fino",
       "fromMaterialExpression": "Desde el grafo"
     },

@@ -14,7 +14,7 @@
     "landscape": "Paisaje",
     "quality": "Calidad de renderizado",
     "gameMode": "Modo de juego",
-    "sequenceEditor": "Secuenciador",
+    "sequenceEditor": "Editor de secuencias",
     "foliage": "Follaje",
     "history": "Historial de deshacer",
     "preview": "Vista previa",
@@ -43,10 +43,10 @@
       "playerStart": "Donde aparece el jugador cuando empieza el juego",
       "trigger": "Una caja invisible que avisa a los scripts cuando el jugador entra en ella",
       "camera": "Un punto de vista; la cámara principal inicia el juego sin jugador",
-      "armCamera": "La pértiga de la que cuelga la cámara del peón: la mantiene alejada y la acerca delante de una pared.",
+      "armCamera": "La pértiga de la que cuelga la cámara del avatar: la mantiene alejada y la acerca delante de una pared.",
       "cameraRail": "Un raíl por el que se desliza una cámara para un travelling: una secuencia anima su posición en el raíl. Viene con su cámara puesta encima",
       "cameraCrane": "Una grúa cuyo brazo lleva una cámara para planos en altura: una secuencia anima su longitud, su inclinación y su giro. Llega con su cámara colocada en la montura",
-      "bodyCapsule": "El cuerpo del peón tal como lo sostiene la física: camina, choca y cae a su tamaño.",
+      "bodyCapsule": "El cuerpo del avatar tal como lo sostiene la física: camina, choca y cae a su tamaño.",
       "group": "Un actor vacío para agrupar y mover otros actores juntos",
       "sphere": "Una bola lisa, 48 segmentos por 24",
       "plane": "Un rectángulo plano, visible por ambos lados",
@@ -163,7 +163,7 @@
     "group_foliage": "Follaje",
     "group_foliageHint": "La parte de las plantas que la vista dibuja, entre aquellas cuyo tipo de follaje acepta ser aclarado, y la densidad de la hierba del terreno: nada en Fluido, 40 % en Equilibrada, 80 % en Fino, todo en Máx. y Cinematográfico. Conviene bajarla si un bosque o una pradera hace caer los fotogramas por segundo.",
     "group_indirectLight": "Luz indirecta",
-    "group_indirectLightHint": "Iluminación global: la luz que rebota y los reflejos (sondas de pantalla, reflejos trazados, luz del cielo e iluminación de los translúcidos). En Fluido, ni rebote ni reflejos trazados. Uno de los grupos más caros: bájalo pronto si la vista se entrecorta.",
+    "group_indirectLightHint": "Iluminación global: la luz que rebota y los reflejos (sondas de vista, reflejos trazados, luz del cielo e iluminación de los translúcidos). En Fluido, ni rebote ni reflejos trazados. Uno de los grupos más caros: bájalo pronto si la vista se entrecorta.",
     "needs": {
       "scene": "Abre primero una escena."
     },
@@ -175,9 +175,9 @@
   "gameMode": {
     "project": "Proyecto (todas las escenas)",
     "scene": "Esta escena: {{name}}",
-    "avatar": "Peón",
+    "avatar": "Avatar",
     "avatarNone": "Ninguno (solo el inicio)",
-    "avatarHint": "Lo que maneja el jugador: un peón del proyecto (Avatars/…), definido una vez con su cuerpo, su brazo de cámara y sus scripts, que aparece en el Inicio del jugador donde empieza la escena. El botón Abrir, o un doble clic en la fila, lo abre en su pestaña para editarlo.",
+    "avatarHint": "Lo que maneja el jugador: un avatar del proyecto (Avatars/…), definido una vez con su cuerpo, su brazo de cámara y sus scripts, que aparece en el Inicio del jugador donde empieza la escena. El botón Abrir, o un doble clic en la fila, lo abre en su pestaña para editarlo.",
     "clearSaveTitle": "¿Borrar los datos de juego guardados?",
     "clearSaveMessage": "El juego olvidará, aquí en el editor, todo lo que sus scripts guardaron en game.saved. Esto no se puede deshacer. El juego exportado conserva su propio guardado con sus jugadores.",
     "groups": {
@@ -278,7 +278,7 @@
     "columnId": "Identificador",
     "columnIdHint": "El identificador del actor, el que nombran las acciones y los scripts. Cuando el Esquematizador se queda sin espacio, es la primera columna que cede, para que el nombre siga siendo legible.",
     "openFiles": "Abrir un archivo del actor",
-    "openFilesHint": "Este actor se compone de varios archivos: modelo, script, material, peón… El menú los enumera; cada uno se abre con un doble clic, como en el Explorador de contenido.",
+    "openFilesHint": "Este actor se compone de varios archivos: modelo, script, material, avatar… El menú los enumera; cada uno se abre con un doble clic, como en el Explorador de contenido.",
     "openFileHint": "{{kind}} de este actor: {{path}}. Se abre con un doble clic, como en el Explorador de contenido.",
     "noStageActors": "Esta secuencia aún no aporta ningún actor: su pestaña muestra un escenario vacío, sin los actores de una escena."
   },
