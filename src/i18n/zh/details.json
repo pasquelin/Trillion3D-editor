@@ -311,7 +311,7 @@
       "materialOverrides": "材质如何与其后方内容混合，以及绘制哪些面",
       "translucency": "透明表面接收的光照、雾和阴影，以及它何时被绘制",
       "translucencySelfShadowing": "透明表面投射并作用于自身的阴影，配合经典阴影及项目中的开关",
-      "rendering": "透明物体之间的顺序、供后期处理使用的单独深度、Alpha 镂空以及阴影缓存",
+      "rendering": "透明物体之间的顺序、供后期处理使用的标记深度、Alpha 镂空以及阴影缓存",
       "lightSource": "光源的大小，以及其光线随距离衰减的方式",
       "lightAdvanced": "在高光、反弹和雾之间分配光照，并选择它照亮的内容",
       "contactShadow": "在屏幕上绘制的细小阴影，位于物体接触表面的地方",

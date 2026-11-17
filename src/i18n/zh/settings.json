@@ -31,7 +31,7 @@
       "simpleLight": "简单光源",
       "bakedLightVolume": "烘焙光体积",
       "worldField": "世界场",
-      "fieldSkyOcclusion": "距离场遮蔽",
+      "fieldSkyOcclusion": "距离场天空遮蔽",
       "shadows": "阴影",
       "sampledLights": "采样光源",
       "pathTracing": "路径追踪",
