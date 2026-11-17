@@ -110,7 +110,7 @@
     },
     "navigationCustomFly": {
       "title": "Taşıma tuşları",
-      "help": "WASD kameraya ait olunca. Tutulmuş, harf sahne komutlarına kullanılabilir durdu — bu yüzden Unity bir düğme ister.",
+      "help": "WASD kameraya ait olunca. Tutulmuş, harf sahne komutlarına kullanılabilir durdu — bu Unity ve Unreal düğme istemesi nedenidir.",
       "anyButton": "Düğme tutulduğu sürece",
       "rightButton": "Sağ düğme tutulduğu sürece",
       "always": "Her zaman"
@@ -143,7 +143,7 @@
     },
     "orbitUnderCursor": {
       "title": "İmlecin altında orbitla",
-      "help": "Görünüm, daha önceden ayarlanmış noktaya değil, döndürmeyi başlattığınızda işaretçi üzerinde olanı orbitlar. Önceden çerçeve olmadan yakında çalışmak için kullanışlı; Unity’den, bu seçeneği olmayan bir editörden geliyorsan, şaşırabilirsin."
+      "help": "Görünüm, daha önceden ayarlanmış noktaya değil, döndürmeyi başlattığınızda işaretçi üzerinde olanı orbitlar. Önceden çerçeve olmadan yakında çalışmak için kullanışlı; Unity veya Unreal’den, bu seçenek olmayan, şaşırırsan."
     },
     "flySpeed": {
       "title": "Uçuş hızı",

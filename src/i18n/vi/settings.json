@@ -110,7 +110,7 @@
     },
     "navigationCustomFly": {
       "title": "Phím di chuyển",
-      "help": "Khi WASD thuộc về camera. Nếu luôn được giữ, các chữ cái này không còn dùng được cho các lệnh của cảnh — đó là lý do Unity đòi phải giữ một nút.",
+      "help": "Khi WASD thuộc về camera. Nếu luôn được giữ, các chữ cái này không còn dùng được cho các lệnh của cảnh — đó là lý do Unity và Unreal đòi phải giữ một nút.",
       "anyButton": "Khi đang giữ một nút",
       "rightButton": "Khi đang giữ nút phải",
       "always": "Luôn luôn"
@@ -143,7 +143,7 @@
     },
     "orbitUnderCursor": {
       "title": "Xoay quanh con trỏ",
-      "help": "Khung nhìn xoay quanh thứ mà con trỏ đang nằm trên khi bạn bắt đầu xoay, thay vì quanh một điểm đã định trước. Tiện khi làm việc sát mà không phải căn khung lại; gây ngỡ ngàng nếu bạn đến từ Unity, vốn không có tùy chọn này."
+      "help": "Khung nhìn xoay quanh thứ mà con trỏ đang nằm trên khi bạn bắt đầu xoay, thay vì quanh một điểm đã định trước. Tiện khi làm việc sát mà không phải căn khung lại; gây ngỡ ngàng nếu bạn đến từ Unity hoặc Unreal, vốn không có tùy chọn này."
     },
     "flySpeed": {
       "title": "Tốc độ bay",

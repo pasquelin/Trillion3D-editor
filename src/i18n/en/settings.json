@@ -110,7 +110,7 @@
     },
     "navigationCustomFly": {
       "title": "Movement keys",
-      "help": "When WASD belong to the camera. Held always, the letters stop being available to the scene’s commands — which is why Unity asks for a button.",
+      "help": "When WASD belong to the camera. Held always, the letters stop being available to the scene’s commands — which is why Unity and Unreal ask for a button.",
       "anyButton": "While a button is held",
       "rightButton": "While the right button is held",
       "always": "Always"
@@ -143,7 +143,7 @@
     },
     "orbitUnderCursor": {
       "title": "Orbit under the cursor",
-      "help": "The view turns around whatever the pointer is over when you start rotating, rather than around a point set earlier. Handy for close work with no reframing; surprising if you come from Unity, which offers no such option."
+      "help": "The view turns around whatever the pointer is over when you start rotating, rather than around a point set earlier. Handy for close work with no reframing; surprising if you come from Unity or Unreal, which offer no such option."
     },
     "flySpeed": {
       "title": "Fly speed",

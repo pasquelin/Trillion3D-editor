@@ -110,7 +110,7 @@
     },
     "navigationCustomFly": {
       "title": "Bewegungstasten",
-      "help": "Wann WASD der Kamera gehören. Gehören sie ihr immer, stehen die Buchstaben den Befehlen der Szene nicht mehr zur Verfügung — deshalb verlangt Unity eine Taste.",
+      "help": "Wann WASD der Kamera gehören. Gehören sie ihr immer, stehen die Buchstaben den Befehlen der Szene nicht mehr zur Verfügung — deshalb verlangen Unity und Unreal eine Taste.",
       "anyButton": "Solange eine Taste gehalten wird",
       "rightButton": "Solange die rechte Taste gehalten wird",
       "always": "Immer"
@@ -143,7 +143,7 @@
     },
     "orbitUnderCursor": {
       "title": "Unter dem Zeiger umkreisen",
-      "help": "Die Ansicht dreht sich um das, worüber der Zeiger steht, wenn Sie mit dem Drehen beginnen, statt um einen früher festgelegten Punkt. Praktisch für nahe Arbeit ohne neues Ausrichten; überraschend, wenn Sie von Unity kommen, das diese Option nicht bietet."
+      "help": "Die Ansicht dreht sich um das, worüber der Zeiger steht, wenn Sie mit dem Drehen beginnen, statt um einen früher festgelegten Punkt. Praktisch für nahe Arbeit ohne neues Ausrichten; überraschend, wenn Sie von Unity oder Unreal kommen, die diese Option nicht bieten."
     },
     "flySpeed": {
       "title": "Fluggeschwindigkeit",
