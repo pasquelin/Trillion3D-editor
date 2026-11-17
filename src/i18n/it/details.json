@@ -6,7 +6,7 @@
       "camera": "Camera",
       "group": "Gruppo",
       "bone": "Osso",
-      "armCamera": "Braccio a molla",
+      "armCamera": "Camera a braccio",
       "cameraRail": "Binario della camera",
       "cameraCrane": "Gru per camera",
       "bodyCapsule": "Capsula",
@@ -303,7 +303,7 @@
       "lightShafts": "Raggi di luce",
       "atmosphereAndCloud": "Sole e atmosfera",
       "cloudShadow": "Ombra e luce delle nuvole",
-      "fieldShadowCascade": "Ombre da campi di distanza",
+      "fieldShadowCascade": "Ombre da campo",
       "hairShadow": "Ombra dei capelli",
       "performance": "Prestazioni"
     },
@@ -311,7 +311,7 @@
       "materialOverrides": "Come il materiale si mescola con ciò che sta dietro e quali facce disegna",
       "translucency": "La luce, la nebbia e le ombre che riceve una superficie trasparente, e quando viene disegnata",
       "translucencySelfShadowing": "L’ombra che una superficie trasparente proietta e fa a sé stessa, con le ombre classiche e l’opzione del progetto",
-      "rendering": "L’ordine tra i trasparenti, la profondità a parte per una post-elaborazione, il foro nell’alfa e la cache delle ombre",
+      "rendering": "L’ordine tra i trasparenti, la profondità marcata per una post-elaborazione, il foro nell’alfa e la cache delle ombre",
       "lightSource": "La dimensione della sorgente e come la sua luce cala con la distanza",
       "lightAdvanced": "Ripartire la luce tra riflessi, rimbalzi e nebbia e scegliere cosa illumina",
       "contactShadow": "Un’ombra sottile tracciata sullo schermo dove gli oggetti toccano una superficie",
@@ -341,7 +341,7 @@
       "sphere": "Sfera",
       "capsule": "Capsula"
     },
-    "lightPattern": "Funzione di luce",
+    "lightPattern": "Motivo di luce",
     "jointKinds": {
       "fixed": "Saldatura",
       "point": "Sferico",
@@ -691,7 +691,7 @@
         "playRate": "Velocità di riproduzione",
         "pauseAtEnd": "Mantieni l’ultimo fotogramma",
         "lockControls": "Blocca i comandi",
-        "hidePlayer": "Nascondi la pedina del giocatore",
+        "hidePlayer": "Nascondi l’avatar del giocatore",
         "hideHud": "Nascondi l’HUD",
         "carryOver": "Continua durante un cambio di scena",
         "skipKey": "Tasto per saltare"
@@ -701,9 +701,9 @@
         "playRate": "Velocità della testina: 1 segue l’orologio del gioco, 2 riproduce due volte più veloce. I suoni seguono la velocità.",
         "pauseAtEnd": "Alla fine, la sequenza si ferma sull’ultimo fotogramma invece di terminare: le sue tracce non sono completate, la posa e lo stacco di camera restano. Uno stacco di camera mantenuto così lascia il giocatore a piedi immobile finché uno script non ferma la sequenza.",
         "lockControls": "Finché la sequenza è in riproduzione, il giocatore non cammina, non salta, non guarda né guida più: aspetta dov’è. Gli script continuano a leggere la tastiera.",
-        "hidePlayer": "Finché la sequenza è in riproduzione, la pedina del giocatore (il suo personaggio, il suo veicolo) è nascosta; riappare alla fine.",
+        "hidePlayer": "Finché la sequenza è in riproduzione, l’avatar del giocatore (il suo personaggio, il suo veicolo) è nascosta; riappare alla fine.",
         "hideHud": "Finché la sequenza è in riproduzione, i testi dell’HUD sono nascosti. Un’interfaccia che il gioco apre nel frattempo (un menu di pausa) resta visibile.",
-        "carryOver": "La sequenza non si ferma quando il gioco cambia scena: riprende da dove era appena parte la scena successiva, e attende durante il caricamento. I suoi attori e i suoi stacchi di camera continuano, il collegamento del giocatore prende la pedina della nuova scena; ciò che animava nella scena in cui è iniziata, e le sostituzioni dei collegamenti, non vi riproducono più nulla, ma riprendono quando il gioco vi torna. Un lettore di sequenze della scena successiva che avvia la stessa sequenza alla sua partenza la riprende da dove si trova, senza raddoppiarla. Una nuova partita la ferma. Ciò che blocca o nasconde resta tale fino alla sua fine. Disattivata, un cambio di scena la ferma.",
+        "carryOver": "La sequenza non si ferma quando il gioco cambia scena: riprende da dove era appena parte la scena successiva, e attende durante il caricamento. I suoi attori e i suoi stacchi di camera continuano, il collegamento del giocatore prende l’avatar della nuova scena; ciò che animava nella scena in cui è iniziata, e le sostituzioni dei collegamenti, non vi riproducono più nulla, ma riprendono quando il gioco vi torna. Un lettore di sequenze della scena successiva che avvia la stessa sequenza alla sua partenza la riprende da dove si trova, senza raddoppiarla. Una nuova partita la ferma. Ciò che blocca o nasconde resta tale fino alla sua fine. Disattivata, un cambio di scena la ferma.",
         "skipKey": "Il tasto che salta la sequenza mentre è in riproduzione: la testina corre fino alla fine, segnalando i suoi eventi lungo il percorso, poi avviene ciò che segue la fine. Vuoto: nessuno. Il pulsante rotondo attende il prossimo tasto (Esc lo annulla). Evita Esc: in un browser restituisce prima il mouse."
       },
       "atEnd": "Alla fine",
@@ -724,10 +724,10 @@
       "bindingHint": "L’attore di questa scena che riproduce questo collegamento della sequenza: le sue tracce lo animano al posto di quello che nomina, e gli stacchi di una camera sostituita lo seguono.",
       "ownActor": "Il suo attore ({{name}})",
       "actorMissing": "Attore non trovato",
-      "playerAvatar": "La pedina del giocatore",
+      "playerAvatar": "L’avatar del giocatore",
       "needs": {
         "sequence": "Scegli prima una sequenza, nella riga «Sequenza».",
-        "notPlayer": "Questo collegamento è quello del giocatore: la pedina che controlla lo prende ovunque la sequenza venga riprodotta (pulsante Giocatore del collegamento, nel Sequence editor)."
+        "notPlayer": "Questo collegamento è quello del giocatore: l’avatar che controlla lo prende ovunque la sequenza venga riprodotta (pulsante Giocatore del collegamento, nel Sequence editor)."
       }
     }
   }

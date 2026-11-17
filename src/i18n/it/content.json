@@ -57,7 +57,7 @@
       "skybox": "Skybox",
       "hlodLayer": "Strato HLOD",
       "physicsAsset": "Asset fisico",
-      "avatar": "Pedina"
+      "avatar": "Avatar"
     },
     "trashEmpty": "Il cestino è vuoto.",
     "menu": {
@@ -160,7 +160,7 @@
         "other": "Altri file",
         "skybox": "Cieli",
         "hlodLayer": "Strati HLOD",
-        "avatar": "Pedine"
+        "avatar": "Avatar"
       }
     },
     "collections": {
@@ -223,7 +223,7 @@
       "particleSystem": "I sistemi di particelle: fuoco, fumo, scintille… un effetto di particelle ne riproduce uno nella scena",
       "skybox": "I cieli: un’immagine o un video a 360°, il suo sole e la sua correzione colore; ciascuno si apre nel proprio editor, e un doppio clic su un’immagine archiviata qui ne crea un cielo",
       "hlodLayer": "Gli strati HLOD: le ricette dei modelli semplificati che sostituiscono gli oggetti lontani; ciascuno si apre nella sua scheda",
-      "avatar": "Le pedine: ciò che il giocatore controlla — un personaggio, un veicolo —, con la sua camera e i suoi script; ognuna si apre nella sua scheda, dove si modifica come una scena"
+      "avatar": "Gli avatar: ciò che il giocatore controlla — un personaggio, un veicolo —, con la sua camera e i suoi script; ognuno si apre nella sua scheda, dove si modifica come una scena"
     },
     "importing": {
       "writing": "Scrittura…",
@@ -378,7 +378,7 @@
         "skybox": "Scegli una skybox",
         "hlodLayer": "Scegli un livello HLOD",
         "physicsAsset": "Scegli un asset fisico",
-        "avatar": "Scegli una pedina",
+        "avatar": "Scegli un avatar",
         "other": "Scegli un file"
       },
       "anyFile": "Scegli un file"
