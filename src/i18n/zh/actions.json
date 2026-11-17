@@ -443,7 +443,7 @@
       "save": "保存材质",
       "undo": "撤销材质编辑",
       "redo": "重做材质编辑",
-      "describeFunction": "描述材质函数",
+      "describeFunction": "描述材质部件",
       "setPostMaterials": "设置场景的后期处理材质",
       "insertReroute": "插入重新路由节点",
       "addComment": "为图添加批注",
@@ -694,9 +694,9 @@
       "createChain": "创建完整的 HLOD 链"
     },
     "avatar": {
-      "open": "打开一个棋子",
-      "save": "保存棋子",
-      "create": "创建棋子"
+      "open": "打开一个化身",
+      "save": "保存化身",
+      "create": "创建化身"
     },
     "physicsAsset": {
       "create": "创建物理资产",
