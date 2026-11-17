@@ -16,7 +16,7 @@ import { playerStartOf } from './playerStart'
 
 export const AVATAR_EXTENSION = '.avatar.json'
 /** What an avatar file was called before: still read, never written. */
-export const LEGACY_AVATAR_EXTENSION = '.pawn.json'
+export const LEGACY_AVATAR_EXTENSION = '.avatar.json'
 export const AVATAR_FORMAT = 'trillion3d-avatar'
 /** Where a project keeps its avatars. */
 export const AVATARS_FOLDER = DEFAULT_ROLE_PATHS.avatars

@@ -330,7 +330,7 @@ export const SHADOWS_GATES: readonly Gate[] = [
   {
     fields: ['rayTracedSkyLightAllowed'],
     when: RAY_TRACING_ON,
-    reason: reason('rayTracingEnableOn'),
+    reason: reason('rayTracingAllowedOn'),
   },
   // `sdk-browser/src/lighting/skyLightTraced/skyLightTracedGate.ts`: `!rt.bounce.wanted &&`: the sky is never traced while the dynamic global illumination runs.
   {
@@ -471,7 +471,7 @@ export const SHADOWS_GATES: readonly Gate[] = [
       'distanceFieldDistanceScale',
     ],
     when: on('fieldShadowing'),
-    reason: reason('distanceFieldShadowingOn'),
+    reason: reason('fieldShadowingOn'),
   },
   // `sdk-browser/src/lighting/shadows/classic/fieldShadow/fieldShadow.ts`: `shadows.fieldShadowQuality > 0 &&`.
   {
@@ -588,7 +588,7 @@ export const SHADOWS_GATES: readonly Gate[] = [
   {
     fields: ['shadowCascadeScrollOverlapLimit', 'shadowMaxCsmScrollingStaticSubjects'],
     when: on('shadowCascadeCaching'),
-    reason: reason('shadowCsmCachingOn'),
+    reason: reason('shadowCascadeCachingOn'),
   },
 
   // `sdk-browser/src/lighting/shadows/pagedShadow/throttle.ts`: `shadows.shadowDynamicResolutionTimeBudgetMs > 0 || shadows.shadowDynamicResolutionLoadBudget > 0`.
@@ -678,7 +678,7 @@ export const SHADOWS_GATES: readonly Gate[] = [
   {
     fields: ['bodyMaxDirectOcclusionDistance'],
     when: on('bodyDirectShadows'),
-    reason: reason('capsuleDirectShadowsOn'),
+    reason: reason('bodyDirectShadowsOn'),
   },
   // `sdk-browser/src/lighting/bodyShadows/frame.ts`: `if (!capsuleIndirectOn(settings) || (data.count === 0 && !casters) || !data.records) return false`.
   {
@@ -691,7 +691,7 @@ export const SHADOWS_GATES: readonly Gate[] = [
       'capsuleIndirectSelfShadowingIntensity',
     ],
     when: on('bodyIndirectShadows'),
-    reason: reason('capsuleIndirectShadowsOn'),
+    reason: reason('bodyIndirectShadowsOn'),
   },
 
   // `sdk-browser/src/lighting/shadows/pagedShadow/frame/pagedShadowGates.ts`: `shadowsOnePass(rt) && readShadowSetting(rt, 'clusteredDeferredShading')`; `pagedShadowProject.ts`: `hold.maxLights = onePass ? maxLights : 0`.
@@ -809,13 +809,13 @@ export const SHADOWS_GATES: readonly Gate[] = [
   {
     fields: ['hairSimpleLights', 'sampledSimpleLights'],
     when: on('allowCheapLights'),
-    reason: reason('allowSimpleLightsOn'),
+    reason: reason('allowCheapLightsOn'),
   },
   // `sdk-browser/src/lighting/rectLightAtlas/manager.ts`: `else if (config.clear && config.resetOnChange && packing.copySlots.length === 0)`.
   {
     fields: ['rectLightAtlasClear'],
     when: on('rectLightAtlasClearOnChange'),
-    reason: reason('rectLightAtlasResetOnChangeOn'),
+    reason: reason('rectLightAtlasClearOnChangeOn'),
   },
   // `sdk-browser/src/lighting/lightPattern/frame.ts`: `read(rt, 'lightPatternAtlas') &&`.
   {
@@ -881,7 +881,7 @@ export const SHADOWS_GATES: readonly Gate[] = [
       on('rectLightAtlasView'),
       lineIs('debug.diagnosticView', { equals: 'rect-light-atlas' }),
     ),
-    reason: reason('rectLightAtlasDebugOn'),
+    reason: reason('rectLightAtlasViewOn'),
   },
   // What the scene holds (`../sceneContent.ts`), the level's document alone answering.
   // `sdk-browser/src/lighting/lightPattern/frame.ts`: `rt.lights.store.lightPatternCount > 0 &&`. The format is read whether or not the atlas is made.

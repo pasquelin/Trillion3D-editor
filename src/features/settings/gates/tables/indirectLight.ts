@@ -422,7 +422,7 @@ export const INDIRECT_LIGHT_GATES: readonly Gate[] = [
       'visualizeHardwareRayTracing',
     ],
     when: RAY_TRACING_ON,
-    reason: reason('rayTracingEnableOn'),
+    reason: reason('rayTracingAllowedOn'),
   },
   // `sdk-browser/src/lighting/bounce/viewProbes/traceSceneWgsl.ts`: `if(spFlag(SP_FLAG_SCENE_TRACES)){march=spMarch(`; `cast.ts`: `values.viewProbeSceneTraces && values.viewProbeHardwareRayTracing`.
   {
@@ -457,7 +457,7 @@ export const INDIRECT_LIGHT_GATES: readonly Gate[] = [
   {
     fields: RESERVOIRS,
     when: equals('finalGatherAlgorithm', 'reservoirs'),
-    reason: reason('finalGatherMethodIsReservoirs'),
+    reason: reason('finalGatherAlgorithmIsReservoirs'),
   },
   // `sdk-browser/src/lighting/bounce/viewProbes/cast.ts`: `) => values.viewProbeSceneTraces && values.viewProbeHardwareRayTracing`: else the gather falls back on the view probes.
   {
@@ -478,7 +478,7 @@ export const INDIRECT_LIGHT_GATES: readonly Gate[] = [
       'diffuseGridAdaptivePlacementFeedbackTileSize',
     ],
     when: equals('finalGatherAlgorithm', 'diffuseGrid'),
-    reason: reason('finalGatherMethodIsDiffuseGrid'),
+    reason: reason('finalGatherAlgorithmIsDiffuseGrid'),
   },
   // `sdk-browser/src/lighting/bounce/diffuseGrid/gatherWgsl.ts`: `let feedback=adaptive&&all(`.
   {
@@ -1100,6 +1100,6 @@ export const INDIRECT_LIGHT_GATES: readonly Gate[] = [
   {
     fields: ['viewProbeFixedStateFrameIndex'],
     when: below('randomLightingFrozenFrame', 0),
-    reason: reason('stochasticLightingFixedStateFrameIndexOff'),
+    reason: reason('randomLightingFrozenFrameOff'),
   },
 ]

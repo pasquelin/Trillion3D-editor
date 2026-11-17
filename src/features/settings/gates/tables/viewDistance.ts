@@ -306,7 +306,7 @@ export const VIEW_DISTANCE_GATES: readonly Gate[] = [
   { fields: ['textureMaxAnisotropy'], when: on('cloudsOn'), reason: reason('cloudsOn') },
   // `sdk-browser/src/lighting/tiles/debug/gridDebug.ts`: `if (!mode || !tiles?.buffer || !lights.lightsActive || ...)`.
   {
-    fields: ['lightGridHeatmapMax', 'lightGridDebugSlice'],
+    fields: ['lightGridHeatmapMax', 'lightGridHeatmapSlice'],
     when: above('lightGridHeatmap', 0),
     reason: reason('lightGridView'),
   },
