@@ -734,8 +734,8 @@
       "help": "Öffnet das Fenster Neues Dokument für die HLOD-Ebene: ihr Name, ihr Ausgangspunkt und ihr Ordner"
     },
     "avatarNew": {
-      "title": "Neue Spielfigur",
-      "help": "Öffnet das Fenster Neues Dokument für die Spielfigur: ihr Name und ihr Ordner. Sie entsteht mit einem Kamera-Arm und ihrer Kamera, bereit für ein Modell und Skripte"
+      "title": "Neuer Avatar",
+      "help": "Öffnet das Fenster Neues Dokument für den Avatar: sein Name und sein Ordner. Er entsteht mit einem Kamera-Arm und seiner Kamera, bereit für ein Modell und Skripte"
     },
     "canvasLastFilter": {
       "title": "Letzter Filter",

@@ -13,7 +13,7 @@
       "open": "„{{name}}“ im Editor für Eingabebelegungen öffnen"
     },
     "playerStart": {
-      "overNothing": "„{{name}}“ steht über dem Nichts: Unter diesem Spielerstart befindet sich kein Physikkörper, daher fällt die Spielfigur bis zur Fallhöhe und erscheint danach wieder.",
+      "overNothing": "„{{name}}“ steht über dem Nichts: Unter diesem Spielerstart befindet sich kein Physikkörper, daher fällt der Avatar bis zur Fallhöhe und erscheint danach wieder.",
       "fix": "Geben Sie dem Boden darunter einen Physikkörper (Details › Physik › Simulation: Fest). Ein Klick wählt „{{name}}“ aus."
     },
     "mapCheck": {

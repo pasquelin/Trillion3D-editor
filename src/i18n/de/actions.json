@@ -443,7 +443,7 @@
       "save": "Material speichern",
       "undo": "Im Material rückgängig machen",
       "redo": "Im Material wiederholen",
-      "describeFunction": "Eine Materialfunktion beschreiben",
+      "describeFunction": "Einen Materialteil beschreiben",
       "setPostMaterials": "Die Nachbearbeitungsmaterialien der Szene wählen",
       "insertReroute": "Einen Umleitungsknoten setzen",
       "addComment": "Einen Kommentar zum Graphen hinzufügen",
@@ -694,9 +694,9 @@
       "createChain": "Eine vollständige HLOD-Kette erstellen"
     },
     "avatar": {
-      "open": "Eine Spielfigur öffnen",
-      "save": "Eine Spielfigur speichern",
-      "create": "Eine Spielfigur erstellen"
+      "open": "Einen Avatar öffnen",
+      "save": "Einen Avatar speichern",
+      "create": "Einen Avatar erstellen"
     },
     "physicsAsset": {
       "create": "Physik-Asset erstellen",
