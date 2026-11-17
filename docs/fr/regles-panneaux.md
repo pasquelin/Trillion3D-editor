@@ -57,7 +57,7 @@ d'être écrit.
 10. **Zoom.** Le pincement du trackpad ne zoome jamais la page (`holdPageZoom`) : il zoome la surface
     qui sait zoomer, à la même vitesse partout (`WHEEL_PER_DOUBLING`). ⌘+ et ⌘- restent au navigateur.
 11. **Champ de fichier.** Tout champ qui désigne un fichier du projet — texture, modèle, matière, son,
-    scène, pion, interface, contrôles, graphe, clip, script, ciel, couche HLOD, données — est
+    scène, avatar, interface, contrôles, graphe, clip, script, ciel, couche HLOD, données — est
     `AssetField` (`src/components/AssetField/`), et rien d'autre : ni `SelectField` de fichiers, ni
     `TextField` de chemin. Une ligne de propriété comme les autres (`PropertyLine` : colonne du nom,
     retrait, gouttière, ↺ en fin de ligne quand l'hôte passe `resettable`), qui montre :

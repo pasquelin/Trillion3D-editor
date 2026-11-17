@@ -6,7 +6,7 @@ import type { ClipBar, ClipLane, SequenceRow } from './sequenceBandRows'
 import { edgeGrab, RULER_HEIGHT, timeToX, xToTime, type Viewport } from './timelineGeometry'
 
 /**
- * What the pointer lands on in the Sequencer's band — ADS's `bandHit.ts` on its rows. Pure, as
+ * What the pointer lands on in the Sequence editor's band — ADS's `bandHit.ts` on its rows. Pure, as
  * every hit test of the studio is: jsdom has no usable 2D context, and these are the rules worth
  * testing.
  */

@@ -41,8 +41,8 @@ export const FolderRole = z.enum([
   'data',
   /** The HLOD layers (`.hlod.json`), the recipes of the stand-ins far objects become. */
   'hlod',
-  /** The pawns (`.pawn.json`): what the player plays, spawned at a scene's Player Start. */
-  'pawns',
+  /** The avatars (`.avatar.json`): what the player plays, spawned at a scene's Player Start. */
+  'avatars',
 ])
 export type FolderRole = z.infer<typeof FolderRole>
 
@@ -80,7 +80,7 @@ export const DEFAULT_ROLE_PATHS: Record<FolderRole, string> = {
   terrain: 'Terrain',
   data: 'Data',
   hlod: 'HLOD',
-  pawns: 'Pawns',
+  avatars: 'Avatars',
 }
 
 /**

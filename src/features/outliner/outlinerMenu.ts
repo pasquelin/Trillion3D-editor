@@ -24,7 +24,7 @@ type OutlinerMenuProps = {
   /** Whether every axis of the selection is held (`level.lockMovement`): the row's tick. */
   locked: boolean
   /**
-   * The files the actor is made of that a tab opens (`useActorFiles`) — a Player Start's, the pawn
+   * The files the actor is made of that a tab opens (`useActorFiles`) — a Player Start's, the avatar
    * the scene spawns there: its first rows open them, as the row's ↗ does.
    */
   files: readonly ActorFile[]

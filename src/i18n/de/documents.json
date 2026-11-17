@@ -21,14 +21,14 @@
       "model": "3D-Modell",
       "hlodLayer": "HLOD-Layer",
       "physicsAsset": "Physik-Asset",
-      "pawn": "Spielfigur"
+      "avatar": "Spielfigur"
     },
     "model": {
       "reading": "Modell wird gelesen…",
       "notOpened": "Dieses Modell lässt sich nicht öffnen: Das Ausgabeprotokoll nennt den Grund.",
       "leftOut": "{{path}}: Die Datei behält {{names}} nicht so, wie sie sind — ein Licht oder eine Kamera wird an ihrer Stelle zu einem leeren Knoten, Komponenten bleiben nur in der geöffneten Szene."
     },
-    "pawn": {
+    "avatar": {
       "reading": "Spielfigur wird gelesen…",
       "notOpened": "Diese Spielfigur lässt sich nicht öffnen: Das Ausgabeprotokoll sagt, warum."
     },
@@ -51,7 +51,7 @@
       "skybox": "Neuer Himmel",
       "texture": "Neues Bild",
       "hlodLayer": "Neuer HLOD-Layer",
-      "pawn": "Neue Spielfigur"
+      "avatar": "Neue Spielfigur"
     },
     "missing": "Dieses Dokument ist nicht mehr geöffnet.",
     "saveRefusedGuiTooNew": "Diese Benutzeroberfläche stammt aus einer Datei, die von einer neueren Version des Studios geschrieben wurde. Sie zu speichern würde löschen, was diese Version nicht lesen kann — aktualisieren Sie das Studio, oder beginnen Sie mit einer neuen Benutzeroberfläche.",
@@ -2432,7 +2432,7 @@
       "glass": "Glas",
       "emissive": "Emission",
       "graph": "Graph",
-      "lightFunction": "Lichtfunktion",
+      "lightPattern": "Lichtfunktion",
       "instance": "Materialinstanz",
       "function": "Funktion",
       "postProcess": "Nachbearbeitung",
@@ -2707,7 +2707,7 @@
       "glass": "Ein transluzentes Physikmaterial, das Licht durchlässt, Brechungsindex 1,5",
       "emissive": "Eine dunkle Fläche, die von selbst orange leuchtet",
       "graph": "Ein Startgraph: Farbe, Rauheit und Metallanteil als Parameter, bereit für Materialinstanzen",
-      "lightFunction": "Vorbeiziehende Streifen, durch einen Parameter getönt: für die Lichtfunktion einer Lampe gedacht",
+      "lightPattern": "Vorbeiziehende Streifen, durch einen Parameter getönt: für die Lichtfunktion einer Lampe gedacht",
       "instance": "Eine Materialinstanz: Wählen Sie ihr übergeordnetes Material und überschreiben Sie dann ihre Parameter.",
       "function": "Eine Materialfunktion: ein Eingang, der mit einem Ausgang verbunden ist, zum Aufrufen aus den Graphen anderer Materialien",
       "postProcess": "Das Bild grau gefärbt und getönt, Menge und Farbstich als Parameter: zum Hinzufügen zu den Nachbearbeitungsmaterialien der Szene",

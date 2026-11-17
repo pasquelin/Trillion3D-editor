@@ -30,7 +30,7 @@ const KIND_MODULES: Partial<Record<ActorKind, string>> = {
 /**
  * An actor's fields only a module reads: the simulation's body, its mass, its flight model, its
  * ragdoll; the animation's clip or graph a model plays (`animation`, `animator`), and a camera's
- * lens — the engine's cine camera (`camera.cine`) — with its focus and its focus plane.
+ * lens — the engine's film camera (`camera.cine`) — with its focus and its focus plane.
  */
 const FIELD_MODULES: Readonly<Record<string, string>> = {
   physics: 'physics',

@@ -18,7 +18,7 @@ export const IMAGE_GATES: readonly Gate[] = [
     fields: [
       'ambientOcclusion',
       'ambientOcclusionIntensity',
-      'ambientOcclusionStaticFraction',
+      'ambientOcclusionStaticShare',
       'ambientOcclusionRadius',
       'ambientOcclusionRadiusInWorldSpace',
       'ambientOcclusionFadeDistance',
@@ -29,13 +29,13 @@ export const IMAGE_GATES: readonly Gate[] = [
       'ambientOcclusionMipBlend',
       'ambientOcclusionMipScale',
       'ambientOcclusionMipThreshold',
-      'ambientOcclusionLevels',
-      'ambientOcclusionMaxQuality',
-      'ambientOcclusionMipLevelFactor',
-      'ambientOcclusionRadiusScale',
-      'ambientOcclusionCompute',
-      'ambientOcclusionComputeSmooth',
-      'ambientOcclusionMethod',
+      'ambientOcclusionPassCount',
+      'ambientOcclusionQualityCap',
+      'ambientOcclusionCoarseLevelBias',
+      'ambientOcclusionRadiusFactor',
+      'ambientOcclusionAsCompute',
+      'ambientOcclusionComputeSoftening',
+      'ambientOcclusionAlgorithm',
       'ambientOcclusionHorizonNormals',
       'ambientOcclusionHorizonFilterWidth',
       'ambientOcclusionHorizonThickness',
@@ -67,16 +67,16 @@ export const IMAGE_GATES: readonly Gate[] = [
     reason: reason('aoBounceOff'),
   },
   // `sdk-core/src/contracts/ambientOcclusionOptions.ts`: `if (!bounce) return 'scene'` (bounce off, this setting is no longer read).
-  { fields: ['ambientOcclusionWithScreenProbes'], when: BOUNCE_ON, reason: reason('bounceOn') },
-  // `sdk-core/src/contracts/ambientOcclusionOptions.ts`: `return settings.withScreenProbes && !shortRange ? 'probes' : 'none'`.
+  { fields: ['ambientOcclusionWithViewProbes'], when: BOUNCE_ON, reason: reason('bounceOn') },
+  // `sdk-core/src/contracts/ambientOcclusionOptions.ts`: `return settings.withViewProbes && !nearOcclusion ? 'probes' : 'none'`.
   {
-    fields: ['ambientOcclusionWithScreenProbes'],
-    when: off('screenProbeShortRangeOcclusion'),
-    reason: reason('shortRangeOff'),
+    fields: ['ambientOcclusionWithViewProbes'],
+    when: off('viewProbeNearOcclusion'),
+    reason: reason('nearOcclusionOff'),
   },
   // `sdk-core/src/contracts/ambientOcclusionOptions.ts`: `if (!settings.enabled) return 'none'`.
   {
-    fields: ['ambientOcclusionWithScreenProbes'],
+    fields: ['ambientOcclusionWithViewProbes'],
     when: on('ambientOcclusion'),
     reason: reason('aoOn'),
   },
@@ -85,7 +85,7 @@ export const IMAGE_GATES: readonly Gate[] = [
     fields: [
       'ambientOcclusion',
       'ambientOcclusionIntensity',
-      'ambientOcclusionStaticFraction',
+      'ambientOcclusionStaticShare',
       'ambientOcclusionRadius',
       'ambientOcclusionRadiusInWorldSpace',
       'ambientOcclusionFadeDistance',
@@ -96,14 +96,14 @@ export const IMAGE_GATES: readonly Gate[] = [
       'ambientOcclusionMipBlend',
       'ambientOcclusionMipScale',
       'ambientOcclusionMipThreshold',
-      'ambientOcclusionLevels',
-      'ambientOcclusionMaxQuality',
-      'ambientOcclusionMipLevelFactor',
-      'ambientOcclusionRadiusScale',
-      'ambientOcclusionWithScreenProbes',
-      'ambientOcclusionCompute',
-      'ambientOcclusionComputeSmooth',
-      'ambientOcclusionMethod',
+      'ambientOcclusionPassCount',
+      'ambientOcclusionQualityCap',
+      'ambientOcclusionCoarseLevelBias',
+      'ambientOcclusionRadiusFactor',
+      'ambientOcclusionWithViewProbes',
+      'ambientOcclusionAsCompute',
+      'ambientOcclusionComputeSoftening',
+      'ambientOcclusionAlgorithm',
       'ambientOcclusionHorizonNormals',
       'ambientOcclusionHorizonFilterWidth',
       'ambientOcclusionHorizonThickness',
@@ -131,7 +131,7 @@ export const IMAGE_GATES: readonly Gate[] = [
   {
     fields: [
       'ambientOcclusionIntensity',
-      'ambientOcclusionStaticFraction',
+      'ambientOcclusionStaticShare',
       'ambientOcclusionRadius',
       'ambientOcclusionRadiusInWorldSpace',
       'ambientOcclusionFadeDistance',
@@ -142,14 +142,14 @@ export const IMAGE_GATES: readonly Gate[] = [
       'ambientOcclusionMipBlend',
       'ambientOcclusionMipScale',
       'ambientOcclusionMipThreshold',
-      'ambientOcclusionLevels',
-      'ambientOcclusionMaxQuality',
-      'ambientOcclusionMipLevelFactor',
-      'ambientOcclusionRadiusScale',
-      'ambientOcclusionWithScreenProbes',
-      'ambientOcclusionCompute',
-      'ambientOcclusionComputeSmooth',
-      'ambientOcclusionMethod',
+      'ambientOcclusionPassCount',
+      'ambientOcclusionQualityCap',
+      'ambientOcclusionCoarseLevelBias',
+      'ambientOcclusionRadiusFactor',
+      'ambientOcclusionWithViewProbes',
+      'ambientOcclusionAsCompute',
+      'ambientOcclusionComputeSoftening',
+      'ambientOcclusionAlgorithm',
       'ambientOcclusionHorizonNormals',
       'ambientOcclusionHorizonFilterWidth',
       'ambientOcclusionHorizonThickness',
@@ -167,7 +167,7 @@ export const IMAGE_GATES: readonly Gate[] = [
   // `sdk-core/src/contracts/ambientOcclusionOptions.ts`: `values.ambientOcclusionIntensity > 0 &&`.
   {
     fields: [
-      'ambientOcclusionStaticFraction',
+      'ambientOcclusionStaticShare',
       'ambientOcclusionRadius',
       'ambientOcclusionRadiusInWorldSpace',
       'ambientOcclusionFadeDistance',
@@ -178,14 +178,14 @@ export const IMAGE_GATES: readonly Gate[] = [
       'ambientOcclusionMipBlend',
       'ambientOcclusionMipScale',
       'ambientOcclusionMipThreshold',
-      'ambientOcclusionLevels',
-      'ambientOcclusionMaxQuality',
-      'ambientOcclusionMipLevelFactor',
-      'ambientOcclusionRadiusScale',
-      'ambientOcclusionWithScreenProbes',
-      'ambientOcclusionCompute',
-      'ambientOcclusionComputeSmooth',
-      'ambientOcclusionMethod',
+      'ambientOcclusionPassCount',
+      'ambientOcclusionQualityCap',
+      'ambientOcclusionCoarseLevelBias',
+      'ambientOcclusionRadiusFactor',
+      'ambientOcclusionWithViewProbes',
+      'ambientOcclusionAsCompute',
+      'ambientOcclusionComputeSoftening',
+      'ambientOcclusionAlgorithm',
       'ambientOcclusionHorizonNormals',
       'ambientOcclusionHorizonFilterWidth',
       'ambientOcclusionHorizonThickness',
@@ -200,7 +200,7 @@ export const IMAGE_GATES: readonly Gate[] = [
     when: above('ambientOcclusionIntensity', 0),
     reason: reason('aoIntensity'),
   },
-  // `sdk-core/src/contracts/rayTracedAmbientOcclusionOptions.ts`: `gatedFlag('rayTracedAmbientOcclusionAllowed', true, 'rayTracingEnable'),`; `sdk-core/src/contracts/settingRules.ts`: `return rule.kind === 'flag' && rule.gatedBy !== undefined && held[rule.gatedBy] === false`.
+  // `sdk-core/src/contracts/rayTracedAmbientOcclusionOptions.ts`: `gatedFlag('rayTracedAmbientOcclusionAllowed', true, 'rayTracingAllowed'),`; `sdk-core/src/contracts/settingRules.ts`: `return rule.kind === 'flag' && rule.gatedBy !== undefined && held[rule.gatedBy] === false`.
   {
     fields: ['rayTracedAmbientOcclusionAllowed'],
     when: RAY_TRACING_ON,
@@ -333,7 +333,7 @@ export const IMAGE_GATES: readonly Gate[] = [
       'ambientOcclusionHorizonSpatial',
       'ambientOcclusionHorizonBlend',
     ],
-    when: equals('ambientOcclusionMethod', 'horizon'),
+    when: equals('ambientOcclusionAlgorithm', 'horizon'),
     reason: reason('aoMethodHorizon'),
   },
   // `sdk-browser/src/lighting/ao/horizon/plan.ts`: `if (settings.spatial)`.
@@ -355,23 +355,23 @@ export const IMAGE_GATES: readonly Gate[] = [
       'ambientOcclusionMipBlend',
       'ambientOcclusionMipScale',
       'ambientOcclusionMipThreshold',
-      'ambientOcclusionMipLevelFactor',
+      'ambientOcclusionCoarseLevelBias',
       'ambientOcclusionRadiusInWorldSpace',
-      'ambientOcclusionCompute',
-      'ambientOcclusionComputeSmooth',
+      'ambientOcclusionAsCompute',
+      'ambientOcclusionComputeSoftening',
     ],
-    when: equals('ambientOcclusionMethod', 'disc'),
+    when: equals('ambientOcclusionAlgorithm', 'disc'),
     reason: reason('aoMethodDisc'),
   },
   // `sdk-browser/src/lighting/ao/discFrame.ts`: `const smoothed = settings.compute && settings.computeSmooth ? planOf(settings, true) : plain`.
   {
-    fields: ['ambientOcclusionComputeSmooth'],
-    when: above('ambientOcclusionCompute', 0),
+    fields: ['ambientOcclusionComputeSoftening'],
+    when: above('ambientOcclusionAsCompute', 0),
     reason: reason('computeOn'),
   },
   // `sdk-browser/src/lighting/ao/discFrame.ts`: `const chosen = (accumulates: boolean) => (accumulates ? plain : smoothed)`; `sdk-browser/src/lighting/ao/frame.ts`: `image.accumulates = !!rt.gpu.temporal?.frame.active`.
   {
-    fields: ['ambientOcclusionComputeSmooth'],
+    fields: ['ambientOcclusionComputeSoftening'],
     when: equals('temporalAntialiasing', 'off'),
     reason: reason('taaOffFirst'),
   },
@@ -382,7 +382,7 @@ export const IMAGE_GATES: readonly Gate[] = [
       'ambientOcclusionMipScale',
       'ambientOcclusionMipThreshold',
     ],
-    when: equals('ambientOcclusionCompute', 0),
+    when: equals('ambientOcclusionAsCompute', 0),
     reason: reason('computeZero'),
   },
   // `sdk-browser/src/lighting/ao/plan.ts`: `if (levels <= 1)`; `sdk-core/src/contracts/ambientOcclusionOptions.ts`: `? Math.min(levels < 0 ? 1 : levels, 1)`.
@@ -392,13 +392,13 @@ export const IMAGE_GATES: readonly Gate[] = [
       'ambientOcclusionMipScale',
       'ambientOcclusionMipThreshold',
     ],
-    when: any(atLeast('ambientOcclusionLevels', 2), above('ambientOcclusionQuality', 35)),
+    when: any(atLeast('ambientOcclusionPassCount', 2), above('ambientOcclusionQuality', 35)),
     reason: reason('levelsTwo'),
   },
   // `sdk-core/src/contracts/ambientOcclusionOptions.ts`: `maxQuality < 0 ? -maxQuality : Math.min(maxQuality, quality)`.
   {
     fields: ['ambientOcclusionQuality'],
-    when: atLeast('ambientOcclusionMaxQuality', 0),
+    when: atLeast('ambientOcclusionQualityCap', 0),
     reason: reason('maxQualityNotNegative'),
   },
 
@@ -439,9 +439,9 @@ export const IMAGE_GATES: readonly Gate[] = [
     when: TAA_ON,
     reason: reason('taaOn'),
   },
-  // `sdk-browser/src/post/effects/webgpuMotionBlur.ts`: `input.halfInput = settings.motionBlurHalfResInput && frame.resolved`.
+  // `sdk-browser/src/post/effects/webgpuMotionBlur.ts`: `input.halfInput = settings.motionBlurHalfResolutionInput && frame.resolved`.
   {
-    fields: ['motionBlurHalfResInput'],
+    fields: ['motionBlurHalfResolutionInput'],
     when: TAA_ON,
     reason: reason('taaOn'),
   },
@@ -455,17 +455,17 @@ export const IMAGE_GATES: readonly Gate[] = [
     when: TAA_ON,
     reason: reason('taaOn'),
   },
-  // `sdk-browser/src/frame/render/encodeCustomDepth.ts`: `aheadTaaImage(rt, ahead, offset) && readCustomDepthSetting(rt, 'customDepthTemporalAAJitter')`.
+  // `sdk-browser/src/frame/render/encodeMarkedDepth.ts`: `aheadTaaImage(rt, ahead, offset) && readMarkedDepthSetting(rt, 'markedDepthTemporalAAJitter')`.
   {
-    fields: ['customDepthTemporalAAJitter'],
+    fields: ['markedDepthTemporalAAJitter'],
     when: TAA_ON,
     reason: reason('taaOn'),
   },
-  // `sdk-browser/src/frame/render/encodeCustomDepth.ts`: `const wanted = !!device && mode !== 0 && offsets.askingCustomDepth().size > 0`.
+  // `sdk-browser/src/frame/render/encodeMarkedDepth.ts`: `const wanted = !!device && mode !== 0 && offsets.askingMarkedDepth().size > 0`.
   {
-    fields: ['customDepthTemporalAAJitter'],
-    when: differs('customDepth', 0),
-    reason: reason('customDepthNotZero'),
+    fields: ['markedDepthTemporalAAJitter'],
+    when: differs('markedDepth', 0),
+    reason: reason('markedDepthNotZero'),
   },
   // `sdk-browser/src/post/taa/historyFrames.ts`: `if (!resurrects) return SINGLE_FRAME`.
   {
@@ -540,7 +540,7 @@ export const IMAGE_GATES: readonly Gate[] = [
       'filmGrainHighlightsMax',
       'filmGrainScaleX',
       'filmGrainScaleY',
-      'filmGrainSequenceLength',
+      'filmGrainLoopLength',
     ],
     when: atLeast('tonemapperQuality', 4),
     reason: reason('qualityFour'),
@@ -556,7 +556,7 @@ export const IMAGE_GATES: readonly Gate[] = [
       'filmGrainHighlightsMax',
       'filmGrainScaleX',
       'filmGrainScaleY',
-      'filmGrainSequenceLength',
+      'filmGrainLoopLength',
     ],
     when: above('filmGrainIntensity', 0),
     reason: reason('grainAbove'),
@@ -613,13 +613,13 @@ export const IMAGE_GATES: readonly Gate[] = [
   },
   // `sdk-core/src/contracts/filmOptions.ts`: `) => film.propagateAlpha && film.primitiveAlphaHoldout`.
   {
-    fields: ['primitiveAlphaHoldout', 'translucencyHoldoutLocation'],
+    fields: ['primitiveAlphaHoldout', 'translucentHoldoutStage'],
     when: on('propagateAlpha'),
     reason: reason('propagateAlphaOn'),
   },
   // `sdk-browser/src/frame/prepare/alphaHoldout.ts`: `holdoutOn(rt) ||`.
   {
-    fields: ['translucencyHoldoutLocation'],
+    fields: ['translucentHoldoutStage'],
     when: on('primitiveAlphaHoldout'),
     reason: reason('holdoutOn'),
   },
@@ -707,9 +707,9 @@ export const IMAGE_GATES: readonly Gate[] = [
     ),
     reason: reason('localExposureOn'),
   },
-  // `sdk-browser/src/post/effects/bloom/bloomGaussian.ts`: `const local = post.local && settings.bloomApplyLocalExposure`.
+  // `sdk-browser/src/post/effects/bloom/bloomGaussian.ts`: `const local = post.local && settings.bloomFollowsLocalExposure`.
   {
-    fields: ['bloomApplyLocalExposure'],
+    fields: ['bloomFollowsLocalExposure'],
     when: any(
       differs('localExposureHighlightContrast', 1),
       differs('localExposureShadowContrast', 1),
@@ -748,7 +748,7 @@ export const IMAGE_GATES: readonly Gate[] = [
     reason: reason('shadowThresholdAbove'),
   },
   // `sdk-browser/src/post/exposure/pre.ts`: `if (!settings.preExposure || !litImageShown(rt) || !rt.views.active.overrides.post) return 1`.
-  { fields: ['preExposureOverride'], when: on('preExposure'), reason: reason('preExposureOn') },
+  { fields: ['forcedPreExposure'], when: on('preExposure'), reason: reason('preExposureOn') },
 
   // Color grading, Rendering › Image Effects. The level's display curve is set in the level's post-process.
   // `sdk-browser/src/lighting/toneBakeParams.ts`: `values.applyColorGrading ? values : Object.assign(defaulted, values, SWITCHED)`.
@@ -857,7 +857,7 @@ export const IMAGE_GATES: readonly Gate[] = [
   {
     fields: [
       'tonemappingMethod',
-      'acesSceneColorMultiplier',
+      'acesSceneColourGain',
       'acesVersion',
       'acesGamutCompression',
       'filmSlope',
@@ -896,13 +896,13 @@ export const IMAGE_GATES: readonly Gate[] = [
   },
   // `sdk-browser/src/lighting/toneBakeParams.ts`: `values.applyColorGrading ? values : Object.assign(defaulted, values, SWITCHED)`.
   {
-    fields: ['acesSceneColorMultiplier', 'acesVersion', 'acesGamutCompression'],
+    fields: ['acesSceneColourGain', 'acesVersion', 'acesGamutCompression'],
     when: on('applyColorGrading'),
     reason: reason('gradingOn'),
   },
   // `sdk-browser/src/lighting/toneBakeParams.ts`: `rank === TONE_MAPPING_RANK.filmic && v.tonemappingMethod === 'standardAces'`.
   {
-    fields: ['acesSceneColorMultiplier', 'acesVersion', 'acesGamutCompression'],
+    fields: ['acesSceneColourGain', 'acesVersion', 'acesGamutCompression'],
     when: equals('tonemappingMethod', 'standardAces'),
     reason: reason('methodAces'),
   },
@@ -927,22 +927,22 @@ export const IMAGE_GATES: readonly Gate[] = [
     fields: [
       'bloomQuality',
       'bloomCross',
-      'bloomScreenPercentage',
-      'bloomApplyLocalExposure',
-      'bloomCacheKernel',
+      'bloomResolutionShare',
+      'bloomFollowsLocalExposure',
+      'bloomKeptKernel',
     ],
     when: post('bloom.intensity', { above: 0 }),
     reason: reason('levelBloomZero'),
   },
   // `sdk-browser/src/post/effects/kindRules.ts`: `off: (values) => values.bloomQuality === 'off',`.
   {
-    fields: ['bloomCross', 'bloomScreenPercentage', 'bloomApplyLocalExposure', 'bloomCacheKernel'],
+    fields: ['bloomCross', 'bloomResolutionShare', 'bloomFollowsLocalExposure', 'bloomKeptKernel'],
     when: differs('bloomQuality', 'off'),
     reason: reason('bloomQualityOn'),
   },
   // `sdk-browser/src/post/effects/bloom/bloomAsk.ts`: `if (bloom.method !== 'convolution') return`.
   {
-    fields: ['bloomScreenPercentage', 'bloomCacheKernel'],
+    fields: ['bloomResolutionShare', 'bloomKeptKernel'],
     when: post('bloom.method', { equals: 'convolution' }),
     reason: reason('levelBloomConvolution'),
   },
@@ -973,11 +973,11 @@ export const IMAGE_GATES: readonly Gate[] = [
   // `sdk-browser/src/post/effects/kindRules.ts`: `off: (values) => values.motionBlurQuality === 'off',`.
   {
     fields: [
-      'motionBlurHalfResGather',
-      'motionBlurHalfResInput',
-      'motionBlurSeparable',
-      'motionBlurScatter',
-      'motionBlurDirections',
+      'motionBlurHalfResolutionGather',
+      'motionBlurHalfResolutionInput',
+      'motionBlurTwoPass',
+      'motionBlurSplat',
+      'motionBlurDirectionCount',
       'motionBlurScale',
       'motionBlurAmountOverride',
       'motionBlurMaxOverride',
@@ -1047,30 +1047,30 @@ export const IMAGE_GATES: readonly Gate[] = [
     reason: reason('recombineOn'),
   },
 
-  // Closures, reflection captures, translucency, post-process materials, diagnostics.
+  // Closures, cube captures, translucency, post-process materials, diagnostics.
   // `sdk-browser/src/lighting/manyLightsSampled/frame.ts`: `if (!values.sampledLights) {`.
   {
     fields: ['stochasticClosureLighting'],
     when: on('sampledLights'),
     reason: reason('sampledLightsOn'),
   },
-  // `sdk-browser/src/frame/render/encodeReflectionCapture.ts`: `if (!settings?.reflectionCaptures) {`.
+  // `sdk-browser/src/frame/render/encodeCubeCapture.ts`: `if (!settings?.cubeCaptures) {`.
   {
     fields: [
-      'reflectionCaptureResolution',
-      'reflectionCaptureSupersample',
-      'reflectionCaptureNearPlane',
-      'reflectionCaptureLightFunctions',
-      'reflectionCaptureDiffuse',
-      'reflectionCaptureDiffuseReference',
+      'cubeCaptureResolution',
+      'cubeCaptureSupersample',
+      'cubeCaptureNearPlane',
+      'cubeCaptureLightPatterns',
+      'cubeCaptureDiffuse',
+      'cubeCaptureDiffuseReference',
     ],
-    when: on('reflectionCaptures'),
+    when: on('cubeCaptures'),
     reason: reason('captureOn'),
   },
-  // `sdk-browser/src/lighting/reflectionCapture/capture.ts`: `run.settings.reflectionCaptureDiffuse &&`.
+  // `sdk-browser/src/lighting/cubeCapture/capture.ts`: `run.settings.cubeCaptureDiffuse &&`.
   {
-    fields: ['reflectionCaptureDiffuseReference'],
-    when: on('reflectionCaptureDiffuse'),
+    fields: ['cubeCaptureDiffuseReference'],
+    when: on('cubeCaptureDiffuse'),
     reason: reason('captureDiffuseOn'),
   },
   // `sdk-browser/src/blend/translucencyScale.ts`: `mode > 0 && Math.abs(ratio - 0.5) <= 1e-8`.
@@ -1081,21 +1081,21 @@ export const IMAGE_GATES: readonly Gate[] = [
   },
   // `sdk-browser/src/frame/render/encodeBlendables.ts`: `!readPostProcessMaterialSetting(rt, 'postProcessDisableMaterials')`.
   {
-    fields: ['postProcessMaterials', 'postProcessAllowStencilTest', 'postProcessAllowBlendModes'],
+    fields: ['postProcessMaterials', 'postProcessPermitStencilTest', 'postProcessPermitBlendModes'],
     when: off('postProcessDisableMaterials'),
     reason: reason('materialsKept'),
   },
   // `sdk-browser/src/frame/render/encodeBlendables.ts`: `readPostProcessMaterialSetting(rt, 'postProcessMaterials') &&`.
   {
-    fields: ['postProcessAllowStencilTest', 'postProcessAllowBlendModes'],
+    fields: ['postProcessPermitStencilTest', 'postProcessPermitBlendModes'],
     when: on('postProcessMaterials'),
     reason: reason('materialsOn'),
   },
-  // `sdk-core/src/contracts/customDepthOptions.ts`: `export const customDepthWritesStencil = (mode: number) => mode === 3`.
+  // `sdk-core/src/contracts/markedDepthOptions.ts`: `export const markedDepthWritesStencil = (mode: number) => mode === 3`.
   {
-    fields: ['postProcessAllowStencilTest'],
-    when: equals('customDepth', 3),
-    reason: reason('customDepthThree'),
+    fields: ['postProcessPermitStencilTest'],
+    when: equals('markedDepth', 3),
+    reason: reason('markedDepthThree'),
   },
   // `sdk-browser/src/lighting/deferred/furnaceFrame.ts`: `!readShadingSetting(rt, 'shadingFurnaceTestEnableForProject')`.
   {

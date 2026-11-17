@@ -3,7 +3,7 @@ import { reasonIn, type Gate } from '../gate'
 import { BOUNCE_ON, RAY_TRACING_ON, SCENE_TRACES_ON } from './facts'
 
 /**
- * `sampledLights`, Rendering › Shadows, and what hangs from it: the path tracer, the hardware ray tracing switches, the global distance field, the distance field occlusion and the volumetric lightmap. Paths are under `.engine/packages/`.
+ * `sampledLights`, Rendering › Shadows, and what hangs from it: the path tracer, the hardware ray tracing switches, the world field, the field sky occlusion and the baked light volume. Paths are under `.engine/packages/`.
  */
 
 const reason = reasonIn('sampledLights')
@@ -27,7 +27,7 @@ const SAMPLED_LIGHTS = [
   'sampledLightsDirectionalFraction',
   'sampledLightsDirectionalMinClampWeight',
   'sampledLightsMergeRays',
-  'sampledLightsVsmMarkPages',
+  'sampledLightsPagedShadowMarkPages',
   'sampledLightsShadingConfidence',
   'sampledLightsMaxShadingWeight',
   'sampledLightsMaxShadingWeightHidden',
@@ -56,7 +56,7 @@ const SAMPLED_LIGHTS = [
   'sampledLightsTemporalMaxFrames',
   'sampledLightsTemporalClampScale',
   'sampledLightsPowerDelta',
-  'sampledLightsPowerDeltaLightFunctions',
+  'sampledLightsPowerDeltaLightPatterns',
   'sampledLightsSpatial',
   'sampledLightsSpatialDepthWeight',
   'sampledLightsSpatialRadius',
@@ -74,11 +74,11 @@ const SAMPLED_LIGHTS = [
   'sampledLightsVolumeDepthDistributionScale',
   'sampledLightsVolumeHzbOcclusionTest',
   'sampledLightsVolumeUnified',
-  'sampledLightsTranslucencyVolume',
-  'sampledLightsTranslucencyVolumeDownsample',
-  'sampledLightsTranslucencyVolumeSamplesPerVoxel',
-  'sampledLightsTranslucencyVolumeMinSampleWeight',
-  'sampledLightsTranslucencyVolumeGuideByHistory',
+  'sampledLightsTranslucentLightVolume',
+  'sampledLightsTranslucentLightVolumeDownsample',
+  'sampledLightsTranslucentLightVolumeSamplesPerVoxel',
+  'sampledLightsTranslucentLightVolumeMinSampleWeight',
+  'sampledLightsTranslucentLightVolumeGuideByHistory',
   'sampledLightsVolume',
   'sampledLightsVolumeSamplesPerVoxel',
   'sampledLightsVolumeMinSampleWeight',
@@ -104,226 +104,226 @@ const SAMPLED_LIGHTS = [
 
 /** Every setting of the path tracer but its switch. */
 const PATH_TRACING = [
-  'pathTracingExperimental',
-  'pathTracingSamplesPerPixel',
-  'pathTracingMaxBounces',
-  'pathTracingCompactionDepth',
-  'pathTracingIndirectDispatch',
-  'pathTracingDispatchSize',
-  'pathTracingAdaptiveSampling',
-  'pathTracingAdaptiveSamplingErrorThreshold',
-  'pathTracingAdaptiveSamplingVisualize',
-  'pathTracingProgressDisplay',
-  'pathTracingWiperMode',
-  'pathTracingDenoiser',
-  'pathTracingDenoiserNormalSpace',
-  'pathTracingSpatialDenoiser',
-  'pathTracingTemporalDenoiser',
-  'pathTracingTemporalDenoiserMode',
+  'pathTracingUnstableFeatures',
+  'pathTracingPixelSamples',
+  'pathTracingBounceLimit',
+  'pathTracingPackDepth',
+  'pathTracingGpuDrivenDispatch',
+  'pathTracingTileSize',
+  'pathTracingNoiseDrivenSampling',
+  'pathTracingNoiseDrivenSamplingTolerance',
+  'pathTracingNoiseDrivenSamplingView',
+  'pathTracingProgressBar',
+  'pathTracingSweepMode',
+  'pathTracingDenoiseKind',
+  'pathTracingDenoiseNormalFrame',
+  'pathTracingNeighbourDenoise',
+  'pathTracingHistoryDenoise',
+  'pathTracingHistoryDenoiseMode',
   'pathTracingDenoiserVarianceType',
   'pathTracingDenoiserOutputVarianceTexture',
   'pathTracingDenoiserRankedLuminanceVariance',
-  'pathTracingTemporalDenoiserVisualizeMotionVector',
+  'pathTracingHistoryDenoiseMotionView',
   'pathTracingTemporalDenoiserSubPixelOffset',
-  'pathTracingTemporalDenoiserKappa',
-  'pathTracingTemporalDenoiserEta',
-  'pathTracingTemporalDenoiserDeltaE',
-  'pathTracingTemporalDenoiserDeltaEHighFrequency',
-  'pathTracingTemporalDenoiserAlpha',
-  'pathTracingTemporalDenoiserSource',
-  'pathTracingTemporalDenoiserSubPixelOffsetStartMip',
-  'pathTracingTemporalDenoiserMotionOperation',
+  'pathTracingHistoryDenoiseSharpness',
+  'pathTracingHistoryDenoiseStep',
+  'pathTracingHistoryDenoiseColourGap',
+  'pathTracingHistoryDenoiseColourGapDetail',
+  'pathTracingHistoryDenoiseBlend',
+  'pathTracingHistoryDenoiseInput',
+  'pathTracingHistoryDenoiseSubPixelFirstLevel',
+  'pathTracingHistoryDenoiseMotionStep',
   'pathTracingTemporalDenoiserVisualizeWarp',
-  'pathTracingTemporalDenoiserDistanceMetrics',
-  'pathTracingTemporalDenoiserTotalVariation',
-  'pathTracingTemporalDenoiserPatchCount',
-  'pathTracingVisualize',
-  'pathTracingVisualizeIncludeTranslucent',
-  'pathTracingVisualizeSamplesPerPixel',
-  'pathTracingVisualizeMaxCount',
-  'pathTracingVisualizeAmbientOcclusionMaxDistance',
-  'pathTracingMISMode',
-  'pathTracingMISCompensation',
-  'pathTracingMaxPathIntensity',
-  'pathTracingApproximateCaustics',
-  'pathTracingEnableEmissive',
-  'pathTracingBackgroundAlpha',
-  'pathTracingSamplerType',
-  'pathTracingFrameIndependentTemporalSeed',
-  'pathTracingSkylightCaching',
-  'pathTracingFilterWidth',
-  'pathTracingVisibleLights',
-  'pathTracingLightGridResolution',
-  'pathTracingLightGridMaxCount',
-  'pathTracingLightGridAxis',
-  'pathTracingEnableReferenceAtmosphere',
-  'pathTracingAtmosphereOpticalDepthLUTResolution',
-  'pathTracingAtmosphereOpticalDepthLUTNumSamples',
-  'pathTracingEnableAtmosphereGround',
-  'pathTracingUseAnalyticTransmittance',
-  'pathTracingMaxRaymarchSteps',
-  'pathTracingVolumeMISMode',
-  'pathTracingEnableReferenceClouds',
-  'pathTracingCloudAccelerationMapResolution',
-  'pathTracingCloudAccelerationMapNumSamples',
-  'pathTracingCloudAccelerationMapVisualize',
-  'pathTracingCloudMultipleScatterMode',
-  'pathTracingCloudRoughnessCutoff',
+  'pathTracingHistoryDenoiseMetrics',
+  'pathTracingHistoryDenoiseVariationWeight',
+  'pathTracingHistoryDenoiseWindowCount',
+  'pathTracingDebugView',
+  'pathTracingDebugViewTranslucent',
+  'pathTracingDebugViewSamples',
+  'pathTracingDebugViewCap',
+  'pathTracingDebugViewOcclusionRange',
+  'pathTracingSampleWeighting',
+  'pathTracingWeightingCorrection',
+  'pathTracingPathClamp',
+  'pathTracingSoftCaustics',
+  'pathTracingEmissiveLight',
+  'pathTracingBackdropOpacity',
+  'pathTracingSequenceKind',
+  'pathTracingFixedSeed',
+  'pathTracingSkyLightReuse',
+  'pathTracingPixelFilterWidth',
+  'pathTracingShownLights',
+  'pathTracingLightCellCount',
+  'pathTracingLightCellMaxLights',
+  'pathTracingLightCellAxis',
+  'pathTracingExactSky',
+  'pathTracingSkyDepthTableSize',
+  'pathTracingSkyDepthTableSamples',
+  'pathTracingSkyGround',
+  'pathTracingClosedFormTransmittance',
+  'pathTracingMarchStepLimit',
+  'pathTracingVolumeSampleWeighting',
+  'pathTracingExactClouds',
+  'pathTracingCloudSkipMapSize',
+  'pathTracingCloudSkipMapSamples',
+  'pathTracingCloudSkipMapView',
+  'pathTracingCloudBounceMode',
+  'pathTracingCloudRoughnessLimit',
 ] as const
 
 /** What the field reads once it is built; the clipmap count and the ranges the streaming reads too are left out. */
-const GLOBAL_DISTANCE_FIELD = [
-  'globalDistanceFieldUpdate',
-  'globalDistanceFieldResolution',
-  'globalDistanceFieldMipFactor',
-  'globalDistanceFieldOccupancyRatio',
-  'globalDistanceFieldCacheMostlyStaticSeparately',
-  'globalDistanceFieldPartialUpdates',
-  'globalDistanceFieldStaggeredUpdates',
-  'globalDistanceFieldUpdatesPerFrame',
-  'globalDistanceFieldForceFullUpdate',
-  'globalDistanceFieldForceUpdateOnce',
-  'globalDistanceFieldCameraVelocityDecay',
-  'globalDistanceFieldAverageCulledObjectsPerCell',
-  'globalDistanceFieldRecacheOnStreaming',
-  'globalDistanceFieldForceRecacheOnStreaming',
-  'globalDistanceFieldDebugShowStats',
-  'globalDistanceFieldStartDistance',
-  'globalDistanceFieldMinMeshRadius',
-  'globalDistanceFieldMinMeshRadiusInVoxels',
-  'globalDistanceFieldTraceResolution',
-  'globalDistanceFieldCoveredExpandSurfaceScale',
-  'globalDistanceFieldNotCoveredExpandSurfaceScale',
-  'globalDistanceFieldSimpleCoverageBasedExpand',
-  'globalDistanceFieldNotCoveredMinStepScale',
-  'globalDistanceFieldDitheredTransparencyStepThreshold',
-  'globalDistanceFieldDitheredTransparencyTraceThreshold',
+const WORLD_FIELD = [
+  'worldFieldUpdate',
+  'worldFieldResolution',
+  'worldFieldMipFactor',
+  'worldFieldOccupancyRatio',
+  'worldFieldCacheMostlyStaticSeparately',
+  'worldFieldPartialUpdates',
+  'worldFieldStaggeredUpdates',
+  'worldFieldUpdatesPerFrame',
+  'worldFieldForceFullUpdate',
+  'worldFieldForceUpdateOnce',
+  'worldFieldCameraVelocityDecay',
+  'worldFieldAverageCulledObjectsPerCell',
+  'worldFieldRecacheOnStreaming',
+  'worldFieldForceRecacheOnStreaming',
+  'worldFieldDebugShowStats',
+  'worldFieldStartDistance',
+  'worldFieldMinMeshRadius',
+  'worldFieldMinMeshRadiusInVoxels',
+  'worldFieldTraceResolution',
+  'worldFieldCoveredExpandSurfaceScale',
+  'worldFieldNotCoveredExpandSurfaceScale',
+  'worldFieldSimpleCoverageBasedExpand',
+  'worldFieldNotCoveredMinStepScale',
+  'worldFieldDitheredTransparencyStepThreshold',
+  'worldFieldDitheredTransparencyTraceThreshold',
 ] as const
 
 /** What the occlusion pass reads, which the dynamic global illumination replaces. */
-const DISTANCE_FIELD_OCCLUSION = [
-  'distanceFieldOcclusionObjects',
-  'distanceFieldOcclusionStepExponentScale',
-  'distanceFieldOcclusionMaxViewDistance',
-  'distanceFieldOcclusionViewFadeDistanceScale',
-  'distanceFieldOcclusionSampleSet',
-  'distanceFieldOcclusionJitterConeDirections',
-  'distanceFieldOcclusionUseJitter',
-  'distanceFieldOcclusionTraverseMips',
-  'distanceFieldOcclusionUseHistory',
-  'distanceFieldOcclusionHistoryStabilityPass',
-  'distanceFieldOcclusionHistoryWeight',
-  'distanceFieldOcclusionHistoryDistanceThreshold',
-  'distanceFieldOcclusionSpecularMode',
+const FIELD_SKY_OCCLUSION = [
+  'fieldSkyOcclusionObjects',
+  'fieldSkyOcclusionStepExponentScale',
+  'fieldSkyOcclusionMaxViewDistance',
+  'fieldSkyOcclusionViewFadeDistanceScale',
+  'fieldSkyOcclusionSampleSet',
+  'fieldSkyOcclusionJitterConeDirections',
+  'fieldSkyOcclusionUseJitter',
+  'fieldSkyOcclusionTraverseMips',
+  'fieldSkyOcclusionUseHistory',
+  'fieldSkyOcclusionHistoryStabilityPass',
+  'fieldSkyOcclusionHistoryWeight',
+  'fieldSkyOcclusionHistoryDistanceThreshold',
+  'fieldSkyOcclusionSpecularMode',
   'skyLightSpecularOcclusionStrength',
-  'distanceFieldOcclusionObjectsPerCullTile',
+  'fieldSkyOcclusionObjectsPerCullTile',
 ] as const
 
 /** The switches the ray tracing master cuts at the read itself (`gatedFlag`). */
 const HARDWARE_RAY_TRACING = [
   'sampledLightsHardwareRayTracing',
-  'translucencyGiHardwareRayTracing',
+  'translucentBounceHardwareRayTracing',
   'rayTracedSkyLightAllowed',
   'rayTracedAmbientOcclusionAllowed',
   'reflectionHardwareRayTracing',
-  'heterogeneousVolumesHardwareRayTracing',
+  'densityVolumesHardwareRayTracing',
   'visualizeHardwareRayTracing',
-  'screenProbeRadianceCacheHardwareRayTracing',
-  'screenProbeHardwareRayTracing',
-  'screenProbeShortRangeAOHardwareRayTracing',
+  'viewProbeCacheHardwareRayTracing',
+  'viewProbeHardwareRayTracing',
+  'viewProbeNearOcclusionHardwareRayTracing',
 ] as const
 
 /** The denoiser chain. */
 const PATH_TRACING_DENOISER = [
-  'pathTracingDenoiserNormalSpace',
-  'pathTracingSpatialDenoiser',
-  'pathTracingTemporalDenoiser',
-  'pathTracingTemporalDenoiserMode',
+  'pathTracingDenoiseNormalFrame',
+  'pathTracingNeighbourDenoise',
+  'pathTracingHistoryDenoise',
+  'pathTracingHistoryDenoiseMode',
   'pathTracingDenoiserVarianceType',
   'pathTracingDenoiserOutputVarianceTexture',
   'pathTracingDenoiserRankedLuminanceVariance',
-  'pathTracingTemporalDenoiserVisualizeMotionVector',
+  'pathTracingHistoryDenoiseMotionView',
   'pathTracingTemporalDenoiserSubPixelOffset',
-  'pathTracingTemporalDenoiserKappa',
-  'pathTracingTemporalDenoiserEta',
-  'pathTracingTemporalDenoiserDeltaE',
-  'pathTracingTemporalDenoiserDeltaEHighFrequency',
-  'pathTracingTemporalDenoiserAlpha',
-  'pathTracingTemporalDenoiserSource',
-  'pathTracingTemporalDenoiserSubPixelOffsetStartMip',
-  'pathTracingTemporalDenoiserMotionOperation',
+  'pathTracingHistoryDenoiseSharpness',
+  'pathTracingHistoryDenoiseStep',
+  'pathTracingHistoryDenoiseColourGap',
+  'pathTracingHistoryDenoiseColourGapDetail',
+  'pathTracingHistoryDenoiseBlend',
+  'pathTracingHistoryDenoiseInput',
+  'pathTracingHistoryDenoiseSubPixelFirstLevel',
+  'pathTracingHistoryDenoiseMotionStep',
   'pathTracingTemporalDenoiserVisualizeWarp',
-  'pathTracingTemporalDenoiserDistanceMetrics',
-  'pathTracingTemporalDenoiserTotalVariation',
-  'pathTracingTemporalDenoiserPatchCount',
+  'pathTracingHistoryDenoiseMetrics',
+  'pathTracingHistoryDenoiseVariationWeight',
+  'pathTracingHistoryDenoiseWindowCount',
 ] as const
 
 /** The temporal denoiser stage. */
 const PATH_TRACING_TEMPORAL_DENOISER = [
-  'pathTracingTemporalDenoiserVisualizeMotionVector',
+  'pathTracingHistoryDenoiseMotionView',
   'pathTracingTemporalDenoiserSubPixelOffset',
-  'pathTracingTemporalDenoiserKappa',
-  'pathTracingTemporalDenoiserEta',
-  'pathTracingTemporalDenoiserDeltaE',
-  'pathTracingTemporalDenoiserDeltaEHighFrequency',
-  'pathTracingTemporalDenoiserAlpha',
-  'pathTracingTemporalDenoiserSource',
-  'pathTracingTemporalDenoiserSubPixelOffsetStartMip',
-  'pathTracingTemporalDenoiserMotionOperation',
+  'pathTracingHistoryDenoiseSharpness',
+  'pathTracingHistoryDenoiseStep',
+  'pathTracingHistoryDenoiseColourGap',
+  'pathTracingHistoryDenoiseColourGapDetail',
+  'pathTracingHistoryDenoiseBlend',
+  'pathTracingHistoryDenoiseInput',
+  'pathTracingHistoryDenoiseSubPixelFirstLevel',
+  'pathTracingHistoryDenoiseMotionStep',
   'pathTracingTemporalDenoiserVisualizeWarp',
-  'pathTracingTemporalDenoiserDistanceMetrics',
-  'pathTracingTemporalDenoiserTotalVariation',
-  'pathTracingTemporalDenoiserPatchCount',
+  'pathTracingHistoryDenoiseMetrics',
+  'pathTracingHistoryDenoiseVariationWeight',
+  'pathTracingHistoryDenoiseWindowCount',
 ] as const
 
 /** What a debug view overrides or suspends. */
 const PATH_TRACING_REPLACED_BY_VIEW = [
-  'pathTracingSamplesPerPixel',
-  'pathTracingAdaptiveSampling',
-  'pathTracingAdaptiveSamplingErrorThreshold',
-  'pathTracingAdaptiveSamplingVisualize',
-  'pathTracingDenoiser',
-  'pathTracingEnableReferenceAtmosphere',
-  'pathTracingEnableReferenceClouds',
-  'pathTracingDenoiserNormalSpace',
-  'pathTracingSpatialDenoiser',
-  'pathTracingTemporalDenoiser',
-  'pathTracingTemporalDenoiserMode',
+  'pathTracingPixelSamples',
+  'pathTracingNoiseDrivenSampling',
+  'pathTracingNoiseDrivenSamplingTolerance',
+  'pathTracingNoiseDrivenSamplingView',
+  'pathTracingDenoiseKind',
+  'pathTracingExactSky',
+  'pathTracingExactClouds',
+  'pathTracingDenoiseNormalFrame',
+  'pathTracingNeighbourDenoise',
+  'pathTracingHistoryDenoise',
+  'pathTracingHistoryDenoiseMode',
   'pathTracingDenoiserVarianceType',
   'pathTracingDenoiserOutputVarianceTexture',
   'pathTracingDenoiserRankedLuminanceVariance',
-  'pathTracingTemporalDenoiserVisualizeMotionVector',
+  'pathTracingHistoryDenoiseMotionView',
   'pathTracingTemporalDenoiserSubPixelOffset',
-  'pathTracingTemporalDenoiserKappa',
-  'pathTracingTemporalDenoiserEta',
-  'pathTracingTemporalDenoiserDeltaE',
-  'pathTracingTemporalDenoiserDeltaEHighFrequency',
-  'pathTracingTemporalDenoiserAlpha',
-  'pathTracingTemporalDenoiserSource',
-  'pathTracingTemporalDenoiserSubPixelOffsetStartMip',
-  'pathTracingTemporalDenoiserMotionOperation',
+  'pathTracingHistoryDenoiseSharpness',
+  'pathTracingHistoryDenoiseStep',
+  'pathTracingHistoryDenoiseColourGap',
+  'pathTracingHistoryDenoiseColourGapDetail',
+  'pathTracingHistoryDenoiseBlend',
+  'pathTracingHistoryDenoiseInput',
+  'pathTracingHistoryDenoiseSubPixelFirstLevel',
+  'pathTracingHistoryDenoiseMotionStep',
   'pathTracingTemporalDenoiserVisualizeWarp',
-  'pathTracingTemporalDenoiserDistanceMetrics',
-  'pathTracingTemporalDenoiserTotalVariation',
-  'pathTracingTemporalDenoiserPatchCount',
-  'pathTracingAtmosphereOpticalDepthLUTResolution',
-  'pathTracingAtmosphereOpticalDepthLUTNumSamples',
-  'pathTracingEnableAtmosphereGround',
-  'pathTracingUseAnalyticTransmittance',
-  'pathTracingMaxRaymarchSteps',
-  'pathTracingVolumeMISMode',
-  'pathTracingCloudAccelerationMapResolution',
-  'pathTracingCloudAccelerationMapNumSamples',
-  'pathTracingCloudAccelerationMapVisualize',
-  'pathTracingCloudMultipleScatterMode',
-  'pathTracingCloudRoughnessCutoff',
+  'pathTracingHistoryDenoiseMetrics',
+  'pathTracingHistoryDenoiseVariationWeight',
+  'pathTracingHistoryDenoiseWindowCount',
+  'pathTracingSkyDepthTableSize',
+  'pathTracingSkyDepthTableSamples',
+  'pathTracingSkyGround',
+  'pathTracingClosedFormTransmittance',
+  'pathTracingMarchStepLimit',
+  'pathTracingVolumeSampleWeighting',
+  'pathTracingCloudSkipMapSize',
+  'pathTracingCloudSkipMapSamples',
+  'pathTracingCloudSkipMapView',
+  'pathTracingCloudBounceMode',
+  'pathTracingCloudRoughnessLimit',
 ] as const
 
 const PATH_TRACING_VIEW = [
-  'pathTracingVisualizeIncludeTranslucent',
-  'pathTracingVisualizeSamplesPerPixel',
-  'pathTracingVisualizeMaxCount',
-  'pathTracingVisualizeAmbientOcclusionMaxDistance',
+  'pathTracingDebugViewTranslucent',
+  'pathTracingDebugViewSamples',
+  'pathTracingDebugViewCap',
+  'pathTracingDebugViewOcclusionRange',
 ] as const
 
 const FRONT_LAYER = [
@@ -379,30 +379,30 @@ const GUIDED_BY_HISTORY = [
   'sampledLightsPowerDelta',
 ] as const
 
-const VOLUMETRIC_LIGHTMAP = [
-  'volumetricLightmapLoadingRange',
-  'volumetricLightmapBrickMemory',
-  'volumetricLightmapVisualize',
-  'volumetricLightmapVisualizeRadiusScale',
-  'volumetricLightmapVisualizeMinScreenFraction',
+const BAKED_LIGHT_VOLUME = [
+  'bakedLightVolumeLoadingRange',
+  'bakedLightVolumeBrickMemory',
+  'bakedLightVolumeVisualize',
+  'bakedLightVolumeVisualizeRadiusScale',
+  'bakedLightVolumeVisualizeMinScreenFraction',
 ] as const
 
 /** What only the full method reads. */
 const OCCLUSION_METHOD_2 = [
-  'distanceFieldOcclusionObjects',
-  'distanceFieldOcclusionHistoryStabilityPass',
-  'distanceFieldOcclusionStepExponentScale',
-  'distanceFieldOcclusionTraverseMips',
-  'distanceFieldOcclusionObjectsPerCullTile',
+  'fieldSkyOcclusionObjects',
+  'fieldSkyOcclusionHistoryStabilityPass',
+  'fieldSkyOcclusionStepExponentScale',
+  'fieldSkyOcclusionTraverseMips',
+  'fieldSkyOcclusionObjectsPerCullTile',
 ] as const
 
 /** What the traced clouds read. */
 const PATH_TRACING_CLOUDS = [
-  'pathTracingCloudAccelerationMapResolution',
-  'pathTracingCloudAccelerationMapNumSamples',
-  'pathTracingCloudAccelerationMapVisualize',
-  'pathTracingCloudMultipleScatterMode',
-  'pathTracingCloudRoughnessCutoff',
+  'pathTracingCloudSkipMapSize',
+  'pathTracingCloudSkipMapSamples',
+  'pathTracingCloudSkipMapView',
+  'pathTracingCloudBounceMode',
+  'pathTracingCloudRoughnessLimit',
 ] as const
 
 /** The table's order is what a row quotes: a root comes before what hangs from it. */
@@ -411,11 +411,11 @@ export const SAMPLED_LIGHTS_GATES: readonly Gate[] = [
   { fields: SAMPLED_LIGHTS, when: on('sampledLights'), reason: reason('sampledLightsOn') },
   // `sdk-browser/src/lighting/pathTracing/frame.ts`: `if (!pathTracingOn(rt)) {`.
   { fields: PATH_TRACING, when: on('pathTracing'), reason: reason('pathTracingOn') },
-  // `sdk-browser/src/lighting/surfaceCache/frame.ts`: `if (!state.demanded && !shown) {`.
+  // `sdk-browser/src/lighting/surfaceAtlas/frame.ts`: `if (!state.demanded && !shown) {`.
   {
     fields: ['pathTracing'],
     when: any(BOUNCE_ON, all(differs('reflectionQuality', 'off'), SCENE_TRACES_ON)),
-    reason: reason('surfaceCacheDemanded'),
+    reason: reason('surfaceAtlasDemanded'),
   },
   // `sdk-core/src/contracts/settingRules.ts`: `return rule.kind === 'flag' && rule.gatedBy !== undefined && held[rule.gatedBy] === false`.
   {
@@ -423,118 +423,118 @@ export const SAMPLED_LIGHTS_GATES: readonly Gate[] = [
     when: RAY_TRACING_ON,
     reason: reason('rayTracingEnableOn'),
   },
-  // `sdk-browser/src/lighting/distanceField/globalField.ts`: `if (!settings.globalDistanceField || mesh.objects === 0 || clipmaps === 0) {`.
+  // `sdk-browser/src/lighting/distanceField/globalField.ts`: `if (!settings.worldField || mesh.objects === 0 || clipmaps === 0) {`.
   {
-    fields: GLOBAL_DISTANCE_FIELD,
-    when: on('globalDistanceField'),
-    reason: reason('globalDistanceFieldOn'),
+    fields: WORLD_FIELD,
+    when: on('worldField'),
+    reason: reason('worldFieldOn'),
   },
-  // `sdk-browser/src/lighting/distanceField/globalField.ts`: `if (!settings.globalDistanceField || mesh.objects === 0 || clipmaps === 0) {`.
+  // `sdk-browser/src/lighting/distanceField/globalField.ts`: `if (!settings.worldField || mesh.objects === 0 || clipmaps === 0) {`.
   {
-    fields: GLOBAL_DISTANCE_FIELD,
-    when: above('globalDistanceFieldClipmaps', 0),
+    fields: WORLD_FIELD,
+    when: above('worldFieldClipmaps', 0),
     reason: reason('clipmapsAbove0'),
   },
-  // `sdk-browser/src/lighting/distanceField/updateRegions.ts`: `settings.globalDistanceFieldUpdate &&`.
+  // `sdk-browser/src/lighting/distanceField/updateRegions.ts`: `settings.worldFieldUpdate &&`.
   {
-    fields: ['globalDistanceFieldStaggeredUpdates', 'globalDistanceFieldUpdatesPerFrame'],
-    when: on('globalDistanceFieldUpdate'),
-    reason: reason('globalDistanceFieldUpdateOn'),
+    fields: ['worldFieldStaggeredUpdates', 'worldFieldUpdatesPerFrame'],
+    when: on('worldFieldUpdate'),
+    reason: reason('worldFieldUpdateOn'),
   },
-  // `sdk-core/src/lighting/globalDistanceField.ts`: `const perFrame = settings.globalDistanceFieldStaggeredUpdates`.
+  // `sdk-core/src/lighting/worldField.ts`: `const perFrame = settings.worldFieldStaggeredUpdates`.
   {
-    fields: ['globalDistanceFieldUpdatesPerFrame'],
-    when: on('globalDistanceFieldStaggeredUpdates'),
-    reason: reason('globalDistanceFieldStaggeredUpdatesOn'),
+    fields: ['worldFieldUpdatesPerFrame'],
+    when: on('worldFieldStaggeredUpdates'),
+    reason: reason('worldFieldStaggeredUpdatesOn'),
   },
-  // `sdk-core/src/lighting/globalDistanceField.ts`: `settings.globalDistanceFieldFastCameraMode ? 1 : settings.globalDistanceFieldUpdatesPerFrame`.
+  // `sdk-core/src/lighting/worldField.ts`: `settings.worldFieldFastCameraMode ? 1 : settings.worldFieldUpdatesPerFrame`.
   {
-    fields: ['globalDistanceFieldUpdatesPerFrame'],
-    when: off('globalDistanceFieldFastCameraMode'),
-    reason: reason('globalDistanceFieldFastCameraModeOff'),
+    fields: ['worldFieldUpdatesPerFrame'],
+    when: off('worldFieldFastCameraMode'),
+    reason: reason('worldFieldFastCameraModeOff'),
   },
-  // `sdk-browser/src/lighting/distanceField/updateRegions.ts`: `if (!settings.globalDistanceFieldFastCameraMode || !state.previousOrigin || clipmaps === 0)`.
+  // `sdk-browser/src/lighting/distanceField/updateRegions.ts`: `if (!settings.worldFieldFastCameraMode || !state.previousOrigin || clipmaps === 0)`.
   {
-    fields: ['globalDistanceFieldCameraVelocityDecay'],
-    when: on('globalDistanceFieldFastCameraMode'),
-    reason: reason('globalDistanceFieldFastCameraModeOn'),
+    fields: ['worldFieldCameraVelocityDecay'],
+    when: on('worldFieldFastCameraMode'),
+    reason: reason('worldFieldFastCameraModeOn'),
   },
   // `sdk-browser/src/lighting/distanceField/frame.ts`: `if (traced) sizeForTraces(state.settings)`.
   {
-    fields: ['globalDistanceFieldTraceResolution', 'globalDistanceFieldTraceClipmapExtent'],
+    fields: ['worldFieldTraceResolution', 'worldFieldTraceClipmapExtent'],
     when: any(BOUNCE_ON, all(differs('reflectionQuality', 'off'), SCENE_TRACES_ON)),
-    reason: reason('surfaceCacheDemanded'),
+    reason: reason('surfaceAtlasDemanded'),
   },
   // `sdk-browser/src/lighting/distanceField/frame.ts`: `if (traced) sizeForTraces(state.settings)`.
   {
     fields: [
-      'globalDistanceFieldResolution',
-      'globalDistanceFieldViewDistance',
-      'globalDistanceFieldClipmapExponent',
+      'worldFieldResolution',
+      'worldFieldViewDistance',
+      'worldFieldClipmapExponent',
     ],
     when: not(any(BOUNCE_ON, all(differs('reflectionQuality', 'off'), SCENE_TRACES_ON))),
     reason: reason('notTracedInField'),
   },
-  // `sdk-browser/src/lighting/volumetricLightmap/frame.ts`: `if (!settings.volumetricLightmap) return undefined`.
+  // `sdk-browser/src/lighting/bakedLightVolume/frame.ts`: `if (!settings.bakedLightVolume) return undefined`.
   {
-    fields: VOLUMETRIC_LIGHTMAP,
-    when: on('volumetricLightmap'),
-    reason: reason('volumetricLightmapOn'),
+    fields: BAKED_LIGHT_VOLUME,
+    when: on('bakedLightVolume'),
+    reason: reason('bakedLightVolumeOn'),
   },
-  // `sdk-browser/src/lighting/volumetricLightmap/visualize.ts`: `!read(rt, 'volumetricLightmapVisualize') ||`.
+  // `sdk-browser/src/lighting/bakedLightVolume/visualize.ts`: `!read(rt, 'bakedLightVolumeVisualize') ||`.
   {
     fields: [
-      'volumetricLightmapVisualizeRadiusScale',
-      'volumetricLightmapVisualizeMinScreenFraction',
+      'bakedLightVolumeVisualizeRadiusScale',
+      'bakedLightVolumeVisualizeMinScreenFraction',
     ],
-    when: on('volumetricLightmapVisualize'),
-    reason: reason('volumetricLightmapVisualizeOn'),
+    when: on('bakedLightVolumeVisualize'),
+    reason: reason('bakedLightVolumeVisualizeOn'),
   },
   // `sdk-browser/src/frame/render/encodeSkyOcclusion.ts`: `if (rt.bounce.wanted || !skyOcclusionGate(rt, false)) return false`.
-  { fields: DISTANCE_FIELD_OCCLUSION, when: off('bounce'), reason: reason('bounceOff') },
-  // `sdk-core/src/contracts/distanceFieldOcclusionOptions.ts`: `allowed: values.distanceFieldOcclusion && quality >= 1,`.
+  { fields: FIELD_SKY_OCCLUSION, when: off('bounce'), reason: reason('bounceOff') },
+  // `sdk-core/src/contracts/fieldSkyOcclusionOptions.ts`: `allowed: values.fieldSkyOcclusion && quality >= 1,`.
   {
-    fields: DISTANCE_FIELD_OCCLUSION,
-    when: on('distanceFieldOcclusion'),
-    reason: reason('distanceFieldOcclusionOn'),
+    fields: FIELD_SKY_OCCLUSION,
+    when: on('fieldSkyOcclusion'),
+    reason: reason('fieldSkyOcclusionOn'),
   },
-  // `sdk-core/src/contracts/distanceFieldOcclusionOptions.ts`: `allowed: values.distanceFieldOcclusion && quality >= 1,`.
+  // `sdk-core/src/contracts/fieldSkyOcclusionOptions.ts`: `allowed: values.fieldSkyOcclusion && quality >= 1,`.
   {
-    fields: DISTANCE_FIELD_OCCLUSION,
-    when: above('distanceFieldOcclusionQuality', 0),
+    fields: FIELD_SKY_OCCLUSION,
+    when: above('fieldSkyOcclusionQuality', 0),
     reason: reason('occlusionMethod1'),
   },
-  // `sdk-core/src/contracts/distanceFieldOcclusionOptions.ts`: `objects: values.distanceFieldOcclusionObjects && quality >= 2,`.
+  // `sdk-core/src/contracts/fieldSkyOcclusionOptions.ts`: `objects: values.fieldSkyOcclusionObjects && quality >= 2,`.
   {
     fields: OCCLUSION_METHOD_2,
-    when: equals('distanceFieldOcclusionQuality', 2),
+    when: equals('fieldSkyOcclusionQuality', 2),
     reason: reason('occlusionMethod2'),
   },
   // `sdk-browser/src/lighting/distanceField/ao/frame.ts`: `const traced = settings.objects && !!objects && objects.count > 0`.
   {
     fields: [
-      'distanceFieldOcclusionStepExponentScale',
-      'distanceFieldOcclusionTraverseMips',
-      'distanceFieldOcclusionObjectsPerCullTile',
+      'fieldSkyOcclusionStepExponentScale',
+      'fieldSkyOcclusionTraverseMips',
+      'fieldSkyOcclusionObjectsPerCullTile',
     ],
-    when: on('distanceFieldOcclusionObjects'),
-    reason: reason('distanceFieldOcclusionObjectsOn'),
+    when: on('fieldSkyOcclusionObjects'),
+    reason: reason('fieldSkyOcclusionObjectsOn'),
   },
   // `sdk-browser/src/lighting/distanceField/ao/frame.ts`: `const reading = settings.useHistory && view.historyValid && !inputs.historyCut`.
   {
     fields: [
-      'distanceFieldOcclusionHistoryWeight',
-      'distanceFieldOcclusionHistoryDistanceThreshold',
-      'distanceFieldOcclusionHistoryStabilityPass',
-      'distanceFieldOcclusionUseJitter',
+      'fieldSkyOcclusionHistoryWeight',
+      'fieldSkyOcclusionHistoryDistanceThreshold',
+      'fieldSkyOcclusionHistoryStabilityPass',
+      'fieldSkyOcclusionUseJitter',
     ],
-    when: on('distanceFieldOcclusionUseHistory'),
-    reason: reason('distanceFieldOcclusionUseHistoryOn'),
+    when: on('fieldSkyOcclusionUseHistory'),
+    reason: reason('fieldSkyOcclusionUseHistoryOn'),
   },
   // `sdk-browser/src/modules/sky/skyLight/occlusionWgsl.ts`: `if(skyLight.mode.w!=0.0&&!twoSided){`.
   {
     fields: ['skyLightSpecularOcclusionStrength'],
-    when: equals('distanceFieldOcclusionSpecularMode', 1),
+    when: equals('fieldSkyOcclusionSpecularMode', 1),
     reason: reason('specularMode1'),
   },
   // `sdk-browser/src/lighting/manyLightsSampled/frame.ts`: `const layer = values.sampledLights && values.sampledLightsFrontLayer && frontTarget(rt)`.
@@ -549,10 +549,10 @@ export const SAMPLED_LIGHTS_GATES: readonly Gate[] = [
     when: on('sampledLightsDirectional'),
     reason: reason('sampledLightsDirectionalOn'),
   },
-  // `sdk-browser/src/lighting/manyLightsSampled/frame.ts`: `values.sampledLightsShadowMethod === 'virtualShadowMap' &&`.
+  // `sdk-browser/src/lighting/manyLightsSampled/frame.ts`: `values.sampledLightsShadowMethod === 'pagedShadowMap' &&`.
   {
-    fields: ['sampledLightsVsmMarkPages'],
-    when: equals('sampledLightsShadowMethod', 'virtualShadowMap'),
+    fields: ['sampledLightsPagedShadowMarkPages'],
+    when: equals('sampledLightsShadowMethod', 'pagedShadowMap'),
     reason: reason('shadowMethodVirtual'),
   },
   // `sdk-browser/src/lighting/manyLightsSampled/volume.ts`: `if (!settings.sampledLights || !settings.sampledLightsVolume) {`.
@@ -561,37 +561,37 @@ export const SAMPLED_LIGHTS_GATES: readonly Gate[] = [
     when: on('sampledLightsVolume'),
     reason: reason('sampledLightsVolumeOn'),
   },
-  // `sdk-browser/src/lighting/manyLightsSampled/volume.ts`: `!settings.sampledLightsTranslucencyVolume ||`.
+  // `sdk-browser/src/lighting/manyLightsSampled/volume.ts`: `!settings.sampledLightsTranslucentLightVolume ||`.
   {
     fields: [
-      'sampledLightsTranslucencyVolumeDownsample',
-      'sampledLightsTranslucencyVolumeSamplesPerVoxel',
-      'sampledLightsTranslucencyVolumeMinSampleWeight',
-      'sampledLightsTranslucencyVolumeGuideByHistory',
+      'sampledLightsTranslucentLightVolumeDownsample',
+      'sampledLightsTranslucentLightVolumeSamplesPerVoxel',
+      'sampledLightsTranslucentLightVolumeMinSampleWeight',
+      'sampledLightsTranslucentLightVolumeGuideByHistory',
     ],
-    when: on('sampledLightsTranslucencyVolume'),
-    reason: reason('sampledLightsTranslucencyVolumeOn'),
+    when: on('sampledLightsTranslucentLightVolume'),
+    reason: reason('sampledLightsTranslucentLightVolumeOn'),
   },
   // `sdk-browser/src/lighting/manyLightsSampled/volume.ts`: `settings.sampledLightsVolumeUnified`.
   {
     fields: [
-      'sampledLightsTranslucencyVolumeDownsample',
-      'sampledLightsTranslucencyVolumeSamplesPerVoxel',
-      'sampledLightsTranslucencyVolumeMinSampleWeight',
-      'sampledLightsTranslucencyVolumeGuideByHistory',
+      'sampledLightsTranslucentLightVolumeDownsample',
+      'sampledLightsTranslucentLightVolumeSamplesPerVoxel',
+      'sampledLightsTranslucentLightVolumeMinSampleWeight',
+      'sampledLightsTranslucentLightVolumeGuideByHistory',
     ],
     when: off('sampledLightsVolumeUnified'),
     reason: reason('sampledLightsVolumeUnifiedOff'),
   },
-  // `sdk-browser/src/lighting/manyLightsSampled/volumeFrame.ts`: `readSetting(TRANSLUCENCY_VOLUME_RULES, rt.context, 'translucencyVolume')`.
+  // `sdk-browser/src/lighting/manyLightsSampled/volumeFrame.ts`: `readSetting(TRANSLUCENT_LIGHT_VOLUME_RULES, rt.context, 'translucentLightVolume')`.
   {
-    fields: ['sampledLightsVolumeUnified', 'sampledLightsTranslucencyVolume'],
-    when: on('translucencyVolume'),
-    reason: reason('translucencyVolumeOn'),
+    fields: ['sampledLightsVolumeUnified', 'sampledLightsTranslucentLightVolume'],
+    when: on('translucentLightVolume'),
+    reason: reason('translucentLightVolumeOn'),
   },
   // `sdk-browser/src/lighting/manyLightsSampled/volumeFrame.ts`: `if (!device || !settings.sampledLights || settings.sampledLightsVolumeUnified) return undefined`.
   {
-    fields: ['sampledLightsTranslucencyVolume'],
+    fields: ['sampledLightsTranslucentLightVolume'],
     when: any(on('sampledLightsVolume'), off('sampledLightsVolumeUnified')),
     reason: reason('fogOrOwnSamples'),
   },
@@ -600,15 +600,15 @@ export const SAMPLED_LIGHTS_GATES: readonly Gate[] = [
     fields: ['sampledLightsVolumeWorldSpaceTraces'],
     when: any(
       on('sampledLightsVolume'),
-      all(on('sampledLightsTranslucencyVolume'), off('sampledLightsVolumeUnified')),
+      all(on('sampledLightsTranslucentLightVolume'), off('sampledLightsVolumeUnified')),
     ),
     reason: reason('sampledLightsVolumeOn'),
   },
-  // `sdk-browser/src/lighting/distanceField/globalField.ts`: `if (!settings.globalDistanceField || mesh.objects === 0 || clipmaps === 0) {`.
+  // `sdk-browser/src/lighting/distanceField/globalField.ts`: `if (!settings.worldField || mesh.objects === 0 || clipmaps === 0) {`.
   {
     fields: ['sampledLightsVolumeWorldSpaceTraces'],
-    when: on('globalDistanceField'),
-    reason: reason('globalDistanceFieldOn'),
+    when: on('worldField'),
+    reason: reason('worldFieldOn'),
   },
   // `sdk-browser/src/lighting/manyLightsSampled/hairFrame.ts`: `if (!values.sampledLights || !values.sampledLightsHairStrands) return false`.
   {
@@ -661,13 +661,13 @@ export const SAMPLED_LIGHTS_GATES: readonly Gate[] = [
     when: any(
       on('sampledLightsGuideByHistory'),
       on('sampledLightsVolumeGuideByHistory'),
-      on('sampledLightsTranslucencyVolumeGuideByHistory'),
+      on('sampledLightsTranslucentLightVolumeGuideByHistory'),
     ),
     reason: reason('sampledLightsGuideByHistoryOn'),
   },
   // `sdk-browser/src/lighting/manyLightsSampled/powerDeltaWgsl.ts`: `if(pf.flags.x==0u){`.
   {
-    fields: ['sampledLightsPowerDeltaLightFunctions'],
+    fields: ['sampledLightsPowerDeltaLightPatterns'],
     when: on('sampledLightsPowerDelta'),
     reason: reason('sampledLightsPowerDeltaOn'),
   },
@@ -677,46 +677,46 @@ export const SAMPLED_LIGHTS_GATES: readonly Gate[] = [
     when: on('sampledLightsTransmission'),
     reason: reason('sampledLightsTransmissionOn'),
   },
-  // `sdk-browser/src/lighting/pathTracing/framePlan.ts`: `const adaptive = settings.pathTracingExperimental && settings.pathTracingAdaptiveSampling`.
+  // `sdk-browser/src/lighting/pathTracing/framePlan.ts`: `const adaptive = settings.pathTracingUnstableFeatures && settings.pathTracingNoiseDrivenSampling`.
   {
-    fields: ['pathTracingAdaptiveSampling'],
-    when: on('pathTracingExperimental'),
+    fields: ['pathTracingNoiseDrivenSampling'],
+    when: on('pathTracingUnstableFeatures'),
     reason: reason('pathTracingExperimentalOn'),
   },
   // `sdk-browser/src/lighting/pathTracing/encodeImage.ts`: `const adaptive = frame.adaptive && counters.iteration > 0`.
   {
-    fields: ['pathTracingAdaptiveSamplingErrorThreshold', 'pathTracingAdaptiveSamplingVisualize'],
-    when: on('pathTracingExperimental'),
+    fields: ['pathTracingNoiseDrivenSamplingTolerance', 'pathTracingNoiseDrivenSamplingView'],
+    when: on('pathTracingUnstableFeatures'),
     reason: reason('pathTracingExperimentalOn'),
   },
-  // `sdk-browser/src/lighting/pathTracing/display.ts`: `settings.pathTracingExperimental && settings.pathTracingAdaptiveSampling`.
+  // `sdk-browser/src/lighting/pathTracing/display.ts`: `settings.pathTracingUnstableFeatures && settings.pathTracingNoiseDrivenSampling`.
   {
-    fields: ['pathTracingAdaptiveSamplingErrorThreshold', 'pathTracingAdaptiveSamplingVisualize'],
-    when: on('pathTracingAdaptiveSampling'),
+    fields: ['pathTracingNoiseDrivenSamplingTolerance', 'pathTracingNoiseDrivenSamplingView'],
+    when: on('pathTracingNoiseDrivenSampling'),
     reason: reason('pathTracingAdaptiveSamplingOn'),
   },
-  // `sdk-browser/src/lighting/pathTracing/cloudFrame.ts`: `if (!air || !settings.pathTracingEnableReferenceClouds || !grantsPathTracedClouds(device))`.
+  // `sdk-browser/src/lighting/pathTracing/cloudFrame.ts`: `if (!air || !settings.pathTracingExactClouds || !grantsPathTracedClouds(device))`.
   {
     fields: PATH_TRACING_CLOUDS,
-    when: on('pathTracingEnableReferenceClouds'),
+    when: on('pathTracingExactClouds'),
     reason: reason('pathTracingEnableReferenceCloudsOn'),
   },
-  // `sdk-browser/src/lighting/pathTracing/frame.ts`: `settings.pathTracingDenoiser && chainReady(...denoisePipelinesOf(device).all)`.
+  // `sdk-browser/src/lighting/pathTracing/frame.ts`: `settings.pathTracingDenoiseKind && chainReady(...denoisePipelinesOf(device).all)`.
   {
     fields: PATH_TRACING_DENOISER,
-    when: on('pathTracingDenoiser'),
+    when: on('pathTracingDenoiseKind'),
     reason: reason('pathTracingDenoiserOn'),
   },
-  // `sdk-browser/src/lighting/pathTracing/framePlan.ts`: `if (settings.pathTracingTemporalDenoiser && progress.hasHistory)`.
+  // `sdk-browser/src/lighting/pathTracing/framePlan.ts`: `if (settings.pathTracingHistoryDenoise && progress.hasHistory)`.
   {
     fields: PATH_TRACING_TEMPORAL_DENOISER,
-    when: on('pathTracingTemporalDenoiser'),
+    when: on('pathTracingHistoryDenoise'),
     reason: reason('pathTracingTemporalDenoiserOn'),
   },
-  // `sdk-browser/src/lighting/pathTracing/framePlan.ts`: `if (settings.pathTracingSpatialDenoiser) {`.
+  // `sdk-browser/src/lighting/pathTracing/framePlan.ts`: `if (settings.pathTracingNeighbourDenoise) {`.
   {
-    fields: ['pathTracingDenoiserNormalSpace'],
-    when: on('pathTracingSpatialDenoiser'),
+    fields: ['pathTracingDenoiseNormalFrame'],
+    when: on('pathTracingNeighbourDenoise'),
     reason: reason('pathTracingSpatialDenoiserOn'),
   },
   // `sdk-browser/src/lighting/pathTracing/encodeDenoise.ts`: `const single = settings.pathTracingDenoiserVarianceType === 1`.
@@ -728,29 +728,29 @@ export const SAMPLED_LIGHTS_GATES: readonly Gate[] = [
   // `sdk-browser/src/lighting/pathTracing/denoiseParams.ts`: `settings.pathTracingTemporalDenoiserSubPixelOffset`.
   {
     fields: [
-      'pathTracingTemporalDenoiserSubPixelOffsetStartMip',
-      'pathTracingTemporalDenoiserMotionOperation',
-      'pathTracingTemporalDenoiserTotalVariation',
+      'pathTracingHistoryDenoiseSubPixelFirstLevel',
+      'pathTracingHistoryDenoiseMotionStep',
+      'pathTracingHistoryDenoiseVariationWeight',
     ],
     when: on('pathTracingTemporalDenoiserSubPixelOffset'),
     reason: reason('pathTracingTemporalDenoiserSubPixelOffsetOn'),
   },
-  // `sdk-browser/src/lighting/pathTracing/encodeImage.ts`: `settings.pathTracingMISCompensation && settings.pathTracingMISMode === 2,`.
+  // `sdk-browser/src/lighting/pathTracing/encodeImage.ts`: `settings.pathTracingWeightingCorrection && settings.pathTracingSampleWeighting === 2,`.
   {
-    fields: ['pathTracingMISCompensation'],
-    when: equals('pathTracingMISMode', 2),
+    fields: ['pathTracingWeightingCorrection'],
+    when: equals('pathTracingSampleWeighting', 2),
     reason: reason('misMode2'),
   },
   // `sdk-browser/src/lighting/pathTracing/encodeImage.ts`: `if (mode === 'none') return 0`.
   {
     fields: PATH_TRACING_VIEW,
-    when: differs('pathTracingVisualize', 'none'),
+    when: differs('pathTracingDebugView', 'none'),
     reason: reason('visualizeChosen'),
   },
-  // `sdk-browser/src/lighting/pathTracing/framePlan.ts`: `pathTracingDenoiser: false,`.
+  // `sdk-browser/src/lighting/pathTracing/framePlan.ts`: `pathTracingDenoiseKind: false,`.
   {
     fields: PATH_TRACING_REPLACED_BY_VIEW,
-    when: equals('pathTracingVisualize', 'none'),
+    when: equals('pathTracingDebugView', 'none'),
     reason: reason('visualizeNone'),
   },
 ]

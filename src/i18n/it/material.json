@@ -94,7 +94,7 @@
       "id": {
         "sceneColor": "Immagine della scena",
         "sceneDepth": "Profondità della scena",
-        "customDepth": "Profondità personalizzata",
+        "markedDepth": "Profondità personalizzata",
         "customStencil": "Stencil personalizzato",
         "postProcessInput0": "Immagine in corso"
       },
@@ -119,7 +119,7 @@
     "domainHint": "Ciò che porta il materiale: una superficie di mesh, una luce che filtra (funzione di luce), l’intera immagine (post-elaborazione), oppure il cubo di una mesh riempito di foschia (volume)",
     "domains": {
       "surface": "Superficie",
-      "lightFunction": "Funzione di luce",
+      "lightPattern": "Funzione di luce",
       "postProcess": "Post-elaborazione",
       "volume": "Volume"
     },
@@ -534,7 +534,7 @@
       "hair": "Capelli",
       "cloth": "Tessuto",
       "eye": "Occhio",
-      "singleLayerWater": "Acqua a strato singolo",
+      "thinWater": "Acqua a strato singolo",
       "thinTranslucent": "Traslucido sottile",
       "fromMaterialExpression": "Dal grafo"
     },

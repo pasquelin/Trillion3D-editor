@@ -58,13 +58,13 @@ describe('startOverNothing', () => {
     expect(bare && startOverNothing(bare)?.kind).toBe('playerStart')
   })
 
-  it('says nothing for a level with no Player Start, or a pawn driven instead', () => {
+  it('says nothing for a level with no Player Start, or an avatar driven instead', () => {
     expect(startOverNothing(levelOf(floor('none')))).toBeNull()
     const level = levelOf(floor('none'), meshActor('box', 'Car'), start('PS', [0, 0, 0]))
     const driven: LevelSettings['player'] = {
       ...level.settings.player,
       mode: 'vehicle',
-      pawn: 'Car',
+      avatar: 'Car',
     }
     expect(startOverNothing({ ...level, settings: { ...level.settings, player: driven } })).toBe(
       null,

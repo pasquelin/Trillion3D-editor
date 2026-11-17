@@ -48,7 +48,7 @@ export function createIntents(
     said.add(`${kind}:${actorId}`)
     report(
       `${nameOf(actorId)}.${kind}(): no controller plays this actor (it is not the player's body ` +
-        `or the scene's pawn for this mode), so the ask is dropped`,
+        `or the scene's avatar for this mode), so the ask is dropped`,
     )
   }
   const taken = <T>(kind: Kind, actorId: string, held: T | undefined): T | null => {

@@ -10,7 +10,7 @@ import { animationPlayed } from './animationModule'
 import { moduleOfClick, moduleOfGameMode, moduleOfKind, moduleOfSetting } from './kindModules'
 import { isMaterialPath } from './materialAsset'
 import type { Actor, ActorOf, Level } from './level'
-import { capsuleSizeOf, type CapsuleSize } from './pawnParts'
+import { capsuleSizeOf, type CapsuleSize } from './avatarParts'
 import { worldTransformOf } from './playerGround'
 import { sceneBuilt } from './sceneBuilt'
 import type { EventThen } from './sequence'
@@ -196,7 +196,7 @@ export type MapCheckFacts = {
   files: ReadonlySet<string>
   /** The paths each material file worn by the scene cites, by the material's path. */
   materials: ReadonlyMap<string, readonly string[]>
-  /** The capsule of the pawn the scene spawns (`capsuleSizeOf`); the engine's when none is read. */
+  /** The capsule of the avatar the scene spawns (`capsuleSizeOf`); the engine's when none is read. */
   capsule?: CapsuleSize
   /**
    * What the events do then as the game plays each sequence the scene may play (`playedSequences`,
@@ -569,7 +569,7 @@ function constraintIssues(level: Level, actor: ActorOf<'constraint'>): MapCheckI
 
 /**
  * Starts whose capsules cross: closer than two radii across and one height up or down — the
- * pawn's capsule, as a game mode's sizes are none the game reads.
+ * avatar's capsule, as a game mode's sizes are none the game reads.
  */
 function overlappingStarts(level: Level, { radius, height }: CapsuleSize): MapCheckIssue[] {
   const starts = level.actors

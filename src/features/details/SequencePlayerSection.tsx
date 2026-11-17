@@ -10,7 +10,7 @@ import { TextField } from '@/components/TextField'
 import { rowState } from '@/components/fieldDisabled'
 import { EDIT_GESTURE, ownGesture } from '@/core/gesture'
 import { InputMapCaptureButton } from '@/features/input/components/InputMapCaptureButton'
-import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { sequenceDocuments } from '@/features/sequenceEditor/sequenceDocuments'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { useHeldDocument } from '@/hooks/useHeldDocument'
 import { useInputCapture } from '@/hooks/useInputCapture'
@@ -353,7 +353,7 @@ const isCast = (one: Actor) => one.kind !== 'sequencePlayer'
 
 /**
  * Binding overrides: for this scene, the actor that plays each binding of the sequence in place of
- * its own. Shown once the sequence is read, for one sequence; the Player binding plays the pawn.
+ * its own. Shown once the sequence is read, for one sequence; the Player binding plays the avatar.
  */
 function BindingsSection({ actor }: { actor: Player }) {
   const { t } = useTranslation()
@@ -391,7 +391,7 @@ function BindingRows({ actor, sequence }: { actor: Player; sequence: Sequence })
               key={binding.id}
               label={binding.name}
               value={OWN}
-              options={[{ value: OWN, label: t(`${PLAYER_WORDS}playerPawn`) }]}
+              options={[{ value: OWN, label: t(`${PLAYER_WORDS}playerAvatar`) }]}
               {...rowState(t(`${PLAYER_WORDS}bindingHint`), t(`${PLAYER_WORDS}needs.notPlayer`))}
               scId={scId}
               onChange={() => undefined}

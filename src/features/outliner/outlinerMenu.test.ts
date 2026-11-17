@@ -51,10 +51,10 @@ describe('what the Outliner offers to do with an actor', () => {
     ])
   })
 
-  it('opens the pawn a Player Start spawns from its first row, the rest left as every actor’s', () => {
+  it('opens the avatar a Player Start spawns from its first row, the rest left as every actor’s', () => {
     const start: Actor = { ...createActor('playerStart', { name: 'PlayerStart' }), id: 'start' }
-    const pawn: ActorFile = { path: 'Pawns/Hero.pawn.json', kind: 'pawn', compiled: false }
-    const offered = rows(start, false, false, [pawn])
+    const avatar: ActorFile = { path: 'Avatars/Hero.avatar.json', kind: 'avatar', compiled: false }
+    const offered = rows(start, false, false, [avatar])
     expect(offered[0]?.label).toBe('Ouvrir Hero')
     expect(offered.slice(1).map(row => row.key)).toEqual(rows().map(row => row.key))
   })

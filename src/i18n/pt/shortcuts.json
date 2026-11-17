@@ -287,67 +287,67 @@
       "title": "Nova sequência",
       "help": "Abre a janela Novo documento na sequência: nome, modelo, cena de trabalho e pasta"
     },
-    "sequencerAddKey": {
+    "sequenceEditorAddKey": {
       "title": "Adicionar chave",
       "help": "Adiciona uma chave de transformação nos atores selecionados, no cursor de reprodução."
     },
-    "sequencerPlay": {
+    "sequenceEditorPlay": {
       "title": "Reproduzir ou pausar",
       "help": "Reproduz a sequência na vista 3D, ou a para exatamente onde está"
     },
-    "sequencerToStart": {
+    "sequenceEditorToStart": {
       "title": "Ir para o início",
       "help": "Põe o cursor de reprodução no início do intervalo de reprodução"
     },
-    "sequencerToEnd": {
+    "sequenceEditorToEnd": {
       "title": "Ir para o fim",
       "help": "Põe o cursor de reprodução no fim do intervalo de reprodução"
     },
-    "sequencerPreviousFrame": {
+    "sequenceEditorPreviousFrame": {
       "title": "Quadro anterior",
       "help": "Recua o cursor de reprodução um quadro"
     },
-    "sequencerNextFrame": {
+    "sequenceEditorNextFrame": {
       "title": "Próximo quadro",
       "help": "Avança o cursor de reprodução um quadro"
     },
-    "sequencerPreviousKey": {
+    "sequenceEditorPreviousKey": {
       "title": "Chave anterior",
       "help": "Põe o cursor de reprodução na chave anterior"
     },
-    "sequencerNextKey": {
+    "sequenceEditorNextKey": {
       "title": "Próxima chave",
       "help": "Põe o cursor de reprodução na chave seguinte"
     },
-    "sequencerRangeStart": {
+    "sequenceEditorRangeStart": {
       "title": "Início do intervalo aqui",
       "help": "Faz o intervalo de reprodução começar no cursor de reprodução"
     },
-    "sequencerRangeEnd": {
+    "sequenceEditorRangeEnd": {
       "title": "Fim do intervalo aqui",
       "help": "Faz o intervalo de reprodução terminar no cursor de reprodução"
     },
-    "sequencerDelete": {
+    "sequenceEditorDelete": {
       "title": "Excluir",
       "help": "Remove da sequência o que está selecionado: chaves, cortes de câmera, eventos, sons, subsequências"
     },
-    "sequencerKeyAuto": {
+    "sequenceEditorKeyAuto": {
       "title": "Chaves em curva, tangentes automáticas",
       "help": "Transforma as chaves selecionadas em uma curva cuja inclinação o editor define, sem jamais ultrapassar"
     },
-    "sequencerKeyUser": {
+    "sequenceEditorKeyUser": {
       "title": "Chaves em curva, tangente do usuário",
       "help": "Transforma as chaves selecionadas em uma curva com uma única inclinação, que você define"
     },
-    "sequencerKeyBreak": {
+    "sequenceEditorKeyBreak": {
       "title": "Chaves em curva, tangentes quebradas",
       "help": "Transforma as chaves selecionadas em uma curva com duas inclinações, a de chegada e a de saída"
     },
-    "sequencerKeyLinear": {
+    "sequenceEditorKeyLinear": {
       "title": "Chaves lineares",
       "help": "Vai de uma chave à seguinte em linha reta"
     },
-    "sequencerKeyConstant": {
+    "sequenceEditorKeyConstant": {
       "title": "Chaves constantes",
       "help": "Mantém o valor até a chave seguinte e depois salta"
     },
@@ -733,7 +733,7 @@
       "title": "Nova camada HLOD",
       "help": "Abre a janela Novo documento na camada HLOD: o seu nome, o seu ponto de partida e a sua pasta"
     },
-    "pawnNew": {
+    "avatarNew": {
       "title": "Novo peão",
       "help": "Abre a janela Novo documento para o peão: seu nome e sua pasta. Ele nasce com um braço de câmera e sua câmera, pronto para receber um modelo e scripts"
     },

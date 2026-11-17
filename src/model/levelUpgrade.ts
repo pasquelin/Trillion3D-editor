@@ -2,7 +2,7 @@ import { fieldsWhere, withoutKey } from '@shared/collections'
 import { isPlainRecord } from '@shared/guards'
 import { DEG } from '@shared/vec3'
 import { DEFAULT_PLAYER_MODE, focusesAtDistance, type CharacterFields, type Vec3 } from './level'
-import { isPartField, PART_TAKES, partTakes, withoutParts } from './pawnParts'
+import { isPartField, PART_TAKES, partTakes, withoutParts } from './avatarParts'
 import { quatOf, rotated } from './transforms'
 
 /**
@@ -105,7 +105,7 @@ function chainTo(actors: Raw[], id: unknown, start: unknown): Raw[] | null {
 const IDENTITY = { rotation: [0, 0, 0], scale: [1, 1, 1] }
 
 /**
- * Where the spring arm `arm` of a scene's Player Start swung, top down: `height` over its parent's
+ * Where the arm camera `arm` of a scene's Player Start swung, top down: `height` over its parent's
  * origin, in its parent's frame — the eye the numbers said, over the start's feet.
  */
 type Eye = { arm: unknown; height: number }
@@ -117,7 +117,7 @@ type OnFoot = { level: Raw; eye?: Eye }
  * A scene on foot whose follow camera was numbers (`player.camera`: an arm `distance` back from a
  * pivot `height` above the feet, tilted by `pitch` top down, trailing by `lag`, kept off walls by
  * `collision`): the camera now stands where the Player Start's camera actor sits, so that actor
- * is put where the arm put the camera — made, with its spring arm, under a start that held none —
+ * is put where the arm put the camera — made, with its arm camera, under a start that held none —
  * and the lag and the collision are the character's arm fields. A vehicle's or an aircraft's
  * chase camera keeps its numbers. Read in the mode the scene plays: its own, else its project's
  * (`projectMode`), else first person. Top down, answers too the eye the start's arm swung about
@@ -176,10 +176,10 @@ function seatedCamera(level: Raw, player: Raw, projectMode: string | undefined):
   // Top down the arm held the camera at its tilt: it stands at the pivot, turned by that tilt,
   // the camera at its end, and Play holds it there (`armOfSeat`) — a turned arm is never raised
   // (`partsOf`). Any other stands at the feet, raised to the camera at the seat.
-  const springArm = {
+  const armCamera = {
     ...base,
     id: `${String(start.id)}-arm`,
-    name: 'SpringArm',
+    name: 'ArmCamera',
     kind: 'group',
     parentId: start.id,
     transform: tilted
@@ -191,13 +191,13 @@ function seatedCamera(level: Raw, player: Raw, projectMode: string | undefined):
     id: `${String(start.id)}-camera`,
     name: 'Camera',
     kind: 'camera',
-    parentId: springArm.id,
+    parentId: armCamera.id,
     fov: 50,
     main: false,
     transform: { position: tilted ? [0, 0, distance] : seat, ...IDENTITY },
   }
   // Made turned, never raised: no eye to say.
-  return { level: { ...withPlayer, actors: [...actors, springArm, camera] } }
+  return { level: { ...withPlayer, actors: [...actors, armCamera, camera] } }
 }
 
 /** Jolt's own damping, which a driven or flown body kept until it took the engine's default. */
@@ -214,8 +214,8 @@ const numberIn = (record: Raw, key: string): number | undefined =>
  * The car a scene's `player.vehicle` described, as the engine's vehicle fields of its body: its
  * wheels' sizes were on the body's scale, its lock in degrees; it drove Jolt's gearbox.
  */
-function carOf(vehicle: Raw, pawn: Raw): Raw {
-  const transform = isPlainRecord(pawn.transform) ? pawn.transform : IDENTITY
+function carOf(vehicle: Raw, avatar: Raw): Raw {
+  const transform = isPlainRecord(avatar.transform) ? avatar.transform : IDENTITY
   const scale = Array.isArray(transform.scale) ? transform.scale.map(Number) : [1, 1, 1]
   const radius = numberIn(vehicle, 'wheelRadius')
   const width = numberIn(vehicle, 'wheelWidth')
@@ -236,7 +236,7 @@ function carOf(vehicle: Raw, pawn: Raw): Raw {
   }
 }
 
-/** ADS's `Vehicle` defaults, which a scene driving a pawn it gave no tuning drove with. */
+/** ADS's `Vehicle` defaults, which a scene driving an avatar it gave no tuning drove with. */
 const LEGACY_CAR: Raw = {
   wheels: [],
   wheelRadius: 0.35,
@@ -249,47 +249,47 @@ const LEGACY_CAR: Raw = {
 
 /**
  * A scene of version 3, whose vehicle (`player.vehicle`) and aeroplane (`player.aircraft`) were
- * the player's: they are the pawn's own now, a vehicle among its engine fields and an aeroplane
- * its `aircraft` — a pawn driven or flown with none given the defaults it played with —, and a
+ * the player's: they are the avatar's own now, a vehicle among its engine fields and an aeroplane
+ * its `aircraft` — an avatar driven or flown with none given the defaults it played with —, and a
  * body driven or flown keeps the damping the game gave it. A project plays on foot: a scene
- * driving or flying names its own mode and pawn.
+ * driving or flying names its own mode and avatar.
  */
-function machinesOnPawn(level: Raw): Raw {
+function machinesOnAvatar(level: Raw): Raw {
   const settings = recordAt(level, 'settings')
   const player = recordAt(settings, 'player')
   const { vehicle, aircraft, ...rest } = player
   const next = { ...level, version: 4, settings: { ...settings, player: rest } }
   const actors = Array.isArray(level.actors) ? level.actors : []
   const { mode } = player
-  const pawn = actors.find(
+  const avatar = actors.find(
     (actor): actor is Raw =>
-      isPlainRecord(actor) && actor.kind === 'mesh' && actor.name === player.pawn,
+      isPlainRecord(actor) && actor.kind === 'mesh' && actor.name === player.avatar,
   )
   const played = mode === 'vehicle' || mode === 'aircraft'
-  if (!pawn || (!played && vehicle === undefined && aircraft === undefined)) return next
-  const engine = recordAt(pawn, 'engine')
+  if (!avatar || (!played && vehicle === undefined && aircraft === undefined)) return next
+  const engine = recordAt(avatar, 'engine')
   const physics = recordAt(engine, 'physics')
   const flown = isPlainRecord(aircraft) || mode === 'aircraft'
   const car = isPlainRecord(vehicle) ? vehicle : mode === 'vehicle' ? LEGACY_CAR : null
   const moved: Raw = {
-    ...pawn,
+    ...avatar,
     ...(flown &&
-      !isPlainRecord(pawn.aircraft) && { aircraft: isPlainRecord(aircraft) ? aircraft : {} }),
+      !isPlainRecord(avatar.aircraft) && { aircraft: isPlainRecord(aircraft) ? aircraft : {} }),
     engine: {
       ...engine,
-      ...(car && !isPlainRecord(engine.vehicle) && { vehicle: carOf(car, pawn) }),
+      ...(car && !isPlainRecord(engine.vehicle) && { vehicle: carOf(car, avatar) }),
       ...(played &&
         physics.damping === undefined && { physics: { ...physics, damping: JOLT_DAMPING } }),
     },
   }
-  return { ...next, actors: actors.map(actor => (actor === pawn ? moved : actor)) }
+  return { ...next, actors: actors.map(actor => (actor === avatar ? moved : actor)) }
 }
 
 /**
  * A raw scene of an earlier version as this one reads it, before the schema checks it, playing
  * its project's mode where it names none (`projectMode`; a reader that cannot see the project
  * gives none, and the scene plays first person, as a game mode saying nothing does); and the
- * arm's and the body's fields its game mode held that no part of its pawn took (`partsOfScene`),
+ * arm's and the body's fields its game mode held that no part of its avatar took (`partsOfScene`),
  * dropped.
  */
 export function upgradedScene(
@@ -299,19 +299,19 @@ export function upgradedScene(
   if (!isPlainRecord(level)) return { level, dropped: [] }
   const { level: onFoot, eye } =
     level.version === 1 || level.version === 2 ? characterOf(level, projectMode) : { level }
-  const driven = onFoot.version === 3 ? machinesOnPawn(onFoot) : onFoot
+  const driven = onFoot.version === 3 ? machinesOnAvatar(onFoot) : onFoot
   const parted = driven.version === 4 ? partsOfScene(driven, eye) : { level: driven, dropped: [] }
   return parted.level.version === 5 ? { ...parted, level: armsOf(parted.level, 6) } : parted
 }
 
 /**
- * A spring arm of a scene before version 6, or of a pawn before version 3, as the engine's arm
+ * An arm camera of a scene before version 6, or of an avatar before version 3, as the engine's arm
  * reads it: its lag was on at any speed over 0, which the engine's `armLag` says now (off by
  * default, at a speed of 10 where none is said), and `inheritPitch: false` is the engine's
  * `armInheritPitch`. Any other actor as it is.
  */
 function upgradedArm(actor: unknown): unknown {
-  if (!isPlainRecord(actor) || actor.kind !== 'springArm') return actor
+  if (!isPlainRecord(actor) || actor.kind !== 'armCamera') return actor
   const { inheritPitch, character, ...rest } = actor
   const fields = lagSwitched(isPlainRecord(character) ? character : {})
   if (inheritPitch === false) fields.armInheritPitch = false
@@ -332,7 +332,7 @@ export function lagSwitched<V>(fields: Readonly<Record<string, V>>): Record<stri
     : { ...withoutKey(fields, 'armLagSpeed'), armLag: false }
 }
 
-/** A scene's or a pawn's actors with their spring arms upgraded (`upgradedArm`), at `version`. */
+/** A scene's or an avatar's actors with their arm cameras upgraded (`upgradedArm`), at `version`. */
 export const armsOf = (file: Raw, version: number): Raw => ({
   ...file,
   version,
@@ -358,7 +358,7 @@ const LOOSE_FOCUS_DISTANCE = 10
 
 /**
  * A camera that held its lens and focus fields of its own — a scene, a sequence's spawnable or a
- * patch written before they were the engine's cine camera's —, with them in its `cine`, by the
+ * patch written before they were the engine's film camera's —, with them in its `cine`, by the
  * same names: a field given null taken off there, the method `none` the default it was
  * (`doNotOverride`), a focus those fields gave with no distance at the one it had. A focus its
  * `cine` already had keeps the engine's distance. Any other actor as it is.
@@ -381,8 +381,8 @@ export function upgradedCamera(actor: unknown): unknown {
 
 /** The engine's fields renamed since a project or a scene saved them, new name by old. */
 const RENAMED_ENGINE_FIELDS: ReadonlyMap<string, string> = new Map([
-  ['contactShadowBendMaxLights', 'contactShadowMaxLights'],
-  ['contactShadowBendSurfaceThickness', 'contactShadowSurfaceThickness'],
+  ['contactShadowMaxLights', 'contactShadowMaxLights'],
+  ['contactShadowSurfaceThickness', 'contactShadowSurfaceThickness'],
 ])
 
 /**
@@ -401,7 +401,7 @@ export function upgradedEngineValues(values: unknown): unknown {
   )
 }
 
-const SPRING_ARM_NAME = /^spring ?arm$/i
+const ARM_CAMERA_NAME = /^spring ?arm$/i
 const CAPSULE_NAME = /^capsule$/i
 
 const positionOf = (actor: Raw): [number, number, number] => tripleOf(actor, 'position', 0)
@@ -432,17 +432,17 @@ function heldByStart(actors: readonly Raw[]): (actor: Raw) => boolean {
 }
 
 /**
- * Raw actors of a pawn, or of a scene, laid before a pawn's parts were actors of their own: a
- * group named SpringArm holding a camera becomes a spring arm whose socket is where the camera
+ * Raw actors of an avatar, or of a scene, laid before an avatar's parts were actors of their own: a
+ * group named ArmCamera holding a camera becomes an arm camera whose socket is where the camera
  * stood — the arm raised, when it neither turns nor sizes, so that its origin, where it swings,
  * stands at the eye as the engine swings it: at its camera's height when it looks level, at the
  * height `eye` says when it is that arm, which held a tilt (top down), its camera then far above
  * the eye; its length
  * the camera's distance back, its offset the rest —, the camera at its socket at 0 and anything
  * else under it kept where it stood; a group named Capsule holding the body's look (a model, a
- * shape) becomes the pawn's capsule. Each takes the character fields of `fields` that are its own
+ * shape) becomes the avatar's capsule. Each takes the character fields of `fields` that are its own
  * (`PART_TAKES`): what a game mode set for the body that played. Only the groups `held` holds are
- * a pawn's — a pawn file's every one, a scene's those under a Player Start —: a prop named so
+ * an avatar's — an avatar file's every one, a scene's those under a Player Start —: a prop named so
  * stays a group. Every actor stays where it stood in the world.
  */
 export function partsOf(
@@ -452,7 +452,7 @@ export function partsOf(
   eye?: Eye,
 ): unknown[] {
   const records = actors.filter(isPlainRecord)
-  const armFields = fieldsWhere(fields, PART_TAKES.springArm)
+  const armFields = fieldsWhere(fields, PART_TAKES.armCamera)
   const capsuleFields = fieldsWhere(fields, PART_TAKES.bodyCapsule)
   const childrenOf = (id: unknown) => records.filter(actor => actor.parentId === id)
   const moved = new Map<Raw, Raw>()
@@ -465,7 +465,7 @@ export function partsOf(
       continue
     }
     const camera = children.find(child => child.kind === 'camera')
-    if (!SPRING_ARM_NAME.test(group.name) || !camera) continue
+    if (!ARM_CAMERA_NAME.test(group.name) || !camera) continue
     const [x, y, z] = positionOf(camera)
     const [gx, gy, gz] = positionOf(group)
     // In the group's parent frame, which an unturned group shares: to the eye the start's arm
@@ -477,7 +477,7 @@ export function partsOf(
     const character = { armLength: Math.max(0, z), armOffset: offset, ...armFields }
     moved.set(group, {
       ...withPosition(group, [gx, gy + raise, gz]),
-      kind: 'springArm',
+      kind: 'armCamera',
       character,
     })
     for (const child of children) {
@@ -492,10 +492,10 @@ export function partsOf(
 }
 
 /**
- * A scene of version 4: its pawn's parts as actors (`partsOf`, its start's arm swinging at `eye`
+ * A scene of version 4: its avatar's parts as actors (`partsOf`, its start's arm swinging at `eye`
  * when it held a tilt), the arm and capsule fields of its own game mode moved onto them, and taken away
- * from it in any case — a game mode holds them no more; a scene playing a pawn file keeps the
- * pawn's own. Those no part takes — no spring arm or no capsule under its start, or no start —
+ * from it in any case — a game mode holds them no more; a scene playing an avatar file keeps the
+ * avatar's own. Those no part takes — no arm camera or no capsule under its start, or no start —
  * are answered as dropped.
  */
 function partsOfScene(level: Raw, eye: Eye | undefined): { level: Raw; dropped: string[] } {

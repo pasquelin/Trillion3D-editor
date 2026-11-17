@@ -181,7 +181,7 @@
       "materials": "Vật liệu",
       "temporal": "Khử răng cưa theo thời gian",
       "lighting": "Chiếu sáng",
-      "surfaceCache": "Bộ đệm bề mặt",
+      "surfaceAtlas": "Bộ đệm bề mặt",
       "hair": "Tóc",
       "volumes": "Khối thể tích",
       "sampledLights": "Đèn lấy mẫu",
@@ -297,27 +297,27 @@
         "label": "Độ phản ứng theo vật liệu",
         "hint": "Độ phản ứng mà mỗi pixel lấy từ vật liệu của nó (mờ đục hoặc trong suốt), thô: đen là không có, xám một phần ba là hoạt ảnh pixel, trắng là hoạt ảnh pixel có lịch sử bắt đầu lại"
       },
-      "surface-cache-albedo": {
+      "surface-atlas-albedo": {
         "label": "Albedo",
         "hint": "Toàn bộ atlas thẻ của các mesh, lớp albedo như được lưu, đen ở nơi không chụp được gì; cần cắm một bộ raster thẻ để hiện một lần chụp"
       },
-      "surface-cache-normal": {
+      "surface-atlas-normal": {
         "label": "Pháp tuyến",
         "hint": "Toàn bộ atlas, pháp tuyến của mỗi texel trong hệ trục của thẻ (x và y, z được khôi phục), đen ở nơi không chụp được bề mặt nào"
       },
-      "surface-cache-depth": {
+      "surface-atlas-depth": {
         "label": "Chiều sâu",
         "hint": "Toàn bộ atlas, độ sâu của mỗi texel trong hộp của thẻ dưới dạng xám (trắng là mặt trong), đỏ tím ở nơi không chụp được bề mặt nào"
       },
-      "surface-cache-cards": {
+      "surface-atlas-cards": {
         "label": "Thẻ",
         "hint": "Toàn bộ atlas, một màu cho mỗi thẻ, đen ở nơi không giữ trang atlas nào"
       },
-      "surface-cache-fill": {
+      "surface-atlas-fill": {
         "label": "Độ lấp đầy atlas",
         "hint": "Toàn bộ atlas: xanh lá nơi texel thuộc mức thô nhất của một thẻ (luôn được giữ), xanh lam là một trang mịn hơn, đen là trống"
       },
-      "surface-cache-age": {
+      "surface-atlas-age": {
         "label": "Tuổi trang",
         "hint": "Toàn bộ atlas, số khung hình kể từ khi mỗi trang được chụp: trắng khi dưới một, từ đỏ sang xanh lam khi cũ dần, đen nơi không giữ trang nào"
       },
@@ -337,41 +337,41 @@
         "label": "Mật độ voxel",
         "hint": "Số sợi tóc dọc theo tia của mỗi pixel xuyên qua các voxel, từ xanh lá đến đỏ, hoặc trang đầu tiên chứa voxel; cần hairVoxelization"
       },
-      "heterogeneous-volumes-dda-marching": {
+      "density-volumes-dda-marching": {
         "label": "Duyệt DDA",
-        "hint": "Độ truyền qua xuyên qua các lưới voxel ortho và frustum, duyệt từng ô (DDA) từ camera tới bề mặt mờ đục; cần một khối thể tích không đồng nhất và heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Độ truyền qua xuyên qua các lưới voxel ortho và frustum, duyệt từng ô (DDA) từ camera tới bề mặt mờ đục; cần một khối thể tích không đồng nhất và densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-marching": {
+      "density-volumes-sample-marching": {
         "label": "Duyệt theo mẫu",
-        "hint": "Độ truyền qua xuyên qua lưới ortho theo mẫu, mỗi bước một voxel dọc theo tia của mỗi pixel; cần một khối thể tích không đồng nhất và heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Độ truyền qua xuyên qua lưới ortho theo mẫu, mỗi bước một voxel dọc theo tia của mỗi pixel; cần một khối thể tích không đồng nhất và densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-majorant": {
+      "density-volumes-sample-majorant": {
         "label": "Lấy mẫu majorant",
-        "hint": "Độ truyền qua xuyên qua lưới ortho, lấy mẫu majorant của ô dưới mỗi bước; cần một khối thể tích không đồng nhất và heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Độ truyền qua xuyên qua lưới ortho, lấy mẫu majorant của ô dưới mỗi bước; cần một khối thể tích không đồng nhất và densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-max-majorant": {
+      "density-volumes-sample-max-majorant": {
         "label": "Lấy mẫu majorant tối đa",
-        "hint": "Độ truyền qua xuyên qua lưới ortho, lấy mẫu majorant lớn nhất của lưới; cần một khối thể tích không đồng nhất và heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Độ truyền qua xuyên qua lưới ortho, lấy mẫu majorant lớn nhất của lưới; cần một khối thể tích không đồng nhất và densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-majorant-dda": {
+      "density-volumes-sample-majorant-dda": {
         "label": "Lấy mẫu majorant DDA",
-        "hint": "Độ truyền qua xuyên qua lưới ortho theo mẫu, lần lượt duyệt các ô của lưới majorant; cần một khối thể tích không đồng nhất và heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Độ truyền qua xuyên qua lưới ortho theo mẫu, lần lượt duyệt các ô của lưới majorant; cần một khối thể tích không đồng nhất và densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-delta-tracking": {
+      "density-volumes-delta-tracking": {
         "label": "Theo dõi delta có trọng số",
-        "hint": "Độ truyền qua xuyên qua lưới ortho bằng theo dõi delta có trọng số theo phổ, một bước ngẫu nhiên cho mỗi pixel; cần một khối thể tích không đồng nhất và heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Độ truyền qua xuyên qua lưới ortho bằng theo dõi delta có trọng số theo phổ, một bước ngẫu nhiên cho mỗi pixel; cần một khối thể tích không đồng nhất và densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-ratio-tracking": {
+      "density-volumes-ratio-tracking": {
         "label": "Theo dõi tỉ số",
-        "hint": "Độ truyền qua xuyên qua lưới ortho bằng theo dõi tỉ số, một bước ngẫu nhiên cho mỗi pixel; cần một khối thể tích không đồng nhất và heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Độ truyền qua xuyên qua lưới ortho bằng theo dõi tỉ số, một bước ngẫu nhiên cho mỗi pixel; cần một khối thể tích không đồng nhất và densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-spectral-ratio-tracking": {
+      "density-volumes-spectral-ratio-tracking": {
         "label": "Theo dõi tỉ số theo phổ",
-        "hint": "Độ truyền qua xuyên qua lưới ortho bằng theo dõi tỉ số theo phổ, một bước ngẫu nhiên cho mỗi pixel; cần một khối thể tích không đồng nhất và heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Độ truyền qua xuyên qua lưới ortho bằng theo dõi tỉ số theo phổ, một bước ngẫu nhiên cho mỗi pixel; cần một khối thể tích không đồng nhất và densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-tracking-majorant-dda": {
+      "density-volumes-tracking-majorant-dda": {
         "label": "Theo dõi delta (DDA)",
-        "hint": "Độ truyền qua xuyên qua lưới ortho bằng theo dõi delta, lần lượt duyệt các ô của lưới majorant; cần một khối thể tích không đồng nhất và heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Độ truyền qua xuyên qua lưới ortho bằng theo dõi delta, lần lượt duyệt các ô của lưới majorant; cần một khối thể tích không đồng nhất và densityVolumesShadowsPipeline 1"
       },
       "sampled-lights-overview": {
         "label": "Tổng quan",
@@ -401,7 +401,7 @@
         "label": "Độ phức tạp của sương mù",
         "hint": "Không khả dụng: độ phức tạp ánh sáng của khối sương mù chưa được vẽ, chỉ có bề mặt và lớp trong mờ gần nhất"
       },
-      "sampled-lights-complexity-translucency-volume": {
+      "sampled-lights-complexity-translucent-light-volume": {
         "label": "Độ phức tạp trong mờ",
         "hint": "Không khả dụng: độ phức tạp ánh sáng của khối chiếu sáng trong mờ chưa được vẽ, chỉ có bề mặt và lớp trong mờ gần nhất"
       },
@@ -409,51 +409,51 @@
         "label": "Hồ sơ dưới bề mặt",
         "hint": "Hồ sơ của mỗi pixel dưới bề mặt ở giữa hình ảnh, một màu và một ký tự cho mỗi hồ sơ, mờ đi nơi tán xạ hẹp hơn một pixel, kèm danh sách hồ sơ; cần subsurfaceScattering"
       },
-      "virtual-shadow-map-shadow-casters": {
+      "paged-shadow-map-shadow-casters": {
         "label": "Vật đổ bóng",
         "hint": "Hộp của mọi vị trí đặt có vật đổ bóng làm mất hiệu lực các trang bóng, theo màu lớp của nó, kèm chú giải; cần bóng đổ"
       },
-      "virtual-shadow-map-clipmap-virtual-space": {
+      "paged-shadow-map-clipmap-virtual-space": {
         "label": "Không gian ảo của clipmap",
         "hint": "Clipmap bóng của mặt trời thứ nhất trong không gian ảo của các mức, trên hình ảnh màu xám; cần bóng đổ và bản đồ bóng ảo"
       },
-      "virtual-shadow-map-shadow-factor": {
+      "paged-shadow-map-shadow-factor": {
         "label": "Hệ số bóng",
         "hint": "Phần ánh sáng chạm tới bề mặt, vàng là được chiếu sáng, xanh lam đậm là trong bóng, trên hình ảnh màu xám; cần bóng đổ và bản đồ bóng ảo"
       },
-      "virtual-shadow-map-clipmap-or-mip": {
+      "paged-shadow-map-clipmap-or-mip": {
         "label": "Mức clipmap hoặc mip",
         "hint": "Mức clipmap hoặc mip mà mỗi pixel đọc, một màu cho mỗi mức, trên hình ảnh màu xám; cần bóng đổ và bản đồ bóng ảo"
       },
-      "virtual-shadow-map-virtual-page": {
+      "paged-shadow-map-virtual-page": {
         "label": "Trang ảo",
         "hint": "Trang ảo mà mỗi pixel đọc, một màu cho mỗi trang, trên hình ảnh màu xám; cần bóng đổ và bản đồ bóng ảo"
       },
-      "virtual-shadow-map-cached-page": {
+      "paged-shadow-map-cached-page": {
         "label": "Trang trong bộ đệm",
         "hint": "Trang mà mỗi pixel đọc đang nằm trong bộ đệm hay đã mất hiệu lực, trên hình ảnh màu xám, kèm chú giải; cần bóng đổ và bản đồ bóng ảo"
       },
-      "virtual-shadow-map-ray-count": {
+      "paged-shadow-map-ray-count": {
         "label": "Số tia",
         "hint": "Số tia được dò tại mỗi pixel so với mức tối đa, từ xanh lá đến đỏ, trên hình ảnh; cần bóng đổ và bản đồ bóng ảo"
       },
-      "virtual-shadow-map-general-debug": {
+      "paged-shadow-map-general-debug": {
         "label": "Khoảng cách tới vật che",
         "hint": "Khoảng cách từ mỗi pixel tới vật che của nó dưới dạng xám, trên hình ảnh; cần bóng đổ và bản đồ bóng ảo"
       },
-      "virtual-shadow-map-dirty-page": {
+      "paged-shadow-map-dirty-page": {
         "label": "Trang được vẽ lại",
         "hint": "Các trang được vẽ ở khung hình này, trên hình ảnh màu xám; cần bóng đổ và bản đồ bóng ảo"
       },
-      "virtual-shadow-map-gpu-invalidated-page": {
+      "paged-shadow-map-gpu-invalidated-page": {
         "label": "Trang mất hiệu lực (GPU)",
         "hint": "Các trang mà vật đổ bóng làm mất hiệu lực, trên hình ảnh màu xám; cần bóng đổ và bản đồ bóng ảo"
       },
-      "virtual-shadow-map-merged-page": {
+      "paged-shadow-map-merged-page": {
         "label": "Trang đã gộp",
         "hint": "Các trang có lớp tĩnh đã được gộp, trên hình ảnh màu xám; cần bóng đổ và bản đồ bóng ảo"
       },
-      "virtual-shadow-map-overdraw": {
+      "paged-shadow-map-overdraw": {
         "label": "Vẽ chồng bóng",
         "hint": "Số lần raster bóng đã vẽ mỗi texel, trên hình ảnh màu xám; cần bóng đổ và bản đồ bóng ảo"
       },
@@ -465,47 +465,47 @@
         "label": "Atlas hồ sơ ánh sáng",
         "hint": "Atlas các hồ sơ ánh sáng trên hình ảnh, với các lát và con số; cần một đèn có đặt iesProfile"
       },
-      "surface-cache-direct-stats": {
+      "surface-atlas-direct-stats": {
         "label": "Thống kê cập nhật trực tiếp",
         "hint": "Bảng cập nhật ánh sáng trực tiếp của bộ đệm bề mặt (biểu đồ tần suất ô theo nhóm ưu tiên, ngân sách, số trang và ô được chiếu sáng) trên hình ảnh; cần một cảnh có mesh mang thẻ"
       },
-      "surface-cache-indirect-stats": {
+      "surface-atlas-indirect-stats": {
         "label": "Thống kê cập nhật gián tiếp",
         "hint": "Bảng cập nhật ánh sáng gián tiếp của bộ đệm bề mặt trên hình ảnh; cần một cảnh có mesh mang thẻ"
       },
-      "surface-cache-direct-lighting-stats": {
+      "surface-atlas-direct-lighting-stats": {
         "label": "Đèn trực tiếp",
         "hint": "Các đèn mà bước cập nhật trực tiếp thu thập, kích thước atlas và cập nhật, phương pháp và số lần dò, cùng các thẻ và ô được chiếu sáng, trên hình ảnh; cần một cảnh có mesh mang thẻ"
       },
-      "surface-cache-scene-stats": {
+      "surface-atlas-scene-stats": {
         "label": "Thống kê cảnh",
         "hint": "Số vị trí đặt, thẻ mesh và thẻ của bộ đệm bề mặt trên hình ảnh; cần một cảnh có mesh mang thẻ"
       },
-      "surface-cache-primitive-groups": {
+      "surface-atlas-primitive-groups": {
         "label": "Nhóm primitive",
         "hint": "Hộp của mọi vị trí đặt có thẻ mesh, màu trắng; cần một cảnh có mesh mang thẻ"
       },
-      "radiance-cache-stats": {
+      "probe-cache-stats": {
         "label": "Thống kê bộ đệm bức xạ",
         "hint": "Thống kê cập nhật đầu dò thế giới trên hình ảnh (đầu dò trong atlas, chưa lấp, đang làm mới, bị từ chối, đang chờ, ô được đánh dấu); cần đầu dò màn hình cùng bộ đệm bức xạ"
       },
-      "screen-probe-gather-debug": {
+      "view-probe-gather-debug": {
         "label": "Số đầu dò màn hình",
         "hint": "Số đầu dò màn hình, đồng đều và thích ứng, trên hình ảnh; cần đầu dò màn hình"
       },
-      "screen-probe-placement": {
+      "view-probe-placement": {
         "label": "Vị trí đầu dò",
         "hint": "Nơi các đầu dò màn hình nằm, một ô vuông tại pixel của mỗi đầu dò, trên hình ảnh; cần đầu dò màn hình"
       },
-      "screen-probe-traces": {
+      "view-probe-traces": {
         "label": "Tia dò của đầu dò",
         "hint": "Các tia của đầu dò màn hình gần con trỏ nhất, dưới dạng đường kẻ tô màu theo bức xạ của chúng, trên hình ảnh; cần đầu dò màn hình"
       },
       "reflection-traces": {
         "label": "Tia dò phản xạ",
-        "hint": "Tia phản xạ của pixel dưới con trỏ (debugCursorX, debugCursorY): một đường tô màu theo bức xạ, một dấu chữ thập ở cuối, khoảng cách và bức xạ dạng văn bản; cần phản xạ"
+        "hint": "Tia phản xạ của pixel dưới con trỏ (debugPixelX, debugPixelY): một đường tô màu theo bức xạ, một dấu chữ thập ở cuối, khoảng cách và bức xạ dạng văn bản; cần phản xạ"
       },
-      "radiance-cache-probes": {
+      "probe-cache-probes": {
         "label": "Đầu dò thế giới",
         "hint": "Một hình cầu tại mỗi đầu dò thế giới, tô màu theo ánh sáng nó chứa, trên hình ảnh; cần các đầu dò thế giới"
       },
@@ -515,9 +515,9 @@
       },
       "material-properties": {
         "label": "Thuộc tính vật liệu",
-        "hint": "Vật liệu của pixel dưới con trỏ (debugCursorX, debugCursorY) dạng bảng văn bản trên hình ảnh; cần bề mặt được chiếu sáng"
+        "hint": "Vật liệu của pixel dưới con trỏ (debugPixelX, debugPixelY) dạng bảng văn bản trên hình ảnh; cần bề mặt được chiếu sáng"
       },
-      "screen-probe-tile-stats": {
+      "view-probe-tile-stats": {
         "label": "Chế độ ô",
         "hint": "Các ô của từng chế độ tích phân đầu dò màn hình trên hình ảnh, kèm chú giải; cần đầu dò màn hình với phân loại ô của bước tích phân"
       }

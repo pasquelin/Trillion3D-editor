@@ -7,7 +7,7 @@ import { readJson, walkFiles, type FileSystem } from '@/vfs/types'
 import { editJsonFile } from './jsonFile'
 
 /**
- * What the settlements of a project's game share as it opens (`settleGameMode`, `settlePawns`,
+ * What the settlements of a project's game share as it opens (`settleGameMode`, `settleAvatars`,
  * `settleParts`): the scenes walked, the manifest's game written, a stop said.
  */
 
@@ -37,7 +37,7 @@ export async function withGame(
 /**
  * Says which arm and body settings were lost (`fields`), once the file that held them is written
  * without them: no later reading finds them to say again. `key` says whose and why — a game mode's
- * no part of a pawn took, a pawn missing or unreadable that took none, a scene's own no part under
+ * no part of an avatar took, an avatar missing or unreadable that took none, a scene's own no part under
  * its start took (`upgradedScene`'s `dropped`) —, `whose` names it.
  */
 export function sayPartsLost(
@@ -57,7 +57,7 @@ export async function settlementStopped(
   fs: FileSystem,
   manifest: string,
   project: Project,
-  key: 'project.log.gameModeStuck' | 'project.log.pawnsStuck' | 'project.log.partsStuck',
+  key: 'project.log.gameModeStuck' | 'project.log.avatarsStuck' | 'project.log.partsStuck',
   error: unknown,
 ): Promise<Project> {
   writeLog('warning', 'project', i18n.t(key, { name: project.name, error: messageOf(error) }))

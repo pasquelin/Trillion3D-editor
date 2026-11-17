@@ -69,9 +69,9 @@ declare module '@game' {
     walk(x: number, z: number): void
     /** Asks for a jump. It ADDS to the jump button: a script cannot stop a player from jumping. */
     jump(): void
-    /** Drives THIS vehicle (the scene's pawn in vehicle mode): throttle and steering from −1 to 1. */
+    /** Drives THIS vehicle (the scene's avatar in vehicle mode): throttle and steering from −1 to 1. */
     drive(throttle: number, steer: number, handBrake?: boolean): void
-    /** Flies THIS aircraft (the pawn in aircraft mode): stick and rudder −1 to 1, throttle a rate. */
+    /** Flies THIS aircraft (the avatar in aircraft mode): stick and rudder −1 to 1, throttle a rate. */
     fly(pitch: number, roll: number, yaw: number, throttle: number): void
     /** What this actor plays, when it is a model: its clips, its graph, a cross-fade. */
     readonly anim: AnimHandle
@@ -232,7 +232,7 @@ declare module '@game' {
   }
 
   /**
-   * A grid of a world-partitioned model, as its compile made it: the cells of the model stream by
+   * A grid of a world-grid model, as its compile made it: the cells of the model stream by
    * its loading range. Live: a write shows from the next frame.
    */
   export type StreamingGridHandle = {
@@ -255,7 +255,7 @@ declare module '@game' {
     set loadingRange(range: number | null)
   }
 
-  /** A cell of a world-partitioned model that loaded, showed, hid or was let go. */
+  /** A cell of a world-grid model that loaded, showed, hid or was let go. */
   export type StreamingCellEvent = {
     /** The model actor whose cell it is; null for a cell of a model no actor of the game holds. */
     readonly actor: ActorHandle | null
@@ -318,7 +318,7 @@ declare module '@game' {
     stagger: number
   }
 
-  /** Who is played: the character on the Player Start, or the vehicle or aircraft (pawn). */
+  /** Who is played: the character on the Player Start, or the vehicle or aircraft (avatar). */
   export type PlayerHandle = {
     readonly exists: boolean
     getPosition(): Vec3
@@ -456,11 +456,11 @@ declare module '@game' {
   }
 
   /**
-   * A Level Sequence (`Sequences/*.seq.json`, made in the Sequencer) as a script plays it: play,
+   * A Level Sequence (`Sequences/*.seq.json`, made in the Sequence editor) as a script plays it: play,
    * pause, stop, seek. While one of its camera cuts is on air, the game is seen through that
    * camera; between cuts, once stopped and once finished, through the game's own again. At its end
    * the actors keep their last pose. Its events go on the bus: `game.on('OpenDoor', …)`; one the
-   * Sequencer says opens a scene or plays a sequence « then » does it too, no script needed.
+   * Sequence editor says opens a scene or plays a sequence « then » does it too, no script needed.
    * While the project switches the animation module off, no sequence plays: every handle is still,
    * the same one for a name — `playing` false, `time` and `duration` 0, `loop` kept as set and
    * changing nothing, `pause` and `seek` doing nothing —, nothing thrown, and nothing waits on it
@@ -525,7 +525,7 @@ declare module '@game' {
      * read the keys. Off by default.
      */
     lockControls?: boolean
-    /** While it plays, the player's pawn is hidden; off by default. */
+    /** While it plays, the player's avatar is hidden; off by default. */
     hidePlayer?: boolean
     /**
      * While it plays, the HUD's texts and messages are hidden, the interfaces kept; off by
@@ -535,7 +535,7 @@ declare module '@game' {
     /**
      * Plays on through a change of scene (`game.loadScene`, `game.restart`) instead of stopping
      * with the scene: once the next scene starts it plays on from where its head stood, the actors
-     * it carries and its cuts to them going on, its Player binding on that scene's pawn, its
+     * it carries and its cuts to them going on, its Player binding on that scene's avatar, its
      * bindings to the scene it was begun in playing nothing elsewhere — back in that scene, its
      * actors as before. A Sequence Player of the next scene starting with it the same sequence goes
      * on from that head, one play with its own settings. What it holds is held there too, given
@@ -879,7 +879,7 @@ declare module '@game' {
      * would, found as `game.sequence` finds it — by its file name (`'Intro'`) or project path,
      * else a Sequence Player's own name —, the scene's actors standing in for its bindings as the
      * Sequence Player found says. While it plays it holds what its options ask — the controls, the
-     * pawn, the HUD —, given back at its end, a stop, a skip, a change of scene (unless it carries
+     * avatar, the HUD —, given back at its end, a stop, a skip, a change of scene (unless it carries
      * over, `carryOver`) and the end of the game. A second call for the same sequence stops the
      * play the last one began, whose handle then does nothing, and begins its own. Null, said in
      * the log, when no sequence answers or an option is not one of these. While the project

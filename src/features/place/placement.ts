@@ -1,4 +1,4 @@
-import { stageInFront, useStageInFront } from '@/features/sequencer/workingScene'
+import { stageInFront, useStageInFront } from '@/features/sequenceEditor/workingScene'
 import { editsModelFile, useLevelStore } from '@/stores/level'
 import type { PlacedIn } from './placeItems'
 

@@ -114,9 +114,9 @@ const SKY_LIGHT = [
   'skyLightShadowFromOpaque',
   'skyLightDepthBuffer',
   'skyLightResolutionOverride',
-  'skyLightCubemapMaxResolution',
+  'skyLightCubemapSizeLimit',
   'skyLightCaptureSupersample',
-  'skyLightCaptureLodDistanceScale',
+  'skyLightCaptureDetailDistanceScale',
 ] as const
 
 /** Reads only the live capture (`isSkyLightCapturing`). */
@@ -205,7 +205,7 @@ export const SKY_GATES: readonly Gate[] = [
   },
   // `modules/sky/skyLight/captureScene.ts`: the capture of the scene, which the live one replaces.
   {
-    fields: ['skyLightCaptureSupersample', 'skyLightCaptureLodDistanceScale'],
+    fields: ['skyLightCaptureSupersample', 'skyLightCaptureDetailDistanceScale'],
     when: all(
       not(LIVE_CAPTURE),
       skyField('skyLight', 'sourceType', { equals: 'capturedScene' }),
@@ -215,7 +215,7 @@ export const SKY_GATES: readonly Gate[] = [
   },
   // `sdk-core/src/modules/sky/skyLight.ts`: `skyLightResolutionOverride >= LEAST_OVERRIDE` returns first.
   {
-    fields: ['skyLightCubemapMaxResolution'],
+    fields: ['skyLightCubemapSizeLimit'],
     when: any(below('skyLightResolutionOverride', 16), not(LIVE_CAPTURE)),
     reason: reason('resolutionOverride'),
   },
@@ -498,17 +498,17 @@ export const SKY_GATES: readonly Gate[] = [
     fields: [
       'lightShaftDownsample',
       'lightShaftTemporalFilter',
-      'lightShaftBlurPasses',
-      'lightShaftFirstPassDistance',
+      'lightShaftSmoothPasses',
+      'lightShaftFirstStepDistance',
     ],
     when: on('lightShafts'),
     reason: reason('lightShafts'),
   },
   // Only the blur pass reads it.
   {
-    fields: ['lightShaftFirstPassDistance'],
-    when: above('lightShaftBlurPasses', 0),
-    reason: reason('lightShaftBlurPasses'),
+    fields: ['lightShaftFirstStepDistance'],
+    when: above('lightShaftSmoothPasses', 0),
+    reason: reason('lightShaftSmoothPasses'),
   },
   // Only a temporal pass filters them.
   {

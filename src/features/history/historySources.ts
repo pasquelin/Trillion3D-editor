@@ -4,12 +4,12 @@ import { DOCUMENT_KIND_SPECS, type DocumentHistory } from '@/features/document/d
 import {
   DOCUMENT_KINDS,
   documentIdParts,
-  followSequencerTrail,
+  followSequenceEditorTrail,
   useFrontDocument,
   type DocumentKind,
 } from '@/features/shell/documents'
 import { followAll, type Followed, type FrontVerb } from '@/features/shell/frontVerbs'
-import { jointCan, SCENE_HISTORY } from '@/features/sequencer/jointHistory'
+import { jointCan, SCENE_HISTORY } from '@/features/sequenceEditor/jointHistory'
 import { needs } from '@/features/shell/menuRefusals'
 import { meets, panelStateOf } from '@/features/shell/panels'
 import { useEditorStore, type EditorMode } from '@/stores/editor'
@@ -50,7 +50,7 @@ export const HISTORY_STORES: readonly Followed[] = [
   // A mode may bring its own history in front (`modeHistory`).
   useEditorStore,
   // The sequence shown, whose history the scene's ⌘Z steps with (`jointHistory.ts`).
-  { subscribe: followSequencerTrail },
+  { subscribe: followSequenceEditorTrail },
   ...FAMILIES.map(family => family.store),
 ]
 

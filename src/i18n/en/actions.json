@@ -443,7 +443,7 @@
       "save": "Save material",
       "undo": "Undo material edit",
       "redo": "Redo material edit",
-      "describeFunction": "Describe a material function",
+      "describeFunction": "Describe a material part",
       "setPostMaterials": "Set the level’s post process materials",
       "insertReroute": "Insert a reroute node",
       "addComment": "Add a comment to the graph",
@@ -693,10 +693,10 @@
       "redo": "Redo in the HLOD layer",
       "createChain": "Make a whole HLOD chain"
     },
-    "pawn": {
-      "open": "Open a pawn",
-      "save": "Save a pawn",
-      "create": "Create a pawn"
+    "avatar": {
+      "open": "Open an avatar",
+      "save": "Save an avatar",
+      "create": "Create an avatar"
     },
     "physicsAsset": {
       "create": "Create a physics asset",

@@ -11,7 +11,7 @@ import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { ContentMenuRows } from './ContentMenuRows'
 import type { ListedEntry } from './fileOps'
 
-const PAWN = 'Pawns/Runner.pawn.json'
+const AVATAR = 'Avatars/Runner.avatar.json'
 
 const entry = (path: string, asset: ListedEntry['asset']): ListedEntry => ({
   path,
@@ -36,7 +36,7 @@ beforeEach(() => {
   openLevel('Scenes/Main.scene.json', {
     ...level,
     actors: [createActor('playerStart'), logo],
-    settings: { ...level.settings, player: { ...level.settings.player, pawn: PAWN } },
+    settings: { ...level.settings, player: { ...level.settings.player, avatar: AVATAR } },
   })
 })
 
@@ -58,8 +58,8 @@ describe('« Sélectionner les acteurs qui l’utilisent »', () => {
     expect(selectUsing('Models/Car.glb', 'model').getAttribute('aria-disabled')).toBeNull()
   })
 
-  it('offers the pawn the scene spawns at its Player Start', () => {
-    expect(selectUsing(PAWN, 'pawn').getAttribute('aria-disabled')).toBeNull()
+  it('offers the avatar the scene spawns at its Player Start', () => {
+    expect(selectUsing(AVATAR, 'avatar').getAttribute('aria-disabled')).toBeNull()
   })
 
   it('is greyed for a file no actor uses', () => {

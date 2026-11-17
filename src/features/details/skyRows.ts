@@ -133,8 +133,8 @@ const LAYOUT: Record<SkyPartName, PartRows> = {
           'atmosphereSunIndex',
           'forwardShadingPriority',
           'shadowDistance',
-          'distanceFieldShadows',
-          'distanceFieldShadowDistance',
+          'fieldShadowCascade',
+          'fieldShadowDistance',
         ],
       },
     ],
@@ -152,9 +152,9 @@ const LAYOUT: Record<SkyPartName, PartRows> = {
       transmittancePerPixel: [{ 'sky.atmosphere': false }],
       // `lightShadowSchema.ts`: the cascades a classic shadow draws reach that far.
       shadowDistance: [{ castShadow: false }, { 'engine.shadowVirtualEnable': true }],
-      distanceFieldShadows: [{ castShadow: false }, { 'engine.shadowVirtualEnable': true }],
-      distanceFieldShadowDistance: [
-        { distanceFieldShadows: false },
+      fieldShadowCascade: [{ castShadow: false }, { 'engine.shadowVirtualEnable': true }],
+      fieldShadowDistance: [
+        { fieldShadowCascade: false },
         { castShadow: false },
         { 'engine.shadowVirtualEnable': true },
       ],
@@ -465,7 +465,7 @@ const LAYOUT: Record<SkyPartName, PartRows> = {
     groups: [
       { id: 'light', fields: ['directional', 'skyLightScattering'] },
       { id: 'reach', fields: ['cutoffDistance', 'horizontalLimit', 'skyContribution'] },
-      { id: 'views', fields: ['inMainView', 'inSkyCapture', 'inReflectionCaptures', 'holdout'] },
+      { id: 'views', fields: ['inMainView', 'inSkyCapture', 'inCubeCaptures', 'holdout'] },
     ],
     idle: {
       // `fogHeight.ts:144`: the sky light's capture, read only where the run lets the fog read it.
@@ -477,7 +477,7 @@ const LAYOUT: Record<SkyPartName, PartRows> = {
         { 'sky.skyLight.mobility': 'static' },
         { 'sky.skyLight.affectsWorld': false },
       ],
-      inReflectionCaptures: [
+      inCubeCaptures: [
         { 'sky.skyLight': false },
         { 'sky.skyLight.realTimeCapture': true },
         { 'sky.skyLight.sourceType': 'specifiedCubemap' },

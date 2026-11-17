@@ -2,13 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Project } from '@/model/project'
 import { useProjectStore } from '@/stores/project'
 import type { Engine } from './loadEngine'
-import { cineCameraAsked, followProjectModules, onProjectModules } from './openProjectModules'
+import { filmCameraAsked, followProjectModules, onProjectModules } from './openProjectModules'
 
-/** The engine's cine camera, as far as it is asked for (`loadCineCamera`). */
+/** The engine's film camera, as far as it is asked for (`loadFilmCamera`). */
 const cine = vi.hoisted(() => ({ asked: 0 }))
 vi.mock('./loadEngine', async importOriginal => ({
   ...(await importOriginal<typeof import('./loadEngine')>()),
-  loadCineCamera: async () => void (cine.asked += 1),
+  loadFilmCamera: async () => void (cine.asked += 1),
 }))
 
 /** A world as the project's word reaches it, and every word written on it, the editor's or not. */
@@ -116,18 +116,18 @@ describe('who hears the open project’s modules', () => {
   })
 })
 
-describe('the cine camera the editor asks the engine for', () => {
+describe('the film camera the editor asks the engine for', () => {
   // The engine cannot refuse it by a world's word: a project with the animation off never asks.
   it('is asked while the animation is on, never while the project has it off', async () => {
     cine.asked = 0
     // `as`: the engine is handed on to the fetch, which is counted here.
     const engine = {} as Engine
     open('still', { animation: false })
-    await cineCameraAsked(engine)
+    await filmCameraAsked(engine)
     expect(cine.asked).toBe(0)
 
     open('moving', { physics: false })
-    await cineCameraAsked(engine)
+    await filmCameraAsked(engine)
     expect(cine.asked).toBe(1)
   })
 })

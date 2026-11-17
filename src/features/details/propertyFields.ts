@@ -345,7 +345,7 @@ export function lightFields(actor: LightActor): PropertyField[] {
 /** The camera's settings in order: the projection, then its field or its height. */
 export function cameraFields(actor: CameraActor): PropertyField[] {
   const projection = actor.projection ?? 'perspective'
-  // A focal length works the field and the shape out on the engine's cine camera (`lens.ts`) — a
+  // A focal length works the field and the shape out on the engine's film camera (`lens.ts`) — a
   // flat camera has no lens —: greyed, shown as it gives them once the engine is in to, the
   // actor's own before.
   const lensed = byFocalLength(actor)
@@ -428,9 +428,9 @@ const CUSTOM_SENSOR = 'custom'
 export const SENSOR_CHOICES: readonly string[] = [...SENSOR_PRESETS, CUSTOM_SENSOR]
 
 /**
- * The film a cine camera's lens names by a preset of the reference's, as its Filmback lists them —
+ * The film a film camera's lens names by a preset of the reference's, as its Filmback lists them —
  * the engine takes a size and names none —: the size its lens names, else the engine's default
- * (`lens`, the cine camera's fields of the engine's schema).
+ * (`lens`, the film camera's fields of the engine's schema).
  */
 export function sensorPresetField(
   actor: CameraActor,
@@ -458,7 +458,7 @@ export function sensorPresetPatch(value: FieldValue): Record<string, number> | n
 }
 
 /**
- * The cine camera's fields that wait on its focus method (`focusMethodOf`), each with the words
+ * The film camera's fields that wait on its focus method (`focusMethodOf`), each with the words
  * saying which to pick: the lens fields only a focus reads (`DEPTH_OF_FIELD.blur`) under a focus,
  * the manual distance under a manual one.
  */

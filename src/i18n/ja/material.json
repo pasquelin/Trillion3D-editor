@@ -94,7 +94,7 @@
       "id": {
         "sceneColor": "シーン画像",
         "sceneDepth": "シーンの深度",
-        "customDepth": "カスタム深度",
+        "markedDepth": "カスタム深度",
         "customStencil": "カスタムステンシル",
         "postProcessInput0": "ここまでの画像"
       },
@@ -119,7 +119,7 @@
     "domainHint": "マテリアルを担うもの：メッシュの表面、それがフィルターする光（ライト関数）、画面全体（ポストプロセス）、ヘイズで満たされたメッシュのボックス（ボリューム）",
     "domains": {
       "surface": "表面",
-      "lightFunction": "ライト関数",
+      "lightPattern": "ライト関数",
       "postProcess": "ポストプロセス",
       "volume": "体積"
     },
@@ -534,7 +534,7 @@
       "hair": "髪",
       "cloth": "布",
       "eye": "目",
-      "singleLayerWater": "シングルレイヤー ウォーター",
+      "thinWater": "シングルレイヤー ウォーター",
       "thinTranslucent": "薄い半透明",
       "fromMaterialExpression": "グラフから"
     },

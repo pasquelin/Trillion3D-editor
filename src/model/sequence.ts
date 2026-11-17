@@ -334,7 +334,7 @@ export function moduleOfTrack(name: TrackName | 'animation' | undefined): string
 
 /**
  * The engine module a track a sequence holds is of (`moduleOfTrack`, by its name): while the
- * project switches it off the track is no line of the Sequencer and its keys are neither picked
+ * project switches it off the track is no line of the Sequence editor and its keys are neither picked
  * nor changed — the sequence keeps them as they are, and they come back with the module.
  */
 export const moduleOfHeldTrack = (track: TrackKind): string | undefined =>
@@ -454,11 +454,11 @@ const AIM_TARGET = z
   .string()
   .min(1)
   .describe(
-    "Another binding of the sequence, by id (levelSequence.get lists them) — the Player binding too, the player's pawn in the game, its stand-in in the Sequencer. One whose actor plays nothing leaves the camera as keyed",
+    "Another binding of the sequence, by id (levelSequence.get lists them) — the Player binding too, the player's avatar in the game, its stand-in in the Sequence editor. One whose actor plays nothing leaves the camera as keyed",
   )
 
 /**
- * Where a camera binding keeps another binding in frame — the reference cine camera's Look at
+ * Where a camera binding keeps another binding in frame — the reference film camera's Look at
  * Tracking: the actor tracked, the point on it looked at, how fast the view turns to it.
  */
 export const CameraLookAt = z.object({
@@ -490,7 +490,7 @@ export const CameraFollow = z.object({
 export type CameraFollow = z.infer<typeof CameraFollow>
 
 /**
- * Where a camera binding keeps another binding in focus — the reference cine camera's Tracking
+ * Where a camera binding keeps another binding in focus — the reference film camera's Tracking
  * focus method, its Actor to Track a binding: the point on it the plane in focus goes through.
  */
 export const CameraFocusOn = z.object({
@@ -512,7 +512,7 @@ export const SequenceBinding = z.object({
     .boolean()
     .optional()
     .describe(
-      "The player's pawn: wherever the sequence plays, the binding drives the pawn the player plays (on foot the Player Start the game began at, its model taking the Skeletal Animation track; the vehicle or aircraft driven), whatever actorId names. actorId stays the stand-in the Sequencer previews on — its spawn, for a spawnable: the game never builds it. With no pawn its tracks play nothing, the rest plays",
+      "The player's avatar: wherever the sequence plays, the binding drives the avatar the player plays (on foot the Player Start the game began at, its model taking the Skeletal Animation track; the vehicle or aircraft driven), whatever actorId names. actorId stays the stand-in the Sequence editor previews on — its spawn, for a spawnable: the game never builds it. With no avatar its tracks play nothing, the rest plays",
     ),
   /** The actor's name when it was bound: what the row says when the scene open lacks it. */
   name: z.string(),
@@ -527,7 +527,7 @@ export const SequenceBinding = z.object({
    * binding possesses an actor of the scene.
    */
   spawn: Actor.optional().describe(
-    "A spawnable's actor, as level.addActor makes one. Its parentId is null, or the id of another actor this sequence carries (a spawnable, not a Player binding): it hangs under that one — on its mount when it is a camera rail, a crane or a spring arm —, its transform and keys in that frame, out of the world while its parent is",
+    "A spawnable's actor, as level.addActor makes one. Its parentId is null, or the id of another actor this sequence carries (a spawnable, not a Player binding): it hangs under that one — on its mount when it is a camera rail, a crane or an arm camera —, its transform and keys in that frame, out of the world while its parent is",
   ),
   lookAt: CameraLookAt.optional().describe(
     'A camera binding: it keeps another binding in frame, every frame after its tracks are written, its keyed rotation overridden (levelSequence.aim)',
@@ -543,7 +543,7 @@ export type SequenceBinding = z.infer<typeof SequenceBinding>
 
 /**
  * Whether the sequence builds the binding's actor itself — a spawnable that no Player binding
- * hands the game's pawn —: what a Spawned track keys alone.
+ * hands the game's avatar —: what a Spawned track keys alone.
  */
 export const isSpawnable = (binding: Pick<SequenceBinding, 'spawn' | 'player'>): boolean =>
   binding.spawn !== undefined && binding.player !== true

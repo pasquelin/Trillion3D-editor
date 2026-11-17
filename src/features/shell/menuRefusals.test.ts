@@ -6,7 +6,7 @@ import { i18n } from '@/i18n/i18n'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
 import type { Level } from '@/model/level'
 import { NOTHING_ISOLATED } from '@/engines/scene/isolation'
-import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { sequenceDocuments } from '@/features/sequenceEditor/sequenceDocuments'
 import { emptySequence } from '@/model/sequence'
 import { useEditorStore } from '@/stores/editor'
 import { useLevelStore } from '@/stores/level'
@@ -166,7 +166,7 @@ describe('rows of the scene on a Level Sequence’s own stage', () => {
     'commands.sceneSnapToFloor.title',
     'commands.sceneHide.title',
   ])('%s waits on the scene’s tab, saying why', label => {
-    expect(said(label)).toBe(i18n.t('sequencer.needs.sceneTab'))
+    expect(said(label)).toBe(i18n.t('sequenceEditor.needs.sceneTab'))
   })
 
   // A player start, a trigger, a group, an audio volume or a sequence player is a scene's: none is
@@ -178,7 +178,7 @@ describe('rows of the scene on a Level Sequence’s own stage', () => {
     'details.kinds.audioVolume',
     'details.kinds.sequencePlayer',
   ])('%s of the Place menu waits on the scene’s tab, saying why', label => {
-    expect(said(label)).toBe(i18n.t('sequencer.needs.sceneTab'))
+    expect(said(label)).toBe(i18n.t('sequenceEditor.needs.sceneTab'))
   })
 
   // What is placed belongs to the world shown: the stage's is the sequence's own.

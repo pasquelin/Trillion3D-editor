@@ -57,7 +57,7 @@
       "skybox": "Skybox",
       "hlodLayer": "Couche HLOD",
       "physicsAsset": "Asset physique",
-      "pawn": "Pion"
+      "avatar": "Avatar"
     },
     "trashEmpty": "La corbeille est vide.",
     "menu": {
@@ -160,7 +160,7 @@
         "other": "Autres fichiers",
         "skybox": "Ciels",
         "hlodLayer": "Couches HLOD",
-        "pawn": "Pions"
+        "avatar": "Avatars"
       }
     },
     "collections": {
@@ -218,12 +218,12 @@
       "gui": "Les interfaces du jeu : HUD, menus ; chacune s’ouvre dans l’éditeur d’interface",
       "inputMap": "Les cartes de contrôles du jeu : quelle touche ou quel bouton déclenche chaque action",
       "animationGraph": "Les graphes d’animation : quelle animation joue un personnage, et quand il passe à une autre",
-      "levelSequence": "Les séquences du jeu : cinématiques et animations scriptées, que le Sequencer ouvre",
+      "levelSequence": "Les séquences du jeu : cinématiques et animations scriptées, que l’éditeur de séquences ouvre",
       "material": "Les matières et instances de matière que portent les maillages ; chacune s’ouvre dans l’éditeur de matière",
       "particleSystem": "Les systèmes de particules : feu, fumée, étincelles… un acteur d’effet en joue un dans la scène",
       "skybox": "Les ciels : une image ou une vidéo à 360°, son soleil et son étalonnage ; chacun s’ouvre dans son propre éditeur, et un double-clic sur une image rangée ici en fait un ciel",
       "hlodLayer": "Les couches HLOD : les recettes des maquettes simplifiées qui remplacent les objets lointains ; chacune s’ouvre dans son onglet",
-      "pawn": "Les pions : ce que le joueur incarne — un personnage, un véhicule —, avec sa caméra et ses scripts ; chacun s’ouvre dans son onglet, où il se modifie comme une scène"
+      "avatar": "Les avatars : ce que le joueur incarne — un personnage, un véhicule —, avec sa caméra et ses scripts ; chacun s’ouvre dans son onglet, où il se modifie comme une scène"
     },
     "importing": {
       "writing": "Écriture…",
@@ -378,7 +378,7 @@
         "skybox": "Choisir une skybox",
         "hlodLayer": "Choisir une couche HLOD",
         "physicsAsset": "Choisir un asset physique",
-        "pawn": "Choisir un pion",
+        "avatar": "Choisir un avatar",
         "other": "Choisir un fichier"
       },
       "anyFile": "Choisir un fichier"

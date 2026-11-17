@@ -6,7 +6,7 @@
       "camera": "Kamera",
       "group": "Grup",
       "bone": "Tulang",
-      "springArm": "Lengan pegas",
+      "armCamera": "Lengan pegas",
       "cameraRail": "Rel Kamera",
       "cameraCrane": "Crane Kamera",
       "bodyCapsule": "Kapsul",
@@ -54,9 +54,9 @@
         "vehicle": "Kendaraan",
         "aircraft": "Pesawat"
       },
-      "pawn": "Aktor yang dikemudikan",
-      "pawnNone": "Tidak ada",
-      "pawnHint": "Kendaraan atau pesawat yang dikemudikan atau diterbangkan pemain: sebuah badan dinamis yang dijadikan mesin mode ini oleh Detail › Fisika › Mesin.",
+      "avatar": "Aktor yang dikemudikan",
+      "avatarNone": "Tidak ada",
+      "avatarHint": "Kendaraan atau pesawat yang dikemudikan atau diterbangkan pemain: sebuah badan dinamis yang dijadikan mesin mode ini oleh Detail › Fisika › Mesin.",
       "gui": "Antarmuka",
       "guiNone": "Tidak ada",
       "guiMany": "{{number}} antarmuka",
@@ -186,9 +186,9 @@
         "OverlapAll": "Tumpang tindih semua",
         "BlockAllDynamic": "Memblokir semua (bergerak)",
         "OverlapAllDynamic": "Tumpang tindih semua (bergerak)",
-        "IgnoreOnlyPawn": "Mengabaikan karakter",
-        "OverlapOnlyPawn": "Menumpang tindih karakter",
-        "Pawn": "Karakter",
+        "IgnoreOnlyAvatar": "Mengabaikan karakter",
+        "OverlapOnlyAvatar": "Menumpang tindih karakter",
+        "Avatar": "Karakter",
         "Spectator": "Penonton",
         "CharacterMesh": "Mesh karakter",
         "PhysicsActor": "Objek fisika",
@@ -220,7 +220,7 @@
         "camera": "Kamera",
         "worldStatic": "Dunia statis",
         "worldDynamic": "Dunia dinamis",
-        "pawn": "Karakter",
+        "avatar": "Karakter",
         "physicsBody": "Badan fisika",
         "vehicle": "Kendaraan",
         "destructible": "Dapat dihancurkan"
@@ -249,7 +249,7 @@
         "camera": "Sinar kamera game: memblokir menarik kamera mendekat saat badan ini berada di antaranya",
         "worldStatic": "Badan diam pada latar: lantai, dinding, batu",
         "worldDynamic": "Bagian latar yang bergerak: pintu, platform, objek yang didorong",
-        "pawn": "Badan pemain dan karakter yang berjalan",
+        "avatar": "Badan pemain dan karakter yang berjalan",
         "physicsBody": "Badan yang diserahkan ke simulasi: peti, bola, puing",
         "vehicle": "Kendaraan yang dikemudikan",
         "destructible": "Objek yang pecah berkeping-keping"
@@ -303,7 +303,7 @@
       "lightShafts": "Sinar cahaya",
       "atmosphereAndCloud": "Matahari dan atmosfer",
       "cloudShadow": "Bayangan dan cahaya awan",
-      "distanceFieldShadows": "Bayangan medan jarak",
+      "fieldShadowCascade": "Bayangan medan jarak",
       "hairShadow": "Bayangan rambut",
       "performance": "Performa"
     },
@@ -319,7 +319,7 @@
       "lightShafts": "Berkas gelap di kabut dan halo terang di sekitar matahari",
       "atmosphereAndCloud": "Apa yang menjadi cahaya ini di langit: piringannya dan udara yang dilaluinya",
       "cloudShadow": "Bayangan yang dijatuhkan awan di bawah matahari ini, dan cahayanya di dalam awan",
-      "distanceFieldShadows": "Hanya dengan peta bayangan klasik: memperpanjang bayangan ke kejauhan melalui penelusuran di medan jarak",
+      "fieldShadowCascade": "Hanya dengan peta bayangan klasik: memperpanjang bayangan ke kejauhan melalui penelusuran di medan jarak",
       "hairShadow": "Bayangan tebal rambut berhelai",
       "performance": "Jarak di mana cahaya tidak lagi digambar"
     },
@@ -331,7 +331,7 @@
       "twoSidedFoliage": "Vegetasi dua sisi",
       "eye": "Mata"
     },
-    "lightingChannels": {
+    "lightGroups": {
       "label": "Kanal cahaya",
       "objectHint": "Sebuah cahaya hanya menerangi objek ini, dan objek ini hanya menjatuhkan bayangan dalam cahayanya, jika keduanya berbagi salah satu kotak ini: untuk menerangi karakter tanpa menyentuh dekorasi. Hanya kotak 0 secara bawaan",
       "lightHint": "Cahaya ini hanya menerangi objek yang berbagi salah satu kotak ini, dan hanya objek itu yang menjatuhkan bayangan dalam cahayanya: untuk menerangi karakter tanpa menyentuh dekorasi. Jika semua kotak tidak dicentang, cahaya ini tidak menerangi apa pun; kabut dan cahaya tidak langsung mengabaikannya"
@@ -341,7 +341,7 @@
       "sphere": "Bola",
       "capsule": "Kapsul"
     },
-    "lightFunction": "Fungsi cahaya",
+    "lightPattern": "Fungsi cahaya",
     "jointKinds": {
       "fixed": "Tetap",
       "point": "Bola",
@@ -414,7 +414,7 @@
         "opaqueSurface": "Tidak berpengaruh pada permukaan transparan: kembalikan dulu opasitas ke 1 dan mode campur ke Normal.",
         "colorImage": "Tidak berpengaruh tanpa gambar: pilih dulu gambar di “Warna dasar”.",
         "hiddenActor": "Tidak berpengaruh selama objek terlihat: sembunyikan dulu, atau letakkan di bawah grup.",
-        "lightFunction": "Pilih dulu “Gambar yang diproyeksikan”, tepat di atas.",
+        "lightPattern": "Pilih dulu “Gambar yang diproyeksikan”, tepat di atas.",
         "iesProfile": "Pilih dulu “Profil IES” untuk lampu ini: tanpa file, tidak ada kecerahan yang bisa dibaca. Baris ini menunggu file yang disebutkan, bukan pembacaannya: file yang tidak bisa dibaca membuatnya tidak berpengaruh.",
         "emissiveColor": "Hitam tidak memancarkan apa pun: pilih dulu warna lain di “Emisi”.",
         "emissiveStrengthFirst": "Naikkan dulu “Intensitas emisi” di atas 0.",
@@ -575,7 +575,7 @@
       "none": "Tidak ada",
       "aircraft": "Pesawat"
     },
-    "springArm": {
+    "armCamera": {
       "categories": {
         "camera": "Kamera",
         "collision": "Tabrakan",
@@ -668,7 +668,7 @@
       "title": "Pemutar sekuens",
       "description": "Memutar sebuah Level Sequence di adegan ini, dalam mode Main maupun di game yang diekspor. Terlihat di editor, tidak pernah di game.",
       "sequence": "Sekuens",
-      "sequenceHint": "Level Sequence (.seq.json, dibuat di Sequencer) yang diputar aktor ini. Tanpanya, ia tidak memutar apa pun.",
+      "sequenceHint": "Level Sequence (.seq.json, dibuat di Sequence editor) yang diputar aktor ini. Tanpanya, ia tidak memutar apa pun.",
       "noSequence": "Tidak ada: tidak memutar apa pun",
       "when": "Mulai",
       "whenHint": "Kapan sekuens dimulai: saat adegan dimulai, saat pemain masuk ke sebuah pemicu, saat sebuah acara tiba di bus game, atau hanya saat sebuah skrip memulainya (game.sequence).",
@@ -724,10 +724,10 @@
       "bindingHint": "Aktor adegan ini yang memutar pengikatan sekuens ini: trek-nya menganimasikannya sebagai ganti aktor yang disebutkan, dan potongan kamera yang digantikan mengikutinya.",
       "ownActor": "Aktornya sendiri ({{name}})",
       "actorMissing": "Aktor tidak ditemukan",
-      "playerPawn": "Bidak pemain",
+      "playerAvatar": "Bidak pemain",
       "needs": {
         "sequence": "Pilih dulu sebuah sekuens, di baris “Sekuens”.",
-        "notPlayer": "Pengikatan ini milik pemain: bidak yang dimainkannya mengambilnya di mana pun sekuens diputar (tombol Pemain pada pengikatan, di Sequencer)."
+        "notPlayer": "Pengikatan ini milik pemain: bidak yang dimainkannya mengambilnya di mana pun sekuens diputar (tombol Pemain pada pengikatan, di Sequence editor)."
       }
     }
   }

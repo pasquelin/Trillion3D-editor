@@ -25,11 +25,11 @@ export const isMaterialPath = (path: string): boolean =>
   path.toLowerCase().endsWith(MATERIAL_EXTENSION)
 
 /**
- * The material domains the editor draws: a surface worn by a mesh, and a light function worn by a
+ * The material domains the editor draws: a surface worn by a mesh, and a light pattern worn by a
  * light. The engine also has the volume and post-process domains, which nothing in a scene wears
  * yet (the materials audit in `docs/fr/`).
  */
-export const MaterialDomain = z.enum(['surface', 'lightFunction', 'postProcess', 'volume'])
+export const MaterialDomain = z.enum(['surface', 'lightPattern', 'postProcess', 'volume'])
 export const MATERIAL_DOMAINS = MaterialDomain.options
 export type MaterialDomain = z.infer<typeof MaterialDomain>
 
@@ -69,7 +69,7 @@ export const GraphShadingModel = z.enum([
   'hair',
   'cloth',
   'eye',
-  'singleLayerWater',
+  'thinWater',
   'thinTranslucent',
   'fromMaterialExpression',
 ])
@@ -152,8 +152,8 @@ export const STATIC_SWITCH = 'staticSwitch'
 export const REROUTE = 'reroute'
 
 /**
- * The material functions, which the editor flattens into the graph that calls them before the
- * engine sees it (`materialFunctions.ts`): a function's inputs and outputs, and the node that calls
+ * The material parts, which the editor flattens into the graph that calls them before the
+ * engine sees it (`materialParts.ts`): a function's inputs and outputs, and the node that calls
  * a function file.
  */
 export const FUNCTION_INPUT = 'functionInput'
@@ -271,10 +271,10 @@ export const MaterialInstanceFile = z.object({
 export type MaterialInstanceFile = z.infer<typeof MaterialInstanceFile>
 
 /**
- * A material function: a graph whose `functionInput` nodes are the pins a call feeds and
+ * A material part: a graph whose `functionInput` nodes are the pins a call feeds and
  * whose `functionOutput` nodes the pins a call gives, used by a material's `functionCall` node.
  */
-export const MaterialFunctionFile = z.object({
+export const MaterialPartFile = z.object({
   type: z.literal('function'),
   version: z.literal(1),
   /** What the function computes, shown where it is picked. */
@@ -282,12 +282,12 @@ export const MaterialFunctionFile = z.object({
   graph: MaterialGraphDoc,
   preview: MaterialPreview.default(DEFAULT_PREVIEW),
 })
-export type MaterialFunctionFile = z.infer<typeof MaterialFunctionFile>
+export type MaterialPartFile = z.infer<typeof MaterialPartFile>
 
 export const MaterialAsset = z.discriminatedUnion('type', [
   MaterialFile,
   MaterialInstanceFile,
-  MaterialFunctionFile,
+  MaterialPartFile,
 ])
 export type MaterialAsset = z.infer<typeof MaterialAsset>
 
@@ -304,8 +304,8 @@ export function newMaterial(surface: MaterialDesc = DEFAULT_SURFACE): MaterialFi
 }
 
 /** A new function's starting point: one input wired to one output. */
-export function newFunction(): MaterialFunctionFile {
-  return MaterialFunctionFile.parse({
+export function newFunction(): MaterialPartFile {
+  return MaterialPartFile.parse({
     type: 'function',
     version: 1,
     graph: {

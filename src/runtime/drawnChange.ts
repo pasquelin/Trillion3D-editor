@@ -1,7 +1,7 @@
 import { cachedOn } from '@/engines/core/cachedOn'
 import type { Actor } from '@/model/level'
 import { iesFileOf, sourceFileOf } from '@/model/engineFields'
-import { capsuleSizeOf, socketOf } from '@/model/pawnParts'
+import { capsuleSizeOf, socketOf } from '@/model/avatarParts'
 import { materialRecipe, materialShape } from './materialParams'
 import { uvPlacement } from './uvTiling'
 
@@ -11,7 +11,7 @@ import { uvPlacement } from './uvTiling'
  * write can change asks for something new, the object drawn kept until the new one can be drawn.
  */
 type DrawnChange = {
-  /** Another object: another kind, light type, light function or model file, an editor marker's
+  /** Another object: another kind, light type, light pattern or model file, an editor marker's
    *  shape, or an engine field of the object or the light given back to the engine. */
   object: boolean
   /** A mesh's new geometry: its shape, sizes or where its maps go (`uvTiling.ts`). */
@@ -24,15 +24,15 @@ type DrawnChange = {
 
 /** What makes a new object, by kind. An editor marker that draws nothing of its actor's fields (a
  *  camera, a sound, an effect, a joint) is kept through every edit, a camera crane's too: its arm
- *  swings and stretches on nodes of its own (`hangBoom`). A spring arm's rod and a capsule's cage
+ *  swings and stretches on nodes of its own (`hangBoom`). An arm camera's rod and a capsule's cage
  *  are drawn of their size, a camera rail's rod of its points. */
 function objectKey(actor: Actor, editor: boolean): unknown[] {
   switch (actor.kind) {
     case 'light':
       return [
         actor.light,
-        actor.lightFunction,
-        actor.lightFunctionScale === undefined,
+        actor.lightPattern,
+        actor.lightPatternScale === undefined,
         // Each file is read as the lamp is built, and only by the kinds that take it.
         iesFileOf(actor),
         sourceFileOf(actor),
@@ -43,7 +43,7 @@ function objectKey(actor: Actor, editor: boolean): unknown[] {
       return editor ? [actor.shape, actor.extent, actor.radius, actor.halfHeight] : []
     case 'audioVolume':
       return editor ? [actor.extent] : []
-    case 'springArm':
+    case 'armCamera':
       return editor ? [socketOf(actor)] : []
     // Its mount glides along it without a new object (`placeMount`).
     case 'cameraRail':

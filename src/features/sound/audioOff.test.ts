@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { projectModules } from '@/engine/openProjectModules'
 import type { Viewport } from '@/engine/viewport'
-import { createSequencePreview } from '@/features/sequencer/sequencePreview'
+import { createSequencePreview } from '@/features/sequenceEditor/sequencePreview'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { Actor } from '@/model/level'
 import { countedContexts } from '@/runtime/audio/fakeAudio.testFixtures'

@@ -7,7 +7,7 @@ import { focusesAtDistance, TRACKING, type ActorOf, type Level } from '@/model/l
 import { freeAfterFrame, type FrameWorld } from './afterFrame'
 import { ZERO } from './animation/quat'
 import { focusMeasure, trackingOf } from './cameraFocus'
-import { focusMethodOf, isCineCamera, opticsOf, WIDESCREEN } from './lens'
+import { focusMethodOf, isFilmCamera, opticsOf, WIDESCREEN } from './lens'
 
 /**
  * The cinema cameras' focus planes, the editor's aid — the reference's Draw Debug Focus Plane: a
@@ -17,7 +17,7 @@ import { focusMethodOf, isCineCamera, opticsOf, WIDESCREEN } from './lens'
  * the cuts leave out, and which is seen through (`asSeeThrough`): no click lands on it, no view mode
  * dresses it, and a camera's own box — its handles, its framing — never holds its plane. Placed
  * before each frame (`place`) down the view of the actor's node, where the camera standing for it
- * focuses — a sequence's cut as the Sequencer previews it, its keyed or tracked distance — or else
+ * focuses — a sequence's cut as the Sequence editor previews it, its keyed or tracked distance — or else
  * where the actor's own lens does. Nothing made per frame.
  */
 
@@ -29,15 +29,15 @@ const OPACITY = 0.6
 /** A camera actor's plane: its node, its material, the colour it wears. */
 type Plane = { node: Object3D; material: Material; color: string }
 
-/** Where an actor's own lens focuses, as its cine camera reads it: its distance, field and shape,
+/** Where an actor's own lens focuses, as its film camera reads it: its distance, field and shape,
  *  and its nearest focus in millimetres (`minimumFocusDistance`). */
 type Focus = { distance: number; fov: number; aspect: number; minimum: number }
 
 /** Each camera actor's own focus, read once per actor: none for one that focuses nothing. */
 const rests = new WeakMap<ActorOf<'camera'>, Focus | null>()
 
-/** `actor`'s own focus (`rests`); none, and none kept, before the cine camera its lens is read
- *  through is in (`loadCineCamera`): read once it is, its plane then shows. */
+/** `actor`'s own focus (`rests`); none, and none kept, before the film camera its lens is read
+ *  through is in (`loadFilmCamera`): read once it is, its plane then shows. */
 function restOf(actor: ActorOf<'camera'>): Focus | null {
   if (!cineLoaded()) return null
   return cachedOn(rests, actor, () => {
@@ -52,7 +52,7 @@ function restOf(actor: ActorOf<'camera'>): Focus | null {
 
 /**
  * The focus planes of the camera actors of the level a view of `world` shows, under `root`, each
- * camera's node found by `objectOf`; `focused`, the cine camera whose focus a view drives now
+ * camera's node found by `objectOf`; `focused`, the film camera whose focus a view drives now
  * (`cameraFocus.ts`). What a plane taken away wore is freed after the world's next frame, which may
  * still draw it (`freeAfterFrame`).
  */
@@ -121,8 +121,8 @@ export function createFocusPlanes(
   const placeOne = (actor: ActorOf<'camera'>, plane: Plane) => {
     const node = objectOf(actor.id)
     const lens = lent?.(actor.id) ?? null
-    // Tracked or by hand, the engine's cine camera focuses by hand at the distance it holds.
-    const cut = lens && isCineCamera(lens) && lens.focusMethod === 'manual' ? lens : null
+    // Tracked or by hand, the engine's film camera focuses by hand at the distance it holds.
+    const cut = lens && isFilmCamera(lens) && lens.focusMethod === 'manual' ? lens : null
     const rest = lens || actor.projection === 'orthographic' ? null : restOf(actor)
     plane.node.visible = node !== null && (cut !== null || rest !== null)
     const color = actor.focusPlaneColor ?? FOCUS_PLANE_COLOR

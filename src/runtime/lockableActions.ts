@@ -3,7 +3,7 @@ import type { InputActions } from './inputActions'
 const REST = { x: 0, y: 0 }
 
 /**
- * The control map's actions as the player's pawn reads them (`character.ts`, `pawnRig.ts`): at
+ * The control map's actions as the player's avatar reads them (`character.ts`, `avatarRig.ts`): at
  * rest while `locked` says so — no walk, jump, drive nor flight of the player's —, else the game's
  * own as they stand, the maps a scene plays read anew (`useMaps`). Scripts read the keys as ever.
  */

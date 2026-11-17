@@ -287,67 +287,67 @@
       "title": "새 시퀀스",
       "help": "시퀀스용 새 문서 창을 엽니다. 이름, 템플릿, 작업 씬, 폴더를 정합니다"
     },
-    "sequencerAddKey": {
+    "sequenceEditorAddKey": {
       "title": "키 추가",
       "help": "재생 헤드 위치에서 선택된 액터들의 트랜스폼에 키를 찍습니다."
     },
-    "sequencerPlay": {
+    "sequenceEditorPlay": {
       "title": "재생 또는 일시 정지",
       "help": "3D 뷰에서 시퀀스를 재생하거나, 지금 자리에서 멈춥니다."
     },
-    "sequencerToStart": {
+    "sequenceEditorToStart": {
       "title": "처음으로 이동",
       "help": "재생 헤드를 재생 범위의 시작점에 놓습니다."
     },
-    "sequencerToEnd": {
+    "sequenceEditorToEnd": {
       "title": "끝으로 이동",
       "help": "재생 헤드를 재생 범위의 끝에 놓습니다."
     },
-    "sequencerPreviousFrame": {
+    "sequenceEditorPreviousFrame": {
       "title": "이전 프레임",
       "help": "재생 헤드를 한 프레임 뒤로 옮깁니다."
     },
-    "sequencerNextFrame": {
+    "sequenceEditorNextFrame": {
       "title": "다음 프레임",
       "help": "재생 헤드를 한 프레임 앞으로 옮깁니다."
     },
-    "sequencerPreviousKey": {
+    "sequenceEditorPreviousKey": {
       "title": "이전 키",
       "help": "재생 헤드를 앞의 키 위에 놓습니다."
     },
-    "sequencerNextKey": {
+    "sequenceEditorNextKey": {
       "title": "다음 키",
       "help": "재생 헤드를 뒤의 키 위에 놓습니다."
     },
-    "sequencerRangeStart": {
+    "sequenceEditorRangeStart": {
       "title": "여기서 범위 시작",
       "help": "재생 범위의 시작을 재생 헤드 위치로 합니다."
     },
-    "sequencerRangeEnd": {
+    "sequenceEditorRangeEnd": {
       "title": "여기서 범위 끝",
       "help": "재생 범위의 끝을 재생 헤드 위치로 합니다."
     },
-    "sequencerDelete": {
+    "sequenceEditorDelete": {
       "title": "삭제",
       "help": "선택된 것을 시퀀스에서 제거합니다: 키, 카메라 컷, 이벤트, 사운드, 서브시퀀스."
     },
-    "sequencerKeyAuto": {
+    "sequenceEditorKeyAuto": {
       "title": "큐빅 키, 자동 탄젠트",
       "help": "선택된 키를, 편집기가 기울기를 정하고 절대 넘치지 않는 커브로 바꿉니다."
     },
-    "sequencerKeyUser": {
+    "sequenceEditorKeyUser": {
       "title": "큐빅 키, 사용자 탄젠트",
       "help": "선택된 키를, 직접 정하는 하나의 기울기를 가진 커브로 바꿉니다."
     },
-    "sequencerKeyBreak": {
+    "sequenceEditorKeyBreak": {
       "title": "큐빅 키, 끊긴 탄젠트",
       "help": "선택된 키를, 도착과 출발 두 기울기를 가진 커브로 바꿉니다."
     },
-    "sequencerKeyLinear": {
+    "sequenceEditorKeyLinear": {
       "title": "선형 키",
       "help": "한 키에서 다음 키까지 직선으로 갑니다."
     },
-    "sequencerKeyConstant": {
+    "sequenceEditorKeyConstant": {
       "title": "상수 키",
       "help": "다음 키까지 값을 유지하다가 그 자리에서 뛰어 바뀝니다."
     },
@@ -733,7 +733,7 @@
       "title": "새 HLOD 레이어",
       "help": "HLOD 레이어에 대해 새 문서 창을 엽니다: 이름, 시작 템플릿, 폴더를 정합니다"
     },
-    "pawnNew": {
+    "avatarNew": {
       "title": "새 폰",
       "help": "폰용 새 문서 창을 엽니다. 이름과 폴더를 정합니다. 카메라 암과 카메라를 갖추고 만들어지며, 모델과 스크립트를 받을 준비가 됩니다."
     },

@@ -452,7 +452,7 @@ export function createLevelSync(
         entry.object.visible = actor.visible
         cover(actor, entry.object)
       }
-      // On its parent's mount where it has one: a spring arm's socket, a camera rail's mount.
+      // On its parent's mount where it has one: an arm camera's socket, a camera rail's mount.
       const above = actor.parentId ? entries.get(actor.parentId)?.object : undefined
       const parent = above ? holderOf(above) : root
       // A held actor may ride the editor's pivot for the length of a drag: left where it is.

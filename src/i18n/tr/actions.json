@@ -693,7 +693,7 @@
       "redo": "HLOD katmanında yinele",
       "createChain": "Tam bir HLOD zinciri oluştur"
     },
-    "pawn": {
+    "avatar": {
       "open": "Bir piyon aç",
       "save": "Bir piyonu kaydet",
       "create": "Bir piyon oluştur"

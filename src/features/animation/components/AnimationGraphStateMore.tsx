@@ -80,7 +80,7 @@ const clipSource = (kind: ClipSource['kind'], name: string): ClipSource =>
   kind === 'asset' ? { kind, assetId: name, name } : { kind, name }
 
 /**
- * What the editor adds to a state of AI Desktop Studio's form: a Blend Space 1D — clips
+ * What the editor adds to a state of AI Desktop Studio's form: a Blend Grid 1D — clips
  * laid along a number parameter, mixed by where it stands — or 2D on a second parameter, and the
  * state's markers, ADS's
  * `events`, which go on the game's bus when the clip passes them.

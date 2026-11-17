@@ -288,7 +288,7 @@ export function car(carScript: Actor['components']): Actor[] {
   ]
 }
 
-/** ADS's car `SpringArm`: eight metres behind, 2.4 above the body, kept behind its nose. */
+/** ADS's car `ArmCamera`: eight metres behind, 2.4 above the body, kept behind its nose. */
 export const CAR_ARM = { distance: 8, height: 2.4 }
 
 /** Where that arm seats its camera at rest, and the camera's turn (ADS's `armRest`). */

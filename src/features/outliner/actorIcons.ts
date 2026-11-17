@@ -63,7 +63,7 @@ export const KIND_ICONS: Record<ActorKind, string> = {
   group: mdiFolderOutline,
   bone: mdiBone,
   // The arm as the view draws it: a red line out to where its camera hangs.
-  springArm: mdiArrowTopRightThin,
+  armCamera: mdiArrowTopRightThin,
   // The rail as the view draws it: a curve through its points.
   cameraRail: mdiVectorCurve,
   // The crane as the view draws it: an arm swung out over its base.
@@ -92,7 +92,7 @@ export const KIND_TINTS: Record<ActorKind, { ink: string; tile: string }> = {
   // A model's own part, as a mesh of its file is.
   bone: { ink: 'text-domain-model', tile: 'bg-domain-model/15' },
   // The view's colours for the two: the arm's red line, the body's blue capsule.
-  springArm: { ink: 'text-danger', tile: 'bg-danger/15' },
+  armCamera: { ink: 'text-danger', tile: 'bg-danger/15' },
   // A cinematic rig, in the sequences' hue as the view draws it.
   cameraRail: { ink: 'text-domain-sequences', tile: 'bg-domain-sequences/15' },
   cameraCrane: { ink: 'text-domain-sequences', tile: 'bg-domain-sequences/15' },

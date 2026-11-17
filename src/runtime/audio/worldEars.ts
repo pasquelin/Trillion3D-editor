@@ -67,15 +67,15 @@ function earsNodeOf(world: World): Object3D {
   return node && isUnder(node, world.scene) ? node : world.camera
 }
 
-/** What the ears' owner tells of the game: its actors' own objects, the pawn the player is, and
+/** What the ears' owner tells of the game: its actors' own objects, the avatar the player is, and
  *  what else a ray passes by (the editor's markers). All optional: the viewport has none of the
  *  first two. */
 type EarsOptions = {
   /** The objects that are an actor's own, kept up to date as actors spawn and are destroyed. */
   actors?: ReadonlySet<Object3D>
-  /** The object the player is now (`PlayerRig.pawn`): the ears on the camera, or on a part of it,
-   *  are that pawn's, however the camera rig hangs. */
-  pawn?: () => Object3D | null
+  /** The object the player is now (`PlayerRig.avatar`): the ears on the camera, or on a part of it,
+   *  are that avatar's, however the camera rig hangs. */
+  avatar?: () => Object3D | null
   /** What else a ray passes by (the editor's markers), asked when a trace runs, not per frame. */
   extra?: () => readonly Object3D[]
 }
@@ -86,7 +86,7 @@ type EarsOptions = {
  * camera, as the engine does. `pose` is where they stand, one pose rewritten in place. `skip` is
  * what an occlusion ray passes by, given the node the sound hangs on (`owner`): that node, the
  * actor the ears hang on — the nearest node above them that is an actor's own object, so a
- * ship's hull above the pawn or a house above the radio stays a wall —, the whole pawn when the
+ * ship's hull above the avatar or a house above the radio stays a wall —, the whole avatar when the
  * ears are the camera's or a part of it (a head, a camera rig that is no child of it), and the
  * extras.
  */
@@ -102,12 +102,12 @@ export function earsFor(world: World, options: EarsOptions = {}) {
       const { actors } = options
       const root = actors ? firstUp(node, up => actors.has(up)) : null
       passed.push(root ?? node)
-      // Only a living pawn: a destroyed node in the list would make every ray throw.
-      const pawn = options.pawn?.()
+      // Only a living avatar: a destroyed node in the list would make every ray throw.
+      const avatar = options.avatar?.()
       // Alive as the engine says: still under the scene (a destroyed or detached node is not).
-      const living = pawn && isUnder(pawn, world.scene)
-      if (pawn && living && pawn !== root && (node === world.camera || isUnder(node, pawn)))
-        passed.push(pawn)
+      const living = avatar && isUnder(avatar, world.scene)
+      if (avatar && living && avatar !== root && (node === world.camera || isUnder(node, avatar)))
+        passed.push(avatar)
     },
     pose: (): Pose => poseInto(node, pose, scratch),
     // A list of its own for each trace, which the ray may read a frame later; the extras are

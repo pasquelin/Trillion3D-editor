@@ -693,7 +693,7 @@
       "redo": "重做 HLOD 层中的操作",
       "createChain": "创建完整的 HLOD 链"
     },
-    "pawn": {
+    "avatar": {
       "open": "打开一个棋子",
       "save": "保存棋子",
       "create": "创建棋子"

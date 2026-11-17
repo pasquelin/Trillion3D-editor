@@ -21,7 +21,7 @@ const PRECISION = 0.0001
 type ReadValues = (number | undefined)[]
 
 /**
- * What the object shows now, one number per channel — what « Add key » keys, as a sequencer keys the
+ * What the object shows now, one number per channel — what « Add key » keys, as a sequence editor keys the
  * actor as it stands in the viewport, its own materials — never the stand-in a display mode draws
  * it in (`ownMaterialsOf`). Without an object (no viewport), the scene file's values; a field
  * neither gives (one the engine works out, a camera's in the viewport) is undefined.
@@ -57,7 +57,7 @@ export function currentValues(kind: TrackKind, actor: Actor, object: Object3D | 
     case 'field': {
       const [owner] = object ? fieldOwners(kind.target, actor, object, null) : []
       const held = owner ? Reflect.get(owner, kind.field) : undefined
-      // A camera's lens it names none of: what its cine camera holds, a focal length worked out
+      // A camera's lens it names none of: what its film camera holds, a focal length worked out
       // from its field of view keying the very picture it draws.
       const value =
         held ??

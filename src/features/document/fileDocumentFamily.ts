@@ -28,7 +28,7 @@ export type FileFamilySpec<T> = {
   noun: string
   /**
    * Where a family shown one file at a time shows it — a Level Sequence, in its one tab, on the
-   * Sequencer's trail: the one an action given no path acts on (`current`), how an action brings
+   * Sequence editor's trail: the one an action given no path acts on (`current`), how an action brings
    * one into view (`show`), and what a refusal says when none is there (`none`). Absent: the tab in
    * front, and its tab.
    */

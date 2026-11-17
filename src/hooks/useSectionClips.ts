@@ -58,13 +58,13 @@ export function useSectionClips(actorId: string): readonly SectionClipChoice[] {
   const { own, project, library } = useMotionChoices(names)
   return useMemo(
     () => [
-      ...own.map(name => ({ clip: name, label: name, hint: t('sequencer.ownClipHint') })),
+      ...own.map(name => ({ clip: name, label: name, hint: t('sequenceEditor.ownClipHint') })),
       ...project.map(path => ({
         clip: path,
         label: motionNameOf(path),
-        hint: t('sequencer.projectClipHint', { path }),
+        hint: t('sequenceEditor.projectClipHint', { path }),
       })),
-      ...library.map(name => ({ clip: name, label: name, hint: t('sequencer.libraryClipHint') })),
+      ...library.map(name => ({ clip: name, label: name, hint: t('sequenceEditor.libraryClipHint') })),
     ],
     [library, own, project, t],
   )

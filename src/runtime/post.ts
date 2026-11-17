@@ -1,5 +1,5 @@
 import type { Post } from '@game'
-import type { Bloom, CineCamera, DepthOfField, EffectPass, World } from 'trillion3d'
+import type { Bloom, FilmCamera, DepthOfField, EffectPass, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { PostSettings } from '@/model/level'
 import { writeOrNote } from '@shared/guards'
@@ -16,9 +16,9 @@ import { warnRefused, writePassFields } from './objectFields'
  * material file the new post still names is kept as it is joined, built once (a slider moved
  * elsewhere neither compiles it again nor takes it out of the image while it would).
  *
- * The depth of field pass has one owner, this post: the cine camera on air that focuses is handed
+ * The depth of field pass has one owner, this post: the film camera on air that focuses is handed
  * it (`focusBy`, `cameraFocus.ts`), and its lens takes the pass over the level's — the engine
- * draws one pass per world, which its cine camera drives (`CineCamera.depthOfField`), and a
+ * draws one pass per world, which its film camera drives (`FilmCamera.depthOfField`), and a
  * camera's own post-process takes no depth of field (`docs/fr/ecarts-moteur.md`) —; once it is
  * taken back, the pass is the level's again, as if the camera had never been there.
  */
@@ -26,11 +26,11 @@ type LivePost = {
   /** Writes `post`; returns the fields the engine refused, with its reasons. */
   apply(post: PostSettings | undefined): string[]
   /**
-   * The cine camera on air whose lens drives the pass, null for none: the one before is taken it
+   * The film camera on air whose lens drives the pass, null for none: the one before is taken it
    * and what it wrote given back, the level's pass left as it stands. A pass is made for a camera
    * that focuses over a level that has none, and taken away with it.
    */
-  focusBy(camera: CineCamera | null): void
+  focusBy(camera: FilmCamera | null): void
   /** The scripts' `game.post`. */
   readonly handle: Post
   /** The world back as it was, the depth of field pass and the material files taken away. */
@@ -39,8 +39,8 @@ type LivePost = {
 
 const isBloom = (pass: EffectPass): pass is Bloom => pass.kind === 'bloom'
 
-/** The pass's fields a cine camera writes over the level's as it is handed it: its focus, its
- *  lens and its film (`CineCamera.depthOfField`). */
+/** The pass's fields a film camera writes over the level's as it is handed it: its focus, its
+ *  lens and its film (`FilmCamera.depthOfField`). */
 const HANDED = [
   'focusDistance',
   'aperture',
@@ -77,11 +77,11 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
   let lensRest: Record<string, unknown> = {}
   /** The level's depth of field as its post names it. */
   let levelLens: Record<string, unknown> | undefined
-  /** The cine camera asked to drive the pass and its method as it was asked, the one that does,
+  /** The film camera asked to drive the pass and its method as it was asked, the one that does,
    *  and what the pass held of the fields it writes before it did. */
-  let asked: CineCamera | null = null
+  let asked: FilmCamera | null = null
   let askedMethod = ''
-  let handed: CineCamera | null = null
+  let handed: FilmCamera | null = null
   let handedRest: Record<string, unknown> = {}
 
   const reset = () => {

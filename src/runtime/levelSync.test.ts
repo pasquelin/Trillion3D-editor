@@ -407,7 +407,7 @@ describe('a mesh wearing a material file that places its maps', () => {
     expect(uvSpan(sync.objectOf(crate.id))).toBeCloseTo(2)
   })
 
-  it('is ready to play even when a light function cannot be read', async () => {
+  it('is ready to play even when a light pattern cannot be read', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const scene = new engine.Scene()
     const root = engine.object.group()
@@ -423,7 +423,7 @@ describe('a mesh wearing a material file that places its maps', () => {
       world: NO_WORLD,
     })
     const lamp = patchedActor(createActor('light', { light: 'point' }), {
-      lightFunction: 'Materials/Broken.mtlx',
+      lightPattern: 'Materials/Broken.mtlx',
     })
     sync.sync(levelOf(lamp))
 
@@ -928,9 +928,9 @@ describe('what hangs on a rig', () => {
     expect(top()).toBeCloseTo(5.7, 3)
   })
 
-  it('stands at a spring arm’s socket, its length and offset moving it', () => {
+  it('stands at an arm camera’s socket, its length and offset moving it', () => {
     const { sync } = view({ editor: false, world: NO_WORLD })
-    let arm = patchedActor(createActor('springArm'), { transform: at([0, 2, 0]) })
+    let arm = patchedActor(createActor('armCamera'), { transform: at([0, 2, 0]) })
     const lens = { ...createActor('camera'), parentId: arm.id, transform: at([0.3, 0, 0]) }
     sync.sync(levelOf(arm, lens))
     near(worldOf(sync.objectOf(lens.id)), [0.3, 2, 4])

@@ -12,7 +12,7 @@ import {
   type MaterialAsset,
   type MaterialFile,
 } from '@/model/materialAsset'
-import { functionPins } from '@/model/materialFunctions'
+import { functionPins } from '@/model/materialParts'
 import { fitsParameter } from '@/model/materialParameters'
 import { addNode, callFunction, connect, withStarterGraph } from '@/model/materialGraphEdits'
 import { MaterialNodeTable } from '@/model/materialNodeTable'
@@ -28,7 +28,7 @@ import {
   resolveMaterial,
   unwearMaterialFile,
   wearBlendable,
-  wearLightFunction,
+  wearLightPattern,
   wearMaterialFile,
   wornMaterial,
 } from './materialFiles'
@@ -206,7 +206,7 @@ describe('a material file’s graph for the engine', () => {
   })
 
   it('names the node or the output the engine refuses, and leaves the graph out', () => {
-    const file = withStarterGraph({ ...newMaterial(), domain: 'lightFunction' }, table)
+    const file = withStarterGraph({ ...newMaterial(), domain: 'lightPattern' }, table)
     const sample = addNode(file, table, 'textureSample', { x: 0, y: 0 }, {}, 'Images/gone.png')
     const wired = connect(
       sample.file,
@@ -217,7 +217,7 @@ describe('a material file’s graph for the engine', () => {
     const built = buildGraph(
       testEngine,
       resolveGraph(wired.graph ?? { nodes: [], outputs: {} }),
-      'lightFunction',
+      'lightPattern',
       new Map(),
     )
     expect(built.graph).toBeNull()
@@ -411,11 +411,11 @@ describe('material files worn by the scene', () => {
     }
     const light = await buildMaterialFile(
       testEngine,
-      { ...starter(), domain: 'lightFunction', graph: undefined },
+      { ...starter(), domain: 'lightPattern', graph: undefined },
       assets,
       false,
     )
-    expect(light.material.kind).toBe('lightFunction')
+    expect(light.material.kind).toBe('lightPattern')
   })
 
   it('follows an edit of the parent: values in place, a new material for a new shape', async () => {
@@ -586,20 +586,20 @@ describe('wearers that leave the scene', () => {
     dispose.mockRestore()
   })
 
-  it('keeps a light function on a light not placed in a scene yet', async () => {
-    const file: MaterialFile = { ...starter(), domain: 'lightFunction', graph: undefined }
+  it('keeps a light pattern on a light not placed in a scene yet', async () => {
+    const file: MaterialFile = { ...starter(), domain: 'lightPattern', graph: undefined }
     holding(reading({ 'Materials/Stripes.mtlx': file }))
     const spot = testEngine.light.spot({ castShadow: false })
     const built = counting('Materials/Stripes.mtlx')
-    void wearLightFunction(testEngine, spot, 'Materials/Stripes.mtlx', assets)
+    void wearLightPattern(testEngine, spot, 'Materials/Stripes.mtlx', assets)
 
     await expect.poll(built.builds).toBe(1)
-    expect(spot.lightFunction).not.toBeNull()
+    expect(spot.lightPattern).not.toBeNull()
     built.off()
   })
 
-  it('leaves a light function stage the preview took out of its scene', async () => {
-    const file: MaterialFile = { ...starter(), domain: 'lightFunction', graph: undefined }
+  it('leaves a light pattern stage the preview took out of its scene', async () => {
+    const file: MaterialFile = { ...starter(), domain: 'lightPattern', graph: undefined }
     holding(reading({ 'Materials/Stripes.mtlx': file }))
     const scene = new testEngine.Scene()
     const stage: Object3D = testEngine.object.group()
@@ -607,7 +607,7 @@ describe('wearers that leave the scene', () => {
     stage.add(spot)
     scene.add(stage)
     const built = counting('Materials/Stripes.mtlx')
-    void wearLightFunction(testEngine, spot, 'Materials/Stripes.mtlx', assets)
+    void wearLightPattern(testEngine, spot, 'Materials/Stripes.mtlx', assets)
     await expect.poll(built.builds).toBe(1)
 
     stage.removeFromParent()

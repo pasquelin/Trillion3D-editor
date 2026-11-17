@@ -94,7 +94,7 @@ export function modelThumbnail(path: string): Promise<Uint8Array | null> {
 
 /**
  * A material's picture: a sphere wearing it. Only a surface is seen on one — a light
- * function, a post-process material and a volume keep the glyph of their kind.
+ * pattern, a post-process material and a volume keep the glyph of their kind.
  */
 export function materialThumbnail(path: string): Promise<Uint8Array | null> {
   return capture(SHOT_LOOKS.material, async current => {

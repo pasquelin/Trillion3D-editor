@@ -287,67 +287,67 @@
       "title": "नया सीक्वेंस",
       "help": "सीक्वेंस के लिए नया दस्तावेज़ विंडो खोलता है: उसका नाम, उसका टेम्पलेट, उसका कार्य सीन और उसका फ़ोल्डर"
     },
-    "sequencerAddKey": {
+    "sequenceEditorAddKey": {
       "title": "कीफ़्रेम जोड़ें",
       "help": "चुने गए ऐक्टरों पर, प्लेहेड पर, एक ट्रांसफ़ॉर्म कीफ़्रेम जोड़ता है"
     },
-    "sequencerPlay": {
+    "sequenceEditorPlay": {
       "title": "चलाएं या पॉज़ करें",
       "help": "सीक्वेंस को 3D व्यू में चलाता है, या जहां है वहीं रोक देता है"
     },
-    "sequencerToStart": {
+    "sequenceEditorToStart": {
       "title": "शुरुआत पर जाएं",
       "help": "प्लेहेड को प्लेबैक रेंज की शुरुआत पर रखता है"
     },
-    "sequencerToEnd": {
+    "sequenceEditorToEnd": {
       "title": "अंत पर जाएं",
       "help": "प्लेहेड को प्लेबैक रेंज के अंत पर रखता है"
     },
-    "sequencerPreviousFrame": {
+    "sequenceEditorPreviousFrame": {
       "title": "पिछला फ़्रेम",
       "help": "प्लेहेड को एक फ़्रेम पीछे ले जाता है"
     },
-    "sequencerNextFrame": {
+    "sequenceEditorNextFrame": {
       "title": "अगला फ़्रेम",
       "help": "प्लेहेड को एक फ़्रेम आगे ले जाता है"
     },
-    "sequencerPreviousKey": {
+    "sequenceEditorPreviousKey": {
       "title": "पिछला कीफ़्रेम",
       "help": "प्लेहेड को पिछले कीफ़्रेम पर रखता है"
     },
-    "sequencerNextKey": {
+    "sequenceEditorNextKey": {
       "title": "अगला कीफ़्रेम",
       "help": "प्लेहेड को अगले कीफ़्रेम पर रखता है"
     },
-    "sequencerRangeStart": {
+    "sequenceEditorRangeStart": {
       "title": "प्लेबैक रेंज की शुरुआत यहां",
       "help": "प्लेबैक रेंज को प्लेहेड पर शुरू करता है"
     },
-    "sequencerRangeEnd": {
+    "sequenceEditorRangeEnd": {
       "title": "प्लेबैक रेंज का अंत यहां",
       "help": "प्लेबैक रेंज को प्लेहेड पर खत्म करता है"
     },
-    "sequencerDelete": {
+    "sequenceEditorDelete": {
       "title": "हटाएं",
       "help": "चुनी गई चीज़ें सीक्वेंस से हटाता है: कीफ़्रेम, कैमरा कट, इवेंट, साउंड, उप-सीक्वेंस"
     },
-    "sequencerKeyAuto": {
+    "sequenceEditorKeyAuto": {
       "title": "कर्व कीफ़्रेम, ऑटो टैंजेंट",
       "help": "चुने गए कीफ़्रेम को ऐसे कर्व में बदलता है जिसकी ढलान संपादक तय करता है, और जो कभी ओवरशूट नहीं होती"
     },
-    "sequencerKeyUser": {
+    "sequenceEditorKeyUser": {
       "title": "कर्व कीफ़्रेम, उपयोगकर्ता टैंजेंट",
       "help": "चुने गए कीफ़्रेम को एक ही ढलान वाले कर्व में बदलता है, जिसे आप तय करते हैं"
     },
-    "sequencerKeyBreak": {
+    "sequenceEditorKeyBreak": {
       "title": "कर्व कीफ़्रेम, टूटे टैंजेंट",
       "help": "चुने गए कीफ़्रेम को दो ढलानों वाले कर्व में बदलता है: आगमन और प्रस्थान"
     },
-    "sequencerKeyLinear": {
+    "sequenceEditorKeyLinear": {
       "title": "रैखिक कीफ़्रेम",
       "help": "एक कीफ़्रेम से अगले तक सीधी रेखा में जाता है"
     },
-    "sequencerKeyConstant": {
+    "sequenceEditorKeyConstant": {
       "title": "स्थिर कीफ़्रेम",
       "help": "अगले कीफ़्रेम तक मान स्थिर रखता है, फिर छलांग लगाता है"
     },
@@ -733,7 +733,7 @@
       "title": "नई HLOD लेयर",
       "help": "नया दस्तावेज़ विंडो खोलता है, HLOD लेयर पर: उसका नाम, उसका शुरुआती बिंदु और उसका फ़ोल्डर"
     },
-    "pawnNew": {
+    "avatarNew": {
       "title": "नया पॉन",
       "help": "पॉन के लिए नया दस्तावेज़ विंडो खोलता है: उसका नाम और उसका फ़ोल्डर। वह कैमरा-आर्म और अपने कैमरे के साथ बनता है, किसी मॉडल और स्क्रिप्ट्स के लिए तैयार।"
     },

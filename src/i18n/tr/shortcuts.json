@@ -287,67 +287,67 @@
       "title": "Yeni sekans",
       "help": "Sekans için Yeni belge penceresini açar: adı, şablonu, çalışma sahnesi ve klasörü"
     },
-    "sequencerAddKey": {
+    "sequenceEditorAddKey": {
       "title": "Anahtar koy",
       "help": "Seçili aktörlerin dönüşümüne, oynatma kafasında bir anahtar koyar"
     },
-    "sequencerPlay": {
+    "sequenceEditorPlay": {
       "title": "Oynat veya duraklat",
       "help": "Sekansı 3B görünümde başlatır ya da olduğu yerde durdurur"
     },
-    "sequencerToStart": {
+    "sequenceEditorToStart": {
       "title": "Başa git",
       "help": "Oynatma kafasını oynatma aralığının başına koyar"
     },
-    "sequencerToEnd": {
+    "sequenceEditorToEnd": {
       "title": "Sona git",
       "help": "Oynatma kafasını oynatma aralığının sonuna koyar"
     },
-    "sequencerPreviousFrame": {
+    "sequenceEditorPreviousFrame": {
       "title": "Önceki kare",
       "help": "Oynatma kafasını bir kare geri alır"
     },
-    "sequencerNextFrame": {
+    "sequenceEditorNextFrame": {
       "title": "Sonraki kare",
       "help": "Oynatma kafasını bir kare ileri alır"
     },
-    "sequencerPreviousKey": {
+    "sequenceEditorPreviousKey": {
       "title": "Önceki anahtar",
       "help": "Oynatma kafasını bir önceki anahtara koyar"
     },
-    "sequencerNextKey": {
+    "sequenceEditorNextKey": {
       "title": "Sonraki anahtar",
       "help": "Oynatma kafasını bir sonraki anahtara koyar"
     },
-    "sequencerRangeStart": {
+    "sequenceEditorRangeStart": {
       "title": "Aralık başı burada",
       "help": "Oynatma aralığını oynatma kafasında başlatır"
     },
-    "sequencerRangeEnd": {
+    "sequenceEditorRangeEnd": {
       "title": "Aralık sonu burada",
       "help": "Oynatma aralığını oynatma kafasında bitirir"
     },
-    "sequencerDelete": {
+    "sequenceEditorDelete": {
       "title": "Sil",
       "help": "Seçileni sekanstan kaldırır: anahtarlar, kamera kesmeleri, olaylar, sesler, alt sekanslar"
     },
-    "sequencerKeyAuto": {
+    "sequenceEditorKeyAuto": {
       "title": "Eğri anahtarlar, otomatik teğetler",
       "help": "Seçili anahtarları, editörün eğimini ayarladığı ve asla aşmadığı bir eğriye çevirir"
     },
-    "sequencerKeyUser": {
+    "sequenceEditorKeyUser": {
       "title": "Eğri anahtarlar, kullanıcı teğeti",
       "help": "Seçili anahtarları, sizin ayarladığınız tek eğimli bir eğriye çevirir"
     },
-    "sequencerKeyBreak": {
+    "sequenceEditorKeyBreak": {
       "title": "Eğri anahtarlar, kırık teğetler",
       "help": "Seçili anahtarları, varış ve ayrılış olmak üzere iki eğimli bir eğriye çevirir"
     },
-    "sequencerKeyLinear": {
+    "sequenceEditorKeyLinear": {
       "title": "Doğrusal anahtarlar",
       "help": "Bir anahtardan bir sonrakine düz bir çizgiyle gider"
     },
-    "sequencerKeyConstant": {
+    "sequenceEditorKeyConstant": {
       "title": "Sabit anahtarlar",
       "help": "Değeri bir sonraki anahtara kadar tutar, sonra atlar"
     },
@@ -733,7 +733,7 @@
       "title": "Yeni HLOD katmanı",
       "help": "Yeni belge penceresini HLOD katmanı üzerinde açar: adı, başlangıç noktası ve klasörü"
     },
-    "pawnNew": {
+    "avatarNew": {
       "title": "Yeni piyon",
       "help": "Piyon için Yeni belge penceresini açar: adı ve klasörü. Kamera koluyla ve kamerasıyla başlar; bir model ve betikler almaya hazırdır."
     },

@@ -50,7 +50,7 @@ import {
 } from './contentCommands'
 import { CollectionMenuRows } from './CollectionMenuRows'
 import { revealEntry, startRename } from './contentStore'
-import { actorCites, startPawnOf } from './actorFiles'
+import { actorCites, startAvatarOf } from './actorFiles'
 import { pickAndImportFiles } from './importFiles'
 import { baseColourTargets } from './baseColour'
 import { assetPathOf, isInTrash, isMovable, NO_FACES, splitName, type ListedEntry } from './fileOps'
@@ -459,9 +459,9 @@ export function ContentMenuRows({
   const game = useOpenGameMode()
   const usedInLevel = useLevelStore(state => {
     const level = state.level
-    // A Player Start uses the pawn the scene spawns there, as level.selectUsing reads it.
-    const pawn = level ? startPawnOf(game, level.settings) : undefined
-    return Boolean(only && level?.actors.some(actor => actorCites(actor, only, pawn)))
+    // A Player Start uses the avatar the scene spawns there, as level.selectUsing reads it.
+    const avatar = level ? startAvatarOf(game, level.settings) : undefined
+    return Boolean(only && level?.actors.some(actor => actorCites(actor, only, avatar)))
   })
 
   return (

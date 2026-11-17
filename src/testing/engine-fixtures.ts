@@ -1,6 +1,6 @@
 import type { LoadedModel, World } from 'trillion3d'
 import { vi } from 'vitest'
-import { loadCineCamera, loadEngine, type Engine } from '@/engine/loadEngine'
+import { loadFilmCamera, loadEngine, type Engine } from '@/engine/loadEngine'
 
 /** The bundle beside the sources, by their own file's address: under jsdom, `new URL` would read
  *  a relative path against the page's address, which no module loader takes. */
@@ -15,8 +15,8 @@ const BUNDLE = `${import.meta.url.slice(0, import.meta.url.lastIndexOf('/src/'))
  */
 export const testEngine: Engine = await import(/* @vite-ignore */ BUNDLE)
 await loadEngine(BUNDLE)
-// A lens is read through the cine camera, fetched apart from the engine (`loadCineCamera`).
-await loadCineCamera(testEngine)
+// A lens is read through the film camera, fetched apart from the engine (`loadFilmCamera`).
+await loadFilmCamera(testEngine)
 
 /** Whether a material's maker was called with nothing at all: one made to try fields on or to read
  *  a default off (`madeAfresh`), never one a level or a material file builds, which is given its

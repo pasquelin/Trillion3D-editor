@@ -85,7 +85,7 @@
         "details": "Abre o cierra Detalles: los ajustes de lo seleccionado, o de la escena cuando no hay nada seleccionado",
         "quality": "Abre o cierra Calidad de renderizado: el preajuste y los grupos de calidad del motor",
         "gameMode": "Abre o cierra el Modo de juego: las escenas en las que se abren el juego y el editor, y cómo se juegan el proyecto y la escena abierta",
-        "sequencer": "Abre o cierra el Secuenciador: las pistas, las claves y los planos de la secuencia cuya pestaña está en pantalla",
+        "sequenceEditor": "Abre o cierra el Secuenciador: las pistas, las claves y los planos de la secuencia cuya pestaña está en pantalla",
         "content": "Abre o cierra el Explorador de contenido: los archivos del proyecto",
         "log": "Abre o cierra el Registro de salida: lo que informan el editor, el juego y los agentes de IA",
         "problems": "Abre o cierra Problemas: los errores y advertencias de los scripts abiertos; un clic lleva a la línea",

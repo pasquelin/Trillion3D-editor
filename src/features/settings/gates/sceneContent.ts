@@ -3,24 +3,24 @@ import { useLevelStore } from '@/stores/level'
 
 /**
  * What the scene holds that some engine settings need, read off the level document alone: the
- * rest (hair, volumes, water, light profiles, captures, surface caches) comes from compiled
+ * rest (hair, volumes, water, light profiles, captures, surface atlases) comes from compiled
  * models or the running game, which the document does not hold.
  */
 export type SceneContent = {
-  /** A light wears a light function (`lighting/lightFunction/frame.ts`: `lightFunctionCount > 0`). */
-  lightFunction: boolean
+  /** A light wears a light pattern (`lighting/lightPattern/frame.ts`: `lightPatternCount > 0`). */
+  lightPattern: boolean
   /** A light names a draw distance (`scene/light/drawRange.ts`: `named > 0`). */
   lightDrawDistance: boolean
   /** An object is marked first-person (`shadows/firstPerson/selfShadow.ts`: `firstPersonBounds`). */
   firstPersonObject: boolean
-  /** An object stands for a first-person body (`vsmFarShadow.ts`: `mobility.worldSpace > 0`). */
+  /** An object stands for a first-person body (`pagedShadowFarShadow.ts`: `mobility.worldSpace > 0`). */
   firstPersonBody: boolean
 }
 
 export type SceneContentFact = keyof SceneContent
 
 export const NO_CONTENT: SceneContent = {
-  lightFunction: false,
+  lightPattern: false,
   lightDrawDistance: false,
   firstPersonObject: false,
   firstPersonBody: false,
@@ -32,14 +32,14 @@ const overrides = (actor: Actor, member: 'light' | 'object'): Record<string, unk
 
 /** One pass over the actors, no allocation but the answer: it runs at every change of the level. */
 export function sceneContentOf(actors: readonly Actor[] | undefined): SceneContent {
-  let lightFunction = false
+  let lightPattern = false
   let lightDrawDistance = false
   let firstPersonObject = false
   let firstPersonBody = false
   for (const actor of actors ?? []) {
     if (actor.kind === 'light') {
       const own = overrides(actor, 'light')
-      if (actor.lightFunction || own.lightFunction) lightFunction = true
+      if (actor.lightPattern || own.lightPattern) lightPattern = true
       if (typeof own.maxDrawDistance === 'number' && own.maxDrawDistance > 0)
         lightDrawDistance = true
     }
@@ -47,7 +47,7 @@ export function sceneContentOf(actors: readonly Actor[] | undefined): SceneConte
     if (body.firstPerson === true) firstPersonObject = true
     if (body.firstPersonWorldSpaceRepresentation === true) firstPersonBody = true
   }
-  return { lightFunction, lightDrawDistance, firstPersonObject, firstPersonBody }
+  return { lightPattern, lightDrawDistance, firstPersonObject, firstPersonBody }
 }
 
 /** Whether a light can light the air (`atmosphereSun.ts`): the lamps `lampsOfTheAir` reads. */
@@ -58,7 +58,7 @@ export type GateScene = { content: SceneContent; lamps: Actor[] }
 const NO_SCENE: GateScene = { content: NO_CONTENT, lamps: [] }
 
 const sameContent = (a: SceneContent, b: SceneContent) =>
-  a.lightFunction === b.lightFunction &&
+  a.lightPattern === b.lightPattern &&
   a.lightDrawDistance === b.lightDrawDistance &&
   a.firstPersonObject === b.firstPersonObject &&
   a.firstPersonBody === b.firstPersonBody

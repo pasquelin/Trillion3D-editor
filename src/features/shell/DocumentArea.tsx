@@ -88,12 +88,12 @@ const ModelSceneDocument = lazy(async () => ({
   default: byPath((await import('@/features/model/ModelSceneDocument')).ModelSceneDocument),
 }))
 
-const PawnDocument = lazy(async () => ({
-  default: byPath((await import('@/features/pawn/PawnDocument')).PawnDocument),
+const AvatarDocument = lazy(async () => ({
+  default: byPath((await import('@/features/avatar/AvatarDocument')).AvatarDocument),
 }))
 
 const SequenceView = lazy(async () => ({
-  default: (await import('@/features/sequencer/components/SequenceView')).SequenceView,
+  default: (await import('@/features/sequenceEditor/components/SequenceView')).SequenceView,
 }))
 
 type DocumentPanel = FC<IDockviewPanelProps<DocumentParams>>
@@ -157,7 +157,7 @@ const DOCUMENT_COMPONENTS: Record<DocumentKind, DocumentPanel> = {
   physicsAsset: panelFor(PhysicsAssetDocument),
   audio: panelFor(AudioDocument),
   model: panelFor(ModelSceneDocument),
-  pawn: panelFor(PawnDocument),
+  avatar: panelFor(AvatarDocument),
 }
 
 /** A file that fell beside the tabs: filed where the drop asked, and left alone. */
@@ -171,7 +171,7 @@ export function DocumentArea() {
   const dock = useRef<HTMLDivElement>(null)
   useDockWithSize(dock)
   useLoneTabGestures(dock)
-  // The document edited is the front tab's: the scene's, a model's open as a scene, a pawn's.
+  // The document edited is the front tab's: the scene's, a model's open as a scene, an avatar's.
   useEffect(followFrontTab, [])
 
   useEffect(() => {

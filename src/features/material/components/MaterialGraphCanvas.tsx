@@ -200,7 +200,7 @@ type MaterialGraphCanvasProps = {
   file: GraphedMaterial
   table: MaterialNodeTable
   faults: readonly GraphFault[]
-  /** A material function's own graph: no material node, its outputs are its output nodes. */
+  /** A material part's own graph: no material node, its outputs are its output nodes. */
   inFunction?: boolean
   /** Each node's preview picture while the canvas shows previews (`useNodePreviews`). */
   previews?: ReadonlyMap<string, string | null>

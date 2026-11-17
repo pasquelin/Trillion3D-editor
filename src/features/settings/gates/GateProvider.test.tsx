@@ -191,7 +191,7 @@ describe('what no part of the engine reads', () => {
 
   it('is on no screen', () => {
     const shown = schemaRuns(schema).flatMap(run => Object.keys(run.fields))
-    for (const name of ['clearColor', 'preload', 'shadowTransitionScale', 'farShadowCulling'])
+    for (const name of ['clearColor', 'preload', 'shadowBlendScale', 'farShadowCulling'])
       expect(shown).not.toContain(name)
     expect(shown).toContain('bounce')
   })

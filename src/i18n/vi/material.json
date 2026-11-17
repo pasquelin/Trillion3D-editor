@@ -94,7 +94,7 @@
       "id": {
         "sceneColor": "Hình ảnh cảnh",
         "sceneDepth": "Độ sâu của cảnh",
-        "customDepth": "Độ sâu tùy chỉnh",
+        "markedDepth": "Độ sâu tùy chỉnh",
         "customStencil": "Stencil tùy chỉnh",
         "postProcessInput0": "Hình ảnh hiện tại"
       },
@@ -119,7 +119,7 @@
     "domainHint": "Nơi áp dụng vật liệu: một bề mặt lưới, một ánh sáng mà nó lọc (hàm chiếu sáng), toàn bộ hình ảnh (hậu xử lý), hoặc hộp của một lưới chứa đầy sương mù (khối lượng)",
     "domains": {
       "surface": "Bề mặt",
-      "lightFunction": "Hàm chiếu sáng",
+      "lightPattern": "Hàm chiếu sáng",
       "postProcess": "Hậu xử lý",
       "volume": "Khối lượng"
     },
@@ -534,7 +534,7 @@
       "hair": "Tóc",
       "cloth": "Vải",
       "eye": "Mắt",
-      "singleLayerWater": "Nước một lớp",
+      "thinWater": "Nước một lớp",
       "thinTranslucent": "Bán trong suốt mỏng",
       "fromMaterialExpression": "Từ đồ thị"
     },

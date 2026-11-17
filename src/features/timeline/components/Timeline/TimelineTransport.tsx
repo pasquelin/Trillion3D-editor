@@ -14,7 +14,7 @@ export type TimelineTransportProps = {
   fps: number
   onToggle: () => void
   onRewind: () => void
-  /** What a band adds to how it plays, after Play: the Sequencer's loop. */
+  /** What a band adds to how it plays, after Play: the Sequence editor's loop. */
   children?: ReactNode
 }
 

@@ -9,7 +9,7 @@ import type { Actor } from '@/model/level'
 import { mapCheck, playedSequences, stagedSequences } from '@/model/mapCheck'
 import { newInstance, newMaterial } from '@/model/materialAsset'
 import { materialText } from '@/model/materialMtlx'
-import { pawnFileOf, pawnText } from '@/model/pawn'
+import { avatarFileOf, avatarText } from '@/model/avatar'
 import { emptySequence, type EventThen, type Sequence, type SequenceEvent } from '@/model/sequence'
 import { putEvent, putSub } from '@/model/sequenceEdits'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
@@ -46,7 +46,7 @@ describe('what Map Check reads off the disk', () => {
     expect(facts.materials.has('Materials/Away.mtlx')).toBe(false)
   })
 
-  it('reads the capsule of the pawn the scene spawns, the engine’s where it sets none', async () => {
+  it('reads the capsule of the avatar the scene spawns, the engine’s where it sets none', async () => {
     const root = createActor('group', { name: 'Hero' })
     const capsule = {
       ...createActor('bodyCapsule'),
@@ -54,9 +54,9 @@ describe('what Map Check reads off the disk', () => {
       character: { capsuleRadius: 0.5 },
     }
     const fs = memoryFileSystem({
-      'Pawns/Hero.pawn.json': pawnText(pawnFileOf('Hero', [root, capsule])),
+      'Avatars/Hero.avatar.json': avatarText(avatarFileOf('Hero', [root, capsule])),
     })
-    const facts = await mapCheckFacts(fs, [], 'Pawns/Hero.pawn.json', [], [])
+    const facts = await mapCheckFacts(fs, [], 'Avatars/Hero.avatar.json', [], [])
     expect(facts.capsule).toEqual({ height: 1.76, radius: 0.5 })
     expect((await mapCheckFacts(fs, [], undefined, [], [])).capsule).toBeUndefined()
   })

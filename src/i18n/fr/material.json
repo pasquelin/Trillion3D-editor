@@ -94,7 +94,7 @@
       "id": {
         "sceneColor": "Image de la scène",
         "sceneDepth": "Profondeur de la scène",
-        "customDepth": "Profondeur personnalisée",
+        "markedDepth": "Profondeur personnalisée",
         "customStencil": "Stencil personnalisé",
         "postProcessInput0": "Image en cours"
       },
@@ -119,7 +119,7 @@
     "domainHint": "Ce qui porte la matière : une surface de maillage, une lumière qu’elle filtre (fonction de lumière), l’image entière (post-traitement), ou la boîte d’un maillage remplie de brume (volume)",
     "domains": {
       "surface": "Surface",
-      "lightFunction": "Fonction de lumière",
+      "lightPattern": "Fonction de lumière",
       "postProcess": "Post-traitement",
       "volume": "Volume"
     },
@@ -357,7 +357,7 @@
       "specular": "Le reflet d’un isolant vu de face : 0,5 en donne 4 %",
       "roughness": "0 un miroir, 1 une surface mate",
       "emissive": "La lumière que la surface donne d’elle-même ; la couleur d’une surface non éclairée et d’une fonction de lumière",
-      "opacity": "Translucide : à quel point la surface cache ce qui est derrière",
+      "opacity": "Translucide : à quel point la surface atlas ce qui est derrière",
       "opacityMask": "Masqué : le pixel est coupé sous la valeur de coupe",
       "normal": "La normale en espace tangent : le relief d’une carte de normales",
       "ambientOcclusion": "L’ombre des creux, de 0 à 1",
@@ -534,7 +534,7 @@
       "hair": "Cheveux",
       "cloth": "Tissu",
       "eye": "Œil",
-      "singleLayerWater": "Eau à couche unique",
+      "thinWater": "Eau à couche unique",
       "thinTranslucent": "Translucide fin",
       "fromMaterialExpression": "Depuis le graphe"
     },

@@ -287,67 +287,67 @@
       "title": "Sekuens baru",
       "help": "Membuka jendela Dokumen baru untuk sekuens: namanya, templatnya, adegan kerjanya, dan foldernya"
     },
-    "sequencerAddKey": {
+    "sequenceEditorAddKey": {
       "title": "Tambahkan key",
       "help": "Menambahkan key transformasi pada aktor yang dipilih, di penanda waktu"
     },
-    "sequencerPlay": {
+    "sequenceEditorPlay": {
       "title": "Mainkan atau jeda",
       "help": "Memutar sekuens di tampilan 3D, atau menghentikannya di tempat"
     },
-    "sequencerToStart": {
+    "sequenceEditorToStart": {
       "title": "Lompat ke awal",
       "help": "Memindahkan penanda waktu ke awal rentang pemutaran"
     },
-    "sequencerToEnd": {
+    "sequenceEditorToEnd": {
       "title": "Lompat ke akhir",
       "help": "Memindahkan penanda waktu ke akhir rentang pemutaran"
     },
-    "sequencerPreviousFrame": {
+    "sequenceEditorPreviousFrame": {
       "title": "Bingkai sebelumnya",
       "help": "Memundurkan penanda waktu satu bingkai"
     },
-    "sequencerNextFrame": {
+    "sequenceEditorNextFrame": {
       "title": "Bingkai berikutnya",
       "help": "Memajukan penanda waktu satu bingkai"
     },
-    "sequencerPreviousKey": {
+    "sequenceEditorPreviousKey": {
       "title": "Key sebelumnya",
       "help": "Memindahkan penanda waktu ke key sebelumnya"
     },
-    "sequencerNextKey": {
+    "sequenceEditorNextKey": {
       "title": "Key berikutnya",
       "help": "Memindahkan penanda waktu ke key berikutnya"
     },
-    "sequencerRangeStart": {
+    "sequenceEditorRangeStart": {
       "title": "Awal rentang di sini",
       "help": "Membuat rentang pemutaran dimulai di penanda waktu"
     },
-    "sequencerRangeEnd": {
+    "sequenceEditorRangeEnd": {
       "title": "Akhir rentang di sini",
       "help": "Membuat rentang pemutaran berakhir di penanda waktu"
     },
-    "sequencerDelete": {
+    "sequenceEditorDelete": {
       "title": "Hapus",
       "help": "Menghapus dari sekuens apa yang dipilih: key, potongan kamera, acara, suara, subsekuens"
     },
-    "sequencerKeyAuto": {
+    "sequenceEditorKeyAuto": {
       "title": "Key kurva, tangen otomatis",
       "help": "Mengubah key yang dipilih menjadi kurva yang kemiringannya diatur editor tanpa pernah melampaui"
     },
-    "sequencerKeyUser": {
+    "sequenceEditorKeyUser": {
       "title": "Key kurva, tangen pengguna",
       "help": "Mengubah key yang dipilih menjadi kurva dengan satu kemiringan yang Anda atur"
     },
-    "sequencerKeyBreak": {
+    "sequenceEditorKeyBreak": {
       "title": "Key kurva, tangen terputus",
       "help": "Mengubah key yang dipilih menjadi kurva dengan dua kemiringan, saat tiba dan saat meninggalkan"
     },
-    "sequencerKeyLinear": {
+    "sequenceEditorKeyLinear": {
       "title": "Key linear",
       "help": "Dari satu key ke key berikutnya dalam garis lurus"
     },
-    "sequencerKeyConstant": {
+    "sequenceEditorKeyConstant": {
       "title": "Key konstan",
       "help": "Menahan nilai sampai key berikutnya, lalu melompat"
     },
@@ -733,7 +733,7 @@
       "title": "Lapisan HLOD baru",
       "help": "Membuka jendela Dokumen baru pada lapisan HLOD: nama, titik awal, dan folder-nya"
     },
-    "pawnNew": {
+    "avatarNew": {
       "title": "Bidak baru",
       "help": "Membuka jendela Dokumen baru untuk bidak: nama dan foldernya. Bidak lahir dengan lengan kamera dan kameranya, siap menerima model dan skrip."
     },

@@ -427,12 +427,12 @@ describe('an engine form’s own filter', () => {
   i18n.addResourceBundle(
     'fr',
     'translation',
-    { engineFields: { labels: { objects: { filtered: { bloomScreenPercentage: 'Halo' } } } } },
+    { engineFields: { labels: { objects: { filtered: { bloomResolutionShare: 'Halo' } } } } },
     true,
     true,
   )
   const fields: Record<string, FieldSchema> = {
-    bloomScreenPercentage: { type: 'boolean' },
+    bloomResolutionShare: { type: 'boolean' },
     holdout: { type: 'boolean' },
   }
 
@@ -449,7 +449,7 @@ describe('an engine form’s own filter', () => {
     )
 
     const [found, ...others] = screen.getAllByRole('checkbox')
-    expect(found?.getAttribute('data-sc')).toBe('field:t.bloomScreenPercentage')
+    expect(found?.getAttribute('data-sc')).toBe('field:t.bloomResolutionShare')
     expect(others).toEqual([])
   })
 })

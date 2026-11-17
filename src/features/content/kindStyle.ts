@@ -1,6 +1,6 @@
 import {
   mdiCodeBraces,
-  mdiChessPawn,
+  mdiChessAvatar,
   mdiCodeJson,
   mdiCreation,
   mdiCubeOutline,
@@ -61,7 +61,7 @@ export const KIND_ICON: Record<AssetKind, string> = {
   hlodLayer: mdiLayersTripleOutline,
   physicsAsset: mdiHumanHandsup,
   // The piece a player moves on the board.
-  pawn: mdiChessPawn,
+  avatar: mdiChessAvatar,
   other: mdiFileOutline,
 }
 
@@ -91,8 +91,8 @@ export const KIND_INK: Record<AssetKind, string> = {
   // The models' hue: a layer is the stand-in of the models it gathers.
   hlodLayer: 'text-domain-model',
   physicsAsset: 'text-domain-model',
-  // The controls' hue: a pawn is what they drive.
-  pawn: 'text-domain-input',
+  // The controls' hue: an avatar is what they drive.
+  avatar: 'text-domain-input',
   other: 'text-muted',
 }
 
@@ -122,7 +122,7 @@ const DOCUMENT_FACES: Partial<Record<EntryKind, { icon: string }>> = {
   level: { icon: mdiCubeOutline },
   gui: { icon: mdiCubeOutline },
   script: { icon: mdiCodeBraces },
-  // The Sequencer's, in the glyph of its kind; a film file has its own.
+  // The Sequence editor's, in the glyph of its kind; a film file has its own.
   levelSequence: { icon: mdiMovieOpenOutline },
   // ADS's skyboxes space.
   skybox: { icon: mdiPanoramaVariantOutline },

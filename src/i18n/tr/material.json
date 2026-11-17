@@ -94,7 +94,7 @@
       "id": {
         "sceneColor": "Sahne görüntüsü",
         "sceneDepth": "Sahne derinliği",
-        "customDepth": "Özel derinlik",
+        "markedDepth": "Özel derinlik",
         "customStencil": "Özel stencil",
         "postProcessInput0": "Mevcut görüntü"
       },
@@ -119,7 +119,7 @@
     "domainHint": "Materyali taşıyan şey: bir mesh yüzeyi, süzdüğü bir ışık (ışık fonksiyonu), görüntünün tamamı (son işleme) ya da bir mesh’in sisle dolu kutusu (hacim)",
     "domains": {
       "surface": "Yüzey",
-      "lightFunction": "Işık fonksiyonu",
+      "lightPattern": "Işık fonksiyonu",
       "postProcess": "Son işleme",
       "volume": "Hacim"
     },
@@ -534,7 +534,7 @@
       "hair": "Saç",
       "cloth": "Kumaş",
       "eye": "Göz",
-      "singleLayerWater": "Tek katmanlı su",
+      "thinWater": "Tek katmanlı su",
       "thinTranslucent": "İnce yarı saydam",
       "fromMaterialExpression": "Grafikten"
     },

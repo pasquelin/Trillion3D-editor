@@ -19,8 +19,8 @@ describe('what an engine view waits on', () => {
 
   // `voxelGridFrame.ts`: only the shadow phase builds the grids this view reads.
   it('a voxel grid view waits on the pipeline that builds the grids', () => {
-    const view = 'heterogeneous-volumes-delta-tracking'
-    const pipeline = 'heterogeneousVolumesShadowsPipeline'
+    const view = 'density-volumes-delta-tracking'
+    const pipeline = 'densityVolumesShadowsPipeline'
     expect(engineViewWait(view, reading({ [pipeline]: 0 }))).toBe('engineViews.needs.volumeGrids')
     expect(engineViewWait(view, reading({ [pipeline]: 1 }))).toBeNull()
   })
@@ -28,9 +28,9 @@ describe('what an engine view waits on', () => {
   it('claims nothing it has not read in the engine', () => {
     for (const mode of [
       'beauty',
-      'virtual-shadow-map-cached-page',
-      'screen-probe-traces',
-      'surface-cache-coverage',
+      'paged-shadow-map-cached-page',
+      'view-probe-traces',
+      'surface-atlas-coverage',
       'rect-light-atlas',
     ])
       expect(engineViewWait(mode, reading({}))).toBeNull()

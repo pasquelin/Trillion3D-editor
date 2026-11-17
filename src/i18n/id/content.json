@@ -57,7 +57,7 @@
       "skybox": "Skybox",
       "hlodLayer": "Lapisan HLOD",
       "physicsAsset": "Aset fisika",
-      "pawn": "Bidak"
+      "avatar": "Bidak"
     },
     "trashEmpty": "Tong sampah kosong.",
     "menu": {
@@ -160,7 +160,7 @@
         "other": "File lainnya",
         "skybox": "Langit",
         "hlodLayer": "Lapisan HLOD",
-        "pawn": "Bidak-bidak"
+        "avatar": "Bidak-bidak"
       }
     },
     "collections": {
@@ -218,12 +218,12 @@
       "gui": "Antarmuka game: HUD, menu; masing-masing dibuka di editor antarmuka",
       "inputMap": "Peta masukan game: tombol keyboard atau gamepad mana yang memicu setiap aksi",
       "animationGraph": "Graf animasi: klip animasi mana yang dimainkan karakter, dan kapan ia beralih ke klip lain",
-      "levelSequence": "Sekuens game: sinematik dan animasi berskrip, yang dibuka oleh Sequencer",
+      "levelSequence": "Sekuens game: sinematik dan animasi berskrip, yang dibuka oleh Sequence editor",
       "material": "Material dan instans material yang dipakai mesh; masing-masing dibuka di editor material",
       "particleSystem": "Sistem partikel: api, asap, percikan… sebuah aktor efek partikel memutarnya di adegan",
       "skybox": "Langit: sebuah gambar atau video 360°, matahari dan penyesuaian warnanya; masing-masing dibuka di editornya sendiri, dan klik ganda pada gambar yang disimpan di sini menjadikannya langit",
       "hlodLayer": "Lapisan HLOD: resep model sederhana yang menggantikan objek jauh; masing-masing terbuka di tab-nya sendiri",
-      "pawn": "Bidak: yang dimainkan pemain — karakter atau kendaraan —, dengan kamera dan skripnya; masing-masing terbuka di tab sendiri, tempat ia diedit seperti adegan"
+      "avatar": "Bidak: yang dimainkan pemain — karakter atau kendaraan —, dengan kamera dan skripnya; masing-masing terbuka di tab sendiri, tempat ia diedit seperti adegan"
     },
     "importing": {
       "writing": "Menulis…",
@@ -378,7 +378,7 @@
         "skybox": "Pilih skybox",
         "hlodLayer": "Pilih lapisan HLOD",
         "physicsAsset": "Pilih physics asset",
-        "pawn": "Pilih pawn",
+        "avatar": "Pilih avatar",
         "other": "Pilih file"
       },
       "anyFile": "Pilih file"

@@ -181,7 +181,7 @@
       "materials": "材质",
       "temporal": "时间性抗锯齿",
       "lighting": "光照",
-      "surfaceCache": "表面缓存",
+      "surfaceAtlas": "表面缓存",
       "hair": "毛发",
       "volumes": "体积",
       "sampledLights": "采样光源",
@@ -297,27 +297,27 @@
         "label": "材质响应度",
         "hint": "每个像素从其材质（不透明或透明）获得的响应度，原始值：黑色为无，三分之一灰为像素动画，白色为历史重新开始的像素动画"
       },
-      "surface-cache-albedo": {
+      "surface-atlas-albedo": {
         "label": "反照率",
         "hint": "整个网格卡片图集，按存储的样子显示其反照率层，未捕获任何内容处为黑色；需要接入卡片光栅化才能显示捕获结果"
       },
-      "surface-cache-normal": {
+      "surface-atlas-normal": {
         "label": "法线",
         "hint": "整个图集，每个纹素在其卡片坐标系中的法线（x 和 y，z 由此恢复），未捕获表面处为黑色"
       },
-      "surface-cache-depth": {
+      "surface-atlas-depth": {
         "label": "深度",
         "hint": "整个图集，每个纹素在其卡片包围盒中的深度，以灰度显示（白色为内侧面），未捕获表面处为品红色"
       },
-      "surface-cache-cards": {
+      "surface-atlas-cards": {
         "label": "卡片",
         "hint": "整个图集，每张卡片一种颜色，没有占用图集页面处为黑色"
       },
-      "surface-cache-fill": {
+      "surface-atlas-fill": {
         "label": "图集填充",
         "hint": "整个图集：纹素属于卡片最粗糙层级（始终保留）处为绿色，属于更精细页面处为蓝色，空闲处为黑色"
       },
-      "surface-cache-age": {
+      "surface-atlas-age": {
         "label": "页面年龄",
         "hint": "整个图集，每个页面自捕获以来经过的帧数：不到一帧为白色，随时间从红色变为蓝色，没有占用页面处为黑色"
       },
@@ -337,41 +337,41 @@
         "label": "体素密度",
         "hint": "每个像素的射线穿过体素时经过的发丝数，从绿到红，或第一个包含体素的页面；需要 hairVoxelization"
       },
-      "heterogeneous-volumes-dda-marching": {
+      "density-volumes-dda-marching": {
         "label": "DDA 步进",
-        "hint": "穿过正交和视锥体素网格的透射率，从相机到不透明表面逐个单元（DDA）遍历；需要一个异质体积以及 heterogeneousVolumesShadowsPipeline 1"
+        "hint": "穿过正交和视锥体素网格的透射率，从相机到不透明表面逐个单元（DDA）遍历；需要一个异质体积以及 densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-marching": {
+      "density-volumes-sample-marching": {
         "label": "采样步进",
-        "hint": "按采样穿过正交网格的透射率，沿每个像素的射线以一个体素为步长；需要一个异质体积以及 heterogeneousVolumesShadowsPipeline 1"
+        "hint": "按采样穿过正交网格的透射率，沿每个像素的射线以一个体素为步长；需要一个异质体积以及 densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-majorant": {
+      "density-volumes-sample-majorant": {
         "label": "上界采样",
-        "hint": "穿过正交网格的透射率，每一步对其下方单元的上界采样；需要一个异质体积以及 heterogeneousVolumesShadowsPipeline 1"
+        "hint": "穿过正交网格的透射率，每一步对其下方单元的上界采样；需要一个异质体积以及 densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-max-majorant": {
+      "density-volumes-sample-max-majorant": {
         "label": "最大上界采样",
-        "hint": "穿过正交网格的透射率，对网格的最大上界采样；需要一个异质体积以及 heterogeneousVolumesShadowsPipeline 1"
+        "hint": "穿过正交网格的透射率，对网格的最大上界采样；需要一个异质体积以及 densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-majorant-dda": {
+      "density-volumes-sample-majorant-dda": {
         "label": "上界 DDA 采样",
-        "hint": "按采样穿过正交网格的透射率，依次遍历上界网格的单元；需要一个异质体积以及 heterogeneousVolumesShadowsPipeline 1"
+        "hint": "按采样穿过正交网格的透射率，依次遍历上界网格的单元；需要一个异质体积以及 densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-delta-tracking": {
+      "density-volumes-delta-tracking": {
         "label": "加权 Delta 追踪",
-        "hint": "用光谱加权 Delta 追踪求得的穿过正交网格的透射率，每个像素一次随机游走；需要一个异质体积以及 heterogeneousVolumesShadowsPipeline 1"
+        "hint": "用光谱加权 Delta 追踪求得的穿过正交网格的透射率，每个像素一次随机游走；需要一个异质体积以及 densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-ratio-tracking": {
+      "density-volumes-ratio-tracking": {
         "label": "比率追踪",
-        "hint": "用比率追踪求得的穿过正交网格的透射率，每个像素一次随机游走；需要一个异质体积以及 heterogeneousVolumesShadowsPipeline 1"
+        "hint": "用比率追踪求得的穿过正交网格的透射率，每个像素一次随机游走；需要一个异质体积以及 densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-spectral-ratio-tracking": {
+      "density-volumes-spectral-ratio-tracking": {
         "label": "光谱比率追踪",
-        "hint": "用光谱比率追踪求得的穿过正交网格的透射率，每个像素一次随机游走；需要一个异质体积以及 heterogeneousVolumesShadowsPipeline 1"
+        "hint": "用光谱比率追踪求得的穿过正交网格的透射率，每个像素一次随机游走；需要一个异质体积以及 densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-tracking-majorant-dda": {
+      "density-volumes-tracking-majorant-dda": {
         "label": "Delta 追踪（DDA）",
-        "hint": "用 Delta 追踪求得的穿过正交网格的透射率，依次遍历上界网格的单元；需要一个异质体积以及 heterogeneousVolumesShadowsPipeline 1"
+        "hint": "用 Delta 追踪求得的穿过正交网格的透射率，依次遍历上界网格的单元；需要一个异质体积以及 densityVolumesShadowsPipeline 1"
       },
       "sampled-lights-overview": {
         "label": "总览",
@@ -401,7 +401,7 @@
         "label": "雾复杂度",
         "hint": "不可用：雾体积的光照复杂度尚未绘制，目前只绘制表面和最近的半透明层"
       },
-      "sampled-lights-complexity-translucency-volume": {
+      "sampled-lights-complexity-translucent-light-volume": {
         "label": "半透明复杂度",
         "hint": "不可用：半透明光照体积的光照复杂度尚未绘制，目前只绘制表面和最近的半透明层"
       },
@@ -409,51 +409,51 @@
         "label": "次表面配置文件",
         "hint": "在图像中部显示每个次表面像素的配置文件，每个配置文件一种颜色和一个字符，散射范围小于一个像素处淡出，并附配置文件列表；需要 subsurfaceScattering"
       },
-      "virtual-shadow-map-shadow-casters": {
+      "paged-shadow-map-shadow-casters": {
         "label": "阴影投射体",
         "hint": "每个放置实例的包围盒，其投射体会使阴影页面失效，以其类别颜色显示，并附图例；需要阴影"
       },
-      "virtual-shadow-map-clipmap-virtual-space": {
+      "paged-shadow-map-clipmap-virtual-space": {
         "label": "Clipmap 虚拟空间",
         "hint": "第一个太阳的阴影 Clipmap 在其各层级虚拟空间中的样子，叠加在灰度图像上；需要阴影和虚拟阴影贴图"
       },
-      "virtual-shadow-map-shadow-factor": {
+      "paged-shadow-map-shadow-factor": {
         "label": "阴影系数",
         "hint": "到达表面的光的比例，受光为黄色，阴影中为深蓝色，叠加在灰度图像上；需要阴影和虚拟阴影贴图"
       },
-      "virtual-shadow-map-clipmap-or-mip": {
+      "paged-shadow-map-clipmap-or-mip": {
         "label": "Clipmap 或 Mip 层级",
         "hint": "每个像素读取的 Clipmap 或 Mip 层级，每个层级一种颜色，叠加在灰度图像上；需要阴影和虚拟阴影贴图"
       },
-      "virtual-shadow-map-virtual-page": {
+      "paged-shadow-map-virtual-page": {
         "label": "虚拟页面",
         "hint": "每个像素读取的虚拟页面，每个页面一种颜色，叠加在灰度图像上；需要阴影和虚拟阴影贴图"
       },
-      "virtual-shadow-map-cached-page": {
+      "paged-shadow-map-cached-page": {
         "label": "缓存页面",
         "hint": "每个像素读取的页面是已缓存还是已失效，叠加在灰度图像上，并附图例；需要阴影和虚拟阴影贴图"
       },
-      "virtual-shadow-map-ray-count": {
+      "paged-shadow-map-ray-count": {
         "label": "射线数",
         "hint": "每个像素追踪的射线数与最大值之比，从绿到红，叠加在图像上；需要阴影和虚拟阴影贴图"
       },
-      "virtual-shadow-map-general-debug": {
+      "paged-shadow-map-general-debug": {
         "label": "遮挡物距离",
         "hint": "每个像素到其遮挡物的距离，以灰度显示，叠加在图像上；需要阴影和虚拟阴影贴图"
       },
-      "virtual-shadow-map-dirty-page": {
+      "paged-shadow-map-dirty-page": {
         "label": "重绘页面",
         "hint": "这一帧绘制的页面，叠加在灰度图像上；需要阴影和虚拟阴影贴图"
       },
-      "virtual-shadow-map-gpu-invalidated-page": {
+      "paged-shadow-map-gpu-invalidated-page": {
         "label": "GPU 失效页面",
         "hint": "被投射体置为失效的页面，叠加在灰度图像上；需要阴影和虚拟阴影贴图"
       },
-      "virtual-shadow-map-merged-page": {
+      "paged-shadow-map-merged-page": {
         "label": "合并页面",
         "hint": "静态层已合并的页面，叠加在灰度图像上；需要阴影和虚拟阴影贴图"
       },
-      "virtual-shadow-map-overdraw": {
+      "paged-shadow-map-overdraw": {
         "label": "阴影过度绘制",
         "hint": "阴影光栅化绘制每个纹素的次数，叠加在灰度图像上；需要阴影和虚拟阴影贴图"
       },
@@ -465,47 +465,47 @@
         "label": "光源描述文件图集",
         "hint": "光源描述文件的图集，叠加在图像上，附其切片和数字；需要一盏指定了 iesProfile 的光源"
       },
-      "surface-cache-direct-stats": {
+      "surface-atlas-direct-stats": {
         "label": "直接更新统计",
         "hint": "表面缓存的直接光照更新表（按优先级分桶的图块直方图、预算、已照亮的页面和图块），叠加在图像上；需要网格带有卡片的场景"
       },
-      "surface-cache-indirect-stats": {
+      "surface-atlas-indirect-stats": {
         "label": "间接更新统计",
         "hint": "表面缓存的间接光照更新表，叠加在图像上；需要网格带有卡片的场景"
       },
-      "surface-cache-direct-lighting-stats": {
+      "surface-atlas-direct-lighting-stats": {
         "label": "直接光源",
         "hint": "直接更新收集的光源、其图集与更新尺寸、追踪方式与次数，以及已照亮的卡片和图块，叠加在图像上；需要网格带有卡片的场景"
       },
-      "surface-cache-scene-stats": {
+      "surface-atlas-scene-stats": {
         "label": "场景统计",
         "hint": "表面缓存中放置实例、网格卡片和卡片的数量，叠加在图像上；需要网格带有卡片的场景"
       },
-      "surface-cache-primitive-groups": {
+      "surface-atlas-primitive-groups": {
         "label": "图元组",
         "hint": "每个带有网格卡片的放置实例的包围盒，以白色显示；需要网格带有卡片的场景"
       },
-      "radiance-cache-stats": {
+      "probe-cache-stats": {
         "label": "辐射度缓存统计",
         "hint": "世界探针的更新统计，叠加在图像上（图集中的、未填充的、正在刷新的、被拒绝的、排队中的探针，以及已标记的单元）；需要带辐射度缓存的屏幕探针"
       },
-      "screen-probe-gather-debug": {
+      "view-probe-gather-debug": {
         "label": "屏幕探针数量",
         "hint": "屏幕探针的数量，包括均匀和自适应的，叠加在图像上；需要屏幕探针"
       },
-      "screen-probe-placement": {
+      "view-probe-placement": {
         "label": "探针放置",
         "hint": "屏幕探针所在的位置，在每个探针的像素处画一个四边形，叠加在图像上；需要屏幕探针"
       },
-      "screen-probe-traces": {
+      "view-probe-traces": {
         "label": "探针追踪",
         "hint": "离光标最近的屏幕探针的射线，以按辐射度着色的线条显示，叠加在图像上；需要屏幕探针"
       },
       "reflection-traces": {
         "label": "反射追踪",
-        "hint": "光标下方像素（debugCursorX, debugCursorY）的反射射线：按辐射度着色的线条、末端的十字、以文字显示的距离和辐射度；需要反射"
+        "hint": "光标下方像素（debugPixelX, debugPixelY）的反射射线：按辐射度着色的线条、末端的十字、以文字显示的距离和辐射度；需要反射"
       },
-      "radiance-cache-probes": {
+      "probe-cache-probes": {
         "label": "世界探针",
         "hint": "在每个世界探针处画一个球体，按其储存的光着色，叠加在图像上；需要世界探针"
       },
@@ -515,9 +515,9 @@
       },
       "material-properties": {
         "label": "材质属性",
-        "hint": "光标下方像素（debugCursorX, debugCursorY）的材质，以文本表格叠加在图像上；需要受光照的表面"
+        "hint": "光标下方像素（debugPixelX, debugPixelY）的材质，以文本表格叠加在图像上；需要受光照的表面"
       },
-      "screen-probe-tile-stats": {
+      "view-probe-tile-stats": {
         "label": "图块模式",
         "hint": "屏幕探针每种积分模式的图块，叠加在图像上，并附图例；需要带有积分图块分类的屏幕探针"
       }

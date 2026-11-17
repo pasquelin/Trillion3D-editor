@@ -74,12 +74,12 @@ describe('engine fields edited on several actors at once', () => {
     await runAction('engine.setActorFields', {
       ids: ['a', 'b'],
       target: 'object',
-      patch: { lightingChannels: { channel1: true } },
+      patch: { lightGroups: { channel1: true } },
     })
 
     // The engine fills the other half itself, a soft body's its own way.
     expect(engineOf('a')?.physics?.damping).toEqual({ linear: 0.5 })
-    expect(engineOf('b')?.object?.lightingChannels).toEqual({
+    expect(engineOf('b')?.object?.lightGroups).toEqual({
       channel0: true,
       channel1: true,
       channel2: false,
@@ -194,7 +194,7 @@ describe('engine fields on an actor of a kind that holds none', () => {
 
   // Its kind said first: the checks of a body or wheels would speak of what it never has.
   it.each<[EngineTarget, Record<string, unknown>]>([
-    ['object', { renderCustomDepth: true }],
+    ['object', { renderMarkedDepth: true }],
     ['vehicle', { mass: 900 }],
   ])('refuses those of %s, naming what its kind takes', async (target, values) => {
     openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [camera()] })
@@ -224,24 +224,24 @@ describe('engine fields on an actor of a kind that holds none', () => {
   })
 
   it('still takes away what an older file left there', async () => {
-    const left = camera({ object: { renderCustomDepth: true } })
+    const left = camera({ object: { renderMarkedDepth: true } })
     openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [left] })
     const cleared = await runAction('engine.setActorFields', {
       id: 'c',
       target: 'object',
-      values: { renderCustomDepth: null },
+      values: { renderMarkedDepth: null },
     })
     expect(cleared.ok).toBe(true)
-    expect(engineOf('c')?.object?.renderCustomDepth).toBeUndefined()
+    expect(engineOf('c')?.object?.renderMarkedDepth).toBeUndefined()
   })
 })
 
 describe("a camera's lens, as an agent reads it", () => {
-  // What a camera actor's `cine` names: the engine's cine camera's fields, its own table's.
-  it('lists the cine camera’s fields with their defaults, bounds and units', async () => {
+  // What a camera actor's `cine` names: the engine's film camera's fields, its own table's.
+  it('lists the film camera’s fields with their defaults, bounds and units', async () => {
     // Their sentences beside them, as the page fetches both.
     await serveEngineSchema()
-    const read = await runAction('engine.schema', { cineCamera: true })
+    const read = await runAction('engine.schema', { filmCamera: true })
     if (!read.ok) throw new Error(read.error)
 
     expect(read.data).toMatchObject({

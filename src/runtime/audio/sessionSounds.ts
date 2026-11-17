@@ -37,15 +37,15 @@ export function createSessionSounds(deps: {
   actors: () => Iterable<Held>
   /** The objects that are an actor's own, kept up to date as actors spawn and are destroyed. */
   actorObjects: ReadonlySet<Object3D>
-  /** The object the player is now (`PlayerRig.pawn`). */
-  pawn(): Object3D | null
+  /** The object the player is now (`PlayerRig.avatar`). */
+  avatar(): Object3D | null
   objectOf(actor: ActorHandle | string): Object3D | null
 }) {
   const { engine, world, assets, log } = deps
   setPageAudio(deps.audio)
   const alive = () => [...deps.actors()].filter(held => held.alive)
-  // The ray passes by the sound's own actor and the ears' (the pawn, whole): read once a frame.
-  const ears = earsFor(world, { actors: deps.actorObjects, pawn: deps.pawn })
+  // The ray passes by the sound's own actor and the ears' (the avatar, whole): read once a frame.
+  const ears = earsFor(world, { actors: deps.actorObjects, avatar: deps.avatar })
   const sounds = createSoundWorld({
     mixer: deps.sound.mixer,
     load: soundLoader(assets),

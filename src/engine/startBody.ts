@@ -2,7 +2,7 @@ import type { Object3D } from 'trillion3d'
 import type { Engine } from './loadEngine'
 import { asMarker, shadowless, solid } from './markerPaint'
 
-/** Metres. A flag about knee high: seen across a level, never mistaken for the pawn standing on it. */
+/** Metres. A flag about knee high: seen across a level, never mistaken for the avatar standing on it. */
 const POLE = { radius: 0.02, height: 0.9 }
 const BASE = { radius: 0.24, height: 0.05 }
 /** The pennant's circumradius: its point this far ahead of its centre, its edge half as far back. */
@@ -14,8 +14,8 @@ const FRAME = { fill: '#dfe6f3', edge: '#5a6478' }
 
 /**
  * A Player Start as the view draws it: a flag on a round base, the mark a game begins at, with an
- * arrow on the ground the way the pawn will face (−Z). An icon of its own, as a camera and a lamp
- * have theirs: the start is a mark, the body that plays there is the pawn's.
+ * arrow on the ground the way the avatar will face (−Z). An icon of its own, as a camera and a lamp
+ * have theirs: the start is a mark, the body that plays there is the avatar's.
  */
 export function playerStartBody(engine: Engine): Object3D {
   const g = engine.geometry

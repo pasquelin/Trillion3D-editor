@@ -181,7 +181,7 @@
       "materials": "Materiali",
       "temporal": "Antialiasing temporale",
       "lighting": "Illuminazione",
-      "surfaceCache": "Cache di superficie",
+      "surfaceAtlas": "Cache di superficie",
       "hair": "Capelli",
       "volumes": "Volumi",
       "sampledLights": "Luci campionate",
@@ -297,27 +297,27 @@
         "label": "Reattività per materiale",
         "hint": "La reattività che ogni pixel riceve dal suo materiale (opaco o trasparente), grezza: nero nessuna, grigio a un terzo un’animazione di pixel, bianco un’animazione il cui storico riparte"
       },
-      "surface-cache-albedo": {
+      "surface-atlas-albedo": {
         "label": "Albedo",
         "hint": "Tutto l’atlante delle carte delle mesh, il suo livello di albedo così come è memorizzato, nero dove nulla è catturato; richiede un raster delle carte collegato per mostrare una cattura"
       },
-      "surface-cache-normal": {
+      "surface-atlas-normal": {
         "label": "Normali",
         "hint": "Tutto l’atlante, la normale di ogni texel nel riferimento della sua carta (x e y, z ricostruita), nero dove nessuna superficie è catturata"
       },
-      "surface-cache-depth": {
+      "surface-atlas-depth": {
         "label": "Profondità",
         "hint": "Tutto l’atlante, la profondità di ogni texel nella scatola della sua carta, in grigio (bianco la faccia interna), magenta dove nessuna superficie è catturata"
       },
-      "surface-cache-cards": {
+      "surface-atlas-cards": {
         "label": "Carte",
         "hint": "Tutto l’atlante, un colore per carta, nero dove nessuna pagina dell’atlante è presente"
       },
-      "surface-cache-fill": {
+      "surface-atlas-fill": {
         "label": "Riempimento dell’atlante",
         "hint": "Tutto l’atlante: verde dove un texel appartiene al livello più grossolano di una carta (sempre mantenuto), blu a una pagina più fine, nero libero"
       },
-      "surface-cache-age": {
+      "surface-atlas-age": {
         "label": "Età delle pagine",
         "hint": "Tutto l’atlante, il numero di fotogrammi dalla cattura di ogni pagina: bianco sotto uno, dal rosso al blu invecchiando, nero dove nessuna pagina è presente"
       },
@@ -337,41 +337,41 @@
         "label": "Densità dei voxel",
         "hint": "Il numero di fili lungo il raggio di ogni pixel attraverso i voxel, dal verde al rosso, o la prima pagina che contiene voxel; richiede hairVoxelization"
       },
-      "heterogeneous-volumes-dda-marching": {
+      "density-volumes-dda-marching": {
         "label": "Avanzamento DDA",
-        "hint": "Trasmittanza nelle griglie di voxel ortho e frustum, percorse cella per cella (DDA) dalla camera alla superficie opaca; richiede un volume eterogeneo e heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Trasmittanza nelle griglie di voxel ortho e frustum, percorse cella per cella (DDA) dalla camera alla superficie opaca; richiede un volume eterogeneo e densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-marching": {
+      "density-volumes-sample-marching": {
         "label": "Avanzamento per campioni",
-        "hint": "Trasmittanza nella griglia ortho per campioni, a passi di un voxel lungo il raggio di ogni pixel; richiede un volume eterogeneo e heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Trasmittanza nella griglia ortho per campioni, a passi di un voxel lungo il raggio di ogni pixel; richiede un volume eterogeneo e densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-majorant": {
+      "density-volumes-sample-majorant": {
         "label": "Campionamento del maggiorante",
-        "hint": "Trasmittanza nella griglia ortho, campionando il maggiorante della cella sotto ogni passo; richiede un volume eterogeneo e heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Trasmittanza nella griglia ortho, campionando il maggiorante della cella sotto ogni passo; richiede un volume eterogeneo e densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-max-majorant": {
+      "density-volumes-sample-max-majorant": {
         "label": "Campionamento del maggiorante massimo",
-        "hint": "Trasmittanza nella griglia ortho, campionando il maggiorante più grande della griglia; richiede un volume eterogeneo e heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Trasmittanza nella griglia ortho, campionando il maggiorante più grande della griglia; richiede un volume eterogeneo e densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-majorant-dda": {
+      "density-volumes-sample-majorant-dda": {
         "label": "Campionamento maggiorante DDA",
-        "hint": "Trasmittanza nella griglia ortho per campioni, percorrendo una dopo l’altra le celle della griglia dei maggioranti; richiede un volume eterogeneo e heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Trasmittanza nella griglia ortho per campioni, percorrendo una dopo l’altra le celle della griglia dei maggioranti; richiede un volume eterogeneo e densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-delta-tracking": {
+      "density-volumes-delta-tracking": {
         "label": "Tracciamento delta pesato",
-        "hint": "Trasmittanza nella griglia ortho tramite tracciamento delta pesato spettrale, un cammino casuale per pixel; richiede un volume eterogeneo e heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Trasmittanza nella griglia ortho tramite tracciamento delta pesato spettrale, un cammino casuale per pixel; richiede un volume eterogeneo e densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-ratio-tracking": {
+      "density-volumes-ratio-tracking": {
         "label": "Tracciamento per rapporto",
-        "hint": "Trasmittanza nella griglia ortho tramite tracciamento per rapporto, un cammino casuale per pixel; richiede un volume eterogeneo e heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Trasmittanza nella griglia ortho tramite tracciamento per rapporto, un cammino casuale per pixel; richiede un volume eterogeneo e densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-spectral-ratio-tracking": {
+      "density-volumes-spectral-ratio-tracking": {
         "label": "Tracciamento per rapporto spettrale",
-        "hint": "Trasmittanza nella griglia ortho tramite tracciamento per rapporto spettrale, un cammino casuale per pixel; richiede un volume eterogeneo e heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Trasmittanza nella griglia ortho tramite tracciamento per rapporto spettrale, un cammino casuale per pixel; richiede un volume eterogeneo e densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-tracking-majorant-dda": {
+      "density-volumes-tracking-majorant-dda": {
         "label": "Tracciamento delta (DDA)",
-        "hint": "Trasmittanza nella griglia ortho tramite tracciamento delta, percorrendo una dopo l’altra le celle della griglia dei maggioranti; richiede un volume eterogeneo e heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Trasmittanza nella griglia ortho tramite tracciamento delta, percorrendo una dopo l’altra le celle della griglia dei maggioranti; richiede un volume eterogeneo e densityVolumesShadowsPipeline 1"
       },
       "sampled-lights-overview": {
         "label": "Panoramica",
@@ -401,7 +401,7 @@
         "label": "Complessità della nebbia",
         "hint": "Non disponibile: la complessità luminosa del volume di nebbia non è ancora disegnata, lo sono solo le superfici e il livello traslucido più vicino"
       },
-      "sampled-lights-complexity-translucency-volume": {
+      "sampled-lights-complexity-translucent-light-volume": {
         "label": "Complessità della traslucenza",
         "hint": "Non disponibile: la complessità luminosa del volume di illuminazione della traslucenza non è ancora disegnata, lo sono solo le superfici e il livello traslucido più vicino"
       },
@@ -409,51 +409,51 @@
         "label": "Profili sottosuperficiali",
         "hint": "Profilo di ogni pixel sottosuperficiale al centro dell’immagine, un colore e un carattere per profilo, attenuato se la diffusione è più stretta di un pixel, con l’elenco; richiede subsurfaceScattering"
       },
-      "virtual-shadow-map-shadow-casters": {
+      "paged-shadow-map-shadow-casters": {
         "label": "Proiettori d’ombra",
         "hint": "La scatola di ogni posizionamento i cui proiettori invalidano pagine d’ombra, nel colore della sua classe, con la legenda; richiede le ombre"
       },
-      "virtual-shadow-map-clipmap-virtual-space": {
+      "paged-shadow-map-clipmap-virtual-space": {
         "label": "Spazio virtuale della clipmap",
         "hint": "La clipmap d’ombra del primo sole nello spazio virtuale dei suoi livelli, sull’immagine in grigio; richiede le ombre e le mappe d’ombra virtuali"
       },
-      "virtual-shadow-map-shadow-factor": {
+      "paged-shadow-map-shadow-factor": {
         "label": "Fattore d’ombra",
         "hint": "La parte di luce che raggiunge la superficie, giallo illuminata, blu scuro in ombra, sull’immagine in grigio; richiede le ombre e le mappe d’ombra virtuali"
       },
-      "virtual-shadow-map-clipmap-or-mip": {
+      "paged-shadow-map-clipmap-or-mip": {
         "label": "Livello di clipmap o di mip",
         "hint": "Il livello di clipmap o di mip che legge ogni pixel, un colore per livello, sull’immagine in grigio; richiede le ombre e le mappe d’ombra virtuali"
       },
-      "virtual-shadow-map-virtual-page": {
+      "paged-shadow-map-virtual-page": {
         "label": "Pagine virtuali",
         "hint": "La pagina virtuale che legge ogni pixel, un colore per pagina, sull’immagine in grigio; richiede le ombre e le mappe d’ombra virtuali"
       },
-      "virtual-shadow-map-cached-page": {
+      "paged-shadow-map-cached-page": {
         "label": "Pagine in cache",
         "hint": "Lo stato in cache o invalidato della pagina che legge ogni pixel, sull’immagine in grigio, con la legenda; richiede le ombre e le mappe d’ombra virtuali"
       },
-      "virtual-shadow-map-ray-count": {
+      "paged-shadow-map-ray-count": {
         "label": "Numero di raggi",
         "hint": "I raggi tracciati in ogni pixel rispetto al massimo, dal verde al rosso, sull’immagine; richiede le ombre e le mappe d’ombra virtuali"
       },
-      "virtual-shadow-map-general-debug": {
+      "paged-shadow-map-general-debug": {
         "label": "Distanza dall’occlusore",
         "hint": "La distanza di ogni pixel dal suo occlusore, in grigio, sull’immagine; richiede le ombre e le mappe d’ombra virtuali"
       },
-      "virtual-shadow-map-dirty-page": {
+      "paged-shadow-map-dirty-page": {
         "label": "Pagine ridisegnate",
         "hint": "Le pagine disegnate per questo fotogramma, sull’immagine in grigio; richiede le ombre e le mappe d’ombra virtuali"
       },
-      "virtual-shadow-map-gpu-invalidated-page": {
+      "paged-shadow-map-gpu-invalidated-page": {
         "label": "Pagine invalidate (GPU)",
         "hint": "Le pagine invalidate dai proiettori, sull’immagine in grigio; richiede le ombre e le mappe d’ombra virtuali"
       },
-      "virtual-shadow-map-merged-page": {
+      "paged-shadow-map-merged-page": {
         "label": "Pagine fuse",
         "hint": "Le pagine il cui livello statico è stato fuso, sull’immagine in grigio; richiede le ombre e le mappe d’ombra virtuali"
       },
-      "virtual-shadow-map-overdraw": {
+      "paged-shadow-map-overdraw": {
         "label": "Sovradisegno delle ombre",
         "hint": "Il numero di volte in cui il raster d’ombra ha disegnato ogni texel, sull’immagine in grigio; richiede le ombre e le mappe d’ombra virtuali"
       },
@@ -465,47 +465,47 @@
         "label": "Atlante dei profili di luce",
         "hint": "L’atlante dei profili di luce sull’immagine, con le sue sezioni e le sue cifre; richiede una luce che nomini un iesProfile"
       },
-      "surface-cache-direct-stats": {
+      "surface-atlas-direct-stats": {
         "label": "Aggiornamento diretto",
         "hint": "La tabella di aggiornamento della luce diretta della cache di superficie (istogramma delle tessere per priorità, budget, pagine e tessere illuminate); richiede mesh con carte"
       },
-      "surface-cache-indirect-stats": {
+      "surface-atlas-indirect-stats": {
         "label": "Aggiornamento indiretto",
         "hint": "La tabella di aggiornamento della luce indiretta della cache di superficie, sull’immagine; richiede una scena le cui mesh hanno delle carte"
       },
-      "surface-cache-direct-lighting-stats": {
+      "surface-atlas-direct-lighting-stats": {
         "label": "Luci dirette",
         "hint": "Luci raccolte dall’aggiornamento diretto, dimensioni dell’atlante e dell’aggiornamento, metodo e numero di tracciamenti, carte e tessere illuminate, sull’immagine; richiede carte delle mesh"
       },
-      "surface-cache-scene-stats": {
+      "surface-atlas-scene-stats": {
         "label": "Statistiche della scena",
         "hint": "Il numero di posizionamenti, di carte delle mesh e di carte della cache di superficie, sull’immagine; richiede una scena le cui mesh hanno delle carte"
       },
-      "surface-cache-primitive-groups": {
+      "surface-atlas-primitive-groups": {
         "label": "Gruppi di primitive",
         "hint": "La scatola di ogni posizionamento dotato di carte delle mesh, in bianco; richiede una scena le cui mesh hanno delle carte"
       },
-      "radiance-cache-stats": {
+      "probe-cache-stats": {
         "label": "Cache di radianza",
         "hint": "Statistiche di aggiornamento delle sonde del mondo sull’immagine (nell’atlante, non riempite, in aggiornamento, rifiutate, in coda, celle marcate); richiede sonde a schermo e cache di radianza"
       },
-      "screen-probe-gather-debug": {
+      "view-probe-gather-debug": {
         "label": "Numero di sonde a schermo",
         "hint": "Il numero di sonde a schermo, uniformi e adattive, sull’immagine; richiede le sonde a schermo"
       },
-      "screen-probe-placement": {
+      "view-probe-placement": {
         "label": "Posizionamento delle sonde",
         "hint": "La posizione delle sonde a schermo, un quad al pixel di ciascuna, sull’immagine; richiede le sonde a schermo"
       },
-      "screen-probe-traces": {
+      "view-probe-traces": {
         "label": "Tracciamenti delle sonde",
         "hint": "I raggi della sonda a schermo più vicina al cursore, come linee colorate in base alla loro radianza, sull’immagine; richiede le sonde a schermo"
       },
       "reflection-traces": {
         "label": "Tracciamenti di riflessione",
-        "hint": "Raggio di riflessione del pixel sotto il cursore (debugCursorX, debugCursorY): linea colorata in base alla sua radianza, croce all’estremità, distanza e radianza come testo, sull’immagine; richiede i riflessi"
+        "hint": "Raggio di riflessione del pixel sotto il cursore (debugPixelX, debugPixelY): linea colorata in base alla sua radianza, croce all’estremità, distanza e radianza come testo, sull’immagine; richiede i riflessi"
       },
-      "radiance-cache-probes": {
+      "probe-cache-probes": {
         "label": "Sonde del mondo",
         "hint": "Una sfera a ogni sonda del mondo, colorata dalla luce che contiene, sull’immagine; richiede le sonde del mondo"
       },
@@ -515,9 +515,9 @@
       },
       "material-properties": {
         "label": "Proprietà del materiale",
-        "hint": "Il materiale del pixel sotto il cursore (debugCursorX, debugCursorY), come tabella di testo sull’immagine; richiede le superfici illuminate"
+        "hint": "Il materiale del pixel sotto il cursore (debugPixelX, debugPixelY), come tabella di testo sull’immagine; richiede le superfici illuminate"
       },
-      "screen-probe-tile-stats": {
+      "view-probe-tile-stats": {
         "label": "Modalità delle tessere",
         "hint": "Le tessere di ogni modalità di integrazione delle sonde a schermo, sull’immagine, con la legenda; richiede le sonde a schermo con la classificazione delle tessere dell’integrazione"
       }

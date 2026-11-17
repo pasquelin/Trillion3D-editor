@@ -57,7 +57,7 @@
       "skybox": "Skybox",
       "hlodLayer": "Strato HLOD",
       "physicsAsset": "Asset fisico",
-      "pawn": "Pedina"
+      "avatar": "Pedina"
     },
     "trashEmpty": "Il cestino è vuoto.",
     "menu": {
@@ -160,7 +160,7 @@
         "other": "Altri file",
         "skybox": "Cieli",
         "hlodLayer": "Strati HLOD",
-        "pawn": "Pedine"
+        "avatar": "Pedine"
       }
     },
     "collections": {
@@ -218,12 +218,12 @@
       "gui": "Le interfacce del gioco: HUD, menu; ciascuna si apre nell’editor di interfacce",
       "inputMap": "Le mappe dei comandi del gioco: quale tasto o pulsante attiva ciascuna azione",
       "animationGraph": "I grafi di animazione: quale animazione riproduce un personaggio, e quando passa a un’altra",
-      "levelSequence": "Le sequenze del gioco: cinematiche e animazioni da script, che il Sequencer apre",
+      "levelSequence": "Le sequenze del gioco: cinematiche e animazioni da script, che il Sequence editor apre",
       "material": "I materiali e le istanze di materiale usati dalle mesh; ciascuno si apre nell’editor dei materiali",
       "particleSystem": "I sistemi di particelle: fuoco, fumo, scintille… un effetto di particelle ne riproduce uno nella scena",
       "skybox": "I cieli: un’immagine o un video a 360°, il suo sole e la sua correzione colore; ciascuno si apre nel proprio editor, e un doppio clic su un’immagine archiviata qui ne crea un cielo",
       "hlodLayer": "Gli strati HLOD: le ricette dei modelli semplificati che sostituiscono gli oggetti lontani; ciascuno si apre nella sua scheda",
-      "pawn": "Le pedine: ciò che il giocatore controlla — un personaggio, un veicolo —, con la sua camera e i suoi script; ognuna si apre nella sua scheda, dove si modifica come una scena"
+      "avatar": "Le pedine: ciò che il giocatore controlla — un personaggio, un veicolo —, con la sua camera e i suoi script; ognuna si apre nella sua scheda, dove si modifica come una scena"
     },
     "importing": {
       "writing": "Scrittura…",
@@ -378,7 +378,7 @@
         "skybox": "Scegli una skybox",
         "hlodLayer": "Scegli un livello HLOD",
         "physicsAsset": "Scegli un asset fisico",
-        "pawn": "Scegli una pedina",
+        "avatar": "Scegli una pedina",
         "other": "Scegli un file"
       },
       "anyFile": "Scegli un file"

@@ -1,14 +1,14 @@
 import { moduleOn, type ModuleTag, type ProjectModules } from '@/engine/projectModules'
 import type { DocumentKind } from '@/features/shell/documents'
 import { FOLIAGE_MODE } from '@/model/foliageModule'
-import { editsModelFile, editsPawn, useLevelStore, type LevelState } from '@/stores/level'
+import { editsModelFile, editsAvatar, useLevelStore, type LevelState } from '@/stores/level'
 import type { Actor } from '@/model/level'
 import type { EditorMode } from '@/stores/editor'
 
 /**
  * The modes each kind of tab works in, in the mode menu's order, as a scene editor's modes and a
  * skeletal mesh editor's: a scene is selected, landscaped and planted; a model is its mesh, its
- * skeleton, its motions and its sculpting. A pawn, a composition of parts, is selected alone, as
+ * skeleton, its motions and its sculpting. An avatar, a composition of parts, is selected alone, as
  * any other tab.
  */
 const MODES_OF: Partial<Record<DocumentKind, readonly EditorMode[]>> = {
@@ -43,10 +43,10 @@ export const modesOf = (
 ): readonly EditorMode[] =>
   ((kind && MODES_OF[kind]) || ['select']).filter(mode => moduleOn(modules, moduleOfMode(mode)))
 
-/** The kind of the level document edited — the scene, a model, a pawn —: the one the viewport
+/** The kind of the level document edited — the scene, a model, an avatar —: the one the viewport
  *  shows, whose modes it works in, whichever tab is in front of the centre. */
 const editedKindIn = (state: LevelState): DocumentKind =>
-  editsModelFile(state) ? 'model' : editsPawn(state) ? 'pawn' : 'level'
+  editsModelFile(state) ? 'model' : editsAvatar(state) ? 'avatar' : 'level'
 
 /** The kind of the level document edited, followed. */
 export const useEditedKind = (): DocumentKind => useLevelStore(editedKindIn)

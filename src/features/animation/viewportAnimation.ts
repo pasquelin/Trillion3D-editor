@@ -13,7 +13,7 @@ import {
 } from '@/runtime/animation/modelAnimator'
 import { createMotionLibrary } from '@/runtime/animation/modelClips'
 import type { ModelSource } from '@/runtime/sequenceSpec'
-import { onPawnPreview, previewedLevel } from '@/features/pawn/pawnPreview'
+import { onAvatarPreview, previewedLevel } from '@/features/avatar/avatarPreview'
 import { useEditorStore, writeLog } from '@/stores/editor'
 import { levelDocumentState, useLevelStore } from '@/stores/level'
 import { openGameMode, useProjectStore } from '@/stores/project'
@@ -31,11 +31,11 @@ import { publishClips } from './viewportClips'
  * sequence's view of its world is seen.
  */
 /**
- * Each world's way in for the Sequencer's preview: what a model's animation track plays on. By
+ * Each world's way in for the Sequence editor's preview: what a model's animation track plays on. By
  * world, not by view: a sequence's tab draws the scene's world, whose models the scene's own view
  * animates.
  */
-const sequencers = new WeakMap<World, (actorId: string) => ModelSource | null>()
+const sequenceEditors = new WeakMap<World, (actorId: string) => ModelSource | null>()
 
 /**
  * What a Level Sequence's Skeletal Animation track plays on, for a model of the view's world —
@@ -43,7 +43,7 @@ const sequencers = new WeakMap<World, (actorId: string) => ModelSource | null>()
  * is no model of it.
  */
 export function sequenceViewportModel(viewport: Viewport, actorId: string): ModelSource | null {
-  return sequencers.get(viewport.world)?.(actorId) ?? null
+  return sequenceEditors.get(viewport.world)?.(actorId) ?? null
 }
 
 export function attachViewportAnimation(viewport: Viewport): () => void {
@@ -57,7 +57,7 @@ export function attachViewportAnimation(viewport: Viewport): () => void {
     changed: () => wake(),
   }
   const animators = new Map<string, { object: Object3D; animator: ModelAnimator }>()
-  sequencers.set(viewport.world, actorId => animators.get(actorId)?.animator.sequenceModel ?? null)
+  sequenceEditors.set(viewport.world, actorId => animators.get(actorId)?.animator.sequenceModel ?? null)
   /** Frames to draw on a still view: the pose a change asked for, then rest. */
   let settling = 0
 
@@ -67,7 +67,7 @@ export function attachViewportAnimation(viewport: Viewport): () => void {
   }
 
   /** The view's own level as it draws it (`sceneBuilt`, the scene the view's objects are built
-   *  from): the pawn standing at a start is animated as the scene's own models. */
+   *  from): the avatar standing at a start is animated as the scene's own models. */
   const shownLevel = (): Level | null => {
     const level = levelDocumentState(viewport.document)?.level
     return level ? sceneBuilt(previewedLevel(level, openGameMode()), projectModules()) : null
@@ -146,7 +146,7 @@ export function attachViewportAnimation(viewport: Viewport): () => void {
       }
   })
   const offLevel = useLevelStore.subscribe(later)
-  const offPawn = onPawnPreview(later)
+  const offAvatar = onAvatarPreview(later)
   const offProject = useProjectStore.subscribe(later)
   let realtime = useEditorStore.getState().realtime
   const offEditor = useEditorStore.subscribe(state => {
@@ -175,10 +175,10 @@ export function attachViewportAnimation(viewport: Viewport): () => void {
   }
 
   return () => {
-    sequencers.delete(viewport.world)
+    sequenceEditors.delete(viewport.world)
     offLanded()
     offLevel()
-    offPawn()
+    offAvatar()
     offProject()
     offEditor()
     offGraphs()

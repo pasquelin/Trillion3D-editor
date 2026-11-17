@@ -5,13 +5,13 @@ import type { SequenceBinding } from '@/model/sequence'
 import { ZERO } from './animation/quat'
 import { inWorld, pointOn, trackActorFocus, trackFocus } from './cameraFocus'
 import { writeLook } from './cameraLook'
-import { applyLens, cineFor, isCine, isCineCamera, isCineField, lensOf } from './lens'
+import { applyLens, cineFor, isCine, isFilmCamera, isCineField, lensOf } from './lens'
 import type { ComposedSequence } from './sequenceCompose'
 import type { BoundActor } from './sequenceSpec'
 
 /**
  * The engine cameras a sequence's cuts look through: one for each camera actor, with the actor's
- * lens — the engine's cine camera where it names one, focuses on a binding (`focusOn`) or a track
+ * lens — the engine's film camera where it names one, focuses on a binding (`focusOn`) or a track
  * keys its lens —, standing where the actor does (`follow`). A camera of its own rather than one
  * hung under the actor's node: a node's scale, or a parent's, would skew or mirror the view; the
  * view takes the actor's world position and rotation only — then its binding's aim (`aimsOf`):
@@ -35,10 +35,10 @@ const keyedAxes = (binding: SequenceBinding, axes: boolean[]) => {
 
 /**
  * Each camera actor's aim in `composed`, by actor id: its binding's targets found among its own
- * sequence's bindings, by the actors that play them — the pawn for a Player binding, in the game
+ * sequence's bindings, by the actors that play them — the avatar for a Player binding, in the game
  * once cast —, the aim of the sequence that writes last (`passes`: the higher bias, the outer
  * sequence at a tie) over the others'. A target its sequence no longer binds, or that plays
- * nothing there (a Player binding with no pawn), is left out: the camera as keyed, focusing as its
+ * nothing there (a Player binding with no avatar), is left out: the camera as keyed, focusing as its
  * actor says.
  */
 export function aimsOf(composed: ComposedSequence): ReadonlyMap<string, CameraAim> {
@@ -83,7 +83,7 @@ type Made = {
   owed: number
 }
 
-/** The camera actors whose lens a track of `composed` keys: what its cine camera holds alone. */
+/** The camera actors whose lens a track of `composed` keys: what its film camera holds alone. */
 function lensKeyed(composed: ComposedSequence): ReadonlySet<string> {
   const keyed = new Set<string>()
   for (const { sequence } of composed.passes)
@@ -244,7 +244,7 @@ export function createCutCameras(
     },
     /**
      * `seconds` lived, once a frame: what each look at turns by at its next placing. A head that
-     * does not run (a scrub, a pause in the Sequencer) passes `Infinity`: the view turns all the way.
+     * does not run (a scrub, a pause in the Sequence editor) passes `Infinity`: the view turns all the way.
      */
     tick(seconds: number) {
       for (const entry of made.values()) if (entry.turn) entry.owed += seconds
@@ -252,7 +252,7 @@ export function createCutCameras(
     has: (camera: Camera): boolean => made.has(camera),
     dispose() {
       // A blend may still wear one of ours: its focus lets go of this play's actors.
-      for (const camera of made.keys()) if (isCineCamera(camera)) trackFocus(camera, null)
+      for (const camera of made.keys()) if (isFilmCamera(camera)) trackFocus(camera, null)
       made.clear()
       byActor.clear()
     },
