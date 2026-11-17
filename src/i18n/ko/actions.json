@@ -443,7 +443,7 @@
       "save": "머티리얼 저장",
       "undo": "머티리얼 편집 실행 취소",
       "redo": "머티리얼 편집 다시 실행",
-      "describeFunction": "머티리얼 함수 설명",
+      "describeFunction": "머티리얼 파트 설명",
       "setPostMaterials": "씬의 후처리 머티리얼 선택",
       "insertReroute": "리라우트 노드 놓기",
       "addComment": "그래프에 주석 추가",
@@ -694,9 +694,9 @@
       "createChain": "전체 HLOD 체인 만들기"
     },
     "avatar": {
-      "open": "폰 열기",
-      "save": "폰 저장",
-      "create": "폰 만들기"
+      "open": "아바타 열기",
+      "save": "아바타 저장",
+      "create": "아바타 만들기"
     },
     "physicsAsset": {
       "create": "피직스 에셋 만들기",
