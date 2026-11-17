@@ -2,7 +2,7 @@
   "material": {
     "loading": "Membuka material…",
     "paletteNeeds": {
-      "material": "Jadikan material atau fungsi material di depan: Palette menampilkan node yang dapat ditampung grafnya.",
+      "material": "Jadikan material atau bagian material di depan: Palette menampilkan node yang dapat ditampung grafnya.",
       "instance": "Instans material tidak punya grafik: ia memakai grafik material induknya, yang dibuka untuk menambah node."
     },
     "loadFailed": "Material ini tidak bisa dibaca: file MaterialX hilang atau rusak.",
@@ -94,7 +94,7 @@
       "id": {
         "sceneColor": "Gambar adegan",
         "sceneDepth": "Kedalaman adegan",
-        "markedDepth": "Kedalaman kustom",
+        "markedDepth": "Kedalaman bertanda",
         "customStencil": "Stensil kustom",
         "postProcessInput0": "Gambar saat ini"
       },
@@ -116,10 +116,10 @@
       }
     },
     "domain": "Penggunaan",
-    "domainHint": "Yang mengenakan material ini: permukaan mesh, cahaya yang disaringnya (fungsi cahaya), seluruh gambar (pascaproses), atau kotak mesh yang diisi kabut (volume)",
+    "domainHint": "Yang mengenakan material ini: permukaan mesh, cahaya yang disaringnya (pola cahaya), seluruh gambar (pascaproses), atau kotak mesh yang diisi kabut (volume)",
     "domains": {
       "surface": "Permukaan",
-      "lightPattern": "Fungsi cahaya",
+      "lightPattern": "Pola cahaya",
       "postProcess": "Pascaproses",
       "volume": "Volume"
     },
@@ -157,7 +157,7 @@
     "fileHint": "File material (.mtlx) yang dikenakan mesh ini sebagai ganti material miliknya sendiri; ia mengikuti setiap perubahan file",
     "noFile": "Tidak ada (material sendiri)",
     "noFunction": "Tidak ada fungsi",
-    "noFunctionHint": "Proyek tidak punya fungsi material: Baru… › Material › Fungsi membuat satu, yang kemudian bisa dipanggil simpul ini",
+    "noFunctionHint": "Proyek tidak punya bagian material: Baru… › Material › Fungsi membuat satu, yang kemudian bisa dipanggil simpul ini",
     "extract": "Ekstrak ke file material",
     "extractHint": "Menulis material sendiri mesh ini ke file .mtlx di folder Materials dan membuatnya mengenakannya: mesh dan instans lain kemudian dapat memakainya",
     "colorSpaces": {
@@ -267,7 +267,7 @@
       "rotator": "Membuat tekstur berputar sendiri: baling-baling, pusaran. Memutar koordinat mengelilingi sebuah pusat, dengan kecepatan dalam radian per detik; letakkan di antara koordinat dan sampel",
       "worldPosition": "Posisi titik yang digambar, dalam meter, di dunia",
       "cameraPosition": "Posisi kamera di dunia",
-      "objectPosition": "Posisi objek yang memakai material (dari lampu, untuk fungsi cahaya)",
+      "objectPosition": "Posisi objek yang memakai material (dari lampu, untuk pola cahaya)",
       "vertexNormal": "Normal geometri, di dunia",
       "pixelNormal": "Normal piksel, termasuk peta normal, di dunia",
       "vertexColor": "Warna yang dicat pada vertex",
@@ -315,7 +315,7 @@
       "desaturation": "Menarik warna mendekati abu-abunya, sesuai fraksinya",
       "contrast": "Menjauhkan nilai dari pivot, sesuai jumlahnya",
       "staticSwitch": "Memilih salah satu dari dua cabangnya saat material dibangun: sebuah instans material dapat mematikan seluruh cabang",
-      "functionCall": "Menghitung fungsi material: pin masukan dan keluarannya adalah pin fungsi itu, berdasarkan namanya",
+      "functionCall": "Menghitung bagian material: pin masukan dan keluarannya adalah pin fungsi itu, berdasarkan namanya",
       "functionInput": "Pin yang diisi oleh pemanggilan fungsi; nilainya dipakai saat pemanggilan tidak menghubungkan apa pun ke pin ini",
       "functionOutput": "Nilai yang diberikan fungsi kepada pemanggilnya, dengan nama ini",
       "reroute": "Tikungan pada kabel: ia meneruskan apa yang dibaca masukannya, tanpa biaya setelah material dibangun",
@@ -356,7 +356,7 @@
       "metallic": "0 untuk isolator, 1 untuk logam",
       "specular": "Pantulan isolator yang dilihat lurus: 0,5 memberi 4%",
       "roughness": "0 untuk cermin, 1 untuk permukaan doff",
-      "emissive": "Cahaya yang dipancarkan permukaan dengan sendirinya; warna permukaan yang tidak diterangi dan dari fungsi cahaya",
+      "emissive": "Cahaya yang dipancarkan permukaan dengan sendirinya; warna permukaan yang tidak diterangi dan dari pola cahaya",
       "opacity": "Transparan: seberapa besar permukaan menyembunyikan apa yang ada di belakangnya",
       "opacityMask": "Masker: piksel dipotong di bawah nilai potong",
       "normal": "Normal dalam ruang tangen: relief dari peta normal",
@@ -505,7 +505,7 @@
       "source": "Simpul adegan yang mengutip volume",
       "address": "Apa yang dibaca koordinat di luar volume",
       "attributes": "Dari dua tekstur atribut, yang mana yang dibaca",
-      "function": "File fungsi material (.mtlx) yang dihitung simpul ini; memilihnya lagi akan membaca ulang pin-pinnya",
+      "function": "File bagian material (.mtlx) yang dihitung simpul ini; memilihnya lagi akan membaca ulang pin-pinnya",
       "pinName": "Nama pin, seperti yang ditampilkan dan dihubungkan oleh pemanggilan fungsi",
       "pinValue": "Nilai input saat pemanggilan tidak menghubungkan apa pun ke dalamnya",
       "outputs": "Berapa banyak nilai yang diberikan panggilan fungsi, masing-masing satu pin keluaran",

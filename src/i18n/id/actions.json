@@ -443,7 +443,7 @@
       "save": "Simpan material",
       "undo": "Urungkan edit material",
       "redo": "Ulangi edit material",
-      "describeFunction": "Jelaskan fungsi material",
+      "describeFunction": "Jelaskan bagian material",
       "setPostMaterials": "Pilih material pascaproses untuk adegan",
       "insertReroute": "Sisipkan simpul pengalihan",
       "addComment": "Tambahkan komentar ke graf",
@@ -694,9 +694,9 @@
       "createChain": "Buat rantai HLOD lengkap"
     },
     "avatar": {
-      "open": "Buka bidak",
-      "save": "Simpan bidak",
-      "create": "Buat bidak"
+      "open": "Buka avatar",
+      "save": "Simpan avatar",
+      "create": "Buat avatar"
     },
     "physicsAsset": {
       "create": "Buat aset fisika",

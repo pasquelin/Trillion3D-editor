@@ -43,10 +43,10 @@
       "playerStart": "Tempat pemain muncul saat game dimulai",
       "trigger": "Kotak tak terlihat yang memberi tahu skrip saat pemain memasukinya",
       "camera": "Sudut pandang; kamera utama memulai game tanpa pemain",
-      "armCamera": "Batang tempat kamera bidak tergantung: menahannya mundur dan mendekatkannya di depan dinding",
+      "armCamera": "Batang tempat kamera avatar tergantung: menahannya mundur dan mendekatkannya di depan dinding",
       "cameraRail": "Sebuah rel tempat kamera meluncur untuk tracking shot: sebuah sekuens menganimasikan posisinya di rel. Datang bersama kameranya yang sudah terpasang",
       "cameraCrane": "Sebuah crane yang lengannya membawa kamera untuk pengambilan gambar dari ketinggian: sekuens menganimasikan panjang, pitch, dan yaw-nya. Crane ini hadir dengan kameranya sudah terpasang pada dudukan",
-      "bodyCapsule": "Tubuh bidak sebagaimana fisika menahannya: ia berjalan, menabrak, dan jatuh sesuai ukurannya",
+      "bodyCapsule": "Tubuh avatar sebagaimana fisika menahannya: ia berjalan, menabrak, dan jatuh sesuai ukurannya",
       "group": "Aktor kosong untuk menampung dan memindahkan aktor lain bersama-sama",
       "sphere": "Bola halus, 48 segmen kali 24",
       "plane": "Persegi panjang datar, terlihat dari kedua sisi",
@@ -163,7 +163,7 @@
     "group_foliage": "Vegetasi",
     "group_foliageHint": "Bagian tanaman yang digambar tampilan, di antara yang jenis vegetasinya boleh dijarangkan, dan kerapatan rumput terrain: tidak ada pada Lancar, 40 % pada Seimbang, 80 % pada Halus, semuanya pada Maksimum dan Sinematik. Turunkan bila hutan atau padang rumput membuat frame per detik anjlok.",
     "group_indirectLight": "Cahaya tidak langsung",
-    "group_indirectLightHint": "Iluminasi global: cahaya yang memantul dan pantulan (sonda layar, pantulan yang ditelusuri, cahaya langit, pencahayaan benda translusen). Pada Lancar, tanpa pantulan cahaya dan tanpa pantulan yang ditelusuri. Salah satu grup paling mahal: turunkan lebih awal jika tampilan tersendat.",
+    "group_indirectLightHint": "Iluminasi global: cahaya yang memantul dan pantulan (sonda tampilan, pantulan yang ditelusuri, cahaya langit, pencahayaan benda translusen). Pada Lancar, tanpa pantulan cahaya dan tanpa pantulan yang ditelusuri. Salah satu grup paling mahal: turunkan lebih awal jika tampilan tersendat.",
     "needs": {
       "scene": "Buka dulu sebuah adegan."
     },
@@ -175,9 +175,9 @@
   "gameMode": {
     "project": "Proyek (semua adegan)",
     "scene": "Adegan ini: {{name}}",
-    "avatar": "Bidak",
+    "avatar": "Avatar",
     "avatarNone": "Tidak ada (titik awal saja)",
-    "avatarHint": "Yang dimainkan pemain: sebuah bidak dari proyek (Avatars/…), didefinisikan sekali dengan badan, lengan kamera, dan skripnya, yang muncul di Titik awal pemain tempat adegan dimulai. Tombol Buka, atau klik dua kali pada baris, membukanya di tabnya untuk diedit.",
+    "avatarHint": "Yang dimainkan pemain: sebuah avatar dari proyek (Avatars/…), didefinisikan sekali dengan badan, lengan kamera, dan skripnya, yang muncul di Titik awal pemain tempat adegan dimulai. Tombol Buka, atau klik dua kali pada baris, membukanya di tabnya untuk diedit.",
     "clearSaveTitle": "Hapus data game yang disimpan?",
     "clearSaveMessage": "Game akan melupakan, di editor ini, semua yang disimpan skripnya di game.saved. Ini tidak dapat dibatalkan. Game yang diekspor menyimpan datanya sendiri pada para pemainnya.",
     "groups": {
@@ -278,7 +278,7 @@
     "columnId": "Pengidentifikasi",
     "columnIdHint": "Pengidentifikasi aktor, yang dinamai oleh aksi dan skrip. Saat Outliner kekurangan ruang, kolom inilah yang pertama mengalah, agar nama tetap terbaca.",
     "openFiles": "Buka file aktor",
-    "openFilesHint": "Aktor ini terdiri dari beberapa file — model, skrip, material, bidak… Menu mencantumkannya; masing-masing terbuka seperti saat diklik dua kali di Content Browser.",
+    "openFilesHint": "Aktor ini terdiri dari beberapa file — model, skrip, material, avatar… Menu mencantumkannya; masing-masing terbuka seperti saat diklik dua kali di Content Browser.",
     "openFileHint": "{{kind}} aktor ini: {{path}}. Terbuka seperti saat diklik dua kali di Content Browser.",
     "noStageActors": "Sekuens ini belum membawa aktor apa pun: tabnya menampilkan panggung kosong, tanpa aktor dari adegan mana pun."
   },

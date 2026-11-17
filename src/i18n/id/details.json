@@ -6,7 +6,7 @@
       "camera": "Kamera",
       "group": "Grup",
       "bone": "Tulang",
-      "armCamera": "Lengan pegas",
+      "armCamera": "Kamera lengan",
       "cameraRail": "Rel Kamera",
       "cameraCrane": "Crane Kamera",
       "bodyCapsule": "Kapsul",
@@ -303,7 +303,7 @@
       "lightShafts": "Sinar cahaya",
       "atmosphereAndCloud": "Matahari dan atmosfer",
       "cloudShadow": "Bayangan dan cahaya awan",
-      "fieldShadowCascade": "Bayangan medan jarak",
+      "fieldShadowCascade": "Bayangan medan",
       "hairShadow": "Bayangan rambut",
       "performance": "Performa"
     },
@@ -311,7 +311,7 @@
       "materialOverrides": "Bagaimana material berbaur dengan apa yang ada di belakangnya, dan sisi mana yang digambarnya",
       "translucency": "Cahaya, kabut, dan bayangan yang diterima permukaan transparan, serta kapan permukaan itu digambar",
       "translucencySelfShadowing": "Bayangan yang dijatuhkan permukaan transparan dan yang dikenakannya pada dirinya sendiri, dengan bayangan klasik dan opsi proyek",
-      "rendering": "Urutan di antara objek transparan, kedalaman khusus untuk pascaproses, lubang pada alfa, dan cache bayangan",
+      "rendering": "Urutan di antara objek transparan, kedalaman bertanda untuk pascaproses, lubang pada alfa, dan cache bayangan",
       "lightSource": "Ukuran sumber dan cara cahayanya menurun seiring jarak",
       "lightAdvanced": "Bagikan cahaya antara refleksi, pantulan, dan kabut, serta pilih apa yang diteranginya",
       "contactShadow": "Bayangan tipis yang dilacak di layar tempat objek menyentuh permukaan",
@@ -341,7 +341,7 @@
       "sphere": "Bola",
       "capsule": "Kapsul"
     },
-    "lightPattern": "Fungsi cahaya",
+    "lightPattern": "Pola cahaya",
     "jointKinds": {
       "fixed": "Tetap",
       "point": "Bola",
@@ -691,7 +691,7 @@
         "playRate": "Kecepatan putar",
         "pauseAtEnd": "Tahan bingkai terakhir",
         "lockControls": "Kunci kontrol",
-        "hidePlayer": "Sembunyikan bidak pemain",
+        "hidePlayer": "Sembunyikan avatar pemain",
         "hideHud": "Sembunyikan HUD",
         "carryOver": "Lanjutkan saat pergantian adegan",
         "skipKey": "Tombol untuk melewati"
@@ -701,9 +701,9 @@
         "playRate": "Kecepatan penanda waktu: 1 mengikuti jam game, 2 memutar dua kali lebih cepat. Suara mengikuti kecepatan.",
         "pauseAtEnd": "Di akhir, sekuens berhenti pada bingkai terakhirnya alih-alih selesai: trek-nya tidak diselesaikan, pose dan potongan kamera tetap. Potongan kamera yang ditahan seperti ini membuat pemain yang berjalan kaki diam tak bergerak sampai sebuah skrip menghentikan sekuens.",
         "lockControls": "Selama sekuens diputar, pemain tidak lagi berjalan, melompat, melihat sekeliling, atau mengemudi: ia menunggu di tempatnya. Skrip tetap membaca keyboard.",
-        "hidePlayer": "Selama sekuens diputar, bidak pemain (karakternya, kendaraannya) disembunyikan; ia muncul lagi di akhir.",
+        "hidePlayer": "Selama sekuens diputar, avatar pemain (karakternya, kendaraannya) disembunyikan; ia muncul lagi di akhir.",
         "hideHud": "Selama sekuens diputar, teks HUD disembunyikan. Antarmuka yang dibuka game selama itu (menu jeda) tetap tampil.",
-        "carryOver": "Sekuens tidak berhenti saat game berganti adegan: ia melanjutkan dari posisi terakhirnya begitu adegan berikutnya dimulai, dan menunggu selama adegan itu dimuat. Aktornya sendiri dan potongan kameranya terus berjalan, ikatan Pemain mengambil bidak adegan baru; apa yang dianimasikannya di adegan tempat ia dimulai, dan penimpaan ikatan, tidak memutar apa pun di sana, tetapi diputar lagi saat game kembali ke sana. Pemutar sekuens di adegan berikutnya yang memulai sekuens yang sama saat adegannya dimulai akan meneruskannya dari posisinya sekarang, tanpa menggandakannya. Game baru menghentikannya. Apa yang dikunci atau disembunyikannya tetap begitu sampai akhir. Jika dimatikan, pergantian adegan menghentikannya.",
+        "carryOver": "Sekuens tidak berhenti saat game berganti adegan: ia melanjutkan dari posisi terakhirnya begitu adegan berikutnya dimulai, dan menunggu selama adegan itu dimuat. Aktornya sendiri dan potongan kameranya terus berjalan, ikatan Pemain mengambil avatar adegan baru; apa yang dianimasikannya di adegan tempat ia dimulai, dan penimpaan ikatan, tidak memutar apa pun di sana, tetapi diputar lagi saat game kembali ke sana. Pemutar sekuens di adegan berikutnya yang memulai sekuens yang sama saat adegannya dimulai akan meneruskannya dari posisinya sekarang, tanpa menggandakannya. Game baru menghentikannya. Apa yang dikunci atau disembunyikannya tetap begitu sampai akhir. Jika dimatikan, pergantian adegan menghentikannya.",
         "skipKey": "Tombol yang melewati sekuens saat diputar: penanda waktu berlari sampai akhir, menyampaikan acaranya di sepanjang jalan, lalu apa yang mengikuti akhirnya terjadi. Kosong: tidak ada. Tombol bulat menunggu tombol berikutnya (Esc membatalkannya). Hindari Esc: di browser, tombol itu lebih dulu mengembalikan mouse."
       },
       "atEnd": "Di akhir",
@@ -724,10 +724,10 @@
       "bindingHint": "Aktor adegan ini yang memutar pengikatan sekuens ini: trek-nya menganimasikannya sebagai ganti aktor yang disebutkan, dan potongan kamera yang digantikan mengikutinya.",
       "ownActor": "Aktornya sendiri ({{name}})",
       "actorMissing": "Aktor tidak ditemukan",
-      "playerAvatar": "Bidak pemain",
+      "playerAvatar": "Avatar pemain",
       "needs": {
         "sequence": "Pilih dulu sebuah sekuens, di baris “Sekuens”.",
-        "notPlayer": "Pengikatan ini milik pemain: bidak yang dimainkannya mengambilnya di mana pun sekuens diputar (tombol Pemain pada pengikatan, di Sequence editor)."
+        "notPlayer": "Pengikatan ini milik pemain: avatar yang dimainkannya mengambilnya di mana pun sekuens diputar (tombol Pemain pada pengikatan, di Sequence editor)."
       }
     }
   }
