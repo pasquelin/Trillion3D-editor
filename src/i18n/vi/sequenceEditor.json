@@ -298,7 +298,7 @@
     "spawnable": "Chuyển thành spawnable",
     "spawnableHint": "Actor rời khỏi cảnh và chuỗi mang nó theo: chuỗi tạo nó khi phát và gỡ nó đi khi dừng",
     "sceneOnly": "Actor này chỉ thuộc về cảnh: một chuỗi không mang điểm xuất phát người chơi, bộ kích hoạt, nhóm, ràng buộc vật lý, khối âm thanh hay trình phát chuỗi.",
-    "spawnablePlayerHint": "Actor rời khỏi cảnh và chuỗi mang nó đi, chỉ trong bản xem trước của Sequence editor: trong trò chơi, chính quân cờ của người chơi phát liên kết này.",
+    "spawnablePlayerHint": "Actor rời khỏi cảnh và chuỗi mang nó đi, chỉ trong bản xem trước của Sequence editor: trong trò chơi, chính avatar của người chơi phát liên kết này.",
     "possess": "Chuyển thành possessable",
     "possessHint": "Chuỗi đang mang actor này; hãy đặt nó trở lại cảnh mà tab của chuỗi hiển thị, nơi chuỗi tạo hoạt ảnh cho nó mà không mang nó",
     "autoKey": "Key tự động",
@@ -353,8 +353,8 @@
       "unparented": "Trước tiên hãy tách Actor này khỏi cha của nó trong Outliner, hoặc chuyển đổi cha của nó: cha sẽ mang theo những gì treo dưới nó.",
       "sceneOnlyBelow": "Một actor treo dưới actor này chỉ thuộc về cảnh và sẽ đi theo nó: một chuỗi không mang điểm xuất phát người chơi, bộ kích hoạt, nhóm, ràng buộc vật lý, khối âm thanh hay trình phát chuỗi. Hãy tách rời nó trước, trong Outliner.",
       "hungCarried": "Trước tiên hãy chuyển đổi Actor mà Actor này treo dưới: nó sẽ mang Actor này theo vào cảnh.",
-      "playerHangs": "Actor này treo dưới một actor khác mà chuỗi mang theo: quân cờ của người chơi không treo dưới actor nào. Hãy liên kết một actor không treo dưới gì cả.",
-      "playerHolds": "Một actor khác mà chuỗi mang theo đang treo dưới actor này: quân cờ của người chơi không mang actor nào của chuỗi. Hãy gỡ khỏi chuỗi những gì treo dưới nó trước.",
+      "playerHangs": "Actor này treo dưới một actor khác mà chuỗi mang theo: avatar của người chơi không treo dưới actor nào. Hãy liên kết một actor không treo dưới gì cả.",
+      "playerHolds": "Một actor khác mà chuỗi mang theo đang treo dưới actor này: avatar của người chơi không mang actor nào của chuỗi. Hãy gỡ khỏi chuỗi những gì treo dưới nó trước.",
       "cutEaseOut": "Hãy để trước một khoảng trống sau đoạn cắt này, hoặc đặt chuyển tiếp vào của đoạn cắt kế tiếp: chính nó chuyển từ đoạn này sang đoạn kia.",
       "cutBlend": "Hãy cho đoạn cắt này một chuyển tiếp vào hoặc chuyển tiếp ra trước.",
       "lookAt": "Hãy chọn trước, trong “Nhìn vào”, liên kết mà camera giữ trong khung hình.",
@@ -363,7 +363,7 @@
       "focusLens": "Hãy đặt “Phép chiếu” của camera thành “Phối cảnh” trước: camera trực giao không có ống kính, nên không có gì để lấy nét."
     },
     "markPlayer": "Do người chơi thể hiện",
-    "markPlayerHint": "Liên kết trở thành liên kết của người chơi: ở mọi nơi chuỗi phát, các track của nó làm quân cờ mà người chơi điều khiển chuyển động, bất kể actor nào được gọi tên ở đây. Sequence editor xem trước nó trên actor này.",
+    "markPlayerHint": "Liên kết trở thành liên kết của người chơi: ở mọi nơi chuỗi phát, các track của nó làm avatar mà người chơi điều khiển chuyển động, bất kể actor nào được gọi tên ở đây. Sequence editor xem trước nó trên actor này.",
     "unmarkPlayer": "Trả về actor của nó",
     "unmarkPlayerHint": "Liên kết không còn là của người chơi: các track của nó lại làm actor mà nó gọi tên chuyển động.",
     "aim": {
