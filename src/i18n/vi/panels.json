@@ -43,10 +43,10 @@
       "playerStart": "Nơi người chơi xuất hiện khi game bắt đầu",
       "trigger": "Một hộp vô hình báo cho script khi người chơi đi vào",
       "camera": "Một điểm nhìn; camera chính khởi động game khi không có người chơi",
-      "armCamera": "Thanh treo mà camera của quân cờ được gắn vào: nó giữ camera lùi lại và kéo gần lại trước một bức tường",
+      "armCamera": "Thanh treo mà camera của avatar được gắn vào: nó giữ camera lùi lại và kéo gần lại trước một bức tường",
       "cameraRail": "Một ray để camera trượt dọc theo khi quay cảnh dolly: một chuỗi làm hoạt họa vị trí của nó trên ray. Nó đi kèm camera đặt sẵn trên đó",
       "cameraCrane": "Một chiếc cẩu có cần mang camera để quay các cảnh từ trên cao: một chuỗi cảnh làm hoạt ảnh độ dài, độ nghiêng và độ xoay ngang của nó. Cẩu có sẵn camera đặt trên giá đỡ",
-      "bodyCapsule": "Thân của quân cờ như vật lý giữ nó: nó đi, va và ngã theo kích thước của nó",
+      "bodyCapsule": "Thân của avatar như vật lý giữ nó: nó đi, va và ngã theo kích thước của nó",
       "group": "Một actor trống để chứa và di chuyển các actor khác cùng nhau",
       "sphere": "Một quả cầu mịn, 48 đoạn trên 24",
       "plane": "Một hình chữ nhật phẳng, nhìn thấy từ cả hai phía",
@@ -163,7 +163,7 @@
     "group_foliage": "Thảm thực vật",
     "group_foliageHint": "Phần cây cối mà khung nhìn vẽ ra, trong số những cây mà loại thảm thực vật của chúng cho phép làm thưa, và mật độ cỏ của địa hình: không có gì ở Mượt, 40 % ở Cân bằng, 80 % ở Chi tiết, tất cả ở Tối đa và Điện ảnh. Hãy giảm xuống nếu một khu rừng hoặc đồng cỏ làm tụt số khung hình mỗi giây.",
     "group_indirectLight": "Chiếu sáng toàn cục",
-    "group_indirectLightHint": "Chiếu sáng toàn cục: ánh sáng nảy và phản chiếu (đầu dò màn hình, phản xạ dò tia, ánh sáng bầu trời, chiếu sáng các vật trong mờ). Ở Mượt, không có ánh sáng nảy và không có phản xạ dò tia. Một trong những nhóm đắt nhất: hạ sớm nếu khung nhìn giật.",
+    "group_indirectLightHint": "Chiếu sáng toàn cục: ánh sáng nảy và phản chiếu (đầu dò khung nhìn, phản xạ dò tia, ánh sáng bầu trời, chiếu sáng các vật trong mờ). Ở Mượt, không có ánh sáng nảy và không có phản xạ dò tia. Một trong những nhóm đắt nhất: hạ sớm nếu khung nhìn giật.",
     "needs": {
       "scene": "Trước tiên hãy mở một cảnh."
     },
@@ -175,9 +175,9 @@
   "gameMode": {
     "project": "Dự án (mọi cảnh)",
     "scene": "Cảnh này: {{name}}",
-    "avatar": "Quân cờ",
+    "avatar": "Avatar",
     "avatarNone": "Không có (chỉ điểm xuất phát)",
-    "avatarHint": "Thứ người chơi điều khiển: một quân cờ của dự án (Avatars/…), được định nghĩa một lần cùng thân, cần camera và script, xuất hiện tại Điểm xuất phát người chơi nơi cảnh bắt đầu. Nút Mở, hoặc nhấp đúp vào dòng, mở nó trong thẻ để chỉnh sửa.",
+    "avatarHint": "Thứ người chơi điều khiển: một avatar của dự án (Avatars/…), được định nghĩa một lần cùng thân, cần camera và script, xuất hiện tại Điểm xuất phát người chơi nơi cảnh bắt đầu. Nút Mở, hoặc nhấp đúp vào dòng, mở nó trong thẻ để chỉnh sửa.",
     "clearSaveTitle": "Xóa dữ liệu trò chơi đã lưu?",
     "clearSaveMessage": "Trò chơi sẽ quên, tại trình chỉnh sửa này, mọi thứ mà các tập lệnh của nó đã giữ trong game.saved. Việc này không thể hoàn tác. Trò chơi đã xuất giữ bản lưu riêng nơi người chơi.",
     "groups": {
@@ -278,7 +278,7 @@
     "columnId": "Định danh",
     "columnIdHint": "Định danh của actor, thứ mà các hành động và script gọi tên. Khi Outliner thiếu chỗ, đây là cột đầu tiên nhường chỗ, để giữ tên dễ đọc.",
     "openFiles": "Mở một tệp của actor",
-    "openFilesHint": "Actor này gồm nhiều tệp — mô hình, script, vật liệu, quân cờ… Menu liệt kê chúng; mỗi tệp mở ra như khi nhấp đúp trong Trình duyệt nội dung.",
+    "openFilesHint": "Actor này gồm nhiều tệp — mô hình, script, vật liệu, avatar… Menu liệt kê chúng; mỗi tệp mở ra như khi nhấp đúp trong Trình duyệt nội dung.",
     "openFileHint": "{{kind}} của actor này: {{path}}. Mở ra như khi nhấp đúp trong Trình duyệt nội dung.",
     "noStageActors": "Chuỗi này chưa mang theo actor nào: tab của nó hiển thị một sân khấu trống, không có actor của cảnh nào."
   },

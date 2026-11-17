@@ -443,7 +443,7 @@
       "save": "Lưu vật liệu",
       "undo": "Hoàn tác trong vật liệu",
       "redo": "Làm lại trong vật liệu",
-      "describeFunction": "Mô tả một hàm vật liệu",
+      "describeFunction": "Mô tả một phần vật liệu",
       "setPostMaterials": "Chọn các vật liệu hậu xử lý của cảnh",
       "insertReroute": "Đặt một nút định tuyến lại",
       "addComment": "Thêm bình luận vào đồ thị",
@@ -694,9 +694,9 @@
       "createChain": "Tạo toàn bộ chuỗi HLOD"
     },
     "avatar": {
-      "open": "Mở một quân cờ",
-      "save": "Lưu quân cờ",
-      "create": "Tạo quân cờ"
+      "open": "Mở một avatar",
+      "save": "Lưu avatar",
+      "create": "Tạo avatar"
     },
     "physicsAsset": {
       "create": "Tạo tài nguyên vật lý",

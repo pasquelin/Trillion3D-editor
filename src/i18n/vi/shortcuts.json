@@ -734,8 +734,8 @@
       "help": "Mở cửa sổ Tài liệu mới với lớp HLOD: tên, điểm xuất phát và thư mục của nó"
     },
     "avatarNew": {
-      "title": "Quân cờ mới",
-      "help": "Mở cửa sổ Tài liệu mới cho quân cờ: tên và thư mục của nó. Nó được tạo với cần camera và camera riêng, sẵn sàng nhận mô hình và script."
+      "title": "Avatar mới",
+      "help": "Mở cửa sổ Tài liệu mới cho avatar: tên và thư mục của nó. Nó được tạo với cần camera và camera riêng, sẵn sàng nhận mô hình và script."
     },
     "canvasLastFilter": {
       "title": "Bộ lọc cuối cùng",

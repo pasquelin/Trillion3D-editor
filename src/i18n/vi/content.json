@@ -57,7 +57,7 @@
       "skybox": "Bầu trời",
       "hlodLayer": "Lớp HLOD",
       "physicsAsset": "Tài nguyên vật lý",
-      "avatar": "Quân cờ"
+      "avatar": "Avatar"
     },
     "trashEmpty": "Thùng rác trống.",
     "menu": {
@@ -160,7 +160,7 @@
         "other": "Tệp khác",
         "skybox": "Bầu trời",
         "hlodLayer": "Các lớp HLOD",
-        "avatar": "Các quân cờ"
+        "avatar": "Các avatar"
       }
     },
     "collections": {
@@ -223,7 +223,7 @@
       "particleSystem": "Các hệ thống hạt: lửa, khói, tia lửa… một actor hiệu ứng phát một hệ thống trong cảnh",
       "skybox": "Các bầu trời: một hình ảnh hoặc một video 360°, mặt trời và chỉnh màu của nó; mỗi bầu trời mở trong trình chỉnh sửa riêng của nó, và nhấp đúp vào một hình ảnh được xếp ở đây sẽ tạo thành một bầu trời",
       "hlodLayer": "Các lớp HLOD: công thức của những mô hình đơn giản hóa thay cho các vật thể ở xa; mỗi lớp mở trong tab riêng của nó",
-      "avatar": "Quân cờ: thứ người chơi điều khiển — một nhân vật, một phương tiện —, với camera và script riêng; mỗi quân cờ mở trong thẻ riêng, nơi nó được chỉnh sửa như một cảnh"
+      "avatar": "Avatar: thứ người chơi điều khiển — một nhân vật, một phương tiện —, với camera và script riêng; mỗi avatar mở trong thẻ riêng, nơi nó được chỉnh sửa như một cảnh"
     },
     "importing": {
       "writing": "Đang ghi…",

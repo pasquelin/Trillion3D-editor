@@ -6,7 +6,7 @@
       "camera": "Camera",
       "group": "Nhóm",
       "bone": "Xương",
-      "armCamera": "Cần lò xo",
+      "armCamera": "Camera cần",
       "cameraRail": "Ray camera",
       "cameraCrane": "Cần cẩu camera",
       "bodyCapsule": "Viên nang",
@@ -303,7 +303,7 @@
       "lightShafts": "Tia sáng",
       "atmosphereAndCloud": "Mặt trời và khí quyển",
       "cloudShadow": "Bóng và ánh sáng của mây",
-      "fieldShadowCascade": "Bóng theo trường khoảng cách",
+      "fieldShadowCascade": "Bóng theo trường",
       "hairShadow": "Bóng tóc",
       "performance": "Hiệu năng"
     },
@@ -311,7 +311,7 @@
       "materialOverrides": "Cách vật liệu hòa với những gì ở phía sau nó, và các mặt nào nó vẽ",
       "translucency": "Ánh sáng, sương mù và bóng mà một bề mặt trong suốt nhận được, và khi nào nó được vẽ",
       "translucencySelfShadowing": "Bóng mà một bề mặt trong suốt đổ xuống và tự nhận lấy, cùng với bóng cổ điển và công tắc của dự án",
-      "rendering": "Thứ tự giữa các vật trong suốt, chiều sâu riêng cho hậu xử lý, lỗ trong alpha và bộ nhớ đệm bóng",
+      "rendering": "Thứ tự giữa các vật trong suốt, độ sâu đánh dấu cho hậu xử lý, lỗ trong alpha và bộ nhớ đệm bóng",
       "lightSource": "Kích thước của nguồn và cách ánh sáng của nó suy giảm theo khoảng cách",
       "lightAdvanced": "Chia ánh sáng giữa phản chiếu, phản xạ và sương mù, và chọn thứ nó chiếu sáng",
       "contactShadow": "Một bóng mảnh được vẽ trên màn hình nơi các vật chạm vào một bề mặt",
@@ -341,7 +341,7 @@
       "sphere": "Mặt cầu",
       "capsule": "Viên nang"
     },
-    "lightPattern": "Hàm chiếu sáng",
+    "lightPattern": "Mẫu ánh sáng",
     "jointKinds": {
       "fixed": "Cố định",
       "point": "Khớp cầu",
@@ -691,7 +691,7 @@
         "playRate": "Tốc độ phát",
         "pauseAtEnd": "Giữ khung hình cuối",
         "lockControls": "Khóa điều khiển",
-        "hidePlayer": "Ẩn quân cờ của người chơi",
+        "hidePlayer": "Ẩn avatar của người chơi",
         "hideHud": "Ẩn HUD",
         "carryOver": "Tiếp tục khi chuyển cảnh",
         "skipKey": "Phím bỏ qua"
@@ -701,9 +701,9 @@
         "playRate": "Tốc độ của đầu đọc: 1 theo đồng hồ của trò chơi, 2 phát nhanh gấp đôi. Âm thanh theo tốc độ này.",
         "pauseAtEnd": "Khi tới cuối, chuỗi dừng ở khung hình cuối thay vì kết thúc: các track của nó chưa hoàn tất, tư thế và đoạn cắt camera được giữ lại. Một đoạn cắt camera được giữ như vậy khiến người chơi đi bộ đứng yên cho đến khi một script dừng chuỗi.",
         "lockControls": "Khi chuỗi đang phát, người chơi không đi, không nhảy, không nhìn quanh cũng không lái: họ chờ tại chỗ. Các script vẫn đọc bàn phím.",
-        "hidePlayer": "Khi chuỗi đang phát, quân cờ của người chơi (nhân vật, phương tiện) bị ẩn; nó xuất hiện lại khi kết thúc.",
+        "hidePlayer": "Khi chuỗi đang phát, avatar của người chơi (nhân vật, phương tiện) bị ẩn; nó xuất hiện lại khi kết thúc.",
         "hideHud": "Khi chuỗi đang phát, các văn bản của HUD bị ẩn. Một giao diện mà trò chơi mở trong lúc đó (menu tạm dừng) vẫn hiển thị.",
-        "carryOver": "Chuỗi không dừng khi trò chơi chuyển cảnh: nó tiếp tục từ chỗ đang dở ngay khi cảnh kế tiếp bắt đầu, và chờ trong lúc cảnh đó đang tải. Các diễn viên riêng và các đoạn cắt camera của nó vẫn tiếp tục, liên kết Người chơi nhận quân cờ của cảnh mới; những gì nó hoạt họa trong cảnh nó đã bắt đầu, cùng các thay thế liên kết, không còn phát gì ở đó, nhưng sẽ phát lại khi trò chơi quay về. Một Trình phát chuỗi của cảnh kế tiếp bắt đầu cùng chuỗi đó khi cảnh ấy khởi động sẽ tiếp nhận nó ở chỗ nó đang dở, không nhân đôi. Một ván mới sẽ dừng nó. Những gì nó khóa hoặc ẩn vẫn giữ nguyên đến khi nó kết thúc. Khi tắt, việc chuyển cảnh sẽ dừng nó.",
+        "carryOver": "Chuỗi không dừng khi trò chơi chuyển cảnh: nó tiếp tục từ chỗ đang dở ngay khi cảnh kế tiếp bắt đầu, và chờ trong lúc cảnh đó đang tải. Các diễn viên riêng và các đoạn cắt camera của nó vẫn tiếp tục, liên kết Người chơi nhận avatar của cảnh mới; những gì nó hoạt họa trong cảnh nó đã bắt đầu, cùng các thay thế liên kết, không còn phát gì ở đó, nhưng sẽ phát lại khi trò chơi quay về. Một Trình phát chuỗi của cảnh kế tiếp bắt đầu cùng chuỗi đó khi cảnh ấy khởi động sẽ tiếp nhận nó ở chỗ nó đang dở, không nhân đôi. Một ván mới sẽ dừng nó. Những gì nó khóa hoặc ẩn vẫn giữ nguyên đến khi nó kết thúc. Khi tắt, việc chuyển cảnh sẽ dừng nó.",
         "skipKey": "Phím bỏ qua chuỗi khi nó đang phát: đầu đọc chạy tới cuối và phát ra các sự kiện của nó, rồi những gì theo sau phần cuối sẽ diễn ra. Để trống: không có phím. Nút tròn chờ phím tiếp theo (Esc hủy nó). Tránh dùng Esc: trong trình duyệt, nó trước hết trả lại chuột."
       },
       "atEnd": "Khi kết thúc",
@@ -724,10 +724,10 @@
       "bindingHint": "Actor của cảnh này phát liên kết này của chuỗi: các track của liên kết làm actor này chuyển động thay cho actor mà liên kết gọi tên, và các đoạn cắt của một camera bị thay thế sẽ theo nó.",
       "ownActor": "Actor của nó ({{name}})",
       "actorMissing": "Không tìm thấy actor",
-      "playerAvatar": "Quân cờ của người chơi",
+      "playerAvatar": "Avatar của người chơi",
       "needs": {
         "sequence": "Hãy chọn trước một chuỗi, trong dòng “Chuỗi”.",
-        "notPlayer": "Liên kết này là của người chơi: quân cờ mà người chơi điều khiển sẽ đảm nhận nó ở mọi nơi chuỗi phát (nút Người chơi của liên kết, trong Sequence editor)."
+        "notPlayer": "Liên kết này là của người chơi: avatar mà người chơi điều khiển sẽ đảm nhận nó ở mọi nơi chuỗi phát (nút Người chơi của liên kết, trong Sequence editor)."
       }
     }
   }

@@ -2,7 +2,7 @@
   "material": {
     "loading": "Đang mở vật liệu…",
     "paletteNeeds": {
-      "material": "Đưa vật liệu hoặc hàm vật liệu lên trước: Bảng nút hiển thị các nút mà đồ thị của nó có thể chứa.",
+      "material": "Đưa vật liệu hoặc phần vật liệu lên trước: Bảng nút hiển thị các nút mà đồ thị của nó có thể chứa.",
       "instance": "Thể hiện vật liệu không có đồ thị: nó dùng đồ thị của vật liệu cha, mở ra để thêm nút."
     },
     "loadFailed": "Không thể đọc vật liệu này: tệp MaterialX bị thiếu hoặc không đọc được.",
@@ -94,7 +94,7 @@
       "id": {
         "sceneColor": "Hình ảnh cảnh",
         "sceneDepth": "Độ sâu của cảnh",
-        "markedDepth": "Độ sâu tùy chỉnh",
+        "markedDepth": "Độ sâu đánh dấu",
         "customStencil": "Stencil tùy chỉnh",
         "postProcessInput0": "Hình ảnh hiện tại"
       },
@@ -116,10 +116,10 @@
       }
     },
     "domain": "Dùng cho",
-    "domainHint": "Nơi áp dụng vật liệu: một bề mặt lưới, một ánh sáng mà nó lọc (hàm chiếu sáng), toàn bộ hình ảnh (hậu xử lý), hoặc hộp của một lưới chứa đầy sương mù (khối lượng)",
+    "domainHint": "Nơi áp dụng vật liệu: một bề mặt lưới, một ánh sáng mà nó lọc (mẫu ánh sáng), toàn bộ hình ảnh (hậu xử lý), hoặc hộp của một lưới chứa đầy sương mù (khối lượng)",
     "domains": {
       "surface": "Bề mặt",
-      "lightPattern": "Hàm chiếu sáng",
+      "lightPattern": "Mẫu ánh sáng",
       "postProcess": "Hậu xử lý",
       "volume": "Khối lượng"
     },
@@ -157,7 +157,7 @@
     "fileHint": "Một tệp vật liệu (.mtlx) mà lưới này được gắn thay cho vật liệu riêng của nó; nó bám theo mọi thay đổi của tệp",
     "noFile": "Không có (vật liệu riêng)",
     "noFunction": "Không có hàm",
-    "noFunctionHint": "Dự án chưa có hàm vật liệu nào. Mới… › Vật liệu › Hàm sẽ tạo một hàm mà nút này có thể gọi",
+    "noFunctionHint": "Dự án chưa có phần vật liệu nào. Mới… › Vật liệu › Hàm sẽ tạo một hàm mà nút này có thể gọi",
     "extract": "Trích xuất ra tệp vật liệu",
     "extractHint": "Ghi vật liệu riêng của lưới này vào một tệp .mtlx trong thư mục Materials và gắn nó vào lưới: các lưới khác và phiên bản vật liệu khi đó có thể dùng lại nó",
     "colorSpaces": {
@@ -267,7 +267,7 @@
       "rotator": "Làm một texture tự xoay: cánh quạt, xoáy nước. Xoay tọa độ quanh một tâm, với tốc độ tính bằng radian mỗi giây; đặt nó giữa tọa độ và bộ lấy mẫu.",
       "worldPosition": "Vị trí điểm được vẽ, tính bằng mét, trong thế giới",
       "cameraPosition": "Vị trí của camera trong thế giới",
-      "objectPosition": "Vị trí của đối tượng mang vật liệu (của đèn, với một hàm ánh sáng)",
+      "objectPosition": "Vị trí của đối tượng mang vật liệu (của đèn, với một mẫu ánh sáng)",
       "vertexNormal": "Pháp tuyến của hình học, trong thế giới",
       "pixelNormal": "Pháp tuyến của điểm ảnh, bản đồ pháp tuyến đã tính, trong thế giới",
       "vertexColor": "Màu được vẽ lên các đỉnh",
@@ -315,7 +315,7 @@
       "desaturation": "Đưa một màu về phía xám của nó, theo tỷ lệ",
       "contrast": "Tách các giá trị ra khỏi điểm trục, theo độ lớn",
       "staticSwitch": "Chọn một trong hai nhánh khi vật liệu được dựng: một phiên bản có thể tắt hẳn cả một nhánh",
-      "functionCall": "Tính một hàm vật liệu: các chân vào và ra là của hàm, theo tên",
+      "functionCall": "Tính một phần vật liệu: các chân vào và ra là của hàm, theo tên",
       "functionInput": "Một chân mà lệnh gọi hàm cung cấp; giá trị của nó được dùng khi lệnh gọi không nối gì vào đó",
       "functionOutput": "Một giá trị mà hàm trả cho người gọi, dưới tên của nó",
       "reroute": "Một khúc cong trên dây: nó truyền tiếp những gì đầu vào đọc được, và không tốn gì khi vật liệu đã dựng xong",
@@ -356,7 +356,7 @@
       "metallic": "0 với chất cách điện, 1 với kim loại",
       "specular": "Phản xạ của chất cách điện khi nhìn thẳng: 0,5 cho 4%",
       "roughness": "0 là gương, 1 là bề mặt mờ",
-      "emissive": "Ánh sáng mà bề mặt tự phát ra; là màu của bề mặt không được chiếu sáng và của một hàm ánh sáng",
+      "emissive": "Ánh sáng mà bề mặt tự phát ra; là màu của bề mặt không được chiếu sáng và của một mẫu ánh sáng",
       "opacity": "Bán trong suốt: bề mặt che khuất những gì ở phía sau đến mức nào",
       "opacityMask": "Mặt nạ: điểm ảnh bị cắt khi dưới giá trị cắt",
       "normal": "Pháp tuyến trong không gian tiếp tuyến: độ nổi của một bản đồ pháp tuyến",
@@ -505,7 +505,7 @@
       "source": "Nút của cảnh tham chiếu khối này",
       "address": "Giá trị mà một tọa độ nằm ngoài khối sẽ đọc được",
       "attributes": "Texture thuộc tính nào trong hai texture được đọc",
-      "function": "Tệp hàm vật liệu (.mtlx) mà nút này tính toán; chọn lại tệp sẽ đọc lại các chân của nó",
+      "function": "Tệp phần vật liệu (.mtlx) mà nút này tính toán; chọn lại tệp sẽ đọc lại các chân của nó",
       "pinName": "Tên của chân, như cách một lời gọi hàm hiển thị và nối nó",
       "pinValue": "Giá trị của đầu vào khi lời gọi không nối gì vào đó",
       "outputs": "Lệnh gọi hàm cho ra bao nhiêu giá trị, mỗi giá trị một chân đầu ra",
@@ -534,7 +534,7 @@
       "hair": "Tóc",
       "cloth": "Vải",
       "eye": "Mắt",
-      "thinWater": "Nước một lớp",
+      "thinWater": "Nước mỏng",
       "thinTranslucent": "Bán trong suốt mỏng",
       "fromMaterialExpression": "Từ đồ thị"
     },
