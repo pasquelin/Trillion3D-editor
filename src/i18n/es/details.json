@@ -6,7 +6,7 @@
       "camera": "Cámara",
       "group": "Grupo",
       "bone": "Hueso",
-      "armCamera": "Brazo de muelle",
+      "armCamera": "Cámara de brazo",
       "cameraRail": "Raíl de cámara",
       "cameraCrane": "Grúa de cámara",
       "bodyCapsule": "Cápsula",
@@ -303,7 +303,7 @@
       "lightShafts": "Rayos de luz",
       "atmosphereAndCloud": "Sol y atmósfera",
       "cloudShadow": "Sombra y luz de las nubes",
-      "fieldShadowCascade": "Sombras de campo de distancia",
+      "fieldShadowCascade": "Sombras de campo",
       "hairShadow": "Sombra del cabello",
       "performance": "Rendimiento"
     },
@@ -311,7 +311,7 @@
       "materialOverrides": "Cómo se mezcla el material con lo que hay detrás y qué caras dibuja",
       "translucency": "La luz, la niebla y las sombras que recibe una superficie transparente, y cuándo se dibuja",
       "translucencySelfShadowing": "La sombra que proyecta una superficie transparente y se da a sí misma, con las sombras clásicas y la opción del proyecto",
-      "rendering": "El orden entre los transparentes, la profundidad aparte para un posprocesado, el hueco en el alfa y la caché de las sombras",
+      "rendering": "El orden entre los transparentes, la profundidad marcada para un posprocesado, el hueco en el alfa y la caché de las sombras",
       "lightSource": "El tamaño de la fuente y cómo decae su luz con la distancia",
       "lightAdvanced": "Repartir la luz entre reflejos, rebotes y niebla, y elegir qué ilumina",
       "contactShadow": "Una sombra fina trazada en pantalla donde los objetos tocan una superficie",
@@ -341,7 +341,7 @@
       "sphere": "Esfera",
       "capsule": "Cápsula"
     },
-    "lightPattern": "Función de luz",
+    "lightPattern": "Patrón de luz",
     "jointKinds": {
       "fixed": "Soldadura",
       "point": "Rótula",
@@ -668,7 +668,7 @@
       "title": "Reproductor de secuencias",
       "description": "Reproduce una secuencia de nivel en esta escena, en modo Juego igual que en el juego exportado. Se ve en el editor, nunca en el juego.",
       "sequence": "Secuencia",
-      "sequenceHint": "La secuencia de nivel (.seq.json, creada en el Secuenciador) que reproduce este actor. Sin ella, no reproduce nada.",
+      "sequenceHint": "La secuencia de nivel (.seq.json, creada en el Editor de secuencias) que reproduce este actor. Sin ella, no reproduce nada.",
       "noSequence": "Ninguna: no reproduce nada",
       "when": "Empieza",
       "whenHint": "Cuándo empieza la secuencia: al arrancar la escena, cuando el jugador entra en un activador, cuando llega un evento al bus del juego, o solo cuando un script la lanza (game.sequence).",
@@ -691,7 +691,7 @@
         "playRate": "Velocidad de reproducción",
         "pauseAtEnd": "Mantener el último fotograma",
         "lockControls": "Bloquear los controles",
-        "hidePlayer": "Ocultar el peón del jugador",
+        "hidePlayer": "Ocultar el avatar del jugador",
         "hideHud": "Ocultar el HUD",
         "carryOver": "Continuar durante un cambio de escena",
         "skipKey": "Tecla para saltar"
@@ -701,9 +701,9 @@
         "playRate": "Velocidad del cabezal: 1 sigue el reloj del juego, 2 reproduce el doble de rápido. Los sonidos siguen la velocidad.",
         "pauseAtEnd": "Al terminar, la secuencia se detiene en su último fotograma en lugar de acabar: sus pistas no se completan, la pose y el corte de cámara se mantienen. Un corte de cámara mantenido así deja al jugador a pie inmóvil hasta que un script detenga la secuencia.",
         "lockControls": "Mientras se reproduce la secuencia, el jugador ya no camina, no salta, no mira ni conduce: espera donde está. Los scripts siguen leyendo el teclado.",
-        "hidePlayer": "Mientras se reproduce la secuencia, el peón del jugador (su personaje, su vehículo) está oculto; reaparece al final.",
+        "hidePlayer": "Mientras se reproduce la secuencia, el avatar del jugador (su personaje, su vehículo) está oculto; reaparece al final.",
         "hideHud": "Mientras se reproduce la secuencia, los textos del HUD están ocultos. Una interfaz que el juego abre mientras tanto (un menú de pausa) sigue visible.",
-        "carryOver": "La secuencia no se detiene cuando el juego cambia de escena: continúa donde estaba en cuanto empieza la escena siguiente, y espera mientras esta se carga. Sus propios actores y sus cortes de cámara continúan, el enlace del jugador toma el peón de la nueva escena; lo que animaba de la escena donde empezó, y las sustituciones de enlaces, ya no reproducen nada allí, pero vuelven a reproducirse cuando el juego regresa. Un reproductor de secuencias de la escena siguiente que lanza la misma secuencia al empezar la retoma donde está, sin duplicarla. Una partida nueva la detiene. Lo que bloquea o oculta sigue así hasta su final. Desactivada, un cambio de escena la detiene.",
+        "carryOver": "La secuencia no se detiene cuando el juego cambia de escena: continúa donde estaba en cuanto empieza la escena siguiente, y espera mientras esta se carga. Sus propios actores y sus cortes de cámara continúan, el enlace del jugador toma el avatar de la nueva escena; lo que animaba de la escena donde empezó, y las sustituciones de enlaces, ya no reproducen nada allí, pero vuelven a reproducirse cuando el juego regresa. Un reproductor de secuencias de la escena siguiente que lanza la misma secuencia al empezar la retoma donde está, sin duplicarla. Una partida nueva la detiene. Lo que bloquea o oculta sigue así hasta su final. Desactivada, un cambio de escena la detiene.",
         "skipKey": "La tecla que salta la secuencia mientras se reproduce: el cabezal corre hasta el final, notificando sus eventos por el camino, y después ocurre lo que sigue a su final. Vacío: ninguna. El botón redondo espera la siguiente tecla (Esc la cancela). Evite Esc: en un navegador, primero devuelve el ratón."
       },
       "atEnd": "Al terminar",
@@ -724,10 +724,10 @@
       "bindingHint": "El actor de esta escena que reproduce este enlace de la secuencia: sus pistas lo animan en lugar del que nombra, y los cortes de una cámara reemplazada lo siguen.",
       "ownActor": "Su propio actor ({{name}})",
       "actorMissing": "Actor no encontrado",
-      "playerAvatar": "El peón del jugador",
+      "playerAvatar": "El avatar del jugador",
       "needs": {
         "sequence": "Elija primero una secuencia, en la fila «Secuencia».",
-        "notPlayer": "Este enlace es el del jugador: el peón que juega lo toma dondequiera que se reproduzca la secuencia (botón Jugador del enlace, en el Secuenciador)."
+        "notPlayer": "Este enlace es el del jugador: el avatar que juega lo toma dondequiera que se reproduzca la secuencia (botón Jugador del enlace, en el Editor de secuencias)."
       }
     }
   }
