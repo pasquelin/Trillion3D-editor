@@ -443,7 +443,7 @@
       "save": "Materyali kaydet",
       "undo": "Materyalde geri al",
       "redo": "Materyalde yinele",
-      "describeFunction": "Bir materyal fonksiyonunu tanımla",
+      "describeFunction": "Bir materyal parçasını tanımla",
       "setPostMaterials": "Sahnenin son işleme materyallerini seç",
       "insertReroute": "Yönlendirme düğümü yerleştir",
       "addComment": "Grafiğe yorum ekle",
@@ -694,9 +694,9 @@
       "createChain": "Tam bir HLOD zinciri oluştur"
     },
     "avatar": {
-      "open": "Bir piyon aç",
-      "save": "Bir piyonu kaydet",
-      "create": "Bir piyon oluştur"
+      "open": "Bir avatar aç",
+      "save": "Bir avatarı kaydet",
+      "create": "Bir avatar oluştur"
     },
     "physicsAsset": {
       "create": "Fizik varlığı oluştur",
