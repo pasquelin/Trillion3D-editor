@@ -57,7 +57,7 @@
       "skybox": "Skybox",
       "hlodLayer": "HLOD-Layer",
       "physicsAsset": "Physik-Asset",
-      "avatar": "Spielfigur"
+      "avatar": "Avatar"
     },
     "trashEmpty": "Der Papierkorb ist leer.",
     "menu": {
@@ -160,7 +160,7 @@
         "other": "Andere Dateien",
         "skybox": "Himmel",
         "hlodLayer": "HLOD-Layer",
-        "avatar": "Spielfiguren"
+        "avatar": "Avatare"
       }
     },
     "collections": {
@@ -223,7 +223,7 @@
       "particleSystem": "Die Partikelsysteme: Feuer, Rauch, Funken… Ein Effekt-Akteur spielt eines davon in der Szene ab",
       "skybox": "Die Himmel: ein Bild oder ein Video mit 360°, ihre Sonne und ihre Farbkorrektur; jeder öffnet sich in seinem eigenen Editor, und ein Doppelklick auf ein hier abgelegtes Bild macht daraus einen Himmel",
       "hlodLayer": "Die HLOD-Layer: Rezepte für vereinfachte Modelle, die ferne Objekte ersetzen; jeder öffnet sich in seinem eigenen Tab",
-      "avatar": "Die Spielfiguren: das, was der Spieler steuert – eine Figur, ein Fahrzeug –, mit seiner Kamera und seinen Skripten; jede öffnet sich in ihrem eigenen Reiter, wo sie wie eine Szene bearbeitet wird"
+      "avatar": "Die Avatare: das, was der Spieler steuert – eine Figur, ein Fahrzeug –, mit seiner Kamera und seinen Skripten; jeder öffnet sich in seinem eigenen Reiter, wo er wie eine Szene bearbeitet wird"
     },
     "importing": {
       "writing": "Schreiben…",
@@ -378,7 +378,7 @@
         "skybox": "Skybox wählen",
         "hlodLayer": "HLOD-Ebene wählen",
         "physicsAsset": "Physik-Asset wählen",
-        "avatar": "Spielfigur wählen",
+        "avatar": "Avatar wählen",
         "other": "Datei wählen"
       },
       "anyFile": "Datei wählen"
