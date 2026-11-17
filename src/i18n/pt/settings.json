@@ -110,7 +110,7 @@
     },
     "navigationCustomFly": {
       "title": "Teclas de deslocamento",
-      "help": "Quando WASD pertencem à câmera. Mantidas o tempo todo, as letras deixam de estar disponíveis para os comandos da cena — é por isso que Unity e Unreal exigem um botão.",
+      "help": "Quando WASD pertencem à câmera. Mantidas o tempo todo, as letras deixam de estar disponíveis para os comandos da cena — é por isso que Unity exige um botão.",
       "anyButton": "Enquanto um botão estiver pressionado",
       "rightButton": "Enquanto o botão direito estiver pressionado",
       "always": "O tempo todo"
@@ -143,7 +143,7 @@
     },
     "orbitUnderCursor": {
       "title": "Orbitar sob o cursor",
-      "help": "A vista gira ao redor do que o ponteiro está sobrevoando no momento em que você começa a girar, em vez de ao redor de um ponto definido antes. Prático para trabalhar de perto sem reenquadrar; surpreendente se você vem do Unity ou do Unreal, que não oferecem essa opção."
+      "help": "A vista gira ao redor do que o ponteiro está sobrevoando no momento em que você começa a girar, em vez de ao redor de um ponto definido antes. Prático para trabalhar de perto sem reenquadrar; surpreendente se você vem do Unity, que não oferece essa opção."
     },
     "flySpeed": {
       "title": "Velocidade de voo",
