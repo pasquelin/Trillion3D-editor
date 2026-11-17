@@ -57,7 +57,7 @@
       "skybox": "Skybox",
       "hlodLayer": "Lapisan HLOD",
       "physicsAsset": "Aset fisika",
-      "avatar": "Bidak"
+      "avatar": "Avatar"
     },
     "trashEmpty": "Tong sampah kosong.",
     "menu": {
@@ -160,7 +160,7 @@
         "other": "File lainnya",
         "skybox": "Langit",
         "hlodLayer": "Lapisan HLOD",
-        "avatar": "Bidak-bidak"
+        "avatar": "Avatar"
       }
     },
     "collections": {
@@ -223,7 +223,7 @@
       "particleSystem": "Sistem partikel: api, asap, percikan… sebuah aktor efek partikel memutarnya di adegan",
       "skybox": "Langit: sebuah gambar atau video 360°, matahari dan penyesuaian warnanya; masing-masing dibuka di editornya sendiri, dan klik ganda pada gambar yang disimpan di sini menjadikannya langit",
       "hlodLayer": "Lapisan HLOD: resep model sederhana yang menggantikan objek jauh; masing-masing terbuka di tab-nya sendiri",
-      "avatar": "Bidak: yang dimainkan pemain — karakter atau kendaraan —, dengan kamera dan skripnya; masing-masing terbuka di tab sendiri, tempat ia diedit seperti adegan"
+      "avatar": "Avatar: yang dimainkan pemain — karakter atau kendaraan —, dengan kamera dan skripnya; masing-masing terbuka di tab sendiri, tempat ia diedit seperti adegan"
     },
     "importing": {
       "writing": "Menulis…",
