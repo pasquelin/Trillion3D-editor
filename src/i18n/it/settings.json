@@ -110,7 +110,7 @@
     },
     "navigationCustomFly": {
       "title": "Tasti di spostamento",
-      "help": "Quando i tasti WASD appartengono alla camera. Attivi in permanenza, le lettere non sono più disponibili per i comandi della scena — è per questo che Unity e Unreal richiedono un pulsante.",
+      "help": "Quando i tasti WASD appartengono alla camera. Attivi in permanenza, le lettere non sono più disponibili per i comandi della scena — è per questo che Unity richiede un pulsante.",
       "anyButton": "Mentre un pulsante è premuto",
       "rightButton": "Mentre il pulsante destro è premuto",
       "always": "Sempre"
@@ -143,7 +143,7 @@
     },
     "orbitUnderCursor": {
       "title": "Orbita sotto il cursore",
-      "help": "La vista gira attorno a ciò che il puntatore sorvola nel momento in cui inizi a ruotare, piuttosto che attorno a un punto fissato prima. Comodo per lavorare da vicino senza dover reinquadrare; spiazzante se vieni da Unity o da Unreal, che non offrono questa opzione."
+      "help": "La vista gira attorno a ciò che il puntatore sorvola nel momento in cui inizi a ruotare, piuttosto che attorno a un punto fissato prima. Comodo per lavorare da vicino senza dover reinquadrare; spiazzante se vieni da Unity, che non offre questa opzione."
     },
     "flySpeed": {
       "title": "Velocità di volo",
