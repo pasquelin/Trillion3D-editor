@@ -120,11 +120,11 @@ const PATH_TRACING = [
   'pathTracingNeighbourDenoise',
   'pathTracingHistoryDenoise',
   'pathTracingHistoryDenoiseMode',
-  'pathTracingDenoiserVarianceType',
-  'pathTracingDenoiserOutputVarianceTexture',
-  'pathTracingDenoiserRankedLuminanceVariance',
+  'pathTracingDenoiseKindVarianceType',
+  'pathTracingDenoiseKindOutputVarianceTexture',
+  'pathTracingDenoiseKindRankedLuminanceVariance',
   'pathTracingHistoryDenoiseMotionView',
-  'pathTracingTemporalDenoiserSubPixelOffset',
+  'pathTracingHistoryDenoiseSubPixelOffset',
   'pathTracingHistoryDenoiseSharpness',
   'pathTracingHistoryDenoiseStep',
   'pathTracingHistoryDenoiseColourGap',
@@ -133,7 +133,7 @@ const PATH_TRACING = [
   'pathTracingHistoryDenoiseInput',
   'pathTracingHistoryDenoiseSubPixelFirstLevel',
   'pathTracingHistoryDenoiseMotionStep',
-  'pathTracingTemporalDenoiserVisualizeWarp',
+  'pathTracingHistoryDenoiseVisualizeWarp',
   'pathTracingHistoryDenoiseMetrics',
   'pathTracingHistoryDenoiseVariationWeight',
   'pathTracingHistoryDenoiseWindowCount',
@@ -239,11 +239,11 @@ const PATH_TRACING_DENOISER = [
   'pathTracingNeighbourDenoise',
   'pathTracingHistoryDenoise',
   'pathTracingHistoryDenoiseMode',
-  'pathTracingDenoiserVarianceType',
-  'pathTracingDenoiserOutputVarianceTexture',
-  'pathTracingDenoiserRankedLuminanceVariance',
+  'pathTracingDenoiseKindVarianceType',
+  'pathTracingDenoiseKindOutputVarianceTexture',
+  'pathTracingDenoiseKindRankedLuminanceVariance',
   'pathTracingHistoryDenoiseMotionView',
-  'pathTracingTemporalDenoiserSubPixelOffset',
+  'pathTracingHistoryDenoiseSubPixelOffset',
   'pathTracingHistoryDenoiseSharpness',
   'pathTracingHistoryDenoiseStep',
   'pathTracingHistoryDenoiseColourGap',
@@ -252,7 +252,7 @@ const PATH_TRACING_DENOISER = [
   'pathTracingHistoryDenoiseInput',
   'pathTracingHistoryDenoiseSubPixelFirstLevel',
   'pathTracingHistoryDenoiseMotionStep',
-  'pathTracingTemporalDenoiserVisualizeWarp',
+  'pathTracingHistoryDenoiseVisualizeWarp',
   'pathTracingHistoryDenoiseMetrics',
   'pathTracingHistoryDenoiseVariationWeight',
   'pathTracingHistoryDenoiseWindowCount',
@@ -261,7 +261,7 @@ const PATH_TRACING_DENOISER = [
 /** The temporal denoiser stage. */
 const PATH_TRACING_TEMPORAL_DENOISER = [
   'pathTracingHistoryDenoiseMotionView',
-  'pathTracingTemporalDenoiserSubPixelOffset',
+  'pathTracingHistoryDenoiseSubPixelOffset',
   'pathTracingHistoryDenoiseSharpness',
   'pathTracingHistoryDenoiseStep',
   'pathTracingHistoryDenoiseColourGap',
@@ -270,7 +270,7 @@ const PATH_TRACING_TEMPORAL_DENOISER = [
   'pathTracingHistoryDenoiseInput',
   'pathTracingHistoryDenoiseSubPixelFirstLevel',
   'pathTracingHistoryDenoiseMotionStep',
-  'pathTracingTemporalDenoiserVisualizeWarp',
+  'pathTracingHistoryDenoiseVisualizeWarp',
   'pathTracingHistoryDenoiseMetrics',
   'pathTracingHistoryDenoiseVariationWeight',
   'pathTracingHistoryDenoiseWindowCount',
@@ -289,11 +289,11 @@ const PATH_TRACING_REPLACED_BY_VIEW = [
   'pathTracingNeighbourDenoise',
   'pathTracingHistoryDenoise',
   'pathTracingHistoryDenoiseMode',
-  'pathTracingDenoiserVarianceType',
-  'pathTracingDenoiserOutputVarianceTexture',
-  'pathTracingDenoiserRankedLuminanceVariance',
+  'pathTracingDenoiseKindVarianceType',
+  'pathTracingDenoiseKindOutputVarianceTexture',
+  'pathTracingDenoiseKindRankedLuminanceVariance',
   'pathTracingHistoryDenoiseMotionView',
-  'pathTracingTemporalDenoiserSubPixelOffset',
+  'pathTracingHistoryDenoiseSubPixelOffset',
   'pathTracingHistoryDenoiseSharpness',
   'pathTracingHistoryDenoiseStep',
   'pathTracingHistoryDenoiseColourGap',
@@ -302,7 +302,7 @@ const PATH_TRACING_REPLACED_BY_VIEW = [
   'pathTracingHistoryDenoiseInput',
   'pathTracingHistoryDenoiseSubPixelFirstLevel',
   'pathTracingHistoryDenoiseMotionStep',
-  'pathTracingTemporalDenoiserVisualizeWarp',
+  'pathTracingHistoryDenoiseVisualizeWarp',
   'pathTracingHistoryDenoiseMetrics',
   'pathTracingHistoryDenoiseVariationWeight',
   'pathTracingHistoryDenoiseWindowCount',
@@ -421,7 +421,7 @@ export const SAMPLED_LIGHTS_GATES: readonly Gate[] = [
   {
     fields: HARDWARE_RAY_TRACING,
     when: RAY_TRACING_ON,
-    reason: reason('rayTracingEnableOn'),
+    reason: reason('rayTracingAllowedOn'),
   },
   // `sdk-browser/src/lighting/distanceField/globalField.ts`: `if (!settings.worldField || mesh.objects === 0 || clipmaps === 0) {`.
   {
@@ -681,59 +681,59 @@ export const SAMPLED_LIGHTS_GATES: readonly Gate[] = [
   {
     fields: ['pathTracingNoiseDrivenSampling'],
     when: on('pathTracingUnstableFeatures'),
-    reason: reason('pathTracingExperimentalOn'),
+    reason: reason('pathTracingUnstableFeaturesOn'),
   },
   // `sdk-browser/src/lighting/pathTracing/encodeImage.ts`: `const adaptive = frame.adaptive && counters.iteration > 0`.
   {
     fields: ['pathTracingNoiseDrivenSamplingTolerance', 'pathTracingNoiseDrivenSamplingView'],
     when: on('pathTracingUnstableFeatures'),
-    reason: reason('pathTracingExperimentalOn'),
+    reason: reason('pathTracingUnstableFeaturesOn'),
   },
   // `sdk-browser/src/lighting/pathTracing/display.ts`: `settings.pathTracingUnstableFeatures && settings.pathTracingNoiseDrivenSampling`.
   {
     fields: ['pathTracingNoiseDrivenSamplingTolerance', 'pathTracingNoiseDrivenSamplingView'],
     when: on('pathTracingNoiseDrivenSampling'),
-    reason: reason('pathTracingAdaptiveSamplingOn'),
+    reason: reason('pathTracingNoiseDrivenSamplingOn'),
   },
   // `sdk-browser/src/lighting/pathTracing/cloudFrame.ts`: `if (!air || !settings.pathTracingExactClouds || !grantsPathTracedClouds(device))`.
   {
     fields: PATH_TRACING_CLOUDS,
     when: on('pathTracingExactClouds'),
-    reason: reason('pathTracingEnableReferenceCloudsOn'),
+    reason: reason('pathTracingExactCloudsOn'),
   },
   // `sdk-browser/src/lighting/pathTracing/frame.ts`: `settings.pathTracingDenoiseKind && chainReady(...denoisePipelinesOf(device).all)`.
   {
     fields: PATH_TRACING_DENOISER,
     when: on('pathTracingDenoiseKind'),
-    reason: reason('pathTracingDenoiserOn'),
+    reason: reason('pathTracingDenoiseKindOn'),
   },
   // `sdk-browser/src/lighting/pathTracing/framePlan.ts`: `if (settings.pathTracingHistoryDenoise && progress.hasHistory)`.
   {
     fields: PATH_TRACING_TEMPORAL_DENOISER,
     when: on('pathTracingHistoryDenoise'),
-    reason: reason('pathTracingTemporalDenoiserOn'),
+    reason: reason('pathTracingHistoryDenoiseOn'),
   },
   // `sdk-browser/src/lighting/pathTracing/framePlan.ts`: `if (settings.pathTracingNeighbourDenoise) {`.
   {
     fields: ['pathTracingDenoiseNormalFrame'],
     when: on('pathTracingNeighbourDenoise'),
-    reason: reason('pathTracingSpatialDenoiserOn'),
+    reason: reason('pathTracingNeighbourDenoiseOn'),
   },
-  // `sdk-browser/src/lighting/pathTracing/encodeDenoise.ts`: `const single = settings.pathTracingDenoiserVarianceType === 1`.
+  // `sdk-browser/src/lighting/pathTracing/encodeDenoise.ts`: `const single = settings.pathTracingDenoiseKindVarianceType === 1`.
   {
-    fields: ['pathTracingDenoiserRankedLuminanceVariance'],
-    when: equals('pathTracingDenoiserVarianceType', 1),
+    fields: ['pathTracingDenoiseKindRankedLuminanceVariance'],
+    when: equals('pathTracingDenoiseKindVarianceType', 1),
     reason: reason('varianceType1'),
   },
-  // `sdk-browser/src/lighting/pathTracing/denoiseParams.ts`: `settings.pathTracingTemporalDenoiserSubPixelOffset`.
+  // `sdk-browser/src/lighting/pathTracing/denoiseParams.ts`: `settings.pathTracingHistoryDenoiseSubPixelOffset`.
   {
     fields: [
       'pathTracingHistoryDenoiseSubPixelFirstLevel',
       'pathTracingHistoryDenoiseMotionStep',
       'pathTracingHistoryDenoiseVariationWeight',
     ],
-    when: on('pathTracingTemporalDenoiserSubPixelOffset'),
-    reason: reason('pathTracingTemporalDenoiserSubPixelOffsetOn'),
+    when: on('pathTracingHistoryDenoiseSubPixelOffset'),
+    reason: reason('pathTracingHistoryDenoiseSubPixelOffsetOn'),
   },
   // `sdk-browser/src/lighting/pathTracing/encodeImage.ts`: `settings.pathTracingWeightingCorrection && settings.pathTracingSampleWeighting === 2,`.
   {
