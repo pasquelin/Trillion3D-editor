@@ -84,7 +84,7 @@ donne encore jusqu'à la fin de la frame, puis `null`.
 | `log(...)`                                            | Écrit dans le Journal de sortie                                                                                                                                                                                                                           |
 | `emit(évènement, données)`, `on(évènement, écouteur)` | Messages entre scripts                                                                                                                                                                                                                                    |
 | `after(secondes, rappel)`                             | Retarder une action                                                                                                                                                                                                                                       |
-| `sequence(nom)`                                       | Une séquence du Sequencer (`Sequences/Intro.seq.json` : `'Intro'`), voir plus bas                                                                                                                                                                         |
+| `sequence(nom)`                                       | Une séquence de l'éditeur de séquences (`Sequences/Intro.seq.json` : `'Intro'`), voir plus bas                                                                                                                                                                         |
 | `effect(nom)`, `spawnEffect(système, options)`        | Un effet de particules de la scène, ou un système joué à un endroit, voir plus bas                                                                                                                                                                        |
 | `sound(nom)`, `playSound(son, options)`, `audio`      | Un son ambiant de la scène, un son joué à un endroit, sur un acteur ou partout, et les volumes des classes de son, voir plus bas                                                                                                                          |
 | `surfaceAt(x, z)`                                     | Le sol en un point d'un terrain : `terrain`, `height`, la couche de peinture la plus peinte (`layer`, `weight`) et son `physicalMaterial` (l'info de couche du mode Paysage), ou `null` hors des terrains ; pour le son d'un pas ou l'adhérence d'un pneu |
@@ -101,7 +101,7 @@ donne encore jusqu'à la fin de la frame, puis `null`.
 `game.pause()` met le jeu en pause : l'horloge du monde s'arrête (`world.clock`), et avec elle
 `game.time`, `onUpdate`, `game.after`, le joueur, la physique, les animations, les séquences, les
 particules (celles en vol comprises), le `time` des matières et tous les sons (sons ambiants,
-`playSound`, sons du Sequencer), là où ils sont, jusqu'à `game.resume()`. Le monde reste dessiné.
+`playSound`, sons de l'éditeur de séquences), là où ils sont, jusqu'à `game.resume()`. Le monde reste dessiné.
 Le mode Jeu de l'éditeur (`play.pause`, le bouton des erreurs) et le jeu exporté (onglet caché)
 mettent la même pause.
 
@@ -138,7 +138,7 @@ la caméra du jeu (aussi quand ce nœud n'est plus dans la scène). L'occlusion
 (`attenuation.occlusion`) lance un rayon de la requête du moteur (`world.raycast`) de l'écouteur au
 son, une image après l'autre : ce qui est dessiné entre eux couvre le son, que ce soit un corps
 physique ou non. Le rayon passe par l'acteur du son lui-même (le nœud où il est accroché et ce qui
-en fait partie, les roues d'une voiture) et par celui de l'écouteur (le pion tout entier, sa
+en fait partie, les roues d'une voiture) et par celui de l'écouteur (l'avatar tout entier, sa
 capsule) ; l'acteur qui les contient, une maison ou la coque d'un navire, couvre bien le son. Seule
 la géométrie pleine dessinée couvre : ni les lignes ; l'herbe, le feuillage et les maillages
 instanciés sont passés par. L'éditeur, dans sa vue, passe de même ses propres marqueurs.
@@ -178,14 +178,14 @@ est joué :
 
 - `firstPerson`, `thirdPerson`, `topDown` : le personnage du Départ du joueur, qui marche et saute
   par le contexte `character` (clavier, manette, ou `walk` et `jump`) ;
-- `vehicle` : l'acteur `pawn`, un corps dynamique, devient la voiture du moteur (`vehicle.car`) ;
+- `vehicle` : l'acteur `avatar`, un corps dynamique, devient la voiture du moteur (`vehicle.car`) ;
   ses roues sont ses enfants nommés dans `vehicle.wheels` ; le contexte `vehicle` (ou `drive`) la
   conduit ;
-- `aircraft` : l'acteur `pawn` vole selon le modèle de vol d'ADS (`aircraft`) ; le contexte
+- `aircraft` : l'acteur `avatar` vole selon le modèle de vol d'ADS (`aircraft`) ; le contexte
   `flight` (ou `fly`) le pilote, gaz à 0,6 au départ comme dans ADS.
 
 Dans les deux derniers modes, la caméra suit le corps sur un bras (`camera` : distance, hauteur,
-retard, collision), comme le `SpringArm` d'ADS.
+retard, collision), comme le `ArmCamera` d'ADS.
 
 ## Changer de scène
 
@@ -267,9 +267,9 @@ export default defineScript({
 })
 ```
 
-## Les séquences (Sequencer)
+## Les séquences (Éditeur de séquences)
 
-Une séquence de niveau (`.seq.json`, faite dans le Sequencer) se pilote depuis un script.
+Une séquence de niveau (`.seq.json`, faite dans l'éditeur de séquences) se pilote depuis un script.
 Dans une scène, un acteur Lecteur de séquence la joue : au démarrage, à l'entrée d'un déclencheur,
 sur un évènement, ou quand un script la lance ; `game.sequence('Intro')` rend la lecture du
 premier lecteur de cette séquence, avec ses réglages (boucle, vitesse…), sinon la séquence seule,
@@ -318,12 +318,12 @@ qui la joue, sinon la séquence seule —, sinon par le nom d'un Lecteur de séq
 les acteurs que ce Lecteur met à la place des liaisons les jouent. Les `options` sont les
 réglages d'un Lecteur, chacune au défaut du lecteur si elle manque : `loop` (boucle), `playRate`
 (vitesse, au-dessus de 0 et jusqu'à 16), `pauseAtEnd` (garder la dernière image), `lockControls`
-(bloquer les commandes), `hidePlayer` (cacher le pion), `hideHud` (cacher le HUD), `carryOver`
+(bloquer les commandes), `hidePlayer` (cacher l'avatar), `hideHud` (cacher le HUD), `carryOver`
 (continuer pendant un changement de scène : la scène suivante la reprend où elle en était, ses
-propres acteurs et ses plans avec elle, sa liaison Joueur sur le nouveau pion), `skipKey` (touche
+propres acteurs et ses plans avec elle, sa liaison Joueur sur le nouveau avatar), `skipKey` (touche
 pour passer, un `KeyboardEvent.code` comme `'Space'`) et `atEnd` (à la fin : `'nothing'`,
 `'openScene'` avec `endScene: { scene, start? }`, ou `'playSequence'` avec `endSequence`). Elle
-rend la poignée de la lecture, déjà en marche. Ce que les options tiennent (commandes, pion, HUD)
+rend la poignée de la lecture, déjà en marche. Ce que les options tiennent (commandes, avatar, HUD)
 est rendu à la fin, à un `stop()`, à un `skip()`, au changement de scène (sauf avec `carryOver`) et
 à la fin du jeu. Un
 second appel pour la même séquence arrête la lecture du premier, dont la poignée ne fait plus

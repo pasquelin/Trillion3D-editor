@@ -13,7 +13,7 @@ import { fireEvent, render, waitFor } from '@/testing/library-fixtures'
 import { CameraLensSections } from './CameraLensSections'
 
 beforeAll(async () => {
-  // The lens's rows are the engine's cine camera's, drawn from its schema.
+  // The lens's rows are the engine's film camera's, drawn from its schema.
   await serveEngineSchema()
   registerActions(LEVEL_ACTIONS)
 })
@@ -37,7 +37,7 @@ const lensOf = () => {
 }
 
 describe('a camera’s lens and focus in Details', () => {
-  it('draws every field of the engine’s cine camera, the focus’s waiting on its method', async () => {
+  it('draws every field of the engine’s film camera, the focus’s waiting on its method', async () => {
     render(<CameraLensSections actor={cameraOf({})} />)
     await waitFor(() => expect(control('camera.lens.focalLength')).not.toBeNull())
     for (const field of ['minFocalLength', 'squeezeFactor', 'cropAspectRatio'])

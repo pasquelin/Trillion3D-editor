@@ -147,8 +147,8 @@ describe('the words a gate is written in', () => {
   })
 
   it('asks the scene for a content, and asks nothing of it while no level is open', () => {
-    const holding = { scene: (fact: string) => fact === 'lightFunction' }
-    expect(holds(scene('lightFunction'), facts({}, holding))).toBe(true)
+    const holding = { scene: (fact: string) => fact === 'lightPattern' }
+    expect(holds(scene('lightPattern'), facts({}, holding))).toBe(true)
     expect(holds(scene('firstPersonObject'), facts({}, holding))).toBe(false)
     expect(holds(scene('firstPersonObject'), facts({}, { ...holding, hasLevel: false }))).toBe(true)
   })

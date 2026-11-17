@@ -24,7 +24,7 @@ import { folderFor } from '@/project/roleFolders'
 import { writeLog } from '@/stores/editor'
 import { DownloadFailed, fetchBytes } from '@/runtime/assetRead'
 import { addActorIn, NewActor } from '@/features/level/actions'
-import { stageReached } from '@/features/sequencer/workingScene'
+import { stageReached } from '@/features/sequenceEditor/workingScene'
 import { aimAtActors, aimAtLevel, landAimed, SCENE_DOCUMENT } from '@/stores/level'
 import {
   aimAtProject,

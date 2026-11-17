@@ -78,9 +78,9 @@ const fakeObject = (): Object3D =>
 
 const stage: SequenceStage = {
   lockControls: () => {},
-  hidePawn: () => {},
+  hideAvatar: () => {},
   hideHud: () => {},
-  drivePawn: () => {},
+  driveAvatar: () => {},
   pressed: () => false,
   on: () => () => {},
   loadScene: () => {},
@@ -121,7 +121,7 @@ describe('a sequence’s events on the engine’s own sequence player', () => {
         { path: B, sequence: b },
       ],
       // `as`: a sequence player made above.
-      { players: [intro as ActorOf<'sequencePlayer'>], pawn: null },
+      { players: [intro as ActorOf<'sequencePlayer'>], avatar: null },
       stage,
       {
         // `as`: the members of the engine a sequence player reaches, its sequences the engine's.
@@ -784,7 +784,7 @@ describe('a sequence’s camera aimed at another of its bindings', () => {
     sequences.dispose()
   })
 
-  it('looks at the player’s pawn through the Player binding, and as keyed without a pawn', async ctx => {
+  it('looks at the player’s avatar through the Player binding, and as keyed without an avatar', async ctx => {
     const engine = parts
     if (!engine) return ctx.skip()
     const cam = createActor('camera', { name: 'ACam' })
@@ -802,7 +802,7 @@ describe('a sequence’s camera aimed at another of its bindings', () => {
       [standIn, 30],
       [start, -20],
     ]
-    const played = posedGame(engine, [a, plays()], placed, intro(), { pawn: start.id })
+    const played = posedGame(engine, [a, plays()], placed, intro(), { avatar: start.id })
     played.sequences.start()
     await settle()
     const seen = ahead(engine, (await played.after(0.1)).camera)
@@ -1035,7 +1035,7 @@ function game(
       { path: A, sequence: a },
       { path: B, sequence: b },
     ],
-    { players: [player], pawn: null },
+    { players: [player], avatar: null },
     stage,
     {
       // `as`: the members of the engine a sequence player reaches, its sequences the engine's.
@@ -1085,10 +1085,10 @@ function game(
   return { sequences, world, own, made, aired, log, view, hold, after }
 }
 
-/** What else a posed game holds: the pawn, the rig's frame, what hears a blend read a camera. */
+/** What else a posed game holds: the avatar, the rig's frame, what hears a blend read a camera. */
 type Posing = {
   /** The actor the player plays, which a Player binding drives; none by default. */
-  pawn?: string
+  avatar?: string
   /** Each frame after the engine's, before the game's sequences step: the rig, the scripts. */
   frame?: () => void
   reads?: (camera: Camera | null) => void
@@ -1104,7 +1104,7 @@ function posedGame(
   [a, b]: [Sequence, Sequence],
   placed: readonly (readonly [Actor, number])[],
   player: ActorOf<'sequencePlayer'> = intro(),
-  { pawn, frame = () => {}, reads = () => {} }: Posing = {},
+  { avatar, frame = () => {}, reads = () => {} }: Posing = {},
 ) {
   const scene = new engine.Object3D()
   const own = new engine.Camera('perspective', { fov: 30 })
@@ -1134,7 +1134,7 @@ function posedGame(
       { path: A, sequence: a },
       { path: B, sequence: b },
     ],
-    { players: [player], pawn: pawn ? { id: pawn, frameOf: () => null } : null },
+    { players: [player], avatar: avatar ? { id: avatar, frameOf: () => null } : null },
     { ...stage, blendReads: reads },
     {
       // `as`: the members of the engine a sequence player and the view's blend reach.

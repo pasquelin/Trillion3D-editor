@@ -85,7 +85,7 @@
         "details": "Apre o chiude Dettagli: le impostazioni di ciò che è selezionato, o della scena quando non c’è nulla di selezionato",
         "quality": "Apre o chiude Qualità del rendering: il preset di qualità del motore e i suoi gruppi",
         "gameMode": "Apre o chiude la Modalità di gioco: le scene su cui si aprono il gioco e l’editor, e come si giocano il progetto e la scena aperta",
-        "sequencer": "Apre o chiude il Sequencer: le tracce, le chiavi e le inquadrature della sequenza la cui scheda è sullo schermo",
+        "sequenceEditor": "Apre o chiude il Sequence editor: le tracce, le chiavi e le inquadrature della sequenza la cui scheda è sullo schermo",
         "content": "Apre o chiude il Content Browser: i file del progetto",
         "log": "Apre o chiude l’Output Log: ciò che riferiscono l’editor, il gioco e gli agenti IA",
         "problems": "Apre o chiude Problemi: gli errori e gli avvisi degli script aperti; un clic porta alla riga",

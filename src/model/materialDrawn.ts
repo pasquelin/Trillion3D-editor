@@ -4,7 +4,7 @@ import {
   type GraphNodeDoc,
   type MaterialAsset,
   type MaterialFile,
-  type MaterialFunctionFile,
+  type MaterialPartFile,
   type MaterialGraphDoc,
 } from './materialAsset'
 import { withStarterGraph } from './materialGraphEdits'
@@ -51,13 +51,13 @@ const graphed = (file: MaterialFile): file is GraphedMaterial => file.graph !== 
  * A function's graph as a material holds it: how its canvas draws it, its edits change it and its
  * nodes are copied — its output nodes standing for the material's node.
  */
-export const functionAsMaterial = (fn: MaterialFunctionFile): GraphedMaterial => ({
+export const functionAsMaterial = (fn: MaterialPartFile): GraphedMaterial => ({
   ...newMaterial(),
   graph: fn.graph,
 })
 
 /** The graph each file is drawn as, kept per file read so the canvas keeps its nodes' props. */
-const shown = new WeakMap<MaterialFile | MaterialFunctionFile, GraphedMaterial>()
+const shown = new WeakMap<MaterialFile | MaterialPartFile, GraphedMaterial>()
 
 /**
  * The graph the editor draws a file as, and every graph edit works on (`editGraph`): a material
@@ -67,7 +67,7 @@ const shown = new WeakMap<MaterialFile | MaterialFunctionFile, GraphedMaterial>(
  * material's, its output nodes standing for the material node.
  */
 export function shownGraph(
-  file: MaterialFile | MaterialFunctionFile,
+  file: MaterialFile | MaterialPartFile,
   table: MaterialNodeTable,
 ): GraphedMaterial {
   if (file.type === 'material' && graphed(file)) return file

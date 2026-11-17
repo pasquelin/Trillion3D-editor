@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { afterEach, describe, expect, it } from 'vitest'
-import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { sequenceDocuments } from '@/features/sequenceEditor/sequenceDocuments'
 import { emptySequence } from '@/model/sequence'
 import { useProjectStore } from '@/stores/project'
 import { act, cleanup, renderHook, waitFor } from '@/testing/library-fixtures'

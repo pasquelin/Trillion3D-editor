@@ -1132,7 +1132,7 @@ describe('a field track: any engine setting of the actor, on the object that hol
     expect(light.castShadow).toBe(true)
   })
 
-  // The reference Sequencer's Enum track: one option of a list, held from key to key.
+  // The reference Sequence editor's Enum track: one option of a list, held from key to key.
   it('holds an option of a list from key to key, as the engine’s enum track, by the track’s list', async () => {
     const mobility: TrackKind = {
       property: 'field',

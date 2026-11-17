@@ -24,26 +24,26 @@ const NEVER_READ: readonly string[] = [
   'clearColor',
 
   // `lighting/rays/hardwareRayTracing.ts`: `hardwareRayTracing = (): boolean => false`, and
-  // `surfaceCacheRaysOf` turns both switches off. No device of WebGPU traces in hardware.
-  'surfaceCacheDirectLightingHardwareRayTracing',
-  'surfaceCacheRadiosityHardwareRayTracing',
-  // `surfaceCache/lighting/surfaceLighting.ts`: `traced` only: read by the traced programs.
-  'surfaceCacheDirectLightingHardwareRayTracingShadowRayBias',
-  'surfaceCacheDirectLightingHardwareRayTracingEndBias',
-  'surfaceCacheDirectLightingHardwareRayTracingAdaptiveShadowTracing',
-  'surfaceCacheDirectLightingHardwareRayTracingForceTwoSided',
-  'surfaceCacheRadiosityHardwareRayTracingBias',
-  'surfaceCacheRadiosityHardwareRayTracingNormalBias',
-  // `surfaceCache/lighting/surfaceLighting.ts`: `!traced || !settings.surfaceCacheDirectLightingStochastic`.
-  'surfaceCacheDirectLightingStochastic',
-  'surfaceCacheDirectLightingStochasticTemporal',
-  'surfaceCacheDirectLightingStochasticTemporalMaxFramesAccumulated',
-  'surfaceCacheDirectLightingStochasticTemporalNeighborhoodClampScale',
-  'surfaceCacheDirectLightingStochasticSamplePerTexel',
-  'surfaceCacheDirectLightingStochasticMinWeight',
-  // `surfaceCache/lighting/params.ts`: `settings.surfaceCacheRadiosityHardwareRayTracing &&` guards them.
-  'surfaceCacheRadiosityProbeOcclusion',
-  'surfaceCacheRadiosityProbeOcclusionStrength',
+  // `surfaceAtlasRaysOf` turns both switches off. No device of WebGPU traces in hardware.
+  'surfaceAtlasDirectLightingHardwareRayTracing',
+  'surfaceAtlasRadiosityHardwareRayTracing',
+  // `surfaceAtlas/lighting/surfaceLighting.ts`: `traced` only: read by the traced programs.
+  'surfaceAtlasDirectLightingHardwareRayTracingShadowRayBias',
+  'surfaceAtlasDirectLightingHardwareRayTracingEndBias',
+  'surfaceAtlasDirectLightingHardwareRayTracingAdaptiveShadowTracing',
+  'surfaceAtlasDirectLightingHardwareRayTracingForceTwoSided',
+  'surfaceAtlasRadiosityHardwareRayTracingBias',
+  'surfaceAtlasRadiosityHardwareRayTracingNormalBias',
+  // `surfaceAtlas/lighting/surfaceLighting.ts`: `!traced || !settings.surfaceAtlasDirectLightingStochastic`.
+  'surfaceAtlasDirectLightingStochastic',
+  'surfaceAtlasDirectLightingStochasticTemporal',
+  'surfaceAtlasDirectLightingStochasticTemporalMaxFramesAccumulated',
+  'surfaceAtlasDirectLightingStochasticTemporalNeighborhoodClampScale',
+  'surfaceAtlasDirectLightingStochasticSamplePerTexel',
+  'surfaceAtlasDirectLightingStochasticMinWeight',
+  // `surfaceAtlas/lighting/params.ts`: `settings.surfaceAtlasRadiosityHardwareRayTracing &&` guards them.
+  'surfaceAtlasRadiosityProbeOcclusion',
+  'surfaceAtlasRadiosityProbeOcclusionStrength',
 
   // `modules/sky/clouds/reconstructWgsl.ts`: only the `plain` path reads it, and no mode takes it.
   'cloudReprojectionBoxConstraint',
@@ -53,8 +53,8 @@ const NEVER_READ: readonly string[] = [
   'cloudEmptySpaceSkippingCorners',
 
   // Declared, and no line of code reads them (`contracts/shadowOptions.ts`).
-  'shadowCsmSplitPenumbraScale',
-  'shadowTransitionScale',
+  'shadowCascadeSplitSoftness',
+  'shadowBlendScale',
   // `contracts/sunCascades.ts`: `return { edge }`, and no line reads `SunCascades.edge`.
   'farShadowCulling',
   'shadowOverlapScale',
@@ -62,35 +62,35 @@ const NEVER_READ: readonly string[] = [
   'shadowNearLevels',
 
   // Copied into `settings.directLighting`, which nothing reads.
-  'directLightingMeshDistanceFieldTrace',
+  'directLightingMeshFieldTrace',
 
   // `lighting/reflections/viewWrite.ts` writes `cache.w`, and no shader reads it.
-  'reflectionRadianceCacheReprojectionRadiusScale',
+  'reflectionProbeCacheReprojectionRadiusScale',
 
   // `geometry/partition/streamingUpdate.ts`: `'priority'`, only a key to recompute, never an order.
   'worldStreamingPriority',
 
   // Declared, and no line of code reads them (`contracts/sampledLightsOptions.ts`).
   'sampledLightsHairFastClear',
-  'sampledLightsLightingChannels',
+  'sampledLightsLightGroups',
 
   // Declared, and no line of code reads it (`contracts/hairStrandsOptions.ts`).
-  'shadowSmrtSamplesPerRayHair',
+  'shadowMarchSamplesPerRayHair',
 
-  // Declared, and no line of code reads them (`contracts/heterogeneousVolumesOptions.ts`).
-  'heterogeneousVolumesSparseVoxel',
-  'heterogeneousVolumesSparseVoxelPerTileCulling',
-  'heterogeneousVolumesShadowsCameraDownsampleFactor',
-  // `lighting/heterogeneousVolumes/voxelGridSettings.ts`: `SHADOW_GRID_BUILD = { orthoGrid: true,
+  // Declared, and no line of code reads them (`contracts/densityVolumesOptions.ts`).
+  'densityVolumesSparseVoxel',
+  'densityVolumesSparseVoxelPerTileCulling',
+  'densityVolumesShadowsCameraDownsampleFactor',
+  // `lighting/densityVolumes/voxelGridSettings.ts`: `SHADOW_GRID_BUILD = { orthoGrid: true,
   // frustumGrid: false }`: the only call of these reads that constant.
-  'heterogeneousVolumesFrustumGrid',
-  'heterogeneousVolumesFrustumGridShadingRate',
-  'heterogeneousVolumesFrustumGridNearPlaneDistance',
-  'heterogeneousVolumesFrustumGridFarPlaneDistance',
-  'heterogeneousVolumesFrustumGridDepthSliceCount',
-  'heterogeneousVolumesFrustumGridMaxBottomLevelMemoryInMegabytes',
-  'heterogeneousVolumesFarPlaneAutoTransition',
-  'heterogeneousVolumesOrthoGridShadingRate',
+  'densityVolumesFrustumGrid',
+  'densityVolumesFrustumGridShadingRate',
+  'densityVolumesFrustumGridNearPlaneDistance',
+  'densityVolumesFrustumGridFarPlaneDistance',
+  'densityVolumesFrustumGridDepthSliceCount',
+  'densityVolumesFrustumGridMaxBottomLevelMemoryInMegabytes',
+  'densityVolumesFarPlaneAutoTransition',
+  'densityVolumesOrthoGridShadingRate',
 
   // `blend/oit/oitDebug.ts`: `read(rt, 'oitMethod')`, the debug text being all it changes.
   'oitMethod',

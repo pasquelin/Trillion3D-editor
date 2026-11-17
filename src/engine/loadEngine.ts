@@ -1,4 +1,4 @@
-import type { CineCamera, Fields } from 'trillion3d'
+import type { FilmCamera, Fields } from 'trillion3d'
 import { FILE_LIST } from '@/features/export/layout'
 import { listeners } from '@/helpers/listeners'
 import { keptOnce, orElse } from '@shared/promises'
@@ -31,8 +31,8 @@ export async function servedFolder(dir: string): Promise<string[]> {
 
 /** The engine and its fields by name, once loaded. */
 let loaded: { engine: Engine; byName: Fields } | null = null
-/** A cine camera at the engine's defaults, once fetched (`loadCineCamera`). */
-let cine: CineCamera | null = null
+/** A film camera at the engine's defaults, once fetched (`loadFilmCamera`). */
+let cine: FilmCamera | null = null
 /** The address the next load reads: the last one asked, the editor's own unless one was given. */
 let asked = ''
 
@@ -55,7 +55,7 @@ const load = keptOnce(async (): Promise<Engine> => {
  * One engine per page, fetched on first use with its fields by name (`fields()`, held for
  * `fieldsByName`): the editor's, or an exported game's beside it — once one has loaded, every call
  * answers it. The family loads with the engine: a scene built without it would draw its saved
- * fields wrong until each actor is edited. Its cine camera is fetched apart (`loadCineCamera`). A
+ * fields wrong until each actor is edited. Its film camera is fetched apart (`loadFilmCamera`). A
  * load that failed, any part, is tried again by the next call, at the address asked last.
  */
 export function loadEngine(url?: string): Promise<Engine> {
@@ -87,19 +87,19 @@ export function fieldsByName(): Fields {
   return loaded.byName
 }
 
-/** The fetch of the cine camera under way or done; none before the first, or after one failed. */
+/** The fetch of the film camera under way or done; none before the first, or after one failed. */
 let fetchingCine: Promise<void> | null = null
-/** Who reads a lens and waits for the cine camera, told once it is in. */
+/** Who reads a lens and waits for the film camera, told once it is in. */
 const cineArrival = listeners()
 
 /**
- * Fetches `engine`'s cine camera at its defaults (`camera.cine`), once — tried again after a
- * fetch that failed —: what a camera's lens is drawn and read through (`cineCamera`). The engine's
+ * Fetches `engine`'s film camera at its defaults (`camera.cine`), once — tried again after a
+ * fetch that failed —: what a camera's lens is drawn and read through (`filmCamera`). The engine's
  * animation module holds its code, and the engine cannot refuse it by a world's word: it is asked
- * only for a project that leaves the animation on (`cineCameraFor`) — the editor's open project
- * (`cineCameraAsked`), an exported game's own —, whose export carries that code.
+ * only for a project that leaves the animation on (`filmCameraFor`) — the editor's open project
+ * (`filmCameraAsked`), an exported game's own —, whose export carries that code.
  */
-export function loadCineCamera(engine: Engine): Promise<void> {
+export function loadFilmCamera(engine: Engine): Promise<void> {
   // Rejected, never thrown at the call: an engine without its camera family is a fetch that failed.
   fetchingCine ??= (async () => {
     cine = await engine.camera.cine()
@@ -112,18 +112,18 @@ export function loadCineCamera(engine: Engine): Promise<void> {
 }
 
 /**
- * A cine camera of the engine's (`camera.cine`) at its defaults, made at once: the engine makes
+ * A film camera of the engine's (`camera.cine`) at its defaults, made at once: the engine makes
  * one only asynchronously, its family fetched on first use, and a camera a cut or the game puts on
- * air is never a frame late. One is fetched once (`loadCineCamera`); each is a copy of it.
+ * air is never a frame late. One is fetched once (`loadFilmCamera`); each is a copy of it.
  */
-export function cineCamera(): CineCamera {
-  if (!cine) throw new Error('The cine camera is not loaded: the animation is off, or on its way')
+export function filmCamera(): FilmCamera {
+  if (!cine) throw new Error('The film camera is not loaded: the animation is off, or on its way')
   return cine.clone(false)
 }
 
-/** Whether the cine camera is in (`loadCineCamera`): what reads a lens on paper waits for it. */
+/** Whether the film camera is in (`loadFilmCamera`): what reads a lens on paper waits for it. */
 export const cineLoaded = (): boolean => cine !== null
 
-/** Hears the cine camera come in (`cineLoaded` true from then on): what read a lens before it,
+/** Hears the film camera come in (`cineLoaded` true from then on): what read a lens before it,
  *  without it, reads it again — a panel through `useSyncExternalStore`. */
 export const onCineLoaded = cineArrival.on

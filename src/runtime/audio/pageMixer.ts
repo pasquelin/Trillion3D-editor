@@ -3,7 +3,7 @@ import { createMixer, type Mixer } from './mixer'
 import { pageContext, wakePageAudio } from './pageContext'
 
 /**
- * The page's sound classes, on its one audio context: the editor's viewport, its Sequencer, the
+ * The page's sound classes, on its one audio context: the editor's viewport, its Sequence editor, the
  * play mode and an exported game all play through them, so a class's volume holds everywhere.
  */
 let mixer: Mixer | null = null

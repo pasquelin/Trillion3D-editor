@@ -13,7 +13,7 @@ import { CAMERA_ACTIONS } from '@/features/camera/actions'
 import { MODEL_OPEN_ACTIONS } from '@/features/model/openModelAction'
 import { MODEL_SAVE_ACTIONS } from '@/features/model/modelSave'
 import { SEPARATE_ACTIONS } from '@/features/model/separateAction'
-import { PAWN_ACTIONS } from '@/features/pawn/actions'
+import { AVATAR_ACTIONS } from '@/features/avatar/actions'
 import { CLOUD_ACTIONS } from '@/features/cloud/actions'
 import { NOTIFY_ACTIONS } from '@/features/character/notifyActions'
 import { ACCOUNT_ACTIONS } from '@/features/generation/accountActions'
@@ -42,14 +42,14 @@ import { LAYER_INFO_ACTIONS } from '@/features/landscape/layerInfoActions'
 import { PLAY_ACTIONS } from '@/features/play/actions'
 import { PROJECT_ACTIONS } from '@/features/project/actions'
 import { MODULE_ACTIONS } from '@/features/modules/actions'
-import { SEQUENCE_ACTIONS } from '@/features/sequencer/actions'
+import { SEQUENCE_ACTIONS } from '@/features/sequenceEditor/actions'
 import { SETTINGS_ACTIONS } from '@/features/settings/actions'
 import { SOUND_ACTIONS } from '@/features/sound/actions'
 import { TASK_ACTIONS } from '@/features/shell/taskActions'
 import { VIEWPORT_ACTIONS } from '@/features/viewport/actions'
 import { BOOKMARK_ACTIONS } from '@/features/viewport/bookmarkActions'
 import { VIEW_ACTIONS } from '@/features/viewport/viewActions'
-import { stageRefusal } from '@/features/sequencer/workingScene'
+import { stageRefusal } from '@/features/sequenceEditor/workingScene'
 import { holdLevelCommands } from '@/stores/level'
 import { registerActions } from './registry'
 
@@ -92,7 +92,7 @@ export function registerAllActions(): void {
     ...CAMERA_ACTIONS,
     ...MODEL_OPEN_ACTIONS,
     ...MODEL_SAVE_ACTIONS,
-    ...PAWN_ACTIONS,
+    ...AVATAR_ACTIONS,
     ...SEPARATE_ACTIONS,
     ...NOTIFY_ACTIONS,
     ...SEQUENCE_ACTIONS,

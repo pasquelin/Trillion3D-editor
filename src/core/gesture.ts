@@ -204,7 +204,7 @@ let named: { name: string; serial: EditGesture } | null = null
 
 /**
  * Runs `edit` inside the gesture a command id names — a gizmo drag's `move:<actor>:12` — so that a
- * store merging by gesture merges that drag's steps too: what the Sequencer's Auto Key writes for
+ * store merging by gesture merges that drag's steps too: what the Sequence editor's Auto Key writes for
  * one drag is one undo step of the sequence. The gesture of an edit already under way is kept.
  */
 export function inNamedGesture<T>(name: string, edit: () => T): T {

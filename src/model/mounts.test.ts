@@ -36,8 +36,8 @@ function craneWithCamera(arm: Partial<ActorOf<'cameraCrane'>>) {
 }
 
 describe('what a rig hangs its children on', () => {
-  it('hangs what a spring arm holds at its socket, exactly', () => {
-    const arm = patchedActor(createActor('springArm'), {
+  it('hangs what an arm camera holds at its socket, exactly', () => {
+    const arm = patchedActor(createActor('armCamera'), {
       character: { armLength: 4, armOffset: [0.5, 0.2, -1] },
     })
     expect(hungTransform(arm, IDENTITY).position).toEqual([0.5, 0.2, 3])

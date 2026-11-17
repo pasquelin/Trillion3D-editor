@@ -17,10 +17,10 @@ import { useProjectStore } from '@/stores/project'
 import { projectOfModules } from '@/testing/project-fixtures'
 import { attachViewportAnimation, sequenceViewportModel } from './viewportAnimation'
 
-// No pawn stands at a start: each level is drawn as it is.
-vi.mock('@/features/pawn/pawnPreview', () => ({
+// No avatar stands at a start: each level is drawn as it is.
+vi.mock('@/features/avatar/avatarPreview', () => ({
   previewedLevel: (level: Level) => level,
-  onPawnPreview: () => () => undefined,
+  onAvatarPreview: () => () => undefined,
 }))
 // An animator per node, told apart by the source a sequence's track plays on.
 vi.mock('@/runtime/animation/modelAnimator', () => ({

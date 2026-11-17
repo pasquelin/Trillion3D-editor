@@ -39,7 +39,7 @@ const CLEAN: GraphFault[] = []
 
 const graphed = (): MaterialFile => ({ ...newMaterial(), graph: { nodes: [], outputs: {} } })
 /** The same material with other content: a file edited. */
-const edited = (file: MaterialFile): MaterialFile => ({ ...file, domain: 'lightFunction' })
+const edited = (file: MaterialFile): MaterialFile => ({ ...file, domain: 'lightPattern' })
 
 type Props = { file: MaterialFile; withCost: boolean; faults?: (typeof FAULT)[] }
 const mounted = (file: MaterialFile, withCost: boolean) => {

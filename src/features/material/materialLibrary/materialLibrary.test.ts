@@ -55,7 +55,7 @@ const ESSENTIALS = [
   'glass',
   'emissive',
   'graph',
-  'lightFunction',
+  'lightPattern',
   'postProcess',
   'volume',
   'function',

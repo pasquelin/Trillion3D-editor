@@ -49,7 +49,7 @@ const decal: Actor = {
   material: { ...mesh.material, map: 'Models/Car.glb#images/3.ktx2' },
 }
 const start: Actor = { ...createActor('playerStart', { name: 'PlayerStart' }), id: 'start' }
-const PAWN = 'Pawns/Runner.pawn.json'
+const AVATAR = 'Avatars/Runner.avatar.json'
 
 /** What each open action was asked: the editor's own are not the subject here. */
 const opened: string[] = []
@@ -84,7 +84,7 @@ beforeEach(() => {
         'Models/Car.glb': new Uint8Array(8),
         'Scripts/Path.ts': '',
         'Scripts/Spin.ts': '',
-        [PAWN]: '{}',
+        [AVATAR]: '{}',
       }),
     ),
   })
@@ -92,7 +92,7 @@ beforeEach(() => {
   openLevel('Scenes/Main.scene.json', {
     ...level,
     actors: [hero, crate, lamp, logo, decal, start],
-    settings: { ...level.settings, player: { ...level.settings.player, pawn: PAWN } },
+    settings: { ...level.settings, player: { ...level.settings.player, avatar: AVATAR } },
   })
 })
 
@@ -149,14 +149,14 @@ describe('the button that opens an actor’s file', () => {
     expect(within(row('Lamp')).queryByRole('button', { name: /^Ouvrir/ })).toBeNull()
   })
 
-  // Before the project's files are read: the game mode names the pawn a file.
-  it('offers a Player Start’s pawn at once, as its menu did', async () => {
+  // Before the project's files are read: the game mode names the avatar a file.
+  it('offers a Player Start’s avatar at once, as its menu did', async () => {
     render(<Outliner />)
     const button = within(row('PlayerStart')).getByRole('button', { name: 'Ouvrir Runner' })
 
     fireEvent.click(button)
 
-    await waitFor(() => expect(opened).toEqual([`files.open ${PAWN}`]))
+    await waitFor(() => expect(opened).toEqual([`files.open ${AVATAR}`]))
   })
 
   it('offers no picture inside a model the image editor refuses', async () => {
@@ -197,9 +197,9 @@ describe('the files each row is handed', () => {
     expect(files()).toBe(before)
   })
 
-  // Before the files are read the pawn is offered; once they could not be, nothing vouches for it.
-  it('offers a Player Start its pawn until the files could not be read, then not', async () => {
-    const files = memoryFileSystem({ [PAWN]: '{}' })
+  // Before the files are read the avatar is offered; once they could not be, nothing vouches for it.
+  it('offers a Player Start its avatar until the files could not be read, then not', async () => {
+    const files = memoryFileSystem({ [AVATAR]: '{}' })
     let broken = false
     useProjectStore.setState({
       fs: watchedFileSystem({
@@ -209,7 +209,7 @@ describe('the files each row is handed', () => {
     })
     broken = true
     const { result } = renderHook(() => useActorFiles())
-    expect(result.current?.(start).map(file => file.path)).toEqual([PAWN])
+    expect(result.current?.(start).map(file => file.path)).toEqual([AVATAR])
 
     await waitFor(() => expect(result.current?.(start)).toEqual([]))
   })

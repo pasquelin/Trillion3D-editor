@@ -693,10 +693,10 @@
       "redo": "Rétablir dans la couche HLOD",
       "createChain": "Créer une chaîne HLOD complète"
     },
-    "pawn": {
-      "open": "Ouvrir un pion",
-      "save": "Enregistrer un pion",
-      "create": "Créer un pion"
+    "avatar": {
+      "open": "Ouvrir un avatar",
+      "save": "Enregistrer un avatar",
+      "create": "Créer un avatar"
     },
     "physicsAsset": {
       "create": "Créer un asset physique",

@@ -29,7 +29,7 @@ const close = (actual: Vec3 | undefined, expected: Vec3) =>
 describe('the player aids', () => {
   it('hangs the third-person arm from the eye to the seat play starts at', () => {
     // No camera actor under the start: four metres back at 1.6 m. A game mode's capsule is none
-    // the game reads: the body is the engine's, the pawn's capsule unset.
+    // the game reads: the body is the engine's, the avatar's capsule unset.
     const { level, placed } = levelWith({
       mode: 'thirdPerson',
       character: { capsuleHeight: 1.8, capsuleRadius: 0.3, eyeHeight: 1.7 },
@@ -97,7 +97,7 @@ describe('the player aids', () => {
       actors: [car],
       settings: {
         ...level.settings,
-        player: { mode: 'vehicle', pawn: 'Car', camera: { distance: 8, height: 2.4 } },
+        player: { mode: 'vehicle', avatar: 'Car', camera: { distance: 8, height: 2.4 } },
       },
     }
     const placed: Placed = {
@@ -136,9 +136,9 @@ describe('the player aids', () => {
     })
   })
 
-  // A pawn's root stands where its Player Start will; a scene's first actor is no pawn, whichever
+  // An avatar's root stands where its Player Start will; a scene's first actor is no avatar, whichever
   // tab is in front.
-  it('draws a pawn’s aids off its root in its own tab alone', () => {
+  it('draws an avatar’s aids off its root in its own tab alone', () => {
     const body = createActor('mesh')
     const level = { ...emptyLevel('Hero'), actors: [body] }
     const placed: Placed = {

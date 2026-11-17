@@ -9,7 +9,7 @@ import { TIP_RIGHT } from '@/helpers/tooltip'
 import { actorFileRows, actorFileWords, type ActorFile } from './actorFileRows'
 
 /**
- * ↗ at the end of an actor's row: opens the file it is made of — its model, its script, the pawn
+ * ↗ at the end of an actor's row: opens the file it is made of — its model, its script, the avatar
  * of a Player Start —, or lists them when it has several. A row with none keeps the empty slot, so
  * every name ends where the others do.
  */

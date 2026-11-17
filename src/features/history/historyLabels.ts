@@ -55,7 +55,7 @@ export const OPERATION_TITLES: StepTitles = {
   move: 'undoHistory.kinds.move',
   terrain: 'undoHistory.kinds.terrain',
   foliage: 'undoHistory.kinds.foliage',
-  sequencer: 'undoHistory.kinds.sequencer',
+  sequenceEditor: 'undoHistory.kinds.sequenceEditor',
   'files.move': 'undoHistory.kinds.files',
 }
 

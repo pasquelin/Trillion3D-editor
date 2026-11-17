@@ -21,14 +21,14 @@
       "model": "Modello 3D",
       "hlodLayer": "Strato HLOD",
       "physicsAsset": "Asset fisico",
-      "pawn": "Pedina"
+      "avatar": "Pedina"
     },
     "model": {
       "reading": "Lettura del modello…",
       "notOpened": "Questo modello non si apre: l’Output Log indica il motivo.",
       "leftOut": "{{path}}: il file non conserva {{names}} così come sono — una luce o una camera diventa un nodo vuoto al suo posto, i componenti restano solo nella scena aperta."
     },
-    "pawn": {
+    "avatar": {
       "reading": "Lettura della pedina…",
       "notOpened": "Questa pedina non si apre: l’Output Log spiega il motivo."
     },
@@ -51,7 +51,7 @@
       "skybox": "Nuovo cielo",
       "texture": "Nuova immagine",
       "hlodLayer": "Nuovo strato HLOD",
-      "pawn": "Nuova pedina"
+      "avatar": "Nuova pedina"
     },
     "missing": "Questo documento non è più aperto.",
     "saveRefusedGuiTooNew": "Questa interfaccia viene da un file scritto da una versione più recente dello studio. Salvare cancellerebbe ciò che questa versione non sa leggere — aggiorna lo studio, o riparti da un’interfaccia nuova.",
@@ -2432,7 +2432,7 @@
       "glass": "Vetro",
       "emissive": "Luminoso",
       "graph": "Grafo",
-      "lightFunction": "Funzione di luce",
+      "lightPattern": "Funzione di luce",
       "instance": "Istanza",
       "function": "Funzione",
       "postProcess": "Post-elaborazione",
@@ -2707,7 +2707,7 @@
       "glass": "Un materiale fisico traslucido che trasmette la luce, indice 1,5",
       "emissive": "Una superficie scura che brilla di arancione da sola",
       "graph": "Il grafo di partenza: colore, rugosità e metallicità come parametri, pronti per le istanze di materiale",
-      "lightFunction": "Strisce che scorrono, tinte da un parametro: da applicare alla funzione di luce di una lampada",
+      "lightPattern": "Strisce che scorrono, tinte da un parametro: da applicare alla funzione di luce di una lampada",
       "instance": "Un’istanza di materiale: scegli il suo genitore, poi sovrascrivi i suoi parametri",
       "function": "Una funzione di materiale: un ingresso collegato a un’uscita, da richiamare dal grafo di altri materiali",
       "postProcess": "L’immagine resa grigia e tinta, con quantità e tinta come parametri: da aggiungere ai materiali di post-elaborazione della scena",

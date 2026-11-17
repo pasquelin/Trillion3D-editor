@@ -14,7 +14,7 @@ import type { Us } from '@shared/domain/time'
 import type { DocumentSource } from './build'
 import { createBlendCamera, type BlendCamera, type ShotBlend } from './cutBlend'
 import { composeSequence, type ComposedSequence, type SequenceLookup } from './sequenceCompose'
-import { carriedTrack, type PawnFrame } from './sequencePawnFrame'
+import { carriedTrack, type AvatarFrame } from './sequenceAvatarFrame'
 import { guarded, type ScriptLog } from './scripting'
 import {
   createSequencePlayer,
@@ -148,15 +148,15 @@ export type SequenceCarry = {
 export type SequenceStage = {
   /** The player's controls at rest (true), or given back. */
   lockControls(locked: boolean): void
-  hidePawn(hidden: boolean): void
+  hideAvatar(hidden: boolean): void
   /** The HUD's texts and messages hidden (true), or shown again; the interfaces stay. */
   hideHud(hidden: boolean): void
   /**
-   * A play moves the pawn (true) — a Player binding's transform —: the body follows where it
-   * puts the pawn, paused or playing, until the last that did has ended (false), then goes on
+   * A play moves the avatar (true) — a Player binding's transform —: the body follows where it
+   * puts the avatar, paused or playing, until the last that did has ended (false), then goes on
    * from there.
    */
-  drivePawn(driven: boolean): void
+  driveAvatar(driven: boolean): void
   /** Whether a key went down this frame (`game.input.pressed`). */
   pressed(key: string): boolean
   /** Hears an event of the game's bus; answers what stops hearing it. */
@@ -171,21 +171,21 @@ export type SequenceStage = {
 }
 
 /** The actor the player plays, which a Player binding drives. */
-export type ScenePawn = {
+export type SceneAvatar = {
   /** Its actor id: the Player Start walked under, the vehicle driven. */
   id: string
   /**
-   * Where a Player binding keyed on the actor `standInId` was keyed (`pawnFrameOf`); null where
-   * its keys are the pawn's as they are.
+   * Where a Player binding keyed on the actor `standInId` was keyed (`avatarFrameOf`); null where
+   * its keys are the avatar's as they are.
    */
-  frameOf(standInId: string): PawnFrame | null
+  frameOf(standInId: string): AvatarFrame | null
 }
 
 /** The scene's sequence players, and the actor its player plays, which a Player binding drives. */
 export type SceneSequences = {
   players: readonly ActorOf<'sequencePlayer'>[]
-  /** Null without a pawn. */
-  pawn: ScenePawn | null
+  /** Null without an avatar. */
+  avatar: SceneAvatar | null
   /**
    * The scene, as the game knows it — its project path, null for the level given without one —:
    * a play carried back into the scene it was begun in plays its actors as it did. Absent, none
@@ -194,42 +194,42 @@ export type SceneSequences = {
   scene?: string | null
 }
 
-/** Who plays a sequence's parts in a scene: the actors standing in for its bindings, the pawn. */
-type Cast = { overrides: Readonly<Record<string, string>>; pawn: ScenePawn | null }
+/** Who plays a sequence's parts in a scene: the actors standing in for its bindings, the avatar. */
+type Cast = { overrides: Readonly<Record<string, string>>; avatar: SceneAvatar | null }
 
 /**
- * Each Player binding's tracks as the pawn plays them (`castSequence`), by binding, then by how far
+ * Each Player binding's tracks as the avatar plays them (`castSequence`), by binding, then by how far
  * on its clock they are carried.
  */
-type PawnTracks = WeakMap<SequenceBinding, Map<Us, SequenceBinding['tracks']>>
+type AvatarTracks = WeakMap<SequenceBinding, Map<Us, SequenceBinding['tracks']>>
 
 /**
- * `sequence` with each binding on the actor that plays it in this scene: the player's pawn for a
- * Player binding — its transform keys carried from its stand-in's frame into the pawn's, up to
+ * `sequence` with each binding on the actor that plays it in this scene: the player's avatar for a
+ * Player binding — its transform keys carried from its stand-in's frame into the avatar's, up to
  * `until` on its clock (its end; further where a section of another plays it past it); none
- * without a pawn, its tracks then playing nothing —, the actor a sequence player puts in its
+ * without an avatar, its tracks then playing nothing —, the actor a sequence player puts in its
  * place, else its own. A binding played by another actor spawns nothing, and the camera cuts
  * follow the camera they named. `carried` keeps the Player bindings' tracks once worked out as far
- * as `until`: the pawn of a run is one, every play reading a sequence as far shares them. `false`:
+ * as `until`: the avatar of a run is one, every play reading a sequence as far shares them. `false`:
  * the keys are left as keyed — who plays what, what it moves, spawns and writes, without the work
  * of carrying them.
  */
 export function castSequence(
   sequence: Sequence,
-  { overrides, pawn }: Cast,
-  carried: PawnTracks | false = new WeakMap(),
+  { overrides, avatar }: Cast,
+  carried: AvatarTracks | false = new WeakMap(),
   until: Us = sequence.end,
 ): Sequence {
   const moved = new Map<string, string>()
   let recast = false
   const range = { start: sequence.start, end: until, fps: sequence.fps }
-  /** A Player binding's tracks as the pawn plays them: carried from its stand-in's frame. */
-  const pawnTracks = (binding: SequenceBinding): SequenceBinding['tracks'] => {
+  /** A Player binding's tracks as the avatar plays them: carried from its stand-in's frame. */
+  const avatarTracks = (binding: SequenceBinding): SequenceBinding['tracks'] => {
     if (!carried) return binding.tracks
     const byReach = cachedOn(carried, binding, () => new Map<Us, SequenceBinding['tracks']>())
     const kept = byReach.get(until)
     if (kept) return kept
-    const frame = pawn?.frameOf(binding.actorId) ?? null
+    const frame = avatar?.frameOf(binding.actorId) ?? null
     const tracks = frame
       ? binding.tracks.map(track =>
           track.property === 'transform' ? carriedTrack(track, frame, range) : track,
@@ -239,13 +239,13 @@ export function castSequence(
     return tracks
   }
   const bindings = sequence.bindings.flatMap(binding => {
-    const to = binding.player ? (pawn?.id ?? null) : overrides[binding.id] || binding.actorId
+    const to = binding.player ? (avatar?.id ?? null) : overrides[binding.id] || binding.actorId
     if (!binding.player && to === binding.actorId) return [binding]
     recast = true
     if (to === null) return []
     moved.set(binding.actorId, to)
     const { spawn: _spawn, ...possessed } = binding
-    const tracks = binding.player ? pawnTracks(binding) : possessed.tracks
+    const tracks = binding.player ? avatarTracks(binding) : possessed.tracks
     return [{ ...possessed, actorId: to, tracks }]
   })
   if (!recast) return sequence
@@ -526,13 +526,13 @@ type Casting = { path: string; sequence: Sequence; cast: Cast }
 type Staged = Casting & { actor: ActorOf<'sequencePlayer'>; player: SequencePlayer }
 
 /**
- * The host of a play carried in from the scene before: of this scene's actors it plays the pawn
+ * The host of a play carried in from the scene before: of this scene's actors it plays the avatar
  * alone — its bindings to the scene it left play nothing, an actor here sharing an id neither —,
  * besides the actors it carries, built here.
  */
-function carriedInHost(host: SequencePlayerHost, pawnId: string | null): SequencePlayerHost {
+function carriedInHost(host: SequencePlayerHost, avatarId: string | null): SequencePlayerHost {
   const own = new Set<string>()
-  const here = (id: string) => id === pawnId || own.has(id)
+  const here = (id: string) => id === avatarId || own.has(id)
   const { spawn } = host
   return {
     ...host,
@@ -699,7 +699,7 @@ export function stillSequences(
  * with its own settings and binding overrides, and each play a script begins with its own
  * (`launch`). Nothing plays before the game begins (`start`): one that starts with the scene plays
  * from the game's first frame; one waiting on a trigger or an event plays each time it comes.
- * While one plays, it holds what it asks of the game — the controls, the pawn, the HUD —, and gives
+ * While one plays, it holds what it asks of the game — the controls, the avatar, the HUD —, and gives
  * them back as it ends. An event passed does what its `then` says, as an end does. A play that
  * carries over a change of scene is noted in `carry` as the run ends, and played on by the next.
  */
@@ -711,10 +711,10 @@ export function createGameSequences(
   carry: SequenceCarry = { opening: null, carried: [] },
 ): GameSequences {
   const byPath = new Map(modules.map(({ path, sequence }) => [path, sequence]))
-  // A sub-sequence's Player binding plays the pawn too; overrides are the outer sequence's alone.
-  const plain: Cast = { overrides: {}, pawn: scene.pawn }
+  // A sub-sequence's Player binding plays the avatar too; overrides are the outer sequence's alone.
+  const plain: Cast = { overrides: {}, avatar: scene.avatar }
   /** The Player bindings' tracks, worked out once a run for every play reading them as far. */
-  const carried: PawnTracks = new WeakMap()
+  const carried: AvatarTracks = new WeakMap()
   const shaped = new Map<string, Sequence | null>()
   /** Each sequence cast plainly, only who plays what: made once a run however many nest it. */
   const shapes: SequenceLookup = path => {
@@ -753,11 +753,11 @@ export function createGameSequences(
   const views = sharedView(host.view ?? host.world, blender, camera => stage.blendReads(camera))
   /** The view each play lends its cuts through: the one replacing it takes its cut on. */
   const viewOf = new WeakMap<SequencePlayer, LentView>()
-  const pawnId = scene.pawn?.id ?? null
+  const avatarId = scene.avatar?.id ?? null
   // What a player moves, spawns and writes is known from the start; its Player bindings' keys
-  // are carried into the pawn's frame at its first play — most of a game's are never played here —
+  // are carried into the avatar's frame at its first play — most of a game's are never played here —
   // over its own range, and each sequence it nests as far as its sections read it. One carried in
-  // from the scene before plays of this one the pawn alone. One replacing another lends its cuts
+  // from the scene before plays of this one the avatar alone. One replacing another lends its cuts
   // through the view that other handed on (`lent`), and gives back the materials that other kept on
   // once its own are on (`handedMaterials`).
   const playerOf = (
@@ -770,12 +770,12 @@ export function createGameSequences(
     const player = createSequencePlayer(
       documentStemOf(path),
       castSequence(sequence, cast, false),
-      { ...(carriedIn ? carriedInHost(host, pawnId) : host), view },
+      { ...(carriedIn ? carriedInHost(host, avatarId) : host), view },
       {
         nesting: { lookup: shapes, path },
         played: composed => {
-          // Only a Player binding is carried into the pawn's frame: without one — none keyed, or
-          // no pawn to play it —, what was composed plays as it is.
+          // Only a Player binding is carried into the avatar's frame: without one — none keyed, or
+          // no avatar to play it —, what was composed plays as it is.
           const { passes } = composed
           if (!passes.some(pass => pass.sequence.bindings.some(binding => binding.player)))
             return composed
@@ -805,7 +805,7 @@ export function createGameSequences(
       host.log('warning', `${actor.name}: the game has no sequence ${named} to play`)
       return []
     }
-    const casting = { path, sequence, cast: { overrides: actor.bindings ?? {}, pawn: scene.pawn } }
+    const casting = { path, sequence, cast: { overrides: actor.bindings ?? {}, avatar: scene.avatar } }
     return [{ ...casting, actor, player: playerOf(casting, playbackOf(actor)) }]
   })
 
@@ -821,12 +821,12 @@ export function createGameSequences(
   const players = new Set([...alone.map(one => one.player), ...staged.map(one => one.player)])
 
   const holds = {
-    drive: counted(stage.drivePawn),
+    drive: counted(stage.driveAvatar),
     controls: counted(stage.lockControls),
-    pawn: counted(stage.hidePawn),
+    avatar: counted(stage.hideAvatar),
     hud: counted(stage.hideHud),
   }
-  const movesPawn = (player: SequencePlayer) => pawnId !== null && player.moves(pawnId)
+  const movesAvatar = (player: SequencePlayer) => avatarId !== null && player.moves(avatarId)
   /** The plays begun since the last step: their skip key is heard from the next one. */
   const begun = new Set<SequencePlayer>()
   /** The plays running that carry over a change of scene, with what the next run plays them by. */
@@ -874,7 +874,7 @@ export function createGameSequences(
    * A play holding what its settings ask while it plays, given back as it ends — however it ends —,
    * doing what follows its end once it has finished, `who` naming it in the log, skipped by its
    * key, and noted to carry over a change of scene while it runs, where its settings ask, with how
-   * it plays and where it comes from (`origin`). The pawn it moves is held whatever it asks.
+   * it plays and where it comes from (`origin`). The avatar it moves is held whatever it asks.
    */
   const staging = (
     settings: SequencePlaySettings,
@@ -882,11 +882,11 @@ export function createGameSequences(
     who: string,
     origin: PlayOrigin,
   ) => {
-    // The pawn first: the body stands where the sequence left it before the controls come back.
+    // The avatar first: the body stands where the sequence left it before the controls come back.
     const held = [
-      movesPawn(player) ? holds.drive : null,
+      movesAvatar(player) ? holds.drive : null,
       settings.lockControls ? holds.controls : null,
-      settings.hidePlayer ? holds.pawn : null,
+      settings.hidePlayer ? holds.avatar : null,
       settings.hideHud ? holds.hud : null,
     ].flatMap(hold => hold ?? [])
     const next = endOf(settings)
@@ -911,7 +911,7 @@ export function createGameSequences(
 
   for (const { actor, player, path, cast } of staged)
     staging(actor, player, actor.name, originHere(path, cast.overrides, false))
-  // A sequence a script plays alone asks nothing, and holds the pawn it moves too.
+  // A sequence a script plays alone asks nothing, and holds the avatar it moves too.
   for (const { path, player } of alone)
     staging({}, player, documentStemOf(path), originHere(path, {}, false))
 
@@ -1027,7 +1027,7 @@ export function createGameSequences(
   /**
    * A play the run before carried over, played on from where its head stood, its holds taken
    * again, as where it comes from says: back in the scene it was begun in, its actors there as they
-   * stood in for it; elsewhere, no binding overrides, of this scene the pawn alone
+   * stood in for it; elsewhere, no binding overrides, of this scene the avatar alone
    * (`carriedInHost`). One a call began stays the call's (`launched`).
    */
   const playOn = (play: CarriedPlay) => {
@@ -1035,7 +1035,7 @@ export function createGameSequences(
     const sequence = byPath.get(path)
     if (!sequence) return
     const home = from !== undefined && from === scene.scene
-    const casting = { path, sequence, cast: home ? { overrides, pawn: scene.pawn } : plain }
+    const casting = { path, sequence, cast: home ? { overrides, avatar: scene.avatar } : plain }
     const origin = { path, launched: byCall, overrides, from }
     const player = (byCall ? relaunch : playOf)(casting, settings, who, origin, !home)
     answering(player, { path, name: byCall ? null : who })

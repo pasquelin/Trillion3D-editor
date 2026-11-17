@@ -16,14 +16,14 @@ describe('what the scene holds, for the gates', () => {
     expect(sceneContentOf([meshActor('box', 'Crate'), lamp()])).toEqual(NO_CONTENT)
   })
 
-  it('finds a light wearing a light function, whether modelled or set by field', () => {
+  it('finds a light wearing a light pattern, whether modelled or set by field', () => {
     expect(
-      sceneContentOf([lamp({ lightFunction: 'Images/Window.png' } as Partial<Actor>)]),
+      sceneContentOf([lamp({ lightPattern: 'Images/Window.png' } as Partial<Actor>)]),
     ).toMatchObject({
-      lightFunction: true,
+      lightPattern: true,
     })
-    expect(sceneContentOf([lamp({ engine: { light: { lightFunction: 'x' } } })])).toMatchObject({
-      lightFunction: true,
+    expect(sceneContentOf([lamp({ engine: { light: { lightPattern: 'x' } } })])).toMatchObject({
+      lightPattern: true,
     })
   })
 

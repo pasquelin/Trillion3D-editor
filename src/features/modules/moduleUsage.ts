@@ -3,7 +3,7 @@ import { backdropOf } from '@/features/details/backdrop'
 import { focusesAtDistance, parseLevel, type Actor, type Level } from '@/model/level'
 import { instanceCount } from '@/model/foliageInstances'
 import { machineOf, NO_MACHINE } from '@/model/machine'
-import { isPawnPath, readPawn } from '@/model/pawn'
+import { isAvatarPath, readAvatar } from '@/model/avatar'
 import type { WorldLayer } from '@/model/world'
 import { layersOf } from '@/model/worldEdits'
 import { assetKindOf, isScenePath, type AssetKind } from '@/model/project'
@@ -24,13 +24,13 @@ import { isUnder } from '@shared/domain/folder'
  */
 
 /**
- * What a project holds: every scene it has, the path of every file, and every actor of its pawns
- * (`.pawn.json`, spawned at a Player Start), absent for none.
+ * What a project holds: every scene it has, the path of every file, and every actor of its avatars
+ * (`.avatar.json`, spawned at a Player Start), absent for none.
  */
 export type ProjectContents = {
   levels: readonly Level[]
   files: readonly string[]
-  pawnActors?: readonly Actor[]
+  avatarActors?: readonly Actor[]
 }
 
 /** One thing a module is used for, by its word (`modules.uses.<use>`), and how many there are. */
@@ -151,21 +151,21 @@ export const MODULE_USAGE: Readonly<Record<string, Usage>> = {
   ],
   // Without it nothing plays: no model moves, no sequence runs, no camera keeps its lens — the
   // actors and the files stay.
-  animation: ({ levels, files, pawnActors = [] }) => [
+  animation: ({ levels, files, avatarActors = [] }) => [
     {
       use: 'sequencePlayers',
       count: holdingActor(levels, actor => actor.kind === 'sequencePlayer'),
     },
     { use: 'sequences', count: filesOf(files, 'levelSequence') },
-    // The pawns' too: the player's character, its only animated model, would freeze unasked.
+    // The avatars' too: the player's character, its only animated model, would freeze unasked.
     {
       use: 'animatedModels',
-      count: counted(levels, playsAnimation) + pawnActors.filter(playsAnimation).length,
+      count: counted(levels, playsAnimation) + avatarActors.filter(playsAnimation).length,
     },
     { use: 'animationGraphs', count: filesOf(files, 'animationGraph') },
     { use: 'motions', count: files.filter(isMotionFile).length },
     {
-      use: 'cineCameras',
+      use: 'filmCameras',
       count: counted(levels, actor => actor.kind === 'camera' && isCine(actor)),
     },
   ],
@@ -193,24 +193,24 @@ async function savedLevel(path: string): Promise<Level | null> {
   return parsed?.ok ? parsed.level : null
 }
 
-/** A saved pawn's actors; none for one that cannot be read, which counts nothing. */
-async function savedPawnActors(path: string): Promise<readonly Actor[]> {
-  const pawn = await readPawn(at => readJson(projectFs(), at), path)
-  return pawn?.actors ?? []
+/** A saved avatar's actors; none for one that cannot be read, which counts nothing. */
+async function savedAvatarActors(path: string): Promise<readonly Actor[]> {
+  const avatar = await readAvatar(at => readJson(projectFs(), at), path)
+  return avatar?.actors ?? []
 }
 
 /**
  * The open project's contents: its scene open as it stands, unsaved edits included, every other
- * scene as saved, and its pawns as saved.
+ * scene as saved, and its avatars as saved.
  */
 export async function projectContents(): Promise<ProjectContents> {
   const open = levelDocumentState(SCENE_DOCUMENT)
   const files = await projectPathsWhere(projectFs(), () => true)
   const saved = files.filter(path => isScenePath(path) && path !== open?.path)
-  const [read, pawns] = await Promise.all([
+  const [read, avatars] = await Promise.all([
     inBatches(saved, READ_AT_ONCE, savedLevel),
-    inBatches(files.filter(isPawnPath), READ_AT_ONCE, savedPawnActors),
+    inBatches(files.filter(isAvatarPath), READ_AT_ONCE, savedAvatarActors),
   ])
   const levels = [open?.level ?? null, ...read].filter(level => level !== null)
-  return { levels, files, pawnActors: pawns.flat() }
+  return { levels, files, avatarActors: avatars.flat() }
 }

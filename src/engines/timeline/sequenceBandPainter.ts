@@ -1,5 +1,5 @@
 /**
- * The Sequencer's band, painted: the ruler, one row per line, the keys as diamonds, the camera
+ * The Sequence editor's band, painted: the ruler, one row per line, the keys as diamonds, the camera
  * cuts as bars, the events as flags, the playback range and the head — AI Desktop Studio's
  * `bandPainter.ts` on a Level Sequence's rows.
  *

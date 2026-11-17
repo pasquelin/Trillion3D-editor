@@ -8,7 +8,7 @@ import { useSceneOpening, type SceneDocument, type SceneOpening } from './sceneD
 /** What the tab and the panels beside it say while its file is read, and once it could not be. */
 const SCENE_DOCUMENT_SAID = {
   model: { reading: 'documents.model.reading', failed: 'documents.model.notOpened' },
-  pawn: { reading: 'documents.pawn.reading', failed: 'documents.pawn.notOpened' },
+  avatar: { reading: 'documents.avatar.reading', failed: 'documents.avatar.notOpened' },
 } satisfies Record<SceneDocument['kind'], { reading: string; failed: string }>
 
 /** What the tab, and the panels beside it, say of a scene not open: read still, or refused. */

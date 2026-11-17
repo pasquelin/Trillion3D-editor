@@ -43,7 +43,7 @@ export type Condition =
   | { airLight: Readonly<Record<string, Test>> }
   /** A value of the level's post-process, by a dotted path (`bloom.method`). */
   | { post: string; is: Test }
-  /** The scene holds this content (`sceneContent.ts`): a light function, a first-person object. */
+  /** The scene holds this content (`sceneContent.ts`): a light pattern, a first-person object. */
   | { scene: SceneContentFact }
   /** « Adaptative » in the Quality panel: the frame budget steers the resolution. */
   | { resolutionDynamic: true }

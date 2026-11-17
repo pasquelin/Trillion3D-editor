@@ -155,9 +155,9 @@ export function createActor(
     case 'bone':
       return { ...base(options.name ?? 'Bone'), kind, transform: IDENTITY }
     // Four metres back from where it hangs, as a camera seen from behind stands by default.
-    case 'springArm':
+    case 'armCamera':
       return {
-        ...base(options.name ?? 'SpringArm'),
+        ...base(options.name ?? 'ArmCamera'),
         kind,
         transform: IDENTITY,
         character: { armLength: 4 },

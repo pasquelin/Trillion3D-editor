@@ -96,7 +96,7 @@ describe('what a material’s output waits on', () => {
   })
 
   it('says nothing of the other domains, which read what they list', () => {
-    expect(outputWait('emissive', reading({}, [], { domain: 'lightFunction' }))).toBeNull()
+    expect(outputWait('emissive', reading({}, [], { domain: 'lightPattern' }))).toBeNull()
   })
 
   // A shadow catcher is always blended: the Blend Mode row cannot change what waits on a blend.

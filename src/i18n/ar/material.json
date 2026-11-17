@@ -100,7 +100,7 @@
       "id": {
         "sceneColor": "صورة المشهد",
         "sceneDepth": "عمق المشهد",
-        "customDepth": "عمق مخصّص",
+        "markedDepth": "عمق مخصّص",
         "customStencil": "استنسل مخصّص",
         "postProcessInput0": "الصورة الجارية"
       },
@@ -125,7 +125,7 @@
     "domainHint": "ما يحمل الخامة: سطح شبكة، أو ضوء تُرشّحه (دالة الضوء)، أو الصورة كاملة (معالجة لاحقة)، أو صندوق شبكة مملوء بالضباب (حجم)",
     "domains": {
       "surface": "سطح",
-      "lightFunction": "دالة الضوء",
+      "lightPattern": "دالة الضوء",
       "postProcess": "معالجة لاحقة",
       "volume": "حجم"
     },
@@ -540,7 +540,7 @@
       "hair": "شعر",
       "cloth": "القماش",
       "eye": "عين",
-      "singleLayerWater": "ماء بطبقة واحدة",
+      "thinWater": "ماء بطبقة واحدة",
       "thinTranslucent": "شبه شفاف رقيق",
       "fromMaterialExpression": "من المخطط"
     },

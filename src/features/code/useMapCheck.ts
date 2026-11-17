@@ -27,23 +27,23 @@ export function useMapCheck(): readonly MapCheckIssue[] {
   const reads = useMemo(() => (level ? mapCheckReads(level, game) : null), [level, game])
   // Read again, never on a move, when the scene starts or stops wearing a material; when a Sequence
   // Player of the scene, or the game mode's start sequence, starts or stops playing a sequence, or
-  // they come in another order (the first claims a file name two sequences share); when the pawn it
+  // they come in another order (the first claims a file name two sequences share); when the avatar it
   // spawns changes, whose capsule two starts must not cross; when it shows another interface, whose
   // buttons may open a scene or play a sequence when clicked.
   const worn = lineOf(reads?.worn)
   const played = lineOf(reads?.played)
   const staged = lineOf(reads?.staged)
   const gui = lineOf(reads?.gui)
-  const pawn = reads?.pawn
+  const avatar = reads?.avatar
   const opening = reads?.opening
   // Another project's files are not this one's: nothing is said until this one is read.
   const facts = useFilesAnswer<MapCheckFacts | null>(
     from =>
-      mapCheckFacts(from, listOf(worn), pawn, listOf(played), listOf(staged), opening, listOf(gui)),
+      mapCheckFacts(from, listOf(worn), avatar, listOf(played), listOf(staged), opening, listOf(gui)),
     {
       none: null,
       failed: error => writeLog('error', 'mapCheck', messageOf(error)),
-      deps: [worn, pawn, played, staged, opening, gui],
+      deps: [worn, avatar, played, staged, opening, gui],
     },
   )
   return useMemo(

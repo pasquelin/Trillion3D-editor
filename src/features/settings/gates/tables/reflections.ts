@@ -16,8 +16,8 @@ import { reasonIn, type Gate } from '../gate'
 import { BOUNCE_ON, RAY_TRACING_ON, SCENE_TRACES_ON } from './facts'
 
 /**
- * `reflections`, Rendering › Indirect Light: the reflections, the screen traces, the surface cache and
- * the translucency GI. Paths are under `.engine/packages/`. The surface cache's own ray tracing
+ * `reflections`, Rendering › Indirect Light: the reflections, the screen traces, the surface atlas and
+ * the translucent bounce. Paths are under `.engine/packages/`. The surface atlas's own ray tracing
  * switches are hidden (`hidden.ts`), and what waits on a stage that traces in triangles, or on the
  * scene's contents, is not here.
  */
@@ -77,13 +77,13 @@ const REFLECTIONS_TRACED = [
   'reflectionDistantScreenDistance',
   'reflectionDistantScreenDepthThreshold',
   'reflectionDistantScreenOffsetBias',
-  'reflectionRadianceCache',
-  'reflectionRadianceCacheStochasticInterpolation',
-  'reflectionRadianceCacheMinRoughness',
-  'reflectionRadianceCacheMaxRoughness',
-  'reflectionRadianceCacheMinTraceDistance',
-  'reflectionRadianceCacheMaxTraceDistance',
-  'reflectionRadianceCacheRoughnessFadeLength',
+  'reflectionProbeCache',
+  'reflectionProbeCacheStochasticInterpolation',
+  'reflectionProbeCacheMinRoughness',
+  'reflectionProbeCacheMaxRoughness',
+  'reflectionProbeCacheMinTraceDistance',
+  'reflectionProbeCacheMaxTraceDistance',
+  'reflectionProbeCacheRoughnessFadeLength',
   'reflectionSampleSceneColor',
   'reflectionSampleSceneColorDepthThickness',
   'reflectionSampleSceneColorNormalThreshold',
@@ -96,7 +96,7 @@ const REFLECTIONS_TRACED = [
   'reflectionMaxRayDirections',
   'reflectionHistoryDistanceThreshold',
   'reflectionDenoiserTonemapRange',
-  'reflectionDownsampleCheckerboard',
+  'reflectionCheckerHalf',
   'reflectionQualityScale',
   'reflectionSmoothBias',
   'reflectionReconstruction',
@@ -112,127 +112,127 @@ const REFLECTIONS_TRACED = [
   'reflectionFrontLayerDownsample',
 ] as const
 
-const TRANSLUCENCY_GI = [
-  'translucencyGiTraceFromVolume',
-  'translucencyGiHardwareRayTracing',
-  'translucencyGiRadianceCache',
-  'translucencyGiShareRadianceCacheWithOpaque',
-  'translucencyGiRadianceCacheClipmapBias',
-  'translucencyGiRadianceCacheClipmapWorldExtent',
-  'translucencyGiRadianceCacheClipmapDistributionBase',
-  'translucencyGiRadianceCacheGridResolution',
-  'translucencyGiRadianceCacheProbeResolution',
-  'translucencyGiRadianceCacheNumMipmaps',
-  'translucencyGiRadianceCacheNumProbesToTraceBudget',
-  'translucencyGiRadianceCacheProbeAtlasResolutionInProbes',
-  'translucencyGiRadianceCacheReprojectionRadiusScale',
-  'translucencyGiLightingDataFormat',
-  'translucencyGiGridPixelSize',
-  'translucencyGiGridDistributionLogZScale',
-  'translucencyGiGridDistributionLogZOffset',
-  'translucencyGiGridDistributionZScale',
-  'translucencyGiEndDistance',
-  'translucencyGiTracingResolution',
-  'translucencyGiMaxRayIntensity',
-  'translucencyGiGridCenterOffsetFromDepthBuffer',
-  'translucencyGiOffsetThresholdToAcceptDepthBufferOffset',
-  'translucencyGiSpatialFilter',
-  'translucencyGiSpatialFilterSampleCount',
-  'translucencyGiSpatialFilterStandardDeviation',
-  'translucencyGiTemporalReprojection',
-  'translucencyGiTemporalJitter',
-  'translucencyGiTemporalHistoryWeight',
-  'translucencyGiTemporalMaxRayDirections',
+const TRANSLUCENT_BOUNCE = [
+  'translucentBounceTraceFromVolume',
+  'translucentBounceHardwareRayTracing',
+  'translucentBounceProbeCache',
+  'translucentBounceShareProbeCacheWithOpaque',
+  'translucentBounceProbeCacheClipmapBias',
+  'translucentBounceProbeCacheClipmapWorldExtent',
+  'translucentBounceProbeCacheClipmapDistributionBase',
+  'translucentBounceProbeCacheGridResolution',
+  'translucentBounceProbeCacheProbeResolution',
+  'translucentBounceProbeCacheNumMipmaps',
+  'translucentBounceProbeCacheNumProbesToTraceBudget',
+  'translucentBounceProbeCacheProbeAtlasResolutionInProbes',
+  'translucentBounceProbeCacheReprojectionRadiusScale',
+  'translucentBounceLightingDataFormat',
+  'translucentBounceGridPixelSize',
+  'translucentBounceGridDistributionLogZScale',
+  'translucentBounceGridDistributionLogZOffset',
+  'translucentBounceGridDistributionZScale',
+  'translucentBounceEndDistance',
+  'translucentBounceTracingResolution',
+  'translucentBounceMaxRayIntensity',
+  'translucentBounceGridCenterOffsetFromDepthBuffer',
+  'translucentBounceOffsetThresholdToAcceptDepthBufferOffset',
+  'translucentBounceSpatialFilter',
+  'translucentBounceSpatialFilterSampleCount',
+  'translucentBounceSpatialFilterStandardDeviation',
+  'translucentBounceTemporalReprojection',
+  'translucentBounceTemporalJitter',
+  'translucentBounceTemporalHistoryWeight',
+  'translucentBounceTemporalMaxRayDirections',
 ] as const
 
-const SURFACE_CACHE = [
-  'surfaceCacheAtlasSize',
-  'surfaceCacheResolution',
-  'surfaceCacheSceneDetail',
-  'surfaceCacheCardTexelDensityScale',
-  'surfaceCacheCardMinResolution',
-  'surfaceCacheOrthographicCardMinResolution',
-  'surfaceCacheCardMaxResolution',
-  'surfaceCacheCardMaxTexelDensity',
-  'surfaceCacheCardFixedDebugResolution',
-  'surfaceCacheMeshCardsMinSize',
-  'surfaceCacheMeshCardsCullFaces',
-  'runtimeMeshCards',
-  'surfaceCacheCardCaptureMargin',
-  'surfaceCacheCaptureLodScaleFactor',
-  'surfaceCacheNumFramesToKeepUnusedPages',
-  'surfaceCacheCompress',
-  'surfaceCacheCardCapturesPerFrame',
-  'surfaceCacheCardCaptureFactor',
-  'surfaceCacheRemovesPerFrame',
-  'surfaceCacheGpuDrivenUpdate',
-  'surfaceCacheViewOriginDistanceThreshold',
-  'surfaceCacheUpdateViewOrigin',
-  'surfaceCacheCardCaptureRefreshFraction',
-  'surfaceCacheCardCaptureEnableInvalidation',
-  'surfaceCacheAllowCardSharing',
-  'surfaceCacheAllowCardDownsampleFromSelf',
-  'surfaceCacheResampleLighting',
-  'surfaceCacheDilationMode',
-  'surfaceCacheDiffuseColorBoost',
-  'surfaceCacheFastCameraMode',
-  'surfaceCacheRecaptureEveryFrame',
-  'surfaceCacheReset',
-  'surfaceCacheResetEveryNthFrame',
-  'surfaceCacheForceEvictHiResPages',
-  'surfaceCacheFeedback',
-  'surfaceCacheFeedbackTileSize',
-  'surfaceCacheFeedbackMinPageHits',
-  'surfaceCacheFeedbackUniqueElements',
-  'surfaceCacheFeedbackResLevelBias',
-  'surfaceCacheFeedbackHiResLevelBias',
-  'surfaceCacheDirectLightingUpdateFactor',
-  'surfaceCacheRadiosityUpdateFactor',
-  'surfaceCacheLightingUpdateSpeed',
-  'surfaceCacheLightingQuality',
-  'surfaceCacheLightingForceFullUpdate',
-  'surfaceCacheFreeze',
-  'surfaceCacheFreezeUpdateFrame',
-  'surfaceCacheLightingMaxDistanceFromFrustumToPrioritize',
-  'surfaceCacheLightingFeedback',
-  'surfaceCachePropagateGlobalLightingChange',
-  'surfaceCacheDirectLighting',
-  'surfaceCacheDirectLightingMaxLightsPerTile',
-  'surfaceCacheDirectLightingCullToTileDepthRange',
-  'surfaceCacheDirectLightingBatchShadows',
-  'surfaceCacheDirectLightingGlobalSdfShadowRayBias',
-  'surfaceCacheDirectLightingOffscreenShadowingTraceMeshSdfs',
-  'surfaceCacheDirectLightingMeshSdfShadowRayBias',
-  'surfaceCacheDirectLightingCloudTransmittance',
-  'surfaceCacheHardwareRayTracingMaxIterations',
-  'rayTracingCulling',
-  'rayTracingCullingRadius',
-  'rayTracingCullingAngle',
-  'rayTracingCullingUseMinDrawDistance',
-  'rayTracingCullingUseDistanceToBox',
-  'rayTracingExcludeSky',
-  'surfaceCacheRadiosity',
-  'surfaceCacheRadiosityProbeSpacing',
-  'surfaceCacheRadiosityHemisphereProbeResolution',
-  'surfaceCacheRadiositySpatialFilterProbes',
-  'surfaceCacheRadiositySpatialFilterProbesKernelSize',
-  'surfaceCacheRadiosityProbePlaneWeighting',
-  'surfaceCacheRadiosityProbePlaneWeightingDepthScale',
-  'surfaceCacheRadiosityMaxRayIntensity',
-  'surfaceCacheRadiosityDistanceFieldSurfaceBias',
-  'surfaceCacheRadiosityDistanceFieldSurfaceSlopeBias',
-  'surfaceCacheHardwareRayTracingAvoidSelfIntersections',
-  'surfaceCacheHardwareRayTracingSkipBackFaceHitDistance',
-  'surfaceCacheHardwareRayTracingSkipTwoSidedHitDistance',
-  'surfaceCacheHardwareRayTracingMeshSectionVisibilityTest',
-  'surfaceCacheHardwareRayTracingMinTraceDistanceToSampleSurfaceCache',
-  'surfaceCacheHardwareRayTracingSurfaceCacheSamplingDepthBias',
-  'surfaceCacheRadiosityTemporal',
-  'surfaceCacheRadiosityTemporalMaxFramesAccumulated',
-  'surfaceCacheRadiosityTemporalFixedJitterIndex',
-  'surfaceCacheCursorCardLayer',
-  'surfaceCacheRadiosityVisualizeProbeRadius',
-  'surfaceCacheRadiosityVisualizeProbesShowInvalid',
+const SURFACE_ATLAS = [
+  'surfaceAtlasSize',
+  'surfaceAtlasResolution',
+  'surfaceAtlasSceneDetail',
+  'surfaceAtlasCardTexelDensityScale',
+  'surfaceAtlasCardMinResolution',
+  'surfaceAtlasOrthographicCardMinResolution',
+  'surfaceAtlasCardMaxResolution',
+  'surfaceAtlasCardMaxTexelDensity',
+  'surfaceAtlasCardFixedDebugResolution',
+  'surfaceAtlasMeshImprintsMinSize',
+  'surfaceAtlasMeshImprintsCullFaces',
+  'runtimeMeshImprints',
+  'surfaceAtlasCardCaptureMargin',
+  'surfaceAtlasCaptureLodScaleFactor',
+  'surfaceAtlasNumFramesToKeepUnusedPages',
+  'surfaceAtlasCompress',
+  'surfaceAtlasCardCapturesPerFrame',
+  'surfaceAtlasCardCaptureFactor',
+  'surfaceAtlasRemovesPerFrame',
+  'surfaceAtlasGpuDrivenUpdate',
+  'surfaceAtlasViewOriginDistanceThreshold',
+  'surfaceAtlasUpdateViewOrigin',
+  'surfaceAtlasCardCaptureRefreshFraction',
+  'surfaceAtlasCardCaptureEnableInvalidation',
+  'surfaceAtlasAllowCardSharing',
+  'surfaceAtlasAllowCardDownsampleFromSelf',
+  'surfaceAtlasResampleLighting',
+  'surfaceAtlasDilationMode',
+  'surfaceAtlasDiffuseColorBoost',
+  'surfaceAtlasFastCameraMode',
+  'surfaceAtlasRecaptureEveryFrame',
+  'surfaceAtlasReset',
+  'surfaceAtlasResetEveryNthFrame',
+  'surfaceAtlasForceEvictHiResPages',
+  'surfaceAtlasFeedback',
+  'surfaceAtlasFeedbackTileSize',
+  'surfaceAtlasFeedbackMinPageHits',
+  'surfaceAtlasFeedbackUniqueElements',
+  'surfaceAtlasFeedbackResLevelBias',
+  'surfaceAtlasFeedbackHiResLevelBias',
+  'surfaceAtlasDirectLightingUpdateFactor',
+  'surfaceAtlasRadiosityUpdateFactor',
+  'surfaceAtlasLightingUpdateSpeed',
+  'surfaceAtlasLightingQuality',
+  'surfaceAtlasLightingForceFullUpdate',
+  'surfaceAtlasFreeze',
+  'surfaceAtlasFreezeUpdateFrame',
+  'surfaceAtlasLightingMaxDistanceFromFrustumToPrioritize',
+  'surfaceAtlasLightingFeedback',
+  'surfaceAtlasPropagateGlobalLightingChange',
+  'surfaceAtlasDirectLighting',
+  'surfaceAtlasDirectLightingMaxLightsPerTile',
+  'surfaceAtlasDirectLightingCullToTileDepthRange',
+  'surfaceAtlasDirectLightingBatchShadows',
+  'surfaceAtlasDirectLightingGlobalSdfShadowRayBias',
+  'surfaceAtlasDirectLightingOffscreenShadowingTraceMeshSdfs',
+  'surfaceAtlasDirectLightingMeshSdfShadowRayBias',
+  'surfaceAtlasDirectLightingCloudTransmittance',
+  'surfaceAtlasHardwareRayTracingMaxIterations',
+  'atlasTraceCulling',
+  'atlasTraceCullingRadius',
+  'atlasTraceCullingAngle',
+  'atlasTraceCullingNearDrawDistance',
+  'atlasTraceCullingBoxDistance',
+  'atlasTraceSkipSky',
+  'surfaceAtlasRadiosity',
+  'surfaceAtlasRadiosityProbeSpacing',
+  'surfaceAtlasRadiosityHemisphereProbeResolution',
+  'surfaceAtlasRadiositySpatialFilterProbes',
+  'surfaceAtlasRadiositySpatialFilterProbesKernelSize',
+  'surfaceAtlasRadiosityProbePlaneWeighting',
+  'surfaceAtlasRadiosityProbePlaneWeightingDepthScale',
+  'surfaceAtlasRadiosityMaxRayIntensity',
+  'surfaceAtlasRadiosityDistanceFieldSurfaceBias',
+  'surfaceAtlasRadiosityDistanceFieldSurfaceSlopeBias',
+  'surfaceAtlasHardwareRayTracingAvoidSelfIntersections',
+  'surfaceAtlasHardwareRayTracingSkipBackFaceHitDistance',
+  'surfaceAtlasHardwareRayTracingSkipTwoSidedHitDistance',
+  'surfaceAtlasHardwareRayTracingMeshSectionVisibilityTest',
+  'surfaceAtlasHardwareRayTracingMinTraceDistanceToSampleSurfaceAtlas',
+  'surfaceAtlasHardwareRayTracingSurfaceAtlasSamplingDepthBias',
+  'surfaceAtlasRadiosityTemporal',
+  'surfaceAtlasRadiosityTemporalMaxFramesAccumulated',
+  'surfaceAtlasRadiosityTemporalFixedJitterIndex',
+  'surfaceAtlasCursorCardLayer',
+  'surfaceAtlasRadiosityVisualizeProbeRadius',
+  'surfaceAtlasRadiosityVisualizeProbesShowInvalid',
 ] as const
 
 /** `reflectionQuality` is `off` or `medium`: the scene's march does not run. */
@@ -248,17 +248,17 @@ const TRACED_TRANSLUCENCY = any(
 const TRACED_REFRACTION = any(
   equals('rayTracedTranslucencyRefraction', 'on'),
   all(
-    equals('rayTracedTranslucencyRefraction', 'translucencyRefraction'),
-    on('translucencyRefraction'),
+    equals('rayTracedTranslucencyRefraction', 'translucentRefractionTrace'),
+    on('translucentRefractionTrace'),
   ),
 )
 
-/** `sdk-core/src/contracts/hitLightingOptions.ts`: `forced` or the setting, both under `allowed`. */
-const HIT_LIGHTING = all(
-  on('hardwareRayTracingHitLightingAllowed'),
+/** `sdk-core/src/contracts/hitShadingOptions.ts`: `forced` or the setting, both under `allowed`. */
+const HIT_SHADING = all(
+  on('hardwareRayTracingHitShadingAllowed'),
   any(
-    on('reflectionHardwareRayTracingHitLighting'),
-    differs('hardwareRayTracingLightingMode', 'surfaceCache'),
+    on('reflectionHardwareRayTracingHitShading'),
+    differs('hardwareTraceShadingMode', 'surfaceAtlas'),
   ),
 )
 
@@ -268,8 +268,8 @@ export const REFLECTIONS_GATES: readonly Gate[] = [
   {
     fields: SCREEN_REFLECTIONS,
     when: any(
-      equals('reflectionMethod', 'screen'),
-      all(equals('reflectionMethod', 'scene'), equals('reflectionQuality', 'off')),
+      equals('reflectionTraceKind', 'screen'),
+      all(equals('reflectionTraceKind', 'scene'), equals('reflectionQuality', 'off')),
     ),
     reason: reason('methodScreen'),
   },
@@ -304,12 +304,12 @@ export const REFLECTIONS_GATES: readonly Gate[] = [
     when: atLeast('screenReflectionIntensity', 1),
     reason: reason('screenIntensity'),
   },
-  // `sdk-browser/src/lighting/bounce/screen/cast.ts`: `if (tracing.globalIlluminationMethod === 'screen' && tracing.screenGiLevel > 0) return 'screen'`.
+  // `sdk-browser/src/lighting/bounce/viewProbes/cast.ts`: `if (tracing.globalIlluminationMethod === 'screen' && tracing.screenGiLevel > 0) return 'screen'`.
   {
     fields: [
       'screenGiLevel',
       'screenGiSkyDistance',
-      'diffuseIndirectHalfRes',
+      'diffuseBounceHalfResolution',
       'screenGiDenoiser',
       'screenGiDenoiserSamples',
       'screenGiDenoiserTemporal',
@@ -317,11 +317,11 @@ export const REFLECTIONS_GATES: readonly Gate[] = [
     when: equals('globalIlluminationMethod', 'screen'),
     reason: reason('giScreen'),
   },
-  // `sdk-browser/src/lighting/bounce/screen/cast.ts`: `tracing.screenGiLevel > 0`.
+  // `sdk-browser/src/lighting/bounce/viewProbes/cast.ts`: `tracing.screenGiLevel > 0`.
   {
     fields: [
       'screenGiSkyDistance',
-      'diffuseIndirectHalfRes',
+      'diffuseBounceHalfResolution',
       'screenGiDenoiser',
       'screenGiDenoiserSamples',
       'screenGiDenoiserTemporal',
@@ -392,7 +392,7 @@ export const REFLECTIONS_GATES: readonly Gate[] = [
   // `sdk-browser/src/frame/render/preLight.ts`: `else traceReflections(rt, encoder, reflections)`: the scene's trace is drawn only where the screen's is not.
   {
     fields: REFLECTIONS_TRACED,
-    when: differs('reflectionMethod', 'screen'),
+    when: differs('reflectionTraceKind', 'screen'),
     reason: reason('methodScene'),
   },
   // `sdk-core/src/contracts/reflectionOptions.ts`: `maxRoughness: enabled ? values.reflectionMaxRoughnessToTrace : 0,`.
@@ -405,7 +405,7 @@ export const REFLECTIONS_GATES: readonly Gate[] = [
     when: differs('reflectionQuality', 'off'),
     reason: reason('qualityLevel'),
   },
-  // `sdk-core/src/contracts/reflectionOptions.ts`: `sceneTraces: probes.values.screenProbeSceneTraces && knobs.sceneTraces,`.
+  // `sdk-core/src/contracts/reflectionOptions.ts`: `sceneTraces: probes.values.viewProbeSceneTraces && knobs.sceneTraces,`.
   {
     fields: [
       'reflectionHiResSurface',
@@ -415,7 +415,7 @@ export const REFLECTIONS_GATES: readonly Gate[] = [
     when: SCENE_TRACES_ON,
     reason: reason('sceneTraces'),
   },
-  // `sdk-core/src/contracts/reflectionOptions.ts`: `marchesField: enabled && probes.values.screenProbeSceneTraces && knobs.sceneTraces,`: no march at `medium`.
+  // `sdk-core/src/contracts/reflectionOptions.ts`: `marchesField: enabled && probes.values.viewProbeSceneTraces && knobs.sceneTraces,`: no march at `medium`.
   {
     fields: [
       'reflectionHiResSurface',
@@ -452,43 +452,43 @@ export const REFLECTIONS_GATES: readonly Gate[] = [
     when: on('reflectionDistantScreenTraces'),
     reason: reason('distantTraces'),
   },
-  // `sdk-core/src/contracts/reflectionOptions.ts`: `radianceCache: values.reflectionRadianceCache && probes.radianceCache && knobs.sceneTraces,`; `bounce/screenProbeOptions.ts`: `radianceCache: values.screenProbeRadianceCache && casts,`.
+  // `sdk-core/src/contracts/reflectionOptions.ts`: `probeCache: values.reflectionProbeCache && probes.probeCache && knobs.sceneTraces,`; `bounce/viewProbeOptions.ts`: `probeCache: values.viewProbeCache && casts,`.
   {
     fields: [
-      'reflectionRadianceCache',
-      'reflectionRadianceCacheStochasticInterpolation',
-      'reflectionRadianceCacheMinRoughness',
-      'reflectionRadianceCacheMaxRoughness',
-      'reflectionRadianceCacheMinTraceDistance',
-      'reflectionRadianceCacheMaxTraceDistance',
-      'reflectionRadianceCacheRoughnessFadeLength',
+      'reflectionProbeCache',
+      'reflectionProbeCacheStochasticInterpolation',
+      'reflectionProbeCacheMinRoughness',
+      'reflectionProbeCacheMaxRoughness',
+      'reflectionProbeCacheMinTraceDistance',
+      'reflectionProbeCacheMaxTraceDistance',
+      'reflectionProbeCacheRoughnessFadeLength',
     ],
-    when: on('screenProbeRadianceCache'),
-    reason: reason('radianceCacheRead'),
+    when: on('viewProbeCache'),
+    reason: reason('probeCacheRead'),
   },
-  // `sdk-browser/src/lighting/reflections/radianceCache/stage.ts`: `if (!settings.radianceCache || !settings.enabled) return undefined`.
+  // `sdk-browser/src/lighting/reflections/probeCache/stage.ts`: `if (!settings.probeCache || !settings.enabled) return undefined`.
   {
     fields: [
-      'reflectionRadianceCacheStochasticInterpolation',
-      'reflectionRadianceCacheMinRoughness',
-      'reflectionRadianceCacheMaxRoughness',
-      'reflectionRadianceCacheMinTraceDistance',
-      'reflectionRadianceCacheMaxTraceDistance',
-      'reflectionRadianceCacheRoughnessFadeLength',
+      'reflectionProbeCacheStochasticInterpolation',
+      'reflectionProbeCacheMinRoughness',
+      'reflectionProbeCacheMaxRoughness',
+      'reflectionProbeCacheMinTraceDistance',
+      'reflectionProbeCacheMaxTraceDistance',
+      'reflectionProbeCacheRoughnessFadeLength',
     ],
-    when: on('reflectionRadianceCache'),
-    reason: reason('radianceCache'),
+    when: on('reflectionProbeCache'),
+    reason: reason('probeCache'),
   },
-  // `sdk-core/src/contracts/reflectionOptions.ts`: `translucencyCache: values.reflectionTranslucencyRadianceCache && probes.radianceCache,`.
+  // `sdk-core/src/contracts/reflectionOptions.ts`: `translucencyCache: values.reflectionTranslucencyProbeCache && probes.probeCache,`.
   {
-    fields: ['reflectionTranslucencyRadianceCache'],
-    when: on('screenProbeRadianceCache'),
-    reason: reason('radianceCacheRead'),
+    fields: ['reflectionTranslucencyProbeCache'],
+    when: on('viewProbeCache'),
+    reason: reason('probeCacheRead'),
   },
   // `sdk-browser/src/gpu/core/translucentReflection.ts`: `lightAtlasFormat('r11g11b10', device.features)`: other formats give the forward passes an empty cache.
   {
-    fields: ['reflectionTranslucencyRadianceCache'],
-    when: equals('lightingDataFormat', 'r11g11b10'),
+    fields: ['reflectionTranslucencyProbeCache'],
+    when: equals('lightDataPacking', 'r11g11b10'),
     reason: reason('dataFormat'),
   },
   // `sdk-browser/src/lighting/reflections/temporalWgsl.ts`: `if(reflectionView.traced.x!=0u&&reflectionDone(REFLECTION_TEMPORAL)){`.
@@ -526,9 +526,9 @@ export const REFLECTIONS_GATES: readonly Gate[] = [
     when: on('reflectionHeightFog'),
     reason: reason('heightFog'),
   },
-  // `sdk-core/src/contracts/reflectionOptions.ts`: `blockY: values.reflectionDownsampleCheckerboard ? 1 : block,` with `const block = clamp(knobs.downsample * (scale <= 0.25 ? 2 : 1), 1, 2)`; at `ultra` and `cinematic` the block is already 1.
+  // `sdk-core/src/contracts/reflectionOptions.ts`: `blockY: values.reflectionCheckerHalf ? 1 : block,` with `const block = clamp(knobs.downsample * (scale <= 0.25 ? 2 : 1), 1, 2)`; at `ultra` and `cinematic` the block is already 1.
   {
-    fields: ['reflectionDownsampleCheckerboard'],
+    fields: ['reflectionCheckerHalf'],
     when: any(
       among('reflectionQuality', ['high', 'medium']),
       atMost('reflectionQualityScale', 0.25),
@@ -546,60 +546,60 @@ export const REFLECTIONS_GATES: readonly Gate[] = [
     when: above('reflectionSkylightLeaking', 0),
     reason: reason('skyLeakage'),
   },
-  // `sdk-core/src/contracts/settingRules.ts`: `return rule.kind === 'flag' && rule.gatedBy !== undefined && held[rule.gatedBy] === false`, with `gatedFlag('reflectionHardwareRayTracing', false, 'rayTracingEnable')`.
+  // `sdk-core/src/contracts/settingRules.ts`: `return rule.kind === 'flag' && rule.gatedBy !== undefined && held[rule.gatedBy] === false`, with `gatedFlag('reflectionHardwareRayTracing', false, 'rayTracingAllowed')`.
   {
-    fields: ['reflectionHardwareRayTracing', 'translucencyGiHardwareRayTracing'],
+    fields: ['reflectionHardwareRayTracing', 'translucentBounceHardwareRayTracing'],
     when: RAY_TRACING_ON,
-    reason: reason('rayTracingEnable'),
+    reason: reason('rayTracingAllowed'),
   },
-  // `sdk-core/src/contracts/hitLightingOptions.ts`: `const forced = allowed && values.hardwareRayTracingLightingMode !== 'surfaceCache'`, `probes: allowed && values.hardwareRayTracingLightingMode === 'hitLighting',`.
+  // `sdk-core/src/contracts/hitShadingOptions.ts`: `const forced = allowed && values.hardwareTraceShadingMode !== 'surfaceAtlas'`, `probes: allowed && values.hardwareTraceShadingMode === 'hitShading',`.
   {
-    fields: ['reflectionHardwareRayTracingHitLighting', 'hardwareRayTracingLightingMode'],
-    when: on('hardwareRayTracingHitLightingAllowed'),
-    reason: reason('hitLightingAllowed'),
+    fields: ['reflectionHardwareRayTracingHitShading', 'hardwareTraceShadingMode'],
+    when: on('hardwareRayTracingHitShadingAllowed'),
+    reason: reason('hitShadingAllowed'),
   },
-  // `sdk-core/src/contracts/hitLightingOptions.ts`: `on: forced || (allowed && values.reflectionHardwareRayTracingHitLighting),`: a lighting mode other than `surfaceCache` already forces it.
+  // `sdk-core/src/contracts/hitShadingOptions.ts`: `on: forced || (allowed && values.reflectionHardwareRayTracingHitShading),`: a lighting mode other than `surfaceAtlas` already forces it.
   {
-    fields: ['reflectionHardwareRayTracingHitLighting'],
-    when: equals('hardwareRayTracingLightingMode', 'surfaceCache'),
+    fields: ['reflectionHardwareRayTracingHitShading'],
+    when: equals('hardwareTraceShadingMode', 'surfaceAtlas'),
     reason: reason('lightingModeBack'),
   },
-  // `sdk-core/src/contracts/hitLightingOptions.ts`: `export const hitLightingRuns = (hit: HitLightingSettings) => hit.on && (hit.direct || hit.skylight)`.
+  // `sdk-core/src/contracts/hitShadingOptions.ts`: `export const hitShadingRuns = (hit: HitShadingSettings) => hit.on && (hit.direct || hit.skylight)`.
   {
     fields: [
       'reflectionHardwareRayTracingBucketMaterials',
-      'hardwareRayTracingHitLightingDirectLighting',
-      'hardwareRayTracingHitLightingShadowMode',
-      'hardwareRayTracingHitLightingSkylight',
-      'hardwareRayTracingHitLightingReflectionCaptures',
-      'hardwareRayTracingHitLightingForceOpaque',
-      'hardwareRayTracingHitLightingShadowTranslucencyMode',
+      'hardwareRayTracingHitShadingDirectLighting',
+      'hardwareRayTracingHitShadingShadowMode',
+      'hardwareRayTracingHitShadingSkylight',
+      'hardwareRayTracingHitShadingCubeCaptures',
+      'hardwareRayTracingHitShadingForceOpaque',
+      'hardwareRayTracingHitShadingShadowTranslucencyMode',
       'reflectionMaxBounces',
       'reflectionRayTracedTranslucentRefractions',
       'reflectionMaxRefractionBounces',
-      'rayTracingLightGridResolution',
-      'rayTracingLightGridMaxCount',
-      'rayTracingLightGridAxis',
+      'hitLightCellCount',
+      'hitLightCellMaxLights',
+      'hitLightCellAxis',
     ],
-    when: HIT_LIGHTING,
-    reason: reason('hitLighting'),
+    when: HIT_SHADING,
+    reason: reason('hitShading'),
   },
-  // `sdk-browser/src/lighting/reflections/hitLighting/pathWgsl.ts`: `if(hitLightHas(HIT_LIGHT_DIRECT)){`.
+  // `sdk-browser/src/lighting/reflections/hitShading/pathWgsl.ts`: `if(hitLightHas(HIT_LIGHT_DIRECT)){`.
   {
     fields: [
-      'hardwareRayTracingHitLightingShadowMode',
-      'hardwareRayTracingHitLightingShadowTranslucencyMode',
+      'hardwareRayTracingHitShadingShadowMode',
+      'hardwareRayTracingHitShadingShadowTranslucencyMode',
     ],
-    when: on('hardwareRayTracingHitLightingDirectLighting'),
+    when: on('hardwareRayTracingHitShadingDirectLighting'),
     reason: reason('hitDirect'),
   },
-  // `sdk-core/src/contracts/hitLightingOptions.ts`: `skylight: skylight === 'on',`.
+  // `sdk-core/src/contracts/hitShadingOptions.ts`: `skylight: skylight === 'on',`.
   {
-    fields: ['hardwareRayTracingHitLightingReflectionCaptures'],
-    when: equals('hardwareRayTracingHitLightingSkylight', 'on'),
+    fields: ['hardwareRayTracingHitShadingCubeCaptures'],
+    when: equals('hardwareRayTracingHitShadingSkylight', 'on'),
     reason: reason('hitSkylight'),
   },
-  // `sdk-core/src/contracts/hitLightingOptions.ts`: `const refractions = values.reflectionRayTracedTranslucentRefractions ? values.reflectionMaxRefractionBounces`.
+  // `sdk-core/src/contracts/hitShadingOptions.ts`: `const refractions = values.reflectionRayTracedTranslucentRefractions ? values.reflectionMaxRefractionBounces`.
   {
     fields: ['reflectionMaxRefractionBounces'],
     when: on('reflectionRayTracedTranslucentRefractions'),
@@ -608,23 +608,23 @@ export const REFLECTIONS_GATES: readonly Gate[] = [
   // `sdk-core/src/contracts/reflectionOptions.ts`: `hardwareTraces: values.reflectionHardwareRayTracing || hit.on,`, and the traced translucency reads the same bias (`translucency/traceWgsl.ts`: `RTT_START_BIAS=reflectionView.hardware.x;`).
   {
     fields: ['reflectionHardwareRayTracingBias', 'reflectionHardwareRayTracingNormalBias'],
-    when: any(on('reflectionHardwareRayTracing'), HIT_LIGHTING, TRACED_TRANSLUCENCY),
+    when: any(on('reflectionHardwareRayTracing'), HIT_SHADING, TRACED_TRANSLUCENCY),
     reason: reason('hardwareRayTracing'),
   },
   // `sdk-browser/src/lighting/reflections/translucency/stage.ts`: `return tracedTranslucencyOn(traced) ? traced : undefined`.
   {
     fields: [
-      'rayTracedTranslucencyForceOpaque',
+      'tracedTranslucencyAsOpaque',
       'rayTracedTranslucencyRefraction',
-      'translucencyRefraction',
-      'rayTracedTranslucencySampleTranslucentReflectionInReflections',
-      'rayTracedTranslucencyPathThroughputThreshold',
-      'rayTracedTranslucencyDownsampleFactor',
-      'rayTracedTranslucencyMaxPrimaryHitEvents',
+      'translucentRefractionTrace',
+      'tracedTranslucencyNestedReflections',
+      'tracedTranslucencyThroughputCutoff',
+      'tracedTranslucencyDownsample',
+      'tracedTranslucencyPrimaryHitLimit',
       'translucencyMaxPrimaryHitEvents',
-      'rayTracedTranslucencyMaxSecondaryHitEvents',
+      'tracedTranslucencySecondaryHitLimit',
       'translucencyMaxSecondaryHitEvents',
-      'rayTracedTranslucencyMaxRayIntensity',
+      'tracedTranslucencyRayClamp',
     ],
     when: TRACED_TRANSLUCENCY,
     reason: reason('rayTracedTranslucency'),
@@ -635,235 +635,235 @@ export const REFLECTIONS_GATES: readonly Gate[] = [
     when: equals('rayTracedTranslucency', 'translucencyType'),
     reason: reason('translucencyTypeBack'),
   },
-  // `sdk-core/src/contracts/tracedTranslucencyOptions.ts`: `v.rayTracedTranslucencyRefraction === 'translucencyRefraction'`.
+  // `sdk-core/src/contracts/tracedTranslucencyOptions.ts`: `v.rayTracedTranslucencyRefraction === 'translucentRefractionTrace'`.
   {
-    fields: ['translucencyRefraction'],
-    when: equals('rayTracedTranslucencyRefraction', 'translucencyRefraction'),
+    fields: ['translucentRefractionTrace'],
+    when: equals('rayTracedTranslucencyRefraction', 'translucentRefractionTrace'),
     reason: reason('refractionTypeBack'),
   },
-  // `sdk-core/src/contracts/tracedTranslucencyOptions.ts`: `v.rayTracedTranslucencyMaxPrimaryHitEvents < 0` (else the scene's count is not read).
+  // `sdk-core/src/contracts/tracedTranslucencyOptions.ts`: `v.tracedTranslucencyPrimaryHitLimit < 0` (else the scene's count is not read).
   {
     fields: ['translucencyMaxPrimaryHitEvents'],
-    when: below('rayTracedTranslucencyMaxPrimaryHitEvents', 0),
+    when: below('tracedTranslucencyPrimaryHitLimit', 0),
     reason: reason('primaryBack'),
   },
-  // `sdk-core/src/contracts/tracedTranslucencyOptions.ts`: `v.rayTracedTranslucencyMaxSecondaryHitEvents < 0` (else the scene's count is not read).
+  // `sdk-core/src/contracts/tracedTranslucencyOptions.ts`: `v.tracedTranslucencySecondaryHitLimit < 0` (else the scene's count is not read).
   {
     fields: ['translucencyMaxSecondaryHitEvents'],
-    when: below('rayTracedTranslucencyMaxSecondaryHitEvents', 0),
+    when: below('tracedTranslucencySecondaryHitLimit', 0),
     reason: reason('secondaryBack'),
   },
-  // `sdk-core/src/contracts/tracedTranslucencyOptions.ts`: `tracedRefractionOn(v) ? 1 : v.rayTracedTranslucencyDownsampleFactor`: with the refraction traced the factor is 1.
+  // `sdk-core/src/contracts/tracedTranslucencyOptions.ts`: `tracedRefractionOn(v) ? 1 : v.tracedTranslucencyDownsample`: with the refraction traced the factor is 1.
   {
-    fields: ['rayTracedTranslucencyDownsampleFactor'],
+    fields: ['tracedTranslucencyDownsample'],
     when: not(TRACED_REFRACTION),
     reason: reason('refractionOff'),
   },
-  // `sdk-browser/src/lighting/surfaceCache/frame.ts`: `if (!state.demanded && !shown) {` frees the cache; `encodeLights.ts`: `const probes = bounce.wanted ? bounce.probes : undefined`, and the scene's reflections demand it too (`reflections/frame.ts`: `if (settings.marchesField) demandSurfaceCache(rt)`).
+  // `sdk-browser/src/lighting/surfaceAtlas/frame.ts`: `if (!state.demanded && !shown) {` frees the cache; `encodeLights.ts`: `const probes = bounce.wanted ? bounce.probes : undefined`, and the scene's reflections demand it too (`reflections/frame.ts`: `if (settings.marchesField) demandSurfaceAtlas(rt)`).
   {
-    fields: SURFACE_CACHE,
+    fields: SURFACE_ATLAS,
     when: any(BOUNCE_ON, all(not(NO_MARCH), SCENE_TRACES_ON)),
     reason: reason('bounce'),
   },
-  // `sdk-browser/src/lighting/surfaceCache/lighting/surfaceLighting.ts`: `if (traced || !settings.surfaceCacheDirectLighting) {`.
+  // `sdk-browser/src/lighting/surfaceAtlas/lighting/surfaceLighting.ts`: `if (traced || !settings.surfaceAtlasDirectLighting) {`.
   {
     fields: [
-      'surfaceCacheDirectLightingMaxLightsPerTile',
-      'surfaceCacheDirectLightingCullToTileDepthRange',
-      'surfaceCacheDirectLightingBatchShadows',
-      'surfaceCacheDirectLightingGlobalSdfShadowRayBias',
-      'surfaceCacheDirectLightingOffscreenShadowingTraceMeshSdfs',
-      'surfaceCacheDirectLightingMeshSdfShadowRayBias',
-      'surfaceCacheDirectLightingCloudTransmittance',
+      'surfaceAtlasDirectLightingMaxLightsPerTile',
+      'surfaceAtlasDirectLightingCullToTileDepthRange',
+      'surfaceAtlasDirectLightingBatchShadows',
+      'surfaceAtlasDirectLightingGlobalSdfShadowRayBias',
+      'surfaceAtlasDirectLightingOffscreenShadowingTraceMeshSdfs',
+      'surfaceAtlasDirectLightingMeshSdfShadowRayBias',
+      'surfaceAtlasDirectLightingCloudTransmittance',
     ],
-    when: on('surfaceCacheDirectLighting'),
+    when: on('surfaceAtlasDirectLighting'),
     reason: reason('directLighting'),
   },
-  // `sdk-browser/src/lighting/surfaceCache/lighting/surfaceLighting.ts`: `if (shape.radiosity) radiosityPasses(encoding)`.
+  // `sdk-browser/src/lighting/surfaceAtlas/lighting/surfaceLighting.ts`: `if (shape.radiosity) radiosityPasses(encoding)`.
   {
     fields: [
-      'surfaceCacheRadiosityProbeSpacing',
-      'surfaceCacheRadiosityHemisphereProbeResolution',
-      'surfaceCacheRadiositySpatialFilterProbes',
-      'surfaceCacheRadiositySpatialFilterProbesKernelSize',
-      'surfaceCacheRadiosityProbePlaneWeighting',
-      'surfaceCacheRadiosityProbePlaneWeightingDepthScale',
-      'surfaceCacheRadiosityMaxRayIntensity',
-      'surfaceCacheRadiosityDistanceFieldSurfaceBias',
-      'surfaceCacheRadiosityDistanceFieldSurfaceSlopeBias',
-      'surfaceCacheRadiosityTemporal',
-      'surfaceCacheRadiosityTemporalMaxFramesAccumulated',
-      'surfaceCacheRadiosityTemporalFixedJitterIndex',
-      'surfaceCacheRadiosityUpdateFactor',
-      'surfaceCacheLightingQuality',
-      'surfaceCacheRadiosityVisualizeProbes',
-      'surfaceCacheRadiosityVisualizeProbeRadius',
-      'surfaceCacheRadiosityVisualizeProbesShowInvalid',
+      'surfaceAtlasRadiosityProbeSpacing',
+      'surfaceAtlasRadiosityHemisphereProbeResolution',
+      'surfaceAtlasRadiositySpatialFilterProbes',
+      'surfaceAtlasRadiositySpatialFilterProbesKernelSize',
+      'surfaceAtlasRadiosityProbePlaneWeighting',
+      'surfaceAtlasRadiosityProbePlaneWeightingDepthScale',
+      'surfaceAtlasRadiosityMaxRayIntensity',
+      'surfaceAtlasRadiosityDistanceFieldSurfaceBias',
+      'surfaceAtlasRadiosityDistanceFieldSurfaceSlopeBias',
+      'surfaceAtlasRadiosityTemporal',
+      'surfaceAtlasRadiosityTemporalMaxFramesAccumulated',
+      'surfaceAtlasRadiosityTemporalFixedJitterIndex',
+      'surfaceAtlasRadiosityUpdateFactor',
+      'surfaceAtlasLightingQuality',
+      'surfaceAtlasRadiosityVisualizeProbes',
+      'surfaceAtlasRadiosityVisualizeProbeRadius',
+      'surfaceAtlasRadiosityVisualizeProbesShowInvalid',
     ],
-    when: on('surfaceCacheRadiosity'),
+    when: on('surfaceAtlasRadiosity'),
     reason: reason('radiosity'),
   },
-  // `sdk-browser/src/lighting/surfaceCache/lighting/surfaceLighting.ts`: `settings.surfaceCacheRadiositySpatialFilterProbes &&`.
+  // `sdk-browser/src/lighting/surfaceAtlas/lighting/surfaceLighting.ts`: `settings.surfaceAtlasRadiositySpatialFilterProbes &&`.
   {
-    fields: ['surfaceCacheRadiositySpatialFilterProbesKernelSize'],
-    when: on('surfaceCacheRadiositySpatialFilterProbes'),
+    fields: ['surfaceAtlasRadiositySpatialFilterProbesKernelSize'],
+    when: on('surfaceAtlasRadiositySpatialFilterProbes'),
     reason: reason('probesFilter'),
   },
-  // `sdk-browser/src/lighting/surfaceCache/lighting/radiosityIntegrateWgsl.ts`: `if(lgFlag(FLAG_PLANE_WEIGHTING)){w=min(w,planeWeight(texel.position,texel.normal,at.position));}`.
+  // `sdk-browser/src/lighting/surfaceAtlas/lighting/radiosityIntegrateWgsl.ts`: `if(lgFlag(FLAG_PLANE_WEIGHTING)){w=min(w,planeWeight(texel.position,texel.normal,at.position));}`.
   {
-    fields: ['surfaceCacheRadiosityProbePlaneWeightingDepthScale'],
-    when: on('surfaceCacheRadiosityProbePlaneWeighting'),
+    fields: ['surfaceAtlasRadiosityProbePlaneWeightingDepthScale'],
+    when: on('surfaceAtlasRadiosityProbePlaneWeighting'),
     reason: reason('planeWeighting'),
   },
-  // `sdk-browser/src/lighting/surfaceCache/lighting/radiosityIntegrateWgsl.ts`: `if(lgFlag(FLAG_TEMPORAL)){blended=min(f32(textureLoad(framesAtlas,tileAtlas).x)+1.0,f32(lp.maxFrames));}`.
+  // `sdk-browser/src/lighting/surfaceAtlas/lighting/radiosityIntegrateWgsl.ts`: `if(lgFlag(FLAG_TEMPORAL)){blended=min(f32(textureLoad(framesAtlas,tileAtlas).x)+1.0,f32(lp.maxFrames));}`.
   {
-    fields: ['surfaceCacheRadiosityTemporalMaxFramesAccumulated'],
-    when: on('surfaceCacheRadiosityTemporal'),
+    fields: ['surfaceAtlasRadiosityTemporalMaxFramesAccumulated'],
+    when: on('surfaceAtlasRadiosityTemporal'),
     reason: reason('radiosityTemporal'),
   },
-  // `sdk-core/src/lighting/surfaceCache/feedback.ts`: `settings.surfaceCacheFeedback && !surfaceCacheFrozen(settings)`.
+  // `sdk-core/src/lighting/surfaceAtlas/feedback.ts`: `settings.surfaceAtlasFeedback && !surfaceAtlasFrozen(settings)`.
   {
     fields: [
-      'surfaceCacheFeedbackTileSize',
-      'surfaceCacheFeedbackMinPageHits',
-      'surfaceCacheFeedbackUniqueElements',
-      'surfaceCacheFeedbackResLevelBias',
-      'surfaceCacheFeedbackHiResLevelBias',
-      'surfaceCacheLightingFeedback',
+      'surfaceAtlasFeedbackTileSize',
+      'surfaceAtlasFeedbackMinPageHits',
+      'surfaceAtlasFeedbackUniqueElements',
+      'surfaceAtlasFeedbackResLevelBias',
+      'surfaceAtlasFeedbackHiResLevelBias',
+      'surfaceAtlasLightingFeedback',
     ],
-    when: on('surfaceCacheFeedback'),
+    when: on('surfaceAtlasFeedback'),
     reason: reason('feedback'),
   },
-  // `sdk-browser/src/lighting/rays/sceneTrace/sceneCullWgsl.ts`: `if(mode==SC_MODE_DISABLED){return false;}`; `surfaceCache/frame.ts`: `state.settings.rayTracingCulling > 0 ? state.settings.rayTracingCullingRadius : 0`.
+  // `sdk-browser/src/lighting/rays/sceneTrace/sceneCullWgsl.ts`: `if(mode==SC_MODE_DISABLED){return false;}`; `surfaceAtlas/frame.ts`: `state.settings.atlasTraceCulling > 0 ? state.settings.atlasTraceCullingRadius : 0`.
   {
     fields: [
-      'rayTracingCullingRadius',
-      'rayTracingCullingAngle',
-      'rayTracingCullingUseMinDrawDistance',
-      'rayTracingCullingUseDistanceToBox',
+      'atlasTraceCullingRadius',
+      'atlasTraceCullingAngle',
+      'atlasTraceCullingNearDrawDistance',
+      'atlasTraceCullingBoxDistance',
     ],
-    when: above('rayTracingCulling', 0),
+    when: above('atlasTraceCulling', 0),
     reason: reason('cullingMode'),
   },
   // `sdk-browser/src/lighting/rays/sceneTrace/avoidWgsl.ts`: `if(avoid>=ST_AVOID_SKIP){flags|=ST_SKIP_NEAR;}`.
   {
     fields: [
-      'surfaceCacheHardwareRayTracingSkipBackFaceHitDistance',
-      'surfaceCacheHardwareRayTracingSkipTwoSidedHitDistance',
+      'surfaceAtlasHardwareRayTracingSkipBackFaceHitDistance',
+      'surfaceAtlasHardwareRayTracingSkipTwoSidedHitDistance',
     ],
-    when: above('surfaceCacheHardwareRayTracingAvoidSelfIntersections', 0),
+    when: above('surfaceAtlasHardwareRayTracingAvoidSelfIntersections', 0),
     reason: reason('avoidSelf'),
   },
-  // `sdk-core/src/lighting/surfaceCache/requests.ts`: `if (surfaceCacheFrozen(settings)) return 0`; `lightingMath.ts`: `surfaceCacheFrozen(settings) ? 0 : tiles`.
+  // `sdk-core/src/lighting/surfaceAtlas/requests.ts`: `if (surfaceAtlasFrozen(settings)) return 0`; `lightingMath.ts`: `surfaceAtlasFrozen(settings) ? 0 : tiles`.
   {
     fields: [
-      'surfaceCacheCardCapturesPerFrame',
-      'surfaceCacheFeedback',
-      'surfaceCacheFreezeUpdateFrame',
-      'surfaceCacheDirectLightingUpdateFactor',
-      'surfaceCacheRadiosityUpdateFactor',
-      'surfaceCacheLightingUpdateSpeed',
-      'surfaceCacheLightingForceFullUpdate',
+      'surfaceAtlasCardCapturesPerFrame',
+      'surfaceAtlasFeedback',
+      'surfaceAtlasFreezeUpdateFrame',
+      'surfaceAtlasDirectLightingUpdateFactor',
+      'surfaceAtlasRadiosityUpdateFactor',
+      'surfaceAtlasLightingUpdateSpeed',
+      'surfaceAtlasLightingForceFullUpdate',
     ],
-    when: off('surfaceCacheFreeze'),
+    when: off('surfaceAtlasFreeze'),
     reason: reason('freezeOff'),
   },
-  // `sdk-browser/src/lighting/surfaceCache/lighting/surfaceLighting.ts`: `settings.surfaceCacheDirectLightingOffscreenShadowingTraceMeshSdfs &&`; `meshShadow.ts` writes `options.surfaceCacheDirectLightingMeshSdfShadowRayBias` only there.
+  // `sdk-browser/src/lighting/surfaceAtlas/lighting/surfaceLighting.ts`: `settings.surfaceAtlasDirectLightingOffscreenShadowingTraceMeshSdfs &&`; `meshShadow.ts` writes `options.surfaceAtlasDirectLightingMeshSdfShadowRayBias` only there.
   {
-    fields: ['surfaceCacheDirectLightingMeshSdfShadowRayBias'],
-    when: on('surfaceCacheDirectLightingOffscreenShadowingTraceMeshSdfs'),
+    fields: ['surfaceAtlasDirectLightingMeshSdfShadowRayBias'],
+    when: on('surfaceAtlasDirectLightingOffscreenShadowingTraceMeshSdfs'),
     reason: reason('meshSdfShadows'),
   },
-  // `sdk-browser/src/lighting/surfaceCache/sceneDebug/cursorCard.ts`: `const cursorOn = view.cursorCard`.
+  // `sdk-browser/src/lighting/surfaceAtlas/sceneDebug/cursorCard.ts`: `const cursorOn = view.cursorCard`.
   {
-    fields: ['surfaceCacheCursorCardLayer'],
-    when: on('surfaceCacheCursorCard'),
+    fields: ['surfaceAtlasCursorCardLayer'],
+    when: on('surfaceAtlasCursorCard'),
     reason: reason('cursorCard'),
   },
-  // `sdk-browser/src/lighting/surfaceCache/sceneDebug/frame.ts`: `if (cacheShown && cacheView.radiosityProbes) {`.
+  // `sdk-browser/src/lighting/surfaceAtlas/sceneDebug/frame.ts`: `if (cacheShown && cacheView.radiosityProbes) {`.
   {
     fields: [
-      'surfaceCacheRadiosityVisualizeProbeRadius',
-      'surfaceCacheRadiosityVisualizeProbesShowInvalid',
+      'surfaceAtlasRadiosityVisualizeProbeRadius',
+      'surfaceAtlasRadiosityVisualizeProbesShowInvalid',
     ],
-    when: on('surfaceCacheRadiosityVisualizeProbes'),
+    when: on('surfaceAtlasRadiosityVisualizeProbes'),
     reason: reason('probesView'),
   },
-  // `sdk-browser/src/lighting/translucencyGi/settings.ts`: `settings.translucencyGi && litImageShown(rt) && bounceLitImage(rt) && hasReaders(rt)`.
+  // `sdk-browser/src/lighting/translucentBounce/settings.ts`: `settings.translucentBounce && litImageShown(rt) && bounceLitImage(rt) && hasReaders(rt)`.
   {
-    fields: TRANSLUCENCY_GI,
-    when: on('translucencyGi'),
-    reason: reason('translucencyGi'),
+    fields: TRANSLUCENT_BOUNCE,
+    when: on('translucentBounce'),
+    reason: reason('translucentBounce'),
   },
-  // `sdk-browser/src/lighting/bounce/screen/cast.ts`: `rt.bounce.wanted && wantsContractLighting(rt) && drawsLit(rt.run.diagnostic) && levelDraws(rt)`; the translucency GI is built from the probes.
+  // `sdk-browser/src/lighting/bounce/viewProbes/cast.ts`: `rt.bounce.wanted && wantsContractLighting(rt) && drawsLit(rt.run.diagnostic) && levelDraws(rt)`; the translucent bounce is built from the probes.
   {
-    fields: TRANSLUCENCY_GI,
+    fields: TRANSLUCENT_BOUNCE,
     when: BOUNCE_ON,
     reason: reason('bounce'),
   },
-  // `sdk-browser/src/lighting/translucencyGi/settings.ts`: `if (!v.translucencyGiRadianceCache) return undefined`.
+  // `sdk-browser/src/lighting/translucentBounce/settings.ts`: `if (!v.translucentBounceProbeCache) return undefined`.
   {
     fields: [
-      'translucencyGiShareRadianceCacheWithOpaque',
-      'translucencyGiRadianceCacheClipmapBias',
-      'translucencyGiRadianceCacheClipmapWorldExtent',
-      'translucencyGiRadianceCacheClipmapDistributionBase',
-      'translucencyGiRadianceCacheGridResolution',
-      'translucencyGiRadianceCacheProbeResolution',
-      'translucencyGiRadianceCacheNumMipmaps',
-      'translucencyGiRadianceCacheNumProbesToTraceBudget',
-      'translucencyGiRadianceCacheProbeAtlasResolutionInProbes',
-      'translucencyGiRadianceCacheReprojectionRadiusScale',
+      'translucentBounceShareProbeCacheWithOpaque',
+      'translucentBounceProbeCacheClipmapBias',
+      'translucentBounceProbeCacheClipmapWorldExtent',
+      'translucentBounceProbeCacheClipmapDistributionBase',
+      'translucentBounceProbeCacheGridResolution',
+      'translucentBounceProbeCacheProbeResolution',
+      'translucentBounceProbeCacheNumMipmaps',
+      'translucentBounceProbeCacheNumProbesToTraceBudget',
+      'translucentBounceProbeCacheProbeAtlasResolutionInProbes',
+      'translucentBounceProbeCacheReprojectionRadiusScale',
     ],
-    when: on('translucencyGiRadianceCache'),
-    reason: reason('giRadianceCache'),
+    when: on('translucentBounceProbeCache'),
+    reason: reason('giProbeCache'),
   },
-  // `sdk-browser/src/lighting/translucencyGi/frame.ts`: `READ.bias = cached && shared ? v.translucencyGiRadianceCacheClipmapBias : 0`.
+  // `sdk-browser/src/lighting/translucentBounce/frame.ts`: `READ.bias = cached && shared ? v.translucentBounceProbeCacheClipmapBias : 0`.
   {
-    fields: ['translucencyGiRadianceCacheClipmapBias'],
-    when: on('translucencyGiShareRadianceCacheWithOpaque'),
+    fields: ['translucentBounceProbeCacheClipmapBias'],
+    when: on('translucentBounceShareProbeCacheWithOpaque'),
     reason: reason('giShare'),
   },
-  // `sdk-browser/src/lighting/translucencyGi/cache.ts`: `v.translucencyGiRadianceCache && !v.translucencyGiShareRadianceCacheWithOpaque && wanted(rt, v)`: a shared cache is the opaque one's.
+  // `sdk-browser/src/lighting/translucentBounce/cache.ts`: `v.translucentBounceProbeCache && !v.translucentBounceShareProbeCacheWithOpaque && wanted(rt, v)`: a shared cache is the opaque one's.
   {
     fields: [
-      'translucencyGiRadianceCacheClipmapWorldExtent',
-      'translucencyGiRadianceCacheClipmapDistributionBase',
-      'translucencyGiRadianceCacheGridResolution',
-      'translucencyGiRadianceCacheProbeResolution',
-      'translucencyGiRadianceCacheNumMipmaps',
-      'translucencyGiRadianceCacheNumProbesToTraceBudget',
-      'translucencyGiRadianceCacheProbeAtlasResolutionInProbes',
-      'translucencyGiRadianceCacheReprojectionRadiusScale',
+      'translucentBounceProbeCacheClipmapWorldExtent',
+      'translucentBounceProbeCacheClipmapDistributionBase',
+      'translucentBounceProbeCacheGridResolution',
+      'translucentBounceProbeCacheProbeResolution',
+      'translucentBounceProbeCacheNumMipmaps',
+      'translucentBounceProbeCacheNumProbesToTraceBudget',
+      'translucentBounceProbeCacheProbeAtlasResolutionInProbes',
+      'translucentBounceProbeCacheReprojectionRadiusScale',
     ],
-    when: off('translucencyGiShareRadianceCacheWithOpaque'),
+    when: off('translucentBounceShareProbeCacheWithOpaque'),
     reason: reason('giShareOff'),
   },
-  // `sdk-browser/src/lighting/translucencyGi/gpu.ts`: `const filtered = v.translucencyGiSpatialFilter`.
+  // `sdk-browser/src/lighting/translucentBounce/gpu.ts`: `const filtered = v.translucentBounceSpatialFilter`.
   {
     fields: [
-      'translucencyGiSpatialFilterSampleCount',
-      'translucencyGiSpatialFilterStandardDeviation',
+      'translucentBounceSpatialFilterSampleCount',
+      'translucentBounceSpatialFilterStandardDeviation',
     ],
-    when: on('translucencyGiSpatialFilter'),
+    when: on('translucentBounceSpatialFilter'),
     reason: reason('giSpatial'),
   },
-  // `sdk-browser/src/lighting/translucencyGi/frame.ts`: `return held.known && !cut && v.translucencyGiTemporalReprojection && sameHistory`.
+  // `sdk-browser/src/lighting/translucentBounce/frame.ts`: `return held.known && !cut && v.translucentBounceTemporalReprojection && sameHistory`.
   {
-    fields: ['translucencyGiTemporalHistoryWeight'],
-    when: on('translucencyGiTemporalReprojection'),
+    fields: ['translucentBounceTemporalHistoryWeight'],
+    when: on('translucentBounceTemporalReprojection'),
     reason: reason('giReprojection'),
   },
-  // `sdk-browser/src/lighting/translucencyGi/layout.ts`: `out[at + 3] = on ? frame % Math.max(1, values.translucencyGiTemporalMaxRayDirections) : -1`.
+  // `sdk-browser/src/lighting/translucentBounce/layout.ts`: `out[at + 3] = on ? frame % Math.max(1, values.translucentBounceTemporalMaxRayDirections) : -1`.
   {
-    fields: ['translucencyGiTemporalMaxRayDirections'],
-    when: on('translucencyGiTemporalJitter'),
+    fields: ['translucentBounceTemporalMaxRayDirections'],
+    when: on('translucentBounceTemporalJitter'),
     reason: reason('giJitter'),
   },
-  // `sdk-browser/src/lighting/translucencyGi/traceWgsl.ts`: `if(gi.depth.x>=0.0){`: a negative offset cuts the shift.
+  // `sdk-browser/src/lighting/translucentBounce/traceWgsl.ts`: `if(gi.depth.x>=0.0){`: a negative offset cuts the shift.
   {
-    fields: ['translucencyGiOffsetThresholdToAcceptDepthBufferOffset'],
-    when: atLeast('translucencyGiGridCenterOffsetFromDepthBuffer', 0),
+    fields: ['translucentBounceOffsetThresholdToAcceptDepthBufferOffset'],
+    when: atLeast('translucentBounceGridCenterOffsetFromDepthBuffer', 0),
     reason: reason('giOffset'),
   },
 ]

@@ -6,7 +6,7 @@
       "camera": "Camera",
       "group": "Group",
       "bone": "Bone",
-      "springArm": "Spring arm",
+      "armCamera": "Arm camera",
       "cameraRail": "Camera Rail",
       "cameraCrane": "Camera Crane",
       "bodyCapsule": "Capsule",
@@ -54,9 +54,9 @@
         "vehicle": "Vehicle",
         "aircraft": "Aircraft"
       },
-      "pawn": "Driven actor",
-      "pawnNone": "None",
-      "pawnHint": "The vehicle or aeroplane the player drives or flies: a dynamic body that Details › Physics › Machine makes a machine of this mode.",
+      "avatar": "Driven actor",
+      "avatarNone": "None",
+      "avatarHint": "The vehicle or aeroplane the player drives or flies: a dynamic body that Details › Physics › Machine makes a machine of this mode.",
       "gui": "Interface",
       "guiNone": "None",
       "guiMany": "{{number}} interfaces",
@@ -186,9 +186,9 @@
         "OverlapAll": "Overlaps everything",
         "BlockAllDynamic": "Blocks everything (moving)",
         "OverlapAllDynamic": "Overlaps everything (moving)",
-        "IgnoreOnlyPawn": "Ignores characters",
-        "OverlapOnlyPawn": "Overlaps characters",
-        "Pawn": "Character",
+        "IgnoreOnlyAvatar": "Ignores characters",
+        "OverlapOnlyAvatar": "Overlaps characters",
+        "Avatar": "Character",
         "Spectator": "Spectator",
         "CharacterMesh": "Character mesh",
         "PhysicsActor": "Physics object",
@@ -220,7 +220,7 @@
         "camera": "Camera",
         "worldStatic": "WorldStatic",
         "worldDynamic": "WorldDynamic",
-        "pawn": "Character",
+        "avatar": "Character",
         "physicsBody": "PhysicsBody",
         "vehicle": "Vehicle",
         "destructible": "Destructible"
@@ -249,7 +249,7 @@
         "camera": "The game camera’s rays: blocking pulls it in when this body comes between",
         "worldStatic": "The still bodies of the set: floors, walls, rocks",
         "worldDynamic": "The moving pieces of the set: doors, platforms, pushed objects",
-        "pawn": "The body of the player and of walking characters",
+        "avatar": "The body of the player and of walking characters",
         "physicsBody": "Bodies handed to the simulation: crates, balls, debris",
         "vehicle": "Driven vehicles",
         "destructible": "Objects that break into pieces"
@@ -303,7 +303,7 @@
       "lightShafts": "Light shafts",
       "atmosphereAndCloud": "Sun and atmosphere",
       "cloudShadow": "Cloud shadow and light",
-      "distanceFieldShadows": "Distance field shadows",
+      "fieldShadowCascade": "Field shadows",
       "hairShadow": "Hair shadow",
       "performance": "Performance"
     },
@@ -311,7 +311,7 @@
       "materialOverrides": "How the material mixes with what is behind it, and which faces it draws",
       "translucency": "The light, fog and shadows a see-through surface receives, and when it is drawn",
       "translucencySelfShadowing": "The shadow a see-through surface casts and gives itself, with classic shadows and the project’s switch",
-      "rendering": "The order among see-through things, the custom depth for a post-process, the hole in the alpha, and the shadow cache",
+      "rendering": "The order among see-through things, the marked depth for a post-process, the hole in the alpha, and the shadow cache",
       "lightSource": "The size of the source and how its light drops with distance",
       "lightAdvanced": "Share the light between highlights, bounces and fog, and pick what it lights",
       "contactShadow": "A thin shadow traced on screen where objects touch a surface",
@@ -319,7 +319,7 @@
       "lightShafts": "Dark shafts in the haze and the bright bloom around the sun",
       "atmosphereAndCloud": "What this light becomes in the sky: its disk and the air it crosses",
       "cloudShadow": "The shadow clouds cast under this sun, and its light inside them",
-      "distanceFieldShadows": "With classic shadow maps only: extend the shadow into the distance through the distance fields",
+      "fieldShadowCascade": "With classic shadow maps only: extend the shadow into the distance through the distance fields",
       "hairShadow": "The deep shadow of strand hair",
       "performance": "The distance past which the light is no longer drawn"
     },
@@ -331,7 +331,7 @@
       "twoSidedFoliage": "Two sided foliage",
       "eye": "Eye"
     },
-    "lightingChannels": {
+    "lightGroups": {
       "label": "Light channels",
       "objectHint": "A light lights this object, and it casts a shadow in that light, only where they share one of these boxes: to light a character without touching the set. Box 0 alone by default",
       "lightHint": "This light lights only the objects sharing one of its boxes, and only those cast a shadow in it: to light a character without touching the set. All unticked, it lights nothing; the fog and the indirect light ignore this"
@@ -341,7 +341,7 @@
       "sphere": "Sphere",
       "capsule": "Capsule"
     },
-    "lightFunction": "Light function",
+    "lightPattern": "Light pattern",
     "jointKinds": {
       "fixed": "Fixed",
       "point": "Ball",
@@ -412,7 +412,7 @@
         "opaqueSurface": "No effect on a transparent surface: put the opacity back to 1 and the blend mode on Normal first.",
         "colorImage": "No effect without an image: choose one in “Base colour” first.",
         "hiddenActor": "No effect while the object is visible: hide it first, or put it under a group.",
-        "lightFunction": "Choose a “Projected image” first, just above.",
+        "lightPattern": "Choose a “Projected image” first, just above.",
         "iesProfile": "Choose an “IES profile” for this lamp first: with no file there is no brightness to read. This row waits on the file named, not on its being read: an unreadable file leaves it with no effect.",
         "emissiveColor": "Black gives off nothing: choose another colour in “Emission” first.",
         "emissiveStrengthFirst": "Raise “Emission strength” above 0 first.",
@@ -575,7 +575,7 @@
       "none": "None",
       "aircraft": "Aeroplane"
     },
-    "springArm": {
+    "armCamera": {
       "categories": {
         "camera": "Camera",
         "collision": "Collision",
@@ -668,7 +668,7 @@
       "title": "Sequence Player",
       "description": "Plays a Level Sequence in this scene, in Play mode as in the exported game. Seen in the editor, never in the game.",
       "sequence": "Sequence",
-      "sequenceHint": "The Level Sequence (.seq.json, made in the Sequencer) this actor plays. Without one, it plays nothing.",
+      "sequenceHint": "The Level Sequence (.seq.json, made in the Sequence editor) this actor plays. Without one, it plays nothing.",
       "noSequence": "None: plays nothing",
       "when": "Starts",
       "whenHint": "When the sequence begins: as the scene starts, as the player enters a trigger, as an event comes on the game’s bus, or only when a script plays it (game.sequence).",
@@ -691,7 +691,7 @@
         "playRate": "Play rate",
         "pauseAtEnd": "Hold the last frame",
         "lockControls": "Lock the controls",
-        "hidePlayer": "Hide the player’s pawn",
+        "hidePlayer": "Hide the player’s avatar",
         "hideHud": "Hide the HUD",
         "carryOver": "Continue through a scene change",
         "skipKey": "Skip key"
@@ -701,9 +701,9 @@
         "playRate": "How fast the playhead runs: 1 follows the game’s clock, 2 plays twice as fast. The sounds follow the rate.",
         "pauseAtEnd": "At its end the sequence stops on its last frame instead of finishing: its tracks are not completed, the pose and the camera cut stay. A camera cut held this way leaves a player on foot standing still until a script stops the sequence.",
         "lockControls": "While the sequence plays, the player no longer walks, jumps, looks around or drives: they wait where they stand. Scripts still read the keyboard.",
-        "hidePlayer": "While the sequence plays, the player’s pawn (their character, their vehicle) is hidden; it shows again at the end.",
+        "hidePlayer": "While the sequence plays, the player’s avatar (their character, their vehicle) is hidden; it shows again at the end.",
         "hideHud": "While the sequence plays, the HUD’s texts are hidden. An interface the game opens meanwhile (a pause menu) still shows.",
-        "carryOver": "The sequence does not stop when the game changes scene: it picks up where it was as soon as the next scene starts, waiting while that scene loads. Its own actors and its camera cuts go on, the Player binding takes the new scene’s pawn; what it animated in the scene it began in, and the binding overrides, play nothing there, but play again once the game goes back. A Sequence Player of the next scene starting the same sequence as that scene starts takes it on where it stands, never twice. A new game stops it. What it locks or hides stays so until its end. Off, a change of scene stops it.",
+        "carryOver": "The sequence does not stop when the game changes scene: it picks up where it was as soon as the next scene starts, waiting while that scene loads. Its own actors and its camera cuts go on, the Player binding takes the new scene’s avatar; what it animated in the scene it began in, and the binding overrides, play nothing there, but play again once the game goes back. A Sequence Player of the next scene starting the same sequence as that scene starts takes it on where it stands, never twice. A new game stops it. What it locks or hides stays so until its end. Off, a change of scene stops it.",
         "skipKey": "The key that skips the sequence while it plays: the playhead runs to its end, telling its events on the way, then what follows its end happens. Empty: none. The round button waits for the next key (Escape cancels it). Avoid Escape: in a browser it first gives the mouse back."
       },
       "atEnd": "At its end",
@@ -724,10 +724,10 @@
       "bindingHint": "The actor of this scene that plays this binding of the sequence: its tracks animate it in place of the one it names, and the cuts of a replaced camera follow it.",
       "ownActor": "Its own actor ({{name}})",
       "actorMissing": "Actor not found",
-      "playerPawn": "The player’s pawn",
+      "playerAvatar": "The player’s avatar",
       "needs": {
         "sequence": "Choose a sequence first, in the “Sequence” row.",
-        "notPlayer": "This binding is the player’s: the pawn they play takes it wherever the sequence plays (the binding’s Player button, in the Sequencer)."
+        "notPlayer": "This binding is the player’s: the avatar they play takes it wherever the sequence plays (the binding’s Player button, in the Sequence editor)."
       }
     }
   }

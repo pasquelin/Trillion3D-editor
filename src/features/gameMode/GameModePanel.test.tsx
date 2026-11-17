@@ -7,7 +7,7 @@ import { defineAction, registerActions, runAction } from '@/core/actions/registr
 import { NEEDS_SEQUENCE } from '@/features/details/SequencePlayerSection'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
 import { PROJECT_ACTIONS } from '@/features/project/actions'
-import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { sequenceDocuments } from '@/features/sequenceEditor/sequenceDocuments'
 import { useDialogStore } from '@/features/shell/dialogStore'
 import { documentId, useFrontDocument } from '@/features/shell/documents'
 import { i18n } from '@/i18n/i18n'
@@ -369,7 +369,7 @@ describe('the scene’s part', () => {
     useFrontDocument.setState({ id: documentId('levelSequence', film) })
     await show(undefined)
 
-    const reason = i18n.t('sequencer.needs.sceneTab')
+    const reason = i18n.t('sequenceEditor.needs.sceneTab')
     expect(field('scene.mode')?.closest(`[aria-label="${reason}"]`)).not.toBeNull()
     expect(field('project.mode')?.closest(`[aria-label="${reason}"]`)).toBeNull()
     sequenceDocuments.forget(film)
@@ -406,16 +406,16 @@ describe('the scene’s part', () => {
 
   it('asks which actor is driven at the wheel or the stick, and no speed they would not read', async () => {
     await show(undefined, { player: { mode: 'vehicle' } })
-    expect(field('scene.pawn')).not.toBeNull()
+    expect(field('scene.avatar')).not.toBeNull()
     expect(field('scene.character.walkSpeed')).toBeNull()
     await act(async () => {
       await runAction('level.updateSettings', { player: { mode: 'aircraft' } }, 'ui')
     })
-    expect(field('scene.pawn')).not.toBeNull()
+    expect(field('scene.avatar')).not.toBeNull()
     expect(field('scene.character.jumpMaxCount')).toBeNull()
   })
 
-  it('leaves the arm’s lag and collision, and the body’s size, to the pawn’s parts', async () => {
+  it('leaves the arm’s lag and collision, and the body’s size, to the avatar’s parts', async () => {
     await show(undefined, { player: { mode: 'thirdPerson' } })
     expect(screen.queryAllByText('Caméra suiveuse')).toHaveLength(0)
     expect(screen.queryAllByText('Hauteur capsule (m)')).toHaveLength(0)
@@ -451,7 +451,7 @@ describe('the game mode of a project that switched the physics off', () => {
     expect(modes).toEqual(expect.arrayContaining(['firstPerson', 'thirdPerson', 'topDown']))
     expect(modes).not.toContain('vehicle')
     expect(modes).not.toContain('aircraft')
-    expect(field('scene.pawn')).toBeNull()
+    expect(field('scene.avatar')).toBeNull()
     expect(screen.queryAllByText('Caméra de poursuite')).toHaveLength(0)
   })
 

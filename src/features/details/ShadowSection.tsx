@@ -5,7 +5,7 @@ import { HINT_LEFT } from '@/helpers/tooltip'
 import type { Actor } from '@/model/level'
 import { useDetailsTargets, usePatch } from './detailsTargets'
 import { EngineFields } from './EngineSections'
-import { LightingChannelsRow } from './LightingChannelsRow'
+import { LightGroupsRow } from './LightGroupsRow'
 
 /**
  * What an actor does with light that is not its own — the studio's `ShadowSection`. Only the
@@ -34,7 +34,7 @@ export function ShadowSection({ actor }: { actor: Actor }) {
         onChange={castShadow => patch({ castShadow })}
       />
       <EngineFields actor={actor} place="shadows" />
-      {actor.kind === 'mesh' && <LightingChannelsRow actor={actor} />}
+      {actor.kind === 'mesh' && <LightGroupsRow actor={actor} />}
     </PropertySection>
   )
 }

@@ -25,8 +25,8 @@ const reasonsFor = (content: SceneContent, hasLevel = true) =>
   )
 
 const NEEDS: readonly [keyof SceneContent, readonly string[]][] = [
-  ['lightFunction', ['lightFunctionAtlas', 'lightFunctionSlotResolution', 'lightFunctionBounce']],
-  ['lightDrawDistance', ['lightMaxDrawDistanceScale']],
+  ['lightPattern', ['lightPatternAtlas', 'lightPatternSlotResolution', 'lightPatternBounce']],
+  ['lightDrawDistance', ['lightCutoffDistanceScale']],
   ['firstPersonObject', ['shadowFirstPersonPixelRequestBias', 'shadowFirstPersonSelfShadow']],
   ['firstPersonBody', ['shadowFirstPersonClipmap', 'shadowFirstPersonClipmapLastLevel']],
 ]
@@ -47,7 +47,7 @@ describe('the settings that wait on what the scene holds', () => {
     expect([...none.values()].filter(reason => reason.includes('.scene'))).toEqual([])
   })
 
-  it('leave the light function’s format alone: it is read whether or not the atlas is made', () => {
-    expect(reasonsFor(NO_CONTENT).get('settings:lightFunctionFormat') ?? '').not.toContain('.scene')
+  it('leave the light pattern’s format alone: it is read whether or not the atlas is made', () => {
+    expect(reasonsFor(NO_CONTENT).get('settings:lightPatternFormat') ?? '').not.toContain('.scene')
   })
 })

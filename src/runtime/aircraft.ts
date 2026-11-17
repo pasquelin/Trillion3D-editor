@@ -3,7 +3,7 @@ import type { AircraftSettings } from '@/model/level'
 import { aeroForces, axesOf, CRUISE_THROTTLE, movedThrottle, type Stick } from './aerodynamics'
 
 /**
- * The aeroplane of aircraft mode: ADS's flight model (`aerodynamics.ts`) on the pawn's dynamic
+ * The aeroplane of aircraft mode: ADS's flight model (`aerodynamics.ts`) on the avatar's dynamic
  * body, its forces and torques handed to the engine each frame (`applyForce`, `applyTorque`, as a
  * body's AddForce and AddTorque), read against the spin the engine publishes (`angularVelocity`).
  */

@@ -24,7 +24,7 @@ export const COMMAND_SCOPES: readonly CommandScope[] = [
   'explorer',
   'canvas',
   'gui',
-  'sequencer',
+  'sequenceEditor',
   'skybox',
 ]
 

@@ -6,7 +6,7 @@
       "camera": "Câmera",
       "group": "Grupo",
       "bone": "Osso",
-      "springArm": "Braço de mola",
+      "armCamera": "Braço de mola",
       "cameraRail": "Trilho de câmera",
       "cameraCrane": "Grua de câmera",
       "bodyCapsule": "Cápsula",
@@ -54,9 +54,9 @@
         "vehicle": "Veículo",
         "aircraft": "Avião"
       },
-      "pawn": "Ator pilotado",
-      "pawnNone": "Nenhum",
-      "pawnHint": "O veículo ou avião que o jogador dirige ou pilota: um corpo dinâmico do qual Detalhes › Física › Máquina faz uma máquina deste modo. A física dele precisa ser dinâmica, senão ele não se move.",
+      "avatar": "Ator pilotado",
+      "avatarNone": "Nenhum",
+      "avatarHint": "O veículo ou avião que o jogador dirige ou pilota: um corpo dinâmico do qual Detalhes › Física › Máquina faz uma máquina deste modo. A física dele precisa ser dinâmica, senão ele não se move.",
       "gui": "Interface",
       "guiNone": "Nenhuma",
       "guiMany": "{{number}} interfaces",
@@ -186,9 +186,9 @@
         "OverlapAll": "Sobrepõe tudo",
         "BlockAllDynamic": "Bloqueia tudo (móvel)",
         "OverlapAllDynamic": "Sobrepõe tudo (móvel)",
-        "IgnoreOnlyPawn": "Ignora os personagens",
-        "OverlapOnlyPawn": "Sobrepõe os personagens",
-        "Pawn": "Personagem",
+        "IgnoreOnlyAvatar": "Ignora os personagens",
+        "OverlapOnlyAvatar": "Sobrepõe os personagens",
+        "Avatar": "Personagem",
         "Spectator": "Espectador",
         "CharacterMesh": "Malha de personagem",
         "PhysicsActor": "Objeto físico",
@@ -220,7 +220,7 @@
         "camera": "Câmera",
         "worldStatic": "Mundo estático",
         "worldDynamic": "Mundo dinâmico",
-        "pawn": "Personagem",
+        "avatar": "Personagem",
         "physicsBody": "Corpo físico",
         "vehicle": "Veículo",
         "destructible": "Destrutível"
@@ -249,7 +249,7 @@
         "camera": "Os raios da câmera do jogo: bloquear a faz se aproximar quando este corpo passa na frente",
         "worldStatic": "Os corpos imóveis do cenário: pisos, paredes, rochas",
         "worldDynamic": "Os objetos do cenário que se movem: portas, plataformas, objetos empurrados",
-        "pawn": "O corpo do jogador e dos personagens que caminham",
+        "avatar": "O corpo do jogador e dos personagens que caminham",
         "physicsBody": "Os corpos entregues à simulação: caixotes, bolas, destroços",
         "vehicle": "Os veículos pilotados",
         "destructible": "Os objetos que se quebram em pedaços"
@@ -303,7 +303,7 @@
       "lightShafts": "Raios de luz",
       "atmosphereAndCloud": "Sol e atmosfera",
       "cloudShadow": "Sombra e luz das nuvens",
-      "distanceFieldShadows": "Sombras por campo de distância",
+      "fieldShadowCascade": "Sombras por campo de distância",
       "hairShadow": "Sombra dos cabelos",
       "performance": "Desempenho"
     },
@@ -319,7 +319,7 @@
       "lightShafts": "Os raios escuros na névoa e o halo claro em torno do sol",
       "atmosphereAndCloud": "O que esta luz se torna no céu: seu disco e o ar que ela atravessa",
       "cloudShadow": "A sombra que as nuvens projetam sob este sol, e a luz dele dentro delas",
-      "distanceFieldShadows": "Só com os mapas de sombra clássicos: prolongar a sombra ao longe por um traçado nos campos de distância",
+      "fieldShadowCascade": "Só com os mapas de sombra clássicos: prolongar a sombra ao longe por um traçado nos campos de distância",
       "hairShadow": "A sombra espessa dos cabelos em mechas",
       "performance": "O custo da luz: a distância além da qual ela não é mais desenhada"
     },
@@ -331,7 +331,7 @@
       "twoSidedFoliage": "Folhagem de dupla face",
       "eye": "Olho"
     },
-    "lightingChannels": {
+    "lightGroups": {
       "label": "Canais de iluminação",
       "objectHint": "Uma luz ilumina este objeto, e ele projeta sombra nessa luz, somente se compartilharem uma destas caixas: para iluminar um personagem sem tocar no cenário. Só a caixa 0 por padrão",
       "lightHint": "Esta luz ilumina somente os objetos que compartilham uma de suas caixas, e só esses projetam sombra nela: para iluminar um personagem sem tocar no cenário. Todas desmarcadas, ela não ilumina nada; a névoa e a luz indireta a ignoram"
@@ -341,7 +341,7 @@
       "sphere": "Esfera",
       "capsule": "Cápsula"
     },
-    "lightFunction": "Função de luz",
+    "lightPattern": "Função de luz",
     "jointKinds": {
       "fixed": "Fixa",
       "point": "Esférica",
@@ -414,7 +414,7 @@
         "opaqueSurface": "Sem efeito em uma superfície transparente: primeiro, volte a opacidade para 1 e o modo de mesclagem para Normal.",
         "colorImage": "Sem efeito sem imagem: escolha primeiro uma em “Cor base”.",
         "hiddenActor": "Sem efeito enquanto o objeto estiver visível: oculte-o primeiro, ou coloque-o em um grupo.",
-        "lightFunction": "Escolha primeiro uma “Imagem projetada”, logo acima.",
+        "lightPattern": "Escolha primeiro uma “Imagem projetada”, logo acima.",
         "iesProfile": "Escolha primeiro um “Perfil IES” para esta luminária: sem arquivo não há brilho a ler. Esta linha espera pelo arquivo nomeado, não pela sua leitura: um arquivo ilegível a deixa sem efeito.",
         "emissiveColor": "O preto não emite nada: escolha primeiro outra cor em “Emissão”.",
         "emissiveStrengthFirst": "Eleve primeiro “Intensidade de emissão” acima de 0.",
@@ -575,7 +575,7 @@
       "none": "Nenhuma",
       "aircraft": "Avião"
     },
-    "springArm": {
+    "armCamera": {
       "categories": {
         "camera": "Câmera",
         "collision": "Colisão",
@@ -724,7 +724,7 @@
       "bindingHint": "O ator desta cena que reproduz este vínculo da sequência: suas trilhas o animam no lugar do que o vínculo nomeia, e os cortes de uma câmera substituída o acompanham.",
       "ownActor": "Seu ator ({{name}})",
       "actorMissing": "Ator não encontrado",
-      "playerPawn": "O peão do jogador",
+      "playerAvatar": "O peão do jogador",
       "needs": {
         "sequence": "Escolha primeiro uma sequência, na linha “Sequência”.",
         "notPlayer": "Este vínculo é o do jogador: o peão que ele controla o assume em todo lugar onde a sequência é reproduzida (botão Jogador do vínculo, no Sequenciador)."

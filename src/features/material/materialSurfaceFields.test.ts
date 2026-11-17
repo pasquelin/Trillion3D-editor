@@ -24,8 +24,8 @@ describe('a material file’s base attributes', () => {
       expect(opacity(file({ properties: properties(mode) }))?.blocked, mode).toBeUndefined()
   })
 
-  it('show a light function its white until it names a colour, as the engine draws it', () => {
-    const fields = surfaceFields(file({ domain: 'lightFunction' }))
+  it('show a light pattern its white until it names a colour, as the engine draws it', () => {
+    const fields = surfaceFields(file({ domain: 'lightPattern' }))
     const emissive = fields.find(field => field.name === 'emissive')
 
     expect(emissive?.value).toBe('#ffffff')

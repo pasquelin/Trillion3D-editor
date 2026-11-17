@@ -287,7 +287,7 @@ describe('the material actions', () => {
     expect(asset(path)).toMatchObject({ properties: { blendMode: 'masked' } })
     await ok('material.setProperties', { path, blendMode: null })
     expect(asset(path)).toMatchObject({ properties: {} })
-    expect((await runAction('material.setProperties', { path, domain: 'lightFunction' })).ok).toBe(
+    expect((await runAction('material.setProperties', { path, domain: 'lightPattern' })).ok).toBe(
       false,
     )
   })
@@ -308,9 +308,9 @@ describe('the material actions', () => {
     )
   })
 
-  it('keeps a post-process and a light function off a mesh: they draw on the image, or through a light', async () => {
+  it('keeps a post-process and a light pattern off a mesh: they draw on the image, or through a light', async () => {
     await ok('material.create', { template: 'postProcess', name: 'Grade', open: false })
-    await ok('material.create', { template: 'lightFunction', name: 'Stripes', open: false })
+    await ok('material.create', { template: 'lightPattern', name: 'Stripes', open: false })
     for (const path of ['Materials/Grade.mtlx', 'Materials/Stripes.mtlx']) {
       const refused = await runAction('material.assign', { actorId: box.id, path })
       expect(refused.ok, path).toBe(false)

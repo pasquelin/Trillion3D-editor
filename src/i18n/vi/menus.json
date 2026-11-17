@@ -85,7 +85,7 @@
         "details": "Mở hoặc đóng Chi tiết: các cài đặt của thứ đang được chọn, hoặc của cảnh khi không có gì được chọn.",
         "quality": "Mở hoặc đóng Chất lượng kết xuất: cài đặt trước chất lượng của engine và các nhóm chất lượng",
         "gameMode": "Mở hoặc đóng Chế độ trò chơi: các cảnh mà trò chơi và trình chỉnh sửa mở, và cách chơi dự án cùng cảnh đang mở",
-        "sequencer": "Mở hoặc đóng Sequencer: các track, key và đoạn cắt camera của chuỗi có thẻ đang hiển thị",
+        "sequenceEditor": "Mở hoặc đóng Sequence editor: các track, key và đoạn cắt camera của chuỗi có thẻ đang hiển thị",
         "content": "Mở hoặc đóng Trình duyệt nội dung: các tệp của dự án",
         "log": "Mở hoặc đóng Nhật ký đầu ra: những gì trình chỉnh sửa, game và các trợ lý AI báo lại",
         "problems": "Mở hoặc đóng Sự cố: các lỗi và cảnh báo của script đang mở, một lần nhấp là tới đúng dòng",

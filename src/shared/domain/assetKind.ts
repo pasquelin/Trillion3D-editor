@@ -19,7 +19,7 @@ export const AssetKind = z.enum([
   'inputMap',
   // An animation graph (`.anim.json`), ADS's `animationGraph` file view.
   'animationGraph',
-  // A Level Sequence (`.seq.json`): the Sequencer's cinematic, its tracks, cuts and events.
+  // A Level Sequence (`.seq.json`): the Sequence editor's cinematic, its tracks, cuts and events.
   'levelSequence',
   // A FoliageType asset (`.foliage.json`): a foliage type every scene's palette can hold.
   'foliageType',
@@ -35,8 +35,8 @@ export const AssetKind = z.enum([
   'hlodLayer',
   // A physics asset (`.physics.json`): a skinned model's ragdoll, a capsule and a joint a bone.
   'physicsAsset',
-  // A pawn (`.pawn.json`): what the player plays, its actors edited as a scene of their own.
-  'pawn',
+  // An avatar (`.avatar.json`): what the player plays, its actors edited as a scene of their own.
+  'avatar',
   'other',
 ])
 export type AssetKind = z.infer<typeof AssetKind>

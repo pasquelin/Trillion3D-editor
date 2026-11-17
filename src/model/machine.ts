@@ -5,7 +5,7 @@ import type { Actor, ActorOf } from './level'
  * What a dynamic body is played as: no machine, one of the engine's kinds of vehicle
  * (`engine.vehicle`, the kinds `engine.schema` vehicleKinds lists: `vehicle.car`, `motorcycle`,
  * `tracked`…), or an aeroplane of the editor's flight model (`aircraft`). The vehicle and aircraft
- * modes play the one the scene's pawn is.
+ * modes play the one the scene's avatar is.
  */
 export const NO_MACHINE = 'none'
 export const AIRCRAFT = 'aircraft'

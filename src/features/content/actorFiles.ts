@@ -2,14 +2,14 @@ import { isUnder } from '@shared/domain/folder'
 import { gameModeOf, type GameMode } from '@/model/gameMode'
 import type { Actor, LevelSettings } from '@/model/level'
 import { isModelImage, modelImageFile } from '@/model/modelImage'
-import { spawnedPawnFile } from '@/model/pawn'
+import { spawnedAvatarFile } from '@/model/avatar'
 import { assetOf, jsonStrings, type ProjectAssets } from '@/project/references'
 
-/** The pawn file a scene spawns at its Player Starts: its own game mode's over its project's. */
-export const startPawnOf = (
+/** The avatar file a scene spawns at its Player Starts: its own game mode's over its project's. */
+export const startAvatarOf = (
   game: GameMode | undefined,
   settings: LevelSettings,
-): string | undefined => spawnedPawnFile(gameModeOf(game, settings).player)
+): string | undefined => spawnedAvatarFile(gameModeOf(game, settings).player)
 
 /** What a string an actor stores stands for: an asset of the project, or null. */
 type AssetReader = (text: string) => string | null
@@ -22,13 +22,13 @@ type Cited = { file: string; listed: string }
 
 /**
  * What an actor names of the project, in the order it holds them, as `read` reads a string; a
- * Player Start's, then the pawn the scene spawns there (`startPawnOf`) — what the start shows, as
+ * Player Start's, then the avatar the scene spawns there (`startAvatarOf`) — what the start shows, as
  * a model actor shows its model. A picture inside a glTF model (`Models/Car.glb#images/2.png`, a
  * mesh of a model open as a scene) is itself once that model's file is there — `files.open`
  * paints it —, listed as what holds that file.
  */
-function citations(read: AssetReader, actor: Actor | undefined, pawn: string | undefined): Cited[] {
-  const strings = jsonStrings(actor?.kind === 'playerStart' && pawn ? [actor, pawn] : actor)
+function citations(read: AssetReader, actor: Actor | undefined, avatar: string | undefined): Cited[] {
+  const strings = jsonStrings(actor?.kind === 'playerStart' && avatar ? [actor, avatar] : actor)
   return strings.flatMap(text => {
     const listed = read(modelImageFile(text))
     return listed === null ? [] : [{ file: isModelImage(text) ? text : listed, listed }]
@@ -44,7 +44,7 @@ const unique = (paths: readonly string[]): string[] => [...new Set(paths)]
 
 /**
  * The files an actor is made of (`citations`), the project's alone. `assets` null: the project's
- * files not read yet, where the one file known is the pawn the game mode names — offered at once,
+ * files not read yet, where the one file known is the avatar the game mode names — offered at once,
  * kept once the files say it is there. The one rule ⌘B shows in the Content Browser
  * (`browsedFiles`), « Select the actors that use it » greys by (`actorCites`) and the Outliner's
  * row opens.
@@ -52,10 +52,10 @@ const unique = (paths: readonly string[]): string[] => [...new Set(paths)]
 export function actorFiles(
   assets: ProjectAssets | null,
   actor: Actor | undefined,
-  pawn: string | undefined,
+  avatar: string | undefined,
 ): string[] {
-  const read: AssetReader = assets ? readerOf(assets) : text => (text === pawn ? text : null)
-  return unique(citations(read, actor, pawn).map(one => one.file))
+  const read: AssetReader = assets ? readerOf(assets) : text => (text === avatar ? text : null)
+  return unique(citations(read, actor, avatar).map(one => one.file))
 }
 
 /**
@@ -65,8 +65,8 @@ export function actorFiles(
 export const browsedFiles = (
   assets: ProjectAssets,
   actor: Actor | undefined,
-  pawn: string | undefined,
-): string[] => unique(citations(readerOf(assets), actor, pawn).map(one => one.listed))
+  avatar: string | undefined,
+): string[] => unique(citations(readerOf(assets), actor, avatar).map(one => one.listed))
 
 /**
  * Whether an actor uses an entry of the Content Browser — a file by its path, a compiled model
@@ -76,7 +76,7 @@ export const browsedFiles = (
 export function actorCites(
   actor: Actor,
   entry: { path: string; manifest?: string },
-  pawn: string | undefined,
+  avatar: string | undefined,
 ): boolean {
   const read: AssetReader = text => {
     const clean = text.replace(/^\/+/, '')
@@ -84,5 +84,5 @@ export function actorCites(
       clean === entry.path || (entry.manifest !== undefined && isUnder(clean, entry.path))
     return named ? entry.path : null
   }
-  return citations(read, actor, pawn).some(one => one.listed === entry.path)
+  return citations(read, actor, avatar).some(one => one.listed === entry.path)
 }

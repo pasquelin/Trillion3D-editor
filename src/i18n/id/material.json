@@ -94,7 +94,7 @@
       "id": {
         "sceneColor": "Gambar adegan",
         "sceneDepth": "Kedalaman adegan",
-        "customDepth": "Kedalaman kustom",
+        "markedDepth": "Kedalaman kustom",
         "customStencil": "Stensil kustom",
         "postProcessInput0": "Gambar saat ini"
       },
@@ -119,7 +119,7 @@
     "domainHint": "Yang mengenakan material ini: permukaan mesh, cahaya yang disaringnya (fungsi cahaya), seluruh gambar (pascaproses), atau kotak mesh yang diisi kabut (volume)",
     "domains": {
       "surface": "Permukaan",
-      "lightFunction": "Fungsi cahaya",
+      "lightPattern": "Fungsi cahaya",
       "postProcess": "Pascaproses",
       "volume": "Volume"
     },
@@ -534,7 +534,7 @@
       "hair": "Rambut",
       "cloth": "Kain",
       "eye": "Mata",
-      "singleLayerWater": "Air lapisan tunggal",
+      "thinWater": "Air lapisan tunggal",
       "thinTranslucent": "Translusen tipis",
       "fromMaterialExpression": "Dari graf"
     },

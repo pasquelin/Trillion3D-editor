@@ -108,10 +108,10 @@ describe('a sky part’s rows', () => {
 
   it('look at the project’s switches', () => {
     expect(
-      shown('sun', { distanceFieldShadows: true }, { shadowVirtualEnable: true }),
-    ).not.toContain('distanceFieldShadowDistance')
-    expect(shown('sun', { distanceFieldShadows: true }, { shadowVirtualEnable: false })).toContain(
-      'distanceFieldShadowDistance',
+      shown('sun', { fieldShadowCascade: true }, { shadowVirtualEnable: true }),
+    ).not.toContain('fieldShadowDistance')
+    expect(shown('sun', { fieldShadowCascade: true }, { shadowVirtualEnable: false })).toContain(
+      'fieldShadowDistance',
     )
   })
 
@@ -201,7 +201,7 @@ describe('a sky part’s row that waits, greyed and saying what to do', () => {
       turn: 'on',
       names: [{ setting: 'propagateAlpha' }],
     })
-    expect(waits('sun', 'distanceFieldShadowDistance', {}, { shadowVirtualEnable: true })).toEqual({
+    expect(waits('sun', 'fieldShadowDistance', {}, { shadowVirtualEnable: true })).toEqual({
       turn: 'off',
       names: [{ setting: 'shadowVirtualEnable' }],
     })

@@ -120,7 +120,7 @@ type Waters = {
 }
 
 /**
- * The engine's single-layer water: the volume's own law for what lies under it, its opacity the
+ * The engine's thin water: the volume's own law for what lies under it, its opacity the
  * base material's share (none here), its normal two noises flowing, its vertices lifted by a wave.
  */
 const waterBody =
@@ -128,7 +128,7 @@ const waterBody =
   table => {
     const g = graphKit(table, 'surface', {
       surface: physicalSurface('#1b4f63', roughness, { ior: 1.33 }),
-      properties: { shadingModel: 'singleLayerWater' },
+      properties: { shadingModel: 'thinWater' },
     })
     const world = g.node('worldPosition')
     const clock = g.mul(g.time(), g.scalar('Speed', speed))

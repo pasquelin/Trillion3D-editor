@@ -5,15 +5,15 @@ import { gameModeOf, type GameMode } from '@/model/gameMode'
 import { CHASE_DEFAULTS, characterNumber, isOnFoot, type Level, type Vec3 } from '@/model/level'
 import { defaultSeatOf, seatedEye } from '@/runtime/character'
 import { conjugate, cross, DEG, normalize, rotate, type V3 } from '@shared/vec3'
-import { aheadOf, lookOf } from '@/runtime/pawnRig'
-import { isPawnPath, pawnRootOf } from '@/model/pawn'
+import { aheadOf, lookOf } from '@/runtime/avatarRig'
+import { isAvatarPath, avatarRootOf } from '@/model/avatar'
 import { playerCameraOf, playerStartOf } from '@/model/playerStart'
 import { CAMERA_BODY, CAMERA_FRONT } from './cameraBody'
 import { accentInk, createGuideSet } from './viewAids'
 
 /**
  * The two aids AI Desktop Studio draws off the player rather than off a geometry
- * (`engines/scene/viewportAids.ts`, `springArmRigs.ts`): the capsule the walking body feels, in
+ * (`engines/scene/viewportAids.ts`, `armCameraRigs.ts`): the capsule the walking body feels, in
  * the accent, and the arm the play camera hangs on, in red, from the pivot the game swings it
  * about to the camera where the first frame of play seats it, an arrowhead touching the camera.
  * Always drawn while editing, as ADS does: a volume nobody sees is one nobody tunes.
@@ -41,7 +41,7 @@ type RigAids = {
    * from `to`: the aid draws that camera.
    */
   arm: { from: Vec3; to: Vec3; aim?: Vec3 } | null
-  /** The actor they belong to: the Player Start, or the pawn a machine is played from. */
+  /** The actor they belong to: the Player Start, or the avatar a machine is played from. */
   owner: string | null
 }
 
@@ -90,7 +90,7 @@ function armTo(pivot: Vec3, camera: Vec3, turn: Turn | null): RigAids['arm'] {
 }
 
 /**
- * What the player rig of `runtime/character.ts` will stand and seat on the first frame: the pawn
+ * What the player rig of `runtime/character.ts` will stand and seat on the first frame: the avatar
  * in vehicle and aircraft modes, else the character on the Player Start. Same reading, same
  * defaults, so the arm drawn is the arm the game rides.
  */
@@ -100,16 +100,16 @@ export function rigAidsOf(
   defaults: BodyDefaults,
   /** The project's: a scene that names no mode plays its project's, and its aids follow. */
   game: GameMode | undefined,
-  /** The view is a pawn's own tab (its document's, whichever tab is in front). */
-  pawnTab: boolean,
+  /** The view is an avatar's own tab (its document's, whichever tab is in front). */
+  avatarTab: boolean,
 ): RigAids {
   const player = gameModeOf(game, level.settings).player
   const { mode } = player
 
   if (!isOnFoot(mode)) {
-    const pawn = level.actors.find(actor => actor.name === player.pawn)
-    const at = pawn && placed.positionOf(pawn.id)
-    const turn = pawn && placed.turnOf(pawn.id)
+    const avatar = level.actors.find(actor => actor.name === player.avatar)
+    const at = avatar && placed.positionOf(avatar.id)
+    const turn = avatar && placed.turnOf(avatar.id)
     if (at && turn) {
       const arm = { ...CHASE_DEFAULTS, ...player.camera }
       const nose = lookOf(turn)
@@ -118,34 +118,34 @@ export function rigAidsOf(
       const camera = add(pivot, aheadOf({ yaw: nose.yaw, pitch }), -arm.distance)
       // Out of the machine's body, to the camera that looks at the pivot above it.
       const reach = armTo(at, camera, null)
-      return { cage: null, arm: reach && { ...reach, aim: pivot }, owner: pawn.id }
+      return { cage: null, arm: reach && { ...reach, aim: pivot }, owner: avatar.id }
     }
   }
 
-  // In a pawn's own tab, its root stands where the Player Start it spawns at will: the aids are
+  // In an avatar's own tab, its root stands where the Player Start it spawns at will: the aids are
   // drawn off it, as the game will stand it.
-  const start = playerStartOf(level) ?? (pawnTab ? pawnRootOf(level.actors) : undefined)
+  const start = playerStartOf(level) ?? (avatarTab ? avatarRootOf(level.actors) : undefined)
   const feet = start && placed.positionOf(start.id)
   if (!start || !feet) return NONE
   const owner = start.id
-  // A pawn's capsule and spring arm are drawn as themselves (`build.ts`): no second cage, no
-  // second arm. Without a capsule the body is the engine's: a game mode's sizes are no pawn's.
+  // An avatar's capsule and arm camera are drawn as themselves (`build.ts`): no second cage, no
+  // second arm. Without a capsule the body is the engine's: a game mode's sizes are no avatar's.
   const under = new Set(subtreeIds(level, start.id))
   const own = playerCameraOf(level, under)
   const byId = actorsById(level)
   const hasCapsule = [...under].some(id => byId.get(id)?.kind === 'bodyCapsule')
-  const onArm = byId.get(own?.parentId ?? '')?.kind === 'springArm'
+  const onArm = byId.get(own?.parentId ?? '')?.kind === 'armCamera'
   const { capsuleHeight: height, capsuleRadius: radius } = defaults
   const cage = hasCapsule ? null : { centre: add(feet, [0, height / 2, 0]), height, radius }
 
-  // With no spring arm, the arm swings about the eye in every mode on foot (the engine's
-  // `characterArm.ts`), to where the start's camera actor sits; a spring arm draws its own.
+  // With no arm camera, the arm swings about the eye in every mode on foot (the engine's
+  // `characterArm.ts`), to where the start's camera actor sits; an arm camera draws its own.
   const eyeHeight = characterNumber(player.character, 'eyeHeight') ?? defaults.eyeHeight
   const eye = add(feet, [0, eyeHeight, 0])
   const seated = own && placed.positionOf(own.id)
   if (seated) return { cage, arm: onArm ? null : armTo(eye, seated, placed.turnOf(own.id)), owner }
-  // A pawn file spawned here carries its own camera, drawn in its own tab: the mark shows the body.
-  if (isPawnPath(player.pawn)) return { cage, arm: null, owner }
+  // An avatar file spawned here carries its own camera, drawn in its own tab: the mark shows the body.
+  if (isAvatarPath(player.avatar)) return { cage, arm: null, owner }
   // Without one: where the mode's default seats it, the start's way; through the eyes, no arm.
   const seat = defaultSeatOf(mode)
   const camera = seat && seatedEye(feet, start.transform.rotation[1] * DEG, seat, 0)

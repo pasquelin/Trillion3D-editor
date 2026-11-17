@@ -223,7 +223,7 @@
     },
     "graph": {
       "title": "{{state}} — miscela e marcatori",
-      "description": "Ciò che l’editor aggiunge a uno stato: una fusione 1D di clip secondo un parametro (Blend Space 1D), e i marcatori che il gioco ascolta.",
+      "description": "Ciò che l’editor aggiunge a uno stato: una fusione 1D di clip secondo un parametro (Blend Grid 1D), e i marcatori che il gioco ascolta.",
       "blend": "Fusione 1D",
       "blendHint": "Lo stato miscela più clip disposte lungo un parametro numerico — una camminata a 1,4 m/s, una corsa a 4 — secondo il suo valore, con i passi che restano sincronizzati.",
       "param": "Parametro",
@@ -236,7 +236,7 @@
       "markerAt": "Posizione",
       "markerAtHint": "Dove, nella clip, viene inviato l’evento: 0 all’inizio, 1 alla fine.",
       "paramY": "Secondo parametro",
-      "paramYHint": "Con un secondo parametro la fusione diventa 2D (Blend Space 2D): ogni clip si colloca in un punto dei due parametri (avanzare, spostarsi di lato), e tutti si fondono secondo la loro distanza da ciò che legge il grafo.",
+      "paramYHint": "Con un secondo parametro la fusione diventa 2D (Blend Grid 2D): ogni clip si colloca in un punto dei due parametri (avanzare, spostarsi di lato), e tutti si fondono secondo la loro distanza da ciò che legge il grafo.",
       "noParamY": "Nessuno (fusione 1D)",
       "sampleAtY": "Valore del secondo",
       "sampleAtYHint": "Il valore del secondo parametro in cui questo clip viene riprodotto da solo."

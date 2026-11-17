@@ -122,7 +122,7 @@ const STAGE_HELD: ReadonlySet<string> = new Set([
 ])
 
 /** Greyed on a stage, the tooltip saying where the level's commands work. */
-const HELD_ON_STAGE = { disabled: true, descriptionKey: 'sequencer.needs.sceneTab' }
+const HELD_ON_STAGE = { disabled: true, descriptionKey: 'sequenceEditor.needs.sceneTab' }
 
 /** Whether a model's `mode` keeps the tool `id` in its column: one it hides is never in hand. */
 export const modelModeKeeps = (mode: EditorMode, id: string): boolean =>

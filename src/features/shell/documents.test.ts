@@ -20,7 +20,7 @@ import {
   openDocument,
   openDocumentBehind,
   otherTabs,
-  sequencerTrail,
+  sequenceEditorTrail,
   sequenceTabSeen,
   showDocumentTab,
   useFrontDocument,
@@ -336,7 +336,7 @@ describe('a sequence’s tab', () => {
     expect(dock.getPanel(SEQUENCE)?.api.renderer).toBe('always')
   })
 
-  // What brings the Sequencer into the band: the tab seen, in front of its group.
+  // What brings the Sequence editor into the band: the tab seen, in front of its group.
   it('says when it is on screen, behind another tab or not', () => {
     documentsCentre(LEVEL_AND_MATERIAL)
     expect(sequenceTabSeen()).toBe(false)
@@ -404,7 +404,7 @@ describe('a sequence’s tab', () => {
       expect(sequencesOf(dock).map(panel => panel.id)).toEqual([id(MID)])
       expect(dock.getPanel(id(MID))?.group).toBe(group)
       expect(dock.activePanel?.id).toBe(id(MID))
-      expect(sequencerTrail().trail).toEqual(['Sequences/Intro.seq.json', MID])
+      expect(sequenceEditorTrail().trail).toEqual(['Sequences/Intro.seq.json', MID])
     })
 
     it('goes back up to a sequence on it, and starts again with any other', () => {
@@ -414,10 +414,10 @@ describe('a sequence’s tab', () => {
       enterSequence(OTHER)
 
       openDocument('levelSequence', MID)
-      expect(sequencerTrail().trail).toEqual(['Sequences/Intro.seq.json', MID])
+      expect(sequenceEditorTrail().trail).toEqual(['Sequences/Intro.seq.json', MID])
 
       openDocument('levelSequence', 'Sequences/Credits.seq.json')
-      expect(sequencerTrail().trail).toEqual(['Sequences/Credits.seq.json'])
+      expect(sequenceEditorTrail().trail).toEqual(['Sequences/Credits.seq.json'])
     })
 
     // A sub-sequence playing one above it, as a file written by hand can make: never named twice.
@@ -428,7 +428,7 @@ describe('a sequence’s tab', () => {
 
       enterSequence('Sequences/Intro.seq.json')
 
-      expect(sequencerTrail().trail).toEqual(['Sequences/Intro.seq.json'])
+      expect(sequenceEditorTrail().trail).toEqual(['Sequences/Intro.seq.json'])
     })
 
     it('goes with its tab: reopened, a sequence starts a trail of its own', () => {
@@ -437,10 +437,10 @@ describe('a sequence’s tab', () => {
       enterSequence(MID)
 
       dock.getPanel(id(MID))?.api.close()
-      expect(sequencerTrail().trail).toEqual([])
+      expect(sequenceEditorTrail().trail).toEqual([])
 
       openDocument('levelSequence', MID)
-      expect(sequencerTrail().trail).toEqual([MID])
+      expect(sequenceEditorTrail().trail).toEqual([MID])
     })
   })
 
@@ -465,7 +465,7 @@ describe('a sequence’s tab', () => {
 
     openDocumentBehind('levelSequence', 'Sequences/Intro.seq.json')
 
-    expect(sequencerTrail().trail).toEqual(['Sequences/Shot.seq.json'])
+    expect(sequenceEditorTrail().trail).toEqual(['Sequences/Shot.seq.json'])
   })
 
   it('is closed like any other by a close of every other tab, and closes the level’s too', () => {
@@ -507,7 +507,7 @@ describe('Play', () => {
 
 describe('a file’s name on its tab', () => {
   it('drops every editor document’s extension, the glyph saying its kind', () => {
-    expect(fileTitleOf('Pawns/Player_Module.pawn.json')).toBe('Player_Module')
+    expect(fileTitleOf('Avatars/Player_Module.avatar.json')).toBe('Player_Module')
     expect(fileTitleOf('Scenes/1re personne.scene.json')).toBe('1re personne')
     expect(fileTitleOf('Effects/Sparks.particles.json')).toBe('Sparks')
   })

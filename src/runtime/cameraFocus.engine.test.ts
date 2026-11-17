@@ -8,7 +8,7 @@ import type {
   World,
 } from 'trillion3d'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { cineCamera } from '@/engine/loadEngine'
+import { filmCamera } from '@/engine/loadEngine'
 import { createActor, newId } from '@/model/factory'
 import type { Actor, ActorOf } from '@/model/level'
 import { emptySequence, type Sequence, type TrackKind } from '@/model/sequence'
@@ -55,9 +55,9 @@ const camera = (patch: Partial<ActorOf<'camera'>>): ActorOf<'camera'> => {
   return { ...made, ...patch }
 }
 
-/** `actor`'s cine camera at the origin, looking down −Z, tracking as it says. */
+/** `actor`'s film camera at the origin, looking down −Z, tracking as it says. */
 function onAir(actor: ActorOf<'camera'>, target: Tracking['target'] = () => null): Camera {
-  const eye = cineCamera()
+  const eye = filmCamera()
   dressCine(eye, actor)
   trackActorFocus(eye, actor, target)
   return eye
@@ -76,7 +76,7 @@ function standing(z: number): { node: Object3D; parent: Object3D } {
 
 const FRAME = 1 / 60
 
-describe("a cine camera's focus on the world's depth of field", () => {
+describe("a film camera's focus on the world's depth of field", () => {
   it("hands the pass its lens over the level's, and gives the level's back whole", () => {
     const { post, lens, focus } = image()
     post.apply({ depthOfField: { focusDistance: 5, aperture: 8, depthBlurRadius: 2 } })
@@ -92,7 +92,7 @@ describe("a cine camera's focus on the world's depth of field", () => {
       focusDistance: 3,
       aperture: 2,
       bladeCount: 9,
-      // The engine's cine camera hands its film and its widest aperture.
+      // The engine's film camera hands its film and its widest aperture.
       sensorWidth: 23.76,
       minAperture: 1.2,
       // What the camera leaves is the level's.
@@ -186,7 +186,7 @@ describe("a cine camera's focus on the world's depth of field", () => {
     focus.step(eye, FRAME)
 
     const lensed = focusingCamera(eye)
-    if (!lensed) throw new Error('a cine camera')
+    if (!lensed) throw new Error('a film camera')
     lensed.focusMethod = 'manual'
     focus.step(eye, FRAME)
     expect(lens()?.focusDistance).toBe(4)
@@ -271,7 +271,7 @@ describe('a tracked focus', () => {
     const { node } = standing(4)
     const eye = onAir(tracking(), () => node)
     const lensed = focusingCamera(eye)
-    if (!lensed) throw new Error('a cine camera')
+    if (!lensed) throw new Error('a film camera')
     focus.step(eye, FRAME)
     expect(lensed.focusDistance).toBe(lensed.minimumFocusDistance / 1000)
 
@@ -324,7 +324,7 @@ describe('a blend between two shots', () => {
 
 /**
  * A sequence's lens on the engine's own sequence player, read from the engine checkout (the tests
- * skip where it is not there): its keys written on the cine camera its cuts look through, which
+ * skip where it is not there): its keys written on the film camera its cuts look through, which
  * hands them the world's depth of field.
  */
 let played: ((spec: SequenceSpec) => EngineSequence) | null = null
@@ -346,7 +346,7 @@ beforeAll(async () => {
   played = spec => createSequence(new Root(), spec)
 })
 
-/** The cine camera's `field`, as a sequence's field track keys it. */
+/** The film camera's `field`, as a sequence's field track keys it. */
 const lensKind = (field: string): TrackKind => ({
   property: 'field',
   target: 'camera',
@@ -383,7 +383,7 @@ async function playedOn(sequence: Sequence, nodes: ReadonlyMap<Actor, Object3D>)
 }
 
 describe("a sequence's keys of a camera's lens", () => {
-  it('pull a zoom through the focal length of a camera without one, its cine camera', async ctx => {
+  it('pull a zoom through the focal length of a camera without one, its film camera', async ctx => {
     const cam = camera({ fov: 50 })
     const sequence = keyed(emptySequence('custom', 'lvl'), cam, lensKind('focalLength'), 35, 70)
     const made = await playedOn(sequence, new Map([[cam, testEngine.object.group()]]))

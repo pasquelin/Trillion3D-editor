@@ -28,7 +28,7 @@ export const TEMPLATE_WORDS: Record<CreatableKind, Words> = {
   hlodLayer: inDocuments('hlodLayerTemplates', 'hlodLayerTemplateHints'),
   // Made from nothing, as ADS's New window makes one: no starting point to name it after.
   skybox: inDocuments('', ''),
-  pawn: inDocuments('', ''),
+  avatar: inDocuments('', ''),
   texture: inDocuments('imageTemplates', 'imageTemplateHints'),
   script: inDocuments('scriptTemplates', 'scriptTemplateHints'),
 }

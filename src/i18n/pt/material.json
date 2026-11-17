@@ -94,7 +94,7 @@
       "id": {
         "sceneColor": "Imagem da cena",
         "sceneDepth": "Profundidade da cena",
-        "customDepth": "Profundidade personalizada",
+        "markedDepth": "Profundidade personalizada",
         "customStencil": "Stencil personalizado",
         "postProcessInput0": "Imagem até aqui"
       },
@@ -119,7 +119,7 @@
     "domainHint": "O que porta o material: uma superfície de malha, uma luz que ela filtra (função de luz), a imagem inteira (pós-processamento) ou a caixa de uma malha preenchida com névoa (volume)",
     "domains": {
       "surface": "Superfície",
-      "lightFunction": "Função de luz",
+      "lightPattern": "Função de luz",
       "postProcess": "Pós-processamento",
       "volume": "Volume"
     },
@@ -534,7 +534,7 @@
       "hair": "Cabelo",
       "cloth": "Tecido",
       "eye": "Olho",
-      "singleLayerWater": "Água de camada única",
+      "thinWater": "Água de camada única",
       "thinTranslucent": "Translúcido fino",
       "fromMaterialExpression": "A partir do grafo"
     },

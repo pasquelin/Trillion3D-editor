@@ -5,7 +5,7 @@ const keys = (modules: Parameters<typeof placeableIn>[1]) =>
   ALL_ITEMS.filter(placeableIn('scene', modules)).map(item => item.key)
 
 describe('what Place Actors offers of a module the project switched off', () => {
-  it('leaves out the physics’ joint and the pawn’s body capsule, and nothing else', () => {
+  it('leaves out the physics’ joint and the avatar’s body capsule, and nothing else', () => {
     const all = keys(undefined)
 
     expect(all).toEqual(expect.arrayContaining(['constraint', 'bodyCapsule']))

@@ -72,7 +72,7 @@ type PlayerOptions = {
   /**
    * What the engine plays, made at the first play or seek from what the sequence moves, spawns and
    * writes (`composed`, its sub-sequences nested), where it asks more work — a Player binding's
-   * keys carried into the pawn's frame; absent, the sequence as given.
+   * keys carried into the avatar's frame; absent, the sequence as given.
    */
   played?: (composed: ComposedSequence) => ComposedSequence
   playback?: SequencePlayback

@@ -6,7 +6,7 @@
       "camera": "Caméra",
       "group": "Groupe",
       "bone": "Os",
-      "springArm": "Bras ressort",
+      "armCamera": "Bras de caméra",
       "cameraRail": "Rail de caméra",
       "cameraCrane": "Grue de caméra",
       "bodyCapsule": "Capsule",
@@ -54,9 +54,9 @@
         "vehicle": "Véhicule",
         "aircraft": "Avion"
       },
-      "pawn": "Acteur piloté",
-      "pawnNone": "Aucun",
-      "pawnHint": "Le véhicule ou l’avion que le joueur conduit ou pilote : un corps dynamique dont Détails › Physique › Machine fait une machine de ce mode.",
+      "avatar": "Acteur piloté",
+      "avatarNone": "Aucun",
+      "avatarHint": "Le véhicule ou l’avion que le joueur conduit ou pilote : un corps dynamique dont Détails › Physique › Machine fait une machine de ce mode.",
       "gui": "Interface",
       "guiNone": "Aucune",
       "guiMany": "{{number}} interfaces",
@@ -186,9 +186,9 @@
         "OverlapAll": "Chevauche tout",
         "BlockAllDynamic": "Bloque tout (mobile)",
         "OverlapAllDynamic": "Chevauche tout (mobile)",
-        "IgnoreOnlyPawn": "Ignore les personnages",
-        "OverlapOnlyPawn": "Chevauche les personnages",
-        "Pawn": "Personnage",
+        "IgnoreOnlyAvatar": "Ignore les personnages",
+        "OverlapOnlyAvatar": "Chevauche les personnages",
+        "Avatar": "Personnage",
         "Spectator": "Spectateur",
         "CharacterMesh": "Maillage de personnage",
         "PhysicsActor": "Objet physique",
@@ -220,7 +220,7 @@
         "camera": "Caméra",
         "worldStatic": "Monde statique",
         "worldDynamic": "Monde dynamique",
-        "pawn": "Personnage",
+        "avatar": "Personnage",
         "physicsBody": "Corps physique",
         "vehicle": "Véhicule",
         "destructible": "Destructible"
@@ -249,7 +249,7 @@
         "camera": "Les rayons de la caméra de jeu : bloquer la fait se rapprocher quand ce corps passe devant",
         "worldStatic": "Les corps immobiles du décor : sols, murs, rochers",
         "worldDynamic": "Les objets du décor qui bougent : portes, plateformes, objets poussés",
-        "pawn": "Le corps du joueur et des personnages qui marchent",
+        "avatar": "Le corps du joueur et des personnages qui marchent",
         "physicsBody": "Les corps lâchés à la simulation : caisses, balles, débris",
         "vehicle": "Les véhicules pilotés",
         "destructible": "Les objets qui se brisent en morceaux"
@@ -303,7 +303,7 @@
       "lightShafts": "Rayons de lumière",
       "atmosphereAndCloud": "Soleil et atmosphère",
       "cloudShadow": "Ombre et lumière des nuages",
-      "distanceFieldShadows": "Ombres par champs de distance",
+      "fieldShadowCascade": "Ombres par champs de distance",
       "hairShadow": "Ombre des cheveux",
       "performance": "Performances"
     },
@@ -319,7 +319,7 @@
       "lightShafts": "Les rayons sombres dans la brume et le halo clair autour du soleil",
       "atmosphereAndCloud": "Ce que cette lumière devient dans le ciel : son disque et l’air qu’elle traverse",
       "cloudShadow": "L’ombre que les nuages projettent sous ce soleil, et sa lumière à l’intérieur d’eux",
-      "distanceFieldShadows": "Avec les cartes d’ombre classiques seulement : prolonger l’ombre au loin par un tracé dans les champs de distance",
+      "fieldShadowCascade": "Avec les cartes d’ombre classiques seulement : prolonger l’ombre au loin par un tracé dans les champs de distance",
       "hairShadow": "L’ombre épaisse des cheveux en mèches",
       "performance": "La distance au-delà de laquelle la lumière n’est plus dessinée"
     },
@@ -331,7 +331,7 @@
       "twoSidedFoliage": "Feuillage double face",
       "eye": "Œil"
     },
-    "lightingChannels": {
+    "lightGroups": {
       "label": "Canaux lumière",
       "objectHint": "Une lumière n’éclaire cet objet, et il ne porte d’ombre dans sa lumière, que s’ils partagent l’une de ces cases : pour éclairer un personnage sans toucher le décor. La case 0 seule par défaut",
       "lightHint": "Cette lumière n’éclaire que les objets qui partagent l’une de ces cases, et seuls ceux-là portent une ombre dans sa lumière : pour éclairer un personnage sans toucher le décor. Toutes décochées, elle n’éclaire plus rien ; le brouillard et la lumière indirecte l’ignorent"
@@ -341,7 +341,7 @@
       "sphere": "Sphère",
       "capsule": "Capsule"
     },
-    "lightFunction": "Fonction de lumière",
+    "lightPattern": "Fonction de lumière",
     "jointKinds": {
       "fixed": "Soudure",
       "point": "Rotule",
@@ -412,7 +412,7 @@
         "opaqueSurface": "Sans effet sur une surface transparente : remettez d’abord l’opacité à 1 et le mode de fusion sur Normal.",
         "colorImage": "Sans effet sans image : choisissez-en d’abord une dans « Couleur de base ».",
         "hiddenActor": "Sans effet tant que l’objet est visible : masquez-le d’abord, ou rangez-le sous un groupe.",
-        "lightFunction": "Choisissez d’abord une « Image projetée », juste au-dessus.",
+        "lightPattern": "Choisissez d’abord une « Image projetée », juste au-dessus.",
         "iesProfile": "Choisissez d’abord un « Profil IES » pour cette lampe : sans fichier, il n’y a pas de luminosité à lire. Cette ligne attend le fichier nommé, pas sa lecture : un fichier illisible la laisse sans effet.",
         "emissiveColor": "Le noir n’émet rien : choisissez d’abord une autre couleur dans « Émission ».",
         "emissiveStrengthFirst": "Montez d’abord « Force d’émission » au-dessus de 0.",
@@ -575,7 +575,7 @@
       "none": "Aucune",
       "aircraft": "Avion"
     },
-    "springArm": {
+    "armCamera": {
       "categories": {
         "camera": "Caméra",
         "collision": "Collision",
@@ -668,7 +668,7 @@
       "title": "Lecteur de séquence",
       "description": "Joue une séquence de niveau dans cette scène, en mode Jeu comme dans le jeu exporté. On le voit dans l’éditeur, jamais dans le jeu.",
       "sequence": "Séquence",
-      "sequenceHint": "La séquence de niveau (.seq.json, faite dans le Sequencer) que cet acteur joue. Sans elle, il ne joue rien.",
+      "sequenceHint": "La séquence de niveau (.seq.json, faite dans l’éditeur de séquences) que cet acteur joue. Sans elle, il ne joue rien.",
       "noSequence": "Aucune : ne joue rien",
       "when": "Démarre",
       "whenHint": "Quand la séquence commence : au démarrage de la scène, quand le joueur entre dans un déclencheur, quand un évènement arrive sur le bus du jeu, ou seulement quand un script la lance (game.sequence).",
@@ -691,7 +691,7 @@
         "playRate": "Vitesse de lecture",
         "pauseAtEnd": "Garder la dernière image",
         "lockControls": "Bloquer les commandes",
-        "hidePlayer": "Cacher le pion du joueur",
+        "hidePlayer": "Cacher l’avatar du joueur",
         "hideHud": "Cacher le HUD",
         "carryOver": "Continuer pendant un changement de scène",
         "skipKey": "Touche pour passer"
@@ -701,9 +701,9 @@
         "playRate": "Vitesse de la tête de lecture : 1 suit l’horloge du jeu, 2 joue deux fois plus vite. Les sons suivent la vitesse.",
         "pauseAtEnd": "À la fin, la séquence s’arrête sur sa dernière image au lieu de se terminer : ses pistes ne sont pas achevées, la pose et le plan de caméra restent. Un plan de caméra tenu ainsi laisse le joueur à pied immobile jusqu’à ce qu’un script arrête la séquence.",
         "lockControls": "Tant que la séquence joue, le joueur ne marche, ne saute, ne regarde ni ne pilote plus : il attend où il est. Les scripts lisent toujours le clavier.",
-        "hidePlayer": "Tant que la séquence joue, le pion du joueur (son personnage, son véhicule) est caché ; il réapparaît à la fin.",
+        "hidePlayer": "Tant que la séquence joue, l’avatar du joueur (son personnage, son véhicule) est caché ; il réapparaît à la fin.",
         "hideHud": "Tant que la séquence joue, les textes du HUD sont cachés. Une interface que le jeu ouvre pendant ce temps (un menu de pause) reste affichée.",
-        "carryOver": "La séquence ne s’arrête pas quand le jeu change de scène : elle reprend où elle en était dès que la scène suivante démarre, et attend pendant son chargement. Ses propres acteurs et ses plans de caméra continuent, la liaison Joueur prend le pion de la nouvelle scène ; ce qu’elle animait de la scène où elle a commencé, et les remplacements de liaisons, n’y jouent plus rien, mais rejouent quand le jeu y revient. Un lecteur de la scène suivante qui lance la même séquence à son démarrage la reprend là où elle en est, sans la doubler. Une nouvelle partie l’arrête. Ce qu’elle bloque ou cache le reste jusqu’à sa fin. Éteint, un changement de scène l’arrête.",
+        "carryOver": "La séquence ne s’arrête pas quand le jeu change de scène : elle reprend où elle en était dès que la scène suivante démarre, et attend pendant son chargement. Ses propres acteurs et ses plans de caméra continuent, la liaison Joueur prend l’avatar de la nouvelle scène ; ce qu’elle animait de la scène où elle a commencé, et les remplacements de liaisons, n’y jouent plus rien, mais rejouent quand le jeu y revient. Un lecteur de la scène suivante qui lance la même séquence à son démarrage la reprend là où elle en est, sans la doubler. Une nouvelle partie l’arrête. Ce qu’elle bloque ou cache le reste jusqu’à sa fin. Éteint, un changement de scène l’arrête.",
         "skipKey": "La touche qui passe la séquence pendant qu’elle joue : la tête court jusqu’à la fin en disant ses évènements, puis ce qui suit sa fin a lieu. Vide : aucune. Le bouton rond attend la prochaine touche (Échap l’annule). Évitez Échap : dans un navigateur, elle rend d’abord la souris."
       },
       "atEnd": "À la fin",
@@ -724,10 +724,10 @@
       "bindingHint": "L’acteur de cette scène qui joue cette liaison de la séquence : ses pistes l’animent à la place de celui qu’elle nomme, et les plans d’une caméra remplacée la suivent.",
       "ownActor": "Son acteur ({{name}})",
       "actorMissing": "Acteur introuvable",
-      "playerPawn": "Le pion du joueur",
+      "playerAvatar": "L’avatar du joueur",
       "needs": {
         "sequence": "Choisissez d’abord une séquence, dans la ligne « Séquence ».",
-        "notPlayer": "Cette liaison est celle du joueur : le pion qu’il joue la prend partout où la séquence joue (bouton Joueur de la liaison, dans le Sequencer)."
+        "notPlayer": "Cette liaison est celle du joueur : l’avatar qu’il joue la prend partout où la séquence joue (bouton Joueur de la liaison, dans l’éditeur de séquences)."
       }
     }
   }

@@ -108,7 +108,7 @@ function session(word: () => ProjectModules, audio?: ProjectAudio) {
     sound: worldAudio(word),
     actors: () => [{ actor: wind, object, alive: true }],
     actorObjects: new Set<Object3D>(),
-    pawn: () => null,
+    avatar: () => null,
     objectOf: () => null,
   })
   releases.push(() => run.dispose())
@@ -362,7 +362,7 @@ describe('a run’s sounds across the audio switched off and on', () => {
     expect(run.readings()).toEqual([])
   })
 
-  // The page's classes outlive the run: the editor's view, the Sequencer, the next scene.
+  // The page's classes outlive the run: the editor's view, the Sequence editor, the next scene.
   it('lets go of a script’s volumes on the page’s classes at its end, the audio off', () => {
     let word: ProjectModules = undefined
     const { run } = session(() => word)

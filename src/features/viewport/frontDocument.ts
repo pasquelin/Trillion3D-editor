@@ -16,20 +16,20 @@ import { modelModeKeeps } from './viewportToolFacts'
 
 /**
  * The level document the viewport edits follows the tab in front: the scene's for its own tab and
- * its sequence's — none for a sequence's with no scene open —, a model's or a pawn's for theirs
+ * its sequence's — none for a sequence's with no scene open —, a model's or an avatar's for theirs
  * (`sceneDocument`), each in the modes its tab offers.
  */
 
 /**
  * The last tab brought in front that edits a level document — the scene's, a sequence's, a
- * model's, a pawn's —, whose view the actions reach (`useViewport`); a tab of any other kind leaves
+ * model's, an avatar's —, whose view the actions reach (`useViewport`); a tab of any other kind leaves
  * it as it is. The scene's and a sequence's edit one document, each through a view of its own.
  */
 export const useEditedTab = create<{ id: string | null }>(() => ({ id: null }))
 
 /**
- * Brings forward the level document tab `id` edits — the scene for its own tab, a model's or a
- * pawn's for theirs —; false while it is not open, and for any other tab, which leaves the one
+ * Brings forward the level document tab `id` edits — the scene for its own tab, a model's or an
+ * avatar's for theirs —; false while it is not open, and for any other tab, which leaves the one
  * edited as it is. A sequence's tab acts on the scene its view shows, or on its own stage: it
  * brings the scene forward, or, with none open, leaves every other document behind
  * (`showSceneDocument`), and is the edited tab either way.
@@ -41,7 +41,7 @@ function showDocumentOfTab(id: string | null): boolean {
     return true
   }
   if (parts?.kind === 'level') return showLevelDocument(SCENE_DOCUMENT)
-  if (!parts?.path || (parts.kind !== 'model' && parts.kind !== 'pawn')) return false
+  if (!parts?.path || (parts.kind !== 'model' && parts.kind !== 'avatar')) return false
   return showLevelDocument(pieceKey(parts.kind, parts.path))
 }
 
@@ -102,7 +102,7 @@ function keepToOfferedMode(): void {
 }
 
 /**
- * Keeps the document edited the one whose tab is in front: a scene's, a model's or a pawn's; and
+ * Keeps the document edited the one whose tab is in front: a scene's, a model's or an avatar's; and
  * its mode one the project's modules leave it.
  */
 export function followFrontTab(): () => void {

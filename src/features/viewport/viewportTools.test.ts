@@ -123,7 +123,7 @@ describe('the level viewport’s tool column', () => {
     const objects = tools.find(tool => tool.id === 'add:objects')
     expect(objects?.modes?.map(mode => mode.id)).toEqual([
       'camera',
-      'springArm',
+      'armCamera',
       'bodyCapsule',
       'particleEffect',
       'ambientSound',
@@ -141,7 +141,7 @@ describe('the level viewport’s tool column', () => {
     const held = tools.filter(tool => tool.disabled === true)
 
     expect(held.map(tool => [tool.id, tool.descriptionKey])).toEqual(
-      ['duplicate', 'group', 'isolate', 'hide'].map(id => [id, 'sequencer.needs.sceneTab']),
+      ['duplicate', 'group', 'isolate', 'hide'].map(id => [id, 'sequenceEditor.needs.sceneTab']),
     )
     expect(tools.map(tool => tool.id)).toEqual(expect.arrayContaining(['delete', 'frame']))
     expect(drawn({ picked: true })).toEqual(expect.arrayContaining(['delete', 'frame']))

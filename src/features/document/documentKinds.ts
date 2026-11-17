@@ -21,7 +21,7 @@ import { dataTableDocuments } from '@/features/dataTable/dataTableDocuments'
 import { hlodLayerDocuments } from '@/features/hlod/hlodLayerDocuments'
 import { physicsAssetDocuments } from '@/features/physics/physicsAssetDocuments'
 import { modelScenes } from '@/features/model/modelScene'
-import { heldPawn, pawnScenes } from '@/features/pawn/pawnScene'
+import { heldAvatar, avatarScenes } from '@/features/avatar/avatarScene'
 import { rereadGui } from '@/features/gui/guiFiles'
 import { handsOff } from '@/features/image/actionSupport'
 import {
@@ -36,7 +36,7 @@ import { inputMapDocuments } from '@/features/input/inputMapDocuments'
 import { materialDocuments } from '@/features/material/materialDocuments'
 import { particleDocuments } from '@/features/particles/particleDocuments'
 import { stopPlay } from '@/features/play/play'
-import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { sequenceDocuments } from '@/features/sequenceEditor/sequenceDocuments'
 import { skyboxDocuments } from '@/features/skybox/skyboxDocuments'
 import {
   DOCUMENT_KINDS,
@@ -70,7 +70,7 @@ import {
   moveLevelDocument,
   openLevel,
   openPiecePaths,
-  pawnDocumentKey,
+  avatarDocumentKey,
   revertLevelDocument,
   SCENE_DOCUMENT,
   scenePathOf,
@@ -258,7 +258,7 @@ function rereadable(path: string): boolean {
 }
 
 /**
- * The paths level document `key` stores — the scene's, a pawn's —, followed as its file's were
+ * The paths level document `key` stores — the scene's, an avatar's —, followed as its file's were
  * (`follow`, its format's codec): one undo step, still saved when it was and `written` says its
  * file took the same rewrite.
  */
@@ -409,25 +409,25 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
       },
     },
   },
-  // A pawn, its actors edited in the scene editor as a model's are, written back by `pawn.save`;
+  // An avatar, its actors edited in the scene editor as a model's are, written back by `avatar.save`;
   // its tab closed, its document goes. What a game reads of it is its document, unsaved edits
-  // included: Play spawns the pawn as it is shown.
-  pawn: {
-    opens: ['pawn'],
-    creates: 'pawn',
-    action: 'pawn.save',
-    discard: pawnScenes.discard,
-    closed: pawnScenes.close,
-    held: () => openPiecePaths('pawn'),
+  // included: Play spawns the avatar as it is shown.
+  avatar: {
+    opens: ['avatar'],
+    creates: 'avatar',
+    action: 'avatar.save',
+    discard: avatarScenes.discard,
+    closed: avatarScenes.close,
+    held: () => openPiecePaths('avatar'),
     dirty: {
-      is: pawnScenes.isDirty,
+      is: avatarScenes.isDirty,
       watch: listener => useLevelStore.subscribe(listener),
     },
-    read: heldPawn,
-    move: pawnScenes.move,
+    read: heldAvatar,
+    move: avatarScenes.move,
     rewrite: (path, follow, written) =>
-      rewriteLevelDocument(pawnDocumentKey(path), path, follow, written),
-    reread: pawnScenes.reread,
+      rewriteLevelDocument(avatarDocumentKey(path), path, follow, written),
+    reread: avatarScenes.reread,
   },
   gui: {
     opens: ['gui'],

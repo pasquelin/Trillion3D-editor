@@ -9,7 +9,7 @@ import { worldTransformOf } from '@/model/playerGround'
 import { playedLevel } from './gameSettings'
 import { createIntents } from './intents'
 import { pedalsOf } from './machines'
-import { pawnRig } from './pawnRig'
+import { avatarRig } from './avatarRig'
 import type { Car } from './vehicle'
 
 const close = (actual: Vec3, expected: Vec3) =>
@@ -34,13 +34,13 @@ describe('the camera through the eyes', () => {
   })
 })
 
-describe('a camera at the end of a spring arm, in play', () => {
-  /** A pawn at the origin: its arm `armAt` up, turned by `turn` (degrees), `length` long, its
+describe('a camera at the end of an arm camera, in play', () => {
+  /** An avatar at the origin: its arm `armAt` up, turned by `turn` (degrees), `length` long, its
    *  camera `camera` off the socket. */
   function seatOf(armAt: Vec3, length: number, camera: Vec3, turn: Vec3 = [0, 0, 0]): Vec3 {
     const arm: Actor = {
       ...createActor('group'),
-      kind: 'springArm',
+      kind: 'armCamera',
       id: 'arm',
       transform: { position: armAt, rotation: turn, scale: [1, 1, 1] },
       character: { armLength: length },
@@ -51,8 +51,8 @@ describe('a camera at the end of a spring arm, in play', () => {
       parentId: 'arm',
       transform: { position: camera, rotation: [0, 0, 0], scale: [1, 1, 1] },
     }
-    // The seat is where the camera stands in the pawn's frame, as the rig reads it off the view.
-    return worldTransformOf({ ...emptyLevel('Pawn'), actors: [arm, lens] }, lens).position
+    // The seat is where the camera stands in the avatar's frame, as the rig reads it off the view.
+    return worldTransformOf({ ...emptyLevel('Avatar'), actors: [arm, lens] }, lens).position
   }
 
   it('swings about the arm’s own origin, where the engine hangs it (`armPivot`)', () => {
@@ -80,12 +80,12 @@ describe('a camera at the end of a spring arm, in play', () => {
   })
 })
 
-describe('a pawn a sequence has moved', () => {
+describe('an avatar a sequence has moved', () => {
   const PROJECT = Project.parse({
     format: 't3d-project',
     version: 1,
-    id: 'pawns',
-    name: 'Pawns',
+    id: 'avatars',
+    name: 'Avatars',
     description: '',
     startLevel: 'Scenes/Main.scene.json',
     created: 1,
@@ -164,7 +164,7 @@ describe('a pawn a sequence has moved', () => {
     expect(controls.armLength).toBeGreaterThan(0)
     frame()
     rig.hold?.(true)
-    // The sequence walks the pawn along x, frame after frame.
+    // The sequence walks the avatar along x, frame after frame.
     for (const x of [2, 3, 4]) {
       marker.position.set(x, 0, 2)
       frame()
@@ -227,7 +227,7 @@ describe('a pawn a sequence has moved', () => {
       ...played,
       settings: { ...played.settings, player: { ...played.settings.player, mode: 'vehicle' } },
     } satisfies typeof played
-    const rig = pawnRig(
+    const rig = avatarRig(
       testEngine,
       world,
       level,
@@ -416,7 +416,7 @@ describe('a character while a sequence’s cut camera is on air', () => {
     },
   )
 
-  it('takes the body where a Player binding puts the pawn, never to the cut camera', () => {
+  it('takes the body where a Player binding puts the avatar, never to the cut camera', () => {
     const { marker, shot, game, controls, rig, lend, frame, at } = onTheEngine()
     frame()
     lend(shot)
@@ -425,7 +425,7 @@ describe('a character while a sequence’s cut camera is on air', () => {
       marker.position.set(x, 0, 3)
       frame()
       expect(far(at())).toBe(true)
-      // Where the game reads the pawn — its triggers, its scripts —: the sequence's.
+      // Where the game reads the avatar — its triggers, its scripts —: the sequence's.
       expect(rig.feet()).toEqual([x, 0, 3])
     }
     lend(game)
@@ -433,7 +433,7 @@ describe('a character while a sequence’s cut camera is on air', () => {
     rig.hold?.(false)
     frame()
     frame()
-    // Let go, the body is where the sequence left the pawn, the camera on its arm behind it.
+    // Let go, the body is where the sequence left the avatar, the camera on its arm behind it.
     expect(at()).toEqual([5, 0, 3])
     expect(game.position.z).toBeCloseTo(3 + controls.armLength, 6)
     rig.dispose()
@@ -649,8 +649,8 @@ describe('a scene seen around, while a sequence’s cut camera is on air', () =>
 })
 
 describe("the game's camera, a camera actor's", () => {
-  // Lent before the pawn was refused, the lens was made twice, its refusals said twice.
-  it('takes the shot’s lens once where the pawn cannot be driven, by the rig that plays', () => {
+  // Lent before the avatar was refused, the lens was made twice, its refusals said twice.
+  it('takes the shot’s lens once where the avatar cannot be driven, by the rig that plays', () => {
     const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const made = createActor('mesh', { name: 'Car', shape: 'box' })
     const shot = {
@@ -689,7 +689,7 @@ describe("the game's camera, a camera actor's", () => {
       ...played,
       settings: {
         ...played.settings,
-        player: { ...played.settings.player, mode: 'vehicle', pawn: 'Car' },
+        player: { ...played.settings.player, mode: 'vehicle', avatar: 'Car' },
       },
     } satisfies typeof played
     const rig = createPlayerRig(
@@ -709,7 +709,7 @@ describe("the game's camera, a camera actor's", () => {
     )
 
     expect(lent).toHaveLength(1)
-    expect(lent[0]).toMatchObject({ isCineCamera: true, focalLength: 85 })
+    expect(lent[0]).toMatchObject({ isFilmCamera: true, focalLength: 85 })
     expect(
       warned.mock.calls.filter(([text]) => String(text).includes('noSuchLensField')),
     ).toHaveLength(1)
@@ -750,12 +750,12 @@ describe("the game's camera, a camera actor's", () => {
     return { own, world, rig }
   }
 
-  it('is the engine’s cine camera of a camera whose lens is named, framed by its lens', () => {
+  it('is the engine’s film camera of a camera whose lens is named, framed by its lens', () => {
     const shot = { ...createActor('camera', { name: 'Shot' }), fov: 90, cine: { focalLength: 85 } }
     const { own, world, rig } = played([shot])
 
     expect(world.camera).not.toBe(own)
-    expect(world.camera).toMatchObject({ isCineCamera: true, focalLength: 85 })
+    expect(world.camera).toMatchObject({ isFilmCamera: true, focalLength: 85 })
     // The lens's field, its fov aside.
     expect(world.camera.fov).toBeCloseTo((2 * Math.atan(13.365 / 170) * 180) / Math.PI, 6)
     rig.dispose()

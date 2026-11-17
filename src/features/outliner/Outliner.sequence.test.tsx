@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { sequenceDocuments } from '@/features/sequenceEditor/sequenceDocuments'
 import { documentId, useFrontDocument } from '@/features/shell/documents'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
 import type { Actor } from '@/model/level'
 import { emptySequence } from '@/model/sequence'
 import { closeLevel, openLevel, selectActors } from '@/stores/level'
-import { patchSequencerView } from '@/stores/sequencer'
+import { patchSequenceEditorView } from '@/stores/sequenceEditor'
 import { act, render, screen } from '@/testing/library-fixtures'
 import userEvent from '@/testing/userEvent-fixtures'
 import { Outliner } from './Outliner'
@@ -45,7 +45,7 @@ beforeEach(() => {
 
 afterEach(() => {
   sequenceDocuments.forget(PATH)
-  patchSequencerView(PATH, { spawnPicked: null })
+  patchSequenceEditorView(PATH, { spawnPicked: null })
   useFrontDocument.setState({ id: null })
   useOutlinerRename.setState({ renaming: null })
   picked.mockClear()
@@ -89,14 +89,14 @@ describe('the Outliner beside a sequence', () => {
       actorId: 'ghost',
     })
 
-    act(() => patchSequencerView(PATH, { spawnPicked: 'ghost' }))
+    act(() => patchSequenceEditorView(PATH, { spawnPicked: 'ghost' }))
     expect(row()?.getAttribute('aria-selected')).toBe('true')
   })
 
   // ⌘-click lets a row picked go everywhere else: the stand-in stayed picked.
   it('lets the sequence’s own stand-in go on ⌘-click, as a row of the scene', async () => {
     useFrontDocument.setState({ id: documentId('levelSequence', PATH) })
-    patchSequencerView(PATH, { spawnPicked: 'ghost' })
+    patchSequenceEditorView(PATH, { spawnPicked: 'ghost' })
     render(<Outliner />)
 
     await userEvent.keyboard('{Meta>}')

@@ -57,7 +57,7 @@
       "skybox": "Skybox",
       "hlodLayer": "Camada HLOD",
       "physicsAsset": "Asset físico",
-      "pawn": "Peão"
+      "avatar": "Peão"
     },
     "trashEmpty": "A lixeira está vazia.",
     "menu": {
@@ -160,7 +160,7 @@
         "other": "Outros arquivos",
         "skybox": "Céus",
         "hlodLayer": "Camadas HLOD",
-        "pawn": "Peões"
+        "avatar": "Peões"
       }
     },
     "collections": {
@@ -223,7 +223,7 @@
       "particleSystem": "Os sistemas de partículas: fogo, fumaça, faíscas… um efeito de partículas reproduz um deles na cena",
       "skybox": "Os céus: uma imagem ou um vídeo em 360°, seu sol e sua gradação de cor; cada um abre no próprio editor, e um duplo clique em uma imagem guardada aqui faz dela um céu",
       "hlodLayer": "As camadas HLOD: as receitas dos modelos simplificados que substituem os objetos distantes; cada uma abre na sua aba",
-      "pawn": "Os peões: o que o jogador controla — um personagem, um veículo —, com sua câmera e seus scripts; cada um abre na sua aba, onde é editado como uma cena"
+      "avatar": "Os peões: o que o jogador controla — um personagem, um veículo —, com sua câmera e seus scripts; cada um abre na sua aba, onde é editado como uma cena"
     },
     "importing": {
       "writing": "Gravando…",
@@ -378,7 +378,7 @@
         "skybox": "Escolher uma skybox",
         "hlodLayer": "Escolher uma camada HLOD",
         "physicsAsset": "Escolher um asset físico",
-        "pawn": "Escolher um peão",
+        "avatar": "Escolher um peão",
         "other": "Escolher um arquivo"
       },
       "anyFile": "Escolher um arquivo"
