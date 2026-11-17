@@ -110,7 +110,7 @@
     },
     "navigationCustomFly": {
       "title": "Touches de déplacement",
-      "help": "Quand ZQSD appartiennent à la caméra. En permanence, les lettres cessent d’être disponibles pour les commandes de la scène — c’est pourquoi Unity et Unreal exigent un bouton.",
+      "help": "Quand ZQSD appartiennent à la caméra. En permanence, les lettres cessent d’être disponibles pour les commandes de la scène — c’est pourquoi Unity exige un bouton.",
       "anyButton": "Tant qu’un bouton est tenu",
       "rightButton": "Tant que le bouton droit est tenu",
       "always": "En permanence"
@@ -143,7 +143,7 @@
     },
     "orbitUnderCursor": {
       "title": "Tourner sous le curseur",
-      "help": "La vue tourne autour de ce que le pointeur survole au moment où vous commencez à pivoter, plutôt qu’autour d’un point fixé plus tôt. Très pratique pour travailler de près sans jamais recadrer ; déroutant si vous venez d’Unity ou d’Unreal, qui n’ont pas cette option."
+      "help": "La vue tourne autour de ce que le pointeur survole au moment où vous commencez à pivoter, plutôt qu’autour d’un point fixé plus tôt. Très pratique pour travailler de près sans jamais recadrer ; déroutant si vous venez d’Unity, qui n’a pas cette option."
     },
     "flySpeed": {
       "title": "Vitesse de déplacement",

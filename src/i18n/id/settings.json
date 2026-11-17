@@ -110,7 +110,7 @@
     },
     "navigationCustomFly": {
       "title": "Tombol gerakan",
-      "help": "Ketika WASD milik kamera. Diadakan selalu, huruf berhenti tersedia untuk perintah adegan — itulah sebabnya Unity dan Unreal meminta tombol.",
+      "help": "Ketika WASD milik kamera. Diadakan selalu, huruf berhenti tersedia untuk perintah adegan — itulah sebabnya Unity meminta tombol.",
       "anyButton": "Saat tombol dipegang",
       "rightButton": "Saat tombol kanan dipegang",
       "always": "Selalu"
@@ -143,7 +143,7 @@
     },
     "orbitUnderCursor": {
       "title": "Orbit di bawah kursor",
-      "help": "Tampilan berputar di sekitar apa pun yang ditunjuk saat Anda mulai berputar, daripada di sekitar titik yang ditetapkan sebelumnya. Berguna untuk pekerjaan dekat tanpa pengiriman ulang; mengejutkan jika Anda berasal dari Unity atau Unreal, yang tidak menawarkan opsi seperti itu."
+      "help": "Tampilan berputar di sekitar apa pun yang ditunjuk saat Anda mulai berputar, daripada di sekitar titik yang ditetapkan sebelumnya. Berguna untuk pekerjaan dekat tanpa pengiriman ulang; mengejutkan jika Anda berasal dari Unity, yang tidak menawarkan opsi seperti itu."
     },
     "flySpeed": {
       "title": "Kecepatan terbang",
