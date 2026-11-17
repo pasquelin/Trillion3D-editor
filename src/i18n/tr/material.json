@@ -2,7 +2,7 @@
   "material": {
     "loading": "Materyal açılıyor…",
     "paletteNeeds": {
-      "material": "Bir malzemeyi ya da malzeme işlevini öne getirin: Palet, grafiğinin barındırabileceği düğümleri gösterir.",
+      "material": "Bir malzemeyi ya da malzeme parçasını öne getirin: Palet, grafiğinin barındırabileceği düğümleri gösterir.",
       "instance": "Malzeme örneğinin grafiği yoktur: üst malzemesinin grafiğini kullanır; düğüm eklemek için onu açın."
     },
     "loadFailed": "Bu materyal okunamadı: MaterialX dosyası eksik ya da okunamıyor.",
@@ -94,7 +94,7 @@
       "id": {
         "sceneColor": "Sahne görüntüsü",
         "sceneDepth": "Sahne derinliği",
-        "markedDepth": "Özel derinlik",
+        "markedDepth": "İşaretli derinlik",
         "customStencil": "Özel stencil",
         "postProcessInput0": "Mevcut görüntü"
       },
@@ -116,10 +116,10 @@
       }
     },
     "domain": "Kullanım alanı",
-    "domainHint": "Materyali taşıyan şey: bir mesh yüzeyi, süzdüğü bir ışık (ışık fonksiyonu), görüntünün tamamı (son işleme) ya da bir mesh’in sisle dolu kutusu (hacim)",
+    "domainHint": "Materyali taşıyan şey: bir mesh yüzeyi, süzdüğü bir ışık (ışık deseni), görüntünün tamamı (son işleme) ya da bir mesh’in sisle dolu kutusu (hacim)",
     "domains": {
       "surface": "Yüzey",
-      "lightPattern": "Işık fonksiyonu",
+      "lightPattern": "Işık deseni",
       "postProcess": "Son işleme",
       "volume": "Hacim"
     },
@@ -157,7 +157,7 @@
     "fileHint": "Bu mesh’in kendi materyali yerine taktığı bir materyal dosyası (.mtlx); dosyadaki her değişikliği izler",
     "noFile": "Yok (kendi materyali)",
     "noFunction": "Fonksiyon yok",
-    "noFunctionHint": "Projede materyal fonksiyonu yok: Yeni… › Materyal › Fonksiyon bir tane oluşturur; bu düğüm onu çağırabilir",
+    "noFunctionHint": "Projede materyal parçası yok: Yeni… › Materyal › Fonksiyon bir tane oluşturur; bu düğüm onu çağırabilir",
     "extract": "Materyal dosyasına çıkar",
     "extractHint": "Bu mesh’in kendi materyalini Materials klasöründeki bir .mtlx dosyasına yazar ve onu taşıtır: diğer mesh’ler ve örnekler onu artık devralabilir",
     "colorSpaces": {
@@ -267,7 +267,7 @@
       "rotator": "Bir dokuyu kendi kendine döndürür: bir pervane, bir girdap. Koordinatları bir merkez etrafında, saniyede radyan cinsinden bir hızla döndürür; koordinatlar ile örnekleme arasına yerleştirilir",
       "worldPosition": "Çizilen noktanın dünyadaki konumu, metre cinsinden",
       "cameraPosition": "Kameranın dünyadaki konumu",
-      "objectPosition": "Materyali taşıyan nesnenin konumu (bir ışık fonksiyonu için ışığın)",
+      "objectPosition": "Materyali taşıyan nesnenin konumu (bir ışık deseni için ışığın)",
       "vertexNormal": "Geometrinin dünyadaki normali",
       "pixelNormal": "Pikselin normali, normal harita dahil, dünyada",
       "vertexColor": "Köşelere boyanmış renk",
@@ -315,7 +315,7 @@
       "desaturation": "Bir rengi, kesir oranında grisine yaklaştırır",
       "contrast": "Değerleri, miktar kadar, pivottan uzaklaştırır",
       "staticSwitch": "Materyal kurulurken iki dalından birini seçer: bir örnek bütün bir dalı kapatabilir",
-      "functionCall": "Bir materyal fonksiyonunu hesaplar: giriş ve çıkış uçları fonksiyonunkilerdir, adlarıyla",
+      "functionCall": "Bir materyal parçasını hesaplar: giriş ve çıkış uçları parçanınkilerdir, adlarıyla",
       "functionInput": "Fonksiyonun bir çağrısının beslediği bir uç; çağrı oraya hiçbir şey bağlamadığında değeri kullanılır",
       "functionOutput": "Fonksiyonun, adı altında, onu çağıranlara verdiği bir değer",
       "reroute": "Bir telde bir dirsek: girişinin okuduğunu aktarır; materyal kurulduktan sonra hiçbir maliyeti yoktur",
@@ -356,7 +356,7 @@
       "metallic": "Yalıtkan için 0, metal için 1",
       "specular": "Bir yalıtkanın karşıdan görülen yansıması: 0,5 %4 verir",
       "roughness": "0 bir ayna, 1 mat bir yüzey",
-      "emissive": "Yüzeyin kendiliğinden verdiği ışık; aydınlatılmamış bir yüzeyin ve bir ışık fonksiyonunun rengi",
+      "emissive": "Yüzeyin kendiliğinden verdiği ışık; aydınlatılmamış bir yüzeyin ve bir ışık deseninin rengi",
       "opacity": "Yarı saydam: yüzeyin arkasındakini ne kadar gizlediği",
       "opacityMask": "Maskeli: kesme değerinin altında kalan piksel kesilir",
       "normal": "Teğet uzayında normal: bir normal haritasının kabartısı",
@@ -505,7 +505,7 @@
       "source": "Hacmi alıntılayan sahne düğümü",
       "address": "Hacmin dışındaki bir koordinatın ne okuduğu",
       "attributes": "İki öznitelik dokusundan hangisinin okunduğu",
-      "function": "Bu düğümün hesapladığı materyal fonksiyonu dosyası (.mtlx); onu yeniden seçmek uçlarını yeniden okur",
+      "function": "Bu düğümün hesapladığı materyal parçası dosyası (.mtlx); onu yeniden seçmek uçlarını yeniden okur",
       "pinName": "Ucun adı; fonksiyon çağrısının gösterip bağladığı biçimde",
       "pinValue": "Çağrı girişe bir şey bağlamadığında girişin değeri",
       "outputs": "Fonksiyon çağrısının kaç değer verdiği, her biri için bir çıkış pini",
@@ -534,7 +534,7 @@
       "hair": "Saç",
       "cloth": "Kumaş",
       "eye": "Göz",
-      "thinWater": "Tek katmanlı su",
+      "thinWater": "İnce su",
       "thinTranslucent": "İnce yarı saydam",
       "fromMaterialExpression": "Grafikten"
     },

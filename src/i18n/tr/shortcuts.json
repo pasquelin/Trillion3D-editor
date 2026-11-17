@@ -734,8 +734,8 @@
       "help": "Yeni belge penceresini HLOD katmanı üzerinde açar: adı, başlangıç noktası ve klasörü"
     },
     "avatarNew": {
-      "title": "Yeni piyon",
-      "help": "Piyon için Yeni belge penceresini açar: adı ve klasörü. Kamera koluyla ve kamerasıyla başlar; bir model ve betikler almaya hazırdır."
+      "title": "Yeni avatar",
+      "help": "Avatar için Yeni belge penceresini açar: adı ve klasörü. Kamera koluyla ve kamerasıyla başlar; bir model ve betikler almaya hazırdır."
     },
     "canvasLastFilter": {
       "title": "Son filtre",
