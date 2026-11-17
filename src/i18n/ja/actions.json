@@ -443,7 +443,7 @@
       "save": "マテリアルを保存",
       "undo": "マテリアルの編集を取り消し",
       "redo": "マテリアルの編集をやり直し",
-      "describeFunction": "マテリアル関数を説明",
+      "describeFunction": "マテリアルパーツを説明",
       "setPostMaterials": "シーンのポストプロセス マテリアルを選択",
       "insertReroute": "リルート ノードを挿入",
       "addComment": "グラフにコメントを追加",
@@ -694,9 +694,9 @@
       "createChain": "完全なHLODチェーンを作成"
     },
     "avatar": {
-      "open": "ポーンを開く",
-      "save": "ポーンを保存",
-      "create": "ポーンを作成"
+      "open": "アバターを開く",
+      "save": "アバターを保存",
+      "create": "アバターを作成"
     },
     "physicsAsset": {
       "create": "物理アセットを作成",
