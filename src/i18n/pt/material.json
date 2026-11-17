@@ -2,7 +2,7 @@
   "material": {
     "loading": "Abrindo o material…",
     "paletteNeeds": {
-      "material": "Traga um material ou uma função de material para a frente: a Paleta mostra os nós que o grafo dele pode conter.",
+      "material": "Traga um material ou uma parte de material para a frente: a Paleta mostra os nós que o grafo dele pode conter.",
       "instance": "Uma instância de material não tem grafo: ela usa o do material pai, que se abre para adicionar nós."
     },
     "loadFailed": "Este material não pôde ser lido: o arquivo MaterialX está ausente ou ilegível.",
@@ -94,7 +94,7 @@
       "id": {
         "sceneColor": "Imagem da cena",
         "sceneDepth": "Profundidade da cena",
-        "markedDepth": "Profundidade personalizada",
+        "markedDepth": "Profundidade marcada",
         "customStencil": "Stencil personalizado",
         "postProcessInput0": "Imagem até aqui"
       },
@@ -116,10 +116,10 @@
       }
     },
     "domain": "Uso",
-    "domainHint": "O que porta o material: uma superfície de malha, uma luz que ela filtra (função de luz), a imagem inteira (pós-processamento) ou a caixa de uma malha preenchida com névoa (volume)",
+    "domainHint": "O que porta o material: uma superfície de malha, uma luz que ela filtra (padrão de luz), a imagem inteira (pós-processamento) ou a caixa de uma malha preenchida com névoa (volume)",
     "domains": {
       "surface": "Superfície",
-      "lightPattern": "Função de luz",
+      "lightPattern": "Padrão de luz",
       "postProcess": "Pós-processamento",
       "volume": "Volume"
     },
@@ -157,7 +157,7 @@
     "fileHint": "Um arquivo de material (.mtlx) que esta malha usa no lugar do seu próprio material; ele acompanha cada alteração do arquivo",
     "noFile": "Nenhum (material próprio)",
     "noFunction": "Nenhuma função",
-    "noFunctionHint": "O projeto não tem nenhuma função de material: Novo… › Material › Função cria uma, que este nó pode então chamar",
+    "noFunctionHint": "O projeto não tem nenhuma parte de material: Novo… › Material › Função cria uma, que este nó pode então chamar",
     "extract": "Extrair para um arquivo de material",
     "extractHint": "Grava o material próprio desta malha num arquivo .mtlx da pasta Materials e faz com que ela o use: outras malhas e instâncias podem então usá-lo",
     "colorSpaces": {
@@ -267,7 +267,7 @@
       "rotator": "Faz uma textura girar sozinha: uma hélice, um redemoinho. Gira as coordenadas em torno de um centro, a uma velocidade em radianos por segundo; a colocar entre as coordenadas e a amostra",
       "worldPosition": "A posição do ponto desenhado, em metros, no mundo",
       "cameraPosition": "A posição da câmera no mundo",
-      "objectPosition": "A posição do objeto que usa o material (da luz, para uma função de luz)",
+      "objectPosition": "A posição do objeto que usa o material (da luz, para um padrão de luz)",
       "vertexNormal": "A normal da geometria, no mundo",
       "pixelNormal": "A normal do pixel, com o mapa de normais incluído, no mundo",
       "vertexColor": "A cor pintada nos vértices",
@@ -315,7 +315,7 @@
       "desaturation": "Aproxima uma cor do seu cinza, conforme a fração",
       "contrast": "Afasta os valores do pivô, conforme a quantidade",
       "staticSwitch": "Escolhe um de seus dois ramos quando o material é construído: uma instância pode desligar um ramo inteiro",
-      "functionCall": "Calcula uma função de material: seus pinos de entrada e de saída são os da função, pelo nome",
+      "functionCall": "Calcula uma parte de material: seus pinos de entrada e de saída são os da parte, pelo nome",
       "functionInput": "Um pino que uma chamada da função alimenta; seu valor é usado quando a chamada não liga nada a ele",
       "functionOutput": "Um valor que a função entrega a quem a chama, sob o seu nome",
       "reroute": "Uma curva em um fio: repassa o que a sua entrada lê, sem custo nenhum depois que o material é construído",
@@ -356,7 +356,7 @@
       "metallic": "0 para um isolante, 1 para um metal",
       "specular": "O reflexo de um isolante visto de frente: 0,5 dá 4%",
       "roughness": "0 um espelho, 1 uma superfície fosca",
-      "emissive": "A luz que a superfície emite por si mesma; a cor de uma superfície sem luz e de uma função de luz",
+      "emissive": "A luz que a superfície emite por si mesma; a cor de uma superfície sem luz e de um padrão de luz",
       "opacity": "Translúcido: o quanto a superfície esconde o que está atrás dela",
       "opacityMask": "Mascarado: o pixel é cortado abaixo do valor de corte",
       "normal": "A normal em espaço tangente: o relevo de um mapa de normais",
@@ -505,7 +505,7 @@
       "source": "O nó da cena que cita o volume",
       "address": "O que lê uma coordenada fora do volume",
       "attributes": "Qual das duas texturas de atributos é lida",
-      "function": "O arquivo de função de material (.mtlx) que este nó calcula; escolhê-lo de novo relê os seus pinos",
+      "function": "O arquivo da parte de material (.mtlx) que este nó calcula; escolhê-lo de novo relê os seus pinos",
       "pinName": "O nome do pino, como uma chamada da função o exibe e o conecta",
       "pinValue": "O valor que a entrada assume quando a chamada não conecta nada a ela",
       "outputs": "Quantos valores a chamada de função dá, um pino de saída cada",
@@ -534,7 +534,7 @@
       "hair": "Cabelo",
       "cloth": "Tecido",
       "eye": "Olho",
-      "thinWater": "Água de camada única",
+      "thinWater": "Água fina",
       "thinTranslucent": "Translúcido fino",
       "fromMaterialExpression": "A partir do grafo"
     },
