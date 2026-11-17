@@ -734,8 +734,8 @@
       "help": "Membuka jendela Dokumen baru pada lapisan HLOD: nama, titik awal, dan folder-nya"
     },
     "avatarNew": {
-      "title": "Bidak baru",
-      "help": "Membuka jendela Dokumen baru untuk bidak: nama dan foldernya. Bidak lahir dengan lengan kamera dan kameranya, siap menerima model dan skrip."
+      "title": "Avatar baru",
+      "help": "Membuka jendela Dokumen baru untuk avatar: nama dan foldernya. Avatar lahir dengan lengan kamera dan kameranya, siap menerima model dan skrip."
     },
     "canvasLastFilter": {
       "title": "Filter terakhir",
