@@ -43,10 +43,10 @@
       "playerStart": "Wo der Spieler erscheint, wenn das Spiel startet",
       "trigger": "Ein unsichtbarer Quader, der den Skripten meldet, wenn der Spieler ihn betritt",
       "camera": "Ein Blickpunkt; die Hauptkamera startet ein Spiel ohne Spieler",
-      "armCamera": "Der Ausleger, an dem die Kamera der Spielfigur hängt: Er hält sie auf Abstand und holt sie vor einer Wand näher heran.",
+      "armCamera": "Der Ausleger, an dem die Kamera des Avatars hängt: Er hält sie auf Abstand und holt sie vor einer Wand näher heran.",
       "cameraRail": "Eine Schiene, auf der eine Kamera für eine Kamerafahrt gleitet: Eine Sequenz animiert ihre Position auf der Schiene. Sie kommt mit aufgesetzter Kamera",
       "cameraCrane": "Ein Kran, dessen Arm eine Kamera für Aufnahmen aus der Höhe trägt: Eine Sequenz animiert seine Länge, seine Neigung und seine Drehung. Er kommt mit seiner Kamera auf der Halterung",
-      "bodyCapsule": "Der Körper der Spielfigur, wie die Physik ihn hält: Er geht, stößt an und fällt in seiner Größe.",
+      "bodyCapsule": "Der Körper des Avatars, wie die Physik ihn hält: Er geht, stößt an und fällt in seiner Größe.",
       "group": "Ein leerer Akteur, um andere Akteure gemeinsam zu ordnen und zu bewegen",
       "sphere": "Eine glatte Kugel, 48 Segmente auf 24",
       "plane": "Ein flaches Rechteck, von beiden Seiten sichtbar",
@@ -163,7 +163,7 @@
     "group_foliage": "Blattwerk",
     "group_foliageHint": "Der Anteil der Pflanzen, den die Ansicht zeichnet, unter denen, deren Blattwerktyp Ausdünnen zulässt, und die Dichte des Grases im Gelände: nichts bei Flüssig, 40 % bei Ausgewogen, 80 % bei Fein, alles bei Max und Kino. Senken, wenn ein Wald oder eine Wiese die Bilder pro Sekunde einbrechen lässt.",
     "group_indirectLight": "Indirektes Licht",
-    "group_indirectLightHint": "Globale Beleuchtung: das Licht, das abprallt, und die Reflexionen (Bildschirmsonden, Raytracing-Reflexionen, Himmelslicht, die Beleuchtung transluzenter Dinge). Bei Flüssig weder Abprallen noch Raytracing-Reflexionen. Eine der teuersten Gruppen: früh verringern, wenn die Ansicht ruckelt.",
+    "group_indirectLightHint": "Globale Beleuchtung: das Licht, das abprallt, und die Reflexionen (Ansichtssonden, Raytracing-Reflexionen, Himmelslicht, die Beleuchtung transluzenter Dinge). Bei Flüssig weder Abprallen noch Raytracing-Reflexionen. Eine der teuersten Gruppen: früh verringern, wenn die Ansicht ruckelt.",
     "needs": {
       "scene": "Öffnen Sie zuerst eine Szene."
     },
@@ -175,9 +175,9 @@
   "gameMode": {
     "project": "Projekt (alle Szenen)",
     "scene": "Diese Szene: {{name}}",
-    "avatar": "Spielfigur",
+    "avatar": "Avatar",
     "avatarNone": "Keine (nur der Start)",
-    "avatarHint": "Was der Spieler steuert: eine Spielfigur des Projekts (Avatars/…), einmal definiert mit ihrem Körper, ihrem Kamera-Arm und ihren Skripten; sie erscheint am Spielerstart, an dem die Szene beginnt. Die Schaltfläche Öffnen oder ein Doppelklick auf die Zeile öffnet sie in ihrem Tab zum Bearbeiten.",
+    "avatarHint": "Was der Spieler steuert: ein Avatar des Projekts (Avatars/…), einmal definiert mit seinem Körper, seinem Kamera-Arm und seinen Skripten; er erscheint am Spielerstart, an dem die Szene beginnt. Die Schaltfläche Öffnen oder ein Doppelklick auf die Zeile öffnet ihn in seinem Tab zum Bearbeiten.",
     "clearSaveTitle": "Gespeicherte Spieldaten löschen?",
     "clearSaveMessage": "Das Spiel vergisst hier im Editor alles, was seine Skripte in game.saved abgelegt haben. Das lässt sich nicht rückgängig machen. Das exportierte Spiel behält seinen eigenen Spielstand bei seinen Spielern.",
     "groups": {
@@ -278,7 +278,7 @@
     "columnId": "Kennung",
     "columnIdHint": "Die Kennung des Akteurs, mit der Aktionen und Skripte ihn ansprechen. Wenn dem Outliner der Platz knapp wird, ist sie die erste Spalte, die weicht, damit der Name lesbar bleibt.",
     "openFiles": "Eine Datei des Akteurs öffnen",
-    "openFilesHint": "Dieser Akteur besteht aus mehreren Dateien – Modell, Skript, Material, Spielfigur … Das Menü listet sie auf; jede öffnet sich wie per Doppelklick im Inhaltsbrowser.",
+    "openFilesHint": "Dieser Akteur besteht aus mehreren Dateien – Modell, Skript, Material, Avatar … Das Menü listet sie auf; jede öffnet sich wie per Doppelklick im Inhaltsbrowser.",
     "openFileHint": "{{kind}} dieses Akteurs: {{path}}. Öffnet sich wie per Doppelklick im Inhaltsbrowser.",
     "noStageActors": "Diese Sequenz bringt noch keinen Akteur mit: Ihr Tab zeigt eine leere Bühne, ohne die Akteure einer Szene."
   },

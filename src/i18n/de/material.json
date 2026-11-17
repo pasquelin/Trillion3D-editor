@@ -2,7 +2,7 @@
   "material": {
     "loading": "Material wird geöffnet…",
     "paletteNeeds": {
-      "material": "Stellen Sie ein Material oder eine Materialfunktion in den Vordergrund: Die Knotenpalette zeigt die Knoten, die ihr Graph aufnehmen kann.",
+      "material": "Stellen Sie ein Material oder einen Materialteil in den Vordergrund: Die Knotenpalette zeigt die Knoten, die ihr Graph aufnehmen kann.",
       "instance": "Eine Materialinstanz hat keinen Graphen: Sie übernimmt den ihres übergeordneten Materials, das man öffnet, um dort Knoten hinzuzufügen."
     },
     "loadFailed": "Dieses Material konnte nicht gelesen werden: Die MaterialX-Datei fehlt oder ist unlesbar.",
@@ -94,7 +94,7 @@
       "id": {
         "sceneColor": "Szenenbild",
         "sceneDepth": "Szenentiefe",
-        "markedDepth": "Benutzerdefinierte Tiefe",
+        "markedDepth": "Markierte Tiefe",
         "customStencil": "Benutzerdefinierter Stencil",
         "postProcessInput0": "Aktuelles Bild"
       },
@@ -116,10 +116,10 @@
       }
     },
     "domain": "Verwendung",
-    "domainHint": "Was das Material trägt: eine Mesh-Oberfläche, ein Licht, das es filtert (Lichtfunktion), das ganze Bild (Nachbearbeitung) oder die Box eines Meshes, gefüllt mit Nebel (Volumen)",
+    "domainHint": "Was das Material trägt: eine Mesh-Oberfläche, ein Licht, das es filtert (Lichtmuster), das ganze Bild (Nachbearbeitung) oder die Box eines Meshes, gefüllt mit Nebel (Volumen)",
     "domains": {
       "surface": "Oberfläche",
-      "lightPattern": "Lichtfunktion",
+      "lightPattern": "Lichtmuster",
       "postProcess": "Nachbearbeitung",
       "volume": "Volumen"
     },
@@ -157,7 +157,7 @@
     "fileHint": "Eine Materialdatei (.mtlx), die dieses Mesh anstelle seines eigenen Materials trägt; sie folgt jeder Änderung der Datei",
     "noFile": "Keines (eigenes Material)",
     "noFunction": "Keine Funktion",
-    "noFunctionHint": "Das Projekt hat keine Materialfunktion: Neu… › Material › Funktion erstellt eine, die dieser Knoten dann aufrufen kann",
+    "noFunctionHint": "Das Projekt hat keinen Materialteil: Neu… › Material › Funktion erstellt eine, die dieser Knoten dann aufrufen kann",
     "extract": "In eine Materialdatei extrahieren",
     "extractHint": "Schreibt das eigene Material dieses Meshes in eine .mtlx-Datei im Ordner Materials und lässt das Mesh es fortan tragen: Andere Meshes und Instanzen können es dann übernehmen",
     "colorSpaces": {
@@ -267,7 +267,7 @@
       "rotator": "Lässt eine Textur von selbst drehen: ein Propeller, ein Strudel. Dreht Koordinaten um einen Mittelpunkt, mit einer Geschwindigkeit in Radiant pro Sekunde; zwischen den Koordinaten und der Abtastung platzieren",
       "worldPosition": "Die Position des gezeichneten Punkts in Metern, in der Welt",
       "cameraPosition": "Die Position der Kamera in der Welt",
-      "objectPosition": "Die Position des Objekts, auf dem das Material sitzt (bei einer Lichtfunktion die des Lichts)",
+      "objectPosition": "Die Position des Objekts, auf dem das Material sitzt (bei einem Lichtmuster die des Lichts)",
       "vertexNormal": "Die Normale der Geometrie in der Welt",
       "pixelNormal": "Die Normale des Pixels, einschließlich Normal Map, in der Welt",
       "vertexColor": "Die Farbe, die auf die Vertices gemalt ist",
@@ -315,7 +315,7 @@
       "desaturation": "Zieht eine Farbe je nach Anteil zu ihrem Grau hin",
       "contrast": "Spreizt die Werte je nach Betrag vom Drehpunkt weg",
       "staticSwitch": "Wählt beim Aufbau des Materials einen seiner beiden Zweige: eine Instanz kann einen ganzen Zweig abschalten",
-      "functionCall": "Berechnet eine Materialfunktion: ihre Eingangs- und Ausgangspins sind die der Funktion, nach Namen",
+      "functionCall": "Berechnet einen Materialteil: ihre Eingangs- und Ausgangspins sind die der Funktion, nach Namen",
       "functionInput": "Ein Pin, den ein Aufruf der Funktion speist; sein Wert dient, wenn der Aufruf nichts hineinverbindet",
       "functionOutput": "Ein Wert, den die Funktion an ihren Aufrufer gibt, unter ihrem Namen",
       "reroute": "Ein Knick in einem Draht: Er reicht weiter, was sein Eingang liest, und kostet nach dem Aufbau des Materials nichts",
@@ -356,7 +356,7 @@
       "metallic": "0 für einen Isolator, 1 für ein Metall",
       "specular": "Die Spiegelung eines Isolators von vorn gesehen: 0,5 ergibt 4 %",
       "roughness": "0 ein Spiegel, 1 eine matte Oberfläche",
-      "emissive": "Das Licht, das die Oberfläche von selbst abgibt; die Farbe einer unbeleuchteten Oberfläche und einer Lichtfunktion",
+      "emissive": "Das Licht, das die Oberfläche von selbst abgibt; die Farbe einer unbeleuchteten Oberfläche und eines Lichtmusters",
       "opacity": "Transluzent: wie stark die Oberfläche verbirgt, was dahinter liegt",
       "opacityMask": "Maskiert: Das Pixel wird unterhalb des Schnittwerts abgeschnitten",
       "normal": "Die Normale im Tangentialraum: das Relief einer Normalmap",
@@ -505,7 +505,7 @@
       "source": "Der Szenenknoten, der das Volumen zitiert",
       "address": "Was eine Koordinate außerhalb des Volumens liest",
       "attributes": "Welche der beiden Attributtexturen gelesen wird",
-      "function": "Die Datei der Materialfunktion (.mtlx), die dieser Knoten berechnet; sie erneut zu wählen liest seine Pins erneut ein",
+      "function": "Die Datei des Materialteils (.mtlx), die dieser Knoten berechnet; sie erneut zu wählen liest seine Pins erneut ein",
       "pinName": "Der Name des Pins, so wie ein Aufruf der Funktion ihn anzeigt und verdrahtet",
       "pinValue": "Was der Eingang wert ist, wenn der Aufruf nichts daran verdrahtet",
       "outputs": "Wie viele Werte der Funktionsaufruf liefert, je ein Ausgangspin",
@@ -534,7 +534,7 @@
       "hair": "Haare",
       "cloth": "Stoff",
       "eye": "Auge",
-      "thinWater": "Single-Layer-Wasser",
+      "thinWater": "Dünnes Wasser",
       "thinTranslucent": "Dünn transluzent",
       "fromMaterialExpression": "Aus dem Graphen"
     },
