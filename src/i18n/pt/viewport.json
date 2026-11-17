@@ -181,7 +181,7 @@
       "materials": "Materiais",
       "temporal": "Antisserrilhamento temporal",
       "lighting": "Iluminação",
-      "surfaceAtlas": "Cache de superfície",
+      "surfaceAtlas": "Atlas de superfície",
       "hair": "Cabelo",
       "volumes": "Volumes",
       "sampledLights": "Luzes amostradas",
@@ -299,7 +299,7 @@
       },
       "surface-atlas-albedo": {
         "label": "Albedo",
-        "hint": "Todo o atlas dos cartões das malhas, sua camada de albedo tal como armazenada, preto onde nada foi capturado; exige um raster dos cartões conectado para mostrar uma captura"
+        "hint": "Todo o atlas das impressões de malha, sua camada de albedo tal como armazenada, preto onde nada foi capturado; exige um raster dos cartões conectado para mostrar uma captura"
       },
       "surface-atlas-normal": {
         "label": "Normais",
@@ -339,39 +339,39 @@
       },
       "density-volumes-dda-marching": {
         "label": "Marcha DDA",
-        "hint": "Transmitância através das grades de voxels ortho e frustum, percorridas célula por célula (DDA) da câmera até a superfície opaca; exige um volume heterogêneo e densityVolumesShadowsPipeline 1"
+        "hint": "Transmitância através das grades de voxels ortho e frustum, percorridas célula por célula (DDA) da câmera até a superfície opaca; exige um volume de densidade e densityVolumesShadowsPipeline 1"
       },
       "density-volumes-sample-marching": {
         "label": "Marcha por amostras",
-        "hint": "Transmitância através da grade ortho por amostras, em passos de um voxel ao longo do raio de cada pixel; exige um volume heterogêneo e densityVolumesShadowsPipeline 1"
+        "hint": "Transmitância através da grade ortho por amostras, em passos de um voxel ao longo do raio de cada pixel; exige um volume de densidade e densityVolumesShadowsPipeline 1"
       },
       "density-volumes-sample-majorant": {
         "label": "Amostras do majorante",
-        "hint": "Transmitância através da grade ortho, amostrando o majorante da célula sob cada passo; exige um volume heterogêneo e densityVolumesShadowsPipeline 1"
+        "hint": "Transmitância através da grade ortho, amostrando o majorante da célula sob cada passo; exige um volume de densidade e densityVolumesShadowsPipeline 1"
       },
       "density-volumes-sample-max-majorant": {
         "label": "Amostras do majorante máx.",
-        "hint": "Transmitância através da grade ortho, amostrando o maior majorante da grade; exige um volume heterogêneo e densityVolumesShadowsPipeline 1"
+        "hint": "Transmitância através da grade ortho, amostrando o maior majorante da grade; exige um volume de densidade e densityVolumesShadowsPipeline 1"
       },
       "density-volumes-sample-majorant-dda": {
         "label": "Amostras do majorante DDA",
-        "hint": "Transmitância através da grade ortho por amostras, percorrendo uma a uma as células da grade dos majorantes; exige um volume heterogêneo e densityVolumesShadowsPipeline 1"
+        "hint": "Transmitância através da grade ortho por amostras, percorrendo uma a uma as células da grade dos majorantes; exige um volume de densidade e densityVolumesShadowsPipeline 1"
       },
       "density-volumes-delta-tracking": {
         "label": "Rastreamento delta ponderado",
-        "hint": "Transmitância através da grade ortho por rastreamento delta ponderado espectral, uma marcha aleatória por pixel; exige um volume heterogêneo e densityVolumesShadowsPipeline 1"
+        "hint": "Transmitância através da grade ortho por rastreamento delta ponderado espectral, uma marcha aleatória por pixel; exige um volume de densidade e densityVolumesShadowsPipeline 1"
       },
       "density-volumes-ratio-tracking": {
         "label": "Rastreamento por razão",
-        "hint": "Transmitância através da grade ortho por rastreamento por razão, uma marcha aleatória por pixel; exige um volume heterogêneo e densityVolumesShadowsPipeline 1"
+        "hint": "Transmitância através da grade ortho por rastreamento por razão, uma marcha aleatória por pixel; exige um volume de densidade e densityVolumesShadowsPipeline 1"
       },
       "density-volumes-spectral-ratio-tracking": {
         "label": "Rastreamento por razão espectral",
-        "hint": "Transmitância através da grade ortho por rastreamento por razão espectral, uma marcha aleatória por pixel; exige um volume heterogêneo e densityVolumesShadowsPipeline 1"
+        "hint": "Transmitância através da grade ortho por rastreamento por razão espectral, uma marcha aleatória por pixel; exige um volume de densidade e densityVolumesShadowsPipeline 1"
       },
       "density-volumes-tracking-majorant-dda": {
         "label": "Rastreamento delta (DDA)",
-        "hint": "Transmitância através da grade ortho por rastreamento delta, percorrendo uma a uma as células da grade dos majorantes; exige um volume heterogêneo e densityVolumesShadowsPipeline 1"
+        "hint": "Transmitância através da grade ortho por rastreamento delta, percorrendo uma a uma as células da grade dos majorantes; exige um volume de densidade e densityVolumesShadowsPipeline 1"
       },
       "sampled-lights-overview": {
         "label": "Visão geral",
@@ -403,7 +403,7 @@
       },
       "sampled-lights-complexity-translucent-light-volume": {
         "label": "Complexidade da translucidez",
-        "hint": "Indisponível: a complexidade de luz do volume de iluminação de translucidez ainda não é desenhada, somente a das superfícies e da camada translúcida mais próxima"
+        "hint": "Indisponível: a complexidade de luz do volume de luz translúcida ainda não é desenhada, somente a das superfícies e da camada translúcida mais próxima"
       },
       "subsurface-profiles": {
         "label": "Perfis de subsuperfície",
@@ -415,47 +415,47 @@
       },
       "paged-shadow-map-clipmap-virtual-space": {
         "label": "Espaço virtual do clipmap",
-        "hint": "O clipmap de sombra do primeiro sol no espaço virtual dos seus níveis, sobre a imagem em cinza; exige as sombras e os mapas de sombras virtuais"
+        "hint": "O clipmap de sombra do primeiro sol no espaço virtual dos seus níveis, sobre a imagem em cinza; exige as sombras e os mapas de sombras paginados"
       },
       "paged-shadow-map-shadow-factor": {
         "label": "Fator de sombra",
-        "hint": "A parte da luz que atinge a superfície, amarelo iluminada, azul-escuro na sombra, sobre a imagem em cinza; exige as sombras e os mapas de sombras virtuais"
+        "hint": "A parte da luz que atinge a superfície, amarelo iluminada, azul-escuro na sombra, sobre a imagem em cinza; exige as sombras e os mapas de sombras paginados"
       },
       "paged-shadow-map-clipmap-or-mip": {
         "label": "Nível de clipmap ou de mip",
-        "hint": "O nível de clipmap ou de mip que cada pixel lê, uma cor por nível, sobre a imagem em cinza; exige as sombras e os mapas de sombras virtuais"
+        "hint": "O nível de clipmap ou de mip que cada pixel lê, uma cor por nível, sobre a imagem em cinza; exige as sombras e os mapas de sombras paginados"
       },
       "paged-shadow-map-virtual-page": {
         "label": "Páginas virtuais",
-        "hint": "A página virtual que cada pixel lê, uma cor por página, sobre a imagem em cinza; exige as sombras e os mapas de sombras virtuais"
+        "hint": "A página virtual que cada pixel lê, uma cor por página, sobre a imagem em cinza; exige as sombras e os mapas de sombras paginados"
       },
       "paged-shadow-map-cached-page": {
         "label": "Páginas em cache",
-        "hint": "Se a página que cada pixel lê está em cache ou invalidada, sobre a imagem em cinza, com a legenda; exige as sombras e os mapas de sombras virtuais"
+        "hint": "Se a página que cada pixel lê está em cache ou invalidada, sobre a imagem em cinza, com a legenda; exige as sombras e os mapas de sombras paginados"
       },
       "paged-shadow-map-ray-count": {
         "label": "Número de raios",
-        "hint": "Os raios traçados em cada pixel em relação ao máximo, do verde ao vermelho, sobre a imagem; exige as sombras e os mapas de sombras virtuais"
+        "hint": "Os raios traçados em cada pixel em relação ao máximo, do verde ao vermelho, sobre a imagem; exige as sombras e os mapas de sombras paginados"
       },
       "paged-shadow-map-general-debug": {
         "label": "Distância ao oclusor",
-        "hint": "A distância de cada pixel ao seu oclusor, em cinza, sobre a imagem; exige as sombras e os mapas de sombras virtuais"
+        "hint": "A distância de cada pixel ao seu oclusor, em cinza, sobre a imagem; exige as sombras e os mapas de sombras paginados"
       },
       "paged-shadow-map-dirty-page": {
         "label": "Páginas redesenhadas",
-        "hint": "As páginas desenhadas neste quadro, sobre a imagem em cinza; exige as sombras e os mapas de sombras virtuais"
+        "hint": "As páginas desenhadas neste quadro, sobre a imagem em cinza; exige as sombras e os mapas de sombras paginados"
       },
       "paged-shadow-map-gpu-invalidated-page": {
         "label": "Páginas invalidadas (GPU)",
-        "hint": "As páginas que os projetores invalidaram, sobre a imagem em cinza; exige as sombras e os mapas de sombras virtuais"
+        "hint": "As páginas que os projetores invalidaram, sobre a imagem em cinza; exige as sombras e os mapas de sombras paginados"
       },
       "paged-shadow-map-merged-page": {
         "label": "Páginas mescladas",
-        "hint": "As páginas cuja camada estática foi mesclada, sobre a imagem em cinza; exige as sombras e os mapas de sombras virtuais"
+        "hint": "As páginas cuja camada estática foi mesclada, sobre a imagem em cinza; exige as sombras e os mapas de sombras paginados"
       },
       "paged-shadow-map-overdraw": {
         "label": "Sobredesenho das sombras",
-        "hint": "Quantas vezes o raster de sombra desenhou cada texel, sobre a imagem em cinza; exige as sombras e os mapas de sombras virtuais"
+        "hint": "Quantas vezes o raster de sombra desenhou cada texel, sobre a imagem em cinza; exige as sombras e os mapas de sombras paginados"
       },
       "rect-light-atlas": {
         "label": "Atlas das luzes retangulares",
@@ -467,11 +467,11 @@
       },
       "surface-atlas-direct-stats": {
         "label": "Atualização direta",
-        "hint": "A tabela de atualização da luz direta do cache de superfície (histograma dos ladrilhos por faixa de prioridade, orçamento, páginas e ladrilhos iluminados) sobre a imagem; exige uma cena cujas malhas tenham cartões"
+        "hint": "A tabela de atualização da luz direta do atlas de superfície (histograma dos ladrilhos por faixa de prioridade, orçamento, páginas e ladrilhos iluminados) sobre a imagem; exige uma cena cujas malhas tenham cartões"
       },
       "surface-atlas-indirect-stats": {
         "label": "Atualização indireta",
-        "hint": "A tabela de atualização da luz indireta do cache de superfície, sobre a imagem; exige uma cena cujas malhas tenham cartões"
+        "hint": "A tabela de atualização da luz indireta do atlas de superfície, sobre a imagem; exige uma cena cujas malhas tenham cartões"
       },
       "surface-atlas-direct-lighting-stats": {
         "label": "Luzes diretas",
@@ -479,27 +479,27 @@
       },
       "surface-atlas-scene-stats": {
         "label": "Estatísticas da cena",
-        "hint": "O número de posicionamentos, de cartões de malha e de cartões do cache de superfície, sobre a imagem; exige uma cena cujas malhas tenham cartões"
+        "hint": "O número de posicionamentos, de impressões de malha e de cartões do atlas de superfície, sobre a imagem; exige uma cena cujas malhas tenham cartões"
       },
       "surface-atlas-primitive-groups": {
         "label": "Grupos de primitivas",
-        "hint": "A caixa de cada posicionamento que tem cartões de malha, em branco; exige uma cena cujas malhas tenham cartões"
+        "hint": "A caixa de cada posicionamento que tem impressões de malha, em branco; exige uma cena cujas malhas tenham cartões"
       },
       "probe-cache-stats": {
-        "label": "Cache de radiância",
-        "hint": "As estatísticas de atualização das sondas do mundo sobre a imagem (no atlas, não preenchidas, em atualização, recusadas, na fila, células marcadas); exige sondas de tela com o cache de radiância"
+        "label": "Cache de sondas",
+        "hint": "As estatísticas de atualização das sondas do mundo sobre a imagem (no atlas, não preenchidas, em atualização, recusadas, na fila, células marcadas); exige sondas de vista com o cache de sondas"
       },
       "view-probe-gather-debug": {
-        "label": "Número de sondas de tela",
-        "hint": "O número de sondas de tela, uniformes e adaptativas, sobre a imagem; exige as sondas de tela"
+        "label": "Número de sondas de vista",
+        "hint": "O número de sondas de vista, uniformes e adaptativas, sobre a imagem; exige as sondas de vista"
       },
       "view-probe-placement": {
         "label": "Posicionamento das sondas",
-        "hint": "Onde ficam as sondas de tela, um quad no pixel de cada uma, sobre a imagem; exige as sondas de tela"
+        "hint": "Onde ficam as sondas de vista, um quad no pixel de cada uma, sobre a imagem; exige as sondas de vista"
       },
       "view-probe-traces": {
         "label": "Traçados de sonda",
-        "hint": "Os raios da sonda de tela mais próxima do cursor, em linhas coloridas pela sua radiância, sobre a imagem; exige as sondas de tela"
+        "hint": "Os raios da sonda de vista mais próxima do cursor, em linhas coloridas pela sua radiância, sobre a imagem; exige as sondas de vista"
       },
       "reflection-traces": {
         "label": "Traçados de reflexo",
@@ -511,7 +511,7 @@
       },
       "scene-visualization": {
         "label": "Cena do cache",
-        "hint": "A cena traçada a partir da câmera, iluminada pelo que o cache de superfície contém em cada ponto de impacto, sobre a imagem; exige o cache de superfície"
+        "hint": "A cena traçada a partir da câmera, iluminada pelo que o atlas de superfície contém em cada ponto de impacto, sobre a imagem; exige o atlas de superfície"
       },
       "material-properties": {
         "label": "Propriedades do material",
@@ -519,7 +519,7 @@
       },
       "view-probe-tile-stats": {
         "label": "Modos dos ladrilhos",
-        "hint": "Os ladrilhos de cada modo de integração das sondas de tela sobre a imagem, com a legenda; exige as sondas de tela com a classificação de ladrilhos da integração"
+        "hint": "Os ladrilhos de cada modo de integração das sondas de vista sobre a imagem, com a legenda; exige as sondas de vista com a classificação de ladrilhos da integração"
       }
     },
     "needs": {

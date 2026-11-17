@@ -57,7 +57,7 @@
       "skybox": "Skybox",
       "hlodLayer": "Camada HLOD",
       "physicsAsset": "Asset físico",
-      "avatar": "Peão"
+      "avatar": "Avatar"
     },
     "trashEmpty": "A lixeira está vazia.",
     "menu": {
@@ -160,7 +160,7 @@
         "other": "Outros arquivos",
         "skybox": "Céus",
         "hlodLayer": "Camadas HLOD",
-        "avatar": "Peões"
+        "avatar": "Avatares"
       }
     },
     "collections": {
@@ -218,12 +218,12 @@
       "gui": "As interfaces do jogo: HUD, menus; cada uma abre no editor de interface",
       "inputMap": "Os mapas de comandos do jogo: qual tecla ou botão dispara cada ação",
       "animationGraph": "Os grafos de animação: qual animação um personagem reproduz e quando ele passa para outra",
-      "levelSequence": "As sequências do jogo: cinemáticas e animações roteirizadas, que o Sequenciador abre",
+      "levelSequence": "As sequências do jogo: cinemáticas e animações roteirizadas, que o Editor de sequência abre",
       "material": "Os materiais e instâncias de material aplicados às malhas; cada um abre no editor de material",
       "particleSystem": "Os sistemas de partículas: fogo, fumaça, faíscas… um efeito de partículas reproduz um deles na cena",
       "skybox": "Os céus: uma imagem ou um vídeo em 360°, seu sol e sua gradação de cor; cada um abre no próprio editor, e um duplo clique em uma imagem guardada aqui faz dela um céu",
       "hlodLayer": "As camadas HLOD: as receitas dos modelos simplificados que substituem os objetos distantes; cada uma abre na sua aba",
-      "avatar": "Os peões: o que o jogador controla — um personagem, um veículo —, com sua câmera e seus scripts; cada um abre na sua aba, onde é editado como uma cena"
+      "avatar": "Os avatares:o que o jogador controla — um personagem, um veículo —, com sua câmera e seus scripts; cada um abre na sua aba, onde é editado como uma cena"
     },
     "importing": {
       "writing": "Gravando…",
@@ -378,7 +378,7 @@
         "skybox": "Escolher uma skybox",
         "hlodLayer": "Escolher uma camada HLOD",
         "physicsAsset": "Escolher um asset físico",
-        "avatar": "Escolher um peão",
+        "avatar": "Escolher um avatar",
         "other": "Escolher um arquivo"
       },
       "anyFile": "Escolher um arquivo"

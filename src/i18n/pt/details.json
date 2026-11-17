@@ -6,7 +6,7 @@
       "camera": "Câmera",
       "group": "Grupo",
       "bone": "Osso",
-      "armCamera": "Braço de mola",
+      "armCamera": "Braço de câmera",
       "cameraRail": "Trilho de câmera",
       "cameraCrane": "Grua de câmera",
       "bodyCapsule": "Cápsula",
@@ -303,7 +303,7 @@
       "lightShafts": "Raios de luz",
       "atmosphereAndCloud": "Sol e atmosfera",
       "cloudShadow": "Sombra e luz das nuvens",
-      "fieldShadowCascade": "Sombras por campo de distância",
+      "fieldShadowCascade": "Sombras de campo",
       "hairShadow": "Sombra dos cabelos",
       "performance": "Desempenho"
     },
@@ -311,7 +311,7 @@
       "materialOverrides": "Como o material se mistura com o que está atrás dele, e quais faces ele desenha",
       "translucency": "A luz, a névoa e as sombras que uma superfície transparente recebe, e quando ela é desenhada",
       "translucencySelfShadowing": "A sombra que uma superfície transparente projeta e recebe de si mesma, com as sombras clássicas e a opção do projeto",
-      "rendering": "A ordem entre as coisas transparentes, a profundidade personalizada para um pós-processamento, o furo no alfa e o cache das sombras",
+      "rendering": "A ordem entre as coisas transparentes, a profundidade marcada para um pós-processamento, o furo no alfa e o cache das sombras",
       "lightSource": "O tamanho da fonte e a forma como sua luz cai com a distância",
       "lightAdvanced": "Dividir a luz entre reflexos, rebatimentos e névoa, e escolher o que ela ilumina",
       "contactShadow": "Uma sombra fina traçada na tela onde os objetos tocam uma superfície",
@@ -341,7 +341,7 @@
       "sphere": "Esfera",
       "capsule": "Cápsula"
     },
-    "lightPattern": "Função de luz",
+    "lightPattern": "Padrão de luz",
     "jointKinds": {
       "fixed": "Fixa",
       "point": "Esférica",
@@ -668,7 +668,7 @@
       "title": "Reprodutor de sequência",
       "description": "Reproduz uma sequência de nível nesta cena, tanto no modo Jogo quanto no jogo exportado. Ele aparece no editor, nunca no jogo.",
       "sequence": "Sequência",
-      "sequenceHint": "A sequência de nível (.seq.json, criada no Sequenciador) que este ator reproduz. Sem ela, ele não reproduz nada.",
+      "sequenceHint": "A sequência de nível (.seq.json, criada no Editor de sequência) que este ator reproduz. Sem ela, ele não reproduz nada.",
       "noSequence": "Nenhuma: não reproduz nada",
       "when": "Inicia",
       "whenHint": "Quando a sequência começa: ao iniciar a cena, quando o jogador entra em um gatilho, quando um evento chega ao barramento do jogo, ou somente quando um script a inicia (game.sequence).",
@@ -691,7 +691,7 @@
         "playRate": "Velocidade de reprodução",
         "pauseAtEnd": "Manter o último quadro",
         "lockControls": "Bloquear os controles",
-        "hidePlayer": "Ocultar o peão do jogador",
+        "hidePlayer": "Ocultar o avatar do jogador",
         "hideHud": "Ocultar o HUD",
         "carryOver": "Continuar durante uma troca de cena",
         "skipKey": "Tecla para pular"
@@ -701,9 +701,9 @@
         "playRate": "Velocidade do cursor de reprodução: 1 segue o relógio do jogo, 2 reproduz duas vezes mais rápido. Os sons acompanham a velocidade.",
         "pauseAtEnd": "Ao final, a sequência para no último quadro em vez de terminar: suas trilhas não são concluídas, a pose e o corte de câmera permanecem. Um corte de câmera mantido assim deixa o jogador a pé imóvel até que um script pare a sequência.",
         "lockControls": "Enquanto a sequência é reproduzida, o jogador não anda, não pula, não olha nem pilota: ele espera onde está. Os scripts continuam lendo o teclado.",
-        "hidePlayer": "Enquanto a sequência é reproduzida, o peão do jogador (seu personagem, seu veículo) fica oculto; ele reaparece no final.",
+        "hidePlayer": "Enquanto a sequência é reproduzida, o avatar do jogador (seu personagem, seu veículo) fica oculto; ele reaparece no final.",
         "hideHud": "Enquanto a sequência é reproduzida, os textos do HUD ficam ocultos. Uma interface que o jogo abre nesse meio-tempo (um menu de pausa) continua visível.",
-        "carryOver": "A sequência não para quando o jogo troca de cena: ela retoma de onde estava assim que a cena seguinte começa, e espera enquanto essa carrega. Seus próprios atores e seus cortes de câmera continuam, o vínculo do jogador assume o peão da nova cena; o que ela animava na cena em que começou, e as substituições de vínculos, não reproduzem mais nada ali, mas voltam a reproduzir quando o jogo retorna. Um reprodutor de sequência da cena seguinte que inicia a mesma sequência ao começar a retoma de onde ela está, sem duplicá-la. Um novo jogo a para. O que ela bloqueia ou oculta continua assim até o fim. Desligada, uma troca de cena a para.",
+        "carryOver": "A sequência não para quando o jogo troca de cena: ela retoma de onde estava assim que a cena seguinte começa, e espera enquanto essa carrega. Seus próprios atores e seus cortes de câmera continuam, o vínculo do jogador assume o avatar da nova cena; o que ela animava na cena em que começou, e as substituições de vínculos, não reproduzem mais nada ali, mas voltam a reproduzir quando o jogo retorna. Um reprodutor de sequência da cena seguinte que inicia a mesma sequência ao começar a retoma de onde ela está, sem duplicá-la. Um novo jogo a para. O que ela bloqueia ou oculta continua assim até o fim. Desligada, uma troca de cena a para.",
         "skipKey": "A tecla que pula a sequência enquanto ela é reproduzida: o cursor de reprodução corre até o fim emitindo seus eventos, e então o que vem depois do fim acontece. Vazio: nenhuma. O botão redondo espera a próxima tecla (Esc a cancela). Evite Esc: em um navegador, ela primeiro libera o mouse."
       },
       "atEnd": "Ao terminar",
@@ -724,10 +724,10 @@
       "bindingHint": "O ator desta cena que reproduz este vínculo da sequência: suas trilhas o animam no lugar do que o vínculo nomeia, e os cortes de uma câmera substituída o acompanham.",
       "ownActor": "Seu ator ({{name}})",
       "actorMissing": "Ator não encontrado",
-      "playerAvatar": "O peão do jogador",
+      "playerAvatar": "O avatar do jogador",
       "needs": {
         "sequence": "Escolha primeiro uma sequência, na linha “Sequência”.",
-        "notPlayer": "Este vínculo é o do jogador: o peão que ele controla o assume em todo lugar onde a sequência é reproduzida (botão Jogador do vínculo, no Sequenciador)."
+        "notPlayer": "Este vínculo é o do jogador: o avatar que ele controla o assume em todo lugar onde a sequência é reproduzida (botão Jogador do vínculo, no Editor de sequência)."
       }
     }
   }

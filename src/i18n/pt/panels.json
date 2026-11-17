@@ -14,7 +14,7 @@
     "landscape": "Paisagem",
     "quality": "Qualidade da renderização",
     "gameMode": "Modo de jogo",
-    "sequenceEditor": "Sequenciador",
+    "sequenceEditor": "Editor de sequência",
     "foliage": "Folhagem",
     "history": "Histórico de desfazer",
     "preview": "Prévia",
@@ -43,10 +43,10 @@
       "playerStart": "Onde o jogador aparece quando o jogo começa",
       "trigger": "Uma caixa invisível que avisa os scripts quando o jogador entra nela",
       "camera": "Um ponto de vista; a câmera principal inicia o jogo sem jogador",
-      "armCamera": "A haste de onde pende a câmera do peão: ela a mantém recuada e a aproxima diante de uma parede.",
+      "armCamera": "A haste de onde pende a câmera do avatar: ela a mantém recuada e a aproxima diante de uma parede.",
       "cameraRail": "Um trilho em que uma câmera desliza para um travelling: uma sequência anima sua posição no trilho. Ele vem com sua câmera posicionada sobre ele",
       "cameraCrane": "Uma grua cujo braço carrega uma câmera para planos em altura: uma sequência anima seu comprimento, sua inclinação e seu giro. Ela vem com a câmera já posicionada no suporte",
-      "bodyCapsule": "O corpo do peão tal como a física o sustenta: ele anda, esbarra e cai no seu tamanho.",
+      "bodyCapsule": "O corpo do avatar tal como a física o sustenta: ele anda, esbarra e cai no seu tamanho.",
       "group": "Um ator vazio para guardar e mover outros atores juntos",
       "sphere": "Uma bola lisa, 48 segmentos por 24",
       "plane": "Um retângulo plano, visível dos dois lados",
@@ -163,7 +163,7 @@
     "group_foliage": "Folhagem",
     "group_foliageHint": "A parcela das plantas que a vista desenha, entre aquelas cujo tipo de folhagem aceita ser rarefeito, e a densidade da grama do terreno: nada em Fluida, 40 % em Equilibrada, 80 % em Fina, tudo em Máxima e Cinematográfico. Diminua se uma floresta ou um prado derrubar a taxa de quadros por segundo.",
     "group_indirectLight": "Luz indireta",
-    "group_indirectLightHint": "Iluminação global: a luz que rebate, e os reflexos (sondas de tela, reflexos traçados, luz do céu, iluminação dos objetos translúcidos). Em Fluida, sem rebotes nem reflexos traçados. Um dos grupos mais caros: diminua cedo se a vista travar.",
+    "group_indirectLightHint": "Iluminação global: a luz que rebate, e os reflexos (sondas de vista, reflexos traçados, luz do céu, iluminação dos objetos translúcidos). Em Fluida, sem rebotes nem reflexos traçados. Um dos grupos mais caros: diminua cedo se a vista travar.",
     "needs": {
       "scene": "Abra uma cena primeiro."
     },
@@ -175,9 +175,9 @@
   "gameMode": {
     "project": "Projeto (todas as cenas)",
     "scene": "Esta cena: {{name}}",
-    "avatar": "Peão",
+    "avatar": "Avatar",
     "avatarNone": "Nenhum (só o início)",
-    "avatarHint": "O que o jogador controla: um peão do projeto (Avatars/…), definido uma vez com seu corpo, seu braço de câmera e seus scripts, que aparece no Início do jogador onde a cena começa. O botão Abrir, ou um duplo clique na linha, o abre na sua aba para editar.",
+    "avatarHint": "O que o jogador controla: um avatar do projeto (Avatars/…), definido uma vez com seu corpo, seu braço de câmera e seus scripts, que aparece no Início do jogador onde a cena começa. O botão Abrir, ou um duplo clique na linha, o abre na sua aba para editar.",
     "clearSaveTitle": "Apagar os dados de jogo salvos?",
     "clearSaveMessage": "O jogo esquecerá, aqui no editor, tudo o que os seus scripts guardaram em game.saved. Isso não pode ser desfeito. O jogo exportado mantém o próprio salvamento, com os seus jogadores.",
     "groups": {
@@ -278,7 +278,7 @@
     "columnId": "Identificador",
     "columnIdHint": "O identificador do ator, aquele que as ações e os scripts nomeiam. Quando o Outliner fica sem espaço, é a primeira coluna a ceder, para que o nome continue legível.",
     "openFiles": "Abrir um arquivo do ator",
-    "openFilesHint": "Este ator é feito de vários arquivos — modelo, script, material, peão… O menu os lista; cada um abre com um duplo clique, como no Navegador de conteúdo.",
+    "openFilesHint": "Este ator é feito de vários arquivos — modelo, script, material, avatar… O menu os lista; cada um abre com um duplo clique, como no Navegador de conteúdo.",
     "openFileHint": "{{kind}} deste ator: {{path}}. Abre com um duplo clique, como no Navegador de conteúdo.",
     "noStageActors": "Esta sequência ainda não traz nenhum ator: sua aba mostra um palco vazio, sem os atores de uma cena."
   },
