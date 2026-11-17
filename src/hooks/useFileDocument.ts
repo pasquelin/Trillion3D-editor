@@ -19,7 +19,7 @@ type FileDocumentPort<T> = {
   messages: { loadFailed: string; invalid: string; writeFailed: string }
   /**
    * Whether this view hears ⌘Z and ⇧⌘Z for the file while its tab is in front; false for a second
-   * view of it that only reads it — the Sequencer under a sequence's tab, which hears them.
+   * view of it that only reads it — the Sequence editor under a sequence's tab, which hears them.
    */
   hears?: boolean
 }

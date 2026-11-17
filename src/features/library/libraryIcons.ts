@@ -1210,7 +1210,7 @@ export const LIBRARY_ICONS: Record<CreatableKind, Readonly<Record<string, string
     glass: mdiGlassFragile,
     emissive: mdiLightbulbOn,
     graph: mdiGraphOutline,
-    lightFunction: mdiSpotlightBeam,
+    lightPattern: mdiSpotlightBeam,
     postProcess: mdiCameraIris,
     volume: mdiWeatherFog,
     function: mdiFunctionVariant,
@@ -2251,7 +2251,7 @@ export const LIBRARY_ICONS: Record<CreatableKind, Readonly<Record<string, string
     silhouette: mdiImageFilterHdr,
   },
   skybox: {},
-  pawn: {},
+  avatar: {},
   texture: {
     texture: mdiImageOutline,
     transparent: mdiCheckerboard,

@@ -267,8 +267,8 @@ describe('Copy and Paste on a property', () => {
     expect(pastable(kind, copied('dynamic'))).toBe(true)
     // A structure only goes back into the property it came from.
     const collision = { name: 'collision', value: { profile: 'BlockAll' } }
-    expect(pastable(collision, copied({ profile: 'Pawn' }))).toBe(false)
-    expect(pastable(collision, copied({ profile: 'Pawn' }, 'collision'))).toBe(true)
+    expect(pastable(collision, copied({ profile: 'Avatar' }))).toBe(false)
+    expect(pastable(collision, copied({ profile: 'Avatar' }, 'collision'))).toBe(true)
     // An engine field's closed list is its schema's own.
     const mobility = { name: 'mobility', value: 'static', choices: ['static', 'movable'] }
     expect(pastable(mobility, copied('flying'))).toBe(false)
@@ -503,11 +503,11 @@ describe('a whole section copied', () => {
 
 /** Two bodies answering two different channels otherwise than their profile. */
 const answersOf = (id: string): Record<string, string> =>
-  id === 'crate' ? { camera: 'ignore' } : { pawn: 'overlap' }
+  id === 'crate' ? { camera: 'ignore' } : { avatar: 'overlap' }
 
-/** The anchor already blocking pawns, the other body ignoring them, each with a channel of its own. */
-const pawnAnswersOf = (id: string): Record<string, string> =>
-  id === 'crate' ? { pawn: 'block', camera: 'ignore' } : { pawn: 'ignore', vehicle: 'overlap' }
+/** The anchor already blocking avatars, the other body ignoring them, each with a channel of its own. */
+const avatarAnswersOf = (id: string): Record<string, string> =>
+  id === 'crate' ? { avatar: 'block', camera: 'ignore' } : { avatar: 'ignore', vehicle: 'overlap' }
 
 describe('a multi-edit of a structured row', () => {
   const responses = (id: string) => {
@@ -551,7 +551,7 @@ describe('a multi-edit of a structured row', () => {
     await settle()
 
     expect(responses('crate')).toEqual({ camera: 'ignore', visibility: 'overlap' })
-    expect(responses('other')).toEqual({ pawn: 'overlap', visibility: 'overlap' })
+    expect(responses('other')).toEqual({ avatar: 'overlap', visibility: 'overlap' })
   })
 
   it('writes one damping half into each body, its other half kept', async () => {
@@ -594,7 +594,7 @@ describe('a multi-edit of a structured row', () => {
     expect(actor('other')?.engine?.physics?.damping).toEqual({ linear: 0.9, angular: 2 })
   })
 
-  it('writes one lighting channel into each actor, its other channels kept', async () => {
+  it('writes one light group into each actor, its other channels kept', async () => {
     useLevelStore.setState(state => ({
       level: state.level && {
         ...state.level,
@@ -605,7 +605,7 @@ describe('a multi-edit of a structured row', () => {
                 ...one,
                 engine: {
                   object: {
-                    lightingChannels:
+                    lightGroups:
                       one.id === 'crate'
                         ? { channel0: true, channel1: true, channel2: false }
                         : { channel0: true, channel1: false, channel2: false },
@@ -620,18 +620,18 @@ describe('a multi-edit of a structured row', () => {
     await settle()
 
     const third = document.querySelector<HTMLInputElement>(
-      '[data-sc="field:details.lightingChannels.channel2"]',
+      '[data-sc="field:details.lightGroups.channel2"]',
     )
-    if (!third) throw new Error('no lighting channels')
+    if (!third) throw new Error('no light groups')
     fireEvent.click(third)
     await settle()
 
-    expect(actor('crate')?.engine?.object?.lightingChannels).toEqual({
+    expect(actor('crate')?.engine?.object?.lightGroups).toEqual({
       channel0: true,
       channel1: true,
       channel2: true,
     })
-    expect(actor('other')?.engine?.object?.lightingChannels).toEqual({
+    expect(actor('other')?.engine?.object?.lightGroups).toEqual({
       channel0: true,
       channel1: false,
       channel2: true,
@@ -650,7 +650,7 @@ describe('a multi-edit of a structured row', () => {
                 physics: 'dynamic',
                 engine: {
                   physics: {
-                    collision: { responses: pawnAnswersOf(one.id) },
+                    collision: { responses: avatarAnswersOf(one.id) },
                   },
                 },
               },
@@ -662,19 +662,19 @@ describe('a multi-edit of a structured row', () => {
     await settle()
 
     const block = document.querySelector<HTMLInputElement>(
-      '[data-sc="field:details.collision.pawn.block"]',
+      '[data-sc="field:details.collision.avatar.block"]',
     )
-    if (!block) throw new Error('no pawn row')
+    if (!block) throw new Error('no avatar row')
     fireEvent.click(block)
     await settle()
 
-    expect(responses('crate')).toEqual({ pawn: 'block', camera: 'ignore' })
-    expect(responses('other')).toEqual({ pawn: 'block', vehicle: 'overlap' })
+    expect(responses('crate')).toEqual({ avatar: 'block', camera: 'ignore' })
+    expect(responses('other')).toEqual({ avatar: 'block', vehicle: 'overlap' })
   })
 })
 
 describe('a value pasted over several actors', () => {
-  const PASTED = { collision: { responses: { pawn: 'block' } } }
+  const PASTED = { collision: { responses: { avatar: 'block' } } }
 
   /** The anchor `crate`, edited with `other`: the writer a section's Paste is handed. */
   function Paster({ onWrite }: { onWrite: (write: EngineWrite) => void }) {
@@ -697,7 +697,7 @@ describe('a value pasted over several actors', () => {
                 engine: {
                   physics: {
                     collision: {
-                      responses: one.id === 'crate' ? { pawn: 'block' } : { pawn: 'ignore' },
+                      responses: one.id === 'crate' ? { avatar: 'block' } : { avatar: 'ignore' },
                     },
                   },
                 },

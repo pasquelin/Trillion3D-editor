@@ -287,67 +287,67 @@
       "title": "新規シーケンス",
       "help": "シーケンス用の新規ドキュメントのウィンドウを開きます。名前、テンプレート、作業シーン、フォルダーを指定します"
     },
-    "sequencerAddKey": {
+    "sequenceEditorAddKey": {
       "title": "キーを追加",
       "help": "再生ヘッドの位置で、選択したアクターのトランスフォームにキーを打ちます。"
     },
-    "sequencerPlay": {
+    "sequenceEditorPlay": {
       "title": "再生または一時停止",
       "help": "3Dビューでシーケンスを再生するか、再生中ならその位置で停止します"
     },
-    "sequencerToStart": {
+    "sequenceEditorToStart": {
       "title": "先頭へ移動",
       "help": "再生ヘッドを再生範囲の先頭に移動します"
     },
-    "sequencerToEnd": {
+    "sequenceEditorToEnd": {
       "title": "末尾へ移動",
       "help": "再生ヘッドを再生範囲の末尾に移動します"
     },
-    "sequencerPreviousFrame": {
+    "sequenceEditorPreviousFrame": {
       "title": "前のフレーム",
       "help": "再生ヘッドを1フレーム戻します"
     },
-    "sequencerNextFrame": {
+    "sequenceEditorNextFrame": {
       "title": "次のフレーム",
       "help": "再生ヘッドを1フレーム進めます"
     },
-    "sequencerPreviousKey": {
+    "sequenceEditorPreviousKey": {
       "title": "前のキー",
       "help": "再生ヘッドを前のキーに移動します"
     },
-    "sequencerNextKey": {
+    "sequenceEditorNextKey": {
       "title": "次のキー",
       "help": "再生ヘッドを次のキーに移動します"
     },
-    "sequencerRangeStart": {
+    "sequenceEditorRangeStart": {
       "title": "ここを再生範囲の開始に",
       "help": "再生範囲を再生ヘッドの位置から始めます"
     },
-    "sequencerRangeEnd": {
+    "sequenceEditorRangeEnd": {
       "title": "ここを再生範囲の終了に",
       "help": "再生範囲を再生ヘッドの位置で終わらせます"
     },
-    "sequencerDelete": {
+    "sequenceEditorDelete": {
       "title": "削除",
       "help": "選択したもの（キー、カメラ カット、イベント、サウンド、サブシーケンス）をシーケンスから外します"
     },
-    "sequencerKeyAuto": {
+    "sequenceEditorKeyAuto": {
       "title": "カーブ キー、自動タンジェント",
       "help": "選択したキーを、傾きをエディターが決めるカーブにします。値を行き過ぎることはありません"
     },
-    "sequencerKeyUser": {
+    "sequenceEditorKeyUser": {
       "title": "カーブ キー、ユーザー タンジェント",
       "help": "選択したキーを、設定できる1つの傾きを持つカーブにします"
     },
-    "sequencerKeyBreak": {
+    "sequenceEditorKeyBreak": {
       "title": "カーブ キー、分割タンジェント",
       "help": "選択したキーを、到着と出発の2つの傾きを持つカーブにします"
     },
-    "sequencerKeyLinear": {
+    "sequenceEditorKeyLinear": {
       "title": "リニア キー",
       "help": "キーから次のキーへ直線で進みます"
     },
-    "sequencerKeyConstant": {
+    "sequenceEditorKeyConstant": {
       "title": "定数キー",
       "help": "次のキーまで値を保ち、そこで飛びます"
     },
@@ -733,7 +733,7 @@
       "title": "新規HLODレイヤー",
       "help": "新規ドキュメント ウィンドウを開き、HLODレイヤーの名前、開始テンプレート、フォルダーを指定します"
     },
-    "pawnNew": {
+    "avatarNew": {
       "title": "新規ポーン",
       "help": "ポーン用の「新規ドキュメント」ウィンドウを開きます。名前とフォルダーを指定します。カメラアームとカメラを備えて作られ、モデルとスクリプトを追加できる状態になります。"
     },

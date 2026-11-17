@@ -3,7 +3,7 @@ import { soundBuffer } from './soundBuffers'
 
 /**
  * The page's one audio context — shared rather than one per player, as a browser caps a page at
- * a handful: the editor's viewport, its Sequencer and take editor, the play mode and an exported
+ * a handful: the editor's viewport, its Sequence editor and take editor, the play mode and an exported
  * game all play through it, and a paused game holds it.
  */
 

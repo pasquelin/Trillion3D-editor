@@ -3,7 +3,7 @@ import { reasonIn, type Gate } from '../gate'
 import { RAY_TRACING_ON } from './facts'
 
 /**
- * `volumes`: the fog, the sub-surface scattering, the translucency, the water, the hair strands and the heterogeneous volumes, Rendering › Effects and Shadows. Paths are under `.engine/packages/`.
+ * `volumes`: the fog, the sub-surface scattering, the translucency, the water, the hair strands and the density volumes, Rendering › Effects and Shadows. Paths are under `.engine/packages/`.
  */
 
 const reason = reasonIn('volumes')
@@ -34,13 +34,13 @@ const HAIR_STRANDS = [
   'hairScatterSceneLighting',
   'hairStrandsComposition',
   'hairCastContactShadow',
-  'hairRenderCustomDepth',
-  'renderCurve',
-  'renderCurveSwRaster',
-  'renderCurveRasterNumBinners',
-  'renderCurveRasterNumRasterizers',
-  'renderCurveRasterMinCoverage',
-  'hairCustomDepthCoverageThreshold',
+  'hairRenderMarkedDepth',
+  'curveDrawing',
+  'curveDrawingSoftwareRaster',
+  'curveDrawingBinnerCount',
+  'curveDrawingRasterizerCount',
+  'curveDrawingMinCoverage',
+  'hairMarkedDepthCoverageThreshold',
   'hairRasterizationScale',
   'hairShadowRasterizationScale',
   'hairStableRasterizationScale',
@@ -72,10 +72,10 @@ const HAIR_STRANDS = [
   'hairTransmittanceSuperSampling',
   'hairTransmittanceMipTraversal',
   'hairVoxelForceTransmittanceAndShadow',
-  'hairLutIncidentAngleCount',
-  'hairLutRoughnessCount',
-  'hairLutAbsorptionCount',
-  'hairLutSampleCountScale',
+  'hairTableIncidentAngleCount',
+  'hairTableRoughnessCount',
+  'hairTableAbsorptionCount',
+  'hairTableSampleCountScale',
   'hairComponentR',
   'hairComponentTT',
   'hairComponentTRT',
@@ -119,167 +119,167 @@ const HAIR_STRANDS = [
   'hairVoxelDebugForcedMip',
 ] as const
 
-/** Every setting of the heterogeneous volumes but their switch. */
-const HETEROGENEOUS_VOLUMES = [
-  'heterogeneousVolumesAllowed',
-  'heterogeneousVolumesShadows',
-  'heterogeneousVolumesTranslucency',
-  'heterogeneousVolumesVelocity',
-  'heterogeneousVolumesComposition',
-  'heterogeneousVolumesShadowsResolution',
-  'heterogeneousVolumesShadowsPrecision',
-  'heterogeneousVolumesShadowsNearClippingDistance',
-  'heterogeneousVolumesShadowsStepSize',
-  'heterogeneousVolumesDownsampleFactor',
-  'heterogeneousVolumesJitter',
-  'heterogeneousVolumesMaxStepCount',
-  'heterogeneousVolumesStepSize',
-  'heterogeneousVolumesShadowStepSize',
-  'heterogeneousVolumesMaxTraceDistance',
-  'heterogeneousVolumesMaxShadowTraceDistance',
-  'heterogeneousVolumesLightingCache',
-  'heterogeneousVolumesLightingCacheDownsampleFactor',
-  'heterogeneousVolumesDepthSort',
-  'heterogeneousVolumesHeightFog',
-  'heterogeneousVolumesVolumetricFog',
-  'heterogeneousVolumesFogInscattering',
-  'heterogeneousVolumesIndirectLightingMode',
-  'heterogeneousVolumesIndirectLighting',
-  'heterogeneousVolumesScalability',
-  'heterogeneousVolumesUseExistenceMask',
-  'heterogeneousVolumesAmbientOcclusion',
-  'heterogeneousVolumesAmbientOcclusionDownsampleFactor',
-  'heterogeneousVolumesAmbientOcclusionRayCountX',
-  'heterogeneousVolumesAmbientOcclusionRayCountY',
-  'heterogeneousVolumesAmbientOcclusionMaxTraceDistance',
-  'heterogeneousVolumesAmbientOcclusionMaxStepCount',
-  'heterogeneousVolumesPreshading',
-  'heterogeneousVolumesPreshadingMipLevel',
-  'heterogeneousVolumesPreshadingPixelFormat',
-  'heterogeneousVolumesPreshadingCLOD',
-  'heterogeneousVolumesCLOD',
-  'heterogeneousVolumesCLODBias',
-  'heterogeneousVolumesVolumeResolutionX',
-  'heterogeneousVolumesVolumeResolutionY',
-  'heterogeneousVolumesVolumeResolutionZ',
-  'heterogeneousVolumesLightDirectional',
-  'heterogeneousVolumesLightPoint',
-  'heterogeneousVolumesLightSpot',
-  'heterogeneousVolumesLightRect',
-  'heterogeneousVolumesUpsample',
-  'heterogeneousVolumesFilter',
-  'heterogeneousVolumesFilterWidth',
-  'heterogeneousVolumesShadowsPipeline',
-  'heterogeneousVolumesOrthoGrid',
-  'heterogeneousVolumesBottomLevelGridResolution',
-  'heterogeneousVolumesIndirectionGrid',
-  'heterogeneousVolumesIndirectionGridResolution',
-  'heterogeneousVolumesMinimumVoxelSizeInFrustum',
-  'heterogeneousVolumesMinimumVoxelSizeOutsideFrustum',
-  'heterogeneousVolumesTopLevelBitmask',
-  'heterogeneousVolumesMajorantGrid',
-  'heterogeneousVolumesMajorantGridMax',
-  'heterogeneousVolumesSparseVoxelGenerationMipBias',
-  'heterogeneousVolumesSparseVoxelRefinement',
-  'heterogeneousVolumesShadowsMaxSampleCount',
-  'heterogeneousVolumesShadowsAbsoluteErrorThreshold',
-  'heterogeneousVolumesShadowsRelativeErrorThreshold',
-  'heterogeneousVolumesShadowsUseAvsmCompression',
-  'heterogeneousVolumesShadowsDebugTweak',
-  'heterogeneousVolumesShadowsShadingRate',
-  'heterogeneousVolumesShadowsOutOfFrustumShadingRate',
-  'heterogeneousVolumesShadowsJitter',
-  'heterogeneousVolumesOrthoGridMaxBottomLevelMemoryInMegabytes',
-  'heterogeneousVolumesBottomLevelGridHomogeneousAggregation',
-  'heterogeneousVolumesBottomLevelGridHomogeneousAggregationThreshold',
-  'heterogeneousVolumesShadowsLightDirectional',
-  'heterogeneousVolumesShadowsLightPoint',
-  'heterogeneousVolumesShadowsLightSpot',
-  'heterogeneousVolumesShadowsLightRect',
-  'heterogeneousVolumesDebug',
-  'heterogeneousVolumesShadowsType',
-  'heterogeneousVolumesHardwareRayTracing',
+/** Every setting of the density volumes but their switch. */
+const DENSITY_VOLUMES = [
+  'densityVolumesAllowed',
+  'densityVolumesShadows',
+  'densityVolumesTranslucency',
+  'densityVolumesVelocity',
+  'densityVolumesComposition',
+  'densityVolumesShadowsResolution',
+  'densityVolumesShadowsPrecision',
+  'densityVolumesShadowsNearClippingDistance',
+  'densityVolumesShadowsStepSize',
+  'densityVolumesDownsampleFactor',
+  'densityVolumesJitter',
+  'densityVolumesMaxStepCount',
+  'densityVolumesStepSize',
+  'densityVolumesShadowStepSize',
+  'densityVolumesMaxTraceDistance',
+  'densityVolumesMaxShadowTraceDistance',
+  'densityVolumesLightingCache',
+  'densityVolumesLightingCacheDownsampleFactor',
+  'densityVolumesDepthSort',
+  'densityVolumesHeightFog',
+  'densityVolumesVolumetricFog',
+  'densityVolumesFogInscattering',
+  'densityVolumesIndirectLightingMode',
+  'densityVolumesIndirectLighting',
+  'densityVolumesScalability',
+  'densityVolumesUseExistenceMask',
+  'densityVolumesAmbientOcclusion',
+  'densityVolumesAmbientOcclusionDownsampleFactor',
+  'densityVolumesAmbientOcclusionRayCountX',
+  'densityVolumesAmbientOcclusionRayCountY',
+  'densityVolumesAmbientOcclusionMaxTraceDistance',
+  'densityVolumesAmbientOcclusionMaxStepCount',
+  'densityVolumesPreshading',
+  'densityVolumesPreshadingMipLevel',
+  'densityVolumesPreshadingPixelFormat',
+  'densityVolumesPreshadingCLOD',
+  'densityVolumesCLOD',
+  'densityVolumesCLODBias',
+  'densityVolumesVolumeResolutionX',
+  'densityVolumesVolumeResolutionY',
+  'densityVolumesVolumeResolutionZ',
+  'densityVolumesLightDirectional',
+  'densityVolumesLightPoint',
+  'densityVolumesLightSpot',
+  'densityVolumesLightRect',
+  'densityVolumesUpsample',
+  'densityVolumesFilter',
+  'densityVolumesFilterWidth',
+  'densityVolumesShadowsPipeline',
+  'densityVolumesOrthoGrid',
+  'densityVolumesBottomLevelGridResolution',
+  'densityVolumesIndirectionGrid',
+  'densityVolumesIndirectionGridResolution',
+  'densityVolumesMinimumVoxelSizeInFrustum',
+  'densityVolumesMinimumVoxelSizeOutsideFrustum',
+  'densityVolumesTopLevelBitmask',
+  'densityVolumesMajorantGrid',
+  'densityVolumesMajorantGridMax',
+  'densityVolumesSparseVoxelGenerationMipBias',
+  'densityVolumesSparseVoxelRefinement',
+  'densityVolumesShadowsMaxSampleCount',
+  'densityVolumesShadowsAbsoluteErrorThreshold',
+  'densityVolumesShadowsRelativeErrorThreshold',
+  'densityVolumesShadowsUseAdaptiveVolumeShadowCompression',
+  'densityVolumesShadowsDebugTweak',
+  'densityVolumesShadowsShadingRate',
+  'densityVolumesShadowsOutOfFrustumShadingRate',
+  'densityVolumesShadowsJitter',
+  'densityVolumesOrthoGridMaxBottomLevelMemoryInMegabytes',
+  'densityVolumesBottomLevelGridHomogeneousAggregation',
+  'densityVolumesBottomLevelGridHomogeneousAggregationThreshold',
+  'densityVolumesShadowsLightDirectional',
+  'densityVolumesShadowsLightPoint',
+  'densityVolumesShadowsLightSpot',
+  'densityVolumesShadowsLightRect',
+  'densityVolumesDebug',
+  'densityVolumesShadowsType',
+  'densityVolumesHardwareRayTracing',
 ] as const
 
 /** The same, the profile’s switch left out. */
-const HETEROGENEOUS_VOLUMES_ALLOWED = [
-  'heterogeneousVolumesShadows',
-  'heterogeneousVolumesTranslucency',
-  'heterogeneousVolumesVelocity',
-  'heterogeneousVolumesComposition',
-  'heterogeneousVolumesShadowsResolution',
-  'heterogeneousVolumesShadowsPrecision',
-  'heterogeneousVolumesShadowsNearClippingDistance',
-  'heterogeneousVolumesShadowsStepSize',
-  'heterogeneousVolumesDownsampleFactor',
-  'heterogeneousVolumesJitter',
-  'heterogeneousVolumesMaxStepCount',
-  'heterogeneousVolumesStepSize',
-  'heterogeneousVolumesShadowStepSize',
-  'heterogeneousVolumesMaxTraceDistance',
-  'heterogeneousVolumesMaxShadowTraceDistance',
-  'heterogeneousVolumesLightingCache',
-  'heterogeneousVolumesLightingCacheDownsampleFactor',
-  'heterogeneousVolumesDepthSort',
-  'heterogeneousVolumesHeightFog',
-  'heterogeneousVolumesVolumetricFog',
-  'heterogeneousVolumesFogInscattering',
-  'heterogeneousVolumesIndirectLightingMode',
-  'heterogeneousVolumesIndirectLighting',
-  'heterogeneousVolumesScalability',
-  'heterogeneousVolumesUseExistenceMask',
-  'heterogeneousVolumesAmbientOcclusion',
-  'heterogeneousVolumesAmbientOcclusionDownsampleFactor',
-  'heterogeneousVolumesAmbientOcclusionRayCountX',
-  'heterogeneousVolumesAmbientOcclusionRayCountY',
-  'heterogeneousVolumesAmbientOcclusionMaxTraceDistance',
-  'heterogeneousVolumesAmbientOcclusionMaxStepCount',
-  'heterogeneousVolumesPreshading',
-  'heterogeneousVolumesPreshadingMipLevel',
-  'heterogeneousVolumesPreshadingPixelFormat',
-  'heterogeneousVolumesPreshadingCLOD',
-  'heterogeneousVolumesCLOD',
-  'heterogeneousVolumesCLODBias',
-  'heterogeneousVolumesVolumeResolutionX',
-  'heterogeneousVolumesVolumeResolutionY',
-  'heterogeneousVolumesVolumeResolutionZ',
-  'heterogeneousVolumesLightDirectional',
-  'heterogeneousVolumesLightPoint',
-  'heterogeneousVolumesLightSpot',
-  'heterogeneousVolumesLightRect',
-  'heterogeneousVolumesUpsample',
-  'heterogeneousVolumesFilter',
-  'heterogeneousVolumesFilterWidth',
-  'heterogeneousVolumesShadowsPipeline',
-  'heterogeneousVolumesOrthoGrid',
-  'heterogeneousVolumesBottomLevelGridResolution',
-  'heterogeneousVolumesIndirectionGrid',
-  'heterogeneousVolumesIndirectionGridResolution',
-  'heterogeneousVolumesMinimumVoxelSizeInFrustum',
-  'heterogeneousVolumesMinimumVoxelSizeOutsideFrustum',
-  'heterogeneousVolumesTopLevelBitmask',
-  'heterogeneousVolumesMajorantGrid',
-  'heterogeneousVolumesMajorantGridMax',
-  'heterogeneousVolumesSparseVoxelGenerationMipBias',
-  'heterogeneousVolumesSparseVoxelRefinement',
-  'heterogeneousVolumesShadowsMaxSampleCount',
-  'heterogeneousVolumesShadowsAbsoluteErrorThreshold',
-  'heterogeneousVolumesShadowsRelativeErrorThreshold',
-  'heterogeneousVolumesShadowsUseAvsmCompression',
-  'heterogeneousVolumesShadowsDebugTweak',
-  'heterogeneousVolumesShadowsShadingRate',
-  'heterogeneousVolumesShadowsOutOfFrustumShadingRate',
-  'heterogeneousVolumesShadowsJitter',
-  'heterogeneousVolumesOrthoGridMaxBottomLevelMemoryInMegabytes',
-  'heterogeneousVolumesBottomLevelGridHomogeneousAggregation',
-  'heterogeneousVolumesBottomLevelGridHomogeneousAggregationThreshold',
-  'heterogeneousVolumesShadowsLightDirectional',
-  'heterogeneousVolumesShadowsLightPoint',
-  'heterogeneousVolumesShadowsLightSpot',
-  'heterogeneousVolumesShadowsLightRect',
-  'heterogeneousVolumesDebug',
-  'heterogeneousVolumesShadowsType',
-  'heterogeneousVolumesHardwareRayTracing',
+const DENSITY_VOLUMES_ALLOWED = [
+  'densityVolumesShadows',
+  'densityVolumesTranslucency',
+  'densityVolumesVelocity',
+  'densityVolumesComposition',
+  'densityVolumesShadowsResolution',
+  'densityVolumesShadowsPrecision',
+  'densityVolumesShadowsNearClippingDistance',
+  'densityVolumesShadowsStepSize',
+  'densityVolumesDownsampleFactor',
+  'densityVolumesJitter',
+  'densityVolumesMaxStepCount',
+  'densityVolumesStepSize',
+  'densityVolumesShadowStepSize',
+  'densityVolumesMaxTraceDistance',
+  'densityVolumesMaxShadowTraceDistance',
+  'densityVolumesLightingCache',
+  'densityVolumesLightingCacheDownsampleFactor',
+  'densityVolumesDepthSort',
+  'densityVolumesHeightFog',
+  'densityVolumesVolumetricFog',
+  'densityVolumesFogInscattering',
+  'densityVolumesIndirectLightingMode',
+  'densityVolumesIndirectLighting',
+  'densityVolumesScalability',
+  'densityVolumesUseExistenceMask',
+  'densityVolumesAmbientOcclusion',
+  'densityVolumesAmbientOcclusionDownsampleFactor',
+  'densityVolumesAmbientOcclusionRayCountX',
+  'densityVolumesAmbientOcclusionRayCountY',
+  'densityVolumesAmbientOcclusionMaxTraceDistance',
+  'densityVolumesAmbientOcclusionMaxStepCount',
+  'densityVolumesPreshading',
+  'densityVolumesPreshadingMipLevel',
+  'densityVolumesPreshadingPixelFormat',
+  'densityVolumesPreshadingCLOD',
+  'densityVolumesCLOD',
+  'densityVolumesCLODBias',
+  'densityVolumesVolumeResolutionX',
+  'densityVolumesVolumeResolutionY',
+  'densityVolumesVolumeResolutionZ',
+  'densityVolumesLightDirectional',
+  'densityVolumesLightPoint',
+  'densityVolumesLightSpot',
+  'densityVolumesLightRect',
+  'densityVolumesUpsample',
+  'densityVolumesFilter',
+  'densityVolumesFilterWidth',
+  'densityVolumesShadowsPipeline',
+  'densityVolumesOrthoGrid',
+  'densityVolumesBottomLevelGridResolution',
+  'densityVolumesIndirectionGrid',
+  'densityVolumesIndirectionGridResolution',
+  'densityVolumesMinimumVoxelSizeInFrustum',
+  'densityVolumesMinimumVoxelSizeOutsideFrustum',
+  'densityVolumesTopLevelBitmask',
+  'densityVolumesMajorantGrid',
+  'densityVolumesMajorantGridMax',
+  'densityVolumesSparseVoxelGenerationMipBias',
+  'densityVolumesSparseVoxelRefinement',
+  'densityVolumesShadowsMaxSampleCount',
+  'densityVolumesShadowsAbsoluteErrorThreshold',
+  'densityVolumesShadowsRelativeErrorThreshold',
+  'densityVolumesShadowsUseAdaptiveVolumeShadowCompression',
+  'densityVolumesShadowsDebugTweak',
+  'densityVolumesShadowsShadingRate',
+  'densityVolumesShadowsOutOfFrustumShadingRate',
+  'densityVolumesShadowsJitter',
+  'densityVolumesOrthoGridMaxBottomLevelMemoryInMegabytes',
+  'densityVolumesBottomLevelGridHomogeneousAggregation',
+  'densityVolumesBottomLevelGridHomogeneousAggregationThreshold',
+  'densityVolumesShadowsLightDirectional',
+  'densityVolumesShadowsLightPoint',
+  'densityVolumesShadowsLightSpot',
+  'densityVolumesShadowsLightRect',
+  'densityVolumesDebug',
+  'densityVolumesShadowsType',
+  'densityVolumesHardwareRayTracing',
 ] as const
 
 /** Every setting of the fog but its switch, the lamp softening (the sampled lights read it too) and the session setting. */
@@ -300,22 +300,22 @@ const VOLUMETRIC_FOG = [
   'volumetricFogEdgeFade',
   'volumetricFogReadJitter',
   'volumetricFogLocalShadows',
-  'volumetricFogRectLightTexture',
-  'volumetricFogInjectRaytracedLights',
-  'localFogVolumes',
-  'localFogVolumeInVolume',
-  'localFogVolumeMaxVolumeDensity',
-  'localFogVolumeStartDistance',
-  'localFogVolumeMaxCount',
-  'localFogVolumeTileSize',
-  'localFogVolumeUsesDepthPyramid',
-  'localFogVolumeOnTranslucent',
+  'volumetricFogAreaLightTexture',
+  'volumetricFogTracedLightInjection',
+  'fogSpheres',
+  'fogSphereInVolume',
+  'fogSphereMaxVolumeDensity',
+  'fogSphereStartDistance',
+  'fogSphereMaxCount',
+  'fogSphereTileSize',
+  'fogSphereUsesDepthPyramid',
+  'fogSphereOnTranslucent',
   'fogReadsAtmosphere',
   'fogMatchesVolume',
   'fogOrthoHeightAdjustment',
   'fogReadsSkyLight',
-  'fogSeparateComposition',
-  'fogScreenSpaceScattering',
+  'fogOwnComposite',
+  'fogScatterInScreenSpace',
   'fogScreenSpaceScatteringMaxLuminance',
   'fogScreenSpaceScatteringTemporal',
   'fogScreenSpaceScatteringTemporalWeight',
@@ -338,35 +338,35 @@ const VOLUMETRIC_FOG_GRID = [
   'volumetricFogEdgeFade',
   'volumetricFogReadJitter',
   'volumetricFogLocalShadows',
-  'volumetricFogRectLightTexture',
-  'volumetricFogInjectRaytracedLights',
-  'localFogVolumeMaxVolumeDensity',
+  'volumetricFogAreaLightTexture',
+  'volumetricFogTracedLightInjection',
+  'fogSphereMaxVolumeDensity',
 ] as const
 
-/** What a session opened without the local fog volumes never reads. */
-const LOCAL_FOG_VOLUMES = [
-  'localFogVolumes',
-  'localFogVolumeInVolume',
-  'localFogVolumeMaxVolumeDensity',
-  'localFogVolumeStartDistance',
-  'localFogVolumeMaxCount',
-  'localFogVolumeTileSize',
-  'localFogVolumeUsesDepthPyramid',
-  'localFogVolumeOnTranslucent',
+/** What a session opened without the fog spheres never reads. */
+const FOG_SPHERES = [
+  'fogSpheres',
+  'fogSphereInVolume',
+  'fogSphereMaxVolumeDensity',
+  'fogSphereStartDistance',
+  'fogSphereMaxCount',
+  'fogSphereTileSize',
+  'fogSphereUsesDepthPyramid',
+  'fogSphereOnTranslucent',
 ] as const
 
-const LOCAL_FOG_DRAWN = [
-  'localFogVolumeInVolume',
-  'localFogVolumeMaxVolumeDensity',
-  'localFogVolumeStartDistance',
-  'localFogVolumeMaxCount',
-  'localFogVolumeTileSize',
-  'localFogVolumeUsesDepthPyramid',
-  'localFogVolumeOnTranslucent',
+const FOG_SPHERE_DRAWN = [
+  'fogSphereInVolume',
+  'fogSphereMaxVolumeDensity',
+  'fogSphereStartDistance',
+  'fogSphereMaxCount',
+  'fogSphereTileSize',
+  'fogSphereUsesDepthPyramid',
+  'fogSphereOnTranslucent',
 ] as const
 
 const FOG_SEPARATE = [
-  'fogScreenSpaceScattering',
+  'fogScatterInScreenSpace',
   'fogScreenSpaceScatteringMaxLuminance',
   'fogScreenSpaceScatteringTemporal',
   'fogScreenSpaceScatteringTemporalWeight',
@@ -411,23 +411,23 @@ const SUBSURFACE_SCALE = [
 ] as const
 
 /** Every setting of the volume but its switch. */
-const TRANSLUCENCY_VOLUME = [
-  'translucencyVolumeDim',
-  'translucencyVolumeInnerDistance',
-  'translucencyVolumeOuterDistance',
-  'translucencyVolumeBlur',
-  'translucencyVolumeTemporal',
-  'translucencyVolumeHistoryWeight',
-  'translucencyVolumePositionOffsetRadius',
-  'translucencyVolumeAdaptToPerspective',
-  'translucencyVolumeMinFov',
-  'translucencyVolumeFovSnap',
-  'translucencyVolumeMarkVoxels',
-  'translucencyVolumeVisualize',
-  'translucencyVolumeVisualizeRadiusScale',
-  'translucencyVolumeVisualizeCascadeIndex',
-  'translucencyVolumeDebug',
-  'translucencyVolumeDebugFreezePosition',
+const TRANSLUCENT_LIGHT_VOLUME = [
+  'translucentLightVolumeDim',
+  'translucentLightVolumeInnerDistance',
+  'translucentLightVolumeOuterDistance',
+  'translucentLightVolumeBlur',
+  'translucentLightVolumeTemporal',
+  'translucentLightVolumeHistoryWeight',
+  'translucentLightVolumePositionOffsetRadius',
+  'translucentLightVolumeAdaptToPerspective',
+  'translucentLightVolumeMinFov',
+  'translucentLightVolumeFovSnap',
+  'translucentLightVolumeMarkVoxels',
+  'translucentLightVolumeVisualize',
+  'translucentLightVolumeVisualizeRadiusScale',
+  'translucentLightVolumeVisualizeCascadeIndex',
+  'translucentLightVolumeDebug',
+  'translucentLightVolumeDebugFreezePosition',
 ] as const
 
 const OIT_SORTING = [
@@ -441,7 +441,7 @@ const OIT_SORTING = [
 
 /** What a session opened without the sorted pixels never reads. */
 const OIT_SESSION = [
-  'oitSortedPixelsEnable',
+  'sortedTranslucentPixelsEnabled',
   'oitPassType',
   'oitMaxSampleCount',
   'oitTransmittanceThreshold',
@@ -459,52 +459,52 @@ const OIT_SORTED_PASS = [
 ] as const
 
 /** Every setting of the water but its switch. */
-const SINGLE_LAYER_WATER = [
-  'singleLayerWaterReflection',
-  'singleLayerWaterReflectionDownsample',
-  'singleLayerWaterReflectionCheckerboard',
-  'singleLayerWaterReflectionReconstruction',
-  'singleLayerWaterReflectionDenoising',
-  'singleLayerWaterReflectionTemporal',
-  'singleLayerWaterTiledComposite',
-  'singleLayerWaterTiledSceneColorCopy',
-  'singleLayerWaterWaveOps',
-  'singleLayerWaterDepthPrepass',
-  'singleLayerWaterOptimizedClear',
-  'singleLayerWaterUnderwaterFogWhenCameraIsAboveWater',
-  'singleLayerWaterUnderwaterTest',
-  'singleLayerWaterUnderwaterTraceDistance',
-  'singleLayerWaterUnderwaterPreciseTraceDistance',
-  'singleLayerWaterVelocityOutputPass',
-  'singleLayerWaterShadersSupportDistanceFieldShadow',
-  'singleLayerWaterDistanceFieldShadow',
-  'singleLayerWaterShadersSupportVsmFiltering',
-  'singleLayerWaterVsmFiltering',
-  'singleLayerWaterCloudShadow',
-  'singleLayerWaterRefractionDownsample',
-  'singleLayerWaterRefractionCulling',
-  'singleLayerWaterRefractionDistanceCulling',
-  'singleLayerWaterRefractionDistanceCullingFadeRange',
-  'singleLayerWaterRefractionFresnelCulling',
-  'singleLayerWaterRefractionFresnelCullingFadeRange',
-  'singleLayerWaterRefractionDepthCulling',
-  'singleLayerWaterRefractionDepthCullingFadeRange',
+const THIN_WATER = [
+  'thinWaterReflection',
+  'thinWaterReflectionDownsample',
+  'thinWaterReflectionCheckerboard',
+  'thinWaterReflectionReconstruction',
+  'thinWaterReflectionDenoising',
+  'thinWaterReflectionTemporal',
+  'thinWaterTiledComposite',
+  'thinWaterTiledSceneColorCopy',
+  'thinWaterWaveOps',
+  'thinWaterDepthPrepass',
+  'thinWaterOptimizedClear',
+  'thinWaterUnderwaterFogWhenCameraIsAboveWater',
+  'thinWaterUnderwaterTest',
+  'thinWaterUnderwaterTraceDistance',
+  'thinWaterUnderwaterPreciseTraceDistance',
+  'thinWaterVelocityOutputPass',
+  'thinWaterShadersSupportFieldShadow',
+  'thinWaterFieldShadow',
+  'thinWaterShadersSupportPagedShadowFiltering',
+  'thinWaterPagedShadowFiltering',
+  'thinWaterCloudShadow',
+  'thinWaterRefractionDownsample',
+  'thinWaterRefractionCulling',
+  'thinWaterRefractionDistanceCulling',
+  'thinWaterRefractionDistanceCullingFadeRange',
+  'thinWaterRefractionFresnelCulling',
+  'thinWaterRefractionFresnelCullingFadeRange',
+  'thinWaterRefractionDepthCulling',
+  'thinWaterRefractionDepthCullingFadeRange',
 ] as const
 
 const REFRACTION_CULLING = [
-  'singleLayerWaterRefractionDistanceCulling',
-  'singleLayerWaterRefractionDistanceCullingFadeRange',
-  'singleLayerWaterRefractionFresnelCulling',
-  'singleLayerWaterRefractionFresnelCullingFadeRange',
-  'singleLayerWaterRefractionDepthCulling',
-  'singleLayerWaterRefractionDepthCullingFadeRange',
+  'thinWaterRefractionDistanceCulling',
+  'thinWaterRefractionDistanceCullingFadeRange',
+  'thinWaterRefractionFresnelCulling',
+  'thinWaterRefractionFresnelCullingFadeRange',
+  'thinWaterRefractionDepthCulling',
+  'thinWaterRefractionDepthCullingFadeRange',
 ] as const
 
 const WATER_TRACED_REFLECTION = [
-  'singleLayerWaterReflectionDownsample',
-  'singleLayerWaterReflectionCheckerboard',
-  'singleLayerWaterReflectionReconstruction',
-  'singleLayerWaterReflectionDenoising',
+  'thinWaterReflectionDownsample',
+  'thinWaterReflectionCheckerboard',
+  'thinWaterReflectionReconstruction',
+  'thinWaterReflectionDenoising',
 ] as const
 
 /** What the direct compute raster replaces. */
@@ -516,8 +516,8 @@ const HAIR_NOT_FORWARD = [
   'hairVelocityType',
   'hairVelocityThreshold',
   'hairVisibilityWriteVelocityCoverageThreshold',
-  'hairRenderCustomDepth',
-  'hairCustomDepthCoverageThreshold',
+  'hairRenderMarkedDepth',
+  'hairMarkedDepthCoverageThreshold',
   'hairVisibilityNaiveRaster',
   'hairVisibilityTileCompaction',
   'hairVisibilityClassification',
@@ -598,114 +598,114 @@ const HAIR_NOT_VOXEL_FORCED = [
   'hairDeepShadowDebugShadowBounds',
 ] as const
 
-const HV_SHADOWS = [
-  'heterogeneousVolumesShadowsResolution',
-  'heterogeneousVolumesShadowsNearClippingDistance',
-  'heterogeneousVolumesShadowsStepSize',
-  'heterogeneousVolumesShadowsType',
-  'heterogeneousVolumesShadowsMaxSampleCount',
-  'heterogeneousVolumesShadowsAbsoluteErrorThreshold',
-  'heterogeneousVolumesShadowsRelativeErrorThreshold',
-  'heterogeneousVolumesShadowsUseAvsmCompression',
-  'heterogeneousVolumesShadowsDebugTweak',
-  'heterogeneousVolumesShadowsLightDirectional',
-  'heterogeneousVolumesShadowsLightPoint',
-  'heterogeneousVolumesShadowsLightSpot',
-  'heterogeneousVolumesShadowsLightRect',
+const BEER_MAP_UNIFORMS = [
+  'densityVolumesShadowsResolution',
+  'densityVolumesShadowsNearClippingDistance',
+  'densityVolumesShadowsStepSize',
+  'densityVolumesShadowsType',
+  'densityVolumesShadowsMaxSampleCount',
+  'densityVolumesShadowsAbsoluteErrorThreshold',
+  'densityVolumesShadowsRelativeErrorThreshold',
+  'densityVolumesShadowsUseAdaptiveVolumeShadowCompression',
+  'densityVolumesShadowsDebugTweak',
+  'densityVolumesShadowsLightDirectional',
+  'densityVolumesShadowsLightPoint',
+  'densityVolumesShadowsLightSpot',
+  'densityVolumesShadowsLightRect',
 ] as const
 
 const HV_PRESHADING = [
-  'heterogeneousVolumesPreshadingMipLevel',
-  'heterogeneousVolumesPreshadingPixelFormat',
-  'heterogeneousVolumesPreshadingCLOD',
-  'heterogeneousVolumesHardwareRayTracing',
-  'heterogeneousVolumesSparseVoxelGenerationMipBias',
-  'heterogeneousVolumesSparseVoxelRefinement',
+  'densityVolumesPreshadingMipLevel',
+  'densityVolumesPreshadingPixelFormat',
+  'densityVolumesPreshadingCLOD',
+  'densityVolumesHardwareRayTracing',
+  'densityVolumesSparseVoxelGenerationMipBias',
+  'densityVolumesSparseVoxelRefinement',
 ] as const
 
 /** What only the voxel grids read. */
 const HV_VOXEL_GRIDS = [
-  'heterogeneousVolumesMinimumVoxelSizeInFrustum',
-  'heterogeneousVolumesMinimumVoxelSizeOutsideFrustum',
-  'heterogeneousVolumesOrthoGrid',
-  'heterogeneousVolumesBottomLevelGridResolution',
-  'heterogeneousVolumesIndirectionGrid',
-  'heterogeneousVolumesIndirectionGridResolution',
-  'heterogeneousVolumesTopLevelBitmask',
-  'heterogeneousVolumesMajorantGrid',
-  'heterogeneousVolumesMajorantGridMax',
-  'heterogeneousVolumesShadowsShadingRate',
-  'heterogeneousVolumesShadowsOutOfFrustumShadingRate',
-  'heterogeneousVolumesShadowsJitter',
-  'heterogeneousVolumesShadowsDebugTweak',
-  'heterogeneousVolumesOrthoGridMaxBottomLevelMemoryInMegabytes',
-  'heterogeneousVolumesBottomLevelGridHomogeneousAggregation',
-  'heterogeneousVolumesBottomLevelGridHomogeneousAggregationThreshold',
-  'heterogeneousVolumesDebug',
+  'densityVolumesMinimumVoxelSizeInFrustum',
+  'densityVolumesMinimumVoxelSizeOutsideFrustum',
+  'densityVolumesOrthoGrid',
+  'densityVolumesBottomLevelGridResolution',
+  'densityVolumesIndirectionGrid',
+  'densityVolumesIndirectionGridResolution',
+  'densityVolumesTopLevelBitmask',
+  'densityVolumesMajorantGrid',
+  'densityVolumesMajorantGridMax',
+  'densityVolumesShadowsShadingRate',
+  'densityVolumesShadowsOutOfFrustumShadingRate',
+  'densityVolumesShadowsJitter',
+  'densityVolumesShadowsDebugTweak',
+  'densityVolumesOrthoGridMaxBottomLevelMemoryInMegabytes',
+  'densityVolumesBottomLevelGridHomogeneousAggregation',
+  'densityVolumesBottomLevelGridHomogeneousAggregationThreshold',
+  'densityVolumesDebug',
 ] as const
 
 const HV_INDIRECT = [
-  'heterogeneousVolumesIndirectLighting',
-  'heterogeneousVolumesAmbientOcclusion',
-  'heterogeneousVolumesAmbientOcclusionDownsampleFactor',
-  'heterogeneousVolumesAmbientOcclusionRayCountX',
-  'heterogeneousVolumesAmbientOcclusionRayCountY',
-  'heterogeneousVolumesAmbientOcclusionMaxTraceDistance',
-  'heterogeneousVolumesAmbientOcclusionMaxStepCount',
+  'densityVolumesIndirectLighting',
+  'densityVolumesAmbientOcclusion',
+  'densityVolumesAmbientOcclusionDownsampleFactor',
+  'densityVolumesAmbientOcclusionRayCountX',
+  'densityVolumesAmbientOcclusionRayCountY',
+  'densityVolumesAmbientOcclusionMaxTraceDistance',
+  'densityVolumesAmbientOcclusionMaxStepCount',
 ] as const
 
 const HV_GI = [
-  'heterogeneousVolumesIndirectLightingMode',
-  'heterogeneousVolumesIndirectLighting',
-  'heterogeneousVolumesAmbientOcclusion',
-  'heterogeneousVolumesAmbientOcclusionDownsampleFactor',
-  'heterogeneousVolumesAmbientOcclusionRayCountX',
-  'heterogeneousVolumesAmbientOcclusionRayCountY',
-  'heterogeneousVolumesAmbientOcclusionMaxTraceDistance',
-  'heterogeneousVolumesAmbientOcclusionMaxStepCount',
+  'densityVolumesIndirectLightingMode',
+  'densityVolumesIndirectLighting',
+  'densityVolumesAmbientOcclusion',
+  'densityVolumesAmbientOcclusionDownsampleFactor',
+  'densityVolumesAmbientOcclusionRayCountX',
+  'densityVolumesAmbientOcclusionRayCountY',
+  'densityVolumesAmbientOcclusionMaxTraceDistance',
+  'densityVolumesAmbientOcclusionMaxStepCount',
 ] as const
 
 const HV_AMBIENT_OCCLUSION = [
-  'heterogeneousVolumesAmbientOcclusionDownsampleFactor',
-  'heterogeneousVolumesAmbientOcclusionRayCountX',
-  'heterogeneousVolumesAmbientOcclusionRayCountY',
-  'heterogeneousVolumesAmbientOcclusionMaxTraceDistance',
-  'heterogeneousVolumesAmbientOcclusionMaxStepCount',
+  'densityVolumesAmbientOcclusionDownsampleFactor',
+  'densityVolumesAmbientOcclusionRayCountX',
+  'densityVolumesAmbientOcclusionRayCountY',
+  'densityVolumesAmbientOcclusionMaxTraceDistance',
+  'densityVolumesAmbientOcclusionMaxStepCount',
 ] as const
 
 const HV_ORTHO_GRID = [
-  'heterogeneousVolumesMinimumVoxelSizeInFrustum',
-  'heterogeneousVolumesMinimumVoxelSizeOutsideFrustum',
-  'heterogeneousVolumesBottomLevelGridResolution',
-  'heterogeneousVolumesIndirectionGrid',
-  'heterogeneousVolumesIndirectionGridResolution',
-  'heterogeneousVolumesTopLevelBitmask',
-  'heterogeneousVolumesMajorantGrid',
-  'heterogeneousVolumesMajorantGridMax',
-  'heterogeneousVolumesShadowsDebugTweak',
-  'heterogeneousVolumesOrthoGridMaxBottomLevelMemoryInMegabytes',
-  'heterogeneousVolumesBottomLevelGridHomogeneousAggregation',
-  'heterogeneousVolumesBottomLevelGridHomogeneousAggregationThreshold',
-  'heterogeneousVolumesShadowsShadingRate',
-  'heterogeneousVolumesShadowsOutOfFrustumShadingRate',
-  'heterogeneousVolumesShadowsJitter',
+  'densityVolumesMinimumVoxelSizeInFrustum',
+  'densityVolumesMinimumVoxelSizeOutsideFrustum',
+  'densityVolumesBottomLevelGridResolution',
+  'densityVolumesIndirectionGrid',
+  'densityVolumesIndirectionGridResolution',
+  'densityVolumesTopLevelBitmask',
+  'densityVolumesMajorantGrid',
+  'densityVolumesMajorantGridMax',
+  'densityVolumesShadowsDebugTweak',
+  'densityVolumesOrthoGridMaxBottomLevelMemoryInMegabytes',
+  'densityVolumesBottomLevelGridHomogeneousAggregation',
+  'densityVolumesBottomLevelGridHomogeneousAggregationThreshold',
+  'densityVolumesShadowsShadingRate',
+  'densityVolumesShadowsOutOfFrustumShadingRate',
+  'densityVolumesShadowsJitter',
 ] as const
 
 /** The table's order is what a row quotes: a root comes before what hangs from it. */
 export const VOLUMES_GATES: readonly Gate[] = [
   // `sdk-browser/src/hair/frame.ts`: `if (!rt.context.hairStrandsFile || !readHairStrandsSetting(rt, 'hairStrands')) {`.
   { fields: HAIR_STRANDS, when: on('hairStrands'), reason: reason('hairStrandsOn') },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/liveShadingContext.ts`: `!readHeterogeneousVolumeSetting(rt, 'heterogeneousVolumes') ||`.
+  // `sdk-browser/src/lighting/densityVolumes/liveShadingContext.ts`: `!readDensityVolumeSetting(rt, 'densityVolumes') ||`.
   {
-    fields: HETEROGENEOUS_VOLUMES,
-    when: on('heterogeneousVolumes'),
-    reason: reason('heterogeneousVolumesOn'),
+    fields: DENSITY_VOLUMES,
+    when: on('densityVolumes'),
+    reason: reason('densityVolumesOn'),
   },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/liveShadingContext.ts`: `!readHeterogeneousVolumeSetting(rt, 'heterogeneousVolumesAllowed')`.
+  // `sdk-browser/src/lighting/densityVolumes/liveShadingContext.ts`: `!readDensityVolumeSetting(rt, 'densityVolumesAllowed')`.
   {
-    fields: HETEROGENEOUS_VOLUMES_ALLOWED,
-    when: on('heterogeneousVolumesAllowed'),
-    reason: reason('heterogeneousVolumesAllowedOn'),
+    fields: DENSITY_VOLUMES_ALLOWED,
+    when: on('densityVolumesAllowed'),
+    reason: reason('densityVolumesAllowedOn'),
   },
   // `sdk-browser/src/lighting/fogCompose.ts`: `if(!fogDrawn()){return vec4f(0.0,0.0,0.0,1.0);}`.
   { fields: VOLUMETRIC_FOG, when: on('fogEnabled'), reason: reason('fogEnabledOn') },
@@ -715,19 +715,19 @@ export const VOLUMES_GATES: readonly Gate[] = [
     when: differs('volumetricFogQuality', 'off'),
     reason: reason('volumetricFogQualityOn'),
   },
-  // `sdk-browser/src/frame/render/encodeLocalFog.ts`: `if (!rt.setup.localFog || !buffer || (!volumes?.count && !rt.gpu.localFog?.plan.count)) return`.
+  // `sdk-browser/src/frame/render/encodeFogSphere.ts`: `if (!rt.setup.fogSphere || !buffer || (!volumes?.count && !rt.gpu.fogSphere?.plan.count)) return`.
   {
-    fields: LOCAL_FOG_VOLUMES,
-    when: on('localFogVolumeSupport'),
-    reason: reason('localFogVolumeSupportOn'),
+    fields: FOG_SPHERES,
+    when: on('fogSphereSupport'),
+    reason: reason('fogSphereSupportOn'),
   },
-  // `sdk-browser/src/frame/render/encodeLocalFog.ts`: `if (!volumes?.count || !settings.localFogVolumes || !settings.fogEnabled || !litImageShown(rt)) {`.
-  { fields: LOCAL_FOG_DRAWN, when: on('localFogVolumes'), reason: reason('localFogVolumesOn') },
-  // `sdk-browser/src/lighting/fog/gridWgsl.ts`: `if(!localFogFlagged(${LOCAL_FOG_FLAG.inVolume}u)||localFogCount()==0u){return LocalFogMedium(vec3f(0.0),0.0,vec3f(0.0));}`.
+  // `sdk-browser/src/frame/render/encodeFogSphere.ts`: `if (!volumes?.count || !settings.fogSpheres || !settings.fogEnabled || !litImageShown(rt)) {`.
+  { fields: FOG_SPHERE_DRAWN, when: on('fogSpheres'), reason: reason('fogSpheresOn') },
+  // `sdk-browser/src/lighting/fog/gridWgsl.ts`: `if(!fogSphereFlagged(${FOG_SPHERE_FLAG.inVolume}u)||fogSphereCount()==0u){return FogSphereMedium(vec3f(0.0),0.0,vec3f(0.0));}`.
   {
-    fields: ['localFogVolumeMaxVolumeDensity'],
-    when: on('localFogVolumeInVolume'),
-    reason: reason('localFogVolumeInVolumeOn'),
+    fields: ['fogSphereMaxVolumeDensity'],
+    when: on('fogSphereInVolume'),
+    reason: reason('fogSphereInVolumeOn'),
   },
   // `sdk-browser/src/lighting/fog/frame.ts`: `const usable = !!previous && settings.volumetricFogUsesHistory`.
   {
@@ -750,17 +750,17 @@ export const VOLUMES_GATES: readonly Gate[] = [
   // `sdk-browser/src/lighting/fog/separatePlan.ts`: `if (mode === 'off' || (mode === 'auto' && !scattering)) return undefined`.
   {
     fields: FOG_SEPARATE,
-    when: differs('fogSeparateComposition', 'off'),
+    when: differs('fogOwnComposite', 'off'),
     reason: reason('separateCompositionNotOff'),
   },
-  // `sdk-browser/src/lighting/fog/separatePlan.ts`: `const scattering = settings.fogScreenSpaceScattering ? fog?.screenSpaceScattering : undefined`.
+  // `sdk-browser/src/lighting/fog/separatePlan.ts`: `const scattering = settings.fogScatterInScreenSpace ? fog?.screenSpaceScattering : undefined`.
   {
     fields: [
       'fogScreenSpaceScatteringMaxLuminance',
       'fogScreenSpaceScatteringTemporal',
       'fogScreenSpaceScatteringTemporalWeight',
     ],
-    when: on('fogScreenSpaceScattering'),
+    when: on('fogScatterInScreenSpace'),
     reason: reason('fogScreenSpaceScatteringOn'),
   },
   // `sdk-browser/src/frame/render/encodeFogSeparate.ts`: `state.temporal = separate.temporal`.
@@ -825,158 +825,158 @@ export const VOLUMES_GATES: readonly Gate[] = [
     when: equals('temporalAntialiasing', 'off'),
     reason: reason('noTemporalAccumulation'),
   },
-  // `sdk-browser/src/lighting/translucency/frame.ts`: `settings.translucencyVolume && litImageShown(rt) && !!rt.blendState.table?.volumeReaders`.
+  // `sdk-browser/src/lighting/translucency/frame.ts`: `settings.translucentLightVolume && litImageShown(rt) && !!rt.blendState.table?.volumeReaders`.
   {
-    fields: TRANSLUCENCY_VOLUME,
-    when: on('translucencyVolume'),
-    reason: reason('translucencyVolumeOn'),
+    fields: TRANSLUCENT_LIGHT_VOLUME,
+    when: on('translucentLightVolume'),
+    reason: reason('translucentLightVolumeOn'),
   },
-  // `sdk-browser/src/lighting/translucency/gpu.ts`: `v.horizon = temporal ? historyImages(s.translucencyVolumeHistoryWeight) : 1`.
+  // `sdk-browser/src/lighting/translucency/gpu.ts`: `v.horizon = temporal ? historyImages(s.translucentLightVolumeHistoryWeight) : 1`.
   {
-    fields: ['translucencyVolumeHistoryWeight'],
-    when: on('translucencyVolumeTemporal'),
-    reason: reason('translucencyVolumeTemporalOn'),
+    fields: ['translucentLightVolumeHistoryWeight'],
+    when: on('translucentLightVolumeTemporal'),
+    reason: reason('translucentLightVolumeTemporalOn'),
   },
-  // `sdk-browser/src/lighting/translucency/bounds.ts`: `if (view.perspective && s.translucencyVolumeAdaptToPerspective) {`.
+  // `sdk-browser/src/lighting/translucency/bounds.ts`: `if (view.perspective && s.translucentLightVolumeAdaptToPerspective) {`.
   {
-    fields: ['translucencyVolumeMinFov', 'translucencyVolumeFovSnap'],
-    when: on('translucencyVolumeAdaptToPerspective'),
-    reason: reason('translucencyVolumeAdaptToPerspectiveOn'),
+    fields: ['translucentLightVolumeMinFov', 'translucentLightVolumeFovSnap'],
+    when: on('translucentLightVolumeAdaptToPerspective'),
+    reason: reason('translucentLightVolumeAdaptToPerspectiveOn'),
   },
-  // `sdk-browser/src/lighting/translucency/debugSpheres.ts`: `if (!readSetting(TRANSLUCENCY_VOLUME_RULES, rt.context, 'translucencyVolumeVisualize'))`.
+  // `sdk-browser/src/lighting/translucency/debugSpheres.ts`: `if (!readSetting(TRANSLUCENT_LIGHT_VOLUME_RULES, rt.context, 'translucentLightVolumeVisualize'))`.
   {
-    fields: ['translucencyVolumeVisualizeRadiusScale', 'translucencyVolumeVisualizeCascadeIndex'],
-    when: on('translucencyVolumeVisualize'),
-    reason: reason('translucencyVolumeVisualizeOn'),
+    fields: ['translucentLightVolumeVisualizeRadiusScale', 'translucentLightVolumeVisualizeCascadeIndex'],
+    when: on('translucentLightVolumeVisualize'),
+    reason: reason('translucentLightVolumeVisualizeOn'),
   },
   // `sdk-browser/src/blend/oit/oitPass.ts`: `if (!oitAsked(rt) || !rt.vis.blendPipelines?.oit || !rt.blendState.blendGpu.length) return`.
-  { fields: OIT_SESSION, when: on('oitSortedPixels'), reason: reason('oitSortedPixelsOn') },
-  // `sdk-browser/src/blend/oit/oitPass.ts`: `read(rt, 'oitSortedPixelsEnable') && (read(rt, 'oitPassType') & OIT_PASS_SEPARATE) !== 0`.
+  { fields: OIT_SESSION, when: on('sortedTranslucentPixels'), reason: reason('oitSortedPixelsOn') },
+  // `sdk-browser/src/blend/oit/oitPass.ts`: `read(rt, 'sortedTranslucentPixelsEnabled') && (read(rt, 'oitPassType') & OIT_PASS_SPLIT) !== 0`.
   {
     fields: OIT_SORTING,
-    when: on('oitSortedPixelsEnable'),
+    when: on('sortedTranslucentPixelsEnabled'),
     reason: reason('oitSortedPixelsEnableOn'),
   },
-  // `sdk-browser/src/blend/oit/oitPass.ts`: `read(rt, 'oitSortedPixelsEnable') && (read(rt, 'oitPassType') & OIT_PASS_SEPARATE) !== 0`.
+  // `sdk-browser/src/blend/oit/oitPass.ts`: `read(rt, 'sortedTranslucentPixelsEnabled') && (read(rt, 'oitPassType') & OIT_PASS_SPLIT) !== 0`.
   { fields: OIT_SORTED_PASS, when: among('oitPassType', [2, 3]), reason: reason('oitPassSorted') },
-  // `sdk-browser/src/blend/oit/oitDebug.ts`: `const debugging = (rt: WebgpuPagesRuntime) => read(rt, 'oitDebug') === OIT_PASS_SEPARATE`.
+  // `sdk-browser/src/blend/oit/oitDebug.ts`: `const debugging = (rt: WebgpuPagesRuntime) => read(rt, 'oitDebug') === OIT_PASS_SPLIT`.
   {
     fields: ['oitDebugCursorX', 'oitDebugCursorY'],
     when: equals('oitDebug', 2),
     reason: reason('oitDebug2'),
   },
-  // `sdk-browser/src/blend/water/waterTargets.ts`: `rt.blendState.waterItems.length > 0 && readSingleLayerWaterSetting(rt, 'singleLayerWater')`.
+  // `sdk-browser/src/blend/water/waterTargets.ts`: `rt.blendState.waterItems.length > 0 && readThinWaterSetting(rt, 'thinWater')`.
   {
-    fields: SINGLE_LAYER_WATER,
-    when: on('singleLayerWater'),
-    reason: reason('singleLayerWaterOn'),
+    fields: THIN_WATER,
+    when: on('thinWater'),
+    reason: reason('thinWaterOn'),
   },
   // `sdk-browser/src/blend/water/waterTargets.ts`: `const masked = culling && (distance > 0 || fresnel > 0 || depth > 0)`.
   {
     fields: REFRACTION_CULLING,
-    when: on('singleLayerWaterRefractionCulling'),
-    reason: reason('singleLayerWaterRefractionCullingOn'),
+    when: on('thinWaterRefractionCulling'),
+    reason: reason('thinWaterRefractionCullingOn'),
   },
   // `sdk-browser/src/blend/water/waterTargets.ts`: `culling && distance > 0,`.
   {
-    fields: ['singleLayerWaterRefractionDistanceCullingFadeRange'],
-    when: above('singleLayerWaterRefractionDistanceCulling', 0),
-    reason: reason('singleLayerWaterRefractionDistanceCullingAbove0'),
+    fields: ['thinWaterRefractionDistanceCullingFadeRange'],
+    when: above('thinWaterRefractionDistanceCulling', 0),
+    reason: reason('thinWaterRefractionDistanceCullingAbove0'),
   },
   // `sdk-browser/src/blend/water/waterTargets.ts`: `culling && fresnel > 0,`.
   {
-    fields: ['singleLayerWaterRefractionFresnelCullingFadeRange'],
-    when: above('singleLayerWaterRefractionFresnelCulling', 0),
-    reason: reason('singleLayerWaterRefractionFresnelCullingAbove0'),
+    fields: ['thinWaterRefractionFresnelCullingFadeRange'],
+    when: above('thinWaterRefractionFresnelCulling', 0),
+    reason: reason('thinWaterRefractionFresnelCullingAbove0'),
   },
   // `sdk-browser/src/blend/water/waterTargets.ts`: `culling && depth > 0,`.
   {
-    fields: ['singleLayerWaterRefractionDepthCullingFadeRange'],
-    when: above('singleLayerWaterRefractionDepthCulling', 0),
-    reason: reason('singleLayerWaterRefractionDepthCullingAbove0'),
+    fields: ['thinWaterRefractionDepthCullingFadeRange'],
+    when: above('thinWaterRefractionDepthCulling', 0),
+    reason: reason('thinWaterRefractionDepthCullingAbove0'),
   },
   // `sdk-browser/src/blend/water/waterFrame.ts`: `masked && targets.factor === 1,`.
   {
-    fields: ['singleLayerWaterTiledSceneColorCopy'],
-    when: on('singleLayerWaterRefractionCulling'),
-    reason: reason('singleLayerWaterRefractionCullingOn'),
+    fields: ['thinWaterTiledSceneColorCopy'],
+    when: on('thinWaterRefractionCulling'),
+    reason: reason('thinWaterRefractionCullingOn'),
   },
   // `sdk-browser/src/blend/water/waterFrame.ts`: `return { listed, tiledCopy: listed && prepass && copiesTiled, tiledComposite: compositeTiled }`.
   {
-    fields: ['singleLayerWaterTiledSceneColorCopy'],
-    when: on('singleLayerWaterDepthPrepass'),
-    reason: reason('singleLayerWaterDepthPrepassOn'),
+    fields: ['thinWaterTiledSceneColorCopy'],
+    when: on('thinWaterDepthPrepass'),
+    reason: reason('thinWaterDepthPrepassOn'),
   },
   // `sdk-browser/src/blend/water/waterFrame.ts`: `masked && targets.factor === 1,`.
   {
-    fields: ['singleLayerWaterTiledSceneColorCopy'],
-    when: equals('singleLayerWaterRefractionDownsample', 1),
+    fields: ['thinWaterTiledSceneColorCopy'],
+    when: equals('thinWaterRefractionDownsample', 1),
     reason: reason('refractionDownsample1'),
   },
-  // `sdk-browser/src/blend/water/waterTargets.ts`: `v.singleLayerWaterShadersSupportVsmFiltering && v.singleLayerWaterVsmFiltering`.
+  // `sdk-browser/src/blend/water/waterTargets.ts`: `v.thinWaterShadersSupportPagedShadowFiltering && v.thinWaterPagedShadowFiltering`.
   {
-    fields: ['singleLayerWaterVsmFiltering'],
-    when: on('singleLayerWaterShadersSupportVsmFiltering'),
-    reason: reason('singleLayerWaterShadersSupportVsmFilteringOn'),
+    fields: ['thinWaterPagedShadowFiltering'],
+    when: on('thinWaterShadersSupportPagedShadowFiltering'),
+    reason: reason('thinWaterShadersSupportPagedShadowFilteringOn'),
   },
-  // `sdk-browser/src/blend/water/waterReflection.ts`: `front.temporal = screen ? (read('singleLayerWaterReflectionTemporal') as boolean) : denoising`.
+  // `sdk-browser/src/blend/water/waterReflection.ts`: `front.temporal = screen ? (read('thinWaterReflectionTemporal') as boolean) : denoising`.
   {
-    fields: ['singleLayerWaterReflectionTemporal'],
-    when: equals('singleLayerWaterReflection', 'screenSpace'),
+    fields: ['thinWaterReflectionTemporal'],
+    when: equals('thinWaterReflection', 'screenSpace'),
     reason: reason('reflectionScreenSpace'),
   },
   // `sdk-browser/src/blend/water/waterReflection.ts`: `rt.blendState.waterItems.length > 0 && waterTraces(rt) ? waterFront(rt) : undefined`.
   {
     fields: WATER_TRACED_REFLECTION,
-    when: equals('singleLayerWaterReflection', 'enabled'),
+    when: equals('thinWaterReflection', 'enabled'),
     reason: reason('reflectionEnabled'),
   },
-  // `sdk-browser/src/blend/water/waterReflection.ts`: `front.block[1] = !screen && read('singleLayerWaterReflectionCheckerboard') ? 1 : side`.
+  // `sdk-browser/src/blend/water/waterReflection.ts`: `front.block[1] = !screen && read('thinWaterReflectionCheckerboard') ? 1 : side`.
   {
-    fields: ['singleLayerWaterReflectionCheckerboard'],
-    when: equals('singleLayerWaterReflectionDownsample', 2),
+    fields: ['thinWaterReflectionCheckerboard'],
+    when: equals('thinWaterReflectionDownsample', 2),
     reason: reason('reflectionDownsample2'),
   },
-  // `sdk-browser/src/blend/water/waterView.ts`: `if (readSingleLayerWaterSetting(rt, 'singleLayerWaterUnderwaterTest')) {`.
+  // `sdk-browser/src/blend/water/waterView.ts`: `if (readThinWaterSetting(rt, 'thinWaterUnderwaterTest')) {`.
   {
     fields: [
-      'singleLayerWaterUnderwaterTraceDistance',
-      'singleLayerWaterUnderwaterPreciseTraceDistance',
+      'thinWaterUnderwaterTraceDistance',
+      'thinWaterUnderwaterPreciseTraceDistance',
     ],
-    when: on('singleLayerWaterUnderwaterTest'),
-    reason: reason('singleLayerWaterUnderwaterTestOn'),
+    when: on('thinWaterUnderwaterTest'),
+    reason: reason('thinWaterUnderwaterTestOn'),
   },
-  // `sdk-browser/src/blend/water/waterTargets.ts`: `v.singleLayerWaterShadersSupportDistanceFieldShadow &&`.
+  // `sdk-browser/src/blend/water/waterTargets.ts`: `v.thinWaterShadersSupportFieldShadow &&`.
   {
-    fields: ['singleLayerWaterDistanceFieldShadow'],
-    when: on('singleLayerWaterShadersSupportDistanceFieldShadow'),
-    reason: reason('singleLayerWaterShadersSupportDistanceFieldShadowOn'),
+    fields: ['thinWaterFieldShadow'],
+    when: on('thinWaterShadersSupportFieldShadow'),
+    reason: reason('thinWaterShadersSupportFieldShadowOn'),
   },
-  // `sdk-browser/src/blend/water/waterPassPhases.ts`: `!(rt.lights.store.environment?.fog || (rt.gpu.localFog?.plan.count ?? 0) > 0)`.
+  // `sdk-browser/src/blend/water/waterPassPhases.ts`: `!(rt.lights.store.environment?.fog || (rt.gpu.fogSphere?.plan.count ?? 0) > 0)`.
   {
-    fields: ['singleLayerWaterUnderwaterFogWhenCameraIsAboveWater'],
+    fields: ['thinWaterUnderwaterFogWhenCameraIsAboveWater'],
     when: on('fogEnabled'),
     reason: reason('fogEnabledOn'),
   },
-  // `sdk-browser/src/hair/frame.ts`: `readHairStrandsSetting(rt, 'renderCurve') &&`.
+  // `sdk-browser/src/hair/frame.ts`: `readHairStrandsSetting(rt, 'curveDrawing') &&`.
   {
     fields: [
-      'renderCurveSwRaster',
-      'renderCurveRasterNumBinners',
-      'renderCurveRasterNumRasterizers',
-      'renderCurveRasterMinCoverage',
+      'curveDrawingSoftwareRaster',
+      'curveDrawingBinnerCount',
+      'curveDrawingRasterizerCount',
+      'curveDrawingMinCoverage',
     ],
-    when: on('renderCurve'),
+    when: on('curveDrawing'),
     reason: reason('renderCurveOn'),
   },
-  // `sdk-browser/src/hair/frame.ts`: `readHairStrandsSetting(rt, 'renderCurveSwRaster')`.
+  // `sdk-browser/src/hair/frame.ts`: `readHairStrandsSetting(rt, 'curveDrawingSoftwareRaster')`.
   {
     fields: [
-      'renderCurveRasterNumBinners',
-      'renderCurveRasterNumRasterizers',
-      'renderCurveRasterMinCoverage',
+      'curveDrawingBinnerCount',
+      'curveDrawingRasterizerCount',
+      'curveDrawingMinCoverage',
     ],
-    when: on('renderCurveSwRaster'),
+    when: on('curveDrawingSoftwareRaster'),
     reason: reason('renderCurveSwRasterOn'),
   },
   // `sdk-browser/src/hair/visibility.ts`: `const samples = forward ? 2 : hairSampleCount(inputs.samplesPerPixel)`.
@@ -1007,11 +1007,11 @@ export const VOLUMES_GATES: readonly Gate[] = [
     when: any(on('hairVisibilityComputeRaster'), on('hairVisibilityComputeRasterForward')),
     reason: reason('computeRasterOn'),
   },
-  // `sdk-browser/src/hair/frame.ts`: `inputs.customDepthCoverage = readHairStrandsSetting(rt, 'hairRenderCustomDepth')`.
+  // `sdk-browser/src/hair/frame.ts`: `inputs.markedDepthCoverage = readHairStrandsSetting(rt, 'hairRenderMarkedDepth')`.
   {
-    fields: ['hairCustomDepthCoverageThreshold'],
-    when: on('hairRenderCustomDepth'),
-    reason: reason('hairRenderCustomDepthOn'),
+    fields: ['hairMarkedDepthCoverageThreshold'],
+    when: on('hairRenderMarkedDepth'),
+    reason: reason('hairRenderMarkedDepthOn'),
   },
   // `sdk-browser/src/hair/environment.ts`: `env.mode = sky && view.voxel.set && inputs.voxel ? sky.integration : 'sh'`.
   {
@@ -1112,163 +1112,163 @@ export const VOLUMES_GATES: readonly Gate[] = [
     when: off('hairVoxelForceTransmittanceAndShadow'),
     reason: reason('hairVoxelForceTransmittanceAndShadowOff'),
   },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/liveShadingShadows.ts`: `placed && settings('heterogeneousVolumesShadows')`.
+  // `sdk-browser/src/lighting/densityVolumes/liveShadingShadows.ts`: `placed && settings('densityVolumesShadows')`.
   {
-    fields: HV_SHADOWS,
-    when: on('heterogeneousVolumesShadows'),
-    reason: reason('heterogeneousVolumesShadowsOn'),
+    fields: BEER_MAP_UNIFORMS,
+    when: on('densityVolumesShadows'),
+    reason: reason('densityVolumesShadowsOn'),
   },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/liveShadingVolume.ts`: `if (settings('heterogeneousVolumesPreshading')) bakeVolume(c, item, binds, resources, lod)`.
+  // `sdk-browser/src/lighting/densityVolumes/liveShadingVolume.ts`: `if (settings('densityVolumesPreshading')) bakeVolume(c, item, binds, resources, lod)`.
   {
     fields: HV_PRESHADING,
-    when: on('heterogeneousVolumesPreshading'),
-    reason: reason('heterogeneousVolumesPreshadingOn'),
+    when: on('densityVolumesPreshading'),
+    reason: reason('densityVolumesPreshadingOn'),
   },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/liveShadingBoxes.ts`: `const refine = !!settings('heterogeneousVolumesSparseVoxelRefinement')`.
+  // `sdk-browser/src/lighting/densityVolumes/liveShadingBoxes.ts`: `const refine = !!settings('densityVolumesSparseVoxelRefinement')`.
   {
     fields: [
-      'heterogeneousVolumesSparseVoxelGenerationMipBias',
-      'heterogeneousVolumesSparseVoxelRefinement',
+      'densityVolumesSparseVoxelGenerationMipBias',
+      'densityVolumesSparseVoxelRefinement',
     ],
-    when: on('heterogeneousVolumesHardwareRayTracing'),
-    reason: reason('heterogeneousVolumesHardwareRayTracingOn'),
+    when: on('densityVolumesHardwareRayTracing'),
+    reason: reason('densityVolumesHardwareRayTracingOn'),
   },
-  // `sdk-core/src/contracts/heterogeneousVolumeOptions.ts`: `gatedFlag('heterogeneousVolumesHardwareRayTracing', false, 'rayTracingEnable'),`.
+  // `sdk-core/src/contracts/densityVolumeOptions.ts`: `gatedFlag('densityVolumesHardwareRayTracing', false, 'rayTracingAllowed'),`.
   {
-    fields: ['heterogeneousVolumesHardwareRayTracing'],
+    fields: ['densityVolumesHardwareRayTracing'],
     when: RAY_TRACING_ON,
     reason: reason('rayTracingEnableOn'),
   },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/voxelGridSettings.ts`: `settings('heterogeneousVolumesShadowsPipeline') === 1`.
+  // `sdk-browser/src/lighting/densityVolumes/voxelGridSettings.ts`: `settings('densityVolumesShadowsPipeline') === 1`.
   {
     fields: HV_VOXEL_GRIDS,
-    when: equals('heterogeneousVolumesShadowsPipeline', 1),
+    when: equals('densityVolumesShadowsPipeline', 1),
     reason: reason('shadowsPipeline1'),
   },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/liveShadingShadows.ts`: `const listed = adaptive || settings('heterogeneousVolumesShadowsPipeline') === 1`.
+  // `sdk-browser/src/lighting/densityVolumes/liveShadingShadows.ts`: `const listed = adaptive || settings('densityVolumesShadowsPipeline') === 1`.
   {
     fields: [
-      'heterogeneousVolumesShadowsMaxSampleCount',
-      'heterogeneousVolumesShadowsAbsoluteErrorThreshold',
-      'heterogeneousVolumesShadowsRelativeErrorThreshold',
-      'heterogeneousVolumesShadowsUseAvsmCompression',
+      'densityVolumesShadowsMaxSampleCount',
+      'densityVolumesShadowsAbsoluteErrorThreshold',
+      'densityVolumesShadowsRelativeErrorThreshold',
+      'densityVolumesShadowsUseAdaptiveVolumeShadowCompression',
     ],
     when: any(
-      equals('heterogeneousVolumesShadowsType', 0),
-      equals('heterogeneousVolumesShadowsPipeline', 1),
+      equals('densityVolumesShadowsType', 0),
+      equals('densityVolumesShadowsPipeline', 1),
     ),
     reason: reason('shadowsTypeAdaptive'),
   },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/liveShadingAmbient.ts`: `!!settings('heterogeneousVolumesAmbientOcclusion') && indirectMode !== 0`.
+  // `sdk-browser/src/lighting/densityVolumes/liveShadingAmbient.ts`: `!!settings('densityVolumesAmbientOcclusion') && indirectMode !== 0`.
   {
     fields: HV_INDIRECT,
-    when: above('heterogeneousVolumesIndirectLightingMode', 0),
+    when: above('densityVolumesIndirectLightingMode', 0),
     reason: reason('indirectMode'),
   },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/liveShadingContext.ts`: `const indirectMode = !giView`.
-  { fields: HV_GI, when: on('translucencyGi'), reason: reason('translucencyGiOn') },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/liveShadingContext.ts`: `const fogMode = scalability < 3 ? 2 : settings('heterogeneousVolumesFogInscattering')`.
+  // `sdk-browser/src/lighting/densityVolumes/liveShadingContext.ts`: `const indirectMode = !giView`.
+  { fields: HV_GI, when: on('translucentBounce'), reason: reason('translucentBounceOn') },
+  // `sdk-browser/src/lighting/densityVolumes/liveShadingContext.ts`: `const fogMode = scalability < 3 ? 2 : settings('densityVolumesFogInscattering')`.
   {
     fields: [
-      'heterogeneousVolumesFogInscattering',
-      'heterogeneousVolumesIndirectLightingMode',
-      'heterogeneousVolumesVelocity',
+      'densityVolumesFogInscattering',
+      'densityVolumesIndirectLightingMode',
+      'densityVolumesVelocity',
     ],
-    when: equals('heterogeneousVolumesScalability', 3),
+    when: equals('densityVolumesScalability', 3),
     reason: reason('scalability3'),
   },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/liveShadingAmbient.ts`: `if (!c.pipeline || c.holdout || !ambientOcclusionOn(settings, c.indirectMode)) {`.
+  // `sdk-browser/src/lighting/densityVolumes/liveShadingAmbient.ts`: `if (!c.pipeline || c.holdout || !ambientOcclusionOn(settings, c.indirectMode)) {`.
   {
     fields: HV_AMBIENT_OCCLUSION,
-    when: on('heterogeneousVolumesAmbientOcclusion'),
-    reason: reason('heterogeneousVolumesAmbientOcclusionOn'),
+    when: on('densityVolumesAmbientOcclusion'),
+    reason: reason('densityVolumesAmbientOcclusionOn'),
   },
-  // `sdk-browser/src/frame/render/surfaceLighting.ts`: `!!readHeterogeneousVolumeSetting(rt, 'heterogeneousVolumesTranslucency') &&`.
+  // `sdk-browser/src/frame/render/surfaceLighting.ts`: `!!readDensityVolumeSetting(rt, 'densityVolumesTranslucency') &&`.
   {
-    fields: ['heterogeneousVolumesComposition'],
-    when: on('heterogeneousVolumesTranslucency'),
-    reason: reason('heterogeneousVolumesTranslucencyOn'),
+    fields: ['densityVolumesComposition'],
+    when: on('densityVolumesTranslucency'),
+    reason: reason('densityVolumesTranslucencyOn'),
   },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/liveShadingCompose.ts`: `while (iterate && step > 1) {`.
+  // `sdk-browser/src/lighting/densityVolumes/liveShadingCompose.ts`: `while (iterate && step > 1) {`.
   {
     fields: [
-      'heterogeneousVolumesUpsample',
-      'heterogeneousVolumesFilter',
-      'heterogeneousVolumesFilterWidth',
+      'densityVolumesUpsample',
+      'densityVolumesFilter',
+      'densityVolumesFilterWidth',
     ],
-    when: above('heterogeneousVolumesDownsampleFactor', 1),
+    when: above('densityVolumesDownsampleFactor', 1),
     reason: reason('downsampleAbove1'),
   },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/liveShadingCompose.ts`: `const iterate = settings('heterogeneousVolumesUpsample') !== 0`.
+  // `sdk-browser/src/lighting/densityVolumes/liveShadingCompose.ts`: `const iterate = settings('densityVolumesUpsample') !== 0`.
   {
-    fields: ['heterogeneousVolumesFilter', 'heterogeneousVolumesFilterWidth'],
-    when: above('heterogeneousVolumesUpsample', 0),
+    fields: ['densityVolumesFilter', 'densityVolumesFilterWidth'],
+    when: above('densityVolumesUpsample', 0),
     reason: reason('upsampleNot0'),
   },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/liveShadingKernelsWgsl.ts`: `if(mode==1u){`.
+  // `sdk-browser/src/lighting/densityVolumes/liveShadingKernelsWgsl.ts`: `if(mode==1u){`.
   {
-    fields: ['heterogeneousVolumesFilterWidth'],
-    when: equals('heterogeneousVolumesFilter', 1),
+    fields: ['densityVolumesFilterWidth'],
+    when: equals('densityVolumesFilter', 1),
     reason: reason('filter1'),
   },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/voxelGridShadows.ts`: `c.settings('heterogeneousVolumesOrthoGrid') && SHADOW_GRID_BUILD.orthoGrid`.
+  // `sdk-browser/src/lighting/densityVolumes/voxelGridShadows.ts`: `c.settings('densityVolumesOrthoGrid') && SHADOW_GRID_BUILD.orthoGrid`.
   {
     fields: HV_ORTHO_GRID,
-    when: on('heterogeneousVolumesOrthoGrid'),
-    reason: reason('heterogeneousVolumesOrthoGridOn'),
+    when: on('densityVolumesOrthoGrid'),
+    reason: reason('densityVolumesOrthoGridOn'),
   },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/voxelGridSettings.ts`: `homogeneousThreshold: settings('heterogeneousVolumesBottomLevelGridHomogeneousAggregation')`.
+  // `sdk-browser/src/lighting/densityVolumes/voxelGridSettings.ts`: `homogeneousThreshold: settings('densityVolumesBottomLevelGridHomogeneousAggregation')`.
   {
-    fields: ['heterogeneousVolumesBottomLevelGridHomogeneousAggregationThreshold'],
-    when: on('heterogeneousVolumesBottomLevelGridHomogeneousAggregation'),
-    reason: reason('heterogeneousVolumesBottomLevelGridHomogeneousAggregationOn'),
+    fields: ['densityVolumesBottomLevelGridHomogeneousAggregationThreshold'],
+    when: on('densityVolumesBottomLevelGridHomogeneousAggregation'),
+    reason: reason('densityVolumesBottomLevelGridHomogeneousAggregationOn'),
   },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/voxelGrid/orthoGridBuild.ts`: `if (settings.majorantGrid)`.
+  // `sdk-browser/src/lighting/densityVolumes/voxelGrid/orthoGridBuild.ts`: `if (settings.majorantGrid)`.
   {
-    fields: ['heterogeneousVolumesMajorantGridMax'],
-    when: on('heterogeneousVolumesMajorantGrid'),
-    reason: reason('heterogeneousVolumesMajorantGridOn'),
+    fields: ['densityVolumesMajorantGridMax'],
+    when: on('densityVolumesMajorantGrid'),
+    reason: reason('densityVolumesMajorantGridOn'),
   },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/voxelGrid/gridPlan.ts`: `s.bottomLevelGridResolution * (s.indirectionGrid ? s.indirectionGridResolution : 1)`.
+  // `sdk-browser/src/lighting/densityVolumes/voxelGrid/gridPlan.ts`: `s.bottomLevelGridResolution * (s.indirectionGrid ? s.indirectionGridResolution : 1)`.
   {
-    fields: ['heterogeneousVolumesIndirectionGridResolution'],
-    when: on('heterogeneousVolumesIndirectionGrid'),
-    reason: reason('heterogeneousVolumesIndirectionGridOn'),
+    fields: ['densityVolumesIndirectionGridResolution'],
+    when: on('densityVolumesIndirectionGrid'),
+    reason: reason('densityVolumesIndirectionGridOn'),
   },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/volumeLod.ts`: `if (!c.enabled) return NO_LOD`.
+  // `sdk-browser/src/lighting/densityVolumes/volumeLod.ts`: `if (!c.enabled) return NO_LOD`.
   {
-    fields: ['heterogeneousVolumesCLODBias'],
-    when: on('heterogeneousVolumesCLOD'),
-    reason: reason('heterogeneousVolumesCLODOn'),
+    fields: ['densityVolumesCLODBias'],
+    when: on('densityVolumesCLOD'),
+    reason: reason('densityVolumesCLODOn'),
   },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/liveShadingVolume.ts`: `if (mode !== 0 && !holds) {`.
+  // `sdk-browser/src/lighting/densityVolumes/liveShadingVolume.ts`: `if (mode !== 0 && !holds) {`.
   {
-    fields: ['heterogeneousVolumesLightingCacheDownsampleFactor'],
+    fields: ['densityVolumesLightingCacheDownsampleFactor'],
     when: any(
-      above('heterogeneousVolumesLightingCache', 0),
-      all(on('heterogeneousVolumesPreshading'), equals('heterogeneousVolumesPreshadingCLOD', 2)),
+      above('densityVolumesLightingCache', 0),
+      all(on('densityVolumesPreshading'), equals('densityVolumesPreshadingCLOD', 2)),
     ),
     reason: reason('lightingCacheOn'),
   },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/liveShadingWgsl.ts`: `if(fogMode==2u){`.
+  // `sdk-browser/src/lighting/densityVolumes/liveShadingWgsl.ts`: `if(fogMode==2u){`.
   {
-    fields: ['heterogeneousVolumesHeightFog', 'heterogeneousVolumesVolumetricFog'],
-    when: above('heterogeneousVolumesFogInscattering', 0),
+    fields: ['densityVolumesHeightFog', 'densityVolumesVolumetricFog'],
+    when: above('densityVolumesFogInscattering', 0),
     reason: reason('fogInscatteringNot0'),
   },
   // `sdk-browser/src/lighting/fogCompose.ts`: `if(!fogDrawn()){return over;}`.
   {
     fields: [
-      'heterogeneousVolumesHeightFog',
-      'heterogeneousVolumesVolumetricFog',
-      'heterogeneousVolumesFogInscattering',
+      'densityVolumesHeightFog',
+      'densityVolumesVolumetricFog',
+      'densityVolumesFogInscattering',
     ],
     when: on('fogEnabled'),
     reason: reason('fogEnabledOn'),
   },
-  // `sdk-browser/src/lighting/heterogeneousVolumes/liveShadingProgram.ts`: `if(hv.boundsExtent.w>0.5){over=fogVolumeOver(over,P,eye);}`.
+  // `sdk-browser/src/lighting/densityVolumes/liveShadingProgram.ts`: `if(hv.boundsExtent.w>0.5){over=fogVolumeOver(over,P,eye);}`.
   {
-    fields: ['heterogeneousVolumesVolumetricFog'],
+    fields: ['densityVolumesVolumetricFog'],
     when: differs('volumetricFogQuality', 'off'),
     reason: reason('volumetricFogQualityOn'),
   },

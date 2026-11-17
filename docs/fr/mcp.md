@@ -193,7 +193,7 @@ par `package.json` (`trillion3d.repository`, construit là-bas avec `pnpm run bu
   compilé. Ouvrir une scène le fait pour ses modèles, `project.importZip` pour tout le projet.
   Répond `task` (null si rien ne manquait), `jobs`, `unsourced` (sans source dans le projet) et
   `refused` (compilations refusées, avec la raison).
-- Réglages par modèle (les réglages de World Partition et les HLOD Layers, pour un
+- Réglages par modèle (les réglages de World Grid et les HLOD Layers, pour un
   modèle) : `compile.getModelSettings` et `compile.setModelSettings` (ses options propres, dans
   `<dossier du modèle>/.compile.json`, chacune remplaçant l’option entière du projet),
   `compile.setHlodLayers` et `compile.renameHlodLayer` (ses couches HLOD), `compile.setPartitionGrids`
@@ -262,7 +262,7 @@ le moteur publié avec eux, et `modules.set` refuse un nom que le moteur n'a pas
   `machines`, `ragdolls`, `physicsAssets`, `characters` ; le ciel : `skies`, `hungSkies`, `skyFiles` ;
   les particules : `effects`, `particleSystems` ; le paysage : `landscapes`, `scatters`, `grass` ;
   l'animation : `sequencePlayers`, `sequences`, `animatedModels`, `animationGraphs`, `motions`,
-  `cineCameras` ; l'audio : `ambientSounds`, `audioVolumes`, `soundFiles` ; les effets d'image :
+  `filmCameras` ; l'audio : `ambientSounds`, `audioVolumes`, `soundFiles` ; les effets d'image :
   `bloomScenes`, `focusScenes`, `focusCameras` ; le feuillage : `plantedScenes`, `unplantedScenes`, `foliageTypes`).
 - `modules.set {name, enabled, withDependents?, acknowledgeUse?, saveFirst?, discardUnsaved?}`
   (risque `files`). Allumer rallume aussi les modules qu’il demande. Éteindre est refusé, avec la
@@ -291,7 +291,7 @@ le moteur publié avec eux, et `modules.set` refuse un nom que le moteur n'a pas
     qui le copient ; elle laisse un
     script demander une séquence : `game.sequence` et `game.playSequence` rendent alors une poignée
     immobile, jamais `null` ;
-  - l’audio refuse tous les `sound.*` et `audio.*` et les actions de la rangée audio du Sequencer
+  - l’audio refuse tous les `sound.*` et `audio.*` et les actions de la rangée audio de l'éditeur de séquences
     (clips de son) ; `game.sound` et `game.playSound` restent appelables et ne font rien ;
   - les effets d’image refusent `level.updateSettings` quand son `post` change ou retire le halo
     (`bloom`) ou la profondeur de champ (`depthOfField`) — l’exposition, la courbe, la vignette, la

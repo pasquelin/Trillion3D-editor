@@ -14,7 +14,7 @@ import { Shape } from '@/model/level'
 import { isSceneOnly } from '@/model/sequence'
 import { actorIdOf } from '@/runtime/build'
 import { writeLog } from '@/stores/editor'
-import { carriedBy } from '@/features/sequencer/pickedSpawn'
+import { carriedBy } from '@/features/sequenceEditor/pickedSpawn'
 import { aimAtActors, aimAtLevel, landAimed, sayDropMissed, useLevelStore } from '@/stores/level'
 
 /**

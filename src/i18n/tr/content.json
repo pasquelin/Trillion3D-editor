@@ -57,7 +57,7 @@
       "skybox": "Skybox",
       "hlodLayer": "HLOD katmanı",
       "physicsAsset": "Fizik varlığı",
-      "pawn": "Piyon"
+      "avatar": "Piyon"
     },
     "trashEmpty": "Çöp boş.",
     "menu": {
@@ -160,7 +160,7 @@
         "other": "Diğer dosyalar",
         "skybox": "Gökyüzleri",
         "hlodLayer": "HLOD katmanları",
-        "pawn": "Piyonlar"
+        "avatar": "Piyonlar"
       }
     },
     "collections": {
@@ -218,12 +218,12 @@
       "gui": "Oyunun arayüzleri: HUD, menüler; her biri arayüz düzenleyicisinde açılır",
       "inputMap": "Oyunun girdi eşlemeleri: her eylemi hangi tuş ya da düğmenin tetiklediği",
       "animationGraph": "Animasyon grafikleri: bir karakterin hangi klibi oynattığı ve ne zaman başka birine geçtiği",
-      "levelSequence": "Oyunun sekansları: sinematikler ve betiklerle sürülen animasyonlar; Sequencer bunları açar",
+      "levelSequence": "Oyunun sekansları: sinematikler ve betiklerle sürülen animasyonlar; Sequence editor bunları açar",
       "material": "Meshlerin taşıdığı materyaller ve materyal örnekleri; her biri materyal düzenleyicisinde açılır",
       "particleSystem": "Parçacık sistemleri: ateş, duman, kıvılcımlar… Bir parçacık efekti aktörü sahnede birini oynatır",
       "skybox": "Gökyüzleri: 360° bir görüntü ya da video, güneşi ve renk düzenlemesi; her biri kendi düzenleyicisinde açılır ve buraya konan bir görüntüye çift tıklamak ondan bir gökyüzü yapar",
       "hlodLayer": "HLOD katmanları: uzaktaki nesnelerin yerini tutan basitleştirilmiş modellerin tarifleri; her biri kendi sekmesinde açılır",
-      "pawn": "Piyonlar: oyuncunun yönettiği şey — bir karakter, bir araç —, kamerası ve betikleriyle birlikte; her biri kendi sekmesinde açılır ve orada bir sahne gibi düzenlenir"
+      "avatar": "Piyonlar: oyuncunun yönettiği şey — bir karakter, bir araç —, kamerası ve betikleriyle birlikte; her biri kendi sekmesinde açılır ve orada bir sahne gibi düzenlenir"
     },
     "importing": {
       "writing": "Yazılıyor…",
@@ -378,7 +378,7 @@
         "skybox": "Skybox seç",
         "hlodLayer": "HLOD katmanı seç",
         "physicsAsset": "Fizik varlığı seç",
-        "pawn": "Piyon seç",
+        "avatar": "Piyon seç",
         "other": "Dosya seç"
       },
       "anyFile": "Dosya seç"

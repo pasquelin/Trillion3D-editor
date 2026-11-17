@@ -22,21 +22,21 @@ export const LEVEL_FORMAT = 't3d-level'
  * 2: a scene's player mode, moves and interfaces left out are its project's game mode
  * (`gameMode.ts`). 1, every scene written before: left out, they were first person, the moves
  * below and no interface — and are read so (`parseLevel`), so an old scene plays as it was
- * written wherever it lands, an import into a project of another mode included. 5: a pawn's
- * spring arm and capsule are actors of their own (`springArm`, `bodyCapsule`), holding the
- * settings a game mode held before; its Player Starts are marks, its pawns files of their own
- * (`PAWN_LEVEL_VERSION`). 6: a spring arm's lag is turned on by `armLag`, and whether it tilts
+ * written wherever it lands, an import into a project of another mode included. 5: an avatar's
+ * arm camera and capsule are actors of their own (`armCamera`, `bodyCapsule`), holding the
+ * settings a game mode held before; its Player Starts are marks, its avatars files of their own
+ * (`AVATAR_LEVEL_VERSION`). 6: an arm camera's lag is turned on by `armLag`, and whether it tilts
  * with the look is `armInheritPitch`, the engine's fields (`upgradedArm`).
  */
 export const LEVEL_VERSION = 6
 
-/** The first version whose spring arm and capsule are actors and whose Player Starts are marks:
- *  a scene of an earlier one is laid again by the project's migrations (`pawnMigration.ts`). */
-const PAWN_LEVEL_VERSION = 5
+/** The first version whose arm camera and capsule are actors and whose Player Starts are marks:
+ *  a scene of an earlier one is laid again by the project's migrations (`avatarMigration.ts`). */
+const AVATAR_LEVEL_VERSION = 5
 
-/** Whether a scene file of `version` is laid out with pawns (`PAWN_LEVEL_VERSION`). */
-export const laidAsPawns = (version: unknown): boolean =>
-  typeof version === 'number' && version >= PAWN_LEVEL_VERSION
+/** Whether a scene file of `version` is laid out with avatars (`AVATAR_LEVEL_VERSION`). */
+export const laidAsAvatars = (version: unknown): boolean =>
+  typeof version === 'number' && version >= AVATAR_LEVEL_VERSION
 
 export const Vec3 = z.tuple([z.number(), z.number(), z.number()])
 export type Vec3 = z.infer<typeof Vec3>
@@ -416,11 +416,11 @@ const LightObject = ActorBase.extend({
       'Spot: half-angle in degrees of the inner cone, where the light is whole; absent, 0.6 of angle',
     ),
   castShadow: z.boolean(),
-  lightFunction: z
+  lightPattern: z
     .string()
     .optional()
     .describe(
-      "Light function: a project image (`Images/...`) the light's colour is multiplied by, projected along it, or a material file of the light function domain (`Materials/....mtlx`) whose emission it is",
+      "Light pattern: a project image (`Images/...`) the light's colour is multiplied by, projected along it, or a material file of the light pattern domain (`Materials/....mtlx`) whose emission it is",
     ),
   iesProfile: clearablePath(
     'Point and spot: a project IES file (`.ies`) whose measured shape the light takes, read toward its direction and round its up; null takes it off',
@@ -429,8 +429,8 @@ const LightObject = ActorBase.extend({
   sourceTexture: clearablePath(
     "Rectangle light: a project image (`Images/...`) the rectangle's light is multiplied by where it lights (a window, a screen, a gobo); its left-to-right runs along the light's x; null takes it off",
   ),
-  lightFunctionScale: Vec3.optional().describe(
-    'Metres one tile of the light function image covers: along the light’s up, its right, its direction; 10.24 each by default',
+  lightPatternScale: Vec3.optional().describe(
+    'Metres one tile of the light pattern image covers: along the light’s up, its right, its direction; 10.24 each by default',
   ),
 })
 
@@ -440,7 +440,7 @@ export const LightActor = LightObject.transform(withoutUndefinedKeys)
 const CameraProjection = z.enum(['perspective', 'orthographic'])
 export const CAMERA_PROJECTIONS = CameraProjection.options
 
-/** The focus method the editor adds to the engine's cine camera (`cine.focusMethod`): a distance
+/** The focus method the editor adds to the engine's film camera (`cine.focusMethod`): a distance
  *  it measures to an actor at every frame (`focusActor`) and writes as the camera's manual focus. */
 export const TRACKING = 'tracking'
 
@@ -513,7 +513,7 @@ export const CameraActor = ActorBase.extend({
     .record(z.string(), JsonValue)
     .optional()
     .describe(
-      "Its lens, as the engine's cine camera (camera.cine) holds it, by the engine's names: the fields engine.schema cineCamera=true lists, each with its meaning, default and bounds — focalLength (mm: named, the vertical fov follows from it and sensorHeight, fov then ignored), aperture (f-stop), focusDistance (m), sensorWidth and sensorHeight (mm, the filmback), the lens' limits, squeezeFactor, bladeCount, cropAspectRatio — and focusMethod: doNotOverride (the default here: no depth of field of its own, the level's), manual (focusDistance in focus), disable (no depth of field while it is the view), or tracking, the editor's own: focusActor kept in focus as it moves. A camera naming any is the engine's cine camera, its picture the film's shape once constrainAspectRatio is on. While it is the view — the game's camera, a sequence's camera cut —, the world's one depth of field takes its focus, aperture, blades and film over the level's, given back once the view leaves it. A field given null is taken off",
+      "Its lens, as the engine's film camera (camera.cine) holds it, by the engine's names: the fields engine.schema filmCamera=true lists, each with its meaning, default and bounds — focalLength (mm: named, the vertical fov follows from it and sensorHeight, fov then ignored), aperture (f-stop), focusDistance (m), sensorWidth and sensorHeight (mm, the filmback), the lens' limits, squeezeFactor, bladeCount, cropAspectRatio — and focusMethod: doNotOverride (the default here: no depth of field of its own, the level's), manual (focusDistance in focus), disable (no depth of field while it is the view), or tracking, the editor's own: focusActor kept in focus as it moves. A camera naming any is the engine's film camera, its picture the film's shape once constrainAspectRatio is on. While it is the view — the game's camera, a sequence's camera cut —, the world's one depth of field takes its focus, aperture, blades and film over the level's, given back once the view leaves it. A field given null is taken off",
     ),
   focusActor: z
     .string()
@@ -535,7 +535,7 @@ export const CameraActor = ActorBase.extend({
     .boolean()
     .optional()
     .describe(
-      "The editor's aid, as the reference's Draw Debug Focus Plane: a translucent plane at the distance in focus, facing the camera and filling its view there, drawn in the editor's viewport alone — never in the game, an export, nor a view through the camera — while its lens focuses (cine.focusMethod manual or tracking), following a keyed or tracked distance as the Sequencer previews it; off by default",
+      "The editor's aid, as the reference's Draw Debug Focus Plane: a translucent plane at the distance in focus, facing the camera and filling its view there, drawn in the editor's viewport alone — never in the game, an export, nor a view through the camera — while its lens focuses (cine.focusMethod manual or tracking), following a keyed or tracked distance as the Sequence editor previews it; off by default",
     ),
   focusPlaneColor: Color.optional().describe(
     'The focus plane’s colour (focusPlane), drawn see-through; a violet by default',
@@ -551,13 +551,13 @@ const GroupActor = ActorBase.extend({ kind: z.literal('group') })
 const BoneActor = ActorBase.extend({ kind: z.literal('bone') })
 
 /**
- * A spring arm: the boom the player's camera hangs from. What hangs under it stands at its socket —
+ * An arm camera: the boom the player's camera hangs from. What hangs under it stands at its socket —
  * its length behind its origin (+Z), moved by its offset (`socketOf`) — so a camera under it rests
  * at 0 and looks back along it (−Z), at the origin the arm swings about. Its fields are the
  * engine's character fields of its arm, by their engine names.
  */
-const SpringArmActor = ActorBase.extend({
-  kind: z.literal('springArm'),
+const ArmCameraActor = ActorBase.extend({
+  kind: z.literal('armCamera'),
   character: z
     .record(z.string(), JsonValue)
     .optional()
@@ -633,7 +633,7 @@ const CameraCraneActor = ActorBase.extend({
 })
 
 /**
- * The pawn's body as the physics holds it: the capsule the character walks and collides with, its
+ * The avatar's body as the physics holds it: the capsule the character walks and collides with, its
  * origin its centre; what hangs under it (its model) rides it. Its fields are the engine's
  * character fields of its size, by their engine names.
  */
@@ -974,7 +974,7 @@ const SequencePlayerActor = ActorBase.extend({
   hidePlayer: z
     .boolean()
     .optional()
-    .describe("While it plays, the player's pawn is hidden; off by default"),
+    .describe("While it plays, the player's avatar is hidden; off by default"),
   hideHud: z
     .boolean()
     .optional()
@@ -985,7 +985,7 @@ const SequencePlayerActor = ActorBase.extend({
     .boolean()
     .optional()
     .describe(
-      "Plays on through a change of scene (game.loadScene, a trigger's door, an end or an event opening a scene, game.restart) instead of stopping with the scene — never into game.newGame, which starts with nothing playing: once the next scene starts it plays on from where its head stood — the head waits while that scene loads —, the actors it carries (spawnables) and its camera cuts to them going on, its Player binding on that scene's pawn. Elsewhere its bindings to actors of the scene it began in, and the binding overrides, play nothing; back in that scene, they play again. A Sequence Player of the next scene playing the same sequence as that scene starts takes it on from its head: one play. game.sequence reaches it there. What it holds (controls, pawn, HUD) is held in the next scene too, given back at its end. Off by default: a change of scene stops it",
+      "Plays on through a change of scene (game.loadScene, a trigger's door, an end or an event opening a scene, game.restart) instead of stopping with the scene — never into game.newGame, which starts with nothing playing: once the next scene starts it plays on from where its head stood — the head waits while that scene loads —, the actors it carries (spawnables) and its camera cuts to them going on, its Player binding on that scene's avatar. Elsewhere its bindings to actors of the scene it began in, and the binding overrides, play nothing; back in that scene, they play again. A Sequence Player of the next scene playing the same sequence as that scene starts takes it on from its head: one play. game.sequence reaches it there. What it holds (controls, avatar, HUD) is held in the next scene too, given back at its end. Off by default: a change of scene stops it",
     ),
   skipKey: z
     .string()
@@ -1009,7 +1009,7 @@ const SequencePlayerActor = ActorBase.extend({
     .record(z.string(), z.string())
     .optional()
     .describe(
-      "Binding overrides, for this scene: a binding id of the sequence (levelSequence.get) → the id of the actor of this scene that takes its place, its camera cuts following it; a binding not named keeps its own actor. The sequence's Player binding always plays the player's pawn",
+      "Binding overrides, for this scene: a binding id of the sequence (levelSequence.get) → the id of the actor of this scene that takes its place, its camera cuts following it; a binding not named keeps its own actor. The sequence's Player binding always plays the player's avatar",
     ),
 })
 
@@ -1039,7 +1039,7 @@ const ActorUnion = z.discriminatedUnion('kind', [
   CameraActor,
   GroupActor,
   BoneActor,
-  SpringArmActor,
+  ArmCameraActor,
   CameraRailActor,
   CameraCraneActor,
   BodyCapsuleActor,
@@ -1064,7 +1064,7 @@ function withoutUndefinedKeys<T extends object>(actor: T): T {
   return Object.values(actor).includes(undefined) ? (defined(actor) as T) : actor
 }
 
-// A camera's lens written before it was its cine camera's comes in as it is now (`upgradedCamera`):
+// A camera's lens written before it was its film camera's comes in as it is now (`upgradedCamera`):
 // every load, paste, edit and patch goes through here.
 export const Actor = z.preprocess(upgradedCamera, ActorUnion).transform(withoutUndefinedKeys)
 export type Actor = z.infer<typeof Actor>
@@ -1123,7 +1123,7 @@ export const isOnFoot = (mode: PlayerMode | undefined): boolean =>
 export const CharacterFields = z.record(z.string(), JsonValue)
 export type CharacterFields = z.infer<typeof CharacterFields>
 
-/** The arm's length, offset, pitch, pivot and parent: where the spring arm and the pawn's camera
+/** The arm's length, offset, pitch, pivot and parent: where the arm camera and the avatar's camera
  *  actor stand say them (`armOfSeat`), so neither a row nor a setting does. */
 export const SEATED_ARM_FIELDS: readonly string[] = [
   'armLength',
@@ -1151,7 +1151,7 @@ export const PlayCamera = z.object({
   distance: z.number().min(0),
   /** Metres above the played body's origin (a character's feet, a machine's centre) it aims at. */
   height: z.number(),
-  /** Fixed tilt of the view in degrees (top down); absent, the player's look or the pawn's pitch. */
+  /** Fixed tilt of the view in degrees (top down); absent, the player's look or the avatar's pitch. */
   pitch: z.number().min(-89).max(89).optional(),
   /** Seconds the camera trails what it follows; 0 welds it. */
   lag: z.number().min(0).optional(),
@@ -1160,7 +1160,7 @@ export const PlayCamera = z.object({
 })
 export type PlayCamera = z.infer<typeof PlayCamera>
 
-/** A welded camera with no length: the pawn's own nose, 4 m back, as ADS's third person. */
+/** A welded camera with no length: the avatar's own nose, 4 m back, as ADS's third person. */
 export const CHASE_DEFAULTS: PlayCamera = { distance: 4, height: 1.7 }
 
 /** The display curve a post pass draws through: none, or the engine's filmic one. */
@@ -1221,7 +1221,7 @@ export const LevelSettings = z.object({
     /** Absent: the project's, first person in a project that names none. */
     mode: PlayerMode.optional(),
     character: CharacterFields.optional().describe(
-      'On foot: the engine character fields this scene sets over its project’s game mode (engine.schema objects=character: walk, jump, body, look, crouch, swim, fly, the follow camera’s lag and collision…), each in the engine’s units, radians for an angle; a field given null takes the project’s again. The spring arm’s length, offset and pitch are the Player Start’s camera actor’s place, not fields',
+      'On foot: the engine character fields this scene sets over its project’s game mode (engine.schema objects=character: walk, jump, body, look, crouch, swim, fly, the follow camera’s lag and collision…), each in the engine’s units, radians for an angle; a field given null takes the project’s again. The arm camera’s length, offset and pitch are the Player Start’s camera actor’s place, not fields',
     ),
     /** Degrees a second the body turns toward where it walks, or looks in first person; absent,
      *  the project's, else at once. */
@@ -1230,7 +1230,7 @@ export const LevelSettings = z.object({
     camera: PlayCamera.optional(),
     /** Vehicle and aircraft: the name of the actor driven or flown, a vehicle or an aeroplane in
      *  its own Details. */
-    pawn: z.string().optional(),
+    avatar: z.string().optional(),
     /** The label (tag) of the Player Start the game begins at; absent, or
      *  naming none, the first start. */
     start: z.string().optional(),

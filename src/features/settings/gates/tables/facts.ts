@@ -12,8 +12,8 @@ export const TAA_ON = differs('temporalAntialiasing', 'off')
 /** Indirect light bounces: its second pass, and what that pass reads. */
 export const BOUNCE_ON = on('bounce')
 
-/** The screen probes trace the scene itself, not only the screen. */
-export const SCENE_TRACES_ON = on('screenProbeSceneTraces')
+/** The view probes trace the scene itself, not only the screen. */
+export const SCENE_TRACES_ON = on('viewProbeSceneTraces')
 
 /** Ray tracing is on: the hardware path every ray-traced setting reads. */
-export const RAY_TRACING_ON = on('rayTracingEnable')
+export const RAY_TRACING_ON = on('rayTracingAllowed')

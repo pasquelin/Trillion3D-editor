@@ -287,67 +287,67 @@
       "title": "تسلسل جديد",
       "help": "يفتح نافذة مستند جديد للتسلسل: اسمه وقالبه ومشهد عمله ومجلده"
     },
-    "sequencerAddKey": {
+    "sequenceEditorAddKey": {
       "title": "إضافة مفتاح",
       "help": "يضع مفتاح تحويل للممثلين المحددين عند رأس التشغيل"
     },
-    "sequencerPlay": {
+    "sequenceEditorPlay": {
       "title": "تشغيل أو إيقاف مؤقت",
       "help": "يشغّل التسلسل في العرض ثلاثي الأبعاد (3D)، أو يوقفه حيث هو"
     },
-    "sequencerToStart": {
+    "sequenceEditorToStart": {
       "title": "الانتقال إلى البداية",
       "help": "يضع رأس التشغيل عند بداية نطاق التشغيل"
     },
-    "sequencerToEnd": {
+    "sequenceEditorToEnd": {
       "title": "الانتقال إلى النهاية",
       "help": "يضع رأس التشغيل عند نهاية نطاق التشغيل"
     },
-    "sequencerPreviousFrame": {
+    "sequenceEditorPreviousFrame": {
       "title": "الإطار السابق",
       "help": "يُرجع رأس التشغيل إطارًا واحدًا إلى الخلف"
     },
-    "sequencerNextFrame": {
+    "sequenceEditorNextFrame": {
       "title": "الإطار التالي",
       "help": "يُقدّم رأس التشغيل إطارًا واحدًا"
     },
-    "sequencerPreviousKey": {
+    "sequenceEditorPreviousKey": {
       "title": "المفتاح السابق",
       "help": "يضع رأس التشغيل على المفتاح الذي قبله"
     },
-    "sequencerNextKey": {
+    "sequenceEditorNextKey": {
       "title": "المفتاح التالي",
       "help": "يضع رأس التشغيل على المفتاح الذي بعده"
     },
-    "sequencerRangeStart": {
+    "sequenceEditorRangeStart": {
       "title": "بداية النطاق هنا",
       "help": "يجعل نطاق التشغيل يبدأ عند رأس التشغيل"
     },
-    "sequencerRangeEnd": {
+    "sequenceEditorRangeEnd": {
       "title": "نهاية النطاق هنا",
       "help": "يجعل نطاق التشغيل ينتهي عند رأس التشغيل"
     },
-    "sequencerDelete": {
+    "sequenceEditorDelete": {
       "title": "حذف",
       "help": "يزيل مما هو محدد من التسلسل: المفاتيح، ولقطات الكاميرا، والأحداث، والأصوات، والتسلسلات الفرعية"
     },
-    "sequencerKeyAuto": {
+    "sequenceEditorKeyAuto": {
       "title": "مفاتيح منحنية، مماسات تلقائية",
       "help": "يحوّل المفاتيح المحددة إلى منحنى يضبط المحرر ميله دون أن يتجاوز أبدًا"
     },
-    "sequencerKeyUser": {
+    "sequenceEditorKeyUser": {
       "title": "مفاتيح منحنية، مماس المستخدم",
       "help": "يحوّل المفاتيح المحددة إلى منحنى بميل واحد تضبطه أنت"
     },
-    "sequencerKeyBreak": {
+    "sequenceEditorKeyBreak": {
       "title": "مفاتيح منحنية، مماسات منفصلة",
       "help": "يحوّل المفاتيح المحددة إلى منحنى بميلين: عند الوصول وعند المغادرة"
     },
-    "sequencerKeyLinear": {
+    "sequenceEditorKeyLinear": {
       "title": "مفاتيح خطية",
       "help": "ينتقل من مفتاح إلى التالي في خط مستقيم"
     },
-    "sequencerKeyConstant": {
+    "sequenceEditorKeyConstant": {
       "title": "مفاتيح ثابتة",
       "help": "يحتفظ بالقيمة حتى المفتاح التالي، ثم يقفز"
     },
@@ -733,7 +733,7 @@
       "title": "طبقة HLOD جديدة",
       "help": "يفتح نافذة مستند جديد على طبقة HLOD: اسمها، ونقطة بدايتها، ومجلدها"
     },
-    "pawnNew": {
+    "avatarNew": {
       "title": "بيدق جديد",
       "help": "يفتح نافذة «مستند جديد» للبيدق: اسمه ومجلده. يُنشأ ومعه ذراع كاميرا وكاميرته، جاهزًا لاستقبال نموذج ونصوص برمجية"
     },

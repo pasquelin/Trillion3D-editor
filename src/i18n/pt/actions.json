@@ -693,7 +693,7 @@
       "redo": "Refazer na camada HLOD",
       "createChain": "Criar uma cadeia HLOD completa"
     },
-    "pawn": {
+    "avatar": {
       "open": "Abrir um peão",
       "save": "Salvar um peão",
       "create": "Criar um peão"

@@ -6,7 +6,7 @@
       "camera": "相机",
       "group": "组",
       "bone": "骨骼",
-      "springArm": "弹簧臂",
+      "armCamera": "弹簧臂",
       "cameraRail": "相机轨道",
       "cameraCrane": "相机摇臂",
       "bodyCapsule": "胶囊体",
@@ -54,9 +54,9 @@
         "vehicle": "载具",
         "aircraft": "飞机"
       },
-      "pawn": "被驾驶的 Actor",
-      "pawnNone": "无",
-      "pawnHint": "玩家驾驶或操纵的载具或飞机：一个动态刚体，在 详情 › 物理 › 机械 中设为本模式的机械。",
+      "avatar": "被驾驶的 Actor",
+      "avatarNone": "无",
+      "avatarHint": "玩家驾驶或操纵的载具或飞机：一个动态刚体，在 详情 › 物理 › 机械 中设为本模式的机械。",
       "gui": "界面",
       "guiNone": "无",
       "guiMany": "{{number}} 个界面",
@@ -186,9 +186,9 @@
         "OverlapAll": "重叠全部",
         "BlockAllDynamic": "阻挡全部（动态）",
         "OverlapAllDynamic": "重叠全部（动态）",
-        "IgnoreOnlyPawn": "忽略角色",
-        "OverlapOnlyPawn": "重叠角色",
-        "Pawn": "角色",
+        "IgnoreOnlyAvatar": "忽略角色",
+        "OverlapOnlyAvatar": "重叠角色",
+        "Avatar": "角色",
         "Spectator": "旁观",
         "CharacterMesh": "角色网格体",
         "PhysicsActor": "物理物体",
@@ -220,7 +220,7 @@
         "camera": "相机",
         "worldStatic": "静态世界",
         "worldDynamic": "动态世界",
-        "pawn": "角色",
+        "avatar": "角色",
         "physicsBody": "物理体",
         "vehicle": "载具",
         "destructible": "可破坏物"
@@ -249,7 +249,7 @@
         "camera": "游戏相机的射线：当这个物理体挡在中间时，阻挡会把相机拉近",
         "worldStatic": "布景中静止的物体：地面、墙壁、岩石",
         "worldDynamic": "布景中会动的部分：门、平台、被推动的物体",
-        "pawn": "玩家以及行走角色的身体",
+        "avatar": "玩家以及行走角色的身体",
         "physicsBody": "交给模拟处理的物体：箱子、球、碎片",
         "vehicle": "被驾驶的载具",
         "destructible": "会碎成多块的物体"
@@ -303,7 +303,7 @@
       "lightShafts": "光束",
       "atmosphereAndCloud": "太阳与大气",
       "cloudShadow": "云的阴影与光照",
-      "distanceFieldShadows": "距离场阴影",
+      "fieldShadowCascade": "距离场阴影",
       "hairShadow": "头发阴影",
       "performance": "性能"
     },
@@ -319,7 +319,7 @@
       "lightShafts": "雾中的暗色光束，以及太阳周围明亮的光晕",
       "atmosphereAndCloud": "此光源在天空中的表现：它的日轮以及穿过的大气",
       "cloudShadow": "云在此太阳下投下的阴影，以及太阳光在云内的光照",
-      "distanceFieldShadows": "仅适用于经典阴影贴图：通过距离场追踪，将阴影延伸到远处",
+      "fieldShadowCascade": "仅适用于经典阴影贴图：通过距离场追踪，将阴影延伸到远处",
       "hairShadow": "发丝头发的浓重阴影",
       "performance": "超过该距离后，光源不再绘制"
     },
@@ -331,7 +331,7 @@
       "twoSidedFoliage": "双面植被",
       "eye": "眼睛"
     },
-    "lightingChannels": {
+    "lightGroups": {
       "label": "光照通道",
       "objectHint": "物体所在的通道 0、1 和 2：只有当光源与物体共享某个通道时，光源才照亮它，并且它才会在该光源下投射阴影，以便在不影响场景的情况下照亮角色；默认仅为 0",
       "lightHint": "光源所在的通道 0、1 和 2：此光源只照亮与其共享任一通道的物体，且只有这些物体会在其光照下投射阴影，以便在不影响场景的情况下照亮角色。全部取消勾选时，它不照亮任何东西；雾和间接光都不受此影响"
@@ -341,7 +341,7 @@
       "sphere": "球体",
       "capsule": "胶囊体"
     },
-    "lightFunction": "光源函数",
+    "lightPattern": "光源函数",
     "jointKinds": {
       "fixed": "固定",
       "point": "球形",
@@ -414,7 +414,7 @@
         "opaqueSurface": "对透明表面无效：请先将不透明度恢复为 1，并将混合模式设为普通。",
         "colorImage": "没有图像时无效：请先在“基础颜色”中选择一个。",
         "hiddenActor": "对象可见时无效：请先隐藏它，或将其收入一个组中。",
-        "lightFunction": "请先在上方选择一个“投射图像”。",
+        "lightPattern": "请先在上方选择一个“投射图像”。",
         "iesProfile": "请先为此灯选择“IES 配置文件”：没有文件就无法读取亮度。此行等待的是所指定的文件本身，而非该文件是否被读取：无法读取的文件会使其不产生任何效果。",
         "emissiveColor": "黑色不会发光：请先在“自发光”中选择其他颜色。",
         "emissiveStrengthFirst": "请先将“自发光强度”调到高于 0。",
@@ -575,7 +575,7 @@
       "none": "无",
       "aircraft": "飞机"
     },
-    "springArm": {
+    "armCamera": {
       "categories": {
         "camera": "相机",
         "collision": "碰撞",
@@ -668,7 +668,7 @@
       "title": "序列播放器",
       "description": "在此场景中播放一个关卡序列，在运行模式和导出的游戏中均如此。它在编辑器中可见，在游戏中永不可见。",
       "sequence": "序列",
-      "sequenceHint": "此 Actor 播放的关卡序列（.seq.json，在 Sequencer 中制作）。没有它，就不播放任何内容。",
+      "sequenceHint": "此 Actor 播放的关卡序列（.seq.json，在 Sequence editor 中制作）。没有它，就不播放任何内容。",
       "noSequence": "无：不播放任何内容",
       "when": "启动",
       "whenHint": "序列何时开始：场景启动时、玩家进入触发器时、游戏总线上出现事件时，或仅在脚本启动它时（game.sequence）。",
@@ -724,10 +724,10 @@
       "bindingHint": "此场景中播放序列这个绑定的 Actor：它的轨道会让该 Actor 动起来，而不是绑定所指的那个 Actor，被替换摄像机的剪切也会跟随它。",
       "ownActor": "它自己的 Actor（{{name}}）",
       "actorMissing": "找不到 Actor",
-      "playerPawn": "玩家棋子",
+      "playerAvatar": "玩家棋子",
       "needs": {
         "sequence": "请先在“序列”行中选择一个序列。",
-        "notPlayer": "此绑定属于玩家：序列播放的任何地方，玩家所操控的棋子都会接替它（Sequencer 中绑定的“玩家”按钮）。"
+        "notPlayer": "此绑定属于玩家：序列播放的任何地方，玩家所操控的棋子都会接替它（Sequence editor 中绑定的“玩家”按钮）。"
       }
     }
   }

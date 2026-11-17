@@ -6,7 +6,7 @@
       "camera": "카메라",
       "group": "그룹",
       "bone": "본",
-      "springArm": "스프링 암",
+      "armCamera": "스프링 암",
       "cameraRail": "카메라 레일",
       "cameraCrane": "카메라 크레인",
       "bodyCapsule": "캡슐",
@@ -54,9 +54,9 @@
         "vehicle": "차량",
         "aircraft": "비행기"
       },
-      "pawn": "조종하는 액터",
-      "pawnNone": "없음",
-      "pawnHint": "플레이어가 운전하거나 조종하는 차량 또는 비행기입니다. 동적인 물리를 가진 바디로, 세부 정보 › 물리 › 기계에서 이 모드의 기계로 만듭니다.",
+      "avatar": "조종하는 액터",
+      "avatarNone": "없음",
+      "avatarHint": "플레이어가 운전하거나 조종하는 차량 또는 비행기입니다. 동적인 물리를 가진 바디로, 세부 정보 › 물리 › 기계에서 이 모드의 기계로 만듭니다.",
       "gui": "인터페이스",
       "guiNone": "없음",
       "guiMany": "인터페이스 {{number}}개",
@@ -186,9 +186,9 @@
         "OverlapAll": "모두 겹침",
         "BlockAllDynamic": "모두 차단 (동적)",
         "OverlapAllDynamic": "모두 겹침 (동적)",
-        "IgnoreOnlyPawn": "캐릭터 무시",
-        "OverlapOnlyPawn": "캐릭터와 겹침",
-        "Pawn": "캐릭터",
+        "IgnoreOnlyAvatar": "캐릭터 무시",
+        "OverlapOnlyAvatar": "캐릭터와 겹침",
+        "Avatar": "캐릭터",
         "Spectator": "관전자",
         "CharacterMesh": "캐릭터 메시",
         "PhysicsActor": "물리 오브젝트",
@@ -220,7 +220,7 @@
         "camera": "카메라",
         "worldStatic": "정적 월드",
         "worldDynamic": "동적 월드",
-        "pawn": "캐릭터",
+        "avatar": "캐릭터",
         "physicsBody": "물리 바디",
         "vehicle": "차량",
         "destructible": "파괴 가능"
@@ -249,7 +249,7 @@
         "camera": "게임 카메라의 레이: 차단하면 이 바디가 사이에 끼어들 때 카메라가 앞으로 당겨집니다",
         "worldStatic": "배경의 움직이지 않는 바디: 바닥, 벽, 바위",
         "worldDynamic": "배경의 움직이는 부분: 문, 플랫폼, 밀리는 오브젝트",
-        "pawn": "플레이어와 걸어 다니는 캐릭터의 바디",
+        "avatar": "플레이어와 걸어 다니는 캐릭터의 바디",
         "physicsBody": "시뮬레이션에 맡긴 바디: 상자, 공, 잔해",
         "vehicle": "조종하는 차량",
         "destructible": "조각나며 부서지는 오브젝트"
@@ -303,7 +303,7 @@
       "lightShafts": "광선",
       "atmosphereAndCloud": "태양과 대기",
       "cloudShadow": "구름의 그림자와 빛",
-      "distanceFieldShadows": "디스턴스 필드 그림자",
+      "fieldShadowCascade": "디스턴스 필드 그림자",
       "hairShadow": "머리카락 그림자",
       "performance": "성능"
     },
@@ -319,7 +319,7 @@
       "lightShafts": "안개 속의 어두운 광선과 태양 주위의 밝은 후광",
       "atmosphereAndCloud": "하늘에서 이 조명이 나타나는 모습: 원반과 통과하는 공기",
       "cloudShadow": "이 태양 아래에서 구름이 드리우는 그림자와 구름 내부의 빛",
-      "distanceFieldShadows": "일반 그림자 맵에서만: 디스턴스 필드를 따라 추적하여 그림자를 멀리까지 연장합니다",
+      "fieldShadowCascade": "일반 그림자 맵에서만: 디스턴스 필드를 따라 추적하여 그림자를 멀리까지 연장합니다",
       "hairShadow": "가닥으로 된 머리카락의 짙은 그림자",
       "performance": "이 거리를 넘으면 조명을 더 이상 그리지 않습니다"
     },
@@ -331,7 +331,7 @@
       "twoSidedFoliage": "양면 폴리지",
       "eye": "눈"
     },
-    "lightingChannels": {
+    "lightGroups": {
       "label": "조명 채널",
       "objectHint": "조명은 이 오브젝트를 비추고, 이 오브젝트는 그 조명 안에서 그림자를 드리우는데, 이는 둘이 이 상자 중 하나를 공유할 때만 해당합니다: 세트를 건드리지 않고 캐릭터를 비추려는 경우에 씁니다. 기본값은 0번 상자만입니다",
       "lightHint": "이 조명은 이 상자 중 하나를 공유하는 오브젝트만 비추고, 그 오브젝트만 이 조명 안에서 그림자를 드리웁니다: 세트를 건드리지 않고 캐릭터를 비추려는 경우에 씁니다. 모두 선택 해제하면 아무것도 비추지 않으며, 안개와 간접광은 이를 무시합니다"
@@ -341,7 +341,7 @@
       "sphere": "구",
       "capsule": "캡슐"
     },
-    "lightFunction": "라이트 함수",
+    "lightPattern": "라이트 함수",
     "jointKinds": {
       "fixed": "고정",
       "point": "볼",
@@ -414,7 +414,7 @@
         "opaqueSurface": "투명한 표면에서는 효과가 없습니다: 먼저 불투명도를 1로 되돌리고 블렌드 모드를 노멀로 설정하세요.",
         "colorImage": "이미지가 없으면 효과가 없습니다: 먼저 “기본 색상”에서 이미지를 선택하세요.",
         "hiddenActor": "오브젝트가 보이는 동안에는 효과가 없습니다: 먼저 숨기거나 그룹 아래로 옮기세요.",
-        "lightFunction": "먼저 바로 위의 “투영 이미지”를 선택하세요.",
+        "lightPattern": "먼저 바로 위의 “투영 이미지”를 선택하세요.",
         "iesProfile": "먼저 “IES 프로필”을 고르세요. 파일이 없으면 읽을 밝기가 없습니다. 이 줄은 지정한 파일이 있는지만 기다리며, 파일을 읽었는지는 기다리지 않습니다. 읽을 수 없는 파일이면 아무 효과가 없습니다.",
         "emissiveColor": "검정은 아무것도 내보내지 않습니다: 먼저 “발광”에서 다른 색상을 선택하세요.",
         "emissiveStrengthFirst": "먼저 “발광 강도”를 0 위로 올리세요.",
@@ -575,7 +575,7 @@
       "none": "없음",
       "aircraft": "비행기"
     },
-    "springArm": {
+    "armCamera": {
       "categories": {
         "camera": "카메라",
         "collision": "충돌",
@@ -724,7 +724,7 @@
       "bindingHint": "시퀀스의 이 바인딩을 재생하는 이 씬의 액터입니다. 트랙이 바인딩에 지정된 액터 대신 이 액터를 애니메이션하며, 대체된 카메라의 컷은 이 액터를 따라갑니다.",
       "ownActor": "원래 액터({{name}})",
       "actorMissing": "액터를 찾을 수 없음",
-      "playerPawn": "플레이어 폰",
+      "playerAvatar": "플레이어 폰",
       "needs": {
         "sequence": "먼저 “시퀀스” 행에서 시퀀스를 선택하세요.",
         "notPlayer": "이 바인딩은 플레이어의 바인딩입니다. 시퀀스가 재생되는 모든 곳에서 플레이어가 조종하는 폰이 이를 대신합니다(시퀀서에서 바인딩의 플레이어 버튼)."

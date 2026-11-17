@@ -5,7 +5,7 @@ import type { Actor, ActorOf, Transform, Vec3 } from '@/model/level'
 import { cameraBody } from '@/engine/cameraBody'
 import { asMarker, markerTokens } from '@/engine/markerPaint'
 import { playerStartBody } from '@/engine/startBody'
-import { capsuleSizeOf, socketOf } from '@/model/pawnParts'
+import { capsuleSizeOf, socketOf } from '@/model/avatarParts'
 import { railCurve, railLength, railPose } from '@/model/cameraRail'
 import { CRANE_PIVOT } from '@/model/cameraCrane'
 import { isCameraRig } from '@/model/factory'
@@ -23,7 +23,7 @@ import {
 import { engineGeometry, heldGeometry } from './geometryBlocks'
 import type { FrameWorld } from './afterFrame'
 import { keep, lightReady, registerLight } from './lightFiles'
-import { wearLightFunction, wearMaterialFile } from './materialFiles'
+import { wearLightPattern, wearMaterialFile } from './materialFiles'
 import { lightParameters } from './lightParams'
 import { inPlaceFields, materialRecipe } from './materialParams'
 import { placesItsMaps, placeUvs, uvPlacement, type UvPlacement } from './uvTiling'
@@ -241,9 +241,9 @@ export function applyValues(object: Object3D, actor: Actor, own: Material | null
     warnRefused(own, actor.name, applyMaterialFields(own, fields, parameters))
     object.castShadow = actor.castShadow
   }
-  if (actor.kind === 'light' && actor.lightFunctionScale) {
+  if (actor.kind === 'light' && actor.lightPatternScale) {
     const light = object as Light // what `lightOf` built for this light actor
-    light.lightFunctionScale.set(...actor.lightFunctionScale)
+    light.lightPatternScale.set(...actor.lightPatternScale)
   }
   writeOverrides(object, actor)
 }
@@ -383,7 +383,7 @@ function buildBody(
       const wearing: Promise<void>[] = []
       const reads = allWarned(
         [
-          attachLightFunction(engine, light, actor, assets, options.world, wearing),
+          attachLightPattern(engine, light, actor, assets, options.world, wearing),
           attachLightFiles(engine, light, actor, assets),
         ],
         `light files of ${actor.name} failed`,
@@ -391,7 +391,7 @@ function buildBody(
       // Settled too: a function that fails to build is said once and never stops the level.
       const placed = Promise.all(wearing).then(
         () => undefined,
-        error => console.warn(`[trillion3d-editor] light function of ${actor.name} failed`, error),
+        error => console.warn(`[trillion3d-editor] light pattern of ${actor.name} failed`, error),
       )
       registerLight(light, options.world, reads, placed)
       return light
@@ -417,8 +417,8 @@ function buildBody(
     case 'group':
     case 'bone':
       return engine.object.group()
-    case 'springArm':
-      return options.editor ? springArmMarker(engine, actor) : engine.object.group()
+    case 'armCamera':
+      return options.editor ? armCameraMarker(engine, actor) : engine.object.group()
     case 'cameraRail':
       return options.editor ? railMarker(engine, actor) : engine.object.group()
     case 'cameraCrane':
@@ -546,10 +546,10 @@ async function readAsset<T>(
 }
 
 /**
- * A light function from an image: a light function material whose emission is the image
- * (`material.lightFunction`), the light's colour multiplied by it where it is projected.
+ * A light pattern from an image: a light pattern material whose emission is the image
+ * (`material.lightPattern`), the light's colour multiplied by it where it is projected.
  */
-async function attachLightFunction(
+async function attachLightPattern(
   engine: Engine,
   light: Light,
   actor: ActorOf<'light'>,
@@ -557,18 +557,18 @@ async function attachLightFunction(
   world: FrameWorld,
   wearing: Promise<void>[],
 ) {
-  const path = actor.lightFunction
+  const path = actor.lightPattern
   if (!path) return
-  if (actor.lightFunctionScale) light.lightFunctionScale.set(...actor.lightFunctionScale)
+  if (actor.lightPatternScale) light.lightPatternScale.set(...actor.lightPatternScale)
   // From a material file: worn once the light hangs in a scene, which is `lightPlaced`'s to await.
   if (isMaterialPath(path))
-    return void wearing.push(wearLightFunction(engine, light, path, assets, world))
-  const emissiveMap = await readAsset('light function', path, assets, url =>
+    return void wearing.push(wearLightPattern(engine, light, path, assets, world))
+  const emissiveMap = await readAsset('light pattern', path, assets, url =>
     engine.loader.texture(url),
   )
   if (!emissiveMap) return
-  const material = engine.material.lightFunction({ emissiveMap })
-  if (keep(light, [material, emissiveMap])) light.lightFunction = material
+  const material = engine.material.lightPattern({ emissiveMap })
+  if (keep(light, [material, emissiveMap])) light.lightPattern = material
 }
 
 /**
@@ -644,10 +644,10 @@ const BODY_BLUE = '#6193f3'
 const ARM_ROD = 0.015
 
 /**
- * A spring arm as the view draws it: a red rod from its origin, the point it swings about, out to
+ * An arm camera as the view draws it: a red rod from its origin, the point it swings about, out to
  * its socket, where its camera hangs (`socketOf`). Built again when its length or offset changes.
  */
-function springArmMarker(engine: Engine, actor: ActorOf<'springArm'>): Object3D {
+function armCameraMarker(engine: Engine, actor: ActorOf<'armCamera'>): Object3D {
   const [x, y, z] = socketOf(actor) ?? [0, 0, 0]
   const length = Math.hypot(x, y, z)
   if (length < 1e-4) return markerGroup(engine, engine.object.group())
@@ -671,7 +671,7 @@ const RAIL_STEPS = 24
 const RAIL_POINT = 0.05
 
 /**
- * A camera rail as the view draws it: a lilac rod along its curve, the spring arm's thickness, and
+ * A camera rail as the view draws it: a lilac rod along its curve, the arm camera's thickness, and
  * a dot at each of its points. Built again when its points change; its mount is marked apart
  * (`rigMountMarker`), on the node that glides.
  */
@@ -747,7 +747,7 @@ function drawBoom(engine: Engine, { swing, reach }: Boom): void {
 }
 
 /**
- * A pawn's capsule as the view draws it: the blue wire cage of the body the physics holds,
+ * An avatar's capsule as the view draws it: the blue wire cage of the body the physics holds,
  * centred on its origin, of its own height and radius (the engine's defaults where it sets none).
  */
 function bodyCapsuleMarker(engine: Engine, actor: ActorOf<'bodyCapsule'>): Object3D {

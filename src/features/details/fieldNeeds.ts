@@ -29,7 +29,7 @@ const SAID = [
   'colorImage',
   // `placement/hidden.ts`: only for what is hidden, by itself or by a parent.
   'hiddenActor',
-  'lightFunction',
+  'lightPattern',
   // `light.d.ts`: a profile's brightness reads an IES file, which the lamp wears or does not.
   'iesProfile',
   // `shadeWgsl.ts`: black gives off nothing at any intensity.

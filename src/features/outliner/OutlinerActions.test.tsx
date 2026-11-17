@@ -2,7 +2,7 @@
 import '@/testing/setup-fixtures'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { act, render, screen } from '@/testing/library-fixtures'
-import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { sequenceDocuments } from '@/features/sequenceEditor/sequenceDocuments'
 import { documentId, useFrontDocument } from '@/features/shell/documents'
 import { i18n } from '@/i18n/i18n'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
@@ -79,7 +79,7 @@ describe('the Outliner’s « New folder »', () => {
       useFrontDocument.setState({ id: documentId('levelSequence', FILM) })
     })
     expect(button().getAttribute('aria-disabled')).toBe('true')
-    expect(tip()).toContain(t('sequencer.needs.sceneTab'))
+    expect(tip()).toContain(t('sequenceEditor.needs.sceneTab'))
 
     act(() => useFrontDocument.setState({ id: 'level' }))
     expect(button().getAttribute('aria-disabled')).not.toBe('true')

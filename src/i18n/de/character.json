@@ -223,7 +223,7 @@
     },
     "graph": {
       "title": "{{state}} — Mischung und Marker",
-      "description": "Was der Editor einem Zustand hinzufügt: eine 1D-Mischung aus Clips anhand eines Parameters (Blend Space 1D) und die Marker, die das Spiel hört.",
+      "description": "Was der Editor einem Zustand hinzufügt: eine 1D-Mischung aus Clips anhand eines Parameters (Blend Grid 1D) und die Marker, die das Spiel hört.",
       "blend": "1D-Mischung",
       "blendHint": "Der Zustand mischt mehrere Clips, die entlang eines numerischen Parameters angeordnet sind — ein Gehen bei 1,4 m/s, ein Laufen bei 4 —, je nach dessen Wert, während ihre Schritte synchron bleiben.",
       "param": "Parametername",
@@ -236,7 +236,7 @@
       "markerAt": "Position",
       "markerAtHint": "Wo im Clip das Ereignis gesendet wird: 0 am Anfang, 1 am Ende.",
       "paramY": "Zweiter Parameter",
-      "paramYHint": "Mit einem zweiten Parameter wird die Mischung 2D (Blend Space 2D): Jeder Clip liegt an einem Punkt der beiden Parameter (vorwärts, seitlich), und alle mischen sich je nach Abstand zu dem, was der Graph liest.",
+      "paramYHint": "Mit einem zweiten Parameter wird die Mischung 2D (Blend Grid 2D): Jeder Clip liegt an einem Punkt der beiden Parameter (vorwärts, seitlich), und alle mischen sich je nach Abstand zu dem, was der Graph liest.",
       "noParamY": "Keine (1D-Mischung)",
       "sampleAtY": "Zweiter Wert",
       "sampleAtYHint": "Der Wert des zweiten Parameters, bei dem dieser Clip allein abgespielt wird."

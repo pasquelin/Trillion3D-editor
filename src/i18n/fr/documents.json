@@ -21,16 +21,16 @@
       "model": "Modèle 3D",
       "hlodLayer": "Couche HLOD",
       "physicsAsset": "Asset physique",
-      "pawn": "Pion"
+      "avatar": "Avatar"
     },
     "model": {
       "reading": "Lecture du modèle…",
       "notOpened": "Ce modèle ne s’ouvre pas : le journal de sortie dit pourquoi.",
       "leftOut": "{{path}} : le fichier ne garde pas tels quels {{names}} — une lumière, une caméra deviennent un nœud vide à leur place, les composants restent dans la scène ouverte seulement."
     },
-    "pawn": {
-      "reading": "Lecture du pion…",
-      "notOpened": "Ce pion ne s’ouvre pas : le journal de sortie dit pourquoi."
+    "avatar": {
+      "reading": "Lecture de l’avatar…",
+      "notOpened": "Cet avatar ne s’ouvre pas : le journal de sortie dit pourquoi."
     },
     "new": "Nouveau document",
     "newKinds": "Types de documents",
@@ -51,7 +51,7 @@
       "skybox": "Nouveau ciel",
       "texture": "Nouvelle image",
       "hlodLayer": "Nouvelle couche HLOD",
-      "pawn": "Nouveau pion"
+      "avatar": "Nouvel avatar"
     },
     "missing": "Ce document n’est plus ouvert.",
     "saveRefusedGuiTooNew": "Cette interface vient d’un fichier écrit par une version plus récente du studio. L’enregistrer effacerait ce que cette version ne sait pas lire — mettez le studio à jour, ou repartez d’une interface neuve.",
@@ -2432,7 +2432,7 @@
       "glass": "Verre",
       "emissive": "Lumineux",
       "graph": "Graphe",
-      "lightFunction": "Fonction de lumière",
+      "lightPattern": "Fonction de lumière",
       "instance": "Instance",
       "function": "Fonction",
       "postProcess": "Post-traitement",
@@ -2707,7 +2707,7 @@
       "glass": "Une matière physique translucide qui transmet la lumière, indice 1,5",
       "emissive": "Une surface sombre qui brille d’orange par elle-même",
       "graph": "Un graphe de départ : couleur, rugosité et métal en paramètres, prêts pour des instances",
-      "lightFunction": "Des bandes qui défilent, teintées par un paramètre : à porter par la fonction de lumière d’une lampe",
+      "lightPattern": "Des bandes qui défilent, teintées par un paramètre : à porter par la fonction de lumière d’une lampe",
       "instance": "Une instance de matière : choisissez son parent, puis surchargez ses paramètres",
       "function": "Une fonction de matière : une entrée reliée à une sortie, à appeler depuis le graphe d’autres matières",
       "postProcess": "L’image grisée et teintée, la quantité et la teinte en paramètres : à ajouter aux matières de post-traitement du niveau",

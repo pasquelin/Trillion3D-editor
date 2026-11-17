@@ -1,5 +1,5 @@
 /**
- * The Sequencer's curve editor, painted — the Curve Editor on one track: each channel as the
+ * The Sequence editor's curve editor, painted — the Curve Editor on one track: each channel as the
  * curve the game plays, sampled per pixel from the same evaluation (`sequenceCurve.ts`), its keys
  * as squares, the picked key's tangent handles, the value axis in the words Details reads the
  * field with, the ruler shared with the band — its head on a

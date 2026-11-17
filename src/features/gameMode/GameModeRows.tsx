@@ -32,7 +32,7 @@ import {
 import { moduleOfPlayerMode } from '@/model/kindModules'
 import { machineOf } from '@/model/machine'
 import { useLevelStore } from '@/stores/level'
-import { PAWNS, type AssetType } from '@shared/domain/asset'
+import { AVATARS, type AssetType } from '@shared/domain/asset'
 import type { PropertyField } from '@shared/domain/propertySpec'
 import { characterGroupsOf } from './characterGroups'
 
@@ -45,8 +45,8 @@ export type GameModeChange =
   /** Null: the engine's default for the project, the project's for a scene. */
   | { field: 'character'; name: string; value: JsonValue | null }
   | { field: 'turnSpeed'; value: number }
-  /** A pawn file on foot, an actor of the scene driven; null: the project's, or none. */
-  | { field: 'pawn'; value: string | null }
+  /** An avatar file on foot, an actor of the scene driven; null: the project's, or none. */
+  | { field: 'avatar'; value: string | null }
   /** The chase camera of a vehicle or an aeroplane, whole. */
   | { field: 'camera'; value: PlayCamera }
   /** Null: no interface, the built-in keys. */
@@ -56,9 +56,9 @@ type GameModeRowsProps = {
   /** Names the rows' handles apart, and says how a drag is written: see `useMoveWrite`. */
   part: 'project' | 'scene'
   modes: readonly PlayerMode[]
-  /** The game mode as it plays, the project's or the scene's; only a scene has a pawn. */
+  /** The game mode as it plays, the project's or the scene's; only a scene has an avatar. */
   shown: Pick<PlayedGameMode, 'gui' | 'controls'> & {
-    player: Pick<PlayedGameMode['player'], PlayerField | 'pawn' | 'camera'>
+    player: Pick<PlayedGameMode['player'], PlayerField | 'avatar' | 'camera'>
   }
   /** The character's fields the part holds of its own, and those it would play without them: the
    *  project's for a scene, none (the engine's) for the project. */
@@ -102,13 +102,13 @@ function useMoveWrite(
  * The actor a vehicle or an aircraft mode drives. Mounted for those modes alone: on foot, nothing
  * follows the scene's meshes.
  */
-function PawnRow({
-  pawn,
+function AvatarRow({
+  avatar,
   flown,
   scId,
   write,
 }: {
-  pawn: string | undefined
+  avatar: string | undefined
   flown: boolean
   scId: string
   write: GameModeRowsProps['write']
@@ -118,13 +118,13 @@ function PawnRow({
   const machines = useLevelStore(useShallow(state => machineNames(state.level?.actors, flown)))
   return (
     <SelectField<string>
-      label={t('details.settings.pawn')}
-      value={pawn && machines.includes(pawn) ? pawn : null}
-      unnamedLabel={t('details.settings.pawnNone')}
+      label={t('details.settings.avatar')}
+      value={avatar && machines.includes(avatar) ? avatar : null}
+      unnamedLabel={t('details.settings.avatarNone')}
       options={machines.map(name => ({ value: name, label: name }))}
-      hint={HINT_LEFT(t('details.settings.pawnHint'))}
+      hint={HINT_LEFT(t('details.settings.avatarHint'))}
       scId={scId}
-      onChange={ownGesture(value => write({ field: 'pawn', value }))}
+      onChange={ownGesture(value => write({ field: 'avatar', value }))}
     />
   )
 }
@@ -161,7 +161,7 @@ function chaseFields(camera: PlayCamera): PropertyField[] {
   ]
 }
 
-/** The camera that follows a vehicle or an aeroplane: ADS's spring arm, by its numbers. */
+/** The camera that follows a vehicle or an aeroplane: ADS's arm camera, by its numbers. */
 function ChaseSection({
   camera,
   part,
@@ -231,7 +231,7 @@ function TurnRow({ part, shown, hintOf, resetOf, write }: GameModeRowsProps) {
  * `characterGroups.ts`, drawn from the schema: its defaults, bounds and words. A scene's rows show
  * its project's values where it holds none; a reset gives the field back — to the project for a
  * scene, to the engine for the project. The camera's arm and the body's size are not rows: they
- * are the pawn's spring arm's and capsule's, in their Details.
+ * are the avatar's arm camera's and capsule's, in their Details.
  */
 function CharacterRows(props: GameModeRowsProps) {
   const { part, character, write } = props
@@ -278,25 +278,25 @@ function CharacterRows(props: GameModeRowsProps) {
 }
 
 /**
- * The pawn played on foot: a pawn file of the project, spawned at the Player Start the scene
+ * The avatar played on foot: an avatar file of the project, spawned at the Player Start the scene
  * begins at. The project may name none (the start alone); a scene names its own or plays its
  * project's, which its reset gives back.
  */
-function PawnFileRow({ part, shown, hintOf, resetOf, write }: GameModeRowsProps) {
+function AvatarFileRow({ part, shown, hintOf, resetOf, write }: GameModeRowsProps) {
   const { t } = useTranslation()
   return (
     <AssetField
-      label={t('gameMode.pawn')}
-      value={shown.player.pawn ?? null}
-      accepts={PAWNS}
-      emptyLabel={t('gameMode.pawnNone')}
-      // A scene names its own pawn or plays its project's, which its reset gives back.
+      label={t('gameMode.avatar')}
+      value={shown.player.avatar ?? null}
+      accepts={AVATARS}
+      emptyLabel={t('gameMode.avatarNone')}
+      // A scene names its own avatar or plays its project's, which its reset gives back.
       clearable={part === 'project'}
-      hint={HINT_LEFT(hintOf('pawn'))}
-      scId={`gameMode.${part}.pawnFile`}
+      hint={HINT_LEFT(hintOf('avatar'))}
+      scId={`gameMode.${part}.avatarFile`}
       resettable
-      onReset={resetOf('pawn')}
-      onChange={ownGesture((path: string | null) => write({ field: 'pawn', value: path }))}
+      onReset={resetOf('avatar')}
+      onChange={ownGesture((path: string | null) => write({ field: 'avatar', value: path }))}
     />
   )
 }
@@ -368,16 +368,16 @@ export function GameModeRows(props: GameModeRowsProps) {
       />
       {isOnFoot(player.mode) ? (
         <>
-          <PawnFileRow {...props} />
+          <AvatarFileRow {...props} />
           <CharacterRows {...props} />
         </>
       ) : (
         machineOn && (
           <>
-            <PawnRow
-              pawn={player.pawn}
+            <AvatarRow
+              avatar={player.avatar}
               flown={player.mode === 'aircraft'}
-              scId={`gameMode.${part}.pawn`}
+              scId={`gameMode.${part}.avatar`}
               write={write}
             />
             <ChaseSection camera={player.camera} part={part} write={write} />

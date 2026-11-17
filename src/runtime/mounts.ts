@@ -9,8 +9,8 @@ import { uprightTurn } from '@/model/transforms'
 import { DEG } from '@shared/vec3'
 
 /**
- * The node an actor's object hangs its children on where the actor has a mount (`mountOf`) — a
- * spring arm's socket, a camera rail's or crane's mount —: a child of its object, placed there.
+ * The node an actor's object hangs its children on where the actor has a mount (`mountOf`) — an
+ * arm camera's socket, a camera rail's or crane's mount —: a child of its object, placed there.
  * What hangs on it rides it, each child at its own transform: a rig's mount moved by a sequence is
  * one node written, and carries its camera with whatever the camera's own keys say. Shared by the
  * editor's view, play and the exported game.
@@ -34,7 +34,7 @@ type Rig =
 
 type Mount = {
   node: Object3D
-  /** A camera rig's; null for a spring arm's socket. */
+  /** A camera rig's; null for an arm camera's socket. */
   rig: Rig | null
 }
 

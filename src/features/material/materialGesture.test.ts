@@ -34,7 +34,7 @@ describe('a material field’s gesture', () => {
     beginEditGesture()
     act('material.setProperties', { path: PATH, opacityMaskClipValue: 0.2 })
     await tick()
-    // What the Sequencer's Auto Key does with a drag of its own (`sequencer/autoKey.ts`).
+    // What the Sequence editor's Auto Key does with a drag of its own (`sequenceEditor/autoKey.ts`).
     inNamedGesture('move:a:1', () => undefined)
     act('material.setProperties', { path: PATH, opacityMaskClipValue: 0.4 })
     await tick()

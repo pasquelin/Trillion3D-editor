@@ -94,7 +94,7 @@
       "id": {
         "sceneColor": "सीन इमेज",
         "sceneDepth": "सीन डेप्थ",
-        "customDepth": "कस्टम डेप्थ",
+        "markedDepth": "कस्टम डेप्थ",
         "customStencil": "कस्टम स्टेंसिल",
         "postProcessInput0": "अब तक की इमेज"
       },
@@ -119,7 +119,7 @@
     "domainHint": "मैटीरियल किस चीज़ पर लगती है: मेश की सतह, वह रोशनी जिसे वह छानती है (लाइट फ़ंक्शन), पूरी इमेज (पोस्ट-प्रोसेसिंग), या मेश का वह बॉक्स जिसमें धुंध भरी है (आयतन)",
     "domains": {
       "surface": "सतह",
-      "lightFunction": "लाइट फ़ंक्शन",
+      "lightPattern": "लाइट फ़ंक्शन",
       "postProcess": "पोस्ट-प्रोसेसिंग",
       "volume": "आयतन"
     },
@@ -534,7 +534,7 @@
       "hair": "हेयर",
       "cloth": "कपड़ा",
       "eye": "आई",
-      "singleLayerWater": "सिंगल लेयर वॉटर",
+      "thinWater": "सिंगल लेयर वॉटर",
       "thinTranslucent": "थिन ट्रांसलूसेंट",
       "fromMaterialExpression": "ग्राफ़ से"
     },

@@ -181,7 +181,7 @@
       "materials": "Material",
       "temporal": "AA temporal",
       "lighting": "Pencahayaan",
-      "surfaceCache": "Cache permukaan",
+      "surfaceAtlas": "Cache permukaan",
       "hair": "Rambut",
       "volumes": "Volume",
       "sampledLights": "Cahaya tersampel",
@@ -297,27 +297,27 @@
         "label": "Responsivitas material",
         "hint": "Responsivitas yang diambil setiap piksel dari materialnya (opak atau transparan), mentah: hitam tidak ada, abu-abu sepertiga animasi piksel, putih animasi piksel yang riwayatnya dimulai ulang"
       },
-      "surface-cache-albedo": {
+      "surface-atlas-albedo": {
         "label": "Albedo",
         "hint": "Seluruh atlas kartu mesh, lapisan albedonya seperti yang disimpan, hitam di tempat tidak ada yang ditangkap; memerlukan raster kartu yang terpasang untuk menampilkan tangkapan"
       },
-      "surface-cache-normal": {
+      "surface-atlas-normal": {
         "label": "Normal",
         "hint": "Seluruh atlas, normal setiap texel dalam kerangka acuan kartunya (x dan y, z direkonstruksi), hitam di tempat tidak ada permukaan yang ditangkap"
       },
-      "surface-cache-depth": {
+      "surface-atlas-depth": {
         "label": "Kedalaman",
         "hint": "Seluruh atlas, kedalaman setiap texel dalam kotak kartunya sebagai abu-abu (putih sisi dalam), magenta di tempat tidak ada permukaan yang ditangkap"
       },
-      "surface-cache-cards": {
+      "surface-atlas-cards": {
         "label": "Kartu",
         "hint": "Seluruh atlas, satu warna per kartu, hitam di tempat tidak ada halaman atlas yang dipegang"
       },
-      "surface-cache-fill": {
+      "surface-atlas-fill": {
         "label": "Isian atlas",
         "hint": "Seluruh atlas: hijau tempat texel milik tingkat terkasar suatu kartu (selalu dipertahankan), biru halaman yang lebih halus, hitam bebas"
       },
-      "surface-cache-age": {
+      "surface-atlas-age": {
         "label": "Usia halaman",
         "hint": "Seluruh atlas, jumlah frame sejak setiap halaman ditangkap: putih di bawah satu, merah ke biru seiring bertambah usia, hitam di tempat tidak ada halaman yang dipegang"
       },
@@ -337,41 +337,41 @@
         "label": "Kepadatan voxel",
         "hint": "Jumlah helai sepanjang sinar setiap piksel melalui voxel, hijau ke merah, atau halaman pertama yang memuat voxel; memerlukan hairVoxelization"
       },
-      "heterogeneous-volumes-dda-marching": {
+      "density-volumes-dda-marching": {
         "label": "Penelusuran DDA",
-        "hint": "Transmitansi melalui kisi voxel ortho dan frustum, ditelusuri sel demi sel (DDA) dari kamera ke permukaan opak; memerlukan volume heterogen dan heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Transmitansi melalui kisi voxel ortho dan frustum, ditelusuri sel demi sel (DDA) dari kamera ke permukaan opak; memerlukan volume heterogen dan densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-marching": {
+      "density-volumes-sample-marching": {
         "label": "Penelusuran per sampel",
-        "hint": "Transmitansi melalui kisi ortho per sampel, langkah satu voxel sepanjang sinar setiap piksel; memerlukan volume heterogen dan heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Transmitansi melalui kisi ortho per sampel, langkah satu voxel sepanjang sinar setiap piksel; memerlukan volume heterogen dan densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-majorant": {
+      "density-volumes-sample-majorant": {
         "label": "Sampling majoran",
-        "hint": "Transmitansi melalui kisi ortho, dengan menyampel majoran sel di bawah setiap langkah; memerlukan volume heterogen dan heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Transmitansi melalui kisi ortho, dengan menyampel majoran sel di bawah setiap langkah; memerlukan volume heterogen dan densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-max-majorant": {
+      "density-volumes-sample-max-majorant": {
         "label": "Sampling majoran maks.",
-        "hint": "Transmitansi melalui kisi ortho, dengan menyampel majoran terbesar kisi; memerlukan volume heterogen dan heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Transmitansi melalui kisi ortho, dengan menyampel majoran terbesar kisi; memerlukan volume heterogen dan densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-majorant-dda": {
+      "density-volumes-sample-majorant-dda": {
         "label": "Sampling majoran DDA",
-        "hint": "Transmitansi melalui kisi ortho per sampel, dengan menelusuri sel kisi majoran secara bergiliran; memerlukan volume heterogen dan heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Transmitansi melalui kisi ortho per sampel, dengan menelusuri sel kisi majoran secara bergiliran; memerlukan volume heterogen dan densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-delta-tracking": {
+      "density-volumes-delta-tracking": {
         "label": "Pelacakan delta berbobot",
-        "hint": "Transmitansi melalui kisi ortho dengan pelacakan delta berbobot spektral, satu jalan acak per piksel; memerlukan volume heterogen dan heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Transmitansi melalui kisi ortho dengan pelacakan delta berbobot spektral, satu jalan acak per piksel; memerlukan volume heterogen dan densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-ratio-tracking": {
+      "density-volumes-ratio-tracking": {
         "label": "Pelacakan rasio",
-        "hint": "Transmitansi melalui kisi ortho dengan pelacakan rasio, satu jalan acak per piksel; memerlukan volume heterogen dan heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Transmitansi melalui kisi ortho dengan pelacakan rasio, satu jalan acak per piksel; memerlukan volume heterogen dan densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-spectral-ratio-tracking": {
+      "density-volumes-spectral-ratio-tracking": {
         "label": "Pelacakan rasio spektral",
-        "hint": "Transmitansi melalui kisi ortho dengan pelacakan rasio spektral, satu jalan acak per piksel; memerlukan volume heterogen dan heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Transmitansi melalui kisi ortho dengan pelacakan rasio spektral, satu jalan acak per piksel; memerlukan volume heterogen dan densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-tracking-majorant-dda": {
+      "density-volumes-tracking-majorant-dda": {
         "label": "Pelacakan delta (DDA)",
-        "hint": "Transmitansi melalui kisi ortho dengan pelacakan delta, dengan menelusuri sel kisi majoran secara bergiliran; memerlukan volume heterogen dan heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Transmitansi melalui kisi ortho dengan pelacakan delta, dengan menelusuri sel kisi majoran secara bergiliran; memerlukan volume heterogen dan densityVolumesShadowsPipeline 1"
       },
       "sampled-lights-overview": {
         "label": "Ikhtisar",
@@ -401,7 +401,7 @@
         "label": "Kompleksitas kabut",
         "hint": "Tidak tersedia: kompleksitas cahaya volume kabut belum digambar, hanya permukaan dan lapisan translusen terdekat yang digambar"
       },
-      "sampled-lights-complexity-translucency-volume": {
+      "sampled-lights-complexity-translucent-light-volume": {
         "label": "Kompleksitas translusensi",
         "hint": "Tidak tersedia: kompleksitas cahaya volume pencahayaan translusensi belum digambar, hanya permukaan dan lapisan translusen terdekat yang digambar"
       },
@@ -409,51 +409,51 @@
         "label": "Profil bawah permukaan",
         "hint": "Profil setiap piksel bawah permukaan di tengah gambar, satu warna dan karakter per profil, memudar jika hamburan lebih sempit dari satu piksel, dengan daftar profil; memerlukan subsurfaceScattering"
       },
-      "virtual-shadow-map-shadow-casters": {
+      "paged-shadow-map-shadow-casters": {
         "label": "Penjatuh bayangan",
         "hint": "Kotak setiap penempatan yang penjatuh bayangannya menginvalidasi halaman bayangan, dalam warna kelasnya, dengan legenda; memerlukan bayangan"
       },
-      "virtual-shadow-map-clipmap-virtual-space": {
+      "paged-shadow-map-clipmap-virtual-space": {
         "label": "Ruang virtual clipmap",
         "hint": "Clipmap bayangan matahari pertama dalam ruang virtual tingkat-tingkatnya, di atas gambar dalam abu-abu; memerlukan bayangan dan peta bayangan virtual"
       },
-      "virtual-shadow-map-shadow-factor": {
+      "paged-shadow-map-shadow-factor": {
         "label": "Faktor bayangan",
         "hint": "Bagian cahaya yang mencapai permukaan, kuning diterangi, biru tua dalam bayangan, di atas gambar dalam abu-abu; memerlukan bayangan dan peta bayangan virtual"
       },
-      "virtual-shadow-map-clipmap-or-mip": {
+      "paged-shadow-map-clipmap-or-mip": {
         "label": "Tingkat clipmap atau mip",
         "hint": "Tingkat clipmap atau mip yang dibaca setiap piksel, satu warna per tingkat, di atas gambar dalam abu-abu; memerlukan bayangan dan peta bayangan virtual"
       },
-      "virtual-shadow-map-virtual-page": {
+      "paged-shadow-map-virtual-page": {
         "label": "Halaman virtual",
         "hint": "Halaman virtual yang dibaca setiap piksel, satu warna per halaman, di atas gambar dalam abu-abu; memerlukan bayangan dan peta bayangan virtual"
       },
-      "virtual-shadow-map-cached-page": {
+      "paged-shadow-map-cached-page": {
         "label": "Halaman ter-cache",
         "hint": "Apakah halaman yang dibaca setiap piksel ada di cache atau diinvalidasi, di atas gambar dalam abu-abu, dengan legenda; memerlukan bayangan dan peta bayangan virtual"
       },
-      "virtual-shadow-map-ray-count": {
+      "paged-shadow-map-ray-count": {
         "label": "Jumlah sinar",
         "hint": "Sinar yang ditelusuri pada setiap piksel dibandingkan dengan maksimum, dari hijau ke merah, di atas gambar; memerlukan bayangan dan peta bayangan virtual"
       },
-      "virtual-shadow-map-general-debug": {
+      "paged-shadow-map-general-debug": {
         "label": "Jarak pengoklusi",
         "hint": "Jarak setiap piksel ke pengoklusinya sebagai abu-abu, di atas gambar; memerlukan bayangan dan peta bayangan virtual"
       },
-      "virtual-shadow-map-dirty-page": {
+      "paged-shadow-map-dirty-page": {
         "label": "Halaman yang digambar ulang",
         "hint": "Halaman yang digambar pada frame ini, di atas gambar dalam abu-abu; memerlukan bayangan dan peta bayangan virtual"
       },
-      "virtual-shadow-map-gpu-invalidated-page": {
+      "paged-shadow-map-gpu-invalidated-page": {
         "label": "Halaman diinvalidasi (GPU)",
         "hint": "Halaman yang diinvalidasi oleh penjatuh bayangan, di atas gambar dalam abu-abu; memerlukan bayangan dan peta bayangan virtual"
       },
-      "virtual-shadow-map-merged-page": {
+      "paged-shadow-map-merged-page": {
         "label": "Halaman gabungan",
         "hint": "Halaman yang lapisan statisnya telah digabungkan, di atas gambar dalam abu-abu; memerlukan bayangan dan peta bayangan virtual"
       },
-      "virtual-shadow-map-overdraw": {
+      "paged-shadow-map-overdraw": {
         "label": "Gambar berlebih bayangan",
         "hint": "Berapa kali raster bayangan menggambar setiap texel, di atas gambar dalam abu-abu; memerlukan bayangan dan peta bayangan virtual"
       },
@@ -465,47 +465,47 @@
         "label": "Atlas profil cahaya",
         "hint": "Atlas profil cahaya di atas gambar, dengan irisan dan angkanya; memerlukan lampu yang menyebut iesProfile"
       },
-      "surface-cache-direct-stats": {
+      "surface-atlas-direct-stats": {
         "label": "Statistik pembaruan langsung",
         "hint": "Tabel pembaruan cahaya langsung cache permukaan (histogram ubin per kelompok prioritas, anggaran, halaman, dan ubin yang diterangi) di atas gambar; memerlukan adegan yang mesh-nya memiliki kartu"
       },
-      "surface-cache-indirect-stats": {
+      "surface-atlas-indirect-stats": {
         "label": "Statistik pembaruan tidak langsung",
         "hint": "Tabel pembaruan cahaya tidak langsung cache permukaan di atas gambar; memerlukan adegan yang mesh-nya memiliki kartu"
       },
-      "surface-cache-direct-lighting-stats": {
+      "surface-atlas-direct-lighting-stats": {
         "label": "Cahaya langsung",
         "hint": "Lampu yang dikumpulkan oleh pembaruan langsung, ukuran atlas dan pembaruannya, metode dan jumlah penelusuran, serta kartu dan ubin yang diterangi, di atas gambar; memerlukan adegan yang mesh-nya memiliki kartu"
       },
-      "surface-cache-scene-stats": {
+      "surface-atlas-scene-stats": {
         "label": "Statistik adegan",
         "hint": "Jumlah penempatan, kartu mesh, dan kartu cache permukaan di atas gambar; memerlukan adegan yang mesh-nya memiliki kartu"
       },
-      "surface-cache-primitive-groups": {
+      "surface-atlas-primitive-groups": {
         "label": "Grup primitif",
         "hint": "Kotak setiap penempatan yang memiliki kartu mesh, dalam putih; memerlukan adegan yang mesh-nya memiliki kartu"
       },
-      "radiance-cache-stats": {
+      "probe-cache-stats": {
         "label": "Statistik cache radiansi",
         "hint": "Statistik pembaruan probe dunia di atas gambar (probe di atlas, belum terisi, sedang disegarkan, ditolak, dalam antrean, sel yang ditandai); memerlukan probe layar dengan cache radiansi"
       },
-      "screen-probe-gather-debug": {
+      "view-probe-gather-debug": {
         "label": "Jumlah probe layar",
         "hint": "Jumlah probe layar, seragam dan adaptif, di atas gambar; memerlukan probe layar"
       },
-      "screen-probe-placement": {
+      "view-probe-placement": {
         "label": "Penempatan probe",
         "hint": "Tempat probe layar berada, sebuah quad di piksel masing-masing, di atas gambar; memerlukan probe layar"
       },
-      "screen-probe-traces": {
+      "view-probe-traces": {
         "label": "Penelusuran probe",
         "hint": "Sinar probe layar yang paling dekat dengan kursor, sebagai garis yang diwarnai menurut radiansinya, di atas gambar; memerlukan probe layar"
       },
       "reflection-traces": {
         "label": "Penelusuran pantulan",
-        "hint": "Sinar pantulan piksel di bawah kursor (debugCursorX, debugCursorY): garis yang diwarnai menurut radiansi, tanda silang di ujungnya, jarak dan radiansi sebagai teks; memerlukan pantulan"
+        "hint": "Sinar pantulan piksel di bawah kursor (debugPixelX, debugPixelY): garis yang diwarnai menurut radiansi, tanda silang di ujungnya, jarak dan radiansi sebagai teks; memerlukan pantulan"
       },
-      "radiance-cache-probes": {
+      "probe-cache-probes": {
         "label": "Probe dunia",
         "hint": "Sebuah bola di setiap probe dunia, diwarnai menurut cahaya yang dimuatnya, di atas gambar; memerlukan probe dunia"
       },
@@ -515,9 +515,9 @@
       },
       "material-properties": {
         "label": "Properti material",
-        "hint": "Material piksel di bawah kursor (debugCursorX, debugCursorY) sebagai tabel teks di atas gambar; memerlukan permukaan yang diterangi"
+        "hint": "Material piksel di bawah kursor (debugPixelX, debugPixelY) sebagai tabel teks di atas gambar; memerlukan permukaan yang diterangi"
       },
-      "screen-probe-tile-stats": {
+      "view-probe-tile-stats": {
         "label": "Mode ubin",
         "hint": "Ubin setiap mode integrasi probe layar di atas gambar, dengan legenda; memerlukan probe layar dengan klasifikasi ubin integrasi"
       }

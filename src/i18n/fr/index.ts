@@ -28,7 +28,7 @@ import physics from './physics.json'
 import play from './play.json'
 import project from './project.json'
 import ragdoll from './ragdoll.json'
-import sequencer from './sequencer.json'
+import sequenceEditor from './sequenceEditor.json'
 import settings from './settings.json'
 import shortcuts from './shortcuts.json'
 import skybox from './skybox.json'
@@ -74,7 +74,7 @@ export const fr = {
   ...play,
   ...project,
   ...ragdoll,
-  ...sequencer,
+  ...sequenceEditor,
   ...settings,
   ...shortcuts,
   ...skybox,

@@ -223,7 +223,7 @@
     },
     "graph": {
       "title": "{{state}} — blend and markers",
-      "description": "What the editor adds to a state: a 1D blend of clips along a parameter (Blend Space 1D), and the markers the game hears.",
+      "description": "What the editor adds to a state: a 1D blend of clips along a parameter (Blend Grid 1D), and the markers the game hears.",
       "blend": "1D blend",
       "blendHint": "The state blends several clips laid along a number parameter — a walk at 1.4 m/s, a run at 4 — by its value, their steps kept in sync.",
       "param": "Parameter",
@@ -236,7 +236,7 @@
       "markerAt": "Position",
       "markerAtHint": "Where in the clip the notify is sent: 0 at the start, 1 at the end.",
       "paramY": "Second parameter",
-      "paramYHint": "With a second parameter the blend becomes 2D (Blend Space 2D): each clip stands at a point of the two parameters (forward, sideways), and all of them blend by how near each stands to what the graph reads.",
+      "paramYHint": "With a second parameter the blend becomes 2D (Blend Grid 2D): each clip stands at a point of the two parameters (forward, sideways), and all of them blend by how near each stands to what the graph reads.",
       "noParamY": "None (1D blend)",
       "sampleAtY": "Second value",
       "sampleAtYHint": "The second parameter’s value where this clip plays alone."

@@ -24,7 +24,7 @@ const EVENTS: ViewportEvents = {
   watchSky: () => () => undefined,
   paintedSkies: PAINTED_SKIES,
   watchFiles: () => () => undefined,
-  pawn: false,
+  avatar: false,
   model: false,
   document: 'level',
 }

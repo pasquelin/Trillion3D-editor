@@ -3,6 +3,6 @@
  * so nothing to grey. Their line says when a change takes effect.
  */
 export const SESSION_NOTES: Readonly<Record<string, string>> = {
-  oitSortedPixels: 'engineFields.gates.readAtOpen',
-  localFogVolumeSupport: 'engineFields.gates.readAtOpen',
+  sortedTranslucentPixels: 'engineFields.gates.readAtOpen',
+  fogSphereSupport: 'engineFields.gates.readAtOpen',
 }

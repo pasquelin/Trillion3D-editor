@@ -180,7 +180,7 @@ const playing = (engine: EngineParts, sequence: Sequence, one: Mesh, other: Mesh
 const settle = () => new Promise<void>(done => setTimeout(done, 0))
 
 describe('a material track on one mesh of a material file several wear', () => {
-  // Seen in the Sequencer: keying the colour of one crate's material changed every crate wearing
+  // Seen in the Sequence editor: keying the colour of one crate's material changed every crate wearing
   // the same file, in play, the exported game and the preview.
   it('changes that mesh alone, which wears a copy of its own of the file’s build', async ctx => {
     const engine = parts
@@ -410,9 +410,9 @@ describe('a material track played again by a script', () => {
     const { one, other, shared } = await wearing(world)
     const stage: SequenceStage = {
       lockControls: () => {},
-      hidePawn: () => {},
+      hideAvatar: () => {},
       hideHud: () => {},
-      drivePawn: () => {},
+      driveAvatar: () => {},
       pressed: () => false,
       on: () => () => {},
       loadScene: () => {},
@@ -420,7 +420,7 @@ describe('a material track played again by a script', () => {
     }
     const sequences = createGameSequences(
       [{ path: 'Sequences/Tint.seq.json', sequence: tinted() }],
-      { players: [], pawn: null },
+      { players: [], avatar: null },
       stage,
       hostOf(engine, one, other),
     )
@@ -515,7 +515,7 @@ function solidView(one: Mesh) {
 const own = (mesh: Mesh) => firstOf(ownMaterialOf(mesh))
 
 describe('a material track played in the solid view', () => {
-  // Seen in the Sequencer's preview: in the solid or matcap view, a material track wrote the clay
+  // Seen in the Sequence editor's preview: in the solid or matcap view, a material track wrote the clay
   // the view draws every surface in, which took the animated colour everywhere.
   it('writes the mesh’s own material, the clay left as it is', async ctx => {
     const engine = parts

@@ -49,12 +49,12 @@ describe('gameModeOf', () => {
 
   it("plays the scene's own values over the project's, its character field by field", () => {
     const own = scene({
-      player: { mode: 'vehicle', pawn: 'Car', character: { walkSpeed: 3, eyeHeight: 1.6 } },
+      player: { mode: 'vehicle', avatar: 'Car', character: { walkSpeed: 3, eyeHeight: 1.6 } },
       gui: [],
       controls: null,
     })
     const played = gameModeOf(THIRD, own)
-    expect(played.player).toMatchObject({ mode: 'vehicle', pawn: 'Car' })
+    expect(played.player).toMatchObject({ mode: 'vehicle', avatar: 'Car' })
     expect(played.player.character).toEqual({
       walkSpeed: 3,
       jumpSpeed: 5,
@@ -101,7 +101,7 @@ describe('gameModeFrom', () => {
   })
 
   it('keeps the project on foot when the start scene drives a machine', () => {
-    const start = scene({ player: { mode: 'aircraft', pawn: 'Plane' } })
+    const start = scene({ player: { mode: 'aircraft', avatar: 'Plane' } })
     expect(gameModeFrom(start).player?.mode).toBeUndefined()
   })
 })

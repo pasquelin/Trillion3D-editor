@@ -15,7 +15,7 @@ import { motionNameOf } from '@/runtime/animation/motionPath'
 import { ROW_PADDING } from './timelineGeometry'
 
 /**
- * What the Sequencer's band is made of: the Camera Cuts and Events lines at the top, as a sequencer
+ * What the Sequence editor's band is made of: the Camera Cuts and Events lines at the top, as a sequence editor
  * stacks its master tracks, then one line per bound actor with its tracks folded underneath —
  * ADS's dope sheet (`bandRows.ts`), subject and channel, on a Level Sequence.
  */

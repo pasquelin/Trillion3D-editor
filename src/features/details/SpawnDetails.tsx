@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { DropAimContext, type DropAim } from '@/components/AssetDropTarget'
 import { act } from '@/core/actions/registry'
-import { carriedBy } from '@/features/sequencer/pickedSpawn'
+import { carriedBy } from '@/features/sequenceEditor/pickedSpawn'
 import type { Actor } from '@/model/level'
 import { DetailsTargetsContext, type DetailsTargets } from './detailsTargets'
 import { ActorSection, DrawingSections } from './KindSections'

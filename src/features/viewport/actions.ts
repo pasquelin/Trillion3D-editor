@@ -14,8 +14,8 @@ import { DISPLAY_GAPS, DisplayMode } from './displayModes'
 import { noViewport } from './viewActions'
 import { modelModeKeeps } from './viewportToolFacts'
 import { frontKind, frontPathOf, isSequenceTab } from '@/features/shell/documents'
-import { pickedSpawnOf } from '@/features/sequencer/pickedSpawn'
-import { stageReached } from '@/features/sequencer/workingScene'
+import { pickedSpawnOf } from '@/features/sequenceEditor/pickedSpawn'
+import { stageReached } from '@/features/sequenceEditor/workingScene'
 import { useEditedTab } from './frontDocument'
 
 /** The level viewport: what an agent looks through and points with. */

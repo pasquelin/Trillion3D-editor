@@ -8,7 +8,7 @@ import { GUI_FAMILIES } from '@/features/gui/guiLibrary'
 import { IMAGE_FAMILIES } from '@/features/image/imageTemplates'
 import { INPUT_MAP_FAMILIES } from '@/features/input/inputLibrary'
 import { MATERIAL_FAMILIES } from '@/features/material/materialTemplates'
-import { SEQUENCE_FAMILIES } from '@/features/sequencer/sequenceLibrary'
+import { SEQUENCE_FAMILIES } from '@/features/sequenceEditor/sequenceLibrary'
 import { DATA_TABLE_TEMPLATES } from '@/model/dataTableTemplates'
 import { HLOD_LAYER_TEMPLATES } from '@/model/hlodLayer'
 import { PARTICLE_FAMILIES } from '@/model/particleTemplates'
@@ -44,7 +44,7 @@ const FAMILIES: Record<CreatableKind, readonly TemplateFamily[]> = {
   hlodLayer: [{ id: 'essentials', templates: HLOD_LAYER_TEMPLATES }],
   // Made from nothing, as ADS's New window makes one: no starting point, so no shelf.
   skybox: [],
-  pawn: [],
+  avatar: [],
   texture: IMAGE_FAMILIES,
   script: SCRIPT_FAMILIES,
 }

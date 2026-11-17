@@ -589,40 +589,40 @@ const COMPOSED_KEYS: readonly string[] = [
       `details.sequencePlayer.fieldHints.${field}`,
     ],
   ),
-  // The Sequencer: a track's word and hint, and the name of each of its channels — a field's one
+  // The Sequence editor: a track's word and hint, and the name of each of its channels — a field's one
   // value is named after the field, a colour's channels are their own.
   ...OWN_PROPERTIES.flatMap(property => [
-    `sequencer.property.${property}`,
-    `sequencer.propertyHint.${property}`,
+    `sequenceEditor.property.${property}`,
+    `sequenceEditor.propertyHint.${property}`,
   ]),
   // « + Track » lists an actor's own tracks, then its settings under what holds each.
-  ...['actor', ...FieldTarget.options].map(target => `sequencer.targets.${target}`),
+  ...['actor', ...FieldTarget.options].map(target => `sequenceEditor.targets.${target}`),
   ...[...OWN_PROPERTIES.map(property => ({ property })), LIGHT_COLOR].flatMap(kind =>
     trackFacts(kind).channels.flatMap(channel => [
-      `sequencer.channel.${channel}`,
-      `sequencer.channelHint.${channel}`,
+      `sequenceEditor.channel.${channel}`,
+      `sequenceEditor.channelHint.${channel}`,
     ]),
   ),
   ...INTERPOLATIONS.flatMap(value => [
-    `sequencer.interpolations.${value}`,
-    `sequencer.interpolations.${value}Hint`,
+    `sequenceEditor.interpolations.${value}`,
+    `sequenceEditor.interpolations.${value}Hint`,
   ]),
   ...TANGENT_MODES.flatMap(value => [
-    `sequencer.tangentModes.${value}`,
-    `sequencer.tangentModes.${value}Hint`,
+    `sequenceEditor.tangentModes.${value}`,
+    `sequenceEditor.tangentModes.${value}Hint`,
   ]),
   ...WEIGHT_MODES.flatMap(value => [
-    `sequencer.weightModes.${value}`,
-    `sequencer.weightModes.${value}Hint`,
+    `sequenceEditor.weightModes.${value}`,
+    `sequenceEditor.weightModes.${value}Hint`,
   ]),
   ...CUT_BLENDS.flatMap(value => [
-    `sequencer.cutBlends.${value}`,
-    `sequencer.cutBlends.${value}Hint`,
+    `sequenceEditor.cutBlends.${value}`,
+    `sequenceEditor.cutBlends.${value}Hint`,
   ]),
   // The key of a Details row, a sequence in front: not animated, animated, keyed at the head.
   ...['none', 'animated', 'keyed'].flatMap(state => [
-    `sequencer.fieldKey.${state}`,
-    `sequencer.fieldKey.${state}Hint`,
+    `sequenceEditor.fieldKey.${state}`,
+    `sequenceEditor.fieldKey.${state}Hint`,
   ]),
 ]
 

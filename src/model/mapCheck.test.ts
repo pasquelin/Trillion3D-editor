@@ -86,14 +86,14 @@ describe('Map Check', () => {
     ])
   })
 
-  it('reads the capsule of the pawn the scene spawns, never its game mode’s', () => {
+  it('reads the capsule of the avatar the scene spawns, never its game mode’s', () => {
     const one = ofKind('playerStart', { id: 'a', transform: at([0, 0, 0]) })
     const twin = ofKind('playerStart', { id: 'b', transform: at([1.5, 0, 0]) })
     const wide = scene(one, twin)
     wide.settings.player.character = { capsuleRadius: 1 }
     expect(mapCheck(wide, facts([]))).toHaveLength(0)
-    const pawn = { ...facts([]), capsule: { radius: 1, height: 1.76 } }
-    expect(mapCheck(wide, pawn)).toHaveLength(1)
+    const avatar = { ...facts([]), capsule: { radius: 1, height: 1.76 } }
+    expect(mapCheck(wide, avatar)).toHaveLength(1)
   })
 
   it('says a constraint holds nothing: no body, a body gone, a body the simulation leaves still', () => {

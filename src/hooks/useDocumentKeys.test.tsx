@@ -108,9 +108,9 @@ describe('a document’s keys', () => {
     unmount()
   })
 
-  // The Sequencer plays on Space: a tick, a radio or a colour square focused in a panel keeps it.
+  // The Sequence editor plays on Space: a tick, a radio or a colour square focused in a panel keeps it.
   it('leave Space to a focused tick, which it ticks, and play from anywhere else', async () => {
-    const unmount = mount(['sequencer'], { 'sequencer.play': { action: 'kind.undo' } })
+    const unmount = mount(['sequenceEditor'], { 'sequenceEditor.play': { action: 'kind.undo' } })
     const space = (target: EventTarget, init: KeyboardEventInit = {}) => {
       const event = new KeyboardEvent('keydown', {
         code: 'Space',
@@ -138,8 +138,8 @@ describe('a document’s keys', () => {
   // Delete with nothing picked in a sequence: its row greyed, its key runs nothing, nor the level's.
   it('run nothing for a key of their own scope they refuse now, as its row is greyed', async () => {
     let refused: string | null = 'Nothing picked'
-    const unmount = mount(['sequencer'], {
-      'sequencer.delete': { action: 'kind.duplicate', refuses: () => refused },
+    const unmount = mount(['sequenceEditor'], {
+      'sequenceEditor.delete': { action: 'kind.duplicate', refuses: () => refused },
     })
     const del = () =>
       document.body.dispatchEvent(
@@ -164,9 +164,9 @@ describe('a document’s keys', () => {
 
   // A frame step repeats while its key is held; Play does not start again on every repeat.
   it('run again on a held key only the commands that step on while held', async () => {
-    const unmount = mount(['sequencer'], {
-      'sequencer.play': { action: 'kind.undo' },
-      'sequencer.nextFrame': { action: 'kind.duplicate' },
+    const unmount = mount(['sequenceEditor'], {
+      'sequenceEditor.play': { action: 'kind.undo' },
+      'sequenceEditor.nextFrame': { action: 'kind.duplicate' },
     })
     const held = (code: string, key: string) =>
       document.body.dispatchEvent(
@@ -236,10 +236,10 @@ describe('the verbs of the keymap', () => {
     const cases: [CommandId, string | null][] = [
       ['scene.undo', 'undo'],
       ['gui.undo', 'undo'],
-      ['sequencer.delete', 'delete'],
+      ['sequenceEditor.delete', 'delete'],
       ['level.save', 'save'],
       ['level.saveAs', null],
-      ['sequencer.play', null],
+      ['sequenceEditor.play', null],
     ]
     for (const [command, verb] of cases) expect(verbOfCommand(command)).toBe(verb)
   })

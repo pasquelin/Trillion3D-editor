@@ -140,7 +140,7 @@ export async function settleLeaving(
 
 /**
  * `settleLeaving` for the documents `only` keeps, before a view of theirs goes — the sequence the
- * Sequencer stops showing (`sequencerTrail.ts`). Those said Don't save are dropped in turn, as any
+ * Sequence editor stops showing (`sequenceEditorTrail.ts`). Those said Don't save are dropped in turn, as any
  * settling drops them, but for those a view still open shows (`viewed`): answered, for the caller
  * to drop (`dropDocuments`) in the tick that view goes — dropped before, the view would read one
  * back from its file, and hold it for good —, and unsaved no more to any other settling meanwhile.
@@ -283,7 +283,7 @@ async function answersFor(
 type ClosingRun = { closed: HeldDocument[]; notes: string[]; cancelled: boolean }
 
 /**
- * What goes with a tab when it closes, among documents with no tab of their own — the Sequencer's
+ * What goes with a tab when it closes, among documents with no tab of their own — the Sequence editor's
  * trail with the level's tab, or with its own —: settled with the tab's own document in one round
  * at its turn; null for a tab that closes alone.
  */

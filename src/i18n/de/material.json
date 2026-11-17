@@ -94,7 +94,7 @@
       "id": {
         "sceneColor": "Szenenbild",
         "sceneDepth": "Szenentiefe",
-        "customDepth": "Benutzerdefinierte Tiefe",
+        "markedDepth": "Benutzerdefinierte Tiefe",
         "customStencil": "Benutzerdefinierter Stencil",
         "postProcessInput0": "Aktuelles Bild"
       },
@@ -119,7 +119,7 @@
     "domainHint": "Was das Material trägt: eine Mesh-Oberfläche, ein Licht, das es filtert (Lichtfunktion), das ganze Bild (Nachbearbeitung) oder die Box eines Meshes, gefüllt mit Nebel (Volumen)",
     "domains": {
       "surface": "Oberfläche",
-      "lightFunction": "Lichtfunktion",
+      "lightPattern": "Lichtfunktion",
       "postProcess": "Nachbearbeitung",
       "volume": "Volumen"
     },
@@ -534,7 +534,7 @@
       "hair": "Haare",
       "cloth": "Stoff",
       "eye": "Auge",
-      "singleLayerWater": "Single-Layer-Wasser",
+      "thinWater": "Single-Layer-Wasser",
       "thinTranslucent": "Dünn transluzent",
       "fromMaterialExpression": "Aus dem Graphen"
     },

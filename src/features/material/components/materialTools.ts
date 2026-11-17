@@ -54,13 +54,13 @@ const shapeModes = (): readonly ToolMode[] =>
 
 type PreviewToolsInput = {
   preview: MaterialPreview
-  /** A light function is seen through a light, on no shape; a volume always in its fog. */
+  /** A light pattern is seen through a light, on no shape; a volume always in its fog. */
   domain: MaterialDomain
 }
 
 /** The preview's bar: what the material is seen on, and from where. */
 export function previewTools({ preview, domain }: PreviewToolsInput): ToolbarItem[] {
-  const lightFunction = domain === 'lightFunction'
+  const lightPattern = domain === 'lightPattern'
   return [
     {
       id: 'shape',
@@ -69,7 +69,7 @@ export function previewTools({ preview, domain }: PreviewToolsInput): ToolbarIte
       icon: SHAPE_ICONS[preview.shape],
       modes: shapeModes(),
       activeMode: preview.shape,
-      unavailable: lightFunction,
+      unavailable: lightPattern,
     },
     {
       id: 'background',
@@ -78,7 +78,7 @@ export function previewTools({ preview, domain }: PreviewToolsInput): ToolbarIte
       icon: mdiPanoramaOutline,
       separatorBefore: true,
       pressed: preview.background,
-      unavailable: lightFunction || domain === 'volume',
+      unavailable: lightPattern || domain === 'volume',
     },
     {
       id: 'spin',
@@ -86,7 +86,7 @@ export function previewTools({ preview, domain }: PreviewToolsInput): ToolbarIte
       descriptionKey: 'material.autoSpinHint',
       icon: mdiRotate360,
       pressed: preview.spin,
-      unavailable: lightFunction,
+      unavailable: lightPattern,
     },
     {
       id: 'frame',
@@ -101,7 +101,7 @@ export function previewTools({ preview, domain }: PreviewToolsInput): ToolbarIte
 type GraphToolsInput = {
   /** Whether the graph's nodes draw their values. */
   previews: boolean
-  /** A material function makes no instance: it is called, not worn. */
+  /** A material part makes no instance: it is called, not worn. */
   inFunction: boolean
 }
 

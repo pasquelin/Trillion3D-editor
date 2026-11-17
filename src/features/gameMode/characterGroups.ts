@@ -1,6 +1,6 @@
 import type { FieldSchema } from '@/engine/engineSchema'
 import { moduleOn, type ProjectModules } from '@/engine/projectModules'
-import { isPartField } from '@/model/pawnParts'
+import { isPartField } from '@/model/avatarParts'
 
 /** A group of the character's fields, as the Game mode panel folds them. */
 type CharacterGroupId =
@@ -117,7 +117,7 @@ const GROUPS: readonly CharacterGroup[] = [
   },
 ]
 
-/** Every field a group names, or no row draws: the arm's and the body's size are the pawn's parts'. */
+/** Every field a group names, or no row draws: the arm's and the body's size are the avatar's parts'. */
 const NAMED = new Set(GROUPS.flatMap(group => group.fields))
 
 type DrawnGroup = {
@@ -128,8 +128,8 @@ type DrawnGroup = {
 
 /**
  * The groups drawn, each with its fields as the schema has them: every field of the schema once —
- * a field the engine adds that no group names lands in `other` —, those of the pawn's parts aside
- * (its spring arm's, its capsule's: `isPartField`), an empty group left out, and none of a module
+ * a field the engine adds that no group names lands in `other` —, those of the avatar's parts aside
+ * (its arm camera's, its capsule's: `isPartField`), an empty group left out, and none of a module
  * the project switched off (`modules`).
  */
 export function characterGroupsOf(

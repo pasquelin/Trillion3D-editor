@@ -287,67 +287,67 @@
       "title": "Nuova sequenza",
       "help": "Apre la finestra Nuovo documento sulla sequenza: il suo nome, il suo modello, la sua scena di lavoro e la sua cartella"
     },
-    "sequencerAddKey": {
+    "sequenceEditorAddKey": {
       "title": "Aggiungi una chiave",
       "help": "Aggiunge una chiave di trasformazione sugli attori selezionati, alla testina"
     },
-    "sequencerPlay": {
+    "sequenceEditorPlay": {
       "title": "Riproduci o pausa",
       "help": "Avvia la sequenza nella vista 3D, o la ferma là dove si trova"
     },
-    "sequencerToStart": {
+    "sequenceEditorToStart": {
       "title": "Vai all’inizio",
       "help": "Porta la testina all’inizio dell’intervallo di riproduzione"
     },
-    "sequencerToEnd": {
+    "sequenceEditorToEnd": {
       "title": "Vai alla fine",
       "help": "Porta la testina alla fine dell’intervallo di riproduzione"
     },
-    "sequencerPreviousFrame": {
+    "sequenceEditorPreviousFrame": {
       "title": "Fotogramma precedente",
       "help": "Riporta la testina indietro di un fotogramma"
     },
-    "sequencerNextFrame": {
+    "sequenceEditorNextFrame": {
       "title": "Fotogramma successivo",
       "help": "Fa avanzare la testina di un fotogramma"
     },
-    "sequencerPreviousKey": {
+    "sequenceEditorPreviousKey": {
       "title": "Chiave precedente",
       "help": "Porta la testina sulla chiave precedente"
     },
-    "sequencerNextKey": {
+    "sequenceEditorNextKey": {
       "title": "Chiave successiva",
       "help": "Porta la testina sulla chiave successiva"
     },
-    "sequencerRangeStart": {
+    "sequenceEditorRangeStart": {
       "title": "Inizio intervallo qui",
       "help": "Fa iniziare l’intervallo di riproduzione alla testina"
     },
-    "sequencerRangeEnd": {
+    "sequenceEditorRangeEnd": {
       "title": "Fine intervallo qui",
       "help": "Fa terminare l’intervallo di riproduzione alla testina"
     },
-    "sequencerDelete": {
+    "sequenceEditorDelete": {
       "title": "Elimina",
       "help": "Rimuove dalla sequenza ciò che è selezionato: chiavi, stacchi di camera, eventi, suoni, sottosequenze"
     },
-    "sequencerKeyAuto": {
+    "sequenceEditorKeyAuto": {
       "title": "Chiavi a curva, tangenti automatiche",
       "help": "Trasforma le chiavi scelte in una curva la cui pendenza viene impostata dall’editor, senza mai sorpassare"
     },
-    "sequencerKeyUser": {
+    "sequenceEditorKeyUser": {
       "title": "Chiavi a curva, tangente utente",
       "help": "Trasforma le chiavi scelte in una curva con un’unica pendenza, da impostare"
     },
-    "sequencerKeyBreak": {
+    "sequenceEditorKeyBreak": {
       "title": "Chiavi a curva, tangenti spezzate",
       "help": "Trasforma le chiavi scelte in una curva con due pendenze, in arrivo e in partenza"
     },
-    "sequencerKeyLinear": {
+    "sequenceEditorKeyLinear": {
       "title": "Chiavi lineari",
       "help": "Va da una chiave alla successiva in linea retta"
     },
-    "sequencerKeyConstant": {
+    "sequenceEditorKeyConstant": {
       "title": "Chiavi costanti",
       "help": "Mantiene il valore fino alla chiave successiva, poi salta"
     },
@@ -733,7 +733,7 @@
       "title": "Nuovo strato HLOD",
       "help": "Apre la finestra Nuovo documento sul livello HLOD: il suo nome, il suo modello di partenza e la sua cartella"
     },
-    "pawnNew": {
+    "avatarNew": {
       "title": "Nuova pedina",
       "help": "Apre la finestra Nuovo documento sulla pedina: il suo nome e la sua cartella. Nasce con un braccio di camera e la sua camera, pronta a ricevere un modello e degli script"
     },

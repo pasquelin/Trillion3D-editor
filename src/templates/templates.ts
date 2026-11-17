@@ -23,7 +23,7 @@ import {
 import { emptyLevel } from '@/model/factory'
 import { partsOf } from '@/model/levelUpgrade'
 import { DEFAULT_ROLE_PATHS } from '@shared/domain/folderRole'
-import { pawnPath, pawnText, splitStart } from '@/model/pawn'
+import { avatarPath, avatarText, splitStart } from '@/model/avatar'
 import { SCENE_EXTENSION } from '@/model/project'
 import type { TemplateFamily } from '@/model/templateFamily'
 import {
@@ -180,7 +180,7 @@ const WALKER = {
   airControl: 0.35,
 } satisfies CharacterFields
 
-/** ADS's body, 1.80 m high and 0.30 m round: the pawn capsule's size. */
+/** ADS's body, 1.80 m high and 0.30 m round: the avatar capsule's size. */
 const WALKER_BODY = { capsuleHeight: 1.8, capsuleRadius: 0.3 } satisfies CharacterFields
 
 /** The character templates' sky: the outdoor haze before a plain sky the colour of the haze. */
@@ -210,7 +210,7 @@ function playerModule(seat: Placement): Actor[] {
     components: [script('player')],
   })
   const capsule = group('Capsule', { position: [0, 0.9, 0], parentId: module.id })
-  const arm = group('SpringArm', { parentId: module.id })
+  const arm = group('ArmCamera', { parentId: module.id })
   return [
     module,
     capsule,
@@ -231,21 +231,21 @@ function playerModule(seat: Placement): Actor[] {
 
 /**
  * A player module laid as the game plays it: its Player Start a mark on the pad, the module — the
- * body, the arm and its camera, the script — the project's pawn file, spawned there at play. Its
- * groups named Capsule and SpringArm are its parts (`partsOf`), holding `fields`.
+ * body, the arm and its camera, the script — the project's avatar file, spawned there at play. Its
+ * groups named Capsule and ArmCamera are its parts (`partsOf`), holding `fields`.
  */
-function asPawn(
+function asAvatar(
   laid: Actor[],
   fields: CharacterFields,
 ): { mark: Actor; path: string; file: Record<string, string> } {
   const [start, ...under] = z.array(Actor).parse(partsOf(laid, fields))
   if (start?.kind !== 'playerStart') throw new Error('A player module begins with its Player Start')
-  const { mark, pawn } = splitStart(start, under, start.name)
-  const path = pawnPath(pawn.name)
-  return { mark, path, file: { [path]: pawnText(pawn) } }
+  const { mark, avatar } = splitStart(start, under, start.name)
+  const path = avatarPath(avatar.name)
+  return { mark, path, file: { [path]: avatarText(avatar) } }
 }
 
-/** `make`'s answer, made the first time it is asked: a template's pawn is laid for a project made
+/** `make`'s answer, made the first time it is asked: a template's avatar is laid for a project made
  *  from it, never as the editor starts. */
 function madeOnce<T>(make: () => T): () => T {
   let made: [T] | undefined
@@ -255,11 +255,11 @@ function madeOnce<T>(make: () => T): () => T {
 // Through the eyes the camera stands where its actor sits on the body (`character.ts`): at Hero's
 // eyes, its visor 1.52 m up, and 30 cm ahead, just before its face (28 cm from the head's centre).
 // Another model's eyes are another place: its camera actor is moved there.
-const firstPerson = madeOnce(() => asPawn(playerModule({ position: [0, 1.52, -0.3] }), WALKER_BODY))
-// The SpringArm's defaults: the camera four metres back at 1.60, on an arm off the eye that trails
+const firstPerson = madeOnce(() => asAvatar(playerModule({ position: [0, 1.52, -0.3] }), WALKER_BODY))
+// The ArmCamera's defaults: the camera four metres back at 1.60, on an arm off the eye that trails
 // it by 0.08 s (`armOfSeat`) and keeps off the walls (the engine's default).
 const thirdPerson = madeOnce(() =>
-  asPawn(playerModule({ position: [0, 1.6, 4] }), {
+  asAvatar(playerModule({ position: [0, 1.6, 4] }), {
     ...WALKER_BODY,
     armLag: true,
     armLagSpeed: 1 / 0.08,
@@ -281,7 +281,7 @@ function topDownModule(): Actor[] {
     position: [0, 0, STAND_IN_Z],
     components: [script('player')],
   })
-  const arm = group('SpringArm', {
+  const arm = group('ArmCamera', {
     position: [0, TOP_DOWN_EYE, 0],
     rotation: [-degrees(Math.atan2(TOP_DOWN_RISE, TOP_DOWN_BACK)), 0, 0],
     parentId: character.id,
@@ -301,7 +301,7 @@ function topDownModule(): Actor[] {
   ]
 }
 // Kept off the walls by nothing: from above, no wall comes between the camera and the body.
-const topDown = madeOnce(() => asPawn(topDownModule(), { ...WALKER_BODY, armCollision: false }))
+const topDown = madeOnce(() => asAvatar(topDownModule(), { ...WALKER_BODY, armCollision: false }))
 
 const CHARACTER_FILES = {
   scripts: { [scriptPath('player')]: PLAYER_SCRIPT, ...BEHAVIOURS },
@@ -358,7 +358,7 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
       [MAIN]: characterLevel(
         [firstPerson().mark],
         {
-          pawn: firstPerson().path,
+          avatar: firstPerson().path,
           mode: 'firstPerson',
           // No lower than 60° under the horizon: the body under the eyes stays out of sight.
           character: { ...WALKER, minPitch: radians(-60) },
@@ -382,7 +382,7 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
       [MAIN]: characterLevel(
         [thirdPerson().mark],
         {
-          pawn: thirdPerson().path,
+          avatar: thirdPerson().path,
           mode: 'thirdPerson',
           character: WALKER,
           turnSpeed: 720,
@@ -405,7 +405,7 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
       [MAIN]: characterLevel(
         [topDown().mark],
         {
-          pawn: topDown().path,
+          avatar: topDown().path,
           mode: 'topDown',
           character: { ...WALKER, walkSpeed: 6 },
           turnSpeed: 0,
@@ -450,7 +450,7 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
               player: {
                 character: WALKER,
                 mode: 'vehicle',
-                pawn: CAR_NAME,
+                avatar: CAR_NAME,
                 camera: { ...CAR_ARM, lag: 0.08, collision: true },
               },
             },
@@ -491,7 +491,7 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
             player: {
               character: WALKER,
               mode: 'aircraft',
-              pawn: PLANE_NAME,
+              avatar: PLANE_NAME,
               camera: { distance: 30, height: 1.7, lag: 0, collision: false },
             },
           },

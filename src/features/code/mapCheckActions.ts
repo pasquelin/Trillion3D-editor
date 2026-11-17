@@ -18,8 +18,8 @@ export const MAP_CHECK_ACTIONS: ActionDef[] = [
     unavailable: noLevelOpen,
     run: async () => {
       const game = openGameMode()
-      const { worn, pawn, played, staged, opening, gui } = mapCheckReads(requireLevel(), game)
-      const facts = await mapCheckFacts(projectFs(), worn, pawn, played, staged, opening, gui)
+      const { worn, avatar, played, staged, opening, gui } = mapCheckReads(requireLevel(), game)
+      const facts = await mapCheckFacts(projectFs(), worn, avatar, played, staged, opening, gui)
       return { issues: mapCheck(requireLevel(), facts, game, projectModules()) }
     },
   }),

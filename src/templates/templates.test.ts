@@ -8,7 +8,7 @@ import { armOfSeat } from '@/runtime/character'
 import { compileScript } from '@/runtime/compile'
 import schemaText from '../../public/engine/schema.json?raw'
 import { aimed } from './build'
-import { PawnFile, withPawnAt } from '@/model/pawn'
+import { AvatarFile, withAvatarAt } from '@/model/avatar'
 import { MAIN, SCENE_FAMILIES, templateById, TEMPLATES } from './templates'
 
 /** ADS's `SCENE_TEMPLATE_IDS`: the groups general, character, machine, staging, in that order. */
@@ -34,15 +34,15 @@ const mainOf = (id: string): Level => {
   if (!main) throw new Error(`${id} has no main level`)
   return main
 }
-/** The scene a template's pawn makes at play: its pawn file spawned at the start it begins at. */
+/** The scene a template's avatar makes at play: its avatar file spawned at the start it begins at. */
 const playedOf = (id: string): Level => {
   const level = mainOf(id)
-  const path = level.settings.player.pawn
+  const path = level.settings.player.avatar
   const text = path ? templateById(id)?.files[path] : undefined
-  const pawn = PawnFile.parse(JSON.parse(text ?? 'null'))
+  const avatar = AvatarFile.parse(JSON.parse(text ?? 'null'))
   const start = level.actors.find(actor => actor.kind === 'playerStart')
   if (!start) throw new Error(`${id} has no Player Start`)
-  return withPawnAt(level, pawn, start.id)
+  return withAvatarAt(level, avatar, start.id)
 }
 
 const named = (level: Level, name: string): Actor => {
@@ -269,9 +269,9 @@ describe('the levels', () => {
     expect(made).toEqual(fresh)
   })
 
-  it('puts the mascot in the player module, a pawn spawned on the start, facing the walk', () => {
+  it('puts the mascot in the player module, an avatar spawned on the start, facing the walk', () => {
     for (const id of ['firstPerson', 'thirdPerson']) {
-      // The scene holds the start alone: a mark on the pad, its pawn a file of the project.
+      // The scene holds the start alone: a mark on the pad, its avatar a file of the project.
       const start = named(mainOf(id), 'PlayerStart')
       expect(start.kind).toBe('playerStart')
       expect(start.transform.position).toEqual([0, 0, 10])
@@ -289,10 +289,10 @@ describe('the levels', () => {
     }
   })
 
-  it('seats the third-person camera at its spring arm’s socket: 4 m back, 1.6 m up', () => {
+  it('seats the third-person camera at its arm camera’s socket: 4 m back, 1.6 m up', () => {
     const level = playedOf('thirdPerson')
-    const arm = named(level, 'SpringArm')
-    if (arm.kind !== 'springArm') throw new Error('no spring arm')
+    const arm = named(level, 'ArmCamera')
+    if (arm.kind !== 'armCamera') throw new Error('no arm camera')
     expect(arm.transform.position).toEqual([0, 1.6, 0])
     expect(arm.character).toMatchObject({ armLength: 4, armLagSpeed: 1 / 0.08 })
     expect(named(level, 'Camera').transform.position).toEqual([0, 0, 0])
@@ -306,11 +306,11 @@ describe('the levels', () => {
     })
   })
 
-  it('stands the top-down camera in its pawn, on an arm turned down from the eye, above the walls', () => {
+  it('stands the top-down camera in its avatar, on an arm turned down from the eye, above the walls', () => {
     const level = playedOf('topDown')
-    const arm = named(level, 'SpringArm')
+    const arm = named(level, 'ArmCamera')
     expect(arm.parentId).toBe(named(level, 'Character').id)
-    if (arm.kind !== 'springArm') throw new Error('no spring arm')
+    if (arm.kind !== 'armCamera') throw new Error('no arm camera')
     expect(arm.character).toMatchObject({ armCollision: false })
     expect(named(level, 'Camera').transform.position).toEqual([0, 0, 0])
     // In the start's frame, as Play reads them: the arm's origin, and the camera at its end.
@@ -319,7 +319,7 @@ describe('the levels', () => {
       const [x, y, z] = worldTransformOf(level, named(level, name)).position
       return [x - sx, y - sy, z - sz]
     }
-    const pivot = inStart('SpringArm')
+    const pivot = inStart('ArmCamera')
     expect(pivot[1]).toBeCloseTo(1.7)
     const seat = inStart('Camera')
     expect(seat[1]).toBeCloseTo(12)

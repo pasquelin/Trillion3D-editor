@@ -7,7 +7,7 @@ import { ColorRow, NumberRow, ToggleRow, Vec3Field } from '@/components/rows'
 import { SelectField } from '@/components/SelectField'
 import type { FieldSchema } from '@/engine/engineSchema'
 import { useModuleOn } from '@/engine/openProjectModules'
-import { fieldKeys } from '@/features/sequencer/components/FieldKeyButton'
+import { fieldKeys } from '@/features/sequenceEditor/components/FieldKeyButton'
 import { fieldWords } from '@/features/settings/fieldWords'
 import { SchemaForm } from '@/features/settings/SchemaForm'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
@@ -35,7 +35,7 @@ const NO_FIELDS: Record<string, FieldSchema> = {}
 /** The point a tracked focus keeps, where the camera names none: the actor's origin. */
 const ORIGIN: Vec3 = [0, 0, 0]
 
-/** The cine camera's fields split between the two sections — its focus (`DEPTH_OF_FIELD.focus`)
+/** The film camera's fields split between the two sections — its focus (`DEPTH_OF_FIELD.focus`)
  *  and the rest of its lens —, the method offering the editor's tracking beside the engine's
  *  methods, and none of its own by default (`NO_FOCUS`); none of its depth of field
  *  (`moduleOfLens`) unless `depthOn`, the project leaving its module on. */
@@ -51,8 +51,8 @@ function sectionsOf(schema: Readonly<Record<string, FieldSchema>> | undefined, d
 }
 
 /**
- * A cine camera's « Objectif » and « Mise au point », as the reference lays its lens, filmback and
- * focus settings: every field of the engine's cine camera (`objectDefaults.fields.CineCamera` of
+ * A film camera's « Objectif » and « Mise au point », as the reference lays its lens, filmback and
+ * focus settings: every field of the engine's film camera (`objectDefaults.fields.FilmCamera` of
  * the engine's schema), drawn from its schema — its words, default, bounds and unit — and written
  * in the camera's `cine` under the engine's name; beside them what the engine has not, the
  * editor's: a filmback picked by preset, a focus tracking an actor, and the plane in focus drawn in
@@ -63,7 +63,7 @@ function sectionsOf(schema: Readonly<Record<string, FieldSchema>> | undefined, d
 export function CameraLensSections({ actor }: { actor: ActorOf<'camera'> }) {
   const { t } = useTranslation()
   const patch = usePatch(actor)
-  const schema = useEngineSchema()?.objectDefaults?.fields?.CineCamera
+  const schema = useEngineSchema()?.objectDefaults?.fields?.FilmCamera
   // The project's word read as one boolean: every write of the project parses its modules anew,
   // which would split the sections and draw both forms again at each.
   const focuses = useModuleOn(moduleOfLens('focusMethod'))

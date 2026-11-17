@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
-import { MODELS, PAWNS, type AssetType } from '@shared/domain/asset'
+import { MODELS, AVATARS, type AssetType } from '@shared/domain/asset'
 import { AssetField } from '@/components/AssetField/AssetField'
 import { COMPILED_MODELS, type AssetListing } from '@/hooks/useProjectAssets'
 import { gameModeOf } from '@/model/gameMode'
-import { isPawnPath } from '@/model/pawn'
+import { isAvatarPath } from '@/model/avatar'
 import { isIesPath, takesIesProfile, takesSourceTexture } from '@/model/engineFields'
 import { useOpenGameMode } from '@/stores/project'
 import { cineLoaded, onCineLoaded } from '@/engine/loadEngine'
@@ -30,9 +30,9 @@ import { ActorPartitionSection } from './ActorPartitionSection'
 import { ChangeSceneSection } from './ChangeSceneSection'
 import { CollisionSection } from './CollisionSection'
 import { EngineFields } from './EngineSections'
-import { fieldKeys } from '@/features/sequencer/components/FieldKeyButton'
-import { LightingChannelsRow } from './LightingChannelsRow'
-import { BodyCapsuleSections, SpringArmSections } from './PawnPartSections'
+import { fieldKeys } from '@/features/sequenceEditor/components/FieldKeyButton'
+import { LightGroupsRow } from './LightGroupsRow'
+import { BodyCapsuleSections, ArmCameraSections } from './AvatarPartSections'
 import { CameraRailSections } from './CameraRailSection'
 import { CameraCraneSections } from './CameraCraneSection'
 import { CameraLensSections } from './CameraLensSections'
@@ -157,13 +157,13 @@ function KindDrawingSections({ actor, spawned }: { actor: Actor; spawned: boolea
       return (
         <>
           <LightSection actor={actor} />
-          <LightFunctionSection actor={actor} />
+          <LightPatternSection actor={actor} />
         </>
       )
     case 'playerStart':
       return <PlayerStartSection actor={actor} />
-    case 'springArm':
-      return <SpringArmSections actor={actor} />
+    case 'armCamera':
+      return <ArmCameraSections actor={actor} />
     case 'cameraRail':
       return <CameraRailSections actor={actor} />
     case 'cameraCrane':
@@ -350,7 +350,7 @@ function CameraSection({ actor }: { actor: ActorOf<'camera'> }) {
   const patch = usePatch(actor)
   // Its field as the worlds draw it: by its lens only while the animation is on (`actorBuilt`).
   const modules = useProjectModules()
-  // Its lens is read through the cine camera, fetched apart: read again once it is in.
+  // Its lens is read through the film camera, fetched apart: read again once it is in.
   useSyncExternalStore(onCineLoaded, cineLoaded)
   const fields = useCommonFields(actor, one => cameraFields(actorBuilt(one, modules)))
   return (
@@ -404,44 +404,44 @@ function LightSection({ actor }: { actor: ActorOf<'light'> }) {
       )}
       <EngineFields actor={actor} place="light" />
       {actor.light !== 'ambient' && actor.light !== 'hemisphere' && (
-        <LightingChannelsRow actor={actor} />
+        <LightGroupsRow actor={actor} />
       )}
     </DescriptorSection>
   )
 }
 
-/** The light function's default scale, 1024 cm a tile, in metres. */
-const LIGHT_FUNCTION_SCALE: [number, number, number] = [10.24, 10.24, 10.24]
+/** The light pattern's default scale, 1024 cm a tile, in metres. */
+const LIGHT_PATTERN_SCALE: [number, number, number] = [10.24, 10.24, 10.24]
 
-/** The light function, from an image: what the light's colour is multiplied by, projected. */
-function LightFunctionSection({ actor }: { actor: ActorOf<'light'> }) {
+/** The light pattern, from an image: what the light's colour is multiplied by, projected. */
+function LightPatternSection({ actor }: { actor: ActorOf<'light'> }) {
   const { t } = useTranslation()
   const patch = usePatch(actor)
   // An ambient or sky light projects nothing.
   if (actor.light === 'ambient' || actor.light === 'hemisphere') return null
   return (
     <PropertySection
-      title={t('details.lightFunction')}
-      scId="lightFunction"
-      defaultOpen={Boolean(actor.lightFunction)}
+      title={t('details.lightPattern')}
+      scId="lightPattern"
+      defaultOpen={Boolean(actor.lightPattern)}
     >
       <PictureField
-        label={t('inspector.fields.lightFunction')}
-        hint={t('inspector.fieldHints.lightFunction')}
-        value={actor.lightFunction ?? null}
-        scId="lightFunction.image"
-        onChange={path => patch({ lightFunction: path ?? undefined })}
+        label={t('inspector.fields.lightPattern')}
+        hint={t('inspector.fieldHints.lightPattern')}
+        value={actor.lightPattern ?? null}
+        scId="lightPattern.image"
+        onChange={path => patch({ lightPattern: path ?? undefined })}
       />
       <Vec3Field
-        label={t('inspector.fields.lightFunctionScale')}
-        hint={t('inspector.fieldHints.lightFunctionScale')}
-        blocked={actor.lightFunction ? undefined : t('details.needs.say.lightFunction')}
-        value={actor.lightFunctionScale ?? LIGHT_FUNCTION_SCALE}
-        defaults={LIGHT_FUNCTION_SCALE}
-        scId="lightFunction.scale"
-        onChange={lightFunctionScale => patch({ lightFunctionScale })}
+        label={t('inspector.fields.lightPatternScale')}
+        hint={t('inspector.fieldHints.lightPatternScale')}
+        blocked={actor.lightPattern ? undefined : t('details.needs.say.lightPattern')}
+        value={actor.lightPatternScale ?? LIGHT_PATTERN_SCALE}
+        defaults={LIGHT_PATTERN_SCALE}
+        scId="lightPattern.scale"
+        onChange={lightPatternScale => patch({ lightPatternScale })}
       />
-      <EngineFields actor={actor} place="lightFunction" />
+      <EngineFields actor={actor} place="lightPattern" />
     </PropertySection>
   )
 }
@@ -557,30 +557,30 @@ function PlayerStartSection({ actor }: { actor: ActorOf<'playerStart'> }) {
         }
       }}
     >
-      <StartPawnRow />
+      <StartAvatarRow />
     </DescriptorSection>
   )
 }
 
 /**
- * What the game spawns at a start: the pawn the scene plays (its own, else its project's), its
- * tab a click away (`files.open`) — the start is a mark only, its body and camera are the pawn's.
+ * What the game spawns at a start: the avatar the scene plays (its own, else its project's), its
+ * tab a click away (`files.open`) — the start is a mark only, its body and camera are the avatar's.
  */
-function StartPawnRow() {
+function StartAvatarRow() {
   const { t } = useTranslation()
   const game = useOpenGameMode()
   const settings = useLevelStore(state => state.level?.settings)
-  const pawn = settings ? gameModeOf(game, settings).player.pawn : undefined
-  const held = isPawnPath(pawn) ? pawn : null
-  // Shown, never picked here: the pawn is the game mode's.
+  const avatar = settings ? gameModeOf(game, settings).player.avatar : undefined
+  const held = isAvatarPath(avatar) ? avatar : null
+  // Shown, never picked here: the avatar is the game mode's.
   return (
     <AssetField
-      label={t('inspector.startPawn')}
-      hint={HINT_LEFT(t('inspector.startPawnHint'))}
-      scId="playerStart.pawn"
+      label={t('inspector.startAvatar')}
+      hint={HINT_LEFT(t('inspector.startAvatarHint'))}
+      scId="playerStart.avatar"
       value={held}
-      accepts={PAWNS}
-      emptyLabel={t('inspector.startPawnNone')}
+      accepts={AVATARS}
+      emptyLabel={t('inspector.startAvatarNone')}
     />
   )
 }

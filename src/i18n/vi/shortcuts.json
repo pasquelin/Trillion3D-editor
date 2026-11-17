@@ -287,67 +287,67 @@
       "title": "Chuỗi mới",
       "help": "Mở cửa sổ Tài liệu mới cho chuỗi: tên, mẫu, cảnh làm việc và thư mục của nó"
     },
-    "sequencerAddKey": {
+    "sequenceEditorAddKey": {
       "title": "Đặt key",
       "help": "Đặt key cho biến đổi của các actor được chọn, tại đầu đọc"
     },
-    "sequencerPlay": {
+    "sequenceEditorPlay": {
       "title": "Phát hoặc tạm dừng",
       "help": "Phát chuỗi trong khung nhìn 3D, hoặc dừng ngay tại vị trí hiện tại"
     },
-    "sequencerToStart": {
+    "sequenceEditorToStart": {
       "title": "Đi đến đầu",
       "help": "Đưa đầu đọc về đầu phạm vi phát"
     },
-    "sequencerToEnd": {
+    "sequenceEditorToEnd": {
       "title": "Đi đến cuối",
       "help": "Đưa đầu đọc về cuối phạm vi phát"
     },
-    "sequencerPreviousFrame": {
+    "sequenceEditorPreviousFrame": {
       "title": "Khung hình trước",
       "help": "Lùi đầu đọc lại một khung hình"
     },
-    "sequencerNextFrame": {
+    "sequenceEditorNextFrame": {
       "title": "Khung hình sau",
       "help": "Tiến đầu đọc tới một khung hình"
     },
-    "sequencerPreviousKey": {
+    "sequenceEditorPreviousKey": {
       "title": "Key trước",
       "help": "Đưa đầu đọc đến key phía trước"
     },
-    "sequencerNextKey": {
+    "sequenceEditorNextKey": {
       "title": "Key kế tiếp",
       "help": "Đưa đầu đọc đến key phía sau"
     },
-    "sequencerRangeStart": {
+    "sequenceEditorRangeStart": {
       "title": "Bắt đầu phạm vi tại đây",
       "help": "Cho phạm vi phát bắt đầu tại đầu đọc"
     },
-    "sequencerRangeEnd": {
+    "sequenceEditorRangeEnd": {
       "title": "Kết thúc phạm vi tại đây",
       "help": "Cho phạm vi phát kết thúc tại đầu đọc"
     },
-    "sequencerDelete": {
+    "sequenceEditorDelete": {
       "title": "Xóa",
       "help": "Gỡ khỏi chuỗi những gì đang được chọn: key, đoạn cắt camera, sự kiện, âm thanh, chuỗi con"
     },
-    "sequencerKeyAuto": {
+    "sequenceEditorKeyAuto": {
       "title": "Key dạng đường cong, tiếp tuyến tự động",
       "help": "Chuyển các key được chọn thành đường cong có độ dốc do trình chỉnh sửa đặt, và không bao giờ vượt quá"
     },
-    "sequencerKeyUser": {
+    "sequenceEditorKeyUser": {
       "title": "Key dạng đường cong, tiếp tuyến người dùng",
       "help": "Chuyển các key được chọn thành đường cong với một độ dốc duy nhất mà bạn đặt"
     },
-    "sequencerKeyBreak": {
+    "sequenceEditorKeyBreak": {
       "title": "Key dạng đường cong, tiếp tuyến gãy",
       "help": "Chuyển các key được chọn thành đường cong với hai độ dốc, khi đến và khi rời đi"
     },
-    "sequencerKeyLinear": {
+    "sequenceEditorKeyLinear": {
       "title": "Key tuyến tính",
       "help": "Đi từ key này đến key kế tiếp theo đường thẳng"
     },
-    "sequencerKeyConstant": {
+    "sequenceEditorKeyConstant": {
       "title": "Key hằng số",
       "help": "Giữ giá trị cho đến key kế tiếp, rồi nhảy"
     },
@@ -733,7 +733,7 @@
       "title": "Lớp HLOD mới",
       "help": "Mở cửa sổ Tài liệu mới với lớp HLOD: tên, điểm xuất phát và thư mục của nó"
     },
-    "pawnNew": {
+    "avatarNew": {
       "title": "Quân cờ mới",
       "help": "Mở cửa sổ Tài liệu mới cho quân cờ: tên và thư mục của nó. Nó được tạo với cần camera và camera riêng, sẵn sàng nhận mô hình và script."
     },

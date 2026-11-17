@@ -9,12 +9,12 @@
  * - `quality`, `diagnostics`, `compiler` (`COMPILER_OPTIONS_SCHEMA`, HLOD included);
  * - `objects`: the writable fields of Material, Light, Mesh/Object3D and of a physics body and
  *   world, read from the engine's declarations with their documentation; and the character's
- *   (`world.controls` of kind `character`: its body and moves, its head, its spring arm), from the
+ *   (`world.controls` of kind `character`: its body and moves, its head, its arm camera), from the
  *   engine's own defaults (`HUMAN_BODY`, `HEAD_DEFAULTS`, `ARM_DEFAULTS`); and a vehicle's
  *   (`vehicle.car`, `motorcycle`, `tracked`), with `vehicleKinds`: each kind's own machine
  *   (`VEHICLE_SPECS`) and the options it never reads (`VEHICLE_UNREAD_OPTIONS`);
- * - `objectDefaults`: what a fresh object of each type holds, and the cine camera's lens and focus
- *   (`CINE_CAMERA_SCHEMA`, under `fields.CineCamera`);
+ * - `objectDefaults`: what a fresh object of each type holds, and the film camera's lens and focus
+ *   (`FILM_CAMERA_SCHEMA`, under `fields.FilmCamera`);
  * - `modules`: every module of the engine (`ENGINE_MODULES`), in its table's order — its name, its
  *   one-sentence summary, the modules it requires, its parts and whether it runs by default.
  *
@@ -53,7 +53,7 @@ export { OBJECT_DEFAULTS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/obje
 export { RAGDOLL_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/ragdollSchema.ts'
 export { STRUCTURED_FIELDS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/structuredFieldsSchema.ts'
 export { CAMERA_POST_PROCESS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/cameraPostProcessSchema.ts'
-export { CINE_CAMERA_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/sequenceSchema.ts'
+export { FILM_CAMERA_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/sequenceSchema.ts'
 export { WORLD_SETTINGS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/worldSettingsSchema.ts'
 export { COLLISION_CHANNELS, COLLISION_PROFILES, RESPONSE, defaultProfile } from '${ENGINE}/packages/sdk-core/src/physics/collisionChannels.ts'
 export { HUMAN_BODY } from '${ENGINE}/packages/sdk-core/src/collision/characterSettings.ts'
@@ -528,11 +528,11 @@ async function main() {
       description: tool.description,
     })),
     // What a fresh object of each type and kind holds, from the engine's own factories; beside
-    // them, the cine camera's lens fields and focus method (`camera.cine`), its own table's
+    // them, the film camera's lens fields and focus method (`camera.cine`), its own table's
     // defaults, bounds and units, which no factory of the core makes.
     objectDefaults: {
       ...tables.OBJECT_DEFAULTS_SCHEMA,
-      fields: { ...tables.OBJECT_DEFAULTS_SCHEMA.fields, CineCamera: tables.CINE_CAMERA_SCHEMA },
+      fields: { ...tables.OBJECT_DEFAULTS_SCHEMA.fields, FilmCamera: tables.FILM_CAMERA_SCHEMA },
     },
     ragdoll: tables.RAGDOLL_SCHEMA,
     // A camera's own post-process (`Camera.postProcessSettings`): each field, its family, its blend.

@@ -497,8 +497,8 @@ export function withStarterGraph(file: MaterialFile, table: MaterialNodeTable): 
     return added.id
   }
   const color = place('vectorParameter', 40, { name: 'BaseColor', value: [r, g, b, 1] })
-  // A light function reads its emission alone: the colour is what it lets through.
-  const lit = file.domain !== 'lightFunction'
+  // A light pattern reads its emission alone: the colour is what it lets through.
+  const lit = file.domain !== 'lightPattern'
   next = connect(
     next,
     table,

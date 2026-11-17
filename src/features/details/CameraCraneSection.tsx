@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { DescriptorSection } from '@/components/DescriptorSection'
-import { ownKeys } from '@/features/sequencer/components/FieldKeyButton'
+import { ownKeys } from '@/features/sequenceEditor/components/FieldKeyButton'
 import type { ActorOf } from '@/model/level'
 import type { PropertyField, PropertySpec } from '@shared/domain/propertySpec'
 import { useCommonFields, usePatch } from './detailsTargets'

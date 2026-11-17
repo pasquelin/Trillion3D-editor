@@ -3,14 +3,14 @@ import { reasonIn, type Gate } from '../gate'
 import { RAY_TRACING_ON } from './facts'
 
 /**
- * `shadowQuality`, Rendering › Shadows, and what hangs from it: the virtual shadow maps, the rays, the
- * caches, the contact and capsule shadows, the light families that sit in the same screen. Paths are
+ * `shadowQuality`, Rendering › Shadows, and what hangs from it: the paged shadow maps, the rays, the
+ * caches, the contact and body shadows, the light families that sit in the same screen. Paths are
  * under `.engine/packages/`.
  */
 
 const reason = reasonIn('shadows')
 
-/** Every shadow setting the quality preset cuts: the family but the ray-traced sky, the light draw range and the quality itself (`vsmGates.ts`). */
+/** Every shadow setting the quality preset cuts: the family but the ray-traced sky, the light draw range and the quality itself (`pagedShadowGates.ts`). */
 const QUALITY: readonly string[] = [
   'shadowDistanceScale',
   'shadowMultipassViews',
@@ -19,14 +19,14 @@ const QUALITY: readonly string[] = [
   'shadowDynamicHzb',
   'shadowOcclusionFullUpdate',
   'distanceFieldDistanceScale',
-  'distanceFieldShadowing',
-  'distanceFieldShadowQuality',
-  'distanceFieldShadowTileSize',
-  'distanceFieldShadowTwoSidedBias',
-  'distanceFieldShadowObjectsPerTile',
-  'distanceFieldShadowCompactTiles',
-  'distanceFieldShadowSnapResolution',
-  'distanceFieldShadowFullResolution',
+  'fieldShadowing',
+  'fieldShadowQuality',
+  'fieldShadowTileSize',
+  'fieldShadowTwoSidedBias',
+  'fieldShadowObjectsPerTile',
+  'fieldShadowCompactTiles',
+  'fieldShadowSnapResolution',
+  'fieldShadowFullResolution',
   'distanceFieldFarTransitionScale',
   'contactShadows',
   'contactShadowOverrideLength',
@@ -39,16 +39,16 @@ const QUALITY: readonly string[] = [
   'contactShadowIntensityMode',
   'contactShadowIntensityFadeStart',
   'contactShadowIntensityFadeLength',
-  'capsuleShadows',
-  'capsuleDirectShadows',
-  'capsuleIndirectShadows',
-  'capsuleShadowsFullResolution',
-  'capsuleMaxDirectOcclusionDistance',
-  'capsuleMaxIndirectOcclusionDistance',
-  'capsuleShadowFadeAngleFromVertical',
-  'capsuleIndirectConeAngle',
-  'capsuleSkyAngleScale',
-  'capsuleMinSkyAngle',
+  'bodyShadows',
+  'bodyDirectShadows',
+  'bodyIndirectShadows',
+  'bodyShadowsFullResolution',
+  'bodyMaxDirectOcclusionDistance',
+  'bodyMaxIndirectOcclusionDistance',
+  'bodyShadowFadeAngleFromVertical',
+  'bodyIndirectConeAngle',
+  'bodySkyAngleScale',
+  'bodyMinSkyAngle',
   'capsuleIndirectSelfShadowingIntensity',
   'translucentObjectShadows',
   'rayTracedShadows',
@@ -127,7 +127,7 @@ const QUALITY: readonly string[] = [
   'shadowCache',
   'shadowAccumulateStats',
   'shadowCacheAllocateViaLru',
-  'shadowCacheWpoPrimitives',
+  'shadowCacheMovedVertexPrimitives',
   'shadowForceInvalidateLocal',
   'shadowForceFullPageClears',
   'shadowCacheDebugSkipDynamicPageInvalidation',
@@ -141,16 +141,16 @@ const QUALITY: readonly string[] = [
   'shadowDynamicResolutionMaxPagePoolLoadFactor',
   'shadowDynamicResolutionTimeBudgetMs',
   'shadowDynamicResolutionLoadBudget',
-  'shadowDynamicResolutionPerVsmBiasHistoryWeight',
+  'shadowDynamicResolutionPerPagedShadowBiasHistoryWeight',
   'shadowDynamicResolutionMaxComputeResolutionLodBiasDirectional',
   'shadowDynamicResolutionMaxComputeResolutionLodBiasLocal',
-  'shadowSmrtMaxRayAngleFromLight',
-  'shadowSmrtExtrapolateMaxSlopeLocal',
-  'shadowSmrtExtrapolateMaxSlopeDirectional',
-  'shadowSmrtTexelDitherScaleLocal',
-  'shadowSmrtTexelDitherScaleDirectional',
-  'shadowSmrtMaxSlopeBiasLocal',
-  'shadowSmrtRayLengthScaleDirectional',
+  'shadowMarchMaxRayAngleFromLight',
+  'shadowMarchExtrapolateMaxSlopeLocal',
+  'shadowMarchExtrapolateMaxSlopeDirectional',
+  'shadowMarchTexelDitherScaleLocal',
+  'shadowMarchTexelDitherScaleDirectional',
+  'shadowMarchMaxSlopeBiasLocal',
+  'shadowMarchRayLengthScaleDirectional',
   'shadowResolutionLodBiasDirectional',
   'shadowResolutionLodBiasDirectionalMoving',
   'shadowResolutionLodBiasLocal',
@@ -163,44 +163,44 @@ const QUALITY: readonly string[] = [
   'shadowSamplesPerRayDirectional',
   'shadowRayCountLocal',
   'shadowSamplesPerRayLocal',
-  'shadowMaxPhysicalPages',
+  'shadowMaxPoolPages',
   'shadowDistantLightMode',
   'shadowMaxDistantUpdatePerFrame',
   'shadowVirtualEnable',
-  'shadowCsmMaxCascades',
-  'shadowCsmTransitionScale',
-  'shadowMaxCsmResolution',
-  'shadowCsmDepthBias',
-  'shadowCsmSlopeScaleDepthBias',
-  'shadowCsmReceiverBias',
-  'shadowPointLightDepthBias',
-  'shadowPointLightSlopeScaleDepthBias',
-  'shadowSpotLightDepthBias',
+  'shadowCascadeLimit',
+  'shadowCascadeBlendScale',
+  'shadowCascadeMaxResolution',
+  'shadowCascadeDepthBias',
+  'shadowCascadeSlopeBias',
+  'shadowCascadeReceiverBias',
+  'shadowPointDepthOffset',
+  'shadowPointSlopeOffset',
+  'shadowSpotDepthOffset',
   'shadowSpotLightSlopeScaleDepthBias',
-  'shadowMaxSlopeScaleDepthBias',
+  'shadowSlopeBiasCap',
   'shadowShowClipmapStats',
   'shadowShowStats',
   'shadowVisualizeLayout',
   'shadowVisualizeCachedPagesOnly',
   'shadowVisualizeLightName',
   'shadowVisualizeOverdrawScale',
-  'shadowCsmCaching',
-  'shadowCsmScrollingOverlapAreaThrottle',
+  'shadowCascadeCaching',
+  'shadowCascadeScrollOverlapLimit',
   'shadowMaxCsmScrollingStaticSubjects',
   'shadowCacheWholeScene',
   'shadowMaxPointCacheUpdatesPerFrame',
   'shadowMaxSpotCacheUpdatesPerFrame',
   'shadowWholeSceneCacheMb',
   'shadowCachedCastFromMovable',
-  'shadowSpotLightTransitionScale',
-  'shadowSpotLightReceiverBias',
+  'shadowSpotBlendScale',
+  'shadowSpotReceiverOffset',
   'shadowPointLightShadows',
   'shadowPointLightCubemaps',
   'shadowResolutionScaleZeroDisables',
   'shadowMaxResolution',
-  'shadowFadeResolution',
+  'shadowFadeStartSize',
   'shadowMinResolution',
-  'shadowFadeExponent',
+  'shadowFadeCurve',
   'shadowFadeUsesResolutionScale',
   'shadowTexelsPerPixelPoint',
   'shadowTexelsPerPixelSpot',
@@ -209,41 +209,41 @@ const QUALITY: readonly string[] = [
 
 /** The table's order is what a row quotes: a root comes before what hangs from it. */
 export const SHADOWS_GATES: readonly Gate[] = [
-  // `sdk-browser/src/lighting/shadows/vsm/frame/vsmGates.ts`: `readShadowSetting(rt, 'shadowQuality') > 0`; `vsmPlan.ts`: `if (!shadowsOn(rt)) return planNoShadows(rt)`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/frame/pagedShadowGates.ts`: `readShadowSetting(rt, 'shadowQuality') > 0`; `pagedShadowPlan.ts`: `if (!shadowsOn(rt)) return planNoShadows(rt)`.
   { fields: QUALITY, when: above('shadowQuality', 0), reason: reason('shadowQualityAbove0') },
-  // `sdk-browser/src/lighting/shadows/vsm/frame/vsmPlan.ts`: `if (readShadowSetting(rt, 'shadowDynamicDeallocationMode') === 1) releaseEngineVsm(lights)`, read in a frame with no shadow.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/frame/pagedShadowPlan.ts`: `if (readShadowSetting(rt, 'shadowDynamicDeallocationMode') === 1) releaseEnginePagedShadow(lights)`, read in a frame with no shadow.
   {
     fields: ['shadowDynamicDeallocationMode'],
     when: equals('shadowQuality', 0),
     reason: reason('shadowQualityZero'),
   },
 
-  // `sdk-browser/src/lighting/shadows/vsm/frame/vsmDense.ts`: `if (shadows.shadowVirtualEnable) return undefined`; `vsmProject.ts`: `context.classic = shadows.shadowVirtualEnable`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/frame/pagedShadowDense.ts`: `if (shadows.shadowVirtualEnable) return undefined`; `pagedShadowProject.ts`: `context.classic = shadows.shadowVirtualEnable`.
   {
     fields: [
       'shadowDistanceScale',
-      'shadowCsmMaxCascades',
-      'shadowCsmTransitionScale',
-      'shadowCsmDepthBias',
-      'shadowCsmSlopeScaleDepthBias',
-      'shadowCsmReceiverBias',
-      'shadowPointLightDepthBias',
-      'shadowPointLightSlopeScaleDepthBias',
-      'shadowSpotLightDepthBias',
+      'shadowCascadeLimit',
+      'shadowCascadeBlendScale',
+      'shadowCascadeDepthBias',
+      'shadowCascadeSlopeBias',
+      'shadowCascadeReceiverBias',
+      'shadowPointDepthOffset',
+      'shadowPointSlopeOffset',
+      'shadowSpotDepthOffset',
       'shadowSpotLightSlopeScaleDepthBias',
-      'shadowMaxSlopeScaleDepthBias',
-      'shadowSpotLightTransitionScale',
-      'shadowSpotLightReceiverBias',
-      'shadowCsmCaching',
-      'shadowCsmScrollingOverlapAreaThrottle',
+      'shadowSlopeBiasCap',
+      'shadowSpotBlendScale',
+      'shadowSpotReceiverOffset',
+      'shadowCascadeCaching',
+      'shadowCascadeScrollOverlapLimit',
       'shadowMaxCsmScrollingStaticSubjects',
       'shadowCacheWholeScene',
       'shadowMaxPointCacheUpdatesPerFrame',
       'shadowMaxSpotCacheUpdatesPerFrame',
       'shadowWholeSceneCacheMb',
       'shadowCachedCastFromMovable',
-      'distanceFieldShadowing',
-      'distanceFieldShadowFullResolution',
+      'fieldShadowing',
+      'fieldShadowFullResolution',
       'distanceFieldFarTransitionScale',
       'distanceFieldDistanceScale',
       'translucentObjectShadows',
@@ -251,18 +251,18 @@ export const SHADOWS_GATES: readonly Gate[] = [
     when: off('shadowVirtualEnable'),
     reason: reason('shadowVirtualEnableOff'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/trace/traceWgsl.ts`: `classic ? CLASSIC_TRACE_TEXT`; `markingPass.ts`: `!shadows.shadowVirtualEnable`; `vsmProject.ts`: the mask clear is always done when classic.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/trace/traceWgsl.ts`: `classic ? CLASSIC_TRACE_TEXT`; `markingPass.ts`: `!shadows.shadowVirtualEnable`; `pagedShadowProject.ts`: the mask clear is always done when classic.
   {
     fields: [
       'shadowSamplesPerRayDirectional',
       'shadowSamplesPerRayLocal',
-      'shadowSmrtMaxRayAngleFromLight',
-      'shadowSmrtExtrapolateMaxSlopeLocal',
-      'shadowSmrtExtrapolateMaxSlopeDirectional',
-      'shadowSmrtTexelDitherScaleLocal',
-      'shadowSmrtTexelDitherScaleDirectional',
-      'shadowSmrtMaxSlopeBiasLocal',
-      'shadowSmrtRayLengthScaleDirectional',
+      'shadowMarchMaxRayAngleFromLight',
+      'shadowMarchExtrapolateMaxSlopeLocal',
+      'shadowMarchExtrapolateMaxSlopeDirectional',
+      'shadowMarchTexelDitherScaleLocal',
+      'shadowMarchTexelDitherScaleDirectional',
+      'shadowMarchMaxSlopeBiasLocal',
+      'shadowMarchRayLengthScaleDirectional',
       'shadowScreenRayLength',
       'shadowSubsurfaceMinSourceAngle',
       'shadowMarkPixelPages',
@@ -279,54 +279,54 @@ export const SHADOWS_GATES: readonly Gate[] = [
     reason: reason('shadowVirtualEnableOn'),
   },
 
-  // `sdk-browser/src/lighting/shadows/vsm/trace/traceWgsl.ts`: `if(rays==0u){`: the sun reads its map by a filter, no ray, no step.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/trace/traceWgsl.ts`: `if(rays==0u){`: the sun reads its map by a filter, no ray, no step.
   {
     fields: [
       'shadowSamplesPerRayDirectional',
-      'shadowSmrtExtrapolateMaxSlopeDirectional',
-      'shadowSmrtTexelDitherScaleDirectional',
-      'shadowSmrtRayLengthScaleDirectional',
+      'shadowMarchExtrapolateMaxSlopeDirectional',
+      'shadowMarchTexelDitherScaleDirectional',
+      'shadowMarchRayLengthScaleDirectional',
       'shadowSubsurfaceMinSourceAngle',
       'shadowDenoiseIterationsDirectional',
     ],
     when: above('shadowRayCountDirectional', 0),
     reason: reason('shadowRayCountDirectionalAbove0'),
   },
-  // `sdk-browser/src/lighting/manyLightsSampled/sampledLights.ts`: `tracing && !!inputs.vsm && settings.sampledLightsShadowMethod === 'virtualShadowMap'`, one ray per sample.
+  // `sdk-browser/src/lighting/manyLightsSampled/sampledLights.ts`: `tracing && !!inputs.pagedShadow && settings.sampledLightsShadowMethod === 'pagedShadowMap'`, one ray per sample.
   {
     fields: [
       'shadowSamplesPerRayLocal',
-      'shadowSmrtMaxRayAngleFromLight',
-      'shadowSmrtExtrapolateMaxSlopeLocal',
-      'shadowSmrtTexelDitherScaleLocal',
-      'shadowSmrtMaxSlopeBiasLocal',
+      'shadowMarchMaxRayAngleFromLight',
+      'shadowMarchExtrapolateMaxSlopeLocal',
+      'shadowMarchTexelDitherScaleLocal',
+      'shadowMarchMaxSlopeBiasLocal',
     ],
     when: any(
       above('shadowRayCountLocal', 0),
-      all(on('sampledLights'), equals('sampledLightsShadowMethod', 'virtualShadowMap')),
+      all(on('sampledLights'), equals('sampledLightsShadowMethod', 'pagedShadowMap')),
     ),
     reason: reason('shadowRayCountLocalAbove0'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/frame/vsmProject.ts`: `locals: passes('shadowRayCountLocal', 'shadowDenoiseIterations')`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/frame/pagedShadowProject.ts`: `locals: passes('shadowRayCountLocal', 'shadowDenoiseIterations')`.
   {
     fields: ['shadowDenoiseIterations'],
     when: above('shadowRayCountLocal', 0),
     reason: reason('shadowRayCountLocalAbove0'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/frame/vsmProject.ts`: `if (!denoiseIterations.suns && !denoiseIterations.locals) releaseDenoise(device)`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/frame/pagedShadowProject.ts`: `if (!denoiseIterations.suns && !denoiseIterations.locals) releaseDenoise(device)`.
   {
     fields: ['shadowDenoise'],
     when: any(above('shadowRayCountDirectional', 0), above('shadowRayCountLocal', 0)),
     reason: reason('shadowRayCounts'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/frame/vsmProject.ts`: `const denoiseOn = readShadowSetting(rt, 'shadowDenoise')`, then `denoiseOn && readShadowSetting(rt, rays)`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/frame/pagedShadowProject.ts`: `const denoiseOn = readShadowSetting(rt, 'shadowDenoise')`, then `denoiseOn && readShadowSetting(rt, rays)`.
   {
     fields: ['shadowDenoiseIterations', 'shadowDenoiseIterationsDirectional'],
     when: on('shadowDenoise'),
     reason: reason('shadowDenoiseOn'),
   },
 
-  // `sdk-core/src/contracts/rayTracedSkyLightOptions.ts`: `gatedFlag('rayTracedSkyLightAllowed', true, 'rayTracingEnable')`, read off with the ray tracing.
+  // `sdk-core/src/contracts/rayTracedSkyLightOptions.ts`: `gatedFlag('rayTracedSkyLightAllowed', true, 'rayTracingAllowed')`, read off with the ray tracing.
   {
     fields: ['rayTracedSkyLightAllowed'],
     when: RAY_TRACING_ON,
@@ -435,53 +435,53 @@ export const SHADOWS_GATES: readonly Gate[] = [
     reason: reason('rayTracedShadowsDenoiserOn'),
   },
 
-  // `sdk-browser/src/lighting/surfaceCache/lighting/surfaceLighting.ts`: `settings.surfaceCacheDirectLightingOffscreenShadowingTraceMeshSdfs &&`; `fieldShadow.ts`: `!shadows.shadowVirtualEnable &&`, `shadows.distanceFieldShadowQuality > 0 &&`.
+  // `sdk-browser/src/lighting/surfaceAtlas/lighting/surfaceLighting.ts`: `settings.surfaceAtlasDirectLightingOffscreenShadowingTraceMeshSdfs &&`; `fieldShadow.ts`: `!shadows.shadowVirtualEnable &&`, `shadows.fieldShadowQuality > 0 &&`.
   {
     fields: [
-      'distanceFieldShadowTileSize',
-      'distanceFieldShadowTwoSidedBias',
-      'distanceFieldShadowObjectsPerTile',
-      'distanceFieldShadowCompactTiles',
-      'distanceFieldShadowSnapResolution',
+      'fieldShadowTileSize',
+      'fieldShadowTwoSidedBias',
+      'fieldShadowObjectsPerTile',
+      'fieldShadowCompactTiles',
+      'fieldShadowSnapResolution',
     ],
     when: any(
-      on('surfaceCacheDirectLightingOffscreenShadowingTraceMeshSdfs'),
+      on('surfaceAtlasDirectLightingOffscreenShadowingTraceMeshSdfs'),
       all(
         off('shadowVirtualEnable'),
-        on('distanceFieldShadowing'),
-        above('distanceFieldShadowQuality', 0),
+        on('fieldShadowing'),
+        above('fieldShadowQuality', 0),
       ),
     ),
     reason: reason('meshSdfShadows'),
   },
   // Same two callers as above; the quality is the field the condition reads, so it waits on the other two.
   {
-    fields: ['distanceFieldShadowQuality'],
+    fields: ['fieldShadowQuality'],
     when: any(
-      on('surfaceCacheDirectLightingOffscreenShadowingTraceMeshSdfs'),
-      all(off('shadowVirtualEnable'), on('distanceFieldShadowing')),
+      on('surfaceAtlasDirectLightingOffscreenShadowingTraceMeshSdfs'),
+      all(off('shadowVirtualEnable'), on('fieldShadowing')),
     ),
     reason: reason('meshSdfShadows'),
   },
-  // `sdk-browser/src/lighting/shadows/classic/fieldShadow/fieldShadow.ts`: `shadows.distanceFieldShadowing &&`.
+  // `sdk-browser/src/lighting/shadows/classic/fieldShadow/fieldShadow.ts`: `shadows.fieldShadowing &&`.
   {
     fields: [
-      'distanceFieldShadowFullResolution',
+      'fieldShadowFullResolution',
       'distanceFieldFarTransitionScale',
       'distanceFieldDistanceScale',
     ],
-    when: on('distanceFieldShadowing'),
+    when: on('fieldShadowing'),
     reason: reason('distanceFieldShadowingOn'),
   },
-  // `sdk-browser/src/lighting/shadows/classic/fieldShadow/fieldShadow.ts`: `shadows.distanceFieldShadowQuality > 0 &&`.
+  // `sdk-browser/src/lighting/shadows/classic/fieldShadow/fieldShadow.ts`: `shadows.fieldShadowQuality > 0 &&`.
   {
     fields: [
-      'distanceFieldShadowFullResolution',
+      'fieldShadowFullResolution',
       'distanceFieldFarTransitionScale',
       'distanceFieldDistanceScale',
     ],
-    when: above('distanceFieldShadowQuality', 0),
-    reason: reason('distanceFieldShadowQualityAbove0'),
+    when: above('fieldShadowQuality', 0),
+    reason: reason('fieldShadowQualityAbove0'),
   },
 
   // `sdk-browser/src/lighting/shadows/firstPerson/selfShadow.ts`: `shadows.shadowFirstPersonSelfShadow &&`.
@@ -508,27 +508,27 @@ export const SHADOWS_GATES: readonly Gate[] = [
     when: off('shadowFirstPersonSelfShadowRawFullResolution'),
     reason: reason('shadowFirstPersonSelfShadowRawFullResolutionOff'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/frame/vsmFarShadow.ts`: `shadows.shadowFirstPersonClipmap && rt.lights.mobility.worldSpace > 0`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/frame/pagedShadowFarShadow.ts`: `shadows.shadowFirstPersonClipmap && rt.lights.mobility.worldSpace > 0`.
   {
     fields: ['shadowFirstPersonClipmapFirstLevel', 'shadowFirstPersonClipmapLastLevel'],
     when: on('shadowFirstPersonClipmap'),
     reason: reason('shadowFirstPersonClipmapOn'),
   },
 
-  // `sdk-browser/src/lighting/shadows/vsm/frameUploads.ts`: `filterable.active ||= (map.projectionData.flags & VSM_MAP_PREFILTERED_DISTANT) !== 0`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/frameUploads.ts`: `filterable.active ||= (map.projectionData.flags & PAGED_SHADOW_MAP_PREFILTERED_DISTANT) !== 0`.
   {
     fields: ['shadowPrefilteredDistantHistoryBlendFactor'],
     when: on('shadowPrefilteredDistant'),
     reason: reason('shadowPrefilteredDistantOn'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/mapSettings.ts`: `if (shadows.shadowPrefilteredDistant) {` then `config.forceInvalidate = true`, `config.cullTightly = true`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/mapSettings.ts`: `if (shadows.shadowPrefilteredDistant) {` then `config.forceInvalidate = true`, `config.cullTightly = true`.
   {
     fields: ['shadowForceInvalidateDirectional', 'shadowClipmapCullDynamicTightly'],
     when: off('shadowPrefilteredDistant'),
     reason: reason('shadowPrefilteredDistantOff'),
   },
 
-  // `sdk-browser/src/lighting/shadows/vsm/frame/vsmLightMaps.ts`: `readShadowSetting(rt, 'shadowCache') &&`; `pageManagementEncode.ts`: `res.prevFrameKept = res.layout.cacheEnabled`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/frame/pagedShadowLightMaps.ts`: `readShadowSetting(rt, 'shadowCache') &&`; `pageManagementEncode.ts`: `res.prevFrameKept = res.layout.cacheEnabled`.
   {
     fields: [
       'shadowCacheAllocateViaLru',
@@ -544,7 +544,7 @@ export const SHADOWS_GATES: readonly Gate[] = [
     when: on('shadowCache'),
     reason: reason('shadowCacheOn'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/frame/vsmLightMaps.ts`: `(readShadowSetting(rt, 'shadowVirtualEnable') || readShadowSetting(rt, 'shadowCacheWholeScene'))`: the classic maps keep their depths only with the static cache.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/frame/pagedShadowLightMaps.ts`: `(readShadowSetting(rt, 'shadowVirtualEnable') || readShadowSetting(rt, 'shadowCacheWholeScene'))`: the classic maps keep their depths only with the static cache.
   {
     fields: [
       'shadowCacheAllocateViaLru',
@@ -566,35 +566,35 @@ export const SHADOWS_GATES: readonly Gate[] = [
     when: on('shadowCacheWholeScene'),
     reason: reason('shadowCacheWholeSceneOn'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/layout.ts`: `occlusion && cacheEnabled && !!dynamicHzb`; `resources.ts`: `occlusion: layout.occlusion ? createOcclusion(...) : undefined`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/layout.ts`: `occlusion && cacheEnabled && !!dynamicHzb`; `resources.ts`: `occlusion: layout.occlusion ? createOcclusion(...) : undefined`.
   {
     fields: ['shadowDynamicHzb', 'shadowOcclusionFullUpdate', 'shadowCacheInvalidateUseHzb'],
     when: on('shadowOcclusionCulling'),
     reason: reason('shadowOcclusionCullingOn'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/render/renderCullWgsl.ts`: `let lodBehind=vsm.lodDeltaInvalidates!=0u&&lod==VSM_RENDER_LOD_BEHIND;`: only this way sets the mark the budget spends.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/render/renderCullWgsl.ts`: `let lodBehind=pagedShadow.lodDeltaInvalidates!=0u&&lod==PAGED_SHADOW_RENDER_LOD_BEHIND;`: only this way sets the mark the budget spends.
   {
     fields: ['shadowDeferredInvalidationBudget'],
     when: on('shadowInvalidateOnLodDelta'),
     reason: reason('shadowInvalidateOnLodDeltaOn'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/distantLights.ts`: `mode === 2 || (mode === 1 && finestMip === VSM_MIPS - 1)`: at 0 no light is distant.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/distantLights.ts`: `mode === 2 || (mode === 1 && finestMip === PAGED_SHADOW_MIPS - 1)`: at 0 no light is distant.
   {
     fields: ['shadowMaxDistantUpdatePerFrame'],
     when: above('shadowDistantLightMode', 0),
     reason: reason('shadowDistantLightModeAbove0'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/frame/vsmCascadeCache.ts`: `if (!shadows.shadowCsmCaching) continue`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/frame/pagedShadowCascadeCache.ts`: `if (!shadows.shadowCascadeCaching) continue`.
   {
-    fields: ['shadowCsmScrollingOverlapAreaThrottle', 'shadowMaxCsmScrollingStaticSubjects'],
-    when: on('shadowCsmCaching'),
+    fields: ['shadowCascadeScrollOverlapLimit', 'shadowMaxCsmScrollingStaticSubjects'],
+    when: on('shadowCascadeCaching'),
     reason: reason('shadowCsmCachingOn'),
   },
 
-  // `sdk-browser/src/lighting/shadows/vsm/throttle.ts`: `shadows.shadowDynamicResolutionTimeBudgetMs > 0 || shadows.shadowDynamicResolutionLoadBudget > 0`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/throttle.ts`: `shadows.shadowDynamicResolutionTimeBudgetMs > 0 || shadows.shadowDynamicResolutionLoadBudget > 0`.
   {
     fields: [
-      'shadowDynamicResolutionPerVsmBiasHistoryWeight',
+      'shadowDynamicResolutionPerPagedShadowBiasHistoryWeight',
       'shadowDynamicResolutionMaxComputeResolutionLodBiasDirectional',
       'shadowDynamicResolutionMaxComputeResolutionLodBiasLocal',
     ],
@@ -604,7 +604,7 @@ export const SHADOWS_GATES: readonly Gate[] = [
     ),
     reason: reason('shadowBudgets'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/cacheManager.ts`: `if (load > 0) {`; `throttle.ts`: `const limit = shadows.shadowDynamicResolutionMaxResolutionLodBias`, under a budget as well.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/cacheManager.ts`: `if (load > 0) {`; `throttle.ts`: `const limit = shadows.shadowDynamicResolutionMaxResolutionLodBias`, under a budget as well.
   {
     fields: ['shadowDynamicResolutionMaxResolutionLodBias'],
     when: any(
@@ -657,57 +657,57 @@ export const SHADOWS_GATES: readonly Gate[] = [
     reason: reason('contactShadowOverrideLengthAtLeast0'),
   },
 
-  // `sdk-core/src/contracts/capsuleShadowOptions.ts`: `) => settings.capsuleShadows && settings.capsuleDirectShadows`.
+  // `sdk-core/src/contracts/bodyShadowOptions.ts`: `) => settings.bodyShadows && settings.bodyDirectShadows`.
   {
     fields: [
-      'capsuleDirectShadows',
-      'capsuleIndirectShadows',
-      'capsuleShadowsFullResolution',
-      'capsuleMaxDirectOcclusionDistance',
-      'capsuleMaxIndirectOcclusionDistance',
-      'capsuleShadowFadeAngleFromVertical',
-      'capsuleIndirectConeAngle',
-      'capsuleSkyAngleScale',
-      'capsuleMinSkyAngle',
+      'bodyDirectShadows',
+      'bodyIndirectShadows',
+      'bodyShadowsFullResolution',
+      'bodyMaxDirectOcclusionDistance',
+      'bodyMaxIndirectOcclusionDistance',
+      'bodyShadowFadeAngleFromVertical',
+      'bodyIndirectConeAngle',
+      'bodySkyAngleScale',
+      'bodyMinSkyAngle',
       'capsuleIndirectSelfShadowingIntensity',
     ],
-    when: on('capsuleShadows'),
-    reason: reason('capsuleShadowsOn'),
+    when: on('bodyShadows'),
+    reason: reason('bodyShadowsOn'),
   },
-  // `sdk-browser/src/lighting/capsuleShadows/frame.ts`: `if (!capsuleDirectOn(settings) || data.count === 0) return false`.
+  // `sdk-browser/src/lighting/bodyShadows/frame.ts`: `if (!capsuleDirectOn(settings) || data.count === 0) return false`.
   {
-    fields: ['capsuleMaxDirectOcclusionDistance'],
-    when: on('capsuleDirectShadows'),
+    fields: ['bodyMaxDirectOcclusionDistance'],
+    when: on('bodyDirectShadows'),
     reason: reason('capsuleDirectShadowsOn'),
   },
-  // `sdk-browser/src/lighting/capsuleShadows/frame.ts`: `if (!capsuleIndirectOn(settings) || (data.count === 0 && !casters) || !data.records) return false`.
+  // `sdk-browser/src/lighting/bodyShadows/frame.ts`: `if (!capsuleIndirectOn(settings) || (data.count === 0 && !casters) || !data.records) return false`.
   {
     fields: [
-      'capsuleMaxIndirectOcclusionDistance',
-      'capsuleShadowFadeAngleFromVertical',
-      'capsuleIndirectConeAngle',
-      'capsuleSkyAngleScale',
-      'capsuleMinSkyAngle',
+      'bodyMaxIndirectOcclusionDistance',
+      'bodyShadowFadeAngleFromVertical',
+      'bodyIndirectConeAngle',
+      'bodySkyAngleScale',
+      'bodyMinSkyAngle',
       'capsuleIndirectSelfShadowingIntensity',
     ],
-    when: on('capsuleIndirectShadows'),
+    when: on('bodyIndirectShadows'),
     reason: reason('capsuleIndirectShadowsOn'),
   },
 
-  // `sdk-browser/src/lighting/shadows/vsm/frame/vsmGates.ts`: `shadowsOnePass(rt) && readShadowSetting(rt, 'clusteredDeferredShading')`; `vsmProject.ts`: `hold.maxLights = onePass ? maxLights : 0`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/frame/pagedShadowGates.ts`: `shadowsOnePass(rt) && readShadowSetting(rt, 'clusteredDeferredShading')`; `pagedShadowProject.ts`: `hold.maxLights = onePass ? maxLights : 0`.
   {
     fields: ['clusteredDeferredShading', 'shadowOnePassProjectionMaxLightsPerPixel'],
     when: on('shadowOnePassProjection'),
     reason: reason('shadowOnePassProjectionOn'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/frame/vsmProject.ts`: `const perLightMask = onePass ? undefined : mask.perLight`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/frame/pagedShadowProject.ts`: `const perLightMask = onePass ? undefined : mask.perLight`.
   {
     fields: ['shadowForcePerLightMaskClear'],
     when: off('shadowOnePassProjection'),
     reason: reason('shadowOnePassProjectionOff'),
   },
 
-  // `sdk-browser/src/lighting/shadows/vsm/markingPass.ts`: `: !shadows.shadowMarkPixelPages`, then `if (!v || marking === 'none') return`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/markingPass.ts`: `: !shadows.shadowMarkPixelPages`, then `if (!v || marking === 'none') return`.
   {
     fields: [
       'shadowMarkPagesUseFroxels',
@@ -721,7 +721,7 @@ export const SHADOWS_GATES: readonly Gate[] = [
     when: on('shadowMarkPixelPages'),
     reason: reason('shadowMarkPixelPagesOn'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/markingPass.ts`: `if (marking === 'pixels') markFromPixels(...)`; `froxelMarkWgsl.ts`: `It culls no pixel that faces away from a light, takes no page dilation`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/markingPass.ts`: `if (marking === 'pixels') markFromPixels(...)`; `froxelMarkWgsl.ts`: `It culls no pixel that faces away from a light, takes no page dilation`.
   {
     fields: [
       'shadowPageMarkingPixelStrideX',
@@ -732,13 +732,13 @@ export const SHADOWS_GATES: readonly Gate[] = [
     when: off('shadowMarkPagesUseFroxels'),
     reason: reason('shadowMarkPagesUseFroxelsOff'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/mapSettings.ts`: `config.coarseFrom = marks === 0 ? -1 : shadows.shadowClipmapFirstCoarseLevel`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/mapSettings.ts`: `config.coarseFrom = marks === 0 ? -1 : shadows.shadowClipmapFirstCoarseLevel`.
   {
     fields: ['shadowClipmapFirstCoarseLevel', 'shadowClipmapLastCoarseLevel'],
     when: above('shadowMarkCoarsePagesDirectional', 0),
     reason: reason('shadowMarkCoarsePagesDirectionalAbove0'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/invalidation/boxCullWgsl.ts`: `if(vsm.includeInCoarsePages==0u){return false;}`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/invalidation/boxCullWgsl.ts`: `if(pagedShadow.includeInCoarsePages==0u){return false;}`.
   {
     fields: [
       'shadowCoarsePagePixelThresholdStatic',
@@ -747,7 +747,7 @@ export const SHADOWS_GATES: readonly Gate[] = [
     when: on('shadowCoarsePagesIncludeNonClusterCasters'),
     reason: reason('shadowCoarsePagesIncludeNonClusterCastersOn'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/clipmap.ts`: `level.wpoThreshold = config.wpoDisable`: off, the threshold stays 0 and never moves.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/clipmap.ts`: `level.wpoThreshold = config.wpoDisable`: off, the threshold stays 0 and never moves.
   {
     fields: [
       'shadowClipmapWpoDisableDistanceLodBias',
@@ -757,13 +757,13 @@ export const SHADOWS_GATES: readonly Gate[] = [
     reason: reason('shadowClipmapWpoDisableDistanceOn'),
   },
 
-  // `sdk-browser/src/lighting/shadows/vsm/localGate.ts`: `if (cube && !shadows.shadowPointLightShadows) return false`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/localGate.ts`: `if (cube && !shadows.shadowPointLightShadows) return false`.
   {
     fields: ['shadowPointLightCubemaps', 'shadowTexelsPerPixelPoint', 'shadowTexelsPerPixelRect'],
     when: on('shadowPointLightShadows'),
     reason: reason('shadowPointLightShadowsOn'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/localGate.ts`: `if (cube && !shadows.shadowPointLightCubemaps) return false`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/localGate.ts`: `if (cube && !shadows.shadowPointLightCubemaps) return false`.
   {
     fields: ['shadowTexelsPerPixelPoint', 'shadowTexelsPerPixelRect'],
     when: on('shadowPointLightCubemaps'),
@@ -775,13 +775,13 @@ export const SHADOWS_GATES: readonly Gate[] = [
     when: above('lightMinScreenRadius', 0),
     reason: reason('lightMinScreenRadiusAbove0'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/clipmap.ts`: `if (!isOrthographic || !config.orthoEstimateLevels) return config.firstLevel`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/clipmap.ts`: `if (!isOrthographic || !config.orthoEstimateLevels) return config.firstLevel`.
   {
     fields: ['shadowOrthoClipmapLodBias'],
     when: on('shadowOrthoEstimateClipmapLevels'),
     reason: reason('shadowOrthoEstimateClipmapLevelsOn'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/frame/vsmViewOrigin.ts`: `if (cam.perspective !== 0 || !shadows.shadowOrthoProjectViewOrigin) return NO_TARGET`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/frame/pagedShadowViewOrigin.ts`: `if (cam.perspective !== 0 || !shadows.shadowOrthoProjectViewOrigin) return NO_TARGET`.
   {
     fields: ['shadowOrthoRayCastViewOrigin'],
     when: on('shadowOrthoProjectViewOrigin'),
@@ -791,10 +791,10 @@ export const SHADOWS_GATES: readonly Gate[] = [
   // `sdk-browser/src/lighting/lightShape/frame.ts`: `if (!shown || !gpu.hdrView || !gpu.depthView || !gpu.deferred) return`.
   {
     fields: [
-      'visualizeLightShapeFadeDuration',
-      'visualizeLightShapeMaxDelayDistance',
-      'visualizeLightShapeMaxDelay',
-      'visualizeLightShapeMaxOpacity',
+      'lightShapeViewFadeTime',
+      'lightShapeViewMaxWaitDistance',
+      'lightShapeViewMaxWait',
+      'lightShapeViewMaxOpacity',
     ],
     when: on('visualizeLightShape'),
     reason: reason('visualizeLightShapeOn'),
@@ -808,35 +808,35 @@ export const SHADOWS_GATES: readonly Gate[] = [
   // `sdk-core/src/scene/light/simpleLights.ts`: `return allowed ? held : 0`.
   {
     fields: ['hairSimpleLights', 'sampledSimpleLights'],
-    when: on('allowSimpleLights'),
+    when: on('allowCheapLights'),
     reason: reason('allowSimpleLightsOn'),
   },
   // `sdk-browser/src/lighting/rectLightAtlas/manager.ts`: `else if (config.clear && config.resetOnChange && packing.copySlots.length === 0)`.
   {
     fields: ['rectLightAtlasClear'],
-    when: on('rectLightAtlasResetOnChange'),
+    when: on('rectLightAtlasClearOnChange'),
     reason: reason('rectLightAtlasResetOnChangeOn'),
   },
-  // `sdk-browser/src/lighting/lightFunction/frame.ts`: `read(rt, 'lightFunctionAtlas') &&`.
+  // `sdk-browser/src/lighting/lightPattern/frame.ts`: `read(rt, 'lightPatternAtlas') &&`.
   {
     fields: [
-      'lightFunctionMaxLights',
-      'lightFunctionDeferred',
-      'lightFunctionFog',
-      'lightFunctionBounce',
-      'lightFunctionTranslucent',
+      'lightPatternMaxLights',
+      'lightPatternDeferred',
+      'lightPatternFog',
+      'lightPatternBounce',
+      'lightPatternTranslucent',
     ],
-    when: on('lightFunctionAtlas'),
-    reason: reason('lightFunctionAtlasOn'),
+    when: on('lightPatternAtlas'),
+    reason: reason('lightPatternAtlasOn'),
   },
-  // `sdk-browser/src/lighting/fog/sunFunction/frame.ts`: `!!frame?.active && read(rt, 'lightFunctionFog') && ...`, then `if (inAtlas) return undefined`: the fog's own texture exists only when the atlas does not hold the sun.
+  // `sdk-browser/src/lighting/fog/sunFunction/frame.ts`: `!!frame?.active && read(rt, 'lightPatternFog') && ...`, then `if (inAtlas) return undefined`: the fog's own texture exists only when the atlas does not hold the sun.
   {
-    fields: ['lightFunctionFogSupersample'],
-    when: any(off('lightFunctionFog'), off('lightFunctionAtlas')),
-    reason: reason('lightFunctionFogOwnTexture'),
+    fields: ['lightPatternFogSupersample'],
+    when: any(off('lightPatternFog'), off('lightPatternAtlas')),
+    reason: reason('lightPatternFogOwnTexture'),
   },
 
-  // `sdk-browser/src/lighting/shadows/vsm/projection/visualizePass.ts`: `const mode = diagnostic && (VIRTUAL_SHADOW_MAP_VIEWS as Record<string, number>)[diagnostic]`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/projection/visualizePass.ts`: `const mode = diagnostic && (PAGED_SHADOW_MAP_VIEWS as Record<string, number>)[diagnostic]`.
   {
     fields: [
       'shadowVisualizeLayout',
@@ -846,63 +846,63 @@ export const SHADOWS_GATES: readonly Gate[] = [
     ],
     when: lineIs('debug.diagnosticView', {
       among: [
-        'virtual-shadow-map-shadow-casters',
-        'virtual-shadow-map-clipmap-virtual-space',
-        'virtual-shadow-map-shadow-factor',
-        'virtual-shadow-map-clipmap-or-mip',
-        'virtual-shadow-map-virtual-page',
-        'virtual-shadow-map-cached-page',
-        'virtual-shadow-map-ray-count',
-        'virtual-shadow-map-general-debug',
-        'virtual-shadow-map-dirty-page',
-        'virtual-shadow-map-gpu-invalidated-page',
-        'virtual-shadow-map-merged-page',
-        'virtual-shadow-map-overdraw',
+        'paged-shadow-map-shadow-casters',
+        'paged-shadow-map-clipmap-virtual-space',
+        'paged-shadow-map-shadow-factor',
+        'paged-shadow-map-clipmap-or-mip',
+        'paged-shadow-map-virtual-page',
+        'paged-shadow-map-cached-page',
+        'paged-shadow-map-ray-count',
+        'paged-shadow-map-general-debug',
+        'paged-shadow-map-dirty-page',
+        'paged-shadow-map-gpu-invalidated-page',
+        'paged-shadow-map-merged-page',
+        'paged-shadow-map-overdraw',
       ],
     }),
-    reason: reason('virtualShadowMapView'),
+    reason: reason('pagedShadowMapView'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/projection/visualizeWgsl.ts`: `let cachedOnly=vsmViz.cachedOnly!=0u;`, the `cached-page` view alone.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/projection/visualizeWgsl.ts`: `let cachedOnly=pagedShadowViz.cachedOnly!=0u;`, the `cached-page` view alone.
   {
     fields: ['shadowVisualizeCachedPagesOnly'],
-    when: lineIs('debug.diagnosticView', { equals: 'virtual-shadow-map-cached-page' }),
-    reason: reason('virtualShadowMapCachedView'),
+    when: lineIs('debug.diagnosticView', { equals: 'paged-shadow-map-cached-page' }),
+    reason: reason('pagedShadowMapCachedView'),
   },
   // The `overdraw` view alone reads the scale (`visualizeWgsl.ts`).
   {
     fields: ['shadowVisualizeOverdrawScale'],
-    when: lineIs('debug.diagnosticView', { equals: 'virtual-shadow-map-overdraw' }),
-    reason: reason('virtualShadowMapOverdrawView'),
+    when: lineIs('debug.diagnosticView', { equals: 'paged-shadow-map-overdraw' }),
+    reason: reason('pagedShadowMapOverdrawView'),
   },
-  // `sdk-browser/src/lighting/rectLightAtlas/debug.ts`: `readRectLightAtlasSetting(rt, 'rectLightAtlasDebug') || rt.run.diagnostic === 'rect-light-atlas'`.
+  // `sdk-browser/src/lighting/rectLightAtlas/debug.ts`: `readRectLightAtlasSetting(rt, 'rectLightAtlasView') || rt.run.diagnostic === 'rect-light-atlas'`.
   {
-    fields: ['rectLightAtlasDebugMipLevel'],
+    fields: ['rectLightAtlasViewLevel'],
     when: any(
-      on('rectLightAtlasDebug'),
+      on('rectLightAtlasView'),
       lineIs('debug.diagnosticView', { equals: 'rect-light-atlas' }),
     ),
     reason: reason('rectLightAtlasDebugOn'),
   },
   // What the scene holds (`../sceneContent.ts`), the level's document alone answering.
-  // `sdk-browser/src/lighting/lightFunction/frame.ts`: `rt.lights.store.lightFunctionCount > 0 &&`. The format is read whether or not the atlas is made.
+  // `sdk-browser/src/lighting/lightPattern/frame.ts`: `rt.lights.store.lightPatternCount > 0 &&`. The format is read whether or not the atlas is made.
   {
     fields: [
-      'lightFunctionAtlas',
-      'lightFunctionSlotResolution',
-      'lightFunctionAtlasSize',
-      'lightFunctionMaxLights',
-      'lightFunctionDeferred',
-      'lightFunctionFog',
-      'lightFunctionFogSupersample',
-      'lightFunctionBounce',
-      'lightFunctionTranslucent',
+      'lightPatternAtlas',
+      'lightPatternSlotResolution',
+      'lightPatternAtlasSize',
+      'lightPatternMaxLights',
+      'lightPatternDeferred',
+      'lightPatternFog',
+      'lightPatternFogSupersample',
+      'lightPatternBounce',
+      'lightPatternTranslucent',
     ],
-    when: scene('lightFunction'),
-    reason: reason('sceneLightFunction'),
+    when: scene('lightPattern'),
+    reason: reason('sceneLightPattern'),
   },
-  // `sdk-core/src/scene/light/drawRange.ts`: `named > 0 ? Math.max(named * view.lightMaxDrawDistanceScale, FLOAT32_MIN_NORMAL) : 0`.
+  // `sdk-core/src/scene/light/drawRange.ts`: `named > 0 ? Math.max(named * view.lightCutoffDistanceScale, FLOAT32_MIN_NORMAL) : 0`.
   {
-    fields: ['lightMaxDrawDistanceScale'],
+    fields: ['lightCutoffDistanceScale'],
     when: scene('lightDrawDistance'),
     reason: reason('sceneLightDrawDistance'),
   },
@@ -924,7 +924,7 @@ export const SHADOWS_GATES: readonly Gate[] = [
     when: scene('firstPersonObject'),
     reason: reason('sceneFirstPersonObject'),
   },
-  // `sdk-browser/src/lighting/shadows/vsm/frame/vsmFarShadow.ts`: `shadows.shadowFirstPersonClipmap && rt.lights.mobility.worldSpace > 0`.
+  // `sdk-browser/src/lighting/shadows/pagedShadow/frame/pagedShadowFarShadow.ts`: `shadows.shadowFirstPersonClipmap && rt.lights.mobility.worldSpace > 0`.
   {
     fields: [
       'shadowFirstPersonClipmap',

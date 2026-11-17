@@ -31,13 +31,13 @@ import {
   MATERIAL_DOMAINS,
   type GraphComment,
   type MaterialFile,
-  type MaterialFunctionFile,
+  type MaterialPartFile,
   type MaterialInstanceFile,
   type MaterialProperties,
 } from '@/model/materialAsset'
 import { rowState } from '@/components/fieldDisabled'
 import { shownGraph } from '@/model/materialDrawn'
-import { functionPins } from '@/model/materialFunctions'
+import { functionPins } from '@/model/materialParts'
 import { parametersOf, withOverrides, type MaterialParameter } from '@/model/materialParameters'
 import type { GraphFault } from '@/model/materialInspection'
 import { blendsOwnWay } from '@/runtime/blendReading'
@@ -112,7 +112,7 @@ function PickedOnGraph({
   file,
 }: {
   path: string
-  file: MaterialFile | MaterialFunctionFile
+  file: MaterialFile | MaterialPartFile
 }) {
   const table = useMaterialNodeTable()
   const picked = useMaterialViews(state => graphViewOf(state, path).selected[0])
@@ -138,10 +138,10 @@ function PickedOnGraph({
 }
 
 /**
- * A material function's Details: what the function computes, its pins as a call shows
+ * A material part's Details: what the function computes, its pins as a call shows
  * them, and the node picked on its canvas.
  */
-function FunctionDetails({ path, fn }: { path: string; fn: MaterialFunctionFile }) {
+function FunctionDetails({ path, fn }: { path: string; fn: MaterialPartFile }) {
   const { t } = useTranslation()
   const pins = functionPins(fn)
   return (
@@ -198,7 +198,7 @@ function PropertiesSection({
   inherited?: MaterialProperties
   /**
    * The domain it draws in: a surface blends and has faces, a post-process material joins the image
-   * somewhere, a light function and a volume are their outputs alone.
+   * somewhere, a light pattern and a volume are their outputs alone.
    */
   drawn: MaterialFile['domain']
   /** Whether it has a graph: only a graph's shading model can be its own output's. */
@@ -326,8 +326,8 @@ function PropertiesSection({
   )
 }
 
-/** A light function reads one image: what it lets through. */
-const LIGHT_FUNCTION_SLOTS: TextureSlot[] = ['emissiveMap']
+/** A light pattern reads one image: what it lets through. */
+const LIGHT_PATTERN_SLOTS: TextureSlot[] = ['emissiveMap']
 
 function MaterialFileDetails({ path, file }: { path: string; file: MaterialFile }) {
   const { t } = useTranslation()
@@ -341,8 +341,8 @@ function MaterialFileDetails({ path, file }: { path: string; file: MaterialFile 
   const read =
     file.graph || file.domain === 'postProcess' || file.domain === 'volume'
       ? []
-      : file.domain === 'lightFunction'
-        ? LIGHT_FUNCTION_SLOTS
+      : file.domain === 'lightPattern'
+        ? LIGHT_PATTERN_SLOTS
         : slotsOf(kind)
   const fields = surfaceFields(file)
   const parameters = file.graph ? parametersOf(file) : []
@@ -377,7 +377,7 @@ function MaterialFileDetails({ path, file }: { path: string; file: MaterialFile 
         slots={read}
         value={slot => file.surface[slot] ?? null}
         onChange={setSurface}
-        // A light function's emission is white until it says otherwise (`materialFiles.ts`).
+        // A light pattern's emission is white until it says otherwise (`materialFiles.ts`).
         waits={file.domain === 'surface' ? slot => materialWaitsOn(file.surface, slot) : undefined}
       />
       {/* Where its maps go, as on a mesh: what a graph or another domain reads is its own. */}

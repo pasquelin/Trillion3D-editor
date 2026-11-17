@@ -17,7 +17,7 @@ import { wrapClipTime, type ClipLengths, type ClipPose } from './animation/clipP
  * no state machine and no cross-fade of its own (docs/fr/ecarts-moteur.md): this decides, the
  * mixer's weights show it.
  *
- * The editor adds a Blend Space 1D (`AnimationState.blend`): a blended state's clock counts
+ * The editor adds a Blend Grid 1D (`AnimationState.blend`): a blended state's clock counts
  * CYCLES, one per lap of its clips, so its markers and exit times — fractions in ADS's format —
  * read the same, and its clips stay in step whatever their lengths.
  */
@@ -189,7 +189,7 @@ const numberOf = (read: number | boolean | undefined) =>
   typeof read === 'number' ? read : read === true ? 1 : 0
 
 /**
- * A Blend Space 2D, by gradient bands (Johansen's freeform interpolation, what Unity's
+ * A Blend Grid 2D, by gradient bands (Johansen's freeform interpolation, what Unity's
  * Freeform Cartesian blend uses): each clip counts by how far the reading stands from it toward
  * every other clip, so a clip plays alone on its own point and the shares change smoothly between
  * — without a baked triangulation, which a graph edited by hand would have to

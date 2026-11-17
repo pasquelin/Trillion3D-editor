@@ -17,7 +17,7 @@ import {
   openLevel,
   openPiecePaths,
   parkLevelDocument,
-  pawnDocumentKey,
+  avatarDocumentKey,
   rebaseLevel,
   revertLevel,
   SCENE_DOCUMENT,
@@ -213,29 +213,29 @@ describe('a model open as a scene beside the scene', () => {
   })
 })
 
-describe('a pawn open beside a model', () => {
-  const PAWN = 'Pawns/Car.pawn.json'
+describe('an avatar open beside a model', () => {
+  const AVATAR = 'Avatars/Car.avatar.json'
   const open = () => {
     closeLevelDocuments()
     openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
     parkLevelDocument(modelDocumentKey(MODEL), MODEL, emptyLevel('Car'))
-    parkLevelDocument(pawnDocumentKey(PAWN), PAWN, emptyLevel('Car'))
+    parkLevelDocument(avatarDocumentKey(AVATAR), AVATAR, emptyLevel('Car'))
   }
 
-  it('is counted with the pawns, not with the models', () => {
+  it('is counted with the avatars, not with the models', () => {
     open()
     expect(openPiecePaths('model')).toEqual([MODEL])
-    expect(openPiecePaths('pawn')).toEqual([PAWN])
+    expect(openPiecePaths('avatar')).toEqual([AVATAR])
   })
 
-  it('stays a pawn when its file moves', () => {
+  it('stays an avatar when its file moves', () => {
     open()
-    showLevelDocument(pawnDocumentKey(PAWN))
+    showLevelDocument(avatarDocumentKey(AVATAR))
 
-    moveLevelDocument(pawnDocumentKey(PAWN), 'Pawns/Truck.pawn.json')
+    moveLevelDocument(avatarDocumentKey(AVATAR), 'Avatars/Truck.avatar.json')
 
-    expect(useLevelStore.getState().document).toBe(pawnDocumentKey('Pawns/Truck.pawn.json'))
-    expect(openPiecePaths('pawn')).toEqual(['Pawns/Truck.pawn.json'])
+    expect(useLevelStore.getState().document).toBe(avatarDocumentKey('Avatars/Truck.avatar.json'))
+    expect(openPiecePaths('avatar')).toEqual(['Avatars/Truck.avatar.json'])
   })
 })
 

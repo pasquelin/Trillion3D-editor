@@ -62,10 +62,10 @@ describe('the actor clipboard', () => {
     expect(pastedJoint?.kind === 'constraint' && pastedJoint.actorB).toBe('outside')
   })
 
-  it('carries a child of a spring arm out from its socket, where it hangs', () => {
+  it('carries a child of an arm camera out from its socket, where it hangs', () => {
     const arm: Actor = {
       ...box('arm'),
-      kind: 'springArm',
+      kind: 'armCamera',
       transform: { position: [0, 1.5, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
       character: { armLength: 4, armOffset: [0.5, 0, 0] },
     }

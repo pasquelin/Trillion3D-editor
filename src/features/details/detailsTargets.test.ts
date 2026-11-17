@@ -93,10 +93,10 @@ describe('transforms of several actors', () => {
 
 describe('a change carried into another actor’s own value', () => {
   it('lays down the keys a patch names, at any depth, and keeps the others', () => {
-    const own = { responses: { pawn: 'overlap', camera: 'block' }, enabled: 'queryOnly' }
+    const own = { responses: { avatar: 'overlap', camera: 'block' }, enabled: 'queryOnly' }
 
     expect(mergedInto(own, { responses: { camera: 'block', visibility: 'overlap' } })).toEqual({
-      responses: { pawn: 'overlap', camera: 'block', visibility: 'overlap' },
+      responses: { avatar: 'overlap', camera: 'block', visibility: 'overlap' },
       enabled: 'queryOnly',
     })
     expect(mergedInto({ a: 1, b: 2 }, { b: undefined })).toEqual({ a: 1 })

@@ -61,10 +61,10 @@ export const VIEW_DISTANCE_GATES: readonly Gate[] = [
     when: above('hzbOcclusion', 0),
     reason: reason('hzbOcclusion'),
   },
-  // `sdk-browser/src/visibility/hzbOcclusion/hzbOcclusion.ts`: `(readHizSetting(rt, 'hzbOcclusion') === 0 && !readHizSetting(rt, 'occlusionQueries'))` returns first; the distance is written for both modes.
+  // `sdk-browser/src/visibility/hzbOcclusion/hzbOcclusion.ts`: `(readHizSetting(rt, 'hzbOcclusion') === 0 && !readHizSetting(rt, 'instanceOcclusionTests'))` returns first; the distance is written for both modes.
   {
     fields: ['hzbOcclusionNeverTestDistance'],
-    when: any(above('hzbOcclusion', 0), on('occlusionQueries')),
+    when: any(above('hzbOcclusion', 0), on('instanceOcclusionTests')),
     reason: reason('hzbOrQueries'),
   },
   // `sdk-browser/src/visibility/hzbOcclusion/hzbOcclusion.ts`: `const growsNewly = (newly > 0 || screenNewly > 0) && framesFor > 0 && framesNot > 0`.
@@ -78,13 +78,13 @@ export const VIEW_DISTANCE_GATES: readonly Gate[] = [
   },
   // `sdk-browser/src/visibility/hzbOcclusion/hzbOcclusion.ts`: `if (pyramid) occlusion.encode(encoder, rt.run.hizPyramidFresh)`; the setting is read in the queries' branch only.
   {
-    fields: ['downsampledOcclusionQueries'],
-    when: on('occlusionQueries'),
-    reason: reason('occlusionQueries'),
+    fields: ['reducedOcclusionQueries'],
+    when: on('instanceOcclusionTests'),
+    reason: reason('instanceOcclusionTests'),
   },
-  // `sdk-browser/src/visibility/hzbOcclusion/hzbOcclusion.ts`: same branch, `readHizSetting(rt, 'downsampledOcclusionQueries')`, where `hzbOcclusion` is 0.
+  // `sdk-browser/src/visibility/hzbOcclusion/hzbOcclusion.ts`: same branch, `readHizSetting(rt, 'reducedOcclusionQueries')`, where `hzbOcclusion` is 0.
   {
-    fields: ['downsampledOcclusionQueries'],
+    fields: ['reducedOcclusionQueries'],
     when: equals('hzbOcclusion', 0),
     reason: reason('hzbOcclusionZero'),
   },
@@ -238,11 +238,11 @@ export const VIEW_DISTANCE_GATES: readonly Gate[] = [
     when: on('softwareRaster'),
     reason: reason('softwareRaster'),
   },
-  // `sdk-browser/src/visibility/raster/depthBuckets.ts`: `readRasterSetting(rt, 'depthBucketing') && voxelsPresent(rt)`.
+  // `sdk-browser/src/visibility/raster/depthBuckets.ts`: `readRasterSetting(rt, 'depthBinning') && voxelsPresent(rt)`.
   {
-    fields: ['depthBucketsMinZ', 'depthBucketsMaxZ'],
-    when: on('depthBucketing'),
-    reason: reason('depthBucketing'),
+    fields: ['depthBinsMinZ', 'depthBinsMaxZ'],
+    when: on('depthBinning'),
+    reason: reason('depthBinning'),
   },
   // `sdk-browser/src/visibility/tessellation/wanted.ts`: `readTessellationSetting(rt, 'tessellation') && rt.vis.materialTable.displaced.count > 0`.
   {
@@ -298,7 +298,7 @@ export const VIEW_DISTANCE_GATES: readonly Gate[] = [
     when: equals('hizTrace', 'reference'),
     reason: reason('hizTraceReference'),
   },
-  // `sdk-browser/src/lighting/bounce/screen/cast.ts`: `rt.bounce.wanted && wantsContractLighting(rt) && drawsLit(rt.run.diagnostic) && levelDraws(rt)`; `frame.ts`: `fullResDepth: readHizSetting(rt, 'hizFullResDepth'),` is read by the screen probes.
+  // `sdk-browser/src/lighting/bounce/viewProbes/cast.ts`: `rt.bounce.wanted && wantsContractLighting(rt) && drawsLit(rt.run.diagnostic) && levelDraws(rt)`; `frame.ts`: `fullResDepth: readHizSetting(rt, 'hizFullResDepth'),` is read by the view probes.
   { fields: ['hizFullResDepth'], when: BOUNCE_ON, reason: reason('bounce') },
   // `sdk-core/src/modules/sky/descriptor.ts`: `...(clouds && quality.cloudsOn && { clouds: cloudPartAt(clouds, quality) })`: the only read of the setting is the clouds' (`frame/render/encodeCloudsSky.ts`).
   { fields: ['textureMaxAnisotropy'], when: skyPart('clouds'), reason: reason('cloudsPart') },
@@ -306,8 +306,8 @@ export const VIEW_DISTANCE_GATES: readonly Gate[] = [
   { fields: ['textureMaxAnisotropy'], when: on('cloudsOn'), reason: reason('cloudsOn') },
   // `sdk-browser/src/lighting/tiles/debug/gridDebug.ts`: `if (!mode || !tiles?.buffer || !lights.lightsActive || ...)`.
   {
-    fields: ['lightGridDebugMaxThreshold', 'lightGridDebugSlice'],
-    when: above('lightGridDebug', 0),
+    fields: ['lightGridHeatmapMax', 'lightGridDebugSlice'],
+    when: above('lightGridHeatmap', 0),
     reason: reason('lightGridView'),
   },
   // `asset-compiler-rust/src/compiler/source/select.rs`: `if o.scope == "full" || selected_triangles + triangles <= o.triangle_budget {`.

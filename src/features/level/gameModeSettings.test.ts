@@ -21,7 +21,7 @@ beforeEach(() => {
   const level = emptyLevel('Town')
   openLevel('Scenes/Town.scene.json', {
     ...level,
-    settings: { ...level.settings, player: { start: 'Door', pawn: 'Car' } },
+    settings: { ...level.settings, player: { start: 'Door', avatar: 'Car' } },
   })
 })
 
@@ -36,7 +36,7 @@ describe('level.updateSettings and the game mode', () => {
     expect(result.ok).toBe(true)
     expect(settings().player).toEqual({
       start: 'Door',
-      pawn: 'Car',
+      avatar: 'Car',
       character: { walkSpeed: 3, jumpSpeed: 5 },
     })
   })
@@ -58,7 +58,7 @@ describe('level.updateSettings and the game mode', () => {
       'mcp',
     )
     const now = settings()
-    expect(now.player).toEqual({ start: 'Door', pawn: 'Car', mode: 'topDown' })
+    expect(now.player).toEqual({ start: 'Door', avatar: 'Car', mode: 'topDown' })
     expect(now.gui).toBeUndefined()
     expect(now.controls).toBeUndefined()
     expect(now.killZ).toBe(-10)
@@ -74,7 +74,7 @@ describe('level.updateSettings and the game mode', () => {
       'mcp',
     )
     await runAction('level.updateSettings', { player: { character: { walkSpeed: null } } }, 'mcp')
-    expect(settings().player).toEqual({ pawn: 'Car' })
+    expect(settings().player).toEqual({ avatar: 'Car' })
     const refused = await runAction('level.updateSettings', { player: { turnSpeed: -1 } }, 'mcp')
     expect(refused.ok).toBe(false)
     expect(settings().player.turnSpeed).toBeUndefined()

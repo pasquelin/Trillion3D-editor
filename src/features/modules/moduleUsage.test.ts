@@ -4,7 +4,7 @@ import type { Actor, LevelSettings } from '@/model/level'
 import { grassType } from '@/features/foliage/foliageDefaults'
 import { scatterLayer } from '@/shared/domain/scatter'
 import { reliefLayer } from '@/shared/domain/world'
-import { pawnFileOf, pawnText } from '@/model/pawn'
+import { avatarFileOf, avatarText } from '@/model/avatar'
 import { useProjectStore } from '@/stores/project'
 import { ofKind } from '@/testing/actor-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
@@ -180,31 +180,31 @@ describe('what a project uses the animation for', () => {
       { use: 'animatedModels', count: 1 },
       { use: 'animationGraphs', count: 1 },
       { use: 'motions', count: 1 },
-      { use: 'cineCameras', count: 1 },
+      { use: 'filmCameras', count: 1 },
     ])
     expect(usedFor(['animation'], { levels: [levelOf([flat])], files: [] })).toEqual([])
   })
 
-  // A project whose only animated thing was the player's pawn: switched off unasked, the
+  // A project whose only animated thing was the player's avatar: switched off unasked, the
   // character froze.
-  it('counts the animated models of its pawns, read from their files', async () => {
+  it('counts the animated models of its avatars, read from their files', async () => {
     const feet = ofKind('mesh', { name: 'Feet' })
     const look = ofKind('model', {
       parentId: feet.id,
       animation: { mode: 'asset', clip: 'Idle' },
     })
-    const hero = pawnText(pawnFileOf('Hero', [feet, look]))
+    const hero = avatarText(avatarFileOf('Hero', [feet, look]))
     useProjectStore.setState({
       fs: memoryFileSystem({
-        'Pawns/Hero.pawn.json': hero,
-        'Pawns/Broken.pawn.json': '{',
+        'Avatars/Hero.avatar.json': hero,
+        'Avatars/Broken.avatar.json': '{',
         'Scenes/Main.scene.json': JSON.stringify(levelOf([createActor('model')])),
       }),
     })
     try {
       const contents = await projectContents()
 
-      expect(contents.pawnActors).toHaveLength(2)
+      expect(contents.avatarActors).toHaveLength(2)
       expect(usedFor(['animation'], contents)).toEqual([
         { name: 'animation', uses: [{ use: 'animatedModels', count: 1 }] },
       ])

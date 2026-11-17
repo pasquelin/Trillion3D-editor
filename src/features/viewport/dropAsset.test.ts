@@ -17,7 +17,7 @@ import { openInStore } from '@/testing/project-fixtures'
 import { basename } from '@/vfs/types'
 import { PLACE_MIME } from '@/features/place/placeItems'
 import { dragTransfer } from '@/helpers/drag-fixtures'
-import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { sequenceDocuments } from '@/features/sequenceEditor/sequenceDocuments'
 import { emptySequence } from '@/model/sequence'
 import {
   dropAsset,

@@ -7,7 +7,7 @@ import { act as runAct } from '@/core/actions/registry'
 import type { ViewportEvents } from '@/engine/viewport'
 import { currentViewport, ownedView, setViewportStatus } from '@/engine/viewportRegistry'
 import { NOTHING_ISOLATED } from '@/engines/scene/isolation'
-import { stageLevel } from '@/features/sequencer/workingScene'
+import { stageLevel } from '@/features/sequenceEditor/workingScene'
 import { useEditorStore } from '@/stores/editor'
 import { openDocument, setDocumentsApi } from '@/features/shell/documents'
 import { emptyLevel } from '@/model/factory'
@@ -161,7 +161,7 @@ describe('a sequence’s own stage', () => {
     unmount()
   })
 
-  // Said with no sequence, it let go of the pick of the one the Sequencer shows, if any.
+  // Said with no sequence, it let go of the pick of the one the Sequence editor shows, if any.
   it('lets go of its own sequence’s pick on a click on nothing', async () => {
     const { unmount } = await staged()
 

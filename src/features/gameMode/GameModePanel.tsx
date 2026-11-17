@@ -12,7 +12,7 @@ import { PropertyLine } from '@/components/PropertyLine'
 import { PropertySection } from '@/components/PropertySection'
 import { act, runAction } from '@/core/actions/registry'
 import { PlaySettingsSections, singlePlayHost } from '@/features/details/SequencePlayerSection'
-import { useSceneRefusal } from '@/features/sequencer/workingScene'
+import { useSceneRefusal } from '@/features/sequenceEditor/workingScene'
 import { askConfirm } from '@/features/shell/dialogStore'
 import { cn } from '@/helpers/cn'
 import { HINT_LEFT } from '@/helpers/tooltip'
@@ -28,7 +28,7 @@ import { GameModeRows, type GameModeChange, type HintedField } from './GameModeR
 
 /** What the project's rows say, each the sentence of its line. */
 const PROJECT_HINTS: Record<HintedField, string> = {
-  pawn: 'gameMode.pawnHint',
+  avatar: 'gameMode.avatarHint',
   mode: 'settings.gameMode.help',
   turnSpeed: 'gameMode.turnSpeedHint',
   gui: 'settings.gameGui.help',
@@ -37,7 +37,7 @@ const PROJECT_HINTS: Record<HintedField, string> = {
 
 /** What the scene's rows say, before the sentence on what the project gives them. */
 const SCENE_HINTS: Record<HintedField, string> = {
-  pawn: 'gameMode.pawnHint',
+  avatar: 'gameMode.avatarHint',
   mode: 'details.settings.playerModeHint',
   turnSpeed: 'gameMode.turnSpeedHint',
   gui: 'details.settings.guiHint',

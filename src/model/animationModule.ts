@@ -6,7 +6,7 @@ import type { Actor, Level } from './level'
 
 /**
  * A scene's animation and the engine module it is of: what its models play — a clip, a graph
- * (`animation`, `animator`) —, its cameras' lenses — the engine's cine camera (`cine`) with their
+ * (`animation`, `animator`) —, its cameras' lenses — the engine's film camera (`cine`) with their
  * focus and focus plane —, read off the one table of the fields a module reads (`FIELD_MODULES`),
  * and the Level Sequence each Sequence Player plays.
  */
@@ -50,8 +50,8 @@ export const actorBuilt = <A extends Actor>(actor: A, modules: ProjectModules): 
  * The scene as a world builds it under a project of `modules` — the editor's view and the motions
  * it plays, play, the exported game — and as Map Check reads it: whole, or, while the project
  * switches the animation off, still: no model plays a clip or a graph, no camera is the engine's
- * cine camera, no Sequence Player plays its sequence — nothing of it asked of the engine (which
- * refuses a graph, a sequence or a cine camera then), no clip nor graph read for a model. The
+ * film camera, no Sequence Player plays its sequence — nothing of it asked of the engine (which
+ * refuses a graph, a sequence or a film camera then), no clip nor graph read for a model. The
  * document keeps all of it, saved, and a world builds it again once the module is back. The one
  * place where whether a world plays the scene's animation is decided.
  */
@@ -67,6 +67,6 @@ export function animationBuilt<L extends Level>(level: L, modules: ProjectModule
 
 /**
  * Whether a world under a project of `modules` plays animation at all (`animationBuilt`): a game
- * plays its Level Sequences, and a page asks the engine for its cine camera, only while it does.
+ * plays its Level Sequences, and a page asks the engine for its film camera, only while it does.
  */
 export const animationPlayed = (modules: ProjectModules): boolean => moduleOn(modules, ANIMATION)

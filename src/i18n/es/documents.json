@@ -21,14 +21,14 @@
       "model": "Modelo 3D",
       "hlodLayer": "Capa HLOD",
       "physicsAsset": "Recurso físico",
-      "pawn": "Peón"
+      "avatar": "Peón"
     },
     "model": {
       "reading": "Lectura del modelo…",
       "notOpened": "Este modelo no se puede abrir: el registro de salida indica el motivo.",
       "leftOut": "{{path}}: el archivo no conserva {{names}} tal como son — una luz o una cámara se convierte en un nodo vacío en su lugar, los componentes solo quedan en la escena abierta."
     },
-    "pawn": {
+    "avatar": {
       "reading": "Leyendo el peón…",
       "notOpened": "Este peón no se abre: el Registro de salida dice por qué."
     },
@@ -51,7 +51,7 @@
       "skybox": "Nuevo cielo",
       "texture": "Nueva imagen",
       "hlodLayer": "Nueva capa HLOD",
-      "pawn": "Nuevo peón"
+      "avatar": "Nuevo peón"
     },
     "missing": "Este documento ya no está abierto.",
     "saveRefusedGuiTooNew": "Esta interfaz viene de un archivo escrito por una versión más reciente del estudio. Guardarla borraría lo que esta versión no sabe leer — actualiza el estudio o parte de una interfaz nueva.",
@@ -2432,7 +2432,7 @@
       "glass": "Vidrio",
       "emissive": "Luminoso",
       "graph": "Grafo",
-      "lightFunction": "Función de luz",
+      "lightPattern": "Función de luz",
       "instance": "Instancia",
       "function": "Función",
       "postProcess": "Posprocesado",
@@ -2707,7 +2707,7 @@
       "glass": "Un material físico translúcido que transmite la luz, índice 1,5",
       "emissive": "Una superficie oscura que brilla de naranja por sí misma",
       "graph": "Un grafo de partida: color, rugosidad y metalicidad como parámetros, listos para instancias",
-      "lightFunction": "Bandas en movimiento, teñidas por un parámetro: para la función de luz de una lámpara",
+      "lightPattern": "Bandas en movimiento, teñidas por un parámetro: para la función de luz de una lámpara",
       "instance": "Una instancia de material: elija su material principal, luego sobrescriba sus parámetros",
       "function": "Una función de material: una entrada conectada a una salida, para llamarla desde los grafos de otros materiales",
       "postProcess": "Imagen en gris y teñida, con su cantidad y su tinte como parámetros: para añadir a los materiales de posprocesado de la escena",

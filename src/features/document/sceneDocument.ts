@@ -29,7 +29,7 @@ export type SceneOpening = 'open' | 'failed' | 'reading'
 /**
  * A file opened in a tab of its own as a level document (`<kind>:<path>`), edited in the scene
  * editor itself — its Outliner, Details, tools and ⌘Z — whenever its tab is in front: a glTF model
- * open as a scene, a pawn. What a reading holds beside its level (a model's geometry) is held for
+ * open as a scene, an avatar. What a reading holds beside its level (a model's geometry) is held for
  * an owner — its document's key —, let go (`closed`) and carried along (`moved`) by it.
  */
 export type SceneDocument = {

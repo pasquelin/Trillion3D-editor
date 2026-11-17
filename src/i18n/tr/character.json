@@ -223,7 +223,7 @@
     },
     "graph": {
       "title": "{{state}} — karışım ve işaretçiler",
-      "description": "Editörün bir duruma eklediği şey: parametreye göre klipların 1B karışımı (Blend Space 1D) ve oyunun duyduğu işaretçiler.",
+      "description": "Editörün bir duruma eklediği şey: parametreye göre klipların 1B karışımı (Blend Grid 1D) ve oyunun duyduğu işaretçiler.",
       "blend": "1B karışım",
       "blendHint": "Durum, sayısal bir parametre boyunca dizilmiş birkaç klibi değerine göre karıştırır — 1,4 m/s’de bir yürüyüş, 4’te bir koşu — adımları eş zamanlı kalarak.",
       "param": "Parametre",
@@ -236,7 +236,7 @@
       "markerAt": "Konum",
       "markerAtHint": "Olayın klip içinde nerede gönderildiği: başta 0, sonda 1.",
       "paramY": "İkinci parametre",
-      "paramYHint": "İkinci bir parametreyle karışım 2B olur (Blend Space 2D): her klip iki parametrenin bir noktasına yerleşir (ileri, yana) ve hepsi, grafiğin okuduğu değere olan uzaklıklarına göre karışır.",
+      "paramYHint": "İkinci bir parametreyle karışım 2B olur (Blend Grid 2D): her klip iki parametrenin bir noktasına yerleşir (ileri, yana) ve hepsi, grafiğin okuduğu değere olan uzaklıklarına göre karışır.",
       "noParamY": "Yok (1B karışım)",
       "sampleAtY": "İkinci değer",
       "sampleAtYHint": "İkinci parametrenin, bu klibin tek başına oynadığı değeri."

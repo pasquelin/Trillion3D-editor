@@ -12,7 +12,7 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
 | Parties du ciel     | `src/model/skyDrawn.ts`, lignes dans `src/features/details/skyRows.ts`   |
 | Champs de Détails   | `src/features/details/engineCategories.ts`, phrases dans `fieldNeeds.ts` |
 | Champs partagés     | `src/components/fieldDisabled.ts`                                        |
-| Bras ressort        | `src/features/details/PawnPartSections.tsx` (`WAITS`)                    |
+| Bras de caméra        | `src/features/details/AvatarPartSections.tsx` (`WAITS`)                    |
 | Broches de matière  | `src/features/material/outputWait.ts`                                    |
 | Barre de magnétisme | `src/components/GreyedGroup.tsx`, gris dans `snap/snapBarWaits.ts`       |
 
@@ -38,8 +38,8 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
   démarrage automatique.
 - **Interfaces :** actif et curseur sans action ; largeur et hauteur selon l'alignement du parent ;
   trait, arrondi, opacité, ajustement, teinte ; valeur et pas ; écart et répartition.
-- **Bras ressort :** les réglages d'un retard tant que ce retard est éteint ; le pas de temps max
-  tant que les sous-pas sont décochés (`PawnPartSections.tsx`).
+- **Bras de caméra :** les réglages d'un retard tant que ce retard est éteint ; le pas de temps max
+  tant que les sous-pas sont décochés (`AvatarPartSections.tsx`).
 - **Personnage :** échelle, reciblage, pose, profils, animation ; matériau sans place dans une source glTF, opacité hors mélange, seuil hors découpe (`materialFieldsOf`).
 - **Feuillage :** sans modèle, verrouillé, caché ; procédural ; couches ; herbe.
 - **Couche de paysage :** verrouillée ou cachée ; dispersion ; retouche, hauteurs, placement.
@@ -84,7 +84,7 @@ autres scènes) ; sa phrase dit que le changement n'a pas d'effet sur la scène 
 | `indirectLight`                | 56 / 194          |
 | `skyQuality`                   | 56 / 93           |
 | `ambientOcclusion`             | 47 / 47           |
-| `heterogeneousVolumeRendering` | 46 / 79           |
+| `densityVolumeRendering` | 46 / 79           |
 | `reflections`                  | 31 / 94           |
 | `screenSpaceTracing`           | 25 / 27           |
 | `exposure`                     | 23 / 30           |
@@ -153,7 +153,7 @@ scène. Le panneau ne vient qu'avec la scène ou une de ses séquences, comme la
 
 ## Non prouvé, donc laissé actif
 
-- Vues `virtual-shadow-map-*`, sondes, cache de surface, atlas.
+- Vues `paged-shadow-map-*`, sondes, cache de surface, atlas.
 - Exporter le jeu : le refus des scripts n'arrive qu'après la compilation.
 - Déplacement sans tessellation.
 - Valeurs lues par un script ou une liaison même grisées : paramètres de particules, composant éteint,

@@ -6,7 +6,7 @@
       "camera": "Camera",
       "group": "Nhóm",
       "bone": "Xương",
-      "springArm": "Cần lò xo",
+      "armCamera": "Cần lò xo",
       "cameraRail": "Ray camera",
       "cameraCrane": "Cần cẩu camera",
       "bodyCapsule": "Viên nang",
@@ -54,9 +54,9 @@
         "vehicle": "Phương tiện",
         "aircraft": "Máy bay"
       },
-      "pawn": "Actor được điều khiển",
-      "pawnNone": "Không có",
-      "pawnHint": "Phương tiện hoặc máy bay mà người chơi lái hoặc điều khiển: một body động, mà Chi tiết › Vật lý › Máy biến thành máy của chế độ này.",
+      "avatar": "Actor được điều khiển",
+      "avatarNone": "Không có",
+      "avatarHint": "Phương tiện hoặc máy bay mà người chơi lái hoặc điều khiển: một body động, mà Chi tiết › Vật lý › Máy biến thành máy của chế độ này.",
       "gui": "Giao diện",
       "guiNone": "Không có",
       "guiMany": "{{number}} giao diện",
@@ -186,9 +186,9 @@
         "OverlapAll": "Chồng lấn tất cả",
         "BlockAllDynamic": "Chặn tất cả (động)",
         "OverlapAllDynamic": "Chồng lấn tất cả (động)",
-        "IgnoreOnlyPawn": "Bỏ qua nhân vật",
-        "OverlapOnlyPawn": "Chồng lấn nhân vật",
-        "Pawn": "Nhân vật",
+        "IgnoreOnlyAvatar": "Bỏ qua nhân vật",
+        "OverlapOnlyAvatar": "Chồng lấn nhân vật",
+        "Avatar": "Nhân vật",
         "Spectator": "Người xem",
         "CharacterMesh": "Mesh nhân vật",
         "PhysicsActor": "Vật thể vật lý",
@@ -220,7 +220,7 @@
         "camera": "Camera",
         "worldStatic": "Thế giới tĩnh",
         "worldDynamic": "Thế giới động",
-        "pawn": "Nhân vật",
+        "avatar": "Nhân vật",
         "physicsBody": "Vật thể vật lý",
         "vehicle": "Phương tiện",
         "destructible": "Phá hủy được"
@@ -249,7 +249,7 @@
         "camera": "Các tia của camera game: chặn sẽ kéo camera lại gần khi vật thể này chen vào giữa",
         "worldStatic": "Các vật thể đứng yên của cảnh nền: sàn, tường, đá",
         "worldDynamic": "Các phần chuyển động của cảnh nền: cửa, bục di động, đồ vật bị đẩy",
-        "pawn": "Thân của người chơi và của các nhân vật đi bộ",
+        "avatar": "Thân của người chơi và của các nhân vật đi bộ",
         "physicsBody": "Các vật thể giao cho mô phỏng: thùng, bóng, mảnh vỡ",
         "vehicle": "Các phương tiện được lái",
         "destructible": "Các đối tượng vỡ thành mảnh"
@@ -303,7 +303,7 @@
       "lightShafts": "Tia sáng",
       "atmosphereAndCloud": "Mặt trời và khí quyển",
       "cloudShadow": "Bóng và ánh sáng của mây",
-      "distanceFieldShadows": "Bóng theo trường khoảng cách",
+      "fieldShadowCascade": "Bóng theo trường khoảng cách",
       "hairShadow": "Bóng tóc",
       "performance": "Hiệu năng"
     },
@@ -319,7 +319,7 @@
       "lightShafts": "Các tia tối trong sương mờ và quầng sáng quanh mặt trời",
       "atmosphereAndCloud": "Thứ mà đèn này trở thành trên bầu trời: đĩa của nó và không khí nó đi qua",
       "cloudShadow": "Bóng mà mây đổ xuống dưới mặt trời này, và ánh sáng của nó bên trong chúng",
-      "distanceFieldShadows": "Chỉ với bản đồ bóng cổ điển: kéo dài bóng ra xa bằng cách dò qua các trường khoảng cách",
+      "fieldShadowCascade": "Chỉ với bản đồ bóng cổ điển: kéo dài bóng ra xa bằng cách dò qua các trường khoảng cách",
       "hairShadow": "Bóng dày của tóc dạng sợi",
       "performance": "Khoảng cách mà sau đó ánh sáng không còn được vẽ"
     },
@@ -331,7 +331,7 @@
       "twoSidedFoliage": "Thảm thực vật hai mặt",
       "eye": "Mắt"
     },
-    "lightingChannels": {
+    "lightGroups": {
       "label": "Kênh chiếu sáng",
       "objectHint": "Một đèn chỉ chiếu sáng vật này, và vật này chỉ đổ bóng trong đèn đó khi chúng dùng chung một trong các ô này: để chiếu sáng một nhân vật mà không chạm vào bối cảnh. Mặc định chỉ ô 0",
       "lightHint": "Đèn này chỉ chiếu sáng các vật dùng chung một trong các ô này, và chỉ những vật đó mới đổ bóng trong nó: để chiếu sáng một nhân vật mà không chạm vào bối cảnh. Bỏ tick hết thì nó không chiếu sáng gì; sương mù và ánh sáng gián tiếp bỏ qua nó"
@@ -341,7 +341,7 @@
       "sphere": "Mặt cầu",
       "capsule": "Viên nang"
     },
-    "lightFunction": "Hàm chiếu sáng",
+    "lightPattern": "Hàm chiếu sáng",
     "jointKinds": {
       "fixed": "Cố định",
       "point": "Khớp cầu",
@@ -414,7 +414,7 @@
         "opaqueSurface": "Không có tác dụng với bề mặt trong suốt: hãy đặt lại độ mờ đục về 1 và chế độ hòa trộn về Bình thường trước.",
         "colorImage": "Không có tác dụng khi không có ảnh: hãy chọn một ảnh trong “Màu cơ sở” trước.",
         "hiddenActor": "Không có tác dụng khi vật còn hiển thị: hãy ẩn nó trước, hoặc đưa nó vào một nhóm.",
-        "lightFunction": "Hãy chọn một “Hình ảnh chiếu” trước, ngay phía trên.",
+        "lightPattern": "Hãy chọn một “Hình ảnh chiếu” trước, ngay phía trên.",
         "iesProfile": "Hãy chọn “Hồ sơ IES” cho đèn này trước: không có tệp thì không có độ sáng nào để đọc. Dòng này chờ tệp được nêu tên, không chờ việc đọc nó: một tệp không đọc được thì nó không có tác dụng.",
         "emissiveColor": "Màu đen không phát ra gì: hãy chọn một màu khác trong “Phát xạ” trước.",
         "emissiveStrengthFirst": "Hãy nâng “Cường độ phát xạ” lên trên 0 trước.",
@@ -575,7 +575,7 @@
       "none": "Không",
       "aircraft": "Máy bay"
     },
-    "springArm": {
+    "armCamera": {
       "categories": {
         "camera": "Camera",
         "collision": "Va chạm",
@@ -668,7 +668,7 @@
       "title": "Trình phát chuỗi",
       "description": "Phát một level sequence trong cảnh này, ở chế độ Chạy cũng như trong trò chơi đã xuất. Nó hiển thị trong trình chỉnh sửa, không bao giờ hiển thị trong trò chơi.",
       "sequence": "Chuỗi",
-      "sequenceHint": "Level sequence (.seq.json, tạo trong Sequencer) mà actor này phát. Nếu không có, nó không phát gì cả.",
+      "sequenceHint": "Level sequence (.seq.json, tạo trong Sequence editor) mà actor này phát. Nếu không có, nó không phát gì cả.",
       "noSequence": "Không có: không phát gì",
       "when": "Bắt đầu",
       "whenHint": "Khi nào chuỗi bắt đầu: khi cảnh khởi động, khi người chơi bước vào một bộ kích hoạt, khi một sự kiện đến trên bus của trò chơi, hoặc chỉ khi một script khởi chạy nó (game.sequence).",
@@ -724,10 +724,10 @@
       "bindingHint": "Actor của cảnh này phát liên kết này của chuỗi: các track của liên kết làm actor này chuyển động thay cho actor mà liên kết gọi tên, và các đoạn cắt của một camera bị thay thế sẽ theo nó.",
       "ownActor": "Actor của nó ({{name}})",
       "actorMissing": "Không tìm thấy actor",
-      "playerPawn": "Quân cờ của người chơi",
+      "playerAvatar": "Quân cờ của người chơi",
       "needs": {
         "sequence": "Hãy chọn trước một chuỗi, trong dòng “Chuỗi”.",
-        "notPlayer": "Liên kết này là của người chơi: quân cờ mà người chơi điều khiển sẽ đảm nhận nó ở mọi nơi chuỗi phát (nút Người chơi của liên kết, trong Sequencer)."
+        "notPlayer": "Liên kết này là của người chơi: quân cờ mà người chơi điều khiển sẽ đảm nhận nó ở mọi nơi chuỗi phát (nút Người chơi của liên kết, trong Sequence editor)."
       }
     }
   }

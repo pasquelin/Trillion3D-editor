@@ -114,20 +114,20 @@ describe('a project opening', () => {
     expect(useLevelStore.getState().path).toBeNull()
   })
 
-  // Laid by the settlement, after the roles were first read: a new pawn goes there at once.
-  it('knows the pawns folder its settlement laid', async () => {
+  // Laid by the settlement, after the roles were first read: a new avatar goes there at once.
+  it('knows the avatars folder its settlement laid', async () => {
     const level = emptyLevel('Main')
     const start = { ...createActor('playerStart'), id: 'start', name: 'Player_Module' }
-    const arm = { ...createActor('group'), id: 'arm', name: 'SpringArm', parentId: start.id }
+    const arm = { ...createActor('group'), id: 'arm', name: 'ArmCamera', parentId: start.id }
     const lens = { ...createActor('camera'), id: 'camera', parentId: arm.id }
     storage.files = memoryFileSystem({
       [PROJECT_FILE]: JSON.stringify(project),
-      // As scenes were written before pawns: the start holds its arm and camera.
+      // As scenes were written before avatars: the start holds its arm and camera.
       [project.startLevel]: JSON.stringify({ ...level, version: 2, actors: [start, arm, lens] }),
     })
 
     await adoptOpfsProject('p', project)
 
-    expect(useProjectStore.getState().roles.pawns).toBe('Pawns')
+    expect(useProjectStore.getState().roles.avatars).toBe('Avatars')
   })
 })

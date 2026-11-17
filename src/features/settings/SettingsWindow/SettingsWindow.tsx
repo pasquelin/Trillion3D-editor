@@ -26,7 +26,7 @@ import {
   shownSections,
   type SettingsSectionId,
 } from '../sections'
-import { useSceneRefusal } from '@/features/sequencer/workingScene'
+import { useSceneRefusal } from '@/features/sequenceEditor/workingScene'
 import { Scope } from '../scope'
 import { SettingActions } from '../Setting/SettingActions'
 import { SettingList } from '../Setting/SettingList'

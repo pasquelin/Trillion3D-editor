@@ -693,7 +693,7 @@
       "redo": "Ripristina nello strato HLOD",
       "createChain": "Crea una catena HLOD completa"
     },
-    "pawn": {
+    "avatar": {
       "open": "Apri una pedina",
       "save": "Salva una pedina",
       "create": "Crea una pedina"

@@ -9,7 +9,7 @@ import type { World } from 'trillion3d'
  * (the engine's own values), not from a list of guessed defaults.
  */
 
-/** The camera optics a rig or a camera actor writes (`lens.ts`, `character.ts`, `pawnRig.ts`). */
+/** The camera optics a rig or a camera actor writes (`lens.ts`, `character.ts`, `avatarRig.ts`). */
 const OPTICS = [
   // A camera actor's switches the world's camera in place: the next scene gets its own back.
   'projection',

@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest'
+import { withCurrentNames } from './legacyNames'
+
+describe('a project file saved under earlier names', () => {
+  it('reads its keys and the values it names by key under the current ones', () => {
+    const saved = {
+      kind: 'springArm',
+      player: { pawn: 'Pawns/Hero.pawn.json' },
+      engine: { surfaceCache: { surfaceCacheResolution: 1 }, litFrom: 'forward' },
+      modules: { pawn: false },
+    }
+    expect(withCurrentNames(saved)).toEqual({
+      kind: 'armCamera',
+      player: { avatar: 'Pawns/Hero.pawn.json' },
+      engine: { surfaceAtlas: { surfaceAtlasResolution: 1 }, litFrom: 'lights' },
+      modules: { avatar: false },
+    })
+  })
+
+  it('leaves what is already current, the arrays and the text people typed as they are', () => {
+    const current = { name: 'pawn', tags: ['springArm'], actors: [{ kind: 'armCamera' }] }
+    expect(withCurrentNames(current)).toEqual(current)
+    expect(withCurrentNames(null)).toBeNull()
+  })
+})

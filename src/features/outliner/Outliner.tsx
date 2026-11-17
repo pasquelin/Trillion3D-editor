@@ -44,9 +44,9 @@ import { OutlinerRow } from './OutlinerRow'
 import { useActorFiles } from './actorFileRows'
 import { iconOf, KIND_TINTS } from './actorIcons'
 import { useFrontPath } from '@/features/shell/documents'
-import { usePickedSpawn } from '@/features/sequencer/pickedSpawn'
-import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
-import { useStageInFront } from '@/features/sequencer/workingScene'
+import { usePickedSpawn } from '@/features/sequenceEditor/pickedSpawn'
+import { sequenceDocuments } from '@/features/sequenceEditor/sequenceDocuments'
+import { useStageInFront } from '@/features/sequenceEditor/workingScene'
 import { useComposedSequence } from '@/hooks/useComposedSequence'
 
 /** The synthetic root. It is not an actor: it has no transform, no visibility and no delete. */
@@ -80,7 +80,7 @@ function useSequenceElements(): readonly Actor[] {
     path ? (state.entries[path]?.value ?? null) : null,
   )
   const spawns = useComposedSequence(path ?? '', sequence)?.spawns ?? NO_ACTORS
-  // The same stand-ins, the same list: a key moved in the Sequencer composes the sequence again,
+  // The same stand-ins, the same list: a key moved in the Sequence editor composes the sequence again,
   // and the tree is built again only when what it lists changes.
   const kept = useRef(spawns)
   if (!sameOrder(kept.current, spawns)) kept.current = spawns

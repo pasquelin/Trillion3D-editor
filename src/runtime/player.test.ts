@@ -29,11 +29,11 @@ vi.mock('./game', () => ({
     return { ready: Promise.resolve(), dispose: () => {} }
   },
 }))
-/** How many times the engine's cine camera was asked for (`loadCineCamera`). */
+/** How many times the engine's film camera was asked for (`loadFilmCamera`). */
 const cine = vi.hoisted(() => ({ asked: 0 }))
 vi.mock('@/engine/loadEngine', () => ({
   loadEngine: async () => ({}),
-  loadCineCamera: async () => void (cine.asked += 1),
+  loadFilmCamera: async () => void (cine.asked += 1),
 }))
 
 const PROJECT = Project.parse({
@@ -117,7 +117,7 @@ describe('the exported player', () => {
   })
 })
 
-describe('the cine camera of a game that plays its animation', () => {
+describe('the film camera of a game that plays its animation', () => {
   // One place decides the wait: the game, at each scene it enters, by the modules then
   // (`createGame`, game.test.ts). Play mode and the player waited for it besides, a second
   // time and by the word of the project as it began.

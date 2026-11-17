@@ -11,14 +11,14 @@ import {
 import { ACTOR_ID } from './build'
 
 /**
- * What a light reads from files for itself — its source picture, its light-function image and the
+ * What a light reads from files for itself — its source picture, its light-pattern image and the
  * material made of it —, and when it is freed: after a frame of the world that draws the light
  * (`freeAfterFrame`), whose frames may still sample what it read.
  */
 
 /**
  * What a light is given by its files: the reads (awaited by whoever hands the light back), the
- * placing of a light function from a material file (which needs the light in a scene, so it is
+ * placing of a light pattern from a material file (which needs the light in a scene, so it is
  * awaited apart), what it read for itself, the list of live lights it leaves when dropped, and
  * whether it was dropped, so that a file still on its way is freed as it lands.
  */
@@ -36,7 +36,7 @@ const liveLights = new WeakMap<FrameWorld, Set<LightRecord>>()
 
 /**
  * A light built for `world`: `reads` are its files' reads, `placed` the wearing of a light
- * function from a material file. On a world already disposed it is born dropped: whatever it
+ * pattern from a material file. On a world already disposed it is born dropped: whatever it
  * reads is freed as it lands.
  */
 export function registerLight(
@@ -56,7 +56,7 @@ export function registerLight(
 export const lightReady = (object: Object3D): Promise<void> =>
   lights.get(object)?.reads ?? Promise.resolve()
 
-/** As `lightReady`, and its light function from a material file worn (the light must hang in a
+/** As `lightReady`, and its light pattern from a material file worn (the light must hang in a
  *  scene for that, so only a caller whose lights do awaits this). */
 export const lightPlaced = async (object: Object3D): Promise<void> => {
   await lightReady(object)

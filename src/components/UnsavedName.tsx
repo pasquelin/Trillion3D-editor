@@ -2,7 +2,7 @@ import { cn } from '@/helpers/cn'
 
 /**
  * A document's name with the mark of the work its file lacks — bold, then an accent star —, one
- * look wherever it is named: its tab, a crumb of the Sequencer's trail.
+ * look wherever it is named: its tab, a crumb of the Sequence editor's trail.
  */
 export function UnsavedName({ name, unsaved }: { name: string; unsaved: boolean }) {
   return (

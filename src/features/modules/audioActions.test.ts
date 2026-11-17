@@ -3,7 +3,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { registerAllActions } from '@/core/actions/catalog'
 import { runAction } from '@/core/actions/registry'
 import { picksIn, sequenceRows } from '@/engines/timeline/sequenceBandRows'
-import { bandPicksIn, keepLivePicks } from '@/features/sequencer/bandPicks'
+import { bandPicksIn, keepLivePicks } from '@/features/sequenceEditor/bandPicks'
 import { shownSections } from '@/features/settings/sections'
 import { setDocumentsApi } from '@/features/shell/documents'
 import { entryLabelKey, entryShown, menuRows, MENUS, shownMenus } from '@/features/shell/menus'
@@ -15,7 +15,7 @@ import { emptySequence } from '@/model/sequence'
 import { putAudio } from '@/model/sequenceEdits'
 import { openLevel, selectActors, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
-import { patchSequencerView, sequencerViewOf } from '@/stores/sequencer'
+import { patchSequenceEditorView, sequenceEditorViewOf } from '@/stores/sequenceEditor'
 import { documentsCentre } from '@/testing/documentsCentre-fixtures'
 import { droppedOnScene } from '@/testing/drop-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
@@ -27,7 +27,7 @@ import { usesOf } from './moduleUsage'
  * The editor as an agent and a person find it while the project switches the audio off: every
  * action that makes, edits or plays a sound is refused — by its own tag, by the kind it places or
  * edits, by the sequence's audio track —, the rows, the settings page, the sound's tab and the
- * Sequencer's audio track that do so are gone, and none of the rest is. What the project holds of
+ * Sequence editor's audio track that do so are gone, and none of the rest is. What the project holds of
  * it stays, and comes back with the module.
  */
 
@@ -170,7 +170,7 @@ describe('the rows and pages of the audio while it is off', () => {
   })
 })
 
-describe('the Sequencer’s audio track while the audio is off', () => {
+describe('the Sequence editor’s audio track while the audio is off', () => {
   const theme = putAudio(emptySequence('custom', 'level'), {
     id: 'theme',
     path: 'Audio/Theme.mp3',
@@ -212,11 +212,11 @@ describe('the Sequencer’s audio track while the audio is off', () => {
 
   // Auto Key, Shift+click: a write of the pick leaves out none of the sounds picked.
   it('keeps a sound picked through a write of the pick, picked again once the audio is on', () => {
-    patchSequencerView(INTRO, { selected: ['audio:theme'] })
+    patchSequenceEditorView(INTRO, { selected: ['audio:theme'] })
 
     keepLivePicks(INTRO, theme)
 
-    expect(sequencerViewOf(INTRO).selected).toEqual(['audio:theme'])
+    expect(sequenceEditorViewOf(INTRO).selected).toEqual(['audio:theme'])
     expect(bandPicksIn(INTRO, theme)).toEqual([])
     project(undefined)
     expect(bandPicksIn(INTRO, theme)).toEqual(['audio:theme'])

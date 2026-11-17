@@ -82,50 +82,50 @@ describe('what an occlusion ray passes by', () => {
     // as: the test's world carries only the scene, the camera and the listener's node
     ({ scene, camera, listener: { node: listenerNode } }) as unknown as World
 
-  it('is the sound’s node and the ears’ actor, a hull above a pawn staying a wall', () => {
+  it('is the sound’s node and the ears’ actor, a hull above an avatar staying a wall', () => {
     const scene = under(null)
     const hull = under(scene)
-    const pawn = under(hull)
-    const head = under(pawn)
+    const avatar = under(hull)
+    const head = under(avatar)
     const mine = under(scene)
-    const ears = earsFor(worldOf(scene, under(scene), head), { actors: new Set([hull, pawn]) })
+    const ears = earsFor(worldOf(scene, under(scene), head), { actors: new Set([hull, avatar]) })
     ears.refresh()
-    expect(ears.skip(mine)).toEqual([mine, pawn])
-    expect(ears.skip()).toEqual([pawn])
+    expect(ears.skip(mine)).toEqual([mine, avatar])
+    expect(ears.skip()).toEqual([avatar])
   })
 
-  it('follows the camera when the listener has no node: the pawn the camera hangs on', () => {
+  it('follows the camera when the listener has no node: the avatar the camera hangs on', () => {
     const scene = under(null)
-    const pawn = under(scene)
-    const camera = under(pawn)
-    const ears = earsFor(worldOf(scene, camera, null), { actors: new Set([pawn]) })
+    const avatar = under(scene)
+    const camera = under(avatar)
+    const ears = earsFor(worldOf(scene, camera, null), { actors: new Set([avatar]) })
     ears.refresh()
-    expect(ears.skip()).toEqual([pawn])
+    expect(ears.skip()).toEqual([avatar])
   })
 
-  it('skips the whole pawn when the ears are the camera of a rig not parented to it', () => {
+  it('skips the whole avatar when the ears are the camera of a rig not parented to it', () => {
     const scene = under(null)
     const camera = under(scene)
-    const pawn = under(scene)
-    const ears = earsFor(worldOf(scene, camera, null), { pawn: () => pawn })
+    const avatar = under(scene)
+    const ears = earsFor(worldOf(scene, camera, null), { avatar: () => avatar })
     ears.refresh()
-    expect(ears.skip()).toEqual([camera, pawn])
+    expect(ears.skip()).toEqual([camera, avatar])
   })
 
-  it('skips the whole pawn when the ears are a part of it, below its nearest actor', () => {
+  it('skips the whole avatar when the ears are a part of it, below its nearest actor', () => {
     const scene = under(null)
-    const pawn = under(scene)
-    const body = under(pawn)
+    const avatar = under(scene)
+    const body = under(avatar)
     const head = under(body)
     const ears = earsFor(worldOf(scene, under(scene), head), {
       actors: new Set([body]),
-      pawn: () => pawn,
+      avatar: () => avatar,
     })
     ears.refresh()
-    expect(ears.skip()).toEqual([body, pawn])
+    expect(ears.skip()).toEqual([body, avatar])
   })
 
-  it('skips no pawn that is detached from the scene or destroyed', () => {
+  it('skips no avatar that is detached from the scene or destroyed', () => {
     const scene = under(null)
     const camera = under(scene)
     const detached = under(null)
@@ -135,8 +135,8 @@ describe('what an occlusion ray passes by', () => {
       },
       // as: a destroyed node refuses to be read, which is all the walk meets of it
     } as unknown as Object3D
-    for (const pawn of [detached, destroyed]) {
-      const ears = earsFor(worldOf(scene, camera, null), { pawn: () => pawn })
+    for (const avatar of [detached, destroyed]) {
+      const ears = earsFor(worldOf(scene, camera, null), { avatar: () => avatar })
       ears.refresh()
       expect(ears.skip()).toEqual([camera])
     }
@@ -169,12 +169,12 @@ describe('what an occlusion ray passes by', () => {
     expect(first).toEqual([camera, marker])
   })
 
-  it('does not hand the pawn to a listener set on another actor', () => {
+  it('does not hand the avatar to a listener set on another actor', () => {
     const scene = under(null)
     const other = under(scene)
     const ears = earsFor(worldOf(scene, under(scene), other), {
       actors: new Set([other]),
-      pawn: () => under(scene),
+      avatar: () => under(scene),
     })
     ears.refresh()
     expect(ears.skip()).toEqual([other])

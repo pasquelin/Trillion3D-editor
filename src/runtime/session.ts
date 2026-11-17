@@ -59,7 +59,7 @@ import {
   type SequenceStage,
 } from './sequences'
 import type { SequencePlayerHost } from './sequencePlayer'
-import { pawnFrameOf } from './sequencePawnFrame'
+import { avatarFrameOf } from './sequenceAvatarFrame'
 import { lockableActions } from './lockableActions'
 import { subtreeIds } from '@/model/hierarchy'
 import { holderOf } from './mounts'
@@ -158,7 +158,7 @@ export type Session = {
 /** A spawned body's default kilograms: the engine's density would make a 25 cm ball weigh 65 kg. */
 const SPAWNED_MASS = 1
 
-/** The model at or under the actor `id`: a pawn's look, under its Player Start. */
+/** The model at or under the actor `id`: an avatar's look, under its Player Start. */
 function modelUnder(level: Level, id: string): string | null {
   const under = new Set(subtreeIds(level, id))
   return level.actors.find(one => one.kind === 'model' && under.has(one.id))?.id ?? null
@@ -369,7 +369,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     )
     // One by one: a joint whose body a script destroyed may be refused.
     made('joints', () => runEach(joints, joint => world.physics.remove(joint), refused('joint')))
-    // The vehicles, standing on bodies made: the pawn's driven, the others parked.
+    // The vehicles, standing on bodies made: the avatar's driven, the others parked.
     const vehicles = makeVehicles(
       engine,
       world,
@@ -533,7 +533,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       sound: host.sound,
       actors: () => cores.values(),
       actorObjects,
-      pawn: () => rig.pawn,
+      avatar: () => rig.avatar,
       objectOf: objectOfActor,
     })
     made('sounds', () => sounds.dispose())
@@ -608,15 +608,15 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     })
     made('ragdolls', () => ragdolls.dispose())
     // The actor the player plays, which a sequence's Player binding drives, and the model under it
-    // its Skeletal Animation track plays on (the pawn's look, under its Player Start).
-    const pawn = rig.pawn ? actorIdOf(rig.pawn) : null
+    // its Skeletal Animation track plays on (the avatar's look, under its Player Start).
+    const avatar = rig.avatar ? actorIdOf(rig.avatar) : null
     // Out of this scope's closures: the subtree's set is not kept for the whole run.
-    const pawnModel = pawn ? modelUnder(level, pawn) : null
+    const avatarModel = avatar ? modelUnder(level, avatar) : null
     /**
      * What a sequence player does to the game while it plays, each given back as it ends — unless
-     * a script changed it meanwhile (a settings menu's look speed, a pawn shown): that stands.
+     * a script changed it meanwhile (a settings menu's look speed, an avatar shown): that stands.
      */
-    let pawnShown = true
+    let avatarShown = true
     let lookSpeed: number | null = null
     const stage: SequenceStage = {
       // The engine's controller runs on — the pointer stays locked, the body falls and lands but
@@ -630,32 +630,32 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
           world.controls.lookSpeed = 0
         } else if (world.controls.lookSpeed === 0) world.controls.lookSpeed = lookSpeed
       },
-      hidePawn: hidden => {
-        const body = rig.pawn
+      hideAvatar: hidden => {
+        const body = rig.avatar
         if (!body) return
         if (hidden) {
-          pawnShown = body.visible
+          avatarShown = body.visible
           body.visible = false
-        } else if (!body.visible) body.visible = pawnShown
+        } else if (!body.visible) body.visible = avatarShown
       },
       hideHud: hidden => host.showHud?.(!hidden),
-      drivePawn: driven => rig.hold?.(driven),
+      driveAvatar: driven => rig.hold?.(driven),
       pressed: key => host.input.pressed(key),
       on: (event, listener) => api.game.on(event, () => listener()),
       // A step with no code, as a button's click and a trigger's door take it.
       loadScene: ({ scene, start }) => host.openScene(scene, start),
       blendReads: camera => rig.underBlend?.(camera),
     }
-    /** The scene's Sequence Players, and the pawn a sequence's Player binding plays. */
+    /** The scene's Sequence Players, and the avatar a sequence's Player binding plays. */
     const players = {
       scene: host.scene,
       players: level.actors.filter(
         (actor): actor is ActorOf<'sequencePlayer'> => actor.kind === 'sequencePlayer',
       ),
-      pawn:
-        pawn === null
+      avatar:
+        avatar === null
           ? null
-          : { id: pawn, frameOf: (standInId: string) => pawnFrameOf(level, standInId, pawn) },
+          : { id: avatar, frameOf: (standInId: string) => avatarFrameOf(level, standInId, avatar) },
     }
     /** What the sequences carry, by node: each stands in the world while its own switch is on and
      *  the one it hangs under stands, told again as either changes (`restand`). */
@@ -674,7 +674,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       },
       model: id =>
         animators.sequenceModel(id) ??
-        (id === pawn && pawnModel ? animators.sequenceModel(pawnModel) : null),
+        (id === avatar && avatarModel ? animators.sequenceModel(avatarModel) : null),
       // The cuts lend the world their cameras, each heard by the rig: the controller is stepped
       // only while the game's own camera is on air (`PlayerRig.viewed`).
       view: {

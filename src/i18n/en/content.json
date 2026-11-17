@@ -57,7 +57,7 @@
       "skybox": "Skybox",
       "hlodLayer": "HLOD layer",
       "physicsAsset": "Physics asset",
-      "pawn": "Pawn"
+      "avatar": "Avatar"
     },
     "trashEmpty": "The trash is empty.",
     "menu": {
@@ -160,7 +160,7 @@
         "other": "Other files",
         "skybox": "Skies",
         "hlodLayer": "HLOD layers",
-        "pawn": "Pawns"
+        "avatar": "Avatars"
       }
     },
     "collections": {
@@ -218,12 +218,12 @@
       "gui": "The game’s interfaces: HUD, menus; each opens in the GUI editor",
       "inputMap": "The game’s control maps: which key or button fires each action",
       "animationGraph": "The animation graphs: which clip a character plays, and when it moves on to another",
-      "levelSequence": "The game’s sequences: cinematics and scripted animation, which the Sequencer opens",
+      "levelSequence": "The game’s sequences: cinematics and scripted animation, which the Sequence editor opens",
       "material": "The materials and material instances meshes wear; each opens in the material editor",
       "particleSystem": "The particle systems: fire, smoke, sparks… an effect actor plays one in the scene",
       "skybox": "The skies: a picture or a 360° video, its sun and its grading; each opens in its own editor, and a double-click on a picture filed here makes a sky of it",
       "hlodLayer": "The HLOD layers: the recipes of the simplified models that stand in for far objects; each opens in its tab",
-      "pawn": "The pawns: what the player plays — a character, a vehicle —, with its camera and its scripts; each opens in its tab, where it is edited like a scene"
+      "avatar": "The avatars: what the player plays — a character, a vehicle —, with its camera and its scripts; each opens in its tab, where it is edited like a scene"
     },
     "importing": {
       "writing": "Writing…",
@@ -378,7 +378,7 @@
         "skybox": "Choose a skybox",
         "hlodLayer": "Choose an HLOD layer",
         "physicsAsset": "Choose a physics asset",
-        "pawn": "Choose a pawn",
+        "avatar": "Choose an avatar",
         "other": "Choose a file"
       },
       "anyFile": "Choose a file"

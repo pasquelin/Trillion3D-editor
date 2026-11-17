@@ -29,7 +29,7 @@ import type * as frPhysics from '../fr/physics.json'
 import type * as frPlay from '../fr/play.json'
 import type * as frProject from '../fr/project.json'
 import type * as frRagdoll from '../fr/ragdoll.json'
-import type * as frSequencer from '../fr/sequencer.json'
+import type * as frSequenceEditor from '../fr/sequenceEditor.json'
 import type * as frSettings from '../fr/settings.json'
 import type * as frShortcuts from '../fr/shortcuts.json'
 import type * as frSkybox from '../fr/skybox.json'
@@ -65,7 +65,7 @@ import physics from './physics.json'
 import play from './play.json'
 import project from './project.json'
 import ragdoll from './ragdoll.json'
-import sequencer from './sequencer.json'
+import sequenceEditor from './sequenceEditor.json'
 import settings from './settings.json'
 import shortcuts from './shortcuts.json'
 import skybox from './skybox.json'
@@ -111,7 +111,7 @@ export const ko = {
   ...(play satisfies Section<keyof typeof frPlay>),
   ...(project satisfies Section<keyof typeof frProject>),
   ...(ragdoll satisfies Section<keyof typeof frRagdoll>),
-  ...(sequencer satisfies Section<keyof typeof frSequencer>),
+  ...(sequenceEditor satisfies Section<keyof typeof frSequenceEditor>),
   ...(settings satisfies Section<keyof typeof frSettings>),
   ...(shortcuts satisfies Section<keyof typeof frShortcuts>),
   ...(skybox satisfies Section<keyof typeof frSkybox>),

@@ -50,7 +50,7 @@ const EVENTS = 2
 const SOUNDS = 3
 const ACTOR = 4
 
-describe('the Sequencer band under the pointer', () => {
+describe('the Sequence editor band under the pointer', () => {
   it('lays the cuts, the sub-sequences, the events, the sounds, then each actor and its tracks', () => {
     const lines = ['cuts', 'clips', 'events', 'clips', 'binding']
     expect(band(false).rows.map(row => row.kind)).toEqual(lines)

@@ -223,7 +223,7 @@
     },
     "graph": {
       "title": "{{state}} — hòa trộn và điểm đánh dấu",
-      "description": "Những gì trình chỉnh sửa thêm vào một trạng thái: một hòa trộn 1D các clip theo một tham số (Blend Space 1D), và các điểm đánh dấu mà game nghe được.",
+      "description": "Những gì trình chỉnh sửa thêm vào một trạng thái: một hòa trộn 1D các clip theo một tham số (Blend Grid 1D), và các điểm đánh dấu mà game nghe được.",
       "blend": "Hòa trộn 1D",
       "blendHint": "Trạng thái hòa trộn nhiều clip được đặt dọc theo một tham số số — đi bộ ở 1,4 m/s, chạy ở 4 — theo giá trị của nó, các sải chân của chúng vẫn đồng bộ.",
       "param": "Tham số",
@@ -236,7 +236,7 @@
       "markerAt": "Vị trí",
       "markerAtHint": "Vị trí trong clip mà sự kiện được gửi đi: 0 ở đầu, 1 ở cuối.",
       "paramY": "Tham số thứ hai",
-      "paramYHint": "Với tham số thứ hai, hòa trộn trở thành 2D (Blend Space 2D): mỗi clip đứng ở một điểm theo hai tham số (tiến lên, lệch sang bên), và tất cả hòa trộn theo mức gần của mỗi clip so với giá trị mà đồ thị đọc được.",
+      "paramYHint": "Với tham số thứ hai, hòa trộn trở thành 2D (Blend Grid 2D): mỗi clip đứng ở một điểm theo hai tham số (tiến lên, lệch sang bên), và tất cả hòa trộn theo mức gần của mỗi clip so với giá trị mà đồ thị đọc được.",
       "noParamY": "Không có (hòa trộn 1D)",
       "sampleAtY": "Giá trị của tham số thứ hai",
       "sampleAtYHint": "Giá trị của tham số thứ hai mà tại đó clip này chạy một mình."

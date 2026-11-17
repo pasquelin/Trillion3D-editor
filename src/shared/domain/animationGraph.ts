@@ -76,11 +76,11 @@ export type AnimationState = {
 }
 
 /**
- * A Blend Space 1D, as a state: clips laid along one number parameter — a walk at 1.4 m/s,
+ * A Blend Grid 1D, as a state: clips laid along one number parameter — a walk at 1.4 m/s,
  * a run at 4 — the two around the parameter's value mixed by how near each stands. Their clocks
  * run as one fraction of a cycle, so the feet of a walk and a run land together.
  *
- * With `paramY`, a Blend Space 2D: each clip at a point of two parameters — a strafe left,
+ * With `paramY`, a Blend Grid 2D: each clip at a point of two parameters — a strafe left,
  * a walk forward, a run — every clip counting by how near the reading stands to it.
  *
  * The editor's own addition to the format: AI Desktop Studio reads no `blend` and plays the
@@ -88,7 +88,7 @@ export type AnimationState = {
  */
 export type AnimationBlend1D = {
   param: string
-  /** The second parameter of a Blend Space 2D; absent, the blend is 1D. */
+  /** The second parameter of a Blend Grid 2D; absent, the blend is 1D. */
   paramY?: string
   samples: readonly AnimationBlendSample[]
 }

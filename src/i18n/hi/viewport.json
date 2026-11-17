@@ -181,7 +181,7 @@
       "materials": "मैटीरियल",
       "temporal": "टेम्पोरल एंटी-एलियासिंग",
       "lighting": "लाइटिंग",
-      "surfaceCache": "सतह कैश",
+      "surfaceAtlas": "सतह कैश",
       "hair": "बाल",
       "volumes": "वॉल्यूम",
       "sampledLights": "सैंपल की गई लाइटें",
@@ -297,27 +297,27 @@
         "label": "मैटीरियल की प्रतिक्रियाशीलता",
         "hint": "हर पिक्सेल अपने मैटीरियल (अपारदर्शी या पारदर्शी) से जो प्रतिक्रियाशीलता लेता है, कच्ची: काला कोई नहीं, एक-तिहाई ग्रे पिक्सेल एनिमेशन, सफ़ेद ऐसा पिक्सेल एनिमेशन जिसका इतिहास फिर से शुरू होता है"
       },
-      "surface-cache-albedo": {
+      "surface-atlas-albedo": {
         "label": "अल्बेडो",
         "hint": "पूरा मेश कार्ड एटलस, उसकी अल्बेडो लेयर जैसी संग्रहीत है, जहां कुछ कैप्चर नहीं हुआ वहां काला; कैप्चर दिखाने के लिए जुड़ा हुआ कार्ड रास्टर चाहिए"
       },
-      "surface-cache-normal": {
+      "surface-atlas-normal": {
         "label": "नॉर्मल",
         "hint": "पूरा एटलस, हर टेक्सेल का नॉर्मल उसके कार्ड के निर्देशांक-तंत्र में (x और y, z दोबारा निकाला गया), जहां कोई सतह कैप्चर नहीं हुई वहां काला"
       },
-      "surface-cache-depth": {
+      "surface-atlas-depth": {
         "label": "गहराई",
         "hint": "पूरा एटलस, हर टेक्सेल की गहराई उसके कार्ड के बॉक्स में ग्रे के रूप में (भीतरी फलक सफ़ेद), जहां कोई सतह कैप्चर नहीं हुई वहां मैजेंटा"
       },
-      "surface-cache-cards": {
+      "surface-atlas-cards": {
         "label": "कार्ड",
         "hint": "पूरा एटलस, हर कार्ड के लिए एक रंग, जहां एटलस का कोई पेज नहीं है वहां काला"
       },
-      "surface-cache-fill": {
+      "surface-atlas-fill": {
         "label": "एटलस का भराव",
         "hint": "पूरा एटलस: जहां टेक्सेल किसी कार्ड के सबसे मोटे स्तर का है (हमेशा रखा जाता है) वहां हरा, ज़्यादा बारीक पेज नीला, ख़ाली काला"
       },
-      "surface-cache-age": {
+      "surface-atlas-age": {
         "label": "पेज की उम्र",
         "hint": "पूरा एटलस, हर पेज के कैप्चर के बाद के फ़्रेम: एक से कम पर सफ़ेद, पुराना होने के साथ लाल से नीला, जहां कोई पेज नहीं है वहां काला"
       },
@@ -337,41 +337,41 @@
         "label": "वॉक्सेल घनत्व",
         "hint": "वॉक्सेल से होकर हर पिक्सेल की किरण के साथ लटों की गिनती, हरे से लाल, या वॉक्सेल वाला पहला पेज; hairVoxelization चाहिए"
       },
-      "heterogeneous-volumes-dda-marching": {
+      "density-volumes-dda-marching": {
         "label": "DDA मार्चिंग",
-        "hint": "ऑर्थो और फ़्रस्टम वॉक्सेल ग्रिड से होकर ट्रांसमिटेंस, कैमरे से अपारदर्शी सतह तक सेल-दर-सेल (DDA) चलकर; विषम वॉल्यूम और heterogeneousVolumesShadowsPipeline 1 चाहिए"
+        "hint": "ऑर्थो और फ़्रस्टम वॉक्सेल ग्रिड से होकर ट्रांसमिटेंस, कैमरे से अपारदर्शी सतह तक सेल-दर-सेल (DDA) चलकर; विषम वॉल्यूम और densityVolumesShadowsPipeline 1 चाहिए"
       },
-      "heterogeneous-volumes-sample-marching": {
+      "density-volumes-sample-marching": {
         "label": "सैंपल मार्चिंग",
-        "hint": "सैंपल से ऑर्थो ग्रिड में ट्रांसमिटेंस, हर पिक्सेल की किरण के साथ एक-एक वॉक्सेल के स्टेप; विषम वॉल्यूम और heterogeneousVolumesShadowsPipeline 1 चाहिए"
+        "hint": "सैंपल से ऑर्थो ग्रिड में ट्रांसमिटेंस, हर पिक्सेल की किरण के साथ एक-एक वॉक्सेल के स्टेप; विषम वॉल्यूम और densityVolumesShadowsPipeline 1 चाहिए"
       },
-      "heterogeneous-volumes-sample-majorant": {
+      "density-volumes-sample-majorant": {
         "label": "मेजरेंट सैंपलिंग",
-        "hint": "ऑर्थो ग्रिड में ट्रांसमिटेंस, हर स्टेप के नीचे के सेल का मेजरेंट सैंपल करके; विषम वॉल्यूम और heterogeneousVolumesShadowsPipeline 1 चाहिए"
+        "hint": "ऑर्थो ग्रिड में ट्रांसमिटेंस, हर स्टेप के नीचे के सेल का मेजरेंट सैंपल करके; विषम वॉल्यूम और densityVolumesShadowsPipeline 1 चाहिए"
       },
-      "heterogeneous-volumes-sample-max-majorant": {
+      "density-volumes-sample-max-majorant": {
         "label": "अधिकतम मेजरेंट सैंपलिंग",
-        "hint": "ऑर्थो ग्रिड में ट्रांसमिटेंस, ग्रिड का सबसे बड़ा मेजरेंट सैंपल करके; विषम वॉल्यूम और heterogeneousVolumesShadowsPipeline 1 चाहिए"
+        "hint": "ऑर्थो ग्रिड में ट्रांसमिटेंस, ग्रिड का सबसे बड़ा मेजरेंट सैंपल करके; विषम वॉल्यूम और densityVolumesShadowsPipeline 1 चाहिए"
       },
-      "heterogeneous-volumes-sample-majorant-dda": {
+      "density-volumes-sample-majorant-dda": {
         "label": "मेजरेंट DDA सैंपलिंग",
-        "hint": "सैंपल से ऑर्थो ग्रिड में ट्रांसमिटेंस, मेजरेंट ग्रिड के सेल पर बारी-बारी चलकर; विषम वॉल्यूम और heterogeneousVolumesShadowsPipeline 1 चाहिए"
+        "hint": "सैंपल से ऑर्थो ग्रिड में ट्रांसमिटेंस, मेजरेंट ग्रिड के सेल पर बारी-बारी चलकर; विषम वॉल्यूम और densityVolumesShadowsPipeline 1 चाहिए"
       },
-      "heterogeneous-volumes-delta-tracking": {
+      "density-volumes-delta-tracking": {
         "label": "भारित डेल्टा ट्रैकिंग",
-        "hint": "स्पेक्ट्रल भारित डेल्टा ट्रैकिंग से ऑर्थो ग्रिड में ट्रांसमिटेंस, हर पिक्सेल पर एक रैंडम वॉक; विषम वॉल्यूम और heterogeneousVolumesShadowsPipeline 1 चाहिए"
+        "hint": "स्पेक्ट्रल भारित डेल्टा ट्रैकिंग से ऑर्थो ग्रिड में ट्रांसमिटेंस, हर पिक्सेल पर एक रैंडम वॉक; विषम वॉल्यूम और densityVolumesShadowsPipeline 1 चाहिए"
       },
-      "heterogeneous-volumes-ratio-tracking": {
+      "density-volumes-ratio-tracking": {
         "label": "रेशियो ट्रैकिंग",
-        "hint": "रेशियो ट्रैकिंग से ऑर्थो ग्रिड में ट्रांसमिटेंस, हर पिक्सेल पर एक रैंडम वॉक; विषम वॉल्यूम और heterogeneousVolumesShadowsPipeline 1 चाहिए"
+        "hint": "रेशियो ट्रैकिंग से ऑर्थो ग्रिड में ट्रांसमिटेंस, हर पिक्सेल पर एक रैंडम वॉक; विषम वॉल्यूम और densityVolumesShadowsPipeline 1 चाहिए"
       },
-      "heterogeneous-volumes-spectral-ratio-tracking": {
+      "density-volumes-spectral-ratio-tracking": {
         "label": "स्पेक्ट्रल रेशियो ट्रैकिंग",
-        "hint": "स्पेक्ट्रल रेशियो ट्रैकिंग से ऑर्थो ग्रिड में ट्रांसमिटेंस, हर पिक्सेल पर एक रैंडम वॉक; विषम वॉल्यूम और heterogeneousVolumesShadowsPipeline 1 चाहिए"
+        "hint": "स्पेक्ट्रल रेशियो ट्रैकिंग से ऑर्थो ग्रिड में ट्रांसमिटेंस, हर पिक्सेल पर एक रैंडम वॉक; विषम वॉल्यूम और densityVolumesShadowsPipeline 1 चाहिए"
       },
-      "heterogeneous-volumes-tracking-majorant-dda": {
+      "density-volumes-tracking-majorant-dda": {
         "label": "डेल्टा ट्रैकिंग (DDA)",
-        "hint": "डेल्टा ट्रैकिंग से ऑर्थो ग्रिड में ट्रांसमिटेंस, मेजरेंट ग्रिड के सेल पर बारी-बारी चलकर; विषम वॉल्यूम और heterogeneousVolumesShadowsPipeline 1 चाहिए"
+        "hint": "डेल्टा ट्रैकिंग से ऑर्थो ग्रिड में ट्रांसमिटेंस, मेजरेंट ग्रिड के सेल पर बारी-बारी चलकर; विषम वॉल्यूम और densityVolumesShadowsPipeline 1 चाहिए"
       },
       "sampled-lights-overview": {
         "label": "अवलोकन",
@@ -401,7 +401,7 @@
         "label": "कोहरे की जटिलता",
         "hint": "उपलब्ध नहीं: कोहरे के वॉल्यूम की लाइट जटिलता अभी नहीं बनाई जाती, केवल सतहें और सबसे पास की पारभासी परत बनाई जाती हैं"
       },
-      "sampled-lights-complexity-translucency-volume": {
+      "sampled-lights-complexity-translucent-light-volume": {
         "label": "पारभासिता की जटिलता",
         "hint": "उपलब्ध नहीं: पारभासिता के लाइटिंग वॉल्यूम की लाइट जटिलता अभी नहीं बनाई जाती, केवल सतहें और सबसे पास की पारभासी परत बनाई जाती हैं"
       },
@@ -409,51 +409,51 @@
         "label": "सबसरफ़ेस प्रोफ़ाइल",
         "hint": "हर सबसरफ़ेस पिक्सेल की प्रोफ़ाइल इमेज के बीच में, हर प्रोफ़ाइल के लिए एक रंग और एक अक्षर, जहां बिखराव एक पिक्सेल से संकरा है वहां फीका, प्रोफ़ाइल की सूची के साथ; subsurfaceScattering चाहिए"
       },
-      "virtual-shadow-map-shadow-casters": {
+      "paged-shadow-map-shadow-casters": {
         "label": "शैडो कास्टर",
         "hint": "हर उस प्लेसमेंट का बॉक्स जिसके कास्टर छाया के पेज अमान्य करते हैं, उसकी क्लास के रंग में, लेजेंड के साथ; छायाएं चाहिए"
       },
-      "virtual-shadow-map-clipmap-virtual-space": {
+      "paged-shadow-map-clipmap-virtual-space": {
         "label": "क्लिपमैप का वर्चुअल स्पेस",
         "hint": "पहले सूरज का शैडो क्लिपमैप उसके स्तरों के वर्चुअल स्पेस में, ग्रे इमेज के ऊपर; छायाएं और वर्चुअल शैडो मैप चाहिए"
       },
-      "virtual-shadow-map-shadow-factor": {
+      "paged-shadow-map-shadow-factor": {
         "label": "छाया गुणक",
         "hint": "सतह तक पहुंचने वाली लाइट का हिस्सा, रोशन पीला, छाया में गहरा नीला, ग्रे इमेज के ऊपर; छायाएं और वर्चुअल शैडो मैप चाहिए"
       },
-      "virtual-shadow-map-clipmap-or-mip": {
+      "paged-shadow-map-clipmap-or-mip": {
         "label": "क्लिपमैप या मिप स्तर",
         "hint": "हर पिक्सेल जो क्लिपमैप या मिप स्तर पढ़ता है, हर स्तर के लिए एक रंग, ग्रे इमेज के ऊपर; छायाएं और वर्चुअल शैडो मैप चाहिए"
       },
-      "virtual-shadow-map-virtual-page": {
+      "paged-shadow-map-virtual-page": {
         "label": "वर्चुअल पेज",
         "hint": "हर पिक्सेल जो वर्चुअल पेज पढ़ता है, हर पेज के लिए एक रंग, ग्रे इमेज के ऊपर; छायाएं और वर्चुअल शैडो मैप चाहिए"
       },
-      "virtual-shadow-map-cached-page": {
+      "paged-shadow-map-cached-page": {
         "label": "कैश किए गए पेज",
         "hint": "हर पिक्सेल जो पेज पढ़ता है वह कैश किया गया है या अमान्य, ग्रे इमेज के ऊपर, लेजेंड के साथ; छायाएं और वर्चुअल शैडो मैप चाहिए"
       },
-      "virtual-shadow-map-ray-count": {
+      "paged-shadow-map-ray-count": {
         "label": "किरणों की संख्या",
         "hint": "हर पिक्सेल पर ट्रेस की गई किरणें अधिकतम के मुक़ाबले, हरे से लाल, इमेज के ऊपर; छायाएं और वर्चुअल शैडो मैप चाहिए"
       },
-      "virtual-shadow-map-general-debug": {
+      "paged-shadow-map-general-debug": {
         "label": "ऑक्लूडर की दूरी",
         "hint": "हर पिक्सेल की उसके ऑक्लूडर से दूरी ग्रे के रूप में, इमेज के ऊपर; छायाएं और वर्चुअल शैडो मैप चाहिए"
       },
-      "virtual-shadow-map-dirty-page": {
+      "paged-shadow-map-dirty-page": {
         "label": "फिर से बनाए गए पेज",
         "hint": "इस फ़्रेम में बनाए गए पेज, ग्रे इमेज के ऊपर; छायाएं और वर्चुअल शैडो मैप चाहिए"
       },
-      "virtual-shadow-map-gpu-invalidated-page": {
+      "paged-shadow-map-gpu-invalidated-page": {
         "label": "GPU द्वारा अमान्य पेज",
         "hint": "कास्टर द्वारा अमान्य किए गए पेज, ग्रे इमेज के ऊपर; छायाएं और वर्चुअल शैडो मैप चाहिए"
       },
-      "virtual-shadow-map-merged-page": {
+      "paged-shadow-map-merged-page": {
         "label": "मिलाए गए पेज",
         "hint": "वे पेज जिनकी स्थिर लेयर मिलाई गई, ग्रे इमेज के ऊपर; छायाएं और वर्चुअल शैडो मैप चाहिए"
       },
-      "virtual-shadow-map-overdraw": {
+      "paged-shadow-map-overdraw": {
         "label": "छाया ओवरड्रॉ",
         "hint": "शैडो रास्टर ने हर टेक्सेल को कितनी बार बनाया, ग्रे इमेज के ऊपर; छायाएं और वर्चुअल शैडो मैप चाहिए"
       },
@@ -465,47 +465,47 @@
         "label": "लाइट प्रोफ़ाइल एटलस",
         "hint": "लाइट प्रोफ़ाइलों का एटलस इमेज के ऊपर, उसकी स्लाइस और आंकड़ों के साथ; ऐसी लाइट चाहिए जो कोई iesProfile बताए"
       },
-      "surface-cache-direct-stats": {
+      "surface-atlas-direct-stats": {
         "label": "सीधे अपडेट के आंकड़े",
         "hint": "सतह कैश की प्रत्यक्ष लाइट अपडेट तालिका (प्राथमिकता बकेट के अनुसार टाइल हिस्टोग्राम, बजट, रोशन पेज और टाइल) इमेज के ऊपर; ऐसा सीन चाहिए जिसके मेश में कार्ड हों"
       },
-      "surface-cache-indirect-stats": {
+      "surface-atlas-indirect-stats": {
         "label": "अप्रत्यक्ष अपडेट के आंकड़े",
         "hint": "सतह कैश की अप्रत्यक्ष लाइट अपडेट तालिका इमेज के ऊपर; ऐसा सीन चाहिए जिसके मेश में कार्ड हों"
       },
-      "surface-cache-direct-lighting-stats": {
+      "surface-atlas-direct-lighting-stats": {
         "label": "प्रत्यक्ष लाइटें",
         "hint": "प्रत्यक्ष अपडेट द्वारा इकट्ठा की गई लाइटें, उसके एटलस और अपडेट के आकार, ट्रेस की विधि और संख्या, और रोशन कार्ड और टाइल, इमेज के ऊपर; ऐसा सीन चाहिए जिसके मेश में कार्ड हों"
       },
-      "surface-cache-scene-stats": {
+      "surface-atlas-scene-stats": {
         "label": "सीन के आंकड़े",
         "hint": "सतह कैश के प्लेसमेंट, मेश कार्ड और कार्ड की गिनती इमेज के ऊपर; ऐसा सीन चाहिए जिसके मेश में कार्ड हों"
       },
-      "surface-cache-primitive-groups": {
+      "surface-atlas-primitive-groups": {
         "label": "प्रिमिटिव ग्रुप",
         "hint": "मेश कार्ड वाले हर प्लेसमेंट का बॉक्स, सफ़ेद में; ऐसा सीन चाहिए जिसके मेश में कार्ड हों"
       },
-      "radiance-cache-stats": {
+      "probe-cache-stats": {
         "label": "रेडियंस कैश के आंकड़े",
         "hint": "वर्ल्ड प्रोब के अपडेट के आंकड़े इमेज के ऊपर (एटलस में प्रोब, न भरे, ताज़ा होते, अस्वीकृत, कतार में, चिह्नित सेल); रेडियंस कैश के साथ स्क्रीन प्रोब चाहिए"
       },
-      "screen-probe-gather-debug": {
+      "view-probe-gather-debug": {
         "label": "स्क्रीन प्रोब की संख्या",
         "hint": "स्क्रीन प्रोब की गिनती, एकसमान और अनुकूली, इमेज के ऊपर; स्क्रीन प्रोब चाहिए"
       },
-      "screen-probe-placement": {
+      "view-probe-placement": {
         "label": "प्रोब प्लेसमेंट",
         "hint": "स्क्रीन प्रोब कहां हैं, हर एक के पिक्सेल पर एक क्वाड, इमेज के ऊपर; स्क्रीन प्रोब चाहिए"
       },
-      "screen-probe-traces": {
+      "view-probe-traces": {
         "label": "प्रोब ट्रेस",
         "hint": "कर्सर के सबसे पास के स्क्रीन प्रोब की किरणें, उनके रेडियंस से रंगी रेखाओं के रूप में, इमेज के ऊपर; स्क्रीन प्रोब चाहिए"
       },
       "reflection-traces": {
         "label": "प्रतिबिंब ट्रेस",
-        "hint": "कर्सर के नीचे के पिक्सेल (debugCursorX, debugCursorY) की प्रतिबिंब किरण: रेडियंस से रंगी एक रेखा, उसके सिरे पर एक क्रॉस, दूरी और रेडियंस टेक्स्ट के रूप में; प्रतिबिंब चाहिए"
+        "hint": "कर्सर के नीचे के पिक्सेल (debugPixelX, debugPixelY) की प्रतिबिंब किरण: रेडियंस से रंगी एक रेखा, उसके सिरे पर एक क्रॉस, दूरी और रेडियंस टेक्स्ट के रूप में; प्रतिबिंब चाहिए"
       },
-      "radiance-cache-probes": {
+      "probe-cache-probes": {
         "label": "वर्ल्ड प्रोब",
         "hint": "हर वर्ल्ड प्रोब पर एक गोला, उसमें रखी लाइट से रंगा, इमेज के ऊपर; वर्ल्ड प्रोब चाहिए"
       },
@@ -515,9 +515,9 @@
       },
       "material-properties": {
         "label": "मैटीरियल के गुण",
-        "hint": "कर्सर के नीचे के पिक्सेल (debugCursorX, debugCursorY) का मैटीरियल, इमेज के ऊपर टेक्स्ट तालिका के रूप में; लाइटिंग वाली सतहें चाहिए"
+        "hint": "कर्सर के नीचे के पिक्सेल (debugPixelX, debugPixelY) का मैटीरियल, इमेज के ऊपर टेक्स्ट तालिका के रूप में; लाइटिंग वाली सतहें चाहिए"
       },
-      "screen-probe-tile-stats": {
+      "view-probe-tile-stats": {
         "label": "टाइल मोड",
         "hint": "स्क्रीन प्रोब के हर इंटीग्रेशन मोड की टाइलें इमेज के ऊपर, लेजेंड के साथ; इंटीग्रेशन के टाइल वर्गीकरण के साथ स्क्रीन प्रोब चाहिए"
       }

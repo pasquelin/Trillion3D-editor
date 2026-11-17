@@ -110,7 +110,7 @@ export function ViewportSnapBar({ after, overGame, extra, kind: tab }: ViewportS
       style={besideColumn(after)}
       extras={
         <>
-          {/* The modes of the tab in front: a tab with one (a pawn's) has nothing to choose. */}
+          {/* The modes of the tab in front: a tab with one (an avatar's) has nothing to choose. */}
           {modesOf(kind, modules).length > 1 && (
             <>
               <GreyedGroup

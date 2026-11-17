@@ -181,7 +181,7 @@
       "materials": "خامات",
       "temporal": "تنعيم الحواف الزمني",
       "lighting": "إضاءة",
-      "surfaceCache": "ذاكرة مؤقتة للسطح",
+      "surfaceAtlas": "ذاكرة مؤقتة للسطح",
       "hair": "شعر",
       "volumes": "أحجام",
       "sampledLights": "أضواء بأخذ العينات",
@@ -297,27 +297,27 @@
         "label": "استجابة الخامة",
         "hint": "الاستجابة التي يأخذها كل بكسل من خامته (معتمة أو شفافة)، خامًا: أسود لا شيء، ورمادي بمقدار الثلث تحريك بكسل، وأبيض تحريك بكسل يبدأ سجله الزمني من جديد"
       },
-      "surface-cache-albedo": {
+      "surface-atlas-albedo": {
         "label": "ألبيدو",
         "hint": "أطلس بطاقات المُجسَّمات كله، بطبقة الألبيدو كما هي مخزّنة، وأسود حيث لم يُلتقط شيء؛ ويتطلب محوّلًا نقطيًا للبطاقات موصولًا لإظهار التقاط"
       },
-      "surface-cache-normal": {
+      "surface-atlas-normal": {
         "label": "النواظم",
         "hint": "الأطلس كله، ناظم كل تكسل في مرجع بطاقته (x وy، وz مُستعاد)، وأسود حيث لم يُلتقط سطح"
       },
-      "surface-cache-depth": {
+      "surface-atlas-depth": {
         "label": "عمق",
         "hint": "الأطلس كله، عمق كل تكسل في صندوق بطاقته بالرمادي (الأبيض الوجه الداخلي)، وأرجواني حيث لم يُلتقط سطح"
       },
-      "surface-cache-cards": {
+      "surface-atlas-cards": {
         "label": "بطاقات",
         "hint": "الأطلس كله، لون لكل بطاقة، وأسود حيث لا توجد صفحة من الأطلس"
       },
-      "surface-cache-fill": {
+      "surface-atlas-fill": {
         "label": "امتلاء الأطلس",
         "hint": "الأطلس كله: أخضر حيث ينتمي التكسل إلى أخشن مستوى في بطاقة (محفوظ دائمًا)، وأزرق لصفحة أدق، وأسود للفارغ"
       },
-      "surface-cache-age": {
+      "surface-atlas-age": {
         "label": "عمر الصفحات",
         "hint": "الأطلس كله، عدد الإطارات منذ التقاط كل صفحة: أبيض لأقل من واحد، ومن الأحمر إلى الأزرق مع تقدّمها في العمر، وأسود حيث لا توجد صفحة"
       },
@@ -337,41 +337,41 @@
         "label": "كثافة الفوكسلات",
         "hint": "عدد الخصلات على امتداد شعاع كل بكسل عبر الفوكسلات، من الأخضر إلى الأحمر، أو أول صفحة تحوي فوكسلات؛ ويتطلب hairVoxelization"
       },
-      "heterogeneous-volumes-dda-marching": {
+      "density-volumes-dda-marching": {
         "label": "سير DDA",
-        "hint": "النفاذية عبر شبكتَي الفوكسلات المتعامدة والمخروطية، تُجتاز خلية خلية (DDA) من الكاميرا إلى السطح المعتم؛ ويتطلب حجمًا غير متجانس وheterogeneousVolumesShadowsPipeline 1"
+        "hint": "النفاذية عبر شبكتَي الفوكسلات المتعامدة والمخروطية، تُجتاز خلية خلية (DDA) من الكاميرا إلى السطح المعتم؛ ويتطلب حجمًا غير متجانس وdensityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-marching": {
+      "density-volumes-sample-marching": {
         "label": "سير بالعينات",
-        "hint": "النفاذية عبر الشبكة المتعامدة بالعينات، بخطوات من فوكسل واحد على امتداد شعاع كل بكسل؛ ويتطلب حجمًا غير متجانس وheterogeneousVolumesShadowsPipeline 1"
+        "hint": "النفاذية عبر الشبكة المتعامدة بالعينات، بخطوات من فوكسل واحد على امتداد شعاع كل بكسل؛ ويتطلب حجمًا غير متجانس وdensityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-majorant": {
+      "density-volumes-sample-majorant": {
         "label": "عينات الحد الأعلى",
-        "hint": "النفاذية عبر الشبكة المتعامدة، بأخذ عينة من الحد الأعلى للخلية تحت كل خطوة؛ ويتطلب حجمًا غير متجانس وheterogeneousVolumesShadowsPipeline 1"
+        "hint": "النفاذية عبر الشبكة المتعامدة، بأخذ عينة من الحد الأعلى للخلية تحت كل خطوة؛ ويتطلب حجمًا غير متجانس وdensityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-max-majorant": {
+      "density-volumes-sample-max-majorant": {
         "label": "عينات الحد الأعلى الأقصى",
-        "hint": "النفاذية عبر الشبكة المتعامدة، بأخذ عينة من أكبر حد أعلى في الشبكة؛ ويتطلب حجمًا غير متجانس وheterogeneousVolumesShadowsPipeline 1"
+        "hint": "النفاذية عبر الشبكة المتعامدة، بأخذ عينة من أكبر حد أعلى في الشبكة؛ ويتطلب حجمًا غير متجانس وdensityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-majorant-dda": {
+      "density-volumes-sample-majorant-dda": {
         "label": "عينات الحد الأعلى بـ DDA",
-        "hint": "النفاذية عبر الشبكة المتعامدة بالعينات، باجتياز خلايا شبكة الحدود العليا تباعًا؛ ويتطلب حجمًا غير متجانس وheterogeneousVolumesShadowsPipeline 1"
+        "hint": "النفاذية عبر الشبكة المتعامدة بالعينات، باجتياز خلايا شبكة الحدود العليا تباعًا؛ ويتطلب حجمًا غير متجانس وdensityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-delta-tracking": {
+      "density-volumes-delta-tracking": {
         "label": "تتبّع دلتا موزون",
-        "hint": "النفاذية عبر الشبكة المتعامدة بتتبّع دلتا موزون طيفي، بمسير عشوائي واحد لكل بكسل؛ ويتطلب حجمًا غير متجانس وheterogeneousVolumesShadowsPipeline 1"
+        "hint": "النفاذية عبر الشبكة المتعامدة بتتبّع دلتا موزون طيفي، بمسير عشوائي واحد لكل بكسل؛ ويتطلب حجمًا غير متجانس وdensityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-ratio-tracking": {
+      "density-volumes-ratio-tracking": {
         "label": "تتبّع النسبة",
-        "hint": "النفاذية عبر الشبكة المتعامدة بتتبّع النسبة، بمسير عشوائي واحد لكل بكسل؛ ويتطلب حجمًا غير متجانس وheterogeneousVolumesShadowsPipeline 1"
+        "hint": "النفاذية عبر الشبكة المتعامدة بتتبّع النسبة، بمسير عشوائي واحد لكل بكسل؛ ويتطلب حجمًا غير متجانس وdensityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-spectral-ratio-tracking": {
+      "density-volumes-spectral-ratio-tracking": {
         "label": "تتبّع النسبة الطيفي",
-        "hint": "النفاذية عبر الشبكة المتعامدة بتتبّع النسبة الطيفي، بمسير عشوائي واحد لكل بكسل؛ ويتطلب حجمًا غير متجانس وheterogeneousVolumesShadowsPipeline 1"
+        "hint": "النفاذية عبر الشبكة المتعامدة بتتبّع النسبة الطيفي، بمسير عشوائي واحد لكل بكسل؛ ويتطلب حجمًا غير متجانس وdensityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-tracking-majorant-dda": {
+      "density-volumes-tracking-majorant-dda": {
         "label": "تتبّع دلتا (DDA)",
-        "hint": "النفاذية عبر الشبكة المتعامدة بتتبّع دلتا، باجتياز خلايا شبكة الحدود العليا تباعًا؛ ويتطلب حجمًا غير متجانس وheterogeneousVolumesShadowsPipeline 1"
+        "hint": "النفاذية عبر الشبكة المتعامدة بتتبّع دلتا، باجتياز خلايا شبكة الحدود العليا تباعًا؛ ويتطلب حجمًا غير متجانس وdensityVolumesShadowsPipeline 1"
       },
       "sampled-lights-overview": {
         "label": "نظرة عامة",
@@ -401,7 +401,7 @@
         "label": "تعقيد الضباب",
         "hint": "غير متاح: تعقيد إضاءة حجم الضباب لم يُرسم بعد، ولا يُرسم إلا للأسطح وأقرب طبقة شبه شفافة"
       },
-      "sampled-lights-complexity-translucency-volume": {
+      "sampled-lights-complexity-translucent-light-volume": {
         "label": "تعقيد شبه الشفافية",
         "hint": "غير متاح: تعقيد إضاءة حجم إضاءة شبه الشفافية لم يُرسم بعد، ولا يُرسم إلا للأسطح وأقرب طبقة شبه شفافة"
       },
@@ -409,51 +409,51 @@
         "label": "ملفات تعريف تحت السطح",
         "hint": "ملف تعريف كل بكسل تحت السطح في منتصف الصورة، لون وحرف لكل ملف تعريف، باهتًا حيث يكون التشتت أضيق من بكسل، مع قائمة ملفات التعريف؛ ويتطلب subsurfaceScattering"
       },
-      "virtual-shadow-map-shadow-casters": {
+      "paged-shadow-map-shadow-casters": {
         "label": "ملقيات الظل",
         "hint": "صندوق كل موضع تُبطل ملقياته صفحات الظل، بلون فئته، مع مفتاح الألوان؛ ويتطلب الظلال"
       },
-      "virtual-shadow-map-clipmap-virtual-space": {
+      "paged-shadow-map-clipmap-virtual-space": {
         "label": "الفضاء الافتراضي لـ clipmap",
         "hint": "clipmap ظل الشمس الأولى في الفضاء الافتراضي لمستوياته، فوق الصورة بالرمادي؛ ويتطلب الظلال وخرائط الظل الافتراضية"
       },
-      "virtual-shadow-map-shadow-factor": {
+      "paged-shadow-map-shadow-factor": {
         "label": "معامل الظل",
         "hint": "حصة الضوء التي تبلغ السطح، أصفر مضاء، وأزرق داكن في الظل، فوق الصورة بالرمادي؛ ويتطلب الظلال وخرائط الظل الافتراضية"
       },
-      "virtual-shadow-map-clipmap-or-mip": {
+      "paged-shadow-map-clipmap-or-mip": {
         "label": "مستوى clipmap أو mip",
         "hint": "مستوى clipmap أو mip الذي يقرؤه كل بكسل، لون لكل مستوى، فوق الصورة بالرمادي؛ ويتطلب الظلال وخرائط الظل الافتراضية"
       },
-      "virtual-shadow-map-virtual-page": {
+      "paged-shadow-map-virtual-page": {
         "label": "صفحات افتراضية",
         "hint": "الصفحة الافتراضية التي يقرؤها كل بكسل، لون لكل صفحة، فوق الصورة بالرمادي؛ ويتطلب الظلال وخرائط الظل الافتراضية"
       },
-      "virtual-shadow-map-cached-page": {
+      "paged-shadow-map-cached-page": {
         "label": "صفحات مخزّنة مؤقتًا",
         "hint": "هل الصفحة التي يقرؤها كل بكسل مخزّنة مؤقتًا أم مُبطَلة، فوق الصورة بالرمادي، مع مفتاح الألوان؛ ويتطلب الظلال وخرائط الظل الافتراضية"
       },
-      "virtual-shadow-map-ray-count": {
+      "paged-shadow-map-ray-count": {
         "label": "عدد الأشعة",
         "hint": "الأشعة المتتبَّعة عند كل بكسل مقارنةً بالحد الأقصى، من الأخضر إلى الأحمر، فوق الصورة؛ ويتطلب الظلال وخرائط الظل الافتراضية"
       },
-      "virtual-shadow-map-general-debug": {
+      "paged-shadow-map-general-debug": {
         "label": "المسافة إلى الحاجب",
         "hint": "مسافة كل بكسل إلى حاجبه بالرمادي، فوق الصورة؛ ويتطلب الظلال وخرائط الظل الافتراضية"
       },
-      "virtual-shadow-map-dirty-page": {
+      "paged-shadow-map-dirty-page": {
         "label": "صفحات معاد رسمها",
         "hint": "الصفحات المرسومة في هذا الإطار، فوق الصورة بالرمادي؛ ويتطلب الظلال وخرائط الظل الافتراضية"
       },
-      "virtual-shadow-map-gpu-invalidated-page": {
+      "paged-shadow-map-gpu-invalidated-page": {
         "label": "صفحات أبطلها GPU",
         "hint": "الصفحات التي أبطلتها الملقيات، فوق الصورة بالرمادي؛ ويتطلب الظلال وخرائط الظل الافتراضية"
       },
-      "virtual-shadow-map-merged-page": {
+      "paged-shadow-map-merged-page": {
         "label": "صفحات مدموجة",
         "hint": "الصفحات التي دُمجت طبقتها الساكنة، فوق الصورة بالرمادي؛ ويتطلب الظلال وخرائط الظل الافتراضية"
       },
-      "virtual-shadow-map-overdraw": {
+      "paged-shadow-map-overdraw": {
         "label": "الرسم الزائد للظلال",
         "hint": "عدد المرات التي رسم فيها المحوّل النقطي للظل كل تكسل، فوق الصورة بالرمادي؛ ويتطلب الظلال وخرائط الظل الافتراضية"
       },
@@ -465,47 +465,47 @@
         "label": "أطلس ملفات تعريف الضوء",
         "hint": "أطلس ملفات تعريف الضوء فوق الصورة، مع شرائحه وأرقامه؛ ويتطلب ضوءًا يسمّي iesProfile"
       },
-      "surface-cache-direct-stats": {
+      "surface-atlas-direct-stats": {
         "label": "إحصاءات التحديث المباشر",
         "hint": "جدول تحديث الضوء المباشر في ذاكرة السطح المؤقتة (مدرّج البلاطات حسب فئة الأولوية، والميزانية، والصفحات والبلاطات المضاءة) فوق الصورة؛ ويتطلب مشهدًا تحمل مُجسَّماته بطاقات"
       },
-      "surface-cache-indirect-stats": {
+      "surface-atlas-indirect-stats": {
         "label": "إحصاءات التحديث غير المباشر",
         "hint": "جدول تحديث الضوء غير المباشر في ذاكرة السطح المؤقتة فوق الصورة؛ ويتطلب مشهدًا تحمل مُجسَّماته بطاقات"
       },
-      "surface-cache-direct-lighting-stats": {
+      "surface-atlas-direct-lighting-stats": {
         "label": "أضواء مباشرة",
         "hint": "الأضواء التي جمعها التحديث المباشر، وأحجام أطلسه وتحديثه، وطريقة التتبّع وعدده، والبطاقات والبلاطات المضاءة، فوق الصورة؛ ويتطلب مشهدًا تحمل مُجسَّماته بطاقات"
       },
-      "surface-cache-scene-stats": {
+      "surface-atlas-scene-stats": {
         "label": "إحصاءات المشهد",
         "hint": "أعداد مواضع ذاكرة السطح المؤقتة، وبطاقات المُجسَّمات، والبطاقات، فوق الصورة؛ ويتطلب مشهدًا تحمل مُجسَّماته بطاقات"
       },
-      "surface-cache-primitive-groups": {
+      "surface-atlas-primitive-groups": {
         "label": "مجموعات الأشكال الأوّلية",
         "hint": "صندوق كل موضع له بطاقات مُجسَّمات، بالأبيض؛ ويتطلب مشهدًا تحمل مُجسَّماته بطاقات"
       },
-      "radiance-cache-stats": {
+      "probe-cache-stats": {
         "label": "إحصاءات ذاكرة الإشعاع المؤقتة",
         "hint": "إحصاءات تحديث مجسات العالم فوق الصورة (المجسات في الأطلس، وغير المملوءة، والجاري تحديثها، والمرفوضة، والمنتظرة، والخلايا المعلَّمة)؛ ويتطلب مجسات الشاشة مع ذاكرة الإشعاع المؤقتة"
       },
-      "screen-probe-gather-debug": {
+      "view-probe-gather-debug": {
         "label": "عدد مجسات الشاشة",
         "hint": "عدد مجسات الشاشة، المنتظمة والتكيفية، فوق الصورة؛ ويتطلب مجسات الشاشة"
       },
-      "screen-probe-placement": {
+      "view-probe-placement": {
         "label": "تموضع المجسات",
         "hint": "مواضع مجسات الشاشة، رباعي عند بكسل كل منها، فوق الصورة؛ ويتطلب مجسات الشاشة"
       },
-      "screen-probe-traces": {
+      "view-probe-traces": {
         "label": "تتبّعات المجسات",
         "hint": "أشعة مجس الشاشة الأقرب إلى المؤشر، خطوطًا ملونة بإشعاعها، فوق الصورة؛ ويتطلب مجسات الشاشة"
       },
       "reflection-traces": {
         "label": "تتبّعات الانعكاس",
-        "hint": "شعاع الانعكاس للبكسل الذي تحت المؤشر (debugCursorX، debugCursorY): خط ملون بالإشعاع، وعلامة × في نهايته، والمسافة والإشعاع نصًّا؛ ويتطلب الانعكاسات"
+        "hint": "شعاع الانعكاس للبكسل الذي تحت المؤشر (debugPixelX، debugPixelY): خط ملون بالإشعاع، وعلامة × في نهايته، والمسافة والإشعاع نصًّا؛ ويتطلب الانعكاسات"
       },
-      "radiance-cache-probes": {
+      "probe-cache-probes": {
         "label": "مجسات العالم",
         "hint": "كرة عند كل مجس من مجسات العالم، ملونة بالضوء الذي يحمله، فوق الصورة؛ ويتطلب مجسات العالم"
       },
@@ -515,9 +515,9 @@
       },
       "material-properties": {
         "label": "خصائص الخامة",
-        "hint": "خامة البكسل الذي تحت المؤشر (debugCursorX، debugCursorY) جدولًا نصيًا فوق الصورة؛ ويتطلب أسطحًا مضاءة"
+        "hint": "خامة البكسل الذي تحت المؤشر (debugPixelX، debugPixelY) جدولًا نصيًا فوق الصورة؛ ويتطلب أسطحًا مضاءة"
       },
-      "screen-probe-tile-stats": {
+      "view-probe-tile-stats": {
         "label": "أنماط البلاطات",
         "hint": "بلاطات كل نمط تكامل لمجسات الشاشة فوق الصورة، مع مفتاح الألوان؛ ويتطلب مجسات الشاشة مع تصنيف البلاطات الخاص بالتكامل"
       }

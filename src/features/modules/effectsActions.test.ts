@@ -4,8 +4,8 @@ import { SECOND } from '@shared/domain/time'
 import { registerAllActions } from '@/core/actions/catalog'
 import { runAction } from '@/core/actions/registry'
 import { keyRef, picksIn, sequenceRows, tracksOfRow } from '@/engines/timeline/sequenceBandRows'
-import { bandPicksIn, keepLivePicks, useCurveTrack } from '@/features/sequencer/bandPicks'
-import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { bandPicksIn, keepLivePicks, useCurveTrack } from '@/features/sequenceEditor/bandPicks'
+import { sequenceDocuments } from '@/features/sequenceEditor/sequenceDocuments'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { Actor, Level, PostSettings } from '@/model/level'
 import {
@@ -18,7 +18,7 @@ import {
 import { setKeys, trackById } from '@/model/sequenceEdits'
 import { openLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
-import { patchSequencerView, sequencerViewOf } from '@/stores/sequencer'
+import { patchSequenceEditorView, sequenceEditorViewOf } from '@/stores/sequenceEditor'
 import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
 import { act, renderHook } from '@/testing/library-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
@@ -29,7 +29,7 @@ import { parsedProject } from '@/testing/project-fixtures'
  * bloom, a depth of field — a scene's, a camera's focus and aperture, a sequence's focus or keys of
  * it — is refused while the project switches the effects off, and the picture's other settings and
  * the lens' framing are not. A sequence's track keying a camera's focus is no line of the
- * Sequencer then, none of its keys picked; the sequence keeps it, keys and all. The engine's
+ * Sequence editor then, none of its keys picked; the sequence keeps it, keys and all. The engine's
  * `effects` module is named before the engine lists it.
  */
 
@@ -75,11 +75,11 @@ async function said(name: string, input: unknown): Promise<string> {
 /** The sequence as the editor holds it now. */
 const held = (): Sequence => sequenceDocuments.held(INTRO).value
 
-/** What an action could write: the scene, the sequence and the Sequencer's pick. */
+/** What an action could write: the scene, the sequence and the Sequence editor's pick. */
 const written = () => ({
   level: useLevelStore.getState().level,
   sequence: held(),
-  picked: sequencerViewOf(INTRO).selected,
+  picked: sequenceEditorViewOf(INTRO).selected,
 })
 
 /** The key of track `trackId` at 1 s (the focus') or 2 s (the field of view's), as asked. */
@@ -103,7 +103,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  patchSequencerView(INTRO, { selected: [] })
+  patchSequenceEditorView(INTRO, { selected: [] })
   sequenceDocuments.forget(INTRO)
   useProjectStore.setState({ project: null, fs: null })
 })
@@ -183,7 +183,7 @@ describe('an agent setting up a post effect while the project switches the effec
   })
 })
 
-describe('the Sequencer’s track of a camera’s focus while the effects are off', () => {
+describe('the Sequence editor’s track of a camera’s focus while the effects are off', () => {
   /** The band of the sequence, the lens's binding unfolded, under the project's word `modules`. */
   const band = (modules: Record<string, boolean> | undefined) =>
     sequenceRows(held(), () => 'Lens', new Set(['b-lens']), modules)
@@ -203,11 +203,11 @@ describe('the Sequencer’s track of a camera’s focus while the effects are of
   // Auto Key, Shift+click: a write of the pick leaves out none of the keys picked.
   it('keeps its key picked through a write, read by none until the effects are on', () => {
     const focus = keyRef('focus', SECOND)
-    patchSequencerView(INTRO, { selected: [focus] })
+    patchSequenceEditorView(INTRO, { selected: [focus] })
 
     keepLivePicks(INTRO, held())
 
-    expect(sequencerViewOf(INTRO).selected).toEqual([focus])
+    expect(sequenceEditorViewOf(INTRO).selected).toEqual([focus])
     expect(picksIn(held(), [focus], { effects: false })).toEqual([])
     expect(bandPicksIn(INTRO, held())).toEqual([])
     project(undefined)
@@ -215,7 +215,7 @@ describe('the Sequencer’s track of a camera’s focus while the effects are of
   })
 
   it('is no curve of the Curve Editor while its key is picked, one once the effects are on', () => {
-    patchSequencerView(INTRO, { selected: [keyRef('focus', SECOND)] })
+    patchSequenceEditorView(INTRO, { selected: [keyRef('focus', SECOND)] })
     // Read once: the hook renders again as the test's reset closes the sequence.
     const sequence = held()
     const { result } = renderHook(() => useCurveTrack(INTRO, sequence))

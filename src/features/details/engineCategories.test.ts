@@ -109,7 +109,7 @@ describe('Details’ engine rows in their categories', () => {
     const glass: Actor = { ...opaque, material: { ...opaque.material, opacity: 0.4 } }
 
     expect(names(opaque, 'translucency')).toEqual([])
-    expect(names(glass, 'translucency')).toContain('translucencyLighting')
+    expect(names(glass, 'translucency')).toContain('litFrom')
   })
 
   it('show the matter of a body only on an actor that has one', () => {
@@ -201,7 +201,7 @@ describe('a mesh’s engine rows, each only while it changes the image', () => {
   })
 
   it('read contact shadows only where lights reach the pixel', () => {
-    const lit = { engine: { material: { translucencyLighting: 'forward' } } }
+    const lit = { engine: { material: { litFrom: 'lights' } } }
     expect(names(box({ opacity: 0.5 }), 'translucency')).not.toContain('contactShadows')
     expect(names(box({ opacity: 0.5 }, lit), 'translucency')).toContain('contactShadows')
     expect(names(box({ kind: 'physical', transmission: 0.5 }), 'translucency')).toContain(
@@ -219,10 +219,10 @@ describe('a mesh’s engine rows, each only while it changes the image', () => {
       acting(actor, 'rendering', worldFacts(schema, values))
     expect(rows(box(), {})).not.toContain('holdout')
     expect(rows(box(), { propagateAlpha: true, primitiveAlphaHoldout: true })).toContain('holdout')
-    const depth = box({}, { engine: { object: { renderCustomDepth: true } } })
-    expect(rows(depth, {})).not.toContain('customDepthStencilValue')
-    expect(rows(depth, { customDepth: 3 })).toContain('customDepthStencilValue')
-    expect(rows(box(), { customDepth: 0 })).not.toContain('renderCustomDepth')
+    const depth = box({}, { engine: { object: { renderMarkedDepth: true } } })
+    expect(rows(depth, {})).not.toContain('markedDepthStencilValue')
+    expect(rows(depth, { markedDepth: 3 })).toContain('markedDepthStencilValue')
+    expect(rows(box(), { markedDepth: 0 })).not.toContain('renderMarkedDepth')
   })
 
   it('keep the shadow cache’s word out of Transform, in Rendering, while there is a shadow', () => {
@@ -327,7 +327,7 @@ describe('a light’s engine rows, each only while it changes the image', () => 
     expect(drawn(sun, 'shadows')).toEqual(
       expect.arrayContaining(['shadowDistance', 'shadowCascades', 'shadowCascadeExponent']),
     )
-    // Virtual shadows are the project's default: the cascades wait for them to be turned off.
+    // Paged shadows are the project's default: the cascades wait for them to be turned off.
     expect(waits(sun, 'shadows', 'shadowCascades')).toBeTruthy()
     expect(drawn(lamp('point'), 'shadows')).not.toContain('shadowCascades')
   })
@@ -342,10 +342,10 @@ describe('a light’s engine rows, each only while it changes the image', () => 
     expect(rows(sun, 'atmosphereAndCloud', sky)).toContain('sunDiskTint')
     expect(rows(sun, 'cloudShadow', bare)).toEqual([])
     expect(rows(sun, 'cloudShadow', sky)).toContain('castCloudShadows')
-    expect(rows(sun, 'distanceFieldShadows', sky)).toEqual([])
+    expect(rows(sun, 'fieldShadowCascade', sky)).toEqual([])
     expect(
-      rows(sun, 'distanceFieldShadows', worldFacts(schema, { shadowVirtualEnable: false })),
-    ).toContain('distanceFieldShadows')
+      rows(sun, 'fieldShadowCascade', worldFacts(schema, { shadowVirtualEnable: false })),
+    ).toContain('fieldShadowCascade')
     expect(rows(sun, 'hairShadow', sky)).toEqual([])
     expect(rows(sun, 'hairShadow', worldFacts(schema, { hairStrands: true }))).toContain(
       'castHairDeepShadow',
@@ -429,14 +429,14 @@ describe('a row that waits on something the person can turn on', () => {
     expect(
       waits(box(), 'rendering', 'holdout', worldFacts(schema, { propagateAlpha: true })),
     ).toEqual({ turn: 'on', names: [{ setting: 'primitiveAlphaHoldout' }] })
-    expect(waits(lamp('directional'), 'distanceFieldShadows', 'distanceFieldShadows')).toEqual({
+    expect(waits(lamp('directional'), 'fieldShadowCascade', 'fieldShadowCascade')).toEqual({
       turn: 'off',
       names: [{ setting: 'shadowVirtualEnable' }],
     })
-    const depth = box({}, { engine: { object: { renderCustomDepth: true } } })
-    expect(waits(depth, 'rendering', 'customDepthStencilValue')).toEqual({
+    const depth = box({}, { engine: { object: { renderMarkedDepth: true } } })
+    expect(waits(depth, 'rendering', 'markedDepthStencilValue')).toEqual({
       turn: 'set',
-      names: [{ setting: 'customDepth' }],
+      names: [{ setting: 'markedDepth' }],
       to: 3,
     })
   })
@@ -458,7 +458,7 @@ describe('a row that waits on something the person can turn on', () => {
       'normalCurvatureToRoughness',
     )
     expect(drawn(box({ kind: 'basic', opacity: 0.5 }), 'translucency')).not.toContain(
-      'translucencyLighting',
+      'litFrom',
     )
   })
 

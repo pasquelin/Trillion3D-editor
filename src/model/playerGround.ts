@@ -113,11 +113,11 @@ function placedBoxOf(level: Level, actor: ActorOf<'mesh'>): Box {
  * The Player Start the game's character begins on, when nothing under it can hold the body: no
  * static or kinematic mesh over its feet and above Kill Z, no terrain round it. A model counts
  * as ground anywhere, because its compiled colliders are in its files, not in the level; a
- * vehicle or aircraft game drives its pawn and makes no character.
+ * vehicle or aircraft game drives its avatar and makes no character.
  */
 export function startOverNothing(level: Level): ActorOf<'playerStart'> | null {
-  const { mode, pawn } = level.settings.player
-  const driven = level.actors.find(actor => actor.name === pawn)
+  const { mode, avatar } = level.settings.player
+  const driven = level.actors.find(actor => actor.name === avatar)
   if (!isOnFoot(mode) && driven?.kind === 'mesh') return null
   const start = playerStartOf(level)
   if (!start) return null

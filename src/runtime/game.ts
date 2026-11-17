@@ -10,7 +10,7 @@ import { applyProjectModules, moduleOn } from '@/engine/projectModules'
 import { sameValues } from '@/helpers/objects'
 import { animationBuilt, animationPlayed } from '@/model/animationModule'
 import type { Level } from '@/model/level'
-import { pawnSpawnOf, readPawn, withPawnAt } from '@/model/pawn'
+import { avatarSpawnOf, readAvatar, withAvatarAt } from '@/model/avatar'
 import { documentStemOf } from '@/model/project'
 import type { GameHandle, GameOptions } from './contract'
 import { createGameData, loadGameData, NO_GAME_DATA } from './gameData'
@@ -23,7 +23,7 @@ import { messageOf } from '@shared/guards'
 import { keptOnce, orElse } from '@shared/promises'
 import { installGameModule } from './scripting'
 import { isUnder } from './actors'
-import { cineCameraFor } from './lens'
+import { filmCameraFor } from './lens'
 import { holdPageAudio } from './audio/pageContext'
 import { worldAudio } from './audio/worldAudio'
 import { loadSequences, type SequenceCarry } from './sequences'
@@ -172,7 +172,7 @@ export function createGame(options: GameOptions): RunningGame {
   /**
    * The world's clock (`world.clock.paused`), the engine's one switch for what runs on the world's
    * frames rather than on `session.step` — the physics, the particles born and in flight, the
-   * clips, the pawn's controller, the material graphs' time, the sounds —, the world still drawn.
+   * clips, the avatar's controller, the material graphs' time, the sounds —, the world still drawn.
    * It stands while no scene plays — the first loading, then from a scene's end to the next one's
    * start, its scripts compiling and its files landing —, so the first frame shown is the scene's
    * first moment; and while the game is paused, but for the frames a `step` lets through.
@@ -226,15 +226,15 @@ export function createGame(options: GameOptions): RunningGame {
   }
 
   /**
-   * The scene with its pawn spawned at the Player Start it begins at (`pawn.ts`): on foot, the
-   * pawn file its game mode names. One missing or unreadable leaves the start alone, said so.
+   * The scene with its avatar spawned at the Player Start it begins at (`avatar.ts`): on foot, the
+   * avatar file its game mode names. One missing or unreadable leaves the start alone, said so.
    */
-  const withPawn = async (level: PlayedLevel): Promise<PlayedLevel> => {
-    const spawn = pawnSpawnOf(level, level.settings.player)
+  const withAvatar = async (level: PlayedLevel): Promise<PlayedLevel> => {
+    const spawn = avatarSpawnOf(level, level.settings.player)
     if (!spawn) return level
-    const pawn = await readPawn(at => options.assets.read(at), spawn.path)
-    if (pawn) return withPawnAt(level, pawn, spawn.startId)
-    warn(`The pawn ${spawn.path} is not in the game, or is no pawn: the Player Start plays alone`)
+    const avatar = await readAvatar(at => options.assets.read(at), spawn.path)
+    if (avatar) return withAvatarAt(level, avatar, spawn.startId)
+    warn(`The avatar ${spawn.path} is not in the game, or is no avatar: the Player Start plays alone`)
     return level
   }
 
@@ -248,17 +248,17 @@ export function createGame(options: GameOptions): RunningGame {
     viewAsMade()
     // The project as it stands as the scene is entered: a module switched since Play is heard.
     const project = { ...options.project, modules: modulesNow() }
-    // The scene as the project's modules build it (`playedLevel`, `sceneBuilt`), its pawn's
-    // animation so too: the pawn, read from its file as the scene is entered, joins the scene once
+    // The scene as the project's modules build it (`playedLevel`, `sceneBuilt`), its avatar's
+    // animation so too: the avatar, read from its file as the scene is entered, joins the scene once
     // built, and of the modules' decisions only the animation's reads an actor (`animationBuilt`,
     // the scene's own actors kept as they were built). With the animation off, no model plays, no
     // lens, no sequence — none asked of the engine, none read —, whatever a script asks of one
     // still (`stillSequences`), and the start sequence left in the carry for a scene that plays it.
-    const level = animationBuilt(await withPawn(playedLevel(project, given)), project.modules)
+    const level = animationBuilt(await withAvatar(playedLevel(project, given)), project.modules)
     const sequences = animationPlayed(project.modules) ? await readSequences() : null
-    // Its lenses are drawn through the engine's cine camera, fetched apart (`cineCameraFor`): a game
+    // Its lenses are drawn through the engine's film camera, fetched apart (`filmCameraFor`): a game
     // begun with the animation off has none until a scene entered with it on asks for it.
-    await cineCameraFor(engine, project.modules)
+    await filmCameraFor(engine, project.modules)
     const { controls, player } = level.settings
     // Its maps, its player's over the context it plays (`playedInputMaps`), before its scripts.
     const played = playedInputMaps(maps, { controls, mode: player.mode }, path =>

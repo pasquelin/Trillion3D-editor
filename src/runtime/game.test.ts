@@ -5,7 +5,7 @@ import type { ProjectModules } from '@/engine/projectModules'
 import type { Engine } from '@/engine/loadEngine'
 import { dataTableTemplate } from '@/model/dataTableTemplates'
 import { createActor, emptyLevel } from '@/model/factory'
-import { pawnFileOf } from '@/model/pawn'
+import { avatarFileOf } from '@/model/avatar'
 import type { Actor, Level } from '@/model/level'
 import { Project } from '@/model/project'
 import type { GameOptions } from './contract'
@@ -134,11 +134,11 @@ vi.mock('./inputMap', async importOriginal => ({
   ...(await importOriginal<typeof import('./inputMap')>()),
   loadInputMaps: async () => ({ listed: [], maps: [] }),
 }))
-/** Each time the engine's cine camera was asked for: how many scenes had started by then. */
+/** Each time the engine's film camera was asked for: how many scenes had started by then. */
 const cine = vi.hoisted(() => ({ asked: new Array<number>() }))
 vi.mock('@/engine/loadEngine', async importOriginal => ({
   ...(await importOriginal<typeof import('@/engine/loadEngine')>()),
-  loadCineCamera: async () => void cine.asked.push(run.levels.length),
+  loadFilmCamera: async () => void cine.asked.push(run.levels.length),
 }))
 /** How many times the game read its sequence files. */
 const sequenceReads = vi.hoisted(() => ({ count: 0 }))
@@ -613,9 +613,9 @@ describe('a game of several scenes', () => {
     expect(run.levels.map(level => level.world?.layers.length ?? 0)).toEqual([1, 0, 1])
   })
 
-  // Begun with the animation off, which fetched no cine camera: switched on since, a scene with a
-  // lens could not start — its camera is the cine camera's.
-  it('fetches the cine camera before the scene it enters once the animation is on', async () => {
+  // Begun with the animation off, which fetched no film camera: switched on since, a scene with a
+  // lens could not start — its camera is the film camera's.
+  it('fetches the film camera before the scene it enters once the animation is on', async () => {
     let word: ProjectModules = { animation: false }
     const { frame } = await playing({ ...scenes(), modules: () => word })
     expect(cine.asked).toEqual([])
@@ -1101,17 +1101,17 @@ describe('a game of several scenes', () => {
   })
 })
 
-describe('the pawn a scene plays on foot', () => {
+describe('the avatar a scene plays on foot', () => {
   it('is spawned at its Player Start, the start a mark holding it', async () => {
     const start = { ...createActor('playerStart'), id: 'start' }
     const body = { ...createActor('group'), id: 'body', name: 'Player' }
     const camera = { ...createActor('camera'), id: 'camera', parentId: 'body' }
-    const pawn = pawnFileOf('Player', [body, camera])
+    const avatar = avatarFileOf('Player', [body, camera])
     const main = emptyLevel('Main')
     const level: Level = {
       ...main,
       actors: [start],
-      settings: { ...main.settings, player: { pawn: 'Pawns/Player.pawn.json' } },
+      settings: { ...main.settings, player: { avatar: 'Avatars/Player.avatar.json' } },
     }
     const shown = world()
     createGame({
@@ -1119,7 +1119,7 @@ describe('the pawn a scene plays on foot', () => {
       level,
       assets: {
         url: async path => path,
-        read: async path => (path.endsWith('.pawn.json') ? pawn : null),
+        read: async path => (path.endsWith('.avatar.json') ? avatar : null),
       },
     })
     await vi.waitFor(() => expect(run.levels).toHaveLength(1))

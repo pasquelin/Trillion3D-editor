@@ -6,7 +6,7 @@
       "camera": "Kamera",
       "group": "Grup",
       "bone": "Kemik",
-      "springArm": "Yaylı kol",
+      "armCamera": "Yaylı kol",
       "cameraRail": "Kamera rayı",
       "cameraCrane": "Kamera vinci",
       "bodyCapsule": "Kapsül",
@@ -54,9 +54,9 @@
         "vehicle": "Araç",
         "aircraft": "Uçak"
       },
-      "pawn": "Sürülen aktör",
-      "pawnNone": "Yok",
-      "pawnHint": "Oyuncunun sürdüğü veya uçurduğu araç ya da uçak: Ayrıntılar › Fizik › Makine’nin bu modun makinesi yaptığı dinamik bir gövde.",
+      "avatar": "Sürülen aktör",
+      "avatarNone": "Yok",
+      "avatarHint": "Oyuncunun sürdüğü veya uçurduğu araç ya da uçak: Ayrıntılar › Fizik › Makine’nin bu modun makinesi yaptığı dinamik bir gövde.",
       "gui": "Arayüz",
       "guiNone": "Yok",
       "guiMany": "{{number}} arayüz",
@@ -186,9 +186,9 @@
         "OverlapAll": "Her şeyle çakışır",
         "BlockAllDynamic": "Her şeyi engeller (hareketli)",
         "OverlapAllDynamic": "Her şeyle çakışır (hareketli)",
-        "IgnoreOnlyPawn": "Karakterleri yok sayar",
-        "OverlapOnlyPawn": "Karakterlerle çakışır",
-        "Pawn": "Karakter",
+        "IgnoreOnlyAvatar": "Karakterleri yok sayar",
+        "OverlapOnlyAvatar": "Karakterlerle çakışır",
+        "Avatar": "Karakter",
         "Spectator": "Seyirci",
         "CharacterMesh": "Karakter meshi",
         "PhysicsActor": "Fizik nesnesi",
@@ -220,7 +220,7 @@
         "camera": "Kamera",
         "worldStatic": "Statik dünya",
         "worldDynamic": "Dinamik dünya",
-        "pawn": "Karakter",
+        "avatar": "Karakter",
         "physicsBody": "Fizik gövdesi",
         "vehicle": "Araç",
         "destructible": "Yıkılabilir"
@@ -249,7 +249,7 @@
         "camera": "Oyun kamerasının ışınları: engellemek, bu gövde araya girdiğinde kamerayı yaklaştırır",
         "worldStatic": "Dekorun hareketsiz gövdeleri: zeminler, duvarlar, kayalar",
         "worldDynamic": "Dekorun hareketli parçaları: kapılar, platformlar, itilen nesneler",
-        "pawn": "Oyuncunun ve yürüyen karakterlerin gövdesi",
+        "avatar": "Oyuncunun ve yürüyen karakterlerin gövdesi",
         "physicsBody": "Simülasyona bırakılan gövdeler: sandıklar, toplar, enkaz",
         "vehicle": "Sürülen araçlar",
         "destructible": "Parçalara ayrılan nesneler"
@@ -303,7 +303,7 @@
       "lightShafts": "Işık ışınları",
       "atmosphereAndCloud": "Güneş ve atmosfer",
       "cloudShadow": "Bulut gölgesi ve ışığı",
-      "distanceFieldShadows": "Uzaklık alanı gölgeleri",
+      "fieldShadowCascade": "Uzaklık alanı gölgeleri",
       "hairShadow": "Saç gölgesi",
       "performance": "Performans"
     },
@@ -319,7 +319,7 @@
       "lightShafts": "Pustaki koyu ışınlar ve güneşin çevresindeki parlak hale",
       "atmosphereAndCloud": "Gökyüzünün güneşi: diski ve geçtiği hava",
       "cloudShadow": "Bu güneşin altında bulutların düşürdüğü gölge ve bulutların içindeki ışığı",
-      "distanceFieldShadows": "Yalnızca klasik gölge haritalarıyla: gölgeyi uzaklık alanlarında izleyerek uzağa uzatır",
+      "fieldShadowCascade": "Yalnızca klasik gölge haritalarıyla: gölgeyi uzaklık alanlarında izleyerek uzağa uzatır",
       "hairShadow": "Tutam halindeki saçların koyu gölgesi",
       "performance": "Işığın maliyeti: bu mesafenin ötesinde artık çizilmediği uzaklık"
     },
@@ -331,7 +331,7 @@
       "twoSidedFoliage": "Çift taraflı bitki örtüsü",
       "eye": "Göz"
     },
-    "lightingChannels": {
+    "lightGroups": {
       "label": "Işık kanalları",
       "objectHint": "Nesnenin bulunduğu 0, 1 ve 2 kanalları: bir ışık onu yalnızca ortak bir kanal paylaşırlarsa aydınlatır ve yalnızca o ışıkta gölge düşürür; varsayılan olarak yalnızca 0",
       "lightHint": "Işığın bulunduğu 0, 1 ve 2 kanalları: yalnızca bunlardan birini paylaşan nesneleri aydınlatır ve yalnızca bunlar o ışıkta gölge düşürür; varsayılan olarak yalnızca 0. Hepsi kapalıyken hiçbir şeyi aydınlatmaz; sis ve dolaylı ışık bunu yok sayar"
@@ -341,7 +341,7 @@
       "sphere": "Küre",
       "capsule": "Kapsül"
     },
-    "lightFunction": "Işık fonksiyonu",
+    "lightPattern": "Işık fonksiyonu",
     "jointKinds": {
       "fixed": "Kaynak",
       "point": "Küresel",
@@ -414,7 +414,7 @@
         "opaqueSurface": "Yarı saydam bir yüzeyde etkisi yok: önce opaklığı 1’e geri getirin ve karışım modunu Normal yapın.",
         "colorImage": "Görüntü olmadan etkisi yok: önce “Temel renk” içinden bir tane seçin.",
         "hiddenActor": "Nesne görünürken etkisi yok: önce gizleyin ya da bir Grup’un altına yerleştirin.",
-        "lightFunction": "Önce hemen yukarıdan bir “Yansıtılan görüntü” seçin.",
+        "lightPattern": "Önce hemen yukarıdan bir “Yansıtılan görüntü” seçin.",
         "iesProfile": "Önce bu lamba için bir “IES profili” seçin: dosya yoksa okunacak parlaklık yoktur. Bu satır adlandırılan dosyayı bekler, okunmasını değil: okunamayan bir dosya onu etkisiz bırakır.",
         "emissiveColor": "Siyah hiçbir şey yaymaz: önce “Işıma” içinden başka bir renk seçin.",
         "emissiveStrengthFirst": "Önce “Işıma şiddeti”ni 0’ın üzerine çıkarın.",
@@ -575,7 +575,7 @@
       "none": "Yok",
       "aircraft": "Uçak"
     },
-    "springArm": {
+    "armCamera": {
       "categories": {
         "camera": "Kamera",
         "collision": "Çarpışma",
@@ -668,7 +668,7 @@
       "title": "Sekans oynatıcı",
       "description": "Bu sahnede bir level sequence oynatır, hem Oyun modunda hem dışa aktarılan oyunda. Editörde görünür, oyunda asla görünmez.",
       "sequence": "Sekans",
-      "sequenceHint": "Bu aktörün oynattığı level sequence (.seq.json, Sequencer’da oluşturulur). Olmadan hiçbir şey oynatmaz.",
+      "sequenceHint": "Bu aktörün oynattığı level sequence (.seq.json, Sequence editor’da oluşturulur). Olmadan hiçbir şey oynatmaz.",
       "noSequence": "Yok: hiçbir şey oynatmaz",
       "when": "Başlangıç",
       "whenHint": "Sekansın ne zaman başladığı: sahne başladığında, oyuncu bir tetikleyiciye girdiğinde, oyunun veri yoluna bir olay geldiğinde veya yalnızca bir betik onu başlattığında (game.sequence).",
@@ -724,10 +724,10 @@
       "bindingHint": "Sekansın bu bağlamasını oynatan bu sahnenin aktörü: izleri, adını verdiği aktör yerine onu canlandırır ve değiştirilen bir kameranın kesmeleri onu izler.",
       "ownActor": "Kendi aktörü ({{name}})",
       "actorMissing": "Aktör bulunamadı",
-      "playerPawn": "Oyuncunun piyonu",
+      "playerAvatar": "Oyuncunun piyonu",
       "needs": {
         "sequence": "Önce “Sekans” satırından bir sekans seçin.",
-        "notPlayer": "Bu bağlama oyuncunundur: oyuncunun oynadığı piyon, sekansın oynadığı her yerde onu üstlenir (bağlamanın Oyuncu düğmesi, Sequencer’da)."
+        "notPlayer": "Bu bağlama oyuncunundur: oyuncunun oynadığı piyon, sekansın oynadığı her yerde onu üstlenir (bağlamanın Oyuncu düğmesi, Sequence editor’da)."
       }
     }
   }

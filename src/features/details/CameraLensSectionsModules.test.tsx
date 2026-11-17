@@ -31,7 +31,7 @@ const project = (modules: Record<string, boolean>): void =>
   useProjectStore.setState({ project: parsedProject(modules) })
 
 beforeAll(async () => {
-  // The lens's rows are the engine's cine camera's, drawn from its schema.
+  // The lens's rows are the engine's film camera's, drawn from its schema.
   await serveEngineSchema()
 })
 

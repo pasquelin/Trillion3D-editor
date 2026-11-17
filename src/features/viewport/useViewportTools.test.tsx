@@ -2,13 +2,13 @@
 import '@/testing/setup-fixtures'
 import { afterEach, describe, expect, it } from 'vitest'
 import { shownTools } from '@/components/Toolbar/tools'
-import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { sequenceDocuments } from '@/features/sequenceEditor/sequenceDocuments'
 import { documentId, useFrontDocument } from '@/features/shell/documents'
 import { createActor, emptyLevel } from '@/model/factory'
 import { emptySequence } from '@/model/sequence'
 import { addCut, carryActors } from '@/model/sequenceEdits'
 import { closeLevelDocuments, openLevel, selectActors } from '@/stores/level'
-import { patchSequencerView } from '@/stores/sequencer'
+import { patchSequenceEditorView } from '@/stores/sequenceEditor'
 import { act, renderHook } from '@/testing/library-fixtures'
 import { useViewportTools } from './useViewportTools'
 
@@ -17,7 +17,7 @@ const crate = createActor('mesh', { name: 'Crate' })
 const own = createActor('camera', { name: 'Own' })
 
 afterEach(() => {
-  patchSequencerView(FILM, { spawnPicked: null, selected: [] })
+  patchSequenceEditorView(FILM, { spawnPicked: null, selected: [] })
   sequenceDocuments.forget(FILM)
   useFrontDocument.setState({ id: null })
   closeLevelDocuments()
@@ -37,7 +37,7 @@ describe('the tool column on a Level Sequence’s own stage', () => {
 
     expect(result.current).not.toContain('delete')
     expect(result.current).not.toContain('frame')
-    act(() => patchSequencerView(FILM, { spawnPicked: own.id }))
+    act(() => patchSequenceEditorView(FILM, { spawnPicked: own.id }))
     expect(result.current).toContain('delete')
     expect(result.current).toContain('frame')
   })
@@ -69,9 +69,9 @@ describe('the tool column on a Level Sequence’s own stage', () => {
     useFrontDocument.setState({ id: documentId('levelSequence', FILM) })
     const { result } = renderHook(() => shownTools(useViewportTools()).map(tool => tool.id))
 
-    act(() => patchSequencerView(FILM, { selected: ['cut:gone'] }))
+    act(() => patchSequenceEditorView(FILM, { selected: ['cut:gone'] }))
     expect(result.current).not.toContain('delete')
-    act(() => patchSequencerView(FILM, { selected: ['cut:cut'] }))
+    act(() => patchSequenceEditorView(FILM, { selected: ['cut:cut'] }))
     expect(result.current).toContain('delete')
   })
 })

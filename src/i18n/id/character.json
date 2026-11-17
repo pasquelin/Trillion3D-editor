@@ -223,7 +223,7 @@
     },
     "graph": {
       "title": "{{state}} — campuran dan penanda",
-      "description": "Yang ditambahkan editor ke sebuah status: campuran 1D dari klip menurut sebuah parameter (Blend Space 1D), dan penanda yang didengar game.",
+      "description": "Yang ditambahkan editor ke sebuah status: campuran 1D dari klip menurut sebuah parameter (Blend Grid 1D), dan penanda yang didengar game.",
       "blend": "Campuran 1D",
       "blendHint": "Status ini mencampur beberapa klip yang diletakkan sepanjang parameter numerik — berjalan pada 1,4 m/s, lari pada 4 — sesuai nilainya, dengan langkah-langkahnya tetap tersinkron.",
       "param": "Nama parameter",
@@ -236,7 +236,7 @@
       "markerAt": "Posisi",
       "markerAtHint": "Di mana, dalam klip, acara dikirim: 0 di awal, 1 di akhir.",
       "paramY": "Parameter kedua",
-      "paramYHint": "Dengan parameter kedua, campuran menjadi 2D (Blend Space 2D): setiap klip ditempatkan pada satu titik dari kedua parameter (maju, bergeser ke samping), dan semuanya bercampur menurut jaraknya dari nilai yang dibaca graf.",
+      "paramYHint": "Dengan parameter kedua, campuran menjadi 2D (Blend Grid 2D): setiap klip ditempatkan pada satu titik dari kedua parameter (maju, bergeser ke samping), dan semuanya bercampur menurut jaraknya dari nilai yang dibaca graf.",
       "noParamY": "Tidak ada (campuran 1D)",
       "sampleAtY": "Nilai parameter kedua",
       "sampleAtYHint": "Nilai parameter kedua tempat klip ini diputar sendirian."

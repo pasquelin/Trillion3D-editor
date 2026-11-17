@@ -302,22 +302,22 @@
   "zh": "静态网格体",
   "ar": "الشبكات الثابتة"
  },
- "Sequencer (the window that edits sequences; a name)": {
-  "de": "Sequencer",
+ "Sequence editor (the window that edits sequences; a name)": {
+  "de": "SequenceEditor",
   "es": "Secuenciador",
   "hi": "सीक्वेंसर",
-  "id": "Sequencer",
-  "it": "Sequencer",
+  "id": "SequenceEditor",
+  "it": "SequenceEditor",
   "ja": "シーケンサー",
   "ko": "시퀀서",
   "pt": "Sequenciador",
   "ru": "Секвенсор",
-  "tr": "Sequencer",
-  "vi": "Sequencer",
-  "zh": "Sequencer",
+  "tr": "SequenceEditor",
+  "vi": "SequenceEditor",
+  "zh": "SequenceEditor",
   "ar": "محرر التسلسلات"
  },
- "séquence (a Level Sequence: the document the Sequencer edits; « Nouvelle séquence »)": {
+ "séquence (a Level Sequence: the document the Sequence editor edits; « Nouvelle séquence »)": {
   "de": "Sequenz",
   "es": "secuencia",
   "hi": "सीक्वेंस",
@@ -575,7 +575,7 @@
   "zh": "材质实例",
   "ar": "مثيل خامة"
  },
- "fonction de matière (Material Function)": {
+ "fonction de matière (Material Part)": {
   "de": "Materialfunktion",
   "es": "función de material",
   "hi": "मैटीरियल फ़ंक्शन",
@@ -926,7 +926,7 @@
   "zh": "通知",
   "ar": "حدث"
  },
- "Mélange 1D (Blend Space 1D)": {
+ "Mélange 1D (Blend Grid 1D)": {
   "de": "1D-Mischung",
   "es": "espacio de fusión 1D",
   "hi": "1D ब्लेंड",

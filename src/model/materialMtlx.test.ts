@@ -43,7 +43,7 @@ describe('a material file in MaterialX', () => {
     expect(back.asset).toEqual(instance)
   })
 
-  it('carries a material function whole, its standard part empty', () => {
+  it('carries a material part whole, its standard part empty', () => {
     const fn = { ...newFunction(), description: 'A tint' }
     const text = materialText(fn, 'Functions/Tint.mtlx')
     expect(readMaterialText(text, 'Functions/Tint.mtlx').asset).toEqual(fn)

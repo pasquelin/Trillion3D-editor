@@ -129,8 +129,8 @@ describe('what a quality preset writes', () => {
   })
 
   it('the lowest level cuts the bounce, and what hangs from it', () => {
-    expect(reasonOf(smooth, 'screenProbeQuality')).toMatch(/indirectLight/)
-    expect(reasonOf(reasonsWith(), 'screenProbeQuality')).toBeUndefined()
+    expect(reasonOf(smooth, 'viewProbeQuality')).toMatch(/indirectLight/)
+    expect(reasonOf(reasonsWith(), 'viewProbeQuality')).toBeUndefined()
   })
 
   it('wakes again when the group is given a level of its own', () => {

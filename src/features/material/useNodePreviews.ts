@@ -10,7 +10,7 @@ import {
   type MaterialGraphDoc,
 } from '@/model/materialAsset'
 import { drawnNode } from '@/model/materialDrawn'
-import { callsFunctions, flattenFunctions, functionPreview } from '@/model/materialFunctions'
+import { callsFunctions, flattenFunctions, functionPreview } from '@/model/materialParts'
 import { resolveGraph } from '@/runtime/materialGraph'
 import { previewed } from './materialGraphLayout'
 import { materialDocuments } from './materialDocuments'

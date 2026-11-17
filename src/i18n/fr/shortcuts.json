@@ -287,67 +287,67 @@
       "title": "Nouvelle séquence",
       "help": "Ouvre la fenêtre Nouveau document sur la séquence : son nom, son modèle, sa scène de travail et son dossier"
     },
-    "sequencerAddKey": {
+    "sequenceEditorAddKey": {
       "title": "Poser une clé",
       "help": "Pose une clé de transformation sur les acteurs sélectionnés, à la tête de lecture"
     },
-    "sequencerPlay": {
+    "sequenceEditorPlay": {
       "title": "Lire ou mettre en pause",
       "help": "Lance la séquence dans la vue 3D, ou l’arrête là où elle est"
     },
-    "sequencerToStart": {
+    "sequenceEditorToStart": {
       "title": "Aller au début",
       "help": "Met la tête de lecture au début de la plage de lecture"
     },
-    "sequencerToEnd": {
+    "sequenceEditorToEnd": {
       "title": "Aller à la fin",
       "help": "Met la tête de lecture à la fin de la plage de lecture"
     },
-    "sequencerPreviousFrame": {
+    "sequenceEditorPreviousFrame": {
       "title": "Image précédente",
       "help": "Recule la tête de lecture d’une image"
     },
-    "sequencerNextFrame": {
+    "sequenceEditorNextFrame": {
       "title": "Image suivante",
       "help": "Avance la tête de lecture d’une image"
     },
-    "sequencerPreviousKey": {
+    "sequenceEditorPreviousKey": {
       "title": "Clé précédente",
       "help": "Met la tête de lecture sur la clé d’avant"
     },
-    "sequencerNextKey": {
+    "sequenceEditorNextKey": {
       "title": "Clé suivante",
       "help": "Met la tête de lecture sur la clé d’après"
     },
-    "sequencerRangeStart": {
+    "sequenceEditorRangeStart": {
       "title": "Début de plage ici",
       "help": "Fait commencer la plage de lecture à la tête de lecture"
     },
-    "sequencerRangeEnd": {
+    "sequenceEditorRangeEnd": {
       "title": "Fin de plage ici",
       "help": "Fait finir la plage de lecture à la tête de lecture"
     },
-    "sequencerDelete": {
+    "sequenceEditorDelete": {
       "title": "Supprimer",
       "help": "Retire de la séquence ce qui est choisi : clés, plans de caméra, évènements, sons, sous-séquences"
     },
-    "sequencerKeyAuto": {
+    "sequenceEditorKeyAuto": {
       "title": "Clés courbes, tangentes auto",
       "help": "Passe les clés choisies en courbe dont l’éditeur règle la pente sans jamais dépasser"
     },
-    "sequencerKeyUser": {
+    "sequenceEditorKeyUser": {
       "title": "Clés courbes, tangente utilisateur",
       "help": "Passe les clés choisies en courbe à une seule pente, que vous réglez"
     },
-    "sequencerKeyBreak": {
+    "sequenceEditorKeyBreak": {
       "title": "Clés courbes, tangentes brisées",
       "help": "Passe les clés choisies en courbe à deux pentes, l’arrivée et le départ"
     },
-    "sequencerKeyLinear": {
+    "sequenceEditorKeyLinear": {
       "title": "Clés linéaires",
       "help": "Va d’une clé à la suivante en ligne droite"
     },
-    "sequencerKeyConstant": {
+    "sequenceEditorKeyConstant": {
       "title": "Clés constantes",
       "help": "Tient la valeur jusqu’à la clé suivante, puis saute"
     },
@@ -733,9 +733,9 @@
       "title": "Nouvelle couche HLOD",
       "help": "Ouvre la fenêtre Nouveau document sur la couche HLOD : son nom, son modèle de départ et son dossier"
     },
-    "pawnNew": {
-      "title": "Nouveau pion",
-      "help": "Ouvre la fenêtre Nouveau document sur le pion : son nom et son dossier. Il naît avec un bras de caméra et sa caméra, prêt à recevoir un modèle et des scripts"
+    "avatarNew": {
+      "title": "Nouvel avatar",
+      "help": "Ouvre la fenêtre Nouveau document sur l’avatar : son nom et son dossier. Il naît avec un bras de caméra et sa caméra, prêt à recevoir un modèle et des scripts"
     },
     "canvasLastFilter": {
       "title": "Dernier filtre",

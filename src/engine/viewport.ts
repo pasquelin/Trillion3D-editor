@@ -36,7 +36,7 @@ import { DEFAULT_SETTINGS } from '@shared/domain/settings'
 import { messageOf } from '@shared/guards'
 import { showEngineStats, watchFrames } from './frameReadout'
 import {
-  cineCameraAsked,
+  filmCameraAsked,
   followProjectModules,
   onProjectModules,
   projectModules,
@@ -143,8 +143,8 @@ export type ViewportEvents = {
    * painted live, a manifest —, not by the folder a glTF reads its pictures from.
    */
   watchFiles(listen: (path: string, exact: boolean) => void): () => void
-  /** The view is a pawn's own tab: its root stands where its Player Start will (`rigAidsOf`). */
-  pawn: boolean
+  /** The view is an avatar's own tab: its root stands where its Player Start will (`rigAidsOf`). */
+  avatar: boolean
   /** The view is a model's own tab: what a click picks follows its mode (`modeShows`). */
   model: boolean
   /** The level document the view shows (`stores/level`): what tells one tab's view from another's. */
@@ -523,7 +523,7 @@ export function createViewport(
       .list.map(id => levelSync.objectOf(id))
       .filter((o): o is Object3D => o !== null)
   }
-  /** Where an actor hangs: under its parent actor, on its mount where it has one (a spring arm's
+  /** Where an actor hangs: under its parent actor, on its mount where it has one (an arm camera's
    *  socket, a camera rail's mount), or the level's root — never the bare scene. */
   const parentObjectOf = (id: string): Object3D => {
     const parentId = levelSync.actorOf(id)?.parentId
@@ -1367,7 +1367,7 @@ export function createViewport(
   let gameMode: GameMode | undefined
 
   const syncLevel = (level: Level, nextSelection: readonly string[]) => {
-    // A fetch of the cine camera that failed — at the project's opening, say — is tried again here
+    // A fetch of the film camera that failed — at the project's opening, say — is tried again here
     // rather than at the next module switch alone: lenses, focus planes and lens keys then show.
     if (!cineLoaded()) askCine()
     // The scene as the project's modules build it (`sceneBuilt`): with the animation off, its
@@ -1384,7 +1384,7 @@ export function createViewport(
       .map(actor => ({ id: actor.id, atOrigin: actor.kind === 'group' || actor.kind === 'bone' }))
     display.refresh()
     syncWorldViews(level)
-    const aids = rigAidsOf(level, placed, world.controls, gameMode, events.pawn)
+    const aids = rigAidsOf(level, placed, world.controls, gameMode, events.avatar)
     rigAids.show(aids, rigAidsSelected(level, aids, nextSelection))
     levelSky.apply(level.settings, skyInView(level, flags.fog))
     applyPost(level)
@@ -1401,9 +1401,9 @@ export function createViewport(
   }
   /** The ask under way, none once it settled: one at a time, asked again after one that failed. */
   let askingCine: Promise<void> | null = null
-  /** The cine camera a lens is drawn through, asked while the project leaves the animation on. */
+  /** The film camera a lens is drawn through, asked while the project leaves the animation on. */
   const askCine = () => {
-    askingCine ??= cineCameraAsked(engine)
+    askingCine ??= filmCameraAsked(engine)
       // Drawn again with it, unless the view went meanwhile (`viewsWanted`, false once disposed).
       .then(() => {
         if (viewsWanted) world.invalidate()
@@ -1495,7 +1495,7 @@ export function createViewport(
     setGameMode(next: GameMode | undefined) {
       gameMode = next
       if (!synced) return
-      const aids = rigAidsOf(synced, placed, world.controls, next, events.pawn)
+      const aids = rigAidsOf(synced, placed, world.controls, next, events.avatar)
       rigAids.show(aids, rigAidsSelected(synced, aids, chosen().list))
       world.invalidate()
     },
@@ -1891,7 +1891,7 @@ export function createViewport(
       /** What a sequence's camera cuts are lent to (`SequenceView`): this view alone. */
       sight: eye.sight,
       /**
-       * Once a frame, the camera the view looks through, null for its own eye: a cine camera that
+       * Once a frame, the camera the view looks through, null for its own eye: a film camera that
        * focuses (a camera cut, a blend wearing one's look) drives the level's depth of field while
        * the view is drawn and Post Processing is on — the world's one pass, which every view of the
        * world takes (`docs/fr/ecarts-moteur.md`). `seconds` as the focus's `step` reads them.
@@ -2088,7 +2088,7 @@ export function createViewport(
   }
 }
 
-/** A level document's own view, its world with it: the scene's tab, a model's, a pawn's. */
+/** A level document's own view, its world with it: the scene's tab, a model's, an avatar's. */
 export type SceneViewport = ReturnType<typeof createViewport>
 
 /**

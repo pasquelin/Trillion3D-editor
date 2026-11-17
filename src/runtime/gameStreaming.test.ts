@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { ActorHandle } from '@game'
-import type { LoadedModel, PartitionSource, WorldPartition } from 'trillion3d'
+import type { LoadedModel, PartitionSource, WorldGrid } from 'trillion3d'
 import type { ActorCore } from './actors'
 import { createGameStreaming } from './gameStreaming'
 import type { StreamingSources } from './sessionStreaming'
@@ -23,12 +23,12 @@ function partition() {
     }),
   }
   // `as`: the three members of a partition the streaming calls.
-  return { listeners, fake, partition: fake as unknown as WorldPartition }
+  return { listeners, fake, partition: fake as unknown as WorldGrid }
 }
 
 function setup(ready: boolean) {
   const held = partition()
-  let found: WorldPartition | null = null
+  let found: WorldGrid | null = null
   // `as`: the members of the session's sources `game.streaming` reads.
   const streaming = {
     partition: () =>

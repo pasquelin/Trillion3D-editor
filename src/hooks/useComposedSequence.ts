@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
-import { readSubs } from '@/features/sequencer/subSequences'
-import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { readSubs } from '@/features/sequenceEditor/subSequences'
+import { sequenceDocuments } from '@/features/sequenceEditor/sequenceDocuments'
 import type { Sequence } from '@/model/sequence'
 import { composeSequence, type ComposedSequence } from '@/runtime/sequenceCompose'
 

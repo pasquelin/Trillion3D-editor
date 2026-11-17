@@ -2,7 +2,7 @@
   "material": {
     "loading": "Opening the material…",
     "paletteNeeds": {
-      "material": "Bring a material or a material function to the front: the Palette shows the nodes its graph can hold.",
+      "material": "Bring a material or a material part to the front: the Palette shows the nodes its graph can hold.",
       "instance": "A material instance has no graph: it takes its parent material’s, which you open to add nodes."
     },
     "loadFailed": "This material could not be read: the MaterialX file is missing or unreadable.",
@@ -94,7 +94,7 @@
       "id": {
         "sceneColor": "Scene image",
         "sceneDepth": "Scene depth",
-        "customDepth": "Custom depth",
+        "markedDepth": "Marked depth",
         "customStencil": "Custom stencil",
         "postProcessInput0": "Image so far"
       },
@@ -116,10 +116,10 @@
       }
     },
     "domain": "Used on",
-    "domainHint": "What wears the material: a mesh surface, a light it filters (light function), the whole image (post process), or a mesh’s box filled with mist (volume)",
+    "domainHint": "What wears the material: a mesh surface, a light it filters (light pattern), the whole image (post process), or a mesh’s box filled with mist (volume)",
     "domains": {
       "surface": "Surface",
-      "lightFunction": "Light function",
+      "lightPattern": "Light pattern",
       "postProcess": "Post process",
       "volume": "Volume"
     },
@@ -157,7 +157,7 @@
     "fileHint": "A material file (.mtlx) this mesh wears in place of its own material; it follows every edit of the file",
     "noFile": "None (own material)",
     "noFunction": "No function",
-    "noFunctionHint": "The project has no material function: New… › Material › Function makes one, which this node can then call",
+    "noFunctionHint": "The project has no material part: New… › Material › Function makes one, which this node can then call",
     "extract": "Extract to a material file",
     "extractHint": "Writes this mesh’s own material to a .mtlx file of the Materials folder and makes it wear it: other meshes and instances can then use it",
     "colorSpaces": {
@@ -267,7 +267,7 @@
       "rotator": "Makes a texture turn by itself: a propeller, a whirlpool. Turns coordinates about a centre, at a speed in radians per second; place it between the coordinates and the sample",
       "worldPosition": "The position of the point drawn, in metres, in the world",
       "cameraPosition": "The camera’s position in the world",
-      "objectPosition": "The position of the object wearing the material (of the light, for a light function)",
+      "objectPosition": "The position of the object wearing the material (of the light, for a light pattern)",
       "vertexNormal": "The geometry’s normal, in the world",
       "pixelNormal": "The pixel’s normal, normal map included, in the world",
       "vertexColor": "The colour painted on the vertices",
@@ -315,7 +315,7 @@
       "desaturation": "Moves a colour toward its grey, by the fraction",
       "contrast": "Spreads the values away from the pivot, by the amount",
       "staticSwitch": "Picks one of its two branches when the material is built: an instance can switch a whole branch off",
-      "functionCall": "Computes a material function: its input and output pins are the function’s, by name",
+      "functionCall": "Computes a material part: its input and output pins are the function’s, by name",
       "functionInput": "A pin a call of the function feeds; its value is used when the call wires nothing into it",
       "functionOutput": "A value the function gives to whoever calls it, under its name",
       "reroute": "A bend in a wire: it hands on what its input reads, costing nothing once the material is built",
@@ -356,7 +356,7 @@
       "metallic": "0 for a dielectric, 1 for a metal",
       "specular": "A dielectric’s reflection seen head-on: 0.5 gives 4%",
       "roughness": "0 a mirror, 1 a matte surface",
-      "emissive": "The light the surface gives off by itself; the colour of an unlit surface and of a light function",
+      "emissive": "The light the surface gives off by itself; the colour of an unlit surface and of a light pattern",
       "opacity": "Translucent: how much the surface hides what is behind it",
       "opacityMask": "Masked: the pixel is cut under the clip value",
       "normal": "The tangent-space normal: the relief of a normal map",
@@ -505,7 +505,7 @@
       "source": "The scene node that cites the volume",
       "address": "What a coordinate outside the volume reads",
       "attributes": "Which of the two attribute textures is read",
-      "function": "The material function file (.mtlx) this node computes; picking it again reads its pins again",
+      "function": "The material part file (.mtlx) this node computes; picking it again reads its pins again",
       "pinName": "The pin’s name, as a call of the function shows and wires it",
       "pinValue": "What the input is worth when the call wires nothing into it",
       "outputs": "How many values the function call gives, one output pin each",
@@ -534,7 +534,7 @@
       "hair": "Hair",
       "cloth": "Cloth",
       "eye": "Eye",
-      "singleLayerWater": "Single layer water",
+      "thinWater": "Thin water",
       "thinTranslucent": "Thin translucent",
       "fromMaterialExpression": "From the graph"
     },

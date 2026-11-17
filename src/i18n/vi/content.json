@@ -57,7 +57,7 @@
       "skybox": "Bầu trời",
       "hlodLayer": "Lớp HLOD",
       "physicsAsset": "Tài nguyên vật lý",
-      "pawn": "Quân cờ"
+      "avatar": "Quân cờ"
     },
     "trashEmpty": "Thùng rác trống.",
     "menu": {
@@ -160,7 +160,7 @@
         "other": "Tệp khác",
         "skybox": "Bầu trời",
         "hlodLayer": "Các lớp HLOD",
-        "pawn": "Các quân cờ"
+        "avatar": "Các quân cờ"
       }
     },
     "collections": {
@@ -218,12 +218,12 @@
       "gui": "Các giao diện của game: HUD, trình đơn; mỗi giao diện mở trong trình chỉnh sửa giao diện",
       "inputMap": "Các sơ đồ điều khiển của game: phím hoặc nút nào kích hoạt từng hành động",
       "animationGraph": "Các đồ thị hoạt ảnh: hoạt ảnh nào một nhân vật phát, và khi nào nó chuyển sang hoạt ảnh khác",
-      "levelSequence": "Các chuỗi của game: đoạn phim điện ảnh và hoạt ảnh do script điều khiển, mà Sequencer sẽ mở ra",
+      "levelSequence": "Các chuỗi của game: đoạn phim điện ảnh và hoạt ảnh do script điều khiển, mà Sequence editor sẽ mở ra",
       "material": "Các vật liệu và phiên bản vật liệu mà lưới mang; mỗi cái mở trong trình chỉnh sửa vật liệu",
       "particleSystem": "Các hệ thống hạt: lửa, khói, tia lửa… một actor hiệu ứng phát một hệ thống trong cảnh",
       "skybox": "Các bầu trời: một hình ảnh hoặc một video 360°, mặt trời và chỉnh màu của nó; mỗi bầu trời mở trong trình chỉnh sửa riêng của nó, và nhấp đúp vào một hình ảnh được xếp ở đây sẽ tạo thành một bầu trời",
       "hlodLayer": "Các lớp HLOD: công thức của những mô hình đơn giản hóa thay cho các vật thể ở xa; mỗi lớp mở trong tab riêng của nó",
-      "pawn": "Quân cờ: thứ người chơi điều khiển — một nhân vật, một phương tiện —, với camera và script riêng; mỗi quân cờ mở trong thẻ riêng, nơi nó được chỉnh sửa như một cảnh"
+      "avatar": "Quân cờ: thứ người chơi điều khiển — một nhân vật, một phương tiện —, với camera và script riêng; mỗi quân cờ mở trong thẻ riêng, nơi nó được chỉnh sửa như một cảnh"
     },
     "importing": {
       "writing": "Đang ghi…",
@@ -378,7 +378,7 @@
         "skybox": "Chọn một skybox",
         "hlodLayer": "Chọn một lớp HLOD",
         "physicsAsset": "Chọn một asset vật lý",
-        "pawn": "Chọn một pawn",
+        "avatar": "Chọn một avatar",
         "other": "Chọn một tệp"
       },
       "anyFile": "Chọn một tệp"

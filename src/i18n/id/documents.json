@@ -21,14 +21,14 @@
       "model": "Model 3D",
       "hlodLayer": "Lapisan HLOD",
       "physicsAsset": "Aset fisika",
-      "pawn": "Bidak"
+      "avatar": "Bidak"
     },
     "model": {
       "reading": "Membaca model…",
       "notOpened": "Model ini tidak dapat dibuka: Output Log menjelaskan alasannya.",
       "leftOut": "{{path}}: file tidak menyimpan {{names}} apa adanya — lampu atau kamera menjadi simpul kosong di tempatnya, komponen hanya tetap ada di adegan yang terbuka."
     },
-    "pawn": {
+    "avatar": {
       "reading": "Membaca bidak…",
       "notOpened": "Bidak ini tidak terbuka: Output Log menjelaskan alasannya."
     },
@@ -51,7 +51,7 @@
       "skybox": "Langit baru",
       "texture": "Gambar baru",
       "hlodLayer": "Lapisan HLOD baru",
-      "pawn": "Bidak baru"
+      "avatar": "Bidak baru"
     },
     "missing": "Dokumen ini tidak lagi terbuka.",
     "saveRefusedGuiTooNew": "Antarmuka ini berasal dari file yang ditulis oleh versi studio yang lebih baru. Menyimpannya akan menghapus apa yang tidak dapat dibaca versi ini — perbarui studio, atau mulai dari antarmuka baru.",
@@ -2432,7 +2432,7 @@
       "glass": "Kaca",
       "emissive": "Bercahaya",
       "graph": "Grafik",
-      "lightFunction": "Fungsi cahaya",
+      "lightPattern": "Fungsi cahaya",
       "instance": "Instans",
       "function": "Fungsi",
       "postProcess": "Pascaproses",
@@ -2707,7 +2707,7 @@
       "glass": "Material fisika tembus cahaya yang meneruskan cahaya, indeks bias 1,5",
       "emissive": "Permukaan gelap yang bersinar oranye dengan sendirinya",
       "graph": "Graf awal: warna, kekasaran, dan metalik sebagai parameter, siap untuk instans",
-      "lightFunction": "Pita yang bergerak, diwarnai oleh sebuah parameter: untuk dipakai oleh fungsi cahaya sebuah lampu",
+      "lightPattern": "Pita yang bergerak, diwarnai oleh sebuah parameter: untuk dipakai oleh fungsi cahaya sebuah lampu",
       "instance": "Sebuah instans material: pilih induknya, lalu timpa parameternya",
       "function": "Sebuah fungsi material: satu masukan terhubung ke satu keluaran, untuk dipanggil dari graf material lain",
       "postProcess": "Gambar dibuat abu-abu dan diberi rona, dengan jumlah dan rona sebagai parameter: untuk ditambahkan ke material pascaproses adegan",

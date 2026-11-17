@@ -7,7 +7,7 @@ import { testEngine } from '@/testing/engine-fixtures'
 import { createViewport, type SceneViewport, type ViewportEvents } from './viewport'
 
 /**
- * The cine camera the editing view asks for, as far as the view reaches it: in once an ask
+ * The film camera the editing view asks for, as far as the view reaches it: in once an ask
  * succeeds (`loaded`), each ask counted (`asks`), the first `failing` ones refused — a fetch that
  * failed as the project opened.
  */
@@ -18,7 +18,7 @@ vi.mock('./loadEngine', async importOriginal => {
 })
 vi.mock('./openProjectModules', async importOriginal => ({
   ...(await importOriginal<typeof import('./openProjectModules')>()),
-  cineCameraAsked: async () => {
+  filmCameraAsked: async () => {
     cine.asks += 1
     // A turn of its own: the load is under way while the view syncs meanwhile.
     await Promise.resolve()
@@ -40,7 +40,7 @@ const EVENTS: ViewportEvents = {
   watchSky: () => () => undefined,
   paintedSkies: PAINTED_SKIES,
   watchFiles: () => () => undefined,
-  pawn: false,
+  avatar: false,
   model: false,
   document: 'level',
 }
@@ -65,9 +65,9 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-describe('the cine camera of the editing view', () => {
+describe('the film camera of the editing view', () => {
   // One fetch failed at the project's opening: for the whole session, no focus plane, the raw
-  // field of view in Details, no lens values in the Sequencer — asked again at a module switch.
+  // field of view in Details, no lens values in the Sequence editor — asked again at a module switch.
   it('is asked again at the next sync after a fetch that failed, one ask at a time', async () => {
     cine.failing = 1
     const holder = document.createElement('div')

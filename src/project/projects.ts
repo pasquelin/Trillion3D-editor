@@ -32,7 +32,7 @@ import { finishMoves } from './fileOps'
 import { editJsonFile } from './jsonFile'
 import { settleGameMode } from './gameModeMigration'
 import { settleParts } from './partsMigration'
-import { settlePawns } from './pawnMigration'
+import { settleAvatars } from './avatarMigration'
 import { forgetScene, rememberedScene } from './lastScene'
 import { migrateProjectLayout } from './layoutMigration'
 import { settleSequencePlayers } from './sequenceMigration'
@@ -296,15 +296,15 @@ async function openRecord(record: ProjectRecord, reached?: FileSystem): Promise<
     manifest,
     Project.parse(await readJson(fs, manifest)),
   )
-  // Then each Player Start holding its pawn is made a mark, the pawn a file of the project: the
-  // scenes the game mode has just lifted to this version are still laid as before pawns.
-  const pawned = await settlePawns(store, manifest, moded, lifted)
-  // Then the arm's and the body's settings a game mode held go onto the pawn's parts.
+  // Then each Player Start holding its avatar is made a mark, the avatar a file of the project: the
+  // scenes the game mode has just lifted to this version are still laid as before avatars.
+  const pawned = await settleAvatars(store, manifest, moded, lifted)
+  // Then the arm's and the body's settings a game mode held go onto the avatar's parts.
   const project = await settleParts(store, manifest, pawned)
-  // Read again, from the cache the settlements kept, when the pawns had no folder before them:
-  // one `settlePawns` laid is not in `settled`. Their own answer when even that fails.
+  // Read again, from the cache the settlements kept, when the avatars had no folder before them:
+  // one `settleAvatars` laid is not in `settled`. Their own answer when even that fails.
   const roles =
-    settled?.pawns !== undefined ? settled : await orElse(readRoles(store), settled ?? {})
+    settled?.avatars !== undefined ? settled : await orElse(readRoles(store), settled ?? {})
   const opened = { ...record, name: project.name, opened: Date.now() }
   await fileRecord(opened)
   closeLevelDocuments()

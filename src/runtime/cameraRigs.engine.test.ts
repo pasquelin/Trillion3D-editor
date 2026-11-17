@@ -108,7 +108,7 @@ describe('a camera on a rig, in a sequence', () => {
   })
 
   // A film of no scene: the rail and its camera are the sequence's own, built on a blank stage as
-  // the Sequencer's preview and the game build what it carries.
+  // the Sequence editor's preview and the game build what it carries.
   it('carried with its rail by the sequence, rides it, out of the world with it and back on it', async ctx => {
     const played = parts
     if (!played) return ctx.skip()

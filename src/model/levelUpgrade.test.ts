@@ -65,9 +65,9 @@ describe('a player written before the character fields', () => {
 })
 
 describe('a scene on foot whose follow camera was numbers', () => {
-  it('stands its camera where the arm put the camera, the lag and collision its spring arm’s', () => {
+  it('stands its camera where the arm put the camera, the lag and collision its arm camera’s', () => {
     const start = { ...createActor('playerStart'), id: 'start' }
-    const arm = { ...createActor('group', { name: 'SpringArm' }), id: 'arm', parentId: 'start' }
+    const arm = { ...createActor('group', { name: 'ArmCamera' }), id: 'arm', parentId: 'start' }
     const camera = { ...createActor('camera'), id: 'cam', parentId: 'arm' }
     const level = written(
       {
@@ -79,7 +79,7 @@ describe('a scene on foot whose follow camera was numbers', () => {
     expect(level.settings.player.camera).toBeUndefined()
     expect(level.settings.player.character).toBeUndefined()
     const spring = level.actors.find(actor => actor.id === 'arm')
-    if (spring?.kind !== 'springArm') throw new Error('no spring arm')
+    if (spring?.kind !== 'armCamera') throw new Error('no arm camera')
     expect(spring.character).toMatchObject({ armCollision: false, armLength: 4 })
     expect(spring.character?.armLagSpeed).toBeCloseTo(12.5)
     // Raised to the camera's height, the camera at its socket: where it stood in the world.
@@ -89,7 +89,7 @@ describe('a scene on foot whose follow camera was numbers', () => {
     close(worldOf(level, 'cam'), [0, 1.6, 4 + 4])
   })
 
-  it('seats the camera through a turned spring arm, as it stands under it', () => {
+  it('seats the camera through a turned arm camera, as it stands under it', () => {
     const start = { ...createActor('playerStart'), id: 'start' }
     const turned = { position: [0, 1, 0], rotation: [0, 180, 0], scale: [1, 1, 1] }
     const arm = { ...createActor('group'), id: 'arm', parentId: 'start', transform: turned }
@@ -117,14 +117,14 @@ describe('a scene on foot whose follow camera was numbers', () => {
     )
   })
 
-  it('makes its spring arm and camera under a start that held none, tilted top down', () => {
+  it('makes its arm camera and camera under a start that held none, tilted top down', () => {
     const start = { ...createActor('playerStart'), id: 'start' }
     const level = written({ mode: 'topDown', camera: { distance: 10, height: 1.7, pitch: -60 } }, [
       start,
     ])
     const camera = level.actors.find(actor => actor.kind === 'camera')
     expect(camera?.parentId).toBe('start-arm')
-    expect(level.actors.find(actor => actor.id === 'start-arm')?.kind).toBe('springArm')
+    expect(level.actors.find(actor => actor.id === 'start-arm')?.kind).toBe('armCamera')
     close(worldOf(level, camera?.id ?? ''), [0, 1.7 + 10 * Math.sin(Math.PI / 3), 10 * 0.5 + 4])
     // Play swings the arm about its origin, at the pivot the numbers said, and looks down the
     // arm at it: 10 m along a look 60° down, as the numbers played it.
@@ -135,16 +135,16 @@ describe('a scene on foot whose follow camera was numbers', () => {
     expect(arm.armLength).toBeCloseTo(10)
   })
 
-  it('swings the spring arm a start holds top down about the pivot the numbers said', () => {
+  it('swings the arm camera a start holds top down about the pivot the numbers said', () => {
     const start = { ...createActor('playerStart'), id: 'start' }
-    const group = { ...createActor('group', { name: 'SpringArm' }), id: 'arm', parentId: 'start' }
+    const group = { ...createActor('group', { name: 'ArmCamera' }), id: 'arm', parentId: 'start' }
     const camera = { ...createActor('camera'), id: 'cam', parentId: 'arm' }
     const level = written({ mode: 'topDown', camera: { distance: 11, height: 1.7, pitch: -69 } }, [
       start,
       group,
       camera,
     ])
-    expect(level.actors.find(actor => actor.id === 'arm')?.kind).toBe('springArm')
+    expect(level.actors.find(actor => actor.id === 'arm')?.kind).toBe('armCamera')
     // The camera where the numbers put it, and Play swinging the arm about its origin at the
     // pivot they said, looking down the arm 69° as they did — not from the camera's height.
     const seat = inStartOf(level, 'cam')
@@ -161,7 +161,7 @@ describe('a scene on foot whose follow camera was numbers', () => {
     const start = { ...createActor('playerStart'), id: 'start' }
     const raised = { position: [0, 1, 0], rotation: [0, 0, 0], scale: [1, 1, 1] }
     const body = { ...createActor('group'), id: 'body', parentId: 'start', transform: raised }
-    const group = { ...createActor('group', { name: 'SpringArm' }), id: 'arm', parentId: 'body' }
+    const group = { ...createActor('group', { name: 'ArmCamera' }), id: 'arm', parentId: 'body' }
     const camera = { ...createActor('camera'), id: 'cam', parentId: 'arm' }
     // Another start's arm, its camera 2 m up: raised to its camera, as one looking level is.
     const other = { ...createActor('playerStart'), id: 'other' }
@@ -189,7 +189,7 @@ describe('a scene on foot whose follow camera was numbers', () => {
   })
 
   it('leaves a vehicle’s chase camera its numbers', () => {
-    const level = written({ mode: 'vehicle', pawn: 'Car', camera: { distance: 8, height: 2.4 } })
+    const level = written({ mode: 'vehicle', avatar: 'Car', camera: { distance: 8, height: 2.4 } })
     expect(level.settings.player.camera).toEqual({ distance: 8, height: 2.4 })
   })
 
@@ -206,28 +206,28 @@ describe('a scene on foot whose follow camera was numbers', () => {
     close(own(written(numbers, [start, camera], 'thirdPerson')), [0, 1.6, 4])
   })
 
-  it('says which of its arm’s settings no spring arm took: a camera right under its start', () => {
+  it('says which of its arm’s settings no arm camera took: a camera right under its start', () => {
     const start = { ...createActor('playerStart'), id: 'start' }
     const camera = { ...createActor('camera'), id: 'cam', parentId: 'start' }
     const level = emptyLevel('Old')
     const player = { mode: 'thirdPerson', camera: { distance: 4, height: 1.6, lag: 0.1 } }
     const raw = { ...level, version: 2, actors: [start, camera], settings: { player } }
     expect(upgradedScene(raw).dropped).toEqual(['armLagSpeed'])
-    // Under a SpringArm group, its spring arm takes them.
-    const arm = { ...createActor('group', { name: 'SpringArm' }), id: 'arm', parentId: 'start' }
+    // Under an ArmCamera group, its arm camera takes them.
+    const arm = { ...createActor('group', { name: 'ArmCamera' }), id: 'arm', parentId: 'start' }
     const held = { ...raw, actors: [start, arm, { ...camera, parentId: 'arm' }] }
     expect(upgradedScene(held).dropped).toEqual([])
   })
 })
 
 describe('a scene whose vehicle or aeroplane was the player’s', () => {
-  /** A scene of version 3 driving `pawn`, as it was written then. */
-  function third(player: Record<string, unknown>, pawn: Actor) {
+  /** A scene of version 3 driving `avatar`, as it was written then. */
+  function third(player: Record<string, unknown>, avatar: Actor) {
     const level = emptyLevel('Old')
     const parsed = parseLevel({
       ...level,
       version: 3,
-      actors: [pawn],
+      actors: [avatar],
       settings: { ...level.settings, player },
     })
     if (!parsed.ok) throw new Error(parsed.error)
@@ -240,11 +240,11 @@ describe('a scene whose vehicle or aeroplane was the player’s', () => {
     transform: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [2, 3, 1] },
   })
 
-  it('makes the pawn the engine’s car, its wheels on its scale, on the gearbox it drove', () => {
+  it('makes the avatar the engine’s car, its wheels on its scale, on the gearbox it drove', () => {
     const level = third(
       {
         mode: 'vehicle',
-        pawn: 'Car',
+        avatar: 'Car',
         vehicle: {
           wheels: ['Wheel'],
           wheelRadius: 0.35,
@@ -258,8 +258,8 @@ describe('a scene whose vehicle or aeroplane was the player’s', () => {
       car(),
     )
     expect(level.settings.player).not.toHaveProperty('vehicle')
-    const pawn = level.actors[0]
-    const vehicle = pawn?.engine?.vehicle
+    const avatar = level.actors[0]
+    const vehicle = avatar?.engine?.vehicle
     expect(vehicle).toMatchObject({
       kind: 'car',
       wheels: ['Wheel'],
@@ -272,12 +272,12 @@ describe('a scene whose vehicle or aeroplane was the player’s', () => {
     expect(vehicle?.wheelWidth).toBeCloseTo(0.25 * 2)
     expect(vehicle?.maxSteerAngle).toBeCloseTo(Math.PI / 6)
     // The damping the game gave a driven body.
-    expect(pawn?.engine?.physics).toEqual({ damping: { linear: 0.05, angular: 0.05 } })
+    expect(avatar?.engine?.physics).toEqual({ damping: { linear: 0.05, angular: 0.05 } })
   })
 
-  it('makes the pawn of an aircraft scene an aeroplane, with the flight model it had or none', () => {
-    const tuned = third({ mode: 'aircraft', pawn: 'Car', aircraft: { maxThrust: 9000 } }, car())
-    const bare = third({ mode: 'aircraft', pawn: 'Car' }, car())
+  it('makes the avatar of an aircraft scene an aeroplane, with the flight model it had or none', () => {
+    const tuned = third({ mode: 'aircraft', avatar: 'Car', aircraft: { maxThrust: 9000 } }, car())
+    const bare = third({ mode: 'aircraft', avatar: 'Car' }, car())
     expect(tuned.actors[0]).toMatchObject({ aircraft: { maxThrust: 9000 } })
     expect(bare.actors[0]).toMatchObject({ aircraft: {} })
     expect(tuned.settings.player).not.toHaveProperty('aircraft')
@@ -288,15 +288,15 @@ describe('a scene whose vehicle or aeroplane was the player’s', () => {
     expect(level.actors[0]?.engine).toBeUndefined()
   })
 
-  it('makes the pawn of a vehicle scene that gave no tuning the car it drove: ADS’s', () => {
-    const vehicle = third({ mode: 'vehicle', pawn: 'Car' }, car()).actors[0]?.engine?.vehicle
+  it('makes the avatar of a vehicle scene that gave no tuning the car it drove: ADS’s', () => {
+    const vehicle = third({ mode: 'vehicle', avatar: 'Car' }, car()).actors[0]?.engine?.vehicle
     expect(vehicle).toMatchObject({ kind: 'car', wheels: [], maxTorque: 500, drive: 'all' })
     expect(vehicle?.wheelRadius).toBeCloseTo(0.35 * 3)
     expect(vehicle?.maxSteerAngle).toBeCloseTo(Math.PI / 6)
   })
 })
 
-describe('a pawn laid before its parts were actors', () => {
+describe('an avatar laid before its parts were actors', () => {
   const root = { ...createActor('group', { name: 'Hero' }), id: 'root' }
   const capsule = {
     ...createActor('group', { name: 'Capsule' }),
@@ -305,7 +305,7 @@ describe('a pawn laid before its parts were actors', () => {
     transform: { position: [0, 0.9, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
   }
   const model = { ...createActor('model'), id: 'body', parentId: 'capsule' }
-  const arm = { ...createActor('group', { name: 'SpringArm' }), id: 'arm', parentId: 'root' }
+  const arm = { ...createActor('group', { name: 'ArmCamera' }), id: 'arm', parentId: 'root' }
   const camera = {
     ...createActor('camera'),
     id: 'cam',
@@ -313,19 +313,19 @@ describe('a pawn laid before its parts were actors', () => {
     transform: { position: [0.5, 1.6, 4], rotation: [-10, 0, 0], scale: [1, 1, 1] },
   }
 
-  it('makes its capsule and its spring arm actors, the game mode’s values on them', () => {
+  it('makes its capsule and its arm camera actors, the game mode’s values on them', () => {
     const actors = partsOf([root, capsule, model, arm, camera], {
       capsuleHeight: 2,
       armLagSpeed: 10,
       walkSpeed: 5,
     })
-    const level = { ...emptyLevel('Pawn'), version: 5, actors }
+    const level = { ...emptyLevel('Avatar'), version: 5, actors }
     const parsed = parseLevel(level)
     if (!parsed.ok) throw new Error(parsed.error)
     const kinds = parsed.level.actors.map(actor => actor.kind)
-    expect(kinds).toEqual(['group', 'bodyCapsule', 'model', 'springArm', 'camera'])
+    expect(kinds).toEqual(['group', 'bodyCapsule', 'model', 'armCamera', 'camera'])
     const spring = parsed.level.actors[3]
-    if (spring?.kind !== 'springArm') throw new Error('no spring arm')
+    if (spring?.kind !== 'armCamera') throw new Error('no arm camera')
     // Its lag on, as a speed over 0 played it before the engine's `armLag`.
     expect(spring.character).toEqual({
       armLength: 4,
@@ -367,9 +367,9 @@ describe('a pawn laid before its parts were actors', () => {
   })
 })
 
-describe('a spring arm written before the engine had its lag and tilt switches', () => {
+describe('an arm camera written before the engine had its lag and tilt switches', () => {
   const arm = (id: string, extra: Record<string, unknown>) => ({
-    ...createActor('springArm'),
+    ...createActor('armCamera'),
     id,
     ...extra,
   })
@@ -412,8 +412,8 @@ describe('a spring arm written before the engine had its lag and tilt switches',
 
 describe('engine values saved under a field the engine renamed', () => {
   const saved = {
-    contactShadowBendMaxLights: 4,
-    contactShadowBendSurfaceThickness: 0.2,
+    contactShadowMaxLights: 4,
+    contactShadowSurfaceThickness: 0.2,
     bloomIntensity: 0.6,
   }
   const renamed = {
@@ -450,7 +450,7 @@ describe('engine values saved under a field the engine renamed', () => {
 
   it('keeps a field named as an object’s own members are, as it was saved', () => {
     const level = emptyLevel('Shadows')
-    const values = { constructor: 3, toString: 'x', contactShadowBendMaxLights: 4 }
+    const values = { constructor: 3, toString: 'x', contactShadowMaxLights: 4 }
     const raw = { ...level, settings: { ...level.settings, engine: { values } } }
     const parsed = parseLevel(raw)
     if (!parsed.ok) throw new Error(parsed.error)
@@ -462,11 +462,11 @@ describe('engine values saved under a field the engine renamed', () => {
   })
 })
 
-describe('a camera patched under a lens field’s name of before its cine camera', () => {
+describe('a camera patched under a lens field’s name of before its film camera', () => {
   const lens = createActor('camera', { name: 'Lens' })
 
   // Only a focus the older fields gave took the 10 m it had; the engine's own focuses at 1000 m.
-  it('keeps the focus its cine camera has, its distance the engine’s', () => {
+  it('keeps the focus its film camera has, its distance the engine’s', () => {
     const focusing = patchedActor(lens, { cine: { focusMethod: 'manual' } })
     expect(focusing).not.toHaveProperty('cine.focusDistance')
 

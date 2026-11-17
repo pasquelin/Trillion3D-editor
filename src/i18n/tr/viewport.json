@@ -181,7 +181,7 @@
       "materials": "Materyaller",
       "temporal": "Zamansal kenar yumuşatma",
       "lighting": "Aydınlatma",
-      "surfaceCache": "Yüzey önbelleği",
+      "surfaceAtlas": "Yüzey önbelleği",
       "hair": "Saç",
       "volumes": "Hacimler",
       "sampledLights": "Örneklenmiş ışıklar",
@@ -297,27 +297,27 @@
         "label": "Materyal tepkiselliği",
         "hint": "Her pikselin materyalinden (opak ya da saydam) aldığı tepkisellik, ham: siyah yok, üçte bir gri bir piksel animasyonu, beyaz geçmişi yeniden başlayan bir piksel animasyonu"
       },
-      "surface-cache-albedo": {
+      "surface-atlas-albedo": {
         "label": "Albedo",
         "hint": "Tüm mesh kart atlası, saklandığı hâliyle albedo katmanı, hiçbir şeyin yakalanmadığı yerde siyah; bir yakalamayı göstermek için bağlı bir kart rasterleştiricisi gerektirir"
       },
-      "surface-cache-normal": {
+      "surface-atlas-normal": {
         "label": "Normaller",
         "hint": "Tüm atlas, her tekselin kendi kartının çerçevesindeki normali (x ve y, z yeniden hesaplanır), hiçbir yüzeyin yakalanmadığı yerde siyah"
       },
-      "surface-cache-depth": {
+      "surface-atlas-depth": {
         "label": "Derinlik",
         "hint": "Tüm atlas, her tekselin kendi kartının kutusundaki derinliği gri olarak (iç yüz beyaz), hiçbir yüzeyin yakalanmadığı yerde macenta"
       },
-      "surface-cache-cards": {
+      "surface-atlas-cards": {
         "label": "Kartlar",
         "hint": "Tüm atlas, kart başına bir renk, hiçbir atlas sayfasının tutulmadığı yerde siyah"
       },
-      "surface-cache-fill": {
+      "surface-atlas-fill": {
         "label": "Atlas doluluğu",
         "hint": "Tüm atlas: teksel bir kartın en kaba düzeyine aitse yeşil (her zaman tutulur), daha ince bir sayfaya aitse mavi, boşsa siyah"
       },
-      "surface-cache-age": {
+      "surface-atlas-age": {
         "label": "Sayfa yaşı",
         "hint": "Tüm atlas, her sayfanın yakalanmasından bu yana geçen kare sayısı: birin altında beyaz, eskidikçe kırmızıdan maviye, hiçbir sayfanın tutulmadığı yerde siyah"
       },
@@ -337,41 +337,41 @@
         "label": "Voksel yoğunluğu",
         "hint": "Her pikselin ışını boyunca vokseller içinden geçen tel sayısı, yeşilden kırmızıya, ya da voksel içeren ilk sayfa; hairVoxelization gerektirir"
       },
-      "heterogeneous-volumes-dda-marching": {
+      "density-volumes-dda-marching": {
         "label": "DDA ilerlemesi",
-        "hint": "Ortografik ve frustum voksel ızgaraları içinden geçirgenlik, kameradan opak yüzeye hücre hücre (DDA) ilerlenerek; heterojen bir hacim ve heterogeneousVolumesShadowsPipeline 1 gerektirir"
+        "hint": "Ortografik ve frustum voksel ızgaraları içinden geçirgenlik, kameradan opak yüzeye hücre hücre (DDA) ilerlenerek; heterojen bir hacim ve densityVolumesShadowsPipeline 1 gerektirir"
       },
-      "heterogeneous-volumes-sample-marching": {
+      "density-volumes-sample-marching": {
         "label": "Örnekli ilerleme",
-        "hint": "Ortografik ızgara içinden örneklerle geçirgenlik, her pikselin ışını boyunca birer voksellik adımlarla; heterojen bir hacim ve heterogeneousVolumesShadowsPipeline 1 gerektirir"
+        "hint": "Ortografik ızgara içinden örneklerle geçirgenlik, her pikselin ışını boyunca birer voksellik adımlarla; heterojen bir hacim ve densityVolumesShadowsPipeline 1 gerektirir"
       },
-      "heterogeneous-volumes-sample-majorant": {
+      "density-volumes-sample-majorant": {
         "label": "Majorant örnekleme",
-        "hint": "Ortografik ızgara içinden geçirgenlik, her adımın altındaki hücrenin majorantı örneklenerek; heterojen bir hacim ve heterogeneousVolumesShadowsPipeline 1 gerektirir"
+        "hint": "Ortografik ızgara içinden geçirgenlik, her adımın altındaki hücrenin majorantı örneklenerek; heterojen bir hacim ve densityVolumesShadowsPipeline 1 gerektirir"
       },
-      "heterogeneous-volumes-sample-max-majorant": {
+      "density-volumes-sample-max-majorant": {
         "label": "En büyük majorant örnekleme",
-        "hint": "Ortografik ızgara içinden geçirgenlik, ızgaranın en büyük majorantı örneklenerek; heterojen bir hacim ve heterogeneousVolumesShadowsPipeline 1 gerektirir"
+        "hint": "Ortografik ızgara içinden geçirgenlik, ızgaranın en büyük majorantı örneklenerek; heterojen bir hacim ve densityVolumesShadowsPipeline 1 gerektirir"
       },
-      "heterogeneous-volumes-sample-majorant-dda": {
+      "density-volumes-sample-majorant-dda": {
         "label": "Majorant DDA örnekleme",
-        "hint": "Ortografik ızgara içinden örneklerle geçirgenlik, majorant ızgarasının hücreleri sırayla gezilerek; heterojen bir hacim ve heterogeneousVolumesShadowsPipeline 1 gerektirir"
+        "hint": "Ortografik ızgara içinden örneklerle geçirgenlik, majorant ızgarasının hücreleri sırayla gezilerek; heterojen bir hacim ve densityVolumesShadowsPipeline 1 gerektirir"
       },
-      "heterogeneous-volumes-delta-tracking": {
+      "density-volumes-delta-tracking": {
         "label": "Ağırlıklı delta izleme",
-        "hint": "Ortografik ızgara içinden spektral ağırlıklı delta izlemeyle geçirgenlik, piksel başına bir rastgele yürüyüş; heterojen bir hacim ve heterogeneousVolumesShadowsPipeline 1 gerektirir"
+        "hint": "Ortografik ızgara içinden spektral ağırlıklı delta izlemeyle geçirgenlik, piksel başına bir rastgele yürüyüş; heterojen bir hacim ve densityVolumesShadowsPipeline 1 gerektirir"
       },
-      "heterogeneous-volumes-ratio-tracking": {
+      "density-volumes-ratio-tracking": {
         "label": "Oran izleme",
-        "hint": "Ortografik ızgara içinden oran izlemeyle geçirgenlik, piksel başına bir rastgele yürüyüş; heterojen bir hacim ve heterogeneousVolumesShadowsPipeline 1 gerektirir"
+        "hint": "Ortografik ızgara içinden oran izlemeyle geçirgenlik, piksel başına bir rastgele yürüyüş; heterojen bir hacim ve densityVolumesShadowsPipeline 1 gerektirir"
       },
-      "heterogeneous-volumes-spectral-ratio-tracking": {
+      "density-volumes-spectral-ratio-tracking": {
         "label": "Spektral oran izleme",
-        "hint": "Ortografik ızgara içinden spektral oran izlemeyle geçirgenlik, piksel başına bir rastgele yürüyüş; heterojen bir hacim ve heterogeneousVolumesShadowsPipeline 1 gerektirir"
+        "hint": "Ortografik ızgara içinden spektral oran izlemeyle geçirgenlik, piksel başına bir rastgele yürüyüş; heterojen bir hacim ve densityVolumesShadowsPipeline 1 gerektirir"
       },
-      "heterogeneous-volumes-tracking-majorant-dda": {
+      "density-volumes-tracking-majorant-dda": {
         "label": "Delta izleme (DDA)",
-        "hint": "Ortografik ızgara içinden delta izlemeyle geçirgenlik, majorant ızgarasının hücreleri sırayla gezilerek; heterojen bir hacim ve heterogeneousVolumesShadowsPipeline 1 gerektirir"
+        "hint": "Ortografik ızgara içinden delta izlemeyle geçirgenlik, majorant ızgarasının hücreleri sırayla gezilerek; heterojen bir hacim ve densityVolumesShadowsPipeline 1 gerektirir"
       },
       "sampled-lights-overview": {
         "label": "Genel bakış",
@@ -401,7 +401,7 @@
         "label": "Sis karmaşıklığı",
         "hint": "Kullanılamıyor: sis hacminin ışık karmaşıklığı henüz çizilmiyor, yalnızca yüzeyler ve en yakın yarı saydam katman çiziliyor"
       },
-      "sampled-lights-complexity-translucency-volume": {
+      "sampled-lights-complexity-translucent-light-volume": {
         "label": "Yarı saydamlık karmaşıklığı",
         "hint": "Kullanılamıyor: yarı saydamlık aydınlatma hacminin ışık karmaşıklığı henüz çizilmiyor, yalnızca yüzeyler ve en yakın yarı saydam katman çiziliyor"
       },
@@ -409,51 +409,51 @@
         "label": "Yüzey altı profilleri",
         "hint": "Her yüzey altı pikselinin profili görüntünün ortasında, profil başına bir renk ve bir karakter, saçılmanın bir pikselden dar olduğu yerde soluk, profil listesiyle birlikte; subsurfaceScattering gerektirir"
       },
-      "virtual-shadow-map-shadow-casters": {
+      "paged-shadow-map-shadow-casters": {
         "label": "Gölge düşürenler",
         "hint": "Gölge düşürenleri gölge sayfalarını geçersiz kılan her yerleşimin kutusu, sınıfının renginde, lejantla birlikte; gölgeler gerektirir"
       },
-      "virtual-shadow-map-clipmap-virtual-space": {
+      "paged-shadow-map-clipmap-virtual-space": {
         "label": "Clipmap sanal alanı",
         "hint": "İlk güneşin gölge clipmap’i, düzeylerinin sanal alanında, gri tonlu görüntünün üzerinde; gölgeler ve sanal gölge haritaları gerektirir"
       },
-      "virtual-shadow-map-shadow-factor": {
+      "paged-shadow-map-shadow-factor": {
         "label": "Gölge çarpanı",
         "hint": "Yüzeye ulaşan ışık payı, aydınlıksa sarı, gölgedeyse koyu mavi, gri tonlu görüntünün üzerinde; gölgeler ve sanal gölge haritaları gerektirir"
       },
-      "virtual-shadow-map-clipmap-or-mip": {
+      "paged-shadow-map-clipmap-or-mip": {
         "label": "Clipmap ya da mip düzeyi",
         "hint": "Her pikselin okuduğu clipmap ya da mip düzeyi, düzey başına bir renk, gri tonlu görüntünün üzerinde; gölgeler ve sanal gölge haritaları gerektirir"
       },
-      "virtual-shadow-map-virtual-page": {
+      "paged-shadow-map-virtual-page": {
         "label": "Sanal sayfalar",
         "hint": "Her pikselin okuduğu sanal sayfa, sayfa başına bir renk, gri tonlu görüntünün üzerinde; gölgeler ve sanal gölge haritaları gerektirir"
       },
-      "virtual-shadow-map-cached-page": {
+      "paged-shadow-map-cached-page": {
         "label": "Önbellekteki sayfalar",
         "hint": "Her pikselin okuduğu sayfanın önbellekte mi yoksa geçersiz mi olduğu, gri tonlu görüntünün üzerinde, lejantla birlikte; gölgeler ve sanal gölge haritaları gerektirir"
       },
-      "virtual-shadow-map-ray-count": {
+      "paged-shadow-map-ray-count": {
         "label": "Işın sayısı",
         "hint": "Her pikselde izlenen ışınlar en yüksek değere göre, yeşilden kırmızıya, görüntünün üzerinde; gölgeler ve sanal gölge haritaları gerektirir"
       },
-      "virtual-shadow-map-general-debug": {
+      "paged-shadow-map-general-debug": {
         "label": "Örten nesneye uzaklık",
         "hint": "Her pikselin örten nesnesine uzaklığı gri olarak, görüntünün üzerinde; gölgeler ve sanal gölge haritaları gerektirir"
       },
-      "virtual-shadow-map-dirty-page": {
+      "paged-shadow-map-dirty-page": {
         "label": "Yeniden çizilen sayfalar",
         "hint": "Bu karede çizilen sayfalar, gri tonlu görüntünün üzerinde; gölgeler ve sanal gölge haritaları gerektirir"
       },
-      "virtual-shadow-map-gpu-invalidated-page": {
+      "paged-shadow-map-gpu-invalidated-page": {
         "label": "GPU’nun geçersiz kıldığı sayfalar",
         "hint": "Gölge düşürenlerin geçersiz kıldığı sayfalar, gri tonlu görüntünün üzerinde; gölgeler ve sanal gölge haritaları gerektirir"
       },
-      "virtual-shadow-map-merged-page": {
+      "paged-shadow-map-merged-page": {
         "label": "Birleştirilmiş sayfalar",
         "hint": "Statik katmanı birleştirilmiş sayfalar, gri tonlu görüntünün üzerinde; gölgeler ve sanal gölge haritaları gerektirir"
       },
-      "virtual-shadow-map-overdraw": {
+      "paged-shadow-map-overdraw": {
         "label": "Gölge aşırı çizimi",
         "hint": "Gölge rasterleştiricisinin her tekseli kaç kez çizdiği, gri tonlu görüntünün üzerinde; gölgeler ve sanal gölge haritaları gerektirir"
       },
@@ -465,47 +465,47 @@
         "label": "Işık profili atlası",
         "hint": "Işık profillerinin atlası, görüntünün üzerinde; dilimleri ve sayılarıyla; bir iesProfile adlandıran bir ışık gerektirir"
       },
-      "surface-cache-direct-stats": {
+      "surface-atlas-direct-stats": {
         "label": "Doğrudan güncelleme",
         "hint": "Yüzey önbelleğinin doğrudan ışık güncelleme tablosu (öncelik grubuna göre karo histogramı, bütçe, aydınlatılan sayfalar ve karolar), görüntünün üzerinde; mesh’leri kart taşıyan bir sahne gerektirir"
       },
-      "surface-cache-indirect-stats": {
+      "surface-atlas-indirect-stats": {
         "label": "Dolaylı güncelleme",
         "hint": "Yüzey önbelleğinin dolaylı ışık güncelleme tablosu, görüntünün üzerinde; mesh’leri kart taşıyan bir sahne gerektirir"
       },
-      "surface-cache-direct-lighting-stats": {
+      "surface-atlas-direct-lighting-stats": {
         "label": "Doğrudan ışıklar",
         "hint": "Doğrudan güncellemenin topladığı ışıklar, atlas ve güncelleme boyutları, izleme yöntemi ve sayısı, aydınlatılan kartlar ve karolar, görüntünün üzerinde; mesh’leri kart taşıyan bir sahne gerektirir"
       },
-      "surface-cache-scene-stats": {
+      "surface-atlas-scene-stats": {
         "label": "Sahne istatistikleri",
         "hint": "Yüzey önbelleğinin yerleşim, mesh kartı ve kart sayıları, görüntünün üzerinde; mesh’leri kart taşıyan bir sahne gerektirir"
       },
-      "surface-cache-primitive-groups": {
+      "surface-atlas-primitive-groups": {
         "label": "Primitif grupları",
         "hint": "Mesh kartları olan her yerleşimin kutusu, beyaz; mesh’leri kart taşıyan bir sahne gerektirir"
       },
-      "radiance-cache-stats": {
+      "probe-cache-stats": {
         "label": "Işınım önbelleği",
         "hint": "Dünya sondası güncelleme istatistikleri, görüntünün üzerinde (atlastaki, doldurulmamış, yenilenen, reddedilen, sıradaki sondalar, işaretlenen hücreler); ışınım önbellekli ekran sondaları gerektirir"
       },
-      "screen-probe-gather-debug": {
+      "view-probe-gather-debug": {
         "label": "Ekran sondası sayısı",
         "hint": "Tekdüze ve uyarlamalı ekran sondalarının sayısı, görüntünün üzerinde; ekran sondaları gerektirir"
       },
-      "screen-probe-placement": {
+      "view-probe-placement": {
         "label": "Sonda yerleşimi",
         "hint": "Ekran sondalarının bulunduğu yerler, her birinin pikselinde bir dörtgen, görüntünün üzerinde; ekran sondaları gerektirir"
       },
-      "screen-probe-traces": {
+      "view-probe-traces": {
         "label": "Sonda izleri",
         "hint": "İmlece en yakın ekran sondasının ışınları, ışınımlarına göre renklendirilmiş çizgiler olarak, görüntünün üzerinde; ekran sondaları gerektirir"
       },
       "reflection-traces": {
         "label": "Yansıma izleri",
-        "hint": "İmlecin altındaki pikselin yansıma ışını (debugCursorX, debugCursorY): ışınıma göre renklendirilmiş bir çizgi, ucunda bir çarpı, metin olarak mesafe ve ışınım; yansımalar gerektirir"
+        "hint": "İmlecin altındaki pikselin yansıma ışını (debugPixelX, debugPixelY): ışınıma göre renklendirilmiş bir çizgi, ucunda bir çarpı, metin olarak mesafe ve ışınım; yansımalar gerektirir"
       },
-      "radiance-cache-probes": {
+      "probe-cache-probes": {
         "label": "Dünya sondaları",
         "hint": "Her dünya sondasında, tuttuğu ışığa göre renklendirilmiş bir küre, görüntünün üzerinde; dünya sondaları gerektirir"
       },
@@ -515,9 +515,9 @@
       },
       "material-properties": {
         "label": "Materyal özellikleri",
-        "hint": "İmlecin altındaki pikselin materyali (debugCursorX, debugCursorY), görüntünün üzerinde metin tablosu olarak; aydınlatılmış yüzeyler gerektirir"
+        "hint": "İmlecin altındaki pikselin materyali (debugPixelX, debugPixelY), görüntünün üzerinde metin tablosu olarak; aydınlatılmış yüzeyler gerektirir"
       },
-      "screen-probe-tile-stats": {
+      "view-probe-tile-stats": {
         "label": "Karo modları",
         "hint": "Her ekran sondası entegrasyon modunun karoları, görüntünün üzerinde, lejantla birlikte; entegrasyonun karo sınıflandırmasıyla ekran sondaları gerektirir"
       }

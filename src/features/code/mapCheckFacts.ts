@@ -14,8 +14,8 @@ import {
   type PlayedThen,
 } from '@/model/mapCheck'
 import { materialEditorState } from '@/model/materialMtlx'
-import { readPawn, spawnedPawnFile } from '@/model/pawn'
-import { pawnCapsuleOf, type CapsuleSize } from '@/model/pawnParts'
+import { readAvatar, spawnedAvatarFile } from '@/model/avatar'
+import { avatarCapsuleOf, type CapsuleSize } from '@/model/avatarParts'
 import type { EventThen, Sequence } from '@/model/sequence'
 import { sequenceOf } from '@/model/sequenceFile'
 import { isListedSequence, projectSequenceFinder } from '@/model/sequencePlayer'
@@ -49,7 +49,7 @@ function heldOf<T>(
 }
 
 /**
- * What each material cites, each pawn's capsule, each sequence as read and what each interface's
+ * What each material cites, each avatar's capsule, each sequence as read and what each interface's
  * buttons do when clicked, per project.
  */
 const citedIn = new WeakMap<FileSystem, Map<string, Held<string[]>>>()
@@ -94,7 +94,7 @@ async function sequenceRead(fs: FileSystem, path: string): Promise<Sequence | nu
   try {
     return sequenceOf(await readJson(fs, path))
   } catch {
-    // The Sequencer says what does not read; the game leaves it out.
+    // The Sequence editor says what does not read; the game leaves it out.
     return null
   }
 }
@@ -169,16 +169,16 @@ function playedThens(read: ReadonlyMap<string, Sequence>): Map<string, PlayedThe
   )
 }
 
-/** The capsule of the pawn file `path` (`spawnedPawnFile`); none for one unread. */
-async function pawnCapsule(fs: FileSystem, path: string): Promise<CapsuleSize | undefined> {
-  const pawn = await readPawn(at => readJson(fs, at), path)
-  return pawn ? pawnCapsuleOf(pawn) : undefined
+/** The capsule of the avatar file `path` (`spawnedAvatarFile`); none for one unread. */
+async function avatarCapsule(fs: FileSystem, path: string): Promise<CapsuleSize | undefined> {
+  const avatar = await readAvatar(at => readJson(fs, at), path)
+  return avatar ? avatarCapsuleOf(avatar) : undefined
 }
 
 /**
  * What Map Check reads off the disk: every file of the project, what each material of `worn`
  * (`wornMaterials`) cites, read from the state a move rewrites (`materialEditorState`): the paths
- * checked are the paths a move would follow; the capsule of the pawn the scene spawns; what the
+ * checked are the paths a move would follow; the capsule of the avatar the scene spawns; what the
  * buttons of the interfaces `gui` the scene shows (`gameModeOf(…).gui`) do when clicked; and what
  * the events do then as the game plays each sequence of `played` (`playedSequences`), those the
  * clicks play and the game mode's start sequence `opening` (its `sequence`), what they nest and
@@ -187,7 +187,7 @@ async function pawnCapsule(fs: FileSystem, path: string): Promise<CapsuleSize | 
 export async function mapCheckFacts(
   fs: FileSystem,
   worn: readonly string[],
-  pawn: string | undefined,
+  avatar: string | undefined,
   played: readonly string[],
   staged: readonly string[],
   opening?: string,
@@ -200,7 +200,7 @@ export async function mapCheckFacts(
   }))
   const cited = cachedOn(citedIn, fs, () => new Map<string, Held<string[]>>())
   const capsules = cachedOn(capsulesIn, fs, () => new Map<string, Held<CapsuleSize | undefined>>())
-  const body = pawn ? entries.get(pawn) : undefined
+  const body = avatar ? entries.get(avatar) : undefined
   const shown = cachedOn(clicksIn, fs, () => new Map<string, Held<GuiClick[]>>())
   const clicked = Promise.all(
     // A scene naming one interface twice shows it once.
@@ -218,7 +218,7 @@ export async function mapCheckFacts(
         return [paths.then((held): [string, string[]] => [path, held])]
       }),
     ),
-    body ? heldOf(capsules, body, () => pawnCapsule(fs, body.path)) : undefined,
+    body ? heldOf(capsules, body, () => avatarCapsule(fs, body.path)) : undefined,
     clicked,
     clicked.then(clicks =>
       sequencesRead(fs, entries, [...played, ...clickedSequences(clicks)], staged, opening).then(
@@ -238,7 +238,7 @@ export function mapCheckReads(level: Level, game: GameMode | undefined) {
   const mode = gameModeOf(game, level.settings)
   return {
     worn: wornMaterials(level),
-    pawn: spawnedPawnFile(mode.player),
+    avatar: spawnedAvatarFile(mode.player),
     played: playedSequences(level, game?.startSequence),
     staged: stagedSequences(level),
     opening: game?.startSequence?.sequence,

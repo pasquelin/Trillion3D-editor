@@ -28,7 +28,7 @@ import {
 } from '@/model/level'
 import { skyPartWaitsOn } from '@/model/skyDrawn'
 import { fieldsOf, isOn, partsOf, type SkyPart } from '@/model/skyParts'
-import { editsModel, editsPawn, useLevelStore } from '@/stores/level'
+import { editsModel, editsAvatar, useLevelStore } from '@/stores/level'
 import { ScenePartitionSection } from './ScenePartitionSection'
 import { backdropOf, backdropPatch, BACKDROPS, skyboxHidesColor, type Backdrop } from './backdrop'
 import { useWorldFacts } from './engineWorld'
@@ -55,25 +55,25 @@ function lightsIn(actors: readonly Actor[] | undefined): number {
 }
 
 /**
- * What the scene is — or the model open as one, or the pawn —, to read. Its own component: the
+ * What the scene is — or the model open as one, or the avatar —, to read. Its own component: the
  * counts follow the actors, and the sky's hundred-odd rows below have no reason to.
  */
 function SceneSummary() {
   const { t } = useTranslation()
-  const { name, path, actors, lights, scene, pawn } = useLevelStore(
+  const { name, path, actors, lights, scene, avatar } = useLevelStore(
     useShallow(state => ({
       name: state.level?.name,
       path: state.path,
       actors: state.level?.actors.length ?? 0,
       lights: lightsIn(state.level?.actors),
       scene: !editsModel(state),
-      pawn: editsPawn(state),
+      avatar: editsAvatar(state),
     })),
   )
   const title = scene
     ? 'details.settings.title'
-    : pawn
-      ? 'documents.kinds.pawn'
+    : avatar
+      ? 'documents.kinds.avatar'
       : 'details.kinds.model'
   return (
     <PropertySection title={t(title)} scId="world.scene">
@@ -224,7 +224,7 @@ export function SceneDetails() {
   // behind the scene is the scene's own, drawn without it.
   const sky = useModuleOn('sky')
   if (!settings) return null
-  // A model open as a scene, or a pawn, is a piece of a scene: the sky, the world, the player and
+  // A model open as a scene, or an avatar, is a piece of a scene: the sky, the world, the player and
   // the look of the image are the main scene's, where it is placed.
   if (model)
     return (

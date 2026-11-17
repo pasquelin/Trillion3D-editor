@@ -6,8 +6,8 @@ import type { Actor, ActorOf, JsonValue, LightType } from './level'
 /**
  * An actor's engine fields edited by the keys a change names, the others its own: how
  * `engine.setActorFields { patch }` lays one change into several actors, so a person in the
- * Details panel and an agent get the same edit. The engine takes collision and the lighting
- * channels whole, so an actor that holds none of them starts from its default; it fills a damping
+ * Details panel and an agent get the same edit. The engine takes collision and the light
+ * groups whole, so an actor that holds none of them starts from its default; it fills a damping
  * half left out itself, a soft body's its own way.
  */
 
@@ -215,18 +215,18 @@ export function engineFieldsRefused(
 }
 
 /** Channel 0 alone: the engine's default, so that every light lights every object. */
-export const DEFAULT_LIGHTING_CHANNELS: Record<string, boolean> = {
+export const DEFAULT_LIGHT_GROUPS: Record<string, boolean> = {
   channel0: true,
   channel1: false,
   channel2: false,
 }
 
-/** The engine's three channels, by its names (`LIGHTING_CHANNEL_NAMES`). */
-export const LIGHTING_CHANNELS = Object.keys(DEFAULT_LIGHTING_CHANNELS)
+/** The engine's three channels, by its names (`LIGHT_GROUP_NAMES`). */
+export const LIGHT_GROUPS = Object.keys(DEFAULT_LIGHT_GROUPS)
 
 /**
  * `patch` laid into one value: each key it names takes what it gives, going down into an object
- * where both are objects — a collision response, a damping half, a lighting channel — so the keys
+ * where both are objects — a collision response, a damping half, a light group — so the keys
  * it does not name stay. `null` (or `undefined`) takes a key away; anything but an object is
  * written as it is.
  */
@@ -258,7 +258,7 @@ function primitiveFor(type: string, size: Record<string, number>): Record<string
 function baseOf(actor: Actor, target: EngineTarget, field: string, change: unknown): unknown {
   const stored = actor.engine?.[target]?.[field]
   const own = isPlainRecord(stored) ? stored : {}
-  if (field === 'lightingChannels') return { ...DEFAULT_LIGHTING_CHANNELS, ...own }
+  if (field === 'lightGroups') return { ...DEFAULT_LIGHT_GROUPS, ...own }
   // A shape of another type is a new primitive, sized from this body's own geometry.
   const type = isPlainRecord(change) ? change.type : undefined
   if (field === 'shape' && typeof type === 'string' && own.type !== type)

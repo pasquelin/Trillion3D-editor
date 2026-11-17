@@ -57,7 +57,7 @@
       "skybox": "Skybox",
       "hlodLayer": "HLOD-Layer",
       "physicsAsset": "Physik-Asset",
-      "pawn": "Spielfigur"
+      "avatar": "Spielfigur"
     },
     "trashEmpty": "Der Papierkorb ist leer.",
     "menu": {
@@ -160,7 +160,7 @@
         "other": "Andere Dateien",
         "skybox": "Himmel",
         "hlodLayer": "HLOD-Layer",
-        "pawn": "Spielfiguren"
+        "avatar": "Spielfiguren"
       }
     },
     "collections": {
@@ -218,12 +218,12 @@
       "gui": "Die Benutzeroberflächen des Spiels: HUD, Menüs; jede öffnet sich im Editor für Benutzeroberflächen",
       "inputMap": "Die Eingabebelegungen des Spiels: welche Taste oder welcher Gamepad-Knopf jede Aktion auslöst",
       "animationGraph": "Die Animationsgraphen: welche Animation eine Figur abspielt und wann sie zu einer anderen wechselt",
-      "levelSequence": "Die Sequenzen des Spiels: Zwischensequenzen und skriptgesteuerte Animationen, die der Sequencer öffnet",
+      "levelSequence": "Die Sequenzen des Spiels: Zwischensequenzen und skriptgesteuerte Animationen, die der Sequence editor öffnet",
       "material": "Die Materialien und Materialinstanzen, die Meshes tragen; jedes öffnet sich im Materialeditor",
       "particleSystem": "Die Partikelsysteme: Feuer, Rauch, Funken… Ein Effekt-Akteur spielt eines davon in der Szene ab",
       "skybox": "Die Himmel: ein Bild oder ein Video mit 360°, ihre Sonne und ihre Farbkorrektur; jeder öffnet sich in seinem eigenen Editor, und ein Doppelklick auf ein hier abgelegtes Bild macht daraus einen Himmel",
       "hlodLayer": "Die HLOD-Layer: Rezepte für vereinfachte Modelle, die ferne Objekte ersetzen; jeder öffnet sich in seinem eigenen Tab",
-      "pawn": "Die Spielfiguren: das, was der Spieler steuert – eine Figur, ein Fahrzeug –, mit seiner Kamera und seinen Skripten; jede öffnet sich in ihrem eigenen Reiter, wo sie wie eine Szene bearbeitet wird"
+      "avatar": "Die Spielfiguren: das, was der Spieler steuert – eine Figur, ein Fahrzeug –, mit seiner Kamera und seinen Skripten; jede öffnet sich in ihrem eigenen Reiter, wo sie wie eine Szene bearbeitet wird"
     },
     "importing": {
       "writing": "Schreiben…",
@@ -378,7 +378,7 @@
         "skybox": "Skybox wählen",
         "hlodLayer": "HLOD-Ebene wählen",
         "physicsAsset": "Physik-Asset wählen",
-        "pawn": "Spielfigur wählen",
+        "avatar": "Spielfigur wählen",
         "other": "Datei wählen"
       },
       "anyFile": "Datei wählen"

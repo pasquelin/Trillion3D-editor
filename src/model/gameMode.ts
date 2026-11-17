@@ -14,16 +14,16 @@ import {
 } from './level'
 import { withoutEmptyCharacter } from './edits'
 import { LEGACY_MOVES, upgradedPlayer } from './levelUpgrade'
-import { isPawnPath } from './pawn'
+import { isAvatarPath } from './avatar'
 
-/** The player a project plays every scene with: its pawn, its mode on foot, the engine's character
+/** The player a project plays every scene with: its avatar, its mode on foot, the engine's character
  *  fields it sets, how fast its body turns. */
 const ProjectPlayer = z.object({
-  pawn: z
+  avatar: z
     .string()
     .optional()
     .describe(
-      'The pawn every scene plays unless it names its own: a pawn file (Pawns/<Name>.pawn.json), spawned at the Player Start the scene begins at',
+      'The avatar every scene plays unless it names its own: an avatar file (Avatars/<Name>.avatar.json), spawned at the Player Start the scene begins at',
     ),
   mode: OnFootMode.optional(),
   character: CharacterFields.optional(),
@@ -78,11 +78,11 @@ export const GameMode = z.object({
 export type GameMode = z.infer<typeof GameMode>
 
 /** The fields of the game mode a scene may hold its own of; `character` field by field. */
-export const GameModeField = z.enum(['pawn', 'mode', 'character', 'turnSpeed', 'gui', 'controls'])
+export const GameModeField = z.enum(['avatar', 'mode', 'character', 'turnSpeed', 'gui', 'controls'])
 export type GameModeField = z.infer<typeof GameModeField>
 
 /** The fields a scene written before game modes always held, which a project now gives. */
-export const LIFTED_FIELDS = GameModeField.extract(['pawn', 'mode', 'character', 'gui']).options
+export const LIFTED_FIELDS = GameModeField.extract(['avatar', 'mode', 'character', 'gui']).options
 
 /** The player a scene plays: its own settings, its project's game mode where it holds none. */
 export type PlayedPlayer = LevelSettings['player'] & {
@@ -184,8 +184,8 @@ export function gameModeFrom(settings: LevelSettings): GameMode {
     }),
   )
   const own = defined({
-    // A pawn file is the game's; an actor driven is the scene's own.
-    pawn: isPawnPath(player.pawn) ? player.pawn : undefined,
+    // An avatar file is the game's; an actor driven is the scene's own.
+    avatar: isAvatarPath(player.avatar) ? player.avatar : undefined,
     mode: onFoot.success && onFoot.data !== DEFAULT_PLAYER_MODE ? onFoot.data : undefined,
     character: Object.keys(moves).length > 0 ? moves : undefined,
   })

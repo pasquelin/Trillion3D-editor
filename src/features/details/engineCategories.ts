@@ -45,7 +45,7 @@ export const TARGET_MODULES: Readonly<Partial<Record<EngineTarget, string>>> = {
 }
 
 /** The studio's sections that take engine rows after their own; a vehicle's, its machine's parts. */
-type HostSection = 'shadows' | 'light' | 'lightFunction' | 'physics' | 'collision' | VehiclePart
+type HostSection = 'shadows' | 'light' | 'lightPattern' | 'physics' | 'collision' | VehiclePart
 
 type VehiclePart =
   'vehicle' | 'vehicleEngine' | 'vehicleGearbox' | 'vehicleSuspension' | 'vehicleSteering'
@@ -72,7 +72,7 @@ export type Category =
   | 'lightShafts'
   | 'atmosphereAndCloud'
   | 'cloudShadow'
-  | 'distanceFieldShadows'
+  | 'fieldShadowCascade'
   | 'hairShadow'
   | 'performance'
 
@@ -89,7 +89,7 @@ export const CATEGORIES: readonly Category[] = [
   'lightShafts',
   'atmosphereAndCloud',
   'cloudShadow',
-  'distanceFieldShadows',
+  'fieldShadowCascade',
   'hairShadow',
   'performance',
 ]
@@ -196,10 +196,10 @@ const HAS_UNIT: Requirement = {
   holds: (actor, world) => !BULB(actor) || lightOn('inverseSquared', true).holds(actor, world),
   need: { turn: 'on', names: [lightRow('inverseSquared')] },
 }
-/** A lamp wearing a light function: its fade and, on a rectangle, its cone act. */
+/** A lamp wearing a light pattern: its fade and, on a rectangle, its cone act. */
 const FUNCTIONED: Requirement = {
-  holds: actor => actor.kind === 'light' && !!actor.lightFunction,
-  need: { say: 'lightFunction' },
+  holds: actor => actor.kind === 'light' && !!actor.lightPattern,
+  need: { say: 'lightPattern' },
 }
 /** The lights that take an IES profile (`takesIesProfile`). */
 const WEARS_IES = (actor: Actor): actor is ActorOf<'light'> =>
@@ -287,10 +287,10 @@ const FORWARD: Requirement = {
     const mesh = meshOf(actor)
     return (
       mesh !== null &&
-      (transmissive(mesh) || mesh.engine?.material?.translucencyLighting === 'forward')
+      (transmissive(mesh) || mesh.engine?.material?.litFrom === 'lights')
     )
   },
-  need: { turn: 'set', names: [materialRow('translucencyLighting')], to: 'forward' },
+  need: { turn: 'set', names: [materialRow('litFrom')], to: 'lights' },
 }
 /** `blendLightSource.ts`: what each light is evaluated for at the pixel, not read from a volume. */
 const LIT_AT_PIXEL = [SEE_THROUGH, FORWARD]
@@ -329,8 +329,8 @@ const SELF_SHADOW: Requirement[] = [
   ...VOLUME_SHADOW,
   NO_TRANSMISSION,
   {
-    holds: actor => meshOf(actor)?.engine?.material?.translucencyLighting !== 'forward',
-    need: { turn: 'change', names: [materialRow('translucencyLighting')] },
+    holds: actor => meshOf(actor)?.engine?.material?.litFrom !== 'lights',
+    need: { turn: 'change', names: [materialRow('litFrom')] },
   },
 ]
 
@@ -467,14 +467,14 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
       needs: [{ ...CAST, holds: (actor, world) => SUN(actor) || CAST.holds(actor, world) }],
     },
     {
-      place: 'lightFunction',
-      fields: ['lightFunctionFadeDistance', 'lightFunctionDisabledBrightness'],
+      place: 'lightPattern',
+      fields: ['lightPatternFadeDistance', 'lightPatternDisabledBrightness'],
       when: LAMP,
       needs: [FUNCTIONED],
     },
     {
-      place: 'lightFunction',
-      fields: ['lightFunctionConeAngle'],
+      place: 'lightPattern',
+      fields: ['lightPatternConeAngle'],
       when: lightIs('rectArea'),
       needs: [FUNCTIONED],
     },
@@ -644,20 +644,20 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
       needs: [CAST, CLASSIC_MAPS],
     },
     {
-      place: 'distanceFieldShadows',
-      fields: ['distanceFieldShadows'],
+      place: 'fieldShadowCascade',
+      fields: ['fieldShadowCascade'],
       when: SUN,
       needs: [CLASSIC_MAPS],
     },
     {
-      place: 'distanceFieldShadows',
+      place: 'fieldShadowCascade',
       fields: [
-        'distanceFieldShadowDistance',
-        'distanceFieldShadowTraceDistance',
-        'distanceFieldShadowRayStartOffsetDepthScale',
+        'fieldShadowDistance',
+        'fieldShadowTraceDistance',
+        'fieldShadowRayStartOffsetDepthScale',
       ],
       when: SUN,
-      needs: [CLASSIC_MAPS, lightOn('distanceFieldShadows', true)],
+      needs: [CLASSIC_MAPS, lightOn('fieldShadowCascade', true)],
     },
     { place: 'hairShadow', fields: ['castHairDeepShadow'], when: LAMP, needs: [HAIR, CAST] },
     {
@@ -720,7 +720,7 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
     {
       place: 'shadows',
       fields: ['affectDistanceFieldLighting'],
-      needs: [CASTING_MESH, settingOn('runtimeMeshDistanceFields')],
+      needs: [CASTING_MESH, settingOn('runtimeMeshFields')],
     },
     // `blend/prepare.ts:47`, read for blended items; a worn file blends by its own mode.
     {
@@ -738,26 +738,26 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
     },
     {
       place: 'rendering',
-      fields: ['renderCustomDepth'],
+      fields: ['renderMarkedDepth'],
       needs: [
         {
-          holds: (_, world) => world.setting('customDepth') !== 0,
-          need: { turn: 'change', names: [{ setting: 'customDepth' }] },
+          holds: (_, world) => world.setting('markedDepth') !== 0,
+          need: { turn: 'change', names: [{ setting: 'markedDepth' }] },
         },
       ],
     },
     {
       place: 'rendering',
-      fields: ['customDepthStencilValue'],
-      // `customDepthOptions.ts:38`: only mode 3 writes the stencil.
+      fields: ['markedDepthStencilValue'],
+      // `markedDepthOptions.ts:38`: only mode 3 writes the stencil.
       needs: [
         {
-          holds: (_, world) => world.setting('customDepth') === 3,
-          need: { turn: 'set', names: [{ setting: 'customDepth' }], to: 3 },
+          holds: (_, world) => world.setting('markedDepth') === 3,
+          need: { turn: 'set', names: [{ setting: 'markedDepth' }], to: 3 },
         },
         {
-          holds: actor => meshOf(actor)?.engine?.object?.renderCustomDepth === true,
-          need: { turn: 'on', names: [objectRow('renderCustomDepth')] },
+          holds: actor => meshOf(actor)?.engine?.object?.renderMarkedDepth === true,
+          need: { turn: 'on', names: [objectRow('renderMarkedDepth')] },
         },
       ],
     },
@@ -821,7 +821,7 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
     },
     {
       place: 'translucency',
-      fields: ['translucencyLighting'],
+      fields: ['litFrom'],
       when: both(OWN_MATERIAL, lightingChosen),
       needs: [SEE_THROUGH, NO_TRANSMISSION],
     },
@@ -1013,7 +1013,7 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
 /**
  * Fields never drawn: the ones the editor models on the actor (its own rows say them), the
  * bookkeeping of the engine's objects, and those that need what the editor cannot give yet — a
- * material graph (world position offset, displacement, the opacity mask), capsule shadows, a
+ * material graph (world position offset, displacement, the opacity mask), body shadows, a
  * view owner, vertex colours (the Details audit in `docs/fr/`). And those no pixel reads, whatever
  * the state: a row that can change nothing is no help (`docs/fr/ecarts-moteur.md`).
  */
@@ -1048,8 +1048,8 @@ const HIDDEN: Record<EngineTarget, ReadonlySet<string>> = {
     'capsuleIndirectShadowMinVisibility',
     'ownerNoSee',
     'onlyOwnerSee',
-    'renderCustomDepth',
-    'customDepthStencilValue',
+    'renderMarkedDepth',
+    'markedDepthStencilValue',
     // `offsetSwitches.ts:69`: what sees a drawn object; a light draws none.
     'visibleInReflections',
     'visibleInRayTracing',

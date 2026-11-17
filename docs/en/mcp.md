@@ -188,7 +188,7 @@ compiler in `TRILLION3D_COMPILER_BIN`, then in the Trillion3D checkout named in 
   Opening a scene does this for its own models, `project.importZip` for the whole project.
   Answers `task` (null when nothing was missing), `jobs`, `unsourced` (no source in the project)
   and `refused` (compiles refused, with why).
-- Per-model settings (World Partition settings and HLOD Layers, for one model):
+- Per-model settings (World Grid settings and HLOD Layers, for one model):
   `compile.getModelSettings` and `compile.setModelSettings` (its own options, in
   `<model folder>/.compile.json`, each replacing the project's whole option), `compile.setHlodLayers`
   and `compile.renameHlodLayer` (its HLOD layers), `compile.setPartitionGrids` and
@@ -254,7 +254,7 @@ with them, and `modules.set` refuses a name the engine does not have.
   every scene (the physics: `bodies`, `constraints`, `machines`, `ragdolls`, `physicsAssets`,
   `characters`; the sky: `skies`, `hungSkies`, `skyFiles`; the particles: `effects`,
   `particleSystems`; the terrain: `landscapes`, `scatters`, `grass`; the animation:
-  `sequencePlayers`, `sequences`, `animatedModels`, `animationGraphs`, `motions`, `cineCameras`;
+  `sequencePlayers`, `sequences`, `animatedModels`, `animationGraphs`, `motions`, `filmCameras`;
   the audio: `ambientSounds`, `audioVolumes`, `soundFiles`; the image effects: `bloomScenes`,
   `focusScenes`, `focusCameras`; the foliage: `plantedScenes`, `unplantedScenes`, `foliageTypes`).
 - `modules.set {name, enabled, withDependents?, acknowledgeUse?, saveFirst?, discardUnsaved?}`
@@ -282,7 +282,7 @@ with them, and `modules.set` refuses a name the engine does not have.
     `project.update` on `game.startSequence`, and `gui.addElement` / `gui.updateElement` writing a
     button's « play a sequence » click (`playSequence`), `gui.duplicateElements` copying one; it lets a script ask for a sequence:
     `game.sequence` and `game.playSequence` then answer a still handle, never `null`;
-  - the audio refuses every `sound.*` and `audio.*` action and the Sequencer's audio-lane actions
+  - the audio refuses every `sound.*` and `audio.*` action and the Sequence editor's audio-lane actions
     (sound clips); `game.sound` and `game.playSound` can still be called and do nothing;
   - the image effects refuse `level.updateSettings` when its `post` changes or takes away the bloom
     (`bloom`) or the depth of field (`depthOfField`) — the exposure, the curve, the vignette, the

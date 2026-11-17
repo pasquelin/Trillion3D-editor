@@ -13,8 +13,8 @@ import i18n from 'i18next'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { loadEngineSchema, type EngineSchema } from '@/engine/engineSchema'
 import type { QualityState } from '@/engine/engineSettings'
-import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
-import { useSceneRefusal } from '@/features/sequencer/workingScene'
+import { sequenceDocuments } from '@/features/sequenceEditor/sequenceDocuments'
+import { useSceneRefusal } from '@/features/sequenceEditor/workingScene'
 import { documentId, useFrontDocument } from '@/features/shell/documents'
 // The editor's own instance, whose words the panel says: `i18next`'s default one holds none.
 import { i18n as editorWords } from '@/i18n/i18n'
@@ -145,7 +145,7 @@ describe('what waits on an open scene', () => {
 
     sequenceDocuments.hold(film, emptySequence('custom', null))
     useFrontDocument.setState({ id: documentId('levelSequence', film) })
-    expect(refusal()).toBe(editorWords.t('sequencer.needs.sceneTab'))
+    expect(refusal()).toBe(editorWords.t('sequenceEditor.needs.sceneTab'))
     sequenceDocuments.forget(film)
     useFrontDocument.setState({ id: null })
   })

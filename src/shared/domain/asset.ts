@@ -29,8 +29,8 @@ export const PICTURES: readonly AssetType[] = ['texture']
 /** What the fields of a 3D model take: a glTF of meshes, or of motions a clip plays. */
 export const MODELS: readonly AssetType[] = ['model']
 
-/** What the fields naming a pawn take. */
-export const PAWNS: readonly AssetType[] = ['pawn']
+/** What the fields naming an avatar take. */
+export const AVATARS: readonly AssetType[] = ['avatar']
 
 /** What the fields naming a scene take. */
 export const SCENES: readonly AssetType[] = ['level']

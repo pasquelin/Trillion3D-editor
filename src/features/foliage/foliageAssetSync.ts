@@ -74,7 +74,7 @@ export function startFoliageAssetSync(): () => void {
     const text = foliageTypeAssetText(settings)
     if (text === before) return
     known.set(path, text)
-    // The scene's, a model or a pawn brought in front during the read or not.
+    // The scene's, a model or an avatar brought in front during the read or not.
     rebaseLevel(path, level => adoptFoliageAsset(level, path, settings), SCENE_DOCUMENT)
   }
 
@@ -148,7 +148,7 @@ export function startFoliageAssetSync(): () => void {
   })
   // Read in its turn, after the writes queued here: an echo of one of them then reads as known.
   const stopFiles = onFileChange(change => {
-    // The scene's types, a model or a pawn edited in front of it or not.
+    // The scene's types, a model or an avatar edited in front of it or not.
     const level = levelDocumentState(SCENE_DOCUMENT)?.level
     if (change.kind !== 'write' || !isFoliageTypePath(change.path) || !level) return
     if (!linked(level).some(type => type.asset === change.path)) return

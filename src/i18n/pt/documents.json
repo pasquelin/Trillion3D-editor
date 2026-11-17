@@ -21,14 +21,14 @@
       "model": "Modelo 3D",
       "hlodLayer": "Camada HLOD",
       "physicsAsset": "Asset físico",
-      "pawn": "Peão"
+      "avatar": "Peão"
     },
     "model": {
       "reading": "Lendo o modelo…",
       "notOpened": "Este modelo não abre: o registro de saída indica o motivo.",
       "leftOut": "{{path}}: o arquivo não mantém {{names}} como estão — uma luz ou uma câmera vira um nó vazio no seu lugar, os componentes ficam só na cena aberta."
     },
-    "pawn": {
+    "avatar": {
       "reading": "Lendo o peão…",
       "notOpened": "Este peão não abre: o Registro de saída diz o motivo."
     },
@@ -51,7 +51,7 @@
       "skybox": "Novo céu",
       "texture": "Nova imagem",
       "hlodLayer": "Nova camada HLOD",
-      "pawn": "Novo peão"
+      "avatar": "Novo peão"
     },
     "missing": "Este documento não está mais aberto.",
     "saveRefusedGuiTooNew": "Esta interface vem de um arquivo escrito por uma versão mais recente do estúdio. Salvá-la apagaria o que esta versão não sabe ler — atualize o estúdio, ou comece a partir de uma interface nova.",
@@ -2432,7 +2432,7 @@
       "glass": "Vidro",
       "emissive": "Emissivo",
       "graph": "Grafo",
-      "lightFunction": "Função de luz",
+      "lightPattern": "Função de luz",
       "instance": "Instância",
       "function": "Função",
       "postProcess": "Pós-processamento",
@@ -2707,7 +2707,7 @@
       "glass": "Um material físico translúcido que transmite a luz, índice 1,5",
       "emissive": "Uma superfície escura que brilha em laranja por si mesma",
       "graph": "O grafo inicial: cor, rugosidade e metalicidade como parâmetros, prontos para instâncias",
-      "lightFunction": "Faixas que deslizam, tingidas por um parâmetro: para a função de luz de uma lâmpada",
+      "lightPattern": "Faixas que deslizam, tingidas por um parâmetro: para a função de luz de uma lâmpada",
       "instance": "Uma instância de material: escolha seu pai, depois substitua seus parâmetros",
       "function": "Uma função de material: uma entrada ligada a uma saída, para chamar a partir dos grafos de outros materiais",
       "postProcess": "A imagem acinzentada e tingida, com sua quantidade e tom como parâmetros: a adicionar aos materiais de pós-processamento da cena",

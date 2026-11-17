@@ -54,7 +54,7 @@ afterEach(() => useProjectStore.setState({ project: null, fs: null }))
 
 describe('an agent making or playing an animation while the animation is switched off', () => {
   it.each([
-    // The Sequencer, whole: a sequence is the animation's.
+    // The Sequence editor, whole: a sequence is the animation's.
     ['levelSequence.list', {}],
     ['levelSequence.create', { template: 'custom', open: false, scene: null }],
     ['levelSequence.addTrack', { path: INTRO, actorId: 'cam', property: 'visible' }],

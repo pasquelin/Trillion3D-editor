@@ -181,7 +181,7 @@
       "materials": "マテリアル",
       "temporal": "テンポラルAA",
       "lighting": "ライティング",
-      "surfaceCache": "サーフェスキャッシュ",
+      "surfaceAtlas": "サーフェスキャッシュ",
       "hair": "髪",
       "volumes": "ボリューム",
       "sampledLights": "サンプリングされたライト",
@@ -297,27 +297,27 @@
         "label": "マテリアルの応答性",
         "hint": "各ピクセルがマテリアル（不透明または透明）から受け取る応答性（生）：黒はなし、3分の1のグレーはピクセルアニメーション、白は履歴をやり直すピクセルアニメーション。"
       },
-      "surface-cache-albedo": {
+      "surface-atlas-albedo": {
         "label": "アルベド",
         "hint": "メッシュカードのアトラス全体の、保存されたままのアルベドレイヤー。何もキャプチャされていない所は黒。キャプチャを表示するには、カードのラスターを接続する必要があります。"
       },
-      "surface-cache-normal": {
+      "surface-atlas-normal": {
         "label": "法線",
         "hint": "アトラス全体の、カードの座標系での各テクセルの法線（xとy、zは復元）。サーフェスがキャプチャされていない所は黒。"
       },
-      "surface-cache-depth": {
+      "surface-atlas-depth": {
         "label": "奥行き",
         "hint": "アトラス全体の、カードのボックス内での各テクセルの深度をグレーで表示（内側の面は白）。サーフェスがキャプチャされていない所はマゼンタ。"
       },
-      "surface-cache-cards": {
+      "surface-atlas-cards": {
         "label": "カード",
         "hint": "アトラス全体を、カードごとに1色で表示。アトラスのページがない所は黒。"
       },
-      "surface-cache-fill": {
+      "surface-atlas-fill": {
         "label": "アトラスの充填",
         "hint": "アトラス全体：テクセルがカードの最も粗いレベル（常に保持）に属する所は緑、より細かいページは青、空きは黒。"
       },
-      "surface-cache-age": {
+      "surface-atlas-age": {
         "label": "ページの経過時間",
         "hint": "アトラス全体の、各ページがキャプチャされてからのフレーム数：1未満は白、古くなるにつれて赤から青へ、ページがない所は黒。"
       },
@@ -337,41 +337,41 @@
         "label": "ボクセル密度",
         "hint": "ボクセルを通る各ピクセルのレイに沿ったストランドの数（緑から赤）、またはボクセルを含む最初のページ。hairVoxelizationが必要です。"
       },
-      "heterogeneous-volumes-dda-marching": {
+      "density-volumes-dda-marching": {
         "label": "DDAマーチング",
-        "hint": "正射影とフラスタムのボクセルグリッドを、カメラから不透明なサーフェスまでセルごとに（DDA）たどった透過率。不均質ボリュームとheterogeneousVolumesShadowsPipeline 1が必要です。"
+        "hint": "正射影とフラスタムのボクセルグリッドを、カメラから不透明なサーフェスまでセルごとに（DDA）たどった透過率。不均質ボリュームとdensityVolumesShadowsPipeline 1が必要です。"
       },
-      "heterogeneous-volumes-sample-marching": {
+      "density-volumes-sample-marching": {
         "label": "サンプルマーチング",
-        "hint": "各ピクセルのレイに沿って1ボクセルずつ進む、サンプルによる正射影グリッドの透過率。不均質ボリュームとheterogeneousVolumesShadowsPipeline 1が必要です。"
+        "hint": "各ピクセルのレイに沿って1ボクセルずつ進む、サンプルによる正射影グリッドの透過率。不均質ボリュームとdensityVolumesShadowsPipeline 1が必要です。"
       },
-      "heterogeneous-volumes-sample-majorant": {
+      "density-volumes-sample-majorant": {
         "label": "マジョラントのサンプリング",
-        "hint": "各ステップの下にあるセルのマジョラントをサンプリングした、正射影グリッドの透過率。不均質ボリュームとheterogeneousVolumesShadowsPipeline 1が必要です。"
+        "hint": "各ステップの下にあるセルのマジョラントをサンプリングした、正射影グリッドの透過率。不均質ボリュームとdensityVolumesShadowsPipeline 1が必要です。"
       },
-      "heterogeneous-volumes-sample-max-majorant": {
+      "density-volumes-sample-max-majorant": {
         "label": "最大マジョラントのサンプリング",
-        "hint": "グリッドの最大のマジョラントをサンプリングした、正射影グリッドの透過率。不均質ボリュームとheterogeneousVolumesShadowsPipeline 1が必要です。"
+        "hint": "グリッドの最大のマジョラントをサンプリングした、正射影グリッドの透過率。不均質ボリュームとdensityVolumesShadowsPipeline 1が必要です。"
       },
-      "heterogeneous-volumes-sample-majorant-dda": {
+      "density-volumes-sample-majorant-dda": {
         "label": "マジョラントDDAのサンプリング",
-        "hint": "マジョラントグリッドのセルを順にたどる、サンプルによる正射影グリッドの透過率。不均質ボリュームとheterogeneousVolumesShadowsPipeline 1が必要です。"
+        "hint": "マジョラントグリッドのセルを順にたどる、サンプルによる正射影グリッドの透過率。不均質ボリュームとdensityVolumesShadowsPipeline 1が必要です。"
       },
-      "heterogeneous-volumes-delta-tracking": {
+      "density-volumes-delta-tracking": {
         "label": "重み付きデルタトラッキング",
-        "hint": "スペクトル重み付きデルタトラッキングによる正射影グリッドの透過率。ピクセルごとに1回のランダムウォーク。不均質ボリュームとheterogeneousVolumesShadowsPipeline 1が必要です。"
+        "hint": "スペクトル重み付きデルタトラッキングによる正射影グリッドの透過率。ピクセルごとに1回のランダムウォーク。不均質ボリュームとdensityVolumesShadowsPipeline 1が必要です。"
       },
-      "heterogeneous-volumes-ratio-tracking": {
+      "density-volumes-ratio-tracking": {
         "label": "レシオトラッキング",
-        "hint": "レシオトラッキングによる正射影グリッドの透過率。ピクセルごとに1回のランダムウォーク。不均質ボリュームとheterogeneousVolumesShadowsPipeline 1が必要です。"
+        "hint": "レシオトラッキングによる正射影グリッドの透過率。ピクセルごとに1回のランダムウォーク。不均質ボリュームとdensityVolumesShadowsPipeline 1が必要です。"
       },
-      "heterogeneous-volumes-spectral-ratio-tracking": {
+      "density-volumes-spectral-ratio-tracking": {
         "label": "スペクトルレシオトラッキング",
-        "hint": "スペクトルレシオトラッキングによる正射影グリッドの透過率。ピクセルごとに1回のランダムウォーク。不均質ボリュームとheterogeneousVolumesShadowsPipeline 1が必要です。"
+        "hint": "スペクトルレシオトラッキングによる正射影グリッドの透過率。ピクセルごとに1回のランダムウォーク。不均質ボリュームとdensityVolumesShadowsPipeline 1が必要です。"
       },
-      "heterogeneous-volumes-tracking-majorant-dda": {
+      "density-volumes-tracking-majorant-dda": {
         "label": "デルタトラッキング（DDA）",
-        "hint": "マジョラントグリッドのセルを順にたどる、デルタトラッキングによる正射影グリッドの透過率。不均質ボリュームとheterogeneousVolumesShadowsPipeline 1が必要です。"
+        "hint": "マジョラントグリッドのセルを順にたどる、デルタトラッキングによる正射影グリッドの透過率。不均質ボリュームとdensityVolumesShadowsPipeline 1が必要です。"
       },
       "sampled-lights-overview": {
         "label": "概要",
@@ -401,7 +401,7 @@
         "label": "フォグの複雑さ",
         "hint": "利用不可：フォグのボリュームのライトの複雑さはまだ描画されません。描画されるのは、サーフェスと最も近い半透明レイヤーだけです。"
       },
-      "sampled-lights-complexity-translucency-volume": {
+      "sampled-lights-complexity-translucent-light-volume": {
         "label": "半透明の複雑さ",
         "hint": "利用不可：半透明ライティングボリュームのライトの複雑さはまだ描画されません。描画されるのは、サーフェスと最も近い半透明レイヤーだけです。"
       },
@@ -409,51 +409,51 @@
         "label": "サブサーフェスプロファイル",
         "hint": "画像の中央に、サブサーフェスの各ピクセルのプロファイルを、プロファイルごとに1つの色と文字で表示します。散乱が1ピクセルより狭い所は薄くし、プロファイルの一覧も添えます。subsurfaceScatteringが必要です。"
       },
-      "virtual-shadow-map-shadow-casters": {
+      "paged-shadow-map-shadow-casters": {
         "label": "シャドウキャスター",
         "hint": "キャスターがシャドウページを無効化するすべての配置のボックスを、そのクラスの色で、凡例とともに表示します。影が必要です。"
       },
-      "virtual-shadow-map-clipmap-virtual-space": {
+      "paged-shadow-map-clipmap-virtual-space": {
         "label": "クリップマップの仮想空間",
         "hint": "最初の太陽のシャドウクリップマップを、そのレベルの仮想空間で、グレーの画像の上に表示します。影と仮想シャドウマップが必要です。"
       },
-      "virtual-shadow-map-shadow-factor": {
+      "paged-shadow-map-shadow-factor": {
         "label": "影の係数",
         "hint": "サーフェスに届く光の割合。照らされた所は黄色、影は濃い青で、グレーの画像の上に表示します。影と仮想シャドウマップが必要です。"
       },
-      "virtual-shadow-map-clipmap-or-mip": {
+      "paged-shadow-map-clipmap-or-mip": {
         "label": "クリップマップまたはミップのレベル",
         "hint": "各ピクセルが読むクリップマップまたはミップのレベルを、レベルごとに1色で、グレーの画像の上に表示します。影と仮想シャドウマップが必要です。"
       },
-      "virtual-shadow-map-virtual-page": {
+      "paged-shadow-map-virtual-page": {
         "label": "仮想ページ",
         "hint": "各ピクセルが読む仮想ページを、ページごとに1色で、グレーの画像の上に表示します。影と仮想シャドウマップが必要です。"
       },
-      "virtual-shadow-map-cached-page": {
+      "paged-shadow-map-cached-page": {
         "label": "キャッシュ済みページ",
         "hint": "各ピクセルが読むページがキャッシュ済みか無効化されたかを、グレーの画像の上に凡例とともに表示します。影と仮想シャドウマップが必要です。"
       },
-      "virtual-shadow-map-ray-count": {
+      "paged-shadow-map-ray-count": {
         "label": "レイの数",
         "hint": "各ピクセルでトレースされたレイの数を最大値と比べ、緑から赤で画像の上に表示します。影と仮想シャドウマップが必要です。"
       },
-      "virtual-shadow-map-general-debug": {
+      "paged-shadow-map-general-debug": {
         "label": "オクルーダーまでの距離",
         "hint": "各ピクセルからオクルーダーまでの距離を、グレーで画像の上に表示します。影と仮想シャドウマップが必要です。"
       },
-      "virtual-shadow-map-dirty-page": {
+      "paged-shadow-map-dirty-page": {
         "label": "再描画されたページ",
         "hint": "このフレームで描画されたページを、グレーの画像の上に表示します。影と仮想シャドウマップが必要です。"
       },
-      "virtual-shadow-map-gpu-invalidated-page": {
+      "paged-shadow-map-gpu-invalidated-page": {
         "label": "GPUで無効化されたページ",
         "hint": "キャスターが無効化したページを、グレーの画像の上に表示します。影と仮想シャドウマップが必要です。"
       },
-      "virtual-shadow-map-merged-page": {
+      "paged-shadow-map-merged-page": {
         "label": "統合されたページ",
         "hint": "静的レイヤーが統合されたページを、グレーの画像の上に表示します。影と仮想シャドウマップが必要です。"
       },
-      "virtual-shadow-map-overdraw": {
+      "paged-shadow-map-overdraw": {
         "label": "影のオーバードロー",
         "hint": "シャドウラスターが各テクセルを描画した回数を、グレーの画像の上に表示します。影と仮想シャドウマップが必要です。"
       },
@@ -465,47 +465,47 @@
         "label": "ライトプロファイルのアトラス",
         "hint": "ライトプロファイルのアトラスを、スライスと数値とともに画像の上に表示します。iesProfileを指定したライトが必要です。"
       },
-      "surface-cache-direct-stats": {
+      "surface-atlas-direct-stats": {
         "label": "直接光の更新の統計",
         "hint": "サーフェスキャッシュの直接光の更新表（優先度バケットごとのタイルのヒストグラム、予算、照らされたページとタイル）を画像の上に表示します。メッシュがカードを持つシーンが必要です。"
       },
-      "surface-cache-indirect-stats": {
+      "surface-atlas-indirect-stats": {
         "label": "間接光の更新の統計",
         "hint": "サーフェスキャッシュの間接光の更新表を画像の上に表示します。メッシュがカードを持つシーンが必要です。"
       },
-      "surface-cache-direct-lighting-stats": {
+      "surface-atlas-direct-lighting-stats": {
         "label": "直接光のライト",
         "hint": "直接光の更新が集めたライト、そのアトラスと更新のサイズ、トレースの方法と回数、照らされたカードとタイルを画像の上に表示します。メッシュがカードを持つシーンが必要です。"
       },
-      "surface-cache-scene-stats": {
+      "surface-atlas-scene-stats": {
         "label": "シーンの統計",
         "hint": "サーフェスキャッシュの配置、メッシュカード、カードの数を画像の上に表示します。メッシュがカードを持つシーンが必要です。"
       },
-      "surface-cache-primitive-groups": {
+      "surface-atlas-primitive-groups": {
         "label": "プリミティブグループ",
         "hint": "メッシュカードを持つすべての配置のボックスを白で表示します。メッシュがカードを持つシーンが必要です。"
       },
-      "radiance-cache-stats": {
+      "probe-cache-stats": {
         "label": "ラディアンスキャッシュの統計",
         "hint": "ワールドプローブの更新の統計を画像の上に表示します（アトラス内のプローブ、未充填、更新中、拒否、待機中、マークされたセル）。ラディアンスキャッシュ付きのスクリーンプローブが必要です。"
       },
-      "screen-probe-gather-debug": {
+      "view-probe-gather-debug": {
         "label": "スクリーンプローブの数",
         "hint": "スクリーンプローブ（均一とアダプティブ）の数を画像の上に表示します。スクリーンプローブが必要です。"
       },
-      "screen-probe-placement": {
+      "view-probe-placement": {
         "label": "プローブの配置",
         "hint": "スクリーンプローブの位置を、それぞれのピクセルにクアッドを置いて画像の上に表示します。スクリーンプローブが必要です。"
       },
-      "screen-probe-traces": {
+      "view-probe-traces": {
         "label": "プローブのトレース",
         "hint": "カーソルに最も近いスクリーンプローブのレイを、ラディアンスで色付けした線として画像の上に表示します。スクリーンプローブが必要です。"
       },
       "reflection-traces": {
         "label": "反射のトレース",
-        "hint": "カーソルの下のピクセル（debugCursorX、debugCursorY）の反射レイ：ラディアンスで色付けした線、端の十字、テキストでの距離とラディアンス。反射が必要です。"
+        "hint": "カーソルの下のピクセル（debugPixelX、debugPixelY）の反射レイ：ラディアンスで色付けした線、端の十字、テキストでの距離とラディアンス。反射が必要です。"
       },
-      "radiance-cache-probes": {
+      "probe-cache-probes": {
         "label": "ワールドプローブ",
         "hint": "各ワールドプローブに、保持する光で色付けした球を画像の上に表示します。ワールドプローブが必要です。"
       },
@@ -515,9 +515,9 @@
       },
       "material-properties": {
         "label": "マテリアルのプロパティ",
-        "hint": "カーソルの下のピクセル（debugCursorX、debugCursorY）のマテリアルを、テキストの表として画像の上に表示します。ライティングされたサーフェスが必要です。"
+        "hint": "カーソルの下のピクセル（debugPixelX、debugPixelY）のマテリアルを、テキストの表として画像の上に表示します。ライティングされたサーフェスが必要です。"
       },
-      "screen-probe-tile-stats": {
+      "view-probe-tile-stats": {
         "label": "タイルのモード",
         "hint": "スクリーンプローブの各積分モードのタイルを、凡例とともに画像の上に表示します。積分のタイル分類を持つスクリーンプローブが必要です。"
       }

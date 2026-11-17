@@ -287,67 +287,67 @@
       "title": "Nueva secuencia",
       "help": "Abre la ventana Nuevo documento sobre la secuencia: su nombre, su plantilla, su escena de trabajo y su carpeta"
     },
-    "sequencerAddKey": {
+    "sequenceEditorAddKey": {
       "title": "Añadir clave",
       "help": "Añade una clave de transformación a los actores seleccionados, en el cabezal"
     },
-    "sequencerPlay": {
+    "sequenceEditorPlay": {
       "title": "Reproducir o pausar",
       "help": "Reproduce la secuencia en la vista 3D, o la detiene donde está"
     },
-    "sequencerToStart": {
+    "sequenceEditorToStart": {
       "title": "Ir al principio",
       "help": "Pone el cabezal al principio del rango de reproducción"
     },
-    "sequencerToEnd": {
+    "sequenceEditorToEnd": {
       "title": "Ir al final",
       "help": "Pone el cabezal al final del rango de reproducción"
     },
-    "sequencerPreviousFrame": {
+    "sequenceEditorPreviousFrame": {
       "title": "Fotograma anterior",
       "help": "Retrocede el cabezal un fotograma"
     },
-    "sequencerNextFrame": {
+    "sequenceEditorNextFrame": {
       "title": "Fotograma siguiente",
       "help": "Avanza el cabezal un fotograma"
     },
-    "sequencerPreviousKey": {
+    "sequenceEditorPreviousKey": {
       "title": "Clave anterior",
       "help": "Pone el cabezal en la clave anterior"
     },
-    "sequencerNextKey": {
+    "sequenceEditorNextKey": {
       "title": "Clave siguiente",
       "help": "Pone el cabezal en la clave siguiente"
     },
-    "sequencerRangeStart": {
+    "sequenceEditorRangeStart": {
       "title": "Inicio del rango aquí",
       "help": "Hace que el rango de reproducción empiece en el cabezal"
     },
-    "sequencerRangeEnd": {
+    "sequenceEditorRangeEnd": {
       "title": "Fin del rango aquí",
       "help": "Hace que el rango de reproducción termine en el cabezal"
     },
-    "sequencerDelete": {
+    "sequenceEditorDelete": {
       "title": "Eliminar",
       "help": "Quita de la secuencia lo seleccionado: claves, cortes de cámara, eventos, sonidos, subsecuencias"
     },
-    "sequencerKeyAuto": {
+    "sequenceEditorKeyAuto": {
       "title": "Claves curvas, tangentes automáticas",
       "help": "Convierte las claves seleccionadas en una curva cuya pendiente ajusta el editor, sin sobrepasarla nunca"
     },
-    "sequencerKeyUser": {
+    "sequenceEditorKeyUser": {
       "title": "Claves curvas, tangente de usuario",
       "help": "Convierte las claves seleccionadas en una curva con una sola pendiente, que usted ajusta"
     },
-    "sequencerKeyBreak": {
+    "sequenceEditorKeyBreak": {
       "title": "Claves curvas, tangentes quebradas",
       "help": "Convierte las claves seleccionadas en una curva con dos pendientes, de llegada y de salida"
     },
-    "sequencerKeyLinear": {
+    "sequenceEditorKeyLinear": {
       "title": "Claves lineales",
       "help": "Va de una clave a la siguiente en línea recta"
     },
-    "sequencerKeyConstant": {
+    "sequenceEditorKeyConstant": {
       "title": "Claves constantes",
       "help": "Mantiene el valor hasta la clave siguiente, y luego salta"
     },
@@ -733,7 +733,7 @@
       "title": "Nueva capa HLOD",
       "help": "Abre la ventana Nuevo documento en la capa HLOD: su nombre, su punto de partida y su carpeta"
     },
-    "pawnNew": {
+    "avatarNew": {
       "title": "Nuevo peón",
       "help": "Abre la ventana Nuevo documento sobre el peón: su nombre y su carpeta. Nace con un brazo de cámara y su cámara, listo para recibir un modelo y scripts"
     },

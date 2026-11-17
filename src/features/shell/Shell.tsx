@@ -20,7 +20,7 @@ import {
   PANELS_ONCE,
   followDocuments,
   followModes,
-  followSequencer,
+  followSequenceEditor,
   openOfView,
   panelSpec,
   panelsOffered,
@@ -62,7 +62,7 @@ export function Shell() {
   useFileDropGuard()
   useEffect(followModes, [])
   useEffect(followDocuments, [])
-  useEffect(followSequencer, [])
+  useEffect(followSequenceEditor, [])
   const mode = useEditorStore(state => state.mode)
   const panelState = usePanelState()
   // Each view opens on its own halves, a Reset Layout included (`openOfView`).

@@ -181,7 +181,7 @@
       "materials": "Materials",
       "temporal": "Temporal AA",
       "lighting": "Lighting",
-      "surfaceCache": "Surface cache",
+      "surfaceAtlas": "Surface atlas",
       "hair": "Hair",
       "volumes": "Volumes",
       "sampledLights": "Sampled lights",
@@ -297,27 +297,27 @@
         "label": "Material responsiveness",
         "hint": "The responsiveness each pixel takes from its material (opaque or transparent), raw: black none, one-third grey a pixel animation, white a pixel animation whose history restarts"
       },
-      "surface-cache-albedo": {
+      "surface-atlas-albedo": {
         "label": "Albedo",
-        "hint": "The whole mesh card atlas, its albedo layer as stored, black where nothing was captured; needs a card raster plugged in to show a capture"
+        "hint": "The whole mesh imprint atlas, its albedo layer as stored, black where nothing was captured; needs a card raster plugged in to show a capture"
       },
-      "surface-cache-normal": {
+      "surface-atlas-normal": {
         "label": "Normals",
         "hint": "The whole atlas, each texel's normal in its card's frame (x and y, z recovered), black where no surface was captured"
       },
-      "surface-cache-depth": {
+      "surface-atlas-depth": {
         "label": "Depth",
         "hint": "The whole atlas, each texel's depth in its card's box as grey (white the inner face), magenta where no surface was captured"
       },
-      "surface-cache-cards": {
+      "surface-atlas-cards": {
         "label": "Cards",
         "hint": "The whole atlas, one colour per card, black where no atlas page is held"
       },
-      "surface-cache-fill": {
+      "surface-atlas-fill": {
         "label": "Atlas fill",
         "hint": "The whole atlas: green where a texel belongs to a card's coarsest level (always kept), blue a finer page, black free"
       },
-      "surface-cache-age": {
+      "surface-atlas-age": {
         "label": "Page age",
         "hint": "The whole atlas, frames since each page was captured: white under one, red to blue as it ages, black where no page is held"
       },
@@ -337,41 +337,41 @@
         "label": "Voxel density",
         "hint": "Strand count along each pixel's ray through the voxels, green to red, or the first page holding voxels; needs hairVoxelization"
       },
-      "heterogeneous-volumes-dda-marching": {
+      "density-volumes-dda-marching": {
         "label": "DDA marching",
-        "hint": "Transmittance through the ortho and frustum voxel grids, walked cell by cell (DDA) from camera to opaque surface; needs a heterogeneous volume and heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Transmittance through the ortho and frustum voxel grids, walked cell by cell (DDA) from camera to opaque surface; needs a density volume and densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-marching": {
+      "density-volumes-sample-marching": {
         "label": "Sample marching",
-        "hint": "Transmittance through the ortho grid by samples, one-voxel steps along each pixel's ray; needs a heterogeneous volume and heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Transmittance through the ortho grid by samples, one-voxel steps along each pixel's ray; needs a density volume and densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-majorant": {
+      "density-volumes-sample-majorant": {
         "label": "Majorant sampling",
-        "hint": "Transmittance through the ortho grid, sampling the majorant of the cell under each step; needs a heterogeneous volume and heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Transmittance through the ortho grid, sampling the majorant of the cell under each step; needs a density volume and densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-max-majorant": {
+      "density-volumes-sample-max-majorant": {
         "label": "Max majorant sampling",
-        "hint": "Transmittance through the ortho grid, sampling the grid's greatest majorant; needs a heterogeneous volume and heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Transmittance through the ortho grid, sampling the grid's greatest majorant; needs a density volume and densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-sample-majorant-dda": {
+      "density-volumes-sample-majorant-dda": {
         "label": "Majorant DDA sampling",
-        "hint": "Transmittance through the ortho grid by samples, walking the majorant grid's cells in turn; needs a heterogeneous volume and heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Transmittance through the ortho grid by samples, walking the majorant grid's cells in turn; needs a density volume and densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-delta-tracking": {
+      "density-volumes-delta-tracking": {
         "label": "Weighted delta tracking",
-        "hint": "Transmittance through the ortho grid by spectral weighted delta tracking, one random walk per pixel; needs a heterogeneous volume and heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Transmittance through the ortho grid by spectral weighted delta tracking, one random walk per pixel; needs a density volume and densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-ratio-tracking": {
+      "density-volumes-ratio-tracking": {
         "label": "Ratio tracking",
-        "hint": "Transmittance through the ortho grid by ratio tracking, one random walk per pixel; needs a heterogeneous volume and heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Transmittance through the ortho grid by ratio tracking, one random walk per pixel; needs a density volume and densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-spectral-ratio-tracking": {
+      "density-volumes-spectral-ratio-tracking": {
         "label": "Spectral ratio tracking",
-        "hint": "Transmittance through the ortho grid by spectral ratio tracking, one random walk per pixel; needs a heterogeneous volume and heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Transmittance through the ortho grid by spectral ratio tracking, one random walk per pixel; needs a density volume and densityVolumesShadowsPipeline 1"
       },
-      "heterogeneous-volumes-tracking-majorant-dda": {
+      "density-volumes-tracking-majorant-dda": {
         "label": "Delta tracking (DDA)",
-        "hint": "Transmittance through the ortho grid by delta tracking, walking the majorant grid's cells in turn; needs a heterogeneous volume and heterogeneousVolumesShadowsPipeline 1"
+        "hint": "Transmittance through the ortho grid by delta tracking, walking the majorant grid's cells in turn; needs a density volume and densityVolumesShadowsPipeline 1"
       },
       "sampled-lights-overview": {
         "label": "Overview",
@@ -401,61 +401,61 @@
         "label": "Fog complexity",
         "hint": "Not available: light complexity of the fog volume is not drawn yet, only surfaces and the nearest translucent layer are"
       },
-      "sampled-lights-complexity-translucency-volume": {
+      "sampled-lights-complexity-translucent-light-volume": {
         "label": "Translucency complexity",
-        "hint": "Not available: light complexity of the translucency lighting volume is not drawn yet, only surfaces and the nearest translucent layer are"
+        "hint": "Not available: light complexity of the translucent light volume is not drawn yet, only surfaces and the nearest translucent layer are"
       },
       "subsurface-profiles": {
         "label": "Subsurface profiles",
         "hint": "Each subsurface pixel's profile mid-image, one colour and character per profile, faded where scattering is narrower than a pixel, with the profile list; needs subsurfaceScattering"
       },
-      "virtual-shadow-map-shadow-casters": {
+      "paged-shadow-map-shadow-casters": {
         "label": "Shadow casters",
         "hint": "The box of every placement whose casters invalidate shadow pages, in its class colour, with the legend; needs shadows"
       },
-      "virtual-shadow-map-clipmap-virtual-space": {
+      "paged-shadow-map-clipmap-virtual-space": {
         "label": "Clipmap virtual space",
-        "hint": "The first sun's shadow clipmap in the virtual space of its levels, over the image in grey; needs shadows and virtual shadow maps"
+        "hint": "The first sun's shadow clipmap in the virtual space of its levels, over the image in grey; needs shadows and paged shadow maps"
       },
-      "virtual-shadow-map-shadow-factor": {
+      "paged-shadow-map-shadow-factor": {
         "label": "Shadow factor",
-        "hint": "The share of light reaching the surface, yellow lit, dark blue in shadow, over the image in grey; needs shadows and virtual shadow maps"
+        "hint": "The share of light reaching the surface, yellow lit, dark blue in shadow, over the image in grey; needs shadows and paged shadow maps"
       },
-      "virtual-shadow-map-clipmap-or-mip": {
+      "paged-shadow-map-clipmap-or-mip": {
         "label": "Clipmap or mip level",
-        "hint": "The clipmap or mip level each pixel reads, one colour per level, over the image in grey; needs shadows and virtual shadow maps"
+        "hint": "The clipmap or mip level each pixel reads, one colour per level, over the image in grey; needs shadows and paged shadow maps"
       },
-      "virtual-shadow-map-virtual-page": {
+      "paged-shadow-map-virtual-page": {
         "label": "Virtual pages",
-        "hint": "The virtual page each pixel reads, one colour per page, over the image in grey; needs shadows and virtual shadow maps"
+        "hint": "The virtual page each pixel reads, one colour per page, over the image in grey; needs shadows and paged shadow maps"
       },
-      "virtual-shadow-map-cached-page": {
+      "paged-shadow-map-cached-page": {
         "label": "Cached pages",
-        "hint": "Whether the page each pixel reads is cached or invalidated, over the image in grey, with the legend; needs shadows and virtual shadow maps"
+        "hint": "Whether the page each pixel reads is cached or invalidated, over the image in grey, with the legend; needs shadows and paged shadow maps"
       },
-      "virtual-shadow-map-ray-count": {
+      "paged-shadow-map-ray-count": {
         "label": "Ray count",
-        "hint": "Rays traced at each pixel against the maximum, from green to red, over the image; needs shadows and virtual shadow maps"
+        "hint": "Rays traced at each pixel against the maximum, from green to red, over the image; needs shadows and paged shadow maps"
       },
-      "virtual-shadow-map-general-debug": {
+      "paged-shadow-map-general-debug": {
         "label": "Occluder distance",
-        "hint": "Each pixel's distance to its occluder as grey, over the image; needs shadows and virtual shadow maps"
+        "hint": "Each pixel's distance to its occluder as grey, over the image; needs shadows and paged shadow maps"
       },
-      "virtual-shadow-map-dirty-page": {
+      "paged-shadow-map-dirty-page": {
         "label": "Dirty pages",
-        "hint": "The pages drawn this frame, over the image in grey; needs shadows and virtual shadow maps"
+        "hint": "The pages drawn this frame, over the image in grey; needs shadows and paged shadow maps"
       },
-      "virtual-shadow-map-gpu-invalidated-page": {
+      "paged-shadow-map-gpu-invalidated-page": {
         "label": "GPU-invalidated pages",
-        "hint": "The pages the casters invalidated, over the image in grey; needs shadows and virtual shadow maps"
+        "hint": "The pages the casters invalidated, over the image in grey; needs shadows and paged shadow maps"
       },
-      "virtual-shadow-map-merged-page": {
+      "paged-shadow-map-merged-page": {
         "label": "Merged pages",
-        "hint": "The pages whose static layer was merged, over the image in grey; needs shadows and virtual shadow maps"
+        "hint": "The pages whose static layer was merged, over the image in grey; needs shadows and paged shadow maps"
       },
-      "virtual-shadow-map-overdraw": {
+      "paged-shadow-map-overdraw": {
         "label": "Shadow overdraw",
-        "hint": "How many times the shadow raster drew each texel, over the image in grey; needs shadows and virtual shadow maps"
+        "hint": "How many times the shadow raster drew each texel, over the image in grey; needs shadows and paged shadow maps"
       },
       "rect-light-atlas": {
         "label": "Rect light atlas",
@@ -465,61 +465,61 @@
         "label": "Light profile atlas",
         "hint": "The atlas of the light profiles over the image, with its slices and figures; needs a light that names an iesProfile"
       },
-      "surface-cache-direct-stats": {
+      "surface-atlas-direct-stats": {
         "label": "Direct update stats",
-        "hint": "The surface cache's direct light update table (tile histogram by priority bucket, budget, pages and tiles lit) over the image; needs a scene whose meshes carry cards"
+        "hint": "The surface atlas's direct light update table (tile histogram by priority bucket, budget, pages and tiles lit) over the image; needs a scene whose meshes carry cards"
       },
-      "surface-cache-indirect-stats": {
+      "surface-atlas-indirect-stats": {
         "label": "Indirect update stats",
-        "hint": "The surface cache's indirect light update table over the image; needs a scene whose meshes carry cards"
+        "hint": "The surface atlas's indirect light update table over the image; needs a scene whose meshes carry cards"
       },
-      "surface-cache-direct-lighting-stats": {
+      "surface-atlas-direct-lighting-stats": {
         "label": "Direct lights",
         "hint": "Lights gathered by the direct update, its atlas and update sizes, trace method and count, and the cards and tiles lit, over the image; needs a scene whose meshes carry cards"
       },
-      "surface-cache-scene-stats": {
+      "surface-atlas-scene-stats": {
         "label": "Scene stats",
-        "hint": "Counts of the surface cache's placements, mesh cards and cards over the image; needs a scene whose meshes carry cards"
+        "hint": "Counts of the surface atlas's placements, mesh imprints and cards over the image; needs a scene whose meshes carry cards"
       },
-      "surface-cache-primitive-groups": {
+      "surface-atlas-primitive-groups": {
         "label": "Primitive groups",
-        "hint": "The box of every placement that has mesh cards, in white; needs a scene whose meshes carry cards"
+        "hint": "The box of every placement that has mesh imprints, in white; needs a scene whose meshes carry cards"
       },
-      "radiance-cache-stats": {
-        "label": "Radiance cache stats",
-        "hint": "World probe update stats over the image (probes in the atlas, unfilled, refreshing, refused, queued, cells marked); needs screen probes with the radiance cache"
+      "probe-cache-stats": {
+        "label": "Probe cache stats",
+        "hint": "World probe update stats over the image (probes in the atlas, unfilled, refreshing, refused, queued, cells marked); needs view probes with the probe cache"
       },
-      "screen-probe-gather-debug": {
-        "label": "Screen probe count",
-        "hint": "The count of screen probes, uniform and adaptive, over the image; needs screen probes"
+      "view-probe-gather-debug": {
+        "label": "View probe count",
+        "hint": "The count of view probes, uniform and adaptive, over the image; needs view probes"
       },
-      "screen-probe-placement": {
+      "view-probe-placement": {
         "label": "Probe placement",
-        "hint": "Where the screen probes stand, a quad at each one's pixel, over the image; needs screen probes"
+        "hint": "Where the view probes stand, a quad at each one's pixel, over the image; needs view probes"
       },
-      "screen-probe-traces": {
+      "view-probe-traces": {
         "label": "Probe traces",
-        "hint": "The rays of the screen probe nearest the cursor, as lines coloured by their radiance, over the image; needs screen probes"
+        "hint": "The rays of the view probe nearest the cursor, as lines coloured by their radiance, over the image; needs view probes"
       },
       "reflection-traces": {
         "label": "Reflection traces",
-        "hint": "The reflection ray of the pixel under the cursor (debugCursorX, debugCursorY): a line coloured by radiance, a cross at its end, distance and radiance as text; needs reflections"
+        "hint": "The reflection ray of the pixel under the cursor (debugPixelX, debugPixelY): a line coloured by radiance, a cross at its end, distance and radiance as text; needs reflections"
       },
-      "radiance-cache-probes": {
+      "probe-cache-probes": {
         "label": "World probes",
         "hint": "A sphere at every world probe, coloured by the light it holds, over the image; needs the world probes"
       },
       "scene-visualization": {
         "label": "Cached scene",
-        "hint": "The scene traced from the camera, lit by what the surface cache holds at each hit, over the image; needs the surface cache"
+        "hint": "The scene traced from the camera, lit by what the surface atlas holds at each hit, over the image; needs the surface atlas"
       },
       "material-properties": {
         "label": "Material properties",
-        "hint": "The material of the pixel under the cursor (debugCursorX, debugCursorY) as a text table over the image; needs lit surfaces"
+        "hint": "The material of the pixel under the cursor (debugPixelX, debugPixelY) as a text table over the image; needs lit surfaces"
       },
-      "screen-probe-tile-stats": {
+      "view-probe-tile-stats": {
         "label": "Tile modes",
-        "hint": "The tiles of each screen probe integration mode over the image, with the legend; needs screen probes with the integration's tile classification"
+        "hint": "The tiles of each view probe integration mode over the image, with the legend; needs view probes with the integration's tile classification"
       }
     },
     "needs": {

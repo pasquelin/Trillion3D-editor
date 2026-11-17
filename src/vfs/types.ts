@@ -4,6 +4,7 @@
  */
 
 import type { FileKind } from '@/shared/domain/folder'
+import { withCurrentNames } from '@/shared/legacyNames'
 
 export type { FileKind }
 
@@ -92,8 +93,9 @@ export async function readText(fs: FileSystem, path: string): Promise<string> {
   return decoder.decode(await fs.read(path))
 }
 
+/** A project's JSON file, read under the names it is written with now (`withCurrentNames`). */
 export async function readJson(fs: FileSystem, path: string): Promise<unknown> {
-  return JSON.parse(await readText(fs, path))
+  return withCurrentNames(JSON.parse(await readText(fs, path)))
 }
 
 export async function writeJson(fs: FileSystem, path: string, value: unknown): Promise<void> {

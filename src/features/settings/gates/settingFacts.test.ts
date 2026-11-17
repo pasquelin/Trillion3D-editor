@@ -20,7 +20,7 @@ const SCHEMA = {
       name: 'indirectLight',
       member: 'indirectLight',
       group: 'indirectLight',
-      fields: { screenProbes: { type: 'string', enum: ['off', 'ultra'], default: 'ultra' } },
+      fields: { viewProbes: { type: 'string', enum: ['off', 'ultra'], default: 'ultra' } },
     },
   ],
   world: {
@@ -38,7 +38,7 @@ const SCHEMA = {
     resolutionModes: ['native'],
     levelWrites: {
       shadows: { smooth: { shadowQuality: 0 }, max: {} },
-      indirectLight: { smooth: { bounce: false, screenProbes: 'off' }, max: {} },
+      indirectLight: { smooth: { bounce: false, viewProbes: 'off' }, max: {} },
       edgeSmoothing: { smooth: { antialiasing: 'low' }, max: {} },
     },
   },
@@ -125,7 +125,7 @@ describe('the value a setting holds in effect', () => {
     const smooth = project({ quality: { preset: 'smooth' } })
     expect(facts({ project: smooth }).setting('shadowQuality')).toBe(0)
     expect(facts({ project: smooth }).setting('bounce')).toBe(false)
-    expect(facts({ project: smooth }).setting('screenProbes')).toBe('off')
+    expect(facts({ project: smooth }).setting('viewProbes')).toBe('off')
     expect(
       facts({
         project: project({ quality: { preset: 'smooth' }, values: { shadowQuality: 4 } }),
@@ -320,10 +320,10 @@ describe('the facts outside the engine settings', () => {
   })
 
   it('hands back what the scene holds, none while it was told nothing', () => {
-    expect(facts({ level: level({}) }).scene('lightFunction')).toBe(false)
-    const content = { ...NO_CONTENT, lightFunction: true }
+    expect(facts({ level: level({}) }).scene('lightPattern')).toBe(false)
+    const content = { ...NO_CONTENT, lightPattern: true }
     const held = facts({ level: level({}), content })
-    expect(held.scene('lightFunction')).toBe(true)
+    expect(held.scene('lightPattern')).toBe(true)
     expect(held.scene('firstPersonBody')).toBe(false)
   })
 })

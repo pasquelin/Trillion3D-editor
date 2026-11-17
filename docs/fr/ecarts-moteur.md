@@ -120,8 +120,8 @@ l'éditeur compris ; l'historique est dans git.
   repliés à l'os, enfants compris), toute autre vue, capture et carte d'ombre le dessine entier,
   son ombre dans la carte première personne (`shadowFirstPersonClipmap`, auto-ombrage compris) ;
   par exemple `model.ownerHiddenBones = [noms]`, sans coût hors de cette vue. L'éditeur posera
-  alors en première personne : la vue propriétaire du pion, la caméra sur l'os de la tête, ces os
-  par défaut (trouvés par `rolesOf`) et une ligne du pion pour les choisir.
+  alors en première personne : la vue propriétaire de l'avatar, la caméra sur l'os de la tête, ces os
+  par défaut (trouvés par `rolesOf`) et une ligne de l'avatar pour les choisir.
 - **Statut** : en partie fait ; première personne réaliste demandée au moteur.
 
 ## Des angles sans unité publiée
@@ -228,7 +228,7 @@ l'éditeur compris ; l'historique est dans git.
   son commentaire.
 - **Statut** : ouvert.
 
-## Le pion : avion, bateau, sous-marin et fusée
+## L'avatar : avion, bateau, sous-marin et fusée
 
 - **Constat** : la famille `vehicle` n'a ni avion (portance, décrochage, gouvernes), ni bateau
   (hélice, gouvernail), ni ballast de sous-marin, ni propulseur ; l'eau (`world.physics.water`)
@@ -501,11 +501,11 @@ l'éditeur compris ; l'historique est dans git.
 ## Réglages de la fenêtre Paramètres que rien n'atteint
 
 - **Constat** (lu au commit `b0acd55fdd`) : ces réglages ne sont nommés que dans leur table de
-  règles, lus nulle part : `shadowCsmSplitPenumbraScale`, `shadowTransitionScale`,
-  `sampledLightsHairFastClear`, `sampledLightsLightingChannels`, `heterogeneousVolumesSparseVoxel`
-  et `heterogeneousVolumesSparseVoxelPerTileCulling`,
-  `heterogeneousVolumesShadowsCameraDownsampleFactor`, `directLightingMeshDistanceFieldTrace`,
-  `reflectionRadianceCacheReprojectionRadiusScale`.
+  règles, lus nulle part : `shadowCascadeSplitSoftness`, `shadowBlendScale`,
+  `sampledLightsHairFastClear`, `sampledLightsLightGroups`, `densityVolumesSparseVoxel`
+  et `densityVolumesSparseVoxelPerTileCulling`,
+  `densityVolumesShadowsCameraDownsampleFactor`, `directLightingMeshFieldTrace`,
+  `reflectionProbeCacheReprojectionRadiusScale`.
 - **En attendant** : `src/features/settings/gates/tables/hidden.ts` masque chacun, avec sa preuve.
 - **À ajouter au moteur** : relier chacun à ce qu'il promet, ou le retirer du schéma.
 - **Statut** : en partie fait.
@@ -570,7 +570,7 @@ l'éditeur compris ; l'historique est dans git.
      l'autre.
 - **Statut** : ouvert.
 
-## Le Sequencer sur les séquences du moteur
+## l'éditeur de séquences sur les séquences du moteur
 
 - **Constat** : le lecteur du moteur (`animation.sequence`) joue la séquence de l'éditeur, mais il
   ne sait pas : remplacer les pistes d'une séquence en gardant sa tête (chaque modification
@@ -689,11 +689,11 @@ l'éditeur compris ; l'historique est dans git.
      entre deux ;
   4. une piste de transformation écrit son nœud dans le repère de son parent, sans repère à
      elle : les clés d'une liaison « Joueur », posées sur sa doublure (le modèle sous le Player
-     Start), ne se jouent pas telles quelles sur le pion, qui pend ailleurs ;
+     Start), ne se jouent pas telles quelles sur l'avatar, qui pend ailleurs ;
   5. le corps du personnage ne se pose qu'en déplaçant la caméra : la caméra déplacée par l'hôte
      téléporte l'œil du corps à la mise à jour suivante (`characterUpdate.ts`,
      `advanceCharacter`), et l'image d'avant la montre à l'œil, hors de son bras ; une séquence
-     qui mène le pion le déplace à chaque image ;
+     qui mène l'avatar le déplace à chaque image ;
   6. un plan de caméra prête la vue en donnant au contrôleur la caméra du plan : `world.camera`
      appelle `controls.follow()` (`worldView.ts`), qui y repointe le personnage
      (`followCharacter`) ; l'éditeur remet la caméra du plan sur son acteur à chaque image, et la
@@ -716,16 +716,16 @@ l'éditeur compris ; l'historique est dans git.
      met en pause, puis l'arrête (`stop` : pistes achevées, caméra rendue), ou l'y laisse quand le
      lecteur de séquence tient sa dernière image ; l'éditeur dit la fin lui-même, une fois : une
      tête laissée en lecture finirait à l'image suivante, une lecture relancée entre-temps avec ;
-  3. tant qu'une séquence le déplace, le pion véhicule (`pawnRig.ts`, `hold`) perd à chaque image
+  3. tant qu'une séquence le déplace, l'avatar véhicule (`avatarRig.ts`, `hold`) perd à chaque image
      la vitesse que la physique lui a donnée, ses pédales lâchées, aucune chute ne le ramène au
      départ, et il repart au repos là où la séquence l'a laissé ; en pause, rien ne le tient contre
-     la gravité : un pion en l'air descend lentement ;
+     la gravité : un avatar en l'air descend lentement ;
   4. `castSequence` recompose la piste de transformation d'une liaison « Joueur » dans le repère
-     du parent du pion (`sequencePawnFrame.ts`), à la première lecture de la séquence : une clé à
+     du parent de l'avatar (`sequenceAvatarFrame.ts`), à la première lecture de la séquence : une clé à
      chaque image de la plage qu'elle joue et à chacune des siennes (une clé hors de la plage
      reportée seule, à son instant), position et échelle cubiques avec leur pente exacte, rotation
      en ligne droite d'une image à l'autre ;
-  5. tant qu'une séquence mène le pion à pied, en lecture ou en pause, le rig (`character.ts`,
+  5. tant qu'une séquence mène l'avatar à pied, en lecture ou en pause, le rig (`character.ts`,
      `follow`) pose à chaque image la caméra à l'œil du Player Start qu'elle a écrit et fait
      avancer le contrôleur de zéro seconde (`world.controls.update(0)`) : le corps y est posé au
      repos, et la caméra remise sur son bras avant l'image ;
@@ -774,7 +774,7 @@ l'éditeur compris ; l'historique est dans git.
   6. prêter la vue à une caméra de plan sans donner au contrôleur une nouvelle caméra : une
      caméra de vue distincte de celle des contrôles (par exemple `world.viewCamera`), le
      personnage avançant et plaçant sa propre caméra pendant le plan, comme l'éditeur de
-     référence change la cible de vue sans toucher au pion ;
+     référence change la cible de vue sans toucher à l'avatar ;
   7. un propriétaire de la vue (un gestionnaire de caméra) que les pistes de coupes interrogent
      au lieu d'écrire la vue : chaque lecture lui demande son plan et le lui rend, le plan de la
      dernière lecture commencée à l'antenne, la caméra du jeu rendue quand plus aucune n'en
@@ -840,7 +840,7 @@ l'éditeur compris ; l'historique est dans git.
   pistes (`sequenceCameras.ts`, `aimsOf`, `createCutCameras`) : à la place de la cible plus
   l'écart, sa position clé lue depuis la cible, tournée vers le point regardé (`lookAt` du
   moteur), le tour amorti à sa vitesse. Seule la caméra de plan vise : l'acteur caméra reste où
-  ses clés le posent, et son corps, dans la vue du Sequencer qui ne regarde pas par les plans, ne
+  ses clés le posent, et son corps, dans la vue de l'éditeur de séquences qui ne regarde pas par les plans, ne
   suit pas la cible.
 - **À ajouter au moteur** : une piste d'attache (un nœud posé sur un autre à chaque image, ses clés
   lues depuis sa cible) et un suivi du regard d'une caméra (l'acteur suivi, un point sur lui, une
@@ -863,7 +863,7 @@ l'éditeur compris ; l'historique est dans git.
 
 ## Une profondeur de champ par caméra
 
-- **Constat** : la caméra de cinéma du moteur (`camera.cine`, `CineCamera`) porte la focale,
+- **Constat** : la caméra de cinéma du moteur (`camera.cine`, `FilmCamera`) porte la focale,
   l'ouverture, la mise au point, le capteur et les limites de l'objectif, son angle de vue et sa
   forme en découlent, et elle donne son objectif à la passe de profondeur de champ qu'on lui tend
   (`depthOfField`). Mais le moteur ne dessine qu'une passe par monde (`effect.depthOfField`, dans
@@ -874,7 +874,7 @@ l'éditeur compris ; l'historique est dans git.
   usage), et l'angle de vue d'un objectif ne se lit que sur une caméra faite.
 - **En attendant** : une caméra qui nomme un objectif (`cine`) est la caméra de cinéma du moteur —
   plan d'une séquence, caméra du jeu —, faite à l'instant par copie (`clone`) d'une caméra de cinéma demandée à part du moteur
-  (`loadCineCamera`, `cineCamera`, `loadEngine.ts`), et seulement pour un projet qui garde le
+  (`loadFilmCamera`, `filmCamera`, `loadEngine.ts`), et seulement pour un projet qui garde le
   module d'animation ; l'éditeur lit l'angle de vue et la
   forme qu'un objectif donne sur une telle copie (`opticsOf`, `lens.ts`). La caméra à l'antenne
   qui fait le point reçoit la passe du monde (`focusBy`, `post.ts`, seul propriétaire de la

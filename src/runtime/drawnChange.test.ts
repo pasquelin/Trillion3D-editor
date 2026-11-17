@@ -42,7 +42,7 @@ describe('drawnChange', () => {
   })
 
   it('writes engine fields in place, and makes a new object for one given back', () => {
-    const set = patchedActor(mesh, { engine: { object: { renderCustomDepth: true } } })
+    const set = patchedActor(mesh, { engine: { object: { renderMarkedDepth: true } } })
     expect(drawnChange(mesh, set, true)).toEqual(NOTHING)
     expect(drawnChange(set, mesh, true)).toEqual({ ...NOTHING, object: true })
     const blended = patchedActor(mesh, { engine: { material: { blending: 'additive' } } })
@@ -64,8 +64,8 @@ describe('drawnChange', () => {
     )
   })
 
-  it('draws a spring arm and a capsule again when their size changes, the game keeping them', () => {
-    const arm = createActor('springArm')
+  it('draws an arm camera and a capsule again when their size changes, the game keeping them', () => {
+    const arm = createActor('armCamera')
     expect(change({ character: { armLength: 6 } }, arm).object).toBe(true)
     expect(change({ character: { armOffset: [0, 1, 0] } }, arm).object).toBe(true)
     expect(change({ character: { armLagSpeed: 4 } }, arm)).toEqual(NOTHING)

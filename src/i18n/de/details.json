@@ -6,7 +6,7 @@
       "camera": "Kamera",
       "group": "Gruppe",
       "bone": "Knochen",
-      "springArm": "Federarm",
+      "armCamera": "Federarm",
       "cameraRail": "Kameraschiene",
       "cameraCrane": "Kamerakran",
       "bodyCapsule": "Kapsel",
@@ -54,9 +54,9 @@
         "vehicle": "Fahrzeug",
         "aircraft": "Flugzeug"
       },
-      "pawn": "Gesteuerter Akteur",
-      "pawnNone": "Keiner",
-      "pawnHint": "Das Fahrzeug oder Flugzeug, das der Spieler lenkt oder fliegt: ein dynamischer Körper, aus dem Details › Physik › Maschine eine Maschine dieses Modus macht. Seine Physik muss dynamisch sein, sonst bewegt er sich nicht.",
+      "avatar": "Gesteuerter Akteur",
+      "avatarNone": "Keiner",
+      "avatarHint": "Das Fahrzeug oder Flugzeug, das der Spieler lenkt oder fliegt: ein dynamischer Körper, aus dem Details › Physik › Maschine eine Maschine dieses Modus macht. Seine Physik muss dynamisch sein, sonst bewegt er sich nicht.",
       "gui": "Benutzeroberfläche",
       "guiNone": "Keine",
       "guiMany": "{{number}} Benutzeroberflächen",
@@ -186,9 +186,9 @@
         "OverlapAll": "Überlappt alles",
         "BlockAllDynamic": "Blockiert alles (beweglich)",
         "OverlapAllDynamic": "Überlappt alles (beweglich)",
-        "IgnoreOnlyPawn": "Ignoriert Charaktere",
-        "OverlapOnlyPawn": "Überlappt Charaktere",
-        "Pawn": "Charakter",
+        "IgnoreOnlyAvatar": "Ignoriert Charaktere",
+        "OverlapOnlyAvatar": "Überlappt Charaktere",
+        "Avatar": "Charakter",
         "Spectator": "Zuschauer",
         "CharacterMesh": "Charakter-Mesh",
         "PhysicsActor": "Physikobjekt",
@@ -220,7 +220,7 @@
         "camera": "Kamera",
         "worldStatic": "Statische Welt",
         "worldDynamic": "Dynamische Welt",
-        "pawn": "Charakter",
+        "avatar": "Charakter",
         "physicsBody": "Physikkörper",
         "vehicle": "Fahrzeug",
         "destructible": "Zerstörbar"
@@ -249,7 +249,7 @@
         "camera": "Die Strahlen der Spielkamera: Blockieren zieht sie heran, wenn dieser Körper dazwischenkommt",
         "worldStatic": "Die unbeweglichen Körper der Kulisse: Böden, Wände, Felsen",
         "worldDynamic": "Die beweglichen Teile der Kulisse: Türen, Plattformen, geschobene Objekte",
-        "pawn": "Der Körper des Spielers und gehender Figuren",
+        "avatar": "Der Körper des Spielers und gehender Figuren",
         "physicsBody": "Der Simulation übergebene Körper: Kisten, Bälle, Trümmer",
         "vehicle": "Gesteuerte Fahrzeuge",
         "destructible": "Objekte, die in Stücke zerbrechen"
@@ -303,7 +303,7 @@
       "lightShafts": "Lichtstrahlen",
       "atmosphereAndCloud": "Sonne und Atmosphäre",
       "cloudShadow": "Schatten und Licht der Wolken",
-      "distanceFieldShadows": "Distanzfeldschatten",
+      "fieldShadowCascade": "Distanzfeldschatten",
       "hairShadow": "Haarschatten",
       "performance": "Leistung"
     },
@@ -319,7 +319,7 @@
       "lightShafts": "Die dunklen Strahlen im Dunst und der helle Hof um die Sonne",
       "atmosphereAndCloud": "Was dieses Licht am Himmel wird: seine Scheibe und die Luft, die es durchquert",
       "cloudShadow": "Der Schatten, den die Wolken unter dieser Sonne werfen, und ihr Licht in ihrem Inneren",
-      "distanceFieldShadows": "Nur mit klassischen Schattenkarten: den Schatten in die Ferne verlängern, indem er durch die Distanzfelder gezogen wird",
+      "fieldShadowCascade": "Nur mit klassischen Schattenkarten: den Schatten in die Ferne verlängern, indem er durch die Distanzfelder gezogen wird",
       "hairShadow": "Der tiefe Schatten von Haarsträhnen",
       "performance": "Die Entfernung, ab der das Licht nicht mehr gezeichnet wird"
     },
@@ -331,7 +331,7 @@
       "twoSidedFoliage": "Zweiseitiges Blattwerk",
       "eye": "Auge"
     },
-    "lightingChannels": {
+    "lightGroups": {
       "label": "Lichtkanäle",
       "objectHint": "Ein Licht beleuchtet dieses Objekt, und es wirft in diesem Licht nur dann einen Schatten, wenn beide eines dieser Kästchen teilen: um einen Charakter zu beleuchten, ohne das Bühnenbild zu treffen. Standardmäßig nur Kästchen 0",
       "lightHint": "Dieses Licht beleuchtet nur die Objekte, die eines seiner Kästchen teilen, und nur diese werfen einen Schatten in seinem Licht: um einen Charakter zu beleuchten, ohne das Bühnenbild zu treffen. Ohne jedes Kästchen beleuchtet es nichts mehr; Nebel und indirektes Licht ignorieren es"
@@ -341,7 +341,7 @@
       "sphere": "Kugel",
       "capsule": "Kapsel"
     },
-    "lightFunction": "Lichtfunktion",
+    "lightPattern": "Lichtfunktion",
     "jointKinds": {
       "fixed": "Fixiert",
       "point": "Kugelgelenk",
@@ -414,7 +414,7 @@
         "opaqueSurface": "Ohne Wirkung auf einer durchsichtigen Fläche: setzen Sie zuerst die Deckkraft auf 1 und den Mischmodus auf Normal zurück.",
         "colorImage": "Ohne Wirkung ohne Bild: wählen Sie zuerst eines in „Basisfarbe“.",
         "hiddenActor": "Ohne Wirkung, solange das Objekt sichtbar ist: blenden Sie es zuerst aus oder legen Sie es unter eine Gruppe.",
-        "lightFunction": "Wählen Sie zuerst ein „Projiziertes Bild“, direkt darüber.",
+        "lightPattern": "Wählen Sie zuerst ein „Projiziertes Bild“, direkt darüber.",
         "iesProfile": "Wählen Sie zuerst ein „IES-Profil“ für diese Lampe: Ohne Datei gibt es keine Helligkeit zu lesen. Diese Zeile wartet auf die benannte Datei, nicht auf deren Einlesen: Eine unlesbare Datei lässt sie ohne Wirkung.",
         "emissiveColor": "Schwarz sendet nichts aus: wählen Sie zuerst eine andere Farbe in „Emission“.",
         "emissiveStrengthFirst": "Erhöhen Sie zuerst „Emissionsintensität“ über 0.",
@@ -575,7 +575,7 @@
       "none": "Keine",
       "aircraft": "Flugzeug"
     },
-    "springArm": {
+    "armCamera": {
       "categories": {
         "camera": "Kamera",
         "collision": "Kollision",
@@ -668,7 +668,7 @@
       "title": "Sequenzabspieler",
       "description": "Spielt eine Level-Sequenz in dieser Szene ab, im Spielmodus wie im exportierten Spiel. Im Editor sichtbar, im Spiel nie.",
       "sequence": "Sequenz",
-      "sequenceHint": "Die Level-Sequenz (.seq.json, im Sequencer erstellt), die dieser Akteur abspielt. Ohne sie spielt er nichts ab.",
+      "sequenceHint": "Die Level-Sequenz (.seq.json, im Sequence editor erstellt), die dieser Akteur abspielt. Ohne sie spielt er nichts ab.",
       "noSequence": "Keine: spielt nichts ab",
       "when": "Startet",
       "whenHint": "Wann die Sequenz beginnt: beim Start der Szene, wenn der Spieler einen Auslöser betritt, wenn ein Ereignis auf dem Bus des Spiels eintrifft, oder nur, wenn ein Skript sie startet (game.sequence).",
@@ -724,10 +724,10 @@
       "bindingHint": "Der Akteur dieser Szene, der diese Bindung der Sequenz abspielt: Ihre Spuren animieren ihn anstelle des Akteurs, den sie nennt, und die Schnitte einer ersetzten Kamera folgen ihm.",
       "ownActor": "Ihr eigener Akteur ({{name}})",
       "actorMissing": "Akteur nicht gefunden",
-      "playerPawn": "Die Spielfigur des Spielers",
+      "playerAvatar": "Die Spielfigur des Spielers",
       "needs": {
         "sequence": "Wählen Sie zuerst eine Sequenz in der Zeile „Sequenz“.",
-        "notPlayer": "Diese Bindung ist die des Spielers: Die Spielfigur, die er spielt, übernimmt sie überall, wo die Sequenz abspielt (Schaltfläche „Spieler“ der Bindung im Sequencer)."
+        "notPlayer": "Diese Bindung ist die des Spielers: Die Spielfigur, die er spielt, übernimmt sie überall, wo die Sequenz abspielt (Schaltfläche „Spieler“ der Bindung im Sequence editor)."
       }
     }
   }

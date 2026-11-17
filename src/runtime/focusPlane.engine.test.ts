@@ -1,6 +1,6 @@
 import type { Camera, Mesh, Object3D } from 'trillion3d'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { cineCamera } from '@/engine/loadEngine'
+import { filmCamera } from '@/engine/loadEngine'
 import { markerOutlines, markersIn } from '@/engine/markerPaint'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { ActorOf } from '@/model/level'
@@ -10,7 +10,7 @@ import { trackActorFocus } from './cameraFocus'
 import { createFocusPlanes } from './focusPlane'
 import { dressCine, WIDESCREEN } from './lens'
 
-/** Whether the cine camera reads as in: off, as before its code arrived (`loadCineCamera`). */
+/** Whether the film camera reads as in: off, as before its code arrived (`loadFilmCamera`). */
 const cine = vi.hoisted(() => ({ loaded: true }))
 vi.mock('@/engine/loadEngine', async importOriginal => {
   const actual = await importOriginal<typeof import('@/engine/loadEngine')>()
@@ -24,7 +24,7 @@ beforeEach(() => {
 /**
  * A cinema camera's focus plane, the editor's aid, on the engine's own nodes and cameras: hidden
  * until asked, then at the distance in focus, facing the camera and filling its view there — its
- * lens's own, or the cut's that stands for it as the Sequencer previews it.
+ * lens's own, or the cut's that stands for it as the Sequence editor previews it.
  */
 
 const camera = (patch: Partial<ActorOf<'camera'>>): ActorOf<'camera'> => {
@@ -87,9 +87,9 @@ describe("a cinema camera's focus plane", () => {
     expect(plane().scale.x).toBeCloseTo(heightAt(5, 40) * WIDESCREEN)
   })
 
-  // The cine camera's code arrives apart, after the first image: the plane read no focus then, and
+  // The film camera's code arrives apart, after the first image: the plane read no focus then, and
   // kept none for the camera until it was edited.
-  it('stands once the cine camera arrives, a frame drawn before it', () => {
+  it('stands once the film camera arrives, a frame drawn before it', () => {
     const { plane, planes, frame } = stage()
     cine.loaded = false
     frame(camera({ cine: manual, focusPlane: true }))
@@ -141,7 +141,7 @@ describe("a cinema camera's focus plane", () => {
   it('stands where the cut lent for it focuses, down its actor’s view, then at its own', () => {
     const { node, plane, planes, frame } = stage()
     node.position.set(4, 0, 0)
-    const cut = cineCamera()
+    const cut = filmCamera()
     cut.focusMethod = 'manual'
     cut.focusDistance = 3
     cut.position.set(0, 0, 2)
@@ -166,7 +166,7 @@ describe("a cinema camera's focus plane", () => {
       ...camera({ cine: { focusMethod: 'tracking' }, focusActor: 'hero', focusPlane: true }),
       id: 'lens',
     }
-    const cut = cineCamera()
+    const cut = filmCamera()
     dressCine(cut, actor)
     trackActorFocus(cut, actor, id => (id === 'hero' ? hero : null))
     planes.lend(id => (id === 'lens' ? cut : null))
@@ -184,7 +184,7 @@ describe("a cinema camera's focus plane", () => {
       id: 'lens',
       focusSmoothing: 2,
     }
-    const cut = cineCamera()
+    const cut = filmCamera()
     dressCine(cut, actor)
     trackActorFocus(cut, actor, id => (id === 'hero' ? hero : null))
     cut.focusDistance = 3
@@ -204,7 +204,7 @@ describe("a cinema camera's focus plane", () => {
     expect(plane().position.z).toBeCloseTo(-1)
 
     const actor = { ...own, id: 'lens' }
-    const cut = cineCamera()
+    const cut = filmCamera()
     dressCine(cut, actor)
     trackActorFocus(cut, actor, id => (id === 'hero' ? hero : null))
     planes.lend(id => (id === 'lens' ? cut : null))

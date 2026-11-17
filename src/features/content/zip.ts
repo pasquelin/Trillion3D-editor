@@ -4,6 +4,7 @@ import { AI_FOLDER, INDEX_FOLDER } from '@shared/domain/project'
 import { LEGACY_PROJECT_FILE, PROJECT_FILE, Project } from '@/model/project'
 import { decoder, dirname, extname, joinPath, projectPathOf, type FileSystem } from '@/vfs/types'
 import { isAtOrUnder, isUnder } from '@shared/domain/folder'
+import { withCurrentNames } from '@shared/legacyNames'
 import { isInTrash, listEntries } from './fileOps'
 
 /** Zips of project files, both ways. fflate's async calls run in workers: the UI keeps going. */
@@ -150,7 +151,7 @@ export async function projectFromZip(bytes: Uint8Array): Promise<ZippedProject> 
   for (const path of [...files.keys()]) if (isInTrash(path)) files.delete(path)
   const manifest = files.get(PROJECT_FILE) ?? files.get(LEGACY_PROJECT_FILE)
   if (!manifest) throw new Error('The zip lost its .project.json')
-  const parsed = Project.safeParse(JSON.parse(decoder.decode(manifest)))
+  const parsed = Project.safeParse(withCurrentNames(JSON.parse(decoder.decode(manifest))))
   if (!parsed.success)
     throw new Error(`The manifest of this zip is not valid: ${parsed.error.message}`)
   const folders = allFolders

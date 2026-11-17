@@ -9,7 +9,7 @@ import {
   type MaterialFile,
   type ParameterValue,
 } from '@/model/materialAsset'
-import { callsFunctions, flattenFunctions, functionPreview } from '@/model/materialFunctions'
+import { callsFunctions, flattenFunctions, functionPreview } from '@/model/materialParts'
 import type { GraphFault } from '@/model/materialInspection'
 import { readMaterialText } from '@/model/materialMtlx'
 import {
@@ -161,7 +161,7 @@ const fileFault = (message: string): GraphFault => ({ node: null, output: null, 
 
 /**
  * The kind of engine material a file of its domain is made as, and the parameters it is made with:
- * a surface of the recipe's family (`given`), a light function, a post-process material where it
+ * a surface of the recipe's family (`given`), a light pattern, a post-process material where it
  * joins the image, or a volume voxelised into the fog, each of its own few. What a build writes in
  * place, too (`writeInPlace`).
  */
@@ -175,9 +175,9 @@ function domainRecipe(
 } {
   const { properties, surface } = file
   switch (file.domain) {
-    case 'lightFunction':
+    case 'lightPattern':
       return {
-        kind: 'lightFunction',
+        kind: 'lightPattern',
         parameters: {
           emissive: surface.emissive ?? '#ffffff',
           emissiveIntensity: surface.emissiveIntensity ?? 1,
@@ -292,7 +292,7 @@ export async function buildMaterialFile(
 }
 
 /**
- * Something that wears a material file — a mesh, or a light as its light function. The material
+ * Something that wears a material file — a mesh, or a light as its light pattern. The material
  * is shared with the wearers of the same file and sidedness in its scene, not across scenes: each
  * scene builds and lets go of its own, while their textures are the one shelf's (`textureShelf`).
  * A wearer that scripts changed has one of its own.
@@ -735,8 +735,8 @@ export function keepMaterialFileOn(object: Object3D): void {
   if (kept.length > 0) keptOn.set(object, kept)
 }
 
-/** A light's light function from a material file of that domain; `world` draws the light. */
-export function wearLightFunction(
+/** A light's light pattern from a material file of that domain; `world` draws the light. */
+export function wearLightPattern(
   engine: Engine,
   light: Light,
   path: string,
@@ -744,7 +744,7 @@ export function wearLightFunction(
   world?: FrameWorld,
 ): Promise<void> {
   const wear = (material: Material) => {
-    light.lightFunction = material
+    light.lightPattern = material
   }
   return startWearing(engine, light, path, false, assets, wear, undefined, world).built
 }

@@ -8,7 +8,7 @@ import { actorsAsked, noLevel, requireLevel, selectActors, useLevelStore } from 
 import { noProject, openGameMode, projectFs } from '@/stores/project'
 import { dirname, normalizePath } from '@/vfs/types'
 import { browseFolder, selectEntries } from './contentStore'
-import { browsedFiles, startPawnOf } from './actorFiles'
+import { browsedFiles, startAvatarOf } from './actorFiles'
 import { fileInfoOf } from './fileInfo'
 
 /**
@@ -47,7 +47,7 @@ export const REFERENCE_ACTIONS: ActionDef[] = [
     name: 'content.findActorAssets',
     title: 'actions.content.findActorAssets',
     description:
-      'Find in Content Browser (Ctrl+B): shows in the Content Browser the project files the given actors use — their model, material file, textures, particle system, sound, scripts, any project path they store; a Player Start, the pawn file the scene spawns there — selected, in the folder of the first one. Without ids, the selected actors. Changes no file. Returns the assets found and the ones shown (those in that folder).',
+      'Find in Content Browser (Ctrl+B): shows in the Content Browser the project files the given actors use — their model, material file, textures, particle system, sound, scripts, any project path they store; a Player Start, the avatar file the scene spawns there — selected, in the folder of the first one. Without ids, the selected actors. Changes no file. Returns the assets found and the ones shown (those in that folder).',
     input: z.object({
       ids: z.array(z.string()).min(1).optional().describe('Actor ids; the selection when omitted'),
     }),
@@ -57,9 +57,9 @@ export const REFERENCE_ACTIONS: ActionDef[] = [
       const chosen = actorsAsked(ids, 'find')
       const assets = await assetsNow()
       const level = requireLevel()
-      const pawn = startPawnOf(openGameMode(), level.settings)
+      const avatar = startAvatarOf(openGameMode(), level.settings)
       const found = [
-        ...new Set(chosen.flatMap(id => browsedFiles(assets, actorById(level, id), pawn))),
+        ...new Set(chosen.flatMap(id => browsedFiles(assets, actorById(level, id), avatar))),
       ]
       if (found.length === 0)
         throw new Error('These actors use no project file: a shape or a light draws from nothing')
@@ -75,7 +75,7 @@ export const REFERENCE_ACTIONS: ActionDef[] = [
     name: 'level.selectUsing',
     title: 'actions.level.selectUsing',
     description:
-      'Selects the actors of the open scene that use a project file — a model (its folder or manifest), a material file, an image, a sound, a particle system, a script, a pawn (the Player Starts it is spawned at). Refused when none does. Changes no document. Returns the ids selected.',
+      'Selects the actors of the open scene that use a project file — a model (its folder or manifest), a material file, an image, a sound, a particle system, a script, an avatar (the Player Starts it is spawned at). Refused when none does. Changes no document. Returns the ids selected.',
     input: z.object({ path: z.string().min(1).describe('Project path of the asset') }),
     risk: 'read',
     unavailable: noLevel,
@@ -84,9 +84,9 @@ export const REFERENCE_ACTIONS: ActionDef[] = [
       const asset = assetOf(assets, normalizePath(path))
       if (!asset) throw new Error(`No file at ${normalizePath(path)}. Call files.list.`)
       const level = requireLevel()
-      const pawn = startPawnOf(openGameMode(), level.settings)
+      const avatar = startAvatarOf(openGameMode(), level.settings)
       const users = level.actors
-        .filter(actor => browsedFiles(assets, actor, pawn).includes(asset))
+        .filter(actor => browsedFiles(assets, actor, avatar).includes(asset))
         .map(actor => actor.id)
       if (users.length === 0) throw new Error(`No actor of the open scene uses ${asset}`)
       selectActors(users)

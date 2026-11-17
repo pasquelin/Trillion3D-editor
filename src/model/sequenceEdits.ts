@@ -42,8 +42,8 @@ import {
 
 /**
  * The edits of a Level Sequence, as pure functions: each takes the sequence and gives the next
- * one, or refuses in words an agent can act on. The actions (`features/sequencer/actions.ts`)
- * and the Sequencer's gestures make every change through these.
+ * one, or refuses in words an agent can act on. The actions (`features/sequenceEditor/actions.ts`)
+ * and the Sequence editor's gestures make every change through these.
  */
 
 /**
@@ -797,9 +797,9 @@ export function possessActors(sequence: Sequence, actorIds: readonly string[]): 
 }
 
 /**
- * The bindings `ids` made the player's pawn (`player`), or the actor they name again: a Player
- * binding plays the pawn wherever the sequence plays. A spawnable stays one, its Spawned track
- * gone: the Sequencer previews it on its spawn, which the game never builds (`castSequence`).
+ * The bindings `ids` made the player's avatar (`player`), or the actor they name again: a Player
+ * binding plays the avatar wherever the sequence plays. A spawnable stays one, its Spawned track
+ * gone: the Sequence editor previews it on its spawn, which the game never builds (`castSequence`).
  */
 export function markPlayer(sequence: Sequence, ids: readonly string[], player: boolean): Sequence {
   const marked = new Set(ids)

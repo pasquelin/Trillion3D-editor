@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Camera } from 'trillion3d'
-import { cineCamera } from '@/engine/loadEngine'
+import { filmCamera } from '@/engine/loadEngine'
 import { createActor } from '@/model/factory'
 import { Actor, type ActorOf } from '@/model/level'
 import { testEngine } from '@/testing/engine-fixtures'
@@ -120,14 +120,14 @@ describe('a camera actor’s optics', () => {
   })
 })
 
-/** `actor`'s lens on a cine camera of the engine's: what a cut or the game puts on air. */
+/** `actor`'s lens on a film camera of the engine's: what a cut or the game puts on air. */
 function dressed(actor: ActorOf<'camera'>) {
-  const lens = cineCamera()
+  const lens = filmCamera()
   return { lens, refused: dressCine(lens, actor) }
 }
 
-describe('a cine camera’s lens', () => {
-  it('is the engine’s cine camera, its field and shape worked out by it from the lens', async () => {
+describe('a film camera’s lens', () => {
+  it('is the engine’s film camera, its field and shape worked out by it from the lens', async () => {
     const { width, height } = SENSORS.fullFrame
     const actor = camera({
       fov: 90,
@@ -142,7 +142,7 @@ describe('a cine camera’s lens', () => {
     const { lens, refused } = dressed(actor)
 
     expect(refused).toEqual([])
-    expect(lens.isCineCamera).toBe(true)
+    expect(lens.isFilmCamera).toBe(true)
     // A 50 mm on a 36 × 24 film: 27° high, the engine's field being vertical; its fov unread.
     expect(lens.fov).toBeCloseTo(engine.fov, 9)
     expect(lens.fov).toBeCloseTo(26.99, 2)
@@ -194,7 +194,7 @@ describe('a cine camera’s lens', () => {
     expect(dressed(camera({ cine: { focalLength: 35 } })).lens.focusMethod).toBe('doNotOverride')
   })
 
-  it('is no cine camera without a lens, nor an orthographic one', () => {
+  it('is no film camera without a lens, nor an orthographic one', () => {
     expect(isCine(camera())).toBe(false)
     expect(isCine(camera({ cine: {} }))).toBe(false)
     expect(isCine(camera({ cine: { focalLength: 35 } }))).toBe(true)
@@ -202,7 +202,7 @@ describe('a cine camera’s lens', () => {
     expect(lensOf(camera({ fov: 90 })).fov).toBe(90)
   })
 
-  it('keeps on a cine camera the field and the shape its lens gives, the rest written', () => {
+  it('keeps on a film camera the field and the shape its lens gives, the rest written', () => {
     const { lens } = dressed(camera({ cine: { focalLength: 85 } }))
     const field = lens.fov
 
@@ -213,7 +213,7 @@ describe('a cine camera’s lens', () => {
     expect(lens.aspect).toBeCloseTo(SENSORS.digitalFilm.width / SENSORS.digitalFilm.height, 9)
   })
 
-  // What a library zoom keys on a cine camera: the engine's own way back from a field.
+  // What a library zoom keys on a film camera: the engine's own way back from a field.
   it('finds the focal length that gives a field of view, within the lens’ limits', () => {
     const actor = camera({ cine: { focalLength: 35 } })
     const focal = focalLengthFor(actor, 20)
@@ -228,7 +228,7 @@ describe('a cine camera’s lens', () => {
   })
 })
 
-describe('a camera saved before its lens was its cine camera’s', () => {
+describe('a camera saved before its lens was its film camera’s', () => {
   it('opens with its lens and focus in it, as it played', () => {
     const read = Actor.parse({
       ...camera(),

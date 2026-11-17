@@ -12,7 +12,7 @@ describe('the modes of a tab', () => {
   it('gives a scene its landscape and foliage, a model its skeleton, motions and sculpting', () => {
     expect(modesOf('level', undefined)).toEqual(['select', 'landscape', 'foliage'])
     expect(modesOf('model', undefined)).toEqual(['select', 'skeleton', 'animation', 'sculpt'])
-    expect(modesOf('pawn', undefined)).toEqual(['select'])
+    expect(modesOf('avatar', undefined)).toEqual(['select'])
     expect(modesOf(null, undefined)).toEqual(['select'])
   })
 
@@ -20,7 +20,7 @@ describe('the modes of a tab', () => {
   it('offers a scene no Landscape mode while the project switches the terrain off', () => {
     expect(modesOf('level', { terrain: false })).toEqual(['select', 'foliage'])
     expect(modesOf('level', { physics: false })).toEqual(['select', 'landscape', 'foliage'])
-    expect(modesOf('pawn', { terrain: false })).toEqual(['select'])
+    expect(modesOf('avatar', { terrain: false })).toEqual(['select'])
   })
 
   // The Animation mode shows a model's motions; its Skeleton mode edits bones, the file's data.

@@ -3,7 +3,7 @@ import { createActor, lightActor } from '@/model/factory'
 import type { ActorOf, ConstraintActor, LightActor, LightType, MaterialDesc } from '@/model/level'
 import schemaText from '../../../public/engine/schema.json?raw'
 import type { EngineSchema } from '@/engine/engineSchema'
-// The engine loaded: a cine camera's field is worked out on the engine's own.
+// The engine loaded: a film camera's field is worked out on the engine's own.
 import '@/testing/engine-fixtures'
 import {
   cameraFields,
@@ -195,7 +195,7 @@ describe('materialWaitsOn, the map slots', () => {
   })
 })
 
-describe('a cine camera’s rows', () => {
+describe('a film camera’s rows', () => {
   const camera = (patch: Partial<ActorOf<'camera'>> = {}): ActorOf<'camera'> => {
     const made = createActor('camera')
     if (made.kind !== 'camera') throw new Error('a camera actor')
@@ -204,8 +204,8 @@ describe('a cine camera’s rows', () => {
   const row = (fields: readonly { name: string }[], name: string) =>
     fields.find(field => field.name === name)
 
-  /** The cine camera's fields, as the engine's schema gives them. */
-  const lens = (JSON.parse(schemaText) as EngineSchema).objectDefaults?.fields?.CineCamera ?? {}
+  /** The film camera's fields, as the engine's schema gives them. */
+  const lens = (JSON.parse(schemaText) as EngineSchema).objectDefaults?.fields?.FilmCamera ?? {}
 
   it('show the field a focal length gives, greyed, and the shape its film keeps', () => {
     const lensed = camera({ cine: { focalLength: 50, sensorWidth: 36, sensorHeight: 24 } })

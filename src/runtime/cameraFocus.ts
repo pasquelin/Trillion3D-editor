@@ -1,16 +1,16 @@
-import type { Camera, CineCamera, Object3D, Quaternion, Vector3 } from 'trillion3d'
+import type { Camera, FilmCamera, Object3D, Quaternion, Vector3 } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { TRACKING, type ActorOf, type Vec3 } from '@/model/level'
 import { lerp } from '@shared/numeric'
 import { ZERO } from './animation/quat'
-import { focusMethodOf, isCineCamera, NO_FOCUS } from './lens'
+import { focusMethodOf, isFilmCamera, NO_FOCUS } from './lens'
 import { sceneOf } from './materialFiles'
 
 /**
- * A cine camera's focus on the world's one depth of field, as the reference's cine camera drives
- * its own: while a cine camera that focuses is the view — a sequence's cut, the game's camera, a
+ * A film camera's focus on the world's one depth of field, as the reference's film camera drives
+ * its own: while a film camera that focuses is the view — a sequence's cut, the game's camera, a
  * blend wearing the nearer shot's look —, it is handed the pass (`post.ts`), which takes its lens
- * over the level's (the engine's `CineCamera.depthOfField`), and the level's comes back as the view
+ * over the level's (the engine's `FilmCamera.depthOfField`), and the level's comes back as the view
  * leaves it. The engine focuses at a distance, or not at all: a focus tracking an actor is the
  * editor's, measured here each frame and written as the camera's manual focus.
  */
@@ -26,24 +26,24 @@ export type Tracking = {
   target(actorId: string): Object3D | null
 }
 
-/** The actor each cine camera keeps in focus, for as long as the camera lives. */
-const tracked = new WeakMap<CineCamera, Tracking>()
+/** The actor each film camera keeps in focus, for as long as the camera lives. */
+const tracked = new WeakMap<FilmCamera, Tracking>()
 /** The camera whose focus another one shows: a blend wears the nearer shot's (`cutBlend.ts`). */
 const worn = new WeakMap<Camera, Camera>()
 
 /** `camera` keeping `tracking`'s actor in focus; null measures nothing, its distance its own. */
-export function trackFocus(camera: CineCamera, tracking: Tracking | null): void {
+export function trackFocus(camera: FilmCamera, tracking: Tracking | null): void {
   if (tracking) tracked.set(camera, tracking)
   else tracked.delete(camera)
 }
 
 /** The actor `camera` keeps in focus (`trackFocus`); null for none, its distance its own. */
-export const trackingOf = (camera: CineCamera): Tracking | null => tracked.get(camera) ?? null
+export const trackingOf = (camera: FilmCamera): Tracking | null => tracked.get(camera) ?? null
 
 /**
  * `camera` tracking the actor `actor` focuses on — `on` where a sequence's binding names another
  * to keep in focus (`focusOn`), whatever its method, which is then a manual focus —, its node found
- * by `target`. Nothing for a camera that is no cine camera, nor one whose method tracks nothing.
+ * by `target`. Nothing for a camera that is no film camera, nor one whose method tracks nothing.
  */
 export function trackActorFocus(
   camera: Camera,
@@ -51,7 +51,7 @@ export function trackActorFocus(
   target: Tracking['target'],
   on: { actorId: string; offset: Vec3 } | null = null,
 ): void {
-  if (!isCineCamera(camera)) return
+  if (!isFilmCamera(camera)) return
   if (on) camera.focusMethod = 'manual'
   const tracking = focusMethodOf(actor) === TRACKING && actor.focusActor
   const point = on ?? (tracking ? { actorId: tracking, offset: actor.focusOffset ?? ZERO } : null)
@@ -64,11 +64,11 @@ export function wearFocus(camera: Camera, like: Camera | null): void {
   else worn.delete(camera)
 }
 
-/** The cine camera whose lens `camera` on air hands the pass: its own, or the one it wears; null
- *  where none focuses (no cine camera, or one that hands its pass nothing). */
-export function focusingCamera(camera: Camera): CineCamera | null {
+/** The film camera whose lens `camera` on air hands the pass: its own, or the one it wears; null
+ *  where none focuses (no film camera, or one that hands its pass nothing). */
+export function focusingCamera(camera: Camera): FilmCamera | null {
   const lens = worn.get(camera) ?? camera
-  return isCineCamera(lens) && lens.focusMethod !== NO_FOCUS ? lens : null
+  return isFilmCamera(lens) && lens.focusMethod !== NO_FOCUS ? lens : null
 }
 
 /**
@@ -101,7 +101,7 @@ export const inWorld = (node: Object3D): boolean => sceneOf(node) !== null
 const SETTLED = 0.0001
 
 /** The post's side of the pass: the camera it hands it to, null for the level's alone. */
-type PassOwner = { focusBy(camera: CineCamera | null): void }
+type PassOwner = { focusBy(camera: FilmCamera | null): void }
 
 /**
  * How far a tracked point is in focus from an eye — `offset` metres from `target`'s origin in its
@@ -129,8 +129,8 @@ export function focusMeasure(engine: Engine) {
 }
 
 export function createCameraFocus(engine: Engine, post: PassOwner) {
-  /** The cine camera last on air, whose tracked distance eases from one frame to the next. */
-  let last: CineCamera | null = null
+  /** The film camera last on air, whose tracked distance eases from one frame to the next. */
+  let last: FilmCamera | null = null
   const measure = focusMeasure(engine)
 
   return {
@@ -165,9 +165,9 @@ export function createCameraFocus(engine: Engine, post: PassOwner) {
       const next = Math.abs(measured - eased) < SETTLED ? measured : eased
       if (next !== now) lens.focusDistance = next
     },
-    /** The cine camera whose focus the view drives now — its distance eased toward the actor it
+    /** The film camera whose focus the view drives now — its distance eased toward the actor it
      *  tracks, held to its lens' nearest —; null for none. */
-    focused: (): CineCamera | null => last,
+    focused: (): FilmCamera | null => last,
     /** The level's depth of field back, whatever was on air. */
     release() {
       post.focusBy(null)

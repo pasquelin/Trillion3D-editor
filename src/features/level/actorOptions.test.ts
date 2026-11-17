@@ -95,21 +95,21 @@ describe('the options an agent sets on an actor', () => {
     expect(back?.kind === 'mesh' && back.material.kind).toBeUndefined()
   })
 
-  it('put a mesh in the lighting channels, three flags or nothing', async () => {
+  it('put a mesh in the light groups, three flags or nothing', async () => {
     const channels = { channel0: false, channel1: true, channel2: false }
     await runAction('engine.setActorFields', {
       id: 'crate',
       target: 'object',
-      values: { lightingChannels: channels },
+      values: { lightGroups: channels },
     })
-    expect(actor()?.engine?.object?.lightingChannels).toEqual(channels)
+    expect(actor()?.engine?.object?.lightGroups).toEqual(channels)
 
     const refused = await runAction('engine.setActorFields', {
       id: 'crate',
       target: 'object',
-      values: { lightingChannels: { channel0: 'yes' } },
+      values: { lightGroups: { channel0: 'yes' } },
     })
-    expect(refused).toMatchObject({ ok: false, error: expect.stringMatching(/lightingChannels/) })
+    expect(refused).toMatchObject({ ok: false, error: expect.stringMatching(/lightGroups/) })
   })
 
   it('give a body its damping, and refuse one that is not a pair of rates', async () => {

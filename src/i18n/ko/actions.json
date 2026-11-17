@@ -693,7 +693,7 @@
       "redo": "HLOD 레이어에서 다시 실행",
       "createChain": "전체 HLOD 체인 만들기"
     },
-    "pawn": {
+    "avatar": {
       "open": "폰 열기",
       "save": "폰 저장",
       "create": "폰 만들기"

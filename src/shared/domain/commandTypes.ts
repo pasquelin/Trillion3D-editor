@@ -23,10 +23,10 @@ export type CommandScope =
    */
   | 'gui'
   /**
-   * A Level Sequence's tab: the Sequencer's keys — S keys, Space plays — which the level's own
-   * keys (S scales there) must not take while the Sequencer is the tab in front.
+   * A Level Sequence's tab: the Sequence editor's keys — S keys, Space plays — which the level's own
+   * keys (S scales there) must not take while the Sequence editor is the tab in front.
    */
-  | 'sequencer'
+  | 'sequenceEditor'
   /** A sky's tab: V and P, which the level's own keys must not take while it is in front. */
   | 'skybox'
 
@@ -69,7 +69,7 @@ export type CommandId =
   | 'particleSystem.new'
   | 'dataTable.new'
   | 'hlodLayer.new'
-  | 'pawn.new'
+  | 'avatar.new'
   | 'script.new'
   | 'script.check'
   | 'game.export'
@@ -204,22 +204,22 @@ export type CommandId =
   | 'canvas.filterCancel'
   | 'gui.undo'
   | 'gui.redo'
-  | 'sequencer.addKey'
-  | 'sequencer.play'
-  | 'sequencer.toStart'
-  | 'sequencer.toEnd'
-  | 'sequencer.previousFrame'
-  | 'sequencer.nextFrame'
-  | 'sequencer.previousKey'
-  | 'sequencer.nextKey'
-  | 'sequencer.rangeStart'
-  | 'sequencer.rangeEnd'
-  | 'sequencer.delete'
-  | 'sequencer.keyAuto'
-  | 'sequencer.keyUser'
-  | 'sequencer.keyBreak'
-  | 'sequencer.keyLinear'
-  | 'sequencer.keyConstant'
+  | 'sequenceEditor.addKey'
+  | 'sequenceEditor.play'
+  | 'sequenceEditor.toStart'
+  | 'sequenceEditor.toEnd'
+  | 'sequenceEditor.previousFrame'
+  | 'sequenceEditor.nextFrame'
+  | 'sequenceEditor.previousKey'
+  | 'sequenceEditor.nextKey'
+  | 'sequenceEditor.rangeStart'
+  | 'sequenceEditor.rangeEnd'
+  | 'sequenceEditor.delete'
+  | 'sequenceEditor.keyAuto'
+  | 'sequenceEditor.keyUser'
+  | 'sequenceEditor.keyBreak'
+  | 'sequenceEditor.keyLinear'
+  | 'sequenceEditor.keyConstant'
 
 /**
  * What a command is: where it applies, what it is called, what it does in plain words, and the

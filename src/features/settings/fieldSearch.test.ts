@@ -11,15 +11,15 @@ describe('what a search finds an engine field by', () => {
     'translation',
     {
       engineFields: {
-        labels: { objects: { searched: { bloomScreenPercentage: 'Étendue du halo' } } },
-        objects: { searched: { bloomScreenPercentage: 'Part de l’écran que le halo couvre.' } },
+        labels: { objects: { searched: { bloomResolutionShare: 'Étendue du halo' } } },
+        objects: { searched: { bloomResolutionShare: 'Part de l’écran que le halo couvre.' } },
       },
     },
     true,
     true,
   )
   const schema: FieldSchema = { type: 'number', description: 'Bloom size, in screen percent.' }
-  const text = () => fieldSearchText(i18n.t, 'bloomScreenPercentage', schema, words)
+  const text = () => fieldSearchText(i18n.t, 'bloomResolutionShare', schema, words)
 
   it('holds the words on screen, folded', () => {
     expect(text()).toContain('etendue du halo')
@@ -33,7 +33,7 @@ describe('what a search finds an engine field by', () => {
   })
 
   it('holds the engine’s words alone where a form has none of its own', () => {
-    const bare = fieldSearchText(i18n.t, 'bloomScreenPercentage', schema)
+    const bare = fieldSearchText(i18n.t, 'bloomResolutionShare', schema)
 
     expect(bare).toContain('bloom screen percentage')
     expect(bare).toContain('bloom size')

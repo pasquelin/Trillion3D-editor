@@ -57,7 +57,7 @@
       "skybox": "天空盒",
       "hlodLayer": "HLOD 层",
       "physicsAsset": "物理资产",
-      "pawn": "棋子"
+      "avatar": "棋子"
     },
     "trashEmpty": "回收站是空的。",
     "menu": {
@@ -160,7 +160,7 @@
         "other": "其他文件",
         "skybox": "天空",
         "hlodLayer": "HLOD 层",
-        "pawn": "棋子"
+        "avatar": "棋子"
       }
     },
     "collections": {
@@ -218,12 +218,12 @@
       "gui": "游戏界面：HUD、菜单；每个都会在界面编辑器中打开",
       "inputMap": "游戏的输入映射：由哪个按键或按钮触发每个动作",
       "animationGraph": "动画图：角色播放哪个动画，以及何时切换到另一个动画",
-      "levelSequence": "游戏的序列：过场动画和脚本化动画，由 Sequencer 打开",
+      "levelSequence": "游戏的序列：过场动画和脚本化动画，由 Sequence editor 打开",
       "material": "网格体所使用的材质和材质实例；每一个都可在材质编辑器中打开",
       "particleSystem": "粒子系统：火焰、烟雾、火花……效果 Actor 会在场景中播放其中之一",
       "skybox": "天空：图像或 360° 视频、其太阳和颜色分级；每个都在各自的编辑器中打开，双击放在这里的图像即可将其变成天空",
       "hlodLayer": "HLOD 层：远处物体所用简化模型的配方；每个层在其自己的标签页中打开",
-      "pawn": "棋子：玩家扮演的对象——角色或载具——，带有其摄像机和脚本；每个棋子在自己的标签页中打开，并像场景一样编辑"
+      "avatar": "棋子：玩家扮演的对象——角色或载具——，带有其摄像机和脚本；每个棋子在自己的标签页中打开，并像场景一样编辑"
     },
     "importing": {
       "writing": "写入中…",
@@ -378,7 +378,7 @@
         "skybox": "选择天空盒",
         "hlodLayer": "选择 HLOD 层",
         "physicsAsset": "选择物理资产",
-        "pawn": "选择 Pawn",
+        "avatar": "选择 Avatar",
         "other": "选择文件"
       },
       "anyFile": "选择文件"

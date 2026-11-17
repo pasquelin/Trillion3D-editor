@@ -11,8 +11,8 @@ import {
   type ViewportEvents,
 } from '@/engine/viewport'
 import { onSkyChange } from '@/features/skybox/onSkyChange'
-import { moveSpawn } from '@/features/sequencer/autoKey'
-import { pickSpawnAt } from '@/features/sequencer/pickedSpawn'
+import { moveSpawn } from '@/features/sequenceEditor/autoKey'
+import { pickSpawnAt } from '@/features/sequenceEditor/pickedSpawn'
 import {
   currentViewport,
   ownedView,
@@ -25,7 +25,7 @@ import { documentIdParts, isSequenceTab, openDocumentIds } from '@/features/shel
 import {
   editLevel,
   isModelDocument,
-  isPawnDocument,
+  isAvatarDocument,
   levelDocumentState,
   SCENE_DOCUMENT,
   selectActors,
@@ -49,8 +49,8 @@ import { loadEngineSchema } from '@/engine/engineSchema'
 import { isCompiledManifest } from '@/model/compiledModel'
 import { onPictureLook, PAINTED_SKIES } from '@/stores/livePictures'
 import { onFileChange, openGameMode, useProjectStore } from '@/stores/project'
-import { onPawnPreview, PAWN_LOOK, previewedLevel } from '@/features/pawn/pawnPreview'
-import { startOfSpawned } from '@/model/pawn'
+import { onAvatarPreview, AVATAR_LOOK, previewedLevel } from '@/features/avatar/avatarPreview'
+import { startOfSpawned } from '@/model/avatar'
 import type { Level } from '@/model/level'
 import { sameValues } from '@/helpers/objects'
 import type { GameMode } from '@/model/gameMode'
@@ -101,7 +101,7 @@ const isEdited = (document: string): boolean => useLevelStore.getState().documen
 
 /**
  * Frames the whole of `level` again once every model it holds has landed or failed — its size
- * unknown before, a frame taken at its opening fits what drew first (a pawn's camera, its body
+ * unknown before, a frame taken at its opening fits what drew first (an avatar's camera, its body
  * still loading) — unless the eye was moved meanwhile. Waits on the view's loads, drawing nothing
  * meanwhile. Answers how to stop waiting.
  */
@@ -120,7 +120,7 @@ function framedWhenLanded(viewport: Viewport, level: Level): () => void {
 /** What a view not made yet is heard by: nothing. */
 const NO_VIEW = () => () => {}
 
-/** The actor a pick selects: a pawn shown at a start is the start's, edited in its own tab. */
+/** The actor a pick selects: an avatar shown at a start is the start's, edited in its own tab. */
 const pickedActor = (id: string): string => startOfSpawned(id) ?? id
 
 /**
@@ -259,7 +259,7 @@ export function useViewport(
       heldAxes: id => useLevelStore.getState().lockedAxes.filter(lock => lock.actorId === id),
       onMarquee: marquee.set,
       // Through the action, like an agent selects: a rectangle ADDS when extending, where a click
-      // toggles — a second sweep must not take back what the first one took. A pawn's parts swept
+      // toggles — a second sweep must not take back what the first one took. An avatar's parts swept
       // are its start, once.
       onMarqueeSelect: (ids, additive) =>
         act(
@@ -269,7 +269,7 @@ export function useViewport(
         ),
       // Under the drag's own id, so the copies and the move are one ⌘Z.
       onDuplicateDrag: duplicateDragged,
-      pawn: isPawnDocument(document),
+      avatar: isAvatarDocument(document),
       model: isModelDocument(document),
       document,
     }
@@ -307,7 +307,7 @@ export function useViewport(
       if (!state?.level) return
       const { level, selection, path } = state
       // The store also holds the padlocks and the history: the view follows the level alone, with
-      // the pawn its start shows (`pawnPreview.ts`) — the same object while neither changed.
+      // the avatar its start shows (`avatarPreview.ts`) — the same object while neither changed.
       const shown = previewedLevel(level, openGameMode())
       if (synced?.shown === shown && synced.selection === selection && path === placed.current)
         return
@@ -317,11 +317,11 @@ export function useViewport(
       if (path !== placed.current) {
         placed.current = path
         resetLooking(true)
-        // One with no eye of its own — a model open as a scene, a pawn — is framed whole from a
-        // new scene's three-quarter view, a pawn from before it (`PAWN_LOOK`), never from wherever
+        // One with no eye of its own — a model open as a scene, an avatar — is framed whole from a
+        // new scene's three-quarter view, an avatar from before it (`AVATAR_LOOK`), never from wherever
         // the engine's eye starts: as F frames its root, framed again once its models have landed
         // (`framedWhenLanded`).
-        const look = level.editorCamera ?? (isPawnDocument(document) ? PAWN_LOOK : EDITOR_LOOK)
+        const look = level.editorCamera ?? (isAvatarDocument(document) ? AVATAR_LOOK : EDITOR_LOOK)
         viewport.placeCamera(look.position, look.target)
         stopLanding()
         if (!level.editorCamera) {
@@ -338,12 +338,12 @@ export function useViewport(
     }
     let stopLanding = () => {}
     sync()
-    const offPawn = onPawnPreview(sync)
+    const offAvatar = onAvatarPreview(sync)
     const offProject = useProjectStore.subscribe(sync)
     const offLevel = useLevelStore.subscribe(sync)
     return () => {
       stopLanding()
-      offPawn()
+      offAvatar()
       offProject()
       offLevel()
     }
@@ -669,7 +669,7 @@ export function useStageViewport(
       onMarquee: marquee.set,
       onMarqueeSelect: ignore,
       onDuplicateDrag: ignore,
-      pawn: false,
+      avatar: false,
       model: false,
       document: tab,
       stage: true,

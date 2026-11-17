@@ -1,5 +1,5 @@
-import type { Camera, CameraPostProcessSettings, CineCamera } from 'trillion3d'
-import { cineCamera, cineLoaded, loadCineCamera, type Engine } from '@/engine/loadEngine'
+import type { Camera, CameraPostProcessSettings, FilmCamera } from 'trillion3d'
+import { filmCamera, cineLoaded, loadFilmCamera, type Engine } from '@/engine/loadEngine'
 import type { ProjectModules } from '@/engine/projectModules'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { animationPlayed } from '@/model/animationModule'
@@ -10,7 +10,7 @@ import { warnRefused } from './objectFields'
 /**
  * A camera actor's optics — its projection, field of view or orthographic height, near and far
  * distances, zoom, overscan, the shape its picture keeps — and its own post-process, on the engine
- * camera a view draws through; and its lens, where it names one, on the engine's cine camera
+ * camera a view draws through; and its lens, where it names one, on the engine's film camera
  * (`camera.cine`), whose field, shape and depth of field follow from it.
  * Shared by the camera panes of the editor and by the game's camera, so both frame alike.
  */
@@ -29,7 +29,7 @@ type Sensor = { width: number; height: number }
 
 /**
  * The reference's filmback presets a camera's sensor is picked among, the common ones only, by
- * name; any other size is a custom one. The engine's cine camera takes a size and names none.
+ * name; any other size is a custom one. The engine's film camera takes a size and names none.
  */
 export const SENSORS = {
   digitalFilm: { width: 23.76, height: 13.365 },
@@ -53,7 +53,7 @@ export const presetOf = (sensor: Sensor): SensorPreset | null =>
   ) ?? null
 
 /** What a camera hands the world's depth of field where its lens names no method: nothing, the
- *  level's kept — the engine's cine camera focuses manually by default, an actor not. */
+ *  level's kept — the engine's film camera focuses manually by default, an actor not. */
 export const NO_FOCUS = 'doNotOverride'
 
 /** The method `actor` focuses by: its lens's, else none of its own. */
@@ -78,11 +78,11 @@ export function focusDistanceSkipped(actor: ActorOf<'camera'>, focusing: boolean
 }
 
 /** Whether `actor`'s lens names its focal length, which then rules its field and its shape on the
- *  engine's cine camera (`dressCine`) — a flat camera has no lens. */
+ *  engine's film camera (`dressCine`) — a flat camera has no lens. */
 export const byFocalLength = (actor: ActorOf<'camera'>): boolean =>
   actor.projection !== 'orthographic' && typeof actor.cine?.focalLength === 'number'
 
-/** Whether `actor` is drawn through the engine's cine camera: a perspective one naming a lens.
+/** Whether `actor` is drawn through the engine's film camera: a perspective one naming a lens.
  *  Asked at each frame of a view through a camera (`followCameras`): nothing made per ask. */
 export function isCine(actor: ActorOf<'camera'>): boolean {
   const { cine } = actor
@@ -91,38 +91,38 @@ export function isCine(actor: ActorOf<'camera'>): boolean {
   return false
 }
 
-/** A cine camera's lens at the engine's defaults, read for its fields' names: made at the first
+/** A film camera's lens at the engine's defaults, read for its fields' names: made at the first
  *  ask, the engine loaded. */
 let lensAtRest: Readonly<Record<string, number>> | null = null
 
-/** Whether `field` is one of the cine camera's own — its lens's, or its focus method —, which a
+/** Whether `field` is one of the film camera's own — its lens's, or its focus method —, which a
  *  plain camera has not. */
 export const isCineField = (field: string): boolean =>
-  field === 'focusMethod' || field in (lensAtRest ??= cineCamera().lens)
+  field === 'focusMethod' || field in (lensAtRest ??= filmCamera().lens)
 
 /**
- * The engine's cine camera, fetched for the worlds of a project of `modules` once it leaves the
- * animation on (`animationPlayed`, `loadCineCamera`) — the editor's open project's, an exported
+ * The engine's film camera, fetched for the worlds of a project of `modules` once it leaves the
+ * animation on (`animationPlayed`, `loadFilmCamera`) — the editor's open project's, an exported
  * game's own, whose export then carries its code: never asked of a project that switches the
  * animation off, whose worlds draw no lens, and settled at once then. The engine cannot refuse it
  * by a world's word. Beside the lenses rather than in the model, which reads no loader, or in
  * `openProjectModules.ts`, which reads the editor's store the exported game holds none of.
  */
-export const cineCameraFor = (engine: Engine, modules: ProjectModules): Promise<void> =>
-  animationPlayed(modules) ? loadCineCamera(engine) : Promise.resolve()
+export const filmCameraFor = (engine: Engine, modules: ProjectModules): Promise<void> =>
+  animationPlayed(modules) ? loadFilmCamera(engine) : Promise.resolve()
 
-/** Whether `camera` is the engine's cine camera. */
-export const isCineCamera = (camera: Camera): camera is CineCamera => 'isCineCamera' in camera
+/** Whether `camera` is the engine's film camera. */
+export const isFilmCamera = (camera: Camera): camera is FilmCamera => 'isFilmCamera' in camera
 
 /**
  * `actor`'s lens written on `camera`, field by field by the engine's names — one the lens has not
- * (`CineCamera.lens`), or out of its range, is refused and the others written —; its method, the
+ * (`FilmCamera.lens`), or out of its range, is refused and the others written —; its method, the
  * editor's tracking a manual focus whose distance the editor writes. Where it names no focal
  * length, the camera frames by its field of view, which sets the focal length that gives it (the
  * engine's `fov`), on a film cropped to the shape a constrained picture keeps. Returns what it
  * refused, with why.
  */
-export function dressCine(camera: CineCamera, actor: ActorOf<'camera'>): string[] {
+export function dressCine(camera: FilmCamera, actor: ActorOf<'camera'>): string[] {
   const lens = actor.cine ?? {}
   const named = (field: string) => lens[field] !== undefined && lens[field] !== null
   let refused: string[] = []
@@ -132,7 +132,7 @@ export function dressCine(camera: CineCamera, actor: ActorOf<'camera'>): string[
     refused = []
     for (const [field, value] of Object.entries(lens)) {
       if (value === null || field === 'focusMethod') continue
-      if (!(field in camera.lens)) refused.push(`${field}: no field of the cine camera's lens`)
+      if (!(field in camera.lens)) refused.push(`${field}: no field of the film camera's lens`)
       else writeOrNote(() => Reflect.set(camera, field, value), field, refused)
     }
   }
@@ -146,31 +146,31 @@ export function dressCine(camera: CineCamera, actor: ActorOf<'camera'>): string[
   return refused
 }
 
-/** A cine camera of its own wearing `actor`'s lens (`dressCine`), for a view to draw through: what
+/** A film camera of its own wearing `actor`'s lens (`dressCine`), for a view to draw through: what
  *  the engine refused of the lens said in the log. */
-export function cineFor(actor: ActorOf<'camera'>): CineCamera {
-  const camera = cineCamera()
+export function cineFor(actor: ActorOf<'camera'>): FilmCamera {
+  const camera = filmCamera()
   warnRefused(camera, actor.name, dressCine(camera, actor))
   return camera
 }
 
-/** What the engine's cine camera made for a camera actor holds: its field, its shape, its lens. */
+/** What the engine's film camera made for a camera actor holds: its field, its shape, its lens. */
 type Reading = { fov: number; aspect: number; values: Readonly<Record<string, unknown>> }
 
 /** Each actor's reading, made once per actor. */
 const readings = new WeakMap<ActorOf<'camera'>, Reading>()
 
 /**
- * What `actor`'s lens gives, as the engine's cine camera works it out — on one made for the
+ * What `actor`'s lens gives, as the engine's film camera works it out — on one made for the
  * reading (`dressCine`) —: its field of view, its shape, and every field of its lens and its
  * method, those it names none of worked out (a focal length from its field of view) or the
- * engine's; null for an orthographic camera, which has no lens, or before the cine camera is in
- * (`loadCineCamera`): none while the project switches the animation off, whose worlds draw none.
+ * engine's; null for an orthographic camera, which has no lens, or before the film camera is in
+ * (`loadFilmCamera`): none while the project switches the animation off, whose worlds draw none.
  */
 function readingOf(actor: ActorOf<'camera'>): Reading | null {
   if (actor.projection === 'orthographic' || !cineLoaded()) return null
   return cachedOn(readings, actor, () => {
-    const camera = cineCamera()
+    const camera = filmCamera()
     dressCine(camera, actor)
     const values = { ...camera.lens, focusMethod: camera.focusMethod }
     return { fov: camera.fov, aspect: camera.aspect, values }
@@ -181,14 +181,14 @@ function readingOf(actor: ActorOf<'camera'>): Reading | null {
 export const opticsOf = (actor: ActorOf<'camera'>): Reading | null =>
   isCine(actor) ? readingOf(actor) : null
 
-/** What `actor`'s cine camera holds in `field` of its lens, as `readingOf` reads it. */
+/** What `actor`'s film camera holds in `field` of its lens, as `readingOf` reads it. */
 export const cineValueOf = (actor: ActorOf<'camera'>, field: string): unknown =>
   readingOf(actor)?.values[field]
 
 /** The focal length that gives `actor`'s lens a field of `fov` degrees, top to bottom, held to
- *  its lens' limits: the engine's cine camera's, its `fov` written. */
+ *  its lens' limits: the engine's film camera's, its `fov` written. */
 export function focalLengthFor(actor: ActorOf<'camera'>, fov: number): number {
-  const camera = cineCamera()
+  const camera = filmCamera()
   dressCine(camera, actor)
   camera.fov = fov
   return camera.focalLength
@@ -212,7 +212,7 @@ export type Lens = {
   postWeight: number
 }
 
-/** `actor`'s optics: with a lens, the field and the shape its cine camera gives (`opticsOf`). */
+/** `actor`'s optics: with a lens, the field and the shape its film camera gives (`opticsOf`). */
 export function lensOf(actor: ActorOf<'camera'>): Lens {
   const cine = opticsOf(actor)
   return {
@@ -257,12 +257,12 @@ export const lensFields = (lens: Lens) => ({
 
 /**
  * The optics and the post-process written on `camera`; a write of what it holds costs the engine
- * nothing and draws nothing, so each is written as it stands. A cine camera keeps the field and
+ * nothing and draws nothing, so each is written as it stands. A film camera keeps the field and
  * the shape its lens gives, and its perspective.
  */
 export function applyLens(camera: Camera, lens: Lens): void {
   const fields = lensFields(lens)
-  if (isCineCamera(camera)) {
+  if (isFilmCamera(camera)) {
     const { projection, fov, aspect, ...rest } = fields
     Object.assign(camera, rest)
   } else Object.assign(camera, fields)

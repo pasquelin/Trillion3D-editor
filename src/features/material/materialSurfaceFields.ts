@@ -5,8 +5,8 @@ import { blendsOwnWay } from '@/runtime/blendReading'
 /** What a volume without a graph is made of: its albedo, and the light it gives per metre. */
 const VOLUME_FIELDS = new Set(['color', 'emissive', 'emissiveIntensity'])
 
-/** What a light function draws with a surface that names no colour (`materialFiles.ts`). */
-const LIGHT_FUNCTION_EMISSIVE = '#ffffff'
+/** What a light pattern draws with a surface that names no colour (`materialFiles.ts`). */
+const LIGHT_PATTERN_EMISSIVE = '#ffffff'
 
 /**
  * The fields of the base attributes a material reads where its graph does not decide. The opaque
@@ -18,12 +18,12 @@ export function surfaceFields(file: MaterialFile) {
   // A graph's outputs replace every attribute; a surface's family (lit or unlit) is still its own.
   if (graph)
     return materialFields(surface).filter(field => domain === 'surface' && field.name === 'kind')
-  // A light function is its emission alone, and white until it names a colour.
-  if (domain === 'lightFunction') {
-    const emissive = surface.emissive ?? LIGHT_FUNCTION_EMISSIVE
+  // A light pattern is its emission alone, and white until it names a colour.
+  if (domain === 'lightPattern') {
+    const emissive = surface.emissive ?? LIGHT_PATTERN_EMISSIVE
     return materialFields({ ...surface, emissive }).flatMap(field =>
       field.name === 'emissive'
-        ? [{ ...field, fallback: LIGHT_FUNCTION_EMISSIVE }]
+        ? [{ ...field, fallback: LIGHT_PATTERN_EMISSIVE }]
         : field.name === 'emissiveIntensity'
           ? [field]
           : [],

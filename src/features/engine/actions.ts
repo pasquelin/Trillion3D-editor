@@ -144,7 +144,7 @@ function clean(settings: EngineSettings): EngineSettings {
 const viewportFree = () => viewportUnavailable(useLevelStore.getState().level !== null)
 
 /**
- * The own view of the level document edited — the scene's, or a model's or a pawn's opened as a
+ * The own view of the level document edited — the scene's, or a model's or an avatar's opened as a
  * scene —, whose world its sky and settings are written on, whichever view is in front: a
  * sequence's tab shows the scene's world, or a stage of its own, which is never this one.
  */
@@ -152,7 +152,7 @@ const levelView = () => requireLevelView(useLevelStore.getState().document)
 
 /** Whose world `levelView` reaches, as the actions that read or measure it tell an agent. */
 const EDITED_WORLD =
-  "the scene's, or that of a model or a pawn opened as a scene while its tab is the one edited"
+  "the scene's, or that of a model or an avatar opened as a scene while its tab is the one edited"
 
 /** Why `levelView` cannot be reached: a sequence's stage in front, no scene open, stands for none. */
 const levelViewFree = () => {
@@ -161,11 +161,11 @@ const levelViewFree = () => {
 }
 
 /** The engine options that are structures rather than fields, which the schema cannot list:
- *  a body's collision, shape and damping pair; an object's or a light's lighting channels. */
+ *  a body's collision, shape and damping pair; an object's or a light's light groups. */
 const STRUCTURES: Record<EngineTarget, ReadonlySet<string>> = {
-  object: new Set(['lightingChannels']),
+  object: new Set(['lightGroups']),
   material: new Set(),
-  light: new Set(['lightingChannels']),
+  light: new Set(['lightGroups']),
   physics: new Set(['collision', 'shape', 'damping']),
   vehicle: new Set(),
 }
@@ -223,7 +223,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'engine.schema',
     title: 'actions.engine.schema',
-    description: `Describes the engine settings. No input: the families (rendering features such as shadows, bloom, volumetricFog, cut, streaming…) with their field counts, the quality presets/groups, and the object kinds. family: every field of that family with type, default, range, unit (the engine's, which values are written in: radians for an angle, metres…) and meaning. search: fields whose name or meaning holds the words. objects: ${EngineObjectClass.options.join(' | ')} lists the engine fields of that class. compiler: the model compiler options (HLOD…). diagnostics: every debug view. collision: the collision channels, profiles (presets), responses and shapes. ragdoll: a ragdoll's controls (mode, strength, hold), a part's controls, a recovery, the budget, and its asset's part and joint fields. cineCamera: the lens and focus fields of the engine's cine camera, which a camera actor's cine names (level.updateActor).`,
+    description: `Describes the engine settings. No input: the families (rendering features such as shadows, bloom, volumetricFog, cut, streaming…) with their field counts, the quality presets/groups, and the object kinds. family: every field of that family with type, default, range, unit (the engine's, which values are written in: radians for an angle, metres…) and meaning. search: fields whose name or meaning holds the words. objects: ${EngineObjectClass.options.join(' | ')} lists the engine fields of that class. compiler: the model compiler options (HLOD…). diagnostics: every debug view. collision: the collision channels, profiles (presets), responses and shapes. ragdoll: a ragdoll's controls (mode, strength, hold), a part's controls, a recovery, the budget, and its asset's part and joint fields. filmCamera: the lens and focus fields of the engine's film camera, which a camera actor's cine names (level.updateActor).`,
     input: z.object({
       family: z.string().optional(),
       search: z.string().optional(),
@@ -232,7 +232,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
       diagnostics: z.boolean().optional(),
       collision: z.boolean().optional(),
       ragdoll: z.boolean().optional(),
-      cineCamera: z.boolean().optional(),
+      filmCamera: z.boolean().optional(),
     }),
     risk: 'read',
     run: async ({
@@ -243,7 +243,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
       diagnostics,
       collision,
       ragdoll,
-      cineCamera,
+      filmCamera,
     }) => {
       // The fields' meanings, which the start leaves out: what an agent searches and reads.
       const schema = await loadEngineDescriptions()
@@ -278,7 +278,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
       // The shapes a body of the level takes: the height field is the terrain's alone.
       if (collision) return { ...schema.collision, shapes: meshBodyShapes(schema.collision.shapes) }
       if (ragdoll) return schema.ragdoll
-      if (cineCamera) return briefs(schema.objectDefaults?.fields?.CineCamera ?? {})
+      if (filmCamera) return briefs(schema.objectDefaults?.fields?.FilmCamera ?? {})
       return {
         families: schema.families.map(f => ({
           name: f.name,
@@ -457,7 +457,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
     name: 'engine.setActorFields',
     title: 'actions.engine.setActorFields',
     description:
-      "Sets engine fields of one actor (`id`) or of several at once (`ids`, one undo step) by name, Details' rows in their categories: target object (Mesh fields: mobility, castContactShadow, renderCustomDepth, customDepthStencilValue, holdout…), object and light also take lightingChannels { channel0, channel1, channel2 }, a light lighting an object only where they share one; material (Material fields: blending, alphaTest, side, translucencyLighting, translucencyPass, physics, density…; the kind, colour, maps, tiling and the physical fields transmission, ior, clearcoat, sheen are the actor's material, set with level.updateActor { material: {…} }), light (Light fields: intensityUnits, lightingChannels { channel0, channel1, channel2 }, useTemperature, temperatureKelvin, radius, softRadius, tubeLength, width, height, shaftBloom…; the sun's shadowDistance and cascade fields are stored but change nothing on screen), physics (body options: gravityScale, friction, restitution, ccd, sensor, decorative, damping { linear, angular }, plus the collision { profile, objectType, enabled, responses: { channel: ignore | overlap | block } } and shape { type: " +
+      "Sets engine fields of one actor (`id`) or of several at once (`ids`, one undo step) by name, Details' rows in their categories: target object (Mesh fields: mobility, castContactShadow, renderMarkedDepth, markedDepthStencilValue, holdout…), object and light also take lightGroups { channel0, channel1, channel2 }, a light lighting an object only where they share one; material (Material fields: blending, alphaTest, side, litFrom, translucencyPass, physics, density…; the kind, colour, maps, tiling and the physical fields transmission, ior, clearcoat, sheen are the actor's material, set with level.updateActor { material: {…} }), light (Light fields: intensityUnits, lightGroups { channel0, channel1, channel2 }, useTemperature, temperatureKelvin, radius, softRadius, tubeLength, width, height, shaftBloom…; the sun's shadowDistance and cascade fields are stored but change nothing on screen), physics (body options: gravityScale, friction, restitution, ccd, sensor, decorative, damping { linear, angular }, plus the collision { profile, objectType, enabled, responses: { channel: ignore | overlap | block } } and shape { type: " +
       WHOLE_BODY_SHAPES.join(' | ') +
       ', sizes; or ' +
       PARTS_SHAPE +
@@ -474,7 +474,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
         'Set: each field written whole on every actor named, what it held before replaced (a preset, a paste)',
       ),
       patch: Values.optional().describe(
-        "Edit: the keys named laid into each actor's own value of each field, the keys not named kept per actor — collision { responses: { camera: 'block' } } leaves every actor's profile and other channels; null takes a key away. A structure an actor does not hold yet starts from the engine's default (lightingChannels), a damping half left out is the engine's own, a shape of another type starts from the body's own geometry. Give values or patch, not both",
+        "Edit: the keys named laid into each actor's own value of each field, the keys not named kept per actor — collision { responses: { camera: 'block' } } leaves every actor's profile and other channels; null takes a key away. A structure an actor does not hold yet starts from the engine's default (lightGroups), a damping half left out is the engine's own, a shape of another type starts from the body's own geometry. Give values or patch, not both",
       ),
     }),
     risk: 'edit',

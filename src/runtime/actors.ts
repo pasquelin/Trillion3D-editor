@@ -197,7 +197,7 @@ type Changing = Omit<ActorHandle, 'id' | 'name' | 'tags' | 'props' | 'hasTag'>
 /**
  * A script's handle over `core`. Each member that changes as it falls asks whether it fell, at
  * every call and read — one taken off the handle too (`const move = enemy.move`): standing, it
- * reaches its node, its body, its clips and the pawn's intents; fallen (`fall`), none of them any
+ * reaches its node, its body, its clips and the avatar's intents; fallen (`fall`), none of them any
  * more, its reads answer what `fall` read, and nothing written to it lands. A script's own fields
  * on the handle stay its own. Its members are made once, each a fixed call through `now()`: a
  * script calls them every frame, and none allocates.

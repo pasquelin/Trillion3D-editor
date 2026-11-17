@@ -1,20 +1,20 @@
 import { useEffect, useMemo } from 'react'
 import { cachedOn } from '@/engines/core/cachedOn'
 import type { Viewport } from '@/engine/viewport'
-import { createSequencePreview, type SequencePreview } from '@/features/sequencer/sequencePreview'
-import { actedScene } from '@/features/sequencer/workingScene'
+import { createSequencePreview, type SequencePreview } from '@/features/sequenceEditor/sequencePreview'
+import { actedScene } from '@/features/sequenceEditor/workingScene'
 import type { Level } from '@/model/level'
 import type { Sequence } from '@/model/sequence'
 import { useComposedSequence } from './useComposedSequence'
 import { useEditorStore } from '@/stores/editor'
 import { useLevelStore } from '@/stores/level'
-import { setPlaying } from '@/features/sequencer/sequencePlayback'
+import { setPlaying } from '@/features/sequenceEditor/sequencePlayback'
 import {
-  patchSequencerView,
-  sequencerViewOf,
-  useSequencer,
-  useSequencerView,
-} from '@/stores/sequencer'
+  patchSequenceEditorView,
+  sequenceEditorViewOf,
+  useSequenceEditor,
+  useSequenceEditorView,
+} from '@/stores/sequenceEditor'
 import { useSequenceViewOptions } from '@/stores/sequenceView'
 
 /** One preview per view of a sequence's tab: it holds what was written. */
@@ -45,12 +45,12 @@ export function useSequencePreview(
   // The playhead of a scrub, a key or a click. While the engine's sequence plays, the playhead is
   // its own head handed to the store each frame: null then, so that the head moving does not run
   // this again every frame — only what the engine did not tell does.
-  const scrub = useSequencerView(path, view =>
+  const scrub = useSequenceEditorView(path, view =>
     view.playing && view.engineHead === view.playhead ? null : view.playhead,
   )
   const lockCuts = useSequenceViewOptions(options => options.lockCuts)
-  const running = useSequencerView(path, view => view.playing)
-  const loop = useSequencerView(path, view => view.loop)
+  const running = useSequenceEditorView(path, view => view.playing)
+  const loop = useSequenceEditorView(path, view => view.loop)
   const playing = useEditorStore(state => state.play === 'playing')
   const composed = useComposedSequence(path, sequence)
   // What the preview tells the transport: the same functions for as long as it is shown.
@@ -58,9 +58,9 @@ export function useSequencePreview(
     () => ({
       // Nothing plays: playback stops as it does on Stop, and the error stands in the log.
       onFailed: () => setPlaying(path, false),
-      onHead: (time: number) => patchSequencerView(path, { playhead: time, engineHead: time }),
+      onHead: (time: number) => patchSequenceEditorView(path, { playhead: time, engineHead: time }),
       onEnd: (time: number) => {
-        patchSequencerView(path, { playhead: time, engineHead: time })
+        patchSequenceEditorView(path, { playhead: time, engineHead: time })
         setPlaying(path, false)
       },
     }),
@@ -69,9 +69,9 @@ export function useSequencePreview(
 
   // The sequence Auto Key keys (`autoKey.ts`): this tab's, for as long as it previews.
   useEffect(() => {
-    useSequencer.setState({ previewing: path })
+    useSequenceEditor.setState({ previewing: path })
     return () => {
-      if (useSequencer.getState().previewing === path) useSequencer.setState({ previewing: null })
+      if (useSequenceEditor.getState().previewing === path) useSequenceEditor.setState({ previewing: null })
     }
   }, [path])
 
@@ -85,7 +85,7 @@ export function useSequencePreview(
     }
     previewFor(viewport).show({
       composed,
-      time: sequencerViewOf(path).playhead,
+      time: sequenceEditorViewOf(path).playhead,
       level,
       lockCuts,
       loop,

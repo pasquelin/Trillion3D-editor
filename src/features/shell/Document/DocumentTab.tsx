@@ -64,8 +64,8 @@ function glyphOf(documentId: string, t: TFunction): TabGlyph | null {
       return { icon, label: t('documents.kinds.audio') }
     case 'model':
       return { icon, label: t('documents.kinds.model') }
-    case 'pawn':
-      return { icon, label: t('documents.kinds.pawn') }
+    case 'avatar':
+      return { icon, label: t('documents.kinds.avatar') }
     case 'code':
       // Any text file opens here: a script says so, JSON and Markdown say their language.
       return {

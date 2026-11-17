@@ -63,7 +63,7 @@ const PanelIdSchema = z.enum([
   'details',
   'quality',
   'gameMode',
-  'sequencer',
+  'sequenceEditor',
   'content',
   'library',
   'log',
@@ -98,7 +98,7 @@ export type PanelId = z.infer<typeof PanelIdSchema>
  *   which the band's Library would show a second time.
  * - `pictureDocument`: a picture the image editor paints on, whose centre is its canvas.
  * - `sequenceDocument`: a sequence's tab on screen, beside the tab in front or as it: what the
- *   Sequencer below works on.
+ *   Sequence editor below works on.
  */
 export type PanelRequirement =
   | 'openDocument'
@@ -161,7 +161,7 @@ const PANELS: Record<PanelId, { icon: string; modes?: readonly EditorMode[] }> =
   palette: { icon: mdiPaletteOutline },
   quality: { icon: mdiSpeedometer },
   gameMode: { icon: mdiGamepadVariantOutline },
-  sequencer: { icon: mdiMovieEditOutline },
+  sequenceEditor: { icon: mdiMovieEditOutline },
   stats: { icon: mdiChartBoxOutline },
   content: { icon: mdiFolderMultipleOutline },
   library: { icon: mdiBookshelf },
@@ -340,11 +340,11 @@ const PANEL_PLACEMENTS: readonly PanelPlacement[] = [
     slot: 'primary',
     requires: 'materialGraph',
   },
-  // The Sequencer, the tracks of the sequence whose tab is on screen, across the band where the
+  // The Sequence editor, the tracks of the sequence whose tab is on screen, across the band where the
   // files are, as the reference editor docks it: its view is the tab, its timeline the band. The
   // animation's: a sequence is.
   {
-    id: 'sequencer',
+    id: 'sequenceEditor',
     zone: 'bottomLeft',
     slot: 'primary',
     requires: 'sequenceDocument',
@@ -479,9 +479,9 @@ export function meets(requires: PanelRequirement | undefined, state: PanelState)
   const kind = state.documentKind
   if (kind === null) return requires === undefined
   if (requires === 'openDocument') return true
-  // A model open as a scene, and a pawn, are worked in the scene editor, with the scene's own
+  // A model open as a scene, and an avatar, are worked in the scene editor, with the scene's own
   // panels — those of a scene's world aside: neither has one of its own.
-  const piece = kind === 'model' || kind === 'pawn'
+  const piece = kind === 'model' || kind === 'avatar'
   const level = kind === 'level' || kind === 'levelSequence' || piece
   if (requires === 'levelDocument') return level
   if (requires === 'sceneDocument') return level && !piece
@@ -553,7 +553,7 @@ const REFUSAL_WORDS: Record<PanelRequirement, string> = {
   outlinedDocument: 'the level (or a model open as a scene) or an interface',
   detailedDocument:
     'the level (or one of its sequences, or a model open as a scene) or an interface',
-  materialGraph: 'a material or a material function',
+  materialGraph: 'a material or a material part',
   materialInstance: 'a material instance',
   particleSystem: 'a particle system',
   physicsAsset: 'a physics asset',
@@ -660,25 +660,25 @@ export function followModes(): () => void {
 }
 
 /**
- * The Sequencer comes up as a sequence's tab comes on screen: declared anew, it is shown in its
+ * The Sequence editor comes up as a sequence's tab comes on screen: declared anew, it is shown in its
  * half of the band, which falls back to the files once no sequence is seen. Returns what stops
  * following.
  */
-export function followSequencer(): () => void {
+export function followSequenceEditor(): () => void {
   return panelsStore.subscribe((state, previous) => {
-    if (isDeclared(state, 'sequencer') && !isDeclared(previous, 'sequencer'))
-      panelsStore.getState().show('sequencer')
+    if (isDeclared(state, 'sequenceEditor') && !isDeclared(previous, 'sequenceEditor'))
+      panelsStore.getState().show('sequenceEditor')
   })
 }
 
 /**
- * Brings the Sequencer up in its half while it is offered — a sequence played with the files shown
+ * Brings the Sequence editor up in its half while it is offered — a sequence played with the files shown
  * there instead: its transport and its head in sight, its Stop in reach. One not offered yet comes
- * up as it is (`followSequencer`).
+ * up as it is (`followSequenceEditor`).
  */
-export function showSequencer(): void {
+export function showSequenceEditor(): void {
   const state = panelsStore.getState()
-  if (isDeclared(state, 'sequencer') && !isShownIn(state, 'sequencer')) state.show('sequencer')
+  if (isDeclared(state, 'sequenceEditor') && !isShownIn(state, 'sequenceEditor')) state.show('sequenceEditor')
 }
 
 /** The halves open on a first visit: the level editor's default layout. */

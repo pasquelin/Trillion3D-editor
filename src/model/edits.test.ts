@@ -87,11 +87,11 @@ describe('patchedActor', () => {
 
   it('refuses engine fields of a class its kind holds none of, and takes away what one left', () => {
     const camera = createActor('camera')
-    const given = { engine: { object: { renderCustomDepth: true } } }
+    const given = { engine: { object: { renderMarkedDepth: true } } }
     expect(() => patchedActor(camera, given)).toThrow(/takes no engine fields, not object/)
     const left: Actor = { ...camera, engine: given.engine }
-    const cleared = patchedActor(left, { engine: { object: { renderCustomDepth: null } } })
-    expect(cleared.engine?.object?.renderCustomDepth).toBeUndefined()
+    const cleared = patchedActor(left, { engine: { object: { renderMarkedDepth: null } } })
+    expect(cleared.engine?.object?.renderMarkedDepth).toBeUndefined()
   })
 
   // Details keeps its sections on the actor's identity: a rename must not look like a new material.

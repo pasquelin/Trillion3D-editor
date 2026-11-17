@@ -8,7 +8,7 @@ import { assetNameOf } from '@/components/AssetField/assetChoice'
 import { closingRow } from '@/components/closingRow'
 import type { MenuRowSpec } from '@/components/menuRows'
 import { cachedOn } from '@/engines/core/cachedOn'
-import { actorFiles, startPawnOf } from '@/features/content/actorFiles'
+import { actorFiles, startAvatarOf } from '@/features/content/actorFiles'
 import { openProjectAsset } from '@/features/content/contentCommands'
 import { KIND_ICON } from '@/features/content/kindStyle'
 import { OPENABLE } from '@/features/document/documentKinds'
@@ -42,7 +42,7 @@ function refusedPicture(path: string): boolean {
 
 /**
  * Those of an actor's files a tab opens, each with its kind. `assets` null, not read yet: the one
- * file known is a Player Start's pawn, of its own kind.
+ * file known is a Player Start's avatar, of its own kind.
  */
 function openableFiles(
   assets: ProjectAssets | null,
@@ -74,12 +74,12 @@ function samePaths(held: ProjectAssets | null, next: ProjectAssets | null): bool
 /**
  * Each actor's files a tab opens, by the rule ⌘B follows (`actorFiles`), over the project's assets
  * read again once a file is made, moved or thrown away. Asked by each row drawn, and kept per
- * actor while the assets hold — a Player Start's while the scene's pawn holds too: an actor keeps
+ * actor while the assets hold — a Player Start's while the scene's avatar holds too: an actor keeps
  * its identity through every edit that does not touch it, so its row is handed the same list and
- * redraws nothing. A Player Start offers its pawn before the files are read.
+ * redraws nothing. A Player Start offers its avatar before the files are read.
  */
 export function useActorFiles(): (actor: Actor) => readonly ActorFile[] {
-  // The project whose files could not be read: its start offers no pawn it cannot vouch for.
+  // The project whose files could not be read: its start offers no avatar it cannot vouch for.
   const [unread, setUnread] = useState<FileSystem | null>(null)
   const fs = useProjectStore(state => state.fs)
   const assets: ProjectAssets | null = useFilesAnswer<ProjectAssets | null>(projectAssetsNow, {
@@ -95,22 +95,22 @@ export function useActorFiles(): (actor: Actor) => readonly ActorFile[] {
     same: samePaths,
   })
   const game = useOpenGameMode()
-  // The pawn's path alone: a slider dragged in the scene's settings changes them every frame.
+  // The avatar's path alone: a slider dragged in the scene's settings changes them every frame.
   const named = useLevelStore(state =>
-    state.level ? startPawnOf(game, state.level.settings) : undefined,
+    state.level ? startAvatarOf(game, state.level.settings) : undefined,
   )
-  const pawn = assets === null && unread === fs ? undefined : named
+  const avatar = assets === null && unread === fs ? undefined : named
   const kept = useMemo(() => new WeakMap<Actor, readonly ActorFile[]>(), [assets])
   return useMemo(() => {
-    // Another pawn changes the starts' files alone: every other row keeps its list.
+    // Another avatar changes the starts' files alone: every other row keeps its list.
     const starts = new WeakMap<Actor, readonly ActorFile[]>()
     return (actor: Actor) => {
       const start = actor.kind === 'playerStart'
       return cachedOn(start ? starts : kept, actor, () =>
-        openableFiles(assets, actorFiles(assets, actor, start ? pawn : undefined)),
+        openableFiles(assets, actorFiles(assets, actor, start ? avatar : undefined)),
       )
     }
-  }, [assets, kept, pawn])
+  }, [assets, kept, avatar])
 }
 
 /**
@@ -120,7 +120,7 @@ export function useActorFiles(): (actor: Actor) => readonly ActorFile[] {
 export function actorFileWords(file: ActorFile, t: TFunction): { label: string; hint: string } {
   const name = modelImageTitle(file.path) ?? assetNameOf(file.path)
   return {
-    label: t('inspector.startPawnOpen', { name }),
+    label: t('inspector.startAvatarOpen', { name }),
     hint: t('outliner.openFileHint', { kind: t(`content.kinds.${file.kind}`), path: file.path }),
   }
 }

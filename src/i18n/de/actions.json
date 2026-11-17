@@ -693,7 +693,7 @@
       "redo": "Wiederholen im HLOD-Layer",
       "createChain": "Eine vollständige HLOD-Kette erstellen"
     },
-    "pawn": {
+    "avatar": {
       "open": "Eine Spielfigur öffnen",
       "save": "Eine Spielfigur speichern",
       "create": "Eine Spielfigur erstellen"

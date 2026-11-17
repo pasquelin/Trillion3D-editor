@@ -287,67 +287,67 @@
       "title": "Neue Sequenz",
       "help": "Öffnet das Fenster Neues Dokument für die Sequenz: ihr Name, ihre Vorlage, ihre Arbeitsszene und ihr Ordner"
     },
-    "sequencerAddKey": {
+    "sequenceEditorAddKey": {
       "title": "Key setzen",
       "help": "Setzt einen Transformations-Key auf die ausgewählten Akteure am Abspielkopf"
     },
-    "sequencerPlay": {
+    "sequenceEditorPlay": {
       "title": "Abspielen oder pausieren",
       "help": "Startet die Sequenz in der 3D-Ansicht oder hält sie dort an, wo sie gerade steht"
     },
-    "sequencerToStart": {
+    "sequenceEditorToStart": {
       "title": "Zum Anfang",
       "help": "Setzt den Abspielkopf an den Anfang des Wiedergabebereichs"
     },
-    "sequencerToEnd": {
+    "sequenceEditorToEnd": {
       "title": "Zum Ende",
       "help": "Setzt den Abspielkopf an das Ende des Wiedergabebereichs"
     },
-    "sequencerPreviousFrame": {
+    "sequenceEditorPreviousFrame": {
       "title": "Vorheriges Bild",
       "help": "Bewegt den Abspielkopf um ein Bild zurück"
     },
-    "sequencerNextFrame": {
+    "sequenceEditorNextFrame": {
       "title": "Nächstes Bild",
       "help": "Bewegt den Abspielkopf um ein Bild vor"
     },
-    "sequencerPreviousKey": {
+    "sequenceEditorPreviousKey": {
       "title": "Vorheriger Key",
       "help": "Setzt den Abspielkopf auf den vorherigen Key"
     },
-    "sequencerNextKey": {
+    "sequenceEditorNextKey": {
       "title": "Nächster Key",
       "help": "Setzt den Abspielkopf auf den nächsten Key"
     },
-    "sequencerRangeStart": {
+    "sequenceEditorRangeStart": {
       "title": "Bereichsbeginn hier",
       "help": "Lässt den Wiedergabebereich am Abspielkopf beginnen"
     },
-    "sequencerRangeEnd": {
+    "sequenceEditorRangeEnd": {
       "title": "Bereichsende hier",
       "help": "Lässt den Wiedergabebereich am Abspielkopf enden"
     },
-    "sequencerDelete": {
+    "sequenceEditorDelete": {
       "title": "Löschen",
       "help": "Entfernt das Ausgewählte aus der Sequenz: Keys, Kameraschnitte, Ereignisse, Töne, Untersequenzen"
     },
-    "sequencerKeyAuto": {
+    "sequenceEditorKeyAuto": {
       "title": "Kurven-Keys, automatische Tangenten",
       "help": "Macht die gewählten Keys zu einer Kurve, deren Steigung der Editor setzt, ohne je zu überschießen"
     },
-    "sequencerKeyUser": {
+    "sequenceEditorKeyUser": {
       "title": "Kurven-Keys, Benutzer-Tangente",
       "help": "Macht die gewählten Keys zu einer Kurve mit einer einzigen Steigung, die Sie festlegen"
     },
-    "sequencerKeyBreak": {
+    "sequenceEditorKeyBreak": {
       "title": "Kurven-Keys, gebrochene Tangenten",
       "help": "Macht die gewählten Keys zu einer Kurve mit zwei Steigungen, Ankunft und Abgang"
     },
-    "sequencerKeyLinear": {
+    "sequenceEditorKeyLinear": {
       "title": "Lineare Keys",
       "help": "Geht von einem Key geradlinig zum nächsten"
     },
-    "sequencerKeyConstant": {
+    "sequenceEditorKeyConstant": {
       "title": "Konstante Keys",
       "help": "Hält den Wert bis zum nächsten Key, dann springt er"
     },
@@ -733,7 +733,7 @@
       "title": "Neuer HLOD-Layer",
       "help": "Öffnet das Fenster Neues Dokument für die HLOD-Ebene: ihr Name, ihr Ausgangspunkt und ihr Ordner"
     },
-    "pawnNew": {
+    "avatarNew": {
       "title": "Neue Spielfigur",
       "help": "Öffnet das Fenster Neues Dokument für die Spielfigur: ihr Name und ihr Ordner. Sie entsteht mit einem Kamera-Arm und ihrer Kamera, bereit für ein Modell und Skripte"
     },

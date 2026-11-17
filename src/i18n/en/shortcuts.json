@@ -287,67 +287,67 @@
       "title": "New sequence",
       "help": "Opens the New document window on the sequence: its name, its template, its working scene and its folder"
     },
-    "sequencerAddKey": {
+    "sequenceEditorAddKey": {
       "title": "Add key",
       "help": "Keys the selected actors’ transform at the playhead"
     },
-    "sequencerPlay": {
+    "sequenceEditorPlay": {
       "title": "Play or pause",
       "help": "Plays the sequence in the 3D view, or stops it where it stands"
     },
-    "sequencerToStart": {
+    "sequenceEditorToStart": {
       "title": "Go to start",
       "help": "Puts the playhead at the start of the playback range"
     },
-    "sequencerToEnd": {
+    "sequenceEditorToEnd": {
       "title": "Go to end",
       "help": "Puts the playhead at the end of the playback range"
     },
-    "sequencerPreviousFrame": {
+    "sequenceEditorPreviousFrame": {
       "title": "Previous frame",
       "help": "Moves the playhead one frame back"
     },
-    "sequencerNextFrame": {
+    "sequenceEditorNextFrame": {
       "title": "Next frame",
       "help": "Moves the playhead one frame on"
     },
-    "sequencerPreviousKey": {
+    "sequenceEditorPreviousKey": {
       "title": "Previous key",
       "help": "Puts the playhead on the key before"
     },
-    "sequencerNextKey": {
+    "sequenceEditorNextKey": {
       "title": "Next key",
       "help": "Puts the playhead on the key after"
     },
-    "sequencerRangeStart": {
+    "sequenceEditorRangeStart": {
       "title": "Range start here",
       "help": "Starts the playback range at the playhead"
     },
-    "sequencerRangeEnd": {
+    "sequenceEditorRangeEnd": {
       "title": "Range end here",
       "help": "Ends the playback range at the playhead"
     },
-    "sequencerDelete": {
+    "sequenceEditorDelete": {
       "title": "Delete",
       "help": "Removes what is picked from the sequence: keys, camera cuts, events, sounds, subsequences"
     },
-    "sequencerKeyAuto": {
+    "sequenceEditorKeyAuto": {
       "title": "Cubic keys, auto tangents",
       "help": "Turns the picked keys into a curve whose slope the editor sets, never overshooting"
     },
-    "sequencerKeyUser": {
+    "sequenceEditorKeyUser": {
       "title": "Cubic keys, user tangent",
       "help": "Turns the picked keys into a curve with one slope you set"
     },
-    "sequencerKeyBreak": {
+    "sequenceEditorKeyBreak": {
       "title": "Cubic keys, broken tangents",
       "help": "Turns the picked keys into a curve with two slopes, arriving and leaving"
     },
-    "sequencerKeyLinear": {
+    "sequenceEditorKeyLinear": {
       "title": "Linear keys",
       "help": "Goes from one key to the next in a straight line"
     },
-    "sequencerKeyConstant": {
+    "sequenceEditorKeyConstant": {
       "title": "Constant keys",
       "help": "Holds the value until the next key, then jumps"
     },
@@ -733,9 +733,9 @@
       "title": "New HLOD layer",
       "help": "Opens the New document window on the HLOD layer: its name, its starting point and its folder"
     },
-    "pawnNew": {
-      "title": "New pawn",
-      "help": "Opens the New document window on the pawn: its name and its folder. It starts with a camera arm and its camera, ready for a model and scripts"
+    "avatarNew": {
+      "title": "New avatar",
+      "help": "Opens the New document window on the avatar: its name and its folder. It starts with a camera arm and its camera, ready for a model and scripts"
     },
     "canvasLastFilter": {
       "title": "Last filter",

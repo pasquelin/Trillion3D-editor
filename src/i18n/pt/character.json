@@ -223,7 +223,7 @@
     },
     "graph": {
       "title": "{{state}} — mistura e marcadores",
-      "description": "O que o editor acrescenta a um estado: uma mistura 1D de clipes ao longo de um parâmetro (Blend Space 1D), e os marcadores que o jogo ouve.",
+      "description": "O que o editor acrescenta a um estado: uma mistura 1D de clipes ao longo de um parâmetro (Blend Grid 1D), e os marcadores que o jogo ouve.",
       "blend": "Espaço de mesclagem 1D",
       "blendHint": "O estado mistura vários clipes dispostos ao longo de um parâmetro numérico — uma caminhada a 1,4 m/s, uma corrida a 4 — conforme o valor dele, com os passos sincronizados.",
       "param": "Parâmetro",
@@ -236,7 +236,7 @@
       "markerAt": "Posição",
       "markerAtHint": "Onde, no clipe, a notificação é enviada: 0 no início, 1 no fim.",
       "paramY": "Segundo parâmetro",
-      "paramYHint": "Com um segundo parâmetro, a mistura passa a ser 2D (Blend Space 2D): cada clipe fica em um ponto dos dois parâmetros (avançar, deslocar-se lateralmente), e todos se misturam conforme a distância de cada um até o que o grafo lê.",
+      "paramYHint": "Com um segundo parâmetro, a mistura passa a ser 2D (Blend Grid 2D): cada clipe fica em um ponto dos dois parâmetros (avançar, deslocar-se lateralmente), e todos se misturam conforme a distância de cada um até o que o grafo lê.",
       "noParamY": "Nenhum (mistura 1D)",
       "sampleAtY": "Valor do segundo",
       "sampleAtYHint": "O valor do segundo parâmetro em que este clipe toca sozinho."

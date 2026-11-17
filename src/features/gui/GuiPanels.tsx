@@ -11,9 +11,9 @@ import { SkyboxDetails } from '@/features/skybox/components/SkyboxDetails'
 import {
   SequenceDetails,
   useSequenceDetails,
-} from '@/features/sequencer/components/SequenceDetails'
-import { usePickedSpawn } from '@/features/sequencer/pickedSpawn'
-import { useStageInFront } from '@/features/sequencer/workingScene'
+} from '@/features/sequenceEditor/components/SequenceDetails'
+import { usePickedSpawn } from '@/features/sequenceEditor/pickedSpawn'
+import { useStageInFront } from '@/features/sequenceEditor/workingScene'
 import {
   documentIdParts,
   useFrontDocument,
@@ -33,12 +33,12 @@ import {
   type SceneOpening,
 } from '@/features/document/sceneDocument'
 import { modelScenes } from '@/features/model/modelScene'
-import { pawnScenes } from '@/features/pawn/pawnScene'
+import { avatarScenes } from '@/features/avatar/avatarScene'
 import { GuiDetails } from './GuiDetails'
 import { GuiOutliner } from './GuiOutliner'
 
 /** The files a tab opens as a scene, by kind: every kind (`satisfies`), so none is left out. */
-const SCENES = { model: modelScenes, pawn: pawnScenes } satisfies Record<
+const SCENES = { model: modelScenes, avatar: avatarScenes } satisfies Record<
   SceneDocument['kind'],
   SceneDocument
 >
@@ -94,7 +94,7 @@ export function DetailsPanel() {
   const skybox = useFrontPath('skybox')
   // A data table's tab in front: the picked row and the columns.
   const dataTable = useFrontPath('dataTable')
-  // A model or a pawn not open — read still, or refused — has no details of its own, and shows
+  // A model or an avatar not open — read still, or refused — has no details of its own, and shows
   // no one else's.
   const waiting = useSceneWaiting()
   const model = useFrontPath('model')

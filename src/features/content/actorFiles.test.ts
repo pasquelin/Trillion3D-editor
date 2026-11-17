@@ -7,7 +7,7 @@ import { walkFiles } from '@/vfs/types'
 import { actorCites, actorFiles, browsedFiles } from './actorFiles'
 
 const HERO = 'Models/Hero/native/full/manifest.json'
-const PAWN = 'Pawns/Runner.pawn.json'
+const AVATAR = 'Avatars/Runner.avatar.json'
 
 const assetsNow = async () =>
   projectAssets(
@@ -17,7 +17,7 @@ const assetsNow = async () =>
         'Models/Hero/Hero.glb': new Uint8Array(8),
         'Models/Car.glb': new Uint8Array(8),
         'Scripts/Path.ts': 'export {}',
-        [PAWN]: '{}',
+        [AVATAR]: '{}',
       }),
     ),
   )
@@ -52,20 +52,20 @@ describe('the files an actor is made of', () => {
     ])
   })
 
-  it('gives a Player Start the pawn the scene spawns there, and no other actor', async () => {
+  it('gives a Player Start the avatar the scene spawns there, and no other actor', async () => {
     const assets = await assetsNow()
 
-    expect(actorFiles(assets, start, PAWN)).toEqual([PAWN])
-    expect(actorFiles(assets, hero, PAWN)).not.toContain(PAWN)
+    expect(actorFiles(assets, start, AVATAR)).toEqual([AVATAR])
+    expect(actorFiles(assets, hero, AVATAR)).not.toContain(AVATAR)
     expect(actorFiles(assets, start, undefined)).toEqual([])
   })
 
   // The game mode names it a file: a menu opened before the project's files are read offers it.
-  it('gives a Player Start its pawn before the files are read, and nothing else yet', async () => {
-    expect(actorFiles(null, start, PAWN)).toEqual([PAWN])
+  it('gives a Player Start its avatar before the files are read, and nothing else yet', async () => {
+    expect(actorFiles(null, start, AVATAR)).toEqual([AVATAR])
     expect(actorFiles(null, hero, undefined)).toEqual([])
-    // Read, a pawn that is not there is no file of the start.
-    expect(actorFiles(await assetsNow(), start, 'Pawns/Gone.pawn.json')).toEqual([])
+    // Read, an avatar that is not there is no file of the start.
+    expect(actorFiles(await assetsNow(), start, 'Avatars/Gone.avatar.json')).toEqual([])
   })
 
   it('names a picture inside a model as itself while its model file is there', async () => {
@@ -89,10 +89,10 @@ describe('whether an actor uses an entry of the Content Browser', () => {
     expect(actorCites(hero, { path: 'Audio/hit.wav' }, undefined)).toBe(false)
   })
 
-  it('counts a picture inside a model as the model, and a Player Start’s pawn', () => {
+  it('counts a picture inside a model as the model, and a Player Start’s avatar', () => {
     expect(actorCites(logo, model, undefined)).toBe(true)
     expect(actorCites(logo, { path: 'Models/Car.glb' }, undefined)).toBe(true)
-    expect(actorCites(start, { path: PAWN }, PAWN)).toBe(true)
-    expect(actorCites(hero, { path: PAWN }, PAWN)).toBe(false)
+    expect(actorCites(start, { path: AVATAR }, AVATAR)).toBe(true)
+    expect(actorCites(hero, { path: AVATAR }, AVATAR)).toBe(false)
   })
 })

@@ -21,14 +21,14 @@
       "model": "3B model",
       "hlodLayer": "HLOD katmanı",
       "physicsAsset": "Fizik varlığı",
-      "pawn": "Piyon"
+      "avatar": "Piyon"
     },
     "model": {
       "reading": "Model okunuyor…",
       "notOpened": "Bu model açılamıyor: nedenini Çıktı Günlüğü açıklıyor.",
       "leftOut": "{{path}}: dosya {{names}} öğelerini olduğu gibi tutmaz — bir ışık ya da kamera yerinde boş bir düğüme dönüşür, bileşenler yalnızca açık sahnede kalır."
     },
-    "pawn": {
+    "avatar": {
       "reading": "Piyon okunuyor…",
       "notOpened": "Bu piyon açılmıyor: Çıktı Günlüğü nedenini söyler."
     },
@@ -51,7 +51,7 @@
       "skybox": "Yeni gökyüzü",
       "texture": "Yeni görüntü",
       "hlodLayer": "Yeni HLOD katmanı",
-      "pawn": "Yeni piyon"
+      "avatar": "Yeni piyon"
     },
     "missing": "Bu belge artık açık değil.",
     "saveRefusedGuiTooNew": "Bu arayüz, stüdyonun daha yeni bir sürümüyle yazılmış bir dosyadan geliyor. Kaydetmek, bu sürümün okuyamadıklarını siler — stüdyoyu güncelleyin ya da yeni bir arayüzle başlayın.",
@@ -2432,7 +2432,7 @@
       "glass": "Cam",
       "emissive": "Işık yayan",
       "graph": "Grafik",
-      "lightFunction": "Işık fonksiyonu",
+      "lightPattern": "Işık fonksiyonu",
       "instance": "Örnek",
       "function": "Fonksiyon",
       "postProcess": "Son işleme",
@@ -2707,7 +2707,7 @@
       "glass": "Işığı geçiren yarı saydam bir fiziksel materyal, kırılma indisi 1,5",
       "emissive": "Kendiliğinden turuncu parlayan koyu bir yüzey",
       "graph": "Bir başlangıç grafiği: renk, pürüzlülük ve metaliklik parametre olarak, materyal örnekleri için hazır",
-      "lightFunction": "Bir parametreyle tonlanan kayan şeritler: bir lambanın ışık fonksiyonuna uygulanmak üzere",
+      "lightPattern": "Bir parametreyle tonlanan kayan şeritler: bir lambanın ışık fonksiyonuna uygulanmak üzere",
       "instance": "Bir materyal örneği: üst materyalini seçin, ardından parametrelerini geçersiz kılın",
       "function": "Bir materyal fonksiyonu: bir çıkışa bağlı bir giriş; başka materyallerin grafiklerinden çağrılmak üzere",
       "postProcess": "Griye çevrilmiş ve tonlanmış görüntü; miktarı ve tonu parametre olarak: sahnenin son işleme materyallerine eklemek için",

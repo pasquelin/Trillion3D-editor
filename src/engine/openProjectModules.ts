@@ -1,5 +1,5 @@
 import type { World } from 'trillion3d'
-import { cineCameraFor } from '@/runtime/lens'
+import { filmCameraFor } from '@/runtime/lens'
 import { useProjectStore } from '@/stores/project'
 import { cineLoaded, engineIfLoaded, type Engine } from './loadEngine'
 import {
@@ -83,22 +83,22 @@ export function followProjectModules(
   )
 }
 
-/** The engine's cine camera, fetched for the editor's worlds as the open project asks it
- *  (`cineCameraFor`). */
-export const cineCameraAsked = (engine: Engine): Promise<void> =>
-  cineCameraFor(engine, projectModules())
+/** The engine's film camera, fetched for the editor's worlds as the open project asks it
+ *  (`filmCameraFor`). */
+export const filmCameraAsked = (engine: Engine): Promise<void> =>
+  filmCameraFor(engine, projectModules())
 
 /**
  * What an action that reads a lens on paper awaits before its work — a focal length worked out for
- * a field of view (`focalLengthFor`), what a camera's lens holds (`cineValueOf`) —: the cine camera
- * in, as the open project asks it (`cineCameraAsked`), so none of those readers is reached in the
- * gap between the engine and its cine camera (a project just opened, the animation just switched
+ * a field of view (`focalLengthFor`), what a camera's lens holds (`cineValueOf`) —: the film camera
+ * in, as the open project asks it (`filmCameraAsked`), so none of those readers is reached in the
+ * gap between the engine and its film camera (a project just opened, the animation just switched
  * back on). At once once it is in, while the project switches the animation off, or while the
  * engine is not loaded, which no lens is read without; a fetch that fails refuses the action with
  * its reason.
  */
-export async function cineCameraIn(): Promise<void> {
+export async function filmCameraIn(): Promise<void> {
   if (cineLoaded()) return
   const engine = engineIfLoaded()
-  if (engine) await cineCameraAsked(engine)
+  if (engine) await filmCameraAsked(engine)
 }

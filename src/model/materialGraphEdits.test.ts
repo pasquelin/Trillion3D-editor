@@ -62,7 +62,7 @@ describe('the material graph edits', () => {
     expect(() => connect(next, table, { node: uv, output: 0 }, { node: abs, input: 'b' })).toThrow(
       /no input "b"/,
     )
-    const light = { ...next, domain: 'lightFunction' as MaterialFile['domain'] } // a domain swap
+    const light = { ...next, domain: 'lightPattern' as MaterialFile['domain'] } // a domain swap
     expect(() => connect(light, table, { node: abs, output: 0 }, { output: 'baseColor' })).toThrow(
       /does not read "baseColor"/,
     )
@@ -163,14 +163,14 @@ describe('the material graph edits', () => {
     expect(removeNodes(moved, [ids[0] ?? '']).graph?.result).toEqual({ x: 400, y: 0 })
   })
 
-  it('gives a plain material the starting graph, its emission alone for a light function', () => {
+  it('gives a plain material the starting graph, its emission alone for a light pattern', () => {
     const surface = withStarterGraph(newMaterial(), table)
     expect(Object.keys(surface.graph?.outputs ?? {}).sort()).toEqual([
       'baseColor',
       'metallic',
       'roughness',
     ])
-    const light = withStarterGraph({ ...newMaterial(), domain: 'lightFunction' }, table)
+    const light = withStarterGraph({ ...newMaterial(), domain: 'lightPattern' }, table)
     expect(Object.keys(light.graph?.outputs ?? {})).toEqual(['emissive'])
   })
 

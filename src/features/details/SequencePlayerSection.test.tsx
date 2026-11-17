@@ -5,7 +5,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
 import { i18n } from '@/i18n/i18n'
-import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { sequenceDocuments } from '@/features/sequenceEditor/sequenceDocuments'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { ActorOf } from '@/model/level'
 import { emptySequence } from '@/model/sequence'
@@ -124,7 +124,7 @@ describe('a Sequence Player in Details', () => {
     expect(held()?.bindings).toEqual({ [crateBinding]: 'barrel' })
     choose(`bindings.${crateBinding}`, '')
     expect(held()?.bindings).toEqual({})
-    // The Player binding plays the pawn: no actor of the scene is offered for it.
+    // The Player binding plays the avatar: no actor of the scene is offered for it.
     expect(greyed(`bindings.${heroBinding}`)).toBe(true)
     expect(tipOf(`bindings.${heroBinding}`)).toContain('celle du joueur')
   })

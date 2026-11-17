@@ -23,7 +23,7 @@ import { basename, projectPathOf, normalizePath } from '@/vfs/types'
  *   animation graph (`.anim.json`) edited as forms, ids `inputMap:<path>`, `animationGraph:<path>`.
  * - `levelSequence`: a Level Sequence (`.seq.json`), id `levelSequence:<path>`: its own view of
  *   the open scene's world when it works with that scene, else of a stage of its own, its
- *   stand-ins with it, while the Sequencer below works its tracks — one sequence at a time, on a
+ *   stand-ins with it, while the Sequence editor below works its tracks — one sequence at a time, on a
  *   trail of the sub-sequences gone into (`openSequence`), a scene open or none.
  * - `material`: a material or a material instance (`.mtlx`) in the material editor, id
  *   `material:<path>`.
@@ -37,8 +37,8 @@ import { basename, projectPathOf, normalizePath } from '@/vfs/types'
  * - `model`: a glTF model opened by its source file as a scene of its own, its skeleton's joints
  *   bones among its actors, edited in the scene editor (`features/model/modelScene.ts`), id
  *   `model:<path>`.
- * - `pawn`: a pawn (`.pawn.json`), its actors edited in the scene editor as a model's are
- *   (`features/pawn/pawnScene.ts`), id `pawn:<path>`.
+ * - `avatar`: an avatar (`.avatar.json`), its actors edited in the scene editor as a model's are
+ *   (`features/avatar/avatarScene.ts`), id `avatar:<path>`.
  */
 export const DocumentKind = z.enum([
   'level',
@@ -56,21 +56,21 @@ export const DocumentKind = z.enum([
   'physicsAsset',
   'audio',
   'model',
-  'pawn',
+  'avatar',
 ])
 export type DocumentKind = z.infer<typeof DocumentKind>
 
 export type DocumentParams = { path: string }
 
 /**
- * The Sequencer's trail: the way down it shows (`trail`, outermost first, the sequence shown last
+ * The Sequence editor's trail: the way down it shows (`trail`, outermost first, the sequence shown last
  * — its title row's breadcrumb), and every sequence it went into (`entered`), those gone back up
  * from included, kept with their unsaved work until the trail ends and settled together then
- * (`sequencerTrail.ts`).
+ * (`sequenceEditorTrail.ts`).
  */
-type SequencerTrail = { trail: readonly string[]; entered: readonly string[] }
+type SequenceEditorTrail = { trail: readonly string[]; entered: readonly string[] }
 
-const NO_TRAIL: SequencerTrail = { trail: [], entered: [] }
+const NO_TRAIL: SequenceEditorTrail = { trail: [], entered: [] }
 
 /** What a tab holds: its kind, and the project path of its file. */
 export type HeldDocument = { kind: DocumentKind; path: string }
@@ -175,7 +175,7 @@ function bringTabsForwardOnClick(): void {
 export function setDocumentsApi(next: DockviewApi | null): void {
   api = next
   // A centre laid afresh holds no sequence: the trail was the last one's.
-  sequencerWay.setState(NO_TRAIL)
+  sequenceEditorWay.setState(NO_TRAIL)
   tellSequenceSeen()
   if (!next) return
   bringTabsForwardOnClick()
@@ -188,7 +188,7 @@ export function setDocumentsApi(next: DockviewApi | null): void {
   next.onDidRemovePanel(panel => {
     // Gone, not replaced — a replacement is laid down before the one it replaces goes: its trail
     // ends with it.
-    if (isSequenceTab(panel.id) && !sequencePanel(next)) sequencerWay.setState(NO_TRAIL)
+    if (isSequenceTab(panel.id) && !sequencePanel(next)) sequenceEditorWay.setState(NO_TRAIL)
     tellSequenceSeen()
   })
   for (const run of waiting.splice(0)) run()
@@ -248,7 +248,7 @@ export function documentIdParts(
   return kind.success ? { kind: kind.data, path: id.slice(at + 1) } : null
 }
 
-/** Whether tab `id` holds a Level Sequence: the one the Sequencer works on, one at a time. */
+/** Whether tab `id` holds a Level Sequence: the one the Sequence editor works on, one at a time. */
 export const isSequenceTab = (id: string | null): boolean =>
   documentIdParts(id)?.kind === 'levelSequence'
 
@@ -281,7 +281,7 @@ export const holdsStill = (now: HeldDocument | null, document: HeldDocument): bo
   now?.kind === document.kind && now.path === document.path
 
 /**
- * A file's name on its tab: an editor document (a level, a pawn, a control map, a graph…) or a
+ * A file's name on its tab: an editor document (a level, an avatar, a control map, a graph…) or a
  * script by its title, its extension dropped — the glyph in front says the kind —, any other file
  * by its whole name. A file view keeps its kind, as ADS titles one: `character.input` beside
  * `character.anim`. An image a model carries is named by its model's file and its index.
@@ -346,16 +346,16 @@ const sequencePanel = (dock: DockviewApi): IDockviewPanel | undefined =>
   dock.panels.find(panel => isSequenceTab(panel.id))
 
 /**
- * The Sequencer's trail, beside it rather than in its tab: a file's tab is laid down again when its
+ * The Sequence editor's trail, beside it rather than in its tab: a file's tab is laid down again when its
  * file moves, and the sequences above the one shown have no tab to follow. A store, so its title
- * row follows a move or a trash of one of them (`useSequencerTrail`); `NO_TRAIL` once the
- * Sequencer is gone. Its last sequence is the one shown (`shownSequence`).
+ * row follows a move or a trash of one of them (`useSequenceEditorTrail`); `NO_TRAIL` once the
+ * Sequence editor is gone. Its last sequence is the one shown (`shownSequence`).
  */
-const sequencerWay = create<SequencerTrail>(() => NO_TRAIL)
+const sequenceEditorWay = create<SequenceEditorTrail>(() => NO_TRAIL)
 
 /**
  * Whether a sequence's tab is on screen — in front of its group, beside the scene's or alone —:
- * what brings the Sequencer below (`panels.ts`, `sequenceDocument`).
+ * what brings the Sequence editor below (`panels.ts`, `sequenceDocument`).
  */
 const sequenceSeen = create<{ seen: boolean }>(() => ({ seen: false }))
 
@@ -366,12 +366,12 @@ function tellSequenceSeen(): void {
 }
 
 /**
- * Where `path` takes the Sequencer from `now`: down `into` it, the trail grown by it; back up to
+ * Where `path` takes the Sequence editor from `now`: down `into` it, the trail grown by it; back up to
  * it when it is on the trail, what it went into below kept — a sub-sequence that plays one above
  * it, as a file written by hand can make it, cut back to as well, so a trail never names one twice;
  * else a trail of its own.
  */
-function trailTo(now: SequencerTrail, path: string, into: boolean): SequencerTrail {
+function trailTo(now: SequenceEditorTrail, path: string, into: boolean): SequenceEditorTrail {
   const at = now.trail.indexOf(path)
   if (at >= 0) return { trail: now.trail.slice(0, at + 1), entered: now.entered }
   return into
@@ -384,8 +384,8 @@ function trailTo(now: SequencerTrail, path: string, into: boolean): SequencerTra
  * scene, else of a stage of its own —, in the group in front — `behind` the tab in front there, as
  * a visit's tabs come back —, a scene open or none. One sequence at a time, as in the reference
  * editor: another one takes the place of the one shown, in its tab's place — what that one held
- * unsaved settled first by whoever opens it when that ends the trail (`sequencerTrail.ts`), else
- * held still (`unsavedDocuments`). Its trail, the breadcrumb of the Sequencer's title row, goes on
+ * unsaved settled first by whoever opens it when that ends the trail (`sequenceEditorTrail.ts`), else
+ * held still (`unsavedDocuments`). Its trail, the breadcrumb of the Sequence editor's title row, goes on
  * from the one shown, down `into` it when entered (`trailTo`). Answers its tab's id.
  */
 function openSequence(
@@ -396,16 +396,16 @@ function openSequence(
   const id = documentId('levelSequence', path)
   const shown = sequencePanel(dock)
   if (shown?.id === id) return id
-  sequencerWay.setState(trailTo(sequencerWay.getState(), path, into))
+  sequenceEditorWay.setState(trailTo(sequenceEditorWay.getState(), path, into))
   if (shown) replaceTab(shown.id, 'levelSequence', path)
   else dock.addPanel({ ...tabOf('levelSequence', path), ...(behind && { inactive: true }) })
   return id
 }
 
 /**
- * Goes down into `path`, a sub-sequence of the one the Sequencer shows: in its place, the trail
+ * Goes down into `path`, a sub-sequence of the one the Sequence editor shows: in its place, the trail
  * grown by it. Asks nothing: the one left stays held with its unsaved work until the trail ends
- * (`sequencerTrail.ts`).
+ * (`sequenceEditorTrail.ts`).
  */
 export function enterSequence(given: string): void {
   const path = normalizePath(given)
@@ -414,18 +414,18 @@ export function enterSequence(given: string): void {
   })
 }
 
-/** The Sequencer's trail (`SequencerTrail`); both lists empty while it shows no sequence. */
-export const sequencerTrail = (): SequencerTrail => sequencerWay.getState()
+/** The Sequence editor's trail (`SequenceEditorTrail`); both lists empty while it shows no sequence. */
+export const sequenceEditorTrail = (): SequenceEditorTrail => sequenceEditorWay.getState()
 
-/** The sequence the Sequencer shows, the last of its trail; null while it shows none. */
-export const shownSequence = (): string | null => sequencerWay.getState().trail.at(-1) ?? null
+/** The sequence the Sequence editor shows, the last of its trail; null while it shows none. */
+export const shownSequence = (): string | null => sequenceEditorWay.getState().trail.at(-1) ?? null
 
-/** Hears the Sequencer's trail move — the sequence shown with it —, as zustand's `subscribe`. */
-export const followSequencerTrail = (listener: () => void): (() => void) =>
-  sequencerWay.subscribe(listener)
+/** Hears the Sequence editor's trail move — the sequence shown with it —, as zustand's `subscribe`. */
+export const followSequenceEditorTrail = (listener: () => void): (() => void) =>
+  sequenceEditorWay.subscribe(listener)
 
-/** The way down the Sequencer shows, followed: what its title row's breadcrumb draws. */
-export const useSequencerTrail = (): readonly string[] => sequencerWay(way => way.trail)
+/** The way down the Sequence editor shows, followed: what its title row's breadcrumb draws. */
+export const useSequenceEditorTrail = (): readonly string[] => sequenceEditorWay(way => way.trail)
 
 /** Whether a sequence's tab is on screen (`sequenceSeen`). */
 export const sequenceTabSeen = (): boolean => sequenceSeen.getState().seen
@@ -435,44 +435,44 @@ export const useSequenceTabSeen = (): boolean => sequenceSeen(state => state.see
 
 /** Closes the sequence's tab, whatever it shows: what its trail held unsaved is its closer's to
  *  settle. */
-const closeSequencer = (): void => {
+const closeSequenceEditor = (): void => {
   if (api) sequencePanel(api)?.api.close()
 }
 
-/** `path` where `from` was, on the Sequencer's trail: its file moved. */
+/** `path` where `from` was, on the Sequence editor's trail: its file moved. */
 function followOnTrail(from: string, to: string): void {
-  const { trail, entered } = sequencerWay.getState()
+  const { trail, entered } = sequenceEditorWay.getState()
   if (!entered.includes(from)) return
   const moved = (path: string) => (path === from ? to : path)
-  sequencerWay.setState({ trail: trail.map(moved), entered: entered.map(moved) })
+  sequenceEditorWay.setState({ trail: trail.map(moved), entered: entered.map(moved) })
 }
 
 /**
  * The sequences of the trail whose files went to the trash taken off it — their unsaved work
  * dropped by whoever called (`documentFollow.ts`), nothing being left to save it to. The sequence
- * shown among them: the Sequencer goes back up to the nearest one still on its trail, else to one
+ * shown among them: the Sequence editor goes back up to the nearest one still on its trail, else to one
  * the trail went into, rather than close over work nobody was asked about; with none left, it
  * closes, nothing being left to settle.
  */
-export function dropFromSequencer(gone: (path: string) => boolean): void {
+export function dropFromSequenceEditor(gone: (path: string) => boolean): void {
   const path = shownSequence()
   if (!path) return
-  const { trail, entered } = sequencerWay.getState()
+  const { trail, entered } = sequenceEditorWay.getState()
   const kept = {
     trail: trail.filter(one => !gone(one)),
     entered: entered.filter(one => !gone(one)),
   }
-  if (!gone(path)) return sequencerWay.setState(kept)
+  if (!gone(path)) return sequenceEditorWay.setState(kept)
   const next = kept.trail.at(-1) ?? kept.entered[0]
-  if (!next) return closeSequencer()
-  sequencerWay.setState(kept.trail.length > 0 ? kept : { trail: [next], entered: kept.entered })
+  if (!next) return closeSequenceEditor()
+  sequenceEditorWay.setState(kept.trail.length > 0 ? kept : { trail: [next], entered: kept.entered })
   replaceTab(documentId('levelSequence', path), 'levelSequence', next)
 }
 
 /** A viewport keeps its canvas while another tab is in front: the engine's world lives on — the
- *  scene's, a model's open as a scene, a pawn's —, and so does a sequence's view of the scene's. */
+ *  scene's, a model's open as a scene, an avatar's —, and so does a sequence's view of the scene's. */
 const rendererOf = (kind: DocumentKind): DockviewPanelRenderer =>
-  kind === 'level' || kind === 'model' || kind === 'pawn' || kind === 'levelSequence'
+  kind === 'level' || kind === 'model' || kind === 'avatar' || kind === 'levelSequence'
     ? 'always'
     : 'onlyWhenVisible'
 

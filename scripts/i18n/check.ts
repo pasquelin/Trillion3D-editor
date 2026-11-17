@@ -69,7 +69,7 @@ const REVIEWED: Partial<Record<Target, string[]>> = { de: ['motor'], es: ['motor
 const TERM_CHECKS: [RegExp, string][] = [
   [/feuillage/iu, 'Feuillage (Foliage'],
   [/tête de lecture|la tête(?! de)/iu, 'tête de lecture'],
-  [/Sequencer/u, 'Sequencer (the window'],
+  [/SequenceEditor/u, 'Sequence editor (the window'],
   [/(?<!\p{L})pistes?(?!\p{L})/iu, 'piste ('],
   [/plans? de caméra/iu, 'plan de caméra'],
   [/sous-séquence/iu, 'sous-séquence'],
@@ -253,8 +253,8 @@ export function checkPart(lang: Target, name: string, round = ROUND, dir = I18N)
       if (!value.includes(folder)) problem(`the folder name “${folder}” must stay verbatim`)
     }
     for (const [pattern, label] of TERM_CHECKS) {
-      // « un vitrail, un feuillage, une grille » (a light function's picture) is leaves, not the Foliage mode.
-      if (!pattern.test(fr) || /lightFunction/.test(item.key)) continue
+      // « un vitrail, un feuillage, une grille » (a light pattern's picture) is leaves, not the Foliage mode.
+      if (!pattern.test(fr) || /lightPattern/.test(item.key)) continue
       const entry = Object.entries(part.glossary).find(([k]) => k.startsWith(label))
       if (entry && !fold(value).includes(stem(lang, entry[1])))
         warn(`the French says “${fr.match(pattern)?.[0]}”: the glossary’s word is “${entry[1]}”`)

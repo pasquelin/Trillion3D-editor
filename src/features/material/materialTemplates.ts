@@ -14,7 +14,7 @@ import { FABRICS } from './materialLibrary/fabrics'
 import { GEMS, GLASSES, LIQUIDS } from './materialLibrary/glassAndLiquids'
 import { GLOWING, SURFACE_EFFECTS } from './materialLibrary/glowAndEffects'
 import { graphBuilder } from './materialLibrary/graphKit'
-import { LIGHT_FUNCTIONS } from './materialLibrary/lightFunctions'
+import { LIGHT_PATTERNS } from './materialLibrary/lightPatterns'
 import { AGED_METALS, METALS } from './materialLibrary/metals'
 import { MINERALS } from './materialLibrary/minerals'
 import { NATURE, ORGANICS } from './materialLibrary/organics'
@@ -65,11 +65,11 @@ function volume(table: MaterialNodeTable): MaterialFile {
 }
 
 /**
- * A light function of moving stripes: the first coordinate panned, read through a sine into 0..1
+ * A light pattern of moving stripes: the first coordinate panned, read through a sine into 0..1
  * and tinted by a colour parameter — what a light shines through, its parameters an instance's.
  */
-function lightFunction(table: MaterialNodeTable): MaterialFile {
-  const { place, wire, out, file } = graphBuilder(table, 'lightFunction')
+function lightPattern(table: MaterialNodeTable): MaterialFile {
+  const { place, wire, out, file } = graphBuilder(table, 'lightPattern')
   const uv = place('texCoord', 40, 40, { uTiling: 4, vTiling: 4 })
   const pan = place('panner', 240, 40, { speedX: 0.25 })
   const u = place('componentMask', 440, 40, { r: true })
@@ -92,7 +92,7 @@ function lightFunction(table: MaterialNodeTable): MaterialFile {
 /**
  * What a new material opens on in the « Nouveau… » window, before the library: the looks a first
  * scene asks for (a plain lit surface, a metal, a glass, a glow), a three-parameter starting graph
- * ready for instances, a light function, a post-process, a volume, a material function and an
+ * ready for instances, a light pattern, a post-process, a volume, a material part and an
  * instance, which names `parent` (empty for one to pick).
  */
 const ESSENTIALS = {
@@ -101,7 +101,7 @@ const ESSENTIALS = {
   glass: seeThrough('#ffffff', 0.05, 1.5),
   emissive: lit('#1f1f1f', 0.6, { emissive: '#ff8a3d', emissiveIntensity: 3 }),
   graph: (table: MaterialNodeTable) => withStarterGraph(newMaterial(), table),
-  lightFunction,
+  lightPattern,
   postProcess,
   volume,
   function: () => newFunction(),
@@ -128,7 +128,7 @@ const FAMILIES = {
   surfaceEffects: SURFACE_EFFECTS,
   stylized: STYLIZED,
   screenEffects: SCREEN_EFFECTS,
-  lightFunctions: LIGHT_FUNCTIONS,
+  lightPatterns: LIGHT_PATTERNS,
   volumes: VOLUMES,
 }
 
@@ -149,8 +149,8 @@ export const MATERIAL_FAMILIES = familiesFrom(FAMILIES)
 export function templateDomain(template: MaterialTemplate): MaterialDomain | null {
   if (template === 'function' || template === 'instance') return null
   if (template === 'postProcess' || Object.hasOwn(SCREEN_EFFECTS, template)) return 'postProcess'
-  if (template === 'lightFunction' || Object.hasOwn(LIGHT_FUNCTIONS, template))
-    return 'lightFunction'
+  if (template === 'lightPattern' || Object.hasOwn(LIGHT_PATTERNS, template))
+    return 'lightPattern'
   if (template === 'volume' || Object.hasOwn(VOLUMES, template)) return 'volume'
   return 'surface'
 }

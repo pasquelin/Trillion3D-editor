@@ -4,7 +4,7 @@ import type { MaterialDomain, PreviewShape } from '@/model/materialAsset'
 import {
   unwearMaterialFile,
   wearBlendable,
-  wearLightFunction,
+  wearLightPattern,
   wearMaterialFile,
 } from '@/runtime/materialFiles'
 import { placesItsMaps, placeUvs, uvPlacement } from '@/runtime/uvTiling'
@@ -20,7 +20,7 @@ import { THUMBNAIL_GROUND } from './thumbnailGround'
  * world of its own, orbited by the pointer. It wears the file as a scene's mesh does
  * (`wearMaterialFile`), so it follows every edit the same way.
  *
- * A light function is not seen on a shape: it is what a light shines through. Its preview is a
+ * A light pattern is not seen on a shape: it is what a light shines through. Its preview is a
  * spot light wearing it, over a floor and a wall. A post-process material is the image's: the
  * preview's own image goes through it, a plain shape in it. A volume fills the shape's box with
  * medium, in a fog that has a volume.
@@ -29,7 +29,7 @@ import { THUMBNAIL_GROUND } from './thumbnailGround'
 /** Where the camera opens, and where « Recentrer » puts it back. */
 const EYE: [number, number, number] = [0, 0.35, 1.9]
 const ORIGIN: [number, number, number] = [0, 0, 0]
-/** A light function's stage seen from in front: the floor and the wall its light falls on. */
+/** A light pattern's stage seen from in front: the floor and the wall its light falls on. */
 const STAGE_VIEW: [[number, number, number], [number, number, number]] = [
   [0, 1, 3.4],
   [0, 0.2, -0.8],
@@ -165,10 +165,10 @@ export function createMaterialPreview(
     parts = []
   }
 
-  /** The subject: the shape wearing the material, or the stage a light function is seen on. */
+  /** The subject: the shape wearing the material, or the stage a light pattern is seen on. */
   const build = () => {
     takeOut()
-    if (domain === 'lightFunction') {
+    if (domain === 'lightPattern') {
       const stage = engine.object.group()
       const matte = engine.material.meshStandard({ color: '#bdbdbd', roughness: 0.9 })
       const ground = engine.geometry.plane(6, 6)
@@ -190,7 +190,7 @@ export function createMaterialPreview(
       })
       spot.position.set(0, 2.2, 1)
       spot.target.position.set(0, -0.5, -0.6)
-      // A dim fill, so the stage is seen outside the cone the light function draws in.
+      // A dim fill, so the stage is seen outside the cone the light pattern draws in.
       const fill = engine.light.hemisphere({
         color: '#dfe8ff',
         intensity: 0.15,
@@ -198,7 +198,7 @@ export function createMaterialPreview(
         groundColor: '#3a3226',
       })
       stage.add(floor, wall, spot, spot.target, fill)
-      void wearLightFunction(engine, spot, path, assets, world)
+      void wearLightPattern(engine, spot, path, assets, world)
       subject = stage
       wearer = spot
     } else {
@@ -218,7 +218,7 @@ export function createMaterialPreview(
   }
 
   const frame = () => {
-    const [eye, target] = domain === 'lightFunction' ? STAGE_VIEW : [EYE, ORIGIN]
+    const [eye, target] = domain === 'lightPattern' ? STAGE_VIEW : [EYE, ORIGIN]
     world.camera.position.set(...eye)
     world.camera.lookAt(...target)
     world.controls.target.set(...target)
@@ -227,7 +227,7 @@ export function createMaterialPreview(
   }
 
   const offFrame = stage.animate(delta => {
-    if (!spinning || !subject || domain === 'lightFunction') return false
+    if (!spinning || !subject || domain === 'lightPattern') return false
     subject.rotation.y += SPIN_PER_SECOND * delta
     return true
   })
@@ -237,15 +237,15 @@ export function createMaterialPreview(
   /** The sky module is rebuilt by every write of `scene.sky`: written on a change only. */
   let written: string | null = null
   const writeBackground = () => {
-    // A light function is judged in the dark, by the one light that wears it.
-    const on = asked && domain !== 'lightFunction'
+    // A light pattern is judged in the dark, by the one light that wears it.
+    const on = asked && domain !== 'lightPattern'
     if (`${domain}:${on}` === written) return
     written = `${domain}:${on}`
     // The sky lights and backs the subject; without it, the studio's two lights over a plain ground.
     // No clouds and no fog: their shadows and haze would read as the material's own.
     scene.sky = domain === 'volume' ? VOLUME_SKY : on ? PREVIEW_SKY : false
     // Taken out rather than hidden: a hidden light still casts its shadows.
-    if (on || domain === 'lightFunction') studio.removeFromParent()
+    if (on || domain === 'lightPattern') studio.removeFromParent()
     else scene.add(studio)
     scene.background = engine.math.color(THUMBNAIL_GROUND)
     world.invalidate()
@@ -257,8 +257,8 @@ export function createMaterialPreview(
   return {
     show(nextPath, nextDomain) {
       if (nextPath === path && nextDomain === domain) return
-      // A light function is seen from in front of its stage, anything else from the shape's eye.
-      const view = (domain === 'lightFunction') !== (nextDomain === 'lightFunction')
+      // A light pattern is seen from in front of its stage, anything else from the shape's eye.
+      const view = (domain === 'lightPattern') !== (nextDomain === 'lightPattern')
       const sky = nextDomain !== domain
       path = nextPath
       domain = nextDomain

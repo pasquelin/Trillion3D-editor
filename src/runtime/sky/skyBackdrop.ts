@@ -13,7 +13,7 @@ import {
 } from './panoramaSource'
 
 /**
- * A panorama as the sky module's backdrop (`scene.sky = { backdrop }`, the engine's HDRI Backdrop):
+ * A panorama as the sky module's backdrop (`scene.sky = { backdrop }`, the engine's Sky Picture):
  * drawn at infinity behind every surface, with no mesh, the fog and the clouds laid over it — it
  * shows what the file holds. A picture is graded onto a canvas; a picture of range (HDR, EXR) is
  * graded in linear light into float texels the engine takes as they are (`texture.data`,

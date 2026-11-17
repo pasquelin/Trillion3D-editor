@@ -197,8 +197,8 @@ describe('the fields a fresh actor writes', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const actor = createActor('mesh', { shape: 'box' })
     const object = buildActor(testEngine, actor, NO_ASSETS, EDITING)
-    for (const renderCustomDepth of [1, 2, 3]) {
-      const scrubbed = { ...actor, engine: { object: { renderCustomDepth } } }
+    for (const renderMarkedDepth of [1, 2, 3]) {
+      const scrubbed = { ...actor, engine: { object: { renderMarkedDepth } } }
       applyValues(object, scrubbed, ownOf(object))
     }
     expect(warn).toHaveBeenCalledTimes(1)
@@ -208,31 +208,31 @@ describe('the fields a fresh actor writes', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const actor = createActor('mesh', { shape: 'box' })
     const object = buildActor(testEngine, actor, NO_ASSETS, EDITING)
-    for (const renderCustomDepth of [1, true, 2]) {
-      const written = { ...actor, engine: { object: { renderCustomDepth } } }
+    for (const renderMarkedDepth of [1, true, 2]) {
+      const written = { ...actor, engine: { object: { renderMarkedDepth } } }
       applyValues(object, written, ownOf(object))
     }
     expect(warn).toHaveBeenCalledTimes(2)
   })
 })
 
-describe('the lighting channels', () => {
+describe('the light groups', () => {
   const channels = { channel0: false, channel1: true, channel2: false }
 
   it('are written on a mesh and a light through their member', () => {
     const mesh = testEngine.object.mesh(testEngine.geometry.box(1, 1, 1), standard())
     const light = testEngine.light.point()
-    expect(writeObjectFields(mesh, { lightingChannels: channels })).toEqual([])
-    expect(writeObjectFields(light, { lightingChannels: channels })).toEqual([])
-    expect({ ...mesh.lightingChannels }).toEqual(channels)
-    expect({ ...light.lightingChannels }).toEqual(channels)
+    expect(writeObjectFields(mesh, { lightGroups: channels })).toEqual([])
+    expect(writeObjectFields(light, { lightGroups: channels })).toEqual([])
+    expect({ ...mesh.lightGroups }).toEqual(channels)
+    expect({ ...light.lightGroups }).toEqual(channels)
   })
 
   it('refuse anything but three switches', () => {
     const light = testEngine.light.point()
-    const refused = writeObjectFields(light, { lightingChannels: { channel0: 1 } })
+    const refused = writeObjectFields(light, { lightGroups: { channel0: 1 } })
     expect(refused).toHaveLength(1)
-    expect(refused[0]).toMatch(/^lightingChannels: /)
+    expect(refused[0]).toMatch(/^lightGroups: /)
   })
 })
 

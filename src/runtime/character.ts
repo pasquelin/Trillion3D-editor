@@ -21,28 +21,28 @@ import type { GameInput } from './input'
 import type { Intents } from './intents'
 import { trackActorFocus } from './cameraFocus'
 import { applyLens, cineFor, isCine, lensOf } from './lens'
-import { lookOf, pawnRig } from './pawnRig'
+import { lookOf, avatarRig } from './avatarRig'
 import type { Car } from './vehicle'
 import { startOverNothing } from '@/model/playerGround'
 import { subtreeIds } from '@/model/hierarchy'
 import { fieldsWhere } from '@shared/collections'
-import { PART_TAKES, withoutParts } from '@/model/pawnParts'
-import { spawnedPawnOf } from '@/model/pawn'
+import { PART_TAKES, withoutParts } from '@/model/avatarParts'
+import { spawnedAvatarOf } from '@/model/avatar'
 import { playerCameraOf, playerStartOf } from '@/model/playerStart'
 import type { PlayedLevel } from './gameSettings'
 
 /**
- * Who looks at the game. In vehicle and aircraft modes, the pawn the settings name, driven or
- * flown (`pawnRig.ts`). Else a Player Start makes a character (the engine's body that walks and
+ * Who looks at the game. In vehicle and aircraft modes, the avatar the settings name, driven or
+ * flown (`avatarRig.ts`). Else a Player Start makes a character (the engine's body that walks and
  * jumps) standing on it, seen as `settings.player.mode` says; without one the camera of the main
  * Camera actor shows the level, following it as scripts move it; without a camera, the editor's
  * view with orbit controls.
  */
 export type PlayerRig = {
   readonly handle: PlayerHandle
-  /** The object the player is, which the game actually runs now (a vehicle or flown pawn, the
+  /** The object the player is, which the game actually runs now (a vehicle or flown avatar, the
    *  Player Start the character walks under); null with no body. Sounds pass it by. */
-  readonly pawn: Object3D | null
+  readonly avatar: Object3D | null
   /** The character's feet, in the world; null without a character. */
   feet(): Vec3 | null
   readonly height: number
@@ -55,8 +55,8 @@ export type PlayerRig = {
   /** Once a frame, after the animation: the jump it was told is forgotten. */
   posed?(): void
   /**
-   * A sequence moves the pawn (true), or has let it go (false): while held, the body — a
-   * character's capsule, a vehicle's — stands where the sequence puts the pawn, at rest, the
+   * A sequence moves the avatar (true), or has let it go (false): while held, the body — a
+   * character's capsule, a vehicle's — stands where the sequence puts the avatar, at rest, the
    * camera following it, and nothing else moves it; let go, it goes on from there.
    */
   hold?(held: boolean): void
@@ -88,7 +88,7 @@ export type RigControls = {
   warn(text: string): void
   /** What the game log says without it being wrong: a fall past Kill Z. */
   info(text: string): void
-  /** The scene's vehicles, the session's (`vehicle.ts`): the pawn the vehicle mode drives. */
+  /** The scene's vehicles, the session's (`vehicle.ts`): the avatar the vehicle mode drives. */
   vehicles: { of(id: string): Car | null }
 }
 
@@ -101,7 +101,7 @@ const TOP_DOWN_REACH = 12
 /**
  * Where the camera stands at the start of play, in the Player Start's frame (x to its right, y up
  * from its feet, z behind it), when the start holds no camera actor: in third person four metres
- * behind and 1.6 m up (ADS's SpringArm), top down twelve metres back along a look 60° down from
+ * behind and 1.6 m up (ADS's ArmCamera), top down twelve metres back along a look 60° down from
  * that height; through the eyes, the eye. The editor's arm aid draws the same (`rigAids.ts`).
  */
 export function defaultSeatOf(mode: PlayerMode): Vec3 | null {
@@ -115,7 +115,7 @@ export function defaultSeatOf(mode: PlayerMode): Vec3 | null {
 }
 
 /**
- * The engine's spring arm (`world.controls.arm…`) that stands the camera where its seat says at
+ * The engine's arm camera (`world.controls.arm…`) that stands the camera where its seat says at
  * the start of play, the look level and the start's way, hanging at `pivot` (both in the start's
  * frame). Third person: the arm reaches back from the pivot as far as the seat stands behind it,
  * its end raised and shifted by the rest (the reference editor's socket offset), and turns with
@@ -152,7 +152,7 @@ function writeCharacter(
     // scene's rig having given back what it wrote.
     // A text or a point only for the arm's own fields (its channel, its target's offset): never
     // a controller's own text (`kind`).
-    const armOwn = PART_TAKES.springArm(field)
+    const armOwn = PART_TAKES.armCamera(field)
     const fits =
       (typeof value === 'number' && (typeof held === 'number' || held === null)) ||
       (typeof value === 'boolean' && typeof held === 'boolean') ||
@@ -172,13 +172,13 @@ function writeCharacter(
 }
 
 /**
- * What a pawn's parts set: the character fields they hold, whether its arm tilts, and where the
- * arm's origin stands in the start's frame (null with no spring arm): the point it swings about.
+ * What an avatar's parts set: the character fields they hold, whether its arm tilts, and where the
+ * arm's origin stands in the start's frame (null with no arm camera): the point it swings about.
  */
 type Parts = { fields: CharacterFields; tilts: boolean; pivot: Vec3 | null }
 
 /**
- * The parts of the pawn under a start (`under`, its subtree): the spring arm its camera `own`
+ * The parts of the avatar under a start (`under`, its subtree): the arm camera its camera `own`
  * hangs from, giving the arm's fields (`PART_TAKES`), and its capsule, giving the body's size.
  */
 function partsOf(
@@ -190,12 +190,12 @@ function partsOf(
 ): Parts {
   const arm = own?.parentId ? level.actors.find(actor => actor.id === own.parentId) : undefined
   const capsule = level.actors.find(actor => actor.kind === 'bodyCapsule' && under.has(actor.id))
-  const onArm = arm?.kind === 'springArm'
+  const onArm = arm?.kind === 'armCamera'
   return {
     fields: {
       ...(capsule?.kind === 'bodyCapsule' &&
         fieldsWhere(capsule.character ?? {}, PART_TAKES.bodyCapsule)),
-      ...(onArm && fieldsWhere(arm.character ?? {}, PART_TAKES.springArm)),
+      ...(onArm && fieldsWhere(arm.character ?? {}, PART_TAKES.armCamera)),
     },
     tilts: !onArm || arm.character?.armInheritPitch !== false,
     pivot: onArm ? placeOf(arm.id) : null,
@@ -216,7 +216,7 @@ export function createPlayerRig(
   objectOf: (id: string) => Object3D | null,
   controls: RigControls,
 ): PlayerRig {
-  const { mode, pawn } = level.settings.player
+  const { mode, avatar } = level.settings.player
   const cameras = level.actors.filter(
     (actor): actor is ActorOf<'camera'> => actor.kind === 'camera',
   )
@@ -225,7 +225,7 @@ export function createPlayerRig(
   const gameCamera = world.camera
   /**
    * A camera actor's optics on the game's camera, which a walker or a chase keeps perspective, and
-   * its focus: with a lens, the game's camera is that lens's cine camera, which the rig made next
+   * its focus: with a lens, the game's camera is that lens's film camera, which the rig made next
    * moves as it would the world's (`world.camera`, its controls following it).
    */
   const lendLens = (actor: ActorOf<'camera'>, perspective = true) => {
@@ -236,16 +236,16 @@ export function createPlayerRig(
     trackActorFocus(camera, actor, objectOf)
   }
   if (!isOnFoot(mode)) {
-    const actor = level.actors.find(one => one.name === pawn)
+    const actor = level.actors.find(one => one.name === avatar)
     const body = actor ? objectOf(actor.id) : null
     if (actor && body && isMesh(body)) {
       // A chase camera keeps its perspective; the shot lends it its field, near, far and zoom —
-      // once the pawn plays: one that cannot leaves the lens to the rig that plays instead.
+      // once the avatar plays: one that cannot leaves the lens to the rig that plays instead.
       const lend = shot ? () => lendLens(shot) : undefined
-      const rig = pawnRig(engine, world, level, { actor, body }, controls, lend)
+      const rig = avatarRig(engine, world, level, { actor, body }, controls, lend)
       if (rig) return rig
     }
-    if (!actor) controls.warn(`${mode} mode: the scene has no actor named "${pawn ?? ''}" to play`)
+    if (!actor) controls.warn(`${mode} mode: the scene has no actor named "${avatar ?? ''}" to play`)
   }
   const start = playerStartOf(level)
   if (start) {
@@ -324,7 +324,7 @@ function characterRig(
   start: ActorOf<'playerStart'>,
   { input, intents, info, warn }: RigControls,
   /** Where its camera actor sits on the body, null with none; the body whose head a camera
-   *  seated through the eyes hangs from; and the pawn's parts (`partsOf`). */
+   *  seated through the eyes hangs from; and the avatar's parts (`partsOf`). */
   { seat: placed, body, parts }: { seat: Vec3 | null; body: readonly Object3D[]; parts: Parts },
 ): PlayerRig {
   const { camera } = world
@@ -332,7 +332,7 @@ function characterRig(
   const player = level.settings.player
   const { mode } = player
   controls.kind = 'character'
-  // The game mode's moves, and the body's size and the arm's ways from the pawn's own parts.
+  // The game mode's moves, and the body's size and the arm's ways from the avatar's own parts.
   const giveBack = writeCharacter(
     controls,
     { ...withoutParts(player.character), ...parts.fields },
@@ -353,7 +353,7 @@ function characterRig(
     armPitch: controls.armPitch,
     armPivot: controls.armPivot,
   }
-  // The arm hangs where its spring arm stands (`armPivot`, in the body's frame), as the reference
+  // The arm hangs where its arm camera stands (`armPivot`, in the body's frame), as the reference
   // editor turns an arm about where it is placed; with none, or through the eyes, from the eye.
   const hung = seated ? null : parts.pivot
   controls.armPivot = hung
@@ -398,7 +398,7 @@ function characterRig(
   }
 
   // The controls read where the last update drew the feet: a teleport shows at the next one. One
-  // record, written again at each: a sequence that holds the pawn moves it every frame.
+  // record, written again at each: a sequence that holds the avatar moves it every frame.
   const moved = { waiting: false, to: engine.math.vector3(), from: engine.math.vector3() }
   const feet = (): Vec3 => {
     const { x, y, z } = controls.feet
@@ -462,8 +462,8 @@ function characterRig(
   // `move` and `jump` — a keyboard, a gamepad, a rebinding — or a script's `walk` and `jump`.
   const given: CharacterControlInput = {}
   controls.input = given
-  // A script walks the pawn it is on, spawned at the start (`pawn.ts`), or the start itself.
-  const pilot = spawnedPawnOf(level, start.id)?.id ?? start.id
+  // A script walks the avatar it is on, spawned at the start (`avatar.ts`), or the start itself.
+  const pilot = spawnedAvatarOf(level, start.id)?.id ?? start.id
   const steer = () => {
     const walk = intents.walkOf(pilot) ?? input.actions.axis2('move')
     given.right = walk.x
@@ -499,7 +499,7 @@ function characterRig(
     }
   }
 
-  /** Whether a sequence moves the pawn (`hold`): it writes the Player Start, the body follows. */
+  /** Whether a sequence moves the avatar (`hold`): it writes the Player Start, the body follows. */
   let held = false
   /** Whether the next step takes the body to the Player Start: while held, and once after it. */
   let following = false
@@ -523,7 +523,7 @@ function characterRig(
   placeBody()
 
   return {
-    pawn: marker,
+    avatar: marker,
     handle: {
       exists: true,
       getPosition: feet,
@@ -667,7 +667,7 @@ function viewRig(world: World, step: () => void): PlayerRig {
   const { camera } = world
   const at = (): Vec3 => [camera.position.x, camera.position.y, camera.position.z]
   return {
-    pawn: null,
+    avatar: null,
     handle: {
       exists: false,
       getPosition: at,

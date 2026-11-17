@@ -5,7 +5,7 @@ You translate one part of a translation round into one language. Work from the e
 
 The Trillion3D Editor is a web game editor on the Trillion3D WebGPU engine: scenes, actors,
 landscape (terrain, scatter, foliage), materials, lights, sky, physics, scripts, GUI editor,
-sequencer, play mode, export, and AI agents driving it over MCP. Its sister app, **AI Desktop Studio (ADS)**, already speaks your language: the editor must read like it.
+sequence editor, play mode, export, and AI agents driving it over MCP. Its sister app, **AI Desktop Studio (ADS)**, already speaks your language: the editor must read like it.
 
 The author writes **French first** (`fr` is the source). `en` is its English sibling: it shows
 register and length. When the two differ, translate the French meaning at the English brevity
@@ -55,7 +55,7 @@ wins: translate all of it.
 
 Key prefixes: `actions.*` action titles (menus, history, agent journal) · `commands.*.title/help`
 shortcut rows and their explanation · `settings.*` settings window · `engineFields.*` engine
-settings · `world.*` Landscape panel · `foliage.*` Foliage panel · `sequencer.*` Sequencer window ·
+settings · `world.*` Landscape panel · `foliage.*` Foliage panel · `sequenceEditor.*` Sequence editor window ·
 `details.*`, `inspector.*` Details panel · `viewport.*`, `sceneTools.*`, `snapBar.*` 3D view
 toolbars · `content.*` Content Browser · `compile.*` model compiler · `mcp.*` AI connection ·
 `export.*` game export · `play.*`, `game.*` play mode · `project.*` project browser · `documents.*`
@@ -97,7 +97,7 @@ items, titles): keep those short.
    (in your part, the context, or the terms file).
 8. Everything else is translated: no English word left in your text unless it is a name above or a
    glossary entry. A line identical to the English is refused by the checker unless the glossary
-   gives that very word, or the French itself equals the English (« Sequencer », « Spline »,
+   gives that very word, or the French itself equals the English (« Sequence editor », « Spline »,
    « Alpha »): then keep it only if your language really writes it so. A word your language
    genuinely borrows (ADS already writes it so) is only a warning: name it in your report.
 9. Numbers: keep every number of the source; write decimals and thousands your language's way

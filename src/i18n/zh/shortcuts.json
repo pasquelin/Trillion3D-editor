@@ -287,67 +287,67 @@
       "title": "新建序列",
       "help": "打开针对序列的“新建文档”窗口：其名称、模板、工作场景和文件夹"
     },
-    "sequencerAddKey": {
+    "sequenceEditorAddKey": {
       "title": "添加关键帧",
       "help": "在播放头处为所选 Actor 添加变换关键帧。"
     },
-    "sequencerPlay": {
+    "sequenceEditorPlay": {
       "title": "播放或暂停",
       "help": "在 3D 视图中播放序列，或在当前位置将其停止"
     },
-    "sequencerToStart": {
+    "sequenceEditorToStart": {
       "title": "跳到开头",
       "help": "将播放头移至播放范围的开头"
     },
-    "sequencerToEnd": {
+    "sequenceEditorToEnd": {
       "title": "跳到结尾",
       "help": "将播放头移至播放范围的末尾"
     },
-    "sequencerPreviousFrame": {
+    "sequenceEditorPreviousFrame": {
       "title": "上一帧",
       "help": "将播放头后退一帧"
     },
-    "sequencerNextFrame": {
+    "sequenceEditorNextFrame": {
       "title": "下一帧",
       "help": "将播放头前进一帧"
     },
-    "sequencerPreviousKey": {
+    "sequenceEditorPreviousKey": {
       "title": "上一个关键帧",
       "help": "将播放头移至前一个关键帧"
     },
-    "sequencerNextKey": {
+    "sequenceEditorNextKey": {
       "title": "下一个关键帧",
       "help": "将播放头移至后一个关键帧"
     },
-    "sequencerRangeStart": {
+    "sequenceEditorRangeStart": {
       "title": "此处设为范围起点",
       "help": "使播放范围从播放头处开始"
     },
-    "sequencerRangeEnd": {
+    "sequenceEditorRangeEnd": {
       "title": "此处设为范围终点",
       "help": "使播放范围在播放头处结束"
     },
-    "sequencerDelete": {
+    "sequenceEditorDelete": {
       "title": "删除",
       "help": "从序列中移除所选内容：关键帧、摄像机剪切、事件、声音、子序列"
     },
-    "sequencerKeyAuto": {
+    "sequenceEditorKeyAuto": {
       "title": "曲线关键帧，自动切线",
       "help": "将所选关键帧改为曲线，其斜率由编辑器设定，且从不超出"
     },
-    "sequencerKeyUser": {
+    "sequenceEditorKeyUser": {
       "title": "曲线关键帧，用户切线",
       "help": "将所选关键帧改为只有一个斜率的曲线，该斜率可自行设定"
     },
-    "sequencerKeyBreak": {
+    "sequenceEditorKeyBreak": {
       "title": "曲线关键帧，断开切线",
       "help": "将所选关键帧改为具有两个斜率（到达与离开）的曲线"
     },
-    "sequencerKeyLinear": {
+    "sequenceEditorKeyLinear": {
       "title": "线性关键帧",
       "help": "从一个关键帧沿直线到达下一个关键帧"
     },
-    "sequencerKeyConstant": {
+    "sequenceEditorKeyConstant": {
       "title": "恒定关键帧",
       "help": "在下一个关键帧之前保持数值，然后跳变"
     },
@@ -733,7 +733,7 @@
       "title": "新建 HLOD 层",
       "help": "打开“新建文档”窗口，用于创建 HLOD 图层：设置其名称、起始模板及其文件夹"
     },
-    "pawnNew": {
+    "avatarNew": {
       "title": "新建棋子",
       "help": "打开“新建文档”窗口以创建棋子：设置其名称和文件夹。棋子会带着摄像机臂和摄像机创建，准备好接收模型和脚本。"
     },

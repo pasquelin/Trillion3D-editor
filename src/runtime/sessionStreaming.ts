@@ -3,7 +3,7 @@ import type {
   PartitionSource,
   PartitionSourceByName,
   World,
-  WorldPartition,
+  WorldGrid,
 } from 'trillion3d'
 import { messageOf, writeOrNote } from '@shared/guards'
 import { fieldsByName } from '@/engine/loadEngine'
@@ -41,10 +41,10 @@ export type StreamingSources = {
   /** As `attach`, for an actor a sequence carries in: its sources go with the call answered. */
   adopt(actor: Actor, object: Object3D): () => void
   /** The world's partition, its code fetched on the first ask; null when it cannot be. */
-  partition(): Promise<WorldPartition | null>
+  partition(): Promise<WorldGrid | null>
   /** The partition once `partition()` has answered — null when it cannot be had —, undefined
    *  until then. */
-  ready(): WorldPartition | null | undefined
+  ready(): WorldGrid | null | undefined
   /** The sources standing at `cores`, for a question about those actors alone. */
   sourcesOf(cores: Iterable<Streamer>): PartitionSource[]
   remove(core: Streamer): void
@@ -63,9 +63,9 @@ export function createStreamingSources(
   world: World,
   warn: (text: string) => void,
 ): StreamingSources {
-  let asked: Promise<WorldPartition | null> | null = null
+  let asked: Promise<WorldGrid | null> | null = null
   /** The partition once asked for and answered — null when it cannot be had —, undefined until. */
-  let settled: WorldPartition | null | undefined
+  let settled: WorldGrid | null | undefined
   let ended = false
   const partition = () =>
     (asked ??= world.partition().then(

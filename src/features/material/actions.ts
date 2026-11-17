@@ -36,7 +36,7 @@ import {
   type MaterialInstanceFile,
 } from '@/model/materialAsset'
 import { functionAsMaterial, shownGraph } from '@/model/materialDrawn'
-import { functionPins, type FunctionPins } from '@/model/materialFunctions'
+import { functionPins, type FunctionPins } from '@/model/materialParts'
 import {
   addComment,
   addNode,
@@ -83,7 +83,7 @@ import { graphViewOf, patchGraphView, useMaterialViews } from './materialView'
  * wearing a file on a mesh and making one from a mesh's own material.
  */
 
-const FORMAT_HINT = `A material is a ${MATERIAL_EXTENSION} file (MaterialX 1.39, AI Desktop Studio's format; the editor's state rides in its studio attribute). A material: { type: "material", version: 1, domain: "surface" | "lightFunction", properties: { blendMode: opaque | masked | translucent | additive | modulate | alphaComposite | alphaHoldout, twoSided, opacityMaskClipValue }, surface: the base attributes (as a mesh actor's material: kind, color, roughness, metalness, emissive, maps…), graph?: { nodes: [{ id, kind (material.nodes lists the engine's), x, y, props, inputs: { <input>: { node, output } }, texture? (image path of a texture node), colorSpace?: srgb | linear, group? }], outputs: { <baseColor | roughness | emissive | …>: { node, output } } }, preview: { shape, background, spin } }. With a graph, the outputs wired replace the base attributes they stand for. An instance: { type: "instance", version: 1, parent (a ${MATERIAL_EXTENSION} path), overrides: { <parameter>: value }, properties: (overridden ones only), preview }. A material function: { type: "function", version: 1, description, graph: { nodes (functionInput { name, value } and functionOutput { name } among them), outputs: {} }, preview } — a functionCall node of another graph ({ kind: "functionCall", function: <its path>, pins: { inputs, outputs } }) is replaced by its nodes when the material is built; its preview shows its first output as the glow of a black material. A material's parameters: with a graph, its scalarParameter, vectorParameter, textureParameter, named textureSample and staticSwitch nodes (by props.name); without one, every base attribute its kind reads, by field name (color, roughness, map…).`
+const FORMAT_HINT = `A material is a ${MATERIAL_EXTENSION} file (MaterialX 1.39, AI Desktop Studio's format; the editor's state rides in its studio attribute). A material: { type: "material", version: 1, domain: "surface" | "lightPattern", properties: { blendMode: opaque | masked | translucent | additive | modulate | alphaComposite | alphaHoldout, twoSided, opacityMaskClipValue }, surface: the base attributes (as a mesh actor's material: kind, color, roughness, metalness, emissive, maps…), graph?: { nodes: [{ id, kind (material.nodes lists the engine's), x, y, props, inputs: { <input>: { node, output } }, texture? (image path of a texture node), colorSpace?: srgb | linear, group? }], outputs: { <baseColor | roughness | emissive | …>: { node, output } } }, preview: { shape, background, spin } }. With a graph, the outputs wired replace the base attributes they stand for. An instance: { type: "instance", version: 1, parent (a ${MATERIAL_EXTENSION} path), overrides: { <parameter>: value }, properties: (overridden ones only), preview }. A material part: { type: "function", version: 1, description, graph: { nodes (functionInput { name, value } and functionOutput { name } among them), outputs: {} }, preview } — a functionCall node of another graph ({ kind: "functionCall", function: <its path>, pins: { inputs, outputs } }) is replaced by its nodes when the material is built; its preview shows its first output as the glow of a black material. A material's parameters: with a graph, its scalarParameter, vectorParameter, textureParameter, named textureSample and staticSwitch nodes (by props.name); without one, every base attribute its kind reads, by field name (color, roughness, map…).`
 
 const PATH = z
   .string()
@@ -134,7 +134,7 @@ function asMaterial(asset: MaterialAsset, at: string): MaterialFile {
   if (asset.type === 'instance')
     throw new Error(`${at} is a material instance: edit its parent material, or its overrides`)
   if (asset.type === 'function')
-    throw new Error(`${at} is a material function: it has a graph, not a material's settings`)
+    throw new Error(`${at} is a material part: it has a graph, not a material's settings`)
   return asset
 }
 
@@ -213,7 +213,7 @@ async function calledFunction(
     throw new Error(`A function is a ${MATERIAL_EXTENSION} file: ${chosen}`)
   await family.target(chosen, false)
   const fn = family.value(chosen)
-  if (fn.type !== 'function') throw new Error(`${chosen} is a ${fn.type}, not a material function`)
+  if (fn.type !== 'function') throw new Error(`${chosen} is a ${fn.type}, not a material part`)
   return { path: chosen, pins: functionPins(fn) }
 }
 
@@ -260,7 +260,7 @@ async function checkedParent(instance: string, parent: string): Promise<string> 
   if ((await projectFs().stat(chosen))?.kind !== 'file') throw new Error(`No material at ${chosen}`)
   await family.target(chosen, false)
   if (family.value(chosen).type === 'function')
-    throw new Error(`${chosen} is a material function: a parent is a material or an instance`)
+    throw new Error(`${chosen} is a material part: a parent is a material or an instance`)
   const { chain } = await resolveMaterial(chosen, editorAssets)
   if (chain.includes(instance)) throw new Error(`${chosen} already derives from ${instance}`)
   return chosen
@@ -296,7 +296,7 @@ async function clipLaid(path: string | undefined, clip: GraphClip, dx: number, d
   if (family.value(target).type !== 'function')
     for (const node of clip.nodes)
       if (node.kind === FUNCTION_INPUT || node.kind === FUNCTION_OUTPUT)
-        throw new Error(`${node.kind} belongs to a material function's graph`)
+        throw new Error(`${node.kind} belongs to a material part's graph`)
   for (const node of clip.nodes)
     if (node.kind === FUNCTION_CALL && node.function && normalizePath(node.function) === target)
       throw new Error(CALLS_ITSELF)
@@ -389,7 +389,7 @@ const MATERIAL_FILE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'material.create',
     title: 'actions.material.create',
-    description: `Creates a material file from a template in <name>${MATERIAL_EXTENSION} of the folder of the materials role (Materials by default, found by its role marker, laid down if missing) or of folder, opens it in the material editor and returns its path and asset. Templates, every id in the input's enum and in material.list: the essentials — default (a plain lit surface), metal, glass (physical, translucent), emissive, graph (the starting graph: BaseColor, Roughness and Metallic parameters wired into the outputs, ready for instances), lightFunction, postProcess, volume, function (a material function: one functionInput wired to one functionOutput, for other graphs' functionCall nodes), instance (a material instance; give parent); then the library, all built on engine nodes with no image to supply, their graphs exposing parameters (Amount, Tint, Speed, Scale…) for instances: metals (gold, chrome, stainlessSteel…), aged metals (rustedSteel, brushedSteel, tarnishedCopper…), paints, plastics, car paints, minerals (concrete, marble, brickWall…), woods, organics (skinLight, wax, eyeball…), nature (grass, snow, windyLeaves…), fabrics, glasses, gems, liquids (ocean, honey…), glowing neons and LEDs, surface effects (lava, hologram, forceField, dissolve, portal…), stylized (toon, unlit, wireframe, shadowCatcher, prototypeGrid…); and, by what wears them, screen effects (rainOnLens, nightVision, crt, depthFog…: the postProcess domain, added to the scene's post-process materials), light functions (windowBlinds, cloudShadows, caustics…: a light's lightFunction) and volumes (smokeVolume, groundMist…: worn by a mesh whose box they fill, under a volumetric fog). With parent, the file is an instance of that material whatever the template. Wear it with material.assign. ${FORMAT_HINT}`,
+    description: `Creates a material file from a template in <name>${MATERIAL_EXTENSION} of the folder of the materials role (Materials by default, found by its role marker, laid down if missing) or of folder, opens it in the material editor and returns its path and asset. Templates, every id in the input's enum and in material.list: the essentials — default (a plain lit surface), metal, glass (physical, translucent), emissive, graph (the starting graph: BaseColor, Roughness and Metallic parameters wired into the outputs, ready for instances), lightPattern, postProcess, volume, function (a material part: one functionInput wired to one functionOutput, for other graphs' functionCall nodes), instance (a material instance; give parent); then the library, all built on engine nodes with no image to supply, their graphs exposing parameters (Amount, Tint, Speed, Scale…) for instances: metals (gold, chrome, stainlessSteel…), aged metals (rustedSteel, brushedSteel, tarnishedCopper…), paints, plastics, car paints, minerals (concrete, marble, brickWall…), woods, organics (skinLight, wax, eyeball…), nature (grass, snow, windyLeaves…), fabrics, glasses, gems, liquids (ocean, honey…), glowing neons and LEDs, surface effects (lava, hologram, forceField, dissolve, portal…), stylized (toon, unlit, wireframe, shadowCatcher, prototypeGrid…); and, by what wears them, screen effects (rainOnLens, nightVision, crt, depthFog…: the postProcess domain, added to the scene's post-process materials), light patterns (windowBlinds, cloudShadows, caustics…: a light's lightPattern) and volumes (smokeVolume, groundMist…: worn by a mesh whose box they fill, under a volumetric fog). With parent, the file is an instance of that material whatever the template. Wear it with material.assign. ${FORMAT_HINT}`,
     input: z.object({
       template: MaterialTemplate.default('default'),
       ...createFields('Rock', 'materials'),
@@ -438,11 +438,11 @@ const MATERIAL_FILE_ACTIONS: ActionDef[] = [
         await family.target(chosen, false)
         if (family.value(chosen).type === 'function')
           throw new Error(
-            `${chosen} is a material function: a mesh wears a material or an instance`,
+            `${chosen} is a material part: a mesh wears a material or an instance`,
           )
         // Drawn on the image or through a light: on a mesh, the engine would build it as a surface.
         const domain = await wornDomain(chosen)
-        if (domain === 'postProcess' || domain === 'lightFunction')
+        if (domain === 'postProcess' || domain === 'lightPattern')
           throw new Error(
             `${chosen} draws in the ${domain} domain: a mesh wears a surface or a volume material${domain === 'postProcess' ? ' (material.setPostMaterials takes it)' : ''}`,
           )
@@ -519,7 +519,7 @@ const MATERIAL_EDIT_ACTIONS: ActionDef[] = [
     name: 'material.setProperties',
     title: 'actions.material.setProperties',
     description:
-      "Sets a material's domain (surface: worn by meshes; lightFunction: worn by a light's lightFunction; postProcess: joined to the image by the level's post.materials (level.updateSettings or material.setPostMaterials), its emissive output the pixel's colour, its sceneTexture nodes the image so far; volume: worn by a mesh, the mesh's box voxelised into the fog's volume, which needs the sky's heightFog.volumetric) and its material properties: blendMode (opaque, masked: cut where the opacity mask is under opacityMaskClipValue, translucent, additive, modulate, alphaComposite: a colour already multiplied by its opacity, alphaHoldout: holds out what lies behind it, reading its opacity alone), twoSided, opacityMaskClipValue, shadingModel (with a graph: defaultLit, unlit, subsurface, clearCoat, cloth… or fromMaterialExpression, where the graph's shadingModel output picks it), and for a post-process material blendableLocation (sceneColorBeforeDof, sceneColorAfterDof, translucencyAfterDof: over the translucency once drawn, ssrInput: on the image the next frame's screen reflections read, sceneColorBeforeBloom, replacingTonemapper: in the place of the tone mapper, reading the linear image and writing the display, sceneColorAfterTonemapping), blendablePriority (lowest drawn first), blendableOutputAlpha (its opacity output mixes it over the image). On an instance, sets its property overrides; null gives a property back to the parent. One undoable step.",
+      "Sets a material's domain (surface: worn by meshes; lightPattern: worn by a light's lightPattern; postProcess: joined to the image by the level's post.materials (level.updateSettings or material.setPostMaterials), its emissive output the pixel's colour, its sceneTexture nodes the image so far; volume: worn by a mesh, the mesh's box voxelised into the fog's volume, which needs the sky's heightFog.volumetric) and its material properties: blendMode (opaque, masked: cut where the opacity mask is under opacityMaskClipValue, translucent, additive, modulate, alphaComposite: a colour already multiplied by its opacity, alphaHoldout: holds out what lies behind it, reading its opacity alone), twoSided, opacityMaskClipValue, shadingModel (with a graph: defaultLit, unlit, subsurface, clearCoat, cloth… or fromMaterialExpression, where the graph's shadingModel output picks it), and for a post-process material blendableLocation (sceneColorBeforeDof, sceneColorAfterDof, translucencyAfterDof: over the translucency once drawn, ssrInput: on the image the next frame's screen reflections read, sceneColorBeforeBloom, replacingTonemapper: in the place of the tone mapper, reading the linear image and writing the display, sceneColorAfterTonemapping), blendablePriority (lowest drawn first), blendableOutputAlpha (its opacity output mixes it over the image). On an instance, sets its property overrides; null gives a property back to the parent. One undoable step.",
     input: z.object({
       path: PATH,
       domain: MaterialDomain.optional(),
@@ -653,13 +653,13 @@ const MATERIAL_EDIT_ACTIONS: ActionDef[] = [
     name: 'material.describeFunction',
     title: 'actions.material.describeFunction',
     description:
-      'Sets what a material function computes, in one sentence: shown where a call is picked. One undoable step.',
+      'Sets what a material part computes, in one sentence: shown where a call is picked. One undoable step.',
     input: z.object({ path: PATH, description: z.string() }),
     risk: 'edit',
     unavailable: noProject,
     run: async ({ path, description }) => {
       const at = await edit(path, held => {
-        if (held.type !== 'function') throw new Error('Only a material function has a description')
+        if (held.type !== 'function') throw new Error('Only a material part has a description')
         return { ...held, description }
       })
       return answer(at)
@@ -683,7 +683,7 @@ const MATERIAL_EDIT_ACTIONS: ActionDef[] = [
     name: 'material.addNode',
     title: 'actions.material.addNode',
     description:
-      "Adds a node of an engine kind (material.nodes lists them, with their properties and inputs) to a material's or a material function's graph at x, y (canvas pixels), on its defaults with props over them; a parameter is named so no other holds its name. texture: the image a texture node reads. functionCall calls the material function `function` (a .mtlx of type function): its pins are the function's functionInput and functionOutput names, wired by name and rank like any node's. functionInput / functionOutput belong to a function's own graph. A material without a graph is first given its starting graph, as material.useGraph gives it, so it draws as before. Returns the new node's id. One undoable step.",
+      "Adds a node of an engine kind (material.nodes lists them, with their properties and inputs) to a material's or a material part's graph at x, y (canvas pixels), on its defaults with props over them; a parameter is named so no other holds its name. texture: the image a texture node reads. functionCall calls the material part `function` (a .mtlx of type function): its pins are the function's functionInput and functionOutput names, wired by name and rank like any node's. functionInput / functionOutput belong to a function's own graph. A material without a graph is first given its starting graph, as material.useGraph gives it, so it draws as before. Returns the new node's id. One undoable step.",
     input: z.object({
       path: PATH,
       kind: z.string().min(1),
@@ -702,7 +702,7 @@ const MATERIAL_EDIT_ACTIONS: ActionDef[] = [
         (kind === FUNCTION_INPUT || kind === FUNCTION_OUTPUT) &&
         family.value(at).type !== 'function'
       )
-        throw new Error(`${kind} belongs to a material function's graph`)
+        throw new Error(`${kind} belongs to a material part's graph`)
       if (kind === FUNCTION_CALL && !called) throw new Error('A functionCall names its function')
       const call = kind === FUNCTION_CALL && called ? await calledFunction(at, called) : null
       const { made } = await graphStep(at, file => {

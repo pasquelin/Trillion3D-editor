@@ -6,7 +6,7 @@ import {
   closeLevelDocuments,
   editLevel,
   levelDocumentState,
-  pawnDocumentKey,
+  avatarDocumentKey,
   selectActors,
   showLevelDocument,
   undoLevel,
@@ -25,8 +25,8 @@ const said = (): string[] =>
     .map(entry => entry.text)
     .reverse()
 
-const A = pawnDocumentKey('A')
-const B = pawnDocumentKey('B')
+const A = avatarDocumentKey('A')
+const B = avatarDocumentKey('B')
 /** A reading's own owner, as `read` was handed it: the document's key and a number. */
 const OWNED = new RegExp(`^${A}#\\d+$`)
 
@@ -45,18 +45,18 @@ function heldRead(read: ReturnType<typeof counted>['read']) {
 }
 
 /**
- * A kind of file whose reading is counted, keyed as pawns are: `broken` paths cannot be read, and
+ * A kind of file whose reading is counted, keyed as avatars are: `broken` paths cannot be read, and
  * each reading is named after the owner it was read for.
  */
 function counted() {
   const broken = new Set<string>()
   const read = vi.fn((path: string, owner: string): Promise<Level> => {
-    if (broken.has(path)) return Promise.reject(new Error(`${path} is no pawn`))
+    if (broken.has(path)) return Promise.reject(new Error(`${path} is no avatar`))
     return Promise.resolve(studioLevel(owner, []))
   })
   const closed = vi.fn()
   const moved = vi.fn()
-  const scenes = sceneDocument({ kind: 'pawn', read, closed, moved })
+  const scenes = sceneDocument({ kind: 'avatar', read, closed, moved })
   return { scenes, read, closed, moved, broken }
 }
 
@@ -177,7 +177,7 @@ describe('a file opened as a level document', () => {
     const rereading = scenes.reread('A')
     await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
     await scenes.writing('A', () => Promise.resolve())
-    fail(new Error('A is no pawn'))
+    fail(new Error('A is no avatar'))
 
     await rereading
     expect(levelDocumentState(A)).not.toBeNull()
@@ -192,14 +192,14 @@ describe('a file opened as a level document', () => {
     const rereading = scenes.reread('A')
     await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
     editLevel('rename', level => ({ ...level, name: 'Edited' }))
-    fail(new Error('A is no pawn'))
+    fail(new Error('A is no avatar'))
 
     await rereading
     expect(levelDocumentState(A)?.level?.name).toBe('Edited')
     // A warning, as the tab stays open refusing nothing: no error the log and the tab disagree on.
     expect(said()).toEqual([])
     const warned = useLogStore.getState().entries.filter(entry => entry.level === 'warn')
-    expect(warned.map(entry => entry.text)).toEqual(['A: A is no pawn, kept as edited'])
+    expect(warned.map(entry => entry.text)).toEqual(['A: A is no avatar, kept as edited'])
   })
 
   it('is closed once its file can no longer be read, then read again once fixed', async () => {
@@ -210,7 +210,7 @@ describe('a file opened as a level document', () => {
     await scenes.reread('A')
     expect(levelDocumentState(A)).toBeNull()
     // The same level as an opening's refusal.
-    expect(said()).toEqual(['A: A is no pawn'])
+    expect(said()).toEqual(['A: A is no avatar'])
 
     broken.delete('A')
     await scenes.reread('A')
@@ -340,7 +340,7 @@ describe('a file opened as a level document', () => {
     await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
 
     scenes.close('A')
-    fail(new Error('A is no pawn'))
+    fail(new Error('A is no avatar'))
     await rereading
 
     expect(said()).toEqual([])
@@ -367,16 +367,16 @@ describe('a file opened as a level document', () => {
     const { scenes, broken } = counted()
     broken.add('A')
 
-    await expect(scenes.open('A')).rejects.toThrow('A is no pawn')
-    await expect(scenes.open('A')).rejects.toThrow('A is no pawn')
-    expect(said()).toEqual(['A: A is no pawn'])
+    await expect(scenes.open('A')).rejects.toThrow('A is no avatar')
+    await expect(scenes.open('A')).rejects.toThrow('A is no avatar')
+    expect(said()).toEqual(['A: A is no avatar'])
 
     // Fixed, then broken again: that is another failure to say.
     broken.delete('A')
     await scenes.open('A')
     broken.add('A')
     await scenes.reread('A')
-    expect(said()).toEqual(['A: A is no pawn', 'A: A is no pawn'])
+    expect(said()).toEqual(['A: A is no avatar', 'A: A is no avatar'])
   })
 
   it('tells whether it holds edits its file lacks, and gives them up', async () => {

@@ -8,7 +8,7 @@ import { clearLog, useLogStore } from '@/stores/editor'
 import { readJson } from '@/vfs/types'
 import { settleGameMode } from './gameModeMigration'
 import { LEGACY_MOVES } from '@/model/levelUpgrade'
-import { settlePawns } from './pawnMigration'
+import { settleAvatars } from './avatarMigration'
 
 const MAIN = 'Scenes/Main.scene.json'
 const HOUSE = 'Scenes/House.scene.json'
@@ -65,7 +65,7 @@ describe('settleGameMode', () => {
     })
     const old = { main: await sceneIn(fs, MAIN), house: await sceneIn(fs, HOUSE) }
     const { project: settled, lifted } = await settleGameMode(fs, PROJECT_FILE, project())
-    // Both written at this version from an earlier one: laid as before pawns still.
+    // Both written at this version from an earlier one: laid as before avatars still.
     expect([...lifted].sort()).toEqual([HOUSE, MAIN])
 
     expect(settled.game).toEqual({
@@ -160,8 +160,8 @@ describe('settleGameMode', () => {
     expect(said()).toHaveLength(1)
     expect(said()[0]).toContain(MAIN)
     expect(said()[0]).toContain('capsuleHeight')
-    // The pawns' settlement reads it at this version: nothing said twice.
-    await settlePawns(files, PROJECT_FILE, moded.project, moded.lifted)
+    // The avatars' settlement reads it at this version: nothing said twice.
+    await settleAvatars(files, PROJECT_FILE, moded.project, moded.lifted)
     expect(said()).toHaveLength(1)
   })
 

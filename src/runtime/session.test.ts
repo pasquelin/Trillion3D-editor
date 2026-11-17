@@ -47,12 +47,12 @@ type RunState = {
   launched: [name: string, options: unknown, who: string | undefined][]
   /** What the rig reads of the player's controls. */
   rigInput: RigControls['input'] | null
-  /** What the rig was told of a sequence holding its pawn, in order. */
+  /** What the rig was told of a sequence holding its avatar, in order. */
   rigHolds: boolean[]
   /** How many times the rig was told the world's camera changed. */
   rigViewed: number
   /** The body the rig plays: none unless a test gives one. */
-  rigPawn: { visible: boolean; userData: Record<string, unknown>; parent: null } | null
+  rigAvatar: { visible: boolean; userData: Record<string, unknown>; parent: null } | null
   /** The actors the run's sounds hear: its own list. */
   actors: (() => Iterable<{ id: string }>) | null
   /** Where the foliage reads the eye. */
@@ -72,7 +72,7 @@ const run = vi.hoisted(() => {
     rigInput: null,
     rigHolds: [],
     rigViewed: 0,
-    rigPawn: null,
+    rigAvatar: null,
     actors: null,
     eye: null,
   }
@@ -142,7 +142,7 @@ vi.mock('./character', () => ({
         if (disposed) throw new Error('rig let go')
         return 0
       },
-      pawn: run.state.rigPawn,
+      avatar: run.state.rigAvatar,
       handle: {},
       step: () => {},
       hold: (held: boolean) => void run.state.rigHolds.push(held),
@@ -366,7 +366,7 @@ afterEach(() => {
   run.state.rigInput = null
   run.state.rigHolds = []
   run.state.rigViewed = 0
-  run.state.rigPawn = null
+  run.state.rigAvatar = null
   run.state.actors = null
   run.state.eye = null
   vi.restoreAllMocks()
@@ -1236,10 +1236,10 @@ describe('a Sequence Player of the scene', () => {
     return made
   }
 
-  it('is handed to the sequences with the pawn a Player binding plays', async () => {
+  it('is handed to the sequences with the avatar a Player binding plays', async () => {
     const intro = player()
     await started(world().world, intro, box())
-    expect(run.state.sequencePlayers?.scene).toEqual({ players: [intro], pawn: null })
+    expect(run.state.sequencePlayers?.scene).toEqual({ players: [intro], avatar: null })
   })
 
   it('locks the controls, the rig’s and the look, and gives them back', async () => {
@@ -1261,36 +1261,36 @@ describe('a Sequence Player of the scene', () => {
   })
 
   // The look speed saved as the hold began came back over the one a settings menu set meanwhile.
-  it('gives back the look and the pawn only where no script changed them during the hold', async () => {
+  it('gives back the look and the avatar only where no script changed them during the hold', async () => {
     const held = world()
     const body = { visible: true, userData: {}, parent: null }
-    run.state.rigPawn = body
+    run.state.rigAvatar = body
     await started(held.world)
     const { stage } = run.state.sequencePlayers ?? {}
     if (!stage) throw new Error('the run hands its stage')
     stage.lockControls(true)
-    stage.hidePawn(true)
+    stage.hideAvatar(true)
     expect(body.visible).toBe(false)
     held.world.controls.lookSpeed = 0.01
     body.visible = true
     stage.lockControls(false)
-    stage.hidePawn(false)
+    stage.hideAvatar(false)
     expect(held.world.controls.lookSpeed).toBe(0.01)
     expect(body.visible).toBe(true)
     // Left as the hold set them, they come back as they were.
     stage.lockControls(true)
-    stage.hidePawn(true)
+    stage.hideAvatar(true)
     stage.lockControls(false)
-    stage.hidePawn(false)
+    stage.hideAvatar(false)
     expect(held.world.controls.lookSpeed).toBe(0.01)
     expect(body.visible).toBe(true)
   })
 
-  it('tells the rig when a sequence holds its pawn and lets it go', async () => {
+  it('tells the rig when a sequence holds its avatar and lets it go', async () => {
     await started(world().world)
     const { stage } = run.state.sequencePlayers ?? {}
-    stage?.drivePawn(true)
-    stage?.drivePawn(false)
+    stage?.driveAvatar(true)
+    stage?.driveAvatar(false)
     expect(run.state.rigHolds).toEqual([true, false])
   })
 

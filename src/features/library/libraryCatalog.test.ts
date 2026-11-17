@@ -138,7 +138,7 @@ describe('what a tile does', () => {
     expect(sceneDropOf(entry('particleSystem', 'fire'))).toBe('place')
     expect(sceneDropOf(entry('material', 'metal'))).toBe('wear')
     expect(sceneDropOf(entry('material', 'postProcess'))).toBeNull()
-    expect(sceneDropOf(entry('material', 'lightFunction'))).toBeNull()
+    expect(sceneDropOf(entry('material', 'lightPattern'))).toBeNull()
     expect(sceneDropOf(entry('material', 'function'))).toBeNull()
     expect(sceneDropOf(entry('material', 'instance'))).toBeNull()
     expect(sceneDropOf(entry('gui', entriesOf('gui')[0]?.id ?? ''))).toBeNull()

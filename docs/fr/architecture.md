@@ -36,7 +36,7 @@ Le cadre est `@pasquelin/panels` ; la liste des panneaux est `features/shell/pan
   doit être, comme `ToolPlacement.requires` d'ADS — `levelDocument` (la scène ou une séquence ; pas
   d'onglet compte comme la scène), `outlinedDocument` (la scène ou une interface),
   `materialGraph` (une matière ou une fonction), `materialInstance`, `sequenceDocument` (l'onglet
-  d'une séquence à l'écran, devant ou à côté de celui devant : le Sequencer). `meets` y répond
+  d'une séquence à l'écran, devant ou à côté de celui devant : l'éditeur de séquences). `meets` y répond
   depuis `panelStateOf()` : le genre de l'onglet devant (`useFrontDocument`), pour une matière son
   type une fois lu (une matière en cours de lecture compte comme une matière à graphe), et si
   l'onglet d'une séquence se voit (`sequenceTabSeen`).
@@ -162,8 +162,8 @@ quatre-là ne s'éteignent pas depuis l'éditeur et leurs surfaces restent offer
   les scènes) et `particleSystems` (les fichiers) ; pour le paysage, `landscapes`, `scatters` et
   `grass` (les scènes qui ont un relief, une dispersion, de l'herbe) ; pour l'animation,
   `sequencePlayers` (les scènes avec un Lecteur de séquence), `sequences`, `animatedModels` (les
-  modèles qui jouent un mouvement ou un graphe, ceux des scènes et ceux des pions), `animationGraphs`, `motions` (les fichiers de
-  mouvement du dossier des animations) et `cineCameras` (les caméras à objectif de cinéma) ; pour
+  modèles qui jouent un mouvement ou un graphe, ceux des scènes et ceux des avatars), `animationGraphs`, `motions` (les fichiers de
+  mouvement du dossier des animations) et `filmCameras` (les caméras à objectif de cinéma) ; pour
   l'audio, `ambientSounds`, `audioVolumes` et `soundFiles` (les sons d'une séquence ne sont pas
   comptés : le décompte ne lit aucun fichier de séquence) ; pour les effets d'image, `bloomScenes`
   et `focusScenes` (les scènes qui règlent un halo, une profondeur de champ) et `focusCameras` (les
@@ -255,21 +255,21 @@ quatre-là ne s'éteignent pas depuis l'éditeur et leurs surfaces restent offer
   de séquence ne joue sa séquence —, et rien de tout cela n'est demandé au moteur ni lu dans un
   fichier. La scène enregistrée garde tout. Troisième de la chaîne de `sceneBuilt`, elle
   s'applique à la vue (les plans de mise au point suivent la même scène), au jeu lancé et au jeu
-  exporté — où `game.ts` l'applique une fois de plus, seule, aux acteurs du pion, lus dans leur
+  exporté — où `game.ts` l'applique une fois de plus, seule, aux acteurs de l'avatar, lus dans leur
   fichier une fois la scène construite —, au contrôle de la carte (qui ne lit
   plus un mouvement, un objectif ni une séquence, ne vérifie plus le « Ensuite » des évènements et
   laisse de côté les clics qui jouent une séquence). `actorBuilt(acteur, modules)` rend un acteur
   ainsi pour Détails, et `animationPlayed(modules)` dit seulement si le monde joue de l'animation.
-  La caméra de cinéma n'est plus chargée avec le moteur : `loadCineCamera(moteur)` (`loadEngine.ts`)
+  La caméra de cinéma n'est plus chargée avec le moteur : `loadFilmCamera(moteur)` (`loadEngine.ts`)
   la demande à part, une seule fois, et une seule fonction décide de la demander,
-  `cineCameraFor(moteur, modules)` (`lens.ts`) : seulement si le projet garde l'animation. La
+  `filmCameraFor(moteur, modules)` (`lens.ts`) : seulement si le projet garde l'animation. La
   partie l'attend à l'entrée de chaque scène (`game.ts`, avec les modules d'alors), seule, en jeu
-  comme dans le jeu exporté : un jeu sans animation ne télécharge pas ce code. `cineCameraAsked`
+  comme dans le jeu exporté : un jeu sans animation ne télécharge pas ce code. `filmCameraAsked`
   (`openProjectModules.ts`) la demande pour le projet ouvert — la vue à sa création, à chaque
   changement de modules et, tant qu'elle n'est pas arrivée, à chaque synchronisation, si bien
   qu'un échec se rattrape —, et les actions qui lisent un objectif sur le papier
   (`levelSequence.create`, `.fields`, `.addKey`, `.updateSpawn`) l'attendent d'abord
-  (`cineCameraIn`). Son
+  (`filmCameraIn`). Son
   export l'emporte pourtant toujours — le moteur ne déclare aucun fichier pour l'animation, ses
   fabriques ne nommant aucun monde (`module-files.ts` du moteur). Pour les scripts, une
   partie sans animation ne lit aucun fichier de séquence (`readSequences`, `keptOnce`, `game.ts`) et
@@ -318,7 +318,7 @@ quatre-là ne s'éteignent pas depuis l'éditeur et leurs surfaces restent offer
     n'est pas offert, et `panelRefusal` dit à un agent quel module le retient. Le champ `module` de
     tout registre est un `ModuleTag` (`projectModules.ts`) : un nom, ou plusieurs, la surface étant
     alors offerte tant que l'un d'eux est allumé (`moduleOn`) et la phrase de refus nommant le
-    premier (`moduleSaid`) — le panneau et le mode Feuillage sont `FOLIAGE_MODE`. Le Sequencer et
+    premier (`moduleSaid`) — le panneau et le mode Feuillage sont `FOLIAGE_MODE`. l'éditeur de séquences et
     le panneau des mouvements du mode Animation sont ceux de l'animation ;
   - les lignes et sous-menus de menu (`features/shell/menus.ts`) : la ligne est cachée, et sa
     touche ne fait rien (« Son en temps réel » est celle de l'audio, la lecture des animations
@@ -359,18 +359,18 @@ quatre-là ne s'éteignent pas depuis l'éditeur et leurs surfaces restent offer
     Mise au point et les champs qui attendent une mise au point), et `moduleOfLens` ajoute le
     second, et il faut les deux allumés pour la montrer ou l'écrire ; la focale et le capteur ne
     sont pas des effets ;
-  - les pistes du Sequencer (`OWN_FACTS.<piste>.module`, `moduleOfTrack`, `src/model/sequence.ts` :
+  - les pistes de l'éditeur de séquences (`OWN_FACTS.<piste>.module`, `moduleOfTrack`, `src/model/sequence.ts` :
     la piste Actif est celle des particules ; une piste de caméra sur un champ de profondeur de
     champ est celle des effets, `moduleOfTrack({ target: 'camera', champ })`) : « Ajouter une
     piste », `levelSequence.addTrack` et `addKey` n'en font plus une ; les pistes qu'une séquence
-    tient déjà restent, mais ne sont plus des lignes du Sequencer (`trackShown`,
+    tient déjà restent, mais ne sont plus des lignes de l'éditeur de séquences (`trackShown`,
     `sequenceRows(…, modules)` : ni leur ligne, ni leurs clés sur celle de leur liaison), aucune de
     leurs clés ne reste choisie à la lecture (`picksIn`, l'Éditeur de courbes compris) et les
     actions qui les nomment refusent (`moveKeys`, `editKeys`, `removeKeys`, `selectKeys`,
     `trackSettings`, `removeTrack`) ; la séquence les garde, clés comprises. Les sons d'une séquence sont une rangée de clips : `LANE_MODULES`
     (`src/engines/timeline/sequenceBandRows.ts`) dit que la rangée audio est celle de l'audio ;
     audio éteint, `sequenceRows(…, modules)` ne la dessine plus et `picksIn(…, modules)` écarte ses
-    sélections, la séquence gardant chaque clip. Le Sequencer, enfin, est entier de l'animation
+    sélections, la séquence gardant chaque clip. l'éditeur de séquences, enfin, est entier de l'animation
     (le panneau, la sorte de document, les actions `levelSequence.*`) ;
   - les modes du viewport (`MODE_MODULES`, `moduleOfMode`, `modesOf(sorte, modules)`,
     `features/viewport/documentModes.ts` : le mode Paysage est celui du paysage, le mode Animation
@@ -378,7 +378,7 @@ quatre-là ne s'éteignent pas depuis l'éditeur et leurs surfaces restent offer
     `FOLIAGE_MODE`) : le menu de mode,
     la barre d'accrochage et `editor.setMode` suivent, et le mode de devant retombe sur Sélection
     (`keepToOfferedMode`, `frontDocument.ts`) ;
-  - les sections et les champs du moteur dans Détails (`PawnPartSections.tsx`, `SceneDetails.tsx`,
+  - les sections et les champs du moteur dans Détails (`AvatarPartSections.tsx`, `SceneDetails.tsx`,
     `engineCategories.ts` par `TARGET_MODULES`, `engineWorld.ts` par `WorldFacts.moduleOn`) ;
   - les groupes du Mode de jeu (`characterGroups.ts`, `GameModeRows.tsx`) ;
   - les curseurs de couche du paysage (`WorldToolsGroundMaterials.tsx`) ;
@@ -496,7 +496,7 @@ suspend le contexte audio de la page (`holdPageAudio`, retenue `paused` ; l'audi
 sienne, `audioOff`, et le contexte ne reprend qu'une fois toutes levées).
 
 Pendant qu'une scène se charge, l'horloge du monde est arrêtée aussi (`world.clock.paused`, le seul
-interrupteur du moteur pour la physique, les clips, les particules, le contrôleur du pion, le
+interrupteur du moteur pour la physique, les clips, les particules, le contrôleur de l'avatar, le
 `time` des matières et les sons) : à la première scène, puis à chaque changement de scène, de la
 fin de l'ancienne jusqu'au début de la nouvelle (ses scripts compilés, ses modèles et ses fichiers
 arrivés). Elle repart quand la partie commence, ses séquences lancées et les `onStart` de ses
@@ -533,7 +533,7 @@ Un modèle de départ est de la donnée, jamais du code spécial : `particleSyst
 et ses pareils restent l'unique façon de créer un document, pour un bouton comme pour un agent.
 
 - **Les modèles** restent chez leur type : `model/particleLibrary/` (recettes et familles d'effets),
-  `features/material/materialLibrary/`, `features/sequencer/sequenceLibrary/`,
+  `features/material/materialLibrary/`, `features/sequenceEditor/sequenceLibrary/`,
   `features/gui/guiLibrary.ts`, `features/input/inputLibrary.ts`,
   `features/animation/animationLibrary.ts`, `features/foliage/foliageTemplates.ts`,
   `templates/templates.ts`, `templates/scripts.ts`. Chacun exporte ses familles
@@ -583,15 +583,15 @@ et dans le jeu exporté :
 
 - `runtime/animation/modelAnimator.ts` : un modèle, son mixeur, le mode, ce que demande `self.anim`
   (jouer, fondu enchaîné, état forcé, pause), les évènements mis sur le bus ;
-- `runtime/animationMachine.ts` : la machine d'ADS (marqueurs, état forcé) et le Blend Space 1D ;
+- `runtime/animationMachine.ts` : la machine d'ADS (marqueurs, état forcé) et le Blend Grid 1D ;
   `runtime/animation/clipPlayer.ts` : une animation seule, ses fondus et ses notifies ;
 - `runtime/animation/modelClips.ts` : la clé d'un clip (`clipKeyOf`) en `Clip` du moteur — un clip
   du modèle, un mouvement du projet (`Animations/*.glb`), un clip de la bibliothèque d'ADS
   (`public/animations`, copiée par `scripts/copy-animations.ts`) — reciblé au premier usage
   (`retarget.ts`, rôles d'`engines/scene/boneRoles.ts`) ; `motionGlb.ts` lit et écrit le glTF.
 
-Un modèle s'ouvre comme une scène dans son onglet (`features/model/modelScene.ts`), comme un pion
-(`features/pawn/pawnScene.ts`) : tous deux sont des documents de niveau à eux
+Un modèle s'ouvre comme une scène dans son onglet (`features/model/modelScene.ts`), comme un avatar
+(`features/avatar/avatarScene.ts`) : tous deux sont des documents de niveau à eux
 (`features/document/sceneDocument.ts` — lecture, relecture, déplacement, fermeture — et son
 onglet `SceneDocumentTab.tsx`), et la vue édite celui de l'onglet de devant
 (`features/viewport/frontDocument.ts`). Le modèle travaille dans ses modes
@@ -624,10 +624,10 @@ nommant son clip ou son fichier de mouvement.
 ## Les séquences
 
 Une séquence (`.seq.json`) est un film, un document à elle : elle s'ouvre dans son onglet, une à
-la fois, qu'une scène soit ouverte ou non, et ses pistes dans le Sequencer, un panneau de la bande
-du bas (`features/sequencer/components/SequencerPanel.tsx`), montré tant que l'onglet se voit
-(`followSequencer`), caché ailleurs ; caché, sa séquence s'arrête. Le fil des sous-séquences
-parcourues est son fil d'Ariane (`sequencerTrail.ts`) : descendre ou remonter remplace l'onglet, et
+la fois, qu'une scène soit ouverte ou non, et ses pistes dans l'éditeur de séquences, un panneau de la bande
+du bas (`features/sequenceEditor/components/SequenceEditorPanel.tsx`), montré tant que l'onglet se voit
+(`followSequenceEditor`), caché ailleurs ; caché, sa séquence s'arrête. Le fil des sous-séquences
+parcourues est son fil d'Ariane (`sequenceEditorTrail.ts`) : descendre ou remonter remplace l'onglet, et
 le travail non enregistré du fil se règle quand il finit — l'onglet fermé, ou une séquence hors du
 fil ouverte. Fermer la scène ou en ouvrir une autre laisse la séquence où elle est, avec son fil.
 
@@ -647,7 +647,7 @@ fil ouverte. Fermer la scène ou en ouvrir une autre laisse la séquence où ell
   l'étape, de la séquence ou de la scène, qu'un ⌘Z reprend seule. Ce que seule une scène tient (un
   départ du joueur, un déclencheur, un groupe, une contrainte, un volume audio, un lecteur de
   séquence, `isSceneOnly`) ne devient pas un spawnable : le bouton est grisé, sa bulle dit pourquoi,
-  et l'action le refuse. Un lien d'un acteur absent de la scène montrée est marqué dans le Sequencer
+  et l'action le refuse. Un lien d'un acteur absent de la scène montrée est marqué dans l'éditeur de séquences
   (sa bulle dit pourquoi) et ne joue rien, le reste joue. `levelSequence.get` et `editor.state`
   disent le lien (`workingScene`, son fichier retrouvé par son id, d'une recherche partagée refaite
   quand un fichier de scène change) et ce que l'onglet montre (`tabShows`).
@@ -684,7 +684,7 @@ fil ouverte. Fermer la scène ou en ouvrir une autre laisse la séquence où ell
   (`viewportRegistry.ts`).
 - **La vue éditée.** Les actions atteignent la vue de l'onglet de niveau venu devant en dernier
   (`useEditedTab`, `frontDocument.ts`) : la scène ou sa séquence, une scène ouverte ou non. Sans
-  scène ouverte, l'onglet d'une séquence laisse derrière lui le modèle ou le pion édité
+  scène ouverte, l'onglet d'une séquence laisse derrière lui le modèle ou l'avatar édité
   (`showSceneDocument`), qu'aucune action ne touche plus depuis sa scène vide, et ses outils avec
   lui. Avec une scène ouverte qu'il ne montre pas, elle reste éditée derrière lui, mais les
   commandes de la scène ne l'atteignent pas : chacune est refusée par son action avec sa raison
@@ -747,15 +747,15 @@ Le `.seq.json` ne tient que le film (version 2) : ce qui le joue dans une scène
 Lecteur de séquence (`sequencePlayer`, `model/level.ts`), comme le Level Sequence Actor de l'éditeur
 de référence. Il dit quand il démarre (`when` : au démarrage de la scène, à l'entrée du joueur dans
 un déclencheur, sur un évènement du bus, ou par un script seul), comment il joue (boucle, vitesse,
-dernière image gardée), ce qu'il fait au jeu pendant la lecture (commandes bloquées, pion caché, HUD
+dernière image gardée), ce qu'il fait au jeu pendant la lecture (commandes bloquées, avatar caché, HUD
 caché, touche pour passer) et à la fin (rien, ouvrir une scène, jouer une autre séquence), et quels
 acteurs de la scène jouent les liaisons de la séquence à la place des leurs (`bindings`). Une
-liaison marquée « Joueur » (`SequenceBinding.player`) joue partout le pion du joueur, son modèle
+liaison marquée « Joueur » (`SequenceBinding.player`) joue partout l'avatar du joueur, son modèle
 prenant la piste Skeletal Animation. `runtime/sequences.ts` donne à chaque lecteur de la scène sa
 propre lecture (`castSequence` pose les liaisons, `createSequencePlayer` joue), compte ce que les
 lecteurs tiennent (`counted`) et le rend à la fin ; la session lui prête le jeu (`SequenceStage` :
 le regard immobile, `world.controls.lookSpeed` à 0, et les actions de la carte au repos,
-`lockableActions`, la visibilité du pion, le calque du HUD) et les déclencheurs que les scripts
+`lockableActions`, la visibilité de l'avatar, le calque du HUD) et les déclencheurs que les scripts
 surveillent déjà (`sessionScripts.ts`). `game.sequence(nom)` rend la lecture du premier lecteur de
 cette séquence, sinon la séquence seule, une fois à la vitesse de l'horloge ; animation éteinte,
 elle rend une poignée immobile (`stillSequences`, « Les modules »), jamais `null`. Un fichier de
@@ -764,8 +764,8 @@ un lecteur ajouté à la scène de la séquence, puis réécrit le fichier sans 
 séquence peut aussi agir sans code (« Ensuite » dans ses Détails, `then` dans le fichier,
 `EventThen`) : ouvrir une scène (`openScene`, comme la porte d'un déclencheur) ou jouer une séquence
 (`playSequence`, trouvée comme `game.sequence` la trouve). Le jeu le fait quand la tête passe
-l'évènement, en plus du message que les scripts entendent ; l'aperçu du Sequencer ne le fait jamais.
-Le Sequencer prévisualise à vitesse 1, une fois, ou en boucle tant que la boucle de son transport
+l'évènement, en plus du message que les scripts entendent ; l'aperçu de l'éditeur de séquences ne le fait jamais.
+l'éditeur de séquences prévisualise à vitesse 1, une fois, ou en boucle tant que la boucle de son transport
 est allumée (`levelSequence.loopPreview`).
 
 Une lecture peut continuer pendant un changement de scène (« Continuer pendant un changement de
@@ -777,12 +777,12 @@ qui continue — sa séquence, ses réglages, sa tête, en pause ou non — dans
 commence, là où sa tête était (`SequencePlayer.resume`, sans redire l'évènement posé là). La tête
 attend pendant le chargement, comme dans l'éditeur de référence, où charger un niveau arrête le
 monde. Ses propres acteurs (spawnables) et ses plans continuent, refaits dans la nouvelle scène, sa
-liaison Joueur prend le pion de celle-ci, et ses liaisons à la scène où elle a commencé, comme ses
+liaison Joueur prend l'avatar de celle-ci, et ses liaisons à la scène où elle a commencé, comme ses
 remplacements, n'y jouent plus rien, même sur un acteur qui en partage l'identifiant
 (`carriedInHost`) ; revenue dans cette scène (une scène qui recommence, un retour), elle y rejoue
 ses acteurs et ses remplacements. Un lecteur de la nouvelle scène qui démarre avec elle et joue la
 même séquence la reprend à sa tête, ses liaisons et ses réglages avec lui : une seule lecture.
-`game.sequence` atteint aussi une lecture continuée. Ce qu'elle tient (commandes, pion, HUD) est
+`game.sequence` atteint aussi une lecture continuée. Ce qu'elle tient (commandes, avatar, HUD) est
 rendu avec l'ancienne session, repris dans la nouvelle, et rendu une fois à sa fin ou à l'arrêt du
 jeu. Chaque session a sa vue partagée (`sharedView`) : l'ancienne rend la caméra du jeu en partant,
 la nouvelle la prête ensuite, jamais deux à la fois. `game.newGame()` part sans aucune lecture
@@ -1885,7 +1885,7 @@ que faire (`reachesFromField`) : ceux de l'éditeur (⌘S) et ceux que leur comm
 (`fromField` : le zoom, les règles, les repères, le magnétisme et la grille d'une image) ; ⌘Z y
 reste l'annulation du champ, et ⌘E n'y fusionne aucun calque. Une commande qui se répète tant
 que sa touche est tenue le déclare (`repeats` : les décalages, les pas du pinceau, une image du
-Sequencer) ; les autres partent une fois, ⌘D tenu dans le Navigateur de contenu compris. Chaque bascule des menus
+Éditeur de séquences) ; les autres partent une fois, ⌘D tenu dans le Navigateur de contenu compris. Chaque bascule des menus
 porte sa coche, le store qu'elle lit, l'action et le champ qui la basculent (`MenuToggle`) ; une
 ligne qui se grise déclare de même les stores que lit son refus (`follows`), et les surfaces de
 l'onglet devant ceux de leurs verbes. Un menu ouvert suit ces stores (`entryFollows`) : une coche
@@ -2094,7 +2094,7 @@ action `audio.*`, qui marche sans onglet ouvert.
 Le jeu les entend par Web Audio, le moteur n'ayant pas de son (`src/runtime/audio/`, sans React) :
 
 - `attenuation.ts` : l'atténuation (formes, courbes, absorption de l'air), pure ;
-- `pageContext.ts` : le contexte audio unique de la page (la vue, le Sequencer, l'éditeur de prise,
+- `pageContext.ts` : le contexte audio unique de la page (la vue, l'éditeur de séquences, l'éditeur de prise,
   le jeu), que la pause d'une partie suspend, et l'audio éteint (`holdPageAudio`) ;
   `soundBuffers.ts` : le décodeur et le cache uniques des sons, un décodage par version d'un fichier
   (l'URL porte sa révision), relu après « Appliquer » ou un fichier remplacé (`forgetSound`) ;
@@ -2116,7 +2116,7 @@ Le jeu les entend par Web Audio, le moteur n'ayant pas de son (`src/runtime/audi
 
 Dans l'éditeur, `features/sound/viewportSounds.ts` dessine l'atténuation du Son ambiant
 sélectionné (`engine/soundAids.ts`) et, Fenêtre › Son en temps réel allumé (`sound.setRealtime`),
-fait entendre la scène depuis la caméra de la vue. Le Sequencer joue ses sons dans leur classe.
+fait entendre la scène depuis la caméra de la vue. l'éditeur de séquences joue ses sons dans leur classe.
 `sound.status` dit ce qui s'entend, dans la vue comme dans le jeu.
 
 ## Les interfaces (GUI)
@@ -2156,7 +2156,7 @@ de l’éditeur (`model/materialAsset.ts`) voyage dans l’attribut du studio (`
 
 - `model/materialGraphEdits.ts` : les éditions pures du graphe (nœuds, fils, sorties,
   commentaires, réacheminements, copier-coller) ; `model/materialParameters.ts` : les paramètres
-  d’une matière et les surcharges d’une instance ; `model/materialFunctions.ts` : une fonction de
+  d’une matière et les surcharges d’une instance ; `model/materialParts.ts` : une fonction de
   matière (un `.mtlx` de type `function`) aplatie dans le graphe qui l’appelle, ses nœuds nommés
   `appel/nœud` pour qu’une erreur retombe sur l’appel.
 - `runtime/materialGraph.ts` : le graphe de l’éditeur en `MaterialGraph` du moteur (interrupteurs

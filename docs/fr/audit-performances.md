@@ -86,7 +86,7 @@ s'arrête en moins de 5 s. Détail et demande au moteur : `docs/fr/ecarts-moteur
   champ du moteur (`fieldWords.ts`) et préchargé quand l'éditeur est inactif ; l'anglais n'arrive
   qu'à la première question d'un agent (`englishReady` : WebMCP, `project.templates`,
   `editor.getBindings`). Les `index.ts` générés restent pour le typage et les gardes ; une
-  section ajoutée (`foliage`, `sequencer`) arrive sans liste à tenir.
+  section ajoutée (`foliage`, `sequenceEditor`) arrive sans liste à tenir.
 - **Code à la demande** : le compilateur des scripts (sucrase, `compileErrors.ts` séparé de
   `compile.ts`), la construction du jeu exporté, les fenêtres Réglages, Licences, Nouveau
   document et Compilation (comme `main.tsx` d'ADS).

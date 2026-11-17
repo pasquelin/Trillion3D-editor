@@ -356,12 +356,12 @@ describe('a project whose sequences said how they play', () => {
     await settleSequencePlayers(fs, TOWN)
     const sequences = createGameSequences(
       [{ path: INTRO, sequence: sequenceOf(await readJson(fs, INTRO)) }],
-      { players: await playersIn(fs), pawn: null },
+      { players: await playersIn(fs), avatar: null },
       {
         lockControls: () => {},
-        hidePawn: () => {},
+        hideAvatar: () => {},
         hideHud: () => {},
-        drivePawn: () => {},
+        driveAvatar: () => {},
         pressed: () => false,
         on: () => () => {},
         loadScene: () => {},
