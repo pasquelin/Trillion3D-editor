@@ -316,9 +316,9 @@ const VOLUMETRIC_FOG = [
   'fogReadsSkyLight',
   'fogOwnComposite',
   'fogScatterInScreenSpace',
-  'fogScreenSpaceScatteringMaxLuminance',
-  'fogScreenSpaceScatteringTemporal',
-  'fogScreenSpaceScatteringTemporalWeight',
+  'fogScatterInScreenSpaceMaxLuminance',
+  'fogScatterInScreenSpaceTemporal',
+  'fogScatterInScreenSpaceTemporalWeight',
 ] as const
 
 /** What is read only once the fog volume is built. */
@@ -367,9 +367,9 @@ const FOG_SPHERE_DRAWN = [
 
 const FOG_SEPARATE = [
   'fogScatterInScreenSpace',
-  'fogScreenSpaceScatteringMaxLuminance',
-  'fogScreenSpaceScatteringTemporal',
-  'fogScreenSpaceScatteringTemporalWeight',
+  'fogScatterInScreenSpaceMaxLuminance',
+  'fogScatterInScreenSpaceTemporal',
+  'fogScatterInScreenSpaceTemporalWeight',
 ] as const
 
 /** Every setting of the scattering but its switch and the thin model’s distance (the light reads it outside the pass). */
@@ -756,18 +756,18 @@ export const VOLUMES_GATES: readonly Gate[] = [
   // `sdk-browser/src/lighting/fog/separatePlan.ts`: `const scattering = settings.fogScatterInScreenSpace ? fog?.screenSpaceScattering : undefined`.
   {
     fields: [
-      'fogScreenSpaceScatteringMaxLuminance',
-      'fogScreenSpaceScatteringTemporal',
-      'fogScreenSpaceScatteringTemporalWeight',
+      'fogScatterInScreenSpaceMaxLuminance',
+      'fogScatterInScreenSpaceTemporal',
+      'fogScatterInScreenSpaceTemporalWeight',
     ],
     when: on('fogScatterInScreenSpace'),
-    reason: reason('fogScreenSpaceScatteringOn'),
+    reason: reason('fogScatterInScreenSpaceOn'),
   },
   // `sdk-browser/src/frame/render/encodeFogSeparate.ts`: `state.temporal = separate.temporal`.
   {
-    fields: ['fogScreenSpaceScatteringTemporalWeight'],
-    when: on('fogScreenSpaceScatteringTemporal'),
-    reason: reason('fogScreenSpaceScatteringTemporalOn'),
+    fields: ['fogScatterInScreenSpaceTemporalWeight'],
+    when: on('fogScatterInScreenSpaceTemporal'),
+    reason: reason('fogScatterInScreenSpaceTemporalOn'),
   },
   // `sdk-browser/src/lighting/subsurface/frame.ts`: `if (!device || !state.settings.enabled || !gpu.surfaces?.hasSubsurface) {`.
   {
@@ -850,12 +850,12 @@ export const VOLUMES_GATES: readonly Gate[] = [
     reason: reason('translucentLightVolumeVisualizeOn'),
   },
   // `sdk-browser/src/blend/oit/oitPass.ts`: `if (!oitAsked(rt) || !rt.vis.blendPipelines?.oit || !rt.blendState.blendGpu.length) return`.
-  { fields: OIT_SESSION, when: on('sortedTranslucentPixels'), reason: reason('oitSortedPixelsOn') },
+  { fields: OIT_SESSION, when: on('sortedTranslucentPixels'), reason: reason('sortedTranslucentPixelsOn') },
   // `sdk-browser/src/blend/oit/oitPass.ts`: `read(rt, 'sortedTranslucentPixelsEnabled') && (read(rt, 'oitPassType') & OIT_PASS_SPLIT) !== 0`.
   {
     fields: OIT_SORTING,
     when: on('sortedTranslucentPixelsEnabled'),
-    reason: reason('oitSortedPixelsEnableOn'),
+    reason: reason('sortedTranslucentPixelsEnabledOn'),
   },
   // `sdk-browser/src/blend/oit/oitPass.ts`: `read(rt, 'sortedTranslucentPixelsEnabled') && (read(rt, 'oitPassType') & OIT_PASS_SPLIT) !== 0`.
   { fields: OIT_SORTED_PASS, when: among('oitPassType', [2, 3]), reason: reason('oitPassSorted') },
@@ -967,7 +967,7 @@ export const VOLUMES_GATES: readonly Gate[] = [
       'curveDrawingMinCoverage',
     ],
     when: on('curveDrawing'),
-    reason: reason('renderCurveOn'),
+    reason: reason('curveDrawingOn'),
   },
   // `sdk-browser/src/hair/frame.ts`: `readHairStrandsSetting(rt, 'curveDrawingSoftwareRaster')`.
   {
@@ -977,7 +977,7 @@ export const VOLUMES_GATES: readonly Gate[] = [
       'curveDrawingMinCoverage',
     ],
     when: on('curveDrawingSoftwareRaster'),
-    reason: reason('renderCurveSwRasterOn'),
+    reason: reason('curveDrawingSoftwareRasterOn'),
   },
   // `sdk-browser/src/hair/visibility.ts`: `const samples = forward ? 2 : hairSampleCount(inputs.samplesPerPixel)`.
   {
@@ -1137,7 +1137,7 @@ export const VOLUMES_GATES: readonly Gate[] = [
   {
     fields: ['densityVolumesHardwareRayTracing'],
     when: RAY_TRACING_ON,
-    reason: reason('rayTracingEnableOn'),
+    reason: reason('rayTracingAllowedOn'),
   },
   // `sdk-browser/src/lighting/densityVolumes/voxelGridSettings.ts`: `settings('densityVolumesShadowsPipeline') === 1`.
   {
