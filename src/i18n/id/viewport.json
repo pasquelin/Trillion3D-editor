@@ -299,23 +299,23 @@
       },
       "surface-atlas-albedo": {
         "label": "Albedo",
-        "hint": "Seluruh atlas jejak mesh, lapisan albedonya seperti yang disimpan, hitam di tempat tidak ada yang ditangkap; memerlukan raster kartu yang terpasang untuk menampilkan tangkapan"
+        "hint": "Seluruh atlas jejak mesh, lapisan albedonya seperti yang disimpan, hitam di tempat tidak ada yang ditangkap; memerlukan raster jejak yang terpasang untuk menampilkan tangkapan"
       },
       "surface-atlas-normal": {
         "label": "Normal",
-        "hint": "Seluruh atlas, normal setiap texel dalam kerangka acuan kartunya (x dan y, z direkonstruksi), hitam di tempat tidak ada permukaan yang ditangkap"
+        "hint": "Seluruh atlas, normal setiap texel dalam kerangka acuan jejaknya (x dan y, z direkonstruksi), hitam di tempat tidak ada permukaan yang ditangkap"
       },
       "surface-atlas-depth": {
         "label": "Kedalaman",
-        "hint": "Seluruh atlas, kedalaman setiap texel dalam kotak kartunya sebagai abu-abu (putih sisi dalam), magenta di tempat tidak ada permukaan yang ditangkap"
+        "hint": "Seluruh atlas, kedalaman setiap texel dalam kotak jejaknya sebagai abu-abu (putih sisi dalam), magenta di tempat tidak ada permukaan yang ditangkap"
       },
       "surface-atlas-cards": {
-        "label": "Kartu",
-        "hint": "Seluruh atlas, satu warna per kartu, hitam di tempat tidak ada halaman atlas yang dipegang"
+        "label": "Jejak",
+        "hint": "Seluruh atlas, satu warna per jejak, hitam di tempat tidak ada halaman atlas yang dipegang"
       },
       "surface-atlas-fill": {
         "label": "Isian atlas",
-        "hint": "Seluruh atlas: hijau tempat texel milik tingkat terkasar suatu kartu (selalu dipertahankan), biru halaman yang lebih halus, hitam bebas"
+        "hint": "Seluruh atlas: hijau tempat texel milik tingkat terkasar suatu jejak (selalu dipertahankan), biru halaman yang lebih halus, hitam bebas"
       },
       "surface-atlas-age": {
         "label": "Usia halaman",
@@ -467,23 +467,23 @@
       },
       "surface-atlas-direct-stats": {
         "label": "Statistik pembaruan langsung",
-        "hint": "Tabel pembaruan cahaya langsung atlas permukaan (histogram ubin per kelompok prioritas, anggaran, halaman, dan ubin yang diterangi) di atas gambar; memerlukan adegan yang mesh-nya memiliki kartu"
+        "hint": "Tabel pembaruan cahaya langsung atlas permukaan (histogram ubin per kelompok prioritas, anggaran, halaman, dan ubin yang diterangi) di atas gambar; memerlukan adegan yang mesh-nya memiliki jejak"
       },
       "surface-atlas-indirect-stats": {
         "label": "Statistik pembaruan tidak langsung",
-        "hint": "Tabel pembaruan cahaya tidak langsung atlas permukaan di atas gambar; memerlukan adegan yang mesh-nya memiliki kartu"
+        "hint": "Tabel pembaruan cahaya tidak langsung atlas permukaan di atas gambar; memerlukan adegan yang mesh-nya memiliki jejak"
       },
       "surface-atlas-direct-lighting-stats": {
         "label": "Cahaya langsung",
-        "hint": "Lampu yang dikumpulkan oleh pembaruan langsung, ukuran atlas dan pembaruannya, metode dan jumlah penelusuran, serta kartu dan ubin yang diterangi, di atas gambar; memerlukan adegan yang mesh-nya memiliki kartu"
+        "hint": "Lampu yang dikumpulkan oleh pembaruan langsung, ukuran atlas dan pembaruannya, metode dan jumlah penelusuran, serta jejak dan ubin yang diterangi, di atas gambar; memerlukan adegan yang mesh-nya memiliki jejak"
       },
       "surface-atlas-scene-stats": {
         "label": "Statistik adegan",
-        "hint": "Jumlah penempatan, jejak mesh, dan kartu atlas permukaan di atas gambar; memerlukan adegan yang mesh-nya memiliki kartu"
+        "hint": "Jumlah penempatan dan jejak atlas permukaan di atas gambar; memerlukan adegan yang mesh-nya memiliki jejak"
       },
       "surface-atlas-primitive-groups": {
         "label": "Grup primitif",
-        "hint": "Kotak setiap penempatan yang memiliki jejak mesh, dalam putih; memerlukan adegan yang mesh-nya memiliki kartu"
+        "hint": "Kotak setiap penempatan yang memiliki jejak mesh, dalam putih; memerlukan adegan yang mesh-nya memiliki jejak"
       },
       "probe-cache-stats": {
         "label": "Statistik cache sonda",

@@ -299,23 +299,23 @@
       },
       "surface-atlas-albedo": {
         "label": "Albedo",
-        "hint": "The whole mesh imprint atlas, its albedo layer as stored, black where nothing was captured; needs a card raster plugged in to show a capture"
+        "hint": "The whole mesh imprint atlas, its albedo layer as stored, black where nothing was captured; needs an imprint raster plugged in to show a capture"
       },
       "surface-atlas-normal": {
         "label": "Normals",
-        "hint": "The whole atlas, each texel's normal in its card's frame (x and y, z recovered), black where no surface was captured"
+        "hint": "The whole atlas, each texel's normal in its imprint's frame (x and y, z recovered), black where no surface was captured"
       },
       "surface-atlas-depth": {
         "label": "Depth",
-        "hint": "The whole atlas, each texel's depth in its card's box as grey (white the inner face), magenta where no surface was captured"
+        "hint": "The whole atlas, each texel's depth in its imprint's box as grey (white the inner face), magenta where no surface was captured"
       },
       "surface-atlas-cards": {
-        "label": "Cards",
-        "hint": "The whole atlas, one colour per card, black where no atlas page is held"
+        "label": "Imprints",
+        "hint": "The whole atlas, one colour per imprint, black where no atlas page is held"
       },
       "surface-atlas-fill": {
         "label": "Atlas fill",
-        "hint": "The whole atlas: green where a texel belongs to a card's coarsest level (always kept), blue a finer page, black free"
+        "hint": "The whole atlas: green where a texel belongs to an imprint's coarsest level (always kept), blue a finer page, black free"
       },
       "surface-atlas-age": {
         "label": "Page age",
@@ -467,23 +467,23 @@
       },
       "surface-atlas-direct-stats": {
         "label": "Direct update stats",
-        "hint": "The surface atlas's direct light update table (tile histogram by priority bucket, budget, pages and tiles lit) over the image; needs a scene whose meshes carry cards"
+        "hint": "The surface atlas's direct light update table (tile histogram by priority bucket, budget, pages and tiles lit) over the image; needs a scene whose meshes carry imprints"
       },
       "surface-atlas-indirect-stats": {
         "label": "Indirect update stats",
-        "hint": "The surface atlas's indirect light update table over the image; needs a scene whose meshes carry cards"
+        "hint": "The surface atlas's indirect light update table over the image; needs a scene whose meshes carry imprints"
       },
       "surface-atlas-direct-lighting-stats": {
         "label": "Direct lights",
-        "hint": "Lights gathered by the direct update, its atlas and update sizes, trace method and count, and the cards and tiles lit, over the image; needs a scene whose meshes carry cards"
+        "hint": "Lights gathered by the direct update, its atlas and update sizes, trace method and count, and the imprints and tiles lit, over the image; needs a scene whose meshes carry imprints"
       },
       "surface-atlas-scene-stats": {
         "label": "Scene stats",
-        "hint": "Counts of the surface atlas's placements, mesh imprints and cards over the image; needs a scene whose meshes carry cards"
+        "hint": "Counts of the surface atlas's placements and imprints over the image; needs a scene whose meshes carry imprints"
       },
       "surface-atlas-primitive-groups": {
         "label": "Primitive groups",
-        "hint": "The box of every placement that has mesh imprints, in white; needs a scene whose meshes carry cards"
+        "hint": "The box of every placement that has mesh imprints, in white; needs a scene whose meshes carry imprints"
       },
       "probe-cache-stats": {
         "label": "Probe cache stats",
