@@ -55,7 +55,7 @@ export const postWords = (family: string | undefined): FieldWords =>
 /** Where the fields of a field holding fields find their words: `<scope>.<field>Fields`. */
 export const childScope = (scope: string, field: string): string => `${scope}.${field}Fields`
 
-/** `bloomResolutionShare` → `Bloom screen percentage`: a property name spelled out as words. */
+/** `bloomResolutionShare` → `Bloom resolution share`: a property name spelled out as words. */
 export function labelOf(name: string): string {
   const words = name
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')

@@ -107,9 +107,9 @@ describe('a sky part’s rows', () => {
   })
 
   it('look at the project’s switches', () => {
-    expect(
-      shown('sun', { fieldShadowCascade: true }, { shadowVirtualEnable: true }),
-    ).not.toContain('fieldShadowDistance')
+    expect(shown('sun', { fieldShadowCascade: true }, { shadowVirtualEnable: true })).not.toContain(
+      'fieldShadowDistance',
+    )
     expect(shown('sun', { fieldShadowCascade: true }, { shadowVirtualEnable: false })).toContain(
       'fieldShadowDistance',
     )

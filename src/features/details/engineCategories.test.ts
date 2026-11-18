@@ -457,9 +457,7 @@ describe('a row that waits on something the person can turn on', () => {
     expect(drawn(box({ kind: 'basic' }), 'materialOverrides')).not.toContain(
       'normalCurvatureToRoughness',
     )
-    expect(drawn(box({ kind: 'basic', opacity: 0.5 }), 'translucency')).not.toContain(
-      'litFrom',
-    )
+    expect(drawn(box({ kind: 'basic', opacity: 0.5 }), 'translucency')).not.toContain('litFrom')
   })
 
   it('answers new groups when what it waits on changes, the same rows being drawn', () => {

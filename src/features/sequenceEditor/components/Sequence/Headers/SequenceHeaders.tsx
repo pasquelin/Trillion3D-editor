@@ -2,7 +2,11 @@ import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SequenceRow } from '@/engines/timeline/sequenceBandRows'
 import type { Viewport } from '@/engines/timeline/timelineGeometry'
-import { patchSequenceEditorView, sequenceEditorViewOf, useSequenceEditorView } from '@/stores/sequenceEditor'
+import {
+  patchSequenceEditorView,
+  sequenceEditorViewOf,
+  useSequenceEditorView,
+} from '@/stores/sequenceEditor'
 import { TimelineHeaderColumn } from '../../../../timeline/components/Timeline/TimelineHeaderColumn'
 import { SequenceHeadersRow } from './SequenceHeadersRow'
 

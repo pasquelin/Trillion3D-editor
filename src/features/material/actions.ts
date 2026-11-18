@@ -437,9 +437,7 @@ const MATERIAL_FILE_ACTIONS: ActionDef[] = [
           throw new Error(`No material at ${chosen}`)
         await family.target(chosen, false)
         if (family.value(chosen).type === 'function')
-          throw new Error(
-            `${chosen} is a material part: a mesh wears a material or an instance`,
-          )
+          throw new Error(`${chosen} is a material part: a mesh wears a material or an instance`)
         // Drawn on the image or through a light: on a mesh, the engine would build it as a surface.
         const domain = await wornDomain(chosen)
         if (domain === 'postProcess' || domain === 'lightPattern')

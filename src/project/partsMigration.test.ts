@@ -27,7 +27,7 @@ const oldAvatar = () => {
   const root = { ...createActor('group', { name: 'Hero' }), id: 'root' }
   const capsule = { ...createActor('group', { name: 'Capsule' }), id: 'cap', parentId: 'root' }
   const model = { ...createActor('model'), id: 'body', parentId: 'cap' }
-  const arm = { ...createActor('group', { name: 'ArmCamera' }), id: 'arm', parentId: 'root' }
+  const arm = { ...createActor('group', { name: 'SpringArm' }), id: 'arm', parentId: 'root' }
   const camera = {
     ...createActor('camera'),
     id: 'cam',
@@ -103,7 +103,12 @@ describe('settleParts', () => {
   it('drops only what no part of the avatar takes, and says which', async () => {
     const root = { ...createActor('group', { name: 'Hero' }), id: 'root' }
     const capsule = { ...createActor('group'), kind: 'bodyCapsule', id: 'cap', parentId: 'root' }
-    const avatar = { format: 'trillion3d-avatar', version: 2, name: 'Hero', actors: [root, capsule] }
+    const avatar = {
+      format: 'trillion3d-avatar',
+      version: 2,
+      name: 'Hero',
+      actors: [root, capsule],
+    }
     const game = { player: { avatar: AVATAR, character: { armLagSpeed: 12, capsuleRadius: 0.4 } } }
     clearLog()
     const fs = memoryFileSystem({
@@ -189,7 +194,7 @@ describe('settleParts', () => {
     const start = { ...createActor('playerStart'), id: 'start', name: 'Player_Module' }
     const body = { ...createActor('group', { name: 'Capsule' }), id: 'cap', parentId: 'start' }
     const look = { ...createActor('model'), id: 'look', parentId: 'cap' }
-    const arm = { ...createActor('group', { name: 'ArmCamera' }), id: 'arm', parentId: 'start' }
+    const arm = { ...createActor('group', { name: 'SpringArm' }), id: 'arm', parentId: 'start' }
     const lens = { ...createActor('camera'), id: 'lens', parentId: 'arm' }
     const old = (name: string, actors: unknown[]) => {
       const level = emptyLevel(name)

@@ -444,7 +444,7 @@ describe('an engine form’s own filter', () => {
         onChange={onChange}
         scId="t"
         words={scope}
-        filter="bloom screen"
+        filter="bloom resolution"
       />,
     )
 

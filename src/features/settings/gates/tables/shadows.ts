@@ -446,11 +446,7 @@ export const SHADOWS_GATES: readonly Gate[] = [
     ],
     when: any(
       on('surfaceAtlasDirectLightingOffscreenShadowingTraceMeshSdfs'),
-      all(
-        off('shadowVirtualEnable'),
-        on('fieldShadowing'),
-        above('fieldShadowQuality', 0),
-      ),
+      all(off('shadowVirtualEnable'), on('fieldShadowing'), above('fieldShadowQuality', 0)),
     ),
     reason: reason('meshSdfShadows'),
   },

@@ -932,7 +932,9 @@ describe('the actors a sequence plays in a scene', () => {
 
   it('keeps every binding its own where nothing stands in for it', () => {
     const sequence = film()
-    expect(castSequence(sequence, { overrides: {}, avatar: { ...avatar, id: 'hero' } })).toBe(sequence)
+    expect(castSequence(sequence, { overrides: {}, avatar: { ...avatar, id: 'hero' } })).toBe(
+      sequence,
+    )
   })
 
   it('puts the actor an override names in a binding’s place, the cuts following the camera', () => {

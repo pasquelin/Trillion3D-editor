@@ -45,7 +45,10 @@ export function SequenceSettingsAudio({ path, sound }: { path: string; sound: Se
         fields={{
           start: { scId: 'sequenceEditor.soundStart', hint: t('sequenceEditor.soundStartHint') },
           offset: { scId: 'sequenceEditor.soundOffset', hint: t('sequenceEditor.offsetHint') },
-          duration: { scId: 'sequenceEditor.soundDuration', hint: t('sequenceEditor.soundDurationHint') },
+          duration: {
+            scId: 'sequenceEditor.soundDuration',
+            hint: t('sequenceEditor.soundDurationHint'),
+          },
         }}
         edit={edit}
       />

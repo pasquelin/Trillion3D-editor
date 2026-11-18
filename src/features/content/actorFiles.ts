@@ -27,7 +27,11 @@ type Cited = { file: string; listed: string }
  * mesh of a model open as a scene) is itself once that model's file is there — `files.open`
  * paints it —, listed as what holds that file.
  */
-function citations(read: AssetReader, actor: Actor | undefined, avatar: string | undefined): Cited[] {
+function citations(
+  read: AssetReader,
+  actor: Actor | undefined,
+  avatar: string | undefined,
+): Cited[] {
   const strings = jsonStrings(actor?.kind === 'playerStart' && avatar ? [actor, avatar] : actor)
   return strings.flatMap(text => {
     const listed = read(modelImageFile(text))

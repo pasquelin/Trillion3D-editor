@@ -17,7 +17,11 @@ import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { useTimelineWheel } from '@/hooks/useTimelineWheel'
 import { trackFacts, type Sequence, type SequenceTrack } from '@/model/sequence'
 import { trackById } from '@/model/sequenceEdits'
-import { patchSequenceEditorView, sequenceEditorViewOf, useSequenceEditorView } from '@/stores/sequenceEditor'
+import {
+  patchSequenceEditorView,
+  sequenceEditorViewOf,
+  useSequenceEditorView,
+} from '@/stores/sequenceEditor'
 import { scrubTo, seekTo } from '../../../sequencePlayback'
 import { channelWords } from '../../../trackWords'
 import { pointIn } from '../sequenceCanvasInteractions'

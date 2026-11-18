@@ -29,7 +29,9 @@ export function SequenceHeadersAnimLane({ path, row }: { path: string; row: Anim
         <SequenceHeadersPicker
           icon={mdiRunFast}
           label={t('sequenceEditor.addAnimation')}
-          description={clips.length ? t('sequenceEditor.addAnimationHint') : t('sequenceEditor.noAnimation')}
+          description={
+            clips.length ? t('sequenceEditor.addAnimationHint') : t('sequenceEditor.noAnimation')
+          }
           items={clips.map(choice => ({
             key: choice.clip,
             label: choice.label,

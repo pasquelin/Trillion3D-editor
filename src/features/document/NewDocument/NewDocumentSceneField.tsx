@@ -37,11 +37,17 @@ export function NewDocumentSceneField({ value, onChange }: NewDocumentSceneField
       choices={[
         {
           value: 'open',
-          label: scene ? t('sequenceEditor.link.open', { scene }) : t('sequenceEditor.link.openNone'),
+          label: scene
+            ? t('sequenceEditor.link.open', { scene })
+            : t('sequenceEditor.link.openNone'),
           hint: t('sequenceEditor.link.openHint'),
           refused: scene ? undefined : t('sequenceEditor.link.openRefused'),
         },
-        { value: 'none', label: t('sequenceEditor.link.none'), hint: t('sequenceEditor.link.noneHint') },
+        {
+          value: 'none',
+          label: t('sequenceEditor.link.none'),
+          hint: t('sequenceEditor.link.noneHint'),
+        },
       ]}
       value={shownLink(value, open)}
       onChange={onChange}

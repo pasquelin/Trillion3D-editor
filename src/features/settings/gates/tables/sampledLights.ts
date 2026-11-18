@@ -467,11 +467,7 @@ export const SAMPLED_LIGHTS_GATES: readonly Gate[] = [
   },
   // `sdk-browser/src/lighting/distanceField/frame.ts`: `if (traced) sizeForTraces(state.settings)`.
   {
-    fields: [
-      'worldFieldResolution',
-      'worldFieldViewDistance',
-      'worldFieldClipmapExponent',
-    ],
+    fields: ['worldFieldResolution', 'worldFieldViewDistance', 'worldFieldClipmapExponent'],
     when: not(any(BOUNCE_ON, all(differs('reflectionQuality', 'off'), SCENE_TRACES_ON))),
     reason: reason('notTracedInField'),
   },
@@ -483,10 +479,7 @@ export const SAMPLED_LIGHTS_GATES: readonly Gate[] = [
   },
   // `sdk-browser/src/lighting/bakedLightVolume/visualize.ts`: `!read(rt, 'bakedLightVolumeVisualize') ||`.
   {
-    fields: [
-      'bakedLightVolumeVisualizeRadiusScale',
-      'bakedLightVolumeVisualizeMinScreenFraction',
-    ],
+    fields: ['bakedLightVolumeVisualizeRadiusScale', 'bakedLightVolumeVisualizeMinScreenFraction'],
     when: on('bakedLightVolumeVisualize'),
     reason: reason('bakedLightVolumeVisualizeOn'),
   },

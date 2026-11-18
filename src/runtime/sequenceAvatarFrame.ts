@@ -47,7 +47,11 @@ export type AvatarFrame = {
  * scene placed them; null where the two hang from one parent — the keys are the avatar's as they
  * are —, or where the stand-in is no actor of the scene.
  */
-export function avatarFrameOf(level: Level, standInId: string, avatarId: string): AvatarFrame | null {
+export function avatarFrameOf(
+  level: Level,
+  standInId: string,
+  avatarId: string,
+): AvatarFrame | null {
   const byId = actorsById(level)
   const standIn = byId.get(standInId)
   const avatar = byId.get(avatarId)

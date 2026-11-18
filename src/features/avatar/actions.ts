@@ -80,12 +80,15 @@ const OPEN: ActionDef = defineAction({
     path: z
       .string()
       .min(1)
-      .describe(`The avatar's ${AVATAR_EXTENSION}, e.g. "${AVATARS_FOLDER}/Hero${AVATAR_EXTENSION}"`),
+      .describe(
+        `The avatar's ${AVATAR_EXTENSION}, e.g. "${AVATARS_FOLDER}/Hero${AVATAR_EXTENSION}"`,
+      ),
   }),
   risk: 'read',
   unavailable: noProject,
   run: async ({ path }) => {
-    if (!isAvatarPath(path)) throw new Error(`${path} is no avatar: an avatar is a ${AVATAR_EXTENSION}`)
+    if (!isAvatarPath(path))
+      throw new Error(`${path} is no avatar: an avatar is a ${AVATAR_EXTENSION}`)
     openDocument('avatar', path)
     await avatarScenes.open(path)
     return { path }
@@ -105,7 +108,8 @@ const SAVE: ActionDef = defineAction({
     const file = path ?? editedPieceFile(useLevelStore.getState(), 'avatar')
     if (!file) throw new Error('No avatar is open in front: name its path, or avatar.open it')
     const key = avatarDocumentKey(file)
-    if (!levelDocumentState(key)?.level) throw new Error(`${file} is not open: avatar.open opens it`)
+    if (!levelDocumentState(key)?.level)
+      throw new Error(`${file} is not open: avatar.open opens it`)
     await avatarScenes.save(file, held => {
       if (held.actors.length === 0)
         throw new Error(`${file} holds no actor: an avatar holds at least its root`)

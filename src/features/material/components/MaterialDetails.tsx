@@ -107,13 +107,7 @@ const NO_FAULTS: readonly GraphFault[] = []
  * actions find too. Reads the pick and not the pan or zoom, which move at every step, and the
  * faults the editor found compiling it once (`materialReadout.ts`).
  */
-function PickedOnGraph({
-  path,
-  file,
-}: {
-  path: string
-  file: MaterialFile | MaterialPartFile
-}) {
+function PickedOnGraph({ path, file }: { path: string; file: MaterialFile | MaterialPartFile }) {
   const table = useMaterialNodeTable()
   const picked = useMaterialViews(state => graphViewOf(state, path).selected[0])
   const faults = useMaterialReadouts(state => state[path]?.faults ?? NO_FAULTS)

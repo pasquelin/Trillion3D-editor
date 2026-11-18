@@ -255,7 +255,9 @@ function madeOnce<T>(make: () => T): () => T {
 // Through the eyes the camera stands where its actor sits on the body (`character.ts`): at Hero's
 // eyes, its visor 1.52 m up, and 30 cm ahead, just before its face (28 cm from the head's centre).
 // Another model's eyes are another place: its camera actor is moved there.
-const firstPerson = madeOnce(() => asAvatar(playerModule({ position: [0, 1.52, -0.3] }), WALKER_BODY))
+const firstPerson = madeOnce(() =>
+  asAvatar(playerModule({ position: [0, 1.52, -0.3] }), WALKER_BODY),
+)
 // The ArmCamera's defaults: the camera four metres back at 1.60, on an arm off the eye that trails
 // it by 0.08 s (`armOfSeat`) and keeps off the walls (the engine's default).
 const thirdPerson = madeOnce(() =>

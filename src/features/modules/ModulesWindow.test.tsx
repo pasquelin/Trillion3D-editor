@@ -24,13 +24,13 @@ const engineModule = (name: string, summary: string, requires: string[] = []): E
 
 /**
  * The engine's table as this window is shown it: the sky, the stats and the physics it has today,
- * water that needs the physics, and weather, a module the editor has never heard of.
+ * tides that needs the physics, and weather, a module the editor has never heard of.
  */
 const TABLE = [
   engineModule('sky', 'The air.'),
   engineModule('stats', 'The panel.'),
   engineModule('physics', 'The bodies.'),
-  engineModule('water', 'The waves.', ['physics']),
+  engineModule('tides', 'The waves.', ['physics']),
   engineModule('weather', 'The rain and the wind of a world.'),
 ]
 
@@ -59,7 +59,7 @@ beforeEach(() => {
     'Scenes/A.scene.json': levelOf('A', [body('Crate'), body('Door'), createActor('constraint')]),
     'Scenes/B.scene.json': levelOf('B', [body('Ball')]),
   })
-  const modules: Record<string, boolean> = { water: false }
+  const modules: Record<string, boolean> = { tides: false }
   // `as`: the window reads the project's modules alone.
   useProjectStore.setState({ project: { modules } as Project, fs })
 })
@@ -82,12 +82,12 @@ describe('the modules window', () => {
       'Ciel',
       'Statistiques du moteur',
       'Physique',
-      'water',
+      'tides',
       'weather',
     ])
     expect(screen.getByText('The rain and the wind of a world.')).toBeInTheDocument()
     expect(screen.getByText('Nécessite : Physique')).toBeInTheDocument()
-    expect(screen.getByText('Nécessaire à : water')).toBeInTheDocument()
+    expect(screen.getByText('Nécessaire à : tides')).toBeInTheDocument()
     expect(switches.map(one => one instanceof HTMLInputElement && one.checked)).toEqual([
       true,
       true,
@@ -134,20 +134,20 @@ describe('the modules window', () => {
         saveFirst: true,
       }),
     )
-    await userEvent.click(screen.getByRole('checkbox', { name: 'water' }))
-    expect(act).toHaveBeenLastCalledWith('modules.set', { name: 'water', enabled: true })
+    await userEvent.click(screen.getByRole('checkbox', { name: 'tides' }))
+    expect(act).toHaveBeenLastCalledWith('modules.set', { name: 'tides', enabled: true })
     expect(useDialogStore.getState().stack).toEqual([])
   })
 
   // Counted over both scenes: switched off, nothing of it is deleted, and the window says so.
   it('asks before switching off what the project uses, with its counts over every scene', async () => {
-    // `as`: the window reads the project's modules alone; water on, it needs the physics.
+    // `as`: the window reads the project's modules alone; tides on, it needs the physics.
     useProjectStore.setState({ project: { modules: {} } as Project })
     render(<ModulesWindow onClose={() => {}} />)
 
     await userEvent.click(screen.getByRole('checkbox', { name: 'Physique' }))
     const along = await asked()
-    expect(along.message).toContain('water')
+    expect(along.message).toContain('tides')
     settle(along, true)
 
     const used = await asked()

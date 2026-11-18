@@ -19,7 +19,11 @@ import {
   useLevelStore,
 } from '@/stores/level'
 import { clearLog, useLogStore } from '@/stores/editor'
-import { patchSequenceEditorView, sequenceEditorViewOf, useSequenceEditor } from '@/stores/sequenceEditor'
+import {
+  patchSequenceEditorView,
+  sequenceEditorViewOf,
+  useSequenceEditor,
+} from '@/stores/sequenceEditor'
 import { holdAutoKey, moveSpawn } from './autoKey'
 import { pointInParent } from './sequenceLibrary/pose'
 import { sequenceDocuments } from './sequenceDocuments'

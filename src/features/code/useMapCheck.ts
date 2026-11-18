@@ -39,7 +39,15 @@ export function useMapCheck(): readonly MapCheckIssue[] {
   // Another project's files are not this one's: nothing is said until this one is read.
   const facts = useFilesAnswer<MapCheckFacts | null>(
     from =>
-      mapCheckFacts(from, listOf(worn), avatar, listOf(played), listOf(staged), opening, listOf(gui)),
+      mapCheckFacts(
+        from,
+        listOf(worn),
+        avatar,
+        listOf(played),
+        listOf(staged),
+        opening,
+        listOf(gui),
+      ),
     {
       none: null,
       failed: error => writeLog('error', 'mapCheck', messageOf(error)),

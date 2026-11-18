@@ -88,7 +88,10 @@ export function SequenceSettingsAnimation({ path, found }: { path: string; found
         fields={{
           start: { scId: 'sequenceEditor.animStart', hint: t('sequenceEditor.animStartHint') },
           offset: { scId: 'sequenceEditor.animOffset', hint: t('sequenceEditor.animOffsetHint') },
-          duration: { scId: 'sequenceEditor.animDuration', hint: t('sequenceEditor.animDurationHint') },
+          duration: {
+            scId: 'sequenceEditor.animDuration',
+            hint: t('sequenceEditor.animDurationHint'),
+          },
         }}
         edit={edit}
       />
@@ -106,7 +109,10 @@ export function SequenceSettingsAnimation({ path, found }: { path: string; found
       />
       <ToggleField
         label={t('inspector.clipLoop')}
-        {...rowState(t('sequenceEditor.animLoopHint'), loops ? undefined : t('sequenceEditor.needs.loop'))}
+        {...rowState(
+          t('sequenceEditor.animLoopHint'),
+          loops ? undefined : t('sequenceEditor.needs.loop'),
+        )}
         scId="sequenceEditor.animLoop"
         value={section.loop}
         onChange={loop => edit({ loop })}
@@ -163,7 +169,10 @@ export function SequenceSettingsAnimation({ path, found }: { path: string; found
       {/* One lane leaves nowhere to move to; the band's header adds another. */}
       <SelectField<string>
         label={t('sequenceEditor.lane')}
-        {...rowState(t('sequenceEditor.laneHint'), lonely ? t('sequenceEditor.needs.lane') : undefined)}
+        {...rowState(
+          t('sequenceEditor.laneHint'),
+          lonely ? t('sequenceEditor.needs.lane') : undefined,
+        )}
         scId="sequenceEditor.animLane"
         value={lane.id}
         options={track.lanes.map((one, index) => ({

@@ -67,7 +67,7 @@ describe('a player written before the character fields', () => {
 describe('a scene on foot whose follow camera was numbers', () => {
   it('stands its camera where the arm put the camera, the lag and collision its arm camera’s', () => {
     const start = { ...createActor('playerStart'), id: 'start' }
-    const arm = { ...createActor('group', { name: 'ArmCamera' }), id: 'arm', parentId: 'start' }
+    const arm = { ...createActor('group', { name: 'SpringArm' }), id: 'arm', parentId: 'start' }
     const camera = { ...createActor('camera'), id: 'cam', parentId: 'arm' }
     const level = written(
       {
@@ -137,7 +137,7 @@ describe('a scene on foot whose follow camera was numbers', () => {
 
   it('swings the arm camera a start holds top down about the pivot the numbers said', () => {
     const start = { ...createActor('playerStart'), id: 'start' }
-    const group = { ...createActor('group', { name: 'ArmCamera' }), id: 'arm', parentId: 'start' }
+    const group = { ...createActor('group', { name: 'SpringArm' }), id: 'arm', parentId: 'start' }
     const camera = { ...createActor('camera'), id: 'cam', parentId: 'arm' }
     const level = written({ mode: 'topDown', camera: { distance: 11, height: 1.7, pitch: -69 } }, [
       start,
@@ -161,7 +161,7 @@ describe('a scene on foot whose follow camera was numbers', () => {
     const start = { ...createActor('playerStart'), id: 'start' }
     const raised = { position: [0, 1, 0], rotation: [0, 0, 0], scale: [1, 1, 1] }
     const body = { ...createActor('group'), id: 'body', parentId: 'start', transform: raised }
-    const group = { ...createActor('group', { name: 'ArmCamera' }), id: 'arm', parentId: 'body' }
+    const group = { ...createActor('group', { name: 'SpringArm' }), id: 'arm', parentId: 'body' }
     const camera = { ...createActor('camera'), id: 'cam', parentId: 'arm' }
     // Another start's arm, its camera 2 m up: raised to its camera, as one looking level is.
     const other = { ...createActor('playerStart'), id: 'other' }
@@ -213,8 +213,8 @@ describe('a scene on foot whose follow camera was numbers', () => {
     const player = { mode: 'thirdPerson', camera: { distance: 4, height: 1.6, lag: 0.1 } }
     const raw = { ...level, version: 2, actors: [start, camera], settings: { player } }
     expect(upgradedScene(raw).dropped).toEqual(['armLagSpeed'])
-    // Under an ArmCamera group, its arm camera takes them.
-    const arm = { ...createActor('group', { name: 'ArmCamera' }), id: 'arm', parentId: 'start' }
+    // Under a SpringArm group, as files of then named it, its arm camera takes them.
+    const arm = { ...createActor('group', { name: 'SpringArm' }), id: 'arm', parentId: 'start' }
     const held = { ...raw, actors: [start, arm, { ...camera, parentId: 'arm' }] }
     expect(upgradedScene(held).dropped).toEqual([])
   })
@@ -305,7 +305,7 @@ describe('an avatar laid before its parts were actors', () => {
     transform: { position: [0, 0.9, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
   }
   const model = { ...createActor('model'), id: 'body', parentId: 'capsule' }
-  const arm = { ...createActor('group', { name: 'ArmCamera' }), id: 'arm', parentId: 'root' }
+  const arm = { ...createActor('group', { name: 'SpringArm' }), id: 'arm', parentId: 'root' }
   const camera = {
     ...createActor('camera'),
     id: 'cam',
@@ -412,8 +412,8 @@ describe('an arm camera written before the engine had its lag and tilt switches'
 
 describe('engine values saved under a field the engine renamed', () => {
   const saved = {
-    contactShadowMaxLights: 4,
-    contactShadowSurfaceThickness: 0.2,
+    contactShadowBendMaxLights: 4,
+    contactShadowBendSurfaceThickness: 0.2,
     bloomIntensity: 0.6,
   }
   const renamed = {
@@ -450,7 +450,7 @@ describe('engine values saved under a field the engine renamed', () => {
 
   it('keeps a field named as an object’s own members are, as it was saved', () => {
     const level = emptyLevel('Shadows')
-    const values = { constructor: 3, toString: 'x', contactShadowMaxLights: 4 }
+    const values = { constructor: 3, toString: 'x', contactShadowBendMaxLights: 4 }
     const raw = { ...level, settings: { ...level.settings, engine: { values } } }
     const parsed = parseLevel(raw)
     if (!parsed.ok) throw new Error(parsed.error)

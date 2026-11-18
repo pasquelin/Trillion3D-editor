@@ -320,6 +320,9 @@ describe('a key Shift-clicked on the band while the audio is off', () => {
 
     sequenceCanvasPointerDown(context, shiftClick)
 
-    expect(sequenceEditorViewOf(PATH).selected).toEqual([clipRef('audio', 'theme'), keyRef('t', SECOND)])
+    expect(sequenceEditorViewOf(PATH).selected).toEqual([
+      clipRef('audio', 'theme'),
+      keyRef('t', SECOND),
+    ])
   })
 })

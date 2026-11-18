@@ -1,6 +1,6 @@
 import {
   mdiCodeBraces,
-  mdiChessAvatar,
+  mdiChessPawn,
   mdiCodeJson,
   mdiCreation,
   mdiCubeOutline,
@@ -61,7 +61,7 @@ export const KIND_ICON: Record<AssetKind, string> = {
   hlodLayer: mdiLayersTripleOutline,
   physicsAsset: mdiHumanHandsup,
   // The piece a player moves on the board.
-  avatar: mdiChessAvatar,
+  avatar: mdiChessPawn,
   other: mdiFileOutline,
 }
 

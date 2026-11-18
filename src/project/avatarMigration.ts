@@ -69,7 +69,9 @@ export async function settleAvatars(
     const splits = scenes.flatMap(scene => [...scene.split.values()])
     const known = splits.length ? await avatarsIn(fs, paths.filter(isAvatarPath)) : []
     const taken = new Set(known.map(([path]) => path))
-    const shapes = new Map(known.flatMap(([path, avatar]) => (avatar ? [[shapeOf(avatar), path]] : [])))
+    const shapes = new Map(
+      known.flatMap(([path, avatar]) => (avatar ? [[shapeOf(avatar), path]] : [])),
+    )
     // A new one goes into the avatars' folder, found — or laid with its marker, and recorded — as
     // `avatar.create` finds it (`folderFor`, the roles resolved as it resolves them); none is laid
     // when every avatar held is there already.

@@ -32,7 +32,8 @@ const body: Actor = { ...createActor('mesh'), id: 'body', parentId: 'feet' }
 
 let fs: FileSystem
 
-const avatarAt = async (path: string): Promise<AvatarFile> => AvatarFile.parse(await readJson(fs, path))
+const avatarAt = async (path: string): Promise<AvatarFile> =>
+  AvatarFile.parse(await readJson(fs, path))
 const documentOf = (path: string) => levelDocumentState(avatarDocumentKey(path))
 
 beforeAll(() => registerActions(AVATAR_ACTIONS))
@@ -88,7 +89,9 @@ describe('an avatar file', () => {
 
 describe('avatar.create', () => {
   it('makes an empty avatar: a root carrying a capsule, an arm camera and its camera', async () => {
-    const { path } = z.object({ path: z.string() }).parse(await ok('avatar.create', { name: 'Car' }))
+    const { path } = z
+      .object({ path: z.string() })
+      .parse(await ok('avatar.create', { name: 'Car' }))
     expect(path).toBe('Avatars/Car.avatar.json')
 
     const [made, capsule, arm, camera] = (await avatarAt('Avatars/Car.avatar.json')).actors

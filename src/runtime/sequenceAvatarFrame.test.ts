@@ -113,7 +113,12 @@ describe('a Player binding’s keys carried to the avatar', () => {
   it('writes the avatar in its own parent’s frame', () => {
     // Keyed at the root, a metre along X; the avatar hangs under a group 5 m along X.
     const { sequence, track } = keyedTrack([1, 0, 0], [1, 0, 0])
-    const frame = { own: placed([0, 0, 0]), keyedIn: null, under: null, avatarIn: placed([5, 0, 0]) }
+    const frame = {
+      own: placed([0, 0, 0]),
+      keyedIn: null,
+      under: null,
+      avatarIn: placed([5, 0, 0]),
+    }
     const x = carriedTrack(track, frame, sequence).channels[0]
     if (!x) throw new Error('an x channel')
     expect(valueAt(x.keys, SECOND / 2, x)).toBeCloseTo(-4, 6)
@@ -127,7 +132,12 @@ describe('a Player binding’s keys far out of the range it plays', () => {
     const HOUR = 3600 * SECOND
     const stray = setKeys(sequence, track.id, HOUR, [9, 0, 0], 'linear').bindings[0]?.tracks[0]
     if (!stray) throw new Error('a transform track')
-    const frame = { own: placed([0, 0, 0]), keyedIn: null, under: null, avatarIn: placed([5, 0, 0]) }
+    const frame = {
+      own: placed([0, 0, 0]),
+      keyedIn: null,
+      under: null,
+      avatarIn: placed([5, 0, 0]),
+    }
     const x = carriedTrack(stray, frame, sequence).channels[0]
     if (!x) throw new Error('an x channel')
     // A second at its rate, its ends and its keys: never a key a frame over the hour.
@@ -140,7 +150,12 @@ describe('a Player binding’s keys far out of the range it plays', () => {
   it('bakes no frame where every channel holds still, however far it is played', () => {
     const { sequence, track } = keyedTrack([0, 0, 0], [1, 0, 0])
     const HOUR = 3600 * SECOND
-    const frame = { own: placed([0, 0, 0]), keyedIn: null, under: null, avatarIn: placed([5, 0, 0]) }
+    const frame = {
+      own: placed([0, 0, 0]),
+      keyedIn: null,
+      under: null,
+      avatarIn: placed([5, 0, 0]),
+    }
     const x = carriedTrack(track, frame, { ...sequence, end: HOUR }).channels[0]
     if (!x) throw new Error('an x channel')
     expect(x.keys.length).toBeLessThan(sequence.fps + 8)
@@ -165,7 +180,12 @@ describe('a Player binding’s keys far out of the range it plays', () => {
           : channel,
       ),
     }
-    const frame = { own: placed([0, 0, 0]), keyedIn: null, under: null, avatarIn: placed([5, 0, 0]) }
+    const frame = {
+      own: placed([0, 0, 0]),
+      keyedIn: null,
+      under: null,
+      avatarIn: placed([5, 0, 0]),
+    }
     const x = carriedTrack(sloped, frame, { ...sequence, end: 5 * SECOND }).channels[0]
     if (!x) throw new Error('an x channel')
     for (const seconds of [1.5, 2, 3, 5])
@@ -208,7 +228,12 @@ describe('a Player binding’s track with no key', () => {
     )
     const track = made.sequence.bindings[0]?.tracks[0]
     if (!track) throw new Error('a transform track')
-    const frame = { own: placed([2, 0, 0]), keyedIn: placed([1, 0, 0]), under: null, avatarIn: null }
+    const frame = {
+      own: placed([2, 0, 0]),
+      keyedIn: placed([1, 0, 0]),
+      under: null,
+      avatarIn: null,
+    }
     expect(carriedTrack(track, frame, made.sequence)).toBe(track)
   })
 })

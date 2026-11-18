@@ -1,9 +1,10 @@
 import { build, type Metafile } from 'esbuild'
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
-import { FAMILY_MODULES } from '#engine/scripts/build/bundle-fold.ts'
+import { FAMILY_MODULES, type Family } from '#engine/scripts/build/bundle-fold.ts'
+import { MODULE_FILES } from '#engine/scripts/build/module-files.ts'
 import { BROWSER_BUNDLE, ENGINE_SPLIT, engineModuleFiles } from './build-engine.ts'
 
 /** A module's source, as the engine names it by its built `.js`. */
@@ -73,26 +74,37 @@ async function builtModules() {
 /** A chunk's name without its hash. */
 const unhashed = (file: string) => file.replace(/-[A-Z0-9]{8}\.js$/, '.js')
 
+/** The chunk of each family's module, with the module that asks it: the engine's own table
+ *  (`MODULE_FILES`), so a module or a family the engine adds is expected as it lands. */
+const FAMILY_CHUNKS: Record<string, string[]> = Object.fromEntries(
+  Object.entries(MODULE_FILES).flatMap(([module, files]) => {
+    const families: readonly Family[] = files.families
+    return families.flatMap(family =>
+      FAMILY_MODULES[family].map((path): [string, string[]] => [
+        `chunk-${basename(path, '.js')}.js`,
+        [module],
+      ]),
+    )
+  }),
+)
+
 describe('engineModuleFiles', () => {
   it('lists each file of the build only modules ask, with every module that asks it', async () => {
     const listed = await builtModules()
     const chunks = Object.entries(listed)
       .filter(([file]) => file.startsWith('chunk-'))
       .map(([file, modules]): [string, string[]] => [unhashed(file), modules])
+    expect(FAMILY_CHUNKS).toMatchObject({
+      'chunk-panel.js': ['stats'],
+      'chunk-session.js': ['physics'],
+      'chunk-grassCode.js': ['terrain'],
+      'chunk-transformCode.js': ['guides'],
+    })
     expect(Object.fromEntries(chunks)).toEqual({
       // The part the two families share stays while either runs.
       'chunk-chunk.js': ['physics', 'stats'],
-      'chunk-panel.js': ['stats'],
-      'chunk-session.js': ['physics'],
-      // The other families of a module; every family of none, every world asks.
-      'chunk-particleCode.js': ['particles'],
-      'chunk-terrainCode.js': ['terrain'],
-      'chunk-grassCode.js': ['terrain'],
-      'chunk-audioCode.js': ['audio'],
-      'chunk-effectCode.js': ['effects'],
-      'chunk-guideCode.js': ['guides'],
-      'chunk-transformCode.js': ['guides'],
-      'chunk-hardwareBenchmark.js': ['benchmark'],
+      // Each family of a module by its module; every family of none, every world asks.
+      ...FAMILY_CHUNKS,
     })
     // A worker and a resource, by the name they take beside the engine, with their module.
     expect(listed['physicsWorker.js']).toEqual(['physics'])

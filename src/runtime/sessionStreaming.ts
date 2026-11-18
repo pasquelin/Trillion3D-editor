@@ -1,10 +1,4 @@
-import type {
-  Object3D,
-  PartitionSource,
-  PartitionSourceByName,
-  World,
-  WorldGrid,
-} from 'trillion3d'
+import type { Object3D, PartitionSource, PartitionSourceByName, World, WorldGrid } from 'trillion3d'
 import { messageOf, writeOrNote } from '@shared/guards'
 import { fieldsByName } from '@/engine/loadEngine'
 import type { Actor, JsonValue } from '@/model/level'

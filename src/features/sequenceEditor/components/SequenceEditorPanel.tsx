@@ -45,7 +45,10 @@ const KEYS: DocumentKeys = {
   'sequenceEditor.nextFrame': { action: 'levelSequence.seek', input: { to: 'nextFrame' } },
   'sequenceEditor.previousKey': { action: 'levelSequence.seek', input: { to: 'previousKey' } },
   'sequenceEditor.nextKey': { action: 'levelSequence.seek', input: { to: 'nextKey' } },
-  'sequenceEditor.rangeStart': { action: 'levelSequence.rangeToPlayhead', input: { edge: 'start' } },
+  'sequenceEditor.rangeStart': {
+    action: 'levelSequence.rangeToPlayhead',
+    input: { edge: 'start' },
+  },
   'sequenceEditor.rangeEnd': { action: 'levelSequence.rangeToPlayhead', input: { edge: 'end' } },
   'sequenceEditor.delete': {
     action: 'levelSequence.deletePicked',
@@ -64,7 +67,10 @@ const KEYS: DocumentKeys = {
     action: 'levelSequence.editKeys',
     input: { interpolation: 'cubic', tangentMode: 'break' },
   },
-  'sequenceEditor.keyLinear': { action: 'levelSequence.editKeys', input: { interpolation: 'linear' } },
+  'sequenceEditor.keyLinear': {
+    action: 'levelSequence.editKeys',
+    input: { interpolation: 'linear' },
+  },
   'sequenceEditor.keyConstant': {
     action: 'levelSequence.editKeys',
     input: { interpolation: 'constant' },
