@@ -11,7 +11,7 @@ import { DATA_TABLE_EXTENSION } from './dataTable'
 import { FOLIAGE_TYPE_EXTENSION } from './foliageAsset'
 import { GameMode } from './gameMode'
 import { HLOD_LAYER_EXTENSION } from './hlodLayer'
-import { AVATAR_EXTENSION, isAvatarName } from './avatar'
+import { AVATAR_EXTENSION, isAvatarName, LEGACY_AVATAR_EXTENSION } from './avatar'
 import { PHYSICS_ASSET_EXTENSION } from './physicsAsset'
 import { MATERIAL_EXTENSION } from './materialAsset'
 import { PARTICLE_SYSTEM_EXTENSION } from './particleSystem'
@@ -19,6 +19,7 @@ import { EngineSettings, JsonValue } from './level'
 import { SEQUENCE_EXTENSION } from './sequence'
 import { ProjectAudio } from './sound'
 import { FLOAT_PICTURE_EXTENSIONS } from '@shared/domain/floatPicture'
+import { engineFields } from '@shared/legacyNames'
 
 /**
  * A project is a folder, laid out as AI Desktop Studio lays one: `.project.json` at the root and,
@@ -72,6 +73,8 @@ export const DOCUMENT_EXTENSIONS: readonly string[] = [
   HLOD_LAYER_EXTENSION,
   PHYSICS_ASSET_EXTENSION,
   AVATAR_EXTENSION,
+  // Still read, never written: its stored paths are followed, a copy of it stays an avatar.
+  LEGACY_AVATAR_EXTENSION,
   SEQUENCE_EXTENSION,
 ]
 
@@ -118,7 +121,7 @@ export const Project = z.object({
   /** Project Settings > Engine: the world settings every scene starts from. */
   engine: EngineSettings.optional(),
   /** Project Settings > Compiler: default options of the model compiler (`COMPILER_OPTIONS_SCHEMA`). */
-  compiler: z.record(z.string(), JsonValue).optional(),
+  compiler: engineFields(z.record(z.string(), JsonValue)).optional(),
   /** Project Settings > Editor. */
   editor: z
     .object({
@@ -134,7 +137,7 @@ export const Project = z.object({
    * (`engine/projectModules.ts` holds the rule). A name the engine does not list — a newer
    * editor's — is kept as it is.
    */
-  modules: z.record(z.string(), z.boolean()).optional(),
+  modules: engineFields(z.record(z.string(), z.boolean())).optional(),
 })
 export type Project = z.infer<typeof Project>
 

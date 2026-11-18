@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { messageOf } from '@shared/guards'
+import { currentNames } from '@shared/legacyNames'
 import {
   currentEditGesture,
   heldEditGesture,
@@ -218,7 +219,9 @@ async function settle(
   // (`cancelHeldGesture`) — no file written for a level step that would be refused; a read
   // answers as ever.
   if (def.risk !== 'read' && isCancelled(gesture)) return { ok: true, data: { done: true } }
-  const parsed = def.input.safeParse(input ?? {})
+  // An agent's input under the names it holds now, as a file is read: the engine's settings it
+  // sends (`engineFields`) and the words of the action's own lists by the names they took.
+  const parsed = def.input.safeParse(currentNames(def.input, input ?? {}))
   if (!parsed.success) return { ok: false, error: z.prettifyError(parsed.error) }
   const off = refusalOfModules(
     typeof def.module === 'function' ? def.module(parsed.data) : [def.module],

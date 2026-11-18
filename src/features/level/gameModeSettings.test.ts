@@ -85,3 +85,16 @@ describe('level.updateSettings and the game mode', () => {
     expect(result.ok).toBe(false)
   })
 })
+
+describe('level.updateSettings and the names the engine gave up', () => {
+  // Written as given since the settings' own reading of them went: a field the forms never find.
+  it('writes an agent’s engine setting of an earlier name under the one it took', async () => {
+    const result = await runAction(
+      'level.updateSettings',
+      { engine: { values: { bloomScreenPercentage: 50, bloomIntensity: 0.6 } } },
+      'mcp',
+    )
+    expect(result.ok).toBe(true)
+    expect(settings().engine?.values).toEqual({ bloomResolutionShare: 50, bloomIntensity: 0.6 })
+  })
+})

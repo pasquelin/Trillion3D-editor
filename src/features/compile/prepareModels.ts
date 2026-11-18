@@ -26,7 +26,8 @@ import { inBatches } from '@shared/collections'
 import type { TaskWatch } from '@shared/domain/taskProgress'
 import { messageOf } from '@shared/guards'
 import { eachJsonString } from '@shared/text'
-import { readJson, type FileSystem } from '@/vfs/types'
+import type { FileSystem } from '@/vfs/types'
+import { readDocument } from '@/model/documentNames'
 import { compileUnavailable } from './compileAvailability'
 import { isFinal, jobById, newestCompileOf, useCompileStore, type CompileJob } from './compileStore'
 import { listedOnce, modelSourceIn } from './modelSource'
@@ -161,7 +162,7 @@ export async function nameSceneModels(
 ): Promise<Map<string, number>> {
   const scenes = await projectPathsWhere(fs, path => isScenePath(path) && path !== skip)
   await inBatches(scenes, READ_AT_ONCE, async scene => {
-    namedModels(await readJson(fs, scene).catch(() => null), named)
+    namedModels(await readDocument(fs, scene).catch(() => null), named)
   })
   return named
 }

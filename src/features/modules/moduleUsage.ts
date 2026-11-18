@@ -12,7 +12,7 @@ import { levelDocumentState, SCENE_DOCUMENT } from '@/stores/level'
 import { projectFs } from '@/stores/project'
 import { inBatches } from '@shared/collections'
 import { orElse } from '@shared/promises'
-import { readJson } from '@/vfs/types'
+import { readDocument } from '@/model/documentNames'
 import { roleFolderOf } from '@/project/roleFolders'
 import { isMotionPath } from '@/runtime/animation/motionPath'
 import { focusMethodOf, isCine } from '@/runtime/lens'
@@ -188,14 +188,14 @@ export function usedFor(
 
 /** A saved scene as its file holds it; null for one that cannot be read, which counts nothing. */
 async function savedLevel(path: string): Promise<Level | null> {
-  const json = await orElse(readJson(projectFs(), path), null)
+  const json = await orElse(readDocument(projectFs(), path), null)
   const parsed = json === null ? null : parseLevel(json)
   return parsed?.ok ? parsed.level : null
 }
 
 /** A saved avatar's actors; none for one that cannot be read, which counts nothing. */
 async function savedAvatarActors(path: string): Promise<readonly Actor[]> {
-  const avatar = await readAvatar(at => readJson(projectFs(), at), path)
+  const avatar = await readAvatar(at => readDocument(projectFs(), at), path)
   return avatar?.actors ?? []
 }
 

@@ -17,6 +17,12 @@ describe('the folder a write lays for a role', () => {
     expect(await readMarker(fs, 'Effects')).toBe('audio')
     expect(await readMarker(fs, laid)).toBe('effects')
   })
+
+  // The marker of before avatars had their name read `pawns`, a role no more: the folder lost it.
+  it('reads a folder marked as the pawns’ the avatars’', async () => {
+    const fs = memoryFileSystem({ [`Pawns/${ROLE_MARKER}`]: 'pawns\n' })
+    expect(await readMarker(fs, 'Pawns')).toBe('avatars')
+  })
 })
 
 describe('the folder long work asks for', () => {

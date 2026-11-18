@@ -33,7 +33,6 @@ import zh from '@/i18n/zh/export.json'
 import { parseLevel, type Level } from '@/model/level'
 import { FONTS_DIR } from '@shared/domain/font'
 import { messageOf } from '@shared/guards'
-import { withCurrentNames } from '@shared/legacyNames'
 import { LANGUAGES, preferredLanguage, type Language } from '@shared/i18n/languages'
 import { keptOnce, orElse } from '@shared/promises'
 import { Project } from '@/model/project'
@@ -95,8 +94,9 @@ function fail(title: string, text: string) {
   say(text)
 }
 
-/** A file of `game/`, read as its loader takes it: JSON parsed. */
-const readGame = (path: string) => fetchedDocument(gameUrl(path), `${GAME_DIR}/${path}`)
+/** A file of `game/` at its project path, read as its loader takes it: JSON parsed, a document
+ *  under the names its kind holds now (`documentOfText`), as the editor reads it. */
+const readGame = (path: string) => fetchedDocument(gameUrl(path), path, `${GAME_DIR}/${path}`)
 
 async function readLevel(path: string): Promise<Level> {
   const parsed = parseLevel(await readGame(path))
@@ -189,7 +189,7 @@ async function play() {
   if (!(await hasWebGpu())) return fail(words.noWebGpuTitle, words.noWebGpu)
 
   // Under the names it holds now, as the editor read it: the export carries it as it was saved.
-  const project = Project.parse(withCurrentNames(await readGame(GAME_MANIFEST)))
+  const project = Project.parse(await readGame(GAME_MANIFEST))
   document.title = project.name
   // Read once: the scene the visit begins on comes from it, and the game's save starts from it.
   const save = readGameSave(gameSaveKey(project.id, 'game'))

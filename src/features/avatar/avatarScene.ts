@@ -3,7 +3,7 @@ import { sceneDocument, studioLevel } from '@/features/document/sceneDocument'
 import { AvatarFile, avatarFileOf } from '@/model/avatar'
 import { levelDocumentState, avatarDocumentKey } from '@/stores/level'
 import { projectFs } from '@/stores/project'
-import { readJson } from '@/vfs/types'
+import { readDocument } from '@/model/documentNames'
 
 /**
  * The avatars open in tabs of their own (`sceneDocument`): each read once while it stays open, its
@@ -13,7 +13,7 @@ import { readJson } from '@/vfs/types'
 export const avatarScenes = sceneDocument({
   kind: 'avatar',
   read: async path => {
-    const parsed = AvatarFile.safeParse(await readJson(projectFs(), path))
+    const parsed = AvatarFile.safeParse(await readDocument(projectFs(), path))
     if (!parsed.success) throw new Error(`${path} is no avatar: ${z.prettifyError(parsed.error)}`)
     return studioLevel(parsed.data.name, parsed.data.actors)
   },

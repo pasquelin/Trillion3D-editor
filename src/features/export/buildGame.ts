@@ -1,11 +1,11 @@
 import { EMBEDDED_FONTS, FONTS_DIR } from '@shared/domain/font'
 import { inBatches } from '@shared/collections'
 import { messageOf } from '@shared/guards'
-import { withCurrentNames } from '@shared/legacyNames'
 import { ENGINE_SCHEMA_PATH, loadEngineSchema } from '@/engine/engineSchema'
 import { editorUrl, servedFolder } from '@/engine/loadEngine'
 import type { ProjectModules } from '@/engine/projectModules'
 import { listEntries } from '@/features/content/fileOps'
+import { namedDocument } from '@/model/documentNames'
 import {
   LEGACY_PROJECT_FILE,
   PROJECT_FILE,
@@ -126,7 +126,7 @@ function modulesOfManifest(path: string, bytes: Uint8Array): ProjectModules {
   try {
     // Under the names it holds now, as the game reads it (`player.ts`): a module switched off under
     // its earlier name leaves its files home too.
-    return ManifestModules.parse(withCurrentNames(JSON.parse(decoder.decode(bytes)))).modules
+    return ManifestModules.parse(namedDocument(path, JSON.parse(decoder.decode(bytes)))).modules
   } catch (error) {
     const why = messageOf(error)
     throw new Error(`The game was not exported: its manifest ${path} cannot be read: ${why}`)

@@ -16,7 +16,7 @@ import { HINT_LEFT } from '@/helpers/tooltip'
 import { useFilesSettled } from '@/hooks/useFilesSettled'
 import type { ActorOf, SceneTravel } from '@/model/level'
 import { scenePathOf, useLevelStore } from '@/stores/level'
-import { readJson } from '@/vfs/types'
+import { readDocument } from '@/model/documentNames'
 import { useDiffer, usePatch } from './detailsTargets'
 
 /** The arrival choice that stands for the start the scene names, else its first. */
@@ -55,7 +55,7 @@ function useSceneStarts(path: string | undefined): readonly string[] {
     async (fs, alive) => {
       if (!wanted) return
       // A scene gone or unreadable offers no start: « the start it names » is still chosen.
-      const scene = await orElse(readJson(fs, wanted), null)
+      const scene = await orElse(readDocument(fs, wanted), null)
       if (alive())
         setRead({ path: wanted, labels: isRecord(scene) ? startLabels(scene.actors) : NO_LABELS })
     },
