@@ -299,23 +299,23 @@
       },
       "surface-atlas-albedo": {
         "label": "Albedo",
-        "hint": "Todo el atlas de improntas de las mallas, su capa de albedo tal como se almacena, negro donde no se ha capturado nada; requiere un rasterizado de tarjetas conectado para mostrar una captura"
+        "hint": "Todo el atlas de improntas de las mallas, su capa de albedo tal como se almacena, negro donde no se ha capturado nada; requiere un rasterizado de improntas conectado para mostrar una captura"
       },
       "surface-atlas-normal": {
         "label": "Normales",
-        "hint": "Todo el atlas, la normal de cada téxel en el sistema de referencia de su tarjeta (x e y, z reconstruida), negro donde no se ha capturado ninguna superficie"
+        "hint": "Todo el atlas, la normal de cada téxel en el sistema de referencia de su impronta (x e y, z reconstruida), negro donde no se ha capturado ninguna superficie"
       },
       "surface-atlas-depth": {
         "label": "Profundidad",
-        "hint": "Todo el atlas, la profundidad de cada téxel en la caja de su tarjeta, en gris (blanco la cara interior), magenta donde no se ha capturado ninguna superficie"
+        "hint": "Todo el atlas, la profundidad de cada téxel en la caja de su impronta, en gris (blanco la cara interior), magenta donde no se ha capturado ninguna superficie"
       },
       "surface-atlas-cards": {
-        "label": "Tarjetas",
-        "hint": "Todo el atlas, un color por tarjeta, negro donde no hay ninguna página del atlas"
+        "label": "Improntas",
+        "hint": "Todo el atlas, un color por impronta, negro donde no hay ninguna página del atlas"
       },
       "surface-atlas-fill": {
         "label": "Relleno del atlas",
-        "hint": "Todo el atlas: verde donde un téxel pertenece al nivel más tosco de una tarjeta (siempre conservado), azul a una página más fina, negro libre"
+        "hint": "Todo el atlas: verde donde un téxel pertenece al nivel más tosco de una impronta (siempre conservado), azul a una página más fina, negro libre"
       },
       "surface-atlas-age": {
         "label": "Antigüedad de las páginas",
@@ -467,23 +467,23 @@
       },
       "surface-atlas-direct-stats": {
         "label": "Actualización directa",
-        "hint": "La tabla de actualización de la luz directa del atlas de superficie (histograma de las teselas por prioridad, presupuesto, páginas y teselas iluminadas); requiere mallas con tarjetas"
+        "hint": "La tabla de actualización de la luz directa del atlas de superficie (histograma de las teselas por prioridad, presupuesto, páginas y teselas iluminadas); requiere mallas con improntas"
       },
       "surface-atlas-indirect-stats": {
         "label": "Actualización indirecta",
-        "hint": "La tabla de actualización de la luz indirecta del atlas de superficie, sobre la imagen; requiere una escena cuyas mallas lleven tarjetas"
+        "hint": "La tabla de actualización de la luz indirecta del atlas de superficie, sobre la imagen; requiere una escena cuyas mallas lleven improntas"
       },
       "surface-atlas-direct-lighting-stats": {
         "label": "Luces directas",
-        "hint": "Luces recogidas por la actualización directa, tamaños de atlas y de actualización, método y número de trazados, tarjetas y teselas iluminadas, sobre la imagen; requiere tarjetas de malla"
+        "hint": "Luces recogidas por la actualización directa, tamaños de atlas y de actualización, método y número de trazados, improntas y teselas iluminadas, sobre la imagen; requiere improntas de malla"
       },
       "surface-atlas-scene-stats": {
         "label": "Estadísticas de la escena",
-        "hint": "El número de colocaciones, de improntas de malla y de tarjetas del atlas de superficie, sobre la imagen; requiere una escena cuyas mallas lleven tarjetas"
+        "hint": "El número de colocaciones, de improntas de malla y de improntas del atlas de superficie, sobre la imagen; requiere una escena cuyas mallas lleven improntas"
       },
       "surface-atlas-primitive-groups": {
         "label": "Grupos de primitivas",
-        "hint": "La caja de cada colocación que tiene improntas de malla, en blanco; requiere una escena cuyas mallas lleven tarjetas"
+        "hint": "La caja de cada colocación que tiene improntas de malla, en blanco; requiere una escena cuyas mallas lleven improntas"
       },
       "probe-cache-stats": {
         "label": "Caché de sondas",

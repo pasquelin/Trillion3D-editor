@@ -299,23 +299,23 @@
       },
       "surface-atlas-albedo": {
         "label": "Albedo",
-        "hint": "Todo o atlas das impressões de malha, sua camada de albedo tal como armazenada, preto onde nada foi capturado; exige um raster dos cartões conectado para mostrar uma captura"
+        "hint": "Todo o atlas das impressões de malha, sua camada de albedo tal como armazenada, preto onde nada foi capturado; exige um raster das impressões conectado para mostrar uma captura"
       },
       "surface-atlas-normal": {
         "label": "Normais",
-        "hint": "Todo o atlas, a normal de cada texel no referencial do seu cartão (x e y, z reconstruído), preto onde nenhuma superfície foi capturada"
+        "hint": "Todo o atlas, a normal de cada texel no referencial da sua impressão (x e y, z reconstruído), preto onde nenhuma superfície foi capturada"
       },
       "surface-atlas-depth": {
         "label": "Profundidade",
-        "hint": "Todo o atlas, a profundidade de cada texel na caixa do seu cartão, em cinza (branco a face interna), magenta onde nenhuma superfície foi capturada"
+        "hint": "Todo o atlas, a profundidade de cada texel na caixa da sua impressão, em cinza (branco a face interna), magenta onde nenhuma superfície foi capturada"
       },
       "surface-atlas-cards": {
-        "label": "Cartões",
-        "hint": "Todo o atlas, uma cor por cartão, preto onde nenhuma página do atlas está presente"
+        "label": "Impressões",
+        "hint": "Todo o atlas, uma cor por impressão, preto onde nenhuma página do atlas está presente"
       },
       "surface-atlas-fill": {
         "label": "Preenchimento do atlas",
-        "hint": "Todo o atlas: verde onde um texel pertence ao nível mais grosseiro de um cartão (sempre mantido), azul a uma página mais fina, preto livre"
+        "hint": "Todo o atlas: verde onde um texel pertence ao nível mais grosseiro de uma impressão (sempre mantido), azul a uma página mais fina, preto livre"
       },
       "surface-atlas-age": {
         "label": "Idade das páginas",
@@ -467,23 +467,23 @@
       },
       "surface-atlas-direct-stats": {
         "label": "Atualização direta",
-        "hint": "A tabela de atualização da luz direta do atlas de superfície (histograma dos ladrilhos por faixa de prioridade, orçamento, páginas e ladrilhos iluminados) sobre a imagem; exige uma cena cujas malhas tenham cartões"
+        "hint": "A tabela de atualização da luz direta do atlas de superfície (histograma dos ladrilhos por faixa de prioridade, orçamento, páginas e ladrilhos iluminados) sobre a imagem; exige uma cena cujas malhas tenham impressões"
       },
       "surface-atlas-indirect-stats": {
         "label": "Atualização indireta",
-        "hint": "A tabela de atualização da luz indireta do atlas de superfície, sobre a imagem; exige uma cena cujas malhas tenham cartões"
+        "hint": "A tabela de atualização da luz indireta do atlas de superfície, sobre a imagem; exige uma cena cujas malhas tenham impressões"
       },
       "surface-atlas-direct-lighting-stats": {
         "label": "Luzes diretas",
-        "hint": "As luzes reunidas pela atualização direta, os tamanhos do atlas e da atualização, o método e o número de traçados, e os cartões e ladrilhos iluminados, sobre a imagem; exige uma cena cujas malhas tenham cartões"
+        "hint": "As luzes reunidas pela atualização direta, os tamanhos do atlas e da atualização, o método e o número de traçados, e as impressões e ladrilhos iluminados, sobre a imagem; exige uma cena cujas malhas tenham impressões"
       },
       "surface-atlas-scene-stats": {
         "label": "Estatísticas da cena",
-        "hint": "O número de posicionamentos, de impressões de malha e de cartões do atlas de superfície, sobre a imagem; exige uma cena cujas malhas tenham cartões"
+        "hint": "O número de posicionamentos e de impressões da cena, sobre a imagem; exige uma cena cujas malhas tenham impressões"
       },
       "surface-atlas-primitive-groups": {
         "label": "Grupos de primitivas",
-        "hint": "A caixa de cada posicionamento que tem impressões de malha, em branco; exige uma cena cujas malhas tenham cartões"
+        "hint": "A caixa de cada posicionamento que tem impressões de malha, em branco; exige uma cena cujas malhas tenham impressões"
       },
       "probe-cache-stats": {
         "label": "Cache de sondas",
