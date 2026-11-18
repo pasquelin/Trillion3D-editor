@@ -37,9 +37,9 @@ beforeEach(() => {
     ...emptyLevel('Main'),
     actors: [
       body('a', {
-        physics: { collision: { profile: 'BlockAll', responses: { visibility: 'overlap' } } },
+        physics: { collision: { profile: 'solid', responses: { sight: 'sense' } } },
       }),
-      body('b', { physics: { collision: { enabled: 'queryOnly' } } }),
+      body('b', { physics: { collision: { enabled: 'queries' } } }),
     ],
   })
 })
@@ -49,20 +49,20 @@ describe('engine fields edited on several actors at once', () => {
     const edited = await runAction('engine.setActorFields', {
       ids: ['a', 'b'],
       target: 'physics',
-      patch: { collision: { responses: { camera: 'block' } } },
+      patch: { collision: { responses: { camera: 'stop' } } },
     })
 
     expect(edited.ok).toBe(true)
     expect(engineOf('a')?.physics?.collision).toEqual({
-      profile: 'BlockAll',
-      responses: { visibility: 'overlap', camera: 'block' },
+      profile: 'solid',
+      responses: { sight: 'sense', camera: 'stop' },
     })
     expect(engineOf('b')?.physics?.collision).toEqual({
-      enabled: 'queryOnly',
-      responses: { camera: 'block' },
+      enabled: 'queries',
+      responses: { camera: 'stop' },
     })
     undoLevel()
-    expect(engineOf('b')?.physics?.collision).toEqual({ enabled: 'queryOnly' })
+    expect(engineOf('b')?.physics?.collision).toEqual({ enabled: 'queries' })
   })
 
   it('starts a structure the engine takes whole from its default, a damping half as it is', async () => {
@@ -100,12 +100,12 @@ describe('engine fields edited on several actors at once', () => {
     const refused = await runAction('engine.setActorFields', {
       id: 'a',
       target: 'physics',
-      values: { [name]: 'BlockAll' },
+      values: { [name]: 'solid' },
     })
     expect(refused.ok ? '' : refused.error).toMatch(new RegExp(`${name} is an object`))
     expect(engineOf('a')?.physics?.collision).toEqual({
-      profile: 'BlockAll',
-      responses: { visibility: 'overlap' },
+      profile: 'solid',
+      responses: { sight: 'sense' },
     })
   })
 
@@ -148,10 +148,10 @@ describe('engine fields edited on several actors at once', () => {
     await runAction('engine.setActorFields', {
       ids: ['a', 'b'],
       target: 'physics',
-      values: { collision: { profile: 'NoCollision' } },
+      values: { collision: { profile: 'ghost' } },
     })
-    expect(engineOf('a')?.physics?.collision).toEqual({ profile: 'NoCollision' })
-    expect(engineOf('b')?.physics?.collision).toEqual({ profile: 'NoCollision' })
+    expect(engineOf('a')?.physics?.collision).toEqual({ profile: 'ghost' })
+    expect(engineOf('b')?.physics?.collision).toEqual({ profile: 'ghost' })
   })
 })
 
@@ -206,7 +206,7 @@ describe('engine fields on an actor of a kind that holds none', () => {
   })
 
   it('takes away only whole fields from it, never laying keys into a default', async () => {
-    const left = camera({ physics: { collision: { responses: { camera: 'block' } } } })
+    const left = camera({ physics: { collision: { responses: { camera: 'stop' } } } })
     openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [left] })
     const nested = await runAction('engine.setActorFields', {
       id: 'c',

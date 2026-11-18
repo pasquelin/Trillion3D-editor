@@ -266,9 +266,9 @@ describe('Copy and Paste on a property', () => {
     expect(pastable(kind, copied('teleport'))).toBe(false)
     expect(pastable(kind, copied('dynamic'))).toBe(true)
     // A structure only goes back into the property it came from.
-    const collision = { name: 'collision', value: { profile: 'BlockAll' } }
-    expect(pastable(collision, copied({ profile: 'Avatar' }))).toBe(false)
-    expect(pastable(collision, copied({ profile: 'Avatar' }, 'collision'))).toBe(true)
+    const collision = { name: 'collision', value: { profile: 'solid' } }
+    expect(pastable(collision, copied({ profile: 'avatar' }))).toBe(false)
+    expect(pastable(collision, copied({ profile: 'avatar' }, 'collision'))).toBe(true)
     // An engine field's closed list is its schema's own.
     const mobility = { name: 'mobility', value: 'static', choices: ['static', 'movable'] }
     expect(pastable(mobility, copied('flying'))).toBe(false)
@@ -325,27 +325,27 @@ describe('« Valeurs multiples » on the hand-made rows', () => {
     const words = [...(preset?.querySelectorAll('option') ?? [])].map(one => one.textContent)
 
     expect(words).toContain('Mur invisible')
-    expect(words).not.toContain('InvisibleWall')
+    expect(words).not.toContain('clearWall')
     expect(words[0]).toBe('Par défaut (Objet physique)')
 
-    if (preset) fireEvent.change(preset, { target: { value: 'InvisibleWall' } })
+    if (preset) fireEvent.change(preset, { target: { value: 'clearWall' } })
     await settle()
 
-    expect(actor('crate')?.engine?.physics?.collision).toEqual({ profile: 'InvisibleWall' })
+    expect(actor('crate')?.engine?.physics?.collision).toEqual({ profile: 'clearWall' })
   })
 
   it('asks what a body is and what it answers only while it collides at all', async () => {
     selectActors(['crate'])
     const { container } = render(<Details />)
     await settle()
-    expect(container.textContent).toContain('Type d’objet')
+    expect(found('details.collision.channel')).not.toBeNull()
     expect(container.textContent).toContain('Réponses')
 
     const enabled = found('details.collision.enabled')
-    if (enabled) fireEvent.change(enabled, { target: { value: 'noCollision' } })
+    if (enabled) fireEvent.change(enabled, { target: { value: 'off' } })
     await settle()
 
-    expect(container.textContent).not.toContain('Type d’objet')
+    expect(found('details.collision.channel')).toBeNull()
     expect(container.textContent).not.toContain('Réponses')
   })
 
@@ -503,11 +503,11 @@ describe('a whole section copied', () => {
 
 /** Two bodies answering two different channels otherwise than their profile. */
 const answersOf = (id: string): Record<string, string> =>
-  id === 'crate' ? { camera: 'ignore' } : { avatar: 'overlap' }
+  id === 'crate' ? { camera: 'ignore' } : { avatar: 'sense' }
 
-/** The anchor already blocking avatars, the other body ignoring them, each with a channel of its own. */
+/** The anchor already stopping avatars, the other body ignoring them, each with a channel of its own. */
 const avatarAnswersOf = (id: string): Record<string, string> =>
-  id === 'crate' ? { avatar: 'block', camera: 'ignore' } : { avatar: 'ignore', vehicle: 'overlap' }
+  id === 'crate' ? { avatar: 'stop', camera: 'ignore' } : { avatar: 'ignore', vehicle: 'sense' }
 
 describe('a multi-edit of a structured row', () => {
   const responses = (id: string) => {
@@ -544,14 +544,14 @@ describe('a multi-edit of a structured row', () => {
     await settle()
 
     const block = document.querySelector<HTMLInputElement>(
-      '[data-sc="field:details.collision.visibility.overlap"]',
+      '[data-sc="field:details.collision.sight.sense"]',
     )
-    if (!block) throw new Error('no visibility row')
+    if (!block) throw new Error('no sight row')
     fireEvent.click(block)
     await settle()
 
-    expect(responses('crate')).toEqual({ camera: 'ignore', visibility: 'overlap' })
-    expect(responses('other')).toEqual({ avatar: 'overlap', visibility: 'overlap' })
+    expect(responses('crate')).toEqual({ camera: 'ignore', sight: 'sense' })
+    expect(responses('other')).toEqual({ avatar: 'sense', sight: 'sense' })
   })
 
   it('writes one damping half into each body, its other half kept', async () => {
@@ -662,19 +662,19 @@ describe('a multi-edit of a structured row', () => {
     await settle()
 
     const block = document.querySelector<HTMLInputElement>(
-      '[data-sc="field:details.collision.avatar.block"]',
+      '[data-sc="field:details.collision.avatar.stop"]',
     )
     if (!block) throw new Error('no avatar row')
     fireEvent.click(block)
     await settle()
 
-    expect(responses('crate')).toEqual({ avatar: 'block', camera: 'ignore' })
-    expect(responses('other')).toEqual({ avatar: 'block', vehicle: 'overlap' })
+    expect(responses('crate')).toEqual({ avatar: 'stop', camera: 'ignore' })
+    expect(responses('other')).toEqual({ avatar: 'stop', vehicle: 'sense' })
   })
 })
 
 describe('a value pasted over several actors', () => {
-  const PASTED = { collision: { responses: { avatar: 'block' } } }
+  const PASTED = { collision: { responses: { avatar: 'stop' } } }
 
   /** The anchor `crate`, edited with `other`: the writer a section's Paste is handed. */
   function Paster({ onWrite }: { onWrite: (write: EngineWrite) => void }) {
@@ -697,7 +697,7 @@ describe('a value pasted over several actors', () => {
                 engine: {
                   physics: {
                     collision: {
-                      responses: one.id === 'crate' ? { avatar: 'block' } : { avatar: 'ignore' },
+                      responses: one.id === 'crate' ? { avatar: 'stop' } : { avatar: 'ignore' },
                     },
                   },
                 },

@@ -202,6 +202,28 @@ describe('a document saved before the engine’s names', () => {
     expect(scene.actors[0]?.components[0]?.props).toEqual(script.props)
   })
 
+  // A body's collision was saved in another engine's words: its profile, its object type, what it
+  // took part in and its answers to each channel.
+  it('reads a body’s collision under the engine’s collision words now', async () => {
+    const collision = {
+      profile: 'InvisibleWallDynamic',
+      objectType: 'worldDynamic',
+      enabled: 'queryOnly',
+      responses: { visibility: 'block', gameTrace3: 'overlap', camera: 'ignore' },
+    }
+    const body = { ...crate, physics: 'static', engine: { physics: { collision } } }
+    const scene = sceneOf(await read(SCENE, { ...saved, actors: [body] }))
+    expect(scene.actors[0]?.engine?.physics).toEqual({
+      collision: {
+        profile: 'movingClearWall',
+        channel: 'mover',
+        enabled: 'queries',
+        responses: { sight: 'stop', custom3: 'sense', camera: 'ignore' },
+      },
+    })
+    expect(scene.actors[0]?.components[0]?.props).toEqual(script.props)
+  })
+
   it('keeps a data table’s columns and rows as their user named them', async () => {
     const table = emptyDataTable(
       [{ name: 'pawn', type: 'text', default: 'springArm' }],

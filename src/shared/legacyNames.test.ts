@@ -42,8 +42,39 @@ describe('what the engine holds, saved under earlier names', () => {
   it('reads a body saved on the earlier collision channel on the one it took', () => {
     const body = { collision: { objectType: 'pawn', responses: { pawn: 'overlap' } } }
     expect(currentNames(Engine, body)).toEqual({
-      collision: { objectType: 'avatar', responses: { avatar: 'overlap' } },
+      collision: { channel: 'avatar', responses: { avatar: 'sense' } },
     })
+  })
+
+  // A ragdoll's collision and the channels it is struck by, an arm's probe channel: the engine's
+  // channel words wherever its fields hold one; a channel given by its number stays one.
+  it('reads every collision word saved before under the one it took', () => {
+    const saved = {
+      collision: {
+        profile: 'Ragdoll',
+        enabled: 'physicsOnly',
+        responses: { worldStatic: 'block', engineTrace2: 'overlap', 12: 'block' },
+      },
+      struckBy: ['worldDynamic', 'physicsBody', 3],
+      armProbeChannel: 'destructible',
+    }
+    expect(currentNames(Engine, saved)).toEqual({
+      collision: {
+        profile: 'ragdoll',
+        enabled: 'simulation',
+        responses: { scenery: 'stop', reserved2: 'sense', 12: 'stop' },
+      },
+      struckBy: ['mover', 'prop', 3],
+      armProbeChannel: 'breakable',
+    })
+  })
+
+  it('leaves a collision saved under the new words as it was', () => {
+    const body = {
+      collision: { profile: 'solid', channel: 'scenery', responses: { sight: 'ignore' } },
+      struckBy: ['mover'],
+    }
+    expect(currentNames(Engine, body)).toBe(body)
   })
 
   // `__proto__` is any key to a file: written by hand, it would set the copy's prototype instead.

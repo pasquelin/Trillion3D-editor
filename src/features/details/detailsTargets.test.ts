@@ -93,11 +93,11 @@ describe('transforms of several actors', () => {
 
 describe('a change carried into another actor’s own value', () => {
   it('lays down the keys a patch names, at any depth, and keeps the others', () => {
-    const own = { responses: { avatar: 'overlap', camera: 'block' }, enabled: 'queryOnly' }
+    const own = { responses: { avatar: 'sense', camera: 'stop' }, enabled: 'queries' }
 
-    expect(mergedInto(own, { responses: { camera: 'block', visibility: 'overlap' } })).toEqual({
-      responses: { avatar: 'overlap', camera: 'block', visibility: 'overlap' },
-      enabled: 'queryOnly',
+    expect(mergedInto(own, { responses: { camera: 'stop', sight: 'sense' } })).toEqual({
+      responses: { avatar: 'sense', camera: 'stop', sight: 'sense' },
+      enabled: 'queries',
     })
     expect(mergedInto({ a: 1, b: 2 }, { b: undefined })).toEqual({ a: 1 })
     expect(mergedInto({ type: 'sphere' }, [1, 2])).toEqual([1, 2])
@@ -105,9 +105,9 @@ describe('a change carried into another actor’s own value', () => {
 
   it('reads off a whole value only the keys that moved, at any depth', () => {
     const before = { profile: 'Custom', responses: { camera: 'ignore' } }
-    const after = { profile: 'Custom', responses: { camera: 'ignore', visibility: 'overlap' } }
+    const after = { profile: 'Custom', responses: { camera: 'ignore', sight: 'sense' } }
 
-    expect(changesOf(before, after)).toEqual({ responses: { visibility: 'overlap' } })
+    expect(changesOf(before, after)).toEqual({ responses: { sight: 'sense' } })
     expect(changesOf({ a: 1, b: 2 }, { a: 1 })).toEqual({ b: null })
     expect(changesOf(1, 2)).toBe(2)
   })

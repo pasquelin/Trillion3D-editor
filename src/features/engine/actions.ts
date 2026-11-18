@@ -212,7 +212,7 @@ function checkBody(engine: Engine, { collision, damping }: Record<string, JsonVa
   if (isPlainRecord(collision)) {
     try {
       // The engine reads it and refuses any word it does not know: that is the check.
-      engine.resolveCollision(collision as Parameters<Engine['resolveCollision']>[0], 'BlockAll')
+      engine.resolveCollision(collision as Parameters<Engine['resolveCollision']>[0], 'solid')
     } catch (error) {
       throw new Error(
         `collision: ${messageOf(error)} (engine.schema collision=true lists the words)`,
@@ -476,7 +476,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
         'Set: each field written whole on every actor named, what it held before replaced (a preset, a paste)',
       ),
       patch: Values.optional().describe(
-        "Edit: the keys named laid into each actor's own value of each field, the keys not named kept per actor — collision { responses: { camera: 'block' } } leaves every actor's profile and other channels; null takes a key away. A structure an actor does not hold yet starts from the engine's default (lightGroups), a damping half left out is the engine's own, a shape of another type starts from the body's own geometry. Give values or patch, not both",
+        "Edit: the keys named laid into each actor's own value of each field, the keys not named kept per actor — collision { responses: { camera: 'stop' } } leaves every actor's profile and other channels; null takes a key away. A structure an actor does not hold yet starts from the engine's default (lightGroups), a damping half left out is the engine's own, a shape of another type starts from the body's own geometry. Give values or patch, not both",
       ),
     }),
     risk: 'edit',

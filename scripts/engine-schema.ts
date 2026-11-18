@@ -233,7 +233,7 @@ function schemaOf(checker: ts.TypeChecker, type: ts.Type, readonly: boolean): Sc
     : [type]
   if (parts.every(t => t.flags & ts.TypeFlags.BooleanLike)) return { type: 'boolean' }
   if (parts.every(t => t.flags & ts.TypeFlags.NumberLike)) return { type: 'number' }
-  // Names, and patterns a project names its own by (a collision channel's `gameTrace${number}`):
+  // Names, and patterns a project names its own by (a collision channel's `custom${number}`):
   // the names are a form's choices.
   const names = parts.filter(t => t.isStringLiteral())
   const named = parts.every(t => t.isStringLiteral() || t.flags & ts.TypeFlags.TemplateLiteral)

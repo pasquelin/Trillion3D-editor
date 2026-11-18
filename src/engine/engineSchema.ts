@@ -66,7 +66,7 @@ type SettingFamily = {
 
 export type CollisionProfile = {
   enabled?: string
-  objectType?: string
+  channel?: string
   responses?: Record<string, string>
 }
 export type CollisionSchema = {
