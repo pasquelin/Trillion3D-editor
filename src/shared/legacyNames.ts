@@ -42,12 +42,14 @@ const RENAMED_KEYS: Readonly<Record<string, string>> = {
 }
 
 /** The values of the engine's fields, by the key that holds them (its new name), in what is the
- *  engine's (`engineFields`): its own tables, a body's collision, the view mode. */
+ *  engine's (`engineFields`): its own tables, a body's collision, the view mode, a material's
+ *  domain (an actor's material override may hold one). */
 const RENAMED_VALUES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   ...ENGINE_RENAMED_VALUES,
   profile: RENAMED.collisionProfile,
   objectType: RENAMED.collisionChannel,
   diagnosticView: RENAMED.diagnosticMode,
+  domain: RENAMED.materialDomain,
 }
 
 /** The editor's own words a list of its schemas took: an actor's kind, an avatar file's format. */
@@ -74,7 +76,6 @@ const LATER_NAMES: ReadonlyMap<string, readonly string[]> = (() => {
   const tables = [
     RENAMED_KEYS,
     ...Object.values(RENAMED_VALUES),
-    RENAMED.materialDomain,
     RENAMED.sceneTexture,
     EDITOR_VALUES,
   ]
@@ -175,7 +176,19 @@ type Schema = z.core.$ZodType
 const defOf = (schema: Schema) => (schema as z.core.$ZodTypes)._zod.def
 // `as`: a lazy schema's own; its inner schema is made once and kept, so it is the same each time.
 const lazyInner = (schema: Schema): Schema => (schema as z.core.$ZodLazy)._zod.innerType
-const namingOf = (schema: Schema): Naming['holds'] | undefined => NAMING.get(schema)?.holds
+
+/** Each schema's naming, kept: the registry's own read walks a copy's parents and allocates, and
+ *  a schema is marked once, as it is made (`marked`), before anything reads it. */
+const namings = new WeakMap<Schema, Naming['holds'] | null>()
+
+function namingOf(schema: Schema): Naming['holds'] | undefined {
+  let naming = namings.get(schema)
+  if (naming === undefined) {
+    naming = NAMING.get(schema)?.holds ?? null
+    namings.set(schema, naming)
+  }
+  return naming ?? undefined
+}
 
 /** What a pipe reads its value as: its first schema, or what follows a step that rewrites the raw
  *  value first (`z.preprocess`), whose own schema says nothing of what it is handed. */

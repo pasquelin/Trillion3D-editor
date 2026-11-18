@@ -1,5 +1,7 @@
+import { z } from 'zod'
 import { isHiddenEntry } from '@shared/domain/folder'
 import { isRecord } from '@shared/guards'
+import { engineFields } from '@shared/legacyNames'
 import {
   basename,
   dirname,
@@ -10,6 +12,7 @@ import {
   type FileEntry,
   type FileSystem,
 } from '@/vfs/types'
+import { JsonValue } from './level'
 
 /**
  * A compiled model as the native compiler leaves it (`features/compile/jobs.ts`): a folder named
@@ -25,6 +28,31 @@ export const NATIVE_FOLDER = 'native'
  * `source` names the file Recompile sends: a document of the editor's, its paths followed.
  */
 export const MODEL_SETTINGS_FILE = '.compile.json'
+
+/** The compiler's options, by its names (`engineFields`): a project's defaults, a model's own, a
+ *  job's. */
+export const CompilerOptions = engineFields(z.record(z.string(), JsonValue))
+
+/**
+ * By node name, what a file written before the compiler read `hlodInclude` and `hlodInstance` in
+ * `objectSettings` had the copy of a glTF source carry in its nodes' extras: read as rules.
+ */
+const OldMarks = z.record(
+  z.string(),
+  z.object({ hlodInclude: z.boolean().optional(), hlodInstance: z.boolean().optional() }),
+)
+export type OldMarks = z.infer<typeof OldMarks>
+
+/** A model's settings file (`MODEL_SETTINGS_FILE`), read under the names it holds now as every
+ *  document is (`model/documentNames.ts`). */
+export const ModelSettingsFile = z.object({
+  /** The project path of the source the model is compiled from: what Recompile sends. */
+  source: z.string().optional(),
+  /** The options this model sets, each replacing the project's whole option; null leaves it out. */
+  options: CompilerOptions.default({}),
+  marks: OldMarks.optional(),
+})
+
 const MANIFEST = 'manifest.json'
 const KEPT_ORIGINAL = /(^|\/)\.original\.[^/]+$/
 
@@ -42,6 +70,8 @@ export async function compiledSourceIn(
   fs: FileSystem,
   folder: string,
 ): Promise<string | undefined> {
+  // Its `source` alone, a path no rename touches: read as written, not by its schema
+  // (`documentNames.ts` reads this module's).
   const settings = await readJson(fs, joinPath(folder, MODEL_SETTINGS_FILE)).catch(() => null)
   return isRecord(settings) && typeof settings.source === 'string' ? settings.source : undefined
 }

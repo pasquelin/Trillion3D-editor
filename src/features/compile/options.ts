@@ -3,6 +3,7 @@ import { loadEngineSchema, type FieldSchema } from '@/engine/engineSchema'
 import type { JsonValue } from '@/model/level'
 import { updateProject } from '@/project/projects'
 import { useProjectStore } from '@/stores/project'
+import { engineFields } from '@shared/legacyNames'
 import { hlodRefusal } from './hlodModel'
 
 /**
@@ -22,11 +23,14 @@ export async function compilerFields(): Promise<Record<string, FieldSchema>> {
   return fields
 }
 
-/** Compiler options as an action takes them: a simple HLOD form refused as the engine would. */
-export const OptionsInput = z.record(z.string(), z.unknown()).superRefine((options, context) => {
-  const refusal = hlodRefusal(options.hlod)
-  if (refusal) context.addIssue({ code: 'custom', message: refusal, path: ['hlod'] })
-})
+/** Compiler options as an action takes them, by the compiler's names (`engineFields`): a simple
+ *  HLOD form refused as the engine would. */
+export const OptionsInput = engineFields(
+  z.record(z.string(), z.unknown()).superRefine((options, context) => {
+    const refusal = hlodRefusal(options.hlod)
+    if (refusal) context.addIssue({ code: 'custom', message: refusal, path: ['hlod'] })
+  }),
+)
 
 /** The project's default options; `{}` when it sets none. */
 export const projectDefaults = (): Record<string, JsonValue> =>

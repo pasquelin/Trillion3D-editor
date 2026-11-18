@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { hlodLayerOf } from '@/model/hlodLayer'
 import { ProjectChanged, useProjectStore, watchedFileSystem } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { isRecord } from '@shared/guards'
@@ -160,5 +161,32 @@ describe('a document saved', () => {
     land()
     expect(await save).toEqual({ ok: true })
     expect(new TextDecoder().decode(await slow.read(PATH))).toContain('second')
+  })
+})
+
+describe('a document typed in its text view', () => {
+  const LAYER = 'HLOD/Near.hlod.json'
+  const layer = { format: 'trillion3d.hlodLayer', version: 1, builder: 'merge' }
+  const typed = (fields: Record<string, unknown>) => JSON.stringify({ ...layer, ...fields })
+
+  // Text pasted from a file saved before the engine's names reads as that file would.
+  it('is read under the names its kind holds now, adopted or rewritten where it stands', async () => {
+    const documents = createFileDocuments({ parse: hlodLayerOf })
+    useProjectStore.setState({ fs: memoryFileSystem({ [LAYER]: JSON.stringify(layer) }) })
+    await documents.ensure(LAYER)
+
+    documents.changeSource(LAYER, typed({ allowAssemblies: true }))
+    expect(documents.adopt(LAYER)).toBe(true)
+    expect(documents.held(LAYER).value).toEqual({ ...layer, allowMeshAssemblies: true })
+
+    documents.changeSource(LAYER, typed({ parent: 'HLOD/Old.hlod.json', allowAssemblies: true }))
+    const moved = (value: unknown) =>
+      isRecord(value) ? { ...value, parent: 'HLOD/New.hlod.json' } : value
+    documents.rewrite(LAYER, moved, false)
+    expect(JSON.parse(documents.held(LAYER).source)).toEqual({
+      ...layer,
+      parent: 'HLOD/New.hlod.json',
+      allowMeshAssemblies: true,
+    })
   })
 })

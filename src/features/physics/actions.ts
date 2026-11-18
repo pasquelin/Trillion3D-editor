@@ -22,6 +22,7 @@ import { requireModelActor } from '@/stores/level'
 import { noProject } from '@/stores/project'
 import { editorAssets } from '@/vfs/projectUrls'
 import { isPlainRecord } from '@shared/guards'
+import { engineFields } from '@shared/legacyNames'
 import { physicsAssetDocuments } from './physicsAssetDocuments'
 import { physicsAssetFamily as family } from './physicsAssetFamily'
 
@@ -194,7 +195,8 @@ const ACTIONS: ActionDef[] = [
     input: z.object({
       path: PATH,
       part: z.number().int().min(0).describe("The part's rank in the asset"),
-      values: z.record(z.string(), JsonValue),
+      // The engine's part fields, by its names (`engineFields`).
+      values: engineFields(z.record(z.string(), JsonValue)),
     }),
     risk: 'edit',
     unavailable: noProject,

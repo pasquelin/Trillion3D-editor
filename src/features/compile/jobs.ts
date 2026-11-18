@@ -13,6 +13,7 @@ import { isInTrash } from '@/features/content/fileOps'
 import { urlPath } from '@/features/export/layout'
 import { COMPILE_PATH } from '@/mcp/protocol'
 import {
+  CompilerOptions,
   NATIVE_FOLDER,
   isInCompiledCache,
   placedModel,
@@ -126,8 +127,6 @@ const relativeTo = (root: string, path: string) => {
 }
 
 const controllers = new Map<string, AbortController>()
-
-const JobOptions = z.record(z.string(), JsonValue)
 
 /** The options a job is sent: those the model leaves out (null) dropped. The HLOD goes as it is
  *  written: the compiler reads the simple form itself. */
@@ -243,7 +242,7 @@ export async function startCompile(request: CompileRequest): Promise<CompileJob>
   const options = {
     ...projectDefaults(),
     ...settings.options,
-    ...JobOptions.parse(request.options ?? {}),
+    ...CompilerOptions.parse(request.options ?? {}),
   }
   // Before the upload or the module's fetch: a hand-edited .compile.json or project default
   // reaches no other check.

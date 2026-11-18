@@ -315,8 +315,9 @@ export const trackKey = (kind: TrackKind): string =>
  */
 export const TrackName = z.union([
   OwnProperty,
+  // The engine's name, read as a track's field is (`engineKey`).
   z
-    .object({ target: FieldTarget, field: z.string().min(1) })
+    .object({ target: FieldTarget, field: engineKey(z.string().min(1)) })
     .describe('An engine field of the actor, as levelSequence.fields lists it'),
 ])
 export type TrackName = z.infer<typeof TrackName>

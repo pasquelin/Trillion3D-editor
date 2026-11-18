@@ -6,6 +6,9 @@ import { uiDocumentSchema } from '@shared/domain/uiSchema'
 import { guiFileText, readGuiText } from './guiFiles'
 import { clickRefused, elementNamed, modulesOfCopies, patchKey, patchedElement } from './guiPatch'
 
+/** An interface's file, which its text is read as. */
+const PAUSE = 'GUI/Pause.ui.json'
+
 let counter = 0
 const newId = () => `made-${(counter += 1)}`
 
@@ -186,7 +189,7 @@ describe('an interface on disk', () => {
 
   it('reads back what it writes, its id kept from one save to the next', () => {
     const document = uiFromTemplate('pause', newId, 'Controls')
-    const read = readGuiText(guiFileText(document, { documentId: 'doc-1' }))
+    const read = readGuiText(guiFileText(document, { documentId: 'doc-1' }), PAUSE)
 
     expect(read.trouble).toBeNull()
     expect(read.state.document).toEqual(document)
@@ -195,9 +198,8 @@ describe('an interface on disk', () => {
   })
 
   it('says when a file is damaged or too new, rather than opening it blank', () => {
-    expect(readGuiText('{ not json').trouble).toBe('unreadable')
-    expect(readGuiText(JSON.stringify({ version: 99, root: { type: 'screen' } })).trouble).toBe(
-      'too-new',
-    )
+    expect(readGuiText('{ not json', PAUSE).trouble).toBe('unreadable')
+    const tooNew = JSON.stringify({ version: 99, root: { type: 'screen' } })
+    expect(readGuiText(tooNew, PAUSE).trouble).toBe('too-new')
   })
 })

@@ -219,8 +219,11 @@ async function settle(
   // (`cancelHeldGesture`) — no file written for a level step that would be refused; a read
   // answers as ever.
   if (def.risk !== 'read' && isCancelled(gesture)) return { ok: true, data: { done: true } }
-  // An agent's input under the names it holds now, as a file is read: the engine's settings it
-  // sends (`engineFields`) and the words of the action's own lists by the names they took.
+  // An agent's input under the names it holds now, as a file is read (`currentNames`): a key
+  // renamed only to one its object names, a word of one of its lists (an enum, a literal, a
+  // union's discriminator) to the one that list takes, and only what its schema marks as the
+  // engine's (`engineFields`, `engineKey`: an actor patch's engine fields, the compiler's options,
+  // a track's field…) through the engine's tables. Free keys and free text stay as sent.
   const parsed = def.input.safeParse(currentNames(def.input, input ?? {}))
   if (!parsed.success) return { ok: false, error: z.prettifyError(parsed.error) }
   const off = refusalOfModules(

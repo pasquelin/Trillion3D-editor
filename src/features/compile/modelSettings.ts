@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { z } from 'zod'
 import { create } from 'zustand'
-import { MODEL_SETTINGS_FILE } from '@/model/compiledModel'
+import { MODEL_SETTINGS_FILE, ModelSettingsFile, type OldMarks } from '@/model/compiledModel'
 import { JsonValue } from '@/model/level'
 import { editJsonFile, readJsonFile } from '@/project/jsonFile'
 import {
@@ -33,30 +33,13 @@ import { checkOptionNames, projectDefaults } from './options'
 
 export const COMPILE_FILE = MODEL_SETTINGS_FILE
 
-/**
- * By node name, what a file written before the compiler read `hlodInclude` and `hlodInstance` in
- * `objectSettings` had the copy of a glTF source carry in its nodes' extras: read as rules.
- */
-const OldMarks = z.record(
-  z.string(),
-  z.object({ hlodInclude: z.boolean().optional(), hlodInstance: z.boolean().optional() }),
-)
-
-const ModelSettingsFile = z.object({
-  /** The project path of the source the model is compiled from: what Recompile sends. */
-  source: z.string().optional(),
-  /** The options this model sets, each replacing the project's whole option; null leaves it out. */
-  options: z.record(z.string(), JsonValue).default({}),
-  marks: OldMarks.optional(),
-})
-
 export type ModelSettings = { source?: string; options: Options }
 
 const EMPTY: ModelSettings = { options: {} }
 
 /** The model's own options once its old marks are rules on their node's name, as an edit of its
  *  objects writes them (`changeOptions`). */
-function withMarksAsRules(own: Options, marks: z.infer<typeof OldMarks>): Options {
+function withMarksAsRules(own: Options, marks: OldMarks): Options {
   const before = effectiveOptions({ options: own })
   // Rules of a form it does not read take no mark: the file still reads, to be put right.
   if (oddObjectSettings(before.objectSettings)) return own

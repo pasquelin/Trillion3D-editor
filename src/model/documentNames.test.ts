@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest'
 import type { z } from 'zod'
 import { RENAMED } from '#engine/packages/sdk-core/src/contracts/renamedNames.ts'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { isPlainRecord } from '@shared/guards'
+import { currentNames } from '@shared/legacyNames'
+import { MODEL_SETTINGS_FILE } from './compiledModel'
 import { emptyDataTable } from './dataTable'
 import { documentSchemaOf, namedDocument, readDocument } from './documentNames'
 import { createActor, emptyLevel } from './factory'
-import { parseLevel, type Level } from './level'
+import { Actor, ActorPatch, parseLevel, type Level } from './level'
 import { upgradedScene } from './levelUpgrade'
 import { MaterialAsset } from './materialAsset'
 import { DOCUMENT_EXTENSIONS, LEGACY_PROJECT_FILE, PROJECT_FILE } from './project'
@@ -78,17 +81,28 @@ function keysOf(
   return keys
 }
 
+/** The files a document is read from: each kind's, the manifest, a model's settings. */
+const DOCUMENT_FILES = [...DOCUMENT_EXTENSIONS, PROJECT_FILE, MODEL_SETTINGS_FILE]
+
 /** The files of a project the editor's schemas read: every document by the schema its read names
- *  it by (`documentSchemaOf`), the manifest, a material's state and a sky's content. */
+ *  it by (`documentSchemaOf`), a material's state and a sky's content. */
 const DOCUMENTS: Readonly<Record<string, z.core.$ZodType>> = {
   ...Object.fromEntries(
-    [...DOCUMENT_EXTENSIONS, PROJECT_FILE].flatMap((at): [string, z.core.$ZodType][] => {
+    DOCUMENT_FILES.flatMap((at): [string, z.core.$ZodType][] => {
       const schema = documentSchemaOf(at)
       return schema ? [[at, schema]] : []
     }),
   ),
   MaterialAsset,
   SkyboxContentSchema,
+}
+
+/** The schema `DOCUMENTS` holds for `file`, refused where it holds none: a check made on another
+ *  document's would pass for it. */
+function documentOf(file: string): z.core.$ZodType {
+  const schema = DOCUMENTS[file]
+  if (!schema) throw new Error(`no schema for ${file}`)
+  return schema
 }
 
 /** The names the engine gave up for a field, a family or a module. */
@@ -107,6 +121,9 @@ describe('the keys of a project’s files', () => {
     expect(documentSchemaOf(LEGACY_PROJECT_FILE)).toBeDefined()
     expect(documentSchemaOf('Data/project.json')).toBeUndefined()
     expect(documentSchemaOf('Data/loot.json')).toBeUndefined()
+    // A model's settings, in its folder, by their name alone.
+    expect(documentSchemaOf(`Models/Robot/${MODEL_SETTINGS_FILE}`)).toBeDefined()
+    expect(documentSchemaOf('Data/loot.compile.json')).toBeUndefined()
   })
 
   // The editor's own keys follow the engine's names: one spelled as a name the engine gave up
@@ -120,15 +137,14 @@ describe('the keys of a project’s files', () => {
 
   // The guard above holds only while the walk reaches every depth.
   it('are read at every depth, behind a step that reads the file first too', () => {
-    const level = DOCUMENTS['.scene.json']
-    if (!level) throw new Error('no scene schema')
     for (const key of ['settings', 'engine', 'values', 'actors', 'transform', 'character'])
-      expect(keysOf(level)).toContain(key)
-    expect(keysOf(DOCUMENTS['.avatar.json'] ?? level)).toContain('format')
-    expect(keysOf(DOCUMENTS[PROJECT_FILE] ?? level)).toContain('modules')
-    expect(keysOf(DOCUMENTS['.table.json'] ?? level)).toContain('columns')
-    expect(keysOf(DOCUMENTS['.input.json'] ?? level)).toContain('actions')
-    expect(keysOf(DOCUMENTS['.ui.json'] ?? level)).toContain('bindings')
+      expect(keysOf(documentOf('.scene.json'))).toContain(key)
+    expect(keysOf(documentOf('.avatar.json'))).toContain('format')
+    expect(keysOf(documentOf(PROJECT_FILE))).toContain('modules')
+    expect(keysOf(documentOf('.table.json'))).toContain('columns')
+    expect(keysOf(documentOf('.input.json'))).toContain('actions')
+    expect(keysOf(documentOf('.ui.json'))).toContain('bindings')
+    expect(keysOf(documentOf(MODEL_SETTINGS_FILE))).toContain('options')
     expect(keysOf(SkyboxContentSchema)).toContain('environment')
   })
 })
@@ -178,6 +194,14 @@ describe('a document saved before the engine’s names', () => {
     expect(scene.actors[0]?.components[0]?.props).toEqual(script.props)
   })
 
+  // A material's domain is the engine's word, which an actor's material override may hold.
+  it('reads the domain an actor’s material override holds under the engine’s word now', async () => {
+    const lit = { ...crate, engine: { material: { domain: 'lightFunction' } } }
+    const scene = sceneOf(await read(SCENE, { ...saved, actors: [lit] }))
+    expect(scene.actors[0]?.engine?.material).toEqual({ domain: 'lightPattern' })
+    expect(scene.actors[0]?.components[0]?.props).toEqual(script.props)
+  })
+
   it('keeps a data table’s columns and rows as their user named them', async () => {
     const table = emptyDataTable(
       [{ name: 'pawn', type: 'text', default: 'springArm' }],
@@ -217,5 +241,24 @@ describe('a document saved before the engine’s names', () => {
     const raw = namedDocument(SCENE, { ...saved, actors: [counted, arm] })
     sceneOf(upgradedScene(raw).level)
     expect(walks).toBe(1)
+  })
+})
+
+describe('an actor’s patch, as an agent sends one', () => {
+  // `level.updateActor` checks a patch once laid over its actor: what it renames is what the
+  // actor's own schema renames, field by field, of every kind — no more, no less.
+  it('reads each field as the actor’s file reads it', () => {
+    // At a depth only a field read whole as the engine's renames: an engine override's object.
+    const held = { object: { renderCustomDepth: true } }
+    for (const option of Actor.in.out.options) {
+      const kind = option.shape.kind.value
+      for (const key of Object.keys(option.shape)) {
+        if (key === 'kind') continue
+        const read = currentNames(Actor, { kind, [key]: held })
+        const patched = currentNames(ActorPatch, { [key]: held })
+        const field = (value: unknown) => (isPlainRecord(value) ? value[key] : undefined)
+        expect(field(patched), `${kind}.${key}`).toEqual(field(read))
+      }
+    }
   })
 })

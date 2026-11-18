@@ -112,6 +112,18 @@ describe('the options an agent sets on an actor', () => {
     expect(refused).toMatchObject({ ok: false, error: expect.stringMatching(/lightGroups/) })
   })
 
+  // A patch reads as the scene's file does: the engine's fields under their names now, what the
+  // user named as given.
+  it('take an engine field under the name it had, the actor’s own words as given', async () => {
+    const result = await runAction('level.updateActor', {
+      id: 'crate',
+      patch: { name: 'renderCustomDepth', engine: { object: { renderCustomDepth: true } } },
+    })
+    expect(result.ok ? '' : result.error).toBe('')
+    expect(actor()?.name).toBe('renderCustomDepth')
+    expect(actor()?.engine?.object).toEqual({ renderMarkedDepth: true })
+  })
+
   it('give a body its damping, and refuse one that is not a pair of rates', async () => {
     await runAction('engine.setActorFields', {
       id: 'crate',

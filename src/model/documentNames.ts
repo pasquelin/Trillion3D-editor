@@ -4,8 +4,9 @@ import { InputMapFile } from '@shared/domain/inputMap'
 import { uiDocumentSchema } from '@shared/domain/uiSchema'
 import { currentNames } from '@shared/legacyNames'
 import { INPUT_MAP_EXTENSION } from '@/runtime/inputMap'
-import { readText, type FileSystem } from '@/vfs/types'
+import { basename, readText, type FileSystem } from '@/vfs/types'
 import { AVATAR_EXTENSION, AvatarFile, LEGACY_AVATAR_EXTENSION } from './avatar'
+import { MODEL_SETTINGS_FILE, ModelSettingsFile } from './compiledModel'
 import { DATA_TABLE_EXTENSION, DataTable } from './dataTable'
 import { FOLIAGE_TYPE_EXTENSION, FoliageTypeAsset } from './foliageAsset'
 import { HLOD_LAYER_EXTENSION, HlodLayerFile } from './hlodLayer'
@@ -47,9 +48,11 @@ const BY_EXTENSION: readonly (readonly [extension: string, schema: z.core.$ZodTy
 
 /** The schema the document at `path` is read by; none for a file that is no document: a user's
  *  data, a compiled model's, the editor's own lists. The manifest is the project's at its root, or
- *  an exported game's (`project.json`, the name it had before). */
+ *  an exported game's (`project.json`, the name it had before); a model's settings are its
+ *  folder's, by their name alone. */
 export function documentSchemaOf(path: string): z.core.$ZodType | undefined {
   if (path === PROJECT_FILE || path === LEGACY_PROJECT_FILE) return Project
+  if (basename(path) === MODEL_SETTINGS_FILE) return ModelSettingsFile
   const lower = path.toLowerCase()
   return BY_EXTENSION.find(([extension]) => lower.endsWith(extension))?.[1]
 }

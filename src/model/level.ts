@@ -1062,6 +1062,25 @@ function withoutUndefinedKeys<T extends object>(actor: T): T {
 export const Actor = z.preprocess(upgradedCamera, ActorUnion).transform(withoutUndefinedKeys)
 export type Actor = z.infer<typeof Actor>
 export type ActorKind = Actor['kind']
+
+/** A field whose whole value is the engine's by its names, taken as it comes. */
+const EngineTree = engineFields(z.unknown()).optional()
+
+/**
+ * A patch of an actor's fields as `level.updateActor` and `levelSequence.updateSpawn` take it:
+ * checked once laid over its actor (`patchedActor`), so any field here. The fields an actor holds
+ * of the engine's by its names — `engine`, `partition`, an arm's or a body's `character`, a
+ * camera's `cine` and `postProcess`, a model's `ragdoll` — are read under the names they hold now,
+ * as its file is (`engineFields`); the rest — its name, its tags, its components' props — as given.
+ */
+export const ActorPatch = z.looseObject({
+  engine: EngineTree,
+  partition: EngineTree,
+  character: EngineTree,
+  cine: EngineTree,
+  postProcess: EngineTree,
+  ragdoll: EngineTree,
+})
 export type MeshActor = z.infer<typeof MeshActor>
 export type LightActor = z.infer<typeof LightActor>
 export type CameraActor = z.infer<typeof CameraActor>

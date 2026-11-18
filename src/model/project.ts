@@ -6,7 +6,7 @@ import { DEFAULT_ROLE_PATHS, type FolderRole } from '@shared/domain/folderRole'
 import { INPUT_MAP_EXTENSION } from '@/runtime/inputMap'
 import { basename, extname, joinPath, normalizePath, type FileSystem } from '@/vfs/types'
 import type { AssetKind } from '@shared/domain/assetKind'
-import { isCompiledManifest, isKeptOriginal } from './compiledModel'
+import { CompilerOptions, isCompiledManifest, isKeptOriginal } from './compiledModel'
 import { DATA_TABLE_EXTENSION } from './dataTable'
 import { FOLIAGE_TYPE_EXTENSION } from './foliageAsset'
 import { GameMode } from './gameMode'
@@ -15,7 +15,7 @@ import { AVATAR_EXTENSION, isAvatarName, LEGACY_AVATAR_EXTENSION } from './avata
 import { PHYSICS_ASSET_EXTENSION } from './physicsAsset'
 import { MATERIAL_EXTENSION } from './materialAsset'
 import { PARTICLE_SYSTEM_EXTENSION } from './particleSystem'
-import { EngineSettings, JsonValue } from './level'
+import { EngineSettings } from './level'
 import { SEQUENCE_EXTENSION } from './sequence'
 import { ProjectAudio } from './sound'
 import { FLOAT_PICTURE_EXTENSIONS } from '@shared/domain/floatPicture'
@@ -121,7 +121,7 @@ export const Project = z.object({
   /** Project Settings > Engine: the world settings every scene starts from. */
   engine: EngineSettings.optional(),
   /** Project Settings > Compiler: default options of the model compiler (`COMPILER_OPTIONS_SCHEMA`). */
-  compiler: engineFields(z.record(z.string(), JsonValue)).optional(),
+  compiler: CompilerOptions.optional(),
   /** Project Settings > Editor. */
   editor: z
     .object({

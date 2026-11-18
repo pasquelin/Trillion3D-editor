@@ -79,6 +79,20 @@ describe("a model's settings file", () => {
     expect((await readModelSettings(MODEL)).options).toEqual({})
   })
 
+  // The compiler takes its options under their names now: one saved under an earlier name would
+  // reach it unread, and an edit would write it back beside its new one.
+  it('reads an option saved under an earlier name under its new one, and writes it so', async () => {
+    const fs = projectFs()
+    const path = `${MODEL}/.compile.json`
+    await fs.write(path, JSON.stringify({ options: { meshBuild: { allowAssemblies: true } } }))
+
+    const now = { meshBuild: { allowMeshAssemblies: true } }
+    expect((await readModelSettings(MODEL)).options).toEqual(now)
+    await updateModelSettings(MODEL, settings => ({ ...settings, source: 'Robot.glb' }))
+    const written: unknown = JSON.parse(decoder.decode(await fs.read(path)))
+    expect(written).toEqual({ source: 'Robot.glb', options: now })
+  })
+
   it('lets the next update through when the one before it fails', async () => {
     const failed = updateModelSettings(MODEL, () => {
       throw new Error('refused')
