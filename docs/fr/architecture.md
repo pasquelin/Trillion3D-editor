@@ -577,7 +577,7 @@ et donne `game.data`. Le jeu exporté les liste dans `game/tables.json` et `game
 ## Les personnages et l'animation
 
 Un acteur modèle joue ce que disent ses Détails › Animation (`ModelActor.animation`, la catégorie
-Animation d'un Skeletal Mesh) : une animation seule, ou son graphe (`animator`). Le même
+Animation d'un modèle) : une animation seule, ou son graphe (`animator`). Le même
 code tourne dans le viewport (`features/animation/viewportAnimation.ts`, « Temps réel »), en jeu
 et dans le jeu exporté :
 

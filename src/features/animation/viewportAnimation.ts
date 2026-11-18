@@ -23,8 +23,8 @@ import { motionFilesChanged } from './motionFiles'
 import { publishClips } from './viewportClips'
 
 /**
- * The level's models animated in the editor's viewport, as a realtime viewport ticks its
- * Skeletal Mesh actors: each plays what its Details › Animation says — one clip, or its graph
+ * The level's models animated in the editor's viewport, ticked every frame (« Temps réel »):
+ * each model actor plays what its Details › Animation says — one clip, or its graph
  * standing still (no body walks it while editing) — the graph as its tab holds it, unsaved edits
  * included. « Temps réel » off, each holds its pose. While a game runs they stop: the game plays
  * its own. The level is the view's own document's, edited or parked behind another's tab while a
