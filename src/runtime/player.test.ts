@@ -3,9 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@/testing/library-fixtures'
 import { indexHtml } from '@/features/export/page'
 import { usePlayGame } from '@/features/play/usePlayGame'
-import { emptyLevel } from '@/model/factory'
+import { createActor, emptyLevel } from '@/model/factory'
 import { parseLevel, type Level } from '@/model/level'
-import { Project } from '@/model/project'
+import { Project, PROJECT_FILE } from '@/model/project'
+import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { readJson } from '@/vfs/types'
 import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import type { GameOptions } from './contract'
@@ -137,5 +139,59 @@ describe('the film camera of a game that plays its animation', () => {
     await waitFor(() => expect(started.options).toHaveLength(2))
 
     expect(cine.asked).toBe(0)
+  })
+})
+
+describe('a game exported from a project saved under earlier names', () => {
+  // The export carries the files as they were saved (`buildGame`): a scene saved before the
+  // rename and never saved since holds its earlier names, which the editor reads under the new
+  // ones (`readJson`). The game reads them so too, and plays what the editor opened.
+  it('reads its manifest and its scene as the editor opens them', async () => {
+    vi.resetModules()
+    const current = level()
+    const arm: unknown = {
+      ...JSON.parse(JSON.stringify(createActor('armCamera'))),
+      kind: 'springArm',
+    }
+    const savedScene = {
+      ...JSON.parse(JSON.stringify(current)),
+      actors: [...current.actors, arm],
+      settings: {
+        ...current.settings,
+        player: { pawn: 'Pawns/Hero.pawn.json' },
+        engine: { values: { bloomScreenPercentage: 50 } },
+      },
+    }
+    const savedManifest = {
+      ...PROJECT,
+      engine: { ...PROJECT.engine, values: { contactShadowBendMaxLights: 4 } },
+      game: { player: { pawn: 'Pawns/Hero.pawn.json' } },
+      modules: { worldPartition: false },
+    }
+    const fs = memoryFileSystem({
+      [PROJECT_FILE]: JSON.stringify(savedManifest),
+      [PROJECT.startLevel]: JSON.stringify(savedScene),
+    })
+    const project = Project.parse(await readJson(fs, PROJECT_FILE))
+    const opened = parseLevel(await readJson(fs, PROJECT.startLevel))
+    if (!opened.ok) throw new Error(opened.error)
+
+    serveGame({ 'project.json': savedManifest, [PROJECT.startLevel]: savedScene })
+    await import('./player')
+    await waitFor(() => expect(started.options).toHaveLength(1))
+
+    const [fromPlayer] = started.options
+    expect(fromPlayer.project).toEqual(project)
+    expect(fromPlayer.level).toEqual(opened.level)
+    expect(project).toMatchObject({
+      game: { player: { avatar: 'Pawns/Hero.pawn.json' } },
+      engine: { values: { contactShadowMaxLights: 4 } },
+      modules: { worldGrid: false },
+    })
+    expect(opened.level.actors.at(-1)).toMatchObject({ kind: 'armCamera' })
+    expect(opened.level.settings).toMatchObject({
+      player: { avatar: 'Pawns/Hero.pawn.json' },
+      engine: { values: { bloomResolutionShare: 50 } },
+    })
   })
 })

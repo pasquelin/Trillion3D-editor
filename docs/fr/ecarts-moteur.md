@@ -963,8 +963,9 @@ l'éditeur compris ; l'historique est dans git.
   l'exportent.
 - **En attendant** : `src/shared/legacyNames.ts` lit `RENAMED` et `RENAMED_VALUES` dans la copie
   du moteur (`#engine/…/renamedNames.ts`, comme `cameraRail.ts` lit sa courbe) et n'ajoute que les
-  noms propres à l'éditeur : un projet ou une scène s'ouvre sous les nouveaux noms
-  (`withCurrentNames`), et la recherche des réglages (`fieldSearch.ts`) trouve un réglage par le
+  noms propres à l'éditeur : un projet, une scène, un avatar ou une séquence se lit sous les
+  nouveaux noms (`withCurrentNames`), dans l'éditeur comme dans le jeu exporté, qui emporte les
+  fichiers tels qu'ils ont été enregistrés, et la recherche des réglages (`fieldSearch.ts`) trouve un réglage par le
   nom qu'il portait, `bloom screen percentage` trouve `bloomResolutionShare`.
 - **À ajouter au moteur** : la table des noms changés, publique et en lecture seule (l'ancien nom
   par le nouveau), ou l'ancien nom de chaque champ dans ses schémas.
