@@ -954,3 +954,17 @@ l'éditeur compris ; l'historique est dans git.
   l'appelant —, dans `scripts/build/module-files.ts` ou un fichier qui n'importe que des modules
   `node:` et les listes de la construction.
 - **Statut** : ouvert.
+
+## Les anciens noms des réglages
+
+- **Constat** : le moteur garde la table des noms qu'il a changés (`RENAMED`,
+  `packages/sdk-core/src/contracts/renamedNames.ts`) et lit sous le nouveau nom ce qu'une page ou un
+  fichier écrit sous l'ancien. Mais il ne la publie pas : ni `trillion3d` ni ses types ne
+  l'exportent.
+- **En attendant** : la recherche des réglages (`src/features/settings/fieldSearch.ts`) lit
+  `RENAMED.key` dans la copie du moteur (`#engine/…/renamedNames.ts`, comme `cameraRail.ts` lit sa
+  courbe) : un réglage se trouve aussi par le nom qu'il portait, `bloom screen percentage` trouve
+  `bloomResolutionShare`.
+- **À ajouter au moteur** : la table des noms changés, publique et en lecture seule (l'ancien nom
+  par le nouveau), ou l'ancien nom de chaque champ dans ses schémas.
+- **Statut** : ouvert.

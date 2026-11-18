@@ -177,7 +177,9 @@ function ClosedSceneNote({ path }: { path: string | null }) {
   const scene = path ? fileTitleOf(path) : null
   return (
     <div className={cn(VIEWPORT_READOUT, 'start-2 bottom-2 flex items-center gap-2')}>
-      <span>{scene ? t('sequenceEditor.stage.closed', { scene }) : t('sequenceEditor.stage.gone')}</span>
+      <span>
+        {scene ? t('sequenceEditor.stage.closed', { scene }) : t('sequenceEditor.stage.gone')}
+      </span>
       {path && scene && (
         <button
           type="button"

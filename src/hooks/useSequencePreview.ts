@@ -1,7 +1,10 @@
 import { useEffect, useMemo } from 'react'
 import { cachedOn } from '@/engines/core/cachedOn'
 import type { Viewport } from '@/engine/viewport'
-import { createSequencePreview, type SequencePreview } from '@/features/sequenceEditor/sequencePreview'
+import {
+  createSequencePreview,
+  type SequencePreview,
+} from '@/features/sequenceEditor/sequencePreview'
 import { actedScene } from '@/features/sequenceEditor/workingScene'
 import type { Level } from '@/model/level'
 import type { Sequence } from '@/model/sequence'
@@ -71,7 +74,8 @@ export function useSequencePreview(
   useEffect(() => {
     useSequenceEditor.setState({ previewing: path })
     return () => {
-      if (useSequenceEditor.getState().previewing === path) useSequenceEditor.setState({ previewing: null })
+      if (useSequenceEditor.getState().previewing === path)
+        useSequenceEditor.setState({ previewing: null })
     }
   }, [path])
 

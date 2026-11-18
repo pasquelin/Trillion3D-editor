@@ -57,7 +57,10 @@ export function attachViewportAnimation(viewport: Viewport): () => void {
     changed: () => wake(),
   }
   const animators = new Map<string, { object: Object3D; animator: ModelAnimator }>()
-  sequenceEditors.set(viewport.world, actorId => animators.get(actorId)?.animator.sequenceModel ?? null)
+  sequenceEditors.set(
+    viewport.world,
+    actorId => animators.get(actorId)?.animator.sequenceModel ?? null,
+  )
   /** Frames to draw on a still view: the pose a change asked for, then rest. */
   let settling = 0
 

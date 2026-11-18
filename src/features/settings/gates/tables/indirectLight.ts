@@ -29,15 +29,12 @@ const GI: readonly string[] = [
   'viewProbeDownsampleFactor',
   'viewProbeTracingResolution',
   'viewProbeNumAdaptiveProbes',
-  'viewProbeFullResolutionJitterWidth',
   'viewProbeOcclusionSlices',
   'viewProbeOcclusionForegroundPower',
   'viewProbeOcclusionPyramid',
   'viewProbeIrradianceFormat',
   'viewProbeMaxFramesAccumulated',
   'viewProbeMaxRayDirections',
-  'viewProbeTemporalFilterProbes',
-  'viewProbeTemporalFilterProbesHistoryWeight',
   'viewProbeExtraAmbientOcclusion',
   'viewProbeExtraAmbientOcclusionMaxDistance',
   'viewProbeExtraAmbientOcclusionExponent',
@@ -224,12 +221,9 @@ const PROBE_PASS: readonly string[] = [
   'viewProbeDownsampleFactor',
   'viewProbeTracingResolution',
   'viewProbeNumAdaptiveProbes',
-  'viewProbeFullResolutionJitterWidth',
   'viewProbeIrradianceFormat',
   'viewProbeMaxFramesAccumulated',
   'viewProbeMaxRayDirections',
-  'viewProbeTemporalFilterProbes',
-  'viewProbeTemporalFilterProbesHistoryWeight',
   'viewProbeExtraAmbientOcclusion',
   'viewProbeExtraAmbientOcclusionMaxDistance',
   'viewProbeExtraAmbientOcclusionExponent',
@@ -304,12 +298,9 @@ const GATHERED: readonly string[] = [
   'viewProbeDownsampleFactor',
   'viewProbeTracingResolution',
   'viewProbeNumAdaptiveProbes',
-  'viewProbeFullResolutionJitterWidth',
   'viewProbeIrradianceFormat',
   'viewProbeMaxFramesAccumulated',
   'viewProbeMaxRayDirections',
-  'viewProbeTemporalFilterProbes',
-  'viewProbeTemporalFilterProbesHistoryWeight',
   'viewProbeExtraAmbientOcclusion',
   'viewProbeExtraAmbientOcclusionMaxDistance',
   'viewProbeExtraAmbientOcclusionExponent',
@@ -473,10 +464,7 @@ export const INDIRECT_LIGHT_GATES: readonly Gate[] = [
   },
   // `sdk-browser/src/lighting/bounce/viewProbes/cast.ts`: `if (method === 'diffuseGrid') return 'field'`; `diffuseGrid/cache.ts`: `settings.finalGather === 'diffuseGrid' && settings.enabled`.
   {
-    fields: [
-      'probeCacheIrradianceProbeOffsetMode',
-      'diffuseGridAdaptivePlacementFeedbackTileSize',
-    ],
+    fields: ['probeCacheIrradianceProbeOffsetMode', 'diffuseGridAdaptivePlacementFeedbackTileSize'],
     when: equals('finalGatherAlgorithm', 'diffuseGrid'),
     reason: reason('finalGatherAlgorithmIsDiffuseGrid'),
   },
@@ -526,7 +514,6 @@ export const INDIRECT_LIGHT_GATES: readonly Gate[] = [
     fields: [
       'viewProbeImportanceSampling',
       'viewProbeSpatialFilter',
-      'viewProbeTemporalFilterProbes',
       'viewProbeCache',
       'viewProbeNearOcclusion',
       'viewProbeDiffuseIntegralMethod',
@@ -661,18 +648,9 @@ export const INDIRECT_LIGHT_GATES: readonly Gate[] = [
     when: on('viewProbeIntegrationTileClassification'),
     reason: reason('viewProbeIntegrationTileClassificationOn'),
   },
-  // `sdk-browser/src/lighting/bounce/viewProbes/kernels.ts`: `...(filterProbes && {`: the `probeFilter` kernel, the only reader of `sp.screen.y`.
-  {
-    fields: ['viewProbeTemporalFilterProbesHistoryWeight'],
-    when: on('viewProbeTemporalFilterProbes'),
-    reason: reason('viewProbeTemporalFilterProbesOn'),
-  },
   // `sdk-core/src/bounce/viewProbeOptions.ts`: `extraAo: casts && values.viewProbeExtraAmbientOcclusion,`.
   {
-    fields: [
-      'viewProbeExtraAmbientOcclusionMaxDistance',
-      'viewProbeExtraAmbientOcclusionExponent',
-    ],
+    fields: ['viewProbeExtraAmbientOcclusionMaxDistance', 'viewProbeExtraAmbientOcclusionExponent'],
     when: on('viewProbeExtraAmbientOcclusion'),
     reason: reason('viewProbeExtraAmbientOcclusionOn'),
   },
@@ -782,10 +760,7 @@ export const INDIRECT_LIGHT_GATES: readonly Gate[] = [
   // `sdk-core/src/bounce/viewProbeOptions.ts`: `return values.viewProbeOcclusionTemporal ? requested : 1`, unless the occlusion is applied during the integration.
   {
     fields: ['viewProbeNearOcclusionDownsampleFactor'],
-    when: any(
-      on('viewProbeOcclusionTemporal'),
-      on('viewProbeNearOcclusionApplyDuringIntegration'),
-    ),
+    when: any(on('viewProbeOcclusionTemporal'), on('viewProbeNearOcclusionApplyDuringIntegration')),
     reason: reason('viewProbeOcclusionTemporalOn'),
   },
   // The clamp scale is not read either while the occlusion is applied during the integration (audit, « Lissage temporel de l'occlusion »).

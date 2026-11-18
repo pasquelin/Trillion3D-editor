@@ -149,8 +149,7 @@ export const MATERIAL_FAMILIES = familiesFrom(FAMILIES)
 export function templateDomain(template: MaterialTemplate): MaterialDomain | null {
   if (template === 'function' || template === 'instance') return null
   if (template === 'postProcess' || Object.hasOwn(SCREEN_EFFECTS, template)) return 'postProcess'
-  if (template === 'lightPattern' || Object.hasOwn(LIGHT_PATTERNS, template))
-    return 'lightPattern'
+  if (template === 'lightPattern' || Object.hasOwn(LIGHT_PATTERNS, template)) return 'lightPattern'
   if (template === 'volume' || Object.hasOwn(VOLUMES, template)) return 'volume'
   return 'surface'
 }

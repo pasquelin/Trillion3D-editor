@@ -52,7 +52,8 @@ export const bandPicksKept = (path: string, sequence: Sequence | null): readonly
  */
 export function keepLivePicks(path: string, sequence: Sequence | null): void {
   const live = bandPicksKept(path, sequence)
-  if (live !== sequenceEditorViewOf(path).selected) patchSequenceEditorView(path, { selected: live })
+  if (live !== sequenceEditorViewOf(path).selected)
+    patchSequenceEditorView(path, { selected: live })
 }
 
 /** `bandPicksIn` the sequence `path` as the editor holds it now. */
@@ -71,7 +72,9 @@ export function useBandPicks(path: string, sequence: Sequence | null): readonly 
  * drawn again only when that flips, never for an edit that leaves it as it was.
  */
 export function useHasBandPicks(path: string | null): boolean {
-  const selected = useSequenceEditor(state => (path ? state.views[path]?.selected : undefined) ?? NONE)
+  const selected = useSequenceEditor(
+    state => (path ? state.views[path]?.selected : undefined) ?? NONE,
+  )
   const modules = useProjectModules()
   return sequenceDocuments.useEntries(
     state => livePicks(path ? state.entries[path]?.value : null, selected, modules).length > 0,
@@ -104,6 +107,8 @@ function curveTrackId(
  */
 export function useCurveTrack(path: string, sequence: Sequence): SequenceTrack | null {
   const modules = useProjectModules()
-  const trackId = useSequenceEditorView(path, view => curveTrackId(sequence, view.selected, modules))
+  const trackId = useSequenceEditorView(path, view =>
+    curveTrackId(sequence, view.selected, modules),
+  )
   return trackId ? (trackById(sequence, trackId)?.track ?? null) : null
 }

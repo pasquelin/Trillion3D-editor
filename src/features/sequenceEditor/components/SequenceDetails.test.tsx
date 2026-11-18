@@ -214,9 +214,18 @@ describe('what the panel shows of a sequence', () => {
     sequenceDocuments.hold(PATH, emptySequence('custom', 'another scene'))
     render(<DetailsPanel />)
 
-    for (const id of ['sequenceEditor.start', 'sequenceEditor.end', 'sequenceEditor.scene', 'sequenceEditor.fps'])
+    for (const id of [
+      'sequenceEditor.start',
+      'sequenceEditor.end',
+      'sequenceEditor.scene',
+      'sequenceEditor.fps',
+    ])
       expect(control(id), id).not.toBeNull()
-    for (const id of ['sequenceEditor.loop', 'sequenceEditor.playRate', 'sequenceEditor.playOnStart'])
+    for (const id of [
+      'sequenceEditor.loop',
+      'sequenceEditor.playRate',
+      'sequenceEditor.playOnStart',
+    ])
       expect(control(id), id).toBeNull()
   })
 
@@ -255,7 +264,9 @@ describe('what the panel shows of a sequence', () => {
     sequenceDocuments.hold(PATH, emptySequence('custom', 'lvl-gone'))
     render(<DetailsPanel />)
 
-    await waitFor(() => expect(control('sequenceEditor.scene')?.textContent).toBe('Scène introuvable'))
+    await waitFor(() =>
+      expect(control('sequenceEditor.scene')?.textContent).toBe('Scène introuvable'),
+    )
   })
 
   it('reads a visibility key as a box to tick', () => {

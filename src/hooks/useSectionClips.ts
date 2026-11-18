@@ -64,7 +64,11 @@ export function useSectionClips(actorId: string): readonly SectionClipChoice[] {
         label: motionNameOf(path),
         hint: t('sequenceEditor.projectClipHint', { path }),
       })),
-      ...library.map(name => ({ clip: name, label: name, hint: t('sequenceEditor.libraryClipHint') })),
+      ...library.map(name => ({
+        clip: name,
+        label: name,
+        hint: t('sequenceEditor.libraryClipHint'),
+      })),
     ],
     [library, own, project, t],
   )

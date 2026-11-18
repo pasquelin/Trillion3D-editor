@@ -6,7 +6,7 @@ import { isMesh } from './meshes'
 import { ACTOR_ID } from './build'
 
 /**
- * What keeps a camera on an arm off a wall (ADS's `ArmCamera`): a ray from the arm's pivot back
+ * What keeps a camera on an arm off a wall (ADS's `SpringArm`): a ray from the arm's pivot back
  * toward the camera, and how fast the camera comes in and goes out again. One question at a
  * time, its answer read on a later frame.
  *

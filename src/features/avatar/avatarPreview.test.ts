@@ -13,7 +13,8 @@ const HERO = 'Avatars/Hero.avatar.json'
 const OTHER = 'Avatars/Other.avatar.json'
 const GAME: GameMode = { player: { mode: 'thirdPerson', avatar: HERO } }
 
-const avatarNamed = (name: string) => avatarText(avatarFileOf(name, [createActor('group', { name })]))
+const avatarNamed = (name: string) =>
+  avatarText(avatarFileOf(name, [createActor('group', { name })]))
 const HERO_TEXT = avatarNamed('Hero')
 const scene: Level = { ...emptyLevel('Main'), actors: [{ ...createActor('playerStart'), id: 's' }] }
 const rootName = (level: Level) => spawnedAvatarOf(level, 's')?.name

@@ -33,7 +33,11 @@ import {
   useLevelStore,
 } from '@/stores/level'
 import { projectFs, useProjectStore, watchedFileSystem } from '@/stores/project'
-import { patchSequenceEditorView, sequenceEditorViewOf, useSequenceEditor } from '@/stores/sequenceEditor'
+import {
+  patchSequenceEditorView,
+  sequenceEditorViewOf,
+  useSequenceEditor,
+} from '@/stores/sequenceEditor'
 import { aimed } from '@/templates/build'
 import { keyRef } from '@/engines/timeline/sequenceBandRows'
 import { SECOND, snapToFrame, usToSeconds } from '@shared/domain/time'
@@ -1113,7 +1117,9 @@ describe('an actor the sequence carries, in Details', () => {
     const trackId = held(path).bindings[0]?.tracks[0]?.id ?? ''
     patchSequenceEditorView(path, { selected: [keyRef(trackId, SECOND)] })
     const seen: number[] = []
-    const stop = useSequenceEditor.subscribe(state => seen.push(state.views[path]?.selected.length ?? 0))
+    const stop = useSequenceEditor.subscribe(state =>
+      seen.push(state.views[path]?.selected.length ?? 0),
+    )
 
     await ok('levelSequence.moveKeys', { path, keys: [{ trackId, time: 1 }], by: 1 })
     stop()

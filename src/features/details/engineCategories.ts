@@ -285,10 +285,7 @@ const litSurface: Condition = actor => {
 const FORWARD: Requirement = {
   holds: actor => {
     const mesh = meshOf(actor)
-    return (
-      mesh !== null &&
-      (transmissive(mesh) || mesh.engine?.material?.litFrom === 'lights')
-    )
+    return mesh !== null && (transmissive(mesh) || mesh.engine?.material?.litFrom === 'lights')
   },
   need: { turn: 'set', names: [materialRow('litFrom')], to: 'lights' },
 }

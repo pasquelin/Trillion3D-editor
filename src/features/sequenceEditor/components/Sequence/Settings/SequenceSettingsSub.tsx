@@ -49,7 +49,10 @@ export function SequenceSettingsSub({ path, sub }: { path: string; sub: Sequence
         fields={{
           start: { scId: 'sequenceEditor.subStart', hint: t('sequenceEditor.subStartHint') },
           offset: { scId: 'sequenceEditor.subOffset', hint: t('sequenceEditor.subOffsetHint') },
-          duration: { scId: 'sequenceEditor.subDuration', hint: t('sequenceEditor.subDurationHint') },
+          duration: {
+            scId: 'sequenceEditor.subDuration',
+            hint: t('sequenceEditor.subDurationHint'),
+          },
         }}
         edit={edit}
       />

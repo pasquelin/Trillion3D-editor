@@ -35,7 +35,7 @@ const project = (patch: Partial<Project> = {}): Project => ({
 function module(name: string, camera: [number, number, number]): Actor[] {
   const start = { ...createActor('playerStart'), id: `${name}-start`, name: 'Player_Module' }
   const body = { ...createActor('group'), id: `${name}-body`, name: 'Capsule', parentId: start.id }
-  const arm = { ...createActor('group'), id: `${name}-arm`, name: 'ArmCamera', parentId: start.id }
+  const arm = { ...createActor('group'), id: `${name}-arm`, name: 'SpringArm', parentId: start.id }
   const lens: Actor = {
     ...createActor('camera'),
     id: `${name}-camera`,
@@ -75,19 +75,21 @@ describe('settleAvatars', () => {
     expect(avatar.actors.map(actor => actor.name)).toEqual([
       'Player_Module',
       'Capsule',
-      'ArmCamera',
+      'SpringArm',
       'Camera',
     ])
-    expect(AvatarFile.safeParse(await readJson(fs, 'Avatars/Player_Module 2.avatar.json')).success).toBe(
-      true,
-    )
+    expect(
+      AvatarFile.safeParse(await readJson(fs, 'Avatars/Player_Module 2.avatar.json')).success,
+    ).toBe(true)
 
     const main = await sceneIn(fs, MAIN)
     expect(main.version).toBe(LEVEL_VERSION)
     expect(main.actors.map(actor => actor.name)).toEqual(['PlayerStart'])
     expect(main.settings.player.avatar).toBeUndefined()
     expect((await sceneIn(fs, HOUSE)).settings.player.avatar).toBeUndefined()
-    expect((await sceneIn(fs, ARENA)).settings.player.avatar).toBe('Avatars/Player_Module 2.avatar.json')
+    expect((await sceneIn(fs, ARENA)).settings.player.avatar).toBe(
+      'Avatars/Player_Module 2.avatar.json',
+    )
   })
 
   it('leaves a project whose starts hold nothing as it was, its scenes at this version', async () => {
@@ -154,7 +156,9 @@ describe('settleAvatars', () => {
     })
     const settled = await settleAvatars(fs, PROJECT_FILE, project())
     expect(settled.game).toBeUndefined()
-    expect((await sceneIn(fs, ARENA)).settings.player.avatar).toBe('Avatars/Player_Module.avatar.json')
+    expect((await sceneIn(fs, ARENA)).settings.player.avatar).toBe(
+      'Avatars/Player_Module.avatar.json',
+    )
   })
 
   it('reads a scene that names no mode in the mode its project plays', async () => {
@@ -183,9 +187,9 @@ describe('settleAvatars', () => {
     const moded = await settleGameMode(fs, PROJECT_FILE, project())
     const settled = await settleAvatars(fs, PROJECT_FILE, moded.project, moded.lifted)
     expect(settled.game?.player?.avatar).toBe('Avatars/Player_Module.avatar.json')
-    expect(AvatarFile.safeParse(await readJson(fs, 'Avatars/Player_Module.avatar.json')).success).toBe(
-      true,
-    )
+    expect(
+      AvatarFile.safeParse(await readJson(fs, 'Avatars/Player_Module.avatar.json')).success,
+    ).toBe(true)
     expect((await sceneIn(fs, MAIN)).actors.map(actor => actor.name)).toEqual(['PlayerStart'])
   })
 
