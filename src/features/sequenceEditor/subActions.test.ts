@@ -59,7 +59,7 @@ describe('sub-sequences, by action', () => {
     expect(edited?.offset).toBe(laid?.offset)
   })
 
-  // The reference's Hierarchical Bias: 0, the default, is written as none, as older files hold it.
+  // The bias: 0, the default, is written as none, as older files hold it.
   it('sets a section’s bias, kept through another edit, and none written at 0', async () => {
     const outer = await created()
     const shot = await created()

@@ -8,7 +8,7 @@ export const LUMA = /* glsl */ `const vec3 LUMA = vec3(${LUMA_WEIGHTS.join(', ')
 
 /**
  * Colour grading as one filter pass. The GLSL is the one `engines/gpu/passes/adjust.ts` grades
- * skies and textures with; only the wrapper differs, because that one is a three.js
+ * skies and textures with; only the wrapper differs, because that one is a
  * `ShaderMaterial` and the canvas is Pixi.
  *
  * A description, never pixels: the values travel with the document, the GPU applies them on the
@@ -22,8 +22,8 @@ uniform float uSaturation;
 uniform float uTemperature;
 uniform float uTint;
 uniform float uAmount;
-// Middle grey: 0.5 in sRGB, which is what a layer's texture holds, or 0.18 in the linear light of
-// a float picture, as the three.js pass grades. Pivoting at 0.18 on sRGB pixels brightens the
+// Middle grey: 0.5 in sRGB, which is what a layer's texture holds, or 0.18 in the linear light of a
+// float picture, as the sky and texture pass grades. Pivoting at 0.18 on sRGB pixels brightens the
 // whole picture instead of hardening it.
 uniform float uPivot;
 
@@ -105,8 +105,9 @@ export function createAdjustFilter(light = false): AdjustFilter {
     const uniforms = filter.resources.adjustUniforms?.uniforms
     if (!uniforms) return
 
-    // The same conversion the three.js pass applies — stops into a multiplier, a slider swing
-    // into a channel push. Shared rather than repeated: two copies of a grading contract drift.
+    // The same conversion the sky and texture pass applies — stops into a multiplier, a slider
+    // swing into a channel push. Shared rather than repeated: two copies of a grading contract
+    // drift.
     const graded = adjustUniformsOf(values)
     uniforms.uExposure = graded.exposure
     uniforms.uContrast = graded.contrast

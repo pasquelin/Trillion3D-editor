@@ -40,9 +40,8 @@ const FOCAL_LENGTH: TrackKind = {
 }
 
 /**
- * The track that keys a camera's lens: a film camera's focal length where its lens names one —
- * its fov plays no part —, as the reference's Current Focal Length; any other camera's field of
- * view.
+ * The track that keys a camera's lens: a film camera's focal length where its lens names one — its
+ * fov plays no part —; any other camera's field of view.
  */
 export const lensTrackOf = (camera: ActorOf<'camera'>): TrackKind =>
   byFocalLength(camera) ? FOCAL_LENGTH : CAMERA_FOV

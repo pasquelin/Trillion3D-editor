@@ -73,7 +73,7 @@ describe('« + Track » of a bound actor', () => {
     expect(choice('post.colorSaturationMaster')?.label).toBe('Saturation globale')
   })
 
-  // The reference's Spawned track: an actor the sequence builds itself, never one of the scene.
+  // The Spawned track: an actor the sequence builds itself, never one of the scene.
   it('offers a Spawned track to a spawnable alone', () => {
     const actor = createActor('mesh', { name: 'Crate' })
     const own = (spawnable: boolean) =>
@@ -105,7 +105,7 @@ describe('« + Track » of a bound actor', () => {
     expect(keys({ effects: false })).toEqual(['transform', 'visible', 'camera.focalLength'])
   })
 
-  // The reference Sequence editor keeps one track per property: the one held stays listed, greyed.
+  // One track per property: the one held stays listed, greyed.
   it('lists a track the binding has as taken, saying so', () => {
     const { choices } = choicesOf('light', ['transform', 'light.intensity'])
     const taken = choices.filter(choice => choice.taken !== undefined).map(choice => choice.key)

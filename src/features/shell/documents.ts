@@ -387,11 +387,11 @@ function trailTo(now: SequenceEditorTrail, path: string, into: boolean): Sequenc
 /**
  * Opens `path`'s tab, the sequence's own view — of the open scene's world when it works with that
  * scene, else of a stage of its own —, in the group in front — `behind` the tab in front there, as
- * a visit's tabs come back —, a scene open or none. One sequence at a time, as in the reference
- * editor: another one takes the place of the one shown, in its tab's place — what that one held
- * unsaved settled first by whoever opens it when that ends the trail (`sequenceEditorTrail.ts`), else
- * held still (`unsavedDocuments`). Its trail, the breadcrumb of the Sequence editor's title row, goes on
- * from the one shown, down `into` it when entered (`trailTo`). Answers its tab's id.
+ * a visit's tabs come back —, a scene open or none. One sequence at a time: another one takes the
+ * place of the one shown, in its tab's place — what that one held unsaved settled first by whoever
+ * opens it when that ends the trail (`sequenceEditorTrail.ts`), else held still
+ * (`unsavedDocuments`). Its trail, the breadcrumb of the Sequence editor's title row, goes on from
+ * the one shown, down `into` it when entered (`trailTo`). Answers its tab's id.
  */
 function openSequence(
   dock: DockviewApi,

@@ -818,7 +818,7 @@ describe('a sequence’s camera aimed at another of its bindings', () => {
     alone.sequences.dispose()
   })
 
-  // Speed 2, a frame of 0.1 s: a fifth of the way at each frame, as the reference eases a rotation.
+  // Speed 2, a frame of 0.1 s: a fifth of the way at each frame.
   it('turns to a target that jumped at its speed, a share of the way each frame', async ctx => {
     const engine = parts
     if (!engine) return ctx.skip()

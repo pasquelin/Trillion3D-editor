@@ -262,8 +262,8 @@ export function createSequencePreview(viewport: Viewport) {
   /** The turn of what a body hangs under, read into rather than made each frame; made at the first. */
   let turn: Quaternion | null = null
   /**
-   * Each body of `aiming` where its cut camera stands now — as the reference moves the camera actor
-   * its tracking aims —, in the frame of what it hangs under: seen in the view not locked on the
+   * Each body of `aiming` where its cut camera stands now — the camera actor itself moved, as its
+   * tracking turns it —, in the frame of what it hangs under: seen in the view not locked on the
    * cuts, held and dragged from there; one the handles drag stays under them.
    */
   const aim = (

@@ -80,7 +80,7 @@ describe('what a rig hangs its children on', () => {
     close(placed.rotation, [0, -45, 0])
   })
 
-  // The reference's crane: the pivot 0.7 m up, the mount 0.15 m under the arm's end.
+  // The crane: the pivot 0.7 m up, the mount 0.15 m under the arm's end.
   it('stands a crane’s camera under its arm’s end, level and facing ahead while unlocked', () => {
     const rest = craneWithCamera({})
     close(rest.position, [10, 0.55, -5])

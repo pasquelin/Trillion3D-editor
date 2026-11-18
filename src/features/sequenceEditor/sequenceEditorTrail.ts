@@ -15,13 +15,13 @@ import {
 import { normalizePath } from '@/vfs/types'
 
 /**
- * One Level Sequence is open at a time, in its tab and the Sequence editor, as the reference editor's,
- * on a trail: going down into a sub-sequence or back up to a sequence on the trail asks nothing,
- * what the ones left hold unsaved staying kept (`openSequence`, `documents.ts`). The whole trail's
- * unsaved work is settled together, once, as a close settles it, when the trail ends: the
- * sequence's tab closed, or a sequence opened that is not on it. A sequence is a document of its
- * own, opened with a scene or with none: the scene's tab closed, or another scene opened, leaves
- * it where it is (`workingScene.ts`).
+ * One Level Sequence is open at a time, in its tab and the Sequence editor, on a trail: going down
+ * into a sub-sequence or back up to a sequence on the trail asks nothing, what the ones left hold
+ * unsaved staying kept (`openSequence`, `documents.ts`). The whole trail's unsaved work is settled
+ * together, once, as a close settles it, when the trail ends: the sequence's tab closed, or a
+ * sequence opened that is not on it. A sequence is a document of its own, opened with a scene or
+ * with none: the scene's tab closed, or another scene opened, leaves it where it is
+ * (`workingScene.ts`).
  */
 
 /**

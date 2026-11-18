@@ -31,7 +31,7 @@ function live(name: string): boolean {
 }
 
 describe('an arm camera’s lag rows', () => {
-  // The reference greys a lag's settings until that lag is on, and the sub-step's length until
+  // A lag's settings are greyed until that lag is on, and the sub-step's length until
   // the sub-steps are, which the engine has on unless told otherwise.
   it('wait on their lag, and the sub-step’s length on the sub-steps too', async () => {
     render(<ArmCameraSections actor={armOf({ armLag: true, armLagSubstepping: false })} />)

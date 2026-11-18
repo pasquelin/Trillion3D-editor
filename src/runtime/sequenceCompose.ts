@@ -21,12 +21,12 @@ export const hasKeys = (track: SequenceTrack): boolean =>
   track.channels.some(channel => channel.keys.length > 0)
 
 /**
- * A sequence with the sub-sequences it plays — the Subsequences and Shots tracks: each one
- * runs on its own clock inside its section, its tracks, camera cuts, events and sounds with the
- * outer sequence's. Where both speak, the higher bias wins (the reference's Hierarchical Bias),
- * channel by channel — at a tie the outer one: a shot keys the hero's walk, the master sequence
- * keys only its height, and both play. Pure, as the evaluation it builds on, so the preview, play
- * mode and the exported game compose it the same way.
+ * A sequence with the sub-sequences it plays — the Subsequences and Shots tracks: each one runs on
+ * its own clock inside its section, its tracks, camera cuts, events and sounds with the outer
+ * sequence's. Where both speak, the higher bias wins, channel by channel — at a tie the outer one:
+ * a shot keys the hero's walk, the master sequence keys only its height, and both play. Pure, as
+ * the evaluation it builds on, so the preview, play mode and the exported game compose it the same
+ * way.
  */
 
 /** Another Level Sequence of the project, by path; null when there is none to play. */
@@ -56,7 +56,7 @@ export type SequencePass = {
   /** From `from` up to `to` (not included): its section, cut to the sections it nests in. */
   from: Us
   to: Us
-  /** Its sections' biases summed down from the outer sequence, whose own is 0, as the reference's. */
+  /** Its sections' biases summed down from the outer sequence, whose own is 0. */
   bias: number
   /** A sub-sequence's, its tracks cut to its section; the outer sequence's own plays everywhere. */
   nested: boolean

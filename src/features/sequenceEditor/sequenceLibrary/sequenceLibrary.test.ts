@@ -132,7 +132,7 @@ describe('the families of the sequence library', () => {
   })
 })
 
-// The reference's film camera zooms by its Current Focal Length: its field follows from it.
+// A film camera zooms by its focal length: its field follows from it.
 describe('the lens moves on a film camera', () => {
   const cine = filmCamera()
   const level = scene([cine, prop()])

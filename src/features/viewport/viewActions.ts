@@ -218,7 +218,7 @@ export const VIEW_ACTIONS: ActionDef[] = [
     name: 'viewport.follow',
     title: 'actions.viewport.follow',
     description:
-      "AI Desktop Studio's « Suivre la sélection » (⇧F, Unity's): frames the selection and keeps it framed — whatever moves takes the camera along, at the angle and distance already chosen; another selection is followed from where the view stands. on: true or false, absent toggles. Changes no document. Returns { following }.",
+      "AI Desktop Studio's « Suivre la sélection » (⇧F): frames the selection and keeps it framed — whatever moves takes the camera along, at the angle and distance already chosen; another selection is followed from where the view stands. on: true or false, absent toggles. Changes no document. Returns { following }.",
     input: z.object({ on: z.boolean().optional() }),
     risk: 'read',
     unavailable: () =>

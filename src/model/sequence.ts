@@ -100,9 +100,9 @@ export type SequenceChannel = z.infer<typeof SequenceChannel>
 /**
  * What a track drives on its actor, beside an engine setting of it (a `field` track): its transform
  * (nine channels), its visibility (one, 0 or 1, held from key to key), a particle effect's spawning
- * (one, held), a spawnable's being in the world at all — the reference's Spawned track (one, held),
- * a camera rail's mount position (one, 0 to 1 along it), a camera crane's arm length, pitch and yaw
- * (one each, as the reference's crane keys its three).
+ * (one, held), a spawnable's being in the world at all (its Spawned track: one, held), a camera
+ * rail's mount position (one, 0 to 1 along it), a camera crane's arm length, pitch and yaw (one
+ * each).
  */
 export const OwnProperty = z.enum([
   'transform',
@@ -463,28 +463,27 @@ const AIM_TARGET = z
   )
 
 /**
- * Where a camera binding keeps another binding in frame — the reference film camera's Look at
- * Tracking: the actor tracked, the point on it looked at, how fast the view turns to it.
+ * Where a camera binding keeps another binding in frame: the actor tracked, the point on it looked
+ * at, how fast the view turns to it.
  */
 export const CameraLookAt = z.object({
   bindingId: AIM_TARGET,
   offset: Vec3.optional().describe(
-    "Metres from the target's origin to the point looked at, in the target's own frame — turning with it, never scaled —, as the reference's Relative Offset: [0, 1.6, 0] looks at a standing figure's head. Absent, its origin",
+    "Metres from the target's origin to the point looked at, in the target's own frame — turning with it, never scaled —: [0, 1.6, 0] looks at a standing figure's head. Absent, its origin",
   ),
   speed: z
     .number()
     .min(0)
     .optional()
     .describe(
-      "How fast the view turns to the point, as the reference's interpolation speed: each frame it turns speed × the frame's seconds of the way there, all of it at most (2: half the way in a quarter second). Absent or 0, at once",
+      "How fast the view turns to the point: each frame it turns speed × the frame's seconds of the way there, all of it at most (2: half the way in a quarter second). Absent or 0, at once",
     ),
 })
 export type CameraLookAt = z.infer<typeof CameraLookAt>
 
 /**
- * Where a camera binding stands by another binding, as the reference's attach puts an actor on its
- * parent — its place only: at the target's place plus `offset`, its keyed location read relative
- * to that place.
+ * Where a camera binding stands by another binding — its place only: at the target's place plus
+ * `offset`, its keyed location read relative to that place.
  */
 export const CameraFollow = z.object({
   bindingId: AIM_TARGET,
@@ -495,13 +494,13 @@ export const CameraFollow = z.object({
 export type CameraFollow = z.infer<typeof CameraFollow>
 
 /**
- * Where a camera binding keeps another binding in focus — the reference film camera's Tracking
- * focus method, its Actor to Track a binding: the point on it the plane in focus goes through.
+ * Where a camera binding keeps another binding in focus: the point on it the plane in focus goes
+ * through.
  */
 export const CameraFocusOn = z.object({
   bindingId: AIM_TARGET,
   offset: Vec3.optional().describe(
-    "Metres from the target's origin to the point kept in focus, in the target's own frame — turning with it, never scaled —, as the reference's Relative Offset: [0, 1.6, 0] a standing figure's eyes. Absent, its origin",
+    "Metres from the target's origin to the point kept in focus, in the target's own frame — turning with it, never scaled —: [0, 1.6, 0] a standing figure's eyes. Absent, its origin",
   ),
 })
 export type CameraFocusOn = z.infer<typeof CameraFocusOn>
@@ -630,19 +629,19 @@ export function carriedFamily(
 }
 
 /**
- * How a cut's eases go from one camera to the other, as the reference's view blends: cubic (slow
- * at both ends), linear, easeIn (slow away), easeOut (slow in), easeInOut.
+ * How a cut's eases go from one camera to the other: cubic (slow at both ends), linear, easeIn
+ * (slow away), easeOut (slow in), easeInOut.
  */
 export const CutBlend = z.enum(['cubic', 'linear', 'easeIn', 'easeOut', 'easeInOut'])
 export type CutBlend = z.infer<typeof CutBlend>
 export const CUT_BLENDS = CutBlend.options
-/** What a cut's eases go by when it names none, the reference's own. */
+/** What a cut's eases go by when it names none. */
 export const DEFAULT_CUT_BLEND: CutBlend = 'cubic'
 
 /**
  * One camera on air from `start` for `duration` — ADS's `CameraShot`, a camera cut section —, and
  * its eases, a hard cut without: the view blends into it over its ease in, out of it over its ease
- * out (the reference's Ease In and Ease Out).
+ * out.
  */
 export const CameraCut = z.object({
   id: z.string().min(1),
@@ -762,7 +761,7 @@ export const SequenceSub = z.object({
     .int()
     .optional()
     .describe(
-      "The reference's Hierarchical Bias: where it and the sequence holding it — or another section on air with it — key the same channel or both have a camera cut on air, the higher bias wins, the outer sequence's own tracks at 0 and a nested section's added to the one holding it. At a tie, the outer sequence's own win, then the section that starts later. Absent, 0",
+      "Where this section and the sequence holding it — or another section on air with it — key the same channel or both have a camera cut on air, the higher bias wins, the outer sequence's own tracks at 0 and a nested section's added to the one holding it. At a tie, the outer sequence's own win, then the section that starts later. Absent, 0",
     ),
 })
 export type SequenceSub = z.infer<typeof SequenceSub>

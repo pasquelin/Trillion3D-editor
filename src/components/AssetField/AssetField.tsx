@@ -95,12 +95,11 @@ function typed(event: KeyboardEvent): string | null {
 }
 
 /**
- * The one field of the editor that points at a project file, after the reference editor's asset
- * reference: the file's picture or its kind's glyph, its NAME as the Content Browser names it
- * (its path, kind and weight in the tooltip), a list to pick from with a search on top and the
- * picker window at its foot, ← to take what the Content Browser has picked, 🔍 to show it there,
- * ↗ to open it in its tab, and a drop from the Content Browser. A file gone stays named, said
- * missing, never silently replaced.
+ * The one field of the editor that points at a project file: the file's picture or its kind's
+ * glyph, its NAME as the Content Browser names it (its path, kind and weight in the tooltip), a
+ * list to pick from with a search on top and the picker window at its foot, ← to take what the
+ * Content Browser has picked, 🔍 to show it there, ↗ to open it in its tab, and a drop from the
+ * Content Browser. A file gone stays named, said missing, never silently replaced.
  *
  * Picking goes through `onChange`, the host's own action; showing and opening through
  * `files.reveal` and `files.open`, what an agent runs.

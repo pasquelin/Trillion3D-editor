@@ -98,7 +98,7 @@ describe("a sequence's spawnable a view previews", () => {
     expect(asked).not.toHaveBeenCalled()
   })
 
-  // A Spawned track at 0 left it drawn: the reference's spawnable is gone from the world then.
+  // A Spawned track at 0 left it drawn: the spawnable is gone from the world then.
   it('leaves its view and comes back as its Spawned track says, given out all the while', () => {
     const { scene, standIns, world } = previewed()
     const [root] = scene.children

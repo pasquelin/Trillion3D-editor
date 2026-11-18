@@ -3,15 +3,15 @@ import type { ActorOf, Transform } from './level'
 import { poseTransform, uprightTurn } from './transforms'
 
 /**
- * A camera crane's arm and mount, the reference editor's Camera Rig Crane: the arm swings round a
- * pivot above the base (yaw, about Y), tilts on it (pitch, about X) and reaches out along its −Z;
- * the mount hangs under its end. Unlocked, the mount keeps level and faces the base's −Z, as the
- * reference's mount does by default; each lock turns it with the arm on that axis.
+ * A camera crane's arm and mount: the arm swings round a pivot above the base (yaw, about Y), tilts
+ * on it (pitch, about X) and reaches out along its −Z; the mount hangs under its end. Unlocked, the
+ * mount keeps level and faces the base's −Z by default; each lock turns it with the arm on that
+ * axis.
  */
 
-/** Metres: the pivot's height above the base, the reference's 70 cm. */
+/** Metres: the pivot's height above the base, 70 cm. */
 export const CRANE_PIVOT = 0.7
-/** Metres: how far under the arm's end the mount hangs, the reference's 15 cm underslung mount. */
+/** Metres: how far under the arm's end the mount hangs, 15 cm. */
 const CRANE_DROP = 0.15
 
 /** What places a crane's mount: its arm, degrees and metres, and its two locks. */

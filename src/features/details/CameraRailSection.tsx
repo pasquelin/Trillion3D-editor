@@ -14,7 +14,7 @@ import { useCommonFields, useDiffer, usePatch } from './detailsTargets'
 /** The mount's place, shown as a percentage of the rail's length: what it holds is a share. */
 const PERCENT = 100
 
-/** The rail's own settings, as the reference editor's rig lists them. */
+/** The rail's own settings. */
 const railFields = (rail: ActorOf<'cameraRail'>): PropertyField[] => [
   {
     name: 'mountPosition',
@@ -34,11 +34,10 @@ function pointAfter(points: readonly Vec3[]): Vec3 {
 }
 
 /**
- * Details › a camera rail, the reference editor's Camera Rig Rail: where its mount stands along
- * it — keyed at the head by its key while a sequence's tab is in front (`ownKeys`) — and whether
- * the mount faces the way it runs, then its points, each a place in its frame, one
- * added past the last or taken away down to two. Rails edited together whose points differ show
- * them none: one list cannot stand for several.
+ * Details › a camera rail: where its mount stands along it — keyed at the head by its key while a
+ * sequence's tab is in front (`ownKeys`) — and whether the mount faces the way it runs, then its
+ * points, each a place in its frame, one added past the last or taken away down to two. Rails
+ * edited together whose points differ show them none: one list cannot stand for several.
  */
 export function CameraRailSections({ actor }: { actor: ActorOf<'cameraRail'> }) {
   const { t } = useTranslation()

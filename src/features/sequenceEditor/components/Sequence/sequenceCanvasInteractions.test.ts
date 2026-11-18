@@ -188,7 +188,7 @@ describe('a sub-sequence’s section double-clicked on the band', () => {
 
   beforeEach(() => vi.mocked(act).mockClear())
 
-  it('goes down into it, as the reference editor does', () => {
+  it('goes down into it', () => {
     doubleClicked(150, subs)
 
     expect(act).toHaveBeenCalledWith('levelSequence.enterSub', { subId: 'shot' })

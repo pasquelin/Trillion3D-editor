@@ -107,14 +107,13 @@ type TrackChoice = {
 }
 
 /**
- * « + Track » of a bound actor of `kind`, as the reference Sequence editor lists it: the actor's own
- * tracks (its transform, its visibility, a model's animation, a spawnable's Spawned track…), then
- * every engine setting it can key (`keyableFields`), grouped by what holds it — its node, its
- * material, its light, its camera, its camera's look with its weight —, each named as Details
- * names it. A track `held` already (by `trackKey`, `animation` for the Skeletal Animation track)
- * stays listed, greyed, saying so. None of a module the project switched off (`modules`,
- * `moduleOfTrack`): an effect's spawning while the particles are, a camera's aperture or focus
- * while the effects are.
+ * « + Track » of a bound actor of `kind`: the actor's own tracks (its transform, its visibility, a
+ * model's animation, a spawnable's Spawned track…), then every engine setting it can key
+ * (`keyableFields`), grouped by what holds it — its node, its material, its light, its camera, its
+ * camera's look with its weight —, each named as Details names it. A track `held` already (by
+ * `trackKey`, `animation` for the Skeletal Animation track) stays listed, greyed, saying so. None
+ * of a module the project switched off (`modules`, `moduleOfTrack`): an effect's spawning while the
+ * particles are, a camera's aperture or focus while the effects are.
  */
 export function trackChoices(
   t: TFunction,

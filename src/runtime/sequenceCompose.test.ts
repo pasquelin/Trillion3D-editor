@@ -168,7 +168,7 @@ describe("a sub-sequence's bias", () => {
     expect(under.bindings[0]?.values.transform?.slice(0, 2)).toEqual([5, 7])
   })
 
-  // The reference sums a nested section's bias with the one holding it.
+  // A nested section's bias sums with the one holding it.
   it("adds a nested section's bias to the one holding it", () => {
     const middle = (bias: number) => {
       const base = { ...emptySequence('cinematic', 'level'), end: 10 * SECOND }

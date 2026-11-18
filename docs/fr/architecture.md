@@ -610,7 +610,7 @@ l'historique du mode (`pushCharacterStep`, `modeHistory`). Un modèle qui joue l
 comparant, d'une image à l'autre, le temps de chaque clip montré (`passedNotify`). L'export joint
 les clips de la bibliothèque qu'un graphe, un script ou une séquence nomme (`exportClips.ts`).
 
-Une séquence anime un modèle par sa piste Skeletal Animation (`SequenceBinding.animation` : des
+Une séquence anime un modèle par sa piste d'animation du modèle (`SequenceBinding.animation` : des
 sous-pistes de blocs, les `ClipLane` d'ADS ; chaque bloc un clip, son décalage, sa vitesse, sa
 boucle, ses transitions d'entrée et de sortie). `runtime/sequenceSpec.ts` les traduit en pistes
 d'animation du moteur (`animation.sequence`) : chaque sous-piste devient une piste sur le mélangeur
@@ -635,8 +635,7 @@ fil ouverte. Fermer la scène ou en ouvrir une autre laisse la séquence où ell
   (`workingScene.ts`) : à la création (Nouveau › Séquence, « Scène de travail » : la scène ouverte
   par défaut, aucune sinon ; `levelSequence.create { scene }`, qui accepte aussi une autre scène du
   projet), puis dans Détails (un `AssetField` de scènes) ou par `levelSequence.link`, qui ne lit que
-  l'id du fichier. Lier un acteur ne change pas le lien. Une seule règle, celle de l'éditeur de
-  référence : le monde que montre l'onglet est celui sur lequel la séquence agit (`actedScene`). Sa
+  l'id du fichier. Lier un acteur ne change pas le lien. Une seule règle : le monde que montre l'onglet est celui sur lequel la séquence agit (`actedScene`). Sa
   scène de travail ouverte, elle en lie, en nomme, en filme les acteurs et leur pose des clés, la
   clé auto aussi (dans la scène éditée, jamais dans l'onglet d'un modèle), et la scène partage son
   ⌘Z ; sinon elle n'agit que sur ce qu'elle apporte, sans scène ouverte aussi : lier un acteur,
@@ -744,14 +743,13 @@ fil ouverte. Fermer la scène ou en ouvrir une autre laisse la séquence où ell
   `ecarts-moteur.md` (« La vue d'une séquence dans un second canevas »).
 
 Le `.seq.json` ne tient que le film (version 2) : ce qui le joue dans une scène est un acteur
-Lecteur de séquence (`sequencePlayer`, `model/level.ts`), comme le Level Sequence Actor de l'éditeur
-de référence. Il dit quand il démarre (`when` : au démarrage de la scène, à l'entrée du joueur dans
+Lecteur de séquence (`sequencePlayer`, `model/level.ts`). Il dit quand il démarre (`when` : au démarrage de la scène, à l'entrée du joueur dans
 un déclencheur, sur un évènement du bus, ou par un script seul), comment il joue (boucle, vitesse,
 dernière image gardée), ce qu'il fait au jeu pendant la lecture (commandes bloquées, avatar caché, HUD
 caché, touche pour passer) et à la fin (rien, ouvrir une scène, jouer une autre séquence), et quels
 acteurs de la scène jouent les liaisons de la séquence à la place des leurs (`bindings`). Une
 liaison marquée « Joueur » (`SequenceBinding.player`) joue partout l'avatar du joueur, son modèle
-prenant la piste Skeletal Animation. `runtime/sequences.ts` donne à chaque lecteur de la scène sa
+prenant la piste d'animation du modèle. `runtime/sequences.ts` donne à chaque lecteur de la scène sa
 propre lecture (`castSequence` pose les liaisons, `createSequencePlayer` joue), compte ce que les
 lecteurs tiennent (`counted`) et le rend à la fin ; la session lui prête le jeu (`SequenceStage` :
 le regard immobile, `world.controls.lookSpeed` à 0, et les actions de la carte au repos,
@@ -775,8 +773,7 @@ préviennent), qui partent avec elle ; en finissant, la session note donc chaque
 qui continue — sa séquence, ses réglages, sa tête, en pause ou non — dans le `SequenceCarry` que
 `createGame` garde d'une scène à l'autre, et la session suivante la reprend dès que son jeu
 commence, là où sa tête était (`SequencePlayer.resume`, sans redire l'évènement posé là). La tête
-attend pendant le chargement, comme dans l'éditeur de référence, où charger un niveau arrête le
-monde. Ses propres acteurs (spawnables) et ses plans continuent, refaits dans la nouvelle scène, sa
+attend pendant le chargement. Ses propres acteurs (spawnables) et ses plans continuent, refaits dans la nouvelle scène, sa
 liaison Joueur prend l'avatar de celle-ci, et ses liaisons à la scène où elle a commencé, comme ses
 remplacements, n'y jouent plus rien, même sur un acteur qui en partage l'identifiant
 (`carriedInHost`) ; revenue dans cette scène (une scène qui recommence, un retour), elle y rejoue
@@ -792,8 +789,7 @@ Le Mode de jeu peut jouer une séquence au lancement du jeu (« Séquence de dé
 `GameMode.startSequence`, avec les réglages de `game.playSequence`, que l'action `project.update`
 fusionne un à un) : la première session qui commence la prend dans le `SequenceCarry`, quelle que
 soit sa scène, et la joue juste après ses lecteurs qui démarrent avec elle. Commencée la dernière,
-ses plans ont la vue, comme le mode de jeu de l'éditeur de référence commence après les acteurs du
-niveau. Ni un changement de scène ni une scène qui recommence ne la rejouent ; `game.newGame()` la
+ses plans ont la vue. Ni un changement de scène ni une scène qui recommence ne la rejouent ; `game.newGame()` la
 rejoue, une partie sauvegardée qui reprend non. `game.sequence` atteint sa lecture.
 Map Check (`level.check`, Problèmes) la suit comme un lecteur : celle que le projet n'a pas,
 cherchée parmi ses seules séquences, ce que sa fin ouvre ou joue et les évènements des séquences

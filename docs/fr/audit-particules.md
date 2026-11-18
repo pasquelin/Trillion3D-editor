@@ -1,11 +1,11 @@
-# Audit : les particules de l'éditeur de référence
+# Audit : les particules
 
-Ce que fait l'éditeur de référence, ce qu'AI Desktop Studio en a, ce que le moteur Trillion3D offre, et ce que
+Ce qu'un éditeur de particules doit faire, ce qu'AI Desktop Studio en a, ce que le moteur Trillion3D offre, et ce que
 l'éditeur en fait.
 
 **ADS n'a aucune particule** (ni émetteur, ni éditeur de courbe, ni de dégradé). Il reste la
 référence de l'interface : sections d'inspecteur, champ nombre qu'on glisse, couleur, et son
-`RangeField` (deux poignées sur un rail), porté pour les valeurs « entre min et max » de l'éditeur de référence.
+`RangeField` (deux poignées sur un rail), porté pour les valeurs « entre min et max ».
 
 ## Le format
 

@@ -194,7 +194,7 @@ describe('a field track, by action', () => {
   })
 
   // With no working scene its tab shows a stage of its own, where it acts on what it carries alone.
-  // The reference Sequence editor's Enum track: a key holds one option, by its name over MCP.
+  // The Enum track: a key holds one option, by its name over MCP.
   it('keys an option of an enum field by its name, and refuses one its list lacks', async () => {
     const path = await sequence()
     const mobility = { target: 'light', field: 'mobility' }
@@ -448,8 +448,8 @@ describe('a field track, by action', () => {
     expect(frame.bindings[0]?.skipped?.['light.wattage']).toMatch(/no keyable field wattage/)
   })
 
-  // The engine's film camera's lens, a camera's own field tracks: the reference's Current Focal
-  // Length, Aperture and Manual Focus Distance, none the editor's.
+  // The engine's film camera's lens, a camera's own field tracks: its focal length, aperture
+  // and manual focus distance, none the editor's.
   it('keys a camera’s lens as fields of its film camera, and says when its focus shows nothing', async () => {
     const path = await sequence()
     await ok('levelSequence.addKey', {

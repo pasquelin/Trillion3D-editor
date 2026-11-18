@@ -563,7 +563,7 @@ describe('a sub-sequence gone down into', () => {
     })
   })
 
-  // As in the reference editor: going down is no leave, the parent stays open in memory.
+  // Going down is no leave: the parent stays open in memory.
   it('asks nothing on the way down: the one left stays kept with its unsaved work', async () => {
     const master = await made('Master')
     const shot = await made('Shot')

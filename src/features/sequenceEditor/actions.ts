@@ -427,10 +427,9 @@ function refuseSceneOnly(kind: string): void {
 /**
  * New actors the sequence brings itself, made as `level.addActor` makes them — a camera rig with
  * its camera hung on its mount (`comingWith`) —: named apart from the actors of the scene its tab
- * shows and the sequence's, and, where no place is given, standing where the view the actions
- * reach looks from — a camera there, looking where it looks; anything else where it looks at —, as
- * the reference editors' new camera lands at the viewport's eye; hung under another it carries
- * (`parentId`), where a new one stands, read in that one's frame.
+ * shows and the sequence's, and, where no place is given, standing where the view the actions reach
+ * looks from — a camera there, looking where it looks; anything else where it looks at —; hung
+ * under another it carries (`parentId`), where a new one stands, read in that one's frame.
  */
 function ownActors(sequence: Sequence, input: z.infer<typeof OwnActor>): [Actor, ...Actor[]] {
   refuseSceneOnly(input.kind)
@@ -1980,7 +1979,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.editSub',
     title: 'actions.levelSequence.editSub',
     description:
-      "Moves (time) or trims (offset, duration, in seconds) a sub-sequence of the sequence, or sets its bias, the reference's Hierarchical Bias: where it and this sequence, or another section on air with it, key the same channel or both have a camera cut on air, the higher bias wins — this sequence's own tracks at 0, a section nested in it at its bias plus this one's. At a tie this sequence's own win, then the section starting later. One undoable step.",
+      "Moves (time) or trims (offset, duration, in seconds) a sub-sequence of the sequence, or sets its bias: where it and this sequence, or another section on air with it, key the same channel or both have a camera cut on air, the higher bias wins — this sequence's own tracks at 0, a section nested in it at its bias plus this one's. At a tie this sequence's own win, then the section starting later. One undoable step.",
     input: z.object({
       path: PATH,
       subId: z.string().min(1),
@@ -2199,7 +2198,7 @@ const AIM_ACTIONS: ActionDef[] = [
     name: 'levelSequence.aim',
     title: 'actions.levelSequence.aim',
     description:
-      "Aims a camera binding of a Level Sequence at another of its bindings, as the reference's film camera tracks an actor and its attach follows one — an enemy that moves, the Player binding (the player's avatar in the game, its stand-in in the Sequence editor). lookAt keeps the target in frame, every frame after the tracks are written, the keyed rotation overridden: bindingId the target, offset the point looked at in metres in the target's own frame (turning with it, never scaled: [0, 1.6, 0] a standing figure's head; absent, its origin), speed how fast the view turns to it (each frame speed × the frame's seconds of the way, all of it at most; absent or 0, at once). follow keeps the camera at the target's place plus offset, in the world's axes (it never turns with the target), a location its transform track keys added, read relative to the target as an attach reads its keys. focusOn keeps the target in focus while the camera is the view, as the reference's tracking focus: bindingId the target, offset the point kept in focus in its own frame; whatever focus method its lens names (cine.focusMethod), with its own lens and smoothing (level.updateActor), the camera the engine's film camera, its distance measured along the view at each frame, a target that plays nothing (out of the world, a Player binding with no avatar) keeping the last distance — an orthographic camera has no lens and focuses nothing. A target whose actor plays nothing (not in the scene, a Player binding with no avatar) leaves the camera as keyed. The fields given change, the others are kept; bindingId is needed the first time; null takes the part off. Seen in play mode, the exported game, and the Sequence editor's view while it looks through the cuts. The camera is of the scene its tab shows or one the sequence carries. focusOn, the camera's depth of field, is refused while the project switches the effects module off. One undoable step of the sequence.",
+      "Aims a camera binding of a Level Sequence at another of its bindings — an enemy that moves, the Player binding (the player's avatar in the game, its stand-in in the Sequence editor). lookAt keeps the target in frame, every frame after the tracks are written, the keyed rotation overridden: bindingId the target, offset the point looked at in metres in the target's own frame (turning with it, never scaled: [0, 1.6, 0] a standing figure's head; absent, its origin), speed how fast the view turns to it (each frame speed × the frame's seconds of the way, all of it at most; absent or 0, at once). follow keeps the camera at the target's place plus offset, in the world's axes (it never turns with the target), a location its transform track keys added, read relative to the target as an attach reads its keys. focusOn keeps the target in focus while the camera is the view: bindingId the target, offset the point kept in focus in its own frame; whatever focus method its lens names (cine.focusMethod), with its own lens and smoothing (level.updateActor), the camera the engine's film camera, its distance measured along the view at each frame, a target that plays nothing (out of the world, a Player binding with no avatar) keeping the last distance — an orthographic camera has no lens and focuses nothing. A target whose actor plays nothing (not in the scene, a Player binding with no avatar) leaves the camera as keyed. The fields given change, the others are kept; bindingId is needed the first time; null takes the part off. Seen in play mode, the exported game, and the Sequence editor's view while it looks through the cuts. The camera is of the scene its tab shows or one the sequence carries. focusOn, the camera's depth of field, is refused while the project switches the effects module off. One undoable step of the sequence.",
     input: z.object({
       path: PATH,
       bindingId: z

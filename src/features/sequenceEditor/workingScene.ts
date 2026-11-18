@@ -21,11 +21,11 @@ import { sequenceDocuments } from './sequenceDocuments'
 /**
  * A sequence's working scene (`Sequence.levelId`): the scene the person linked it to, whose world
  * its tab shows while that scene is open, or none — its tab then shows a stage of its own. ONE
- * rule, the reference editor's, where a sequence acts on the level it is shown in: the world its
- * tab shows is the world it acts on (`actedScene`). Its working scene open, it binds, keys, names
- * and cuts to that scene's actors, Auto Key keys their edits there and the scene shares its ⌘Z;
- * otherwise it acts on what it carries alone, with no scene open too. A binding whose actor is not
- * in the scene it plays in plays nothing, the rest plays.
+ * rule, where a sequence acts on the level it is shown in: the world its tab shows is the world it
+ * acts on (`actedScene`). Its working scene open, it binds, keys, names and cuts to that scene's
+ * actors, Auto Key keys their edits there and the scene shares its ⌘Z; otherwise it acts on what
+ * it carries alone, with no scene open too. A binding whose actor is not in the scene it plays in
+ * plays nothing, the rest plays.
  */
 
 /** The scene a sequence acts on: its actors, those selected, its file. */

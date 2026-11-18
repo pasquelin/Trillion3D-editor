@@ -28,7 +28,7 @@ export const WIDESCREEN = 16 / 9
 type Sensor = { width: number; height: number }
 
 /**
- * The reference's filmback presets a camera's sensor is picked among, the common ones only, by
+ * The filmback presets a camera's sensor is picked among, the common ones only, by
  * name; any other size is a custom one. The engine's film camera takes a size and names none.
  */
 export const SENSORS = {

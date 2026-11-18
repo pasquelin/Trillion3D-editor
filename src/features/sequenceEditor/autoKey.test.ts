@@ -215,7 +215,7 @@ describe("the Sequence editor's Auto Key", () => {
     expect(kept).toEqual({ ...crane, lockMountPitch: true })
   })
 
-  // The reference's Current Focal Length, never the field of view it gives: the film camera's own
+  // The focal length, never the field of view it gives: the film camera's own
   // fields, one track each.
   it('keys a camera’s focal length and aperture as its film camera’s, the camera kept at rest', async () => {
     await loadEngineSchema()
@@ -272,8 +272,8 @@ describe("the Sequence editor's Auto Key", () => {
     expect(useLevelStore.getState().level?.actors.find(one => one.id === cam.id)).toEqual(cam)
   })
 
-  // Any engine setting Details writes by name, as the reference editor's Auto Key keys any
-  // property: the scene keeps the very actor it had, no step of its own.
+  // Any engine setting Details writes by name: the scene keeps the very actor it had, no step of
+  // its own.
   it('keys any engine setting of a bound actor, the scene keeping the actor at rest', async () => {
     await loadEngineSchema()
     release = previewed(true)
@@ -528,8 +528,8 @@ describe('a drag of the handles on an actor of the sequence’s own', () => {
     )
   })
 
-  // Auto Key off, as the reference editor moves a spawnable's own transform: where it stands at
-  // rest in the sequence, the channels the drag moved, one step of the sequence.
+  // Auto Key off, a drag moves a spawnable's place at rest in the sequence: the channels it
+  // moved, one step of the sequence.
   it('moves its place at rest in the sequence while Auto Key is off', () => {
     carrying(false)
     const at = ghost.transform

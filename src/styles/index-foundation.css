@@ -4,9 +4,8 @@
 }
 
 /*
- * Palette matched to the reference interface: a mid-grey background acting as a gutter, with
- * DARKER rounded surfaces laid on top. The opposite of the usual web convention, and what
- * gives an IDE its "floating panels" reading.
+ * Palette: a mid-grey background acting as a gutter, with DARKER rounded surfaces laid on top. The
+ * opposite of the usual web convention, and what gives an IDE its "floating panels" reading.
  *
  * These are the DARK values, and they are the reference. They live in `@theme` because that is
  * what makes `bg-chassis` and friends exist at all; the light theme restates every one of them

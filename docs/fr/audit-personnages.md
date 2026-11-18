@@ -1,8 +1,7 @@
-# Audit : personnages et animation squelettique de l'éditeur de référence
+# Audit : personnages et animation squelettique
 
-Ce que font l'atelier de personnage, l'éditeur de modèle animé, l'éditeur d'animation et l'IK Retargeter, ce
-qu'AI Desktop Studio en a, ce que le moteur Trillion3D offre, et ce que l'éditeur en fait. Les
-chemins de référence partent de `Engine/Source` (et `Engine/Plugins/Animation/IKRig` pour l'IK).
+Ce que font l'atelier de personnage, l'éditeur de modèle animé, l'éditeur d'animation et le reciblage, ce
+qu'AI Desktop Studio en a, ce que le moteur Trillion3D offre, et ce que l'éditeur en fait.
 
 ## Le moteur
 
@@ -23,26 +22,26 @@ mélange 1D y est un champ facultatif d'un état (`blend`), qu'ADS ignore et rem
 
 ## Fonctions
 
-| Fonction de référence                                | Source de référence                                                                               | ADS                                                         | API moteur                        | Plan                                                                                                                                                                                                                                                                                                                                                                                                 |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Section « Animation » d'un acteur modèle | | `ModelRef.lanes` (blocs sur la bande) | `createMixer`, `clipAction` | **v1**: mode (aucun, animation seule, graphe), clip, boucle, lecture, vitesse, position initiale; viewport, jeu et jeu exporté |
-| « Realtime » du viewport | `SetRealtime` | horloge de la scène | boucle du monde | **v1**: bouton « Temps réel » de la barre du viewport, action `viewport.setRealtime` |
-| Lecture par script (`PlayAnimation`, `Montage_Play`) | `PlayAnimation`, `SetPlayRate`, `Stop` | `self.anim.{state, time, set, play, stop}` | poids et temps des actions | **v1**: `self.anim` (jouer, fondu enchaîné, arrêter, vitesse, aller à, paramètres du graphe) |
-| Graphe d'animation (Anim Blueprint, machine à états) | `Editor/AnimationGraph`, `Runtime/AnimationGraphRuntime`                                                    | `.anim.json`, `animationMachine.ts`                         | aucune machine                    | existant (ADS) ; **v1** : état forcé par script, marqueurs                                                                                                                                                                                                                                                                                                                                           |
-| Blend Grid 1D | | — | `weight` par action | **v1**: état « mélange 1D » d'un graphe (paramètre, échantillons), temps synchronisés en fraction de cycle |
-| Blend Grid 2D, Aim Offset | | — | `weight`, `blendMode: 'additive'` | **v2**: `blend.paramY` d'un état (second paramètre, `atY` par clip), bandes de gradient (pas de triangulation à refaire); Aim Offset additif: plus tard |
-| Notifies | | `AnimationState.events` (marqueurs en fraction) | aucun évènement | **v1**: marqueurs d'un état de graphe et d'une animation seule; **v2**: notifies d'un mouvement du projet, sur la frise de l'onglet Personnage, enregistrés dans son `.glb` (`extras`), entendus partout où le clip joue (`game.on(nom)`, `AnimationEvent`); actions `character.{list,add,edit,remove}Notify` |
-| Montages, slots, sections | | lanes et parties du corps | `weight` (pas de masque d'os) | moteur: pas de masque d'os au commit épinglé; `self.anim.play(…, { fade })` couvre le « jouer par-dessus puis revenir » simple |
-| Navigateur d'assets d'animation et aperçu            | `SAnimationEditorViewport`                                                                        | onglet personnage, sélecteur de mouvement                   | mixeur dans un monde à part       | **v1** : onglet Personnage (aperçu, liste, lecture, position)                                                                                                                                                                                                                                                                                                                                        |
-| Timeline d'une séquence (`AnimTimeline`)             | `AnimTimeline`                                                                                    | `CharacterMotionPickerPreview` (lecture, curseur)           | `action.time`                     | **v1** : transport d'ADS ; **v2** : frise des notifies sous la vue (poser à la tête, glisser, renommer, retirer)                                                                                                                                                                                                                                                                                     |
-| Éditeur de squelette (os, sockets, pose de repos)    | `Editor/SkeletalMeshEditor`, `Editor/SkeletonEditor`                                              | `CharacterInspector` (squelette, sockets, morphs, auto-rig) | pas d'aide squelette              | moteur : ni `helper.skeleton`, ni squelette public, ni os où accrocher un objet (sockets) au commit épinglé                                                                                                                                                                                                                                                                                          |
-| IK Rig (chaînes)                                     | `IKRig/Source/IKRig/Public/Rig`                                                                   | rôles humanoïdes (`boneRoles.ts`, `humanoid.ts`)            | `twoBoneIK`                       | **v1** : rôles d'ADS ; **v2** : chaînes (colonne, cou, bras, jambes, doigts) déduites des rôles, une chaîne du personnage lisant la chaîne source à la même fraction de sa longueur ; `character.mapChain`, `character.setChain` ; pas de chaînes IK (buts, pieds plantés)                                                                                                                           |
-| IK Retargeter: rigs source / cible, correspondance | | `features/retarget`, `engines/scene/retarget.ts` | aucun: fait dans la page | **v1**: reciblage d'ADS; **v2**: correspondance à la main (`RetargetMapping` d'ADS: Auto, à corriger, recherche, cadenas), pose de référence (A / T, alignement des membres), profils `Data/SkeletonProfiles.json` appliqués en jeu et dans le jeu exporté; `character.{mapping,mapBone,autoMap,lockRole,setReferencePose,alignPose,resetPose,saveProfile,listProfiles,applyProfile,undo,redo}` |
-| Aperçu du reciblage                                  | `IKRigEditor/Public/RetargetEditor`                                                               | `RetargetViewport`, transport                               | mixeur                            | **v1** : dans l'onglet Personnage                                                                                                                                                                                                                                                                                                                                                                    |
-| Export par lot des animations reciblées | | « Enregistrer le mouvement » | — | **v1**: un mouvement à la fois (`Animations/<Nom>.glb`), action `character.retarget`; le lot par agent |
-| Piste d'animation de l'éditeur de séquences | | blocs sur la bande | `seek` | **v2**: piste Skeletal Animation d'un modèle: blocs (clip, début, décalage, vitesse, boucle, transitions d'entrée et de sortie), sous-pistes; aperçu au défilement, mode Jeu, jeu exporté; `.seq.json` (couloirs et blocs du schéma); actions `levelSequence.{add,edit,remove}Animation`, `…AnimationLane`, `addTrack { property: "animation" }` |
-| Root motion | | `RootMotion` (`inPlace`, `travel`) | aucun | **v1**: « sur place » ou « avec déplacement » au reciblage; un vrai root motion: écart moteur |
-| Foules (Animation Sharing, instances)                | `Plugins/Developer/AnimationSharing`                                                              | —                                                           | `objectSettings.skinnedInstance`  | plus tard (option de compilation)                                                                                                                                                                                                                                                                                                                                                                    |
+| Fonction | ADS | API moteur | Plan |
+| --- | --- | --- | --- |
+| Section « Animation » d'un acteur modèle | `ModelRef.lanes` (blocs sur la bande) | `createMixer`, `clipAction` | **v1**: mode (aucun, animation seule, graphe), clip, boucle, lecture, vitesse, position initiale; viewport, jeu et jeu exporté |
+| « Realtime » du viewport | horloge de la scène | boucle du monde | **v1**: bouton « Temps réel » de la barre du viewport, action `viewport.setRealtime` |
+| Lecture par script | `self.anim.{state, time, set, play, stop}` | poids et temps des actions | **v1**: `self.anim` (jouer, fondu enchaîné, arrêter, vitesse, aller à, paramètres du graphe) |
+| Graphe d'animation (machine à états) | `.anim.json`, `animationMachine.ts` | aucune machine | existant (ADS) ; **v1** : état forcé par script, marqueurs |
+| Blend Grid 1D | — | `weight` par action | **v1**: état « mélange 1D » d'un graphe (paramètre, échantillons), temps synchronisés en fraction de cycle |
+| Blend Grid 2D, décalage de visée | — | `weight`, `blendMode: 'additive'` | **v2**: `blend.paramY` d'un état (second paramètre, `atY` par clip), bandes de gradient (pas de triangulation à refaire); décalage de visée additif: plus tard |
+| Notifies | `AnimationState.events` (marqueurs en fraction) | aucun évènement | **v1**: marqueurs d'un état de graphe et d'une animation seule; **v2**: notifies d'un mouvement du projet, sur la frise de l'onglet Personnage, enregistrés dans son `.glb` (`extras`), entendus partout où le clip joue (`game.on(nom)`, `AnimationEvent`); actions `character.{list,add,edit,remove}Notify` |
+| Montages, slots, sections | lanes et parties du corps | `weight` (pas de masque d'os) | moteur: pas de masque d'os au commit épinglé; `self.anim.play(…, { fade })` couvre le « jouer par-dessus puis revenir » simple |
+| Navigateur d'assets d'animation et aperçu | onglet personnage, sélecteur de mouvement | mixeur dans un monde à part | **v1** : onglet Personnage (aperçu, liste, lecture, position) |
+| Timeline d'une séquence | `CharacterMotionPickerPreview` (lecture, curseur) | `action.time` | **v1** : transport d'ADS ; **v2** : frise des notifies sous la vue (poser à la tête, glisser, renommer, retirer) |
+| Éditeur de squelette (os, sockets, pose de repos) | `CharacterInspector` (squelette, sockets, morphs, auto-rig) | pas d'aide squelette | moteur : ni `helper.skeleton`, ni squelette public, ni os où accrocher un objet (sockets) au commit épinglé |
+| Chaînes d'os | rôles humanoïdes (`boneRoles.ts`, `humanoid.ts`) | `twoBoneIK` | **v1** : rôles d'ADS ; **v2** : chaînes (colonne, cou, bras, jambes, doigts) déduites des rôles, une chaîne du personnage lisant la chaîne source à la même fraction de sa longueur ; `character.mapChain`, `character.setChain` ; pas de chaînes IK (buts, pieds plantés) |
+| Reciblage: rigs source / cible, correspondance | `features/retarget`, `engines/scene/retarget.ts` | aucun: fait dans la page | **v1**: reciblage d'ADS; **v2**: correspondance à la main (`RetargetMapping` d'ADS: Auto, à corriger, recherche, cadenas), pose de référence (A / T, alignement des membres), profils `Data/SkeletonProfiles.json` appliqués en jeu et dans le jeu exporté; `character.{mapping,mapBone,autoMap,lockRole,setReferencePose,alignPose,resetPose,saveProfile,listProfiles,applyProfile,undo,redo}` |
+| Aperçu du reciblage | `RetargetViewport`, transport | mixeur | **v1** : dans l'onglet Personnage |
+| Export par lot des animations reciblées | « Enregistrer le mouvement » | — | **v1**: un mouvement à la fois (`Animations/<Nom>.glb`), action `character.retarget`; le lot par agent |
+| Piste d'animation de l'éditeur de séquences | blocs sur la bande | `seek` | **v2**: piste d'animation d'un modèle: blocs (clip, début, décalage, vitesse, boucle, transitions d'entrée et de sortie), sous-pistes; aperçu au défilement, mode Jeu, jeu exporté; `.seq.json` (couloirs et blocs du schéma); actions `levelSequence.{add,edit,remove}Animation`, `…AnimationLane`, `addTrack { property: "animation" }` |
+| Root motion | `RootMotion` (`inPlace`, `travel`) | aucun | **v1**: « sur place » ou « avec déplacement » au reciblage; un vrai root motion: écart moteur |
+| Foules (instances) | — | `objectSettings.skinnedInstance` | plus tard (option de compilation) |
 
 ## La première version
 
@@ -55,13 +54,12 @@ mélange 1D y est un champ facultatif d'un état (`blend`), qu'ADS ignore et rem
 
 ## La deuxième version
 
-1. **Piste Skeletal Animation de l'éditeur de séquences** (`MovieSceneSkeletalAnimationSection`) : un acteur
+1. **Piste d'animation du modèle de l'éditeur de séquences** : un acteur
    modèle reçoit des blocs de clips dans une séquence, sur une ou plusieurs sous-pistes (les lanes
    d'ADS) ; chaque bloc a son clip (du modèle, du projet, de la bibliothèque copiée dans le
    projet), son début, son décalage dans le clip, sa vitesse, sa boucle (sinon la dernière pose
-   tient) et ses transitions d'entrée et de sortie (l'Ease In / Out de l'éditeur de référence) qui fondent les blocs
-   entre eux et avec l'animation propre du personnage avant le premier et après le dernier
-   (Restore State). Sur la bande : glisser, rogner (le début mord dans le clip à sa vitesse), les
+   tient) et ses transitions d'entrée et de sortie qui fondent les blocs
+   entre eux et avec l'animation propre du personnage avant le premier et après le dernier. Sur la bande : glisser, rogner (le début mord dans le clip à sa vitesse), les
    transitions dessinées en biseau ; Réglages de la séquence pour le bloc choisi. L'aperçu suit la
    tête (défilement compris) ; le mode Jeu et le jeu exporté le jouent. Chaque geste est une
    action, un pas d'annulation de la séquence ; le `.seq.json` garde chaque sous-piste et ses blocs
@@ -92,7 +90,7 @@ mélange 1D y est un champ facultatif d'un état (`blend`), qu'ADS ignore et rem
   le fait) ; réordonner les sous-pistes.
 - Les notifies d'un clip du modèle lui-même ou de la bibliothèque : il faut d'abord enregistrer le
   mouvement dans le projet.
-- Aim Offset (blend grid additif), synchronisation par marqueurs (sync groups).
+- Décalage de visée (blend grid additif), synchronisation par marqueurs (groupes de synchronisation).
 - Le début et la fin d'une chaîne ne se règlent que par `character.setChain` ; pas de chaînes IK ;
   l'alignement automatique ne traite pas les doigts ; l'os choisi n'est pas montré dans l'aperçu
   (le moteur ne dessine pas de squelette).

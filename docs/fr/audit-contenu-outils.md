@@ -1,9 +1,6 @@
-# Audit : Content Browser et outils d’édition face à l'éditeur de référence
+# Audit : Content Browser et outils d’édition
 
-**Date :** 6 novembre 2026. **Références :** L'éditeur de référence (`Engine/Source/Editor/ContentBrowser`,
-`ContentBrowserData`, `PropertyEditor`, `UndoHistoryEditor`, `Developer/MessageLog`,
-`Developer/CollectionManager`, `Plugins/Editor/AssetManagerEditor` pour le Reference Viewer et la
-Size Map) et AI Desktop Studio (ADS : `features/explorer`, `features/inspector`,
+**Date :** 6 novembre 2026. **Références :** AI Desktop Studio (ADS : `features/explorer`, `features/inspector`,
 `features/document/components/FileInfoWindow`, `features/git/components/History`).
 
 **Lecture.** Une ligne par fonction. _ADS_ : ce que le studio en a (à porter tel quel quand il
@@ -16,41 +13,41 @@ toujours une action.
 | Fonction                                                                                  | ADS                                | État avant                                                                 | Plan                                                                                                                      |
 | ----------------------------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Filtres par type, barre de filtres | aucun | à faire | bouton « Filtres » dans la barre, une puce par filtre actif, recherche récursive |
-| Collections (`CollectionManager`) | aucun | à faire | section « Collections » sous l’arbre; fichier `.collections.json` suivi par les déplacements |
-| Favoris (`SPathView` › Favorites)                                                         | aucun                              | à faire                                                                    | section « Favoris » au-dessus de l’arbre, ligne de menu « Ajouter aux favoris »                                           |
-| Show in Explorer (`AssetContextMenu::ExecuteFindInExplorer`)                              | « Afficher dans le dossier »       | « Afficher dans le dossier » (dossier du browser)                          | écarté pour le Finder : une page web ne peut pas ouvrir le gestionnaire de fichiers                                       |
-| Copy Reference / Copy File Path (`ExecuteCopyReference`, `ExecuteCopyFilePath`)           | aucun                              | fait (« Copier le chemin », le chemin projet est la référence)             | —                                                                                                                         |
-| Reference Viewer : qui utilise, ce qu’il utilise (`AssetManagerEditor/ReferenceViewer`)   | `FileInfoWindow` › « Utilisé par » | à faire                                                                    | fenêtre « Informations » d’ADS (⌘I), plus une section « Utilise » de l'éditeur de référence ; index tiré de `storedPaths` |
-| Size Map / taille disque | `FileInfoWindow` › Taille | taille du fichier seule (liste) | Informations: taille, et taille avec ce que le fichier utilise |
-| Fix Up Redirectors | `pathsChanged` | fait (déplacements journalisés, chemins réécrits) | — |
+| Collections | aucun | à faire | section « Collections » sous l’arbre; fichier `.collections.json` suivi par les déplacements |
+| Favoris                                                         | aucun                              | à faire                                                                    | section « Favoris » au-dessus de l’arbre, ligne de menu « Ajouter aux favoris »                                           |
+| Afficher dans le gestionnaire de fichiers                              | « Afficher dans le dossier »       | « Afficher dans le dossier » (dossier du browser)                          | écarté pour le Finder : une page web ne peut pas ouvrir le gestionnaire de fichiers                                       |
+| Copier la référence / le chemin           | aucun                              | fait (« Copier le chemin », le chemin projet est la référence)             | —                                                                                                                         |
+| Qui utilise le fichier, ce qu’il utilise   | `FileInfoWindow` › « Utilisé par » | à faire                                                                    | fenêtre « Informations » d’ADS (⌘I), plus une section « Utilise » ; index tiré de `storedPaths` |
+| Carte des tailles / taille disque | `FileInfoWindow` › Taille | taille du fichier seule (liste) | Informations: taille, et taille avec ce que le fichier utilise |
+| Chemins réécrits après un déplacement | `pathsChanged` | fait (déplacements journalisés, chemins réécrits) | — |
 | Renommage en masse                                                                        | aucun                              | à faire                                                                    | fenêtre de renommage (préfixe, suffixe, remplacer), une action                                                            |
 | Dupliquer (Ctrl+W)                                                                        | Dupliquer                          | fait (⌘D : le navigateur garde Ctrl/⌘W pour fermer l’onglet)               | —                                                                                                                         |
-| Vignettes des modèles, matières, effets, types de végétation, sons (`ThumbnailRendering`) | images seulement                   | images seulement                                                           | onde pour les sons, rendu dans un monde caché pour modèles et matières, cache `.index/thumbnails`                         |
-| Infobulles d’asset avec métadonnées (`AssetViewWidgets` › `CreateToolTipWidget`)          | `title` natif                      | nom seul                                                                   | type, taille, date, dossier dans la bulle de chaque entrée                                                                |
-| Find in Content Browser, Ctrl+B | aucun | à faire | action `content.findActorAssets`, commande Ctrl+B (⌘B), ligne du menu Édition |
-| Glisser un asset sur un champ des Détails (`SPropertyEditorAsset`)                        | `LinkField`, `AssetDropTarget`     | fait (images, matières, scripts, modèles)                                  | —                                                                                                                         |
-| Vue en colonnes avec métadonnées (`SAssetColumnView`)                                     | liste sans colonnes                | écarté : la liste d’ADS fait foi (ISO), les métadonnées vont dans la bulle | —                                                                                                                         |
-| Sélectionner les acteurs qui utilisent l’asset (Asset Actions)                            | aucun                              | à faire                                                                    | ligne du menu contextuel, action `level.selectUsing`                                                                      |
+| Vignettes des modèles, matières, effets, types de végétation, sons | images seulement                   | images seulement                                                           | onde pour les sons, rendu dans un monde caché pour modèles et matières, cache `.index/thumbnails`                         |
+| Infobulles d’asset avec métadonnées          | `title` natif                      | nom seul                                                                   | type, taille, date, dossier dans la bulle de chaque entrée                                                                |
+| Trouver dans le Content Browser, Ctrl+B | aucun | à faire | action `content.findActorAssets`, commande Ctrl+B (⌘B), ligne du menu Édition |
+| Glisser un asset sur un champ des Détails                        | `LinkField`, `AssetDropTarget`     | fait (images, matières, scripts, modèles)                                  | —                                                                                                                         |
+| Vue en colonnes avec métadonnées                                     | liste sans colonnes                | écarté : la liste d’ADS fait foi (ISO), les métadonnées vont dans la bulle | —                                                                                                                         |
+| Sélectionner les acteurs qui utilisent l’asset                            | aucun                              | à faire                                                                    | ligne du menu contextuel, action `level.selectUsing`                                                                      |
 
 ## Détails
 
 | Fonction                                                             | ADS                  | État avant                                                               | Plan                                                                                           |
 | -------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| Recherche des propriétés ( « SearchDetailsHint ») | aucun | à faire | champ de recherche en tête du panneau; sections ouvertes, lignes et sections filtrées |
-| Multi-sélection, « Multiple Values » | Transformation seule | Transformation écrite sur toute la sélection, sans « Valeurs multiples » | sections communes aux acteurs du même genre, écrites sur tous en un pas, « Valeurs multiples » |
-| Copier / coller une propriété, une section (`SDetailSingleItemRow`)  | aucun                | à faire                                                                  | menu contextuel du libellé : Copier, Coller ; action `level.pasteFields`                       |
-| Favoris (catégorie Favorites, `ToggleFavorite`)                      | aucun                | à faire                                                                  | après la recherche                                                                             |
-| Réinitialiser (`SResetToDefaultPropertyEditor`)                      | `ResetButton`        | fait sur les champs décrits, du moteur et des composants                 | manque sur les lignes faites main (amortissement, échelle de la fonction de lumière, tags)     |
+| Recherche des propriétés | aucun | à faire | champ de recherche en tête du panneau; sections ouvertes, lignes et sections filtrées |
+| Multi-sélection, « Valeurs multiples » | Transformation seule | Transformation écrite sur toute la sélection, sans « Valeurs multiples » | sections communes aux acteurs du même genre, écrites sur tous en un pas, « Valeurs multiples » |
+| Copier / coller une propriété, une section  | aucun                | à faire                                                                  | menu contextuel du libellé : Copier, Coller ; action `level.pasteFields`                       |
+| Favoris                      | aucun                | à faire                                                                  | après la recherche                                                                             |
+| Réinitialiser                      | `ResetButton`        | fait sur les champs décrits, du moteur et des composants                 | manque sur les lignes faites main (amortissement, échelle de la fonction de lumière, tags)     |
 | Historique des changements de propriété dans l’annulation            | `history.ts`         | fait (un pas par geste)                                                  | nommé dans l’Historique d’annulation                                                           |
 
-## Historique d’annulation, Map Check, Find in Level
+## Historique d’annulation, vérification de la carte, recherche dans le niveau
 
 | Fonction                                                                        | ADS                    | État avant                                                       | Plan                                                                                                                                         |
 | ------------------------------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Undo History: liste des transactions, clic pour y revenir | aucun (Historique Git) | ⌘Z / ⇧⌘Z seulement | panneau « Historique d’annulation » en bas, lignes d’`HistoryRow` d’ADS; actions `history.list`, `history.undoTo` |
-| Discard History (`HandleDiscardHistoryButtonClicked`)                           | aucun                  | à faire                                                          | bouton de la barre de titre, `history.clear` (l’état modifié reste juste)                                                                    |
-| Map Check / Message Log | `troubles` | départ du joueur au-dessus du vide, cartes de commandes, scripts | lignes dans Problèmes: asset manquant, modèle sans source valide, départs superposés, matière / son / effet introuvables; clic = sélection |
-| Find in Level : par nom, genre, valeur de propriété                             | aucun                  | `level.find` par nom, tag, genre                                 | `level.find` reçoit `property` / `value` ; la recherche de l’Organiseur appartient à son agent                                               |
+| Historique d’annulation : liste des transactions, clic pour y revenir | aucun (Historique Git) | ⌘Z / ⇧⌘Z seulement | panneau « Historique d’annulation » en bas, lignes d’`HistoryRow` d’ADS; actions `history.list`, `history.undoTo` |
+| Effacer l’historique                           | aucun                  | à faire                                                          | bouton de la barre de titre, `history.clear` (l’état modifié reste juste)                                                                    |
+| Vérification de la carte, journal de messages | `troubles` | départ du joueur au-dessus du vide, cartes de commandes, scripts | lignes dans Problèmes: asset manquant, modèle sans source valide, départs superposés, matière / son / effet introuvables; clic = sélection |
+| Recherche dans le niveau : par nom, genre, valeur de propriété                             | aucun                  | `level.find` par nom, tag, genre                                 | `level.find` reçoit `property` / `value` ; la recherche de l’Organiseur appartient à son agent                                               |
 
 ## Bilan du lot (6 novembre 2026)
 
@@ -66,7 +63,7 @@ toujours une action.
 - **Ctrl+B / ⌘B** (`content.findActorAssets`), « Sélectionner les acteurs qui l’utilisent »
   (`level.selectUsing`), fenêtre « Informations » d’ADS avec « Utilisé par », « Utilise » et la
   taille avec ce qu’il utilise (`files.info`), infobulles avec type, taille et date.
-- **Map Check** dans Problèmes (`level.check`) ; **Find in Level** : `level.find` par propriété,
+- **Vérification de la carte** dans Problèmes (`level.check`) ; **recherche dans le niveau** : `level.find` par propriété,
   valeur ou texte.
 - **Filtres** par type avec barre de puces, **collections** et **favoris** (`content.view
 { filters, collection }`, `content.*Collection`, `content.setFavorite`), suivis par les

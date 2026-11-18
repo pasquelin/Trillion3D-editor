@@ -32,7 +32,7 @@ export type ShotBlend = {
 }
 
 /**
- * How far along each blend is, from how far its time is: the reference's view blend functions —
+ * How far along each blend is, from how far its time is:
  * cubic, the ease in and out of `easeIn` / `easeOut` / `easeInOut` at their exponent of 2.
  */
 const CURVES: Record<CutBlend, (x: number) => number> = {
@@ -189,7 +189,7 @@ const hasLook = (camera: Camera): boolean =>
  * holds already costs nothing. Where one of the two has no look of its own, the other's fades in or
  * out with the blend: the engine's weight takes it that share of the way from the world's. Between
  * two looks, the nearer camera's whole: the engine's camera holds one look, and cannot lay the one
- * leaving under the one coming as the reference's view blend does (docs/fr/ecarts-moteur.md).
+ * leaving under the one coming (docs/fr/ecarts-moteur.md).
  */
 function wearLook(camera: Camera, from: Camera, to: Camera, weight: number, nearer: Camera) {
   const leaving = hasLook(from)

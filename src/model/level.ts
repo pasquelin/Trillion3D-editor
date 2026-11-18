@@ -525,13 +525,13 @@ export const CameraActor = ActorBase.extend({
     .min(0)
     .optional()
     .describe(
-      'Tracking focus: how fast a change of distance eases, as the reference’s smooth focus changes: each frame the focus goes speed × the frame’s seconds of the way to the new distance. Absent or 0, at once',
+      'Tracking focus: how fast a change of distance eases: each frame the focus goes speed × the frame’s seconds of the way to the new distance. Absent or 0, at once',
     ),
   focusPlane: z
     .boolean()
     .optional()
     .describe(
-      "The editor's aid, as the reference's Draw Debug Focus Plane: a translucent plane at the distance in focus, facing the camera and filling its view there, drawn in the editor's viewport alone — never in the game, an export, nor a view through the camera — while its lens focuses (cine.focusMethod manual or tracking), following a keyed or tracked distance as the Sequence editor previews it; off by default",
+      "The editor's aid: a translucent plane at the distance in focus, facing the camera and filling its view there, drawn in the editor's viewport alone — never in the game, an export, nor a view through the camera — while its lens focuses (cine.focusMethod manual or tracking), following a keyed or tracked distance as the Sequence editor previews it; off by default",
     ),
   focusPlaneColor: Color.optional().describe(
     'The focus plane’s colour (focusPlane), drawn see-through; a violet by default',
@@ -562,9 +562,9 @@ const ArmCameraActor = ActorBase.extend({
 })
 
 /**
- * A camera rail, the reference editor's Camera Rig Rail: a curve through its points that a mount
- * glides along, and what hangs under it — a camera — rides the mount (`mountOf`). A shot is keyed
- * by one number, where the mount stands along the rail. Drawn in the editor alone.
+ * A camera rail: a curve through its points that a mount glides along, and what hangs under it — a
+ * camera — rides the mount (`mountOf`). A shot is keyed by one number, where the mount stands along
+ * the rail. Drawn in the editor alone.
  */
 const CameraRailActor = ActorBase.extend({
   kind: z.literal('cameraRail'),
@@ -590,10 +590,9 @@ const CameraRailActor = ActorBase.extend({
 })
 
 /**
- * A camera crane, the reference editor's Camera Rig Crane: a base on the ground, an arm pivoting
- * on it — swung round the base, tilted up or down — and a mount under the arm's end, which what
- * hangs under the crane — a camera — rides (`mountOf`). A shot is keyed by the arm's length,
- * pitch and yaw. Drawn in the editor alone.
+ * A camera crane: a base on the ground, an arm pivoting on it — swung round the base, tilted up or
+ * down — and a mount under the arm's end, which what hangs under the crane — a camera — rides
+ * (`mountOf`). A shot is keyed by the arm's length, pitch and yaw. Drawn in the editor alone.
  */
 const CameraCraneActor = ActorBase.extend({
   kind: z.literal('cameraCrane'),

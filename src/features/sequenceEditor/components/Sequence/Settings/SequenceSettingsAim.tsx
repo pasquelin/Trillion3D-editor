@@ -17,8 +17,7 @@ const ORIGIN: Vec3 = [0, 0, 0]
 
 /**
  * The camera binding of the camera picked — the sequence's own picked, else the one Details shows
- * of the scene its tab shows, the last selected —, as the reference's Details show a film camera's
- * tracking with it selected; null for anything else.
+ * of the scene its tab shows, the last selected —; null for anything else.
  */
 export function useAimedBinding(path: string, sequence: Sequence | null): SequenceBinding | null {
   const spawn = usePickedSpawn(path)

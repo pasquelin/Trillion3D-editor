@@ -103,7 +103,7 @@ describe('the key of a Details row, a sequence in front', () => {
     expect(keyOf('light.intensity')).toBeNull()
   })
 
-  // The reference Details' key: not animated, animated with no key at the head, keyed there.
+  // The key: not animated, animated with no key at the head, keyed there.
   it('says whether the setting is animated, and whether a key stands at the head', () => {
     sequenceDocuments.hold(PATH, {
       ...emptySequence('custom', levelId()),

@@ -407,7 +407,10 @@ export function createViewport(
   const gizmos = (): TransformControls[] => eyes.flatMap(eye => eye.handles())
   const anyDragging = (): boolean => gizmos().some(one => one.dragging)
 
-  /** ADS's « Taille des poignées » (`three.gizmoSize`), in three's units: the most they take. */
+  /**
+   * ADS's « Taille des poignées » (`three.gizmoSize`): the handles' scale (`TransformControls`
+   * size), the most they take.
+   */
   let handleSize = DEFAULT_SETTINGS.three.gizmoSize
   const heldBox = engine.math.box3()
   const span = engine.math.vector3()
@@ -504,7 +507,7 @@ export function createViewport(
   /**
    * Its stand-in, held as the selection is while nothing of the level is selected — and while it
    * is in the world: out of it (its Spawned track, or the one it hangs on out), it hangs from
-   * nothing that reaches the view, and nothing holds it, as in the reference.
+   * nothing that reaches the view, and nothing holds it.
    */
   const pickedStandIn = (): Object3D | null => {
     const standing =
@@ -1657,7 +1660,10 @@ export function createViewport(
       gizmoSnap = snap
       for (const one of gizmos()) one.snap = snap
     },
-    /** The most room the handles take, in ADS's units (`three.gizmoSize`); applied at once. */
+    /**
+     * The handles' scale (`TransformControls` size), the most they take (`three.gizmoSize`);
+     * applied at once.
+     */
     setHandleSize(size: number) {
       if (size === handleSize) return
       handleSize = size

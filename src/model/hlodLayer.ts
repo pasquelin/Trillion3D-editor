@@ -4,12 +4,11 @@ import { normalizePath, projectPathOf } from '@/vfs/types'
 import { JsonValue } from './level'
 
 /**
- * An HLOD layer as a file of the project (`.hlod.json`), as the reference editor keeps its HLOD
- * Layers as assets: the recipe of the stand-in a cell's objects become far away — its builder, the
- * layer that builds them again farther (`parent`, another layer file) and the builder's settings,
- * under the compiler's names (`hlod.layers` items, docs/compiler/hlod.md of the engine). A scene
- * and each of its actors name a layer by its path; the build turns the files it reaches into the
- * compiler's layers, each named by its path.
+ * An HLOD layer as a file of the project (`.hlod.json`): the recipe of the stand-in a cell's
+ * objects become far away — its builder, the layer that builds them again farther (`parent`,
+ * another layer file) and the builder's settings, under the compiler's names (`hlod.layers` items,
+ * docs/compiler/hlod.md of the engine). A scene and each of its actors name a layer by its path;
+ * the build turns the files it reaches into the compiler's layers, each named by its path.
  */
 
 export const HLOD_LAYER_EXTENSION = '.hlod.json'

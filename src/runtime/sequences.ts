@@ -330,7 +330,7 @@ type LentView = SequenceView & {
 type Lent = { view: LentView; back: Camera | null }
 
 /**
- * The view the game's sequences share, as the reference editor's: each play lends its cuts through
+ * The view the game's sequences share: each play lends its cuts through
  * a view of its own (`lend`), and of the plays asking for a cut the one begun last has the view —
  * an earlier one's cut back on air once it gives back, the game's own camera once none asks. A
  * play keeps its place for its whole play: its later shots, its sequence made again, a hold at its
@@ -1077,8 +1077,7 @@ export function createGameSequences(
         if (head) one.player.resume(head.time, head.playing, head.told)
         else one.player.handle.play()
       }
-      // After the scene's, as the reference's game mode begins play after the level's actors:
-      // begun last, its cuts have the view.
+      // After the scene's sequences: begun last, its cuts have the view.
       if (opening) playOpening(opening)
     },
     launch(name, options, who = `game.playSequence('${name}')`) {

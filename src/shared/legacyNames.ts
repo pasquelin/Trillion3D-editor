@@ -46,8 +46,8 @@ const RENAMED_KEYS: Words = {
   pathTracingTemporalDenoiserSubPixelOffset: 'pathTracingHistoryDenoiseSubPixelOffset',
   pathTracingTemporalDenoiserVisualizeWarp: 'pathTracingHistoryDenoiseVisualizeWarp',
   rectLightAtlasDebugClear: 'rectLightAtlasViewClear',
-  // A model actor's ragdoll asset, named after another engine's before; as a value (`LATER_NAMES`),
-  // a document's kind too.
+  // A model actor's ragdoll asset, under its earlier name; as a value (`LATER_NAMES`), a
+  // document's kind too.
   physicsAsset: 'ragdollAsset',
 }
 

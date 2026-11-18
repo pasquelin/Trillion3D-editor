@@ -142,7 +142,7 @@ describe('camera cuts', () => {
     expect(thin.cuts.find(cut => cut.id === 'a')?.duration).toBe(frameDuration(base.fps))
   })
 
-  // As the reference holds a section's eases: each within the section, 0 a hard cut.
+  // A section's eases are held: each within the section, 0 a hard cut.
   it('holds a cut’s eases within it, a hard cut writing none', () => {
     const one = addCut(base, { id: 'a', cameraId: 'c', start: 0, duration: 2 * SECOND })
     const eased = editCut(one, 'a', { easeIn: 3 * SECOND, easeOut: SECOND, blend: 'easeOut' })

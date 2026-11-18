@@ -651,8 +651,8 @@ export const keyTimes = (sequence: Sequence): Us[] =>
 const sortedCuts = (cuts: readonly CameraCut[]) => [...cuts].sort((a, b) => a.start - b.start)
 
 /**
- * `cut` with each ease held to its length, as the reference holds a section's, none written where
- * it is 0 nor a blend that is the default: a hard cut leaves the file as it was.
+ * `cut` with each ease held to its length, none written where it is 0 nor a blend that is the
+ * default: a hard cut leaves the file as it was.
  */
 function heldCut(cut: CameraCut): CameraCut {
   const { easeIn, easeOut, blend, ...rest } = cut

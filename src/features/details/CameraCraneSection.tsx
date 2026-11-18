@@ -5,10 +5,10 @@ import type { ActorOf } from '@/model/level'
 import type { PropertyField, PropertySpec } from '@shared/domain/propertySpec'
 import { useCommonFields, usePatch } from './detailsTargets'
 
-/** The reference's crane turns its arm over a whole turn either way. */
+/** The crane turns its arm over a whole turn either way. */
 const TURN: PropertySpec = { control: 'slider', min: -360, max: 360, step: 1 }
 
-/** The crane's own settings, as the reference editor's rig lists its Crane Controls. */
+/** The crane's own settings. */
 const craneFields = (crane: ActorOf<'cameraCrane'>): PropertyField[] => [
   {
     name: 'armLength',
@@ -23,9 +23,9 @@ const craneFields = (crane: ActorOf<'cameraCrane'>): PropertyField[] => [
 ]
 
 /**
- * Details › a camera crane, the reference editor's Camera Rig Crane: its arm's length, pitch and
- * yaw, each keyed at the head by its key while a sequence's tab is in front (`ownKeys`), then
- * whether the mount tilts and swings with the arm.
+ * Details › a camera crane: its arm's length, pitch and yaw, each keyed at the head by its key
+ * while a sequence's tab is in front (`ownKeys`), then whether the mount tilts and swings with the
+ * arm.
  */
 export function CameraCraneSections({ actor }: { actor: ActorOf<'cameraCrane'> }) {
   const { t } = useTranslation()

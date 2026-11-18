@@ -202,7 +202,7 @@ describe('a document saved before the engine’s names', () => {
     expect(scene.actors[0]?.components[0]?.props).toEqual(script.props)
   })
 
-  // A body's collision was saved in another engine's words: its profile, its object type, what it
+  // A body's collision was saved under its earlier words: its profile, its object type, what it
   // took part in and its answers to each channel.
   it('reads a body’s collision under the engine’s collision words now', async () => {
     const collision = {
@@ -224,7 +224,7 @@ describe('a document saved before the engine’s names', () => {
     expect(scene.actors[0]?.components[0]?.props).toEqual(script.props)
   })
 
-  // The ragdoll asset was named after another engine's: its file's format, the kind a table's
+  // The ragdoll asset had an earlier name: its file's format, the kind a table's
   // asset column takes and the field a model actor names it by.
   it('reads a ragdoll asset under its new name, in its file and where it is named', async () => {
     const asset = { format: 'trillion3d.physicsAsset', version: 1, model: 'Models/Hero', parts: [] }
