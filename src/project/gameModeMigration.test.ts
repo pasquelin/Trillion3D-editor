@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptyLevel } from '@/model/factory'
+import { createActor, emptyLevel } from '@/model/factory'
 import { gameModeOf, type PlayedGameMode } from '@/model/gameMode'
 import { parseLevel } from '@/model/level'
 import { PROJECT_FILE, Project } from '@/model/project'
@@ -163,6 +163,37 @@ describe('settleGameMode', () => {
     // The avatars' settlement reads it at this version: nothing said twice.
     await settleAvatars(files, PROJECT_FILE, moded.project, moded.lifted)
     expect(said()).toHaveLength(1)
+  })
+
+  // Its steps speak the names a scene holds now: read under its old ones, the car would be lost,
+  // and the arm's pitch, the scene written at this version, never upgraded again.
+  it('upgrades a scene saved under earlier names as it reads it, nothing lost', async () => {
+    const level = emptyLevel('Main')
+    const car = { ...createActor('mesh'), id: 'car', name: 'Car' }
+    const arm = { ...createActor('armCamera'), id: 'arm', kind: 'springArm', inheritPitch: false }
+    const fs = memoryFileSystem({
+      [PROJECT_FILE]: JSON.stringify(project()),
+      [MAIN]: JSON.stringify({
+        ...level,
+        version: 3,
+        settings: {
+          ...level.settings,
+          player: { mode: 'vehicle', pawn: 'Car', vehicle: { wheels: ['Wheel'], maxTorque: 900 } },
+        },
+        actors: [car, arm],
+      }),
+    })
+    await settleGameMode(fs, PROJECT_FILE, project())
+
+    const main = await sceneIn(fs, MAIN)
+    expect(main.settings.player).toMatchObject({ mode: 'vehicle', avatar: 'Car' })
+    const actor = (id: string) => main.actors.find(one => one.id === id)
+    expect(actor('car')?.engine?.vehicle).toMatchObject({
+      kind: 'car',
+      wheels: ['Wheel'],
+      maxTorque: 900,
+    })
+    expect(actor('arm')).toMatchObject({ kind: 'armCamera', character: { armInheritPitch: false } })
   })
 
   it('leaves a project that has its game mode as it is', async () => {

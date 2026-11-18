@@ -19,7 +19,7 @@ import {
   takeBackUnlessOpen,
 } from '@/stores/project'
 import { normalizePath, readText, writeJson } from '@/vfs/types'
-import { readDocument } from '@/model/documentNames'
+import { namedDocument, readDocument } from '@/model/documentNames'
 import { messageOf } from '@shared/guards'
 
 /**
@@ -276,7 +276,8 @@ export function createFileDocuments<T>({
     if (!entry.ahead) return true
     let next: T
     try {
-      next = parse(JSON.parse(entry.source))
+      // Under the names its kind holds now, as its file is read: text pasted from an older file.
+      next = parse(namedDocument(path, JSON.parse(entry.source)))
     } catch (error) {
       return refused(path, error)
     }
@@ -442,7 +443,7 @@ export function createFileDocuments<T>({
       if (entry.ahead) {
         let typed: unknown
         try {
-          typed = JSON.parse(entry.source)
+          typed = namedDocument(path, JSON.parse(entry.source))
         } catch {
           // Not valid yet: whatever it names, it is the person's text until it reads.
           return

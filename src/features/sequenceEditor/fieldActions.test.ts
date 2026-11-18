@@ -150,6 +150,14 @@ describe('a field track, by action', () => {
     expect(await add({ actorId: lamp.id, target: 'light' })).toMatch(/both its target/)
   })
 
+  it('keys a field named by the name the engine gave up under the one it took', async () => {
+    const path = await sequence()
+    const old = { target: 'light', field: 'renderCustomDepth' }
+    await ok('levelSequence.addKey', { path, actorIds: [lamp.id], property: old, values: [1] })
+    const fields = (await tracksOf(path, lamp.id)).map(track => track.field)
+    expect(fields).toEqual(['renderMarkedDepth'])
+  })
+
   it('keys a field from the actor, or from values the field takes', async () => {
     const path = await sequence()
     const intensity = { target: 'light', field: 'intensity' }
@@ -371,6 +379,24 @@ describe('a field track, by action', () => {
     // `as`: as above.
     const after = (await ok('levelSequence.get', { path })) as { sequence: Sequence }
     expect(after.sequence.bindings[0]?.spawn).toMatchObject({ intensity: 9 })
+  })
+
+  // Its patch is level.updateActor's, read as the scene's file is: the engine's fields under their
+  // names now, what the user named as given.
+  it('takes an engine field of an actor the sequence carries under the name it had', async () => {
+    const path = await sequence()
+    // `as`: `levelSequence.spawn` answers the id of the actor it made.
+    const { actorId } = (await ok('levelSequence.spawn', { path, kind: 'light' })) as {
+      actorId: string
+    }
+    const patch = { name: 'renderCustomDepth', engine: { light: { renderCustomDepth: true } } }
+    await ok('levelSequence.updateSpawn', { path, actorId, patch })
+    // `as`: the summary `levelSequence.get` answers, read for the actor the sequence carries.
+    const read = (await ok('levelSequence.get', { path })) as { sequence: Sequence }
+    expect(read.sequence.bindings[0]?.spawn).toMatchObject({
+      name: 'renderCustomDepth',
+      engine: { light: { renderMarkedDepth: true } },
+    })
   })
 
   it('lists an actor’s keyable fields, each with what the actor holds now', async () => {

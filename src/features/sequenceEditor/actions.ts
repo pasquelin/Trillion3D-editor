@@ -24,7 +24,7 @@ import { newId } from '@/helpers/ids'
 import { EDITOR_LOOK, uniqueName } from '@/model/factory'
 import { actorsById } from '@/model/hierarchy'
 import { moduleOfLens, modulesOfEdit, modulesOfNew } from '@/model/kindModules'
-import { JsonValue, SequencePlaySettings, type Actor, type Level } from '@/model/level'
+import { ActorPatch, JsonValue, SequencePlaySettings, type Actor, type Level } from '@/model/level'
 import { MixGroup, SoundGroup } from '@/model/sound'
 import {
   appliesTo,
@@ -1447,7 +1447,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     input: z.object({
       path: PATH,
       actorId: z.string().min(1).describe('The spawnable, by id or name'),
-      patch: z.record(z.string(), z.unknown()),
+      patch: ActorPatch,
     }),
     risk: 'edit',
     unavailable: noProject,

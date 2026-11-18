@@ -29,6 +29,7 @@ vi.mock('@/features/compile/options', () => ({
                   'cellSize',
                   'loadingRange',
                   'mergeMaterials',
+                  'allowMeshAssemblies',
                 ].map(field => [field, {}]),
               ),
             },
@@ -147,6 +148,13 @@ describe('HLOD layer files', () => {
 
     await ok('hlodLayer.update', { path: NEAR, parent: `./${FAR}` })
     expect(held(NEAR).parent).toBe(FAR)
+  })
+
+  // As its file is read: an agent's setting under the compiler's earlier name is refused no more.
+  it('take a setting given under its earlier name under the one it took', async () => {
+    await ok('hlodLayer.set', { path: NEAR, layer: { ...held(NEAR), allowAssemblies: true } })
+    expect(held(NEAR)).toMatchObject({ allowMeshAssemblies: true })
+    expect(held(NEAR)).not.toHaveProperty('allowAssemblies')
   })
 
   it('take a parent whose own chain is broken farther up, as the panels show it', async () => {

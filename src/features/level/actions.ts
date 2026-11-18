@@ -27,6 +27,7 @@ import { machined, machinesOf } from '@/model/machine'
 import { loadEngineSchema } from '@/engine/engineSchema'
 import {
   Actor,
+  ActorPatch,
   ComponentType,
   LevelSettings,
   LightType,
@@ -273,7 +274,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
         .min(1)
         .optional()
         .describe('Several actors given the same patch, one undo step (Details multi-selection)'),
-      patch: z.record(z.string(), z.unknown()),
+      patch: ActorPatch,
     }),
     risk: 'edit',
     unavailable: noLevel,

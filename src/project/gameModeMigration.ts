@@ -4,15 +4,16 @@ import { sameValues } from '@/helpers/objects'
 import { inBatches } from '@shared/collections'
 import { gameModeFrom, gameModeOf, LIFTED_FIELDS, valueIn, withoutSame } from '@/model/gameMode'
 import { upgradedScene } from '@/model/levelUpgrade'
+import { readDocument } from '@/model/documentNames'
 import { laidAsAvatars, LEVEL_VERSION, LevelSettings } from '@/model/level'
 import type { Project } from '@/model/project'
-import { readJson, writeJson, type FileSystem } from '@/vfs/types'
+import { writeJson, type FileSystem } from '@/vfs/types'
 import { sayPartsLost, scenePathsIn, settlementStopped, withGame } from './gameSettlement'
 import { READ_AT_ONCE } from './storedPaths'
 
 /**
- * A scene read: its file as written (`file`), and as this version reads it (`raw`) — its own arm
- * and body settings no part took dropped (`dropped`).
+ * A scene read: its file under the names it holds now (`file`, `readDocument`), and as this
+ * version reads it (`raw`) — its own arm and body settings no part took dropped (`dropped`).
  */
 type Scene = {
   path: string
@@ -79,7 +80,9 @@ export async function settleGameMode(
  */
 async function scenesOf(fs: FileSystem): Promise<Scene[]> {
   const read = await inBatches(await scenePathsIn(fs), READ_AT_ONCE, async path => {
-    const file = await orElse(readJson(fs, path), null)
+    // Under its names now, as the upgrade speaks them: a step reading an old name would lose what
+    // it holds, and the scene is written at this version, never upgraded again.
+    const file = await orElse(readDocument(fs, path), null)
     // As this version reads it: a scene of before the character's fields holds them by name. Its
     // project has no game mode yet: it plays its own mode, else first person.
     const { level: raw, dropped } = upgradedScene(file)

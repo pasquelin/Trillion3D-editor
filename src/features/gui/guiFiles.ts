@@ -1,12 +1,11 @@
 import type { UiDocument, UiTrouble } from '@shared/domain/ui'
 import { uiFromPayload, uiPayload } from '@shared/domain/uiDocument'
 import { isRecord } from '@shared/guards'
-import { currentNames } from '@shared/legacyNames'
-import { uiDocumentSchema } from '@shared/domain/uiSchema'
 import type { GuiState } from '@/engines/gui/guiState'
 import { flattened } from '@/runtime/ui/uiTree'
 import { newId } from '@/helpers/ids'
 import { i18n } from '@/i18n/i18n'
+import { namedDocument } from '@/model/documentNames'
 import { GUI_EXTENSION } from '@/model/project'
 import { guiEntryOf, holdGui, isGuiDirty, markGuiSaved, useGuis } from '@/stores/gui'
 import { projectFs, takeBackUnlessOpen } from '@/stores/project'
@@ -40,12 +39,12 @@ export function guiFileText(document: UiDocument, held: Record<string, unknown>)
 
 export type ReadGui = { state: GuiState; trouble: UiTrouble | null; stamp: Record<string, unknown> }
 
-/** A file's text read back, under the names it holds now (`currentNames`). A troubled read still
- *  carries a document — an empty one. */
-export function readGuiText(text: string): ReadGui {
+/** The text of the file at `path` read back, under the names it holds now (`namedDocument`). A
+ *  troubled read still carries a document — an empty one. */
+export function readGuiText(text: string, path: string): ReadGui {
   let payload: unknown = null
   try {
-    payload = currentNames(uiDocumentSchema, JSON.parse(text))
+    payload = namedDocument(path, JSON.parse(text))
   } catch {
     // Not JSON at all: `uiFromPayload` answers « unreadable » for it.
   }
@@ -56,7 +55,7 @@ export function readGuiText(text: string): ReadGui {
 
 /** Reads an interface into the store from its file, whatever the store held. */
 async function loadGui(path: string): Promise<ReadGui> {
-  const read = readGuiText(await readText(projectFs(), path))
+  const read = readGuiText(await readText(projectFs(), path), path)
   holdGui(path, read.state, read.trouble, read.stamp)
   return read
 }
@@ -120,7 +119,7 @@ export async function rereadGui(path: string): Promise<void> {
   const now = guiEntryOf(path)
   if (!now || isGuiDirty(useGuis.getState(), path)) return
   if (!now.trouble && text === guiFileText(now.state.document, now.stamp)) return
-  const read = readGuiText(text)
+  const read = readGuiText(text, path)
   const held = new Set(flattened(read.state.document.root).map(element => element.id))
   const selectedIds = now.state.selectedIds.filter(id => held.has(id))
   holdGui(path, { ...read.state, selectedIds }, read.trouble, read.stamp)
