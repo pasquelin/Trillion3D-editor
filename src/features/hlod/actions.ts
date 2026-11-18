@@ -8,8 +8,8 @@ import { keyedQueue } from '@/helpers/keyedQueue'
 import {
   HLOD_LAYER_EXTENSION,
   HLOD_LAYER_TEMPLATES,
+  HlodLayerFile,
   HlodLayerTemplate,
-  hlodLayerOf,
 } from '@/model/hlodLayer'
 import { JsonValue } from '@/model/level'
 import { isScenePath } from '@/model/project'
@@ -198,11 +198,11 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'hlodLayer.set',
     title: 'actions.hlodLayer.set',
     description: `Replaces an HLOD layer whole with the one given (one undoable step; save with hlodLayer.save). A file that did not parse is written at once instead. ${FORMAT_HINT}`,
-    input: z.object({ path: z.string().min(1), layer: z.record(z.string(), JsonValue) }),
+    // Read as its file is: its settings under the compiler's names now (`HlodLayerFile`).
+    input: z.object({ path: z.string().min(1), layer: HlodLayerFile }),
     risk: 'edit',
     unavailable: noProject,
-    run: async ({ path, layer }) => {
-      const whole = hlodLayerOf(layer)
+    run: async ({ path, layer: whole }) => {
       if ('name' in whole) throw new Error(NAMED_BY_PATH)
       await checkBuilder(whole.builder)
       await checkLayerSettings(Object.keys(whole).filter(field => !NOT_SETTINGS.includes(field)))

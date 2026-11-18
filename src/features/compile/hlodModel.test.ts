@@ -23,6 +23,7 @@ import {
   type Options,
   type SettingFields,
 } from './hlodModel'
+import { currentNames } from '@shared/legacyNames'
 import { OptionsInput } from './options'
 
 const MERGED = {
@@ -83,6 +84,14 @@ describe('the simple form', () => {
     )
     expect(refused({ default: 'hlod0' })).toBe('hlod: default must be none or left out, got hlod0')
     expect(refused({ levels: 2, default: 'none', assign: [] })).toBeUndefined()
+  })
+
+  // The registry reads an agent's input by its schema: the compiler's options by its names now.
+  it('is read at an action’s door under the compiler’s names now', () => {
+    const old = { meshBuild: { allowAssemblies: true } }
+    const now = { meshBuild: { allowMeshAssemblies: true } }
+    expect(currentNames(OptionsInput, old)).toEqual(now)
+    expect(currentNames(OptionsInput.optional(), old)).toEqual(now)
   })
 
   it('is refused beside layers, a level count set to null counting as none', () => {
