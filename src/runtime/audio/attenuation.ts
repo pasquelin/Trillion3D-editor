@@ -25,7 +25,7 @@ const MIN_FILTER = 20
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
 
-/** `AttenuationEval`: the share of the volume left `distance` into a falloff of `falloff`. */
+/** The share of the volume `curve` leaves `distance` into a falloff of `falloff`. */
 export function curveAt(
   curve: AttenuationCurve,
   distance: number,

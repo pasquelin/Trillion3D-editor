@@ -186,9 +186,9 @@ export type StrokeInput = {
   /** Lasso: true takes the instances out of the selection (the Lasso with Shift). */
   deselect?: boolean
   random?: Random
-  /** What this stroke already reapplied, shared by its calls (`FOLIAGE_Readjusted`). */
+  /** What this stroke already reapplied, shared by its calls. */
   done?: Set<string>
-  /** Each type's cells as the stroke found them, for Reapply's density (`InstanceSnapshot`). */
+  /** Each type's cells as the stroke found them: Reapply's density counts from them. */
   snapshots?: Map<string, CellEdit>
   /**
    * Lasso: each type's selection as this stroke holds it, shared by its calls: a move over what

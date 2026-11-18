@@ -174,7 +174,10 @@ store.
   « other engines », `euphoria`, its tools `niagara` and `persona`), nor as « the reference » the
   editor is compared with (« as the reference does », « the reference’s … », « the reference
   Sequence editor », « a declared deviation », « comme / de / dans la référence », and in a help
-  text « écart déclaré / assumé »): the clause is deleted, never reworded. These are examples:
+  text « écart déclaré / assumé »), nor by a name of its source code in backticks or after `::`
+  (a function's underscore suffix `ApplyPaintBucket_Add`, a type's one-letter prefix
+  `FGrassVariety`, a flag's `b` prefix `bCastDynamicShadow`): the clause is deleted, never
+  reworded. These are examples:
   every citation is forbidden; `src/no-unreal.test.ts` guards the forms above, across a line break
   too inside a comment (one after code included), a string cut by `+`, a template literal or a
   document's prose.
