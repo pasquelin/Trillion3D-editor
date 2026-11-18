@@ -299,23 +299,23 @@
       },
       "surface-atlas-albedo": {
         "label": "Albedo",
-        "hint": "Tutto l’atlante delle impronte delle mesh, il suo livello di albedo così come è memorizzato, nero dove nulla è catturato; richiede un raster delle carte collegato per mostrare una cattura"
+        "hint": "Tutto l’atlante delle impronte delle mesh, il suo livello di albedo così come è memorizzato, nero dove nulla è catturato; richiede un raster delle impronte collegato per mostrare una cattura"
       },
       "surface-atlas-normal": {
         "label": "Normali",
-        "hint": "Tutto l’atlante, la normale di ogni texel nel riferimento della sua carta (x e y, z ricostruita), nero dove nessuna superficie è catturata"
+        "hint": "Tutto l’atlante, la normale di ogni texel nel riferimento della sua impronta (x e y, z ricostruita), nero dove nessuna superficie è catturata"
       },
       "surface-atlas-depth": {
         "label": "Profondità",
-        "hint": "Tutto l’atlante, la profondità di ogni texel nella scatola della sua carta, in grigio (bianco la faccia interna), magenta dove nessuna superficie è catturata"
+        "hint": "Tutto l’atlante, la profondità di ogni texel nella scatola della sua impronta, in grigio (bianco la faccia interna), magenta dove nessuna superficie è catturata"
       },
       "surface-atlas-cards": {
-        "label": "Carte",
-        "hint": "Tutto l’atlante, un colore per carta, nero dove nessuna pagina dell’atlante è presente"
+        "label": "Impronte",
+        "hint": "Tutto l’atlante, un colore per impronta, nero dove nessuna pagina dell’atlante è presente"
       },
       "surface-atlas-fill": {
         "label": "Riempimento dell’atlante",
-        "hint": "Tutto l’atlante: verde dove un texel appartiene al livello più grossolano di una carta (sempre mantenuto), blu a una pagina più fine, nero libero"
+        "hint": "Tutto l’atlante: verde dove un texel appartiene al livello più grossolano di un’impronta (sempre mantenuto), blu a una pagina più fine, nero libero"
       },
       "surface-atlas-age": {
         "label": "Età delle pagine",
@@ -467,23 +467,23 @@
       },
       "surface-atlas-direct-stats": {
         "label": "Aggiornamento diretto",
-        "hint": "La tabella di aggiornamento della luce diretta dell’atlante di superficie (istogramma delle tessere per priorità, budget, pagine e tessere illuminate); richiede mesh con carte"
+        "hint": "La tabella di aggiornamento della luce diretta dell’atlante di superficie (istogramma delle tessere per priorità, budget, pagine e tessere illuminate); richiede mesh con impronte"
       },
       "surface-atlas-indirect-stats": {
         "label": "Aggiornamento indiretto",
-        "hint": "La tabella di aggiornamento della luce indiretta dell’atlante di superficie, sull’immagine; richiede una scena le cui mesh hanno delle carte"
+        "hint": "La tabella di aggiornamento della luce indiretta dell’atlante di superficie, sull’immagine; richiede una scena le cui mesh hanno delle impronte"
       },
       "surface-atlas-direct-lighting-stats": {
         "label": "Luci dirette",
-        "hint": "Luci raccolte dall’aggiornamento diretto, dimensioni dell’atlante e dell’aggiornamento, metodo e numero di tracciamenti, carte e tessere illuminate, sull’immagine; richiede carte delle mesh"
+        "hint": "Luci raccolte dall’aggiornamento diretto, dimensioni dell’atlante e dell’aggiornamento, metodo e numero di tracciamenti, impronte e tessere illuminate, sull’immagine; richiede impronte delle mesh"
       },
       "surface-atlas-scene-stats": {
         "label": "Statistiche della scena",
-        "hint": "Il numero di posizionamenti, di impronte delle mesh e di carte dell’atlante di superficie, sull’immagine; richiede una scena le cui mesh hanno delle carte"
+        "hint": "Il numero di posizionamenti e di impronte della scena, sull’immagine; richiede una scena le cui mesh hanno delle impronte"
       },
       "surface-atlas-primitive-groups": {
         "label": "Gruppi di primitive",
-        "hint": "La scatola di ogni posizionamento dotato di impronte delle mesh, in bianco; richiede una scena le cui mesh hanno delle carte"
+        "hint": "La scatola di ogni posizionamento dotato di impronte delle mesh, in bianco; richiede una scena le cui mesh hanno delle impronte"
       },
       "probe-cache-stats": {
         "label": "Statistiche della cache delle sonde",

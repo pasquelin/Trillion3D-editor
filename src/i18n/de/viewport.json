@@ -299,23 +299,23 @@
       },
       "surface-atlas-albedo": {
         "label": "Albedo",
-        "hint": "Der gesamte Abdruckatlas der Meshes, seine Albedo-Ebene wie gespeichert, schwarz, wo nichts erfasst wurde; erfordert eine angeschlossene Kartenrasterisierung, um eine Erfassung zu zeigen"
+        "hint": "Der gesamte Abdruckatlas der Meshes, seine Albedo-Ebene wie gespeichert, schwarz, wo nichts erfasst wurde; erfordert eine angeschlossene Abdruck-Rasterisierung, um eine Erfassung zu zeigen"
       },
       "surface-atlas-normal": {
         "label": "Normalen",
-        "hint": "Der gesamte Atlas, die Normale jedes Texels im Bezugssystem seiner Karte (x und y, z rekonstruiert), schwarz, wo keine Oberfläche erfasst wurde"
+        "hint": "Der gesamte Atlas, die Normale jedes Texels im Bezugssystem seines Abdrucks (x und y, z rekonstruiert), schwarz, wo keine Oberfläche erfasst wurde"
       },
       "surface-atlas-depth": {
         "label": "Tiefe",
-        "hint": "Der gesamte Atlas, die Tiefe jedes Texels im Quader seiner Karte als Grau (Weiß die Innenseite), Magenta, wo keine Oberfläche erfasst wurde"
+        "hint": "Der gesamte Atlas, die Tiefe jedes Texels im Quader seines Abdrucks als Grau (Weiß die Innenseite), Magenta, wo keine Oberfläche erfasst wurde"
       },
       "surface-atlas-cards": {
-        "label": "Karten",
-        "hint": "Der gesamte Atlas, eine Farbe pro Karte, schwarz, wo keine Atlasseite vorhanden ist"
+        "label": "Abdrücke",
+        "hint": "Der gesamte Atlas, eine Farbe pro Abdruck, schwarz, wo keine Atlasseite vorhanden ist"
       },
       "surface-atlas-fill": {
         "label": "Atlasfüllung",
-        "hint": "Der gesamte Atlas: Grün, wo ein Texel zur gröbsten Stufe einer Karte gehört (immer behalten), Blau eine feinere Seite, Schwarz frei"
+        "hint": "Der gesamte Atlas: Grün, wo ein Texel zur gröbsten Stufe eines Abdrucks gehört (immer behalten), Blau eine feinere Seite, Schwarz frei"
       },
       "surface-atlas-age": {
         "label": "Seitenalter",
@@ -467,23 +467,23 @@
       },
       "surface-atlas-direct-stats": {
         "label": "Statistik der direkten Aktualisierung",
-        "hint": "Die Tabelle der Aktualisierung des direkten Lichts im Oberflächen-Atlas (Kachelhistogramm nach Prioritätsstufe, Budget, beleuchtete Seiten und Kacheln) über dem Bild; erfordert eine Szene, deren Meshes Karten tragen"
+        "hint": "Die Tabelle der Aktualisierung des direkten Lichts im Oberflächen-Atlas (Kachelhistogramm nach Prioritätsstufe, Budget, beleuchtete Seiten und Kacheln) über dem Bild; erfordert eine Szene, deren Meshes Abdrücke tragen"
       },
       "surface-atlas-indirect-stats": {
         "label": "Statistik der indirekten Aktualisierung",
-        "hint": "Die Tabelle der Aktualisierung des indirekten Lichts im Oberflächen-Atlas über dem Bild; erfordert eine Szene, deren Meshes Karten tragen"
+        "hint": "Die Tabelle der Aktualisierung des indirekten Lichts im Oberflächen-Atlas über dem Bild; erfordert eine Szene, deren Meshes Abdrücke tragen"
       },
       "surface-atlas-direct-lighting-stats": {
         "label": "Direkte Lichter",
-        "hint": "Von der direkten Aktualisierung gesammelte Lichter, ihre Atlas- und Aktualisierungsgrößen, Tracing-Methode und -Anzahl sowie die beleuchteten Karten und Kacheln, über dem Bild; erfordert eine Szene, deren Meshes Karten tragen"
+        "hint": "Von der direkten Aktualisierung gesammelte Lichter, ihre Atlas- und Aktualisierungsgrößen, Tracing-Methode und -Anzahl sowie die beleuchteten Abdrücke und Kacheln, über dem Bild; erfordert eine Szene, deren Meshes Abdrücke tragen"
       },
       "surface-atlas-scene-stats": {
         "label": "Szenenstatistik",
-        "hint": "Anzahl der Platzierungen, Mesh-Abdrücke und Karten des Oberflächen-Atlas über dem Bild; erfordert eine Szene, deren Meshes Karten tragen"
+        "hint": "Anzahl der Platzierungen und Abdrücke des Oberflächen-Atlas über dem Bild; erfordert eine Szene, deren Meshes Abdrücke tragen"
       },
       "surface-atlas-primitive-groups": {
         "label": "Primitivgruppen",
-        "hint": "Der Quader jeder Platzierung mit Mesh-Abdrücken, in Weiß; erfordert eine Szene, deren Meshes Karten tragen"
+        "hint": "Der Quader jeder Platzierung mit Mesh-Abdrücken, in Weiß; erfordert eine Szene, deren Meshes Abdrücke tragen"
       },
       "probe-cache-stats": {
         "label": "Statistik des Sonden-Cache",

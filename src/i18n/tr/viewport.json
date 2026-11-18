@@ -299,23 +299,23 @@
       },
       "surface-atlas-albedo": {
         "label": "Albedo",
-        "hint": "Tüm mesh baskı atlası, saklandığı hâliyle albedo katmanı, hiçbir şeyin yakalanmadığı yerde siyah; bir yakalamayı göstermek için bağlı bir kart rasterleştiricisi gerektirir"
+        "hint": "Tüm mesh baskı atlası, saklandığı hâliyle albedo katmanı, hiçbir şeyin yakalanmadığı yerde siyah; bir yakalamayı göstermek için bağlı bir baskı rasterleştiricisi gerektirir"
       },
       "surface-atlas-normal": {
         "label": "Normaller",
-        "hint": "Tüm atlas, her tekselin kendi kartının çerçevesindeki normali (x ve y, z yeniden hesaplanır), hiçbir yüzeyin yakalanmadığı yerde siyah"
+        "hint": "Tüm atlas, her tekselin kendi baskısının çerçevesindeki normali (x ve y, z yeniden hesaplanır), hiçbir yüzeyin yakalanmadığı yerde siyah"
       },
       "surface-atlas-depth": {
         "label": "Derinlik",
-        "hint": "Tüm atlas, her tekselin kendi kartının kutusundaki derinliği gri olarak (iç yüz beyaz), hiçbir yüzeyin yakalanmadığı yerde macenta"
+        "hint": "Tüm atlas, her tekselin kendi baskısının kutusundaki derinliği gri olarak (iç yüz beyaz), hiçbir yüzeyin yakalanmadığı yerde macenta"
       },
       "surface-atlas-cards": {
-        "label": "Kartlar",
-        "hint": "Tüm atlas, kart başına bir renk, hiçbir atlas sayfasının tutulmadığı yerde siyah"
+        "label": "Baskılar",
+        "hint": "Tüm atlas, baskı başına bir renk, hiçbir atlas sayfasının tutulmadığı yerde siyah"
       },
       "surface-atlas-fill": {
         "label": "Atlas doluluğu",
-        "hint": "Tüm atlas: teksel bir kartın en kaba düzeyine aitse yeşil (her zaman tutulur), daha ince bir sayfaya aitse mavi, boşsa siyah"
+        "hint": "Tüm atlas: teksel bir baskının en kaba düzeyine aitse yeşil (her zaman tutulur), daha ince bir sayfaya aitse mavi, boşsa siyah"
       },
       "surface-atlas-age": {
         "label": "Sayfa yaşı",
@@ -467,23 +467,23 @@
       },
       "surface-atlas-direct-stats": {
         "label": "Doğrudan güncelleme",
-        "hint": "Yüzey atlasının doğrudan ışık güncelleme tablosu (öncelik grubuna göre karo histogramı, bütçe, aydınlatılan sayfalar ve karolar), görüntünün üzerinde; mesh’leri kart taşıyan bir sahne gerektirir"
+        "hint": "Yüzey atlasının doğrudan ışık güncelleme tablosu (öncelik grubuna göre karo histogramı, bütçe, aydınlatılan sayfalar ve karolar), görüntünün üzerinde; mesh’leri baskı taşıyan bir sahne gerektirir"
       },
       "surface-atlas-indirect-stats": {
         "label": "Dolaylı güncelleme",
-        "hint": "Yüzey atlasının dolaylı ışık güncelleme tablosu, görüntünün üzerinde; mesh’leri kart taşıyan bir sahne gerektirir"
+        "hint": "Yüzey atlasının dolaylı ışık güncelleme tablosu, görüntünün üzerinde; mesh’leri baskı taşıyan bir sahne gerektirir"
       },
       "surface-atlas-direct-lighting-stats": {
         "label": "Doğrudan ışıklar",
-        "hint": "Doğrudan güncellemenin topladığı ışıklar, atlas ve güncelleme boyutları, izleme yöntemi ve sayısı, aydınlatılan kartlar ve karolar, görüntünün üzerinde; mesh’leri kart taşıyan bir sahne gerektirir"
+        "hint": "Doğrudan güncellemenin topladığı ışıklar, atlas ve güncelleme boyutları, izleme yöntemi ve sayısı, aydınlatılan baskılar ve karolar, görüntünün üzerinde; mesh’leri baskı taşıyan bir sahne gerektirir"
       },
       "surface-atlas-scene-stats": {
         "label": "Sahne istatistikleri",
-        "hint": "Yüzey atlasının yerleşim, mesh baskısı ve kart sayıları, görüntünün üzerinde; mesh’leri kart taşıyan bir sahne gerektirir"
+        "hint": "Yüzey atlasının yerleşim ve baskı sayıları, görüntünün üzerinde; mesh’leri baskı taşıyan bir sahne gerektirir"
       },
       "surface-atlas-primitive-groups": {
         "label": "Primitif grupları",
-        "hint": "Mesh baskıları olan her yerleşimin kutusu, beyaz; mesh’leri kart taşıyan bir sahne gerektirir"
+        "hint": "Mesh baskıları olan her yerleşimin kutusu, beyaz; mesh’leri baskı taşıyan bir sahne gerektirir"
       },
       "probe-cache-stats": {
         "label": "Sonda önbelleği",

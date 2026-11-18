@@ -299,23 +299,23 @@
       },
       "surface-atlas-albedo": {
         "label": "Albédo",
-        "hint": "Tout l’atlas des cartes des maillages, sa couche d’albédo telle que stockée, noir où rien n’est capturé ; requiert un raster des cartes branché pour montrer une capture"
+        "hint": "Tout l’atlas des empreintes des maillages, sa couche d’albédo telle que stockée, noir où rien n’est capturé ; requiert un raster des empreintes branché pour montrer une capture"
       },
       "surface-atlas-normal": {
         "label": "Normales",
-        "hint": "Tout l’atlas, la normale de chaque texel dans le repère de sa carte (x et y, z reconstruit), noir où aucune surface n’est capturée"
+        "hint": "Tout l’atlas, la normale de chaque texel dans le repère de son empreinte (x et y, z reconstruit), noir où aucune surface n’est capturée"
       },
       "surface-atlas-depth": {
         "label": "Profondeur",
-        "hint": "Tout l’atlas, la profondeur de chaque texel dans la boîte de sa carte, en gris (blanc la face intérieure), magenta où aucune surface n’est capturée"
+        "hint": "Tout l’atlas, la profondeur de chaque texel dans la boîte de son empreinte, en gris (blanc la face intérieure), magenta où aucune surface n’est capturée"
       },
       "surface-atlas-cards": {
-        "label": "Cartes",
-        "hint": "Tout l’atlas, une couleur par carte, noir où aucune page de l’atlas n’est présente"
+        "label": "Empreintes",
+        "hint": "Tout l’atlas, une couleur par empreinte, noir où aucune page de l’atlas n’est présente"
       },
       "surface-atlas-fill": {
         "label": "Remplissage de l’atlas",
-        "hint": "Tout l’atlas : vert où un texel appartient au niveau le plus grossier d’une carte (toujours gardé), bleu à une page plus fine, noir libre"
+        "hint": "Tout l’atlas : vert où un texel appartient au niveau le plus grossier d’une empreinte (toujours gardé), bleu à une page plus fine, noir libre"
       },
       "surface-atlas-age": {
         "label": "Âge des pages",
@@ -467,23 +467,23 @@
       },
       "surface-atlas-direct-stats": {
         "label": "Mise à jour directe",
-        "hint": "Le tableau de mise à jour de la lumière directe du cache de surface (histogramme des tuiles par priorité, budget, pages et tuiles éclairées) ; requiert des maillages avec cartes"
+        "hint": "Le tableau de mise à jour de la lumière directe du cache de surface (histogramme des tuiles par priorité, budget, pages et tuiles éclairées) ; requiert des maillages avec empreintes"
       },
       "surface-atlas-indirect-stats": {
         "label": "Mise à jour indirecte",
-        "hint": "Le tableau de mise à jour de la lumière indirecte du cache de surface, sur l’image ; requiert une scène dont les maillages portent des cartes"
+        "hint": "Le tableau de mise à jour de la lumière indirecte du cache de surface, sur l’image ; requiert une scène dont les maillages portent des empreintes"
       },
       "surface-atlas-direct-lighting-stats": {
         "label": "Lumières directes",
-        "hint": "Lumières collectées par la mise à jour directe, tailles d’atlas et de mise à jour, méthode et nombre de tracés, cartes et tuiles éclairées, sur l’image ; requiert des cartes de maillage"
+        "hint": "Lumières collectées par la mise à jour directe, tailles d’atlas et de mise à jour, méthode et nombre de tracés, empreintes et tuiles éclairées, sur l’image ; requiert des empreintes de maillage"
       },
       "surface-atlas-scene-stats": {
         "label": "Stats de la scène",
-        "hint": "Le nombre de placements, de cartes de maillage et de cartes du cache de surface, sur l’image ; requiert une scène dont les maillages portent des cartes"
+        "hint": "Le nombre de placements et d’empreintes de la scène, sur l’image ; requiert une scène dont les maillages portent des empreintes"
       },
       "surface-atlas-primitive-groups": {
         "label": "Groupes de primitives",
-        "hint": "La boîte de chaque placement doté de cartes de maillage, en blanc ; requiert une scène dont les maillages portent des cartes"
+        "hint": "La boîte de chaque placement doté d’empreintes de maillage, en blanc ; requiert une scène dont les maillages portent des empreintes"
       },
       "probe-cache-stats": {
         "label": "Cache de radiance",

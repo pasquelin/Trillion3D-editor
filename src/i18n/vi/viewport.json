@@ -299,23 +299,23 @@
       },
       "surface-atlas-albedo": {
         "label": "Albedo",
-        "hint": "Toàn bộ atlas dấu in của các mesh, lớp albedo như được lưu, đen ở nơi không chụp được gì; cần cắm một bộ raster thẻ để hiện một lần chụp"
+        "hint": "Toàn bộ atlas dấu in của các mesh, lớp albedo như được lưu, đen ở nơi không chụp được gì; cần cắm một bộ raster dấu in để hiện một lần chụp"
       },
       "surface-atlas-normal": {
         "label": "Pháp tuyến",
-        "hint": "Toàn bộ atlas, pháp tuyến của mỗi texel trong hệ trục của thẻ (x và y, z được khôi phục), đen ở nơi không chụp được bề mặt nào"
+        "hint": "Toàn bộ atlas, pháp tuyến của mỗi texel trong hệ trục của dấu in (x và y, z được khôi phục), đen ở nơi không chụp được bề mặt nào"
       },
       "surface-atlas-depth": {
         "label": "Chiều sâu",
-        "hint": "Toàn bộ atlas, độ sâu của mỗi texel trong hộp của thẻ dưới dạng xám (trắng là mặt trong), đỏ tím ở nơi không chụp được bề mặt nào"
+        "hint": "Toàn bộ atlas, độ sâu của mỗi texel trong hộp của dấu in dưới dạng xám (trắng là mặt trong), đỏ tím ở nơi không chụp được bề mặt nào"
       },
       "surface-atlas-cards": {
-        "label": "Thẻ",
-        "hint": "Toàn bộ atlas, một màu cho mỗi thẻ, đen ở nơi không giữ trang atlas nào"
+        "label": "Dấu in",
+        "hint": "Toàn bộ atlas, một màu cho mỗi dấu in, đen ở nơi không giữ trang atlas nào"
       },
       "surface-atlas-fill": {
         "label": "Độ lấp đầy atlas",
-        "hint": "Toàn bộ atlas: xanh lá nơi texel thuộc mức thô nhất của một thẻ (luôn được giữ), xanh lam là một trang mịn hơn, đen là trống"
+        "hint": "Toàn bộ atlas: xanh lá nơi texel thuộc mức thô nhất của một dấu in (luôn được giữ), xanh lam là một trang mịn hơn, đen là trống"
       },
       "surface-atlas-age": {
         "label": "Tuổi trang",
@@ -467,23 +467,23 @@
       },
       "surface-atlas-direct-stats": {
         "label": "Thống kê cập nhật trực tiếp",
-        "hint": "Bảng cập nhật ánh sáng trực tiếp của atlas bề mặt (biểu đồ tần suất ô theo nhóm ưu tiên, ngân sách, số trang và ô được chiếu sáng) trên hình ảnh; cần một cảnh có mesh mang thẻ"
+        "hint": "Bảng cập nhật ánh sáng trực tiếp của atlas bề mặt (biểu đồ tần suất ô theo nhóm ưu tiên, ngân sách, số trang và ô được chiếu sáng) trên hình ảnh; cần một cảnh có mesh mang dấu in"
       },
       "surface-atlas-indirect-stats": {
         "label": "Thống kê cập nhật gián tiếp",
-        "hint": "Bảng cập nhật ánh sáng gián tiếp của atlas bề mặt trên hình ảnh; cần một cảnh có mesh mang thẻ"
+        "hint": "Bảng cập nhật ánh sáng gián tiếp của atlas bề mặt trên hình ảnh; cần một cảnh có mesh mang dấu in"
       },
       "surface-atlas-direct-lighting-stats": {
         "label": "Đèn trực tiếp",
-        "hint": "Các đèn mà bước cập nhật trực tiếp thu thập, kích thước atlas và cập nhật, phương pháp và số lần dò, cùng các thẻ và ô được chiếu sáng, trên hình ảnh; cần một cảnh có mesh mang thẻ"
+        "hint": "Các đèn mà bước cập nhật trực tiếp thu thập, kích thước atlas và cập nhật, phương pháp và số lần dò, cùng các dấu in và ô được chiếu sáng, trên hình ảnh; cần một cảnh có mesh mang dấu in"
       },
       "surface-atlas-scene-stats": {
         "label": "Thống kê cảnh",
-        "hint": "Số vị trí đặt, dấu in mesh và thẻ của atlas bề mặt trên hình ảnh; cần một cảnh có mesh mang thẻ"
+        "hint": "Số vị trí đặt và số dấu in của atlas bề mặt trên hình ảnh; cần một cảnh có mesh mang dấu in"
       },
       "surface-atlas-primitive-groups": {
         "label": "Nhóm primitive",
-        "hint": "Hộp của mọi vị trí đặt có dấu in mesh, màu trắng; cần một cảnh có mesh mang thẻ"
+        "hint": "Hộp của mọi vị trí đặt có dấu in mesh, màu trắng; cần một cảnh có mesh mang dấu in"
       },
       "probe-cache-stats": {
         "label": "Thống kê bộ nhớ đệm đầu dò",
