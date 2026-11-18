@@ -1,12 +1,12 @@
 {
   "physics": {
     "document": {
-      "loading": "正在读取物理资产…",
-      "loadFailed": "无法读取物理资产。",
-      "invalid": "此文件不是有效的物理资产：其 JSON 中写明了原因。",
-      "writeFailed": "无法保存物理资产。",
+      "loading": "正在读取布娃娃资产…",
+      "loadFailed": "无法读取布娃娃资产。",
+      "invalid": "此文件不是有效的布娃娃资产：其 JSON 中写明了原因。",
+      "writeFailed": "无法保存布娃娃资产。",
       "label": "模型及其布娃娃。点击可选择一个部件：它的胶囊体或其关节的圆锥。",
-      "tools": "物理资产工具",
+      "tools": "布娃娃资产工具",
       "simulate": "模拟",
       "simulateHint": "放开身体：它会带着胶囊体和关节像游戏中一样落到地面。再次点击可冻结。",
       "step": "下一帧",

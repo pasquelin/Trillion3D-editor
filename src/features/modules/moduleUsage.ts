@@ -99,7 +99,7 @@ export const MODULE_USAGE: Readonly<Record<string, Usage>> = {
       use: 'ragdolls',
       count: counted(levels, actor => actor.kind === 'model' && actor.ragdoll !== undefined),
     },
-    { use: 'physicsAssets', count: filesOf(files, 'physicsAsset') },
+    { use: 'ragdollAssets', count: filesOf(files, 'ragdollAsset') },
     // The player's character, spawned at a Player Start, is a body the physics walks: without it,
     // it stands where it was put, its keys unheard (the engine's resting body).
     { use: 'characters', count: counted(levels, actor => actor.kind === 'playerStart') },

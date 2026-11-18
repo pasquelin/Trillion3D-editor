@@ -325,8 +325,11 @@ export function createHub(options: HubOptions) {
     },
     /** The connected page's `/compile` token, or null. */
     sessionToken: () => session?.token ?? null,
-    /** The tool name's action, from the live catalogue only: nothing runs without an editor. */
-    actionOf: (name: string) => session?.tools.find(tool => tool.name === name)?.action ?? null,
+    /** The tool name's action, from the live catalogue: nothing runs without an editor. A name it
+     *  no longer lists goes to the editor as it came, which runs an earlier one under the name it
+     *  took (`currentActionName`) and refuses any other. */
+    actionOf: (name: string) =>
+      session ? (session.tools.find(tool => tool.name === name)?.action ?? name) : null,
     onToolsChanged: toolsChanged.on,
     /** An editor connected or went away. */
     onSession: sessionChanged.on,

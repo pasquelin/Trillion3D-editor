@@ -155,7 +155,7 @@ quatre-là ne s'éteignent pas depuis l'éditeur et leurs surfaces restent offer
   sont encore allumés (`dependents`). `moduleUsage.ts` compte, sur toutes les scènes du projet
   (celle d'ouvert comme elle est, modifications non enregistrées comprises, les autres telles que
   le disque les tient) et sur les fichiers, ce que le projet fait d'un module (`MODULE_USAGE`) :
-  pour la physique, `bodies`, `constraints`, `machines`, `ragdolls`, `physicsAssets` et
+  pour la physique, `bodies`, `constraints`, `machines`, `ragdolls`, `ragdollAssets` et
   `characters` (les Départs du joueur, dont le personnage reste immobile sans elle) ; pour le ciel,
   `skies` (les scènes sous un ciel), `hungSkies` (celles qui ont un ciel accroché) et `skyFiles`
   (les fichiers ciel) ; pour les particules, `effects` (les acteurs effet de particules, sur toutes

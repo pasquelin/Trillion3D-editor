@@ -56,7 +56,7 @@
       "project": "مشروع",
       "skybox": "صندوق السماء",
       "hlodLayer": "طبقة HLOD",
-      "physicsAsset": "أصل فيزيائي",
+      "ragdollAsset": "أصل دمية رخوة",
       "avatar": "أفاتار"
     },
     "trashEmpty": "المهملات فارغة.",
@@ -407,7 +407,7 @@
         "dataTable": "اختيار جدول بيانات",
         "skybox": "اختيار سكاي بوكس",
         "hlodLayer": "اختيار طبقة HLOD",
-        "physicsAsset": "اختيار أصل فيزيائي",
+        "ragdollAsset": "اختيار أصل دمية رخوة",
         "avatar": "اختيار أفاتار",
         "other": "اختيار ملف"
       },

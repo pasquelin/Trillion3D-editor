@@ -698,15 +698,15 @@
       "save": "保存化身",
       "create": "创建化身"
     },
-    "physicsAsset": {
-      "create": "创建物理资产",
-      "list": "列出物理资产",
-      "get": "读取物理资产",
-      "setPart": "设置物理资产的部件",
-      "removePart": "删除物理资产的部件",
-      "save": "保存物理资产",
-      "undo": "撤销物理资产中的操作",
-      "redo": "重做物理资产中的操作"
+    "ragdollAsset": {
+      "create": "创建布娃娃资产",
+      "list": "列出布娃娃资产",
+      "get": "读取布娃娃资产",
+      "setPart": "设置布娃娃资产的部件",
+      "removePart": "删除布娃娃资产的部件",
+      "save": "保存布娃娃资产",
+      "undo": "撤销布娃娃资产中的操作",
+      "redo": "重做布娃娃资产中的操作"
     },
     "camera": {
       "setPostProcess": "设置相机后期处理"

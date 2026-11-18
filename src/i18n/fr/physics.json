@@ -1,12 +1,12 @@
 {
   "physics": {
     "document": {
-      "loading": "Lecture de l’asset physique…",
-      "loadFailed": "L’asset physique n’a pas pu être lu.",
-      "invalid": "Ce fichier n’est pas un asset physique valide : son JSON le dit.",
-      "writeFailed": "L’asset physique n’a pas pu être enregistré.",
+      "loading": "Lecture de l’asset de ragdoll…",
+      "loadFailed": "L’asset de ragdoll n’a pas pu être lu.",
+      "invalid": "Ce fichier n’est pas un asset de ragdoll valide : son JSON le dit.",
+      "writeFailed": "L’asset de ragdoll n’a pas pu être enregistré.",
       "label": "Le modèle et son ragdoll : un clic choisit une partie, sa capsule ou le cône de son articulation.",
-      "tools": "Outils de l’asset physique",
+      "tools": "Outils de l’asset de ragdoll",
       "simulate": "Simuler",
       "simulateHint": "Lâche le corps : il tombe sur le sol avec ses capsules et ses articulations, comme en jeu. Cliquez de nouveau pour le figer.",
       "step": "Image suivante",

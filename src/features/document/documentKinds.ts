@@ -19,7 +19,7 @@ import {
 } from '@/features/code/codeModels'
 import { dataTableDocuments } from '@/features/dataTable/dataTableDocuments'
 import { hlodLayerDocuments } from '@/features/hlod/hlodLayerDocuments'
-import { physicsAssetDocuments } from '@/features/physics/physicsAssetDocuments'
+import { ragdollAssetDocuments } from '@/features/physics/ragdollAssetDocuments'
 import { modelScenes } from '@/features/model/modelScene'
 import { heldAvatar, avatarScenes } from '@/features/avatar/avatarScene'
 import { rereadGui } from '@/features/gui/guiFiles'
@@ -206,7 +206,7 @@ function fileFamilyKind<T>(
 
 /**
  * A kind held as forms that no « New » makes: made from another file of the project, as a model's
- * physics asset is made from the model.
+ * ragdoll asset is made from the model.
  */
 function madeFamilyKind<T>(
   kind: DocumentKind & AssetKind,
@@ -469,7 +469,7 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
   skybox: { ...fileFamilyKind('skybox', skyboxDocuments), module: 'sky' },
   hlodLayer: fileFamilyKind('hlodLayer', hlodLayerDocuments),
   // A model's ragdoll, edited and simulated in its tab: the physics' alone.
-  physicsAsset: { ...madeFamilyKind('physicsAsset', physicsAssetDocuments), module: 'physics' },
+  ragdollAsset: { ...madeFamilyKind('ragdollAsset', ragdollAssetDocuments), module: 'physics' },
   // A sound's edits are written by « Appliquer », or as a new file where the source cannot be. A
   // take stores no path, and no game reads it: what is heard is the file. Its tab plays the sound:
   // the audio's alone, the file listed and kept without it.

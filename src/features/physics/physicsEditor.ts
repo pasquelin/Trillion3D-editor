@@ -3,7 +3,7 @@ import { create } from 'zustand'
 import type { PhysicsPick } from './physicsPreview'
 
 /**
- * What a physics asset's tab and its Details share, by asset path: the part picked — its capsule
+ * What a ragdoll asset's tab and its Details share, by asset path: the part picked — its capsule
  * or its joint's cone, in the view or in the parts list, the same either way —, and the engine's
  * problems with the asset as the tab's model checks it, its bones against its skeleton.
  */

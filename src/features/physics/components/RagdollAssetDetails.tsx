@@ -15,13 +15,13 @@ import { fieldWords } from '@/features/settings/fieldWords'
 import { SchemaForm } from '@/features/settings/SchemaForm'
 import { TIP_BOTTOM } from '@/helpers/tooltip'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
-import type { PhysicsPart } from '@/model/physicsAsset'
+import type { PhysicsPart } from '@/model/ragdollAsset'
 import { isPlainRecord } from '@shared/guards'
 import { usePhysicsEditor } from '../physicsEditor'
-import { usePhysicsAssetFile } from '../usePhysicsAssetFile'
+import { useRagdollAssetFile } from '../useRagdollAssetFile'
 
 const PART_WORDS = fieldWords('ragdoll.part')
-/** What holds the tree: refitted, never typed (`physicsAsset.setPart`). */
+/** What holds the tree: refitted, never typed (`ragdollAsset.setPart`). */
 const TREE_FIELDS = new Set(['bone', 'parent'])
 
 const NO_PROBLEM: readonly RagdollProblem[] = []
@@ -31,7 +31,7 @@ type PartNode = { id: string; parentId: string | null; part: PhysicsPart; rank: 
 
 /**
  * What a change of SchemaForm says of a part. A joint comes whole, a reset field left out of it: it
- * is sent as only the fields that moved, a reset one null (`physicsAsset.setPart` merges a joint);
+ * is sent as only the fields that moved, a reset one null (`ragdollAsset.setPart` merges a joint);
  * nothing moved, nothing is sent, no empty undo step.
  */
 function partChange(
@@ -49,14 +49,14 @@ function partChange(
 }
 
 /**
- * A physics asset's Details, as the physics asset editor's skeleton tree and details: its parts
+ * A ragdoll asset's Details, as the ragdoll asset editor's skeleton tree and details: its parts
  * from the root down — each its role and its side —, then the picked part's body and joint, the
  * engine's own fields (`RAGDOLL_SCHEMA.part`), and what the engine refuses of it.
  */
-export function PhysicsAssetDetails({ path }: { path: string }) {
+export function RagdollAssetDetails({ path }: { path: string }) {
   const { t } = useTranslation()
   const schema = useEngineSchema()
-  const file = usePhysicsAssetFile(path)
+  const file = useRagdollAssetFile(path)
   const asset = file.value
   const picked = usePhysicsEditor(state => state.picked[path] ?? null)
   const pick = usePhysicsEditor(state => state.pick)
@@ -111,7 +111,7 @@ export function PhysicsAssetDetails({ path }: { path: string }) {
               tooltip={TIP_BOTTOM}
               variant="header"
               onClick={() => {
-                act('physicsAsset.removePart', { path, part: picked.part }, 'ui')
+                act('ragdollAsset.removePart', { path, part: picked.part }, 'ui')
                 pick(path, null)
               }}
             />
@@ -171,7 +171,7 @@ export function PhysicsAssetDetails({ path }: { path: string }) {
             values={part}
             onChange={(field, value) => {
               const values = partChange(part, field, value)
-              if (values) act('physicsAsset.setPart', { path, part: picked.part, values }, 'ui')
+              if (values) act('ragdollAsset.setPart', { path, part: picked.part, values }, 'ui')
             }}
             scId="physics.part"
             words={PART_WORDS}

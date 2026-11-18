@@ -56,7 +56,7 @@ const DRAWN: readonly Words[] = [
     wordsOf(`objects.${name}`, fields, true),
   ),
   ...Object.entries(schema.sky).flatMap(([part, fields]) => wordsOf(`sky.${part}`, fields, true)),
-  // A ragdoll's controls in Details, and its asset's part and joint in the physics asset editor.
+  // A ragdoll's controls in Details, and its asset's part and joint in the ragdoll asset editor.
   ...Object.entries(schema.ragdoll).flatMap(([part, fields]) =>
     wordsOf(`ragdoll.${part}`, fields, true),
   ),

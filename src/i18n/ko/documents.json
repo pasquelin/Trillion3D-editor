@@ -20,7 +20,7 @@
       "skybox": "하늘",
       "model": "3D 모델",
       "hlodLayer": "HLOD 레이어",
-      "physicsAsset": "피직스 에셋",
+      "ragdollAsset": "래그돌 에셋",
       "avatar": "아바타"
     },
     "model": {

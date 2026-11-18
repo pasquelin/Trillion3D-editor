@@ -1,12 +1,12 @@
 {
   "physics": {
     "document": {
-      "loading": "Fizik varlığı okunuyor…",
-      "loadFailed": "Fizik varlığı okunamadı.",
-      "invalid": "Bu dosya geçerli bir fizik varlığı değil: nedeni JSON’unda yazıyor.",
-      "writeFailed": "Fizik varlığı kaydedilemedi.",
+      "loading": "Ragdoll varlığı okunuyor…",
+      "loadFailed": "Ragdoll varlığı okunamadı.",
+      "invalid": "Bu dosya geçerli bir ragdoll varlığı değil: nedeni JSON’unda yazıyor.",
+      "writeFailed": "Ragdoll varlığı kaydedilemedi.",
       "label": "Model ve ragdoll’u: bir tıklama bir parçayı, kapsülünü ya da eklemin konisini seçer.",
-      "tools": "Fizik varlığı araçları",
+      "tools": "Ragdoll varlığı araçları",
       "simulate": "Simüle et",
       "simulateHint": "Gövdeyi serbest bırakır: oyundaki gibi kapsülleri ve eklemleriyle zemine düşer. Dondurmak için yeniden tıklayın.",
       "step": "Sonraki kare",

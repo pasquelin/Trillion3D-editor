@@ -49,7 +49,7 @@ function opened() {
   )
 }
 
-describe('a physics asset’s simulation', () => {
+describe('a ragdoll asset’s simulation', () => {
   // The project's off is the editor's word on the world (`applyProjectModules`), over this one.
   it('is the page’s word on the physics, whatever the project says of it', async () => {
     useProjectStore.setState({

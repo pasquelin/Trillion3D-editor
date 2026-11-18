@@ -113,10 +113,7 @@ export function localBackend({ hub, status, log, graceMs, editorUrl }: LocalOpti
       await waitForEditor()
       if (!hub.status().connected) return failure(noEditor(editorUrl))
       const action = hub.actionOf(name)
-      if (!action)
-        return failure(
-          `No tool named ${name} in the open editor. Call tools/list or editor_listActions.`,
-        )
+      if (!action) return failure(noEditor(editorUrl))
       const started = Date.now()
       const result = await hub.call(action, args)
       log(`${action} ${result.ok ? 'ok' : `refused: ${result.error}`} (${Date.now() - started} ms)`)

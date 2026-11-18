@@ -216,7 +216,7 @@ const COMPOSED_KEYS: readonly string[] = [
     'animationGraph',
     'material',
     'skybox',
-    'physicsAsset',
+    'ragdollAsset',
     'hlodLayer',
     'particleSystem',
     'dataTable',

@@ -698,15 +698,15 @@
       "save": "Enregistrer un avatar",
       "create": "Créer un avatar"
     },
-    "physicsAsset": {
-      "create": "Créer un asset physique",
-      "list": "Lister les assets physiques",
-      "get": "Lire un asset physique",
-      "setPart": "Régler une partie d’un asset physique",
-      "removePart": "Supprimer une partie d’un asset physique",
-      "save": "Enregistrer un asset physique",
-      "undo": "Annuler dans un asset physique",
-      "redo": "Rétablir dans un asset physique"
+    "ragdollAsset": {
+      "create": "Créer un asset de ragdoll",
+      "list": "Lister les assets de ragdoll",
+      "get": "Lire un asset de ragdoll",
+      "setPart": "Régler une partie d’un asset de ragdoll",
+      "removePart": "Supprimer une partie d’un asset de ragdoll",
+      "save": "Enregistrer un asset de ragdoll",
+      "undo": "Annuler dans un asset de ragdoll",
+      "redo": "Rétablir dans un asset de ragdoll"
     },
     "camera": {
       "setPostProcess": "Régler le post-traitement de la caméra"

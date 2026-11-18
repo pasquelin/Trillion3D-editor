@@ -56,7 +56,7 @@
       "project": "प्रोजेक्ट",
       "skybox": "स्काईबॉक्स",
       "hlodLayer": "HLOD लेयर",
-      "physicsAsset": "भौतिकी ऐसेट",
+      "ragdollAsset": "रैगडॉल ऐसेट",
       "avatar": "अवतार"
     },
     "trashEmpty": "रद्दी ख़ाली है।",
@@ -377,7 +377,7 @@
         "dataTable": "डेटा टेबल चुनें",
         "skybox": "स्काईबॉक्स चुनें",
         "hlodLayer": "HLOD लेयर चुनें",
-        "physicsAsset": "फ़िज़िक्स एसेट चुनें",
+        "ragdollAsset": "रैगडॉल ऐसेट चुनें",
         "avatar": "अवतार चुनें",
         "other": "फ़ाइल चुनें"
       },

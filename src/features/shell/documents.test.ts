@@ -13,6 +13,7 @@ import { act, renderHook } from '@/testing/library-fixtures'
 import { closeLevel, openLevel } from '@/stores/level'
 import {
   documentId,
+  documentIdParts,
   enterSequence,
   fileTitleOf,
   layoutDocuments,
@@ -488,6 +489,14 @@ describe('a tab’s id', () => {
   // Nothing names a file above the project: what reads that path refuses it, with why.
   it('keeps a path climbing above the project as given, throwing nothing', () => {
     expect(documentId('code', '../Outside.ts')).toBe('code:../Outside.ts')
+  })
+
+  // A page remembers its tabs by id: one kept before its kind was renamed opens again.
+  it('reads a kind renamed since under the one it took', () => {
+    expect(documentIdParts('physicsAsset:Models/Hero.physics.json')).toEqual({
+      kind: 'ragdollAsset',
+      path: 'Models/Hero.physics.json',
+    })
   })
 })
 

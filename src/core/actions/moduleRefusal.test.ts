@@ -7,7 +7,7 @@ import { allActions, defineAction, registerActions, runAction, toolDescriptors }
 /** How many times an action of the `weather` module — any module — ran. */
 let ran = 0
 
-/** An action of the module, as `physicsAsset.*` are of the physics. */
+/** An action of the module, as `ragdollAsset.*` are of the physics. */
 const raining = defineAction({
   name: 'weather.rain',
   title: 'actions.level.save',

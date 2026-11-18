@@ -15,7 +15,7 @@ import { editorAssets } from '@/vfs/projectUrls'
 import { messageOf } from '@shared/guards'
 import { usePhysicsEditor } from '../physicsEditor'
 import { createPhysicsPreview } from '../physicsPreview'
-import { usePhysicsAssetFile } from '../usePhysicsAssetFile'
+import { useRagdollAssetFile } from '../useRagdollAssetFile'
 
 const tool = (id: string, icon: string): ToolbarItem => ({
   id,
@@ -31,15 +31,15 @@ const RESET = tool('reset', mdiRestore)
 const FRAME = tool('frame', mdiCropFree)
 
 /**
- * A physics asset's tab, as the physics asset editor's viewport: its model with its ragdoll's
+ * A ragdoll asset's tab, as the ragdoll asset editor's viewport: its model with its ragdoll's
  * capsules and joint cones over it, a part picked by a click (its capsule, or its cone), and the
  * simulation — Simulate lets the body fall on the floor, Step plays one image of it, Reset puts it
  * back on its pose. Its parts and their fields are in Details.
  */
-export function PhysicsAssetDocument({ path }: { path: string }) {
+export function RagdollAssetDocument({ path }: { path: string }) {
   const { t } = useTranslation()
   const canvas = useRef<HTMLCanvasElement | null>(null)
-  const file = usePhysicsAssetFile(path)
+  const file = useRagdollAssetFile(path)
   const asset = file.value
   const model = asset?.model ?? null
   const { preview } = usePreviewWorld(

@@ -698,15 +698,15 @@
       "save": "Save an avatar",
       "create": "Create an avatar"
     },
-    "physicsAsset": {
-      "create": "Create a physics asset",
-      "list": "List the physics assets",
-      "get": "Read a physics asset",
-      "setPart": "Set a part of a physics asset",
-      "removePart": "Remove a part of a physics asset",
-      "save": "Save a physics asset",
-      "undo": "Undo in a physics asset",
-      "redo": "Redo in a physics asset"
+    "ragdollAsset": {
+      "create": "Create a ragdoll asset",
+      "list": "List the ragdoll assets",
+      "get": "Read a ragdoll asset",
+      "setPart": "Set a part of a ragdoll asset",
+      "removePart": "Remove a part of a ragdoll asset",
+      "save": "Save a ragdoll asset",
+      "undo": "Undo in a ragdoll asset",
+      "redo": "Redo in a ragdoll asset"
     },
     "camera": {
       "setPostProcess": "Set the camera’s post-process"

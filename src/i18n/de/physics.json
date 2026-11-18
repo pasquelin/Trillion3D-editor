@@ -1,12 +1,12 @@
 {
   "physics": {
     "document": {
-      "loading": "Physik-Asset wird gelesen…",
-      "loadFailed": "Das Physik-Asset konnte nicht gelesen werden.",
-      "invalid": "Diese Datei ist kein gültiges Physik-Asset: Das JSON der Datei nennt den Grund.",
-      "writeFailed": "Das Physik-Asset konnte nicht gespeichert werden.",
+      "loading": "Ragdoll-Asset wird gelesen…",
+      "loadFailed": "Das Ragdoll-Asset konnte nicht gelesen werden.",
+      "invalid": "Diese Datei ist kein gültiges Ragdoll-Asset: Das JSON der Datei nennt den Grund.",
+      "writeFailed": "Das Ragdoll-Asset konnte nicht gespeichert werden.",
       "label": "Das Modell und sein Ragdoll: Ein Klick wählt einen Teil, seine Kapsel oder den Kegel seines Gelenks.",
-      "tools": "Werkzeuge des Physik-Assets",
+      "tools": "Werkzeuge des Ragdoll-Assets",
       "simulate": "Simulieren",
       "simulateHint": "Lässt den Körper los: Er fällt mit seinen Kapseln und Gelenken auf den Boden, wie im Spiel. Erneut klicken, um ihn einzufrieren.",
       "step": "Nächstes Bild",

@@ -63,7 +63,7 @@ export function ModelRagdollSection({ actor }: { actor: ActorOf<'model'> }) {
         onChange={next => set({ on: next })}
         scId="ragdoll.on"
       />
-      {on ? <PhysicsAssetRow actor={actor} set={set} /> : null}
+      {on ? <RagdollAssetRow actor={actor} set={set} /> : null}
       {on && fields ? (
         <SchemaForm
           fields={fields}
@@ -94,14 +94,13 @@ export function ModelRagdollSection({ actor }: { actor: ActorOf<'model'> }) {
   )
 }
 
-const PHYSICS_ASSETS: readonly AssetType[] = ['physicsAsset']
+const RAGDOLL_ASSETS: readonly AssetType[] = ['ragdollAsset']
 
 /**
- * The physics asset the ragdoll is made of, as a skeletal mesh's Physics Asset Override: the one its
- * compile fitted (none named), or a file of the project — opened in its tab, or made from the model
- * here, at the foot of the field's list.
+ * The ragdoll asset the ragdoll is made of: the one its compile fitted (none named), or a file of
+ * the project — opened in its tab, or made from the model here, at the foot of the field's list.
  */
-function PhysicsAssetRow({
+function RagdollAssetRow({
   actor,
   set,
 }: {
@@ -113,8 +112,8 @@ function PhysicsAssetRow({
   return (
     <AssetField
       label={t('ragdoll.actor.asset')}
-      value={actor.physicsAsset ?? null}
-      accepts={PHYSICS_ASSETS}
+      value={actor.ragdollAsset ?? null}
+      accepts={RAGDOLL_ASSETS}
       emptyLabel={t('ragdoll.actor.compiled')}
       onChange={path => set({ asset: path })}
       hint={HINT_LEFT(t('ragdoll.actor.assetHint'))}
@@ -126,7 +125,7 @@ function PhysicsAssetRow({
                 label: t('ragdoll.actor.create'),
                 hint: t('ragdoll.actor.createHint'),
                 icon: mdiPlus,
-                run: () => act('physicsAsset.create', { model, actor: actor.id }, 'ui'),
+                run: () => act('ragdollAsset.create', { model, actor: actor.id }, 'ui'),
               },
             ]
           : undefined

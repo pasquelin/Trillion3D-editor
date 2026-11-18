@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { messageOf } from '@shared/guards'
-import { currentNames } from '@shared/legacyNames'
+import { currentActionName, currentNames } from '@shared/legacyNames'
 import {
   currentEditGesture,
   heldEditGesture,
@@ -125,6 +125,11 @@ export function registerActions(defs: readonly ActionDef[]): void {
 }
 
 export const actionNamed = (name: string): ActionDef | undefined => ACTIONS.get(name)
+
+/** `name` as the action it names now: an earlier name, sent by an agent or kept by a page, run
+ *  under the one it took (`currentActionName`). */
+const actionNameNow = (name: string): string =>
+  currentActionName(name, known => ACTIONS.has(known))
 export const allActions = (): ActionDef[] => [...ACTIONS.values()]
 
 export const onAction = events.on
@@ -146,11 +151,12 @@ export const isPersonSource = (source: ActionSource): boolean => PERSON.has(sour
  * through `runPart`.
  */
 export async function runAction(
-  name: string,
+  called: string,
   input: unknown = {},
   source?: ActionSource,
   gesture?: EditGesture | null,
 ): Promise<ActionResult> {
+  const name = actionNameNow(called)
   const part = running !== null
   const asked = source ?? running?.source ?? 'ui'
   const step = gesture === undefined ? defaultGesture(asked) : gesture
@@ -195,11 +201,12 @@ const defaultGesture = (source: ActionSource): EditGesture | null =>
   currentEditGesture() ?? (source === 'ui' ? heldEditGesture() : null)
 
 async function answer(
-  name: string,
+  asked: string,
   input: unknown,
   source: ActionSource,
   gesture: EditGesture | null,
 ): Promise<ActionResult> {
+  const name = actionNameNow(asked)
   const result = await settle(name, input, source, gesture)
   events.emit({ name, source, result, at: Date.now() })
   return result

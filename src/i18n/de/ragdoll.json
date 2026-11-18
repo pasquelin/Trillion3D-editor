@@ -8,10 +8,10 @@
       "reflexes": "Reflexe",
       "reflexesDescription": "Was den Körper auffängt, wie bei einer lebenden Figur: Er macht einen Schritt, um das Gleichgewicht zu halten, streckt beim Fallen die Hände aus, schützt seinen Kopf, steht auf. Jeder Reflex von 0 (aus) bis 1.",
       "compiled": "Das aus der Kompilierung",
-      "asset": "Physik-Asset",
-      "assetHint": "Das Ragdoll, aus dem die Figur im Spiel besteht: das, das die Kompilierung ihres Modells angepasst hat, oder ein Physik-Asset des Projekts, Teil für Teil eingestellt.",
-      "create": "Physik-Asset erstellen",
-      "createHint": "Erstellt ein Physik-Asset aus dem Ragdoll dieses Modells, gibt es dieser Figur und öffnet es, um seine Teile einzustellen."
+      "asset": "Ragdoll-Asset",
+      "assetHint": "Das Ragdoll, aus dem die Figur im Spiel besteht: das, das die Kompilierung ihres Modells angepasst hat, oder ein Ragdoll-Asset des Projekts, Teil für Teil eingestellt.",
+      "create": "Ragdoll-Asset erstellen",
+      "createHint": "Erstellt ein Ragdoll-Asset aus dem Ragdoll dieses Modells, gibt es dieser Figur und öffnet es, um seine Teile einzustellen."
     }
   }
 }

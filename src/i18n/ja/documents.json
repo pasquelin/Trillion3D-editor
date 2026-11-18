@@ -20,7 +20,7 @@
       "skybox": "空",
       "model": "3Dモデル",
       "hlodLayer": "HLODレイヤー",
-      "physicsAsset": "物理アセット",
+      "ragdollAsset": "ラグドールアセット",
       "avatar": "アバター"
     },
     "model": {

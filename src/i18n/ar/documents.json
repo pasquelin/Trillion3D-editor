@@ -20,7 +20,7 @@
       "skybox": "سماء",
       "model": "نموذج ثلاثي الأبعاد",
       "hlodLayer": "طبقة HLOD",
-      "physicsAsset": "أصل فيزيائي",
+      "ragdollAsset": "أصل دمية رخوة",
       "avatar": "أفاتار"
     },
     "model": {

@@ -42,7 +42,7 @@ vi.mock('@/core/actions/registry', async importOriginal => ({
   ...(await importOriginal<typeof import('@/core/actions/registry')>()),
   act: vi.fn(),
 }))
-// The hero's physics asset holds unsaved work in its tab; any other document none.
+// The hero's ragdoll asset holds unsaved work in its tab; any other document none.
 vi.mock('@/features/document/documentKinds', async importOriginal => ({
   ...(await importOriginal<typeof import('@/features/document/documentKinds')>()),
   holdsUnsavedWork: ({ path }: { path: string }) => path === 'Models/Hero.physics.json',
@@ -171,8 +171,8 @@ describe('the modules window', () => {
   // Its tabs close as it goes off: the question names those whose work is not saved yet.
   it('names the module’s tabs that hold unsaved work, which are saved as it goes off', async () => {
     documentsCentre([
-      ['physicsAsset', 'Models/Hero.physics.json'],
-      ['physicsAsset', 'Models/Crate.physics.json'],
+      ['ragdollAsset', 'Models/Hero.physics.json'],
+      ['ragdollAsset', 'Models/Crate.physics.json'],
     ])
     render(<ModulesWindow onClose={() => {}} />)
 

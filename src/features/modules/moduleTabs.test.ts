@@ -41,20 +41,20 @@ vi.mock('@/project/projects', async () => {
   }
 })
 
-/** The physics assets holding unsaved work, what their save writes, and whether it fails. */
+/** The ragdoll assets holding unsaved work, what their save writes, and whether it fails. */
 const disk = vi.hoisted(() => ({ dirty: new Set<string>(), saved: [] as string[], fails: false }))
 
-// A tab's unsaved work, as the documents' own rule reads it, is the physics asset's held here.
+// A tab's unsaved work, as the documents' own rule reads it, is the ragdoll asset's held here.
 vi.mock('@/features/document/documentKinds', async importOriginal => ({
   ...(await importOriginal<typeof import('@/features/document/documentKinds')>()),
   holdsUnsavedWork: ({ path }: { path: string }) => disk.dirty.has(path),
 }))
 
-/** A physics asset's save, as ⌘S in its tab runs it: written, or refused by a read-only disk. */
+/** A ragdoll asset's save, as ⌘S in its tab runs it: written, or refused by a read-only disk. */
 const SAVE = defineAction({
-  name: 'physicsAsset.save',
+  name: 'ragdollAsset.save',
   title: 'actions.level.save',
-  description: 'Stands for the physics asset’s save.',
+  description: 'Stands for the ragdoll asset’s save.',
   input: z.object({ path: z.string() }),
   risk: 'files',
   run: ({ path }) => {
@@ -77,13 +77,13 @@ beforeEach(() => {
   useProjectStore.setState({ project: {} as Project, fs: memoryFileSystem({ [HERO]: '{}' }) })
   documentsCentre([
     ['material', MATERIAL],
-    ['physicsAsset', HERO],
+    ['ragdollAsset', HERO],
   ])
 })
 
 describe('a module switched off while its documents are open', () => {
   it('closes their tabs, the others left open, and reopens none once back on', async () => {
-    expect(moduleTabs(['physics'])).toEqual([`physicsAsset:${HERO}`])
+    expect(moduleTabs(['physics'])).toEqual([`ragdollAsset:${HERO}`])
 
     const off = { name: 'physics', enabled: false, acknowledgeUse: true }
     expect((await runAction('modules.set', off, 'mcp')).ok).toBe(true)
@@ -97,7 +97,7 @@ describe('a module switched off while its documents are open', () => {
   it('closes nothing of a module that has no documents', async () => {
     await runAction('modules.set', { name: 'sky', enabled: false }, 'mcp')
 
-    expect(openDocumentIds()).toEqual([`material:${MATERIAL}`, `physicsAsset:${HERO}`])
+    expect(openDocumentIds()).toEqual([`material:${MATERIAL}`, `ragdollAsset:${HERO}`])
   })
 })
 
@@ -111,7 +111,7 @@ describe('a module switched off while a tab of its holds unsaved work', () => {
 
     expect(result.ok).toBe(false)
     expect(result.ok ? '' : result.error).toContain(HERO)
-    expect(openDocumentIds()).toEqual([`material:${MATERIAL}`, `physicsAsset:${HERO}`])
+    expect(openDocumentIds()).toEqual([`material:${MATERIAL}`, `ragdollAsset:${HERO}`])
     expect(useProjectStore.getState().project?.modules).toBeUndefined()
   })
 
@@ -132,7 +132,7 @@ describe('a module switched off while a tab of its holds unsaved work', () => {
     const result = await runAction('modules.set', { ...OFF, saveFirst: true }, 'mcp')
 
     expect(result.ok ? '' : result.error).toContain('the disk is read-only')
-    expect(openDocumentIds()).toContain(`physicsAsset:${HERO}`)
+    expect(openDocumentIds()).toContain(`ragdollAsset:${HERO}`)
     expect(useProjectStore.getState().project?.modules).toBeUndefined()
   })
 })

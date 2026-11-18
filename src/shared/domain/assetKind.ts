@@ -33,8 +33,8 @@ export const AssetKind = z.enum([
   'skybox',
   // An HLOD layer (`.hlod.json`): the recipe of the stand-in far objects become.
   'hlodLayer',
-  // A physics asset (`.physics.json`): a skinned model's ragdoll, a capsule and a joint a bone.
-  'physicsAsset',
+  // A ragdoll asset (`.physics.json`): a skinned model's ragdoll, a capsule and a joint a bone.
+  'ragdollAsset',
   // An avatar (`.avatar.json`): what the player plays, its actors edited as a scene of their own.
   'avatar',
   'other',

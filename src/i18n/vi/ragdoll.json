@@ -8,10 +8,10 @@
       "reflexes": "Phản xạ",
       "reflexesDescription": "Thứ đỡ lấy cơ thể, như một nhân vật sống: bước một bước để giữ thăng bằng, đưa tay khi ngã, bảo vệ đầu, đứng dậy. Mỗi phản xạ từ 0 (tắt) đến 1.",
       "compiled": "Của biên dịch",
-      "asset": "Tài nguyên vật lý",
-      "assetHint": "Ragdoll mà nhân vật được tạo thành trong lúc chơi: cái mà bước biên dịch mô hình đã chỉnh, hoặc một tài nguyên vật lý của dự án, chỉnh từng phần.",
-      "create": "Tạo tài nguyên vật lý",
-      "createHint": "Tạo tài nguyên vật lý từ ragdoll của mô hình này, gán cho nhân vật này và mở ra để chỉnh các phần."
+      "asset": "Tài nguyên ragdoll",
+      "assetHint": "Ragdoll mà nhân vật được tạo thành trong lúc chơi: cái mà bước biên dịch mô hình đã chỉnh, hoặc một tài nguyên ragdoll của dự án, chỉnh từng phần.",
+      "create": "Tạo tài nguyên ragdoll",
+      "createHint": "Tạo tài nguyên ragdoll từ ragdoll của mô hình này, gán cho nhân vật này và mở ra để chỉnh các phần."
     }
   }
 }

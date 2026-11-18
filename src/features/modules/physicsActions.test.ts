@@ -20,7 +20,7 @@ const crate: Actor = { ...meshActor('box', 'Crate'), id: 'crate', physics: 'dyna
 const joint: Actor = { ...createActor('constraint'), id: 'joint' }
 const hero: Actor = { ...createActor('model'), id: 'hero' }
 
-/** A project whose word on the modules is `modules`, its physics asset on its disk. */
+/** A project whose word on the modules is `modules`, its ragdoll asset on its disk. */
 function project(modules?: Record<string, boolean>): void {
   useProjectStore.setState({
     project: parsedProject(modules),
@@ -58,7 +58,7 @@ describe('an agent setting the physics up while the project switches it off', ()
     ['engine.setActorFields', { id: 'crate', target: 'physics', values: { friction: 1 } }],
     ['engine.setActorFields', { id: 'crate', target: 'vehicle', values: { maxRPM: 5000 } }],
     ['engine.setPhysicsWorld', { values: { step: 0.01 } }],
-    ['physicsAsset.list', {}],
+    ['ragdollAsset.list', {}],
     ['terrain.setLayerInfo', { id: 'ground', channel: 'r', friction: 0.5 }],
     ['levelSequence.spawn', { path: 'Sequences/Intro.seq.json', kind: 'constraint' }],
     ['files.open', { path: HERO }],

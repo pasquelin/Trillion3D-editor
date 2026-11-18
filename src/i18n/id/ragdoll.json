@@ -8,10 +8,10 @@
       "reflexes": "Refleks",
       "reflexesDescription": "Yang menahan tubuh, seperti karakter hidup: melangkah untuk menjaga keseimbangan, mengulurkan tangan saat jatuh, melindungi kepala, bangkit. Setiap refleks dari 0 (mati) hingga 1.",
       "compiled": "Milik kompilasi",
-      "asset": "Aset fisika",
-      "assetHint": "Ragdoll yang membentuk karakter dalam permainan: yang disesuaikan oleh kompilasi modelnya, atau aset fisika proyek, diatur bagian demi bagian.",
-      "create": "Buat aset fisika",
-      "createHint": "Membuat aset fisika dari ragdoll model ini, memberikannya ke karakter ini, dan membukanya untuk mengatur bagian-bagiannya."
+      "asset": "Aset ragdoll",
+      "assetHint": "Ragdoll yang membentuk karakter dalam permainan: yang disesuaikan oleh kompilasi modelnya, atau aset ragdoll proyek, diatur bagian demi bagian.",
+      "create": "Buat aset ragdoll",
+      "createHint": "Membuat aset ragdoll dari ragdoll model ini, memberikannya ke karakter ini, dan membukanya untuk mengatur bagian-bagiannya."
     }
   }
 }

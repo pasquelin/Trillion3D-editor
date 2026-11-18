@@ -40,6 +40,8 @@ const RENAMED_KEYS: Readonly<Record<string, string>> = {
   pathTracingTemporalDenoiserSubPixelOffset: 'pathTracingHistoryDenoiseSubPixelOffset',
   pathTracingTemporalDenoiserVisualizeWarp: 'pathTracingHistoryDenoiseVisualizeWarp',
   rectLightAtlasDebugClear: 'rectLightAtlasViewClear',
+  // A model actor's ragdoll asset, named after another engine's before.
+  physicsAsset: 'ragdollAsset',
 }
 
 /** A table of names, each earlier one by the one it took. */
@@ -67,10 +69,14 @@ const RENAMED_RECORDS: Readonly<Record<string, { keys: Words; values: Words }>> 
   responses: { keys: RENAMED.collisionChannel, values: RENAMED.collisionResponse },
 }
 
-/** The editor's own words a list of its schemas took: an actor's kind, an avatar file's format. */
+/** The editor's own words a list of its schemas took: an actor's kind, an avatar file's format,
+ *  a document's kind (the domain of its actions too, `currentActionName`) and a ragdoll asset
+ *  file's format. */
 const EDITOR_VALUES: Readonly<Record<string, string>> = {
   springArm: 'armCamera',
   'trillion3d-pawn': 'trillion3d-avatar',
+  physicsAsset: 'ragdollAsset',
+  'trillion3d.physicsAsset': 'trillion3d.ragdollAsset',
 }
 
 /** Each field's names before, by its name now (`RENAMED_KEYS` read backwards). */
@@ -282,6 +288,21 @@ function laterName(text: string, takes: (name: string) => boolean): string {
   if (takes(text)) return text
   const names = (LATER_NAMES.get(text) ?? []).filter(takes)
   return names.length === 1 && names[0] !== undefined ? names[0] : text
+}
+
+/**
+ * The action `name` — `domain.verb`, or its tool name `domain_verb` — under the name it took where
+ * its domain was renamed since (`physicsAsset.create` is `ragdollAsset.create`) and `known` knows
+ * it; `name` itself otherwise: what an agent or a saved binding still sends is run as it was meant.
+ */
+export function currentActionName(name: string, known: (name: string) => boolean): string {
+  if (known(name)) return name
+  const at = name.search(/[._]/)
+  if (at <= 0) return name
+  const verb = name.slice(at + 1)
+  const domain = laterName(name.slice(0, at), later => known(`${later}.${verb}`))
+  const later = `${domain}.${verb}`
+  return known(later) ? later : name
 }
 
 /** Whether nothing a schema holds is a name to read again: no object, no list of words, no part

@@ -20,7 +20,7 @@
       "skybox": "Langit",
       "model": "Model 3D",
       "hlodLayer": "Lapisan HLOD",
-      "physicsAsset": "Aset fisika",
+      "ragdollAsset": "Aset ragdoll",
       "avatar": "Avatar"
     },
     "model": {

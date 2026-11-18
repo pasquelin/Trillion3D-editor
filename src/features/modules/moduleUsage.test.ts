@@ -29,7 +29,7 @@ describe('what a project uses the physics for', () => {
       { use: 'constraints', count: 0 },
       { use: 'machines', count: 2 },
       { use: 'ragdolls', count: 0 },
-      { use: 'physicsAssets', count: 0 },
+      { use: 'ragdollAssets', count: 0 },
       { use: 'characters', count: 0 },
     ])
   })

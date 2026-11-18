@@ -16,7 +16,7 @@ import type {
   RagdollTuningPatch,
 } from 'trillion3d'
 import type { ActorOf } from '@/model/level'
-import { physicsAssetOf, type PhysicsAsset } from '@/model/physicsAsset'
+import { ragdollAssetFileOf, type RagdollAssetFile } from '@/model/ragdollAsset'
 import { isVector3 } from '@shared/domain/propertySpec'
 import { messageOf } from '@shared/guards'
 import type { ScriptLog } from './scripting'
@@ -56,11 +56,11 @@ export type RagdollControl = {
 }
 
 /**
- * A physics asset's parts as the engine takes them. Its roles and sides are the file's words: the
+ * A ragdoll asset's parts as the engine takes them. Its roles and sides are the file's words: the
  * engine checks every one before it makes or swaps a ragdoll (`model.ragdoll`, `setAsset`),
  * refusing an asset whole, so nothing it does not hold is ever simulated.
  */
-export const ragdollAssetOf = (asset: PhysicsAsset): RagdollAsset =>
+export const ragdollAssetOf = (asset: RagdollAssetFile): RagdollAsset =>
   // Narrowed by the engine's own check at each use, as the comment above says.
   ({ parts: asset.parts }) as RagdollAsset
 
@@ -132,7 +132,7 @@ type Held = {
  */
 export function createRagdolls(deps: {
   log: ScriptLog
-  /** A project file as the game reads it: a physics asset an actor names. */
+  /** A project file as the game reads it: a ragdoll asset an actor names. */
   read(path: string): Promise<unknown>
   emit(event: string, data: Record<string, unknown>): void
   /** The node of the actor a script names by handle or by name; null for none standing. */
@@ -170,9 +170,9 @@ export function createRagdolls(deps: {
     const model = modelIn(one.object)
     if (!model) return
     one.asked = true
-    const path = one.actor.physicsAsset
+    const path = one.actor.ragdollAsset
     const asset = path
-      ? deps.read(path).then(file => ragdollAssetOf(physicsAssetOf(file)))
+      ? deps.read(path).then(file => ragdollAssetOf(ragdollAssetFileOf(file)))
       : Promise.resolve(undefined)
     asset
       .then(own => model.ragdoll(own))

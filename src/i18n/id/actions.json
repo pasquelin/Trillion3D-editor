@@ -698,15 +698,15 @@
       "save": "Simpan avatar",
       "create": "Buat avatar"
     },
-    "physicsAsset": {
-      "create": "Buat aset fisika",
-      "list": "Daftar aset fisika",
-      "get": "Baca aset fisika",
-      "setPart": "Atur sebagian aset fisika",
-      "removePart": "Hapus sebagian aset fisika",
-      "save": "Simpan aset fisika",
-      "undo": "Batalkan di aset fisika",
-      "redo": "Ulangi di aset fisika"
+    "ragdollAsset": {
+      "create": "Buat aset ragdoll",
+      "list": "Daftar aset ragdoll",
+      "get": "Baca aset ragdoll",
+      "setPart": "Atur sebagian aset ragdoll",
+      "removePart": "Hapus sebagian aset ragdoll",
+      "save": "Simpan aset ragdoll",
+      "undo": "Batalkan di aset ragdoll",
+      "redo": "Ulangi di aset ragdoll"
     },
     "camera": {
       "setPostProcess": "Atur pascaproses kamera"

@@ -10,12 +10,12 @@ import { openDocument } from '@/features/shell/documents'
 import { modelNameOf } from '@/model/compiledModel'
 import { JsonValue } from '@/model/level'
 import {
-  PHYSICS_ASSET_EXTENSION,
-  physicsAsset,
+  RAGDOLL_ASSET_EXTENSION,
+  ragdollAssetFile,
   PhysicsPart,
   requireSameModel,
-  type PhysicsAsset,
-} from '@/model/physicsAsset'
+  type RagdollAssetFile,
+} from '@/model/ragdollAsset'
 import { createFromTemplate } from '@/project/createFromTemplate'
 import { ragdollAssetOf } from '@/runtime/ragdolls'
 import { requireModelActor } from '@/stores/level'
@@ -23,23 +23,23 @@ import { noProject } from '@/stores/project'
 import { editorAssets } from '@/vfs/projectUrls'
 import { isPlainRecord } from '@shared/guards'
 import { engineFields } from '@shared/legacyNames'
-import { physicsAssetDocuments } from './physicsAssetDocuments'
-import { physicsAssetFamily as family } from './physicsAssetFamily'
+import { ragdollAssetDocuments } from './ragdollAssetDocuments'
+import { ragdollAssetFamily as family } from './ragdollAssetFamily'
 
 /**
- * Physics assets as agents drive them, as a skeletal mesh's Physics Asset: made from the ragdoll a
- * model's compile fitted, a part edited at a time — one undoable step each —, checked by the
- * engine, saved by `physicsAsset.save`. A model actor plays one through Details › Ragdoll
+ * Ragdoll assets as agents drive them: made from the ragdoll a model's compile fitted, a part
+ * edited at a time — one undoable step each —, checked by the engine, saved by
+ * `ragdollAsset.save`. A model actor plays one through Details › Ragdoll
  * (`model.setRagdoll { asset }`).
  */
 
-const FORMAT_HINT = `A physics asset is a ${PHYSICS_ASSET_EXTENSION} (JSON): { format: "trillion3d.physicsAsset", version: 1, model (the compiled model's manifest.json path), parts: [...] }, root first, each part after its parent, as the engine's RAGDOLL_SCHEMA.part says (engine.schema { ragdoll: true }): bone (skeleton rank), parent (part rank, -1 the root), role, side (-1 left, 0 middle, 1 right), center [x,y,z] and rotation [x,y,z,w] of its capsule in its bone's frame at rest, radius, halfHeight (0 a sphere), mass (kg), joint { position, twistAxis, planeAxis, normalHalfCone, planeHalfCone, twistMin, twistMax } (radians).`
+const FORMAT_HINT = `A ragdoll asset is a ${RAGDOLL_ASSET_EXTENSION} (JSON): { format: "trillion3d.ragdollAsset", version: 1, model (the compiled model's manifest.json path), parts: [...] }, root first, each part after its parent, as the engine's RAGDOLL_SCHEMA.part says (engine.schema { ragdoll: true }): bone (skeleton rank), parent (part rank, -1 the root), role, side (-1 left, 0 middle, 1 right), center [x,y,z] and rotation [x,y,z,w] of its capsule in its bone's frame at rest, radius, halfHeight (0 a sphere), mass (kg), joint { position, twistAxis, planeAxis, normalHalfCone, planeHalfCone, twistMin, twistMax } (radians).`
 
 const PATH = z
   .string()
   .optional()
   .describe(
-    `The physics asset, a ${PHYSICS_ASSET_EXTENSION} path. Default: the one whose tab is in front.`,
+    `The ragdoll asset, a ${RAGDOLL_ASSET_EXTENSION} path. Default: the one whose tab is in front.`,
   )
 
 const answer = (path: string) => ({ path, asset: family.value(path) })
@@ -125,16 +125,16 @@ function withValues(
  * The engine's problems with an asset, by part and field, its bones checked against its model's
  * skeleton; none for one it makes a ragdoll of.
  */
-async function problemsOf(asset: PhysicsAsset) {
+async function problemsOf(asset: RagdollAssetFile) {
   const engine = await loadEngine()
   return withModel(asset.model, loaded => engine.ragdoll.check(ragdollAssetOf(asset), loaded))
 }
 
 const ACTIONS: ActionDef[] = [
   defineAction({
-    name: 'physicsAsset.create',
-    title: 'actions.physicsAsset.create',
-    description: `Creates a physics asset of a compiled skinned model — the Create Physics Asset of a skeletal mesh: the ragdoll its compile fitted (a capsule on each bone that counts, swing-twist joints, masses by volume), written as <name>${PHYSICS_ASSET_EXTENSION} beside the models (the models role's folder, or folder), opened in its tab, where its parts are picked, edited and simulated. A model compiled before the engine fitted ragdolls has none: compile it again (model.compile). Returns its path and asset. ${FORMAT_HINT}`,
+    name: 'ragdollAsset.create',
+    title: 'actions.ragdollAsset.create',
+    description: `Creates a ragdoll asset of a compiled skinned model: the ragdoll its compile fitted (a capsule on each bone that counts, swing-twist joints, masses by volume), written as <name>${RAGDOLL_ASSET_EXTENSION} beside the models (the models role's folder, or folder), opened in its tab, where its parts are picked, edited and simulated. A model compiled before the engine fitted ragdolls has none: compile it again (model.compile). Returns its path and asset. ${FORMAT_HINT}`,
     input: z.object({
       model: z.string().describe("The compiled model: its manifest.json's project path"),
       name: z.string().optional(),
@@ -151,28 +151,28 @@ const ACTIONS: ActionDef[] = [
     run: async ({ model, name, folder, actor }) => {
       // Refused before anything is written: no file is left behind for an actor that cannot take it.
       if (actor) requireSameModel(model, requireModelActor(actor).source)
-      const asset = physicsAsset(model, await compiledRagdoll(model))
+      const asset = ragdollAssetFile(model, await compiledRagdoll(model))
       const { path } = await createFromTemplate({
         role: 'models',
-        extension: PHYSICS_ASSET_EXTENSION,
+        extension: RAGDOLL_ASSET_EXTENSION,
         stem: modelNameOf(model),
         name,
         folder,
         value: asset,
-        create: physicsAssetDocuments.create,
+        create: ragdollAssetDocuments.create,
       })
       if (actor) {
         const linked = await runAction('model.setRagdoll', { id: actor, asset: path })
         if (!linked.ok) throw new Error(linked.error)
       }
-      openDocument('physicsAsset', path)
+      openDocument('ragdollAsset', path)
       return { path, asset }
     },
   }),
   defineAction({
-    name: 'physicsAsset.list',
-    title: 'actions.physicsAsset.list',
-    description: `Every physics asset of the project: its path, its model and how many parts it holds, or the problem that keeps it from reading.`,
+    name: 'ragdollAsset.list',
+    title: 'actions.ragdollAsset.list',
+    description: `Every ragdoll asset of the project: its path, its model and how many parts it holds, or the problem that keeps it from reading.`,
     input: z.object({}),
     risk: 'read',
     unavailable: noProject,
@@ -181,7 +181,7 @@ const ACTIONS: ActionDef[] = [
   family.getAction(
     {
       path: PATH,
-      description: `Reads a physics asset as its tab holds it, unsaved edits included, and the engine's problems with it (ragdoll.check: { part, field, message }, none for one a ragdoll is made of). ${FORMAT_HINT}`,
+      description: `Reads a ragdoll asset as its tab holds it, unsaved edits included, and the engine's problems with it (ragdoll.check: { part, field, message }, none for one a ragdoll is made of). ${FORMAT_HINT}`,
     },
     async at => {
       const held = answer(at)
@@ -189,9 +189,9 @@ const ACTIONS: ActionDef[] = [
     },
   ),
   defineAction({
-    name: 'physicsAsset.setPart',
-    title: 'actions.physicsAsset.setPart',
-    description: `Changes a part of a physics asset — its body and its constraint in the physics asset editor: values, its fields as RAGDOLL_SCHEMA.part names them (role, side, center, rotation, radius, halfHeight, mass, and joint { … } merged into its joint), each checked against the engine's bounds; a field null goes back to what the model's compile fitted to the same bone; bone and parent keep the tree and are refused here. One undoable step; save with physicsAsset.save. Returns the asset and the engine's problems with it.`,
+    name: 'ragdollAsset.setPart',
+    title: 'actions.ragdollAsset.setPart',
+    description: `Changes a part of a ragdoll asset — its body and its constraint in the ragdoll asset editor: values, its fields as RAGDOLL_SCHEMA.part names them (role, side, center, rotation, radius, halfHeight, mass, and joint { … } merged into its joint), each checked against the engine's bounds; a field null goes back to what the model's compile fitted to the same bone; bone and parent keep the tree and are refused here. One undoable step; save with ragdollAsset.save. Returns the asset and the engine's problems with it.`,
     input: z.object({
       path: PATH,
       part: z.number().int().min(0).describe("The part's rank in the asset"),
@@ -229,10 +229,10 @@ const ACTIONS: ActionDef[] = [
     },
   }),
   defineAction({
-    name: 'physicsAsset.removePart',
-    title: 'actions.physicsAsset.removePart',
+    name: 'ragdollAsset.removePart',
+    title: 'actions.ragdollAsset.removePart',
     description:
-      'Removes a part of a physics asset and every part hanging from it, as deleting a body does; the parts after it renumbered, their parents with them. One undoable step.',
+      'Removes a part of a ragdoll asset and every part hanging from it, as deleting a body does; the parts after it renumbered, their parents with them. One undoable step.',
     input: z.object({ path: PATH, part: z.number().int().min(1).describe('Not the root, 0') }),
     risk: 'edit',
     unavailable: noProject,
@@ -262,14 +262,14 @@ const ACTIONS: ActionDef[] = [
   }),
   ...family.historyActions({
     path: PATH,
-    save: `Saves a physics asset's edits to its ${PHYSICS_ASSET_EXTENSION} file.`,
-    undo: "Takes a physics asset's last edit back.",
-    redo: "Applies a physics asset's edit taken back again.",
+    save: `Saves a ragdoll asset's edits to its ${RAGDOLL_ASSET_EXTENSION} file.`,
+    undo: "Takes a ragdoll asset's last edit back.",
+    redo: "Applies a ragdoll asset's edit taken back again.",
   }),
 ]
 
 /** Every one of them the physics' alone: refused while the project switches it off. */
-export const PHYSICS_ASSET_ACTIONS: ActionDef[] = ACTIONS.map(def => ({
+export const RAGDOLL_ASSET_ACTIONS: ActionDef[] = ACTIONS.map(def => ({
   ...def,
   module: 'physics',
 }))

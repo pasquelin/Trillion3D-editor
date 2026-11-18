@@ -224,6 +224,26 @@ describe('a document saved before the engine’s names', () => {
     expect(scene.actors[0]?.components[0]?.props).toEqual(script.props)
   })
 
+  // The ragdoll asset was named after another engine's: its file's format, the kind a table's
+  // asset column takes and the field a model actor names it by.
+  it('reads a ragdoll asset under its new name, in its file and where it is named', async () => {
+    const asset = { format: 'trillion3d.physicsAsset', version: 1, model: 'Models/Hero', parts: [] }
+    expect(await read('Models/Hero.physics.json', asset)).toEqual({
+      ...asset,
+      format: 'trillion3d.ragdollAsset',
+    })
+    const column = { name: 'body', type: 'asset', default: null, accepts: ['physicsAsset'] }
+    const table = { ...emptyDataTable(), columns: [column] }
+    expect(await read('Data/Bodies.table.json', table)).toEqual({
+      ...table,
+      columns: [{ ...column, accepts: ['ragdollAsset'] }],
+    })
+    const hero = { ...createActor('model'), id: 'hero', physicsAsset: 'Models/Hero.physics.json' }
+    const scene = sceneOf(await read(SCENE, { ...saved, actors: [hero] }))
+    expect(scene.actors[0]).toMatchObject({ ragdollAsset: 'Models/Hero.physics.json' })
+    expect(scene.actors[0]).not.toHaveProperty('physicsAsset')
+  })
+
   it('keeps a data table’s columns and rows as their user named them', async () => {
     const table = emptyDataTable(
       [{ name: 'pawn', type: 'text', default: 'springArm' }],
