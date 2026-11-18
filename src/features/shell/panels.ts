@@ -344,9 +344,8 @@ const PANEL_PLACEMENTS: readonly PanelPlacement[] = [
     slot: 'primary',
     requires: 'materialGraph',
   },
-  // The Sequence editor, the tracks of the sequence whose tab is on screen, across the band where the
-  // files are, as the reference editor docks it: its view is the tab, its timeline the band. The
-  // animation's: a sequence is.
+  // The Sequence editor, the tracks of the sequence whose tab is on screen, across the band where
+  // the files are: its view is the tab, its timeline the band. The animation's: a sequence is.
   {
     id: 'sequenceEditor',
     zone: 'bottomLeft',

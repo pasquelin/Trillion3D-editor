@@ -10,20 +10,20 @@ import { focusMeasure, trackingOf } from './cameraFocus'
 import { focusMethodOf, isFilmCamera, opticsOf, WIDESCREEN } from './lens'
 
 /**
- * The cinema cameras' focus planes, the editor's aid — the reference's Draw Debug Focus Plane: a
- * see-through plane at the distance in focus, facing the camera and filling its view there, for
- * each camera actor that asks for it (`focusPlane`). Drawn by the editor's views alone: the planes
- * hang under one marker of the level's root, which a game never builds, a capture and a view through
- * the cuts leave out, and which is seen through (`asSeeThrough`): no click lands on it, no view mode
- * dresses it, and a camera's own box — its handles, its framing — never holds its plane. Placed
- * before each frame (`place`) down the view of the actor's node, where the camera standing for it
- * focuses — a sequence's cut as the Sequence editor previews it, its keyed or tracked distance — or else
- * where the actor's own lens does. Nothing made per frame.
+ * The cinema cameras' focus planes, the editor's aid: a see-through plane at the distance in focus,
+ * facing the camera and filling its view there, for each camera actor that asks for it
+ * (`focusPlane`). Drawn by the editor's views alone: the planes hang under one marker of the
+ * level's root, which a game never builds, a capture and a view through the cuts leave out, and
+ * which is seen through (`asSeeThrough`): no click lands on it, no view mode dresses it, and a
+ * camera's own box — its handles, its framing — never holds its plane. Placed before each frame
+ * (`place`) down the view of the actor's node, where the camera standing for it focuses — a
+ * sequence's cut as the Sequence editor previews it, its keyed or tracked distance — or else where
+ * the actor's own lens does. Nothing made per frame.
  */
 
-/** The reference's colour of it: a violet, drawn see-through. */
+/** Its colour: a violet, drawn see-through. */
 export const FOCUS_PLANE_COLOR = '#661acc'
-/** How much of the scene behind it shows: the reference's colour's alpha, 153 of 255. */
+/** How opaque the plane is: 0.6, the scene behind still seen through it. */
 const OPACITY = 0.6
 
 /** A camera actor's plane: its node, its material, the colour it wears. */

@@ -102,14 +102,14 @@ function kindOf(
 }
 
 /**
- * The key at the end of a Details row while a sequence's tab is in front — the reference editor's
- * key beside each animatable property: it shows whether the sequence animates the setting of the
- * actor Details edits, and whether a key stands at the head; a click keys it there with the value
- * the row shows (`levelSequence.addKey`), its track made and the actor bound where they are
- * missing. Drawn for an actor in the world the tab shows — one of the scene it acts on, or one it
- * carries (`DetailsTargets.spawn`) — and a setting a track keys; nothing otherwise. An engine
- * setting's rows go by it through `fieldKeys`, a rig's own settings through `ownKeys`, the place
- * and the turn of the Transform rows through `transformKeys`.
+ * The key at the end of a Details row while a sequence's tab is in front, beside each animatable
+ * property: it shows whether the sequence animates the setting of the actor Details edits, and
+ * whether a key stands at the head; a click keys it there with the value the row shows
+ * (`levelSequence.addKey`), its track made and the actor bound where they are missing. Drawn for an
+ * actor in the world the tab shows — one of the scene it acts on, or one it carries
+ * (`DetailsTargets.spawn`) — and a setting a track keys; nothing otherwise. An engine setting's
+ * rows go by it through `fieldKeys`, a rig's own settings through `ownKeys`, the place and the turn
+ * of the Transform rows through `transformKeys`.
  */
 function KeyButton({ setting }: { setting: KeyedSetting }) {
   const { t } = useTranslation()

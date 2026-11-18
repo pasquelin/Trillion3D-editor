@@ -2,11 +2,11 @@
  * The Sequence editor's curve editor, painted — the Curve Editor on one track: each channel as the
  * curve the game plays, sampled per pixel from the same evaluation (`sequenceCurve.ts`), its keys
  * as squares, the picked key's tangent handles, the value axis in the words Details reads the
- * field with, the ruler shared with the band — its head on a
- * layer of its own above, as the band's (`paintSequenceHead`). The reference's three views: in the
- * absolute one every channel shares one value scale; in the stacked one each channel keyed has a
- * lane of its own, top to bottom, its curve filling it on its own scale; in the normalized one each
- * channel fills the whole height on its own scale, the curves over one another.
+ * field with, the ruler shared with the band — its head on a layer of its own above, as the band's
+ * (`paintSequenceHead`). Three views: in the absolute one every channel shares one value scale; in
+ * the stacked one each channel keyed has a lane of its own, top to bottom, its curve filling it on
+ * its own scale; in the normalized one each channel fills the whole height on its own scale, the
+ * curves over one another.
  */
 import { SECOND, type Us } from '@shared/domain/time'
 import type { HandleSide, SequenceChannel, SequenceKey, SequenceTrack } from '@/model/sequence'
@@ -51,7 +51,7 @@ const readPalette = memoPalette((): Palette => ({
   ],
 }))
 
-/** How the Curve Editor lays a track's channels out: the reference editor's three views. */
+/** How the Curve Editor lays a track's channels out: three views. */
 export type CurveView = 'absolute' | 'stacked' | 'normalized'
 
 export const CURVE_VIEWS: readonly CurveView[] = ['absolute', 'stacked', 'normalized']
@@ -268,8 +268,8 @@ export function paintCurves(context: CanvasRenderingContext2D, paint: CurvePaint
   context.fillRect(0, RULER_HEIGHT, size.width, size.height - RULER_HEIGHT)
 
   // On a shared scale, the value axis — what a rotation or a slope is read against —: a line at
-  // each mark, its value in the field's own words. A stacked lane, as the reference's, reads none:
-  // its curve fills it on its own scale, its name says what it is.
+  // each mark, its value in the field's own words. A stacked lane reads none: its curve fills it on
+  // its own scale, its name says what it is.
   const shared = paint.scales[0]
   if (paint.view !== 'stacked' && shared && paint.scales.every(scale => scale === shared)) {
     const ruler = readRulerStyle()

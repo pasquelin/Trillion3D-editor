@@ -4,9 +4,8 @@ import { isVector3 } from '@shared/domain/propertySpec'
 import { SEATED_ARM_FIELDS, type Actor, type Vec3 } from './level'
 
 /**
- * The parts of an avatar that hold settings of their own, as an avatar's components do in the reference
- * editor: its arm camera (`armCamera`) holds the engine's arm fields, its capsule (`bodyCapsule`)
- * the body's size. A game mode holds neither.
+ * The parts of an avatar that hold settings of their own: its arm camera (`armCamera`) holds the
+ * engine's arm fields, its capsule (`bodyCapsule`) the body's size. A game mode holds neither.
  */
 
 /**

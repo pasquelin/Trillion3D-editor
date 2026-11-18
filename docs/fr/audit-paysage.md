@@ -1,8 +1,6 @@
-# Audit : le mode Paysage face à l'éditeur de référence
+# Audit : le mode Paysage
 
-Une ligne par fonction du mode Landscape de l'éditeur de référence (`Engine/Source/Editor/LandscapeEditor`).
-ADS est la référence là où il a l'outil ; L'éditeur de référence l'est pour le reste (réglages et valeurs par défaut
-de / `.cpp`, convertis des centimètres en mètres).
+Une ligne par fonction du mode Paysage. ADS est la référence là où il a l'outil.
 
 État de l'éditeur : **fait** (avant ce travail), **ajouté** (premier lot), **lot 2** (second lot),
 **lot 3** (troisième lot), **à faire**, **moteur** (bloqué par le moteur, voir `ecarts-moteur.md`).
@@ -15,77 +13,77 @@ de / `.cpp`, convertis des centimètres en mètres).
 | Ajouté dans le premier lot | 17, dont 4 qui complètent une fonction déjà là                                                                                                                                                                            |
 | Ajouté dans le lot 2       | 13, dont 3 qui complètent une fonction déjà là                                                                                                                                                                            |
 | Ajouté dans le lot 3       | 10, qui complètent tous une fonction déjà là (gizmo, splines, infos de couche, lissage de détail, aperçu et pipette d'Aplanir, bouts de rampe, export d'une retouche, dureté des couches, lissage de l'érosion par l'eau) |
-| À faire dans l'éditeur     | 3 (pinceaux Blueprint, couches peintes copiées avec le gizmo, réseaux de splines)                                                                                                                                         |
+| À faire dans l'éditeur     | 3 (pinceaux procéduraux par script, couches peintes copiées avec le gizmo, réseaux de splines)                                                                                                                            |
 | Bloqué par le moteur       | 6, dont le matériau physique lu par la physique                                                                                                                                                                           |
 
-## Gérer (Manage)
+## Gérer
 
-| Fonction                                     | L'éditeur de référence                                                  | ADS                                      | Éditeur                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Moteur                                                        | Plan                                                             |
-| -------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Nouveau paysage: composants, taille de quad |, `NewLandscape_*` | absent (un terrain naît d'une heightmap) | fait: composants X/Z, grain 16–256, espacement (`terrain.create`) | — | — |
-| Sections par composant                       | `NewLandscape_SectionsPerComponent`                                     | absent                                   | moteur                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | pas de LOD par composant                                      | les proposer avec le LOD du moteur                               |
-| Sélectionner des composants | | absent | moteur | sans trou, sélectionner ne servirait qu'à supprimer au milieu | avec le masque de visibilité |
-| Ajouter / supprimer des composants | | absent | **lot 2**: par bord, une rangée entière à la fois; le sol neuf prolonge le bord, retouches et peinture restent en place (`terrain.grow`) | un composant supprimé au milieu est un trou: voir Visibilité | supprimer au milieu avec le moteur |
-| Déplacer vers un niveau | | absent | moteur | pas de World Grid sur toute une scène | avec la partition du moteur |
-| Changer la taille des composants | | absent | fait sans rééchantillonnage (`terrain.update grain`); **lot 2**: mode « rééchantillonner », taille et nombre des composants, étendue gardée, retouches comprises (`terrain.resample`) | — | — |
-| Splines | | absent | **lot 2**: outil Spline, un clic par point, courbe par chaque point; largeur 20 m, côtés 10 m, bouts 20 m (défauts de l'éditeur de référence), remblayer / creuser, couche peinte, guides dans la vue; **lot 3**: gardées dans la scène (`landscape.splines`, à côté du `world` d'ADS, qu'il ignore; une scène plus ancienne s'ouvre), éditées à la souris (un clic prend et glisse un point, un clic sur la route en insère un, ailleurs en ajoute un au bout; Suppr, Fin, Échap), largeur et côtés par point mêlés d'un point au suivant par le cosinus de l'éditeur de référence, réappliquées dans une retouche « Splines » redessinée entière (`terrain.addSpline`, `updateSpline`, `setSplinePoint`, `insertSplinePoint`, `removeSplinePoint`, `removeSpline`, `selectSpline`, `listSplines`, `applySplines`) | maillages le long de la spline | réseaux (jonctions entre splines), tangentes réglables à la main |
-| Importer une heightmap | | import OpenEXR | fait: OpenEXR; **lot 2**: RAW 16 bits, PNG 8 et 16 bits, ajustement (garder, rééchantillonner, compléter, rogner), taille de quad, plage d'altitude (± 256 m de l'éditeur de référence), inversion Z (`terrain.importHeightmap`) | — | — |
-| Exporter | idem | absent | **lot 2**: EXR, PNG 16, RAW 16; relief combiné ou de base; plage ajustée ou celle du terrain (`terrain.exportHeightmap`); **lot 3**: une retouche seule, ce qu'elle ajoute au relief (alpha et masque compris), centrée sur le gris moyen en 16 bits (`content: edit`, `editId`) | — | — |
-| Couches d'édition | | retouches: alpha, masque, verrou, ordre | fait (portage ADS) | — | — |
+| Fonction | ADS | Éditeur | Moteur | Plan |
+| --- | --- | --- | --- | --- |
+| Nouveau paysage: composants, taille de quad | absent (un terrain naît d'une heightmap) | fait: composants X/Z, grain 16–256, espacement (`terrain.create`) | — | — |
+| Sections par composant | absent | moteur | pas de LOD par composant | les proposer avec le LOD du moteur |
+| Sélectionner des composants | absent | moteur | sans trou, sélectionner ne servirait qu'à supprimer au milieu | avec le masque de visibilité |
+| Ajouter / supprimer des composants | absent | **lot 2**: par bord, une rangée entière à la fois; le sol neuf prolonge le bord, retouches et peinture restent en place (`terrain.grow`) | un composant supprimé au milieu est un trou: voir Visibilité | supprimer au milieu avec le moteur |
+| Déplacer vers un niveau | absent | moteur | pas de partition du monde sur toute une scène | avec la partition du moteur |
+| Changer la taille des composants | absent | fait sans rééchantillonnage (`terrain.update grain`); **lot 2**: mode « rééchantillonner », taille et nombre des composants, étendue gardée, retouches comprises (`terrain.resample`) | — | — |
+| Splines | absent | **lot 2**: outil Spline, un clic par point, courbe par chaque point; largeur 20 m, côtés 10 m, bouts 20 m, remblayer / creuser, couche peinte, guides dans la vue; **lot 3**: gardées dans la scène (`landscape.splines`, à côté du `world` d'ADS, qu'il ignore; une scène plus ancienne s'ouvre), éditées à la souris (un clic prend et glisse un point, un clic sur la route en insère un, ailleurs en ajoute un au bout; Suppr, Fin, Échap), largeur et côtés par point mêlés d'un point au suivant par un cosinus, réappliquées dans une retouche « Splines » redessinée entière (`terrain.addSpline`, `updateSpline`, `setSplinePoint`, `insertSplinePoint`, `removeSplinePoint`, `removeSpline`, `selectSpline`, `listSplines`, `applySplines`) | maillages le long de la spline | réseaux (jonctions entre splines), tangentes réglables à la main |
+| Importer une heightmap | import OpenEXR | fait: OpenEXR; **lot 2**: RAW 16 bits, PNG 8 et 16 bits, ajustement (garder, rééchantillonner, compléter, rogner), taille de quad, plage d'altitude (± 256 m), inversion Z (`terrain.importHeightmap`) | — | — |
+| Exporter | absent | **lot 2**: EXR, PNG 16, RAW 16; relief combiné ou de base; plage ajustée ou celle du terrain (`terrain.exportHeightmap`); **lot 3**: une retouche seule, ce qu'elle ajoute au relief (alpha et masque compris), centrée sur le gris moyen en 16 bits (`content: edit`, `editId`) | — | — |
+| Couches d'édition | retouches: alpha, masque, verrou, ordre | fait (portage ADS) | — | — |
 
-## Sculpter (Sculpt)
+## Sculpter
 
-| Fonction                                 | L'éditeur de référence                                                                                                                          | ADS                                       | Éditeur                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Moteur                                          | Plan                                                                                              |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Sculpter, Maj creuse | | `raiseDisk` (sans Maj) | fait | — | — |
-| Effacer | | absent | **ajouté**: ramène la retouche armée vers zéro | — | — |
-| Lisser |, `SmoothFilterKernelSize` | lissage 3 × 3 | fait; **ajouté** le rayon du filtre (1 = celui d'ADS, défaut gardé); **lot 3**: « Lissage fin » (Detail Smooth: le filtre passe-bas de l'éditeur de référence par transformée de Fourier, à la taille exacte de la fenêtre; éteint, 0,3 par défaut) | — | — |
-| Aplanir: modes, cible, pente, relecture |, `FlattenMode`, `TerraceInterval`, `TerraceSmooth` | aplanit vers la hauteur du début du trait | **ajouté**: 5 modes (monter et creuser, monter, creuser, palier le plus proche, terrasses), hauteur imposée, pente, relecture; **lot 3**: grille d'aperçu à la hauteur cible qui suit le pinceau (allumée par défaut, comme l'éditeur de référence) et pipette, dont la grille suit la hauteur survolée (`flattenShowPreview`, `terrain.pickFlattenTarget`) | — | — |
-| Rampe | | absent | **ajouté**: deux clics, largeur 20 m, côtés 0,4, guides dans la vue (`terrain.ramp`); **lot 3**: un bout se glisse à la souris | — | — |
-| Érosion | | absent | **ajouté**: seuil 64, 28 passes, rugosité; **lot 3**: « Dureté des couches » (`erosionUseLayerHardness`, éteinte comme l'éditeur de référence) lit la dureté des infos de couche | — | — |
-| Érosion par l'eau | | absent | **ajouté**: pluie 128, charge 0,3, 75 passes, répartition, plaques; **lot 3**: son lissage fin, allumé à 0,01 comme l'éditeur de référence (`hydroDetail`) | — | — |
-| Bruit | | absent | **ajouté**: modes, taille; le bruit de Perlin de l'éditeur de référence, même table | — | — |
-| Retopologie | | absent | moteur | pas de décalage XY par sommet | — |
-| Visibilité (trous) | | absent | moteur | pas de trou dans un terrain, collision comprise | masque de visibilité dans le format |
-| Miroir | | absent | **ajouté**: 8 opérations, ligne (milieu par défaut), fondu, ligne dessinée (`terrain.mirror`) | — | — |
-| Sélection de région (masque) | | masque peint par retouche | fait (masque peint d'une retouche, Maj l'efface **ajouté**); **lot 2**: outil Région, masque commun à tous les pinceaux, négatif par défaut comme l'éditeur de référence, teinte orange sur le terrain (`terrain.sculpt tool region`, `terrain.clearRegion`) | — | — |
-| Copier / coller une région |, gizmo | absent | **lot 2**: copie du relief sous la région, collage au clic, monter et creuser / monter / creuser (`terrain.copyRegion`, `terrain.paste`); **lot 3**: le gizmo de l'éditeur de référence, posé sur la copie; un clic le dépose, les poignées de l'éditeur le déplacent (hauteur comprise), le tournent autour de la verticale et l'étirent (X, Z, et Y pour les hauteurs); empreinte et aperçu du relief dessinés; lecture entre les points comme l'éditeur de référence; **Coller** (`terrain.setPasteGizmo`, `terrain.paste` avec `rotation`, `scale`, `heightScale`) | — | copier aussi les couches peintes (« Gizmo copy/paste all layers »), aimanter le gizmo à la grille |
-| Pinceaux Blueprint | | absent | à faire | — | brosses procédurales par script |
+| Fonction | ADS | Éditeur | Moteur | Plan |
+| --- | --- | --- | --- | --- |
+| Sculpter, Maj creuse | `raiseDisk` (sans Maj) | fait | — | — |
+| Effacer | absent | **ajouté**: ramène la retouche armée vers zéro | — | — |
+| Lisser | lissage 3 × 3 | fait; **ajouté** le rayon du filtre (1 = celui d'ADS, défaut gardé); **lot 3**: « Lissage fin » (le filtre passe-bas par transformée de Fourier, à la taille exacte de la fenêtre; éteint, 0,3 par défaut) | — | — |
+| Aplanir: modes, cible, pente, relecture | aplanit vers la hauteur du début du trait | **ajouté**: 5 modes (monter et creuser, monter, creuser, palier le plus proche, terrasses), hauteur imposée, pente, relecture; **lot 3**: grille d'aperçu à la hauteur cible qui suit le pinceau (allumée par défaut) et pipette, dont la grille suit la hauteur survolée (`flattenShowPreview`, `terrain.pickFlattenTarget`) | — | — |
+| Rampe | absent | **ajouté**: deux clics, largeur 20 m, côtés 0,4, guides dans la vue (`terrain.ramp`); **lot 3**: un bout se glisse à la souris | — | — |
+| Érosion | absent | **ajouté**: seuil 64, 28 passes, rugosité; **lot 3**: « Dureté des couches » (`erosionUseLayerHardness`, éteinte) lit la dureté des infos de couche | — | — |
+| Érosion par l'eau | absent | **ajouté**: pluie 128, charge 0,3, 75 passes, répartition, plaques; **lot 3**: son lissage fin, allumé à 0,01 (`hydroDetail`) | — | — |
+| Bruit | absent | **ajouté**: modes, taille; le bruit de Perlin, même table | — | — |
+| Retopologie | absent | moteur | pas de décalage XY par sommet | — |
+| Visibilité (trous) | absent | moteur | pas de trou dans un terrain, collision comprise | masque de visibilité dans le format |
+| Miroir | absent | **ajouté**: 8 opérations, ligne (milieu par défaut), fondu, ligne dessinée (`terrain.mirror`) | — | — |
+| Sélection de région (masque) | masque peint par retouche | fait (masque peint d'une retouche, Maj l'efface **ajouté**); **lot 2**: outil Région, masque commun à tous les pinceaux, négatif par défaut, teinte orange sur le terrain (`terrain.sculpt tool region`, `terrain.clearRegion`) | — | — |
+| Copier / coller une région | absent | **lot 2**: copie du relief sous la région, collage au clic, monter et creuser / monter / creuser (`terrain.copyRegion`, `terrain.paste`); **lot 3**: le gizmo, posé sur la copie; un clic le dépose, les poignées de l'éditeur le déplacent (hauteur comprise), le tournent autour de la verticale et l'étirent (X, Z, et Y pour les hauteurs); empreinte et aperçu du relief dessinés; lecture entre les points; **Coller** (`terrain.setPasteGizmo`, `terrain.paste` avec `rotation`, `scale`, `heightScale`) | — | copier aussi les couches peintes, aimanter le gizmo à la grille |
+| Pinceaux procéduraux par script | absent | à faire | — | brosses procédurales par script |
 
-## Peindre (Paint)
+## Peindre
 
-| Fonction                                | L'éditeur de référence                                | ADS                             | Éditeur                                                                                                                                                                                                                                                                     | Moteur                                                                              | Plan |
-| --------------------------------------- | ----------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ---- |
-| Couches cibles | | 4 matières de sol (canaux RGBA) | fait (4 au plus) | pas de couches peintes natives au-delà de 4 | — |
-| Mélange des poids                       | `WeightBlendedTargetLayerPaintMode`                   | normalisés au rendu             | fait (ADS)                                                                                                                                                                                                                                                                  | —                                                                                   | —    |
-| Layer infos (dureté, matériau physique) | | absent | **lot 3**: par couche peinte, dans la scène (`landscape.layerInfos`): matériau physique (un nom, lu par `game.surfaceAt` et `terrain.surfaceAt` là où la couche domine), dureté (lue par l'Érosion), poids minimal; section Couches de peinture (`terrain.setLayerInfo`) | moteur: la physique ne lit pas de matériau par couche (friction, son des contacts) | — |
-| Peindre, Maj efface | | peindre le sol (sans Maj) | fait; **ajouté** Maj efface | — | — |
-| Valeur cible |, `WeightTargetValue` | absent | **lot 2** (désactivée par défaut, cible 1 comme l'éditeur de référence) | — | — |
-| Lisser, aplanir, bruit sur les poids    | mêmes outils, cible weightmap                         | absent                          | **lot 2** : mode du pinceau de sol (`terrain.paint mode`)                                                                                                                                                                                                                   | —                                                                                   | —    |
+| Fonction | ADS | Éditeur | Moteur | Plan |
+| --- | --- | --- | --- | --- |
+| Couches cibles | 4 matières de sol (canaux RGBA) | fait (4 au plus) | pas de couches peintes natives au-delà de 4 | — |
+| Mélange des poids | normalisés au rendu | fait (ADS) | — | — |
+| Infos de couche (dureté, matériau physique) | absent | **lot 3**: par couche peinte, dans la scène (`landscape.layerInfos`): matériau physique (un nom, lu par `game.surfaceAt` et `terrain.surfaceAt` là où la couche domine), dureté (lue par l'Érosion), poids minimal; section Couches de peinture (`terrain.setLayerInfo`) | moteur: la physique ne lit pas de matériau par couche (friction, son des contacts) | — |
+| Peindre, Maj efface | peindre le sol (sans Maj) | fait; **ajouté** Maj efface | — | — |
+| Valeur cible | absent | **lot 2** (désactivée par défaut, cible 1) | — | — |
+| Lisser, aplanir, bruit sur les poids | absent | **lot 2** : mode du pinceau de sol (`terrain.paint mode`) | — | — |
 
 ## Pinceaux
 
-| Fonction                                   | L'éditeur de référence                        | ADS                              | Éditeur                                                                                                    | Moteur | Plan |
-| ------------------------------------------ | --------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------ | ---- |
-| Cercle | | disque | fait | — | — |
-| Alpha, motif                               | `FLandscapeBrushAlpha*`, `AlphaTexture`       | absent                           | **lot 2** : un PNG du projet, canal, rotation (auto par défaut pour l'alpha), échelle et décalage du motif | —      | —    |
-| Composant | | absent | **lot 2**: composants entiers sous le pointeur, 1 à 64 | — | — |
-| Rayon, adoucissement, intensité            | `BrushRadius`, `BrushFalloff`, `ToolStrength` | les trois curseurs               | fait (bornes d'ADS)                                                                                        | —      | —    |
-| Profil : doux, linéaire, sphérique, pointe | `FLandscapeBrushCircle_*::CalculateFalloff`   | linéaire                         | **ajouté** (linéaire par défaut, celui d'ADS)                                                              | —      | —    |
-| Pinceau d'argile | | absent | **ajouté** | — | — |
-| Pression du stylet                         | `GetTabletPressure`                           | absent                           | **ajouté** (`PointerEvent.pressure`)                                                                       | —      | —    |
-| Appliquer sans bouger | | absent (un coup par déplacement) | **lot 2** (désactivé par défaut comme ADS; L'éditeur de référence l'active) | — | — |
-| Gizmo                                      | gizmo de copier / coller                      | absent                           | **lot 3** : dans la vue, avec les poignées W, E, R de l'éditeur (voir Copier / coller)                     | —      | —    |
+| Fonction | ADS | Éditeur | Moteur | Plan |
+| --- | --- | --- | --- | --- |
+| Cercle | disque | fait | — | — |
+| Alpha, motif | absent | **lot 2** : un PNG du projet, canal, rotation (auto par défaut pour l'alpha), échelle et décalage du motif | — | — |
+| Composant | absent | **lot 2**: composants entiers sous le pointeur, 1 à 64 | — | — |
+| Rayon, adoucissement, intensité | les trois curseurs | fait (bornes d'ADS) | — | — |
+| Profil : doux, linéaire, sphérique, pointe | linéaire | **ajouté** (linéaire par défaut, celui d'ADS) | — | — |
+| Pinceau d'argile | absent | **ajouté** | — | — |
+| Pression du stylet | absent | **ajouté** (`PointerEvent.pressure`) | — | — |
+| Appliquer sans bouger | absent (un coup par déplacement) | **lot 2** (désactivé par défaut comme ADS) | — | — |
+| Gizmo | absent | **lot 3** : dans la vue, avec les poignées W, E, R de l'éditeur (voir Copier / coller) | — | — |
 
 ## Raccourcis
 
-| Fonction                                       | L'éditeur de référence    | ADS    | Éditeur                                                                        | Moteur | Plan |
-| ---------------------------------------------- | ------------------------- | ------ | ------------------------------------------------------------------------------ | ------ | ---- |
-| ] et [ : taille, ± 5 %                         | `IncreaseBrushSize`       | absent | **ajouté**                                                                     | —      | —    |
-| Ctrl (⌘) + ] et [ : intensité                  | `IncreaseBrushStrength`   | absent | **ajouté**                                                                     | —      | —    |
-| Ctrl (⌘) + Maj + ] et [ : adoucissement        | `IncreaseBrushFalloff`    | absent | **ajouté**                                                                     | —      | —    |
-| Maj inverse l'outil | | absent | fait (Sculpter); **ajouté** (peindre, masque) | — | — |
-| Ctrl + Alt + glisser : taille et adoucissement | `DragBrushSizeAndFalloff` | absent | **lot 2** : vers la droite agrandit, vers le haut adoucit (`terrain.setBrush`) | —      | —    |
+| Fonction | ADS | Éditeur | Moteur | Plan |
+| --- | --- | --- | --- | --- |
+| ] et [ : taille, ± 5 % | absent | **ajouté** | — | — |
+| Ctrl (⌘) + ] et [ : intensité | absent | **ajouté** | — | — |
+| Ctrl (⌘) + Maj + ] et [ : adoucissement | absent | **ajouté** | — | — |
+| Maj inverse l'outil | absent | fait (Sculpter); **ajouté** (peindre, masque) | — | — |
+| Ctrl + Alt + glisser : taille et adoucissement | absent | **lot 2** : vers la droite agrandit, vers le haut adoucit (`terrain.setBrush`) | — | — |
 
 ## Performance (terrain 2049², 1024 composants)
 

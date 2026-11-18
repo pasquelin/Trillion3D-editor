@@ -7,12 +7,12 @@ import { focusMethodOf, isFilmCamera, NO_FOCUS } from './lens'
 import { sceneOf } from './materialFiles'
 
 /**
- * A film camera's focus on the world's one depth of field, as the reference's film camera drives
- * its own: while a film camera that focuses is the view — a sequence's cut, the game's camera, a
- * blend wearing the nearer shot's look —, it is handed the pass (`post.ts`), which takes its lens
- * over the level's (the engine's `FilmCamera.depthOfField`), and the level's comes back as the view
- * leaves it. The engine focuses at a distance, or not at all: a focus tracking an actor is the
- * editor's, measured here each frame and written as the camera's manual focus.
+ * A film camera's focus on the world's one depth of field: while a film camera that focuses is the
+ * view — a sequence's cut, the game's camera, a blend wearing the nearer shot's look —, it is
+ * handed the pass (`post.ts`), which takes its lens over the level's (the engine's
+ * `FilmCamera.depthOfField`), and the level's comes back as the view leaves it. The engine focuses
+ * at a distance, or not at all: a focus tracking an actor is the editor's, measured here each frame
+ * and written as the camera's manual focus.
  */
 
 /** A focus that tracks an actor: the point on it kept in focus, and how fast the distance eases. */
@@ -106,10 +106,10 @@ type PassOwner = { focusBy(camera: FilmCamera | null): void }
 /**
  * How far a tracked point is in focus from an eye — `offset` metres from `target`'s origin in its
  * own frame, along the view of `eye`, which looks down its −Z as a camera and a camera actor's node
- * do: the plane in focus faces the lens, as the reference measures it —, held to the lens' nearest
- * focus, `nearest` millimetres (`minimumFocusDistance`), as the engine holds it: a point nearer, or
- * behind the lens, is focused there. Null while its actor plays nothing (no node, or one out of the
- * world: `inWorld`). What it works with is made once: nothing made per measure.
+ * do: the plane in focus faces the lens —, held to the lens' nearest focus, `nearest` millimetres
+ * (`minimumFocusDistance`), as the engine holds it: a point nearer, or behind the lens, is focused
+ * there. Null while its actor plays nothing (no node, or one out of the world: `inWorld`). What it
+ * works with is made once: nothing made per measure.
  */
 export function focusMeasure(engine: Engine) {
   const at = engine.math.vector3()

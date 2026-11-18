@@ -430,11 +430,11 @@ function dress(wearer: Wearer, material: Material): void {
 
 /**
  * `object` wears a copy of its own of the material file it wears, while the play that asks it
- * writes its material — as the reference editor animates a material through a dynamic instance of
- * it: the other wearers of the file keep the build their scene shares, at no cost. Made again from
- * each build of the file that lands, `keep` carrying what the play wrote on the last copy. An
- * object that wears no file now wears its copy once it does. Returns what gives it back: once no
- * play holds it, the shared build is worn again, exactly, and the copy freed after a frame.
+ * writes its material: the other wearers of the file keep the build their scene shares, at no cost.
+ * Made again from each build of the file that lands, `keep` carrying what the play wrote on the
+ * last copy. An object that wears no file now wears its copy once it does. Returns what gives it
+ * back: once no play holds it, the shared build is worn again, exactly, and the copy freed after a
+ * frame.
  */
 export function ownMaterialFile(object: Object3D, keep: KeptValues): () => void {
   const plays = cachedOn(owners, object, () => new Set<KeptValues>())

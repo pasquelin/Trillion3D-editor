@@ -15,7 +15,7 @@ type Translate = ReturnType<typeof useTranslation>['t']
 type FileInfoWindowBodyProps = {
   id: FileInfoSectionId
   info: FileInfo
-  /** Shows another file in this window: a citation followed, as the Reference Viewer recentres. */
+  /** Shows another file in this window: a citation followed. */
   onFollow: (path: string) => void
 }
 

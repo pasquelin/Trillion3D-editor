@@ -175,7 +175,7 @@ export function createActor(
         ],
         mountPosition: 0,
       }
-    // The reference's crane at rest: an arm of five metres, level, reaching out along −Z.
+    // The crane at rest: an arm of five metres, level, reaching out along −Z.
     case 'cameraCrane':
       return {
         ...base(options.name ?? 'Camera Crane'),

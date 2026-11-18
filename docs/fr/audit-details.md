@@ -1,18 +1,16 @@
-# Audit : le panneau Détails face à l'éditeur de référence
+# Audit : le panneau Détails
 
-**Date :** 6 novembre 2026. **Références :** les en-têtes de l'éditeur de référence (`LightComponent*.h`,
-
-), AI Desktop Studio (ADS) et le schéma du moteur
+**Date :** 6 novembre 2026. **Références :** AI Desktop Studio (ADS) et le schéma du moteur
 épinglé (`public/engine/schema.json`).
 
-**Lecture.** Une ligne par option de l'éditeur de référence, sous sa catégorie. _ADS_ : ce que le studio en a.
+**Lecture.** Une ligne par option, sous sa catégorie. _ADS_ : ce que le studio en a.
 _Moteur_ : le champ ou l'API de Trillion3D, ou « manque au moteur ». _État_ : **fait** (avant ce
 lot), **ajouté** (ce lot), **masqué** (le moteur l'a, mais l'éditeur ne peut pas encore le rendre
 utile : il n'est pas dessiné, règle « jamais de contrôle qui ne fait rien »), **à faire**.
 
 **Où c'est dessiné.** Les sections d'ADS gardent leur place (Transformation, Ombres, Composants,
 Physique, Collision, Géométrie, Matière, Lumière, Caméra) et reçoivent les champs du moteur de leur
-catégorie de référence, dans l'ordre de l'éditeur de référence ; les catégories qu'ADS n'a pas (Réglages du matériau,
+catégorie ; les catégories qu'ADS n'a pas (Réglages du matériau,
 Translucidité, Ombre translucide, Rendu, Rayons de lumière, Ombres en cascade, Atmosphère et
 nuages, Ombres par champs de distance, Performances) deviennent des sections. La table est
 `src/features/details/engineCategories.ts` ; un champ que le moteur ajoute et qu'elle ne range pas
@@ -34,7 +32,7 @@ Lignes des tables ci-dessous (une ligne regroupe parfois deux ou trois options v
 | Corps physique                        | 4          | 7      | 2                | 1                |
 | Départ du joueur, déclencheur, modèle | 0          | 2      | 1                | 0                |
 
-## Maillage (`StaticMeshComponent`, `PrimitiveComponent`)
+## Maillage
 
 | Option (catégorie)                                 | ADS                 | Moteur                                         | État                         | Plan                                         |
 | -------------------------------------------------- | ------------------- | ---------------------------------------------- | ---------------------------- | -------------------------------------------- |
@@ -59,7 +57,7 @@ Lignes des tables ci-dessous (une ligne regroupe parfois deux ou trois options v
 | Affect Dynamic Indirect Lighting                   | absent              | manque au moteur                               | —                            | idem                                         |
 | Receives Decals                                    | absent              | manque au moteur                               | —                            | pas de decals                                |
 
-## Matériau (`Material`, `MaterialInstance`)
+## Matériau
 
 | Option (catégorie)                                       | ADS                            | Moteur                                   | État                                                                                                                                                                               | Plan                                           |
 | -------------------------------------------------------- | ------------------------------ | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
@@ -84,12 +82,12 @@ Lignes des tables ci-dessous (une ligne regroupe parfois deux ou trois options v
 | Wireframe, Flat shading                                  | absent                         | `wireframe`, `flatShading`               | ajouté                                                                                                                                                                             | —                                              |
 | Graphe de matériau (paramètres)                          | `.mtlx` sur three              | `MaterialGraph`                          | à faire                                                                                                                                                                            | éditeur de graphe                              |
 
-## Lumières : champs communs (`LightComponent`, `LocalLightComponent`)
+## Lumières : champs communs
 
 | Option (catégorie)                                                                           | ADS                | Moteur                                                                         | État                                                                                                                                                                                         | Plan                             |
 | -------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
 | Intensity, Light Color                                                                       | Intensité, Couleur | `intensity`, `color`                                                           | fait                                                                                                                                                                                         | —                                |
-| Intensity Units                                                                              | absent             | `intensityUnits`                                                               | ajouté ; une nouvelle lampe naît en candelas (8 cd, portée 10 m), le soleil à 10 lux, comme l'éditeur de référence ; une lumière déjà enregistrée garde l'échelle sans unité, donc son rendu | —                                |
+| Intensity Units                                                                              | absent             | `intensityUnits`                                                               | ajouté ; une nouvelle lampe naît en candelas (8 cd, portée 10 m), le soleil à 10 lux ; une lumière déjà enregistrée garde l'échelle sans unité, donc son rendu | —                                |
 | Attenuation Radius                                                                           | Portée             | `distance`                                                                     | fait (+ rectangulaire)                                                                                                                                                                       | —                                |
 | Source Radius, Soft Source Radius, Source Length                                             | absent             | `radius`, `softRadius`, `tubeLength`                                           | ajouté (ponctuelle, projecteur)                                                                                                                                                              | —                                |
 | Use Temperature, Temperature                                                                 | absent             | `useTemperature`, `temperatureKelvin`                                          | ajouté                                                                                                                                                                                       | —                                |
@@ -109,11 +107,11 @@ Lignes des tables ci-dessous (une ligne regroupe parfois deux ou trois options v
 **Projecteur.** Inner Cone Angle : `innerAngle` en degrés, ajouté (absent : 0,6 de l'angle, comme
 avant) ; Outer Cone Angle : `angle`, fait.
 
-**Rectangulaire (`RectLightComponent`).** Nouvelle sorte `rectArea`, ajoutée (Placer des acteurs,
+**Rectangulaire.** Nouvelle sorte `rectArea`, ajoutée (Placer des acteurs,
 menu Acteur, action). Source Width / Height : `width`, `height`, ajouté. Barn Door Angle / Length :
 manque au moteur. Source Texture : manque au moteur (`setRectLightTexture` en explorer seulement).
 
-**Directionnelle (`DirectionalLightComponent`).** Source Angle et Soft Angle (`angularRadius`,
+**Directionnelle.** Source Angle et Soft Angle (`angularRadius`,
 `softAngle`), Forward Shading Priority ; Ombres en cascade (distance, nombre, exposant, transition,
 cascades lointaines) ; Rayons de lumière (occlusion, halo) ; Atmosphère et nuages (soleil de
 l'atmosphère, indice, teinte du disque, transmittance par pixel, ombres sur nuages et air, ombres des
@@ -121,9 +119,9 @@ nuages et leurs réglages) ; Ombres par champs de distance : 27 champs ajoutés.
 Fraction : manque au moteur.
 
 **Sky Light.** C'est la partie `skyLight` du module de ciel, réglée dans Détails, sans sélection (fait).
-Ambiante et hémisphère n'existent pas dans l'éditeur de référence ; l'éditeur les garde (ADS les a).
+Ambiante et hémisphère : l'éditeur les garde (ADS les a).
 
-## Caméra (`CameraComponent`)
+## Caméra
 
 | Option (catégorie)                                | ADS                        | Moteur                                     | État                                     | Plan                                       |
 | ------------------------------------------------- | -------------------------- | ------------------------------------------ | ---------------------------------------- | ------------------------------------------ |
@@ -131,7 +129,7 @@ Ambiante et hémisphère n'existent pas dans l'éditeur de référence ; l'édit
 | Field Of View                                     | Angle de vue               | `fov`                                      | fait                                     | —                                          |
 | Ortho Width                                       | absent                     | `top`/`bottom` (`fitAspect`)               | ajouté en hauteur (`orthoHeight`)        | le moteur garde la hauteur, pas la largeur |
 | Near / Far (Ortho Near/Far, Custom Near Clipping) | Distance proche, lointaine | `near`, `far`                              | ajouté                                   | —                                          |
-| Zoom (pas dans l'éditeur de référence)            | absent                     | `zoom`                                     | ajouté                                   | —                                          |
+| Zoom            | absent                     | `zoom`                                     | ajouté                                   | —                                          |
 | Auto Activate (caméra de départ)                  | absent                     | —                                          | fait (`main`)                            | —                                          |
 | Aspect Ratio, Constrain Aspect Ratio, Overscan    | absent                     | manque au moteur                           | —                                        | bandes noires, sur-cadrage                 |
 | Post Process Settings, Blend Weight               | `CameraPost`               | manque au moteur                           | —                                        | post-process par caméra                    |
@@ -139,7 +137,7 @@ Ambiante et hémisphère n'existent pas dans l'éditeur de référence ; l'édit
 | Filmback, Lens Settings, Current Focal Length (Film Camera) | absent | la caméra de cinéma du moteur (`camera.cine`) ; aucun préréglage de capteur | fait : section « Objectif », chaque champ de la caméra de cinéma du moteur tiré du schéma (`objectDefaults.fields.FilmCamera`) — focale, ouverture, capteur, limites de l'objectif, facteur anamorphique, lamelles, recadrage — écrit dans `cine`, plus les sept préréglages de capteur de l'éditeur ; l'angle de vue et la forme sont ceux du moteur, grisés dans « Caméra » | — |
 | Focus Settings, Current Aperture, Diaphragm Blade Count (Film Camera) | absent | mise au point manuelle ou absente ; une profondeur de champ par monde (`effect.depthOfField`) | fait : section « Mise au point » — méthode (aucune, manuelle, désactivée, et le suivi d'un acteur de l'éditeur), distance, acteur suivi et son point, transition — ; la caméra à l'antenne donne son objectif à la profondeur de champ du niveau (`cameraFocus.ts`, `post.ts`, `docs/fr/ecarts-moteur.md`) ; suivi d'une liaison de séquence (`focusOn`) ; pistes de champ de la caméra | — |
 
-## Corps physique (`BodyInstance`, `BodySetup`)
+## Corps physique
 
 | Option (catégorie)                                                                    | ADS              | Moteur                                        | État                                                                                                                            | Plan                                                                   |
 | ------------------------------------------------------------------------------------- | ---------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -148,7 +146,7 @@ Ambiante et hémisphère n'existent pas dans l'éditeur de référence ; l'édit
 | Linear / Angular Damping                                                              | absent           | `damping { linear, angular }`                 | ajouté (Physique)                                                                                                               | —                                                                      |
 | Enable Gravity                                                                        | absent           | `gravityScale`                                | ajouté                                                                                                                          | —                                                                      |
 | Phys Material Override                                                                | Friction, rebond | `friction`, `restitution`, `material.physics` | ajouté                                                                                                                          | —                                                                      |
-| Debris (pas dans l'éditeur de référence)                                              | absent           | `decorative`                                  | ajouté                                                                                                                          | —                                                                      |
+| Debris                                              | absent           | `decorative`                                  | ajouté                                                                                                                          | —                                                                      |
 | Use CCD (Collision)                                                                   | absent           | `ccd`                                         | ajouté (Collision)                                                                                                              | —                                                                      |
 | Generate Overlap Events                                                               | Détecteur        | `sensor`                                      | ajouté                                                                                                                          | —                                                                      |
 | Collision Presets, Enabled, Object Type, Responses                                    | absent           | `collision`                                   | fait                                                                                                                            | —                                                                      |

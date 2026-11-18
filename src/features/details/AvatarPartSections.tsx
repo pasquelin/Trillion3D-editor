@@ -15,11 +15,10 @@ import { boundedFields } from './engineFieldBounds'
 import { needSentence } from './fieldNeeds'
 
 /**
- * An avatar's parts in Details, as the reference editor lays its Arm Camera and Capsule components:
- * the whole form, category by category, each row the engine's character field (`engine.schema`
- * objects=character), drawn from its schema as the game mode's are — its words, its default, its
- * bounds — and written on the part under the engine's name; an `arm…` or `capsule…` field the
- * engine adds and no category names lands in « Other ».
+ * An avatar's parts in Details: the whole form, category by category, each row the engine's
+ * character field (`engine.schema` objects=character), drawn from its schema as the game mode's are
+ * — its words, its default, its bounds — and written on the part under the engine's name; an `arm…`
+ * or `capsule…` field the engine adds and no category names lands in « Other ».
  */
 
 /**
@@ -62,7 +61,7 @@ const CAPSULE_CATEGORIES: readonly Category[] = [
 const LAGS = ['armLag', 'armRotationLag']
 
 /**
- * The rows that wait on switches, as the reference greys them: each on its needs in turn, a need
+ * The rows that wait on switches, greyed until they are on: each on its needs in turn, a need
  * met by any of its switches on — a lag's settings on that lag, the sub-step's length on the
  * sub-steps too.
  */

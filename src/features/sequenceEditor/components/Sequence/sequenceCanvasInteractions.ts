@@ -33,7 +33,7 @@ import { scrubTo } from '../../sequencePlayback'
  * What a hand does on the Sequence editor's band — ADS's `animationCanvasInteractions.ts`: the ruler
  * scrubs, a row seeks, a key, a cut or an event is picked and dragged. A drag paints a DRAFT and
  * commits ONE action on release, so a gesture is one undo step and an agent's call the same one.
- * A sub-sequence's section double-clicked is gone down into, as in the reference editor.
+ * A sub-sequence's section double-clicked is gone down into.
  */
 
 export type SequenceCanvasSnapshot = {

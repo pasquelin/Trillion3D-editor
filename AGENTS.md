@@ -169,7 +169,15 @@ store.
 - Never write « Unreal » in code, comments, tests, action descriptions, UI strings, documents or
   file names: it is a reference, not something to cite. Say what the thing does. Only the shortcut /
   navigation preset named after it keeps it, in its code and its settings label; this rule aside,
-  no document names it (`src/no-unreal.test.ts` guards it).
+  no document names it. Nor is it cited under a veil (« the reference editor », « l’éditeur de
+  référence », « the reference engine », « le moteur de référence », « another / foreign engine »,
+  « other engines », `euphoria`, its tools `niagara` and `persona`), nor as « the reference » the
+  editor is compared with (« as the reference does », « the reference’s … », « the reference
+  Sequence editor », « a declared deviation », « comme / de / dans la référence », and in a help
+  text « écart déclaré / assumé »): the clause is deleted, never reworded. These are examples:
+  every citation is forbidden; `src/no-unreal.test.ts` guards the forms above, across a line break
+  too inside a comment (one after code included), a string cut by `+`, a template literal or a
+  document's prose.
 
 ## Documentation
 

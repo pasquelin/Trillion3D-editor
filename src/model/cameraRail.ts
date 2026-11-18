@@ -9,7 +9,7 @@ import type { ActorOf, Transform, Vec3 } from './level'
 import { poseTransform, uprightTurn } from './transforms'
 
 /**
- * A camera rail's curve, the reference editor's Camera Rig Rail, by the engine's own spline maths:
+ * A camera rail's curve, by the engine's own spline maths:
  * the cubic segments its spline meshes are laid along, through every point with Catmull-Rom's
  * tangents, each measured so a share of the rail is a share of its length. The engine publishes
  * no curve read by length: these are read from its checkout, as `outputWait.ts` reads its graph's

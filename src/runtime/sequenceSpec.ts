@@ -951,8 +951,8 @@ const completionOf = (
 
 /**
  * The pieces of a shot `placed` on the outer clock while its camera stands in the world (`spans`;
- * null, always): out of it, as the reference's cut on a camera not spawned, the game's view shows
- * meanwhile, and the shot comes back on the camera as it returns.
+ * null, always): out of it, the game's view shows meanwhile, and the shot comes back on the camera
+ * as it returns.
  */
 function inWorld(placed: { start: Us; end: Us }, spans: [Us, Us][] | null) {
   if (!spans) return [placed]

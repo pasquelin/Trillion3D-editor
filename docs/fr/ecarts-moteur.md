@@ -1,6 +1,6 @@
 # Écarts moteur
 
-Ce qui manque encore à Trillion3D pour que l'éditeur fasse comme l'éditeur de référence : une
+Ce qui manque encore à Trillion3D pour l'éditeur : une
 entrée par écart ouvert, avec ce que l'éditeur fait en attendant, ce qu'il faut ajouter au moteur
 et où en est la demande. On retire l'entrée dès que le moteur l'apporte, ce qui reste à faire dans
 l'éditeur compris ; l'historique est dans git.
@@ -766,15 +766,13 @@ l'éditeur compris ; l'historique est dans git.
      lecture (pistes achevées, ou dernière image tenue selon `pauseAtEnd`) et `onFinished` dit ;
   3. un corps qui passe cinématique puis redevient dynamique sans être refait (le
      `SetMotionType` de Jolt), ses contraintes et son véhicule gardés ;
-  4. un repère par piste de transformation (une origine composée avec ses clés), comme
-     l'origine de transformation d'une séquence dans l'éditeur de référence ;
+  4. un repère par piste de transformation (une origine composée avec ses clés) ;
   5. une pose du corps du personnage sans passer par la caméra (par exemple
      `controls.place(pieds, lacet)`) : au repos, le bras recalé, la caméra placée sur son bras
      dans la même image ;
   6. prêter la vue à une caméra de plan sans donner au contrôleur une nouvelle caméra : une
      caméra de vue distincte de celle des contrôles (par exemple `world.viewCamera`), le
-     personnage avançant et plaçant sa propre caméra pendant le plan, comme l'éditeur de
-     référence change la cible de vue sans toucher à l'avatar ;
+     personnage avançant et plaçant sa propre caméra pendant le plan ;
   7. un propriétaire de la vue (un gestionnaire de caméra) que les pistes de coupes interrogent
      au lieu d'écrire la vue : chaque lecture lui demande son plan et le lui rend, le plan de la
      dernière lecture commencée à l'antenne, la caméra du jeu rendue quand plus aucune n'en
@@ -785,8 +783,7 @@ l'éditeur compris ; l'historique est dans git.
 
 - **Constat** : la piste de coupes de caméra (`cameraCutTrack.ts`, `CameraCutRun`) met le plan
   sous la tête sur sa vue d'un coup : une section n'a ni transition d'entrée ni de sortie, et le
-  moteur ne sait pas mêler deux caméras dans une vue, comme le gestionnaire de caméra de l'éditeur
-  de référence passe d'une cible de vue à une autre.
+  moteur ne sait pas mêler deux caméras dans une vue.
 - **En attendant** : un plan porte ses transitions et leur courbe (`CameraCut.easeIn`, `easeOut`,
   `blend`), et l'éditeur fait le fondu lui-même, sur la vue que la partie partage entre ses
   séquences (`sequences.ts`, `sharedView`) : tant qu'un plan de la lecture à l'antenne est dans
@@ -833,8 +830,7 @@ l'éditeur compris ; l'historique est dans git.
 
 - **Constat** : la séquence du moteur n'a ni piste d'attache ni suivi du regard : une piste de
   transformation écrit ses clés telles quelles, et rien ne garde une caméra tournée vers un acteur
-  qui bouge, ou posée à côté de lui, comme le suivi d'un acteur par la caméra de cinéma de
-  l'éditeur de référence et sa piste d'attache.
+  qui bouge, ou posée à côté de lui.
 - **En attendant** : une liaison caméra porte sa visée (`SequenceBinding.lookAt`, `follow`), et
   l'éditeur pose lui-même sa caméra de plan à chaque image, après que la séquence a écrit ses
   pistes (`sequenceCameras.ts`, `aimsOf`, `createCutCameras`) : à la place de la cible plus
@@ -849,8 +845,7 @@ l'éditeur compris ; l'historique est dans git.
 
 ## Une courbe lue à la longueur
 
-- **Constat** : le moteur ne publie aucune courbe qu'on lit à une part de sa longueur, comme le
-  rail de caméra de l'éditeur de référence se lit à sa position sur le rail : `SplineCurve` se lit
+- **Constat** : le moteur ne publie aucune courbe qu'on lit à une part de sa longueur : `SplineCurve` se lit
   à son paramètre, sans tangente par point, et la courbe d'un `SplineMesh` (ses segments d'Hermite,
   `lengthTable`, `parameterAt`) reste interne.
 - **En attendant** : `src/model/cameraRail.ts` lit ces fonctions dans la copie du moteur
@@ -869,7 +864,7 @@ l'éditeur compris ; l'historique est dans git.
   (`depthOfField`). Mais le moteur ne dessine qu'une passe par monde (`effect.depthOfField`, dans
   `world.effects`), que toutes ses vues prennent, et le post-process d'une caméra
   (`Camera.postProcessSettings`) n'en porte aucune. Sa mise au point est manuelle ou absente : pas
-  de suivi d'un acteur (le Tracking de la référence). Elle n'a pas de préréglages de capteur : une
+  de suivi d'un acteur. Elle n'a pas de préréglages de capteur : une
   taille, sans nom. Elle ne se fait qu'en promesse (`camera.cine`, sa famille chargée au premier
   usage), et l'angle de vue d'un objectif ne se lit que sur une caméra faite.
 - **En attendant** : une caméra qui nomme un objectif (`cine`) est la caméra de cinéma du moteur —
@@ -886,8 +881,7 @@ l'éditeur compris ; l'historique est dans git.
   pilotage d'une caméra gardent la profondeur de champ du niveau.
 - **À ajouter au moteur** : la profondeur de champ parmi les réglages de post-process d'une caméra,
   mêlée par son poids et prise par chaque vue qui la regarde ; la mise au point qui suit un nœud
-  (`focusMethod: 'tracking'`, avec un décalage et un lissage) ; les préréglages de capteur de la
-  référence ; une caméra de cinéma faite à l'instant une fois sa famille chargée, ou l'angle de vue
+  (`focusMethod: 'tracking'`, avec un décalage et un lissage) ; les préréglages de capteur ; une caméra de cinéma faite à l'instant une fois sa famille chargée, ou l'angle de vue
   d'un objectif lu sans caméra.
 - **Statut** : ouvert.
 
@@ -899,8 +893,8 @@ l'éditeur compris ; l'historique est dans git.
   lecteur de séquences n'anime aucun de ces champs : une piste lie un chemin de propriété, et ce
   réglage se relit en copie gelée. Une caméra ne porte qu'un post-traitement et un poids, mêlés
   depuis ceux du monde : rien ne pose celui d'une caméra qui part sous celui d'une caméra qui
-  arrive, comme le fondu de vue de la référence. Rien non plus ne dessine le plan de mise au point
-  de la caméra de cinéma (le Draw Debug Focus Plane de la référence).
+  arrive. Rien non plus ne dessine le plan de mise au point
+  de la caméra de cinéma.
 - **En attendant** : une piste de cible `post` anime un champ du post-traitement de sa caméra de
   plan (`cameraLook.ts`) : chaque caméra garde un enregistrement de ses réglages, où les pistes
   écrivent, et le moteur le reçoit en entier au plus une fois par image, seulement si une valeur a

@@ -1291,7 +1291,7 @@ describe('a sequence previewed in the viewport', () => {
   })
 
   // Seen in the Sequence editor's view not locked on the cuts: the camera's body stood where its keys put
-  // it, not where it aims. The reference moves the camera actor its tracking aims.
+  // it, not where it aims. The camera actor itself takes its cut camera's place and turn.
   it('stands the body of a camera that aims where its cut camera stands, and back at its end', async () => {
     const rest: [number, number, number] = [10, 0, 0]
     const cam = { ...createActor('camera', { name: 'Cam' }), transform: at(rest) }

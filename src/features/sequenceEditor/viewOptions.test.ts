@@ -50,7 +50,7 @@ describe('how a sequence’s tab looks at the scene', () => {
 describe('the Curve Editor’s view, by action', () => {
   const PATH = 'Sequences/Curves.seq.json'
 
-  // The reference's three views; one asked alone leaves the editor shown or hidden as it was.
+  // The three views; one asked alone leaves the editor shown or hidden as it was.
   it('lays the curves out in the view asked, which stays as they hide and show again', async () => {
     useProjectStore.setState({ fs: memoryFileSystem() })
     sequenceDocuments.hold(PATH, emptySequence('cinematic', null))

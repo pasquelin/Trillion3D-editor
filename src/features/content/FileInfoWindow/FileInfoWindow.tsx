@@ -23,7 +23,7 @@ const SIZE: WindowSize = { width: 460, height: 560, minWidth: 380, minHeight: 32
  */
 export function FileInfoWindow({ path, onClose }: { path: string; onClose: () => void }) {
   const { t } = useTranslation()
-  // The files walked through from the one the window opened on, as the Reference Viewer's history.
+  // The files walked through from the one the window opened on, kept as a history.
   const [trail, setTrail] = useState<readonly string[]>([path])
   const shown = trail.at(-1) ?? path
   const before = trail.at(-2)

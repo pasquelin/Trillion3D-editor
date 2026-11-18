@@ -44,7 +44,7 @@ export type SequenceToolsInput = {
 export const keyTargetNeed = (sceneShown: boolean): string =>
   sceneShown ? 'sequenceEditor.needs.keyTarget' : 'sequenceEditor.needs.keyTargetStage'
 
-/** The curve editor's three views, the reference's: each its glyph, its name and what it shows. */
+/** The curve editor's three views: each its glyph, its name and what it shows. */
 const CURVE_VIEW_MODES: Record<CurveView, ToolMode> = {
   absolute: {
     id: 'absolute',

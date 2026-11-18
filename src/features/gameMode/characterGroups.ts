@@ -29,8 +29,7 @@ type CharacterGroup = {
 
 /**
  * The engine's character fields (`engine.schema` objects=character) in the groups they are drawn
- * in, after the reference editor's character movement categories. The schema says the fields,
- * their defaults and bounds; this table only where each one goes.
+ * in. The schema says the fields, their defaults and bounds; this table only where each one goes.
  */
 const GROUPS: readonly CharacterGroup[] = [
   {
