@@ -8053,7 +8053,7 @@
         "cullingMode": "Defina primeiro “Modo de descarte dos objetos” acima de 0 (Renderização › Luz indireta).",
         "avoidSelf": "Defina primeiro “Evitar a geometria de partida” acima de 0 (Renderização › Luz indireta).",
         "freezeOff": "Desative primeiro “Congelar o cache” (Renderização › Luz indireta).",
-        "cursorCard": "Ative primeiro “Busca de cartão sob o cursor” (Renderização › Luz indireta).",
+        "cursorImprint": "Ative primeiro “Busca de cartão sob o cursor” (Renderização › Luz indireta).",
         "probesView": "Ative primeiro “Exibir as sondas de radiosidade” (Renderização › Luz indireta).",
         "translucentBounce": "Ative primeiro “Iluminação global translúcida” (Renderização › Luz indireta).",
         "giProbeCache": "Ative primeiro “Cache de sondas” (Renderização › Luz indireta).",

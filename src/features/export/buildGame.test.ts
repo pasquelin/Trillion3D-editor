@@ -246,6 +246,29 @@ describe('the engine in the export of a project that switched a module off', () 
     ])
   })
 
+  // A manifest saved before the module took its name, which the game reads under its new one
+  // (`player.ts`): the export reads it so, and the game asks none of the files it leaves home.
+  it('leaves out what a module switched off under its earlier name asks', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        const path = String(url)
+        if (path.endsWith('engine/files.json'))
+          return new Response(JSON.stringify([...ENGINE_FILES, 'worldGrid.js']))
+        if (path.endsWith('engine/modules.json'))
+          return new Response(JSON.stringify({ ...MODULE_FILES, 'worldGrid.js': ['worldGrid'] }))
+        return served(url)
+      }),
+    )
+    useProjectStore.setState({
+      project: projectOfModules({ worldGrid: false }, { name: 'Test' }),
+      fs: memoryFileSystem({ '.project.json': manifestOf({ worldPartition: false }) }),
+    })
+    const { files } = await buildGame()
+    expect(files.has('engine/worldGrid.js')).toBe(false)
+    expect(files.has('engine/physicsWorker.js')).toBe(true)
+  })
+
   // An engine built before its list, served by a dev server that answers its page for a file it
   // does not hold: the game runs with the whole engine, so it is exported whole, never refused.
   it('carries the whole engine where its list of module files cannot be read, and says so', async () => {

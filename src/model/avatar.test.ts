@@ -6,6 +6,8 @@ import {
   AVATAR_VERSION,
   AvatarFile,
   avatarRootOf,
+  isAvatarPath,
+  readAvatar,
   spawnedAvatarOf,
   splitStart,
   withAvatarAt,
@@ -64,5 +66,29 @@ describe('an avatar file written before the engine had its arm’s lag switch', 
       armLag: true,
       armInheritPitch: false,
     })
+  })
+})
+
+describe('an avatar file saved before the avatars took their name', () => {
+  // A scene or a project names it by its path, which keeps the name it was saved under.
+  it('is an avatar under its earlier name', () => {
+    expect(isAvatarPath('Pawns/Hero.pawn.json')).toBe(true)
+    expect(isAvatarPath('Avatars/Hero.avatar.json')).toBe(true)
+    expect(isAvatarPath('Scenes/Main.scene.json')).toBe(false)
+  })
+
+  // Read raw, as an exported game reads it (`assets.read`): its words are renamed by the schema.
+  it('is read whole, its format and its arm camera under their new names', async () => {
+    const root = { ...createActor('group'), id: 'root' }
+    const arm = { ...createActor('armCamera'), id: 'arm', parentId: 'root', kind: 'springArm' }
+    const saved = {
+      format: 'trillion3d-pawn',
+      version: AVATAR_VERSION,
+      name: 'Hero',
+      actors: [root, arm],
+    }
+    const avatar = await readAvatar(async () => saved, 'Pawns/Hero.pawn.json')
+    expect(avatar?.format).toBe(AVATAR_FORMAT)
+    expect(avatar?.actors.map(actor => actor.kind)).toEqual(['group', 'armCamera'])
   })
 })

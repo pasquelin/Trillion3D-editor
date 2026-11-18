@@ -33,6 +33,7 @@ import zh from '@/i18n/zh/export.json'
 import { parseLevel, type Level } from '@/model/level'
 import { FONTS_DIR } from '@shared/domain/font'
 import { messageOf } from '@shared/guards'
+import { withCurrentNames } from '@shared/legacyNames'
 import { LANGUAGES, preferredLanguage, type Language } from '@shared/i18n/languages'
 import { keptOnce, orElse } from '@shared/promises'
 import { Project } from '@/model/project'
@@ -187,7 +188,8 @@ async function play() {
   say(words.loading)
   if (!(await hasWebGpu())) return fail(words.noWebGpuTitle, words.noWebGpu)
 
-  const project = Project.parse(await readGame(GAME_MANIFEST))
+  // Under the names it holds now, as the editor read it: the export carries it as it was saved.
+  const project = Project.parse(withCurrentNames(await readGame(GAME_MANIFEST)))
   document.title = project.name
   // Read once: the scene the visit begins on comes from it, and the game's save starts from it.
   const save = readGameSave(gameSaveKey(project.id, 'game'))

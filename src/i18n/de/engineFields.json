@@ -8053,7 +8053,7 @@
         "cullingMode": "Setzen Sie zuerst „Modus der Objektaussortierung“ über 0 (Rendern › Indirektes Licht).",
         "avoidSelf": "Setzen Sie zuerst „Eigenschnitte vermeiden“ über 0 (Rendern › Indirektes Licht).",
         "freezeOff": "Schalten Sie zuerst „Atlas einfrieren“ aus (Rendern › Indirektes Licht).",
-        "cursorCard": "Schalten Sie zuerst „Karte unter dem Cursor“ ein (Rendern › Indirektes Licht).",
+        "cursorImprint": "Schalten Sie zuerst „Karte unter dem Cursor“ ein (Rendern › Indirektes Licht).",
         "probesView": "Schalten Sie zuerst „Radiositätssonden anzeigen“ ein (Rendern › Indirektes Licht).",
         "translucentBounce": "Schalten Sie zuerst „Transluzenz-GI berechnen“ ein (Rendern › Indirektes Licht).",
         "giProbeCache": "Schalten Sie zuerst „Sonden-Cache“ ein (Rendern › Indirektes Licht).",

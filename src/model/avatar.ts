@@ -2,6 +2,7 @@ import { DEFAULT_ROLE_PATHS } from '@shared/domain/folderRole'
 import { z } from 'zod'
 import { IDENTITY } from './factory'
 import { isPlainRecord } from '@shared/guards'
+import { withCurrentNames } from '@shared/legacyNames'
 import { orElse } from '@shared/promises'
 import { Actor, isOnFoot, type ActorOf, type Level, type PlayerMode } from './level'
 import { armsOf, partsOf } from './levelUpgrade'
@@ -16,7 +17,7 @@ import { playerStartOf } from './playerStart'
 
 export const AVATAR_EXTENSION = '.avatar.json'
 /** What an avatar file was called before: still read, never written. */
-export const LEGACY_AVATAR_EXTENSION = '.avatar.json'
+export const LEGACY_AVATAR_EXTENSION = '.pawn.json'
 export const AVATAR_FORMAT = 'trillion3d-avatar'
 /** Where a project keeps its avatars. */
 export const AVATARS_FOLDER = DEFAULT_ROLE_PATHS.avatars
@@ -25,10 +26,14 @@ export const AVATARS_FOLDER = DEFAULT_ROLE_PATHS.avatars
  *  and its capsule are actors of their own (`partsOf`); 1 before. */
 export const AVATAR_VERSION = 3
 
-/** A raw avatar of an earlier version as this one reads it, before the schema checks it. */
+/** A raw avatar of an earlier version as this one reads it, before the schema checks it: every
+ *  name renamed since under its new one first (`withCurrentNames`), whoever read the file — the
+ *  editor, an exported game. */
 function upgradedAvatar(raw: unknown): unknown {
-  if (!isPlainRecord(raw) || !Array.isArray(raw.actors)) return raw
-  const parted = raw.version === 1 ? { ...raw, version: 2, actors: partsOf(raw.actors, {}) } : raw
+  const avatar = withCurrentNames(raw)
+  if (!isPlainRecord(avatar) || !Array.isArray(avatar.actors)) return avatar
+  const parted =
+    avatar.version === 1 ? { ...avatar, version: 2, actors: partsOf(avatar.actors, {}) } : avatar
   return parted.version === 2 ? armsOf(parted, 3) : parted
 }
 

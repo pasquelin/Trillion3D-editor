@@ -8053,7 +8053,7 @@
         "cullingMode": "Đặt trước “Chế độ loại bỏ đối tượng” lớn hơn 0 (Kết xuất › Ánh sáng gián tiếp).",
         "avoidSelf": "Đặt trước “Tránh hình học xuất phát” lớn hơn 0 (Kết xuất › Ánh sáng gián tiếp).",
         "freezeOff": "Tắt trước “Đóng băng atlas” (Kết xuất › Ánh sáng gián tiếp).",
-        "cursorCard": "Bật trước “Tìm thẻ dưới con trỏ” (Kết xuất › Ánh sáng gián tiếp).",
+        "cursorImprint": "Bật trước “Tìm thẻ dưới con trỏ” (Kết xuất › Ánh sáng gián tiếp).",
         "probesView": "Bật trước “Hiển thị đầu dò radiosity” (Kết xuất › Ánh sáng gián tiếp).",
         "translucentBounce": "Bật trước “Tính nảy sáng trong mờ” (Kết xuất › Ánh sáng gián tiếp).",
         "giProbeCache": "Bật trước “Bộ nhớ đệm đầu dò” (Kết xuất › Ánh sáng gián tiếp).",

@@ -8053,7 +8053,7 @@
         "cullingMode": "Set “Ray Tracing Culling” above 0 first (Rendering › Indirect Light).",
         "avoidSelf": "Set “Hardware Ray Tracing Avoid Self Intersections” above 0 first (Rendering › Indirect Light).",
         "freezeOff": "Turn off “Surface Atlas Freeze” first (Rendering › Indirect Light).",
-        "cursorCard": "Turn on “Cursor Card” first (Rendering › Indirect Light).",
+        "cursorImprint": "Turn on “Cursor Card” first (Rendering › Indirect Light).",
         "probesView": "Turn on “Radiosity Visualize Probes” first (Rendering › Indirect Light).",
         "translucentBounce": "Turn on “Translucency Global Illumination” first (Rendering › Indirect Light).",
         "giProbeCache": "Turn on “Translucent bounce Probe Cache” first (Rendering › Indirect Light).",

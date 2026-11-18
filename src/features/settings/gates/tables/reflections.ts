@@ -778,7 +778,7 @@ export const REFLECTIONS_GATES: readonly Gate[] = [
   {
     fields: ['surfaceAtlasCursorImprintLayer'],
     when: on('surfaceAtlasCursorImprint'),
-    reason: reason('cursorCard'),
+    reason: reason('cursorImprint'),
   },
   // `sdk-browser/src/lighting/surfaceAtlas/sceneDebug/frame.ts`: `if (cacheShown && cacheView.radiosityProbes) {`.
   {

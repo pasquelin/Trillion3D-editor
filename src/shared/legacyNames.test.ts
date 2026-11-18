@@ -42,4 +42,32 @@ describe('a project file saved under earlier names', () => {
     expect(withCurrentNames(current)).toEqual(current)
     expect(withCurrentNames(null)).toBeNull()
   })
+
+  // A file is read twice, by its reader then by its schema, each setting at each read.
+  it('answers what holds no earlier name itself, never a copy, at every depth', () => {
+    const values = { bloomResolutionShare: 2, surfaceAtlas: { surfaceAtlasResolution: 1 } }
+    const current = { engine: { values }, actors: [{ kind: 'armCamera' }], tags: ['a'] }
+    expect(withCurrentNames(current)).toBe(current)
+    const renamed = withCurrentNames({ ...current, modules: { pawn: false } })
+    expect(renamed).toMatchObject({ modules: { avatar: false } })
+    expect(Reflect.get(Object(renamed), 'engine')).toBe(current.engine)
+    expect(Reflect.get(Object(renamed), 'actors')).toBe(current.actors)
+  })
+
+  it('reads a body saved on the earlier collision channel on the one it took', () => {
+    const body = { collision: { objectType: 'pawn', responses: { pawn: 'overlap' } } }
+    expect(withCurrentNames(body)).toEqual({
+      collision: { objectType: 'avatar', responses: { avatar: 'overlap' } },
+    })
+  })
+
+  // `__proto__` is any key to a file: written by hand, it would set the copy's prototype instead.
+  it('keeps a key saved as __proto__ a key of its own, beside a renamed one', () => {
+    const saved: unknown = JSON.parse('{"__proto__": {"polluted": true}, "pawns": "Pawns"}')
+    const read = withCurrentNames(saved)
+    expect(Object.getPrototypeOf(read)).toBe(Object.prototype)
+    expect(Object.hasOwn(Object(read), '__proto__')).toBe(true)
+    expect(read).toHaveProperty('avatars', 'Pawns')
+    expect(read).not.toHaveProperty('polluted')
+  })
 })
