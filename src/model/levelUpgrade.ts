@@ -1,5 +1,6 @@
 import { fieldsWhere, withoutKey } from '@shared/collections'
 import { isPlainRecord } from '@shared/guards'
+import { withCurrentNames } from '@shared/legacyNames'
 import { DEG } from '@shared/vec3'
 import { DEFAULT_PLAYER_MODE, focusesAtDistance, type CharacterFields, type Vec3 } from './level'
 import { isPartField, PART_TAKES, partTakes, withoutParts } from './avatarParts'
@@ -379,27 +380,13 @@ export function upgradedCamera(actor: unknown): unknown {
   return { ...rest, cine }
 }
 
-/** The engine's fields renamed since a project or a scene saved them, new name by old. */
-const RENAMED_ENGINE_FIELDS: ReadonlyMap<string, string> = new Map([
-  ['contactShadowBendMaxLights', 'contactShadowMaxLights'],
-  ['contactShadowBendSurfaceThickness', 'contactShadowSurfaceThickness'],
-])
-
 /**
- * The engine values a project or a scene saved (`engine.values`), each field the engine renamed
- * under its new name: the engine refuses the old one, and its value would be lost. One saved
- * under the new name wins.
+ * The engine values a project or a scene saved (`engine.values`), each field and value renamed
+ * since under its new name, by the one table a project file is read with (`withCurrentNames`):
+ * a scene that reaches its schema without that read (a template, a player) is read the same, and
+ * the forms find each value under the name they show. One saved under the new name wins.
  */
-export function upgradedEngineValues(values: unknown): unknown {
-  if (!isPlainRecord(values)) return values
-  return Object.fromEntries(
-    Object.entries(values).flatMap(([field, value]) => {
-      const renamed = RENAMED_ENGINE_FIELDS.get(field)
-      if (!renamed) return [[field, value]]
-      return values[renamed] === undefined ? [[renamed, value]] : []
-    }),
-  )
-}
+export const upgradedEngineValues = (values: unknown): unknown => withCurrentNames(values)
 
 // The arm's group as files of before its part was an actor named it (SpringArm), and as the
 // editor names the one it lays now (`seatedCamera`, the templates).
@@ -437,15 +424,15 @@ function heldByStart(actors: readonly Raw[]): (actor: Raw) => boolean {
  * Raw actors of an avatar, or of a scene, laid before an avatar's parts were actors of their own: a
  * group named SpringArm or ArmCamera (`ARM_CAMERA_NAME`) holding a camera becomes an arm camera
  * whose socket is where the camera stood — the arm raised, when it neither turns nor sizes, so
- * that its origin, where it swings, stands at the eye as the engine swings it: at its camera's height when it looks level, at the
- * height `eye` says when it is that arm, which held a tilt (top down), its camera then far above
- * the eye; its length
- * the camera's distance back, its offset the rest —, the camera at its socket at 0 and anything
- * else under it kept where it stood; a group named Capsule holding the body's look (a model, a
- * shape) becomes the avatar's capsule. Each takes the character fields of `fields` that are its own
- * (`PART_TAKES`): what a game mode set for the body that played. Only the groups `held` holds are
- * an avatar's — an avatar file's every one, a scene's those under a Player Start —: a prop named so
- * stays a group. Every actor stays where it stood in the world.
+ * that its origin, where it swings, stands at the eye as the engine swings it: at its camera's
+ * height when it looks level, at the height `eye` says when it is that arm, which held a tilt (top
+ * down), its camera then far above the eye; its length the camera's distance back, its offset the
+ * rest —, the camera at its socket at 0 and anything else under it kept where it stood; a group
+ * named Capsule holding the body's look (a model, a shape) becomes the avatar's capsule. Each
+ * takes the character fields of `fields` that are its own (`PART_TAKES`): what a game mode set for
+ * the body that played. Only the groups `held` holds are an avatar's — an avatar file's every one,
+ * a scene's those under a Player Start —: a prop named so stays a group. Every actor stays where
+ * it stood in the world.
  */
 export function partsOf(
   actors: readonly unknown[],
