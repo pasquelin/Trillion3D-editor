@@ -128,8 +128,7 @@ export const actionNamed = (name: string): ActionDef | undefined => ACTIONS.get(
 
 /** `name` as the action it names now: an earlier name, sent by an agent or kept by a page, run
  *  under the one it took (`currentActionName`). */
-const actionNameNow = (name: string): string =>
-  currentActionName(name, known => ACTIONS.has(known))
+const actionNameNow = (name: string): string => currentActionName(name, known => ACTIONS.has(known))
 export const allActions = (): ActionDef[] => [...ACTIONS.values()]
 
 export const onAction = events.on

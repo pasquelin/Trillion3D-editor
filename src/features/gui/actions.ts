@@ -149,7 +149,7 @@ const SOURCE = z.discriminatedUnion('kind', [
       component: z.string().min(1).describe('The component, by type ("script") or id'),
       field: z.string().min(1).describe('The prop: "speed"'),
     })
-    .describe('A prop of an actor's component'),
+    .describe("A prop of an actor's component"),
 ])
 
 /** The interfaces the open scene shows from its start: its own, else its project's. */
