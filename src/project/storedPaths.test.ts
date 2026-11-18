@@ -65,6 +65,28 @@ describe('the paths a document stores, after a move', () => {
 
     expect(rewritten).toEqual(['Scripts/Menu.js'])
   })
+
+  // Read as an avatar wherever a scene names it, it was no document to the move: its model's path
+  // stayed where the model had gone.
+  it('follows the model an avatar file of its earlier name carries', async () => {
+    const avatar = 'Pawns/Hero.pawn.json'
+    const fs = memoryFileSystem({
+      [avatar]: JSON.stringify({
+        actors: [{ kind: 'model', source: 'Models/Hero/manifest.json' }],
+      }),
+      // Where the model landed: a move follows what it moved.
+      'Models/Robot/manifest.json': '{}',
+    })
+
+    const rewritten = await followStoredPaths(fs, [
+      { from: 'Models/Hero/manifest.json', to: 'Models/Robot/manifest.json' },
+    ])
+
+    expect(rewritten).toEqual([avatar])
+    expect(await readJson(fs, avatar)).toMatchObject({
+      actors: [{ source: 'Models/Robot/manifest.json' }],
+    })
+  })
 })
 
 describe('the references', () => {

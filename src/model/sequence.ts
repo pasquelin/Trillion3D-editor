@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { CLIP_SPEED } from '@shared/domain/sceneModel'
 import { SECOND, type Us } from '@shared/domain/time'
+import { engineKey } from '@shared/legacyNames'
 import { moduleOfKind, moduleOfLens } from './kindModules'
 import { Actor, JsonValue, OpenScene, Vec3, type ActorKind } from './level'
 import { SoundGroup } from './sound'
@@ -166,10 +167,13 @@ export type FieldType = z.infer<typeof FieldType>
 /** One engine setting of an actor, as a field track names it: its object, its name, its type. */
 const TrackField = z.object({
   target: FieldTarget,
-  field: z
-    .string()
-    .min(1)
-    .describe("The engine field's name, as levelSequence.fields lists it ('intensity')"),
+  // The engine's name: one it gave up is read under the one it took (`engineKey`).
+  field: engineKey(
+    z
+      .string()
+      .min(1)
+      .describe("The engine field's name, as levelSequence.fields lists it ('intensity')"),
+  ),
   type: FieldType,
   // Kept in the file: a key holds a rank, and the engine's own list may change order or grow.
   options: z

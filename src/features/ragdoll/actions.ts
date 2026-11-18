@@ -9,6 +9,7 @@ import { physicsAssetFamily } from '@/features/physics/physicsAssetFamily'
 import { editLevel, noLevel, requireModelActor } from '@/stores/level'
 import { withFields } from '@shared/collections'
 import { isPlainRecord } from '@shared/guards'
+import { engineFields } from '@shared/legacyNames'
 
 export const RAGDOLL_ACTIONS: ActionDef[] = [
   defineAction({
@@ -26,7 +27,7 @@ export const RAGDOLL_ACTIONS: ActionDef[] = [
         .optional()
         .describe('Several model actors given the same settings, one undo step; wins over id'),
       on: z.boolean().optional(),
-      values: z.record(z.string(), JsonValue).optional(),
+      values: engineFields(z.record(z.string(), JsonValue)).optional(),
       reflexes: z.record(z.string(), z.number().nullable()).optional(),
       asset: z
         .string()

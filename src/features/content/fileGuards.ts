@@ -13,10 +13,10 @@ import {
   dirname,
   joinPath,
   normalizePath,
-  readJson,
   type FileEntry,
   type FileSystem,
 } from '@/vfs/types'
+import { readDocument } from '@/model/documentNames'
 import { isInTrash, isPrivatePath } from './fileOps'
 
 /** What the file actions refuse, and what they keep in step after a file moves or goes. */
@@ -104,7 +104,7 @@ export async function followMoves(fs: FileSystem, outcome: MoveOutcome): Promise
   const { followed, rewritten } = outcome
   followOpenDocuments(followed, await followerOf(fs, followed), rewritten)
   if (rewritten.includes(PROJECT_FILE)) {
-    const project = Project.safeParse(await readJson(fs, PROJECT_FILE))
+    const project = Project.safeParse(await readDocument(fs, PROJECT_FILE))
     if (project.success) useProjectStore.setState({ project: project.data })
   }
   const landed = await Promise.all(followed.map(({ to }) => fs.stat(to)))

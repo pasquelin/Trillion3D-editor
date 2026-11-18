@@ -99,3 +99,19 @@ describe('engine.setSettings with every group following the preset', () => {
     expect(result.ok ? result.data : null).not.toHaveProperty('noEffect')
   })
 })
+
+describe('engine.setSettings given a setting by the name the engine gave up', () => {
+  beforeEach(() => open())
+
+  // Refused before: no setting of the engine's schema bears its earlier name.
+  it('writes it under the name it took', async () => {
+    const result = await runAction('engine.setSettings', {
+      scope: 'level',
+      values: { bloomScreenPercentage: 50 },
+    })
+    expect(result.ok ? '' : result.error).toBe('')
+    expect(useLevelStore.getState().level?.settings.engine?.values).toEqual({
+      bloomResolutionShare: 50,
+    })
+  })
+})

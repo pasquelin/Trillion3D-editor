@@ -1,16 +1,18 @@
+import { namedDocument } from '@/model/documentNames'
 import { extname } from '@/vfs/types'
 
 /**
  * How a game's document reads (`AssetSource.read`), the same in the editor and in an exported
  * game: JSON — a particle system, a graph, a control map, an interface, a Level Sequence — parsed,
- * any other text (MaterialX) as text, for its loader to read in its own format.
+ * under the names its kind holds now (`namedDocument`), any other text (MaterialX) as text, for its
+ * loader to read in its own format.
  */
 
 const readsAsJson = (path: string): boolean => extname(path) === '.json'
 
-/** A document's text, read as its loader takes it. */
+/** A document's text at the project path `path`, read as its loader takes it. */
 export const documentOfText = (text: string, path: string): unknown =>
-  readsAsJson(path) ? JSON.parse(text) : text
+  readsAsJson(path) ? namedDocument(path, JSON.parse(text)) : text
 
 /**
  * A fetch that brought no file: `status` is what the server answered, `null` when nothing answered
@@ -44,9 +46,10 @@ async function fetchOk(url: string, name: string, init?: RequestInit): Promise<R
   return response
 }
 
-/** A document fetched from where a game's files are: what an exported game reads. */
-export async function fetchedDocument(url: string, path: string): Promise<unknown> {
-  return documentOfText(await (await fetchOk(url, path)).text(), path)
+/** A document fetched from where a game's files are: what an exported game reads. `path` is its
+ *  project path, `asked` what a failure names, its path by default. */
+export async function fetchedDocument(url: string, path: string, asked = path): Promise<unknown> {
+  return documentOfText(await (await fetchOk(url, asked)).text(), path)
 }
 
 /** A file's bytes, fetched: from the editor's own folders, a game's, or the bridge. */

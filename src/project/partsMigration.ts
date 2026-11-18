@@ -14,7 +14,8 @@ import {
 } from '@/model/avatar'
 import { isPartField, PART_TAKES, partTakes, withoutParts } from '@/model/avatarParts'
 import type { Project } from '@/model/project'
-import { readJson, type FileSystem } from '@/vfs/types'
+import type { FileSystem } from '@/vfs/types'
+import { readDocument } from '@/model/documentNames'
 import { sayPartsLost, scenePathsIn, settlementStopped, withGame } from './gameSettlement'
 import { READ_AT_ONCE } from './storedPaths'
 
@@ -79,7 +80,7 @@ export async function settleParts(
  */
 async function playedAvatars(fs: FileSystem, project: Project): Promise<string[]> {
   const named = await inBatches(await scenePathsIn(fs), READ_AT_ONCE, async path => {
-    const file = await orElse(readJson(fs, path), null)
+    const file = await orElse(readDocument(fs, path), null)
     const settings = LevelSettings.safeParse(isRecord(file) ? file.settings : undefined)
     return settings.success
       ? spawnedAvatarFile(gameModeOf(project.game, settings.data).player)
@@ -94,7 +95,7 @@ async function playedAvatars(fs: FileSystem, project: Project): Promise<string[]
  */
 async function avatarAt(fs: FileSystem, path: string, holds: boolean): Promise<AvatarFile | null> {
   if (!(await fs.stat(path))) return null
-  const avatar = await readAvatar(at => readJson(fs, at), path)
+  const avatar = await readAvatar(at => readDocument(fs, at), path)
   if (!avatar && holds) throw new Error(`${path} cannot be read as an avatar`)
   return avatar
 }

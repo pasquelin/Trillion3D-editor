@@ -1,6 +1,5 @@
 import { fieldsWhere, withoutKey } from '@shared/collections'
 import { isPlainRecord } from '@shared/guards'
-import { withCurrentNames } from '@shared/legacyNames'
 import { DEG } from '@shared/vec3'
 import { DEFAULT_PLAYER_MODE, focusesAtDistance, type CharacterFields, type Vec3 } from './level'
 import { isPartField, PART_TAKES, partTakes, withoutParts } from './avatarParts'
@@ -287,18 +286,17 @@ function machinesOnAvatar(level: Raw): Raw {
 }
 
 /**
- * A raw scene of an earlier version as this one reads it, before the schema checks it: every name
- * renamed since under its new one first (`withCurrentNames`), whoever read the file — the editor,
- * a template, an exported game —, as the steps below speak them; playing its project's mode where
- * it names none (`projectMode`; a reader that cannot see the project gives none, and the scene
- * plays first person, as a game mode saying nothing does); and the arm's and the body's fields its
- * game mode held that no part of its avatar took (`partsOfScene`), dropped.
+ * A raw scene of an earlier version as this one reads it, before the schema checks it, its names
+ * read as they are now where its file was read (`documentNames.ts`), as the steps below speak them:
+ * playing its project's mode where it names none (`projectMode`; a reader that cannot see the
+ * project gives none, and the scene plays first person, as a game mode saying nothing does); and
+ * the arm's and the body's fields its game mode held that no part of its avatar took
+ * (`partsOfScene`), dropped.
  */
 export function upgradedScene(
-  raw: unknown,
+  level: unknown,
   projectMode?: string,
 ): { level: unknown; dropped: string[] } {
-  const level = withCurrentNames(raw)
   if (!isPlainRecord(level)) return { level, dropped: [] }
   const { level: onFoot, eye } =
     level.version === 1 || level.version === 2 ? characterOf(level, projectMode) : { level }

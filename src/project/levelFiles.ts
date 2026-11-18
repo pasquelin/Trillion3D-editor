@@ -15,7 +15,8 @@ import {
 } from '@/stores/level'
 import { projectFs, requireOpenProject, useProjectStore } from '@/stores/project'
 import { requireTemplate } from '@/templates/templates'
-import { projectPathOf, readJson, writeJson } from '@/vfs/types'
+import { projectPathOf, writeJson } from '@/vfs/types'
+import { readDocument } from '@/model/documentNames'
 import { claimedPath, making, newDocumentPath } from './documentPaths'
 import { inFileTurn } from './jsonFile'
 import { movedHint } from './layoutMigration'
@@ -37,7 +38,7 @@ export async function readLevelFile(path: string): Promise<Level> {
   const fs = projectFs()
   if (!(await fs.stat(path)))
     throw new Error(`No scene at ${path}.${movedHint(path, useProjectStore.getState().roles)}`)
-  const parsed = parseLevel(await readJson(fs, path))
+  const parsed = parseLevel(await readDocument(fs, path))
   if (!parsed.ok) throw new Error(`${path} is not a valid scene:\n${parsed.error}`)
   return parsed.level
 }

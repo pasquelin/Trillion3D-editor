@@ -1,6 +1,8 @@
 import type { UiDocument, UiTrouble } from '@shared/domain/ui'
 import { uiFromPayload, uiPayload } from '@shared/domain/uiDocument'
 import { isRecord } from '@shared/guards'
+import { currentNames } from '@shared/legacyNames'
+import { uiDocumentSchema } from '@shared/domain/uiSchema'
 import type { GuiState } from '@/engines/gui/guiState'
 import { flattened } from '@/runtime/ui/uiTree'
 import { newId } from '@/helpers/ids'
@@ -38,11 +40,12 @@ export function guiFileText(document: UiDocument, held: Record<string, unknown>)
 
 export type ReadGui = { state: GuiState; trouble: UiTrouble | null; stamp: Record<string, unknown> }
 
-/** A file's text read back. A troubled read still carries a document — an empty one. */
+/** A file's text read back, under the names it holds now (`currentNames`). A troubled read still
+ *  carries a document — an empty one. */
 export function readGuiText(text: string): ReadGui {
   let payload: unknown = null
   try {
-    payload = JSON.parse(text)
+    payload = currentNames(uiDocumentSchema, JSON.parse(text))
   } catch {
     // Not JSON at all: `uiFromPayload` answers « unreadable » for it.
   }

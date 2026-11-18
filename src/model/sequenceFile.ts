@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import { isPlainRecord } from '@shared/guards'
-import { withCurrentNames } from '@shared/legacyNames'
 import { settledChannel } from '@/runtime/sequenceCurve'
 import { MAX_PLAY_RATE } from './level'
 import {
@@ -85,15 +84,13 @@ function hungOnCarried(bindings: readonly unknown[]): unknown[] {
 
 /**
  * An older file brought to this version, raw JSON before the schema reads it, as `levelUpgrade.ts`
- * reads an older scene, whatever its version: every name renamed since under its new one first
- * (`withCurrentNames`), whoever read the file — the editor, an exported game —; the tracks it
- * named by what they drove made the field tracks they were (`NAMED_TRACKS`), an actor it carries
- * hung under an actor of a scene hung under nothing (`hungOnCarried`) — and, of version 1, without
- * its playback settings, the project's opening put them on a sequence player first
- * (`project/sequenceMigration.ts`).
+ * reads an older scene, whatever its version, its names read as they are now where its file was
+ * read (`documentNames.ts`): the tracks it named by what they drove made the field tracks they
+ * were (`NAMED_TRACKS`), an actor it carries hung under an actor of a scene hung under nothing
+ * (`hungOnCarried`) — and, of version 1, without its playback settings, the project's opening put
+ * them on a sequence player first (`project/sequenceMigration.ts`).
  */
-export function upgradedSequence(saved: unknown): unknown {
-  const raw = withCurrentNames(saved)
+export function upgradedSequence(raw: unknown): unknown {
   if (!isPlainRecord(raw)) return raw
   const bindings = Array.isArray(raw.bindings)
     ? { bindings: hungOnCarried(raw.bindings.map(withFieldTracks)) }

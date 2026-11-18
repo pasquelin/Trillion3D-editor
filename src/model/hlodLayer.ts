@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { engineFields } from '@shared/legacyNames'
 import { normalizePath, projectPathOf } from '@/vfs/types'
 import { JsonValue } from './level'
 
@@ -39,7 +40,8 @@ export const HlodLayerFile = z
         `The layer that builds this one's stand-ins again, farther: a ${HLOD_LAYER_EXTENSION} path`,
       ),
   })
-  .catchall(JsonValue)
+  // The compiler's settings, by its names (`engineFields`).
+  .catchall(engineFields(JsonValue))
 export type HlodLayerFile = z.infer<typeof HlodLayerFile>
 
 /** A layer read from a file: what its tab shows and what `hlodLayer.*` edits. */

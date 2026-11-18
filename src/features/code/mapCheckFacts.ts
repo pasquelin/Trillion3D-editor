@@ -23,7 +23,8 @@ import { projectFiles } from '@/project/untilFilesChange'
 import { composeSequence } from '@/runtime/sequenceCompose'
 import { flattened } from '@/runtime/ui/uiTree'
 import { fileRevision } from '@/stores/project'
-import { readJson, readText, type FileEntry, type FileSystem } from '@/vfs/types'
+import { readText, type FileEntry, type FileSystem } from '@/vfs/types'
+import { readDocument } from '@/model/documentNames'
 
 type Indexed = { files: ReadonlySet<string>; entries: ReadonlyMap<string, FileEntry> }
 
@@ -73,7 +74,7 @@ async function citedBy(fs: FileSystem, path: string): Promise<string[]> {
  */
 async function clicksOf(fs: FileSystem, path: string): Promise<GuiClick[]> {
   try {
-    const { document, trouble } = uiFromPayload(await readJson(fs, path), newId)
+    const { document, trouble } = uiFromPayload(await readDocument(fs, path), newId)
     if (trouble) return []
     return flattened(document.root).flatMap(element =>
       element.type === 'button' && element.onClick
@@ -92,7 +93,7 @@ async function clicksOf(fs: FileSystem, path: string): Promise<GuiClick[]> {
  */
 async function sequenceRead(fs: FileSystem, path: string): Promise<Sequence | null> {
   try {
-    return sequenceOf(await readJson(fs, path))
+    return sequenceOf(await readDocument(fs, path))
   } catch {
     // The Sequence editor says what does not read; the game leaves it out.
     return null
@@ -171,7 +172,7 @@ function playedThens(read: ReadonlyMap<string, Sequence>): Map<string, PlayedThe
 
 /** The capsule of the avatar file `path` (`spawnedAvatarFile`); none for one unread. */
 async function avatarCapsule(fs: FileSystem, path: string): Promise<CapsuleSize | undefined> {
-  const avatar = await readAvatar(at => readJson(fs, at), path)
+  const avatar = await readAvatar(at => readDocument(fs, at), path)
   return avatar ? avatarCapsuleOf(avatar) : undefined
 }
 
