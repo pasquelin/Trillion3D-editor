@@ -100,6 +100,17 @@ describe('the bridge on the wire', () => {
     await mcp.close()
   })
 
+  it('hands the page a tool name its catalogue does not list, as it was sent', async () => {
+    // The page runs an earlier name under the one it took (`currentActionName`): the bridge must
+    // not refuse it first.
+    const { port } = await start()
+    await editor(port, action => ({ ran: action }))
+    const mcp = await client(port)
+    const result = await mcp.callTool({ name: 'physicsAsset_create', arguments: {} })
+    expect(result.content).toEqual([{ type: 'text', text: '{"ran":"physicsAsset_create"}' }])
+    await mcp.close()
+  })
+
   it('answers a refusal as a tool error', async () => {
     const { port } = await start()
     await editor(port, () => new Error('No level is open'))

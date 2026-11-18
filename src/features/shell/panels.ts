@@ -1,9 +1,11 @@
 import {
   arrangedRegistry,
+  browserStorage,
   createPanelsStore,
   DEFAULT_VIEW,
   shownIn,
   specOf,
+  type LayoutStorage,
   type OpenByZone,
   type PanelsState,
   type SizesByZone,
@@ -33,6 +35,8 @@ import {
   mdiTuneVariant,
   mdiRun,
 } from '@mdi/js'
+import { currentNames } from '@shared/legacyNames'
+import { parsedJson } from '@shared/text'
 import { act } from '@/core/actions/registry'
 import { projectModules, useProjectModules } from '@/engine/openProjectModules'
 import { moduleOn, moduleSaid, type ModuleTag, type ProjectModules } from '@/engine/projectModules'
@@ -791,6 +795,32 @@ const OPEN_BY_VIEW: Readonly<Record<string, OpenByZone<PanelId>>> = {
   image: IMAGE_OPEN,
   [MAXIMIZED_VIEW]: {},
 }
+
+/** One entry per view, by the view's name. */
+const BY_VIEW = z.record(z.enum(Object.keys(OPEN_BY_VIEW)), z.unknown())
+
+/** What of a stored layout names a view: its open panels and, each view arranging its own rails
+ *  (no `placementScope`), where it moved them. */
+const STORED_VIEWS = z.object({ views: BY_VIEW, placements: BY_VIEW.optional() })
+
+/**
+ * `storage`, a layout saved before read with each view under the name it took (`currentNames`): the
+ * arrangement of a tab saved under its earlier name (`physicsAsset`) is found again, and the next
+ * write drops that name. An entry saved under both names keeps the new one's.
+ */
+export const withCurrentViews = (storage: LayoutStorage): LayoutStorage => ({
+  read(key) {
+    const text = storage.read(key)
+    if (text === null) return null
+    const stored = parsedJson(text)
+    const named = currentNames(STORED_VIEWS, stored)
+    return named === stored ? text : JSON.stringify(named)
+  },
+  write: storage.write,
+})
+
+/** Where the chassis keeps the layout: the browser's storage, read under the views' names now. */
+export const layoutStorage: LayoutStorage = withCurrentViews(browserStorage())
 
 /**
  * The right column where the Outliner leads it: at the chassis' own 260, a folded vector's X, Y

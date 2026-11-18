@@ -1,4 +1,4 @@
-import { arrangedRegistry, shownIn, ZONES } from '@pasquelin/panels'
+import { arrangedRegistry, memoryStorage, readLayout, shownIn, ZONES } from '@pasquelin/panels'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { EDITOR_ACTIONS } from '@/features/editor/actions'
@@ -18,6 +18,7 @@ import {
   panelStateOf,
   panelsStore,
   revealPanel,
+  withCurrentViews,
   type PanelId,
   type PanelState,
 } from './panels'
@@ -531,5 +532,31 @@ describe('the Sequence editor and the Motions panel, while the animation is swit
     expect(panelRefusal('sequenceEditor', { ...sequence, modules: still })).toMatch(
       /animation module is switched off/,
     )
+  })
+})
+
+describe('a layout saved before the ragdoll asset took its name', () => {
+  const lengths = { sizes: {}, splits: {} }
+  const saved = (views: Record<string, unknown>, placements?: Record<string, unknown>) => {
+    const storage = memoryStorage()
+    storage.write('layout', JSON.stringify({ version: 2, views, lengths, placements }))
+    return withCurrentViews(storage)
+  }
+  const kept = { right: { primary: 'outliner' } }
+
+  it("finds that tab's arrangement under its name now, the old entry gone", () => {
+    const views = readLayout(saved({ physicsAsset: kept }), 'layout')?.views
+    expect(views).toEqual({ ragdollAsset: kept })
+  })
+
+  it('keeps the arrangement saved under the new name where both were', () => {
+    const both = saved({ physicsAsset: { right: {} }, ragdollAsset: kept, material: kept })
+    expect(readLayout(both, 'layout')?.views).toEqual({ ragdollAsset: kept, material: kept })
+  })
+
+  it('finds where that tab moved its panels under its name now', () => {
+    const moved = { byId: {}, order: ['outliner'] }
+    const layout = readLayout(saved({}, { physicsAsset: moved }), 'layout')
+    expect(layout?.placements).toEqual({ ragdollAsset: moved })
   })
 })
