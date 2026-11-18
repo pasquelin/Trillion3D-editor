@@ -122,7 +122,7 @@ type EngineHost = {
       startThread(start: ThreadEnd, ended: (end: ThreadEnd) => void): { terminate(): void }
       output(fd: 1 | 2, text: string): void
     },
-  ): { done: Promise<{ exit: number; trap?: string }> }
+  ): { done: Promise<{ exit: number; trap?: string; memoryRefused?: number }> }
 }
 /** The pages the module's imported memory starts and ends at: a version query runs within them. */
 type EngineMemory = { memoryLimits(bytes: ArrayBuffer): unknown }
@@ -166,6 +166,11 @@ async function moduleOutput(bytes: Uint8Array, args: string[]): Promise<string> 
     },
   )
   const end = await run.done
+  // Never started: the memory it asks for was refused, which its exit alone would not say.
+  if (end.memoryRefused !== undefined)
+    throw new Error(
+      `${COMPILER_MODULE} ${args.join(' ')} never ran: its ${end.memoryRefused} bytes of memory were refused`,
+    )
   if (end.exit !== 0 || end.trap)
     throw new Error(`${COMPILER_MODULE} ${args.join(' ')} stopped: ${end.trap ?? end.exit}`)
   return out

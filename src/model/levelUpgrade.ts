@@ -287,16 +287,18 @@ function machinesOnAvatar(level: Raw): Raw {
 }
 
 /**
- * A raw scene of an earlier version as this one reads it, before the schema checks it, playing
- * its project's mode where it names none (`projectMode`; a reader that cannot see the project
- * gives none, and the scene plays first person, as a game mode saying nothing does); and the
- * arm's and the body's fields its game mode held that no part of its avatar took (`partsOfScene`),
- * dropped.
+ * A raw scene of an earlier version as this one reads it, before the schema checks it: every name
+ * renamed since under its new one first (`withCurrentNames`), whoever read the file — the editor,
+ * a template, an exported game —, as the steps below speak them; playing its project's mode where
+ * it names none (`projectMode`; a reader that cannot see the project gives none, and the scene
+ * plays first person, as a game mode saying nothing does); and the arm's and the body's fields its
+ * game mode held that no part of its avatar took (`partsOfScene`), dropped.
  */
 export function upgradedScene(
-  level: unknown,
+  raw: unknown,
   projectMode?: string,
 ): { level: unknown; dropped: string[] } {
+  const level = withCurrentNames(raw)
   if (!isPlainRecord(level)) return { level, dropped: [] }
   const { level: onFoot, eye } =
     level.version === 1 || level.version === 2 ? characterOf(level, projectMode) : { level }
@@ -379,14 +381,6 @@ export function upgradedCamera(actor: unknown): unknown {
     cine.focusDistance = LOOSE_FOCUS_DISTANCE
   return { ...rest, cine }
 }
-
-/**
- * The engine values a project or a scene saved (`engine.values`), each field and value renamed
- * since under its new name, by the one table a project file is read with (`withCurrentNames`):
- * a scene that reaches its schema without that read (a template, a player) is read the same, and
- * the forms find each value under the name they show. One saved under the new name wins.
- */
-export const upgradedEngineValues = (values: unknown): unknown => withCurrentNames(values)
 
 // The arm's group as files of before its part was an actor named it (SpringArm), and as the
 // editor names the one it lays now (`seatedCamera`, the templates).

@@ -13,49 +13,25 @@ import { isPlainRecord } from './guards'
 /**
  * Keys: the engine's renamed settings, object fields, families and modules, read from its own
  * table in its checkout as it publishes none (docs/fr/ecarts-moteur.md « Les anciens noms des
- * réglages »), then the rows that table has not: the reasons a setting is greyed (`…On`), the
- * editor's own words, a name a setting held between two of the engine's.
+ * réglages »), then the rows that table has not: the editor's own words, the settings it leaves
+ * out, a name a setting held between two of the engine's.
  */
 const RENAMED_KEYS: Readonly<Record<string, string>> = {
   ...RENAMED.key,
   ...RENAMED.family,
   ...RENAMED.module,
-  allowSimpleLightsOn: 'allowCheapLightsOn',
   ambientOcclusionComputeSoftening: 'ambientOcclusionAsComputeSoftening',
-  capsuleDirectShadowsOn: 'bodyDirectShadowsOn',
-  capsuleIndirectShadowsOn: 'bodyIndirectShadowsOn',
-  distanceFieldShadowingOn: 'fieldShadowingOn',
-  finalGatherMethodIsDiffuseGrid: 'finalGatherAlgorithmIsDiffuseGrid',
-  finalGatherMethodIsReservoirs: 'finalGatherAlgorithmIsReservoirs',
   fogScreenSpaceScatteringMaxLuminance: 'fogScatterInScreenSpaceMaxLuminance',
-  fogScreenSpaceScatteringOn: 'fogScatterInScreenSpaceOn',
   fogScreenSpaceScatteringTemporal: 'fogScatterInScreenSpaceTemporal',
-  fogScreenSpaceScatteringTemporalOn: 'fogScatterInScreenSpaceTemporalOn',
   fogScreenSpaceScatteringTemporalWeight: 'fogScatterInScreenSpaceTemporalWeight',
   lightGridDebugSlice: 'lightGridHeatmapSlice',
-  oitSortedPixelsEnableOn: 'sortedTranslucentPixelsEnabledOn',
-  oitSortedPixelsOn: 'sortedTranslucentPixelsOn',
-  pathTracingAdaptiveSamplingOn: 'pathTracingNoiseDrivenSamplingOn',
-  pathTracingDenoiserOn: 'pathTracingDenoiseKindOn',
   pathTracingDenoiserOutputVarianceTexture: 'pathTracingDenoiseKindOutputVarianceTexture',
   pathTracingDenoiserRankedLuminanceVariance: 'pathTracingDenoiseKindRankedLuminanceVariance',
   pathTracingDenoiserVarianceType: 'pathTracingDenoiseKindVarianceType',
-  pathTracingEnableReferenceCloudsOn: 'pathTracingExactCloudsOn',
-  pathTracingExperimentalOn: 'pathTracingUnstableFeaturesOn',
-  pathTracingSpatialDenoiserOn: 'pathTracingNeighbourDenoiseOn',
-  pathTracingTemporalDenoiserOn: 'pathTracingHistoryDenoiseOn',
   pathTracingTemporalDenoiserSubPixelOffset: 'pathTracingHistoryDenoiseSubPixelOffset',
-  pathTracingTemporalDenoiserSubPixelOffsetOn: 'pathTracingHistoryDenoiseSubPixelOffsetOn',
   pathTracingTemporalDenoiserVisualizeWarp: 'pathTracingHistoryDenoiseVisualizeWarp',
   pawns: 'avatars',
-  rayTracingEnableOn: 'rayTracingAllowedOn',
   rectLightAtlasDebugClear: 'rectLightAtlasViewClear',
-  rectLightAtlasDebugOn: 'rectLightAtlasViewOn',
-  rectLightAtlasResetOnChangeOn: 'rectLightAtlasClearOnChangeOn',
-  renderCurveOn: 'curveDrawingOn',
-  renderCurveSwRasterOn: 'curveDrawingSoftwareRasterOn',
-  shadowCsmCachingOn: 'shadowCascadeCachingOn',
-  stochasticLightingFixedStateFrameIndexOff: 'randomLightingFrozenFrameOff',
 }
 
 /** Values, by the key that holds them (the new name of that key when the key was renamed too): the
@@ -71,6 +47,7 @@ const RENAMED_VALUES: Readonly<Record<string, Readonly<Record<string, string>>>>
     'trillion3d-pawn': 'trillion3d-avatar',
   },
   profile: RENAMED.collisionProfile,
+  objectType: RENAMED.collisionChannel,
   diagnosticView: RENAMED.diagnosticMode,
 }
 
@@ -85,25 +62,51 @@ export const FORMER_NAMES: ReadonlyMap<string, readonly string[]> = (() => {
   return formers
 })()
 
-const own = (table: object, key: string): boolean =>
-  Object.prototype.hasOwnProperty.call(table, key)
+/** `held`, saved under the key `name` (its name now), with the names it holds renamed. */
+function namedValue(name: string, held: unknown): unknown {
+  const values = Object.hasOwn(RENAMED_VALUES, name) ? RENAMED_VALUES[name] : undefined
+  return typeof held === 'string' && values && Object.hasOwn(values, held)
+    ? values[held]
+    : withCurrentNames(held)
+}
+
+/** `list` with each item renamed (`withCurrentNames`); `list` itself where none was. */
+function namedItems(list: readonly unknown[]): readonly unknown[] {
+  let named: unknown[] | undefined
+  list.forEach((item, at) => {
+    const next = withCurrentNames(item)
+    if (!named && next === item) return
+    named ??= list.slice(0, at)
+    named.push(next)
+  })
+  return named ?? list
+}
+
+/** `record` with each key and value renamed; `record` itself where none was. Built from its
+ *  entries, so a key saved as `__proto__` stays a key and never sets the prototype. */
+function namedFields(record: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> {
+  const keys = Object.keys(record)
+  let named: [string, unknown][] | undefined
+  keys.forEach((key, at) => {
+    const held = record[key]
+    const name = Object.hasOwn(RENAMED_KEYS, key) ? RENAMED_KEYS[key]! : key
+    // An old name saved beside its new one is left out: the new one holds.
+    const dropped = name !== key && Object.hasOwn(record, name)
+    const next = dropped ? held : namedValue(name, held)
+    if (!named && !dropped && name === key && next === held) return
+    named ??= keys.slice(0, at).map((kept): [string, unknown] => [kept, record[kept]])
+    if (!dropped) named.push([name, next])
+  })
+  return named ? Object.fromEntries(named) : record
+}
 
 /**
- * `value`, a parsed project file, with every name an earlier version wrote renamed; never mutated.
- * A key written under both names keeps the value of its new one, wherever each stands.
+ * `value`, a parsed project file, with every name an earlier version wrote renamed; never mutated,
+ * and itself, as each record and list in it, where nothing in it was renamed: a file read twice
+ * (its reader, then its schema) is copied once at most. A key written under both names keeps the
+ * value of its new one, wherever each stands.
  */
 export function withCurrentNames(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(withCurrentNames)
-  if (!isPlainRecord(value)) return value
-  const out: Record<string, unknown> = {}
-  for (const [key, held] of Object.entries(value)) {
-    const name = own(RENAMED_KEYS, key) ? RENAMED_KEYS[key]! : key
-    if (name !== key && own(value, name)) continue
-    const values = own(RENAMED_VALUES, name) ? RENAMED_VALUES[name] : undefined
-    out[name] =
-      typeof held === 'string' && values && own(values, held)
-        ? values[held]
-        : withCurrentNames(held)
-  }
-  return out
+  if (Array.isArray(value)) return namedItems(value)
+  return isPlainRecord(value) ? namedFields(value) : value
 }

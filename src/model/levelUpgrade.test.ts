@@ -5,7 +5,9 @@ import { createActor, emptyLevel } from './factory'
 import { armOfSeat } from '@/runtime/character'
 import { parseLevel, type Actor, type Level, type Vec3 } from './level'
 import { partsOf, upgradedPlayer, upgradedScene } from './levelUpgrade'
-import { Project } from './project'
+import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { readJson } from '@/vfs/types'
+import { Project, PROJECT_FILE } from './project'
 import { worldTransformOf } from './playerGround'
 
 /**
@@ -430,7 +432,8 @@ describe('engine values saved under a field the engine renamed', () => {
     expect(parsed.level.settings.engine?.values).toEqual(renamed)
   })
 
-  it('reads a project’s so too, a value saved under the new name winning', () => {
+  // The project's file is read so (`readJson`), as the exported game reads its manifest.
+  it('reads a project’s so too, a value saved under the new name winning', async () => {
     const manifest = {
       format: 't3d-project',
       version: 1,
@@ -442,7 +445,8 @@ describe('engine values saved under a field the engine renamed', () => {
       template: 'blank',
       engine: { values: { ...saved, contactShadowMaxLights: 2 } },
     }
-    expect(Project.parse(manifest).engine?.values).toEqual({
+    const fs = memoryFileSystem({ [PROJECT_FILE]: JSON.stringify(manifest) })
+    expect(Project.parse(await readJson(fs, PROJECT_FILE)).engine?.values).toEqual({
       ...renamed,
       contactShadowMaxLights: 2,
     })

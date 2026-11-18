@@ -8053,7 +8053,7 @@
         "cullingMode": "Réglez d’abord « Mode d’élimination des objets » au-dessus de 0 (Rendu › Lumière indirecte).",
         "avoidSelf": "Réglez d’abord « Évitement de la géométrie de départ » au-dessus de 0 (Rendu › Lumière indirecte).",
         "freezeOff": "Désactivez d’abord « Geler le cache » (Rendu › Lumière indirecte).",
-        "cursorCard": "Activez d’abord « Recherche de carte sous le curseur » (Rendu › Lumière indirecte).",
+        "cursorImprint": "Activez d’abord « Recherche de carte sous le curseur » (Rendu › Lumière indirecte).",
         "probesView": "Activez d’abord « Afficher les sondes de radiosité » (Rendu › Lumière indirecte).",
         "translucentBounce": "Activez d’abord « Calcule la GI des translucides » (Rendu › Lumière indirecte).",
         "giProbeCache": "Activez d’abord « Cache de radiance » (Rendu › Lumière indirecte).",
