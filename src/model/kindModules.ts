@@ -37,7 +37,7 @@ const FIELD_MODULES: Readonly<Record<string, string>> = {
   mass: 'physics',
   aircraft: 'physics',
   ragdoll: 'physics',
-  physicsAsset: 'physics',
+  ragdollAsset: 'physics',
   animation: 'animation',
   animator: 'animation',
   cine: 'animation',

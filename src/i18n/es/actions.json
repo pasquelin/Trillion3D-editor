@@ -698,15 +698,15 @@
       "save": "Guardar un avatar",
       "create": "Crear un avatar"
     },
-    "physicsAsset": {
-      "create": "Crear un recurso físico",
-      "list": "Listar los recursos físicos",
-      "get": "Leer un recurso físico",
-      "setPart": "Ajustar una parte de un recurso físico",
-      "removePart": "Eliminar una parte de un recurso físico",
-      "save": "Guardar un recurso físico",
-      "undo": "Deshacer en un recurso físico",
-      "redo": "Rehacer en un recurso físico"
+    "ragdollAsset": {
+      "create": "Crear un recurso de ragdoll",
+      "list": "Listar los recursos de ragdoll",
+      "get": "Leer un recurso de ragdoll",
+      "setPart": "Ajustar una parte de un recurso de ragdoll",
+      "removePart": "Eliminar una parte de un recurso de ragdoll",
+      "save": "Guardar un recurso de ragdoll",
+      "undo": "Deshacer en un recurso de ragdoll",
+      "redo": "Rehacer en un recurso de ragdoll"
     },
     "camera": {
       "setPostProcess": "Ajustar el posprocesado de la cámara"

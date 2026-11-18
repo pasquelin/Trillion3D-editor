@@ -12,7 +12,7 @@ export type PhysicsPick = { part: number; kind: RagdollPickKind }
 const FLOOR_SIDE = 40
 
 /**
- * A physics asset's tab, as the physics asset editor's viewport: its model standing on a floor,
+ * A ragdoll asset's tab, as the ragdoll asset editor's viewport: its model standing on a floor,
  * its ragdoll's capsules and cones drawn over it and picked by a click, and the simulation run,
  * stepped image by image and reset to the animated pose.
  */

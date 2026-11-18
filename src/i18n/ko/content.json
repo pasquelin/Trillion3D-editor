@@ -56,7 +56,7 @@
       "project": "프로젝트",
       "skybox": "스카이박스",
       "hlodLayer": "HLOD 레이어",
-      "physicsAsset": "피직스 에셋",
+      "ragdollAsset": "래그돌 에셋",
       "avatar": "아바타"
     },
     "trashEmpty": "휴지통이 비어 있습니다.",
@@ -377,7 +377,7 @@
         "dataTable": "데이터 테이블 선택",
         "skybox": "스카이박스 선택",
         "hlodLayer": "HLOD 레이어 선택",
-        "physicsAsset": "물리 에셋 선택",
+        "ragdollAsset": "래그돌 에셋 선택",
         "avatar": "아바타 선택",
         "other": "파일 선택"
       },

@@ -698,15 +698,15 @@
       "save": "Einen Avatar speichern",
       "create": "Einen Avatar erstellen"
     },
-    "physicsAsset": {
-      "create": "Physik-Asset erstellen",
-      "list": "Physik-Assets auflisten",
-      "get": "Physik-Asset lesen",
-      "setPart": "Einen Teil eines Physik-Assets einstellen",
-      "removePart": "Einen Teil eines Physik-Assets entfernen",
-      "save": "Physik-Asset speichern",
-      "undo": "Rückgängig machen in einem Physik-Asset",
-      "redo": "Wiederherstellen in einem Physik-Asset"
+    "ragdollAsset": {
+      "create": "Ragdoll-Asset erstellen",
+      "list": "Ragdoll-Assets auflisten",
+      "get": "Ragdoll-Asset lesen",
+      "setPart": "Einen Teil eines Ragdoll-Assets einstellen",
+      "removePart": "Einen Teil eines Ragdoll-Assets entfernen",
+      "save": "Ragdoll-Asset speichern",
+      "undo": "Rückgängig machen in einem Ragdoll-Asset",
+      "redo": "Wiederherstellen in einem Ragdoll-Asset"
     },
     "camera": {
       "setPostProcess": "Nachbearbeitung der Kamera einstellen"

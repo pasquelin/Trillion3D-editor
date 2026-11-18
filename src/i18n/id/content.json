@@ -56,7 +56,7 @@
       "project": "Proyek",
       "skybox": "Skybox",
       "hlodLayer": "Lapisan HLOD",
-      "physicsAsset": "Aset fisika",
+      "ragdollAsset": "Aset ragdoll",
       "avatar": "Avatar"
     },
     "trashEmpty": "Tong sampah kosong.",
@@ -377,7 +377,7 @@
         "dataTable": "Pilih tabel data",
         "skybox": "Pilih skybox",
         "hlodLayer": "Pilih lapisan HLOD",
-        "physicsAsset": "Pilih physics asset",
+        "ragdollAsset": "Pilih aset ragdoll",
         "avatar": "Pilih avatar",
         "other": "Pilih file"
       },

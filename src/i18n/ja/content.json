@@ -56,7 +56,7 @@
       "project": "プロジェクト",
       "skybox": "スカイボックス",
       "hlodLayer": "HLODレイヤー",
-      "physicsAsset": "物理アセット",
+      "ragdollAsset": "ラグドールアセット",
       "avatar": "アバター"
     },
     "trashEmpty": "ゴミ箱は空です。",
@@ -377,7 +377,7 @@
         "dataTable": "データテーブルを選択",
         "skybox": "スカイボックスを選択",
         "hlodLayer": "HLOD レイヤーを選択",
-        "physicsAsset": "物理アセットを選択",
+        "ragdollAsset": "ラグドールアセットを選択",
         "avatar": "アバターを選択",
         "other": "ファイルを選択"
       },

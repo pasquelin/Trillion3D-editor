@@ -3,6 +3,8 @@
 Tout ce que sait faire Trillion3D Editor est une **action**, et chaque action est un outil MCP
 (`level.addActor` → `level_addActor`). Un agent les atteint par le **pont MCP** : un petit
 processus Node, sur votre machine, entre l’agent et la page de l’éditeur.
+Une action renommée répond encore à son ancien nom, d’action ou d’outil (`physicsAsset.create`
+et `physicsAsset_create` sont `ragdollAsset.create`) : un agent qui les a gardés n’est pas perdu.
 
 ```
 agent ──MCP──▶ pont (127.0.0.1:5198) ──WebSocket──▶ page de l’éditeur (localhost:5199) ──▶ actions
@@ -259,7 +261,7 @@ le moteur publié avec eux, et `modules.set` refuse un nom que le moteur n'a pas
 - `modules.list` (lecture) : pour chaque module, dans l’ordre du moteur, `name`, `summary`,
   `requires`, `requiredBy`, `enabled` et `uses`, ce que les scènes et les fichiers du projet en
   contiennent, compté sur toutes les scènes (pour la physique : `bodies`, `constraints`,
-  `machines`, `ragdolls`, `physicsAssets`, `characters` ; le ciel : `skies`, `hungSkies`, `skyFiles` ;
+  `machines`, `ragdolls`, `ragdollAssets`, `characters` ; le ciel : `skies`, `hungSkies`, `skyFiles` ;
   les particules : `effects`, `particleSystems` ; le paysage : `landscapes`, `scatters`, `grass` ;
   l'animation : `sequencePlayers`, `sequences`, `animatedModels`, `animationGraphs`, `motions`,
   `filmCameras` ; l'audio : `ambientSounds`, `audioVolumes`, `soundFiles` ; les effets d'image :

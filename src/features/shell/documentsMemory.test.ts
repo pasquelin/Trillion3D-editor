@@ -140,7 +140,7 @@ describe('a project left', () => {
 
   // Its file kept: the tab comes back with its module, never on a module switched off.
   it('leaves closed the tab of a module the project switched off meanwhile', async () => {
-    const ragdoll = documentId('physicsAsset', 'Models/Hero.physics.json')
+    const ragdoll = documentId('ragdollAsset', 'Models/Hero.physics.json')
     const files = memoryFileSystem({ ...FILES, 'Models/Hero.physics.json': '{}' })
     for (const id of ['tenth', 'eleventh'])
       localStorage.setItem(

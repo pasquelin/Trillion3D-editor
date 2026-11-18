@@ -56,7 +56,7 @@
       "project": "项目",
       "skybox": "天空盒",
       "hlodLayer": "HLOD 层",
-      "physicsAsset": "物理资产",
+      "ragdollAsset": "布娃娃资产",
       "avatar": "化身"
     },
     "trashEmpty": "回收站是空的。",
@@ -377,7 +377,7 @@
         "dataTable": "选择数据表",
         "skybox": "选择天空盒",
         "hlodLayer": "选择 HLOD 层",
-        "physicsAsset": "选择物理资产",
+        "ragdollAsset": "选择布娃娃资产",
         "avatar": "选择化身",
         "other": "选择文件"
       },

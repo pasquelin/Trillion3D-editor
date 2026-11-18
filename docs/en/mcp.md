@@ -1,7 +1,9 @@
 # Driving the editor with an AI agent (MCP)
 
 Every capability of Trillion3D Editor is an **action**, and every action is an MCP tool
-(`level.addActor` → `level_addActor`). An agent reaches them through the **MCP bridge**, a small
+(`level.addActor` → `level_addActor`). A renamed action still answers to its earlier name, as an
+action or a tool (`physicsAsset.create` and `physicsAsset_create` are `ragdollAsset.create`), so an
+agent that kept them is not lost. An agent reaches them through the **MCP bridge**, a small
 Node process on your machine that sits between the agent and the editor page:
 
 ```
@@ -251,7 +253,7 @@ with them, and `modules.set` refuses a name the engine does not have.
 
 - `modules.list` (read): for each module, in the engine's order, `name`, `summary`, `requires`,
   `requiredBy`, `enabled` and `uses`, what the project's scenes and files hold of it, counted over
-  every scene (the physics: `bodies`, `constraints`, `machines`, `ragdolls`, `physicsAssets`,
+  every scene (the physics: `bodies`, `constraints`, `machines`, `ragdolls`, `ragdollAssets`,
   `characters`; the sky: `skies`, `hungSkies`, `skyFiles`; the particles: `effects`,
   `particleSystems`; the terrain: `landscapes`, `scatters`, `grass`; the animation:
   `sequencePlayers`, `sequences`, `animatedModels`, `animationGraphs`, `motions`, `filmCameras`;
@@ -261,7 +263,7 @@ with them, and `modules.set` refuses a name the engine does not have.
   (risk `files`). Switching on also switches on the modules it requires. Switching off is refused,
   with the reason, while modules still on require it (unless `withDependents: true`, which switches
   them off with it) and while the project uses it, the counts given (unless `acknowledgeUse:
-  true`). The open tabs of its documents (a physics asset, a sky, a particle system, an animation graph, a
+  true`). The open tabs of its documents (a ragdoll asset, a sky, a particle system, an animation graph, a
   sequence, a sound take) are closed; a tab with unsaved work is
   refused and nothing closes, unless `saveFirst` (saves, then closes) or `discardUnsaved` (drops
   it). Nothing is deleted: what the project holds of the module stays saved and comes back when it

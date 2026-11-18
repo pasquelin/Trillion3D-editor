@@ -99,7 +99,7 @@ describe('modules.list', () => {
             constraints: 1,
             machines: 0,
             ragdolls: 1,
-            physicsAssets: 1,
+            ragdollAssets: 1,
             characters: 0,
           },
         },
@@ -138,7 +138,7 @@ describe('modules.set', () => {
     openProject({ water: false })
     const said = await refusal({ name: 'physics', enabled: false })
 
-    expect(said).toContain('bodies 3, constraints 1, ragdolls 1, physicsAssets 1')
+    expect(said).toContain('bodies 3, constraints 1, ragdolls 1, ragdollAssets 1')
     expect(said).not.toContain('machines')
     expect(useProjectStore.getState().project?.modules).toEqual({ water: false })
 

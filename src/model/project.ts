@@ -12,7 +12,7 @@ import { FOLIAGE_TYPE_EXTENSION } from './foliageAsset'
 import { GameMode } from './gameMode'
 import { HLOD_LAYER_EXTENSION } from './hlodLayer'
 import { AVATAR_EXTENSION, isAvatarName, LEGACY_AVATAR_EXTENSION } from './avatar'
-import { PHYSICS_ASSET_EXTENSION } from './physicsAsset'
+import { RAGDOLL_ASSET_EXTENSION } from './ragdollAsset'
 import { MATERIAL_EXTENSION } from './materialAsset'
 import { PARTICLE_SYSTEM_EXTENSION } from './particleSystem'
 import { EngineSettings } from './level'
@@ -71,7 +71,7 @@ export const DOCUMENT_EXTENSIONS: readonly string[] = [
   PARTICLE_SYSTEM_EXTENSION,
   DATA_TABLE_EXTENSION,
   HLOD_LAYER_EXTENSION,
-  PHYSICS_ASSET_EXTENSION,
+  RAGDOLL_ASSET_EXTENSION,
   AVATAR_EXTENSION,
   // Still read, never written: its stored paths are followed, a copy of it stays an avatar.
   LEGACY_AVATAR_EXTENSION,
@@ -167,8 +167,8 @@ export const KIND_ROLES: Partial<Record<AssetKind, FolderRole>> = {
   dataTable: 'data',
   skybox: 'skyboxes',
   hlodLayer: 'hlod',
-  // Beside the models it is the ragdoll of, as a skeletal mesh's physics asset is.
-  physicsAsset: 'models',
+  // Beside the models it is the ragdoll of.
+  ragdollAsset: 'models',
   avatar: 'avatars',
 }
 
@@ -266,7 +266,7 @@ export function assetKindOf(path: string): AssetKind {
   if (lower.endsWith(PARTICLE_SYSTEM_EXTENSION)) return 'particleSystem'
   if (lower.endsWith(DATA_TABLE_EXTENSION)) return 'dataTable'
   if (lower.endsWith(HLOD_LAYER_EXTENSION)) return 'hlodLayer'
-  if (lower.endsWith(PHYSICS_ASSET_EXTENSION)) return 'physicsAsset'
+  if (lower.endsWith(RAGDOLL_ASSET_EXTENSION)) return 'ragdollAsset'
   if (isAvatarName(lower)) return 'avatar'
   if (isCompiledManifest(lower)) return 'model'
   const ext = extname(lower)

@@ -20,7 +20,7 @@
       "skybox": "Bầu trời",
       "model": "Mô hình 3D",
       "hlodLayer": "Lớp HLOD",
-      "physicsAsset": "Tài nguyên vật lý",
+      "ragdollAsset": "Tài nguyên ragdoll",
       "avatar": "Avatar"
     },
     "model": {

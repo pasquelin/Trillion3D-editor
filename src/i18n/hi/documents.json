@@ -20,7 +20,7 @@
       "skybox": "आकाश",
       "model": "3D मॉडल",
       "hlodLayer": "HLOD लेयर",
-      "physicsAsset": "भौतिकी ऐसेट",
+      "ragdollAsset": "रैगडॉल ऐसेट",
       "avatar": "अवतार"
     },
     "model": {
