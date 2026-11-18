@@ -28,6 +28,7 @@ const RENAMED_KEYS: Readonly<Record<string, string>> = {
   ...RENAMED.key,
   ...RENAMED.family,
   ...RENAMED.module,
+  ...RENAMED.collisionField,
   ambientOcclusionComputeSoftening: 'ambientOcclusionAsComputeSoftening',
   fogScreenSpaceScatteringMaxLuminance: 'fogScatterInScreenSpaceMaxLuminance',
   fogScreenSpaceScatteringTemporal: 'fogScatterInScreenSpaceTemporal',
@@ -41,15 +42,29 @@ const RENAMED_KEYS: Readonly<Record<string, string>> = {
   rectLightAtlasDebugClear: 'rectLightAtlasViewClear',
 }
 
+/** A table of names, each earlier one by the one it took. */
+type Words = Readonly<Record<string, string>>
+
 /** The values of the engine's fields, by the key that holds them (its new name), in what is the
- *  engine's (`engineFields`): its own tables, a body's collision, the view mode, a material's
- *  domain (an actor's material override may hold one). */
+ *  engine's (`engineFields`): its own tables, a body's collision (its profile, its channel, what it
+ *  takes part in; a ragdoll's channels it is struck by; an arm's probe channel), the view mode, a
+ *  material's domain (an actor's material override may hold one). A list held under such a key
+ *  has each of its words renamed. */
 const RENAMED_VALUES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   ...ENGINE_RENAMED_VALUES,
   profile: RENAMED.collisionProfile,
-  objectType: RENAMED.collisionChannel,
+  channel: RENAMED.collisionChannel,
+  struckBy: RENAMED.collisionChannel,
+  armProbeChannel: RENAMED.collisionChannel,
+  enabled: RENAMED.collisionEnabled,
   diagnosticView: RENAMED.diagnosticMode,
   domain: RENAMED.materialDomain,
+}
+
+/** The records whose keys are the engine's words, not its fields, by the key that holds them: a
+ *  collision's responses, a channel's name each, and the response each one answers. */
+const RENAMED_RECORDS: Readonly<Record<string, { keys: Words; values: Words }>> = {
+  responses: { keys: RENAMED.collisionChannel, values: RENAMED.collisionResponse },
 }
 
 /** The editor's own words a list of its schemas took: an actor's kind, an avatar file's format. */
@@ -111,12 +126,26 @@ export const engineFields = <T extends z.ZodType>(schema: T): T => marked(schema
  *  name (`currentNames`). */
 export const engineKey = <T extends z.ZodType>(schema: T): T => marked(schema, 'key')
 
-/** `held`, saved under the key `name` (its name now), with the names it holds renamed. */
+/** `word` under the name `table` gives it; anything else as it came. */
+const renamedWord = (table: Words, word: string): string =>
+  (Object.hasOwn(table, word) ? table[word] : undefined) ?? word
+
+/** `held`, saved under the key `name` (its name now), with the names it holds renamed: a word of
+ *  its values, each word of a list of them, a record of the engine's words (`RENAMED_RECORDS`). */
 function namedValue(name: string, held: unknown): unknown {
   const values = Object.hasOwn(RENAMED_VALUES, name) ? RENAMED_VALUES[name] : undefined
-  return typeof held === 'string' && values && Object.hasOwn(values, held)
-    ? values[held]
-    : withCurrentFields(held)
+  if (values && typeof held === 'string') return renamedWord(values, held)
+  if (values && Array.isArray(held))
+    return namedItems(held, item =>
+      typeof item === 'string' ? renamedWord(values, item) : withCurrentFields(item),
+    )
+  const words = Object.hasOwn(RENAMED_RECORDS, name) ? RENAMED_RECORDS[name] : undefined
+  if (words && isPlainRecord(held))
+    return namedFields(held, (key, answer) => [
+      renamedWord(words.keys, key),
+      typeof answer === 'string' ? renamedWord(words.values, answer) : answer,
+    ])
+  return withCurrentFields(held)
 }
 
 /**
