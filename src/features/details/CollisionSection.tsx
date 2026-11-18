@@ -26,7 +26,7 @@ type Collision = CollisionProfile & { profile?: string }
 const AUTO = 'auto'
 
 /** The body that takes part in neither the simulation nor the queries. */
-const NO_COLLISION = 'noCollision'
+const NO_COLLISION = 'off'
 
 const text = (value: unknown) => (typeof value === 'string' ? value : undefined)
 
@@ -35,7 +35,7 @@ function collisionOf(value: JsonValue | undefined): Collision {
   const responses = isPlainRecord(value.responses) ? value.responses : {}
   return {
     profile: text(value.profile),
-    objectType: text(value.objectType),
+    channel: text(value.channel),
     enabled: text(value.enabled),
     responses: Object.fromEntries(
       Object.entries(responses).flatMap(([channel, answer]) =>
@@ -58,13 +58,13 @@ function readCollision(table: CollisionSchema, actor: ActorOf<'mesh'>) {
     collision,
     fallback,
     base,
-    // The engine's rule: a profile's channels not named answer `block`.
+    // The engine's rule: a profile's channels not named answer `stop`.
     response: (channel: string) =>
-      collision.responses?.[channel] ?? base.responses?.[channel] ?? 'block',
-    enabled: collision.enabled ?? base.enabled ?? 'queryAndPhysics',
+      collision.responses?.[channel] ?? base.responses?.[channel] ?? 'stop',
+    enabled: collision.enabled ?? base.enabled ?? 'both',
     // With no channel listed, the body is none: the row reads « — », as it reads any value it does
     // not list, and stays where a person looks for it.
-    objectType: collision.objectType ?? base.objectType ?? table.engineChannels.at(0) ?? '',
+    channel: collision.channel ?? base.channel ?? table.engineChannels.at(0) ?? '',
     shape: text(isPlainRecord(body.shape) ? body.shape.type : undefined) ?? AUTO,
   }
 }
@@ -85,7 +85,7 @@ export function CollisionSection({ actor }: { actor: ActorOf<'mesh'> }) {
   const differ = (pick: (read: CollisionRead) => unknown) =>
     theirs.some(read => pick(read) !== pick(own))
   const enabledDiffers = differ(read => read.enabled)
-  const objectTypeDiffers = differ(read => read.objectType)
+  const channelDiffers = differ(read => read.channel)
   const shapeDiffers = differ(read => read.shape)
   const { body, collision, fallback, response } = own
   const shape = isPlainRecord(body.shape) ? body.shape : null
@@ -127,14 +127,14 @@ export function CollisionSection({ actor }: { actor: ActorOf<'mesh'> }) {
       {(own.enabled !== NO_COLLISION || enabledDiffers) && (
         <>
           <ChoiceRow
-            label={t('details.collision.objectType')}
-            value={own.objectType}
-            mixed={objectTypeDiffers}
+            label={t('details.collision.channel')}
+            value={own.channel}
+            mixed={channelDiffers}
             options={table.engineChannels}
             prefix="details.collision.channels."
-            hint={t('details.collision.objectTypeHint')}
-            scId="details.collision.objectType"
-            onChange={objectType => editCollision({ objectType })}
+            hint={t('details.collision.channelHint')}
+            scId="details.collision.channel"
+            onChange={channel => editCollision({ channel })}
           />
           <ResponseGrid
             table={table}
@@ -173,7 +173,7 @@ export function CollisionSection({ actor }: { actor: ActorOf<'mesh'> }) {
   )
 }
 
-/** The response matrix: a row per channel, Ignore / Overlap / Block; the head row sets them all. */
+/** The response matrix: a row per channel, Ignore / Sense / Stop; the head row sets them all. */
 function ResponseGrid({
   table,
   response,
