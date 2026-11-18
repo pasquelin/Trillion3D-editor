@@ -106,14 +106,14 @@ function joltCommit(): string {
 const engineModule = (path: string) =>
   pathToFileURL(resolve(ENGINE, 'packages/sdk-browser/src/compiler', path)).href
 
-/** What this script uses of the engine's host (`compilerHost.ts`, `wasmLimits.ts`): the editor
+/** What this script uses of the engine's host (`compilerHost.ts`, `wasm/wasmMemory.ts`): the editor
  *  never type-checks the engine's sources, which follow the engine's own settings. */
 type ThreadEnd = { thread: number; trap?: string }
 type EngineHost = {
   runCompilerHost(
     job: {
       module: object
-      limits: unknown
+      memory: unknown
       args: string[]
       inputs: never[]
       output: string
@@ -124,7 +124,8 @@ type EngineHost = {
     },
   ): { done: Promise<{ exit: number; trap?: string }> }
 }
-type EngineLimits = { memoryLimits(bytes: ArrayBuffer): unknown }
+/** The pages the module's imported memory starts and ends at: a version query runs within them. */
+type EngineMemory = { memoryLimits(bytes: ArrayBuffer): unknown }
 
 /** Node's WebAssembly, which its declarations leave out of a configuration without the DOM. */
 const nodeWasm = () =>
@@ -143,12 +144,12 @@ parentPort.once('message', async start => {
 async function moduleOutput(bytes: Uint8Array, args: string[]): Promise<string> {
   // The engine's TypeScript, which Node runs as it is: typed by the surface this script uses.
   const host = (await import(engineModule('compilerHost.ts'))) as EngineHost
-  const limits = (await import(engineModule('wasmLimits.ts'))) as EngineLimits
+  const pages = (await import(engineModule('../wasm/wasmMemory.ts'))) as EngineMemory
   const buffer = bytes.slice().buffer
   const module = await nodeWasm().compile(buffer)
   let out = ''
   const run = host.runCompilerHost(
-    { module, limits: limits.memoryLimits(buffer), args, inputs: [], output: '/out' },
+    { module, memory: pages.memoryLimits(buffer), args, inputs: [], output: '/out' },
     {
       startThread(start, ended) {
         const worker = new Worker(THREAD, { eval: true })
