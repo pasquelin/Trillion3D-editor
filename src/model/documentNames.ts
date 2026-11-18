@@ -12,7 +12,7 @@ import { FOLIAGE_TYPE_EXTENSION, FoliageTypeAsset } from './foliageAsset'
 import { HLOD_LAYER_EXTENSION, HlodLayerFile } from './hlodLayer'
 import { Level } from './level'
 import { PARTICLE_SYSTEM_EXTENSION, ParticleSystem } from './particleSystem'
-import { PHYSICS_ASSET_EXTENSION, PhysicsAsset } from './physicsAsset'
+import { RAGDOLL_ASSET_EXTENSION, RagdollAssetFile } from './ragdollAsset'
 import {
   GUI_EXTENSION,
   LEGACY_PROJECT_FILE,
@@ -40,7 +40,7 @@ const BY_EXTENSION: readonly (readonly [extension: string, schema: z.core.$ZodTy
   [PARTICLE_SYSTEM_EXTENSION, ParticleSystem],
   [DATA_TABLE_EXTENSION, DataTable],
   [HLOD_LAYER_EXTENSION, HlodLayerFile],
-  [PHYSICS_ASSET_EXTENSION, PhysicsAsset],
+  [RAGDOLL_ASSET_EXTENSION, RagdollAssetFile],
   [AVATAR_EXTENSION, AvatarFile],
   [LEGACY_AVATAR_EXTENSION, AvatarFile],
   [SEQUENCE_EXTENSION, Sequence],

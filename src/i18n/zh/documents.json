@@ -20,7 +20,7 @@
       "skybox": "天空",
       "model": "三维模型",
       "hlodLayer": "HLOD 层",
-      "physicsAsset": "物理资产",
+      "ragdollAsset": "布娃娃资产",
       "avatar": "化身"
     },
     "model": {

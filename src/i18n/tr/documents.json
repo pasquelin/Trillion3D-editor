@@ -20,7 +20,7 @@
       "skybox": "Gökyüzü",
       "model": "3B model",
       "hlodLayer": "HLOD katmanı",
-      "physicsAsset": "Fizik varlığı",
+      "ragdollAsset": "Ragdoll varlığı",
       "avatar": "Avatar"
     },
     "model": {

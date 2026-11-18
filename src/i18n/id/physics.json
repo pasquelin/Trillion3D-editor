@@ -1,12 +1,12 @@
 {
   "physics": {
     "document": {
-      "loading": "Membaca aset fisika…",
-      "loadFailed": "Aset fisika tidak dapat dibaca.",
-      "invalid": "Berkas ini bukan aset fisika yang valid: JSON-nya menjelaskan alasannya.",
-      "writeFailed": "Aset fisika tidak dapat disimpan.",
+      "loading": "Membaca aset ragdoll…",
+      "loadFailed": "Aset ragdoll tidak dapat dibaca.",
+      "invalid": "Berkas ini bukan aset ragdoll yang valid: JSON-nya menjelaskan alasannya.",
+      "writeFailed": "Aset ragdoll tidak dapat disimpan.",
       "label": "Model dan ragdoll-nya: satu klik memilih bagian, kapsulnya, atau kerucut sendinya.",
-      "tools": "Alat aset fisika",
+      "tools": "Alat aset ragdoll",
       "simulate": "Simulasikan",
       "simulateHint": "Melepaskan tubuh: ia jatuh ke lantai dengan kapsul dan sendinya, seperti saat bermain. Klik lagi untuk membekukannya.",
       "step": "Bingkai berikutnya",

@@ -20,7 +20,7 @@
       "skybox": "Ciel",
       "model": "Modèle 3D",
       "hlodLayer": "Couche HLOD",
-      "physicsAsset": "Asset physique",
+      "ragdollAsset": "Asset de ragdoll",
       "avatar": "Avatar"
     },
     "model": {

@@ -698,15 +698,15 @@
       "save": "Bir avatarı kaydet",
       "create": "Bir avatar oluştur"
     },
-    "physicsAsset": {
-      "create": "Fizik varlığı oluştur",
-      "list": "Fizik varlıklarını listele",
-      "get": "Fizik varlığını oku",
-      "setPart": "Fizik varlığının bir parçasını ayarla",
-      "removePart": "Fizik varlığının bir parçasını sil",
-      "save": "Fizik varlığını kaydet",
-      "undo": "Fizik varlığında geri al",
-      "redo": "Fizik varlığında yinele"
+    "ragdollAsset": {
+      "create": "Ragdoll varlığı oluştur",
+      "list": "Ragdoll varlıklarını listele",
+      "get": "Ragdoll varlığını oku",
+      "setPart": "Ragdoll varlığının bir parçasını ayarla",
+      "removePart": "Ragdoll varlığının bir parçasını sil",
+      "save": "Ragdoll varlığını kaydet",
+      "undo": "Ragdoll varlığında geri al",
+      "redo": "Ragdoll varlığında yinele"
     },
     "camera": {
       "setPostProcess": "Kameranın son işlemesini ayarla"

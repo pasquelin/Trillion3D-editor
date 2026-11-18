@@ -698,15 +698,15 @@
       "save": "Lưu avatar",
       "create": "Tạo avatar"
     },
-    "physicsAsset": {
-      "create": "Tạo tài nguyên vật lý",
-      "list": "Liệt kê các tài nguyên vật lý",
-      "get": "Đọc tài nguyên vật lý",
-      "setPart": "Chỉnh một phần của tài nguyên vật lý",
-      "removePart": "Xóa một phần của tài nguyên vật lý",
-      "save": "Lưu tài nguyên vật lý",
-      "undo": "Hoàn tác trong tài nguyên vật lý",
-      "redo": "Làm lại trong tài nguyên vật lý"
+    "ragdollAsset": {
+      "create": "Tạo tài nguyên ragdoll",
+      "list": "Liệt kê các tài nguyên ragdoll",
+      "get": "Đọc tài nguyên ragdoll",
+      "setPart": "Chỉnh một phần của tài nguyên ragdoll",
+      "removePart": "Xóa một phần của tài nguyên ragdoll",
+      "save": "Lưu tài nguyên ragdoll",
+      "undo": "Hoàn tác trong tài nguyên ragdoll",
+      "redo": "Làm lại trong tài nguyên ragdoll"
     },
     "camera": {
       "setPostProcess": "Đặt hậu xử lý của camera"

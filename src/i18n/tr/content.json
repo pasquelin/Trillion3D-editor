@@ -56,7 +56,7 @@
       "project": "Proje",
       "skybox": "Skybox",
       "hlodLayer": "HLOD katmanı",
-      "physicsAsset": "Fizik varlığı",
+      "ragdollAsset": "Ragdoll varlığı",
       "avatar": "Avatar"
     },
     "trashEmpty": "Çöp boş.",
@@ -377,7 +377,7 @@
         "dataTable": "Veri tablosu seç",
         "skybox": "Skybox seç",
         "hlodLayer": "HLOD katmanı seç",
-        "physicsAsset": "Fizik varlığı seç",
+        "ragdollAsset": "Ragdoll varlığı seç",
         "avatar": "Avatar seç",
         "other": "Dosya seç"
       },

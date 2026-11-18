@@ -1,12 +1,12 @@
 {
   "physics": {
     "document": {
-      "loading": "Đang đọc tài nguyên vật lý…",
-      "loadFailed": "Không thể đọc tài nguyên vật lý.",
-      "invalid": "Tệp này không phải tài nguyên vật lý hợp lệ: JSON của nó cho biết lý do.",
-      "writeFailed": "Không thể lưu tài nguyên vật lý.",
+      "loading": "Đang đọc tài nguyên ragdoll…",
+      "loadFailed": "Không thể đọc tài nguyên ragdoll.",
+      "invalid": "Tệp này không phải tài nguyên ragdoll hợp lệ: JSON của nó cho biết lý do.",
+      "writeFailed": "Không thể lưu tài nguyên ragdoll.",
       "label": "Mô hình và ragdoll của nó: một lần nhấp chọn một phần, viên nang của nó hoặc hình nón khớp của nó.",
-      "tools": "Công cụ tài nguyên vật lý",
+      "tools": "Công cụ tài nguyên ragdoll",
       "simulate": "Mô phỏng",
       "simulateHint": "Thả cơ thể: nó rơi xuống sàn cùng các viên nang và khớp, như khi chơi. Nhấp lại để đóng băng.",
       "step": "Khung hình kế tiếp",

@@ -2,6 +2,7 @@ import type { DockviewApi, DockviewPanelRenderer, IDockviewPanel } from 'dockvie
 import { z } from 'zod'
 import { create } from 'zustand'
 import { FileViewId, fileViewOf } from '@shared/domain/fileView'
+import { currentNames } from '@shared/legacyNames'
 import { splitName } from '@/features/content/fileOps'
 import { documentFace } from '@/features/content/kindStyle'
 import { modelImageTitle } from '@/model/modelImage'
@@ -32,7 +33,7 @@ import { basename, projectPathOf, normalizePath } from '@/vfs/types'
  * - `dataTable`: a data table (`.table.json`) in its editor, id `dataTable:<path>`.
  * - `skybox`: a sky (`.gltf` in the skyboxes role's folder) in ADS's sky space, id `skybox:<path>`.
  * - `hlodLayer`: an HLOD layer (`.hlod.json`) edited as a form, id `hlodLayer:<path>`.
- * - `physicsAsset`: a model's ragdoll (`.physics.json`) on its model, id `physicsAsset:<path>`.
+ * - `ragdollAsset`: a model's ragdoll (`.physics.json`) on its model, id `ragdollAsset:<path>`.
  * - `audio`: a sound file (`.wav`, `.mp3`, `.ogg`…) in ADS's take editor, id `audio:<path>`.
  * - `model`: a glTF model opened by its source file as a scene of its own, its skeleton's joints
  *   bones among its actors, edited in the scene editor (`features/model/modelScene.ts`), id
@@ -53,7 +54,7 @@ export const DocumentKind = z.enum([
   'dataTable',
   'skybox',
   'hlodLayer',
-  'physicsAsset',
+  'ragdollAsset',
   'audio',
   'model',
   'avatar',
@@ -236,6 +237,7 @@ const tabPath = (path: string): string => projectPathOf(path) ?? path
 /**
  * `documentId` read backwards: the kind a tab's id names and the path it carries —
  * `gui:GUI/HUD.ui.json`. The level's id carries none: its path is the tab's param (`documentOf`).
+ * A kind renamed since, in an id a page remembered, is read under its new name (`currentNames`).
  */
 export function documentIdParts(
   id: string | null,
@@ -244,7 +246,7 @@ export function documentIdParts(
   if (id === 'level') return { kind: 'level', path: null }
   const at = id.indexOf(':')
   if (at <= 0) return null
-  const kind = DocumentKind.safeParse(id.slice(0, at))
+  const kind = DocumentKind.safeParse(currentNames(DocumentKind, id.slice(0, at)))
   return kind.success ? { kind: kind.data, path: id.slice(at + 1) } : null
 }
 

@@ -20,7 +20,7 @@
       "skybox": "Небо",
       "model": "3D-модель",
       "hlodLayer": "Слой HLOD",
-      "physicsAsset": "Физический ресурс",
+      "ragdollAsset": "Ресурс регдолла",
       "avatar": "Аватар"
     },
     "model": {

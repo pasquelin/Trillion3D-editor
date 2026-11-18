@@ -1,12 +1,12 @@
 {
   "physics": {
     "document": {
-      "loading": "Reading the physics asset…",
-      "loadFailed": "The physics asset could not be read.",
-      "invalid": "This file is no valid physics asset: its JSON says why.",
-      "writeFailed": "The physics asset could not be saved.",
+      "loading": "Reading the ragdoll asset…",
+      "loadFailed": "The ragdoll asset could not be read.",
+      "invalid": "This file is no valid ragdoll asset: its JSON says why.",
+      "writeFailed": "The ragdoll asset could not be saved.",
       "label": "The model and its ragdoll: a click picks a part, its capsule or its joint’s cone.",
-      "tools": "Physics asset tools",
+      "tools": "Ragdoll asset tools",
       "simulate": "Simulate",
       "simulateHint": "Lets the body go: it falls on the floor with its capsules and joints, as in play. Click again to freeze it.",
       "step": "Next frame",

@@ -56,7 +56,7 @@
       "project": "Projekt",
       "skybox": "Skybox",
       "hlodLayer": "HLOD-Layer",
-      "physicsAsset": "Physik-Asset",
+      "ragdollAsset": "Ragdoll-Asset",
       "avatar": "Avatar"
     },
     "trashEmpty": "Der Papierkorb ist leer.",
@@ -377,7 +377,7 @@
         "dataTable": "Datentabelle wählen",
         "skybox": "Skybox wählen",
         "hlodLayer": "HLOD-Ebene wählen",
-        "physicsAsset": "Physik-Asset wählen",
+        "ragdollAsset": "Ragdoll-Asset wählen",
         "avatar": "Avatar wählen",
         "other": "Datei wählen"
       },

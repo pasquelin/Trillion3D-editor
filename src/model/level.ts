@@ -832,11 +832,11 @@ const ModelActor = ActorBase.extend({
     .describe(
       "Ragdoll: in play, the model's skeleton is simulated by the ragdoll its compile fitted (model.ragdoll), its controls as RAGDOLL_SCHEMA.ragdoll names them (mode, strength, hold; engine.describe); {} runs them at their defaults, absent none",
     ),
-  physicsAsset: z
+  ragdollAsset: z
     .string()
     .optional()
     .describe(
-      'The physics asset (.physics.json) its ragdoll is made of in place of the one its compile fitted',
+      'The ragdoll asset (.physics.json) its ragdoll is made of in place of the one its compile fitted',
     ),
 })
 

@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { registerActions } from '@/core/actions/registry'
-import type { PhysicsPart } from '@/model/physicsAsset'
+import { registerActions, runAction } from '@/core/actions/registry'
+import type { PhysicsPart } from '@/model/ragdollAsset'
 import { useProjectStore, watchedFileSystem } from '@/stores/project'
 import { ok } from '@/testing/actions-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import schemaText from '../../../public/engine/schema.json?raw'
-import { PHYSICS_ASSET_ACTIONS } from './actions'
-import { physicsAssetDocuments } from './physicsAssetDocuments'
+import { RAGDOLL_ASSET_ACTIONS } from './actions'
+import { ragdollAssetDocuments } from './ragdollAssetDocuments'
 
 const MODEL = 'Models/Hero/native/full/manifest.json'
 
@@ -57,7 +57,7 @@ vi.mock('@/engine/loadEngine', () => ({
   loadEngine: async () => ({ ragdoll: { check: async () => [] } }),
 }))
 
-beforeAll(() => registerActions(PHYSICS_ASSET_ACTIONS))
+beforeAll(() => registerActions(RAGDOLL_ASSET_ACTIONS))
 
 beforeEach(() => {
   useProjectStore.setState({ fs: watchedFileSystem(memoryFileSystem()) })
@@ -71,10 +71,10 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 const Made = z.object({ path: z.string() })
-const created = async () => Made.parse(await ok('physicsAsset.create', { model: MODEL })).path
-const partsOf = (path: string) => physicsAssetDocuments.entryOf(path)?.value?.parts ?? []
+const created = async () => Made.parse(await ok('ragdollAsset.create', { model: MODEL })).path
+const partsOf = (path: string) => ragdollAssetDocuments.entryOf(path)?.value?.parts ?? []
 
-describe('a physics asset', () => {
+describe('a ragdoll asset', () => {
   it("is made from the ragdoll the model's compile fitted, beside the models", async () => {
     const path = await created()
     expect(path).toMatch(/^Models\/Hero.*\.physics\.json$/)
@@ -83,7 +83,7 @@ describe('a physics asset', () => {
 
   it("changes a part's capsule and merges its joint, checked against the engine's bounds", async () => {
     const path = await created()
-    await ok('physicsAsset.setPart', {
+    await ok('ragdollAsset.setPart', {
       path,
       part: 1,
       values: { radius: 0.2, joint: { twistMax: 0.8 } },
@@ -97,21 +97,21 @@ describe('a physics asset', () => {
   it('refuses to move the tree by hand, or a value past its bound', async () => {
     const path = await created()
     await expect(
-      ok('physicsAsset.setPart', { path, part: 1, values: { parent: 3 } }),
+      ok('ragdollAsset.setPart', { path, part: 1, values: { parent: 3 } }),
     ).rejects.toThrow(/tree/)
     await expect(
-      ok('physicsAsset.setPart', { path, part: 1, values: { radius: -1 } }),
+      ok('ragdollAsset.setPart', { path, part: 1, values: { radius: -1 } }),
     ).rejects.toThrow(/radius/)
   })
 
   it('sends a field reset back to what the compile fitted to the same bone', async () => {
     const path = await created()
-    await ok('physicsAsset.setPart', {
+    await ok('ragdollAsset.setPart', {
       path,
       part: 1,
       values: { radius: 0.3, joint: { twistMax: 0.9 } },
     })
-    await ok('physicsAsset.setPart', {
+    await ok('ragdollAsset.setPart', {
       path,
       part: 1,
       values: { radius: null, joint: { twistMax: null } },
@@ -121,19 +121,33 @@ describe('a physics asset', () => {
 
   it('removes a part listed before its parent with it', async () => {
     const path = await created()
-    physicsAssetDocuments.change(path, {
-      ...physicsAssetDocuments.held(path).value,
+    ragdollAssetDocuments.change(path, {
+      ...ragdollAssetDocuments.held(path).value,
       parts: [part(0, -1, 'pelvis'), part(2, 2, 'head'), part(1, 0, 'spine')],
     })
-    await ok('physicsAsset.removePart', { path, part: 2 })
+    await ok('ragdollAsset.removePart', { path, part: 2 })
     expect(partsOf(path).map(one => one.role)).toEqual(['pelvis'])
   })
 
   it('removes a part with every part below it, the others renumbered', async () => {
     const path = await created()
-    await ok('physicsAsset.removePart', { path, part: 1 })
+    await ok('ragdollAsset.removePart', { path, part: 1 })
     const parts = partsOf(path)
     expect(parts.map(one => one.role)).toEqual(['pelvis', 'thigh'])
     expect(parts[1]?.parent).toBe(0)
+  })
+})
+
+// An agent, or a page that kept them, still sends the names the actions had before.
+describe('a ragdoll asset action asked by its earlier name', () => {
+  it('runs as the one it became, by its action or its tool name', async () => {
+    const path = Made.parse(await ok('physicsAsset.create', { model: MODEL })).path
+    await ok('physicsAsset_setPart', { path, part: 1, values: { radius: 0.3 } })
+    expect(partsOf(path)[1]).toMatchObject({ radius: 0.3 })
+  })
+
+  it('refuses a verb no action of its new name has', async () => {
+    const asked = await runAction('physicsAsset.melt', {})
+    expect(asked).toMatchObject({ ok: false, error: expect.stringContaining('physicsAsset.melt') })
   })
 })

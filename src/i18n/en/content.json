@@ -56,7 +56,7 @@
       "project": "Project",
       "skybox": "Skybox",
       "hlodLayer": "HLOD layer",
-      "physicsAsset": "Physics asset",
+      "ragdollAsset": "Ragdoll asset",
       "avatar": "Avatar"
     },
     "trashEmpty": "The trash is empty.",
@@ -377,7 +377,7 @@
         "dataTable": "Choose a data table",
         "skybox": "Choose a skybox",
         "hlodLayer": "Choose an HLOD layer",
-        "physicsAsset": "Choose a physics asset",
+        "ragdollAsset": "Choose a ragdoll asset",
         "avatar": "Choose an avatar",
         "other": "Choose a file"
       },

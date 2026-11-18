@@ -8,10 +8,10 @@
       "reflexes": "Riflessi",
       "reflexesDescription": "Ciò che sostiene il corpo, come un personaggio vivo: fa un passo per mantenere l’equilibrio, tende le mani cadendo, protegge la testa, si rialza. Ogni riflesso da 0 (disattivato) a 1.",
       "compiled": "Quello della compilazione",
-      "asset": "Asset fisico",
-      "assetHint": "Il ragdoll di cui è fatto il personaggio in gioco: quello regolato dalla compilazione del suo modello, oppure un asset fisico del progetto, regolato parte per parte.",
-      "create": "Crea un asset fisico",
-      "createHint": "Crea un asset fisico dal ragdoll di questo modello, lo assegna a questo personaggio e lo apre per regolarne le parti."
+      "asset": "Asset di ragdoll",
+      "assetHint": "Il ragdoll di cui è fatto il personaggio in gioco: quello regolato dalla compilazione del suo modello, oppure un asset di ragdoll del progetto, regolato parte per parte.",
+      "create": "Crea un asset di ragdoll",
+      "createHint": "Crea un asset di ragdoll dal ragdoll di questo modello, lo assegna a questo personaggio e lo apre per regolarne le parti."
     }
   }
 }

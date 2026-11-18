@@ -83,13 +83,13 @@ describe("the game's ragdolls", () => {
     expect(ragdolls.control(actor.id)?.mode).toBe('active')
   })
 
-  it('makes it of the physics asset the actor names, in place of the compiled one', async () => {
+  it('makes it of the ragdoll asset the actor names, in place of the compiled one', async () => {
     const { ragdoll } = fakeRagdoll()
     const place = scene(Promise.resolve(ragdoll))
     place.load()
     const parts = [{ bone: 0, parent: -1, role: 'pelvis', side: 0 }]
     const read = vi.fn(async () => ({
-      format: 'trillion3d.physicsAsset',
+      format: 'trillion3d.ragdollAsset',
       version: 1,
       model: 'Models/Hero/manifest.json',
       parts: parts.map(part => ({
@@ -110,7 +110,7 @@ describe("the game's ragdolls", () => {
         },
       })),
     }))
-    const actor = { ...hero({}), physicsAsset: 'Models/Hero.physics.json' }
+    const actor = { ...hero({}), ragdollAsset: 'Models/Hero.physics.json' }
     const ragdolls = createRagdolls({
       log: vi.fn(),
       read,

@@ -701,15 +701,15 @@
     "save": "ee3d00",
     "create": "df8af8"
    },
-   "physicsAsset": {
-    "create": "76e668",
-    "list": "bf2588",
-    "get": "e0636e",
-    "setPart": "356c82",
-    "removePart": "643457",
-    "save": "1c4523",
-    "undo": "02c6a7",
-    "redo": "d5f8a6"
+   "ragdollAsset": {
+    "create": "f34144",
+    "list": "15502e",
+    "get": "249743",
+    "setPart": "d26408",
+    "removePart": "97285b",
+    "save": "16a279",
+    "undo": "4277a7",
+    "redo": "58d6ae"
    },
    "camera": {
     "setPostProcess": "f08004"
@@ -1300,7 +1300,7 @@
     "project": "023a94",
     "skybox": "449b5f",
     "hlodLayer": "cc2280",
-    "physicsAsset": "d98000",
+    "ragdollAsset": "83a690",
     "avatar": "1c9495"
    },
    "trashEmpty": "697258",
@@ -1621,7 +1621,7 @@
      "dataTable": "e91c38",
      "skybox": "203cc0",
      "hlodLayer": "eb5cd2",
-     "physicsAsset": "eb3cea",
+     "ragdollAsset": "be7d38",
      "avatar": "aa1e67",
      "other": "e398b4"
     },
@@ -2520,7 +2520,7 @@
     "skybox": "67392d",
     "model": "dbf1be",
     "hlodLayer": "cc2280",
-    "physicsAsset": "d98000",
+    "ragdollAsset": "83a690",
     "avatar": "1c9495"
    },
    "model": {
@@ -8144,7 +8144,7 @@
     "ramBudgetMb": "28fe0f",
     "simplification": "38832f",
     "hlod": "527897",
-    "ragdoll": "bfdc69",
+    "ragdoll": "670751",
     "temporalAntialiasing": "e1fef6",
     "responsive": "613e92",
     "materials": "b3a84a",
@@ -19722,12 +19722,12 @@
   },
   "physics": {
    "document": {
-    "loading": "bfb842",
-    "loadFailed": "bd4059",
-    "invalid": "69300a",
-    "writeFailed": "b50441",
+    "loading": "10c4a1",
+    "loadFailed": "08ae9f",
+    "invalid": "9e7579",
+    "writeFailed": "63b4b7",
     "label": "43e266",
-    "tools": "2931bb",
+    "tools": "dc3745",
     "simulate": "09840a",
     "simulateHint": "86a56d",
     "step": "48a62d",
@@ -20110,10 +20110,10 @@
     "reflexes": "6f5014",
     "reflexesDescription": "fa6f47",
     "compiled": "efceda",
-    "asset": "d98000",
-    "assetHint": "9cb050",
-    "create": "76e668",
-    "createHint": "16254a"
+    "asset": "83a690",
+    "assetHint": "429cbf",
+    "create": "f34144",
+    "createHint": "143c46"
    }
   },
   "animation": {
@@ -21067,9 +21067,9 @@
     "ragdolls_one": "f5bc42",
     "ragdolls_many": "f5bc42",
     "ragdolls_other": "f5bc42",
-    "physicsAssets_one": "63f630",
-    "physicsAssets_many": "63f630",
-    "physicsAssets_other": "63f630",
+    "ragdollAssets_one": "d5dfff",
+    "ragdollAssets_many": "d5dfff",
+    "ragdollAssets_other": "d5dfff",
     "characters_one": "0c68d4",
     "characters_many": "0c68d4",
     "characters_other": "0c68d4",

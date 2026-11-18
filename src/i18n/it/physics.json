@@ -1,12 +1,12 @@
 {
   "physics": {
     "document": {
-      "loading": "Lettura dell’asset fisico…",
-      "loadFailed": "Non è stato possibile leggere l’asset fisico.",
-      "invalid": "Questo file non è un asset fisico valido: il suo JSON spiega perché.",
-      "writeFailed": "Non è stato possibile salvare l’asset fisico.",
+      "loading": "Lettura dell’asset di ragdoll…",
+      "loadFailed": "Non è stato possibile leggere l’asset di ragdoll.",
+      "invalid": "Questo file non è un asset di ragdoll valido: il suo JSON spiega perché.",
+      "writeFailed": "Non è stato possibile salvare l’asset di ragdoll.",
       "label": "Il modello e il suo ragdoll: un clic sceglie una parte, la sua capsula o il cono del suo giunto.",
-      "tools": "Strumenti dell’asset fisico",
+      "tools": "Strumenti dell’asset di ragdoll",
       "simulate": "Simula",
       "simulateHint": "Lascia andare il corpo: cade sul pavimento con le sue capsule e i suoi giunti, come nel gioco. Fai clic di nuovo per fermarlo.",
       "step": "Fotogramma successivo",

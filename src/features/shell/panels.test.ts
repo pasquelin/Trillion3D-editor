@@ -467,19 +467,19 @@ describe('the Sequence editor', () => {
 })
 
 describe('a panel of a module the project switched off', () => {
-  const physicsAsset: PanelState = { documentKind: 'physicsAsset', materialType: null }
+  const ragdollAsset: PanelState = { documentKind: 'ragdollAsset', materialType: null }
 
   it('is not offered, and comes back with the module', () => {
-    expect(offered(physicsAsset)).toContain('details')
-    expect(offered({ ...physicsAsset, modules: { physics: false } })).not.toContain('details')
-    expect(offered({ ...physicsAsset, modules: { sky: false } })).toContain('details')
+    expect(offered(ragdollAsset)).toContain('details')
+    expect(offered({ ...ragdollAsset, modules: { physics: false } })).not.toContain('details')
+    expect(offered({ ...ragdollAsset, modules: { sky: false } })).toContain('details')
   })
 
   it('is refused an agent, saying the module is off and where it comes back', () => {
-    const off = { ...physicsAsset, modules: { physics: false } }
+    const off = { ...ragdollAsset, modules: { physics: false } }
 
     expect(panelRefusal('details', off)).toMatch(/physics module is switched off.*Edit › Modules/)
-    expect(panelRefusal('details', physicsAsset)).toBeNull()
+    expect(panelRefusal('details', ragdollAsset)).toBeNull()
   })
 })
 

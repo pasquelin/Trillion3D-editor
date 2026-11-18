@@ -151,7 +151,7 @@ Modèle   [▣ Hero                 ▾]  ←  🔍  ↗  ↺
   dossier, ↑ ↓ pour choisir, Entrée pour prendre, Échap pour fermer. Les fichiers déjà utilisés
   dans la scène, puis les derniers choisis, viennent en tête. **Aucun** vide le champ quand il peut
   l'être. Au pied de la liste : ce qui crée un fichier pour ce champ (une image à peindre, une
-  couche HLOD, un asset physique) et **Parcourir…**, une fenêtre avec tous les fichiers acceptés,
+  couche HLOD, un asset de ragdoll) et **Parcourir…**, une fenêtre avec tous les fichiers acceptés,
   par dossier et par sorte, en vignettes ou en liste ; un double-clic y choisit.
 - **←** met dans le champ le fichier sélectionné dans le Navigateur de contenu ; **🔍** montre le
   fichier tenu dans le Navigateur de contenu ; **↗** l'ouvre dans son onglet ; **↺**, quand la ligne
