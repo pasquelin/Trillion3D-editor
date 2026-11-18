@@ -71,7 +71,9 @@ export function SequenceHeadersBinding({ path, row }: { path: string; row: Bindi
       : playerRefused === 'holds'
         ? t('sequenceEditor.needs.playerHolds')
         : null
-  const playerHint = player ? t('sequenceEditor.unmarkPlayerHint') : t('sequenceEditor.markPlayerHint')
+  const playerHint = player
+    ? t('sequenceEditor.unmarkPlayerHint')
+    : t('sequenceEditor.markPlayerHint')
   const convert = spawn
     ? t('sequenceEditor.possessHint')
     : player

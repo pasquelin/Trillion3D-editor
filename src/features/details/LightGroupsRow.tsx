@@ -34,11 +34,7 @@ export function LightGroupsRow({ actor }: { actor: Actor }) {
   const channels = channelsOf(actor.engine?.[target]?.lightGroups)
   const label = t('details.lightGroups.label')
   return (
-    <PropertyLine
-      label={label}
-      root="div"
-      hint={HINT_LEFT(t(`details.lightGroups.${target}Hint`))}
-    >
+    <PropertyLine label={label} root="div" hint={HINT_LEFT(t(`details.lightGroups.${target}Hint`))}>
       <div className="flex min-w-0 flex-1 items-center gap-3" role="group" aria-label={label}>
         {LIGHT_GROUPS.map((name, index) => (
           <label key={name} className="text-muted text-tiny flex items-center gap-1">
@@ -49,8 +45,7 @@ export function LightGroupsRow({ actor }: { actor: Actor }) {
                 // The undetermined box: the actors edited together disagree on this channel.
                 if (box)
                   box.indeterminate = actors.some(
-                    one =>
-                      channelsOf(one.engine?.[target]?.lightGroups)[name] !== channels[name],
+                    one => channelsOf(one.engine?.[target]?.lightGroups)[name] !== channels[name],
                   )
               }}
               onChange={event => write.edit({ lightGroups: { [name]: event.target.checked } })}

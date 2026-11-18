@@ -132,7 +132,9 @@ function KeyButton({ setting }: { setting: KeyedSetting }) {
   const channels = 'property' in setting ? setting.channels : undefined
   const track = trackOf(sequence, actor, spawned, keyOfSetting(setting))
   // The answer, not the head: playing, only a key reached or left draws the button again.
-  const state = useSequenceEditorView(path ?? '', view => keyStateAt(track, view.playhead, channels))
+  const state = useSequenceEditorView(path ?? '', view =>
+    keyStateAt(track, view.playhead, channels),
+  )
   if (!path || !sequence || !targets || !actor) return null
   const carried = carriedIn(sequence, actor.id)
   const reached = spawned ? carried !== null : inScene && carried === null

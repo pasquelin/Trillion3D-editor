@@ -234,7 +234,9 @@ export function createGame(options: GameOptions): RunningGame {
     if (!spawn) return level
     const avatar = await readAvatar(at => options.assets.read(at), spawn.path)
     if (avatar) return withAvatarAt(level, avatar, spawn.startId)
-    warn(`The avatar ${spawn.path} is not in the game, or is no avatar: the Player Start plays alone`)
+    warn(
+      `The avatar ${spawn.path} is not in the game, or is no avatar: the Player Start plays alone`,
+    )
     return level
   }
 

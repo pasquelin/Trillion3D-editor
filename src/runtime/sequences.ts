@@ -805,7 +805,11 @@ export function createGameSequences(
       host.log('warning', `${actor.name}: the game has no sequence ${named} to play`)
       return []
     }
-    const casting = { path, sequence, cast: { overrides: actor.bindings ?? {}, avatar: scene.avatar } }
+    const casting = {
+      path,
+      sequence,
+      cast: { overrides: actor.bindings ?? {}, avatar: scene.avatar },
+    }
     return [{ ...casting, actor, player: playerOf(casting, playbackOf(actor)) }]
   })
 

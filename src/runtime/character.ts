@@ -101,7 +101,7 @@ const TOP_DOWN_REACH = 12
 /**
  * Where the camera stands at the start of play, in the Player Start's frame (x to its right, y up
  * from its feet, z behind it), when the start holds no camera actor: in third person four metres
- * behind and 1.6 m up (ADS's ArmCamera), top down twelve metres back along a look 60° down from
+ * behind and 1.6 m up (ADS's `SpringArm`), top down twelve metres back along a look 60° down from
  * that height; through the eyes, the eye. The editor's arm aid draws the same (`rigAids.ts`).
  */
 export function defaultSeatOf(mode: PlayerMode): Vec3 | null {
@@ -245,7 +245,8 @@ export function createPlayerRig(
       const rig = avatarRig(engine, world, level, { actor, body }, controls, lend)
       if (rig) return rig
     }
-    if (!actor) controls.warn(`${mode} mode: the scene has no actor named "${avatar ?? ''}" to play`)
+    if (!actor)
+      controls.warn(`${mode} mode: the scene has no actor named "${avatar ?? ''}" to play`)
   }
   const start = playerStartOf(level)
   if (start) {

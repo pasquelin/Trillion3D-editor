@@ -13,6 +13,8 @@ export function SequenceCurves({ path, sequence }: { path: string; sequence: Seq
   const { t } = useTranslation()
   const track = useCurveTrack(path, sequence)
   if (!track)
-    return <EmptyState icon={mdiChartBellCurveCumulative} message={t('sequenceEditor.curvesEmpty')} />
+    return (
+      <EmptyState icon={mdiChartBellCurveCumulative} message={t('sequenceEditor.curvesEmpty')} />
+    )
   return <SequenceCurvesCanvas path={path} sequence={sequence} trackId={track.id} />
 }

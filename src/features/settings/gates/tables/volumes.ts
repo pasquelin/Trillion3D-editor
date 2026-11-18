@@ -845,12 +845,19 @@ export const VOLUMES_GATES: readonly Gate[] = [
   },
   // `sdk-browser/src/lighting/translucency/debugSpheres.ts`: `if (!readSetting(TRANSLUCENT_LIGHT_VOLUME_RULES, rt.context, 'translucentLightVolumeVisualize'))`.
   {
-    fields: ['translucentLightVolumeVisualizeRadiusScale', 'translucentLightVolumeVisualizeCascadeIndex'],
+    fields: [
+      'translucentLightVolumeVisualizeRadiusScale',
+      'translucentLightVolumeVisualizeCascadeIndex',
+    ],
     when: on('translucentLightVolumeVisualize'),
     reason: reason('translucentLightVolumeVisualizeOn'),
   },
   // `sdk-browser/src/blend/oit/oitPass.ts`: `if (!oitAsked(rt) || !rt.vis.blendPipelines?.oit || !rt.blendState.blendGpu.length) return`.
-  { fields: OIT_SESSION, when: on('sortedTranslucentPixels'), reason: reason('sortedTranslucentPixelsOn') },
+  {
+    fields: OIT_SESSION,
+    when: on('sortedTranslucentPixels'),
+    reason: reason('sortedTranslucentPixelsOn'),
+  },
   // `sdk-browser/src/blend/oit/oitPass.ts`: `read(rt, 'sortedTranslucentPixelsEnabled') && (read(rt, 'oitPassType') & OIT_PASS_SPLIT) !== 0`.
   {
     fields: OIT_SORTING,
@@ -939,10 +946,7 @@ export const VOLUMES_GATES: readonly Gate[] = [
   },
   // `sdk-browser/src/blend/water/waterView.ts`: `if (readThinWaterSetting(rt, 'thinWaterUnderwaterTest')) {`.
   {
-    fields: [
-      'thinWaterUnderwaterTraceDistance',
-      'thinWaterUnderwaterPreciseTraceDistance',
-    ],
+    fields: ['thinWaterUnderwaterTraceDistance', 'thinWaterUnderwaterPreciseTraceDistance'],
     when: on('thinWaterUnderwaterTest'),
     reason: reason('thinWaterUnderwaterTestOn'),
   },
@@ -971,11 +975,7 @@ export const VOLUMES_GATES: readonly Gate[] = [
   },
   // `sdk-browser/src/hair/frame.ts`: `readHairStrandsSetting(rt, 'curveDrawingSoftwareRaster')`.
   {
-    fields: [
-      'curveDrawingBinnerCount',
-      'curveDrawingRasterizerCount',
-      'curveDrawingMinCoverage',
-    ],
+    fields: ['curveDrawingBinnerCount', 'curveDrawingRasterizerCount', 'curveDrawingMinCoverage'],
     when: on('curveDrawingSoftwareRaster'),
     reason: reason('curveDrawingSoftwareRasterOn'),
   },
@@ -1126,10 +1126,7 @@ export const VOLUMES_GATES: readonly Gate[] = [
   },
   // `sdk-browser/src/lighting/densityVolumes/liveShadingBoxes.ts`: `const refine = !!settings('densityVolumesSparseVoxelRefinement')`.
   {
-    fields: [
-      'densityVolumesSparseVoxelGenerationMipBias',
-      'densityVolumesSparseVoxelRefinement',
-    ],
+    fields: ['densityVolumesSparseVoxelGenerationMipBias', 'densityVolumesSparseVoxelRefinement'],
     when: on('densityVolumesHardwareRayTracing'),
     reason: reason('densityVolumesHardwareRayTracingOn'),
   },
@@ -1153,10 +1150,7 @@ export const VOLUMES_GATES: readonly Gate[] = [
       'densityVolumesShadowsRelativeErrorThreshold',
       'densityVolumesShadowsUseAdaptiveVolumeShadowCompression',
     ],
-    when: any(
-      equals('densityVolumesShadowsType', 0),
-      equals('densityVolumesShadowsPipeline', 1),
-    ),
+    when: any(equals('densityVolumesShadowsType', 0), equals('densityVolumesShadowsPipeline', 1)),
     reason: reason('shadowsTypeAdaptive'),
   },
   // `sdk-browser/src/lighting/densityVolumes/liveShadingAmbient.ts`: `!!settings('densityVolumesAmbientOcclusion') && indirectMode !== 0`.
@@ -1191,11 +1185,7 @@ export const VOLUMES_GATES: readonly Gate[] = [
   },
   // `sdk-browser/src/lighting/densityVolumes/liveShadingCompose.ts`: `while (iterate && step > 1) {`.
   {
-    fields: [
-      'densityVolumesUpsample',
-      'densityVolumesFilter',
-      'densityVolumesFilterWidth',
-    ],
+    fields: ['densityVolumesUpsample', 'densityVolumesFilter', 'densityVolumesFilterWidth'],
     when: above('densityVolumesDownsampleFactor', 1),
     reason: reason('downsampleAbove1'),
   },

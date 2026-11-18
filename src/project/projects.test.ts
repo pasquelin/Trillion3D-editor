@@ -118,7 +118,7 @@ describe('a project opening', () => {
   it('knows the avatars folder its settlement laid', async () => {
     const level = emptyLevel('Main')
     const start = { ...createActor('playerStart'), id: 'start', name: 'Player_Module' }
-    const arm = { ...createActor('group'), id: 'arm', name: 'ArmCamera', parentId: start.id }
+    const arm = { ...createActor('group'), id: 'arm', name: 'SpringArm', parentId: start.id }
     const lens = { ...createActor('camera'), id: 'camera', parentId: arm.id }
     storage.files = memoryFileSystem({
       [PROJECT_FILE]: JSON.stringify(project),

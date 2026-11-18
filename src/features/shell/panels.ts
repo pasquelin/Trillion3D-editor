@@ -678,7 +678,8 @@ export function followSequenceEditor(): () => void {
  */
 export function showSequenceEditor(): void {
   const state = panelsStore.getState()
-  if (isDeclared(state, 'sequenceEditor') && !isShownIn(state, 'sequenceEditor')) state.show('sequenceEditor')
+  if (isDeclared(state, 'sequenceEditor') && !isShownIn(state, 'sequenceEditor'))
+    state.show('sequenceEditor')
 }
 
 /** The halves open on a first visit: the level editor's default layout. */

@@ -381,8 +381,8 @@ export function upgradedCamera(actor: unknown): unknown {
 
 /** The engine's fields renamed since a project or a scene saved them, new name by old. */
 const RENAMED_ENGINE_FIELDS: ReadonlyMap<string, string> = new Map([
-  ['contactShadowMaxLights', 'contactShadowMaxLights'],
-  ['contactShadowSurfaceThickness', 'contactShadowSurfaceThickness'],
+  ['contactShadowBendMaxLights', 'contactShadowMaxLights'],
+  ['contactShadowBendSurfaceThickness', 'contactShadowSurfaceThickness'],
 ])
 
 /**
@@ -401,7 +401,9 @@ export function upgradedEngineValues(values: unknown): unknown {
   )
 }
 
-const ARM_CAMERA_NAME = /^spring ?arm$/i
+// The arm's group as files of before its part was an actor named it (SpringArm), and as the
+// editor names the one it lays now (`seatedCamera`, the templates).
+const ARM_CAMERA_NAME = /^(spring ?arm|arm ?camera)$/i
 const CAPSULE_NAME = /^capsule$/i
 
 const positionOf = (actor: Raw): [number, number, number] => tripleOf(actor, 'position', 0)
@@ -433,9 +435,9 @@ function heldByStart(actors: readonly Raw[]): (actor: Raw) => boolean {
 
 /**
  * Raw actors of an avatar, or of a scene, laid before an avatar's parts were actors of their own: a
- * group named ArmCamera holding a camera becomes an arm camera whose socket is where the camera
- * stood — the arm raised, when it neither turns nor sizes, so that its origin, where it swings,
- * stands at the eye as the engine swings it: at its camera's height when it looks level, at the
+ * group named SpringArm or ArmCamera (`ARM_CAMERA_NAME`) holding a camera becomes an arm camera
+ * whose socket is where the camera stood — the arm raised, when it neither turns nor sizes, so
+ * that its origin, where it swings, stands at the eye as the engine swings it: at its camera's height when it looks level, at the
  * height `eye` says when it is that arm, which held a tilt (top down), its camera then far above
  * the eye; its length
  * the camera's distance back, its offset the rest —, the camera at its socket at 0 and anything

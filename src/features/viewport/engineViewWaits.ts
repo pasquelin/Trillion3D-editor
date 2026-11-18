@@ -17,8 +17,6 @@ export function engineViewWait(mode: string, setting: SettingReading): string | 
   if (mode.startsWith('hair-'))
     return setting('hairStrands') ? null : 'engineViews.needs.hairStrands'
   if (mode.startsWith('density-volumes-'))
-    return setting('densityVolumesShadowsPipeline') === 1
-      ? null
-      : 'engineViews.needs.volumeGrids'
+    return setting('densityVolumesShadowsPipeline') === 1 ? null : 'engineViews.needs.volumeGrids'
   return null
 }

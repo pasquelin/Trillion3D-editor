@@ -5,7 +5,13 @@ import { withoutEmptyCharacter } from '@/model/edits'
 import { lagSwitched } from '@/model/levelUpgrade'
 import { gameModeOf } from '@/model/gameMode'
 import { LevelSettings, type Actor, type CharacterFields } from '@/model/level'
-import { isAvatarPath, avatarText, readAvatar, spawnedAvatarFile, type AvatarFile } from '@/model/avatar'
+import {
+  isAvatarPath,
+  avatarText,
+  readAvatar,
+  spawnedAvatarFile,
+  type AvatarFile,
+} from '@/model/avatar'
 import { isPartField, PART_TAKES, partTakes, withoutParts } from '@/model/avatarParts'
 import type { Project } from '@/model/project'
 import { readJson, type FileSystem } from '@/vfs/types'

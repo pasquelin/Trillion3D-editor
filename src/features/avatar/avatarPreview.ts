@@ -2,7 +2,13 @@ import { create } from 'zustand'
 import { gameModeOf, type GameMode } from '@/model/gameMode'
 import type { Level, Vec3 } from '@/model/level'
 import { sameValues } from '@/helpers/objects'
-import { isAvatarPath, avatarSpawnOf, readAvatar, withAvatarAt, type AvatarFile } from '@/model/avatar'
+import {
+  isAvatarPath,
+  avatarSpawnOf,
+  readAvatar,
+  withAvatarAt,
+  type AvatarFile,
+} from '@/model/avatar'
 import { isAvatarDocument, useLevelStore } from '@/stores/level'
 import { onFileChange, useProjectStore } from '@/stores/project'
 import { editorAssets } from '@/vfs/projectUrls'

@@ -215,7 +215,7 @@ describe('the sequence an action given no path works on', () => {
 
   it('is refused, saying so, while the Sequence editor shows none', async () => {
     expect(await errorOf('levelSequence.get', {})).toMatch(
-      /No Level Sequence is open in the SequenceEditor/,
+      /No Level Sequence is open in the Sequence editor/,
     )
     // An action that takes no path is not told to pass one.
     expect(await errorOf('levelSequence.enterSub', { subId: 'shot' })).toMatch(
@@ -278,7 +278,7 @@ describe('the sequence an action given no path works on', () => {
     const { intro, outro } = await introShownUnsaved()
 
     expect(await errorOf('levelSequence.play', { path: outro })).toMatch(
-      new RegExp(`${outro} is not shown in the SequenceEditor: .*saveFirst or discardUnsaved`),
+      new RegExp(`${outro} is not shown in the Sequence editor: .*saveFirst or discardUnsaved`),
     )
     expect(shown()).toBe(intro)
     expect(sequenceEditorViewOf(outro).playing).toBe(false)
@@ -556,7 +556,11 @@ describe('a sub-sequence gone down into', () => {
     const state = (await ok('editor.state', {})) as {
       sequenceEditor: { trail: string[]; unsaved: string[]; offTrail: string[] }
     }
-    expect(state.sequenceEditor).toMatchObject({ trail: [master, shot], unsaved: [take], offTrail: [] })
+    expect(state.sequenceEditor).toMatchObject({
+      trail: [master, shot],
+      unsaved: [take],
+      offTrail: [],
+    })
   })
 
   // As in the reference editor: going down is no leave, the parent stays open in memory.

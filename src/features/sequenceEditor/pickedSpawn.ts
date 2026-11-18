@@ -5,7 +5,11 @@ import { currentViewport } from '@/engine/viewportRegistry'
 import { actorsById, subtreeIds } from '@/model/hierarchy'
 import type { Actor, Level } from '@/model/level'
 import { carriedFamily, type Sequence, type SequenceBinding } from '@/model/sequence'
-import { sequenceEditorViewOf, useSequenceEditor, useSequenceEditorView } from '@/stores/sequenceEditor'
+import {
+  sequenceEditorViewOf,
+  useSequenceEditor,
+  useSequenceEditorView,
+} from '@/stores/sequenceEditor'
 import { heldSequence, sequenceDocuments } from './sequenceDocuments'
 
 /** The binding of `sequence` that carries the actor `id` (a spawnable); null for any other. */

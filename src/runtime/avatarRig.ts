@@ -26,7 +26,7 @@ const AT_REST = pedalsOf(0, 0, false)
  * script, through `drive` and `fly` — and the camera follows it on ADS's arm camera.
  */
 
-/** ADS's `ArmCamera.rotationLag`: the car's arm turns after its nose over 0.05 s. */
+/** ADS's `SpringArm` `rotationLag`: the car's arm turns after its nose over 0.05 s. */
 const ROTATION_LAG = 0.05
 
 /** Metres of an avatar tested against triggers, from its centre down and up. */

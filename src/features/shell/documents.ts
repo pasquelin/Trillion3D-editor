@@ -465,7 +465,9 @@ export function dropFromSequenceEditor(gone: (path: string) => boolean): void {
   if (!gone(path)) return sequenceEditorWay.setState(kept)
   const next = kept.trail.at(-1) ?? kept.entered[0]
   if (!next) return closeSequenceEditor()
-  sequenceEditorWay.setState(kept.trail.length > 0 ? kept : { trail: [next], entered: kept.entered })
+  sequenceEditorWay.setState(
+    kept.trail.length > 0 ? kept : { trail: [next], entered: kept.entered },
+  )
   replaceTab(documentId('levelSequence', path), 'levelSequence', next)
 }
 
