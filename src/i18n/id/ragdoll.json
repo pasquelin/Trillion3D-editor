@@ -3,7 +3,7 @@
     "actor": {
       "title": "Ragdoll",
       "description": "Kerangka karakter yang disimulasikan fisika saat bermain: ia jatuh, menerima pukulan dan bangkit, ototnya menariknya kembali ke animasinya. Skrip mengendalikannya dengan self.ragdoll.",
-      "on": "Simulasikan fisika",
+      "on": "Simulasikan kerangka",
       "onHint": "Aktif: karakter menerima di dalam game ragdoll yang disesuaikan saat kompilasi modelnya (satu kapsul per tulang, sendi terbatas). Model yang dikompilasi sebelum mesin menyesuaikan ragdoll harus dikompilasi ulang.",
       "reflexes": "Refleks",
       "reflexesDescription": "Yang menahan tubuh, seperti karakter hidup: melangkah untuk menjaga keseimbangan, mengulurkan tangan saat jatuh, melindungi kepala, bangkit. Setiap refleks dari 0 (mati) hingga 1.",

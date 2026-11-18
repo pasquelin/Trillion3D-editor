@@ -3,7 +3,7 @@
     "actor": {
       "title": "Ragdoll",
       "description": "Lo scheletro del personaggio simulato dalla fisica in gioco: cade, subisce colpi e si rialza, mentre i suoi muscoli lo riportano alla sua animazione. Gli script lo pilotano con self.ragdoll.",
-      "on": "Simula la fisica",
+      "on": "Simula lo scheletro",
       "onHint": "Attivato, il personaggio riceve in gioco il ragdoll che la compilazione del suo modello ha regolato (una capsula per osso, giunti limitati). Un modello compilato prima che il motore regoli i ragdoll deve essere ricompilato.",
       "reflexes": "Riflessi",
       "reflexesDescription": "Ciò che sostiene il corpo, come un personaggio vivo: fa un passo per mantenere l’equilibrio, tende le mani cadendo, protegge la testa, si rialza. Ogni riflesso da 0 (disattivato) a 1.",

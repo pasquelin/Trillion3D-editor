@@ -1,6 +1,6 @@
 # Audit : personnages et animation squelettique de l'éditeur de référence
 
-Ce que font l'atelier de personnage, l'éditeur de Skeletal Mesh, l'éditeur d'animation et l'IK Retargeter, ce
+Ce que font l'atelier de personnage, l'éditeur de modèle animé, l'éditeur d'animation et l'IK Retargeter, ce
 qu'AI Desktop Studio en a, ce que le moteur Trillion3D offre, et ce que l'éditeur en fait. Les
 chemins de référence partent de `Engine/Source` (et `Engine/Plugins/Animation/IKRig` pour l'IK).
 
@@ -25,7 +25,7 @@ mélange 1D y est un champ facultatif d'un état (`blend`), qu'ADS ignore et rem
 
 | Fonction de référence                                | Source de référence                                                                               | ADS                                                         | API moteur                        | Plan                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Section « Animation » d'un acteur Skeletal Mesh | | `ModelRef.lanes` (blocs sur la bande) | `createMixer`, `clipAction` | **v1**: mode (aucun, animation seule, graphe), clip, boucle, lecture, vitesse, position initiale; viewport, jeu et jeu exporté |
+| Section « Animation » d'un acteur modèle | | `ModelRef.lanes` (blocs sur la bande) | `createMixer`, `clipAction` | **v1**: mode (aucun, animation seule, graphe), clip, boucle, lecture, vitesse, position initiale; viewport, jeu et jeu exporté |
 | « Realtime » du viewport | `SetRealtime` | horloge de la scène | boucle du monde | **v1**: bouton « Temps réel » de la barre du viewport, action `viewport.setRealtime` |
 | Lecture par script (`PlayAnimation`, `Montage_Play`) | `PlayAnimation`, `SetPlayRate`, `Stop` | `self.anim.{state, time, set, play, stop}` | poids et temps des actions | **v1**: `self.anim` (jouer, fondu enchaîné, arrêter, vitesse, aller à, paramètres du graphe) |
 | Graphe d'animation (Anim Blueprint, machine à états) | `Editor/AnimationGraph`, `Runtime/AnimationGraphRuntime`                                                    | `.anim.json`, `animationMachine.ts`                         | aucune machine                    | existant (ADS) ; **v1** : état forcé par script, marqueurs                                                                                                                                                                                                                                                                                                                                           |
@@ -46,7 +46,7 @@ mélange 1D y est un champ facultatif d'un état (`blend`), qu'ADS ignore et rem
 
 ## La première version
 
-1. Un acteur modèle joue ses clips : Détails › Animation, comme le Skeletal Mesh de l'éditeur de référence, visible
+1. Un acteur modèle joue ses clips : Détails › Animation, visible
    dans le viewport (« Temps réel »), en jeu et dans le jeu exporté ; `self.anim` pour les scripts.
 2. Un onglet Personnage (ADS) : choisir un mouvement du modèle, de la bibliothèque d'ADS, du
    projet ou d'un autre modèle, le voir reciblé, l'enregistrer en `.glb`.

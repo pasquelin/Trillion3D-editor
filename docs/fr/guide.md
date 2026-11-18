@@ -1495,7 +1495,7 @@ Un agent fait la même chose par `cloud.browseAccountLibrary` (lire une page, ch
 
 ## Personnages et animations
 
-Un modèle placé joue ses animations, comme un Skeletal Mesh : sa section **Animation**
+Un modèle placé joue ses animations : sa section **Animation**
 (Détails) choisit le mode (**Une animation** ou **Un graphe d’animation**), le **Clip** — un des
 siens, un mouvement du projet (`Animations/*.glb`) ou un clip de la bibliothèque d’AI Desktop
 Studio, adapté à son squelette —, **En boucle**, la **Vitesse**, **Lecture auto**, **Départ (s)**,

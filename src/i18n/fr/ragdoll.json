@@ -3,7 +3,7 @@
     "actor": {
       "title": "Ragdoll",
       "description": "Le squelette du personnage simulé par la physique en jeu : il tombe, encaisse les coups et se relève, ses muscles le ramenant vers son animation. Les scripts le pilotent avec self.ragdoll.",
-      "on": "Simuler la physique",
+      "on": "Simuler le squelette",
       "onHint": "Activé, le personnage reçoit en jeu le ragdoll que la compilation de son modèle a ajusté (une capsule par os, des articulations limitées). Un modèle compilé avant que le moteur ajuste les ragdolls doit être recompilé.",
       "reflexes": "Réflexes",
       "reflexesDescription": "Ce qui rattrape le corps, comme un personnage vivant : il fait un pas pour garder l’équilibre, tend les mains en tombant, protège sa tête, se relève. Chaque réflexe de 0 (coupé) à 1.",

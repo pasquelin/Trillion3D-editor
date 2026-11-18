@@ -3,7 +3,7 @@
     "actor": {
       "title": "Ragdoll",
       "description": "Oyunda fizikle simüle edilen karakterin iskeleti: düşer, darbeleri alır ve kalkar; kasları onu animasyonuna geri çeker. Betikler onu self.ragdoll ile yönetir.",
-      "on": "Fiziği simüle et",
+      "on": "İskeleti simüle et",
       "onHint": "Açıkken karakter, modelinin derlenmesi sırasında ayarlanmış ragdoll’u alır (kemik başına bir kapsül, sınırlı eklemler). Motor ragdoll’ları ayarlamadan önce derlenmiş bir model yeniden derlenmelidir.",
       "reflexes": "Refleksler",
       "reflexesDescription": "Bedeni ayakta tutan şey, canlı bir karakter gibi: dengesini korumak için adım atar, düşerken ellerini uzatır, başını korur, kalkar. Her refleks 0 (kapalı) ile 1 arasında.",

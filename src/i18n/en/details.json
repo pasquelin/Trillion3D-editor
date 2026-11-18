@@ -189,7 +189,7 @@
         "walkThrough": "Ignores characters",
         "avatarZone": "Senses characters",
         "avatar": "Character",
-        "observer": "Spectator",
+        "observer": "Observer",
         "avatarSkin": "Character mesh",
         "prop": "Physics object",
         "breakable": "Destructible",
