@@ -17,6 +17,18 @@ describe('a project file saved under earlier names', () => {
     })
   })
 
+  // The values are found under the key's new name: a key renamed with its values takes both.
+  it('reads the values of a key renamed too under the names they took', () => {
+    const saved = {
+      finalGatherMethod: 'screenProbes',
+      hardwareRayTracingLightingMode: 'hitLighting',
+    }
+    expect(withCurrentNames(saved)).toEqual({
+      finalGatherAlgorithm: 'viewProbes',
+      hardwareTraceShadingMode: 'hitShading',
+    })
+  })
+
   it('keeps the value saved under the new name where both names were saved', () => {
     const both = { bloomResolutionShare: 2, bloomScreenPercentage: 50 }
     expect(withCurrentNames(both)).toEqual({ bloomResolutionShare: 2 })

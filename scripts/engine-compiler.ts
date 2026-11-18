@@ -104,7 +104,7 @@ function joltCommit(): string {
 }
 
 const engineModule = (path: string) =>
-  pathToFileURL(resolve(ENGINE, 'packages/sdk-browser/src/compiler', path)).href
+  pathToFileURL(resolve(ENGINE, 'packages/sdk-browser/src', path)).href
 
 /** What this script uses of the engine's host (`compilerHost.ts`, `wasm/wasmMemory.ts`): the editor
  *  never type-checks the engine's sources, which follow the engine's own settings. */
@@ -136,15 +136,17 @@ const nodeWasm = () =>
 const THREAD = `
 const { parentPort } = require('node:worker_threads')
 parentPort.once('message', async start => {
-  const { runThread } = await import(${JSON.stringify(engineModule('compilerThread.ts'))})
+  const { runThread } = await import(${JSON.stringify(engineModule('compiler/compilerThread.ts'))})
   parentPort.postMessage(runThread(start))
 })`
 
 /** What the module writes out when run with `args` (and no file), by the engine's host. */
 async function moduleOutput(bytes: Uint8Array, args: string[]): Promise<string> {
   // The engine's TypeScript, which Node runs as it is: typed by the surface this script uses.
-  const host = (await import(engineModule('compilerHost.ts'))) as EngineHost
-  const pages = (await import(engineModule('../wasm/wasmMemory.ts'))) as EngineMemory
+  const [host, pages] = (await Promise.all([
+    import(engineModule('compiler/compilerHost.ts')),
+    import(engineModule('wasm/wasmMemory.ts')),
+  ])) as [EngineHost, EngineMemory]
   const buffer = bytes.slice().buffer
   const module = await nodeWasm().compile(buffer)
   let out = ''
