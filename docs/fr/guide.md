@@ -1178,7 +1178,7 @@ avatar** en crée un, avec une capsule et un bras de 4 m.
   dessous, la caméra, se tient à son bout, à 0 ; déplacer la caméra dans la vue règle donc sa place
   au bout du bras. En jeu, le bras tourne autour de son origine, là où il est posé, même décalé
   sur le côté ou vers l'avant : montez le bras, le point autour duquel la caméra tourne monte avec
-  lui. Ses Détails reprennent tout le formulaire du bras de l'éditeur de référence : **Caméra**
+  lui. Ses Détails reprennent tout le formulaire du bras : **Caméra**
   (longueur du bras, décalage du bout, décalage de la cible), **Collision** (tester la collision,
   taille et canal de la sonde), **Réglages caméra** (suivre la rotation du joueur, hériter le
   tangage, le lacet, le roulis) et **Retard** (retard caméra, sa vitesse et sa distance maximale,
@@ -1396,8 +1396,7 @@ modèles. Une fois construits, elle charge autour de la caméra et les maquettes
 au loin, comme en jeu. La **Vue jeu** (⇧G) rend les distances du jeu,
 pour voir ce que le joueur verra et où les maquettes prennent le relais.
 
-En jeu, la caméra est une source de chargement, comme le contrôleur du joueur de l'éditeur de
-référence : les cellules de la scène construite se chargent autour d'elle. Le composant **Source de
+En jeu, la caméra est une source de chargement : les cellules de la scène construite se chargent autour d'elle. Le composant **Source de
 chargement** (Détails, section Composants) en fait une de plus de n'importe quel acteur — un joueur
 vu de loin, un véhicule, un lieu que la partie va atteindre —, avec sa priorité, l'état qu'elle
 demande (affichées ou seulement chargées), les grilles qu'elle vise et ses formes. Le réglage **La

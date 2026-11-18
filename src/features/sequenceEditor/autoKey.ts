@@ -414,15 +414,14 @@ function followedValues(
 let holders = 0
 
 /**
- * The handles let go of the actor of its own a sequence picked (`ViewportEvents.onMoveSpawn`),
- * as the reference editor moves a spawnable: Auto Key on, the channels of its transform the drag
- * moved keyed at the head, as Auto Key keys a bound actor of the scene — a camera that follows
- * another binding keyed from where that one stands, as it plays back —; off, those channels of its
- * place at rest moved (`levelSequence.updateSpawn`), where it stands while its transform track
- * keys nothing — save the channels that track keys, which only Auto Key or a key changes: written
- * nowhere, the log says so. One step of the sequence previewed, none for a drag that moved only
- * keyed channels. Answers whether it wrote the sequence: one written nowhere leaves the stand-in to
- * be put back where the sequence holds it.
+ * The handles let go of the actor of its own a sequence picked (`ViewportEvents.onMoveSpawn`): Auto
+ * Key on, the channels of its transform the drag moved keyed at the head, as Auto Key keys a bound
+ * actor of the scene — a camera that follows another binding keyed from where that one stands, as
+ * it plays back —; off, those channels of its place at rest moved (`levelSequence.updateSpawn`),
+ * where it stands while its transform track keys nothing — save the channels that track keys, which
+ * only Auto Key or a key changes: written nowhere, the log says so. One step of the sequence
+ * previewed, none for a drag that moved only keyed channels. Answers whether it wrote the sequence:
+ * one written nowhere leaves the stand-in to be put back where the sequence holds it.
  */
 export function moveSpawn(id: string, from: Transform, to: Transform): boolean {
   const path = useSequenceEditor.getState().previewing

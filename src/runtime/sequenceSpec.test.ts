@@ -266,7 +266,7 @@ describe('a sequence as the engine plays it', () => {
   })
 })
 
-// As the reference's cut on a camera not spawned: the game's view shows meanwhile, the shot back
+// A cut on a camera not spawned: the game's view shows meanwhile, the shot back
 // on the camera as it returns — its own Spawned track off, or the rig it hangs on out.
 describe('a cut on a camera out of the world', () => {
   const rail = { ...createActor('cameraRail'), id: 'rail' }
@@ -1132,7 +1132,7 @@ describe('a field track: any engine setting of the actor, on the object that hol
     expect(light.castShadow).toBe(true)
   })
 
-  // The reference Sequence editor's Enum track: one option of a list, held from key to key.
+  // The Enum track: one option of a list, held from key to key.
   it('holds an option of a list from key to key, as the engine’s enum track, by the track’s list', async () => {
     const mobility: TrackKind = {
       property: 'field',

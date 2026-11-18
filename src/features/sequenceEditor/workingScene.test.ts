@@ -381,7 +381,7 @@ describe('the scene a sequence works with', () => {
 })
 
 describe('cameras and actors made from the Sequence editor', () => {
-  // As the reference editors' new camera lands at the viewport's eye, as a spawnable.
+  // A new camera lands at the viewport's eye, as a spawnable.
   it('cuts to a camera of the sequence’s own when none is given or selected', async () => {
     const path = await made()
     viewLookingFrom([4, 3, 8], [0, 1, 0])

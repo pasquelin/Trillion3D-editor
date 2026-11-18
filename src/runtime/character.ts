@@ -118,7 +118,7 @@ export function defaultSeatOf(mode: PlayerMode): Vec3 | null {
  * The engine's arm camera (`world.controls.arm…`) that stands the camera where its seat says at
  * the start of play, the look level and the start's way, hanging at `pivot` (both in the start's
  * frame). Third person: the arm reaches back from the pivot as far as the seat stands behind it,
- * its end raised and shifted by the rest (the reference editor's socket offset), and turns with
+ * its end raised and shifted by the rest (the socket offset), and turns with
  * the look. Top down: the arm runs from the pivot to the seat, held at that tilt, the look turning
  * it about the vertical alone.
  */
@@ -354,8 +354,8 @@ function characterRig(
     armPitch: controls.armPitch,
     armPivot: controls.armPivot,
   }
-  // The arm hangs where its arm camera stands (`armPivot`, in the body's frame), as the reference
-  // editor turns an arm about where it is placed; with none, or through the eyes, from the eye.
+  // The arm hangs where its arm camera stands (`armPivot`, in the body's frame), turning about
+  // where it is placed; with none, or through the eyes, from the eye.
   const hung = seated ? null : parts.pivot
   controls.armPivot = hung
   const pivot: Vec3 = hung ?? [0, controls.eyeHeight, 0]
@@ -560,8 +560,8 @@ function characterRig(
     posed() {
       jumped = false
     },
-    // Paused or playing, the body follows the Player Start from the hold to its end, as the
-    // reference editor moves a possessed character itself: let go, nothing is left to jump.
+    // Paused or playing, the body follows the Player Start from the hold to its end:
+    // let go, nothing is left to jump.
     hold(on) {
       held = on
       if (on) following = true

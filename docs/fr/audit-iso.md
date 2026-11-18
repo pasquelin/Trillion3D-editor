@@ -121,7 +121,7 @@ Référence : `ads:features/shell/components/Shell/{Shell,ShellPanelButton,Shell
 - **[visible] Fond « tiroir ouvert »** — `ed:StatusBar.tsx:39` `bg-elevated text-text` sur le tiroir affiché / ADS : la ligne d'état ne remplit jamais un bouton, l'actif passe en `text-text` — retirer le fond. _visible_
 - **[résolu] Champ Cmd** — retiré de la barre d'état le 6 novembre 2026, à la demande de l'auteur : ADS n'a pas ce champ.
 - **[subtil] Indicateur IA** — `ed:StatusBar.tsx:59-77` pastille `size-2 rounded-full` + robot 14 + texte / ADS : `StatusFlyout` (`STATUS_BUTTON`, glyphe 12, panneau au-dessus) — en faire un `StatusFlyout` qui ouvre l'état du pont (au lieu d'ouvrir le dialogue MCP). _subtil_
-- **[subtil] Gauche de la ligne** — ADS met à gauche le fil « projet — document » (`ads:features/shell/components/Breadcrumb.tsx`) ; l'éditeur met à gauche les tiroirs de référence et à droite « Navigateur · Scenes/Main.scene.json · 17 acteurs… » sans `truncate` sur le bloc — garder la disposition de référence (voulue), mais le chemin dans le `<span className="truncate">` du `Footer`. _subtil_
+- **[subtil] Gauche de la ligne** — ADS met à gauche le fil « projet — document » (`ads:features/shell/components/Breadcrumb.tsx`) ; l'éditeur met à gauche les tiroirs et à droite « Navigateur · Scenes/Main.scene.json · 17 acteurs… » sans `truncate` sur le bloc — garder la disposition (voulue), mais le chemin dans le `<span className="truncate">` du `Footer`. _subtil_
 
 ## 4. Centre : onglets de documents, centre vide
 
@@ -159,7 +159,7 @@ Référence : `ads:features/scene/components/Scene/{SceneTree,SceneNodeRow,scene
 - **[comportement] Pas de ligne d'insertion ni de réordonnancement** — `ed:Outliner.tsx:60-63` (`draggable`, `onDrop`, `onDropRoot` seulement) / `ads:SceneTree.tsx:171-197` (`onInsert`/`insertable` : trait `border-accent border-b-2`) — `onInsert` + action `level.reorder`. _comportement_
 - **[comportement] Repli** — `ed:Outliner.tsx:37,51-58` (un seul nœud ; une branche repliée ne s'ouvre pas au dépôt) / `ads:SceneTree.tsx:57-71,107-119,141` (`foldTreeBranch`, ouverture à la première vue et sur la cible de dépôt) — porter `helpers/treeExpansion.ts`. _comportement_
 - **[visible] Pas de « Tout replier » dans l'en-tête** — `ed:features/shell/Shell.tsx:104-112` / `ads:…/Scene/SceneActions.tsx:4-11` (`TreeFoldButton` + `stores/treeFolds`) — `OutlinerActions.tsx`, masqué quand une interface est devant. _visible_
-- **[comportement] Entrée cadre l'acteur** — `ed:Outliner.tsx:59` `onActivate` → `viewport.frame` / ADS : Entrée sélectionne — à trancher (l'éditeur de référence cadre au double-clic). _comportement_
+- **[comportement] Entrée cadre l'acteur** — `ed:Outliner.tsx:59` `onActivate` → `viewport.frame` / ADS : Entrée sélectionne — à trancher. _comportement_
 - **[visible] État vide** — `ed:Outliner.tsx:39` `mdiFolderOutline` + « Aucun niveau ouvert » / `ads:…/Scene/Scene.tsx:17` icône du panneau `mdiFileTreeOutline` + « Ouvrez une scène pour voir son contenu. » — « Ouvrez un niveau pour voir son contenu. ». _visible_
 - **[subtil] Duplication décalée** — `ed:features/level/actions.ts` (`level.duplicate` décale de 0,5 m) alors que `commands.sceneDuplicate.help` dit « au même endroit » / ADS duplique sur place — aligner. _subtil_
 - **[subtil] Clés** — `panels.outliner`, `outliner.search`, `common.search` / `panels.scene`, `scene.search`, `collection.search` — aligner sur `collection.*`. _subtil_
@@ -175,7 +175,7 @@ Référence : `ads:features/explorer/components/{Explorer/*,Entry/*,FolderNav.ts
 - **[visible] Pas de zoom des vignettes** — `ed:FileArea.tsx:158` (`minmax(5.5rem,1fr)`) / `ads:CollectionBar.tsx:128-149`, `collectionState.ts:36-39,55` (−/+ par 24, de 64 à 208, 112 par défaut). _visible_
 - **[visible] Bascule de vue** — `ed:ContentTools.tsx:96-113` « Vignettes/Liste » dans la barre de titre, active en bleu plein (mesuré) / `ads:CollectionBar.tsx:104-127` « Icônes/Liste » (`collection.gridView/listView`) en ligne 2 ; vue par défaut liste (`ads:stores/explorerView.ts:43`) contre grille (`ed:contentStore.ts:32-39`). _visible_
 - **[visible] Barre de titre** — `ed:ContentTools.tsx:51-74,114-122` (Ajouter, Corbeille) / `ads:…/ExplorerActions.tsx:90-126` (Par dossier / Par domaine, Éléments cachés, `TreeFoldButton`) — au moins `TreeFoldButton` ; Ajouter et Corbeille = écarts web assumés à noter. _visible_
-- **[visible] Volet de dossiers permanent** — `ed:ContentBrowser.tsx:42-47` (`FolderTree` `border-border w-[clamp(8rem,30%,14rem)] shrink-0 border-e`) / ADS : un seul volet (liste = `Tree` de tout le projet ; grille = `Collection` du dossier) — **décision de l'auteur** (Sources de l'éditeur de référence ou ADS). _visible_
+- **[visible] Volet de dossiers permanent** — `ed:ContentBrowser.tsx:42-47` (`FolderTree` `border-border w-[clamp(8rem,30%,14rem)] shrink-0 border-e`) / ADS : un seul volet (liste = `Tree` de tout le projet ; grille = `Collection` du dossier) — **décision de l'auteur** (volet permanent ou volet unique d'ADS). _visible_
 - **[comportement] Pas de suivi d'import** — / `ads:…/ImportProgress/ImportProgress.tsx:20-33` (`ProgressRow` sous la barre, Annuler, Masquer) — porter. _comportement_
 - **[visible] Fil d'Ariane** — `ed:Breadcrumb.tsx:22-62` (en tête, racine = nom du projet, `max-w-32 rounded-(--radius-sc-sm)`, `HINT_BOTTOM(chemin)`) / `ads:components/FolderCrumbs.tsx:29-56` en **pied** (`border-border border-t`, nav `flex min-w-0 items-center gap-2 px-2 py-1.5`, racine « Projet », bouton `text-muted hover:text-text text-mini shrink-0 cursor-pointer truncate`, `HINT_TOP` « Remonte à ce dossier ») — porter `FolderCrumbs`, supprimer `Breadcrumb.tsx`. _visible_
 - **[visible] Grille non virtualisée et serrée** — `ed:FileArea.tsx:154-161` (`grid … gap-1` = 4 px) / `ads:Collection.tsx:132-137,184`, `CollectionVirtualRow.tsx:47-49`, `CollectionVirtualCell.tsx:63` (tanstack, `columnsIn(largeur,112)`, `GAP` 8 entre colonnes et rangées, cellule `p-1`, zone `h-full overflow-auto p-2`) — porter `Collection/*`. _visible_
@@ -296,7 +296,7 @@ Référence : `ads:components/{WindowShell,WindowTitleBar,WindowIconButton,Windo
 Référence : `ads:features/settings/components/{SettingsWindow/*,Setting/*,sections.tsx,ShortcutsSettings/*,InputSettings.tsx,McpSettings.tsx}`. Taille, colonne `w-56` et rangées sont déjà conformes (mesuré : 760 × 540, colonne 224 px).
 
 - **[visible] Clés i18n absentes (clé brute à l'écran)** — `ed:features/settings/ProjectSettings.tsx:58` `settings.results`, `:66` `settings.sections`, `:180` `settings.sectionHint`, `ed:features/settings/SettingSchemaList.tsx:47` `settings.modified` (vérifié : absentes de `ed:i18n/fr`) / ADS « Résultats », « Sections de réglages », « Affiche les réglages de cette section », « Modifié, pas encore appliqué ». _visible_
-- **[visible] Titre de la fenêtre** — `ed:i18n/fr/settings.json` « Paramètres du projet » / ADS « Réglages » — décision de l'auteur (nom de référence ou ADS). _visible_
+- **[visible] Titre de la fenêtre** — `ed:i18n/fr/settings.json` « Paramètres du projet » / ADS « Réglages » — décision de l'auteur (le nom actuel ou ADS). _visible_
 - **[visible] Descriptions de section vides** — `ed:ProjectSettings.tsx:109-113` (`settings.captions.<page>` n'existe que pour `shortcuts` : `<p>` vide sur 8 pages) / `ads:…/SettingsWindow/SettingsWindow.tsx:139-142` (une description par section, `<p>` conditionnel). _visible_
 - **[subtil] En-tête de page** — `ed:ProjectSettings.tsx:106-114` (`div mb-4 flex items-start gap-4` > `h2 mb-1` + `p WINDOW_CAPTION`, 20 px même sans texte ; `settings.searchCaption` absent) / `ads:SettingsWindow.tsx:127,139-142` — copier le JSX ADS. _subtil_
 - **[visible] Sélecteur Projet / Niveau fait main** — `ed:ProjectSettings.tsx:115-138` (`bg-panel ms-auto flex shrink-0 gap-0.5 rounded-(--radius-sc-md) p-0.5`, boutons `text-tiny h-6 … px-2.5`, sans infobulle) / `ads:features/usage/components/Usage/Window/UsageWindow.tsx:40-57` (`headerActions` : `WindowChip` = `cn(windowControl(selected),'justify-center px-2.5 font-normal')` + `HINT_BOTTOM`) — `WindowChip` dans la barre de titre. _visible_
@@ -535,7 +535,7 @@ Fichiers : `ed:features/compile/*` ; `ed:features/shell/ProjectBrowser.tsx` ; no
 ### Lot 4 — Content Browser (§6)
 
 Fichiers : `ed:features/content/*` **sauf** `ImageDocument.tsx` ; nouveaux `ed:features/content/{EntryCard, EntryRow, FolderNav, ExplorerEmptyState}.tsx`, `folderWalk.ts`, `ImportProgress/*` ; suppression de `ContentBar.tsx`, `useWideLayout.ts`, `FileTile.tsx`, `FileListRow.tsx`, `Breadcrumb.tsx` (et `FileDropOverlay.tsx` si l'auteur valide) ; `ed:i18n/*/content.json`.
-Décision de l'auteur avant de commencer : volet de dossiers permanent (l'éditeur de référence) ou volet unique (ADS).
+Décision de l'auteur avant de commencer : volet de dossiers permanent ou volet unique (ADS).
 
 ### Lot 5 — Outliner et Place Actors (§5, §8)
 
@@ -563,7 +563,7 @@ Fichiers : tous les `ed:i18n/*/*.json` (typographie restante, clés mortes `log.
 
 1. Plancher de fenêtre 1280 × 720 (comme ADS) ou mise en page garantie sous 1280 (§1).
 2. Volet de dossiers permanent du Content Browser (§6).
-3. Titre « Paramètres du projet » (l'éditeur de référence) ou « Réglages » (ADS) ; brouillon Appliquer/Annuler/OK dans les Réglages (§12).
+3. Titre « Paramètres du projet » ou « Réglages » (ADS) ; brouillon Appliquer/Annuler/OK dans les Réglages (§12).
 4. Les modifications de composants partagés faites par les agents Détails et viewport (`hint` sur la ligne, `ToggleMenu.disabled`, `DescriptorSection` sans `gesture`) : les remonter dans ADS ou les annuler (§2).
 5. Garder ou non : bouton « + » en tête du rail (§3), calque de dépôt plein écran (§6), Entrée qui cadre dans l'Outliner (§5), recherche de l'Output Log (§7), sections Générer/Terrain du Landscape (§9).
 

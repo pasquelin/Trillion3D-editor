@@ -31,7 +31,7 @@ import { alignedBonesOf, boneWith, rolesOf, type RetargetProfile } from './retar
 
 /**
  * A clip of one skeleton played by another: AI Desktop Studio's retarget
- * (`engines/scene/retarget.ts`), on plain arrays instead of three.js. The bones are paired by name,
+ * (`engines/scene/retarget.ts`), on plain arrays. The bones are paired by name,
  * then by the humanoid role their names spell (`boneRoles.ts`: `mixamorig:LeftArm` and `L_UpperArm`
  * are one joint); each paired bone takes the source's world turn as a delta from its rest, laid on
  * the target's rest (`restSource⁻¹ · restTarget`); the hips travel scaled by the torsos' lengths.

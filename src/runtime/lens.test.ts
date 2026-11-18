@@ -222,7 +222,7 @@ describe('a film camera’s lens', () => {
     expect(focalLengthFor(actor, 170)).toBe(4)
   })
 
-  it('names a film by the reference’s presets, a size of its own by none', () => {
+  it('names a film by its presets, a size of its own by none', () => {
     expect(presetOf(SENSORS.digitalFilm)).toBe('digitalFilm')
     expect(presetOf({ width: 30, height: 20 })).toBeNull()
   })

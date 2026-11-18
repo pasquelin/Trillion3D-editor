@@ -189,11 +189,10 @@ const numberOf = (read: number | boolean | undefined) =>
   typeof read === 'number' ? read : read === true ? 1 : 0
 
 /**
- * A Blend Grid 2D, by gradient bands (Johansen's freeform interpolation, what Unity's
- * Freeform Cartesian blend uses): each clip counts by how far the reading stands from it toward
- * every other clip, so a clip plays alone on its own point and the shares change smoothly between
- * — without a baked triangulation, which a graph edited by hand would have to
- * redo at every move.
+ * A Blend Grid 2D, by gradient bands (Johansen's freeform interpolation): each clip counts by how
+ * far the reading stands from it toward every other clip, so a clip plays alone on its own point
+ * and the shares change smoothly between — without a baked triangulation, which a graph edited by
+ * hand would have to redo at every move.
  */
 function blendShares2D(
   blend: AnimationBlend1D,

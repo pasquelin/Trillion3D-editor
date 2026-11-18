@@ -72,10 +72,10 @@ function materialAt(object: Object3D, slot: number): Material | undefined {
 
 /**
  * Where a field track plays `field` of `target` for `actor`, standing as `object`, found again at
- * each read and write: a mesh's material by its slot, as the reference editor's material tracks
- * bind it — the one a material file or a model put on the mesh since the track was made is the one
- * played —, the other objects as `fieldOwners` gives them. Null while what stands there holds no
- * `field` of `type`: a write would break it, or give it a field it lacks.
+ * each read and write: a mesh's material by its slot (the one a material file or a model put on the
+ * mesh since the track was made is the one played), the other objects as `fieldOwners` gives them.
+ * Null while what stands there holds no `field` of `type`: a write would break it, or give it a
+ * field it lacks.
  */
 export function fieldHolders(
   { target, field, type }: { target: FieldTarget; field: string; type: FieldType },

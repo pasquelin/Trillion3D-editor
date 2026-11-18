@@ -51,14 +51,14 @@ function sectionsOf(schema: Readonly<Record<string, FieldSchema>> | undefined, d
 }
 
 /**
- * A film camera's « Objectif » and « Mise au point », as the reference lays its lens, filmback and
- * focus settings: every field of the engine's film camera (`objectDefaults.fields.FilmCamera` of
- * the engine's schema), drawn from its schema — its words, default, bounds and unit — and written
- * in the camera's `cine` under the engine's name; beside them what the engine has not, the
- * editor's: a filmback picked by preset, a focus tracking an actor, and the plane in focus drawn in
- * the editor's view (`focusPlane.ts`). What it hands the world's depth of field — the focus section
- * whole, the aperture and the blades — is the effects module's too (`moduleOfLens`): not shown
- * while the project switches it off, what the camera holds of it kept.
+ * A film camera's « Objectif » and « Mise au point »: every field of the engine's film camera
+ * (`objectDefaults.fields.FilmCamera` of the engine's schema), drawn from its schema — its words,
+ * default, bounds and unit — and written in the camera's `cine` under the engine's name; beside
+ * them what the engine has not, the editor's: a filmback picked by preset, a focus tracking an
+ * actor, and the plane in focus drawn in the editor's view (`focusPlane.ts`). What it hands the
+ * world's depth of field — the focus section whole, the aperture and the blades — is the effects
+ * module's too (`moduleOfLens`): not shown while the project switches it off, what the camera holds
+ * of it kept.
  */
 export function CameraLensSections({ actor }: { actor: ActorOf<'camera'> }) {
   const { t } = useTranslation()

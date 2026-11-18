@@ -392,7 +392,7 @@ describe('pulling a transformed grip', () => {
 /**
  * A picture laid by `containIn` does not fill its surface: shrunk to fit and centred, it leaves
  * transparent margin on two sides. Gripping that margin is gripping nothing, so the grips take
- * the picture — which is what every other editor frames for a picture layer.
+ * the picture.
  *
  * The frame is a rect INSIDE the document, in document coordinates, and it has to travel through
  * all three: the corners that are drawn, the box the drag is solved in, and the corner the pull

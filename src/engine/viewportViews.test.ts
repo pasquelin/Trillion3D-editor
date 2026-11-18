@@ -322,8 +322,8 @@ describe('a sequence’s view of the scene', () => {
 })
 
 describe('a stand-in picked', () => {
-  // As the reference editor shows a spawnable picked: outlined, in the handles of the views that
-  // draw it — the sequence's —, never in the scene's own tab, which leaves it out.
+  // A spawnable picked is outlined, in the handles of the views that draw it — the sequence's —,
+  // never in the scene's own tab, which leaves it out.
   it('is outlined and held by the handles of the sequence’s view alone', () => {
     const { engine, outlines, handles } = watchingEngine()
     scene = createViewport(engine, canvasInPage(), NO_ASSETS, EVENTS)
@@ -343,8 +343,8 @@ describe('a stand-in picked', () => {
     expect(holding()).toHaveLength(0)
   })
 
-  // As the reference: its Spawned track has it out of the world, nothing is held there — nor while
-  // the one it hangs on is out —, and it is held again as it comes back.
+  // Its Spawned track has it out of the world, nothing is held there — nor while the one it hangs
+  // on is out —, and it is held again as it comes back.
   it('is let go while it is out of the world, and held again as it returns', () => {
     const { engine, outlines, handles } = watchingEngine()
     scene = createViewport(engine, canvasInPage(), NO_ASSETS, EVENTS)

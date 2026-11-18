@@ -258,7 +258,7 @@ Propre à l'éditeur :
   `compactActions` sont retirés : les fichiers passent tous par `AssetField` ; `SelectField` reste
   la liste native des choix qui ne sont pas des fichiers.
 - `LinkField` d'ADS devient `AssetField` (10 novembre 2026, demandé par l'auteur) : le champ de
-  fichier unique de la règle 11, sur la disposition du champ d'asset de l'éditeur de référence. Il
+  fichier unique de la règle 11. Il
   garde de `LinkField` le dépôt (`AssetFieldSlot`), la vignette agrandie au survol, le menu du clic
   droit, `picturePath` (l'image d'un document de ciel), `unnamedLabel` (« valeurs multiples ») et
   `waiting` (règle 9 : vignette et boutons dans un `GreyedGroup`, dépôt refusé). Il remplace aussi

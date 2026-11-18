@@ -150,7 +150,7 @@ function namesIn(level: Level | null, sequence: Sequence | null): Readonly<Recor
 const useWorkedPath = (): string | null => useSequenceEditorTrail().at(-1) ?? null
 
 /**
- * The Sequence editor, the panel of the band below a sequence's tab, as the reference editor docks it:
+ * The Sequence editor, the panel of the band below a sequence's tab:
  * the header column and the band of the sequence the tab shows. What is edited of them stands in
  * Details (`SequenceDetails`). Shown while that tab is on screen (`panels.ts`); hidden, its
  * sequence stops playing — no Stop is in reach then.

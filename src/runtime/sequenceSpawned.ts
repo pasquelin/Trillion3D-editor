@@ -5,7 +5,7 @@ import { playsAt, type ComposedSequence, type SequencePass } from './sequenceCom
 import { isCycling, lapOf, valueAt } from './sequenceCurve'
 
 /**
- * When a spawnable stands in the world, as the reference's Spawned track says: while its track is
+ * When a spawnable stands in the world, as its Spawned track says: while its track is
  * 1, from play to stop without one — and, carried by a sub-sequence, during that section alone.
  * Carried by several (a shot nested twice), it stands while any of them holds it. Pure: the
  * engine's own bool track plays it (`sequenceSpec.ts`), `levelSequence.evaluate` reads it here.

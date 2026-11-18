@@ -124,7 +124,7 @@ describe('an actor the sequence carries, picked', () => {
 
   afterEach(() => patchSequenceEditorView(PATH, { spawnPicked: null }))
 
-  // As any actor in the reference editor, in the scene's world and on its own stage alike: its
+  // As any actor, in the scene's world and on its own stage alike: its
   // template, saved in the sequence, never its place.
   it.each([
     ['the scene its tab shows', () => useLevelStore.getState().level?.id ?? null],
@@ -608,7 +608,7 @@ describe('an event picked, and what the game does then', () => {
   })
 })
 
-// The reference's Details show a film camera's tracking with the camera selected.
+// Details show a film camera's tracking with the camera selected.
 describe('the aim of a sequence’s camera, selected', () => {
   const cam = { ...createActor('camera', { name: 'Cam' }), id: 'cam' }
   const aimOf = () => sequenceDocuments.held(PATH).value.bindings[0]

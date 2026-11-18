@@ -109,7 +109,9 @@ items, titles): keep those short.
     quoted as a reference, even when an earlier translation (`before`, `redo`, `context`) had one.
     A line explains what its control does; it never cites another editor. The only exceptions are
     the navigation preset named after it and the navigation lines that compare the presets, where
-    the French itself says « Unreal ».
+    the French itself says « Unreal ». A veiled citation of it (a « reference » editor or engine,
+    in any language) is refused the same way, with no exception: leave the clause out, never
+    reword it into another one.
 
 ## Your output: `.i18n-round/out/<lang>/<part>.json`
 

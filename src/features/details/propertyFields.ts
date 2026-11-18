@@ -428,9 +428,9 @@ const CUSTOM_SENSOR = 'custom'
 export const SENSOR_CHOICES: readonly string[] = [...SENSOR_PRESETS, CUSTOM_SENSOR]
 
 /**
- * The film a film camera's lens names by a preset of the reference's, as its Filmback lists them —
- * the engine takes a size and names none —: the size its lens names, else the engine's default
- * (`lens`, the film camera's fields of the engine's schema).
+ * The film a film camera's lens names by a preset — the engine takes a size and names none —: the
+ * size its lens names, else the engine's default (`lens`, the film camera's fields of the engine's
+ * schema).
  */
 export function sensorPresetField(
   actor: CameraActor,
@@ -449,7 +449,7 @@ export function sensorPresetField(
 }
 
 /** What a pick of the sensor row writes in a camera's lens: a preset's two sizes (the focal
- *  length kept, the picture changing, as the reference's), the custom word nothing. */
+ *  length kept, the picture changing), the custom word nothing. */
 export function sensorPresetPatch(value: FieldValue): Record<string, number> | null {
   const preset = SENSOR_PRESETS.find(name => name === value)
   if (!preset) return null

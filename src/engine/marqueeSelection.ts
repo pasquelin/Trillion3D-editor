@@ -45,9 +45,8 @@ export function boxBetween(from: Point, to: Point): ScreenBox {
 }
 
 /**
- * Whether two boxes share any surface at all. TOUCHING takes, as it does in Unity:
- * a marquee that had to swallow a body whole would miss everything larger than itself, and a
- * floor is always larger than itself.
+ * Whether two boxes share any surface at all. TOUCHING takes: a marquee that had to swallow a body
+ * whole would miss everything larger than itself, and a floor is always larger than itself.
  */
 export function boxesTouch(one: ScreenBox, other: ScreenBox): boolean {
   return (
