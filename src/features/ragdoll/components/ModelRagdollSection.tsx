@@ -26,8 +26,8 @@ const reflexesOf = (ragdoll: Record<string, JsonValue> | undefined) => {
 }
 
 /**
- * A skinned model's « Ragdoll » category in the Details panel: whether its skeleton is simulated in play, how it moves
- * when the game starts, its muscles and its hold — the engine's own fields
+ * A skinned model's « Ragdoll » category in the Details panel: whether its skeleton is simulated
+ * in play, how it moves when the game starts, its muscles and its hold — the engine's own fields
  * (`RAGDOLL_SCHEMA.ragdoll`). Every change is `model.setRagdoll`.
  */
 export function ModelRagdollSection({ actor }: { actor: ActorOf<'model'> }) {

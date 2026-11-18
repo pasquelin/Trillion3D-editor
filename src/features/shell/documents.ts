@@ -246,7 +246,10 @@ export function documentIdParts(
   if (id === 'level') return { kind: 'level', path: null }
   const at = id.indexOf(':')
   if (at <= 0) return null
-  const kind = DocumentKind.safeParse(currentNames(DocumentKind, id.slice(0, at)))
+  // Read on every front-tab change: the earlier names are looked up only for a kind not known.
+  const named = id.slice(0, at)
+  const now = DocumentKind.safeParse(named)
+  const kind = now.success ? now : DocumentKind.safeParse(currentNames(DocumentKind, named))
   return kind.success ? { kind: kind.data, path: id.slice(at + 1) } : null
 }
 

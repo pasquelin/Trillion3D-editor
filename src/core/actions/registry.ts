@@ -124,11 +124,15 @@ export function registerActions(defs: readonly ActionDef[]): void {
   descriptors = null
 }
 
-export const actionNamed = (name: string): ActionDef | undefined => ACTIONS.get(name)
+/** `name` — an action's name or its tool name (`toolName`) — as the action it names now: an earlier
+ *  name, sent by an agent or kept by a page, run under the one it took (`currentActionName`). */
+export function actionNameNow(name: string): string {
+  const now = currentActionName(name, known => ACTIONS.has(known))
+  if (ACTIONS.has(now)) return now
+  return [...ACTIONS.keys()].find(action => toolName(action) === name) ?? now
+}
 
-/** `name` as the action it names now: an earlier name, sent by an agent or kept by a page, run
- *  under the one it took (`currentActionName`). */
-const actionNameNow = (name: string): string => currentActionName(name, known => ACTIONS.has(known))
+export const actionNamed = (name: string): ActionDef | undefined => ACTIONS.get(actionNameNow(name))
 export const allActions = (): ActionDef[] => [...ACTIONS.values()]
 
 export const onAction = events.on
@@ -176,7 +180,7 @@ export async function runPart(
   input: unknown,
   source: ActionSource,
 ): Promise<unknown> {
-  const result = await answer(name, input, source, currentEditGesture())
+  const result = await answer(actionNameNow(name), input, source, currentEditGesture())
   if (!result.ok)
     throw result.toPerson
       ? new RefusalForPerson(result.error, result.toPerson)
@@ -189,7 +193,7 @@ export async function runPart(
  * job's own log —: never a line of the Output Log.
  */
 export const runQuietly = (name: string, input: unknown = {}): Promise<ActionResult> =>
-  answer(name, input, 'ui', null)
+  answer(actionNameNow(name), input, 'ui', null)
 
 /** `runAction` for a handler that does not wait for the answer. */
 export function act(name: string, input: unknown = {}, source: ActionSource = 'ui'): void {
@@ -199,13 +203,13 @@ export function act(name: string, input: unknown = {}, source: ActionSource = 'u
 const defaultGesture = (source: ActionSource): EditGesture | null =>
   currentEditGesture() ?? (source === 'ui' ? heldEditGesture() : null)
 
+/** `name` is the action's name now: each entry above reads it once (`actionNameNow`). */
 async function answer(
-  asked: string,
+  name: string,
   input: unknown,
   source: ActionSource,
   gesture: EditGesture | null,
 ): Promise<ActionResult> {
-  const name = actionNameNow(asked)
   const result = await settle(name, input, source, gesture)
   events.emit({ name, source, result, at: Date.now() })
   return result
@@ -218,7 +222,12 @@ async function settle(
   gesture: EditGesture | null,
 ): Promise<ActionResult> {
   const def = ACTIONS.get(name)
-  if (!def) return { ok: false, error: `No action named ${name}. Call editor.listActions.` }
+  // An MCP client calls an action by its tool name (`domain_verb`): both names are given.
+  if (!def)
+    return {
+      ok: false,
+      error: `No action named ${name}. Call editor.listActions (tool ${toolName('editor.listActions')}).`,
+    }
   const unavailable = def.unavailable?.()
   if (unavailable) return { ok: false, error: unavailable }
   // The rest of a drag a ⌘Z took back: what it writes not run at all, it lands nowhere

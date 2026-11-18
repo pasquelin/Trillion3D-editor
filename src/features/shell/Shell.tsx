@@ -21,6 +21,7 @@ import {
   followDocuments,
   followModes,
   followSequenceEditor,
+  layoutStorage,
   openOfView,
   panelSpec,
   panelsOffered,
@@ -83,6 +84,7 @@ export function Shell() {
       <Panels<PanelId>
         store={panelsStore}
         storageKey="t3d-editor:layout"
+        storage={layoutStorage}
         defaultOpen={openOfView(view)}
         draggablePanels
         components={COMPONENTS}

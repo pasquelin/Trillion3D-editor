@@ -28,9 +28,8 @@ import { ragdollAssetFamily as family } from './ragdollAssetFamily'
 
 /**
  * Ragdoll assets as agents drive them: made from the ragdoll a model's compile fitted, a part
- * edited at a time — one undoable step each —, checked by the engine, saved by
- * `ragdollAsset.save`. A model actor plays one through Details › Ragdoll
- * (`model.setRagdoll { asset }`).
+ * edited at a time — one undoable step each —, checked by the engine, saved by `ragdollAsset.save`.
+ * A model actor plays one through Details › Ragdoll (`model.setRagdoll { asset }`).
  */
 
 const FORMAT_HINT = `A ragdoll asset is a ${RAGDOLL_ASSET_EXTENSION} (JSON): { format: "trillion3d.ragdollAsset", version: 1, model (the compiled model's manifest.json path), parts: [...] }, root first, each part after its parent, as the engine's RAGDOLL_SCHEMA.part says (engine.schema { ragdoll: true }): bone (skeleton rank), parent (part rank, -1 the root), role, side (-1 left, 0 middle, 1 right), center [x,y,z] and rotation [x,y,z,w] of its capsule in its bone's frame at rest, radius, halfHeight (0 a sphere), mass (kg), joint { position, twistAxis, planeAxis, normalHalfCone, planeHalfCone, twistMin, twistMax } (radians).`

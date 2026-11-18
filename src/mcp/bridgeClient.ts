@@ -1,4 +1,4 @@
-import { runAction, toolDescriptors } from '@/core/actions/registry'
+import { actionNameNow, runAction, toolDescriptors } from '@/core/actions/registry'
 import { listeners } from '@/helpers/listeners'
 import { readStored, writeStored } from '@/helpers/storage'
 import { i18n } from '@/i18n/i18n'
@@ -148,9 +148,11 @@ function send(target: WebSocket, message: EditorMessage | string) {
 }
 
 async function answer(target: WebSocket, id: string, action: string, input: unknown) {
-  const done = agentStarted(action)
+  // A name the bridge's catalogue no longer lists comes as it was sent: shown as the one it runs.
+  const name = actionNameNow(action)
+  const done = agentStarted(name)
   try {
-    send(target, encodeResult(id, await runAction(action, input, 'mcp')))
+    send(target, encodeResult(id, await runAction(name, input, 'mcp')))
   } catch (error) {
     // What runs around an action (its availability, the listeners) can throw too: the agent gets
     // the reason now rather than the bridge's timeout a minute later.

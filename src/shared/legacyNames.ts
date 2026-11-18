@@ -18,17 +18,23 @@ import { isPlainRecord } from './guards'
  * text — is never renamed, whatever words it holds.
  */
 
+/** A table of names, each earlier one by the one it took. */
+type Words = Readonly<Record<string, string>>
+
+/** `table`'s own entry for `key`, never one its prototype holds. */
+const ownOf = <T>(table: Readonly<Record<string, T>>, key: string): T | undefined =>
+  Object.hasOwn(table, key) ? table[key] : undefined
+
 /**
  * Keys: the engine's renamed settings, object fields, families and modules, read from its own
  * table in its checkout as it publishes none (docs/fr/ecarts-moteur.md « Les anciens noms des
  * réglages »), then the rows that table has not: the editor's own words, the settings it leaves
  * out, a name a setting held between two of the engine's.
  */
-const RENAMED_KEYS: Readonly<Record<string, string>> = {
+const RENAMED_KEYS: Words = {
   ...RENAMED.key,
   ...RENAMED.family,
   ...RENAMED.module,
-  ...RENAMED.collisionField,
   ambientOcclusionComputeSoftening: 'ambientOcclusionAsComputeSoftening',
   fogScreenSpaceScatteringMaxLuminance: 'fogScatterInScreenSpaceMaxLuminance',
   fogScreenSpaceScatteringTemporal: 'fogScatterInScreenSpaceTemporal',
@@ -40,19 +46,17 @@ const RENAMED_KEYS: Readonly<Record<string, string>> = {
   pathTracingTemporalDenoiserSubPixelOffset: 'pathTracingHistoryDenoiseSubPixelOffset',
   pathTracingTemporalDenoiserVisualizeWarp: 'pathTracingHistoryDenoiseVisualizeWarp',
   rectLightAtlasDebugClear: 'rectLightAtlasViewClear',
-  // A model actor's ragdoll asset, named after another engine's before.
+  // A model actor's ragdoll asset, named after another engine's before; as a value (`LATER_NAMES`),
+  // a document's kind too.
   physicsAsset: 'ragdollAsset',
 }
-
-/** A table of names, each earlier one by the one it took. */
-type Words = Readonly<Record<string, string>>
 
 /** The values of the engine's fields, by the key that holds them (its new name), in what is the
  *  engine's (`engineFields`): its own tables, a body's collision (its profile, its channel, what it
  *  takes part in; a ragdoll's channels it is struck by; an arm's probe channel), the view mode, a
  *  material's domain (an actor's material override may hold one). A list held under such a key
  *  has each of its words renamed. */
-const RENAMED_VALUES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+const RENAMED_VALUES: Readonly<Record<string, Words>> = {
   ...ENGINE_RENAMED_VALUES,
   profile: RENAMED.collisionProfile,
   channel: RENAMED.collisionChannel,
@@ -63,19 +67,23 @@ const RENAMED_VALUES: Readonly<Record<string, Readonly<Record<string, string>>>>
   domain: RENAMED.materialDomain,
 }
 
+/** The fields an engine object renamed its own way, by the key that holds it: the engine reads
+ *  each apart, a field's name meaning another thing in each (`RenamedFields`). */
+const OWN_FIELDS: Readonly<Record<string, Words>> = {
+  collision: RENAMED.collisionField,
+}
+
 /** The records whose keys are the engine's words, not its fields, by the key that holds them: a
  *  collision's responses, a channel's name each, and the response each one answers. */
 const RENAMED_RECORDS: Readonly<Record<string, { keys: Words; values: Words }>> = {
   responses: { keys: RENAMED.collisionChannel, values: RENAMED.collisionResponse },
 }
 
-/** The editor's own words a list of its schemas took: an actor's kind, an avatar file's format,
- *  a document's kind (the domain of its actions too, `currentActionName`) and a ragdoll asset
- *  file's format. */
-const EDITOR_VALUES: Readonly<Record<string, string>> = {
+/** The editor's own words a list of its schemas took: an actor's kind, an avatar file's format
+ *  and a ragdoll asset file's format (a document's kind is `RENAMED_KEYS`' row). */
+const EDITOR_VALUES: Words = {
   springArm: 'armCamera',
   'trillion3d-pawn': 'trillion3d-avatar',
-  physicsAsset: 'ragdollAsset',
   'trillion3d.physicsAsset': 'trillion3d.ragdollAsset',
 }
 
@@ -133,25 +141,21 @@ export const engineFields = <T extends z.ZodType>(schema: T): T => marked(schema
 export const engineKey = <T extends z.ZodType>(schema: T): T => marked(schema, 'key')
 
 /** `word` under the name `table` gives it; anything else as it came. */
-const renamedWord = (table: Words, word: string): string =>
-  (Object.hasOwn(table, word) ? table[word] : undefined) ?? word
+const renamedWord = (table: Words, word: string): string => ownOf(table, word) ?? word
 
 /** `held`, saved under the key `name` (its name now), with the names it holds renamed: a word of
  *  its values, each word of a list of them, a record of the engine's words (`RENAMED_RECORDS`). */
 function namedValue(name: string, held: unknown): unknown {
-  const values = Object.hasOwn(RENAMED_VALUES, name) ? RENAMED_VALUES[name] : undefined
+  const values = ownOf(RENAMED_VALUES, name)
   if (values && typeof held === 'string') return renamedWord(values, held)
-  if (values && Array.isArray(held))
-    return namedItems(held, item =>
-      typeof item === 'string' ? renamedWord(values, item) : withCurrentFields(item),
-    )
-  const words = Object.hasOwn(RENAMED_RECORDS, name) ? RENAMED_RECORDS[name] : undefined
+  if (values && Array.isArray(held)) return namedItems(held, item => namedValue(name, item))
+  const words = ownOf(RENAMED_RECORDS, name)
   if (words && isPlainRecord(held))
     return namedFields(held, (key, answer) => [
       renamedWord(words.keys, key),
       typeof answer === 'string' ? renamedWord(words.values, answer) : answer,
     ])
-  return withCurrentFields(held)
+  return withCurrentFields(held, ownOf(OWN_FIELDS, name))
 }
 
 /**
@@ -192,16 +196,16 @@ function namedFields(
   return named ? Object.fromEntries(named) : record
 }
 
-const renamedKey = (key: string): string | undefined =>
-  Object.hasOwn(RENAMED_KEYS, key) ? RENAMED_KEYS[key] : undefined
+const renamedKey = (key: string): string | undefined => ownOf(RENAMED_KEYS, key)
 
 /** `value`, the engine's whole (`engineFields`), with every key and value of its tables renamed,
- *  at every depth. */
-function withCurrentFields(value: unknown): unknown {
-  if (Array.isArray(value)) return namedItems(value, withCurrentFields)
+ *  at every depth; its own keys first by `fields`, where its object renamed them its own way
+ *  (`OWN_FIELDS`). */
+function withCurrentFields(value: unknown, fields?: Words): unknown {
+  if (Array.isArray(value)) return namedItems(value, item => withCurrentFields(item))
   if (!isPlainRecord(value)) return value
   return namedFields(value, (key, held) => {
-    const name = renamedKey(key) ?? key
+    const name = (fields && ownOf(fields, key)) ?? renamedWord(RENAMED_KEYS, key)
     return [name, namedValue(name, held)]
   })
 }
@@ -290,6 +294,12 @@ function laterName(text: string, takes: (name: string) => boolean): string {
   return names.length === 1 && names[0] !== undefined ? names[0] : text
 }
 
+/** The actions' domains renamed since, each earlier one by the one it took: these alone, so that
+ *  no word another table renames makes an action of a name nobody gave one. */
+const RENAMED_ACTION_DOMAINS: Words = {
+  physicsAsset: 'ragdollAsset',
+}
+
 /**
  * The action `name` — `domain.verb`, or its tool name `domain_verb` — under the name it took where
  * its domain was renamed since (`physicsAsset.create` is `ragdollAsset.create`) and `known` knows
@@ -298,11 +308,9 @@ function laterName(text: string, takes: (name: string) => boolean): string {
 export function currentActionName(name: string, known: (name: string) => boolean): string {
   if (known(name)) return name
   const at = name.search(/[._]/)
-  if (at <= 0) return name
-  const verb = name.slice(at + 1)
-  const domain = laterName(name.slice(0, at), later => known(`${later}.${verb}`))
-  const later = `${domain}.${verb}`
-  return known(later) ? later : name
+  const domain = at > 0 ? ownOf(RENAMED_ACTION_DOMAINS, name.slice(0, at)) : undefined
+  const later = domain === undefined ? undefined : `${domain}.${name.slice(at + 1)}`
+  return later !== undefined && known(later) ? later : name
 }
 
 /** Whether nothing a schema holds is a name to read again: no object, no list of words, no part
@@ -428,7 +436,7 @@ function optionOf(def: z.core.$ZodUnionDef, value: unknown): Schema | undefined 
 export function currentNames(schema: Schema, value: unknown): unknown {
   const naming = namingOf(schema)
   if (naming === 'fields') return withCurrentFields(value)
-  if (naming === 'key') return typeof value === 'string' ? (renamedKey(value) ?? value) : value
+  if (naming === 'key') return typeof value === 'string' ? renamedWord(RENAMED_KEYS, value) : value
   if (value === undefined || value === null || isInert(schema)) return value
   const def = defOf(schema)
   switch (def.type) {

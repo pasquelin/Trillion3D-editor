@@ -116,6 +116,9 @@ export async function reopenDocuments(projectId: string): Promise<void> {
   }
   if (!here()) return
   current.back = true
-  const front = readStored(frontKeyOf(projectId))
+  // The front tab kept under a former name is shown under its current one, as the tabs above.
+  const kept = readStored(frontKeyOf(projectId))
+  const parts = documentIdParts(kept)
+  const front = parts?.path ? documentId(parts.kind, parts.path) : kept
   if (front && nobodyChose.has(useFrontDocument.getState().id)) showDocumentTab(front)
 }

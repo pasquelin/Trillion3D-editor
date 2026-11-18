@@ -89,7 +89,7 @@ export function DetailsPanel() {
   // A particle system's tab in front: its emitters, its parameters and the picked emitter's stack.
   const particles = useFrontPath('particleSystem')
   // A ragdoll asset's tab in front: its parts and the picked one's body and joint.
-  const physics = useFrontPath('ragdollAsset')
+  const ragdollAsset = useFrontPath('ragdollAsset')
   // A sky's tab in front: how it is looked at, its source, its sun, its grading.
   const skybox = useFrontPath('skybox')
   // A data table's tab in front: the picked row and the columns.
@@ -137,8 +137,8 @@ export function DetailsPanel() {
     <MaterialDetails key={material} path={material} />
   ) : particles ? (
     <ParticleDetails key={particles} path={particles} />
-  ) : physics ? (
-    <RagdollAssetDetails key={physics} path={physics} />
+  ) : ragdollAsset ? (
+    <RagdollAssetDetails key={ragdollAsset} path={ragdollAsset} />
   ) : skybox ? (
     <SkyboxDetails key={skybox} path={skybox} />
   ) : dataTable ? (
