@@ -272,6 +272,12 @@ const mentions = (path: string, word = UNREAL) => {
   })
 }
 
+/** That no file this guard reads, of those `read` keeps, writes `word`: its lines if one does. */
+const expectWrittenNowhere = (word: RegExp, read: (path: string) => boolean = () => true) => {
+  const found = files.filter(([path]) => read(path)).flatMap(([path]) => mentions(path, word))
+  expect(found).toEqual([])
+}
+
 function flatten(bundle: unknown, prefix = '', into = new Map<string, string>()) {
   if (!isRecord(bundle)) return into
   for (const [name, value] of Object.entries(bundle)) {
@@ -297,17 +303,11 @@ const shownBy = (hit: (text: string, language: string, key: string) => boolean) 
 
 describe('the word « Unreal »', () => {
   it('is written in no source of the editor but the navigation preset named after it', () => {
-    const found = files
-      .filter(([path]) => path.startsWith('src/') && !ALLOWED_FILES.has(path))
-      .flatMap(([path]) => mentions(path))
-    expect(found).toEqual([])
+    expectWrittenNowhere(UNREAL, path => path.startsWith('src/') && !ALLOWED_FILES.has(path))
   })
 
   it('is written in no script, bridge file or document but the translators’ brief', () => {
-    const found = files
-      .filter(([path]) => !path.startsWith('src/') && !ALLOWED_FILES.has(path))
-      .flatMap(([path]) => mentions(path))
-    expect(found).toEqual([])
+    expectWrittenNowhere(UNREAL, path => !path.startsWith('src/') && !ALLOWED_FILES.has(path))
   })
 
   it('names no file', () => {
@@ -330,7 +330,7 @@ describe('the word « Unreal »', () => {
 
 describe('the veiled citations, the engine-side veils and the name of its animation system', () => {
   it.each(FORBIDDEN)('%s are written in no source, script, bridge file or document', (_, word) => {
-    expect(files.flatMap(([path]) => mentions(path, word))).toEqual([])
+    expectWrittenNowhere(word)
   })
 
   // The words are English and French: the 13 other languages are translated from the French
@@ -354,8 +354,7 @@ describe('« the reference » cited as another product', () => {
   })
 
   it('is cited by no document, in French', () => {
-    const documents = files.filter(([path]) => path.endsWith('.md'))
-    expect(documents.flatMap(([path]) => mentions(path, CITED_FR_DOCS))).toEqual([])
+    expectWrittenNowhere(CITED_FR_DOCS, path => path.endsWith('.md'))
   })
 
   it('is cited by no English or French translation', () => {
@@ -374,8 +373,7 @@ const TOOL_NAMES_ABROAD = /\bniagara\b/i
 
 describe('the names of its tools', () => {
   it('are written in no source, script, bridge file or document', () => {
-    const found = files.flatMap(([path]) => mentions(path, TOOL_NAMES))
-    expect(found).toEqual([])
+    expectWrittenNowhere(TOOL_NAMES)
   })
 
   it('are shown by no translation, in any language', () => {
@@ -384,4 +382,147 @@ describe('the names of its tools', () => {
     )
     expect(found).toEqual([])
   })
+})
+
+/**
+ * Its source code is cited no more than its tools: a comment says what the editor's code does,
+ * never which of its functions, types or fields it stands for. Three marks tell its names from
+ * ours and our libraries': a function's underscore suffix (`ApplyPaintBucket_Add`), a type's
+ * one-letter prefix before two capitalised words, the last may be digits then capitals
+ * (`FGrassVariety`, `UTexture2D`), a flag's `b` before a capitalised word then a capital, or one
+ * word of four letters (`bIsSelected`, `bHidden`). A word is a capital then a lower-case letter,
+ * so an acronym, a one-word type and a short field (`bInv`) pass. An extension lets only a
+ * suffixed name by (`Peak_Up.png`, not `FGrassVariety.png`); a full stop lets none by.
+ *
+ * A name is refused after `::`, or inside a backticked span where it follows the opening backtick
+ * or any character but an identifier's, `/`, a quote, `{` or `-`, which make it a path or a
+ * string. A span is told by backtick parity from the passage's start, so prose between two spans
+ * is not read; a lone backtick in a string flips it for the rest of its passage.
+ *
+ * The limits: an asset of ours bare in backticks (`Dusk_Rt`) is refused, so it is written with its
+ * extension, quoted or in a path; a library's type parameter of a `T` before two capitalised words
+ * would be refused, and none is cited. A plain capitalised name carries no mark and is let by.
+ */
+const CITED_AT = /(?<=^[^`]*(?:`[^`]*`[^`]*)*`(?:[^`]*[^\w$/'"{\-`])?|::)/.source
+/** A word of its names: a capital then a lower-case letter. */
+const WORD = /[A-Z][a-z][a-z0-9]*/.source
+/**
+ * `name` where it is cited, ending where its identifier does. The name is tried first, as a
+ * lookahead: the span's lookbehind reads back to the passage's start, so it runs only where a
+ * name stands.
+ */
+const cited = (name: string) => {
+  const whole = `${name}(?![\\w$])`
+  return new RegExp(`(?=${whole})${CITED_AT}${whole}`)
+}
+
+const SUFFIXED_FUNCTION = cited(`(?:${WORD})+(?:_(?:${WORD})+)+(?!\\.[A-Za-z0-9])`)
+const PREFIXED_TYPE = cited(`[UFAETS](?:${WORD})+(?:${WORD}|\\d+[A-Z]+)`)
+const FLAG = cited(`b[A-Z][a-z](?:[a-z0-9]*(?:[A-Z][a-z0-9]*)+|[a-z]{2}[a-z0-9]*)`)
+
+/** Each mark: its pattern, names it refuses, and names of ours, or of our libraries, it lets by. */
+const SOURCE_NAMES: [string, RegExp, string[], string[]][] = [
+  [
+    'a function’s underscore suffix',
+    SUFFIXED_FUNCTION,
+    [
+      '`ApplyPaintBucket_Add`',
+      '`Foo_Bar`',
+      '`Server_Fire`',
+      '`ApplyPaintBucket_Remove()`',
+      '`FEdMode::Apply_Add`',
+      'it calls FEdMode::Apply_Add.',
+      'it calls FEdMode::Apply_Add. Then',
+      '`x = Server_Fire`',
+      // The limit above: an asset of ours named bare.
+      '`Dusk_Rt`',
+    ],
+    [
+      '`Main_HLOD`',
+      '`T3D_BRIDGE_PORT`',
+      '`Peak_Up.png`',
+      '`Landscape_5207rq`',
+      '`Dusk/Dusk_Rt.png`',
+      '`${folder}/Dusk_Rt.png`',
+      '`"Tiled_Brass"`',
+      "`'Rock_Inst'`",
+      // Prose between two spans is no span.
+      '`one` then Player_Module and `two`',
+    ],
+  ],
+  [
+    'a type’s one-letter prefix',
+    PREFIXED_TYPE,
+    [
+      '`FGrassVariety`',
+      '`ULandscapeGrassType`',
+      '`EBlendMode`',
+      '`TSharedPtr<FFoo>`',
+      '`TArray<FFoliageInstance>`',
+      '`TMap<FName, FFoliageInfo>`',
+      '`const FGrassVariety&`',
+      '`UTexture2D`',
+      '`FVector2D`',
+      '`FBox2D`',
+      '`~FGrassVariety()`',
+      '`[FGrassVariety]`',
+      // Only a suffixed name lets an extension by.
+      '`FGrassVariety.png`',
+    ],
+    [
+      '`EXRLoader`',
+      '`AIChoice`',
+      '`SRGBColorSpace`',
+      '`TResult`',
+      '`UInt8`',
+      '`FBXLoader`',
+      '`TFunction`',
+      '`FoliageType`',
+      '`TextureView`',
+      '`Float32Array`',
+      '`Uint8Array`',
+      '`${base}/FGrassVariety.png`',
+    ],
+  ],
+  [
+    'a flag’s `b` prefix',
+    FLAG,
+    [
+      '`bCastDynamicShadow`',
+      '`bUseGrid`',
+      '`bIsSelected`',
+      '`bHidden`',
+      '`bEnabled`',
+      '`AFoliage::bAlignToNormal`',
+      '`Component->bCastDynamicShadow`',
+      '`FoliageType.bAlignToNormal`',
+      '`!bCastDynamicShadow`',
+    ],
+    [
+      '`bRe`',
+      '`bIm`',
+      '`bInv`',
+      '`bMin`',
+      '`bMax`',
+      '`bLen`',
+      '`aInv * bInv`',
+      '`blendMode`',
+      '`bytes`',
+      '`b`',
+    ],
+  ],
+]
+
+describe('the names of its source code', () => {
+  it.each(SOURCE_NAMES)('%s: its names are refused, ours let by', (_, word, refused, ours) => {
+    expect(refused.filter(text => !word.test(text))).toEqual([])
+    expect(ours.filter(text => word.test(text))).toEqual([])
+  })
+
+  it.each(SOURCE_NAMES)(
+    '%s is written in no source, script, bridge file or document',
+    (_, word) => {
+      expectWrittenNowhere(word)
+    },
+  )
 })

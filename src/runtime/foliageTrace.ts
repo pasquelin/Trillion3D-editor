@@ -185,7 +185,7 @@ function traceOne(collider: Collider, x: number, z: number): StaticHit | null {
 export type ActorTriangle = { a: V3; b: V3; c: V3; normal: V3; area: number }
 
 /**
- * What Fill covers of a box or plane actor (`ApplyPaintBucket_Add` reads its mesh's triangles):
+ * What Fill covers of a box or plane actor (`fillTriangles` spreads instances over its triangles):
  * the box's six faces, or the plane's one, which faces its +Z, each as two triangles in the world;
  * and whether a point lies on it, within `tolerance` metres, for Shift+Fill. Null for any other
  * shape, whose surface Fill does not cover.
