@@ -87,7 +87,7 @@ const decorated = (
 })
 
 /**
- * The tools a model's own modes keep, as a skeletal mesh editor's: its Skeleton moves and turns
+ * The tools a model's own modes keep: its Skeleton moves and turns
  * bones (their rest pose) and adds or removes nothing, which would tear the skin off them; its
  * Animation picks a bone, the motion posing them; its Sculpt only looks until its brushes come.
  */

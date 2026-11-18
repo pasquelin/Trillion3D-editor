@@ -6,8 +6,7 @@ import type { Actor } from '@/model/level'
 import type { EditorMode } from '@/stores/editor'
 
 /**
- * The modes each kind of tab works in, in the mode menu's order, as a scene editor's modes and a
- * skeletal mesh editor's: a scene is selected, landscaped and planted; a model is its mesh, its
+ * The modes each kind of tab works in, in the mode menu's order: a scene is selected, landscaped and planted; a model is its mesh, its
  * skeleton, its motions and its sculpting. An avatar, a composition of parts, is selected alone, as
  * any other tab.
  */
@@ -59,8 +58,8 @@ export const modeNameOf = (mode: EditorMode, kind: DocumentKind | null): EditorM
   kind === 'model' && mode === 'select' ? 'mesh' : mode
 
 /**
- * What a model's tab shows in the mode it works in — its Outliner, what a click picks —, as a
- * skeletal mesh editor's: its bones alone with its skeleton or its motions, its parts and groups
+ * What a model's tab shows in the mode it works in — its Outliner, what a click picks —:
+ * its bones alone with its skeleton or its motions, its parts and groups
  * without them in its mesh.
  */
 export function modelShows(mode: EditorMode): (actor: Actor) => boolean {

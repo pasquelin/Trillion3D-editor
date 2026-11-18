@@ -3,7 +3,7 @@
     "actor": {
       "title": "Ragdoll",
       "description": "Bộ xương của nhân vật được vật lý mô phỏng trong lúc chơi: nó ngã, chịu đòn rồi đứng dậy, các cơ kéo nó về hoạt ảnh. Script điều khiển bằng self.ragdoll.",
-      "on": "Mô phỏng vật lý",
+      "on": "Mô phỏng bộ xương",
       "onHint": "Bật: nhân vật nhận trong lúc chơi ragdoll mà bước biên dịch mô hình đã chỉnh (một viên nang mỗi xương, khớp bị giới hạn). Mô hình được biên dịch trước khi động cơ chỉnh ragdoll phải biên dịch lại.",
       "reflexes": "Phản xạ",
       "reflexesDescription": "Thứ đỡ lấy cơ thể, như một nhân vật sống: bước một bước để giữ thăng bằng, đưa tay khi ngã, bảo vệ đầu, đứng dậy. Mỗi phản xạ từ 0 (tắt) đến 1.",
