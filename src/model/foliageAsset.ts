@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { currentNames } from '@shared/legacyNames'
 import { basename } from '@/vfs/types'
 import {
   FoliageInstanceSettings,
@@ -18,7 +19,7 @@ import {
 export const FOLIAGE_TYPE_EXTENSION = '.foliage.json'
 const FORMAT = 'trillion3d.foliageType'
 
-const FoliageTypeAsset = z.object({
+export const FoliageTypeAsset = z.object({
   format: z.literal(FORMAT),
   version: z.literal(1),
   /** The compiled model's manifest; empty for none yet. */
@@ -48,7 +49,7 @@ function foliageTypeAsset(settings: SharedSettings): FoliageTypeAsset {
 export const foliageTypeAssetText = (settings: SharedSettings): string =>
   `${JSON.stringify(foliageTypeAsset(settings), null, 2)}\n`
 
-/** The asset a file holds, or why it holds none. */
+/** The asset a file holds, under the names it holds now (`currentNames`), or why it holds none. */
 export function parseFoliageTypeAsset(text: string): FoliageTypeAsset {
   let data: unknown
   try {
@@ -56,7 +57,7 @@ export function parseFoliageTypeAsset(text: string): FoliageTypeAsset {
   } catch {
     throw new Error('A foliage type file is JSON')
   }
-  const parsed = FoliageTypeAsset.safeParse(data)
+  const parsed = FoliageTypeAsset.safeParse(currentNames(FoliageTypeAsset, data))
   if (!parsed.success) throw new Error(`Not a foliage type: ${parsed.error.issues[0]?.message}`)
   return parsed.data
 }

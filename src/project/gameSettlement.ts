@@ -3,7 +3,8 @@ import { orElse } from '@shared/promises'
 import { i18n } from '@/i18n/i18n'
 import { isScenePath, Project } from '@/model/project'
 import { writeLog } from '@/stores/editor'
-import { readJson, walkFiles, type FileSystem } from '@/vfs/types'
+import { walkFiles, type FileSystem } from '@/vfs/types'
+import { readDocument } from '@/model/documentNames'
 import { editJsonFile } from './jsonFile'
 
 /**
@@ -61,6 +62,6 @@ export async function settlementStopped(
   error: unknown,
 ): Promise<Project> {
   writeLog('warning', 'project', i18n.t(key, { name: project.name, error: messageOf(error) }))
-  const filed = Project.safeParse(await orElse(readJson(fs, manifest), null))
+  const filed = Project.safeParse(await orElse(readDocument(fs, manifest), null))
   return filed.success ? filed.data : project
 }

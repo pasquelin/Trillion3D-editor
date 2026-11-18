@@ -24,7 +24,8 @@ import {
 } from '@/model/avatar'
 import { playerStartOf } from '@/model/playerStart'
 import { isScenePath, type Project } from '@/model/project'
-import { readJson, writeJson, type FileSystem } from '@/vfs/types'
+import { writeJson, type FileSystem } from '@/vfs/types'
+import { readDocument } from '@/model/documentNames'
 import { projectPathsIn, sayPartsLost, settlementStopped, withGame } from './gameSettlement'
 import { resolveRoleFolders } from './folderRoles'
 import { laidRoleFolder } from './roleFolders'
@@ -138,7 +139,7 @@ async function oldScenes(
 ): Promise<Old[]> {
   const projectMode = project.game?.player?.mode
   const read = await inBatches(paths, READ_AT_ONCE, async (path): Promise<Old | null> => {
-    const file = await orElse(readJson(fs, path), null)
+    const file = await orElse(readDocument(fs, path), null)
     if (!isRecord(file) || (laidAsAvatars(file.version) && !lifted.has(path))) return null
     const { level: upgraded, dropped } = upgradedScene(file, projectMode)
     const parsed = parseLevel(upgraded)
@@ -167,7 +168,7 @@ async function oldScenes(
 const avatarsIn = (fs: FileSystem, paths: string[]): Promise<[string, AvatarFile | null][]> =>
   inBatches(paths, READ_AT_ONCE, async (path): Promise<[string, AvatarFile | null]> => [
     path,
-    await readAvatar(at => readJson(fs, at), path),
+    await readAvatar(at => readDocument(fs, at), path),
   ])
 
 /**

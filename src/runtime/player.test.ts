@@ -3,11 +3,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@/testing/library-fixtures'
 import { indexHtml } from '@/features/export/page'
 import { usePlayGame } from '@/features/play/usePlayGame'
+import { emptyDataTable } from '@/model/dataTable'
+import { readDocument } from '@/model/documentNames'
 import { createActor, emptyLevel } from '@/model/factory'
 import { parseLevel, type Level } from '@/model/level'
 import { Project, PROJECT_FILE } from '@/model/project'
+import { emptySequence } from '@/model/sequence'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
-import { readJson } from '@/vfs/types'
 import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import type { GameOptions } from './contract'
@@ -145,7 +147,7 @@ describe('the film camera of a game that plays its animation', () => {
 describe('a game exported from a project saved under earlier names', () => {
   // The export carries the files as they were saved (`buildGame`): a scene saved before the
   // rename and never saved since holds its earlier names, which the editor reads under the new
-  // ones (`readJson`). The game reads them so too, and plays what the editor opened.
+  // ones (`readDocument`). The game reads them so too, and plays what the editor opened.
   it('reads its manifest and its scene as the editor opens them', async () => {
     vi.resetModules()
     const current = level()
@@ -172,8 +174,8 @@ describe('a game exported from a project saved under earlier names', () => {
       [PROJECT_FILE]: JSON.stringify(savedManifest),
       [PROJECT.startLevel]: JSON.stringify(savedScene),
     })
-    const project = Project.parse(await readJson(fs, PROJECT_FILE))
-    const opened = parseLevel(await readJson(fs, PROJECT.startLevel))
+    const project = Project.parse(await readDocument(fs, PROJECT_FILE))
+    const opened = parseLevel(await readDocument(fs, PROJECT.startLevel))
     if (!opened.ok) throw new Error(opened.error)
 
     serveGame({ 'project.json': savedManifest, [PROJECT.startLevel]: savedScene })
@@ -193,5 +195,46 @@ describe('a game exported from a project saved under earlier names', () => {
       player: { avatar: 'Pawns/Hero.pawn.json' },
       engine: { values: { bloomResolutionShare: 50 } },
     })
+  })
+
+  // The game handed every other document as it was saved: its schema met the earlier names raw.
+  it('reads every other document as the editor does, what its user wrote as it was', async () => {
+    vi.resetModules()
+    const layer = { format: 'trillion3d.hlodLayer', version: 1, builder: 'merge' }
+    const track = {
+      id: 't',
+      property: 'field',
+      target: 'object',
+      field: 'renderCustomDepth',
+      type: 'bool',
+      channels: [{ keys: [] }],
+    }
+    const intro = {
+      ...emptySequence('custom', null),
+      bindings: [{ id: 'b', actorId: 'crate', name: 'Crate', tracks: [track] }],
+    }
+    const loot = emptyDataTable(
+      [{ name: 'pawn', type: 'text', default: '' }],
+      [{ name: 'Hero', values: { pawn: 'springArm' } }],
+    )
+    serveGame({
+      'project.json': PROJECT,
+      [PROJECT.startLevel]: level(),
+      'HLOD/Far.hlod.json': { ...layer, allowAssemblies: true },
+      'Sequences/Intro.seq.json': intro,
+      'Data/Loot.table.json': loot,
+    })
+    await import('./player')
+    await waitFor(() => expect(started.options).toHaveLength(1))
+
+    const [game] = started.options
+    expect(await game.assets.read('HLOD/Far.hlod.json')).toEqual({
+      ...layer,
+      allowMeshAssemblies: true,
+    })
+    expect(await game.sequences?.read('Sequences/Intro.seq.json')).toMatchObject({
+      bindings: [{ tracks: [{ field: 'renderMarkedDepth' }] }],
+    })
+    expect(await game.dataTables?.read('Data/Loot.table.json')).toEqual(loot)
   })
 })

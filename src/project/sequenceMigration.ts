@@ -19,7 +19,8 @@ import {
   onTabsSceneActors,
   tellTabsSceneActors,
 } from '@/stores/project'
-import { normalizePath, projectPathOf, readJson, writeJson, type FileSystem } from '@/vfs/types'
+import { normalizePath, projectPathOf, writeJson, type FileSystem } from '@/vfs/types'
+import { readDocument } from '@/model/documentNames'
 import { inFileTurn, readJsonFile } from './jsonFile'
 import { writingScene } from './levelFiles'
 import { READ_AT_ONCE } from './storedPaths'
@@ -46,7 +47,7 @@ const isSequencePath = (path: string): boolean => assetKindOf(path) === 'levelSe
 
 /** The file at `path` if it is a sequence of version 1; null for any other, or none. */
 async function legacyAt(fs: FileSystem, path: string): Promise<Legacy | null> {
-  const raw = await orElse(readJson(fs, path), null)
+  const raw = await orElse(readDocument(fs, path), null)
   const playback = legacyPlaybackOf(raw)
   if (!playback || !isRecord(raw)) return null
   return { path, raw, playback, levelId: typeof raw.levelId === 'string' ? raw.levelId : null }
@@ -130,7 +131,7 @@ async function scenesById(
   const unread: SceneUnread[] = []
   const read = await inBatches([...paths], READ_AT_ONCE, async path => {
     try {
-      return { path, scene: await readJson(fs, path) }
+      return { path, scene: await readDocument(fs, path) }
     } catch (error) {
       unread.push({ path, error })
       return null

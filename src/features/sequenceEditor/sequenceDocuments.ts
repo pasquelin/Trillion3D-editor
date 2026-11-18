@@ -10,7 +10,7 @@ import {
 import type { SequenceLookup } from '@/runtime/sequenceCompose'
 import { createFileDocuments } from '@/stores/fileDocuments'
 import { onFileChange, onProjectChange, useProjectStore } from '@/stores/project'
-import { readJson } from '@/vfs/types'
+import { readDocument } from '@/model/documentNames'
 
 /**
  * A sequence file of version 1 met in the open project — written there by an import or an agent,
@@ -38,7 +38,7 @@ async function stillLegacy(path: string): Promise<string | null> {
   if (!legacy.has(path)) return null
   await settle(path)
   const { fs } = useProjectStore.getState()
-  if (fs && legacyPlaybackOf(await orElse(readJson(fs, path), null))) {
+  if (fs && legacyPlaybackOf(await orElse(readDocument(fs, path), null))) {
     const scenes = scenesHoldingBack(fs, path)
     return scenes.length > 0
       ? i18n.t('sequenceEditor.legacyUnsavedScenes', { scenes: scenes.join(', ') })

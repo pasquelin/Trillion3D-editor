@@ -6,7 +6,7 @@ import { armOfSeat } from '@/runtime/character'
 import { parseLevel, type Actor, type Level, type Vec3 } from './level'
 import { partsOf, upgradedPlayer, upgradedScene } from './levelUpgrade'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
-import { readJson } from '@/vfs/types'
+import { readDocument } from './documentNames'
 import { Project, PROJECT_FILE } from './project'
 import { worldTransformOf } from './playerGround'
 
@@ -424,15 +424,23 @@ describe('engine values saved under a field the engine renamed', () => {
     bloomIntensity: 0.6,
   }
 
-  it('reads a scene’s under the new names, the others as they were', () => {
+  // Renamed as the file is read (`readDocument`), once: the schema reads what it is handed.
+  async function readScene(raw: unknown): Promise<Level> {
+    const path = 'Scenes/Shadows.scene.json'
+    const parsed = parseLevel(
+      await readDocument(memoryFileSystem({ [path]: JSON.stringify(raw) }), path),
+    )
+    if (!parsed.ok) throw new Error(parsed.error)
+    return parsed.level
+  }
+
+  it('reads a scene’s under the new names, the others as they were', async () => {
     const level = emptyLevel('Shadows')
     const raw = { ...level, settings: { ...level.settings, engine: { values: saved } } }
-    const parsed = parseLevel(raw)
-    if (!parsed.ok) throw new Error(parsed.error)
-    expect(parsed.level.settings.engine?.values).toEqual(renamed)
+    expect((await readScene(raw)).settings.engine?.values).toEqual(renamed)
   })
 
-  // The project's file is read so (`readJson`), as the exported game reads its manifest.
+  // The project's file is read so (`readDocument`), as the exported game reads its manifest.
   it('reads a project’s so too, a value saved under the new name winning', async () => {
     const manifest = {
       format: 't3d-project',
@@ -446,19 +454,17 @@ describe('engine values saved under a field the engine renamed', () => {
       engine: { values: { ...saved, contactShadowMaxLights: 2 } },
     }
     const fs = memoryFileSystem({ [PROJECT_FILE]: JSON.stringify(manifest) })
-    expect(Project.parse(await readJson(fs, PROJECT_FILE)).engine?.values).toEqual({
+    expect(Project.parse(await readDocument(fs, PROJECT_FILE)).engine?.values).toEqual({
       ...renamed,
       contactShadowMaxLights: 2,
     })
   })
 
-  it('keeps a field named as an object’s own members are, as it was saved', () => {
+  it('keeps a field named as an object’s own members are, as it was saved', async () => {
     const level = emptyLevel('Shadows')
     const values = { constructor: 3, toString: 'x', contactShadowBendMaxLights: 4 }
     const raw = { ...level, settings: { ...level.settings, engine: { values } } }
-    const parsed = parseLevel(raw)
-    if (!parsed.ok) throw new Error(parsed.error)
-    expect(parsed.level.settings.engine?.values).toEqual({
+    expect((await readScene(raw)).settings.engine?.values).toEqual({
       constructor: 3,
       toString: 'x',
       contactShadowMaxLights: 4,

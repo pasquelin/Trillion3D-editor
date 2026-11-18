@@ -5,6 +5,8 @@ import {
   KIND_ROLES,
   MODEL_EXTENSIONS,
   assetKindOf,
+  documentExtensionOf,
+  documentStemOf,
   followSkyboxFolder,
   isModelSource,
   isScriptPath,
@@ -62,6 +64,13 @@ describe('what a file is', () => {
     }
     expect(isModelSource('Models/Robot/native/full/manifest.json')).toBe(false)
     expect(assetKindOf('Models/Robot/native/full/manifest.json')).toBe('model')
+  })
+
+  // Cut at its last dot, a copy of `Hero.pawn.json` came out `Hero.pawn 2.json`: data, no avatar.
+  it('keeps an avatar file of its earlier name whole: its extension, its name without it', () => {
+    expect(assetKindOf('Pawns/Hero.pawn.json')).toBe('avatar')
+    expect(documentExtensionOf('Hero.pawn.json')).toBe('.pawn.json')
+    expect(documentStemOf('Pawns/Hero.pawn.json')).toBe('Hero')
   })
 
   it('runs a .ts or a .js script, never a declaration file', () => {

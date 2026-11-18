@@ -11,7 +11,8 @@ import {
   PROJECT_FILE,
   SCENE_EXTENSION,
 } from '@/model/project'
-import { type FileSystem, joinPath, projectPathOf, readJson, walkEntries } from '@/vfs/types'
+import { type FileSystem, joinPath, projectPathOf, walkEntries } from '@/vfs/types'
+import { readDocument } from '@/model/documentNames'
 import { moveFiles, onDisk, sameBytes } from './fileOps'
 import { resolveRoleFolders, writeRoleCache } from './folderRoles'
 import { layProjectRoles } from './roleFolders'
@@ -101,7 +102,7 @@ async function hasLegacyLayout(fs: FileSystem): Promise<boolean> {
   const manifestPath = (await manifestPathIn(fs)) ?? PROJECT_FILE
   if (manifestPath === LEGACY_PROJECT_FILE) return true
   try {
-    return isLegacyManifest(manifestPath, await readJson(fs, manifestPath))
+    return isLegacyManifest(manifestPath, await readDocument(fs, manifestPath))
   } catch {
     // No readable manifest: opening it fails on its own, with its own reason.
     return false

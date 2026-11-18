@@ -963,10 +963,16 @@ l'éditeur compris ; l'historique est dans git.
   l'exportent.
 - **En attendant** : `src/shared/legacyNames.ts` lit `RENAMED` et `RENAMED_VALUES` dans la copie
   du moteur (`#engine/…/renamedNames.ts`, comme `cameraRail.ts` lit sa courbe) et n'ajoute que les
-  noms propres à l'éditeur : un projet, une scène, un avatar ou une séquence se lit sous les
-  nouveaux noms (`withCurrentNames`), dans l'éditeur comme dans le jeu exporté, qui emporte les
-  fichiers tels qu'ils ont été enregistrés, et la recherche des réglages (`fieldSearch.ts`) trouve un réglage par le
-  nom qu'il portait, `bloom screen percentage` trouve `bloomResolutionShare`.
+  noms propres à l'éditeur : chaque document du projet (scène, projet, avatar, séquence, matériau,
+  et les autres) se lit sous les nouveaux noms une fois, à sa lecture (`model/documentNames.ts`),
+  dans l'éditeur comme dans le jeu exporté, qui emporte les fichiers tels qu'ils ont été
+  enregistrés ; une action d'agent aussi (`runAction`). Aucune version ne date un fichier d'avant
+  le changement : le renommage suit le schéma du document (`currentNames`), qui ne renomme qu'une
+  clé que son objet nomme, un mot que sa liste prend et ce que le schéma dit être au moteur
+  (`engineFields`, `engineKey`) ; les données de l'utilisateur (props d'un script, lignes d'une
+  table, charge d'un évènement) restent telles qu'il les a écrites. La recherche des réglages
+  (`fieldSearch.ts`) trouve un réglage par le nom qu'il portait, `bloom screen percentage` trouve
+  `bloomResolutionShare`.
 - **À ajouter au moteur** : la table des noms changés, publique et en lecture seule (l'ancien nom
   par le nouveau), ou l'ancien nom de chaque champ dans ses schémas.
 - **Statut** : ouvert.

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { CLIP_SPEED } from '@shared/domain/sceneModel'
 import { withoutKey } from '@shared/collections'
 import { defined } from '@shared/guards'
+import { engineFields } from '@shared/legacyNames'
 import { isIesPath, LIGHT_FILE_FIELDS } from './engineFields'
 import { LevelFoliage } from './foliage'
 import { LevelLandscape } from './landscape'
@@ -244,15 +245,14 @@ export type Component = z.infer<typeof Component>
  *  Mesh (`object`), Material, Light, physics body options (`physics`), or the vehicle a dynamic
  *  body is (`vehicle`: its kind, its wheels and the machine's fields). See `engine.schema`. */
 export const EngineOverrides = z.object({
-  object: z.record(z.string(), JsonValue).optional(),
-  material: z.record(z.string(), JsonValue).optional(),
+  object: engineFields(z.record(z.string(), JsonValue)).optional(),
+  material: engineFields(z.record(z.string(), JsonValue)).optional(),
   // A file is the actor's own field: an older file's engine field of that name goes.
-  light: z
-    .record(z.string(), JsonValue)
+  light: engineFields(z.record(z.string(), JsonValue))
     .transform(fields => LIGHT_FILE_FIELDS.reduce((rest, name) => withoutKey(rest, name), fields))
     .optional(),
-  physics: z.record(z.string(), JsonValue).optional(),
-  vehicle: z.record(z.string(), JsonValue).optional(),
+  physics: engineFields(z.record(z.string(), JsonValue)).optional(),
+  vehicle: engineFields(z.record(z.string(), JsonValue)).optional(),
 })
 export type EngineOverrides = z.infer<typeof EngineOverrides>
 
@@ -273,18 +273,19 @@ export const QualityResolution = z.preprocess(
 export type QualityResolution = z.infer<typeof QualityResolution>
 
 /** Engine settings by field (any of `engine.schema` families and world options), with the
- *  quality preset, per-group levels and the resolution. A project's and a scene's alike, read
- *  under the names they hold now: their files are, whole (`withCurrentNames`). */
+ *  quality preset, per-group levels and the resolution. A project's and a scene's alike, the
+ *  engine's by its names (`engineFields`): read under the names they hold now, from a file
+ *  (`documentNames.ts`) as from an agent (`runAction`). */
 export const EngineSettings = z.object({
-  values: z.record(z.string(), JsonValue).optional(),
+  values: engineFields(z.record(z.string(), JsonValue)).optional(),
   quality: z
     .object({
       preset: z.string().optional(),
-      groups: z.record(z.string(), z.string()).optional(),
+      groups: engineFields(z.record(z.string(), z.string())).optional(),
       resolution: QualityResolution.optional(),
     })
     .optional(),
-  physics: z.record(z.string(), JsonValue).optional(),
+  physics: engineFields(z.record(z.string(), JsonValue)).optional(),
 })
 export type EngineSettings = z.infer<typeof EngineSettings>
 
@@ -327,7 +328,7 @@ export const ActorBase = z.object({
    * `hlodInstance`, `spatiallyLoaded`, `runtimeGrid`, `drawDistance`, `farField`): a mesh's or a
    * compiled model's, among the layers and grids of the level's `partition`.
    */
-  partition: z.record(z.string(), JsonValue).optional(),
+  partition: engineFields(z.record(z.string(), JsonValue)).optional(),
 })
 
 export const MeshActor = ActorBase.extend({
@@ -494,8 +495,7 @@ export const CameraActor = ActorBase.extend({
     .describe(
       'Width over height its picture keeps once constrainAspectRatio is on; 16:9 (1.778) by default',
     ),
-  postProcess: z
-    .record(z.string(), JsonValue)
+  postProcess: engineFields(z.record(z.string(), JsonValue))
     .optional()
     .describe(
       "Its own post-process over the world's while it is the view (camera.setPostProcess): fields of CAMERA_POST_PROCESS_SCHEMA (engine.schema), each set where named",
@@ -506,8 +506,7 @@ export const CameraActor = ActorBase.extend({
     .max(1)
     .optional()
     .describe("How much of its post-process the view takes over the world's, 0 to 1; 1 by default"),
-  cine: z
-    .record(z.string(), JsonValue)
+  cine: engineFields(z.record(z.string(), JsonValue))
     .optional()
     .describe(
       "Its lens, as the engine's film camera (camera.cine) holds it, by the engine's names: the fields engine.schema filmCamera=true lists, each with its meaning, default and bounds — focalLength (mm: named, the vertical fov follows from it and sensorHeight, fov then ignored), aperture (f-stop), focusDistance (m), sensorWidth and sensorHeight (mm, the filmback), the lens' limits, squeezeFactor, bladeCount, cropAspectRatio — and focusMethod: doNotOverride (the default here: no depth of field of its own, the level's), manual (focusDistance in focus), disable (no depth of field while it is the view), or tracking, the editor's own: focusActor kept in focus as it moves. A camera naming any is the engine's film camera, its picture the film's shape once constrainAspectRatio is on. While it is the view — the game's camera, a sequence's camera cut —, the world's one depth of field takes its focus, aperture, blades and film over the level's, given back once the view leaves it. A field given null is taken off",
@@ -555,8 +554,7 @@ const BoneActor = ActorBase.extend({ kind: z.literal('bone') })
  */
 const ArmCameraActor = ActorBase.extend({
   kind: z.literal('armCamera'),
-  character: z
-    .record(z.string(), JsonValue)
+  character: engineFields(z.record(z.string(), JsonValue))
     .optional()
     .describe(
       'The engine character fields of the arm, by their engine names: every arm… field of engine.schema objects=character, its meaning and default there. Read by the editor its own way: armLength (metres from its origin back to its socket, +Z) and armOffset ([x, y, z] metres moving the socket in its frame) place its children; armInheritPitch false holds the tilt its camera stands at, as a top-down view does; armLag is off until set. It hangs where it stands. The engine defaults where none is set',
@@ -636,8 +634,7 @@ const CameraCraneActor = ActorBase.extend({
  */
 const BodyCapsuleActor = ActorBase.extend({
   kind: z.literal('bodyCapsule'),
-  character: z
-    .record(z.string(), JsonValue)
+  character: engineFields(z.record(z.string(), JsonValue))
     .optional()
     .describe(
       'The engine character fields of the body (engine.schema objects=character): capsuleHeight (metres, feet to top), capsuleRadius (metres). The engine defaults where none is set',
@@ -830,8 +827,7 @@ const ModelActor = ActorBase.extend({
   /** Plays the animation graph at `graph` (`*.anim.json`) off the movement of the actor `body`. */
   animator: z.object({ graph: z.string(), body: z.string() }).optional(),
   animation: ModelAnimation.optional(),
-  ragdoll: z
-    .record(z.string(), JsonValue)
+  ragdoll: engineFields(z.record(z.string(), JsonValue))
     .optional()
     .describe(
       "Ragdoll: in play, the model's skeleton is simulated by the ragdoll its compile fitted (model.ragdoll), its controls as RAGDOLL_SCHEMA.ragdoll names them (mode, strength, hold; engine.describe); {} runs them at their defaults, absent none",
@@ -1075,7 +1071,7 @@ export type ConstraintActor = z.infer<typeof ConstraintActor>
 export type ActorOf<K extends ActorKind> = Extract<Actor, { kind: K }>
 
 /** One part of the engine's sky module: on, off, or on with fields (`engine.schema` sky). */
-const SkyPart = z.union([z.boolean(), z.record(z.string(), JsonValue)])
+const SkyPart = z.union([z.boolean(), engineFields(z.record(z.string(), JsonValue))])
 
 /** The sky said part by part: a part left unnamed is on, as the engine reads it. */
 const SkyByPart = z.object({
@@ -1117,7 +1113,7 @@ export const isOnFoot = (mode: PlayerMode | undefined): boolean =>
  * by name, in the engine's own units; the engine's defaults where none is set. Checked against the
  * schema by the engine as they are written (`character.ts`).
  */
-export const CharacterFields = z.record(z.string(), JsonValue)
+export const CharacterFields = engineFields(z.record(z.string(), JsonValue))
 export type CharacterFields = z.infer<typeof CharacterFields>
 
 /** The arm's length, offset, pitch, pivot and parent: where the arm camera and the avatar's camera
@@ -1174,9 +1170,9 @@ export const PostSettings = z.object({
   /** `world.sharpness`, 0 to 10. */
   sharpness: z.number().min(0).max(10).optional(),
   /** The options of `effect.bloom` (`intensity`, `threshold`, `sizeScale`…), on the world's bloom pass. */
-  bloom: z.record(z.string(), JsonValue).optional(),
+  bloom: engineFields(z.record(z.string(), JsonValue)).optional(),
   /** The options of `effect.depthOfField` (`focusDistance` in metres, `aperture` f-stop…), added as a pass. */
-  depthOfField: z.record(z.string(), JsonValue).optional(),
+  depthOfField: engineFields(z.record(z.string(), JsonValue)).optional(),
   /** The post-process materials: material files (`.mtlx`) joined to the image. */
   materials: z
     .array(
@@ -1297,7 +1293,7 @@ export const Level = z.object({
    * Its HLOD layers and streaming grids, in the compiler's form (`hlod`, `partitionGrids`). Kept for
    * the scene's build; each actor's own rule stands on it.
    */
-  partition: z.record(z.string(), JsonValue).optional(),
+  partition: engineFields(z.record(z.string(), JsonValue)).optional(),
   /** The editor camera, kept so a level reopens where it was left. */
   editorCamera: z.object({ position: Vec3, target: Vec3 }).optional(),
   /** The camera bookmarks, saved with the level. */

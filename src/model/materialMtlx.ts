@@ -14,6 +14,7 @@ import {
 } from '@shared/domain/materialX'
 import { readMaterialX, writeMaterialX } from '@shared/domain/materialXFile'
 import { isRecord } from '@shared/guards'
+import { currentNames } from '@shared/legacyNames'
 import { dirname, linkFrom, pathFrom } from '@/vfs/types'
 import type { MaterialDesc, TextureSlot } from './level'
 import { DEFAULT_SURFACE, MaterialAsset, newMaterial, type MaterialFile } from './materialAsset'
@@ -160,10 +161,14 @@ function foreignMaterial(document: MtlxDocument, path: string): MaterialFile {
   return newMaterial(surface as MaterialDesc)
 }
 
+/** The editor's own state a material file holds under the names it holds now: a material saved
+ *  before the rename (its light pattern domain, its thin water) opens as it was. */
+const namedState = (held: unknown): unknown => currentNames(MaterialAsset, held)
+
 /** The asset a MaterialX document at `path` holds: the editor's own, or one rebuilt from it. */
 function assetOfMtlx(document: MtlxDocument, path: string): MaterialAsset {
   const held = mtlxStudioState(document)[MTLX_EDITOR_KEY]
-  if (held !== undefined) return MaterialAsset.parse(held)
+  if (held !== undefined) return MaterialAsset.parse(namedState(held))
   return MaterialAsset.parse(foreignMaterial(document, path))
 }
 
@@ -209,6 +214,6 @@ export function followMaterialText(
     return null
   }
   if (held === undefined) return null
-  const next = MaterialAsset.safeParse(rewrite(held))
+  const next = MaterialAsset.safeParse(rewrite(namedState(held)))
   return next.success ? materialText(next.data, path) : null
 }

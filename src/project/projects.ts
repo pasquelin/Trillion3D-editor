@@ -27,7 +27,8 @@ import {
   persistStorage,
   pickFolder,
 } from '@/vfs/handleFs'
-import { isGone, readJson, writeJson, type FileSystem, type StorageKind } from '@/vfs/types'
+import { isGone, writeJson, type FileSystem, type StorageKind } from '@/vfs/types'
+import { readDocument } from '@/model/documentNames'
 import { finishMoves } from './fileOps'
 import { editJsonFile } from './jsonFile'
 import { settleGameMode } from './gameModeMigration'
@@ -198,7 +199,7 @@ export async function openFolder(leave: Leave): Promise<Project | null> {
   const manifest = await manifestPathIn(fs)
   if (!manifest)
     throw new Error('This folder holds no .project.json: pick a Trillion3D project folder')
-  const project = Project.parse(await readJson(fs, manifest))
+  const project = Project.parse(await readDocument(fs, manifest))
   if (!(await leave())) return null
   const known = await dbGet<ProjectRecord>(STORES.projects, project.id)
   const record: ProjectRecord = {
@@ -294,7 +295,7 @@ async function openRecord(record: ProjectRecord, reached?: FileSystem): Promise<
   const { project: moded, lifted } = await settleGameMode(
     store,
     manifest,
-    Project.parse(await readJson(fs, manifest)),
+    Project.parse(await readDocument(fs, manifest)),
   )
   // Then each Player Start holding its avatar is made a mark, the avatar a file of the project: the
   // scenes the game mode has just lifted to this version are still laid as before avatars.

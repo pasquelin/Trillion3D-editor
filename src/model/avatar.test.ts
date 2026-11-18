@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { documentOfText } from '@/runtime/assetRead'
 import { createActor, emptyLevel } from './factory'
 import type { Actor, Component } from './level'
 import {
@@ -77,7 +78,7 @@ describe('an avatar file saved before the avatars took their name', () => {
     expect(isAvatarPath('Scenes/Main.scene.json')).toBe(false)
   })
 
-  // Read raw, as an exported game reads it (`assets.read`): its words are renamed by the schema.
+  // Read as an exported game reads it (`assets.read`): its words renamed as its file is read.
   it('is read whole, its format and its arm camera under their new names', async () => {
     const root = { ...createActor('group'), id: 'root' }
     const arm = { ...createActor('armCamera'), id: 'arm', parentId: 'root', kind: 'springArm' }
@@ -87,7 +88,10 @@ describe('an avatar file saved before the avatars took their name', () => {
       name: 'Hero',
       actors: [root, arm],
     }
-    const avatar = await readAvatar(async () => saved, 'Pawns/Hero.pawn.json')
+    const avatar = await readAvatar(
+      async path => documentOfText(JSON.stringify(saved), path),
+      'Pawns/Hero.pawn.json',
+    )
     expect(avatar?.format).toBe(AVATAR_FORMAT)
     expect(avatar?.actors.map(actor => actor.kind)).toEqual(['group', 'armCamera'])
   })

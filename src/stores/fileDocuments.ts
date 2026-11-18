@@ -18,7 +18,8 @@ import {
   readStart,
   takeBackUnlessOpen,
 } from '@/stores/project'
-import { normalizePath, readJson, readText, writeJson } from '@/vfs/types'
+import { normalizePath, readText, writeJson } from '@/vfs/types'
+import { readDocument } from '@/model/documentNames'
 import { messageOf } from '@shared/guards'
 
 /**
@@ -96,7 +97,9 @@ export function createFileDocuments<T>({
   text,
 }: FileDocumentsPort<T>) {
   const readRaw = async (path: string): Promise<unknown> =>
-    text ? text.read(await readText(projectFs(), path), path) : await readJson(projectFs(), path)
+    text
+      ? text.read(await readText(projectFs(), path), path)
+      : await readDocument(projectFs(), path)
   const readFile = async (path: string): Promise<unknown> => {
     const raw = await readRaw(path)
     seen?.(path, raw)

@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { readMaterialX } from '@shared/domain/materialXFile'
-import { MaterialProperties, newFunction, newInstance, newMaterial } from './materialAsset'
+import {
+  MaterialProperties,
+  newFunction,
+  newInstance,
+  newMaterial,
+  type MaterialFile,
+} from './materialAsset'
 import { linkFrom, pathFrom } from '@/vfs/types'
-import { materialText, MTLX_EDITOR_KEY, readMaterialText } from './materialMtlx'
+import { followMaterialText, materialText, MTLX_EDITOR_KEY, readMaterialText } from './materialMtlx'
 
 describe('a material file in MaterialX', () => {
   it('writes the standard part ADS writes and reads the editor’s state back whole', () => {
@@ -95,5 +101,36 @@ describe('a material file in MaterialX', () => {
     expect(linkFrom('', 'Images/rock.png')).toBe('Images/rock.png')
     expect(pathFrom('Materials', '../Images/rock.png')).toBe('Images/rock.png')
     expect(pathFrom('', '../../escape.png')).toBeNull()
+  })
+})
+
+describe('a material file saved before the engine’s names', () => {
+  // Its state was parsed raw: its domain and its shading model, words its schema no longer lists,
+  // refused the whole file, and a move carried it byte for byte, its pictures' links unfollowed.
+  const path = 'Materials/Water.mtlx'
+  const material: MaterialFile = {
+    ...newMaterial(),
+    domain: 'lightPattern',
+    properties: MaterialProperties.parse({ shadingModel: 'thinWater' }),
+  }
+  const saved = materialText(material, path)
+    .replace('lightPattern', 'lightFunction')
+    .replace('thinWater', 'singleLayerWater')
+
+  it('opens under the words they took', () => {
+    expect(saved).toContain('singleLayerWater')
+    const { asset } = readMaterialText(saved, path)
+    expect(asset).toMatchObject({
+      domain: 'lightPattern',
+      properties: { shadingModel: 'thinWater' },
+    })
+  })
+
+  it('follows a move, its state under the words they took', () => {
+    const moved = followMaterialText(saved, 'Water/Water.mtlx', held => held)
+    expect(moved).not.toBeNull()
+    expect(readMaterialText(moved ?? '', 'Water/Water.mtlx').asset).toMatchObject({
+      domain: 'lightPattern',
+    })
   })
 })

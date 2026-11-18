@@ -34,8 +34,8 @@ import {
 export async function readMarker(fs: FileSystem, folder: string): Promise<FolderRole | null> {
   // Gone, unreadable, or never there: a marker nobody can open claims nothing.
   const claimed = await readText(fs, joinPath(folder, ROLE_MARKER)).catch(unlessRefused(''))
-  // A folder marked before avatars had their name: the avatars' role is the avatars' now.
-  const role = claimed.trim() === 'avatars' ? 'avatars' : claimed.trim()
+  // A folder marked before avatars had their name: the pawns' role is the avatars' now.
+  const role = claimed.trim() === 'pawns' ? 'avatars' : claimed.trim()
   return isFolderRole(role) ? role : null
 }
 

@@ -6,6 +6,7 @@ import { actorById } from '@/model/hierarchy'
 import { JsonValue } from '@/model/level'
 import { editLevel, noLevel, requireActorOf } from '@/stores/level'
 import { withFields } from '@shared/collections'
+import { engineFields } from '@shared/legacyNames'
 
 export const CAMERA_ACTIONS: ActionDef[] = [
   defineAction({
@@ -16,7 +17,7 @@ export const CAMERA_ACTIONS: ActionDef[] = [
     input: z.object({
       id: z.string().optional(),
       ids: z.array(z.string()).optional(),
-      values: z.record(z.string(), JsonValue).default({}),
+      values: engineFields(z.record(z.string(), JsonValue)).default({}),
       weight: z.number().min(0).max(1).nullable().optional(),
     }),
     risk: 'edit',

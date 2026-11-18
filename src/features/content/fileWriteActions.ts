@@ -5,6 +5,7 @@ import { isAtOrUnder, isUnder } from '@shared/domain/folder'
 import { messageOf } from '@shared/guards'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { rereadSettled } from '@/features/document/documentKinds'
+import { namedDocument } from '@/model/documentNames'
 import { parseLevel } from '@/model/level'
 import { TRASH, assetKindOf, isScenePath } from '@/model/project'
 import {
@@ -47,7 +48,7 @@ import {
 
 const Paths = z.array(z.string().min(1)).min(1).max(500)
 
-/** Refuses a scene file the scene editor could not open later. */
+/** Refuses a scene file the scene editor could not open later, read as it will read it. */
 function checkLevelText(path: string, text: string): void {
   if (!isScenePath(path)) return
   let json: unknown
@@ -56,7 +57,7 @@ function checkLevelText(path: string, text: string): void {
   } catch {
     throw new Error(`${path} would not be valid JSON`)
   }
-  const parsed = parseLevel(json)
+  const parsed = parseLevel(namedDocument(path, json))
   if (!parsed.ok) throw new Error(`${path} would not be a valid scene:\n${parsed.error}`)
 }
 

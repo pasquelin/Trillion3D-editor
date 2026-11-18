@@ -1,7 +1,8 @@
 import { messageOf } from '@shared/guards'
 import { keyedQueue } from '@/helpers/keyedQueue'
 import { projectFs, throwIfProjectChanged } from '@/stores/project'
-import { projectPathOf, readJson, writeJson, type FileSystem } from '@/vfs/types'
+import { projectPathOf, writeJson, type FileSystem } from '@/vfs/types'
+import { readDocument } from '@/model/documentNames'
 
 /** Every edit of a project's JSON file, one after the other per file, however its path is spelt. */
 const queue = keyedQueue()
@@ -30,7 +31,7 @@ export async function readJsonFile(
 ): Promise<unknown> {
   if (!(await fs.stat(path))) return undefined
   try {
-    return await readJson(fs, path)
+    return await readDocument(fs, path)
   } catch (error) {
     // Long work's guard refusing the read: the file says nothing either way.
     throwIfProjectChanged(error)

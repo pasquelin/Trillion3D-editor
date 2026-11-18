@@ -15,6 +15,7 @@ import { JsonValue } from '@/model/level'
 import { isScenePath } from '@/model/project'
 import { referenceIndex } from '@/project/references'
 import { DEFAULT_ROLE_PATHS, folderField } from '@shared/domain/folderRole'
+import { engineFields } from '@shared/legacyNames'
 import {
   aimAtLevel,
   noLevel,
@@ -220,7 +221,7 @@ const EDIT_ACTIONS: ActionDef[] = [
       path: PATH,
       builder: z.string().min(1).optional(),
       parent: z.string().min(1).nullable().optional(),
-      settings: z.record(z.string(), JsonValue.nullable()).optional(),
+      settings: engineFields(z.record(z.string(), JsonValue.nullable())).optional(),
       open: z.boolean().default(true).describe('Brings its tab forward'),
     }),
     risk: 'edit',

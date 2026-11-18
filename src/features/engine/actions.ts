@@ -52,6 +52,7 @@ import {
 import { noProject, useProjectStore } from '@/stores/project'
 import { withoutNulls } from '@shared/collections'
 import { isPlainRecord, messageOf } from '@shared/guards'
+import { engineFields } from '@shared/legacyNames'
 import { nextQuality, qualityProblems, ResolutionChange } from './quality'
 
 /**
@@ -62,7 +63,8 @@ import { nextQuality, qualityProblems, ResolutionChange } from './quality'
 const Scope = SettingScope.describe(
   "project = Project Settings (every scene); level = this scene only, over the project — refused while the tab in front is a Level Sequence's showing a stage of its own, which shows no scene",
 )
-const Values = z.record(z.string(), JsonValue)
+// The engine's own names: one it gave up is read under the one it took (`engineFields`).
+const Values = engineFields(z.record(z.string(), JsonValue))
 
 const brief = (schema: FieldSchema): Record<string, unknown> => ({
   type: schema.enum ? 'enum' : (schema.format ?? schema.type ?? 'any'),
