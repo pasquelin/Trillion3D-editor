@@ -42,6 +42,13 @@ describe('type filters', () => {
     expect(withKindFilters(stale, []).selections).toEqual({})
   })
 
+  /** A view saved before the ragdoll asset took its name keeps filtering on it, once. */
+  it('reads a kind saved under its earlier name as the one it took', () => {
+    const saved = ['texture', 'physicsAsset', 'ragdollAsset']
+    const stale = { ...DEFAULT_COLLECTION_STATE, selections: { kind: saved } }
+    expect(kindFilters(stale)).toEqual(['texture', 'ragdollAsset'])
+  })
+
   /** Filtered recursively: files only, folders are no kind. */
   it('keeps the files of the kinds kept, never a folder', () => {
     expect(entriesOfKinds([images, brick, hit], ['texture'])).toEqual([brick])

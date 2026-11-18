@@ -1,6 +1,7 @@
+import { AssetKind } from '@shared/domain/assetKind'
 import { isUnder } from '@shared/domain/folder'
+import { currentNames } from '@shared/legacyNames'
 import { selectedValues, type CollectionState } from '@/helpers/collectionState'
-import type { AssetKind } from '@/model/project'
 import { useContentStore } from './contentStore'
 import type { ListedEntry } from './fileOps'
 import { KIND_ICON } from './kindStyle'
@@ -16,11 +17,18 @@ export const KIND_FACET = 'kind'
 // `as`: `Object.keys` widens the keys to `string`, and `KIND_ICON` is keyed by every `AssetKind`.
 export const FILTER_KINDS = Object.keys(KIND_ICON) as AssetKind[]
 
-const isAssetKind = (value: string): value is AssetKind => FILTER_KINDS.some(kind => kind === value)
+const isAssetKind = (value: unknown): value is AssetKind =>
+  FILTER_KINDS.some(kind => kind === value)
 
-/** The kinds the browser keeps, none when it keeps everything. */
-export const kindFilters = (state: CollectionState): AssetKind[] =>
-  selectedValues(state, KIND_FACET).filter(isAssetKind)
+/** The kinds the browser keeps, none when it keeps everything: a kind a view saved under its
+ *  earlier name (`physicsAsset`) read as the one it took (`currentNames`), and kept once. */
+export const kindFilters = (state: CollectionState): AssetKind[] => [
+  ...new Set(
+    selectedValues(state, KIND_FACET)
+      .map(value => currentNames(AssetKind, value))
+      .filter(isAssetKind),
+  ),
+]
 
 /** The view keeping exactly these kinds; an empty list drops the facet, which shows everything. */
 export function withKindFilters(

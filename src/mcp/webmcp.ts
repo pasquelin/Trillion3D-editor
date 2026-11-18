@@ -1,10 +1,4 @@
-import {
-  actionNamed,
-  allActions,
-  runAction,
-  toolDescriptors,
-  toolName,
-} from '@/core/actions/registry'
+import { actionNamed, actionNameNow, runAction, toolDescriptors } from '@/core/actions/registry'
 import { englishReady, i18n } from '@/i18n/i18n'
 import { writeLog } from '@/stores/editor'
 import { agentStarted } from './activity'
@@ -43,15 +37,11 @@ function modelContext(): ModelContext | null {
   return isModelContext(fromNavigator) ? fromNavigator : null
 }
 
-/** A tool name (`level_addActor`) or an action name (`level.addActor`), as the action's name. */
-function actionOf(name: string): string {
-  if (actionNamed(name)) return name
-  return allActions().find(def => toolName(def.name) === name)?.name ?? name
-}
-
-/** An action run for an agent: its answer as the bridge sends it — a person's lines left out. */
+/** An action run for an agent, by its tool name (`level_addActor`) or its action name
+ *  (`level.addActor`), an earlier one under the name it took, which the status bar shows: its
+ *  answer as the bridge sends it — a person's lines left out. */
 async function run(name: string, input: unknown): Promise<WireResult> {
-  const action = actionOf(name)
+  const action = actionNameNow(name)
   const done = agentStarted(action)
   try {
     const result = await runAction(action, input ?? {}, 'webmcp')

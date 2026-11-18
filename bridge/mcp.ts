@@ -111,7 +111,7 @@ export function localBackend({ hub, status, log, graceMs, editorUrl }: LocalOpti
         return { content: [{ type: 'text', text: JSON.stringify({ url: editorUrl, opened }) }] }
       }
       await waitForEditor()
-      if (!hub.status().connected) return failure(noEditor(editorUrl))
+      // Null only while no editor is connected.
       const action = hub.actionOf(name)
       if (!action) return failure(noEditor(editorUrl))
       const started = Date.now()
