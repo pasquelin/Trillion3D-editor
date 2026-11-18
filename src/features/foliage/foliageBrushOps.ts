@@ -110,7 +110,8 @@ export function averagedHit(
   const { averageNormal, averageNormalSampleCount, averageNormalSingleComponent } = type.placement
   if (!averageNormal || averageNormalSampleCount <= 0) return hit
   const box = modelBoxOf(type.mesh)
-  // `LowBoundOriginRadius.Z`, half the diagonal of the model's foot; its box stands in for it.
+  // How far around the point the ground is sampled: half the diagonal of the model's box, seen
+  // from above: the radius of its foot.
   const reach = Math.hypot(box.max.x - box.min.x, box.max.z - box.min.z) / 2
   const sum = { ...hit.normal }
   for (let at = 0; at < averageNormalSampleCount; at++) {
@@ -513,8 +514,8 @@ export function placeSingle(input: {
 }
 
 /**
- * The Fill tool on a terrain (`ApplyPaintBucket_Add`): the type's density times the Paint Density
- * over the whole area, through the same rules as a brush.
+ * The Fill tool on a terrain: the type's density times the Paint Density over the whole area,
+ * through the same rules as a brush.
  */
 export function fillArea(input: {
   type: FoliageType
@@ -539,10 +540,10 @@ export function fillArea(input: {
 }
 
 /**
- * The Fill tool on a box or plane actor (`ApplyPaintBucket_Add`): every face the type's slope
- * range allows takes its area × the type's density × the Paint Density, at random points of it,
- * each instance standing along the face's normal through the height, Radius and world collision
- * rules. A mesh holds no paint layer, so the landscape layers are not read.
+ * The Fill tool on a box or plane actor: every face the type's slope range allows takes its area
+ * × the type's density × the Paint Density, at random points of it, each instance standing along
+ * the face's normal through the height, Radius and world collision rules. A mesh holds no paint
+ * layer, so the landscape layers are not read.
  */
 export function fillTriangles(input: {
   type: FoliageType
@@ -585,7 +586,7 @@ function pointOnTriangle({ a, b, c }: ActorTriangle, random: Random): V3 {
 }
 
 /**
- * Shift with Fill on an actor (`ApplyPaintBucket_Remove`): the instances whose foot lies on it go.
+ * Shift with Fill on an actor: the instances whose foot lies on it go.
  */
 export function clearOn(cells: CellEdit, holds: (point: V3) => boolean): number {
   const gone = cells
