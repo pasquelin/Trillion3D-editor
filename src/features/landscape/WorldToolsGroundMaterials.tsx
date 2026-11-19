@@ -22,13 +22,16 @@ import { ChoiceRow } from '@/components/rows'
 import { PictureField } from '@/features/details/PictureField'
 import { useSculptSettings } from './sculptSettings'
 
-/** The sliders of a layer's physical material, read once it is named. */
+/** The sliders of a layer's physical material, read once it is named: how bodies slide and bounce
+ *  on it, the physics' alone, and what a tyre leaves on it, the tyre marks' too. */
 const PHYSICAL_SLIDERS: readonly {
-  field: 'friction' | 'restitution'
+  field: 'friction' | 'restitution' | 'rubber' | 'print'
   labelKey: string
   hintKey: string
   max: number
   step: number
+  /** The module besides the physics that reads it. */
+  module?: string
 }[] = [
   {
     field: 'friction',
@@ -43,6 +46,22 @@ const PHYSICAL_SLIDERS: readonly {
     hintKey: 'world.layerRestitutionHint',
     max: 1,
     step: 0.01,
+  },
+  {
+    field: 'rubber',
+    labelKey: 'world.layerRubber',
+    hintKey: 'world.layerRubberHint',
+    max: 1,
+    step: 0.01,
+    module: 'marks',
+  },
+  {
+    field: 'print',
+    labelKey: 'world.layerPrint',
+    hintKey: 'world.layerPrintHint',
+    max: 1,
+    step: 0.01,
+    module: 'marks',
   },
 ]
 
@@ -115,8 +134,8 @@ export function WorldToolsGroundMaterials({ terrain }: { terrain: ReliefLayer })
 
 /**
  * The active paint layer's Layer Info: the physical material a game reads underfoot, its hardness
- * for the Erosion tool, and the least weight it needs to count as the ground. Each change is
- * `terrain.setLayerInfo`, one undo step.
+ * for the Erosion tool, the least weight it needs to count as the ground, and what its material is
+ * to the bodies and the tyres. Each change is `terrain.setLayerInfo`, one undo step.
  */
 function LayerInfoFields({
   terrain,
@@ -141,6 +160,7 @@ function LayerInfoFields({
       : t('world.needErosionHardness')
   // Read by the physics once the layer names a physical material: none to set without it.
   const physics = useModuleOn('physics')
+  const marks = useModuleOn('marks')
   const physicalWaits = held.physicalMaterial ? undefined : t('world.needPhysicalMaterial')
   const set = (patch: Record<string, unknown>) =>
     act('terrain.setLayerInfo', { id: terrain.id, channel, ...patch })
@@ -188,21 +208,23 @@ function LayerInfoFields({
         scId="world.layerBlend"
       />
       {physics &&
-        PHYSICAL_SLIDERS.map(({ field, labelKey, hintKey, max, step }) => (
-          <SliderField
-            key={field}
-            label={t(labelKey)}
-            {...rowState(t(hintKey), physicalWaits)}
-            value={held[field]}
-            min={0}
-            max={max}
-            step={step}
-            onChange={value => set({ [field]: value })}
-            onReset={() => set({ [field]: DEFAULT_LAYER_INFO[field] })}
-            scId={labelKey}
-            {...EDIT_GESTURE}
-          />
-        ))}
+        PHYSICAL_SLIDERS.filter(({ module }) => module !== 'marks' || marks).map(
+          ({ field, labelKey, hintKey, max, step }) => (
+            <SliderField
+              key={field}
+              label={t(labelKey)}
+              {...rowState(t(hintKey), physicalWaits)}
+              value={held[field]}
+              min={0}
+              max={max}
+              step={step}
+              onChange={value => set({ [field]: value })}
+              onReset={() => set({ [field]: DEFAULT_LAYER_INFO[field] })}
+              scId={labelKey}
+              {...EDIT_GESTURE}
+            />
+          ),
+        )}
     </>
   )
 }

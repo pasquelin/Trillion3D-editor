@@ -155,7 +155,13 @@ describe('terrains over one another', () => {
 
 describe('the ground as the engine’s layers', () => {
   it('names a layer a channel with its blend, and for a body its weight and material', () => {
-    const grass = info('g', { physicalMaterial: 'Grass', friction: 0.4, restitution: 0.2 })
+    const grass = info('g', {
+      physicalMaterial: 'Grass',
+      friction: 0.4,
+      restitution: 0.2,
+      rubber: 0.1,
+      print: 0.3,
+    })
     const infos = [grass, info('r', { blend: 'alpha' })]
     // What the editor draws with: the blend and nothing a Layer Info slider moves.
     expect(engineGround(terrain(null), infos, false).layers).toEqual([
@@ -164,7 +170,14 @@ describe('the ground as the engine’s layers', () => {
     ])
     const { layers } = engineGround(terrain(null), infos, true)
     expect(layers[0]).toEqual({ name: 'r', blend: 'alpha', minimumWeight: 0 })
-    expect(layers[1]?.physicalMaterial).toEqual({ name: 'Grass', friction: 0.4, restitution: 0.2 })
+    // And what a tyre leaves on it, which the tyre marks read at a wheel's terrain rank.
+    expect(layers[1]?.physicalMaterial).toEqual({
+      name: 'Grass',
+      friction: 0.4,
+      restitution: 0.2,
+      rubber: 0.1,
+      print: 0.3,
+    })
   })
 
   it('reads weights between pixels, summed to 1, the first layer where nothing is painted', () => {

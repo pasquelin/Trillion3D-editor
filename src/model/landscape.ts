@@ -70,6 +70,12 @@ export const LayerInfo = z.object({
   friction: z.number().min(0).default(0.7),
   /** Restitution (bounciness) of its physical material, 0 to 1; the engine's default is 0. */
   restitution: z.number().min(0).max(1).default(0),
+  /** The share of a sliding tyre's rubber its physical material keeps, 0 to 1 (the tyre marks):
+   *  1 a road, near 0 a loose or soft ground; the engine's default is 1. */
+  rubber: z.number().min(0).max(1).default(1),
+  /** The share of print a loaded tyre or track presses into its physical material, 0 to 1: 0 a
+   *  hard ground, 0.5 sand, 0.6 snow, 0.8 mud; the engine's default is 0. */
+  print: z.number().min(0).max(1).default(0),
 })
 export type LayerInfo = z.infer<typeof LayerInfo>
 
@@ -87,7 +93,8 @@ export const DEFAULT_SPLINE_POINT = { width: 20, sideFalloff: 10 }
 export const DEFAULT_SPLINE = { endFalloff: 20, raise: true, lower: true, paint: null }
 
 /** A layer with no Layer Info yet: no physical material, a hardness and a weight of 0, and what
- *  the schema defaults to (blended by weight, the engine's own friction and restitution). */
+ *  the schema defaults to (blended by weight, the engine's own friction, restitution, rubber and
+ *  print). */
 export const DEFAULT_LAYER_INFO = LayerInfo.omit({ terrainId: true, channel: true }).parse({
   physicalMaterial: '',
   hardness: 0,

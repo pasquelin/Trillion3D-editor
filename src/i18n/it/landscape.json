@@ -508,6 +508,10 @@
     "needPaintLayer": "Seleziona prima un livello di pittura.",
     "needLayer": "Seleziona prima un livello.",
     "paintLayersFull": "Questo terreno ha già tutti i suoi livelli di pittura.",
-    "generateReliefBusy": "Il rilievo è in corso di generazione."
+    "generateReliefBusy": "Il rilievo è in corso di generazione.",
+    "layerRubber": "Gomma trattenuta",
+    "layerRubberHint": "La parte della gomma di uno pneumatico che scivola che il materiale fisico di questo livello trattiene, da 0 a 1: 1 una strada, vicino a 0 un suolo sciolto o morbido; letta appena lo livello nomina un materiale fisico",
+    "layerPrint": "Impronta",
+    "layerPrintHint": "La parte di impronta che uno pneumatico o un cingolo carichi imprimono nel materiale fisico di questo livello, da 0 a 1: 0 un suolo duro, 0,5 la sabbia, 0,6 la neve, 0,8 il fango; letta appena lo livello nomina un materiale fisico"
   }
 }

@@ -188,7 +188,20 @@ describe('a layer’s hardness', () => {
     render(<WorldToolsGroundMaterials terrain={painted} />)
     expect(field('world.layerFriction')).toBeNull()
     expect(field('world.layerRestitution')).toBeNull()
+    expect(field('world.layerRubber')).toBeNull()
+    expect(field('world.layerPrint')).toBeNull()
     expect(field('world.layerPhysicalMaterial')).not.toBeNull()
+  })
+
+  // What a tyre leaves on it is the tyre marks' too: none drawn while they are off.
+  it('draws no rubber nor print while the project switches the tyre marks off', () => {
+    open([painted])
+    useLandscapeStore.setState({ armedWorld: armed })
+    useProjectStore.setState({ project: projectOfModules({ marks: false }) })
+    render(<WorldToolsGroundMaterials terrain={painted} />)
+    expect(field('world.layerRubber')).toBeNull()
+    expect(field('world.layerPrint')).toBeNull()
+    expect(field('world.layerFriction')).not.toBeNull()
   })
 
   it('acts once it is ticked', () => {

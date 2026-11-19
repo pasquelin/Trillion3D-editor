@@ -508,6 +508,10 @@
     "needPaintLayer": "Select a paint layer first.",
     "needLayer": "Select a layer first.",
     "paintLayersFull": "This terrain already has all its paint layers.",
-    "generateReliefBusy": "The relief is being generated."
+    "generateReliefBusy": "The relief is being generated.",
+    "layerRubber": "Rubber kept",
+    "layerRubberHint": "The share of a sliding tyre's rubber this layer's physical material keeps, from 0 to 1: 1 a road, near 0 a loose or soft ground; read once the layer has a physical material name",
+    "layerPrint": "Print",
+    "layerPrintHint": "The share of print a loaded tyre or track presses into this layer's physical material, from 0 to 1: 0 a hard ground, 0.5 sand, 0.6 snow, 0.8 mud; read once the layer has a physical material name"
   }
 }

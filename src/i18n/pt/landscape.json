@@ -508,6 +508,10 @@
     "needPaintLayer": "Selecione primeiro uma camada de pintura.",
     "needLayer": "Selecione primeiro uma camada.",
     "paintLayersFull": "Este terreno já tem todas as suas camadas de pintura.",
-    "generateReliefBusy": "O relevo está sendo gerado."
+    "generateReliefBusy": "O relevo está sendo gerado.",
+    "layerRubber": "Borracha retida",
+    "layerRubberHint": "A parte da borracha de um pneu derrapando que o material físico desta camada retém, de 0 a 1: 1 uma estrada, perto de 0 um chão solto ou macio; lida assim que a camada nomeia um material físico",
+    "layerPrint": "Impressão",
+    "layerPrintHint": "A parte de impressão que um pneu ou uma esteira carregados imprimem no material físico desta camada, de 0 a 1: 0 um chão duro, 0,5 a areia, 0,6 a neve, 0,8 a lama; lida assim que a camada nomeia um material físico"
   }
 }
