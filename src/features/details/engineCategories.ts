@@ -991,6 +991,16 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
       fields: ['density'],
       when: both(dynamicBody, actor => meshOf(actor)?.mass === undefined),
     },
+    // `Material.friction`, `restitution`, `rubber` and `print`: the material's own, over its
+    // preset's, for every body wearing it; a body's own wins over them (its rows below).
+    { place: 'physics', fields: ['friction', 'restitution'], when: hasBody, needs: [NOT_SENSOR] },
+    {
+      place: 'physics',
+      module: 'marks',
+      fields: ['rubber', 'print'],
+      when: hasBody,
+      needs: [NOT_SENSOR],
+    },
   ],
   physics: [
     // Jolt: gravity and continuous detection act on what the simulation moves.
@@ -1242,12 +1252,6 @@ const HIDDEN: Record<EngineTarget, ReadonlySet<string>> = {
     'displacementCenter',
     'displacementFadeStart',
     'displacementFadeEnd',
-    // The body's own friction, restitution, rubber and print win over the matter's (Physics
-    // section): one row each, on the body.
-    'friction',
-    'restitution',
-    'rubber',
-    'print',
     'version',
     'needsUpdate',
     'domain',
