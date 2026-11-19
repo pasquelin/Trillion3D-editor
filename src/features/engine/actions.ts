@@ -28,7 +28,7 @@ import { CLASS_OF, TARGET_MODULES } from '@/features/details/engineCategories'
 import { settingFacts } from '@/features/settings/gates/settingFacts'
 import { Scope as SettingScope } from '@/features/settings/scope'
 import { actorsById } from '@/model/hierarchy'
-import { patchActors, updateSettings } from '@/model/edits'
+import { patchActors, updateSettings, withEngineNones } from '@/model/edits'
 import {
   engineFieldsRefused,
   meshBodyShapes,
@@ -50,7 +50,7 @@ import {
   useLevelStore,
 } from '@/stores/level'
 import { noProject, useProjectStore } from '@/stores/project'
-import { withoutNulls } from '@shared/collections'
+import { fieldsWhere, withoutNulls } from '@shared/collections'
 import { isPlainRecord, messageOf } from '@shared/guards'
 import { engineFields } from '@shared/legacyNames'
 import { nextQuality, qualityProblems, ResolutionChange } from './quality'
@@ -74,8 +74,12 @@ const brief = (schema: FieldSchema): Record<string, unknown> => ({
   ...(schema.maximum !== undefined ? { max: schema.maximum } : {}),
   // The unit the engine counts it in, values written in it: an angle in radians.
   ...(schema.unit ? { unit: schema.unit } : {}),
-  // What a list holds and the fields of what is held: a source's shapes, each its own settings.
+  // A null of its own, the engine's « none » apart from the default (`FieldSchema.none`).
+  ...(schema.none ? { none: true } : {}),
+  // What a list holds, at most how many, and the fields of what is held: a source's shapes, each
+  // its own settings.
   ...(schema.items ? { items: brief(schema.items) } : {}),
+  ...(schema.maxItems !== undefined ? { maxItems: schema.maxItems } : {}),
   ...(schema.properties ? { fields: briefs(schema.properties) } : {}),
   description: schema.description ?? '',
 })
@@ -463,7 +467,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
       WHOLE_BODY_SHAPES.join(' | ') +
       ', sizes; or ' +
       PARTS_SHAPE +
-      ", parts: [primitive, position?, quaternion?…] }), vehicle (on a body level.setMachine made a car, motorcycle or tracked vehicle: wheels, the names of its children that are its wheels, and every field of its machine in the engine's units and words, as engine.schema objects=vehicle lists them with their meanings, an object's fields (its tyre marks) and a list's items' (its differentials, anti-roll bars and each wheel's own spec) under it too — its engine, gearbox, tyres, suspension, steering, brakes, driving aids, a motorcycle's lean, a tracked vehicle's tracks and its chassis; each kind starts as its own machine and never takes what it does not read, engine.schema vehicleKinds; changed while the game plays, a vehicle takes it in place). See engine.schema objects=… and engine.schema collision=true; null resets a field. Two modes: values sets each field whole, patch edits only the keys it names inside each actor's own value.",
+      ", parts: [primitive, position?, quaternion?…] }), vehicle (on a body level.setMachine made a car, motorcycle or tracked vehicle: wheels, the names of its children that are its wheels, and every field of its machine in the engine's units and words, as engine.schema objects=vehicle lists them with their meanings, an object's fields (its tyre marks) and a list's items' (its differentials, anti-roll bars and each wheel's own spec) under it too — its engine, gearbox, tyres, suspension, steering, brakes, driving aids, a motorcycle's lean, a tracked vehicle's tracks and its chassis; each kind starts as its own machine and never takes what it does not read, engine.schema vehicleKinds; changed while the game plays, a vehicle takes it in place). See engine.schema objects=… and engine.schema collision=true; null resets a field, but where engine.schema marks a field none (a vehicle's limitedSlip, centreLimitedSlip, tractionLimit and antiLock, a differential's limitedSlip: no bound) a null set whole by values is that none, the engine's word, and patch's null resets it. Two modes: values sets each field whole, patch edits only the keys it names inside each actor's own value.",
     input: z.object({
       id: z.string().optional(),
       ids: z
@@ -473,7 +477,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
         .describe('Several actors at once, one undo step (Details multi-selection); wins over id'),
       target: z.enum(['object', 'material', 'light', 'physics', 'vehicle']),
       values: Values.optional().describe(
-        'Set: each field written whole on every actor named, what it held before replaced (a preset, a paste)',
+        'Set: each field written whole on every actor named, what it held before replaced (a preset, a paste); null is a field’s none where engine.schema marks it none, else its reset',
       ),
       patch: Values.optional().describe(
         "Edit: the keys named laid into each actor's own value of each field, the keys not named kept per actor — collision { responses: { camera: 'stop' } } leaves every actor's profile and other channels; null takes a key away. A structure an actor does not hold yet starts from the engine's default (lightGroups), a damping half left out is the engine's own, a shape of another type starts from the body's own geometry. Give values or patch, not both",
@@ -531,11 +535,24 @@ export const ENGINE_ACTIONS: ActionDef[] = [
         if (refused.length) throw new Error(`${actor.name}: ${refused.join('; ')}`)
         if (target === 'vehicle') checkVehicle(schema, actor, written)
       }
+      // Set whole, a field's « none » (`none`: an open differential) is the null the engine reads,
+      // kept; any other null, and every null of an edit, takes the field back to its default.
+      const nones = Object.entries(values ?? {}).flatMap(([field, value]) =>
+        value === null && fields[field]?.none === true ? [field] : [],
+      )
       within(() =>
         editLevel(`engineFields:${chosen.join(',')}:${target}`, current =>
-          patchActors(
-            current,
-            writes.map(([actor, written]) => [actor.id, { engine: { [target]: written } }]),
+          withEngineNones(
+            patchActors(
+              current,
+              writes.map(([actor, written]) => [
+                actor.id,
+                { engine: { [target]: fieldsWhere(written, field => !nones.includes(field)) } },
+              ]),
+            ),
+            new Set(chosen),
+            target,
+            nones,
           ),
         ),
       )

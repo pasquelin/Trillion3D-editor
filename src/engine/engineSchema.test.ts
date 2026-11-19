@@ -122,6 +122,16 @@ describe('a value checked against its field', () => {
     expect(checkValue(shapes, [{ radius: -1 }])).toBe('item 0 radius must be at least 0')
   })
 
+  it('takes a null in a list where it is the field’s « none »', () => {
+    const open: FieldSchema = {
+      type: 'array',
+      items: { type: 'object', properties: { limitedSlip: { type: 'number', none: true } } },
+    }
+
+    expect(checkValue(open, [{ limitedSlip: null }])).toBeNull()
+    expect(checkValue(open, [{ limitedSlip: 2 }])).toBeNull()
+  })
+
   it('refuses a field a record does not name, where it names its fields', () => {
     expect(checkValue(shapes, [{ radus: 5 }])).toBe(
       'item 0 radus is not one of its fields: radius, axis',
