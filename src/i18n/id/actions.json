@@ -266,7 +266,8 @@
       "resume": "Lanjutkan game",
       "step": "Langkah game",
       "timeDilation": "Atur tempo permainan",
-      "clearSave": "Hapus penyimpanan game"
+      "clearSave": "Hapus penyimpanan game",
+      "clearMarks": "Hapus jejak ban"
     },
     "inputMap": {
       "list": "Lihat daftar peta masukan",

@@ -266,7 +266,8 @@
       "resume": "Reprendre la partie",
       "step": "Avancer d’un pas",
       "timeDilation": "Régler le rythme du jeu",
-      "clearSave": "Effacer la sauvegarde du jeu"
+      "clearSave": "Effacer la sauvegarde du jeu",
+      "clearMarks": "Effacer les traces de pneus"
     },
     "inputMap": {
       "list": "Lister les cartes de contrôles",

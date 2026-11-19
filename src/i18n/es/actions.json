@@ -266,7 +266,8 @@
       "resume": "Reanudar el juego",
       "step": "Avanzar el juego",
       "timeDilation": "Ajustar el ritmo del juego",
-      "clearSave": "Borrar el guardado del juego"
+      "clearSave": "Borrar el guardado del juego",
+      "clearMarks": "Borrar las marcas de neumáticos"
     },
     "inputMap": {
       "list": "Listar los mapas de controles",

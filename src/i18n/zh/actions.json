@@ -266,7 +266,8 @@
       "resume": "继续游戏",
       "step": "让游戏单步前进",
       "timeDilation": "调整游戏节奏",
-      "clearSave": "清除游戏存档"
+      "clearSave": "清除游戏存档",
+      "clearMarks": "清除胎痕"
     },
     "inputMap": {
       "list": "列出输入映射",
