@@ -11,6 +11,7 @@ import {
   VEHICLE_PARTS,
   type Place,
 } from './engineCategories'
+import { worldFacts } from './engineWorld'
 
 // The generated file, read as the editor fetches it.
 const schema = schemaJson as unknown as EngineSchema
@@ -140,6 +141,44 @@ describe('a vehicle’s lists and its marks', () => {
     expect(itemsOf(vehicle('tracked'), 'vehicle', 'wheelSpecs')).toContain('trackGrip')
   })
 
+  it('gives a new item its declared defaults, its wheels left to fill, each list its bound', () => {
+    const [differential, bar] = [fields.differentials, fields.antiRollBars]
+    expect(differential?.items?.properties?.ratio?.default).toBeTypeOf('number')
+    expect(differential?.items?.properties?.left?.default).toBeUndefined()
+    expect(bar?.items?.properties?.stiffness?.default).toBeTypeOf('number')
+    expect(bar?.items?.properties?.right?.default).toBeUndefined()
+    expect(differential?.maxItems).toBe(8)
+    expect(bar?.maxItems).toBe(8)
+    expect(fields.gears?.maxItems).toBe(16)
+    expect(fields.wheelSpecs?.items?.properties?.lateralGrip?.maxItems).toBe(8)
+  })
+
+  it('types a vector and a curve from their declarations, not from a machine’s value', () => {
+    expect(fields.gravity).toMatchObject({ type: 'array', minItems: 3, maxItems: 3 })
+    expect(fields.sprockets).toMatchObject({ type: 'array', minItems: 2, maxItems: 2 })
+    expect(fields.torqueCurve?.items).toMatchObject({ type: 'array', minItems: 2, maxItems: 2 })
+  })
+})
+
+describe('what a tyre leaves, while the tyre marks run', () => {
+  const marksOff = worldFacts(schema, {}, false, { marks: false })
+  /** The rows `place` draws for `actor` with the tyre marks switched off. */
+  const drawnOff = (actor: Actor, place: Place) =>
+    placedFields(schema, actor, place, marksOff).flatMap(group => Object.keys(group.fields))
+
+  it('draws a vehicle’s marks, none while they are off', () => {
+    expect(drawn(vehicle('car'), 'vehicleTyres')).toContain('marks')
+    expect(drawnOff(vehicle('car'), 'vehicleTyres')).not.toContain('marks')
+  })
+
+  it('draws a body’s rubber and print once, on the body, none while they are off', () => {
+    const crate: Actor = { ...meshActor('box', 'Crate'), physics: 'dynamic' }
+    expect(drawn(crate, 'physics')).toEqual(expect.arrayContaining(['rubber', 'print']))
+    expect(hiddenNames('material')).toEqual(expect.arrayContaining(['rubber', 'print']))
+    expect(drawnOff(crate, 'physics')).not.toContain('rubber')
+    expect(drawnOff(crate, 'physics')).not.toContain('print')
+  })
+
   it('holds the marks as an object of their six fields, each with its declared default', () => {
     const marks = fields.marks
     expect(marks?.type).toBe('object')
@@ -152,11 +191,5 @@ describe('a vehicle’s lists and its marks', () => {
       unit: 'metresPerSecond',
     })
     expect(marks?.properties?.enabled).toMatchObject({ type: 'boolean', default: true })
-  })
-
-  it('types a vector and a curve from their declarations, not from a machine’s value', () => {
-    expect(fields.gravity).toMatchObject({ type: 'array', minItems: 3, maxItems: 3 })
-    expect(fields.sprockets).toMatchObject({ type: 'array', minItems: 2, maxItems: 2 })
-    expect(fields.torqueCurve?.items).toMatchObject({ type: 'array', minItems: 2, maxItems: 2 })
   })
 })
