@@ -508,6 +508,8 @@ describe('a terrain whose ground is the engine’s layers', () => {
       blend: 'height',
       friction: 0.9,
       restitution: 0.1,
+      rubber: 1,
+      print: 0,
     },
   ]
   // as: only the url is read
