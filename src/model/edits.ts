@@ -1,7 +1,8 @@
-import { withoutNulls } from '@shared/collections'
+import { withFields, withoutNulls } from '@shared/collections'
 import { isPlainRecord } from '@shared/guards'
 import {
   Actor,
+  type EngineOverrides,
   LIGHTS,
   type Level,
   LevelSettings,
@@ -10,7 +11,7 @@ import {
   type MaterialDesc,
   type Transform,
 } from './level'
-import { engineFieldsRefused, mergedInto } from './engineFields'
+import { engineFieldsRefused, mergedInto, type EngineTarget } from './engineFields'
 import { lightTypePatch, newId, uniqueName } from './factory'
 import {
   actorById,
@@ -408,12 +409,37 @@ export function updateSettings(level: Level, patch: SettingsPatch): Level {
   }
 }
 
+/** `patch` merged two deep, a key it sets to null taken away; a null already held — a field's
+ *  « none » (`withEngineNones`) — stays. */
 function mergeTwoDeep(current: Record<string, unknown>, patch: Record<string, unknown>) {
   const out: Record<string, unknown> = { ...current }
   for (const [key, value] of Object.entries(patch)) {
     const inner = out[key]
-    out[key] =
-      isPlainRecord(inner) && isPlainRecord(value) ? withoutNulls({ ...inner, ...value }) : value
+    out[key] = isPlainRecord(inner) && isPlainRecord(value) ? withFields(inner, value) : value
   }
   return out
+}
+
+/**
+ * `level` with the engine fields `fields` of `target` held as `null` on each actor of `ids`: a
+ * value of their own, the engine's « none » (`FieldSchema.none`: an open differential), which a
+ * patch's null, a reset, would take away.
+ */
+export function withEngineNones(
+  level: Level,
+  ids: ReadonlySet<string>,
+  target: EngineTarget,
+  fields: readonly string[],
+): Level {
+  if (fields.length === 0) return level
+  const nones = Object.fromEntries(fields.map(field => [field, null]))
+  return {
+    ...level,
+    actors: level.actors.map(actor => {
+      if (!ids.has(actor.id)) return actor
+      const engine: EngineOverrides = { ...actor.engine }
+      engine[target] = { ...engine[target], ...nones }
+      return { ...actor, engine }
+    }),
+  }
 }

@@ -44,6 +44,12 @@ export type FieldSchema = {
   readOnly?: boolean
   /** An object's field the engine may leave unset, working its value out itself (`UNSET_FIELDS`). */
   nullable?: boolean
+  /**
+   * `null` is a value of the field's own, the engine's « none », apart from its default, as its
+   * declaration says (`pnpm engine:schema`): a vehicle's `limitedSlip`, an open differential, 1.4
+   * by default. A form offers it beside the number; written whole, it is kept.
+   */
+  none?: boolean
   properties?: Record<string, FieldSchema>
   anyOf?: FieldSchema[]
   items?: FieldSchema
@@ -393,11 +399,12 @@ export function refusalSentence(
 
 /**
  * Whether `value` is one the field takes; the refusal when it is not. A null is the field's
- * default, taken back — but not in a list (`inList`), where there is none to go back to.
+ * default, taken back — but not in a list (`inList`), where there is none to go back to, unless it
+ * is the field's « none » (`none`).
  */
 export function valueRefusal(schema: FieldSchema, value: unknown, inList = false): Refusal | null {
   const other = (text: string): Refusal => ({ code: 'other', text })
-  if (value === null) return inList ? other('must not be null') : null
+  if (value === null) return inList && schema.none !== true ? other('must not be null') : null
   if (schema.enum)
     return schema.enum.includes(value) ? null : refused('choice', schema.enum.join(', '))
   if (schema.type === 'boolean') return typeof value === 'boolean' ? null : refused('boolean')

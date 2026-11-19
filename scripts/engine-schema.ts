@@ -12,9 +12,9 @@
  *   (`world.controls` of kind `character`: its body and moves, its head, its arm camera), from the
  *   engine's own defaults (`HUMAN_BODY`, `HEAD_DEFAULTS`, `ARM_DEFAULTS`); and a vehicle's
  *   (`vehicle.car`, `motorcycle`, `tracked`: its tyre marks and its lists of differentials,
- *   anti-roll bars and wheels' own specs with their items' fields), with `vehicleKinds`: each
- *   kind's own machine (`VEHICLE_SPECS`) and the options it never reads
- *   (`VEHICLE_UNREAD_OPTIONS`);
+ *   anti-roll bars and wheels' own specs with their items' fields, each list bounded by
+ *   `VEHICLE_LIST_LIMITS`, a « none » of its own marked `none`), with `vehicleKinds`: each kind's
+ *   own machine (`VEHICLE_SPECS`) and the options it never reads (`VEHICLE_UNREAD_OPTIONS`);
  * - `objectDefaults`: what a fresh object of each type holds, and the film camera's lens and focus
  *   (`FILM_CAMERA_SCHEMA`, under `fields.FilmCamera`);
  * - `modules`: every module of the engine (`ENGINE_MODULES`), in its table's order — its name, its
@@ -64,6 +64,7 @@ export { ARM_DEFAULTS } from '${ENGINE}/packages/sdk-browser/src/camera/controls
 export { STREAMING_SOURCE_RULES, STREAMING_SHAPE_RULES } from '${ENGINE}/packages/sdk-core/src/contracts/streamingSourceOptions.ts'
 export { VEHICLE_SPECS } from '${ENGINE}/packages/sdk-core/src/physics/vehicle/vehicleSpec.ts'
 export { VEHICLE_UNREAD_OPTIONS } from '${ENGINE}/packages/sdk-core/src/physics/vehicle/vehicleUnread.ts'
+export { VEHICLE_LIST_LIMITS } from '${ENGINE}/packages/sdk-core/src/physics/vehicle/vehicleListLimits.ts'
 export { ENGINE_MODULES } from '${ENGINE}/packages/sdk-core/src/modules/table.ts'
 export { MODULE_SETTING_FAMILIES } from '${ENGINE}/packages/sdk-core/src/modules/settingFamilies.ts'
 `
@@ -191,10 +192,12 @@ function declaredFields(
           .displayPartsToString(symbol.getDocumentationComment(checker))
           .replace(/\s+/g, ' ')
           .trim()
+        const declaredDefault = defaultOf(symbol, checker)
         const said = {
           description,
           ...unitOf(symbol, checker),
-          ...(defaults ? defaultOf(symbol, checker) : {}),
+          ...(defaults ? declaredDefault : {}),
+          ...noneOf(declaration, declaredDefault),
         }
         const schema = schemaOf(checker, fieldType, readonly, lists)
         if (schema) fields[symbol.name] = { ...schema, ...said }
@@ -227,6 +230,27 @@ function defaultOf(symbol: ts.Symbol, checker: ts.TypeChecker): { default?: Json
   } catch {
     return {}
   }
+}
+
+/**
+ * `none` where a field's `null` is a value of its own, the engine's « none » apart from its default:
+ * its declaration names `null` among its types and its `@defaultValue` is another value — an open
+ * differential's `limitedSlip: number | null`, 1.4 by default. A field whose default is `null`
+ * itself (a spring rate worked out from its frequency) has none: its null is its default. Read off
+ * the declaration's words, the program reading without strict null checks, which erase it.
+ */
+function noneOf(declaration: ts.Declaration, stated: { default?: Json }): { none?: true } {
+  const type =
+    ts.isPropertySignature(declaration) || ts.isPropertyDeclaration(declaration)
+      ? declaration.type
+      : undefined
+  const nullable =
+    type !== undefined &&
+    ts.isUnionTypeNode(type) &&
+    type.types.some(
+      part => ts.isLiteralTypeNode(part) && part.literal.kind === ts.SyntaxKind.NullKeyword,
+    )
+  return nullable && stated.default !== undefined && stated.default !== null ? { none: true } : {}
 }
 
 /** The unit `schema` is counted in, to lay over another schema of the same field. */
@@ -419,6 +443,9 @@ type VehicleDeclarations = {
   /** The fields of each item of a list of them (`differentials`, `VehicleDifferential`), by the
    *  list. */
   items: Record<string, Record<string, Schema>>
+  /** The most items each list holds, by its name (`VEHICLE_LIST_LIMITS`): a vehicle's own and a
+   *  wheel's own spec's (its grip curves). */
+  limits: Record<string, number>
 }
 
 /**
@@ -427,21 +454,34 @@ type VehicleDeclarations = {
  * curve of `[rpm, torque]` pairs, a vector —, read off the car's machine (`VEHICLE_SPECS`) where
  * it types none; a field that holds fields (its marks) with its own, and a list of items (its
  * differentials, its anti-roll bars, each wheel's own spec) with each item's, drawn item by item
- * (`itemized`). No default at the top: each kind starts as its own machine (`vehicleKinds`); a
- * field of a field, which no machine sets, has its declaration's. Its kind and its wheels, which
- * the engine takes as the family's member and as meshes, are named: a kind, and the names of the
+ * (`itemized`); each list bounded by the most items the engine takes (`VEHICLE_LIST_LIMITS`). No
+ * default at the top: each kind starts as its own machine (`vehicleKinds`); a field of a field or
+ * of an item, which no machine sets, has its declaration's. Its kind and its wheels, which the
+ * engine takes as the family's member and as meshes, are named: a kind, and the names of the
  * body's children.
  */
 function vehicleSchema(specs: VehicleKinds, declared: VehicleDeclarations): Record<string, Schema> {
-  const { spec: docs, options, kinds, objects, items } = declared
+  const { spec: docs, options, kinds, objects, items, limits } = declared
   const car = specs.car ?? {}
+  const limited = (fields: Record<string, Schema>): Record<string, Schema> =>
+    Object.fromEntries(
+      Object.entries(fields).map(([field, schema]) => {
+        const most = limits[field]
+        return [field, most === undefined ? schema : { ...schema, maxItems: most }]
+      }),
+    )
   const kindOf = (field: string, value: unknown): Schema => {
     const { default: _none, ...said } = docs[field] ?? {}
     const fields = objects[field]
     if (fields) return { ...said, type: 'object', properties: fields }
     const item = items[field]
     if (item)
-      return { ...said, type: 'array', items: { type: 'object', properties: item }, itemized: true }
+      return {
+        ...said,
+        type: 'array',
+        items: { type: 'object', properties: limited(item) },
+        itemized: true,
+      }
     if (said.type) return said
     // A list the declaration types as none of the above: its kind read off the car's value, a
     // list of lists (a curve) only where it holds one.
@@ -465,7 +505,7 @@ function vehicleSchema(specs: VehicleKinds, declared: VehicleDeclarations): Reco
       items: { type: 'string' },
       description: `The names of the body's children that are its wheels. ${String(options.wheels?.description ?? '')}`,
     },
-    ...Object.fromEntries(names.map(field => [field, kindOf(field, car[field])])),
+    ...limited(Object.fromEntries(names.map(field => [field, kindOf(field, car[field])]))),
   }
 }
 
@@ -586,11 +626,12 @@ async function main() {
   const path = (file: string) => resolve(ENGINE_TYPES, file)
   const types = declarations(Object.values(FILES).map(path))
   const fields = (file: string, name: string) => declaredFields(types, path(file), name)
-  // A vehicle's fields with their lists (`listSchemaOf`), and a list's item written whole.
+  // A vehicle's fields with their lists (`listSchemaOf`), and a list's item written whole with its
+  // declared defaults, what a new item starts from.
   const vehicleFields = (file: string, name: string) =>
     declaredFields(types, path(file), name, { ...MEANINGS, lists: true })
   const itemFields = (file: string, name: string) =>
-    declaredFields(types, path(file), name, { whole: true })
+    declaredFields(types, path(file), name, { whole: true, defaults: true })
   const schema = {
     generatedFrom: 'trillion3d',
     families: familyList,
@@ -679,6 +720,7 @@ async function main() {
           antiRollBars: itemFields(FILES.vehicleParts, 'VehicleAntiRollBar'),
           wheelSpecs: vehicleFields(FILES.vehicleWheel, 'VehicleWheelsSpec'),
         },
+        limits: tables.VEHICLE_LIST_LIMITS,
       }),
       streamingSource: streamingSourceSchema(
         tables.ruleSchema,
