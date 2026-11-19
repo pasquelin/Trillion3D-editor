@@ -545,7 +545,7 @@ describe('a terrain whose ground is the engine’s layers', () => {
         name: 'g',
         blend: 'height',
         minimumWeight: 0.2,
-        physicalMaterial: { name: 'Gravel', friction: 0.9, restitution: 0.1 },
+        physicalMaterial: { name: 'Gravel', friction: 0.9, restitution: 0.1, rubber: 1, print: 0 },
       },
     ])
   })
