@@ -7,7 +7,7 @@ import { COMPILER_ITEMS } from '@/features/compile/compilerItems'
 import { keyableFields } from '@/features/sequenceEditor/keyableFields'
 import { keyedWords } from '@/features/sequenceEditor/trackWords'
 import { childScope, COMMON_VALUES, fieldWords } from '@/features/settings/fieldWords'
-import { isSection, simpleOf } from '@/features/settings/schemaControl'
+import { isItemList, isSection, simpleOf } from '@/features/settings/schemaControl'
 import { schemaRuns } from '@/features/settings/search'
 import { TRANSLATIONS } from '@/i18n'
 import { ENGLISH_COGNATES } from '@/i18n/englishCognates.testFixtures'
@@ -29,19 +29,35 @@ function resolve(code: Language, key: string): unknown {
 
 type Words = { label: string; hint: string }
 
+const text = (code: Language, key: string): string => {
+  const found = resolve(code, key)
+  return typeof found === 'string' ? found.trim() : ''
+}
+
 /**
  * The keys a run's fields are read under. The Settings window's lines stop at a field — an
  * object there is typed as JSON — while Details' rows open one into its own fields, each named
- * under its parent's key, as `SchemaForm` looks them up.
+ * under its parent's key, as `SchemaForm` looks them up; and a list of items into its item's
+ * fields, each read under the list's key, else under the form's own where the bundle names it
+ * there (`itemWords`: a wheel's own spec reads the vehicle's).
  */
-function wordsOf(scope: string, fields: Record<string, FieldSchema>, opens: boolean): Words[] {
+function wordsOf(
+  scope: string,
+  fields: Record<string, FieldSchema>,
+  opens: boolean,
+  parent?: string,
+): Words[] {
   const { labelPrefix, hintPrefix } = fieldWords(scope)
   return Object.entries(fields).flatMap(([name, field]) => {
     const own = { label: `${labelPrefix}.${name}`, hint: `${hintPrefix}.${name}` }
+    const read =
+      parent && text('fr', own.label) === '' ? wordsOf(parent, { [name]: field }, false) : [own]
     const simple = simpleOf(field)
-    return opens && isSection(simple)
-      ? [own, ...wordsOf(childScope(scope, name), simple.properties, true)]
-      : [own]
+    if (opens && isSection(simple))
+      return [...read, ...wordsOf(childScope(scope, name), simple.properties, true)]
+    if (opens && isItemList(simple))
+      return [...read, ...wordsOf(childScope(scope, name), simple.items.properties, true, scope)]
+    return read
   })
 }
 
@@ -66,11 +82,6 @@ const DRAWN: readonly Words[] = [
     wordsOf(words.scope, fieldsOf(schema.compiler.properties), true),
   ),
 ]
-
-const text = (code: Language, key: string): string => {
-  const found = resolve(code, key)
-  return typeof found === 'string' ? found.trim() : ''
-}
 
 /**
  * A field the engine adds reaches the editor through `pnpm engine:schema` alone, and its row

@@ -2139,6 +2139,18 @@
       "foliage": {
         "foliageDensityScale": "Örneklenmiş bir modelin yoğunluğu izleyen kopyalarından çizilenlerin payı: bir kopya, örnek başına rastgele sayısı bu değerin üstünde değilse çizilir. 1 hepsini tutar, 0 hiçbirini; bitki örtüsü kalite grubu bunu yazar (akıcıda 0, dengelide 0,4, ayrıntılıda 0,8).",
         "grassDensityScale": "Arazinin çimeninin büyüdüğü yoğunluğun ölçeği, her çimen türünün kendi ölçeğiyle çarpılır: 0 hiç çimen büyütmez. Bitki örtüsü kalite grubu bunu bitki örtüsü yoğunluğuyla birlikte yazar."
+      },
+      "marks": {
+        "marksCapacity": "Tüm araçların lastik izlerinin birlikte tuttuğu en fazla düğüm sayısı: bunun ötesinde en eskiler, halkanın son on altıda birinde solduktan sonra üzerine yazılır. Yeni bir değer izleri siler.",
+        "marksLifetime": "Bir iz düğümünün çizildiği dünya saatindeki saniyeler; sonrasında hiçbiri.",
+        "marksFadeTime": "Ömrünün bitiminden önce bir düğümün söndüğü saniyeler; 0 onu bir anda keser.",
+        "marksRubberColor": "Bir izin bıraktığı kauçuğun doğrusal yansıtması, bir gri, 0’dan 1’e: zeminin temel rengi ona doğru çekilir.",
+        "marksRubberRoughness": "Bir izin bıraktığı kauçuğun pürüzlülüğü, 0’dan 1’e: zeminin pürüzlülüğü ona doğru, metalikliği 0’a doğru çekilir.",
+        "marksMaxOpacity": "Bir izin yeri en çok kapladığı oran, 0’dan 1’e: referans yükü altında en çok kayan bir lastiğin, tüm kauçuğu tutan bir zeminde bıraktığı.",
+        "marksThickness": "Bir yüzeyin bir izin düzleminin üstünde ya da altında durup izi yine de alabileceği metre: bu aralıktaki bir kaldırım kenarı izlenir, üstteki bir otomobilin altı izlenmez.",
+        "marksMaxSurfaceAngle": "Bir yüzeyin normalinin zeminin normalinden kaç derece sapıp yine de iz alabileceği: lastiğin sırtı ve yolda duranların yanları temiz kalır.",
+        "marksSegmentLength": "Bir izin iki düğüm arasında düz çizgide en fazla gittiği metre.",
+        "marksTurnAngle": "Bir izin, parça uzunluğundan önce bir düğüm koymadan kaç derece dönebileceği: bir eğri yuvarlak çizilir."
       }
     },
     "world": {
@@ -2510,9 +2522,9 @@
         "torquePerKg": "Gövdenin kilogramı başına motorun azami torku: daha ağır araç daha güçlü bir motor alır ve aynı şekilde gider. Azami tork verildiğinde kaybolur.",
         "idleRPM": "Motorun boşta devri, dakikadaki devir cinsinden.",
         "maxRPM": "Motorun en yüksek devri, dakikadaki devir cinsinden: kırmızı bölge.",
-        "torqueCurve": "Torkun devre göre şekli: en çok beş nokta [azami devrin payı, azami torkun payı], artan devirlerde. Örnek: [[0, 0.8], [0.73, 1], [1, 0.9]].",
+        "torqueCurve": "Torkun devre göre biçimi: en fazla on altı nokta [en yüksek devrin payı, en yüksek torkun payı], devirler artan sırada. Örnek: [[0, 0.8], [0.73, 1], [1, 0.9]].",
         "clutch": "Kavramanın gücü: kayma rad/s başına ilettiği tork, N·m·s cinsinden. Yükseldikçe daha sıkı tutar.",
-        "gears": "Vites kutusunun ileri vites oranları, birinciden sonuncuya, en çok altı. Örnek: [2.66, 1.78, 1.3, 1, 0.74].",
+        "gears": "İleri viteslerin oranları, birinciden sonuncuya, en fazla on altı. Örnek: [2.66, 1.78, 1.3, 1, 0.74].",
         "reverse": "Geri vitesin oranı.",
         "finalDrive": "Diferansiyel oranı (paletli aracın zincir dişlisi indirgemesi): yükseldikçe çekiş artar ve azami hız düşer.",
         "shiftUpRPM": "Şanzıman bu motor devrinin üstünde bir üst vitese geçer, dakikadaki devir cinsinden.",
@@ -2550,7 +2562,7 @@
         "wheelInertia": "Bir tekerleği döndürmenin veya durdurmanın zorluğu, kg·m² cinsinden, 0’ın üstünde. Ne kadar yüksekse tekerlek motorun altında o kadar geç hızlanır ve frenlerin altında o kadar geç yavaşlar. Paletli bir araçta mümkün değil.",
         "wheelDamping": "Her tekerleğin sürtünmeyle saniyede kaybettiği dönüş payı, 0 veya daha büyük. Ne kadar yüksekse gaz bırakıldığında tekerlekler kendiliğinden o kadar çok yavaşlar. Paletli bir araçta mümkün değil.",
         "engineInertia": "Motorun devrini yükseltmenin veya düşürmenin zorluğu, kg·m² cinsinden, 0’ın üstünde. Ne kadar yüksekse motor o kadar geç devir alır. Boşsa motorun azami torkunu izler.",
-        "engineDamping": "Motorun sürtünmeyle saniyede kaybettiği dönüş payı, 0 veya daha büyük. Ne kadar yüksekse gazsız devir o kadar çabuk düşer: motor freni budur.",
+        "engineDamping": "Motorun gaz kapalıyken kendi direnciyle her saniye kaybettiği dönüş payı, 0 ve üzeri; gaz açıldıkça azalır, tam gazda kaybolur. Sürtünmesinin tamamı motor freninden geçen otomobil ve motosiklette hiç yoktur; paletli araçta 0,2.",
         "gearbox": "Otomatikte şanzıman yukarı ve aşağı vites devirlerinde vites değiştirir; manuelde sürücünün seçtiği viteste kalır.",
         "reverseGears": "Geri vitesin oranları, pozitif; ilki takılan orandır. Tek geri vites oranının yerine geçerler ve onunla birlikte verilmezler. Boşsa tek oran kullanılır.",
         "limitedSlip": "Tahrik tekerleklerinin diferansiyellerinin kilitlenmesi, 1’in üstünde; çok büyükse diferansiyel açıktır. Ne kadar düşükse patinaj yapan bir tekerlek diğerinin torkunu o kadar çok alabilir. Bir araba veya motosiklet için.",
@@ -2579,7 +2591,38 @@
         "leanIntegral": "Zaman içinde biriken yatış hatasıyla orantılı ek bir itme, 0 veya daha büyük; varsayılan olarak yok. Ne kadar yüksekse motosiklet bir yokuşta bile o kadar iyi doğrulur.",
         "leanIntegralDecay": "Tekerlekler zeminden ayrıldığında bu toplamın ne kadar çabuk silindiği, 0 veya daha büyük. Ne kadar yüksekse o kadar çabuk silinir.",
         "leanSmoothing": "Yatışın bir önceki adımın hedefinden ne kadarını koruduğu, 0’dan (hiç) 1’in hemen altına kadar. Ne kadar yüksekse motosiklet o kadar yumuşak ama o kadar geç yatar.",
-        "leanSteerLimit": "Direksiyonun, motosikleti devirmeden hızın izin verdiği kadarıyla sınırlanıp sınırlanmadığı. Kapalıyken çok sert bir gidon hareketi onu yere düşürebilir."
+        "leanSteerLimit": "Direksiyonun, motosikleti devirmeden hızın izin verdiği kadarıyla sınırlanıp sınırlanmadığı. Kapalıyken çok sert bir gidon hareketi onu yere düşürebilir.",
+        "rollingResistance": "Aracın ağırlığının, tekerleklerinin yere değdiği sürece yuvarlanmaya karşı koyduğu payı, 0 ve üzeri: varsayılan olarak asfalt üzerindeki bir yol lastiğininki, bir otomobil için 0,010, bir motosiklet ya da paletleri üzerindeki bir tank için 0,015.",
+        "airDrag": "Havanın aracın kütlesine göre frenlemesi, metre başına, 0 ve üzeri: araç her saniye bu değerin hızının karesiyle çarpımını kaybeder. Havanın yoğunluğunun yarısı çarpı sürükleme alanı, bölü kütlesidir.",
+        "engineBraking": "Motorun gaz kapalıyken en yüksek devrinde karşı koyduğu: en yüksek torkunun bir payı, 0 ve üzeri (sürtünme ve pompalama). Dururken bunun 0,22’sini uygular, devir yükseldikçe daha fazlasını, gaz açıldıkça daha azını. Aracı vitesi üzerinden geri tutar.",
+        "coastBrake": "Otomatik vitesli bir aracı, iki pedal da bırakılıp vites kutusu motoru bıraktığında (boşta) durduran yavaşlama, m/s², 0 ve üzeri: araç serbestçe yuvarlanmaya devam edeceği yerde durur.",
+        "pedalTime": "Bir pedalın bırakılmış hâlden tam basılı hâle geçmesi için geçen saniyeler, 0 ve üzeri; iki kat hızlı geri döner, bu yüzden kısa basılan bir tuş onu yalnızca kısmen bastırır.",
+        "centreTime": "Direksiyonun tam kilitten merkeze dönmesi için geçen saniyeler, bırakıldığında ya da öbür yöne çevrildiğinde, 0 ve üzeri.",
+        "steerGrip": "Otomobil yürüme hızını aştığı anda tam direksiyonun yönlendirilen lastiklerden istediği tutuş payı, 0 ve üzeri: tekerlekler bunun ötesine, asla kaymaya kadar dönmez ve otomobil kaydığında onu izler. 0’da hız ne olursa olsun sonuna kadar döner. Yalnızca otomobil için.",
+        "tractionLimit": "Gazın çekiş lastiklerinden isteyebileceği tutuş payı, 0’ın üzerinde: bunun ötesinde gaz geri tutulur ve tekerlekler asla patinaj yapmaz. Çok büyükse hiçbir şey tutulmaz ve motor onları patinaja sokabilir. Otomobil ya da motosiklet için.",
+        "antiLock": "Frenlenen bir lastiğin, eğrisinin tepesindeki kaymanın ötesinde tutulduğu kayma, 0 ve üzeri bir kayma oranı (varsayılan eğride 0,10): yürüme hızının üzerinde her frenlenen tekerlek onu oraya götüren freni alır, böylece asla kilitlenmez ve araç fren yaparken döner; yürüme hızında ve altında frenin tamamı onu tutar. Çok büyükse hiçbir şey gevşetilmez ve frenler tekerlekleri kilitler. El freninin tuttuğu bir tekerlek asla gevşetilmez. Otomobil ya da motosiklet için.",
+        "marks": "Aracın lastiklerinin yere bıraktığı: kayarken bıraktıkları kauçuk ve yumuşak zemine bastırdıkları iz. Sürüş sırasında değiştirilirse araç bunu bir sonraki adımda okur.",
+        "marksFields": {
+          "enabled": "Aracın lastiklerinin yeri izleyip izlemediği.",
+          "slideStart": "Yer üzerindeki kayma hızı, m/s; bunun altında lastik hiç kauçuk bırakmaz: lastik boyunca ve enine kayması birlikte.",
+          "slideFull": "Kayma hızı, m/s; bunun üzerinde lastik tüm kauçuğunu bırakır (izlerin en yüksek opaklığı, referans yükü altında); başlangıçla bu arasında iz yumuşakça güçlenir.",
+          "loadRest": "Bir lastiğin tam payını bıraktığı yük, newton: k kat yüklendiğinde 2k / (1 + k) kadarını bırakır, yani yarı yükte üçte ikisini, iki kat yükte üçte dördünü. Boşsa, her adımda yerdeki tekerleklerin ortalama yükü: aracın paylaştırılmış ağırlığı.",
+          "contactWidth": "Bir tekerlek genişliğinin yere değip onu izleyen payı, 0’dan 1’e; bir izin uçları bunun yarısı kadar öne ve arkaya taşar, temasın uzunluğu genişliğine eşit alınır.",
+          "treadPitch": "Bir lastiğin sırtındaki iki blok ya da bir paletin iki baklası arasındaki metre: izin yumuşak zeminde bıraktığı desen. Boşsa araç türünün kendi değeri: lastik için 0,04, palet için 0,15."
+        },
+        "differentialsFields": {
+          "left": "Diferansiyelin sol tekerleği, tekerlek listesindeki numarasıyla (0’dan başlar); hiçbiri için −1 (bir motosikletin tek arka tekerleği).",
+          "right": "Sağ tekerleği, tekerlek listesindeki numarasıyla; hiçbiri için −1, ama iki tarafta birden değil.",
+          "ratio": "Tekerleklerinin devirlerinin vites kutusununkine oranı, 0’ın üzerinde.",
+          "split": "Torkunun sağ tekerleğe giden payı: 0 tamamı solda, 0,5 eşit, 1 tamamı sağda.",
+          "limitedSlip": "Hızlı tekerleğinin hızının yavaş olanınkine oranı bunu aşınca torkunun tamamı yavaş olana gider; 1’in üzerinde, açık bir diferansiyel için çok büyük.",
+          "torqueShare": "Motor torkundan payı, 0 ve üzeri; aracın tüm diferansiyellerinin payları toplamı 1’dir."
+        },
+        "antiRollBarsFields": {
+          "left": "Çubuğun sol tekerleği, tekerlek listesindeki numarasıyla (0’dan başlar).",
+          "right": "Sağ tekerleği, tekerlek listesindeki başka bir numara.",
+          "stiffness": "İki tekerleğinin yayları arasındaki her metre fark başına ittiği kuvvet, N/m, 0 ve üzeri: ne kadar sertse gövde virajda o kadar az yatar."
+        }
       },
       "streamingSource": {
         "priority": "0’dan, en yüksek, 255’e, en düşük: birden çok kaynağın istediği bir hücre, kaynakların en yüksek önceliğine göre yüklenir; düzeyinden ve uzaklığından önce. Varsayılan 128.",
@@ -4920,6 +4963,18 @@
         "foliage": {
           "foliageDensityScale": "Bitki örtüsü yoğunluk ölçeği",
           "grassDensityScale": "Çimen yoğunluk ölçeği"
+        },
+        "marks": {
+          "marksCapacity": "İz kapasitesi",
+          "marksLifetime": "Ömür (s)",
+          "marksFadeTime": "Sönme (s)",
+          "marksRubberColor": "Kauçuk tonu",
+          "marksRubberRoughness": "Kauçuk pürüzlülüğü",
+          "marksMaxOpacity": "En yüksek opaklık",
+          "marksThickness": "Kalınlık (m)",
+          "marksMaxSurfaceAngle": "En büyük yüzey açısı (°)",
+          "marksSegmentLength": "Parça uzunluğu (m)",
+          "marksTurnAngle": "Dönüş açısı (°)"
         }
       },
       "world": {
@@ -5360,7 +5415,38 @@
           "leanIntegral": "Dengenin biriken düzeltmesi",
           "leanIntegralDecay": "Biriken düzeltmenin unutulması",
           "leanSmoothing": "Yatışın yumuşatılması",
-          "leanSteerLimit": "Hızla sınırlanan direksiyon"
+          "leanSteerLimit": "Hızla sınırlanan direksiyon",
+          "rollingResistance": "Yuvarlanma direnci",
+          "airDrag": "Hava direnci (m başına)",
+          "engineBraking": "Motor freni",
+          "coastBrake": "Boşta duruş (m/s²)",
+          "pedalTime": "Pedal yolu (s)",
+          "centreTime": "Direksiyon dönüşü (s)",
+          "steerGrip": "Tutuşla sınırlı direksiyon",
+          "tractionLimit": "Çekiş kontrolü",
+          "antiLock": "Kilitlenme önleyici fren",
+          "marks": "Lastik izleri",
+          "marksFields": {
+            "enabled": "İz bırak",
+            "slideStart": "Kauçuk başlangıcı (m/s)",
+            "slideFull": "Tam kauçuk (m/s)",
+            "loadRest": "Referans yük (N)",
+            "contactWidth": "Temas genişliği",
+            "treadPitch": "Diş aralığı (m)"
+          },
+          "differentialsFields": {
+            "left": "Sol tekerlek",
+            "right": "Sağ tekerlek",
+            "ratio": "Oran",
+            "split": "Sol-sağ dağılımı",
+            "limitedSlip": "Kilitleme",
+            "torqueShare": "Motor torku payı"
+          },
+          "antiRollBarsFields": {
+            "left": "Sol tekerlek",
+            "right": "Sağ tekerlek",
+            "stiffness": "Sertlik (N/m)"
+          }
         },
         "streamingSource": {
           "priority": "Öncelik",
@@ -7041,7 +7127,12 @@
             "rubber": "Kauçuk",
             "ice": "Buz",
             "stone": "Taş",
-            "glass": "Cam"
+            "glass": "Cam",
+            "asphalt": "Asfalt",
+            "sand": "Kum",
+            "snow": "Kar",
+            "grass": "Çimen",
+            "mud": "Çamur"
           },
           "domain": {
             "lightPattern": "Işık deseni",

@@ -65,7 +65,8 @@
       "ambientOcclusion": "Che khuất xung quanh",
       "ambientCubemap": "Cubemap môi trường",
       "cubeCapture": "Chụp cube",
-      "skyQuality": "Chất lượng bầu trời"
+      "skyQuality": "Chất lượng bầu trời",
+      "marks": "Vết lốp"
     },
     "restoreDefault": "Khôi phục giá trị mặc định",
     "restoreDefaultHint": "Trả lại giá trị ban đầu, giá trị trước mọi thay đổi",
@@ -367,6 +368,13 @@
       "navigationCustom": "Hãy chọn “Tùy chỉnh” trong “Sơ đồ điều hướng” trước.",
       "navigationLeftOrbit": "Không có tác dụng khi “Xoay bằng” đang ở nhấp trái: phép xoay dùng kéo trái, còn khung chuyển sang Ctrl + Alt + kéo trái.",
       "levelOverrides": "Không có tác dụng với cảnh đang mở: cảnh này đặt giá trị riêng của nó. Hãy đổi nó trong “Chỉ cảnh này”, ở đầu cửa sổ này."
+    },
+    "items": {
+      "add": "Thêm",
+      "addHint": "Thêm một mục vào cuối {{name}}; các trường của nó nhận giá trị mặc định, và những trường không có thì cần điền.",
+      "item": "{{name}} số {{index}}",
+      "remove": "Gỡ",
+      "removeHint": "Gỡ mục này khỏi danh sách; các mục sau nhích lên một bậc. Khi trống, danh sách trở về giá trị của động cơ."
     }
   },
   "about": {

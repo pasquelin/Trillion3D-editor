@@ -46,6 +46,8 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'engineFields.labels.compilerLayer.approximationFields.multiSampling',
     'engineFields.labels.compilerLayer.mapSizesFields.emissive',
     'engineFields.labels.compilerLayer.name',
+    'engineFields.values.objects.material.physics.asphalt',
+    'engineFields.values.objects.material.physics.sand',
     'engineFields.values.ragdoll.part.role.hand',
     'engineViews.modes.surface-atlas-albedo.label',
     'families.video',

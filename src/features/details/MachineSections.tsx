@@ -15,8 +15,9 @@ import { AIRCRAFT, isVehicle, machineOf, machinesOf, NO_MACHINE } from '@/model/
 import { useLevelStore } from '@/stores/level'
 import type { PropertyField, PropertySpec } from '@shared/domain/propertySpec'
 import { useCommonFields, useDetailsTargets, useEngineWrite, usePatch } from './detailsTargets'
-import { VEHICLE_PARTS } from './engineCategories'
+import { placedFields, VEHICLE_PARTS } from './engineCategories'
 import { EngineFields } from './EngineSections'
+import { useWorldFacts } from './engineWorld'
 
 /**
  * What a dynamic body is played as, and the machine's own sections: a vehicle's wheels and the
@@ -52,15 +53,23 @@ export function MachineRow({ actor }: { actor: ActorOf<'mesh'> }) {
   )
 }
 
-/** The sections of the machine a dynamic body is, after its Physics. */
+/** The sections of the machine a dynamic body is, after its Physics: its wheels, and each part
+ *  of its machine its kind has rows in — a car draws no lean, a motorcycle no tracks. */
 export function MachineSections({ actor }: { actor: ActorOf<'mesh'> }) {
   const { t } = useTranslation()
+  const schema = useEngineSchema()
+  const world = useWorldFacts(schema)
   const machine = machineOf(actor)
   if (machine === AIRCRAFT) return <AircraftSection actor={actor} />
   if (machine === NO_MACHINE) return null
+  const parts = VEHICLE_PARTS.filter(
+    part =>
+      part === 'vehicle' ||
+      (schema !== null && world !== null && placedFields(schema, actor, part, world).length > 0),
+  )
   return (
     <>
-      {VEHICLE_PARTS.map(part => (
+      {parts.map(part => (
         <PropertySection
           key={part}
           title={t(`details.vehicleParts.${part}`)}

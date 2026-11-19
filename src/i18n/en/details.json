@@ -632,14 +632,26 @@
       "vehicleEngine": "Engine",
       "vehicleGearbox": "Gearbox",
       "vehicleSuspension": "Suspension",
-      "vehicleSteering": "Steering and Brakes"
+      "vehicleSteering": "Steering",
+      "vehicleTyres": "Tyres and marks",
+      "vehicleBrakes": "Brakes",
+      "vehicleAssists": "Driving aids",
+      "vehicleLean": "Motorcycle lean",
+      "vehicleTracks": "Tracks",
+      "vehicleChassis": "Body and ground contact"
     },
     "vehiclePartHints": {
-      "vehicle": "The vehicle’s wheels: which children of the body the engine turns, and their size.",
+      "vehicle": "The vehicle's wheels: which of the body's children the engine turns, their size, and what each wheel sets for itself alone.",
       "vehicleEngine": "What the engine gives: its torque, its speeds, the shape of its curve and its clutch.",
-      "vehicleGearbox": "The automatic gearbox: its ratios, when it shifts, and the wheels it drives.",
+      "vehicleGearbox": "The gearbox, automatic or manual: its ratios, when it shifts, the wheels it drives and its differentials.",
       "vehicleSuspension": "How each wheel carries the body: stiffness, damping, travel, and the anti-roll bars.",
-      "vehicleSteering": "How the vehicle turns and brakes: lock, steering speed, brake grip, and a motorcycle’s lean or a tracked vehicle’s turn."
+      "vehicleSteering": "How the vehicle turns: its greatest lock or its turning radius, how fast the wheel turns, and the axis the steered wheels pivot about.",
+      "vehicleTyres": "How the tyres grip the ground, what slows the rolling wheels, and the marks they leave behind.",
+      "vehicleBrakes": "How hard the brakes and the handbrake hold each wheel, and the grip at which they lock the wheels.",
+      "vehicleAssists": "What stands between the driver and the wheels: traction control, anti-lock braking, grip-limited steering, how fast the pedals and the wheel move, and the coasting stop.",
+      "vehicleLean": "How the motorcycle stays upright and leans into its turns: its greatest lean, its balance controller and how it answers.",
+      "vehicleTracks": "A tracked vehicle's tracks: how they turn, their grip, their sprockets, their inertia, their drag and their brake.",
+      "vehicleChassis": "How the body meets the air and the ground: air drag, its greatest tilt, its own gravity, and how each wheel finds the ground."
     },
     "wheels": {
       "hint": "Ticked, this part is one of the vehicle’s wheels: the engine turns it, steers it at the front, and sets it on its suspension.",

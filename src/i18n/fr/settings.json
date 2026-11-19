@@ -65,7 +65,8 @@
       "ambientOcclusion": "Occlusion ambiante",
       "ambientCubemap": "Cubemap ambiante",
       "cubeCapture": "Captures de réflexion",
-      "skyQuality": "Qualité du ciel"
+      "skyQuality": "Qualité du ciel",
+      "marks": "Traces de pneus"
     },
     "restoreDefault": "Restaurer la valeur par défaut",
     "restoreDefaultHint": "Remet la valeur d’origine, celle d’avant toute modification",
@@ -367,6 +368,13 @@
       "navigationCustom": "Choisissez d’abord « Personnalisé » dans « Schéma de navigation ».",
       "navigationLeftOrbit": "Sans effet tant que « Tourner avec » est sur le clic gauche : la rotation prend le glisser gauche, et le rectangle passe sur Ctrl + Alt + glisser gauche.",
       "levelOverrides": "Sans effet sur la scène ouverte : elle impose sa propre valeur. Changez-la dans « Cette scène seulement », en haut de cette fenêtre."
+    },
+    "items": {
+      "add": "Ajouter",
+      "addHint": "Ajoute un élément à la fin de {{name}} ; ses champs prennent leur valeur par défaut, et ceux qui n’en ont pas sont à remplir.",
+      "item": "{{name}} n° {{index}}",
+      "remove": "Retirer",
+      "removeHint": "Retire cet élément de la liste ; les suivants remontent d’un rang. Vidée, la liste revient à la valeur du moteur."
     }
   },
   "about": {

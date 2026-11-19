@@ -1,3 +1,4 @@
+import { mdiPlus, mdiTrashCanOutline } from '@mdi/js'
 import { memo, useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ColorField } from '@/components/ColorField'
@@ -11,6 +12,7 @@ import { JsonField } from '@/components/JsonField'
 import { useLatest } from '@/hooks/useLatest'
 import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
+import { ToolButton } from '@/components/ToolButton'
 import { rowState } from '@/components/fieldDisabled'
 import { VectorField } from '@/components/VectorField'
 import type { FieldSchema } from '@/engine/engineSchema'
@@ -21,6 +23,7 @@ import { colourFromLinearRgb } from '@shared/domain/color'
 import { withinBounds } from '@shared/numeric'
 import { withField } from '@shared/collections'
 import { EDIT_GESTURE } from '@/core/gesture'
+import { TIP_BOTTOM } from '@/helpers/tooltip'
 import { fieldSearchText } from './fieldSearch'
 import {
   childScope,
@@ -30,6 +33,7 @@ import {
   fieldHint,
   fieldLabel,
   fieldWords,
+  itemWords,
   type FieldWords,
 } from './fieldWords'
 import {
@@ -286,6 +290,134 @@ function SectionField({
   )
 }
 
+type ItemsFieldProps = Omit<SectionFieldProps, 'value' | 'blockedMap' | 'path'> & {
+  items: Record<string, unknown>[]
+}
+
+/**
+ * A list of items holding fields (a vehicle's differentials, each wheel's own spec): a section of
+ * its items, each a section of its fields, added at the end and taken away by the list's buttons.
+ * The list is handed back whole; once empty, the field goes back to the engine's default.
+ */
+function ItemsField({
+  name,
+  fields,
+  items,
+  label,
+  described,
+  scId,
+  words,
+  blocked,
+  onChange,
+}: ItemsFieldProps) {
+  const { t } = useTranslation()
+  const write = (next: Record<string, unknown>[]) => onChange(next.length ? next : null)
+  // A new item holds what its fields' declarations default to; the engine says what it lacks.
+  const fresh = () =>
+    Object.fromEntries(
+      Object.entries(fields).flatMap(([field, schema]) =>
+        schema.default === undefined ? [] : [[field, schema.default]],
+      ),
+    )
+  return (
+    <PropertySection
+      title={label}
+      description={described}
+      scId={scId}
+      defaultOpen={false}
+      aside={String(items.length)}
+      actions={
+        !blocked && (
+          <ToolButton
+            icon={mdiPlus}
+            label={t('settings.items.add')}
+            description={t('settings.items.addHint', { name: label })}
+            tooltip={TIP_BOTTOM}
+            variant="header"
+            onClick={() => write([...items, fresh()])}
+          />
+        )
+      }
+    >
+      {items.map((item, at) => (
+        <ItemSection
+          // An item is its rank: the list has no ids, and one taken away shifts the rest.
+          key={at}
+          name={name}
+          fields={fields}
+          item={item}
+          title={t('settings.items.item', { name: label, index: at + 1 })}
+          scId={`${scId}.${at}`}
+          words={words}
+          blocked={blocked}
+          onChange={next => write(items.map((one, rank) => (rank === at ? next : one)))}
+          onRemove={() => write(items.filter((_, rank) => rank !== at))}
+        />
+      ))}
+    </PropertySection>
+  )
+}
+
+/** One item of a list (`ItemsField`): its fields as a form of their own, and its removal. */
+function ItemSection({
+  name,
+  fields,
+  item,
+  title,
+  scId,
+  words,
+  blocked,
+  onChange,
+  onRemove,
+}: {
+  name: string
+  fields: Record<string, FieldSchema>
+  item: Record<string, unknown>
+  title: string
+  scId: string
+  words?: FieldWords
+  blocked?: string
+  onChange: (item: Record<string, unknown>) => void
+  onRemove: () => void
+}) {
+  const { t } = useTranslation()
+  // The form below is memoised: its change handler keeps its identity across renders.
+  const latest = useLatest({ item, onChange })
+  const onField = useCallback(
+    (field: string, next: unknown) =>
+      latest.current.onChange(withField(latest.current.item, field, next)),
+    [latest],
+  )
+  return (
+    <PropertySection
+      title={title}
+      scId={scId}
+      defaultOpen={false}
+      actions={
+        !blocked && (
+          <ToolButton
+            icon={mdiTrashCanOutline}
+            label={t('settings.items.remove')}
+            description={t('settings.items.removeHint')}
+            tooltip={TIP_BOTTOM}
+            variant="header"
+            onClick={onRemove}
+          />
+        )
+      }
+    >
+      <SchemaForm
+        fields={fields}
+        values={item}
+        scId={scId}
+        words={words && itemWords(words, name)}
+        waiting={blocked}
+        onChange={onField}
+      />
+    </PropertySection>
+  )
+}
+
 function SchemaField({
   name,
   schema,
@@ -326,6 +458,20 @@ function SchemaField({
           blocked={blocked}
           blockedMap={blockedMap}
           path={path}
+          onChange={onChange}
+        />
+      )
+    case 'items':
+      return (
+        <ItemsField
+          name={name}
+          fields={control.fields}
+          items={control.items}
+          label={label}
+          described={described}
+          scId={scId}
+          words={words}
+          blocked={blocked}
           onChange={onChange}
         />
       )

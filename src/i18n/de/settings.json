@@ -65,7 +65,8 @@
       "ambientOcclusion": "Ambient Occlusion",
       "ambientCubemap": "Umgebungs-Cubemap",
       "cubeCapture": "Würfelerfassungen",
-      "skyQuality": "Himmelsqualität"
+      "skyQuality": "Himmelsqualität",
+      "marks": "Reifenspuren"
     },
     "restoreDefault": "Standardwert wiederherstellen",
     "restoreDefaultHint": "Stellt den ursprünglichen Wert wieder her, den Wert von vor jeder Änderung",
@@ -367,6 +368,13 @@
       "navigationCustom": "Wählen Sie zuerst „Benutzerdefiniert“ in „Navigationsschema“.",
       "navigationLeftOrbit": "Ohne Wirkung, solange „Drehen mit“ auf Linksklick steht: Die Drehung übernimmt das Ziehen mit der linken Taste, und das Rechteck wechselt zu Strg + Alt + Ziehen mit der linken Taste.",
       "levelOverrides": "Ohne Wirkung auf die geöffnete Szene: Sie setzt ihren eigenen Wert. Ändern Sie ihn unter „Nur diese Szene“, oben in diesem Fenster."
+    },
+    "items": {
+      "add": "Hinzufügen",
+      "addHint": "Fügt am Ende von {{name}} ein Element hinzu; seine Felder nehmen ihre Standardwerte an, und die ohne Standardwert sind auszufüllen.",
+      "item": "{{name}} Nr. {{index}}",
+      "remove": "Entfernen",
+      "removeHint": "Entfernt dieses Element aus der Liste; die folgenden rücken um einen Platz auf. Geleert, kehrt die Liste zum Wert des Motors zurück."
     }
   },
   "about": {
