@@ -1,4 +1,4 @@
-import type { ActorHandle, AnimHandle, PlayerHandle, PropValue, Vec3 } from '@game'
+import type { ActorHandle, AnimHandle, PlayerHandle, PropValue, Vec3, WheelState } from '@game'
 import type { Light, LoadedModel, Material, Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { Actor, Component } from '@/model/level'
@@ -75,6 +75,8 @@ export type ActorWorld = {
   animation(id: string): AnimControl | null
   /** What `self.ragdoll` drives on a model actor with its ragdoll on; null otherwise. */
   ragdoll(id: string): RagdollControl | null
+  /** What `self.wheels` reads of a vehicle actor's wheels after the last step; none otherwise. */
+  wheels(id: string): WheelState[]
   /**
    * Gives a mesh a material of its own for the run, whose `field` a script writes: the material
    * file it wears is shared by every mesh wearing it (`ownedMaterials`).
@@ -260,6 +262,9 @@ export function createActorHandle(
     get ragdoll() {
       return now().ragdoll
     },
+    get wheels() {
+      return now().wheels
+    },
   }
 }
 
@@ -357,6 +362,9 @@ function standingHandle(core: ActorCore, world: ActorWorld): Changing {
     get ragdoll() {
       return world.ragdoll(core.id)
     },
+    get wheels() {
+      return world.wheels(core.id)
+    },
   }
 }
 
@@ -421,6 +429,7 @@ function fallenHandle(last: Fallen, world: ActorWorld): Changing {
       return stillAnim(last.anim, nothing)
     },
     ragdoll: null,
+    wheels: [],
   }
 }
 

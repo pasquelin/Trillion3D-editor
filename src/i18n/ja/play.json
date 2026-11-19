@@ -20,7 +20,12 @@
       "faults_one": "エラー{{count, number}}件",
       "faults_many": "エラー{{count, number}}件",
       "faults_other": "エラー{{count, number}}件",
-      "readout": "{{fps}} fps · ステップ{{tick}}"
+      "readout": "{{fps}} fps · ステップ{{tick}}",
+      "wheel": "ホイール {{index}}：{{load}} N、縦に {{along}} m/s・横に {{across}} m/s 滑る、法線 {{normal}}、{{ground}}",
+      "wheelAir": "ホイール {{index}}：空中",
+      "wheelGround": "地形のレイヤー {{rank}}",
+      "wheelGroundOwn": "優勢なレイヤーのない地形",
+      "wheelGroundNone": "地形の外"
     },
     "window": {
       "debug": "デバッグ",

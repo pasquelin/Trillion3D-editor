@@ -20,7 +20,12 @@
       "faults_one": "{{count, number}} lỗi",
       "faults_many": "{{count, number}} lỗi",
       "faults_other": "{{count, number}} lỗi",
-      "readout": "{{fps}} i/s · bước {{tick}}"
+      "readout": "{{fps}} i/s · bước {{tick}}",
+      "wheel": "Bánh {{index}}: {{load}} N, trượt {{along}} m/s theo dọc và {{across}} m/s theo ngang, pháp tuyến {{normal}}, {{ground}}",
+      "wheelAir": "Bánh {{index}}: trên không",
+      "wheelGround": "lớp địa hình {{rank}}",
+      "wheelGroundOwn": "địa hình không có lớp chiếm ưu thế",
+      "wheelGroundNone": "ngoài mọi địa hình"
     },
     "window": {
       "debug": "Gỡ lỗi",
