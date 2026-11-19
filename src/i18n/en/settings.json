@@ -65,7 +65,8 @@
       "ambientOcclusion": "Ambient occlusion",
       "ambientCubemap": "Ambient cubemap",
       "cubeCapture": "Cube capture",
-      "skyQuality": "Sky quality"
+      "skyQuality": "Sky quality",
+      "marks": "Tyre marks"
     },
     "restoreDefault": "Restore the default value",
     "restoreDefaultHint": "Puts back the original value, the one from before any change",
@@ -367,6 +368,13 @@
       "navigationCustom": "Choose “Custom” in “Navigation scheme” first.",
       "navigationLeftOrbit": "No effect while “Turn with” is on the left click: the turn takes the left drag, and the rectangle moves to Ctrl + Alt + left drag.",
       "levelOverrides": "No effect on the open scene: it sets its own value. Change it under “This scene only”, at the top of this window."
+    },
+    "items": {
+      "add": "Add",
+      "addHint": "Adds an item at the end of {{name}}; its fields take their defaults, and those that have none are to be filled in.",
+      "item": "{{name}} #{{index}}",
+      "remove": "Remove",
+      "removeHint": "Removes this item from the list; those after it move up one place. Emptied, the list goes back to the engine's own."
     }
   },
   "about": {

@@ -12,6 +12,7 @@ import type { Actor, ActorOf, LightType, SkyPartName } from '@/model/level'
 import { machineOf } from '@/model/machine'
 import { SKY_PART_NEEDS } from '@/model/skyDrawn'
 import { kindOf, kindReads, shadingReads } from '@/runtime/materialParams'
+import { isItemList } from '@/features/settings/schemaControl'
 import { boundedFields } from './engineFieldBounds'
 import { needOff, needOn, type Need, type NeededName } from './fieldNeeds'
 import { worldFacts, type WorldFacts } from './engineWorld'
@@ -48,15 +49,35 @@ export const TARGET_MODULES: Readonly<Partial<Record<EngineTarget, string>>> = {
 type HostSection = 'shadows' | 'light' | 'lightPattern' | 'physics' | 'collision' | VehiclePart
 
 type VehiclePart =
-  'vehicle' | 'vehicleEngine' | 'vehicleGearbox' | 'vehicleSuspension' | 'vehicleSteering'
+  | 'vehicle'
+  | 'vehicleEngine'
+  | 'vehicleGearbox'
+  | 'vehicleTyres'
+  | 'vehicleSuspension'
+  | 'vehicleSteering'
+  | 'vehicleBrakes'
+  | 'vehicleAssists'
+  | 'vehicleLean'
+  | 'vehicleTracks'
+  | 'vehicleChassis'
 
-/** A vehicle's sections, in the order Details draws them: its wheels, then its machine. */
+/**
+ * A vehicle's sections, in the order Details draws them: its wheels, then its machine — engine,
+ * gearbox, tyres, suspension, steering, brakes, the aids between the driver and the wheels, a
+ * motorcycle's lean, a tracked vehicle's tracks, and how its body meets the ground and the air.
+ */
 export const VEHICLE_PARTS: readonly VehiclePart[] = [
   'vehicle',
   'vehicleEngine',
   'vehicleGearbox',
+  'vehicleTyres',
   'vehicleSuspension',
   'vehicleSteering',
+  'vehicleBrakes',
+  'vehicleAssists',
+  'vehicleLean',
+  'vehicleTracks',
+  'vehicleChassis',
 ]
 
 /** The categories the studio has no section for. */
@@ -99,7 +120,8 @@ export const OPEN_CATEGORIES: ReadonlySet<Category> = new Set(['materialOverride
 
 export type Place = HostSection | Category
 
-type Condition = (actor: Actor, world: WorldFacts) => boolean
+/** Whether a row means anything for `actor`; a vehicle's reads its kind's machine in `schema`. */
+type Condition = (actor: Actor, world: WorldFacts, schema?: EngineSchema) => boolean
 
 /** What a row waits on that the person can turn on: while it does not hold, the row is greyed. */
 type Requirement = { holds: Condition; need: Need }
@@ -124,8 +146,8 @@ type Rule = {
 
 const both =
   (...conditions: Condition[]): Condition =>
-  (actor, world) =>
-    conditions.every(condition => condition(actor, world))
+  (actor, world, schema) =>
+    conditions.every(condition => condition(actor, world, schema))
 
 const lightIs =
   (...kinds: LightType[]) =>
@@ -391,11 +413,22 @@ const closedShape: Condition = actor => meshOf(actor)?.shape !== 'plane'
 const hasBody: Condition = actor => actor.kind === 'mesh' && actor.physics !== 'none'
 const dynamicBody: Condition = actor => actor.kind === 'mesh' && actor.physics === 'dynamic'
 
-/** Left out, not greyed, once the vehicle sets `other`: the engine refuses the two together. */
+/** Left out, not greyed, once the vehicle sets one of `others`: the engine refuses the two
+ *  together. */
 const besides =
-  (other: string): Condition =>
+  (...others: string[]): Condition =>
   actor =>
-    actor.kind === 'mesh' && actor.engine?.vehicle?.[other] === undefined
+    actor.kind === 'mesh' && others.every(other => actor.engine?.vehicle?.[other] === undefined)
+
+/** Read only while the vehicle's `field` is one of `values`, its own or its kind's machine's: a
+ *  gearbox's shift points on an automatic one, a cast's rounding on a cylinder. */
+const vehicleIs =
+  (field: string, ...values: string[]): Condition =>
+  (actor, _world, schema) => {
+    const own = actor.kind === 'mesh' ? actor.engine?.vehicle?.[field] : undefined
+    const value = own ?? schema?.vehicleKinds[machineOf(actor)]?.defaults[field]
+    return values.includes(String(value))
+  }
 const NOT_SENSOR: Requirement = {
   holds: actor => meshOf(actor)?.engine?.physics?.sensor !== true,
   need: { turn: 'off', names: [{ field: 'sensor', scope: 'objects.body' }] },
@@ -976,34 +1009,133 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
     { place: 'collision', fields: ['sensor'] },
     { place: 'collision', fields: ['ccd'], when: dynamicBody, needs: [NOT_SENSOR] },
   ],
-  // `vehicleSpec.ts`: each kind drawn only what it reads (`hiddenOf`), the engine's torque or its
-  // torque per kilogram and the wheels' lock or the turning radius each given alone.
+  // `vehicleSpec.ts`, `vehicleSpecParts.ts`, `vehicleWheelSpec.ts`: each kind drawn only what it
+  // reads (`hiddenOf`); of the pairs the engine refuses together (`vehicleRefusals.ts`
+  // VEHICLE_PAIRS, `vehicleWheelRefusals.ts` WHEEL_PAIRS), each drawn only while the other is
+  // unset. The solver's own iterations and rank, and whether the vehicle acts at all, are left to
+  // Engine (advanced).
   vehicle: [
-    { place: 'vehicle', fields: ['wheelRadius', 'wheelWidth'] },
+    { place: 'vehicle', fields: ['wheelRadius', 'wheelWidth', 'wheelSpecs'] },
     { place: 'vehicleEngine', fields: ['maxTorque'], when: besides('torquePerKg') },
     { place: 'vehicleEngine', fields: ['torquePerKg'], when: besides('maxTorque') },
-    { place: 'vehicleEngine', fields: ['idleRPM', 'maxRPM', 'torqueCurve', 'clutch'] },
+    {
+      place: 'vehicleEngine',
+      fields: [
+        'idleRPM',
+        'maxRPM',
+        'torqueCurve',
+        'clutch',
+        'engineInertia',
+        'engineDamping',
+        'engineBraking',
+      ],
+    },
+    { place: 'vehicleGearbox', fields: ['gearbox', 'gears'] },
+    { place: 'vehicleGearbox', fields: ['reverse'], when: besides('reverseGears') },
+    { place: 'vehicleGearbox', fields: ['reverseGears'], when: besides('reverse') },
+    // `VehicleDrivelineSpec.gearbox`: a manual one stays in the gear the driver puts it in.
     {
       place: 'vehicleGearbox',
+      fields: ['shiftUpRPM', 'shiftDownRPM'],
+      when: vehicleIs('gearbox', 'automatic'),
+    },
+    { place: 'vehicleGearbox', fields: ['switchTime', 'clutchReleaseTime', 'switchLatency'] },
+    // `VehicleDrivelineSpec.differentials`: given, they replace those `drive`, `limitedSlip` and
+    // `finalDrive` make.
+    {
+      place: 'vehicleGearbox',
+      fields: ['drive', 'finalDrive', 'limitedSlip'],
+      when: besides('differentials'),
+    },
+    { place: 'vehicleGearbox', fields: ['centreLimitedSlip'] },
+    {
+      place: 'vehicleGearbox',
+      fields: ['differentials'],
+      when: besides('drive', 'finalDrive', 'limitedSlip'),
+    },
+    {
+      place: 'vehicleTyres',
       fields: [
-        'gears',
-        'reverse',
-        'finalDrive',
-        'shiftUpRPM',
-        'shiftDownRPM',
-        'switchTime',
-        'clutchReleaseTime',
-        'switchLatency',
-        'drive',
+        'grip',
+        'longitudinalGrip',
+        'lateralGrip',
+        'wheelInertia',
+        'wheelDamping',
+        'rollingResistance',
+        'marks',
       ],
     },
     {
       place: 'vehicleSuspension',
-      fields: ['suspensionFrequency', 'suspensionDamping', 'suspensionTravel', 'antiRoll'],
+      fields: ['suspensionFrequency', 'suspensionDamping'],
+      when: besides('suspensionStiffness'),
     },
+    {
+      place: 'vehicleSuspension',
+      fields: ['suspensionStiffness', 'suspensionDampingRate'],
+      when: besides('suspensionFrequency', 'suspensionDamping'),
+    },
+    {
+      place: 'vehicleSuspension',
+      fields: [
+        'suspensionTravel',
+        'suspensionPreload',
+        'suspensionDirection',
+        'suspensionForcePoint',
+        'camber',
+        'toe',
+      ],
+    },
+    { place: 'vehicleSuspension', fields: ['antiRoll'], when: besides('antiRollBars') },
+    { place: 'vehicleSuspension', fields: ['antiRollBars'], when: besides('antiRoll') },
     { place: 'vehicleSteering', fields: ['maxSteerAngle'], when: besides('turnRadius') },
     { place: 'vehicleSteering', fields: ['turnRadius'], when: besides('maxSteerAngle') },
-    { place: 'vehicleSteering', fields: ['steerTime', 'brakeGrip', 'maxLean', 'trackTurn'] },
+    { place: 'vehicleSteering', fields: ['steerTime', 'steeringAxis'] },
+    { place: 'vehicleBrakes', fields: ['brakeTorque', 'handbrakeTorque', 'brakeGrip'] },
+    // `VehicleDrivingSpec`: how the vehicle answers its driver beyond the module's controller.
+    {
+      place: 'vehicleAssists',
+      fields: ['tractionLimit', 'antiLock', 'steerGrip', 'pedalTime', 'centreTime'],
+    },
+    // `VehicleDrivingSpec.coastBrake`: what an automatic gearbox's vehicle comes to rest by.
+    { place: 'vehicleAssists', fields: ['coastBrake'], when: vehicleIs('gearbox', 'automatic') },
+    { place: 'vehicleLean', fields: ['maxLean', 'leanControl', 'leanSteerLimit'] },
+    {
+      place: 'vehicleLean',
+      fields: ['leanFrequency', 'leanDamping'],
+      when: besides('leanStiffness'),
+    },
+    {
+      place: 'vehicleLean',
+      fields: ['leanStiffness', 'leanDampingRate'],
+      when: besides('leanFrequency', 'leanDamping'),
+    },
+    { place: 'vehicleLean', fields: ['leanIntegral', 'leanIntegralDecay', 'leanSmoothing'] },
+    {
+      place: 'vehicleTracks',
+      fields: [
+        'trackTurn',
+        'trackGrip',
+        'trackSlide',
+        'sprockets',
+        'trackInertia',
+        'trackDamping',
+        'trackBrakeTorque',
+      ],
+    },
+    { place: 'vehicleChassis', fields: ['airDrag', 'maxPitchRollAngle', 'gravity', 'wheelCast'] },
+    // `VehicleChassisSpec`: a cylinder cast's rounding, the slope a ray or a sphere stands on.
+    {
+      place: 'vehicleChassis',
+      fields: ['wheelCastRounding'],
+      when: vehicleIs('wheelCast', 'cylinder'),
+    },
+    {
+      place: 'vehicleChassis',
+      fields: ['maxWheelSlope'],
+      when: vehicleIs('wheelCast', 'ray', 'sphere'),
+    },
+    { place: 'vehicleChassis', fields: ['wheelTestInterval'] },
   ],
 }
 
@@ -1161,6 +1293,8 @@ function heldGroups(
     target: EngineTarget
     names: readonly string[]
     blocked?: Readonly<Record<string, Need>>
+    /** A vehicle's kind, whose items' fields its rows draw (`readBy`). */
+    machine?: string
   }[],
   build: () => PlacedFields[],
 ): PlacedFields[] {
@@ -1183,7 +1317,9 @@ export function placedFields(
     const known = schema.objects[CLASS_OF[target]]
     const rules = RULES[target].filter(
       rule =>
-        rule.place === place && world.moduleOn(rule.module) && (rule.when?.(actor, world) ?? true),
+        rule.place === place &&
+        world.moduleOn(rule.module) &&
+        (rule.when?.(actor, world, schema) ?? true),
     )
     const hidden = hiddenOf(schema, actor, target)
     const names = rules.flatMap(rule => rule.fields).filter(name => name in known && !hidden(name))
@@ -1194,22 +1330,50 @@ export function placedFields(
       }),
     )
     return names.length
-      ? [{ target, names, ...(Object.keys(blocked).length ? { blocked } : undefined) }]
+      ? [
+          {
+            target,
+            names,
+            ...(Object.keys(blocked).length ? { blocked } : undefined),
+            ...(target === 'vehicle' ? { machine: machineOf(actor) } : undefined),
+          },
+        ]
       : []
   })
   return heldGroups(schema, named, () =>
     named.map(({ target, names, blocked }) => {
       const known = schema.objects[CLASS_OF[target]]
+      const read = readBy(schema, actor, target)
       return {
         target,
         fields: boundedFields(
           `objects.${CLASS_OF[target]}`,
-          Object.fromEntries(names.map(name => [name, known[name]])),
+          Object.fromEntries(
+            names.flatMap((name): [string, FieldSchema][] => {
+              const field = known[name]
+              return field ? [[name, read(field)]] : []
+            }),
+          ),
         ),
         ...(blocked ? { blocked } : undefined),
       }
     }),
   )
+}
+
+/**
+ * A field as `actor` reads it: a vehicle's list of items without the fields its kind never reads,
+ * which the engine refuses on it as it refuses them on the vehicle — a car's own wheel takes no
+ * track's grip. Any other as it is.
+ */
+function readBy(schema: EngineSchema, actor: Actor, target: EngineTarget) {
+  const ignored =
+    target === 'vehicle' ? schema.vehicleKinds[machineOf(actor)]?.ignored : undefined
+  return (field: FieldSchema): FieldSchema => {
+    if (!ignored || !isItemList(field)) return field
+    const read = Object.entries(field.items.properties).filter(([name]) => !(name in ignored))
+    return { ...field, items: { ...field.items, properties: Object.fromEntries(read) } }
+  }
 }
 
 /** The engine fields of `actor` no place takes and none hides: Engine (advanced) draws them. */

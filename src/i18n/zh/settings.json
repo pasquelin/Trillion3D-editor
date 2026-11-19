@@ -65,7 +65,8 @@
       "ambientOcclusion": "环境光遮蔽",
       "ambientCubemap": "环境立方体贴图",
       "cubeCapture": "立方体捕获",
-      "skyQuality": "天空质量"
+      "skyQuality": "天空质量",
+      "marks": "胎痕"
     },
     "restoreDefault": "恢复默认值",
     "restoreDefaultHint": "放回原来的值，也就是任何修改之前的那一个",
@@ -367,6 +368,13 @@
       "navigationCustom": "请先在“导航方案”中选择“自定义”。",
       "navigationLeftOrbit": "当“旋转视图”设在左键单击上时不起作用：旋转使用左键拖动，矩形则改为 Ctrl + Alt + 左键拖动。",
       "levelOverrides": "对打开的场景不起作用：该场景有自己的值。请在本窗口顶部的“仅此场景”下修改。"
+    },
+    "items": {
+      "add": "添加",
+      "addHint": "在{{name}}末尾添加一项；其字段取默认值，没有默认值的字段需要填写。",
+      "item": "{{name}} 第 {{index}} 项",
+      "remove": "移除",
+      "removeHint": "从列表中移除此项；后面的项依次上移一位。列表清空后恢复为引擎的值。"
     }
   },
   "about": {

@@ -18,6 +18,8 @@ export type FieldWords = {
   valueHintPrefix: string
   /** The name of each number of a list, under `<channelPrefix>.<field>.<index>`. */
   channelPrefix: string
+  /** Where a word the bundle holds none of under this scope is read next (`itemWords`). */
+  parent?: FieldWords
 }
 
 const scopes = new Map<string, FieldWords>()
@@ -55,6 +57,37 @@ export const postWords = (family: string | undefined): FieldWords =>
 /** Where the fields of a field holding fields find their words: `<scope>.<field>Fields`. */
 export const childScope = (scope: string, field: string): string => `${scope}.${field}Fields`
 
+const items = new Map<string, FieldWords>()
+
+/**
+ * Where the fields of each item of the list `field` find their words: under `childScope`, else
+ * under the list's own form — an item made of the form's own fields, a wheel's own spec of the
+ * vehicle's, reads their words. One object per scope, as `fieldWords`.
+ */
+export function itemWords(words: FieldWords, field: string): FieldWords {
+  const scope = childScope(words.scope, field)
+  const held = items.get(scope)
+  if (held) return held
+  const own = { ...fieldWords(scope), parent: words }
+  items.set(scope, own)
+  return own
+}
+
+/** `key` under the prefix `pick` names of `words`, else of the words it falls back on; '' where
+ *  the bundle holds it under none. */
+function wordOf(
+  t: TFunction,
+  words: FieldWords,
+  pick: (words: FieldWords) => string,
+  key: string,
+): string {
+  for (let at: FieldWords | undefined = words; at; at = at.parent) {
+    const said = t(`${pick(at)}.${key}`, { defaultValue: '' })
+    if (said) return said
+  }
+  return ''
+}
+
 /** `bloomResolutionShare` → `Bloom resolution share`: a property name spelled out as words. */
 export function labelOf(name: string): string {
   const words = name
@@ -71,7 +104,7 @@ export function labelOf(name: string): string {
 export function fieldLabel(t: TFunction, name: string, words?: FieldWords): string {
   if (!words) return labelOf(name)
   wantFieldWords()
-  return t(`${words.labelPrefix}.${name}`, { defaultValue: '' }) || labelOf(name)
+  return wordOf(t, words, at => at.labelPrefix, name) || labelOf(name)
 }
 
 /** Where the words of the choices every field shares live (`off`, `high`, `auto`…). */
@@ -91,7 +124,7 @@ export function fieldChoice(
   if (!words) return stored
   wantFieldWords()
   return (
-    t(`${words.valuePrefix}.${name}.${stored}`, { defaultValue: '' }) ||
+    wordOf(t, words, at => at.valuePrefix, `${name}.${stored}`) ||
     t(`${COMMON_VALUES}.${stored}`, { defaultValue: '' }) ||
     stored
   )
@@ -106,7 +139,7 @@ export function fieldChoiceHint(
 ): string {
   if (!words || option === undefined) return ''
   wantFieldWords()
-  return t(`${words.valueHintPrefix}.${name}.${String(option)}`, { defaultValue: '' })
+  return wordOf(t, words, at => at.valueHintPrefix, `${name}.${String(option)}`)
 }
 
 /** The name of one number of a list, where it has one: none says the row is not to be drawn. */
@@ -118,7 +151,7 @@ export function fieldChannel(
 ): string {
   if (!words) return ''
   wantFieldWords()
-  return t(`${words.channelPrefix}.${name}.${index}`, { defaultValue: '' })
+  return wordOf(t, words, at => at.channelPrefix, `${name}.${index}`)
 }
 
 /** What a field does in the reader's language, else the engine's own sentence; never its label. */
@@ -131,7 +164,7 @@ export function fieldHint(
   if (words) wantFieldWords()
   wantEngineDescriptions()
   return (
-    (words && t(`${words.hintPrefix}.${name}`, { defaultValue: '' })) ||
+    (words && wordOf(t, words, at => at.hintPrefix, name)) ||
     schema.description?.trim() ||
     undefined
   )

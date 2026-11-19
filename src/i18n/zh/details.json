@@ -632,14 +632,26 @@
       "vehicleEngine": "发动机",
       "vehicleGearbox": "变速箱",
       "vehicleSuspension": "悬挂",
-      "vehicleSteering": "转向与刹车"
+      "vehicleSteering": "转向",
+      "vehicleTyres": "轮胎与胎痕",
+      "vehicleBrakes": "制动",
+      "vehicleAssists": "驾驶辅助",
+      "vehicleLean": "摩托车倾斜",
+      "vehicleTracks": "履带",
+      "vehicleChassis": "车身与地面接触"
     },
     "vehiclePartHints": {
-      "vehicle": "车辆的车轮：发动机驱动的刚体子物体，以及它们的尺寸。",
+      "vehicle": "车辆的车轮：发动机驱动的刚体子物体、它们的尺寸，以及每个车轮只为自己设置的内容。",
       "vehicleEngine": "发动机输出：扭矩、转速、扭矩曲线的形状和离合器。",
-      "vehicleGearbox": "自动变速箱：齿比、换挡时机，以及它驱动的车轮。",
+      "vehicleGearbox": "变速箱，自动或手动：传动比、何时换挡、驱动的车轮以及差速器。",
       "vehicleSuspension": "每个车轮如何承载车身：刚度、阻尼、行程和防侧倾杆。",
-      "vehicleSteering": "车辆如何转向和制动：转向角、转向速度、刹车抓地力，以及摩托车的倾斜或履带车辆的转弯。"
+      "vehicleSteering": "车辆如何转弯：最大转向角或转弯半径、方向盘的速度，以及转向轮绕其转动的轴。",
+      "vehicleTyres": "轮胎如何抓住地面、什么让滚动的车轮减速，以及它们身后留下的胎痕。",
+      "vehicleBrakes": "每个车轮上制动和手刹的力度，以及它们抱死车轮时的抓地力。",
+      "vehicleAssists": "介于驾驶者与车轮之间的东西：牵引力控制、防抱死制动、抓地力限制转向、踏板与方向盘的速度，以及滑行停车。",
+      "vehicleLean": "摩托车如何保持直立并在弯道中倾斜：最大倾角、平衡控制器及其响应。",
+      "vehicleTracks": "履带车辆的履带：如何转向、抓地力、主动轮、惯性、摩擦和制动。",
+      "vehicleChassis": "车身如何面对空气和地面：空气阻力、最大倾斜、自身重力，以及每个车轮如何寻找地面。"
     },
     "wheels": {
       "hint": "勾选后，此部件即为车辆的一个车轮：发动机驱动它，前轮时转向，并将其安装在悬挂上。",

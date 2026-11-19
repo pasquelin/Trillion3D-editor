@@ -30,6 +30,19 @@ describe('the control a schema field is drawn with', () => {
     })
   })
 
+  it('draws a list marked item by item as its items, each a record; any other as JSON', () => {
+    const properties = { ratio: { type: 'number' } } satisfies Record<string, FieldSchema>
+    const list: FieldSchema = { type: 'array', items: { type: 'object', properties } }
+
+    expect(controlOf({ ...list, itemized: true }, [{ ratio: 3 }, 'stray'], ROW)).toEqual({
+      kind: 'items',
+      fields: properties,
+      items: [{ ratio: 3 }, {}],
+    })
+    expect(controlOf({ ...list, itemized: true }, null, ROW)).toMatchObject({ items: [] })
+    expect(controlOf(list, [], ROW).kind).toBe('json')
+  })
+
   it('hands a choice back the values as the schema declares them', () => {
     expect(controlOf({ type: 'integer', enum: [1, 2] }, 1, ROW)).toEqual({
       kind: 'choice',

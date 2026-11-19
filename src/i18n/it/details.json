@@ -632,14 +632,26 @@
       "vehicleEngine": "Motore",
       "vehicleGearbox": "Cambio",
       "vehicleSuspension": "Sospensioni",
-      "vehicleSteering": "Sterzo e freni"
+      "vehicleSteering": "Sterzo",
+      "vehicleTyres": "Pneumatici e segni",
+      "vehicleBrakes": "Freni",
+      "vehicleAssists": "Aiuti alla guida",
+      "vehicleLean": "Inclinazione della moto",
+      "vehicleTracks": "Cingoli",
+      "vehicleChassis": "Scocca e contatto col suolo"
     },
     "vehiclePartHints": {
-      "vehicle": "Le ruote del veicolo: quali figli del corpo fa girare il motore, e la loro dimensione.",
+      "vehicle": "Le ruote del veicolo: quali figli del corpo fa girare il motore, la loro dimensione e ciò che ogni ruota regola solo per sé.",
       "vehicleEngine": "Ciò che dà il motore: la sua coppia, i suoi regimi, la forma della curva e la frizione.",
-      "vehicleGearbox": "Il cambio automatico: i suoi rapporti, quando cambia e le ruote che trascina.",
+      "vehicleGearbox": "Il cambio, automatico o manuale: i suoi rapporti, quando cambia, le ruote che trascina e i suoi differenziali.",
       "vehicleSuspension": "Come ogni ruota sostiene la carrozzeria: rigidità, smorzamento, corsa e le barre antirollio.",
-      "vehicleSteering": "Come il veicolo sterza e frena: angolo di sterzo, velocità dello sterzo, aderenza in frenata, e l’inclinazione di una moto o la virata di un veicolo cingolato."
+      "vehicleSteering": "Come gira il veicolo: sterzata massima o raggio di sterzata, velocità del volante e l’asse attorno a cui ruotano le ruote sterzanti.",
+      "vehicleTyres": "Come gli pneumatici fanno presa sul suolo, cosa frena le ruote che rotolano e i segni che lasciano dietro di sé.",
+      "vehicleBrakes": "La forza dei freni e del freno a mano su ogni ruota, e l’aderenza a cui bloccano le ruote.",
+      "vehicleAssists": "Ciò che sta tra il conducente e le ruote: controllo di trazione, antibloccaggio, sterzo limitato all’aderenza, velocità dei pedali e del volante, e l’arresto in folle.",
+      "vehicleLean": "Come la moto sta in piedi e si piega nelle curve: inclinazione massima, regolatore di equilibrio e la sua risposta.",
+      "vehicleTracks": "I cingoli di un veicolo cingolato: come girano, la loro aderenza, le ruote motrici, l’inerzia, l’attrito e il freno.",
+      "vehicleChassis": "Come la scocca incontra l’aria e il suolo: resistenza dell’aria, inclinazione massima, gravità propria e come ogni ruota cerca il suolo."
     },
     "wheels": {
       "hint": "Se spuntato, questo pezzo è una ruota del veicolo: il motore la fa girare, la fa sterzare davanti e la appoggia sulla sua sospensione.",

@@ -632,14 +632,26 @@
       "vehicleEngine": "Động cơ",
       "vehicleGearbox": "Hộp số",
       "vehicleSuspension": "Hệ treo",
-      "vehicleSteering": "Lái và phanh"
+      "vehicleSteering": "Lái",
+      "vehicleTyres": "Lốp và vết",
+      "vehicleBrakes": "Phanh",
+      "vehicleAssists": "Hỗ trợ lái",
+      "vehicleLean": "Độ nghiêng của xe máy",
+      "vehicleTracks": "Xích",
+      "vehicleChassis": "Thân xe và tiếp xúc mặt đất"
     },
     "vehiclePartHints": {
-      "vehicle": "Bánh xe của phương tiện: những con của body mà động cơ quay, và kích thước của chúng.",
+      "vehicle": "Bánh xe của phương tiện: những con của body mà động cơ quay, kích thước của chúng, và những gì mỗi bánh tự đặt riêng cho mình.",
       "vehicleEngine": "Động cơ cung cấp: mô-men xoắn, các vòng tua, hình dạng đường cong và ly hợp của nó.",
-      "vehicleGearbox": "Hộp số tự động: các tỉ số truyền, lúc nào chuyển số, và các bánh xe nó dẫn động.",
+      "vehicleGearbox": "Hộp số, tự động hoặc số tay: các tỉ số, khi nào chuyển số, các bánh nó dẫn động và các bộ vi sai.",
       "vehicleSuspension": "Cách mỗi bánh xe đỡ thân xe: độ cứng, độ giảm chấn, hành trình và thanh chống lật.",
-      "vehicleSteering": "Cách phương tiện rẽ và phanh: góc lái, tốc độ đánh lái, độ bám của phanh, cùng độ nghiêng của xe máy hoặc cú rẽ của xe bánh xích."
+      "vehicleSteering": "Phương tiện rẽ thế nào: góc lái lớn nhất hoặc bán kính quay, tốc độ vô-lăng, và trục mà các bánh dẫn hướng xoay quanh.",
+      "vehicleTyres": "Lốp bám mặt đất ra sao, điều gì hãm các bánh đang lăn, và những vết chúng để lại phía sau.",
+      "vehicleBrakes": "Lực của phanh và phanh tay trên mỗi bánh, và độ bám mà tại đó chúng bó cứng bánh.",
+      "vehicleAssists": "Những gì nằm giữa người lái và bánh xe: kiểm soát lực kéo, chống bó cứng phanh, đánh lái theo độ bám, tốc độ bàn đạp và vô-lăng, và dừng khi trôi.",
+      "vehicleLean": "Xe máy đứng thẳng và nghiêng vào cua ra sao: độ nghiêng lớn nhất, bộ điều khiển thăng bằng và phản ứng của nó.",
+      "vehicleTracks": "Xích của xe bánh xích: cách chúng rẽ, độ bám, bánh dẫn động, quán tính, ma sát và phanh của chúng.",
+      "vehicleChassis": "Thân xe gặp không khí và mặt đất ra sao: lực cản không khí, độ nghiêng lớn nhất, trọng lực riêng, và cách mỗi bánh tìm mặt đất."
     },
     "wheels": {
       "hint": "Khi được đánh dấu, chi tiết này là một bánh xe của phương tiện: động cơ quay nó, đánh lái nó ở phía trước và đặt nó lên hệ treo.",

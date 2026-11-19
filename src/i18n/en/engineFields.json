@@ -2139,6 +2139,18 @@
       "foliage": {
         "foliageDensityScale": "The share of the copies of an instanced model, those that follow the density, which are drawn: a copy is drawn where its per-instance random number is not above this value. 1 keeps every copy, 0 none; the foliage quality group writes it (0 at smooth, 0.4 at balanced, 0.8 at fine).",
         "grassDensityScale": "The scale of the density a terrain’s grass grows at, times each grass type’s own: 0 grows none. The foliage quality group writes it along with the foliage density."
+      },
+      "marks": {
+        "marksCapacity": "Nodes the tyre marks hold at most, every vehicle's together: past it the oldest are written over, faded out over the last sixteenth of the ring first. A new value clears the marks.",
+        "marksLifetime": "Seconds of the world's clock a mark's node is drawn for; none past it.",
+        "marksFadeTime": "Seconds before the end of its lifetime over which a node fades out; 0 cuts it off at once.",
+        "marksRubberColor": "The linear reflectance, a grey, of the rubber a mark leaves, 0 to 1: what the ground's base colour is pulled toward.",
+        "marksRubberRoughness": "The roughness of the rubber a mark leaves, 0 to 1: what the ground's roughness is pulled toward, its metalness toward 0.",
+        "marksMaxOpacity": "The most a mark covers the ground, 0 to 1: what a tyre sliding at its fullest on its reference load lays, on a ground that keeps all its rubber.",
+        "marksThickness": "Metres a surface may stand above or below a strip's plane and still take its mark: a kerb within it is marked, a car's underbody above it is not.",
+        "marksMaxSurfaceAngle": "How far, in degrees, a surface's normal may turn from the ground's and still take a mark: the tyre's tread and the sides of what stands on the road are left bare.",
+        "marksSegmentLength": "Metres a strip goes between two nodes, at most, on a straight line.",
+        "marksTurnAngle": "How far, in degrees, a strip may turn before it lays a node short of the segment length: a curve is drawn round."
       }
     },
     "world": {
@@ -2510,9 +2522,9 @@
         "torquePerKg": "The engine’s peak torque per kilogram of the body: a heavier vehicle gets a stronger engine and drives the same. Gone once a max torque is given.",
         "idleRPM": "The engine’s idle speed, in revolutions per minute.",
         "maxRPM": "The engine’s highest speed, in revolutions per minute: the redline.",
-        "torqueCurve": "How the torque changes with engine speed: up to five points [share of the redline, share of the peak torque], speeds rising. Example: [[0, 0.8], [0.73, 1], [1, 0.9]].",
+        "torqueCurve": "How the torque changes with engine speed: up to sixteen points [share of the redline, share of the peak torque], speeds rising. Example: [[0, 0.8], [0.73, 1], [1, 0.9]].",
         "clutch": "The clutch’s strength: the torque it passes per rad/s of slip, in N·m·s. Higher, it grips harder.",
-        "gears": "The forward gear ratios, first to last, six at most. Example: [2.66, 1.78, 1.3, 1, 0.74].",
+        "gears": "The forward gear ratios, first to last, sixteen at most. Example: [2.66, 1.78, 1.3, 1, 0.74].",
         "reverse": "The reverse gear’s ratio.",
         "finalDrive": "The final drive’s ratio (a tracked vehicle’s sprocket reduction): higher, more pull and a lower top speed.",
         "shiftUpRPM": "The gearbox shifts up above this engine speed, in revolutions per minute.",
@@ -2550,7 +2562,7 @@
         "wheelInertia": "How hard a wheel is to spin up or stop, in kg·m², above 0. The higher it is, the longer a wheel takes to spin up under the engine and to slow under the brakes. Not available on a tracked vehicle.",
         "wheelDamping": "The share of its spin each wheel loses every second to its own friction, 0 or more. The higher it is, the faster the wheels slow down on their own when you lift off the throttle. Not available on a tracked vehicle.",
         "engineInertia": "How hard the engine is to rev up or down, in kg·m², above 0. The higher it is, the slower the engine revs. Empty, it follows the engine’s peak torque.",
-        "engineDamping": "The share of its spin the engine loses every second to its own friction, 0 or more. The higher it is, the faster the revs fall off the throttle: this is engine braking.",
+        "engineDamping": "The share of its spin the engine loses each second to a drag of its own, throttle closed, 0 and up; less as the throttle opens, none at full. None on a car or a motorcycle, whose friction is all the engine braking's; 0.2 on a tracked vehicle.",
         "gearbox": "Automatic, the gearbox shifts at the up-shift and down-shift revs; manual, it stays in the gear the driver chose.",
         "reverseGears": "The reverse gear ratios, positive, the first being the one you engage. They replace the single reverse ratio and cannot be given with it. Empty, the single ratio is used.",
         "limitedSlip": "How much the differentials of the driven wheels lock, above 1; very large, the differential is open. The lower it is, the more a spinning wheel can take the other’s torque. For a car or a motorcycle.",
@@ -2579,7 +2591,38 @@
         "leanIntegral": "An extra push in proportion to the lean error summed over time, 0 or more; none by default. The higher it is, the better the motorcycle rights itself even on a slope.",
         "leanIntegralDecay": "How fast that sum fades while the wheels are off the ground, 0 or more. The higher it is, the faster it fades.",
         "leanSmoothing": "How much of the last step’s aim the lean keeps, from 0 (none) to just under 1. The higher it is, the smoother the motorcycle leans, but later.",
-        "leanSteerLimit": "Whether the steering is held to what the speed allows without throwing the motorcycle over. Off, a handlebar swing that is too sharp can drop it."
+        "leanSteerLimit": "Whether the steering is held to what the speed allows without throwing the motorcycle over. Off, a handlebar swing that is too sharp can drop it.",
+        "rollingResistance": "The share of the vehicle's weight its wheels resist rolling with, 0 and up, while they touch the ground: a road tyre's on asphalt by default, 0.010 for a car, 0.015 for a motorcycle or a tank on its tracks.",
+        "airDrag": "The air's drag over the vehicle's mass, per metre, 0 and up: each second it loses this times its speed squared. It is half the air's density times its drag area, over its mass.",
+        "engineBraking": "What the engine resists with, throttle closed, at its redline: a share of its peak torque, 0 and up (its friction and pumping). It resists 0.22 of that at a standstill, more as its speed rises, and less as the throttle opens. It holds the vehicle back through its gear.",
+        "coastBrake": "The deceleration, in m/s², that brings a vehicle with an automatic gearbox to rest once both pedals are released and the gearbox has let go of the engine (in neutral), 0 and up: it stops where it would roll on freely.",
+        "pedalTime": "Seconds a pedal takes from released to fully pressed, 0 and up; it lets go twice as fast, so a tapped key presses it only part way.",
+        "centreTime": "Seconds the wheel takes from full lock back to centre, let go or turned the other way, 0 and up.",
+        "steerGrip": "The share of the steered tyres' grip full steering asks of them once the car rolls faster than a walk, 0 and up: the wheels never turn further, never into a slide, and follow the car as it slides. At 0 they turn to full lock whatever the speed. A car only.",
+        "tractionLimit": "The share of the driven tyres' grip the throttle may ask of them, above 0: past it the throttle is held back, so they never spin. Very large, nothing is held back and the engine can spin them. A car or a motorcycle.",
+        "antiLock": "The slip a braked tyre is held at beyond the slip its curve's peak ends at, a slip ratio of 0 and up (0.10 on the default curve): above a walking pace each braked wheel is given the brake that brings it there, so it never locks and the vehicle steers as it stops; at a walk and below the whole brake holds it. Very large, nothing is eased and the brakes lock the wheels. A wheel held by the handbrake is never eased. A car or a motorcycle.",
+        "marks": "What the vehicle's tyres mark the ground with: the rubber they leave as they slide and the print they press into soft ground. Changed while driving, the vehicle reads it at its next step.",
+        "marksFields": {
+          "enabled": "Whether the vehicle's tyres mark the ground at all.",
+          "slideStart": "The sliding speed over the ground, in m/s, below which a tyre lays no rubber: its slide along the tyre and across it, combined.",
+          "slideFull": "The sliding speed, in m/s, past which a tyre lays all its rubber (the marks' greatest opacity, on its reference load); between the start and it, the mark grows smoothly.",
+          "loadRest": "The load, in newtons, a tyre lays its full share on: loaded k times that, it lays 2k / (1 + k) of it, two thirds at half the load and four thirds at twice it. Empty, the mean load of its wheels on the ground at each step: the vehicle's weight shared.",
+          "contactWidth": "The share of a wheel's width that touches the ground and marks it, 0 to 1; a strip's ends reach half of it ahead and behind, the contact's length taken as its width.",
+          "treadPitch": "Metres between two blocks of a tyre's tread, or two links of a track: the pattern its print leaves on soft ground. Empty, the vehicle kind's own: 0.04 for a tyre, 0.15 for a track."
+        },
+        "differentialsFields": {
+          "left": "The differential's left wheel, by its number in the list of wheels (from 0); −1 for none (a motorcycle's rear wheel alone).",
+          "right": "Its right wheel, by its number in the list of wheels; −1 for none, but not on both sides.",
+          "ratio": "The ratio of its wheels' turns to the gearbox's, above 0.",
+          "split": "Its torque's share to the right wheel: 0 all left, 0.5 even, 1 all right.",
+          "limitedSlip": "Past this ratio of its faster wheel's speed over the slower's, all its torque goes to the slower; above 1, very large for an open differential.",
+          "torqueShare": "Its share of the engine's torque, 0 and up, the shares of all the vehicle's differentials summing to 1."
+        },
+        "antiRollBarsFields": {
+          "left": "The bar's left wheel, by its number in the list of wheels (from 0).",
+          "right": "Its right wheel, another number of the list of wheels.",
+          "stiffness": "What it pushes per metre of difference between its two wheels' springs, in N/m, 0 and up: the stiffer, the less the body leans in turns."
+        }
       },
       "streamingSource": {
         "priority": "From 0, the highest, to 255, the lowest: a cell several sources ask for loads by the highest of their priorities, before its level and its distance. 128 by default.",
@@ -4920,6 +4963,18 @@
         "foliage": {
           "foliageDensityScale": "Foliage density scale",
           "grassDensityScale": "Grass density scale"
+        },
+        "marks": {
+          "marksCapacity": "Mark capacity",
+          "marksLifetime": "Lifetime (s)",
+          "marksFadeTime": "Fade-out (s)",
+          "marksRubberColor": "Rubber shade",
+          "marksRubberRoughness": "Rubber roughness",
+          "marksMaxOpacity": "Greatest opacity",
+          "marksThickness": "Thickness (m)",
+          "marksMaxSurfaceAngle": "Greatest surface angle (°)",
+          "marksSegmentLength": "Segment length (m)",
+          "marksTurnAngle": "Turn angle (°)"
         }
       },
       "world": {
@@ -5360,7 +5415,38 @@
           "leanIntegral": "Accumulated balance correction",
           "leanIntegralDecay": "Balance correction fade",
           "leanSmoothing": "Lean smoothing",
-          "leanSteerLimit": "Speed-limited steering"
+          "leanSteerLimit": "Speed-limited steering",
+          "rollingResistance": "Rolling resistance",
+          "airDrag": "Air drag (per m)",
+          "engineBraking": "Engine braking",
+          "coastBrake": "Coasting stop (m/s²)",
+          "pedalTime": "Pedal travel (s)",
+          "centreTime": "Steering return (s)",
+          "steerGrip": "Grip-limited steering",
+          "tractionLimit": "Traction control",
+          "antiLock": "Anti-lock braking",
+          "marks": "Tyre marks",
+          "marksFields": {
+            "enabled": "Leave marks",
+            "slideStart": "Rubber starts at (m/s)",
+            "slideFull": "Full rubber at (m/s)",
+            "loadRest": "Reference load (N)",
+            "contactWidth": "Contact width",
+            "treadPitch": "Tread pitch (m)"
+          },
+          "differentialsFields": {
+            "left": "Left wheel",
+            "right": "Right wheel",
+            "ratio": "Ratio",
+            "split": "Left-right split",
+            "limitedSlip": "Limited slip",
+            "torqueShare": "Share of engine torque"
+          },
+          "antiRollBarsFields": {
+            "left": "Left wheel",
+            "right": "Right wheel",
+            "stiffness": "Stiffness (N/m)"
+          }
         },
         "streamingSource": {
           "priority": "Priority",
@@ -7041,7 +7127,12 @@
             "rubber": "Rubber",
             "ice": "Ice",
             "stone": "Stone",
-            "glass": "Glass"
+            "glass": "Glass",
+            "asphalt": "Asphalt",
+            "sand": "Sand",
+            "snow": "Snow",
+            "grass": "Grass",
+            "mud": "Mud"
           },
           "domain": {
             "lightPattern": "Light pattern",

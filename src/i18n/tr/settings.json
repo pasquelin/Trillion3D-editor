@@ -65,7 +65,8 @@
       "ambientOcclusion": "Ortam oklüzyonu",
       "ambientCubemap": "Ortam küp haritası",
       "cubeCapture": "Küp yakalamaları",
-      "skyQuality": "Gökyüzü kalitesi"
+      "skyQuality": "Gökyüzü kalitesi",
+      "marks": "Lastik izleri"
     },
     "restoreDefault": "Varsayılan değeri geri yükle",
     "restoreDefaultHint": "Özgün değeri, herhangi bir değişiklikten öncekini geri koyar",
@@ -367,6 +368,13 @@
       "navigationCustom": "Önce “Navigasyon şeması” içinde “Özel”i seçin.",
       "navigationLeftOrbit": "“İle döndür” sol tıkta olduğu sürece etkisiz: döndürme sol sürüklemeyi alır ve dikdörtgen Ctrl + Alt + sol sürüklemeye geçer.",
       "levelOverrides": "Açık sahne üzerinde etkisiz: sahne kendi değerini belirler. Bu pencerenin üstündeki “Yalnızca bu sahne”de değiştirin."
+    },
+    "items": {
+      "add": "Ekle",
+      "addHint": "{{name}} listesinin sonuna bir öğe ekler; alanları varsayılan değerlerini alır, varsayılanı olmayanlar doldurulmalıdır.",
+      "item": "{{name}} no. {{index}}",
+      "remove": "Kaldır",
+      "removeHint": "Bu öğeyi listeden kaldırır; sonrakiler bir sıra yukarı çıkar. Boşalan liste motorun değerine döner."
     }
   },
   "about": {

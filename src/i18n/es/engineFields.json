@@ -2139,6 +2139,18 @@
       "foliage": {
         "foliageDensityScale": "La parte de las copias de un modelo instanciado, las que siguen la densidad, que se dibujan: una copia se dibuja si su número aleatorio por instancia no supera este valor. 1 las conserva todas, 0 ninguna; el grupo de calidad del follaje lo escribe (0 en fluido, 0,4 en equilibrado, 0,8 en fino).",
         "grassDensityScale": "La escala de densidad a la que crece la hierba del terreno, multiplicada por la de cada tipo de hierba: 0 no hace crecer ninguna. El grupo de calidad del follaje la escribe junto con la densidad del follaje."
+      },
+      "marks": {
+        "marksCapacity": "El número máximo de nodos que guardan las marcas de neumáticos, de todos los vehículos juntos: más allá, los más antiguos se reescriben, tras desvanecerse en el último dieciseisavo del anillo. Un valor nuevo borra las marcas.",
+        "marksLifetime": "Los segundos del reloj del mundo durante los que se dibuja un nodo de marca; ninguno más allá.",
+        "marksFadeTime": "Los segundos, antes del final de su duración, durante los que un nodo se desvanece; 0 lo corta de golpe.",
+        "marksRubberColor": "La reflectancia lineal, un gris, de la goma que deja una marca, de 0 a 1: el color base del suelo se acerca a ella.",
+        "marksRubberRoughness": "La rugosidad de la goma que deja una marca, de 0 a 1: la rugosidad del suelo se acerca a ella, y su aspecto metálico a 0.",
+        "marksMaxOpacity": "Lo máximo que una marca cubre el suelo, de 0 a 1: lo que deja un neumático que derrapa al máximo bajo su carga de referencia, sobre un suelo que guarda toda la goma.",
+        "marksThickness": "Los metros que una superficie puede quedar por encima o por debajo del plano de una marca y recibirla aún: un bordillo dentro se marca, los bajos de un coche por encima no.",
+        "marksMaxSurfaceAngle": "Cuánto, en grados, puede apartarse la normal de una superficie de la del suelo y recibir aún una marca: la banda de rodadura y los lados de lo que se alza en la carretera quedan limpios.",
+        "marksSegmentLength": "Los metros que una marca recorre como máximo entre dos nodos, en línea recta.",
+        "marksTurnAngle": "Cuánto, en grados, puede girar una marca antes de poner un nodo antes de la longitud de segmento: una curva se dibuja redonda."
       }
     },
     "world": {
@@ -2510,9 +2522,9 @@
         "torquePerKg": "El par máximo del motor por kilogramo de carrocería: un vehículo más pesado recibe un motor más fuerte y se comporta igual. Desaparece cuando se da un par máx.",
         "idleRPM": "El régimen de ralentí del motor, en revoluciones por minuto (rpm).",
         "maxRPM": "El régimen más alto del motor, en revoluciones por minuto (rpm): la zona roja.",
-        "torqueCurve": "La forma del par según el régimen: hasta cinco puntos [parte del régimen máx., parte del par máx.], con regímenes crecientes. Ejemplo: [[0, 0.8], [0.73, 1], [1, 0.9]].",
+        "torqueCurve": "La forma del par según el régimen: hasta dieciséis puntos [parte del régimen máximo, parte del par máximo], con regímenes crecientes. Ejemplo: [[0, 0.8], [0.73, 1], [1, 0.9]].",
         "clutch": "La fuerza del embrague: el par que transmite por rad/s de deslizamiento, en N·m·s. Cuanto más alta, más agarra.",
-        "gears": "Las relaciones de la caja en marcha adelante, de la primera a la última, seis como máximo. Ejemplo: [2.66, 1.78, 1.3, 1, 0.74].",
+        "gears": "Las relaciones de las marchas hacia delante, de la primera a la última, dieciséis como máximo. Ejemplo: [2.66, 1.78, 1.3, 1, 0.74].",
         "reverse": "La relación de la marcha atrás.",
         "finalDrive": "La relación de la transmisión final (la reducción del piñón en un vehículo de orugas): cuanto más alta, más tracción y menor velocidad máxima.",
         "shiftUpRPM": "La caja sube a la marcha superior por encima de este régimen, en revoluciones por minuto (rpm).",
@@ -2550,7 +2562,7 @@
         "wheelInertia": "La dificultad de poner una rueda en rotación o de detenerla, en kg·m², por encima de 0. Cuanto más alta, más tarda la rueda en acelerarse bajo el motor y en frenarse bajo los frenos. No es posible en un vehículo de orugas.",
         "wheelDamping": "La parte de su rotación que cada rueda pierde por segundo por rozamiento, de 0 o más. Cuanto más alta, más se frenan las ruedas solas al soltar el acelerador. No es posible en un vehículo de orugas.",
         "engineInertia": "La dificultad de hacer subir o bajar el régimen del motor, en kg·m², por encima de 0. Cuanto más alta, más lento es el motor en acelerarse. Vacía, sigue el par máximo del motor.",
-        "engineDamping": "La parte de su rotación que el motor pierde por segundo por rozamiento, de 0 o más. Cuanto más alta, más rápido cae el régimen sin acelerador: es el freno motor.",
+        "engineDamping": "La parte de su giro que el motor pierde cada segundo por un arrastre propio, con el acelerador cerrado, de 0 en adelante; disminuye al acelerar y desaparece a fondo. Ninguna en un coche o una moto, cuyo rozamiento pasa todo por el freno motor; 0,2 en un vehículo de orugas.",
         "gearbox": "Automática, la caja cambia de marcha a los regímenes de subida y de bajada; manual, se queda en la marcha que el conductor ha elegido.",
         "reverseGears": "Las relaciones de la marcha atrás, positivas, siendo la primera la que se engrana. Sustituyen a la relación única de marcha atrás y no se dan junto con ella. Vacía, se usa la relación única.",
         "limitedSlip": "El bloqueo de los diferenciales de las ruedas motrices, por encima de 1; muy grande, el diferencial queda abierto. Cuanto más bajo, más par de la otra rueda puede tomar una rueda que patina. Para un coche o una moto.",
@@ -2579,7 +2591,38 @@
         "leanIntegral": "Un empuje adicional proporcional al error de inclinación acumulado con el tiempo, de 0 o más; ninguno por defecto. Cuanto más alto, mejor se endereza la moto incluso en una pendiente.",
         "leanIntegralDecay": "La velocidad a la que esa suma se borra mientras las ruedas no tocan el suelo, de 0 o más. Cuanto más alta, más rápido se borra.",
         "leanSmoothing": "La parte de la puntería del paso anterior que conserva la inclinación, de 0 (nada) a casi 1. Cuanto más alta, más suavemente, pero más tarde, se inclina la moto.",
-        "leanSteerLimit": "La dirección se limita a lo que la velocidad permite sin tirar la moto al suelo. Desactivado, un giro de manillar demasiado brusco puede tirarla."
+        "leanSteerLimit": "La dirección se limita a lo que la velocidad permite sin tirar la moto al suelo. Desactivado, un giro de manillar demasiado brusco puede tirarla.",
+        "rollingResistance": "La parte del peso del vehículo con la que sus ruedas se oponen a rodar, de 0 en adelante, mientras tocan el suelo: por defecto la de un neumático de carretera sobre asfalto, 0,010 para un coche, 0,015 para una moto o un tanque sobre sus orugas.",
+        "airDrag": "El frenado del aire respecto a la masa del vehículo, por metro, de 0 en adelante: cada segundo pierde este valor por su velocidad al cuadrado. Es la mitad de la densidad del aire por su superficie de arrastre, dividida por su masa.",
+        "engineBraking": "Lo que opone el motor, con el acelerador cerrado, a su régimen máximo: una parte de su par máximo, de 0 en adelante (rozamiento y bombeo). Opone 0,22 de ello parado, más a medida que sube el régimen, y menos cuando se acelera. Retiene el vehículo a través de su marcha.",
+        "coastBrake": "La deceleración, en m/s², que detiene un vehículo con cambio automático cuando ambos pedales están sueltos y el cambio ha soltado el motor (en punto muerto), de 0 en adelante: se detiene donde seguiría rodando libremente.",
+        "pedalTime": "Los segundos que tarda un pedal en pasar de suelto a pisado a fondo, de 0 en adelante; vuelve el doble de rápido, de modo que una tecla pulsada brevemente solo lo pisa en parte.",
+        "centreTime": "Los segundos que tarda el volante en volver del giro completo al centro, suelto o girado hacia el otro lado, de 0 en adelante.",
+        "steerGrip": "La parte de la adherencia de las ruedas directrices que les pide un giro completo en cuanto el coche supera el paso de una persona, de 0 en adelante: las ruedas nunca giran más allá, nunca hasta derrapar, y siguen al coche cuando derrapa. En 0 giran hasta el tope sea cual sea la velocidad. Solo para un coche.",
+        "tractionLimit": "La parte de la adherencia de los neumáticos motrices que el acelerador puede pedirles, por encima de 0: más allá, el acelerador se retiene y las ruedas nunca patinan. Muy grande, no se retiene nada y el motor puede hacerlas patinar. Para un coche o una moto.",
+        "antiLock": "El deslizamiento en el que se mantiene un neumático frenado más allá del que marca el pico de su curva, una tasa de deslizamiento de 0 en adelante (0,10 en la curva por defecto): por encima del paso de una persona, cada rueda frenada recibe el frenado que la lleva ahí, de modo que nunca se bloquea y el vehículo gira mientras frena; al paso y por debajo, todo el freno la sujeta. Muy grande, no se suelta nada y los frenos bloquean las ruedas. Una rueda sujeta por el freno de mano nunca se suelta. Para un coche o una moto.",
+        "marks": "Lo que los neumáticos del vehículo marcan en el suelo: la goma que dejan al derrapar y la huella que imprimen en un suelo blando. Cambiado en marcha, el vehículo lo lee en su paso siguiente.",
+        "marksFields": {
+          "enabled": "Si los neumáticos del vehículo marcan o no el suelo.",
+          "slideStart": "La velocidad de deslizamiento sobre el suelo, en m/s, por debajo de la cual un neumático no deja goma: su deslizamiento a lo largo del neumático y a través de él, juntos.",
+          "slideFull": "La velocidad de deslizamiento, en m/s, a partir de la cual un neumático deja toda su goma (la mayor opacidad de las marcas, bajo su carga de referencia); entre el inicio y ella, la marca crece con suavidad.",
+          "loadRest": "La carga, en newtons, con la que un neumático deja su parte entera: cargado k veces más, deja 2k / (1 + k), es decir dos tercios a media carga y cuatro tercios al doble. Vacío, es la carga media de las ruedas en el suelo en cada paso: el peso del vehículo repartido.",
+          "contactWidth": "La parte del ancho de una rueda que toca el suelo y lo marca, de 0 a 1; los extremos de una marca sobresalen la mitad de ello por delante y por detrás, tomando el largo del contacto igual a su ancho.",
+          "treadPitch": "Los metros entre dos tacos del dibujo de un neumático, o dos eslabones de una oruga: el patrón que la huella deja en un suelo blando. Vacío, el del tipo de vehículo: 0,04 para un neumático, 0,15 para una oruga."
+        },
+        "differentialsFields": {
+          "left": "La rueda izquierda del diferencial, por su número en la lista de ruedas (desde 0); −1 para ninguna (la rueda trasera sola de una moto).",
+          "right": "Su rueda derecha, por su número en la lista de ruedas; −1 para ninguna, pero no en ambos lados.",
+          "ratio": "La relación entre las vueltas de sus ruedas y las del cambio, por encima de 0.",
+          "split": "La parte de su par que va a la rueda derecha: 0 todo a la izquierda, 0,5 a partes iguales, 1 todo a la derecha.",
+          "limitedSlip": "Por encima de esta relación entre la velocidad de su rueda más rápida y la de la más lenta, todo su par va a la más lenta; por encima de 1, muy grande para un diferencial abierto.",
+          "torqueShare": "Su parte del par del motor, de 0 en adelante; las partes de todos los diferenciales del vehículo suman 1."
+        },
+        "antiRollBarsFields": {
+          "left": "La rueda izquierda de la barra, por su número en la lista de ruedas (desde 0).",
+          "right": "Su rueda derecha, otro número de la lista de ruedas.",
+          "stiffness": "Lo que empuja por metro de diferencia entre los muelles de sus dos ruedas, en N/m, de 0 en adelante: cuanto más rígida, menos se inclina la carrocería en las curvas."
+        }
       },
       "streamingSource": {
         "priority": "De 0, la más alta, a 255, la más baja: una celda que varias fuentes piden se carga según la más alta de sus prioridades, antes de su nivel y de su distancia. 128 por defecto.",
@@ -4920,6 +4963,18 @@
         "foliage": {
           "foliageDensityScale": "Escala de densidad del follaje",
           "grassDensityScale": "Escala de densidad de la hierba"
+        },
+        "marks": {
+          "marksCapacity": "Capacidad de las marcas",
+          "marksLifetime": "Duración (s)",
+          "marksFadeTime": "Desvanecido final (s)",
+          "marksRubberColor": "Tono de la goma",
+          "marksRubberRoughness": "Rugosidad de la goma",
+          "marksMaxOpacity": "Opacidad máxima",
+          "marksThickness": "Grosor (m)",
+          "marksMaxSurfaceAngle": "Ángulo máximo de superficie (°)",
+          "marksSegmentLength": "Longitud de segmento (m)",
+          "marksTurnAngle": "Ángulo de giro (°)"
         }
       },
       "world": {
@@ -5360,7 +5415,38 @@
           "leanIntegral": "Corrección acumulada del equilibrio",
           "leanIntegralDecay": "Olvido de la corrección acumulada",
           "leanSmoothing": "Suavizado de la inclinación",
-          "leanSteerLimit": "Dirección limitada por la velocidad"
+          "leanSteerLimit": "Dirección limitada por la velocidad",
+          "rollingResistance": "Resistencia a la rodadura",
+          "airDrag": "Resistencia del aire (por m)",
+          "engineBraking": "Freno motor",
+          "coastBrake": "Parada en punto muerto (m/s²)",
+          "pedalTime": "Recorrido de los pedales (s)",
+          "centreTime": "Retorno del volante (s)",
+          "steerGrip": "Giro limitado por la adherencia",
+          "tractionLimit": "Control de tracción",
+          "antiLock": "Antibloqueo de frenos",
+          "marks": "Marcas de neumáticos",
+          "marksFields": {
+            "enabled": "Dejar marcas",
+            "slideStart": "Inicio de la goma (m/s)",
+            "slideFull": "Goma completa (m/s)",
+            "loadRest": "Carga de referencia (N)",
+            "contactWidth": "Ancho de contacto",
+            "treadPitch": "Paso del dibujo (m)"
+          },
+          "differentialsFields": {
+            "left": "Rueda izquierda",
+            "right": "Rueda derecha",
+            "ratio": "Relación",
+            "split": "Reparto izquierda-derecha",
+            "limitedSlip": "Bloqueo",
+            "torqueShare": "Parte del par motor"
+          },
+          "antiRollBarsFields": {
+            "left": "Rueda izquierda",
+            "right": "Rueda derecha",
+            "stiffness": "Rigidez (N/m)"
+          }
         },
         "streamingSource": {
           "priority": "Prioridad",
@@ -7041,7 +7127,12 @@
             "rubber": "Caucho",
             "ice": "Hielo",
             "stone": "Piedra",
-            "glass": "Vidrio"
+            "glass": "Vidrio",
+            "asphalt": "Asfalto",
+            "sand": "Arena",
+            "snow": "Nieve",
+            "grass": "Hierba",
+            "mud": "Barro"
           },
           "domain": {
             "lightPattern": "Patrón de luz",

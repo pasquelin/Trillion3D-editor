@@ -2139,6 +2139,18 @@
       "foliage": {
         "foliageDensityScale": "Phần các bản sao của một mô hình được instance, những bản theo mật độ, được vẽ ra: một bản được vẽ nếu số ngẫu nhiên theo từng instance của nó không vượt quá giá trị này. 1 giữ lại tất cả, 0 không giữ bản nào; nhóm chất lượng thảm thực vật ghi giá trị này (0 ở mức mượt, 0,4 ở mức cân bằng, 0,8 ở mức mịn).",
         "grassDensityScale": "Tỉ lệ mật độ mà cỏ của địa hình mọc theo, nhân với tỉ lệ của từng loại cỏ: 0 thì không mọc cỏ nào. Nhóm chất lượng thảm thực vật ghi giá trị này cùng với mật độ thảm thực vật."
+      },
+      "marks": {
+        "marksCapacity": "Số nút tối đa mà vết lốp của mọi phương tiện cùng giữ: vượt quá đó, những nút cũ nhất bị ghi đè sau khi mờ dần trên một phần mười sáu cuối của vòng. Một giá trị mới sẽ xóa các vết.",
+        "marksLifetime": "Số giây của đồng hồ thế giới mà một nút vết được vẽ; sau đó không còn nút nào.",
+        "marksFadeTime": "Số giây trước khi hết thời gian tồn tại, trong đó một nút mờ dần; 0 cắt nó ngay lập tức.",
+        "marksRubberColor": "Độ phản xạ tuyến tính, một màu xám, của cao su mà vết để lại, từ 0 đến 1: màu nền của mặt đất bị kéo về phía nó.",
+        "marksRubberRoughness": "Độ nhám của cao su mà vết để lại, từ 0 đến 1: độ nhám của mặt đất bị kéo về phía nó, độ kim loại về 0.",
+        "marksMaxOpacity": "Mức nhiều nhất mà vết phủ mặt đất, từ 0 đến 1: những gì một lốp trượt mạnh nhất dưới tải tham chiếu để lại, trên nền giữ toàn bộ cao su.",
+        "marksThickness": "Số mét mà một bề mặt có thể nằm trên hoặc dưới mặt phẳng của vết mà vẫn nhận vết: bó vỉa nằm trong khoảng đó bị in vết, gầm ô tô ở trên thì không.",
+        "marksMaxSurfaceAngle": "Pháp tuyến của bề mặt được lệch bao nhiêu độ so với pháp tuyến mặt đất mà vẫn nhận vết: gai lốp và hai bên những gì đứng trên đường vẫn sạch.",
+        "marksSegmentLength": "Số mét tối đa mà vết đi giữa hai nút, theo đường thẳng.",
+        "marksTurnAngle": "Vết được rẽ bao nhiêu độ trước khi đặt một nút sớm hơn độ dài đoạn: đường cong được vẽ tròn."
       }
     },
     "world": {
@@ -2510,9 +2522,9 @@
         "torquePerKg": "Mô-men xoắn tối đa của động cơ trên mỗi kilôgam thân xe: phương tiện nặng hơn có động cơ mạnh hơn và chạy như nhau. Biến mất khi đã nhập mô-men xoắn tối đa.",
         "idleRPM": "Vòng tua không tải của động cơ, tính bằng vòng/phút.",
         "maxRPM": "Vòng tua cao nhất của động cơ, tính bằng vòng/phút: vạch đỏ.",
-        "torqueCurve": "Hình dạng mô-men xoắn theo vòng tua: tối đa năm điểm [phần vòng tua tối đa, phần mô-men xoắn tối đa], vòng tua tăng dần. Ví dụ: [[0, 0.8], [0.73, 1], [1, 0.9]].",
+        "torqueCurve": "Hình dạng mô-men xoắn theo vòng tua: tối đa mười sáu điểm [phần của vòng tua tối đa, phần của mô-men cực đại], vòng tua tăng dần. Ví dụ: [[0, 0.8], [0.73, 1], [1, 0.9]].",
         "clutch": "Độ mạnh của ly hợp: mô-men xoắn truyền đi trên mỗi rad/s trượt, tính bằng N·m·s. Càng cao, ly hợp ăn càng mạnh.",
-        "gears": "Các tỉ số truyền tiến của hộp số, từ số 1 đến số cuối, tối đa sáu. Ví dụ: [2.66, 1.78, 1.3, 1, 0.74].",
+        "gears": "Tỉ số các số tiến, từ số một đến số cuối, tối đa mười sáu. Ví dụ: [2.66, 1.78, 1.3, 1, 0.74].",
         "reverse": "Tỉ số truyền của số lùi.",
         "finalDrive": "Tỉ số của cầu chủ động (giảm tốc của bánh răng xích trên xe bánh xích): càng cao, lực kéo càng lớn và tốc độ tối đa càng thấp.",
         "shiftUpRPM": "Hộp số lên số cao hơn khi vượt vòng tua này, tính bằng vòng/phút.",
@@ -2550,7 +2562,7 @@
         "wheelInertia": "Mức khó để làm một bánh xe quay hoặc dừng lại, tính bằng kg·m², lớn hơn 0. Càng cao thì bánh xe càng lâu mới tăng tốc dưới động cơ và giảm tốc dưới phanh. Không thể dùng trên xe bánh xích.",
         "wheelDamping": "Phần vòng quay mà mỗi bánh xe mất đi mỗi giây do ma sát, từ 0 trở lên. Càng cao thì các bánh xe càng tự chậm lại nhanh khi nhả ga. Không thể dùng trên xe bánh xích.",
         "engineInertia": "Mức khó để làm vòng tua động cơ tăng hoặc giảm, tính bằng kg·m², lớn hơn 0. Càng cao thì động cơ càng chậm tăng tua. Để trống thì theo mômen cực đại của động cơ.",
-        "engineDamping": "Phần vòng quay mà động cơ mất đi mỗi giây do ma sát, từ 0 trở lên. Càng cao thì vòng tua tụt càng nhanh khi không ga: đó là phanh động cơ.",
+        "engineDamping": "Phần vòng quay mà động cơ mất mỗi giây do lực cản riêng khi đóng ga, từ 0 trở lên; giảm khi mở ga và mất hẳn khi ga hết cỡ. Không có ở ô tô hay xe máy, vốn mọi ma sát đều qua phanh động cơ; 0,2 ở xe bánh xích.",
         "gearbox": "Ở chế độ tự động, hộp số đổi số tại các vòng tua lên số và xuống số; ở chế độ sàn, nó giữ nguyên số mà người lái đã chọn.",
         "reverseGears": "Các tỉ số truyền của số lùi, là số dương, tỉ số đầu tiên là số được gài. Chúng thay cho tỉ số số lùi duy nhất và không được đưa vào cùng với nó. Để trống thì dùng tỉ số duy nhất.",
         "limitedSlip": "Độ khóa của các vi sai ở bánh dẫn động, lớn hơn 1; rất lớn thì vi sai mở. Càng thấp thì bánh xe đang trượt càng có thể lấy mômen của bánh kia. Dành cho ô tô hoặc xe máy.",
@@ -2579,7 +2591,38 @@
         "leanIntegral": "Một lực đẩy bổ sung tỉ lệ với sai số độ nghiêng tích lũy theo thời gian, từ 0 trở lên; mặc định là không có. Càng cao thì xe máy càng dựng lại được, kể cả trên dốc.",
         "leanIntegralDecay": "Tốc độ mà tổng này mất dần khi các bánh xe rời mặt đất, từ 0 trở lên. Càng cao thì nó mất càng nhanh.",
         "leanSmoothing": "Phần mục tiêu của bước trước mà độ nghiêng giữ lại, từ 0 (không giữ gì) đến gần 1. Càng cao thì xe máy nghiêng càng êm nhưng càng trễ.",
-        "leanSteerLimit": "Việc đánh lái bị giữ trong mức mà tốc độ cho phép để không làm xe máy ngã. Khi tắt, một cú bẻ lái quá gắt có thể quăng xe máy xuống đất."
+        "leanSteerLimit": "Việc đánh lái bị giữ trong mức mà tốc độ cho phép để không làm xe máy ngã. Khi tắt, một cú bẻ lái quá gắt có thể quăng xe máy xuống đất.",
+        "rollingResistance": "Phần trọng lượng của phương tiện mà bánh xe chống lại khi lăn, từ 0 trở lên, khi chúng chạm đất: mặc định là của lốp đường trên nhựa đường, 0,010 cho ô tô, 0,015 cho xe máy hoặc xe tăng trên xích.",
+        "airDrag": "Lực hãm của không khí so với khối lượng phương tiện, trên mỗi mét, từ 0 trở lên: mỗi giây nó mất giá trị này nhân với bình phương vận tốc. Đó là một nửa mật độ không khí nhân diện tích cản, chia cho khối lượng.",
+        "engineBraking": "Lực động cơ chống lại khi đóng ga, ở vòng tua tối đa: một phần mô-men xoắn cực đại, từ 0 trở lên (ma sát và tổn thất bơm). Khi đứng yên nó chống lại 0,22 phần đó, nhiều hơn khi vòng tua tăng, và ít hơn khi mở ga. Nó giữ phương tiện lại qua số đang vào.",
+        "coastBrake": "Mức giảm tốc, tính bằng m/s², làm dừng phương tiện hộp số tự động khi cả hai bàn đạp được nhả và hộp số đã nhả động cơ (số không), từ 0 trở lên: nó dừng ở nơi lẽ ra còn trôi tự do.",
+        "pedalTime": "Số giây để bàn đạp đi từ nhả đến đạp hết, từ 0 trở lên; nó trở về nhanh gấp đôi, nên một phím bấm nhanh chỉ đạp được một phần.",
+        "centreTime": "Số giây để vô-lăng trở về giữa từ đánh lái hết cỡ, khi nhả ra hoặc xoay sang phía kia, từ 0 trở lên.",
+        "steerGrip": "Phần độ bám của lốp dẫn hướng mà đánh lái hết cỡ đòi hỏi khi xe chạy nhanh hơn đi bộ, từ 0 trở lên: bánh xe không bao giờ đánh lái quá mức đó, không bao giờ đến mức trượt, và đi theo xe khi xe trượt. Ở 0, bánh đánh lái hết cỡ ở mọi tốc độ. Chỉ cho ô tô.",
+        "tractionLimit": "Phần độ bám của lốp dẫn động mà chân ga được phép đòi hỏi, trên 0: vượt quá đó chân ga bị giữ lại, nên bánh xe không bao giờ quay trượt. Rất lớn thì không giữ gì và động cơ có thể làm chúng quay trượt. Cho ô tô hoặc xe máy.",
+        "antiLock": "Độ trượt mà lốp đang phanh được giữ ở mức vượt độ trượt tại đỉnh đường cong của nó, một tỉ lệ trượt từ 0 trở lên (0,10 trên đường cong mặc định): trên tốc độ đi bộ, mỗi bánh đang phanh nhận lực phanh đưa nó tới đó, nên nó không bao giờ bó cứng và phương tiện vẫn rẽ khi phanh; ở tốc độ đi bộ trở xuống, toàn bộ phanh giữ nó. Rất lớn thì không nới gì và phanh bó cứng bánh. Bánh bị phanh tay giữ không bao giờ được nới. Cho ô tô hoặc xe máy.",
+        "marks": "Những gì lốp của phương tiện in lên mặt đất: lớp cao su để lại khi trượt và dấu ấn ép vào nền mềm. Thay đổi khi đang chạy, phương tiện đọc nó ở bước kế tiếp.",
+        "marksFields": {
+          "enabled": "Lốp của phương tiện có in vết lên mặt đất hay không.",
+          "slideStart": "Tốc độ trượt trên mặt đất, tính bằng m/s, dưới mức này lốp không để lại cao su: độ trượt dọc và ngang lốp gộp lại.",
+          "slideFull": "Tốc độ trượt, tính bằng m/s, trên mức này lốp để lại toàn bộ cao su (độ đục lớn nhất của vết, dưới tải tham chiếu); giữa mức bắt đầu và mức này, vết đậm dần một cách mượt.",
+          "loadRest": "Tải, tính bằng newton, mà lốp để lại trọn phần của mình: chịu tải gấp k lần, nó để lại 2k / (1 + k), tức là hai phần ba khi nửa tải và bốn phần ba khi gấp đôi. Để trống thì là tải trung bình của các bánh chạm đất ở mỗi bước: trọng lượng phương tiện chia đều.",
+          "contactWidth": "Phần bề rộng bánh xe chạm đất và in vết lên nó, từ 0 đến 1; hai đầu vết nhô ra một nửa phần đó phía trước và phía sau, chiều dài vùng tiếp xúc lấy bằng bề rộng.",
+          "treadPitch": "Số mét giữa hai khối gai lốp, hoặc hai mắt xích: hoa văn mà dấu ấn để lại trên nền mềm. Để trống thì theo loại phương tiện: 0,04 cho lốp, 0,15 cho xích."
+        },
+        "differentialsFields": {
+          "left": "Bánh trái của bộ vi sai, theo số của nó trong danh sách bánh (từ 0); −1 là không có (bánh sau duy nhất của xe máy).",
+          "right": "Bánh phải của nó, theo số trong danh sách bánh; −1 là không có, nhưng không phải cả hai bên.",
+          "ratio": "Tỉ số giữa số vòng quay của các bánh và của hộp số, trên 0.",
+          "split": "Phần mô-men xoắn đi tới bánh phải: 0 toàn bộ bên trái, 0,5 chia đều, 1 toàn bộ bên phải.",
+          "limitedSlip": "Vượt tỉ số giữa tốc độ bánh nhanh hơn và bánh chậm hơn này, toàn bộ mô-men xoắn đi tới bánh chậm hơn; trên 1, rất lớn cho vi sai mở.",
+          "torqueShare": "Phần của nó trong mô-men xoắn động cơ, từ 0 trở lên; phần của mọi bộ vi sai của phương tiện cộng lại bằng 1."
+        },
+        "antiRollBarsFields": {
+          "left": "Bánh trái của thanh, theo số của nó trong danh sách bánh (từ 0).",
+          "right": "Bánh phải của nó, một số khác trong danh sách bánh.",
+          "stiffness": "Lực nó đẩy trên mỗi mét chênh lệch giữa lò xo của hai bánh, tính bằng N/m, từ 0 trở lên: càng cứng, thân xe càng ít nghiêng khi vào cua."
+        }
       },
       "streamingSource": {
         "priority": "Từ 0, cao nhất, đến 255, thấp nhất: một ô mà nhiều nguồn yêu cầu được tải theo mức ưu tiên cao nhất trong số đó, trước mức và khoảng cách của nó. Mặc định 128.",
@@ -4920,6 +4963,18 @@
         "foliage": {
           "foliageDensityScale": "Tỉ lệ mật độ thảm thực vật",
           "grassDensityScale": "Tỉ lệ mật độ cỏ"
+        },
+        "marks": {
+          "marksCapacity": "Dung lượng vết",
+          "marksLifetime": "Thời gian tồn tại (s)",
+          "marksFadeTime": "Mờ dần cuối (s)",
+          "marksRubberColor": "Sắc cao su",
+          "marksRubberRoughness": "Độ nhám cao su",
+          "marksMaxOpacity": "Độ đục lớn nhất",
+          "marksThickness": "Độ dày (m)",
+          "marksMaxSurfaceAngle": "Góc bề mặt lớn nhất (°)",
+          "marksSegmentLength": "Độ dài đoạn (m)",
+          "marksTurnAngle": "Góc rẽ (°)"
         }
       },
       "world": {
@@ -5360,7 +5415,38 @@
           "leanIntegral": "Hiệu chỉnh cân bằng tích lũy",
           "leanIntegralDecay": "Độ phai của hiệu chỉnh tích lũy",
           "leanSmoothing": "Làm mượt độ nghiêng",
-          "leanSteerLimit": "Đánh lái bị giới hạn theo tốc độ"
+          "leanSteerLimit": "Đánh lái bị giới hạn theo tốc độ",
+          "rollingResistance": "Lực cản lăn",
+          "airDrag": "Lực cản không khí (trên m)",
+          "engineBraking": "Phanh động cơ",
+          "coastBrake": "Dừng khi trôi (m/s²)",
+          "pedalTime": "Hành trình bàn đạp (s)",
+          "centreTime": "Trả lái (s)",
+          "steerGrip": "Đánh lái theo độ bám",
+          "tractionLimit": "Kiểm soát lực kéo",
+          "antiLock": "Chống bó cứng phanh",
+          "marks": "Vết lốp",
+          "marksFields": {
+            "enabled": "Để lại vết",
+            "slideStart": "Bắt đầu cao su (m/s)",
+            "slideFull": "Cao su đầy đủ (m/s)",
+            "loadRest": "Tải tham chiếu (N)",
+            "contactWidth": "Bề rộng tiếp xúc",
+            "treadPitch": "Bước gai lốp (m)"
+          },
+          "differentialsFields": {
+            "left": "Bánh trái",
+            "right": "Bánh phải",
+            "ratio": "Tỉ số",
+            "split": "Phân chia trái-phải",
+            "limitedSlip": "Khóa vi sai",
+            "torqueShare": "Phần mô-men động cơ"
+          },
+          "antiRollBarsFields": {
+            "left": "Bánh trái",
+            "right": "Bánh phải",
+            "stiffness": "Độ cứng (N/m)"
+          }
         },
         "streamingSource": {
           "priority": "Ưu tiên",
@@ -7041,7 +7127,12 @@
             "rubber": "Cao su",
             "ice": "Băng",
             "stone": "Đá",
-            "glass": "Thủy tinh"
+            "glass": "Thủy tinh",
+            "asphalt": "Nhựa đường",
+            "sand": "Cát",
+            "snow": "Tuyết",
+            "grass": "Cỏ",
+            "mud": "Bùn"
           },
           "domain": {
             "lightPattern": "Mẫu ánh sáng",

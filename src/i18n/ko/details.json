@@ -632,14 +632,26 @@
       "vehicleEngine": "엔진",
       "vehicleGearbox": "변속기",
       "vehicleSuspension": "서스펜션",
-      "vehicleSteering": "조향과 브레이크"
+      "vehicleSteering": "조향",
+      "vehicleTyres": "타이어와 자국",
+      "vehicleBrakes": "브레이크",
+      "vehicleAssists": "운전 보조",
+      "vehicleLean": "오토바이 기울기",
+      "vehicleTracks": "궤도",
+      "vehicleChassis": "차체와 지면 접촉"
     },
     "vehiclePartHints": {
-      "vehicle": "차량의 바퀴: 엔진이 돌리는 바디의 자식들과 그 크기.",
+      "vehicle": "차량의 바퀴: 엔진이 돌리는 바디의 자식들, 그 크기, 그리고 각 바퀴가 자기만을 위해 설정하는 것.",
       "vehicleEngine": "엔진이 내는 것: 토크, 회전수, 곡선의 모양, 클러치.",
-      "vehicleGearbox": "자동 변속기: 기어비, 변속 시점, 구동하는 바퀴.",
+      "vehicleGearbox": "변속기(자동 또는 수동): 기어비, 변속 시점, 구동하는 바퀴, 디퍼렌셜.",
       "vehicleSuspension": "각 바퀴가 차체를 지지하는 방식: 강성, 감쇠, 행정, 안티롤 바.",
-      "vehicleSteering": "차량이 회전하고 제동하는 방식: 조향 각, 조향 속도, 브레이크 그립, 그리고 오토바이의 기울기나 궤도 차량의 선회."
+      "vehicleSteering": "차량이 도는 방식: 최대 조향각 또는 회전 반경, 핸들의 속도, 그리고 조향 바퀴가 도는 축.",
+      "vehicleTyres": "타이어가 땅을 어떻게 붙잡는지, 구르는 바퀴를 무엇이 늦추는지, 그리고 뒤에 남기는 자국.",
+      "vehicleBrakes": "각 바퀴에 걸리는 브레이크와 핸드브레이크의 세기, 그리고 바퀴를 잠그는 그립.",
+      "vehicleAssists": "운전자와 바퀴 사이에 있는 것: 트랙션 컨트롤, 잠김 방지 브레이크, 그립 제한 조향, 페달과 핸들의 속도, 그리고 타력 정지.",
+      "vehicleLean": "오토바이가 서 있고 코너에서 기우는 방식: 최대 기울기, 균형 제어기와 그 반응.",
+      "vehicleTracks": "궤도 차량의 궤도: 도는 방식, 그립, 구동륜, 관성, 마찰, 브레이크.",
+      "vehicleChassis": "차체가 공기와 땅을 만나는 방식: 공기 저항, 최대 기울기, 고유 중력, 그리고 각 바퀴가 땅을 찾는 방법."
     },
     "wheels": {
       "hint": "체크하면 이 부품은 차량의 바퀴 하나가 됩니다. 엔진이 돌리고, 앞바퀴라면 조향하며, 서스펜션에 고정합니다.",

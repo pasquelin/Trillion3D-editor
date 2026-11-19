@@ -632,14 +632,26 @@
       "vehicleEngine": "Motor",
       "vehicleGearbox": "Getriebe",
       "vehicleSuspension": "Federung",
-      "vehicleSteering": "Lenkung und Bremsen"
+      "vehicleSteering": "Lenkung",
+      "vehicleTyres": "Reifen und Spuren",
+      "vehicleBrakes": "Bremsen",
+      "vehicleAssists": "Fahrhilfen",
+      "vehicleLean": "Schräglage des Motorrads",
+      "vehicleTracks": "Ketten",
+      "vehicleChassis": "Karosserie und Bodenkontakt"
     },
     "vehiclePartHints": {
-      "vehicle": "Die Räder des Fahrzeugs: welche Kinder des Körpers der Motor antreibt, und ihre Größe.",
+      "vehicle": "Die Räder des Fahrzeugs: welche Kinder des Körpers der Motor dreht, ihre Größe und was jedes Rad für sich allein einstellt.",
       "vehicleEngine": "Was der Motor liefert: sein Drehmoment, seine Drehzahlen, die Form seiner Kurve und seine Kupplung.",
-      "vehicleGearbox": "Das automatische Getriebe: seine Übersetzungen, wann es schaltet und welche Räder es antreibt.",
+      "vehicleGearbox": "Das Getriebe, automatisch oder manuell: seine Übersetzungen, wann es schaltet, welche Räder es antreibt und seine Differentiale.",
       "vehicleSuspension": "Wie jedes Rad die Karosserie trägt: Härte, Dämpfung, Federweg und die Stabilisatoren.",
-      "vehicleSteering": "Wie das Fahrzeug lenkt und bremst: Einschlag, Lenkgeschwindigkeit, Bremshaftung sowie die Schräglage eines Motorrads oder die Wende eines Kettenfahrzeugs."
+      "vehicleSteering": "Wie das Fahrzeug abbiegt: größter Lenkeinschlag oder Wenderadius, wie schnell das Lenkrad dreht und um welche Achse die gelenkten Räder schwenken.",
+      "vehicleTyres": "Wie die Reifen am Boden haften, was die rollenden Räder bremst und welche Spuren sie hinterlassen.",
+      "vehicleBrakes": "Wie stark Bremse und Handbremse jedes Rad halten und bei welcher Haftung sie die Räder blockieren.",
+      "vehicleAssists": "Was zwischen Fahrer und Rädern steht: Antriebsschlupfregelung, Antiblockiersystem, haftungsbegrenzte Lenkung, wie schnell sich Pedale und Lenkrad bewegen, und der Ausrollhalt.",
+      "vehicleLean": "Wie das Motorrad aufrecht bleibt und sich in die Kurven legt: größte Schräglage, sein Gleichgewichtsregler und wie er antwortet.",
+      "vehicleTracks": "Die Ketten eines Kettenfahrzeugs: wie sie lenken, ihre Haftung, ihre Antriebsräder, ihre Trägheit, ihre Reibung und ihre Bremse.",
+      "vehicleChassis": "Wie die Karosserie auf Luft und Boden trifft: Luftwiderstand, größte Neigung, eigene Schwerkraft und wie jedes Rad den Boden sucht."
     },
     "wheels": {
       "hint": "Angekreuzt ist dieses Teil ein Rad des Fahrzeugs: der Motor dreht es, es lenkt vorne ein und sitzt auf seiner Federung.",

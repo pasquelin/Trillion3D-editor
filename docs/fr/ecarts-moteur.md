@@ -244,6 +244,21 @@ l'éditeur compris ; l'historique est dans git.
     chaque pas.
 - **Statut** : ouvert.
 
+## Un véhicule : des différentiels et des barres sans valeur par défaut, l'infini sans écriture
+
+- **Constat** : les champs d'un différentiel (`VehicleDifferential` : `left`, `right`, `ratio`,
+  `split`, `limitedSlip`, `torqueShare`) et d'une barre antiroulis (`VehicleAntiRollBar` : `left`,
+  `right`, `stiffness`) ne portent aucun `@defaultValue`, et le moteur refuse un élément où l'un
+  manque. Plusieurs réglages prennent `Infinity` pour « aucun » (`tractionLimit`, `antiLock`,
+  `limitedSlip`, `centreLimitedSlip`), que le JSON d'une scène ne peut pas écrire.
+- **En attendant** : Détails ajoute un différentiel ou une barre vide (ses champs à remplir), que
+  le moteur refuse tant qu'un champ manque, et l'avertissement le dit ; « aucun » s'écrit avec un
+  très grand nombre.
+- **À ajouter au moteur** : un `@defaultValue` sur chaque champ de `VehicleDifferential` et de
+  `VehicleAntiRollBar` (ou un élément par défaut publié), le nombre d'éléments au plus de chaque
+  liste dans sa déclaration, et une écriture JSON de l'infini (par exemple `null`).
+- **Statut** : ouvert.
+
 ## HLOD par objet d'un modèle compilé
 
 - **Constat** : une règle du compilateur vise un nœud par son nom ou par son rang

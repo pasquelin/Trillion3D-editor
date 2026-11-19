@@ -632,14 +632,26 @@
       "vehicleEngine": "Motor",
       "vehicleGearbox": "Şanzıman",
       "vehicleSuspension": "Süspansiyon",
-      "vehicleSteering": "Direksiyon ve Fren"
+      "vehicleSteering": "Direksiyon",
+      "vehicleTyres": "Lastikler ve izler",
+      "vehicleBrakes": "Frenler",
+      "vehicleAssists": "Sürüş yardımları",
+      "vehicleLean": "Motosiklet yatışı",
+      "vehicleTracks": "Paletler",
+      "vehicleChassis": "Gövde ve zemin teması"
     },
     "vehiclePartHints": {
-      "vehicle": "Aracın tekerlekleri: motorun döndürdüğü gövde çocukları ve boyutları.",
+      "vehicle": "Aracın tekerlekleri: motorun döndürdüğü gövde çocukları, boyutları ve her tekerleğin yalnızca kendisi için ayarladıkları.",
       "vehicleEngine": "Motorun verdikleri: torku, devirleri, tork eğrisinin şekli ve kavrama.",
-      "vehicleGearbox": "Otomatik şanzıman: vites oranları, ne zaman vites değiştirdiği ve sürdüğü tekerlekler.",
+      "vehicleGearbox": "Vites kutusu, otomatik ya da manuel: oranları, ne zaman vites değiştirdiği, çevirdiği tekerlekler ve diferansiyelleri.",
       "vehicleSuspension": "Her tekerleğin gövdeyi nasıl taşıdığı: sertlik, sönümleme, strok ve denge çubukları.",
-      "vehicleSteering": "Aracın nasıl döndüğü ve frenlediği: direksiyon açısı, direksiyon hızı, fren tutuşu ve motosikletin yatışı ya da paletli aracın dönüşü."
+      "vehicleSteering": "Aracın nasıl döndüğü: en büyük direksiyon açısı ya da dönüş yarıçapı, direksiyonun hızı ve yönlendirilen tekerleklerin etrafında döndüğü eksen.",
+      "vehicleTyres": "Lastiklerin yere nasıl tutunduğu, yuvarlanan tekerlekleri neyin frenlediği ve arkalarında bıraktıkları izler.",
+      "vehicleBrakes": "Frenlerin ve el freninin her tekerlekteki gücü ve tekerlekleri kilitledikleri tutuş.",
+      "vehicleAssists": "Sürücüyle tekerlekler arasında duranlar: çekiş kontrolü, kilitlenme önleyici fren, tutuşla sınırlı direksiyon, pedalların ve direksiyonun hızı, ve boşta duruş.",
+      "vehicleLean": "Motosikletin nasıl dik durduğu ve virajlara nasıl yattığı: en büyük yatış, denge düzenleyicisi ve tepkisi.",
+      "vehicleTracks": "Paletli bir aracın paletleri: nasıl döndükleri, tutuşları, tahrik dişlileri, ataletleri, sürtünmeleri ve frenleri.",
+      "vehicleChassis": "Gövdenin havayla ve zeminle nasıl buluştuğu: hava direnci, en büyük eğilme, kendi yerçekimi ve her tekerleğin zemini nasıl aradığı."
     },
     "wheels": {
       "hint": "İşaretliyse bu parça aracın tekerleklerinden biridir: motor onu döndürür, önde yönlendirir ve süspansiyonuna oturtur.",

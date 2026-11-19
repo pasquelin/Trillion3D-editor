@@ -2139,6 +2139,18 @@
       "foliage": {
         "foliageDensityScale": "Der Anteil der Kopien eines instanziierten Modells, die der Dichte folgen und gezeichnet werden: Eine Kopie wird gezeichnet, wenn ihre Zufallszahl pro Instanz nicht über diesem Wert liegt. 1 behält alle, 0 keine; die Qualitätsgruppe des Blattwerks schreibt ihn (0 bei flüssig, 0,4 bei ausgewogen, 0,8 bei fein).",
         "grassDensityScale": "Die Dichteskala, mit der das Gras des Geländes wächst, multipliziert mit der jeder Grasart: 0 lässt keines wachsen. Die Qualitätsgruppe des Blattwerks schreibt sie zusammen mit der Dichte des Blattwerks."
+      },
+      "marks": {
+        "marksCapacity": "Die größte Zahl an Knoten, die die Reifenspuren aller Fahrzeuge zusammen halten: Darüber werden die ältesten überschrieben, nachdem sie über das letzte Sechzehntel des Rings ausgeblendet wurden. Ein neuer Wert löscht die Spuren.",
+        "marksLifetime": "Die Sekunden der Weltuhr, während derer ein Spurknoten gezeichnet wird; danach keiner mehr.",
+        "marksFadeTime": "Die Sekunden vor dem Ende seiner Lebensdauer, in denen ein Knoten ausgeblendet wird; 0 schneidet ihn sofort ab.",
+        "marksRubberColor": "Die lineare Reflexion, ein Grau, des Gummis, den eine Spur hinterlässt, von 0 bis 1: Die Grundfarbe des Bodens wird zu ihr hingezogen.",
+        "marksRubberRoughness": "Die Rauheit des Gummis, den eine Spur hinterlässt, von 0 bis 1: Die Rauheit des Bodens wird zu ihr hingezogen, sein metallischer Anteil zu 0.",
+        "marksMaxOpacity": "Das Höchste, womit eine Spur den Boden bedeckt, von 0 bis 1: was ein Reifen hinterlässt, der unter seiner Bezugslast am stärksten rutscht, auf einem Boden, der allen Gummi behält.",
+        "marksThickness": "Die Meter, die eine Fläche über oder unter der Ebene einer Spur liegen darf und sie noch annimmt: ein Bordstein darin wird gezeichnet, der Unterboden eines Autos darüber nicht.",
+        "marksMaxSurfaceAngle": "Wie weit in Grad die Normale einer Fläche von der des Bodens abweichen darf, damit sie noch eine Spur annimmt: die Lauffläche des Reifens und die Seiten dessen, was auf der Straße steht, bleiben frei.",
+        "marksSegmentLength": "Die Meter, die eine Spur zwischen zwei Knoten höchstens geradeaus zurücklegt.",
+        "marksTurnAngle": "Wie weit in Grad eine Spur abbiegen darf, bevor sie einen Knoten vor der Segmentlänge setzt: Eine Kurve wird rund gezeichnet."
       }
     },
     "world": {
@@ -2510,9 +2522,9 @@
         "torquePerKg": "Das maximale Motordrehmoment pro Kilogramm der Karosserie: ein schwereres Fahrzeug bekommt einen stärkeren Motor und fährt gleich. Entfällt, sobald ein maximales Drehmoment angegeben ist.",
         "idleRPM": "Die Leerlaufdrehzahl des Motors in Umdrehungen pro Minute.",
         "maxRPM": "Die höchste Drehzahl des Motors in Umdrehungen pro Minute: der rote Bereich.",
-        "torqueCurve": "Die Form des Drehmoments über der Drehzahl: bis zu fünf Punkte [Anteil der maximalen Drehzahl, Anteil des maximalen Drehmoments], mit steigenden Drehzahlen. Beispiel: [[0, 0.8], [0.73, 1], [1, 0.9]].",
+        "torqueCurve": "Die Form des Drehmoments über der Drehzahl: bis zu sechzehn Punkte [Anteil der maximalen Drehzahl, Anteil des maximalen Drehmoments], mit steigenden Drehzahlen. Beispiel: [[0, 0.8], [0.73, 1], [1, 0.9]].",
         "clutch": "Die Stärke der Kupplung: das Drehmoment, das sie pro rad/s Schlupf überträgt, in N·m·s. Je höher, desto stärker greift sie.",
-        "gears": "Die Übersetzungen des Getriebes vorwärts, vom ersten bis zum letzten, höchstens sechs. Beispiel: [2.66, 1.78, 1.3, 1, 0.74].",
+        "gears": "Die Übersetzungen des Getriebes vorwärts, vom ersten bis zum letzten, höchstens sechzehn. Beispiel: [2.66, 1.78, 1.3, 1, 0.74].",
         "reverse": "Die Übersetzung des Rückwärtsgangs.",
         "finalDrive": "Die Übersetzung der Achse (die Untersetzung des Kettenrads bei einem Kettenfahrzeug): je höher, desto mehr Zugkraft und desto niedriger die Höchstgeschwindigkeit.",
         "shiftUpRPM": "Das Getriebe schaltet oberhalb dieser Drehzahl in den höheren Gang, in Umdrehungen pro Minute.",
@@ -2550,7 +2562,7 @@
         "wheelInertia": "Wie schwer es ist, ein Rad in Drehung zu versetzen oder anzuhalten, in kg·m², über 0. Je höher sie ist, desto länger braucht ein Rad, um unter dem Motor hochzudrehen und unter den Bremsen langsamer zu werden. Bei einem Kettenfahrzeug nicht möglich.",
         "wheelDamping": "Der Anteil seiner Drehung, den jedes Rad pro Sekunde durch Reibung verliert, ab 0. Je höher, desto stärker werden die Räder von allein langsamer, wenn man den Fuß vom Gas nimmt. Bei einem Kettenfahrzeug nicht möglich.",
         "engineInertia": "Wie schwer es ist, die Drehzahl des Motors steigen oder sinken zu lassen, in kg·m², über 0. Je höher sie ist, desto träger dreht der Motor hoch. Leer folgt sie dem maximalen Drehmoment des Motors.",
-        "engineDamping": "Der Anteil seiner Drehung, den der Motor pro Sekunde durch Reibung verliert, ab 0. Je höher, desto schneller fällt die Drehzahl ohne Gas ab: Das ist die Motorbremse.",
+        "engineDamping": "Der Anteil seiner Drehung, den der Motor jede Sekunde durch einen eigenen Widerstand bei geschlossenem Gas verliert, ab 0; er nimmt ab, je weiter das Gas öffnet, und verschwindet bei Vollgas. Keiner bei einem Auto oder Motorrad, deren ganze Reibung über die Motorbremse läuft; 0,2 bei einem Kettenfahrzeug.",
         "gearbox": "Automatisch schaltet das Getriebe bei den Drehzahlen zum Hoch- und Herunterschalten; manuell bleibt es in dem Gang, den der Fahrer gewählt hat.",
         "reverseGears": "Die Übersetzungen des Rückwärtsgangs, positiv, wobei die erste die ist, die eingelegt wird. Sie ersetzen die einzelne Rückwärtsübersetzung und werden nicht zusammen mit ihr angegeben. Leer gilt die einzelne Übersetzung.",
         "limitedSlip": "Die Sperre der Differenziale der angetriebenen Räder, über 1; sehr groß ist das Differenzial offen. Je niedriger, desto mehr Drehmoment kann ein durchdrehendes Rad dem anderen wegnehmen. Für ein Auto oder ein Motorrad.",
@@ -2579,7 +2591,38 @@
         "leanIntegral": "Ein zusätzlicher Schub proportional zum über die Zeit aufsummierten Neigungsfehler, ab 0; standardmäßig keiner. Je höher er ist, desto besser richtet sich das Motorrad selbst an einem Hang auf.",
         "leanIntegralDecay": "Wie schnell diese Summe verschwindet, solange die Räder den Boden nicht berühren, ab 0. Je höher, desto schneller verschwindet sie.",
         "leanSmoothing": "Wie viel vom Ziel des vorherigen Schritts die Neigung behält, von 0 (nichts) bis knapp unter 1. Je höher, desto sanfter, aber später neigt sich das Motorrad.",
-        "leanSteerLimit": "Ob die Lenkung auf das begrenzt wird, was die Geschwindigkeit zulässt, ohne das Motorrad umzuwerfen. Ausgeschaltet kann ein zu scharfer Lenkereinschlag es zu Boden werfen."
+        "leanSteerLimit": "Ob die Lenkung auf das begrenzt wird, was die Geschwindigkeit zulässt, ohne das Motorrad umzuwerfen. Ausgeschaltet kann ein zu scharfer Lenkereinschlag es zu Boden werfen.",
+        "rollingResistance": "Der Anteil des Fahrzeuggewichts, mit dem sich seine Räder dem Rollen widersetzen, ab 0, solange sie den Boden berühren: standardmäßig der eines Straßenreifens auf Asphalt, 0,010 für ein Auto, 0,015 für ein Motorrad oder einen Panzer auf seinen Ketten.",
+        "airDrag": "Der Luftwiderstand bezogen auf die Masse des Fahrzeugs, pro Meter, ab 0: Jede Sekunde verliert es diesen Wert mal seine Geschwindigkeit zum Quadrat. Das ist die halbe Luftdichte mal seine Widerstandsfläche, geteilt durch seine Masse.",
+        "engineBraking": "Was der Motor bei geschlossenem Gas an seiner Höchstdrehzahl entgegensetzt: ein Anteil seines maximalen Drehmoments, ab 0 (Reibung und Pumpverluste). Im Stand setzt er 0,22 davon entgegen, mehr mit steigender Drehzahl und weniger, je weiter das Gas öffnet. Er hält das Fahrzeug über seinen Gang zurück.",
+        "coastBrake": "Die Verzögerung in m/s², die ein Fahrzeug mit Automatikgetriebe anhält, sobald beide Pedale losgelassen sind und das Getriebe den Motor freigegeben hat (im Leerlauf), ab 0: Es hält dort, wo es sonst frei weiterrollen würde.",
+        "pedalTime": "Die Sekunden, die ein Pedal von losgelassen bis ganz gedrückt braucht, ab 0; es geht doppelt so schnell zurück, sodass eine kurz angetippte Taste es nur teilweise drückt.",
+        "centreTime": "Die Sekunden, die das Lenkrad vom vollen Einschlag zurück zur Mitte braucht, losgelassen oder zur anderen Seite gedreht, ab 0.",
+        "steerGrip": "Der Anteil der Haftung der gelenkten Reifen, den voller Lenkeinschlag von ihnen verlangt, sobald das Auto schneller als Schritttempo rollt, ab 0: Die Räder schlagen nie weiter ein, nie bis ins Rutschen, und folgen dem Auto, wenn es rutscht. Bei 0 schlagen sie bis zum Anschlag ein, gleich bei welcher Geschwindigkeit. Nur für ein Auto.",
+        "tractionLimit": "Der Anteil der Haftung der angetriebenen Reifen, den das Gas von ihnen verlangen darf, über 0: Darüber wird das Gas zurückgehalten, sodass sie nie durchdrehen. Sehr groß, wird nichts zurückgehalten und der Motor kann sie durchdrehen lassen. Für ein Auto oder ein Motorrad.",
+        "antiLock": "Der Schlupf, auf dem ein gebremster Reifen jenseits des Schlupfs am Gipfel seiner Kurve gehalten wird, eine Schlupfrate ab 0 (0,10 auf der Standardkurve): Über Schritttempo erhält jedes gebremste Rad die Bremskraft, die es dorthin bringt, sodass es nie blockiert und das Fahrzeug beim Bremsen lenkbar bleibt; bei Schritttempo und darunter hält die volle Bremse es. Sehr groß, wird nichts gelöst und die Bremsen blockieren die Räder. Ein von der Handbremse gehaltenes Rad wird nie gelöst. Für ein Auto oder ein Motorrad.",
+        "marks": "Womit die Reifen des Fahrzeugs den Boden zeichnen: der Gummi, den sie beim Rutschen hinterlassen, und der Abdruck, den sie in weichen Boden pressen. Während der Fahrt geändert, liest das Fahrzeug es im nächsten Schritt.",
+        "marksFields": {
+          "enabled": "Ob die Reifen des Fahrzeugs den Boden überhaupt zeichnen.",
+          "slideStart": "Die Rutschgeschwindigkeit über dem Boden in m/s, unter der ein Reifen keinen Gummi hinterlässt: sein Rutschen längs und quer zum Reifen zusammen.",
+          "slideFull": "Die Rutschgeschwindigkeit in m/s, ab der ein Reifen seinen ganzen Gummi hinterlässt (die größte Deckkraft der Spuren, unter seiner Bezugslast); dazwischen wird die Spur sanft stärker.",
+          "loadRest": "Die Last in Newton, unter der ein Reifen seinen vollen Anteil hinterlässt: k-mal so stark belastet, hinterlässt er 2k / (1 + k) davon, also zwei Drittel bei halber Last und vier Drittel bei doppelter. Leer ist es die mittlere Last der Räder am Boden bei jedem Schritt: das geteilte Gewicht des Fahrzeugs.",
+          "contactWidth": "Der Anteil der Radbreite, der den Boden berührt und zeichnet, von 0 bis 1; die Enden einer Spur ragen um die Hälfte davon nach vorn und hinten, die Länge der Aufstandsfläche gleich ihrer Breite genommen.",
+          "treadPitch": "Die Meter zwischen zwei Profilblöcken eines Reifens oder zwei Gliedern einer Kette: das Muster, das der Abdruck auf weichem Boden hinterlässt. Leer, der der Fahrzeugart: 0,04 für einen Reifen, 0,15 für eine Kette."
+        },
+        "differentialsFields": {
+          "left": "Das linke Rad des Differentials, nach seiner Nummer in der Liste der Räder (ab 0); −1 für keines (das einzelne Hinterrad eines Motorrads).",
+          "right": "Sein rechtes Rad, nach seiner Nummer in der Liste der Räder; −1 für keines, aber nicht auf beiden Seiten.",
+          "ratio": "Das Verhältnis der Umdrehungen seiner Räder zu denen des Getriebes, über 0.",
+          "split": "Der Anteil seines Drehmoments, der an das rechte Rad geht: 0 alles links, 0,5 zu gleichen Teilen, 1 alles rechts.",
+          "limitedSlip": "Über diesem Verhältnis der Drehzahl seines schnelleren Rads zu der des langsameren geht sein ganzes Drehmoment an das langsamere; über 1, sehr groß für ein offenes Differential.",
+          "torqueShare": "Sein Anteil am Drehmoment des Motors, ab 0; die Anteile aller Differentiale des Fahrzeugs ergeben zusammen 1."
+        },
+        "antiRollBarsFields": {
+          "left": "Das linke Rad des Stabilisators, nach seiner Nummer in der Liste der Räder (ab 0).",
+          "right": "Sein rechtes Rad, eine andere Nummer in der Liste der Räder.",
+          "stiffness": "Was er pro Meter Unterschied zwischen den Federn seiner beiden Räder drückt, in N/m, ab 0: Je steifer, desto weniger neigt sich die Karosserie in Kurven."
+        }
       },
       "streamingSource": {
         "priority": "Von 0, dem höchsten, bis 255, dem niedrigsten: Eine Zelle, die mehrere Quellen anfordern, lädt sich nach der höchsten ihrer Prioritäten, vor ihrer Stufe und ihrer Entfernung. Standardmäßig 128.",
@@ -4920,6 +4963,18 @@
         "foliage": {
           "foliageDensityScale": "Dichteskala des Blattwerks",
           "grassDensityScale": "Dichteskala des Grases"
+        },
+        "marks": {
+          "marksCapacity": "Spurenkapazität",
+          "marksLifetime": "Lebensdauer (s)",
+          "marksFadeTime": "Ausblenden (s)",
+          "marksRubberColor": "Gummiton",
+          "marksRubberRoughness": "Gummirauheit",
+          "marksMaxOpacity": "Größte Deckkraft",
+          "marksThickness": "Dicke (m)",
+          "marksMaxSurfaceAngle": "Größter Flächenwinkel (°)",
+          "marksSegmentLength": "Segmentlänge (m)",
+          "marksTurnAngle": "Kurvenwinkel (°)"
         }
       },
       "world": {
@@ -5360,7 +5415,38 @@
           "leanIntegral": "Aufsummierte Gleichgewichtskorrektur",
           "leanIntegralDecay": "Abklingen der aufsummierten Korrektur",
           "leanSmoothing": "Glättung der Neigung",
-          "leanSteerLimit": "Geschwindigkeitsbegrenzte Lenkung"
+          "leanSteerLimit": "Geschwindigkeitsbegrenzte Lenkung",
+          "rollingResistance": "Rollwiderstand",
+          "airDrag": "Luftwiderstand (pro m)",
+          "engineBraking": "Motorbremse",
+          "coastBrake": "Ausrollhalt (m/s²)",
+          "pedalTime": "Pedalweg (s)",
+          "centreTime": "Lenkungsrücklauf (s)",
+          "steerGrip": "Haftungsbegrenzte Lenkung",
+          "tractionLimit": "Antriebsschlupfregelung",
+          "antiLock": "Antiblockiersystem",
+          "marks": "Reifenspuren",
+          "marksFields": {
+            "enabled": "Spuren hinterlassen",
+            "slideStart": "Gummi ab (m/s)",
+            "slideFull": "Voller Gummi ab (m/s)",
+            "loadRest": "Bezugslast (N)",
+            "contactWidth": "Aufstandsbreite",
+            "treadPitch": "Profilabstand (m)"
+          },
+          "differentialsFields": {
+            "left": "Linkes Rad",
+            "right": "Rechtes Rad",
+            "ratio": "Übersetzung",
+            "split": "Verteilung links-rechts",
+            "limitedSlip": "Sperrwirkung",
+            "torqueShare": "Anteil am Motordrehmoment"
+          },
+          "antiRollBarsFields": {
+            "left": "Linkes Rad",
+            "right": "Rechtes Rad",
+            "stiffness": "Steifigkeit (N/m)"
+          }
         },
         "streamingSource": {
           "priority": "Priorität",
@@ -7041,7 +7127,12 @@
             "rubber": "Gummi",
             "ice": "Eis",
             "stone": "Stein",
-            "glass": "Glas"
+            "glass": "Glas",
+            "asphalt": "Asphalt",
+            "sand": "Sand",
+            "snow": "Schnee",
+            "grass": "Gras",
+            "mud": "Schlamm"
           },
           "domain": {
             "lightPattern": "Lichtmuster",
