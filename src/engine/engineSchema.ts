@@ -49,6 +49,12 @@ export type FieldSchema = {
   items?: FieldSchema
   minItems?: number
   maxItems?: number
+  /**
+   * A list of items holding fields that a form draws item by item, each a section of its fields
+   * (`pnpm engine:schema` marks a vehicle's differentials, anti-roll bars and wheels' own specs);
+   * any other list is written as JSON.
+   */
+  itemized?: boolean
 }
 
 type SettingFamily = {
