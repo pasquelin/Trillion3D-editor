@@ -10,7 +10,7 @@ import { FieldTarget } from '@/model/sequence'
 import { fieldKeys } from '@/features/sequenceEditor/components/FieldKeyButton'
 import { fieldWords } from '@/features/settings/fieldWords'
 import { clipboardFieldOf, SchemaForm } from '@/features/settings/SchemaForm'
-import { fromShown, simpleOf } from '@/features/settings/schemaControl'
+import { fromShown, NONE, simpleOf } from '@/features/settings/schemaControl'
 import { foldForSearch } from '@shared/text'
 import {
   CATEGORIES,
@@ -97,10 +97,13 @@ function TargetRows({
   // The writers read the render's values when called, and keep their identity for the memo.
   const latest = useLatest({ write, values })
   // The form hands back the field's whole value: what moved in it is what each target takes, a
-  // nested object's other keys staying what each actor had.
+  // nested object's other keys staying what each actor had. A field's « none » is set whole, the
+  // null kept as the engine's none, where an edit's null is a reset.
   const onChange = useCallback(
     (field: string, value: unknown) =>
-      latest.current.write.edit({ [field]: changesOf(latest.current.values[field], value) }),
+      value === NONE
+        ? latest.current.write.set({ [field]: null })
+        : latest.current.write.edit({ [field]: changesOf(latest.current.values[field], value) }),
     [latest],
   )
   const onPaste = useCallback(

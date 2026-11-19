@@ -369,8 +369,13 @@
       "navigationLeftOrbit": "“İle döndür” sol tıkta olduğu sürece etkisiz: döndürme sol sürüklemeyi alır ve dikdörtgen Ctrl + Alt + sol sürüklemeye geçer.",
       "levelOverrides": "Açık sahne üzerinde etkisiz: sahne kendi değerini belirler. Bu pencerenin üstündeki “Yalnızca bu sahne”de değiştirin."
     },
+    "none": {
+      "label": "Yok",
+      "hint": "Hiçbir sınır koymaz: motor burada hiçbirini uygulamaz, açık bir diferansiyelde olduğu gibi. Yeniden basılınca alan varsayılan değerine döner."
+    },
     "items": {
       "add": "Ekle",
+      "full": "{{name}} en fazla {{most}} öğe tutar, motorun kabul ettiği kadar: başka bir tane eklemek için birini kaldırın.",
       "addHint": "{{name}} listesinin sonuna bir öğe ekler; alanları varsayılan değerlerini alır, varsayılanı olmayanlar doldurulmalıdır.",
       "item": "{{name}} no. {{index}}",
       "remove": "Kaldır",

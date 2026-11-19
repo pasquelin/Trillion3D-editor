@@ -369,8 +369,13 @@
       "navigationLeftOrbit": "No effect while “Turn with” is on the left click: the turn takes the left drag, and the rectangle moves to Ctrl + Alt + left drag.",
       "levelOverrides": "No effect on the open scene: it sets its own value. Change it under “This scene only”, at the top of this window."
     },
+    "none": {
+      "label": "None",
+      "hint": "Sets no limit: the engine applies none here, as an open differential does. Pressed again, the field goes back to its default."
+    },
     "items": {
       "add": "Add",
+      "full": "{{name}} holds at most {{most}}, all the engine takes: remove one to add another.",
       "addHint": "Adds an item at the end of {{name}}; its fields take their defaults, and those that have none are to be filled in.",
       "item": "{{name}} #{{index}}",
       "remove": "Remove",

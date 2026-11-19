@@ -369,8 +369,13 @@
       "navigationLeftOrbit": "Ohne Wirkung, solange „Drehen mit“ auf Linksklick steht: Die Drehung übernimmt das Ziehen mit der linken Taste, und das Rechteck wechselt zu Strg + Alt + Ziehen mit der linken Taste.",
       "levelOverrides": "Ohne Wirkung auf die geöffnete Szene: Sie setzt ihren eigenen Wert. Ändern Sie ihn unter „Nur diese Szene“, oben in diesem Fenster."
     },
+    "none": {
+      "label": "Keine",
+      "hint": "Setzt keine Grenze: Die Engine wendet hier keine an, wie bei einem offenen Differenzial. Erneut gedrückt, kehrt das Feld zu seinem Standardwert zurück."
+    },
     "items": {
       "add": "Hinzufügen",
+      "full": "{{name}} fasst höchstens {{most}}, so viele, wie die Engine annimmt: Entfernen Sie eines, um ein anderes hinzuzufügen.",
       "addHint": "Fügt am Ende von {{name}} ein Element hinzu; seine Felder nehmen ihre Standardwerte an, und die ohne Standardwert sind auszufüllen.",
       "item": "{{name}} Nr. {{index}}",
       "remove": "Entfernen",
