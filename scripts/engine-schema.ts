@@ -11,8 +11,10 @@
  *   world, read from the engine's declarations with their documentation; and the character's
  *   (`world.controls` of kind `character`: its body and moves, its head, its arm camera), from the
  *   engine's own defaults (`HUMAN_BODY`, `HEAD_DEFAULTS`, `ARM_DEFAULTS`); and a vehicle's
- *   (`vehicle.car`, `motorcycle`, `tracked`), with `vehicleKinds`: each kind's own machine
- *   (`VEHICLE_SPECS`) and the options it never reads (`VEHICLE_UNREAD_OPTIONS`);
+ *   (`vehicle.car`, `motorcycle`, `tracked`: its tyre marks and its lists of differentials,
+ *   anti-roll bars and wheels' own specs with their items' fields), with `vehicleKinds`: each
+ *   kind's own machine (`VEHICLE_SPECS`) and the options it never reads
+ *   (`VEHICLE_UNREAD_OPTIONS`);
  * - `objectDefaults`: what a fresh object of each type holds, and the film camera's lens and focus
  *   (`FILM_CAMERA_SCHEMA`, under `fields.FilmCamera`);
  * - `modules`: every module of the engine (`ENGINE_MODULES`), in its table's order — its name, its
@@ -96,6 +98,9 @@ async function engineTables() {
 
 const HIDDEN_WORLD = new Set(['manifestUrl', 'scope', 'interactive'])
 
+/** A declaration read with its fields of no plain kind, as their docs alone. */
+const MEANINGS = { meanings: true }
+
 /** One TypeScript program over every declaration file read: parsing the engine's types once. */
 type Declarations = { program: ts.Program; checker: ts.TypeChecker }
 
@@ -139,14 +144,25 @@ function literalsOf(types: Declarations, file: string, name: string, key?: strin
   return names
 }
 
-/** The writable, plainly typed fields of a declared class or interface, with their docs; with
- *  `meanings`, the others too, as their docs alone; with `defaults`, each one's `@defaultValue`. */
+/** What `declaredFields` reads of a declaration beyond its writable, plainly typed fields. */
+type Reading = {
+  /** The others too, as their docs alone. */
+  meanings?: boolean
+  /** Each one's `@defaultValue`. */
+  defaults?: boolean
+  /** Its readonly fields as written ones: an item of a list, which is written whole. */
+  whole?: boolean
+  /** A list of numbers, a fixed-size one (a vector) and a list of those (a curve) as lists. */
+  lists?: boolean
+}
+
+/** The writable, plainly typed fields of a declared class or interface, with their docs, and what
+ *  `reading` asks for besides. */
 function declaredFields(
   types: Declarations,
   file: string,
   name: string,
-  meanings = false,
-  defaults = false,
+  { meanings = false, defaults = false, whole = false, lists = false }: Reading = {},
 ): Record<string, Schema> {
   const { program, checker } = types
   const source = program.getSourceFile(file)
@@ -166,7 +182,7 @@ function declaredFields(
           : []
         const readonly = modifiers.some(
           m =>
-            m.kind === ts.SyntaxKind.ReadonlyKeyword ||
+            (m.kind === ts.SyntaxKind.ReadonlyKeyword && !whole) ||
             m.kind === ts.SyntaxKind.PrivateKeyword ||
             m.kind === ts.SyntaxKind.ProtectedKeyword,
         )
@@ -180,7 +196,7 @@ function declaredFields(
           ...unitOf(symbol, checker),
           ...(defaults ? defaultOf(symbol, checker) : {}),
         }
-        const schema = schemaOf(checker, fieldType, readonly)
+        const schema = schemaOf(checker, fieldType, readonly, lists)
         if (schema) fields[symbol.name] = { ...schema, ...said }
         else if (meanings) fields[symbol.name] = said
       }
@@ -223,14 +239,25 @@ const withRegistryDescription = (schema: Schema, registry: Schema | undefined): 
     ? schema
     : { ...schema, description: registry.description }
 
-/** A field's kind, when it is one a form can draw; a colour is a readonly `Color` set in place. */
-function schemaOf(checker: ts.TypeChecker, type: ts.Type, readonly: boolean): Schema | null {
+/** A field's kind, when it is one a form can draw; a colour is a readonly `Color` set in place;
+ *  with `lists`, a list of numbers too (`listSchemaOf`). */
+function schemaOf(
+  checker: ts.TypeChecker,
+  type: ts.Type,
+  readonly: boolean,
+  lists = false,
+): Schema | null {
   const text = checker.typeToString(type)
   if (/^Color$/.test(text)) return { type: 'string', format: 'color' }
   if (readonly) return null
   const parts = type.isUnion()
     ? type.types.filter(t => !(t.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null)))
     : [type]
+  const [only] = parts
+  if (lists && only && parts.length === 1) {
+    const list = listSchemaOf(checker, only)
+    if (list) return list
+  }
   if (parts.every(t => t.flags & ts.TypeFlags.BooleanLike)) return { type: 'boolean' }
   if (parts.every(t => t.flags & ts.TypeFlags.NumberLike)) return { type: 'number' }
   // Names, and patterns a project names its own by (a collision channel's `custom${number}`):
@@ -240,6 +267,34 @@ function schemaOf(checker: ts.TypeChecker, type: ts.Type, readonly: boolean): Sc
   if (names.length > 1 && named) return { type: 'string', enum: names.map(t => t.value) }
   if (parts.every(t => t.flags & ts.TypeFlags.String)) return { type: 'string' }
   return null
+}
+
+const isNumber = (type: ts.Type): boolean => (type.flags & ts.TypeFlags.NumberLike) !== 0
+
+/**
+ * A list of numbers as a form draws it: a fixed-size one (`readonly [number, number, number]`, a
+ * vector) of its size, a list of numbers (`readonly number[]`, gears) of one at least, a list of
+ * fixed-size ones (`readonly (readonly [number, number])[]`, a curve) of one point at least; none
+ * for a list of anything else.
+ */
+function listSchemaOf(checker: ts.TypeChecker, type: ts.Type): Schema | null {
+  const isList = checker.isTupleType(type) || checker.isArrayType(type)
+  // A tuple or an array is a reference to its generic type, its elements its arguments.
+  const elements = isList ? checker.getTypeArguments(type as ts.TypeReference) : []
+  if (checker.isTupleType(type))
+    return elements.length > 0 && elements.every(isNumber)
+      ? {
+          type: 'array',
+          items: { type: 'number' },
+          minItems: elements.length,
+          maxItems: elements.length,
+        }
+      : null
+  const [item] = elements
+  if (!item) return null
+  if (isNumber(item)) return { type: 'array', items: { type: 'number' }, minItems: 1 }
+  const fixed = checker.isTupleType(item) ? listSchemaOf(checker, item) : null
+  return fixed ? { type: 'array', items: fixed, minItems: 1 } : null
 }
 
 type Rules = Record<string, { kind: string }>
@@ -352,29 +407,52 @@ function streamingSourceSchema(
 
 type VehicleKinds = Record<string, Record<string, unknown>>
 
+/** What a vehicle's fields are read from: the declarations, with what `vehicleSchema` takes. */
+type VehicleDeclarations = {
+  /** `VehicleSpec`'s fields, their meanings, their lists. */
+  spec: Record<string, Schema>
+  /** `VehicleOptions`' fields: the wheels' meaning. */
+  options: Record<string, Schema>
+  kinds: string[]
+  /** The fields of each field that holds fields (`marks`, `VehicleMarksOptions`), by the field. */
+  objects: Record<string, Record<string, Schema>>
+  /** The fields of each item of a list of them (`differentials`, `VehicleDifferential`), by the
+   *  list. */
+  items: Record<string, Record<string, Schema>>
+}
+
 /**
- * A vehicle's fields, as `vehicle.<kind>(body, options)` takes them: each kind of value read off
- * the car's machine (`VEHICLE_SPECS`) where the declaration types none — a list of gear ratios, a
- * torque curve of `[rpm, torque]` pairs —, the meanings the declarations'. No default: each kind
- * starts as its own machine (`vehicleKinds`). Its kind and its wheels, which the engine takes as
- * the family's member and as meshes, are named: a kind, and the names of the body's children.
+ * A vehicle's fields, as `vehicle.<kind>(body, options)` and `vehicle.set` take them: each
+ * declared field of `VehicleSpec`, its kind the declaration's — a list of gear ratios, a torque
+ * curve of `[rpm, torque]` pairs, a vector —, read off the car's machine (`VEHICLE_SPECS`) where
+ * it types none; a field that holds fields (its marks) with its own, and a list of items (its
+ * differentials, its anti-roll bars, each wheel's own spec) with each item's, drawn item by item
+ * (`itemized`). No default at the top: each kind starts as its own machine (`vehicleKinds`); a
+ * field of a field, which no machine sets, has its declaration's. Its kind and its wheels, which
+ * the engine takes as the family's member and as meshes, are named: a kind, and the names of the
+ * body's children.
  */
-function vehicleSchema(
-  specs: VehicleKinds,
-  docs: Record<string, Schema>,
-  kinds: string[],
-  options: Record<string, Schema>,
-): Record<string, Schema> {
+function vehicleSchema(specs: VehicleKinds, declared: VehicleDeclarations): Record<string, Schema> {
+  const { spec: docs, options, kinds, objects, items } = declared
   const car = specs.car ?? {}
   const kindOf = (field: string, value: unknown): Schema => {
-    const { default: _none, ...declared } = docs[field] ?? {}
-    if (declared.type) return declared
-    const pairs = Array.isArray(value) && value.every(Array.isArray)
-    const item: Schema = pairs
+    const { default: _none, ...said } = docs[field] ?? {}
+    const fields = objects[field]
+    if (fields) return { ...said, type: 'object', properties: fields }
+    const item = items[field]
+    if (item)
+      return { ...said, type: 'array', items: { type: 'object', properties: item }, itemized: true }
+    if (said.type) return said
+    // A list the declaration types as none of the above: its kind read off the car's value, a
+    // list of lists (a curve) only where it holds one.
+    const pairs = Array.isArray(value) && value.length > 0 && value.every(Array.isArray)
+    const kind: Schema = pairs
       ? { type: 'array', items: { type: 'number' }, minItems: 2, maxItems: 2 }
       : { type: 'number' }
-    return { ...declared, type: 'array', items: item, minItems: 1 }
+    return { ...said, type: 'array', items: kind, minItems: 1 }
   }
+  // The car's fields, then those it leaves out, an option no machine sets (its marks).
+  const names = [...new Set([...Object.keys(car), ...Object.keys(docs)])]
   return {
     kind: {
       type: 'string',
@@ -387,9 +465,7 @@ function vehicleSchema(
       items: { type: 'string' },
       description: `The names of the body's children that are its wheels. ${String(options.wheels?.description ?? '')}`,
     },
-    ...Object.fromEntries(
-      Object.entries(car).map(([field, value]) => [field, kindOf(field, value)]),
-    ),
+    ...Object.fromEntries(names.map(field => [field, kindOf(field, car[field])])),
   }
 }
 
@@ -500,6 +576,9 @@ async function main() {
     head: 'sdk-browser/src/camera/controls/look.d.ts',
     arm: 'sdk-browser/src/camera/controls/characterArm.d.ts',
     vehicleSpec: 'sdk-core/src/physics/vehicle/vehicleSpec.d.ts',
+    vehicleParts: 'sdk-core/src/physics/vehicle/vehicleSpecParts.d.ts',
+    vehicleWheel: 'sdk-core/src/physics/vehicle/vehicleWheelSpec.d.ts',
+    vehicleMarks: 'sdk-core/src/modules/marks/ring/vehicleMarks.d.ts',
     vehicle: 'sdk-core/src/physics/vehicle/vehicle.d.ts',
     collision: 'sdk-core/src/physics/collisionChannels.d.ts',
     streamingSource: 'sdk-core/src/contracts/streamingSourceOptions.d.ts',
@@ -507,6 +586,11 @@ async function main() {
   const path = (file: string) => resolve(ENGINE_TYPES, file)
   const types = declarations(Object.values(FILES).map(path))
   const fields = (file: string, name: string) => declaredFields(types, path(file), name)
+  // A vehicle's fields with their lists (`listSchemaOf`), and a list's item written whole.
+  const vehicleFields = (file: string, name: string) =>
+    declaredFields(types, path(file), name, { ...MEANINGS, lists: true })
+  const itemFields = (file: string, name: string) =>
+    declaredFields(types, path(file), name, { whole: true })
   const schema = {
     generatedFrom: 'trillion3d',
     families: familyList,
@@ -570,7 +654,10 @@ async function main() {
         inertiaScale: tables.STRUCTURED_FIELDS_SCHEMA.body.inertiaScale,
       },
       physicsWorld: physicsWorldSchema(
-        declaredFields(types, path(FILES.physicsWorld), 'WorldPhysicsOptions', true, true),
+        declaredFields(types, path(FILES.physicsWorld), 'WorldPhysicsOptions', {
+          meanings: true,
+          defaults: true,
+        }),
         tables.OBJECT_DEFAULTS_SCHEMA.fields.WorldPhysicsOptions.budget,
       ),
       character: {
@@ -578,18 +665,27 @@ async function main() {
         ...defaultsSchema(tables.HEAD_DEFAULTS, fields(FILES.head, 'HeadSettings')),
         ...defaultsSchema(tables.ARM_DEFAULTS, fields(FILES.arm, 'CharacterArmSettings')),
       },
-      vehicle: vehicleSchema(
-        tables.VEHICLE_SPECS,
-        declaredFields(types, path(FILES.vehicleSpec), 'VehicleSpec', true),
-        literalsOf(types, path(FILES.vehicle), 'VehicleKind'),
-        declaredFields(types, path(FILES.vehicle), 'VehicleOptions', true),
-      ),
+      vehicle: vehicleSchema(tables.VEHICLE_SPECS, {
+        spec: vehicleFields(FILES.vehicleSpec, 'VehicleSpec'),
+        options: declaredFields(types, path(FILES.vehicle), 'VehicleOptions', MEANINGS),
+        kinds: literalsOf(types, path(FILES.vehicle), 'VehicleKind'),
+        objects: {
+          marks: declaredFields(types, path(FILES.vehicleMarks), 'VehicleMarksOptions', {
+            defaults: true,
+          }),
+        },
+        items: {
+          differentials: itemFields(FILES.vehicleParts, 'VehicleDifferential'),
+          antiRollBars: itemFields(FILES.vehicleParts, 'VehicleAntiRollBar'),
+          wheelSpecs: vehicleFields(FILES.vehicleWheel, 'VehicleWheelsSpec'),
+        },
+      }),
       streamingSource: streamingSourceSchema(
         tables.ruleSchema,
         tables.STREAMING_SOURCE_RULES,
         tables.STREAMING_SHAPE_RULES,
-        declaredFields(types, path(FILES.streamingSource), 'StreamingSourceOptions', true),
-        declaredFields(types, path(FILES.streamingSource), 'StreamingSourceShape', true),
+        declaredFields(types, path(FILES.streamingSource), 'StreamingSourceOptions', MEANINGS),
+        declaredFields(types, path(FILES.streamingSource), 'StreamingSourceShape', MEANINGS),
       ),
     },
     vehicleKinds: vehicleKinds(tables.VEHICLE_SPECS, tables.VEHICLE_UNREAD_OPTIONS),
