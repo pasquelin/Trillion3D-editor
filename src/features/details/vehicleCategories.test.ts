@@ -171,12 +171,21 @@ describe('what a tyre leaves, while the tyre marks run', () => {
     expect(drawnOff(vehicle('car'), 'vehicleTyres')).not.toContain('marks')
   })
 
-  it('draws a body’s rubber and print once, on the body, none while they are off', () => {
+  it('draws a body’s rubber and print, and its material’s, none while they are off', () => {
     const crate: Actor = { ...meshActor('box', 'Crate'), physics: 'dynamic' }
-    expect(drawn(crate, 'physics')).toEqual(expect.arrayContaining(['rubber', 'print']))
-    expect(hiddenNames('material')).toEqual(expect.arrayContaining(['rubber', 'print']))
-    expect(drawnOff(crate, 'physics')).not.toContain('rubber')
-    expect(drawnOff(crate, 'physics')).not.toContain('print')
+    /** The rows of `target` the Physics section draws for `actor`. */
+    const rowsOf = (target: string, facts?: ReturnType<typeof worldFacts>) =>
+      Object.keys(
+        placedFields(schema, crate, 'physics', facts).find(group => group.target === target)
+          ?.fields ?? {},
+      )
+    for (const target of ['material', 'physics']) {
+      expect(rowsOf(target), target).toEqual(expect.arrayContaining(['rubber', 'print']))
+      expect(rowsOf(target, marksOff), target).not.toContain('rubber')
+      expect(rowsOf(target, marksOff), target).not.toContain('print')
+    }
+    expect(hiddenNames('material')).not.toContain('rubber')
+    expect(drawn(crate, 'physics').filter(name => name === 'print')).toHaveLength(2)
   })
 
   it('holds the marks as an object of their six fields, each with its declared default', () => {
