@@ -1,4 +1,4 @@
-import { mdiPlus, mdiTrashCanOutline } from '@mdi/js'
+import { mdiInfinity, mdiPlus, mdiTrashCanOutline } from '@mdi/js'
 import { memo, useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ColorField } from '@/components/ColorField'
@@ -21,9 +21,8 @@ import { isPlainRecord } from '@shared/guards'
 import { hexToLinear } from '@shared/color'
 import { colourFromLinearRgb } from '@shared/domain/color'
 import { withinBounds } from '@shared/numeric'
-import { withField } from '@shared/collections'
 import { EDIT_GESTURE } from '@/core/gesture'
-import { TIP_BOTTOM } from '@/helpers/tooltip'
+import { TIP_BOTTOM, TIP_LEFT } from '@/helpers/tooltip'
 import { fieldSearchText } from './fieldSearch'
 import {
   childScope,
@@ -40,15 +39,18 @@ import {
   controlOf,
   fromShown,
   isSection,
+  NONE,
   shownField,
   simpleOf,
+  withRowValue,
   type ControlRules,
 } from './schemaControl'
 
 /**
  * Any JSON-schema object as the studio's property rows: what draws every engine setting, the
  * compiler's options and the engine fields of an actor. A field's value is the override set,
- * else its default; resetting a field sends `null` (back to the engine's default).
+ * else its default; resetting a field sends `null` (back to the engine's default), and a field's
+ * « none » (`FieldSchema.none`) `NONE`, which its holder writes as `null` (`withRowValue`).
  */
 export type SchemaFormProps = {
   fields: Record<string, FieldSchema>
@@ -270,7 +272,7 @@ function SectionField({
   const latest = useLatest({ inner, onChange })
   const onInnerChange = useCallback(
     (field: string, next: unknown) =>
-      latest.current.onChange(withField(latest.current.inner, field, next)),
+      latest.current.onChange(withRowValue(latest.current.inner, field, next)),
     [latest],
   )
   return (
@@ -292,17 +294,21 @@ function SectionField({
 
 type ItemsFieldProps = Omit<SectionFieldProps, 'value' | 'blockedMap' | 'path'> & {
   items: Record<string, unknown>[]
+  /** The most items the engine takes (`maxItems`): none is added past it. */
+  most?: number
 }
 
 /**
  * A list of items holding fields (a vehicle's differentials, each wheel's own spec): a section of
- * its items, each a section of its fields, added at the end and taken away by the list's buttons.
- * The list is handed back whole; once empty, the field goes back to the engine's default.
+ * its items, each a section of its fields, added at the end and taken away by the list's buttons —
+ * Add greyed once it holds the most the engine takes. The list is handed back whole; once empty,
+ * the field goes back to the engine's default.
  */
 function ItemsField({
   name,
   fields,
   items,
+  most,
   label,
   described,
   scId,
@@ -311,6 +317,7 @@ function ItemsField({
   onChange,
 }: ItemsFieldProps) {
   const { t } = useTranslation()
+  const full = most !== undefined && items.length >= most
   const write = (next: Record<string, unknown>[]) => onChange(next.length ? next : null)
   // A new item holds what its fields' declarations default to; the engine says what it lacks.
   const fresh = () =>
@@ -331,9 +338,14 @@ function ItemsField({
           <ToolButton
             icon={mdiPlus}
             label={t('settings.items.add')}
-            description={t('settings.items.addHint', { name: label })}
+            description={
+              full
+                ? t('settings.items.full', { name: label, most })
+                : t('settings.items.addHint', { name: label })
+            }
             tooltip={TIP_BOTTOM}
             variant="header"
+            disabled={full}
             onClick={() => write([...items, fresh()])}
           />
         )
@@ -385,7 +397,7 @@ function ItemSection({
   const latest = useLatest({ item, onChange })
   const onField = useCallback(
     (field: string, next: unknown) =>
-      latest.current.onChange(withField(latest.current.item, field, next)),
+      latest.current.onChange(withRowValue(latest.current.item, field, next)),
     [latest],
   )
   return (
@@ -439,10 +451,31 @@ function SchemaField({
   const state = rowState(described, blocked)
   // A field set away from its default reads at its reset button.
   const reset = set ? () => onChange(null) : undefined
-  const current = value ?? schema.default
+  // A field whose null is the engine's « none » (`none`): held as null, it shows no number, and
+  // its button beside the number sets it or takes it back to the default.
+  const none = schema.none === true && set && value === null && !mixed
+  const current = none ? undefined : (value ?? schema.default)
+  const actions =
+    schema.none === true ? (
+      <>
+        <ToolButton
+          icon={mdiInfinity}
+          label={t('settings.none.label')}
+          description={t('settings.none.hint')}
+          tooltip={TIP_LEFT}
+          variant="row"
+          active={none}
+          disabled={blocked !== undefined}
+          onClick={() => onChange(none ? null : NONE)}
+        />
+        {action}
+      </>
+    ) : (
+      action
+    )
   // What the rows of one value take alike: words, greying, « Multiple Values », reset, and the
-  // button the line ends with.
-  const row = { label, ...state, scId, mixed, onReset: reset, actions: action }
+  // buttons the line ends with.
+  const row = { label, ...state, scId, mixed, onReset: reset, actions }
   const control = controlOf(schema, current, ROW_RULES)
   switch (control.kind) {
     case 'section':
@@ -467,6 +500,7 @@ function SchemaField({
           name={name}
           fields={control.fields}
           items={control.items}
+          most={schema.maxItems}
           label={label}
           described={described}
           scId={scId}
@@ -594,7 +628,7 @@ function SchemaField({
             label={label}
             {...state}
             scId={scId}
-            actions={action}
+            actions={actions}
             bounds={{ min: control.min, max: control.max }}
             onChange={onChange}
           />

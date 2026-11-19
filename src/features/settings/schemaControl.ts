@@ -1,4 +1,5 @@
 import type { FieldSchema } from '@/engine/engineSchema'
+import { withField } from '@shared/collections'
 import { isPlainRecord } from '@shared/guards'
 import { snap } from '@shared/numeric'
 import { DEG, TO_DEGREES } from '@shared/vec3'
@@ -41,6 +42,22 @@ export type ControlRules = {
    */
   colourAsList: boolean
 }
+
+/**
+ * What a row hands back for its field's « none » (`FieldSchema.none`, an open differential): a null
+ * kept as a value, where a row's plain null takes the field back to its default. Each form that
+ * holds the field writes it as `null` (`withRowValue`).
+ */
+export const NONE: unique symbol = Symbol('none')
+
+/** `record` with `field` as a row hands it back: taken out on a null, back to its default; `null`
+ *  on its « none » (`NONE`). */
+export const withRowValue = (
+  record: Record<string, unknown>,
+  field: string,
+  value: unknown,
+): Record<string, unknown> =>
+  value === NONE ? { ...record, [field]: null } : withField(record, field, value)
 
 /** Whether a field draws as a section of its own fields: the one rule, for the form and its rows. */
 export const isSection = (
@@ -189,6 +206,6 @@ export function shownField(
 }
 
 /** A value of `schema` typed or pasted as shown (`shownField`), as the engine counts it; null, a
- *  reset, stays null. */
+ *  reset, stays null, and `NONE` stays `NONE`. */
 export const fromShown = (schema: FieldSchema, shown: unknown): unknown =>
   inDegreesShown(schema) && typeof shown === 'number' ? shown * DEG : shown

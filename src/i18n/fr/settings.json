@@ -369,8 +369,13 @@
       "navigationLeftOrbit": "Sans effet tant que « Tourner avec » est sur le clic gauche : la rotation prend le glisser gauche, et le rectangle passe sur Ctrl + Alt + glisser gauche.",
       "levelOverrides": "Sans effet sur la scène ouverte : elle impose sa propre valeur. Changez-la dans « Cette scène seulement », en haut de cette fenêtre."
     },
+    "none": {
+      "label": "Aucun",
+      "hint": "Ne fixe aucune limite : le moteur n’en applique aucune ici, comme un différentiel ouvert. Appuyé de nouveau, le champ revient à sa valeur par défaut."
+    },
     "items": {
       "add": "Ajouter",
+      "full": "{{name}} en tient au plus {{most}}, ce que le moteur accepte : retirez-en un pour en ajouter un autre.",
       "addHint": "Ajoute un élément à la fin de {{name}} ; ses champs prennent leur valeur par défaut, et ceux qui n’en ont pas sont à remplir.",
       "item": "{{name}} n° {{index}}",
       "remove": "Retirer",

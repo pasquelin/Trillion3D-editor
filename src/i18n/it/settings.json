@@ -369,8 +369,13 @@
       "navigationLeftOrbit": "Nessun effetto finché «Ruota con» è sul clic sinistro: la rotazione prende il trascinamento sinistro, e il rettangolo passa su Ctrl + Alt + trascinamento sinistro.",
       "levelOverrides": "Nessun effetto sulla scena aperta: impone il proprio valore. Cambia il valore in «Solo questa scena», in alto in questa finestra."
     },
+    "none": {
+      "label": "Nessuno",
+      "hint": "Non fissa alcun limite: il motore qui non ne applica nessuno, come un differenziale aperto. Premuto di nuovo, il campo torna al suo valore predefinito."
+    },
     "items": {
       "add": "Aggiungi",
+      "full": "{{name}} ne contiene al massimo {{most}}, quanti il motore ne accetta: rimuovine uno per aggiungerne un altro.",
       "addHint": "Aggiunge un elemento alla fine di {{name}}; i suoi campi prendono il loro valore predefinito, e quelli che non ne hanno sono da compilare.",
       "item": "{{name}} n. {{index}}",
       "remove": "Rimuovi",

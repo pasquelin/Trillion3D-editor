@@ -369,8 +369,13 @@
       "navigationLeftOrbit": "Sin efecto mientras «Girar con» esté en el clic izquierdo: la rotación toma el arrastre izquierdo, y el rectángulo pasa a Ctrl + Alt + arrastre izquierdo.",
       "levelOverrides": "Sin efecto en la escena abierta: impone su propio valor. Cámbialo en «Solo esta escena», en la parte superior de esta ventana."
     },
+    "none": {
+      "label": "Ninguno",
+      "hint": "No fija ningún límite: el motor no aplica ninguno aquí, como un diferencial abierto. Pulsado de nuevo, el campo vuelve a su valor por defecto."
+    },
     "items": {
       "add": "Añadir",
+      "full": "{{name}} admite como máximo {{most}}, lo que acepta el motor: quite uno para añadir otro.",
       "addHint": "Añade un elemento al final de {{name}}; sus campos toman su valor por defecto, y los que no tienen hay que rellenarlos.",
       "item": "{{name}} n.º {{index}}",
       "remove": "Quitar",

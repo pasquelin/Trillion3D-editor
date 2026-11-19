@@ -369,8 +369,13 @@
       "navigationLeftOrbit": "Không có tác dụng khi “Xoay bằng” đang ở nhấp trái: phép xoay dùng kéo trái, còn khung chuyển sang Ctrl + Alt + kéo trái.",
       "levelOverrides": "Không có tác dụng với cảnh đang mở: cảnh này đặt giá trị riêng của nó. Hãy đổi nó trong “Chỉ cảnh này”, ở đầu cửa sổ này."
     },
+    "none": {
+      "label": "Không có",
+      "hint": "Không đặt giới hạn nào: động cơ không áp dụng giới hạn nào ở đây, như một vi sai mở. Nhấn lần nữa, trường trở về giá trị mặc định."
+    },
     "items": {
       "add": "Thêm",
+      "full": "{{name}} chứa tối đa {{most}} mục, mức động cơ chấp nhận: gỡ một mục để thêm mục khác.",
       "addHint": "Thêm một mục vào cuối {{name}}; các trường của nó nhận giá trị mặc định, và những trường không có thì cần điền.",
       "item": "{{name}} số {{index}}",
       "remove": "Gỡ",
