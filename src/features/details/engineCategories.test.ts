@@ -122,6 +122,19 @@ describe('Details’ engine rows in their categories', () => {
     )
   })
 
+  it('show a material’s friction and restitution beside its preset and density', () => {
+    const falling: Actor = { ...meshActor('box', 'Crate'), physics: 'dynamic' }
+    const material = placedFields(schema, falling, 'physics').find(
+      group => group.target === 'material',
+    )
+
+    expect(Object.keys(material?.fields ?? {})).toEqual(
+      expect.arrayContaining(['physics', 'density', 'friction', 'restitution']),
+    )
+    expect(hiddenNames('material')).not.toContain('friction')
+    expect(hiddenNames('material')).not.toContain('restitution')
+  })
+
   it('name each category the panel draws', () => {
     expect(CATEGORIES).toContain('rendering')
   })
@@ -249,6 +262,7 @@ describe('a mesh’s engine rows, each only while it changes the image', () => {
     expect(names(body('dynamic'), 'collision')).toContain('ccd')
     expect(names(body('dynamic', { sensor: true }), 'collision')).not.toContain('ccd')
     expect(names(body('dynamic', { sensor: true }), 'physics')).not.toContain('friction')
+    expect(names(body('dynamic', { sensor: true }), 'physics')).not.toContain('restitution')
     expect(names(body('dynamic'), 'physics')).toContain('density')
     expect(names(box({}, { physics: 'dynamic', mass: 3 }), 'physics')).not.toContain('density')
   })
