@@ -996,6 +996,9 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
     // Jolt: gravity and continuous detection act on what the simulation moves.
     { place: 'physics', fields: ['gravityScale'], when: dynamicBody },
     { place: 'physics', fields: ['friction', 'restitution'], needs: [NOT_SENSOR] },
+    // `PhysicsBodyOptions.rubber` and `print`: what a tyre leaves on the body, read by the tyre
+    // marks alone; a sensor no tyre ever touches.
+    { place: 'physics', module: 'marks', fields: ['rubber', 'print'], needs: [NOT_SENSOR] },
     // `collisionChannels.ts:316`: on a body that stays put, moving ones would pass through it.
     { place: 'physics', fields: ['decorative'], when: dynamicBody },
     // `bodyInstance.ts:4`: the simulation spins and wakes what it moves.
@@ -1062,9 +1065,10 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
         'wheelInertia',
         'wheelDamping',
         'rollingResistance',
-        'marks',
       ],
     },
+    // `VehicleMarksOptions`: what the vehicle's tyres leave, the tyre marks module's alone.
+    { place: 'vehicleTyres', module: 'marks', fields: ['marks'] },
     {
       place: 'vehicleSuspension',
       fields: ['suspensionFrequency', 'suspensionDamping'],
@@ -1238,9 +1242,12 @@ const HIDDEN: Record<EngineTarget, ReadonlySet<string>> = {
     'displacementCenter',
     'displacementFadeStart',
     'displacementFadeEnd',
-    // The body's own friction and restitution win over the matter's (Physics section).
+    // The body's own friction, restitution, rubber and print win over the matter's (Physics
+    // section): one row each, on the body.
     'friction',
     'restitution',
+    'rubber',
+    'print',
     'version',
     'needsUpdate',
     'domain',
@@ -1367,8 +1374,7 @@ export function placedFields(
  * track's grip. Any other as it is.
  */
 function readBy(schema: EngineSchema, actor: Actor, target: EngineTarget) {
-  const ignored =
-    target === 'vehicle' ? schema.vehicleKinds[machineOf(actor)]?.ignored : undefined
+  const ignored = target === 'vehicle' ? schema.vehicleKinds[machineOf(actor)]?.ignored : undefined
   return (field: FieldSchema): FieldSchema => {
     if (!ignored || !isItemList(field)) return field
     const read = Object.entries(field.items.properties).filter(([name]) => !(name in ignored))
