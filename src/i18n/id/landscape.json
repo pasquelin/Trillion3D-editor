@@ -508,6 +508,10 @@
     "needPaintLayer": "Pilih dulu sebuah lapisan cat.",
     "needLayer": "Pilih dulu sebuah lapisan.",
     "paintLayersFull": "Terrain ini sudah memiliki semua lapisan catnya.",
-    "generateReliefBusy": "Relief sedang dibuat."
+    "generateReliefBusy": "Relief sedang dibuat.",
+    "layerRubber": "Karet tertahan",
+    "layerRubberHint": "Bagian karet ban yang tergelincir yang ditahan material fisika lapisan ini, 0 sampai 1: 1 sebuah jalan, mendekati 0 tanah gembur atau lunak; dibaca begitu lapisan menamai material fisika",
+    "layerPrint": "Cetakan",
+    "layerPrintHint": "Bagian cetakan yang ditekan ban atau rantai bermuatan ke material fisika lapisan ini, 0 sampai 1: 0 tanah keras, 0,5 pasir, 0,6 salju, 0,8 lumpur; dibaca begitu lapisan menamai material fisika"
   }
 }

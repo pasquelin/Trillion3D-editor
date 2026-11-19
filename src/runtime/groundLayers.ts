@@ -59,8 +59,9 @@ export type EngineGround = {
  * The engine's layers of `terrain`: its ground materials in channel order, named by their channel,
  * each with how it blends, which is all the drawing reads. With `physics`, also what only a body
  * or a ray reads: the least weight that lets the layer dominate a quad, and its physical material
- * (named, with its friction and restitution; none while it names none). The editor draws without
- * them, so a Layer Info slider never remakes the terrain it shows.
+ * (named, with its friction, its restitution and what a tyre leaves on it, its rubber and its
+ * print; none while it names none). The editor draws without them, so a Layer Info slider never
+ * remakes the terrain it shows.
  */
 export function engineGround(
   terrain: ReliefLayer,
@@ -78,6 +79,8 @@ export function engineGround(
         name: info.physicalMaterial,
         friction: info.friction,
         restitution: info.restitution,
+        rubber: info.rubber,
+        print: info.print,
       }
     return layer
   })

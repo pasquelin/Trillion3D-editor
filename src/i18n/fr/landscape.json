@@ -508,6 +508,10 @@
     "needPaintLayer": "Sélectionnez d’abord une couche de peinture.",
     "needLayer": "Sélectionnez d’abord un calque.",
     "paintLayersFull": "Ce terrain a déjà toutes ses couches de peinture.",
-    "generateReliefBusy": "Le relief est en train d’être généré."
+    "generateReliefBusy": "Le relief est en train d’être généré.",
+    "layerRubber": "Gomme gardée",
+    "layerRubberHint": "La part de la gomme d’un pneu qui glisse que garde la matière physique de cette couche, de 0 à 1 : 1 une route, près de 0 un sol meuble ou mou ; lue dès que la couche nomme une matière physique",
+    "layerPrint": "Empreinte",
+    "layerPrintHint": "La part d’empreinte qu’un pneu ou une chenille chargés impriment dans la matière physique de cette couche, de 0 à 1 : 0 un sol dur, 0,5 le sable, 0,6 la neige, 0,8 la boue ; lue dès que la couche nomme une matière physique"
   }
 }

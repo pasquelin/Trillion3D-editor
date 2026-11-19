@@ -508,6 +508,10 @@
     "needPaintLayer": "Wählen Sie zuerst eine Malebene aus.",
     "needLayer": "Wählen Sie zuerst eine Ebene aus.",
     "paintLayersFull": "Dieses Gelände hat bereits alle seine Malebenen.",
-    "generateReliefBusy": "Das Relief wird gerade generiert."
+    "generateReliefBusy": "Das Relief wird gerade generiert.",
+    "layerRubber": "Gummi behalten",
+    "layerRubberHint": "Der Anteil des Gummis eines rutschenden Reifens, den das physische Material dieser Ebene behält, von 0 bis 1: 1 eine Straße, nahe 0 ein loser oder weicher Boden; gelesen, sobald die Ebene ein physisches Material nennt",
+    "layerPrint": "Abdruck",
+    "layerPrintHint": "Der Anteil Abdruck, den ein belasteter Reifen oder eine Kette in das physische Material dieser Ebene presst, von 0 bis 1: 0 ein harter Boden, 0,5 Sand, 0,6 Schnee, 0,8 Schlamm; gelesen, sobald die Ebene ein physisches Material nennt"
   }
 }
