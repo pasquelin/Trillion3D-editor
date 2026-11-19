@@ -508,6 +508,10 @@
     "needPaintLayer": "Önce bir boyama katmanı seçin.",
     "needLayer": "Önce bir katman seçin.",
     "paintLayersFull": "Bu arazide tüm boyama katmanları zaten var.",
-    "generateReliefBusy": "Kabartma üretiliyor."
+    "generateReliefBusy": "Kabartma üretiliyor.",
+    "layerRubber": "Tutulan kauçuk",
+    "layerRubberHint": "Bu katmanın fiziksel materyalinin kayan bir lastiğin kauçuğundan tuttuğu pay, 0’dan 1’e: 1 bir yol, 0’a yakın gevşek ya da yumuşak bir zemin; katman bir fiziksel materyal adı taşıdığında okunur",
+    "layerPrint": "İz",
+    "layerPrintHint": "Yüklü bir lastiğin ya da paletin bu katmanın fiziksel materyaline bastırdığı iz payı, 0’dan 1’e: 0 sert bir zemin, 0,5 kum, 0,6 kar, 0,8 çamur; katman bir fiziksel materyal adı taşıdığında okunur"
   }
 }

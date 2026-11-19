@@ -508,6 +508,10 @@
     "needPaintLayer": "请先选择一个绘制层。",
     "needLayer": "请先选择一个图层。",
     "paintLayersFull": "该地形已拥有全部绘制层。",
-    "generateReliefBusy": "正在生成地形起伏。"
+    "generateReliefBusy": "正在生成地形起伏。",
+    "layerRubber": "保留的橡胶",
+    "layerRubberHint": "滑动轮胎的橡胶中被此图层物理材质保留的比例，0 到 1：1 为道路，接近 0 为松散或松软的地面；图层命名物理材质后即被读取",
+    "layerPrint": "印痕",
+    "layerPrintHint": "受载的轮胎或履带压入此图层物理材质的印痕比例，0 到 1：0 为坚硬地面，0.5 为沙子，0.6 为雪，0.8 为泥；图层命名物理材质后即被读取"
   }
 }

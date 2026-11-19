@@ -508,6 +508,10 @@
     "needPaintLayer": "Selecciona primero una capa de pintura.",
     "needLayer": "Selecciona primero una capa.",
     "paintLayersFull": "Este terreno ya tiene todas sus capas de pintura.",
-    "generateReliefBusy": "El relieve se está generando."
+    "generateReliefBusy": "El relieve se está generando.",
+    "layerRubber": "Goma retenida",
+    "layerRubberHint": "La parte de la goma de un neumático que derrapa que retiene el material físico de esta capa, de 0 a 1: 1 una carretera, cerca de 0 un suelo suelto o blando; se lee en cuanto la capa nombra un material físico",
+    "layerPrint": "Huella",
+    "layerPrintHint": "La parte de huella que un neumático o una oruga cargados imprimen en el material físico de esta capa, de 0 a 1: 0 un suelo duro, 0,5 la arena, 0,6 la nieve, 0,8 el barro; se lee en cuanto la capa nombra un material físico"
   }
 }

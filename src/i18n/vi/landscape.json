@@ -508,6 +508,10 @@
     "needPaintLayer": "Chọn một lớp sơn trước.",
     "needLayer": "Chọn một layer trước.",
     "paintLayersFull": "Địa hình này đã có đủ mọi lớp sơn.",
-    "generateReliefBusy": "Địa hình đang được tạo."
+    "generateReliefBusy": "Địa hình đang được tạo.",
+    "layerRubber": "Cao su giữ lại",
+    "layerRubberHint": "Phần cao su của lốp đang trượt mà vật liệu vật lý của lớp này giữ lại, từ 0 đến 1: 1 là đường, gần 0 là nền rời hoặc mềm; được đọc ngay khi lớp đặt tên một vật liệu vật lý",
+    "layerPrint": "Dấu ấn",
+    "layerPrintHint": "Phần dấu ấn mà lốp hoặc xích chịu tải ép vào vật liệu vật lý của lớp này, từ 0 đến 1: 0 là nền cứng, 0,5 cát, 0,6 tuyết, 0,8 bùn; được đọc ngay khi lớp đặt tên một vật liệu vật lý"
   }
 }
