@@ -472,6 +472,7 @@ describe('a script’s colour on one mesh of a material file several wear', () =
       intents: createIntents(),
       animation: () => null,
       ragdoll: () => null,
+      wheels: () => [],
       ownMaterial: owned.own,
     }
     const self = createActorHandle(actorCore(a, one), run, {})

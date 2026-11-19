@@ -2,6 +2,7 @@
 import '@/testing/setup-fixtures'
 import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { WheelState } from '@game'
 import { useEditorStore } from '@/stores/editor'
 import { PlayDebug } from './PlayDebug'
 
@@ -13,12 +14,16 @@ import { PlayDebug } from './PlayDebug'
 type Frame = { frame: number; metrics: Record<string, number | null> }
 
 const engine = vi.hoisted(() => {
-  const held: { hook: ((frame: Frame) => void) | null } = { hook: null }
+  const held: { hook: ((frame: Frame) => void) | null; wheels: WheelState[] } = {
+    hook: null,
+    wheels: [],
+  }
   return held
 })
 
 vi.mock('./play', () => ({
   runningGame: () => ({
+    wheels: () => engine.wheels,
     world: {
       onFrame: (hook: (frame: Frame) => void) => {
         engine.hook = hook
@@ -48,7 +53,24 @@ function playOneSecond(): void {
 
 const debug = () => screen.getByRole('button', { name: 'Débogage' })
 
+/** A wheel of the driven vehicle, on the ground unless `onGround` says otherwise. */
+const wheel = (own: Partial<WheelState>): WheelState => ({
+  onGround: true,
+  compression: 0.4,
+  longitudinalSlip: 0,
+  lateralSlip: 0,
+  angularVelocity: 0,
+  contactPoint: [0, 0, 0],
+  contactNormal: [0, 1, 0],
+  load: 3600,
+  slideAlong: 0,
+  slideAcross: 0,
+  groundMaterial: -1,
+  ...own,
+})
+
 beforeEach(() => {
+  engine.wheels = []
   useEditorStore.setState({ faults: [] })
   vi.spyOn(performance, 'now').mockReturnValue(0)
 })
@@ -93,6 +115,25 @@ describe('what a running game says about itself', () => {
 
     expect(container.textContent).toMatch(/2 erreurs/)
     expect(container.textContent).toMatch(/Coin\.ts:9 — broken/)
+  })
+
+  it('reads each wheel of the driven vehicle: its load, its slides, its normal, its ground', () => {
+    engine.wheels = [
+      wheel({ load: 3812.4, slideAlong: 1.5, slideAcross: -0.25, groundMaterial: 2 }),
+      wheel({ groundMaterial: -1 }),
+      wheel({ onGround: false, load: 0 }),
+      wheel({ groundMaterial: 0 }),
+    ]
+    const { container } = render(<PlayDebug />)
+    fireEvent.click(debug())
+    playOneSecond()
+
+    const text = container.textContent ?? ''
+    expect(text).toMatch(/Roue 1 : 3\u202f812 N, glisse 1,5 m\/s en long et -0,25 m\/s en travers/)
+    expect(text).toMatch(/normale 0 1 0, calque 2 du terrain/)
+    expect(text).toMatch(/Roue 2 : .*hors d’un terrain/)
+    expect(text).toMatch(/Roue 3 : en l’air/)
+    expect(text).toMatch(/Roue 4 : .*terrain sans calque dominant/)
   })
 
   it('says there is nothing wrong when there is nothing wrong', () => {

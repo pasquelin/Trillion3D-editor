@@ -20,7 +20,12 @@
       "faults_one": "{{count, number}} Fehler",
       "faults_many": "{{count, number}} Fehler",
       "faults_other": "{{count, number}} Fehler",
-      "readout": "{{fps}} fps · Schritt {{tick}}"
+      "readout": "{{fps}} fps · Schritt {{tick}}",
+      "wheel": "Rad {{index}}: {{load}} N, rutscht {{along}} m/s längs und {{across}} m/s quer, Normale {{normal}}, {{ground}}",
+      "wheelAir": "Rad {{index}}: in der Luft",
+      "wheelGround": "Geländeebene {{rank}}",
+      "wheelGroundOwn": "Gelände ohne vorherrschende Ebene",
+      "wheelGroundNone": "außerhalb jedes Geländes"
     },
     "window": {
       "debug": "Debugging",

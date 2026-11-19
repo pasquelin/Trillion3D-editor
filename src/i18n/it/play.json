@@ -20,7 +20,12 @@
       "faults_one": "{{count, number}} errore",
       "faults_many": "{{count, number}} errori",
       "faults_other": "{{count, number}} errori",
-      "readout": "{{fps}} fps · passo {{tick}}"
+      "readout": "{{fps}} fps · passo {{tick}}",
+      "wheel": "Ruota {{index}}: {{load}} N, scivola {{along}} m/s in lungo e {{across}} m/s di traverso, normale {{normal}}, {{ground}}",
+      "wheelAir": "Ruota {{index}}: in aria",
+      "wheelGround": "livello {{rank}} del terreno",
+      "wheelGroundOwn": "terreno senza livello dominante",
+      "wheelGroundNone": "fuori da ogni terreno"
     },
     "window": {
       "debug": "Debug",

@@ -20,7 +20,12 @@
       "faults_one": "{{count, number}} erreur",
       "faults_many": "{{count, number}} erreurs",
       "faults_other": "{{count, number}} erreurs",
-      "readout": "{{fps}} i/s · pas {{tick}}"
+      "readout": "{{fps}} i/s · pas {{tick}}",
+      "wheel": "Roue {{index}} : {{load}} N, glisse {{along}} m/s en long et {{across}} m/s en travers, normale {{normal}}, {{ground}}",
+      "wheelAir": "Roue {{index}} : en l’air",
+      "wheelGround": "calque {{rank}} du terrain",
+      "wheelGroundOwn": "terrain sans calque dominant",
+      "wheelGroundNone": "hors d’un terrain"
     },
     "window": {
       "debug": "Débogage",
