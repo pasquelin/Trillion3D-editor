@@ -266,7 +266,8 @@
       "resume": "Tiếp tục game",
       "step": "Bước game",
       "timeDilation": "Chỉnh nhịp độ của game",
-      "clearSave": "Xóa bản lưu của trò chơi"
+      "clearSave": "Xóa bản lưu của trò chơi",
+      "clearMarks": "Xóa vết lốp"
     },
     "inputMap": {
       "list": "Liệt kê các sơ đồ điều khiển",

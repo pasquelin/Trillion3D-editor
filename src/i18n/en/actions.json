@@ -266,7 +266,8 @@
       "resume": "Resume the game",
       "step": "Step the game",
       "timeDilation": "Set the game's pace",
-      "clearSave": "Clear the game save"
+      "clearSave": "Clear the game save",
+      "clearMarks": "Clear the tyre marks"
     },
     "inputMap": {
       "list": "List input maps",
