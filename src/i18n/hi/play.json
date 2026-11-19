@@ -20,7 +20,12 @@
       "faults_one": "{{count, number}} त्रुटि",
       "faults_many": "{{count, number}} त्रुटियां",
       "faults_other": "{{count, number}} त्रुटियां",
-      "readout": "{{fps}} fps · स्टेप {{tick}}"
+      "readout": "{{fps}} fps · स्टेप {{tick}}",
+      "wheel": "पहिया {{index}}: {{load}} N, लंबाई में {{along}} मी/से और आर-पार {{across}} मी/से फिसलता है, नॉर्मल {{normal}}, {{ground}}",
+      "wheelAir": "पहिया {{index}}: हवा में",
+      "wheelGround": "भूभाग की लेयर {{rank}}",
+      "wheelGroundOwn": "बिना प्रमुख लेयर वाला भूभाग",
+      "wheelGroundNone": "किसी भूभाग से बाहर"
     },
     "window": {
       "debug": "डीबग",

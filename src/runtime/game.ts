@@ -1,4 +1,4 @@
-import type { GameData, Ui } from '@game'
+import type { GameData, Ui, WheelState } from '@game'
 import type { Object3D, World } from 'trillion3d'
 import {
   applyEngineSettings,
@@ -9,7 +9,7 @@ import {
 import { applyProjectModules, moduleOn } from '@/engine/projectModules'
 import { sameValues } from '@/helpers/objects'
 import { animationBuilt, animationPlayed } from '@/model/animationModule'
-import type { Level } from '@/model/level'
+import type { Actor, Level } from '@/model/level'
 import { avatarSpawnOf, readAvatar, withAvatarAt } from '@/model/avatar'
 import { documentStemOf } from '@/model/project'
 import type { GameHandle, GameOptions } from './contract'
@@ -45,6 +45,14 @@ export type RunningGame = GameHandle & {
   readonly time: number
   /** What its sounds play now (`sound.status`). */
   sounds(): ReturnType<Session['sounds']>
+  /**
+   * The scene's actors as the editor holds them while the game plays: the vehicles of the scene
+   * it was begun in tuned to them in place (`Session.tune`); another scene the game went to plays
+   * from its file, and hears none.
+   */
+  tune(actors: readonly Actor[]): void
+  /** Each wheel of the vehicle the player drives, after the last step (`Session.wheels`). */
+  wheels(): WheelState[]
   /** The game's view as an image (the HUD is DOM, not in it). */
   screenshot(width: number, height: number, type?: 'image/png' | 'image/jpeg'): Promise<Blob>
   /**
@@ -604,6 +612,10 @@ export function createGame(options: GameOptions): RunningGame {
       return session?.time ?? 0
     },
     sounds: () => session?.sounds() ?? [],
+    tune(actors) {
+      if (current.path === (options.levelPath ?? null)) session?.tune(actors)
+    },
+    wheels: () => session?.wheels() ?? [],
     screenshot: (width, height, type = 'image/png') =>
       engine.capture.surface(world, { width, height, type }),
     get paused() {

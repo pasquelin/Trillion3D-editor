@@ -20,7 +20,12 @@
       "faults_one": "{{count, number}} kesalahan",
       "faults_many": "{{count, number}} kesalahan",
       "faults_other": "{{count, number}} kesalahan",
-      "readout": "{{fps}} fps · langkah {{tick}}"
+      "readout": "{{fps}} fps · langkah {{tick}}",
+      "wheel": "Roda {{index}}: {{load}} N, tergelincir {{along}} m/s memanjang dan {{across}} m/s melintang, normal {{normal}}, {{ground}}",
+      "wheelAir": "Roda {{index}}: di udara",
+      "wheelGround": "lapisan medan {{rank}}",
+      "wheelGroundOwn": "medan tanpa lapisan dominan",
+      "wheelGroundNone": "di luar medan mana pun"
     },
     "window": {
       "debug": "Debug",

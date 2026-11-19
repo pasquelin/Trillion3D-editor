@@ -77,9 +77,45 @@ declare module '@game' {
     readonly anim: AnimHandle
     /** Its ragdoll, when it is a model whose Details › Ragdoll is on and has loaded; else null. */
     readonly ragdoll: RagdollHandle | null
+    /**
+     * Each wheel of THIS vehicle (Details › Physics › Machine), in the order of its wheels, as the
+     * physics left it after its last step: what it presses on, how it slides, what it rolls on.
+     * Empty for any other actor, and once destroyed.
+     */
+    readonly wheels: readonly WheelState[]
     /** The engine object itself, for anything the API does not cover; null once the frame the
      *  actor was destroyed in ends. */
     readonly object: unknown
+  }
+
+  /** What a vehicle's wheel tells after the physics' last step (`self.wheels`). */
+  export type WheelState = {
+    /** Whether it touches the ground. */
+    readonly onGround: boolean
+    /** How far its spring is pressed in, 0 at full droop to 1 at full bump. */
+    readonly compression: number
+    /** Its slip ratio along the tyre: 0 rolling, 1 locked; 0 on a tracked vehicle. */
+    readonly longitudinalSlip: number
+    /** Its slip angle, in radians, between where it heads and where it goes; 0 on a tracked
+     *  vehicle. */
+    readonly lateralSlip: number
+    /** Its spin, in radians per second, positive rolling forward. */
+    readonly angularVelocity: number
+    /** Where it touches the ground, in the world; [0, 0, 0] while it touches none. */
+    readonly contactPoint: Vec3
+    /** The ground's normal where it touches it, in the world; [0, 0, 0] while it touches none. */
+    readonly contactNormal: Vec3
+    /** The weight its spring presses its tyre on the ground with, in newtons; 0 off the ground. */
+    readonly load: number
+    /** How fast its tread slides over the ground along the wheel, in m/s: above 0 spinning,
+     *  below 0 braked or locked; a track's, at its sprocket. 0 off the ground. */
+    readonly slideAlong: number
+    /** How fast its tread slides over the ground across the wheel, in m/s, positive to the
+     *  wheel's right; 0 off the ground. */
+    readonly slideAcross: number
+    /** What of a terrain it rolls on: 0 the terrain's own ground, 1 and up the paint layer that
+     *  rules there (the first layer 1); −1 on any other ground, and off the ground. */
+    readonly groundMaterial: number
   }
 
   /** A material parameter's value: a number, `#rrggbb`, [r, g, b, a] (linear), an image path, a switch. */

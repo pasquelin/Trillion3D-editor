@@ -21,7 +21,12 @@
       "faults_few": "{{count, number}} ошибки",
       "faults_many": "{{count, number}} ошибок",
       "faults_other": "{{count, number}} ошибки",
-      "readout": "{{fps}} fps · шаг {{tick}}"
+      "readout": "{{fps}} fps · шаг {{tick}}",
+      "wheel": "Колесо {{index}}: {{load}} Н, скользит {{along}} м/с вдоль и {{across}} м/с поперёк, нормаль {{normal}}, {{ground}}",
+      "wheelAir": "Колесо {{index}}: в воздухе",
+      "wheelGround": "слой {{rank}} ландшафта",
+      "wheelGroundOwn": "ландшафт без преобладающего слоя",
+      "wheelGroundNone": "вне ландшафта"
     },
     "window": {
       "debug": "Отладка",

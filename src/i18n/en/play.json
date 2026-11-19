@@ -20,7 +20,12 @@
       "faults_one": "{{count, number}} error",
       "faults_many": "{{count, number}} errors",
       "faults_other": "{{count, number}} errors",
-      "readout": "{{fps}} fps · step {{tick}}"
+      "readout": "{{fps}} fps · step {{tick}}",
+      "wheel": "Wheel {{index}}: {{load}} N, slides {{along}} m/s along and {{across}} m/s across, normal {{normal}}, {{ground}}",
+      "wheelAir": "Wheel {{index}}: in the air",
+      "wheelGround": "terrain layer {{rank}}",
+      "wheelGroundOwn": "terrain with no ruling layer",
+      "wheelGroundNone": "off any terrain"
     },
     "window": {
       "debug": "Debug",

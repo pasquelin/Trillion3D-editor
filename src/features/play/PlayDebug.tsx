@@ -1,5 +1,7 @@
+import type { WheelState } from '@game'
 import { mdiBugOutline } from '@mdi/js'
 import { useEffect, useState } from 'react'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { VIEWPORT_READOUT } from '@/components/styles'
 import { ToolButton } from '@/components/ToolButton'
@@ -18,6 +20,8 @@ type PlayReport = {
   renderMs: number | null
   drawCalls: number | null
   triangles: number | null
+  /** Each wheel of the vehicle the player drives (`RunningGame.wheels`); none on foot. */
+  wheels: WheelState[]
 }
 
 /** Four readings a second: a figure that changes every frame cannot be read, and costs a render. */
@@ -32,8 +36,9 @@ function usePlayReport(listening: boolean): PlayReport | null {
   const [report, setReport] = useState<PlayReport | null>(null)
 
   useEffect(() => {
-    const world = runningGame()?.world
-    if (!listening || !world) return
+    const game = runningGame()
+    const world = game?.world
+    if (!listening || !game || !world) return
     let since = performance.now()
     let firstFrame: number | null = null
 
@@ -52,6 +57,7 @@ function usePlayReport(listening: boolean): PlayReport | null {
           metrics.totalSubmittedTriangles ??
           metrics.submittedTriangles ??
           metrics.selectedTriangles,
+        wheels: game.wheels(),
       })
       since = now
       firstFrame = frame
@@ -59,6 +65,30 @@ function usePlayReport(listening: boolean): PlayReport | null {
   }, [listening])
 
   return report
+}
+
+/** One wheel of the driven vehicle, as the drawer reads it: what it presses on the ground, how
+ *  fast it slides along and across, the ground's normal and what of a terrain it rolls on. */
+function wheelLine(wheel: WheelState, at: number, t: TFunction, language: string): string {
+  const index = at + 1
+  if (!wheel.onGround) return t('game.play.wheelAir', { index })
+  const decimal = (value: number) => formatDecimal(value, language, { digits: 2 })
+  const [x, y, z] = wheel.contactNormal
+  return t('game.play.wheel', {
+    index,
+    load: formatDecimal(wheel.load, language, { digits: 0 }),
+    along: decimal(wheel.slideAlong),
+    across: decimal(wheel.slideAcross),
+    normal: [x, y, z].map(decimal).join(' '),
+    ground: groundOf(wheel.groundMaterial, t),
+  })
+}
+
+/** What of a terrain a wheel rolls on (`WheelState.groundMaterial`): none, the terrain's own
+ *  ground, or the paint layer that rules there. */
+function groundOf(rank: number, t: TFunction): string {
+  if (rank < 0) return t('game.play.wheelGroundNone')
+  return rank === 0 ? t('game.play.wheelGroundOwn') : t('game.play.wheelGround', { rank })
 }
 
 /**
@@ -106,6 +136,10 @@ export function PlayDebug() {
                   })}
                 </div>
               )}
+              {report.wheels.map((wheel, at) => (
+                // A wheel is its rank among the vehicle's wheels, as `self.wheels` lists them.
+                <div key={at}>{wheelLine(wheel, at, t, i18n.language)}</div>
+              ))}
             </>
           )}
           <div className={faults.length > 0 ? 'text-warning' : undefined}>

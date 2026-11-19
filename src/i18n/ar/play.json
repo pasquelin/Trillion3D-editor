@@ -23,7 +23,12 @@
       "faults_few": "{{count, number}} أخطاء",
       "faults_many": "{{count, number}} خطأً",
       "faults_other": "{{count, number}} من الأخطاء",
-      "readout": "{{fps}} fps · خطوة {{tick}}"
+      "readout": "{{fps}} fps · خطوة {{tick}}",
+      "wheel": "العجلة {{index}}: {{load}} نيوتن، تنزلق {{along}} م/ث طولاً و{{across}} م/ث عرضاً، العمودي {{normal}}، {{ground}}",
+      "wheelAir": "العجلة {{index}}: في الهواء",
+      "wheelGround": "الطبقة {{rank}} من التضاريس",
+      "wheelGroundOwn": "تضاريس بلا طبقة غالبة",
+      "wheelGroundNone": "خارج أي تضاريس"
     },
     "window": {
       "debug": "تصحيح",

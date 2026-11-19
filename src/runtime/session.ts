@@ -1,4 +1,4 @@
-import type { ActorHandle, Game, GameData, SavedData, SpawnOptions, Ui } from '@game'
+import type { ActorHandle, Game, GameData, SavedData, SpawnOptions, Ui, WheelState } from '@game'
 import type { Material, Object3D, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { at, meshActor, uniqueName } from '@/model/factory'
@@ -151,6 +151,10 @@ export type Session = {
   readonly time: number
   /** What its sounds play now, heard from its camera (`sound.status`). */
   sounds(): ReturnType<ReturnType<typeof createSessionSounds>['readings']>
+  /** The level's actors as edited while it plays: its vehicles tuned to them (`makeVehicles`). */
+  tune(actors: readonly Actor[]): void
+  /** Each wheel of the vehicle the player drives, after the last step; none on foot. */
+  wheels(): WheelState[]
   step(dt: number): void
   dispose(): void
 }
@@ -331,6 +335,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       intents,
       animation: id => animators.control(id),
       ragdoll: id => ragdolls.control(id),
+      // Read by a script once the run has begun: its vehicles are made by then.
+      wheels: id => vehicles.of(id)?.wheels() ?? [],
       ownMaterial: owned.own,
     }
     /** How many actors of the run bear each name: a level actor's for the whole run, as a script
@@ -842,6 +848,11 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
         return time
       },
       sounds: () => sounds.readings(),
+      tune: actors => vehicles.tune(actors),
+      wheels() {
+        const driven = rig.avatar ? actorIdOf(rig.avatar) : null
+        return (driven && vehicles.of(driven)?.wheels()) || []
+      },
       step(dt) {
         time += dt
         api.tick(time)

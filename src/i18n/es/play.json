@@ -20,7 +20,12 @@
       "faults_one": "{{count, number}} error",
       "faults_many": "{{count, number}} errores",
       "faults_other": "{{count, number}} errores",
-      "readout": "{{fps}} fps · paso {{tick}}"
+      "readout": "{{fps}} fps · paso {{tick}}",
+      "wheel": "Rueda {{index}}: {{load}} N, desliza {{along}} m/s a lo largo y {{across}} m/s de través, normal {{normal}}, {{ground}}",
+      "wheelAir": "Rueda {{index}}: en el aire",
+      "wheelGround": "capa {{rank}} del terreno",
+      "wheelGroundOwn": "terreno sin capa dominante",
+      "wheelGroundNone": "fuera de todo terreno"
     },
     "window": {
       "debug": "Depuración",

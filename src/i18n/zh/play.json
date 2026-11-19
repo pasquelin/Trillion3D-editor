@@ -20,7 +20,12 @@
       "faults_one": "{{count, number}} 个错误",
       "faults_many": "{{count, number}} 个错误",
       "faults_other": "{{count, number}} 个错误",
-      "readout": "{{fps}} fps · 第 {{tick}} 步"
+      "readout": "{{fps}} fps · 第 {{tick}} 步",
+      "wheel": "车轮 {{index}}：{{load}} N，纵向滑动 {{along}} m/s、横向 {{across}} m/s，法线 {{normal}}，{{ground}}",
+      "wheelAir": "车轮 {{index}}：腾空",
+      "wheelGround": "地形图层 {{rank}}",
+      "wheelGroundOwn": "无主导图层的地形",
+      "wheelGroundNone": "不在任何地形上"
     },
     "window": {
       "debug": "调试",

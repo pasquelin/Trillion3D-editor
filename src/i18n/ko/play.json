@@ -20,7 +20,12 @@
       "faults_one": "오류 {{count, number}}개",
       "faults_many": "오류 {{count, number}}개",
       "faults_other": "오류 {{count, number}}개",
-      "readout": "{{fps}} fps · 스텝 {{tick}}"
+      "readout": "{{fps}} fps · 스텝 {{tick}}",
+      "wheel": "바퀴 {{index}}: {{load}} N, 세로 {{along}} m/s·가로 {{across}} m/s 미끄러짐, 법선 {{normal}}, {{ground}}",
+      "wheelAir": "바퀴 {{index}}: 공중",
+      "wheelGround": "지형 레이어 {{rank}}",
+      "wheelGroundOwn": "우세한 레이어가 없는 지형",
+      "wheelGroundNone": "지형 밖"
     },
     "window": {
       "debug": "디버그",

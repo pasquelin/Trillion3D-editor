@@ -20,7 +20,12 @@
       "faults_one": "{{count, number}} hata",
       "faults_many": "{{count, number}} hata",
       "faults_other": "{{count, number}} hata",
-      "readout": "{{fps}} fps · adım {{tick}}"
+      "readout": "{{fps}} fps · adım {{tick}}",
+      "wheel": "Tekerlek {{index}}: {{load}} N, boyuna {{along}} m/s ve enine {{across}} m/s kayıyor, normal {{normal}}, {{ground}}",
+      "wheelAir": "Tekerlek {{index}}: havada",
+      "wheelGround": "arazinin {{rank}}. katmanı",
+      "wheelGroundOwn": "baskın katmanı olmayan arazi",
+      "wheelGroundNone": "hiçbir arazinin dışında"
     },
     "window": {
       "debug": "Hata ayıklama",
