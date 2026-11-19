@@ -2139,6 +2139,18 @@
       "foliage": {
         "foliageDensityScale": "Bagian salinan model berinstans, yaitu yang mengikuti kepadatan, yang digambar: sebuah salinan digambar jika bilangan acak per instansnya tidak melebihi nilai ini. 1 mempertahankan semua salinan, 0 tidak ada satu pun; grup kualitas vegetasi menuliskannya (0 pada lancar, 0,4 pada seimbang, 0,8 pada halus).",
         "grassDensityScale": "Skala kepadatan tempat rumput terrain tumbuh, dikalikan dengan skala setiap jenis rumput: 0 tidak menumbuhkan apa pun. Grup kualitas vegetasi menuliskannya bersama kepadatan vegetasi."
+      },
+      "marks": {
+        "marksCapacity": "Jumlah simpul terbanyak yang disimpan jejak ban semua kendaraan bersama: melewatinya, yang tertua ditimpa setelah memudar di seperenam belas terakhir cincin. Nilai baru menghapus jejak.",
+        "marksLifetime": "Detik jam dunia selama simpul jejak digambar; tidak ada lagi sesudahnya.",
+        "marksFadeTime": "Detik sebelum akhir masa hidupnya, selama simpul memudar; 0 memotongnya seketika.",
+        "marksRubberColor": "Pantulan linear, sebuah abu-abu, dari karet yang ditinggalkan jejak, 0 sampai 1: warna dasar tanah ditarik ke arahnya.",
+        "marksRubberRoughness": "Kekasaran karet yang ditinggalkan jejak, 0 sampai 1: kekasaran tanah ditarik ke arahnya, kesan logamnya ke 0.",
+        "marksMaxOpacity": "Paling banyak jejak menutupi tanah, 0 sampai 1: yang ditinggalkan ban yang tergelincir paling kuat di bawah beban acuannya, di tanah yang menyimpan seluruh karet.",
+        "marksThickness": "Meter permukaan boleh berada di atas atau di bawah bidang jejak dan masih menerimanya: tepi trotoar di dalamnya ditandai, kolong mobil di atasnya tidak.",
+        "marksMaxSurfaceAngle": "Seberapa jauh, dalam derajat, normal permukaan boleh menyimpang dari normal tanah dan masih menerima jejak: tapak ban dan sisi benda yang berdiri di jalan tetap bersih.",
+        "marksSegmentLength": "Meter yang ditempuh jejak paling jauh di antara dua simpul, dalam garis lurus.",
+        "marksTurnAngle": "Seberapa jauh, dalam derajat, jejak boleh berbelok sebelum meletakkan simpul lebih awal dari panjang segmen: kurva digambar bulat."
       }
     },
     "world": {
@@ -2510,9 +2522,9 @@
         "torquePerKg": "Torsi puncak mesin per kilogram badan: kendaraan yang lebih berat mendapat mesin yang lebih kuat dan melaju sama. Hilang jika torsi maks sudah diberikan.",
         "idleRPM": "Putaran mesin saat stasioner, dalam putaran per menit.",
         "maxRPM": "Putaran tertinggi mesin, dalam putaran per menit: zona merah.",
-        "torqueCurve": "Bentuk torsi menurut putaran: hingga lima titik [bagian dari putaran maks, bagian dari torsi puncak], putaran naik. Contoh: [[0, 0.8], [0.73, 1], [1, 0.9]].",
+        "torqueCurve": "Bentuk torsi menurut putaran mesin: hingga enam belas titik [bagian dari putaran maksimum, bagian dari torsi puncak], putaran menaik. Contoh: [[0, 0.8], [0.73, 1], [1, 0.9]].",
         "clutch": "Kekuatan kopling: torsi yang diteruskannya per rad/s selip, dalam N·m·s. Makin tinggi, makin kuat cengkeramannya.",
-        "gears": "Rasio gigi maju, dari gigi pertama sampai terakhir, paling banyak enam. Contoh: [2.66, 1.78, 1.3, 1, 0.74].",
+        "gears": "Rasio gigi maju, dari yang pertama sampai terakhir, paling banyak enam belas. Contoh: [2.66, 1.78, 1.3, 1, 0.74].",
         "reverse": "Rasio gigi mundur.",
         "finalDrive": "Rasio gigi akhir (reduksi sproket untuk kendaraan rantai): makin tinggi, makin besar tenaga dan makin rendah kecepatan maksimum.",
         "shiftUpRPM": "Transmisi naik ke gigi di atasnya di atas putaran mesin ini, dalam putaran per menit.",
@@ -2550,7 +2562,7 @@
         "wheelInertia": "Seberapa sulit memutar sebuah roda atau menghentikannya, dalam kg·m², di atas 0. Makin tinggi, makin lama roda bertambah cepat di bawah mesin dan melambat di bawah rem. Tidak mungkin pada kendaraan rantai.",
         "wheelDamping": "Bagian putarannya yang hilang pada setiap roda per detik karena gesekan, 0 atau lebih. Makin tinggi, makin cepat roda melambat sendiri saat gas dilepas. Tidak mungkin pada kendaraan rantai.",
         "engineInertia": "Seberapa sulit menaikkan atau menurunkan putaran mesin, dalam kg·m², di atas 0. Makin tinggi, makin lambat mesin menaikkan putaran. Jika kosong, ia mengikuti torsi maksimum mesin.",
-        "engineDamping": "Bagian putarannya yang hilang pada mesin per detik karena gesekan, 0 atau lebih. Makin tinggi, makin cepat putaran turun tanpa gas: inilah rem mesin.",
+        "engineDamping": "Bagian putarannya yang hilang dari mesin setiap detik karena hambatannya sendiri, dengan gas tertutup, 0 ke atas; berkurang saat gas dibuka dan hilang saat gas penuh. Tidak ada pada mobil atau motor, yang seluruh gesekannya lewat pengereman mesin; 0,2 pada kendaraan berantai.",
         "gearbox": "Otomatis, transmisi berpindah gigi pada putaran naik dan turun gigi; manual, ia tetap pada gigi yang dipilih pengemudi.",
         "reverseGears": "Rasio gigi mundur, positif, dengan yang pertama adalah yang dimasukkan. Rasio ini menggantikan rasio mundur tunggal dan tidak diberikan bersamanya. Jika kosong, rasio tunggal yang dipakai.",
         "limitedSlip": "Penguncian diferensial roda penggerak, di atas 1; jika sangat besar, diferensial terbuka. Makin rendah, makin banyak torsi roda lain yang dapat diambil roda yang selip. Untuk mobil atau sepeda motor.",
@@ -2579,7 +2591,38 @@
         "leanIntegral": "Dorongan tambahan sebanding dengan galat kemiringan yang menumpuk seiring waktu, 0 atau lebih; tidak ada secara bawaan. Makin tinggi, makin baik sepeda motor menegakkan diri, bahkan di lereng.",
         "leanIntegralDecay": "Seberapa cepat jumlah itu terhapus saat roda meninggalkan tanah, 0 atau lebih. Makin tinggi, makin cepat terhapus.",
         "leanSmoothing": "Bagian bidikan langkah sebelumnya yang dipertahankan kemiringan, dari 0 (tidak ada) sampai hampir 1. Makin tinggi, makin halus tetapi makin terlambat sepeda motor miring.",
-        "leanSteerLimit": "Kemudi dibatasi sebatas yang diizinkan kecepatan agar sepeda motor tidak terjatuh. Jika nonaktif, ayunan setang yang terlalu tajam dapat menjatuhkannya."
+        "leanSteerLimit": "Kemudi dibatasi sebatas yang diizinkan kecepatan agar sepeda motor tidak terjatuh. Jika nonaktif, ayunan setang yang terlalu tajam dapat menjatuhkannya.",
+        "rollingResistance": "Bagian dari berat kendaraan yang dilawan rodanya saat menggelinding, 0 ke atas, selama roda menyentuh tanah: bawaannya milik ban jalan di atas aspal, 0,010 untuk mobil, 0,015 untuk motor atau tank di atas rantainya.",
+        "airDrag": "Pengereman oleh udara terhadap massa kendaraan, per meter, 0 ke atas: setiap detik kendaraan kehilangan nilai ini dikali kuadrat kecepatannya. Nilainya setengah kerapatan udara dikali luas hambatannya, dibagi massanya.",
+        "engineBraking": "Yang dilawan mesin dengan gas tertutup pada putaran tertingginya: bagian dari torsi puncaknya, 0 ke atas (gesekan dan pemompaan). Saat diam ia melawan 0,22 dari itu, lebih banyak seiring naiknya putaran, dan lebih sedikit saat gas dibuka. Ia menahan kendaraan melalui giginya.",
+        "coastBrake": "Perlambatan, dalam m/s², yang menghentikan kendaraan bertransmisi otomatis begitu kedua pedal dilepas dan transmisi melepas mesin (netral), 0 ke atas: kendaraan berhenti di tempat ia sebenarnya masih akan meluncur bebas.",
+        "pedalTime": "Detik yang dibutuhkan pedal dari lepas sampai ditekan penuh, 0 ke atas; ia kembali dua kali lebih cepat, sehingga tombol yang ditekan sebentar hanya menekannya sebagian.",
+        "centreTime": "Detik yang dibutuhkan setir untuk kembali dari belok penuh ke tengah, saat dilepas atau diputar ke arah lain, 0 ke atas.",
+        "steerGrip": "Bagian dari cengkeraman ban kemudi yang diminta belokan penuh begitu mobil melaju lebih cepat dari jalan kaki, 0 ke atas: roda tidak pernah berbelok lebih jauh, tidak pernah sampai tergelincir, dan mengikuti mobil saat ia tergelincir. Pada 0 roda berbelok sampai batas apa pun kecepatannya. Hanya untuk mobil.",
+        "tractionLimit": "Bagian dari cengkeraman ban penggerak yang boleh diminta gas, di atas 0: melewatinya gas ditahan, sehingga roda tidak pernah selip. Sangat besar, tidak ada yang ditahan dan mesin dapat membuatnya selip. Untuk mobil atau motor.",
+        "antiLock": "Slip tempat ban yang direm ditahan melewati slip puncak kurvanya, rasio slip 0 ke atas (0,10 pada kurva bawaan): di atas kecepatan jalan kaki setiap roda yang direm menerima rem yang membawanya ke sana, sehingga roda tidak pernah terkunci dan kendaraan tetap berbelok sambil mengerem; pada kecepatan jalan kaki dan di bawahnya seluruh rem menahannya. Sangat besar, tidak ada yang dilonggarkan dan rem mengunci roda. Roda yang ditahan rem tangan tidak pernah dilonggarkan. Untuk mobil atau motor.",
+        "marks": "Apa yang ditandai ban kendaraan di tanah: karet yang ditinggalkannya saat tergelincir dan cetakan yang ditekannya ke tanah lunak. Diubah saat berkendara, kendaraan membacanya pada langkah berikutnya.",
+        "marksFields": {
+          "enabled": "Apakah ban kendaraan menandai tanah atau tidak.",
+          "slideStart": "Kecepatan tergelincir di atas tanah, dalam m/s, yang di bawahnya ban tidak meninggalkan karet: gelincirnya sepanjang ban dan melintang, digabung.",
+          "slideFull": "Kecepatan tergelincir, dalam m/s, yang di atasnya ban meninggalkan seluruh karetnya (opasitas jejak tertinggi, di bawah beban acuannya); di antara awal dan nilai ini, jejak menguat perlahan.",
+          "loadRest": "Beban, dalam newton, yang membuat ban meninggalkan bagian penuhnya: dibebani k kali lipat, ia meninggalkan 2k / (1 + k), yaitu dua pertiga pada setengah beban dan empat pertiga pada dua kalinya. Jika kosong, beban rata-rata roda di tanah pada setiap langkah: berat kendaraan yang dibagi.",
+          "contactWidth": "Bagian dari lebar roda yang menyentuh tanah dan menandainya, 0 sampai 1; ujung jejak menjorok setengahnya ke depan dan ke belakang, panjang kontak dianggap sama dengan lebarnya.",
+          "treadPitch": "Meter di antara dua blok tapak ban, atau dua mata rantai: pola yang ditinggalkan cetakan di tanah lunak. Jika kosong, milik jenis kendaraannya: 0,04 untuk ban, 0,15 untuk rantai."
+        },
+        "differentialsFields": {
+          "left": "Roda kiri diferensial, menurut nomornya dalam daftar roda (mulai dari 0); −1 untuk tidak ada (roda belakang tunggal sebuah motor).",
+          "right": "Roda kanannya, menurut nomornya dalam daftar roda; −1 untuk tidak ada, tetapi tidak di kedua sisi.",
+          "ratio": "Perbandingan putaran rodanya dengan putaran transmisi, di atas 0.",
+          "split": "Bagian torsinya yang menuju roda kanan: 0 semua ke kiri, 0,5 sama rata, 1 semua ke kanan.",
+          "limitedSlip": "Melewati perbandingan kecepatan roda tercepat terhadap yang terlambat ini, seluruh torsinya menuju yang terlambat; di atas 1, sangat besar untuk diferensial terbuka.",
+          "torqueShare": "Bagiannya dari torsi mesin, 0 ke atas; bagian semua diferensial kendaraan berjumlah 1."
+        },
+        "antiRollBarsFields": {
+          "left": "Roda kiri batang, menurut nomornya dalam daftar roda (mulai dari 0).",
+          "right": "Roda kanannya, nomor lain dari daftar roda.",
+          "stiffness": "Dorongannya per meter selisih antara pegas kedua rodanya, dalam N/m, 0 ke atas: makin kaku, makin sedikit bodi miring di tikungan."
+        }
       },
       "streamingSource": {
         "priority": "Dari 0, tertinggi, sampai 255, terendah: sel yang diminta beberapa sumber dimuat menurut prioritas tertinggi dari mereka, sebelum tingkatnya dan jaraknya. 128 secara bawaan.",
@@ -4920,6 +4963,18 @@
         "foliage": {
           "foliageDensityScale": "Skala kepadatan vegetasi",
           "grassDensityScale": "Skala kepadatan rumput"
+        },
+        "marks": {
+          "marksCapacity": "Kapasitas jejak",
+          "marksLifetime": "Masa hidup (s)",
+          "marksFadeTime": "Pudar akhir (s)",
+          "marksRubberColor": "Warna karet",
+          "marksRubberRoughness": "Kekasaran karet",
+          "marksMaxOpacity": "Opasitas tertinggi",
+          "marksThickness": "Ketebalan (m)",
+          "marksMaxSurfaceAngle": "Sudut permukaan terbesar (°)",
+          "marksSegmentLength": "Panjang segmen (m)",
+          "marksTurnAngle": "Sudut belok (°)"
         }
       },
       "world": {
@@ -5360,7 +5415,38 @@
           "leanIntegral": "Koreksi keseimbangan yang terakumulasi",
           "leanIntegralDecay": "Pelupaan koreksi yang terakumulasi",
           "leanSmoothing": "Penghalusan kemiringan",
-          "leanSteerLimit": "Kemudi dibatasi kecepatan"
+          "leanSteerLimit": "Kemudi dibatasi kecepatan",
+          "rollingResistance": "Hambatan gelinding",
+          "airDrag": "Hambatan udara (per m)",
+          "engineBraking": "Pengereman mesin",
+          "coastBrake": "Berhenti saat meluncur (m/s²)",
+          "pedalTime": "Langkah pedal (s)",
+          "centreTime": "Balik setir (s)",
+          "steerGrip": "Kemudi dibatasi cengkeraman",
+          "tractionLimit": "Kontrol traksi",
+          "antiLock": "Rem antikunci",
+          "marks": "Jejak ban",
+          "marksFields": {
+            "enabled": "Tinggalkan jejak",
+            "slideStart": "Awal karet (m/s)",
+            "slideFull": "Karet penuh (m/s)",
+            "loadRest": "Beban acuan (N)",
+            "contactWidth": "Lebar kontak",
+            "treadPitch": "Jarak alur (m)"
+          },
+          "differentialsFields": {
+            "left": "Roda kiri",
+            "right": "Roda kanan",
+            "ratio": "Rasio",
+            "split": "Pembagian kiri-kanan",
+            "limitedSlip": "Penguncian",
+            "torqueShare": "Bagian torsi mesin"
+          },
+          "antiRollBarsFields": {
+            "left": "Roda kiri",
+            "right": "Roda kanan",
+            "stiffness": "Kekakuan (N/m)"
+          }
         },
         "streamingSource": {
           "priority": "Prioritas",
@@ -7041,7 +7127,12 @@
             "rubber": "Karet",
             "ice": "Es",
             "stone": "Batu",
-            "glass": "Kaca"
+            "glass": "Kaca",
+            "asphalt": "Aspal",
+            "sand": "Pasir",
+            "snow": "Salju",
+            "grass": "Rumput",
+            "mud": "Lumpur"
           },
           "domain": {
             "lightPattern": "Pola cahaya",

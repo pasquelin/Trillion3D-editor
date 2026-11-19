@@ -65,7 +65,8 @@
       "ambientOcclusion": "Oklusi ambien",
       "ambientCubemap": "Cubemap ambien",
       "cubeCapture": "Tangkapan kubus",
-      "skyQuality": "Kualitas langit"
+      "skyQuality": "Kualitas langit",
+      "marks": "Jejak ban"
     },
     "restoreDefault": "Pulihkan nilai bawaan",
     "restoreDefaultHint": "Mengembalikan nilai asli, yang dari sebelum perubahan apa pun",
@@ -367,6 +368,13 @@
       "navigationCustom": "Pilih dulu “Kustom” di “Skema navigasi”.",
       "navigationLeftOrbit": "Tidak berpengaruh selama “Belok dengan” ada di klik kiri: putaran mengambil seret kiri, dan persegi panjang pindah ke Ctrl + Alt + seret kiri.",
       "levelOverrides": "Tidak berpengaruh pada adegan yang terbuka: adegan menetapkan nilainya sendiri. Ubah di “Hanya adegan ini”, di bagian atas jendela ini."
+    },
+    "items": {
+      "add": "Tambah",
+      "addHint": "Menambahkan butir di akhir {{name}}; bidangnya mengambil nilai bawaan, dan yang tidak punya harus diisi.",
+      "item": "{{name}} no. {{index}}",
+      "remove": "Hapus",
+      "removeHint": "Menghapus butir ini dari daftar; butir sesudahnya naik satu tempat. Jika kosong, daftar kembali ke nilai mesin."
     }
   },
   "about": {

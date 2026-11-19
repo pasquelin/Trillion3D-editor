@@ -632,14 +632,26 @@
       "vehicleEngine": "Moteur",
       "vehicleGearbox": "Boîte de vitesses",
       "vehicleSuspension": "Suspension",
-      "vehicleSteering": "Direction et freins"
+      "vehicleSteering": "Direction",
+      "vehicleTyres": "Pneus et traces",
+      "vehicleBrakes": "Freins",
+      "vehicleAssists": "Aides à la conduite",
+      "vehicleLean": "Inclinaison de la moto",
+      "vehicleTracks": "Chenilles",
+      "vehicleChassis": "Caisse et contact au sol"
     },
     "vehiclePartHints": {
-      "vehicle": "Les roues du véhicule : quels enfants du corps le moteur fait tourner, et leur taille.",
+      "vehicle": "Les roues du véhicule : quels enfants du corps le moteur fait tourner, leur taille, et ce que chaque roue règle pour elle seule.",
       "vehicleEngine": "Ce que le moteur donne : son couple, ses régimes, la forme de sa courbe et son embrayage.",
-      "vehicleGearbox": "La boîte automatique : ses rapports, quand elle les passe, et les roues qu’elle entraîne.",
+      "vehicleGearbox": "La boîte de vitesses, automatique ou manuelle : ses rapports, quand elle les passe, les roues qu’elle entraîne et ses différentiels.",
       "vehicleSuspension": "Comment chaque roue porte la caisse : fermeté, amortissement, course, et les barres antiroulis.",
-      "vehicleSteering": "Comment le véhicule tourne et freine : braquage, vitesse du volant, adhérence des freins, et l’inclinaison d’une moto ou le virage d’un véhicule à chenilles."
+      "vehicleSteering": "Comment le véhicule tourne : braquage maximal ou rayon de braquage, vitesse du volant, et l’axe autour duquel pivotent les roues directrices.",
+      "vehicleTyres": "Comment les pneus accrochent le sol, ce qui freine les roues qui roulent, et les traces qu’ils laissent derrière eux.",
+      "vehicleBrakes": "La force des freins et du frein à main sur chaque roue, et l’adhérence à laquelle ils bloquent les roues.",
+      "vehicleAssists": "Ce qui se tient entre le conducteur et les roues : antipatinage, antiblocage, braquage limité à l’adhérence, vitesse des pédales et du volant, et l’arrêt en roue libre.",
+      "vehicleLean": "Comment la moto tient debout et se penche dans les virages : inclinaison maximale, régulateur d’équilibre et sa réponse.",
+      "vehicleTracks": "Les chenilles d’un véhicule à chenilles : leur virage, leur adhérence, leurs barbotins, leur inertie, leur frottement et leur frein.",
+      "vehicleChassis": "Comment la caisse rencontre l’air et le sol : traînée de l’air, inclinaison maximale, gravité propre, et comment chaque roue cherche le sol."
     },
     "wheels": {
       "hint": "Cochée, cette pièce est une roue du véhicule : le moteur la fait tourner, braquer à l’avant, et la pose sur sa suspension.",

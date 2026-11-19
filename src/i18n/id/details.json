@@ -632,14 +632,26 @@
       "vehicleEngine": "Mesin",
       "vehicleGearbox": "Transmisi",
       "vehicleSuspension": "Suspensi",
-      "vehicleSteering": "Kemudi dan Rem"
+      "vehicleSteering": "Kemudi",
+      "vehicleTyres": "Ban dan jejak",
+      "vehicleBrakes": "Rem",
+      "vehicleAssists": "Bantuan berkendara",
+      "vehicleLean": "Kemiringan motor",
+      "vehicleTracks": "Rantai",
+      "vehicleChassis": "Bodi dan kontak tanah"
     },
     "vehiclePartHints": {
-      "vehicle": "Roda kendaraan: anak badan mana yang diputar mesin, dan ukurannya.",
+      "vehicle": "Roda kendaraan: anak badan mana yang diputar mesin, ukurannya, dan apa yang diatur setiap roda hanya untuk dirinya.",
       "vehicleEngine": "Yang diberikan mesin: torsinya, putarannya, bentuk kurva torsinya, dan kopling.",
-      "vehicleGearbox": "Transmisi otomatis: rasio giginya, kapan ia berpindah gigi, dan roda yang digerakkannya.",
+      "vehicleGearbox": "Transmisi, otomatis atau manual: rasionya, kapan ia berpindah gigi, roda yang digerakkannya, dan diferensialnya.",
       "vehicleSuspension": "Cara tiap roda menopang badan: kekakuan, redaman, langkah, dan batang antirol.",
-      "vehicleSteering": "Cara kendaraan berbelok dan mengerem: sudut kemudi, kecepatan setir, cengkeraman rem, serta kemiringan sepeda motor atau belokan kendaraan rantai."
+      "vehicleSteering": "Bagaimana kendaraan berbelok: belokan terbesar atau radius putar, kecepatan setir, dan sumbu tempat roda kemudi berputar.",
+      "vehicleTyres": "Bagaimana ban mencengkeram tanah, apa yang memperlambat roda yang menggelinding, dan jejak yang ditinggalkannya.",
+      "vehicleBrakes": "Kekuatan rem dan rem tangan di setiap roda, dan cengkeraman tempat rem mengunci roda.",
+      "vehicleAssists": "Apa yang berada di antara pengemudi dan roda: kontrol traksi, rem antikunci, kemudi dibatasi cengkeraman, kecepatan pedal dan setir, serta berhenti saat meluncur.",
+      "vehicleLean": "Bagaimana motor tetap tegak dan miring di tikungan: kemiringan terbesar, pengatur keseimbangan, dan tanggapannya.",
+      "vehicleTracks": "Rantai kendaraan berantai: cara berbeloknya, cengkeramannya, roda penggeraknya, inersianya, gesekannya, dan remnya.",
+      "vehicleChassis": "Bagaimana bodi bertemu udara dan tanah: hambatan udara, kemiringan terbesar, gravitasi sendiri, dan cara setiap roda mencari tanah."
     },
     "wheels": {
       "hint": "Jika dicentang, bagian ini menjadi salah satu roda kendaraan: mesin memutarnya, mengarahkannya di depan, dan memasangnya pada suspensinya.",

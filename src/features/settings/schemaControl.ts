@@ -1,4 +1,5 @@
 import type { FieldSchema } from '@/engine/engineSchema'
+import { isPlainRecord } from '@shared/guards'
 import { snap } from '@shared/numeric'
 import { DEG, TO_DEGREES } from '@shared/vec3'
 
@@ -10,6 +11,8 @@ import { DEG, TO_DEGREES } from '@shared/vec3'
 type FieldControl =
   /** A field holding fields. */
   | { kind: 'section'; fields: Record<string, FieldSchema> }
+  /** A list of items each holding fields (a vehicle's differentials): each item a section. */
+  | { kind: 'items'; fields: Record<string, FieldSchema>; items: Record<string, unknown>[] }
   /** One of the values the schema lists. */
   | { kind: 'choice'; options: unknown[] }
   | { kind: 'toggle' }
@@ -45,9 +48,25 @@ export const isSection = (
 ): schema is FieldSchema & { properties: Record<string, FieldSchema> } =>
   schema.type === 'object' && schema.properties !== undefined
 
+/** Whether a field is a list drawn item by item (`itemized`), each a section of its fields. */
+export const isItemList = (
+  schema: FieldSchema,
+): schema is FieldSchema & { items: FieldSchema & { properties: Record<string, FieldSchema> } } =>
+  schema.itemized === true &&
+  schema.type === 'array' &&
+  schema.items !== undefined &&
+  isSection(schema.items)
+
+/** The items of a list as its sections draw them: each a record, anything else an empty one — the
+ *  engine refuses it, and the item's fields say what it lacks. */
+const itemsOf = (value: unknown): Record<string, unknown>[] =>
+  Array.isArray(value) ? value.map(item => (isPlainRecord(item) ? item : {})) : []
+
 /** The control for a field of `schema` (`simpleOf` it first) holding `value`, else its default. */
 export function controlOf(schema: FieldSchema, value: unknown, rules: ControlRules): FieldControl {
   if (isSection(schema)) return { kind: 'section', fields: schema.properties }
+  if (isItemList(schema))
+    return { kind: 'items', fields: schema.items.properties, items: itemsOf(value) }
   if (schema.enum) return { kind: 'choice', options: schema.enum }
   if (schema.type === 'boolean') return { kind: 'toggle' }
   if (schema.type === 'number' || schema.type === 'integer')

@@ -10,7 +10,7 @@ import { QUALITY_WORDS } from '@/features/quality/qualityWords'
 import { BYTE_UNITS } from '@/helpers/format'
 import { TRANSLATIONS } from '@/i18n'
 import { LAYER_BLENDS } from '@/model/landscape'
-import { CATEGORIES } from '@/features/details/engineCategories'
+import { CATEGORIES, VEHICLE_PARTS } from '@/features/details/engineCategories'
 import { NEED_KEYS } from '@/features/details/fieldNeeds'
 import { CHARACTER_NEED_KEYS } from '@/features/character/characterNeeds'
 import { FIELD_WORDS, JOINT_MOTORS, SENSOR_CHOICES } from '@/features/details/propertyFields'
@@ -225,6 +225,11 @@ const COMPOSED_KEYS: readonly string[] = [
   // The landscape panel, ADS's world panel.
   ...GROUND_MATERIAL_CHANNELS.map(channel => `world.groundChannel_${channel}`),
   ...LAYER_BLENDS.map(blend => `world.layerBlend_${blend}`),
+  // A vehicle's sections in Details (`MachineSections`), each named and explained.
+  ...VEHICLE_PARTS.flatMap(part => [
+    `details.vehicleParts.${part}`,
+    `details.vehiclePartHints.${part}`,
+  ]),
   // What a greyed row of a world layer's Details waits on.
   ...LAYER_SAYS.map(say => `world.needs.${say}`),
   // The Foliage mode: its Details fields and ranges, the scalings, what Reapply rewrites.

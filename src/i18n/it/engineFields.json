@@ -2139,6 +2139,18 @@
       "foliage": {
         "foliageDensityScale": "La parte delle copie di un modello istanziato, quelle che seguono la densità, che vengono disegnate: una copia lo è se il suo numero casuale per istanza non supera questo valore. 1 le mantiene tutte, 0 non ne mantiene nessuna; il gruppo di qualità del fogliame lo scrive (0 in fluido, 0,4 in bilanciato, 0,8 in fine).",
         "grassDensityScale": "La scala di densità con cui cresce l’erba del terreno, moltiplicata per quella di ogni tipo di erba: 0 non ne fa crescere affatto. Il gruppo di qualità del fogliame la scrive insieme alla densità del fogliame."
+      },
+      "marks": {
+        "marksCapacity": "Il numero massimo di nodi che tengono i segni degli pneumatici, di tutti i veicoli insieme: oltre, i più vecchi vengono riscritti, dopo essere sfumati sull’ultimo sedicesimo dell’anello. Un nuovo valore cancella i segni.",
+        "marksLifetime": "I secondi dell’orologio del mondo durante i quali un nodo di segno viene disegnato; nessuno oltre.",
+        "marksFadeTime": "I secondi, prima della fine della sua durata, durante i quali un nodo sfuma; 0 lo taglia di colpo.",
+        "marksRubberColor": "La riflettanza lineare, un grigio, della gomma che lascia un segno, da 0 a 1: il colore di base del suolo viene tirato verso di essa.",
+        "marksRubberRoughness": "La ruvidità della gomma che lascia un segno, da 0 a 1: la ruvidità del suolo viene tirata verso di essa, e il suo aspetto metallico verso 0.",
+        "marksMaxOpacity": "Il massimo con cui un segno copre il suolo, da 0 a 1: ciò che lascia uno pneumatico che scivola al massimo sotto il suo carico di riferimento, su un suolo che trattiene tutta la gomma.",
+        "marksThickness": "I metri di cui una superficie può stare sopra o sotto il piano di un segno e riceverlo ancora: un cordolo entro questo spessore viene segnato, il sottoscocca di un’auto sopra no.",
+        "marksMaxSurfaceAngle": "Di quanto, in gradi, la normale di una superficie può scostarsi da quella del suolo e ricevere ancora un segno: il battistrada e i lati di ciò che sta sulla strada restano puliti.",
+        "marksSegmentLength": "I metri che un segno percorre al massimo tra due nodi, in linea retta.",
+        "marksTurnAngle": "Di quanto, in gradi, un segno può curvare prima di posare un nodo prima della lunghezza del segmento: una curva viene disegnata tonda."
       }
     },
     "world": {
@@ -2510,9 +2522,9 @@
         "torquePerKg": "La coppia massima del motore per chilogrammo di carrozzeria: un veicolo più pesante riceve un motore più forte e va allo stesso modo. Scompare quando è data una coppia max.",
         "idleRPM": "Il regime del motore al minimo, in rpm.",
         "maxRPM": "Il regime più alto del motore, in rpm: la zona rossa.",
-        "torqueCurve": "La forma della coppia secondo il regime: fino a cinque punti [parte del regime max, parte della coppia max], regimi crescenti. Esempio: [[0, 0.8], [0.73, 1], [1, 0.9]].",
+        "torqueCurve": "La forma della coppia secondo il regime: fino a sedici punti [quota del regime massimo, quota della coppia massima], regimi crescenti. Esempio: [[0, 0.8], [0.73, 1], [1, 0.9]].",
         "clutch": "La forza della frizione: la coppia che trasmette per rad/s di slittamento, in N·m·s. Più alta, più aggancia forte.",
-        "gears": "I rapporti del cambio in marcia avanti, dal primo all’ultimo, sei al massimo. Esempio: [2.66, 1.78, 1.3, 1, 0.74].",
+        "gears": "I rapporti del cambio in marcia avanti, dal primo all’ultimo, sedici al massimo. Esempio: [2.66, 1.78, 1.3, 1, 0.74].",
         "reverse": "Il rapporto della retromarcia.",
         "finalDrive": "Il rapporto del ponte (la riduzione del pignone per un veicolo cingolato): più alto, più trazione e meno velocità massima.",
         "shiftUpRPM": "Il cambio sale di marcia sopra questo regime, in rpm.",
@@ -2550,7 +2562,7 @@
         "wheelInertia": "La difficoltà di mettere in rotazione una ruota o di fermarla, in kg·m², sopra 0. Più è alta, più la ruota impiega ad accelerare sotto il motore e a rallentare sotto i freni. Impossibile su un veicolo cingolato.",
         "wheelDamping": "La parte della sua rotazione che ogni ruota perde al secondo per attrito, da 0 in su. Più è alta, più le ruote rallentano da sole quando si lascia l’acceleratore. Impossibile su un veicolo cingolato.",
         "engineInertia": "La difficoltà di far salire o scendere il regime del motore, in kg·m², sopra 0. Più è alta, più il motore è lento a prendere giri. Vuota, segue la coppia massima del motore.",
-        "engineDamping": "La parte della sua rotazione che il motore perde al secondo per attrito, da 0 in su. Più è alta, più il regime cala in fretta senza acceleratore: è il freno motore.",
+        "engineDamping": "La parte della sua rotazione che il motore perde ogni secondo per una resistenza propria, a gas chiuso, da 0 in su; diminuisce quando si accelera e sparisce a fondo. Nessuna su un’auto o una moto, il cui attrito passa tutto dal freno motore; 0,2 su un veicolo cingolato.",
         "gearbox": "Automatico, il cambio cambia rapporto ai regimi di salita e di discesa; manuale, resta sul rapporto scelto dal conducente.",
         "reverseGears": "I rapporti della retromarcia, positivi, con il primo che è quello che si innesta. Sostituiscono il rapporto unico di retromarcia e non si indicano insieme a esso. Vuoto, serve il rapporto unico.",
         "limitedSlip": "Il bloccaggio dei differenziali delle ruote motrici, sopra 1; molto grande, il differenziale è aperto. Più è basso, più una ruota che pattina può prendere la coppia dell’altra. Per un’auto o una moto.",
@@ -2579,7 +2591,38 @@
         "leanIntegral": "Una spinta in più proporzionale all’errore di inclinazione accumulato nel tempo, da 0 in su; nessuna per impostazione predefinita. Più è alta, meglio la moto si raddrizza anche su un pendio.",
         "leanIntegralDecay": "La velocità con cui questa somma si azzera quando le ruote lasciano il suolo, da 0 in su. Più è alta, più in fretta si azzera.",
         "leanSmoothing": "La parte della mira del passo precedente che l’inclinazione conserva, da 0 (nulla) a quasi 1. Più è alta, più dolcemente ma più tardi la moto si inclina.",
-        "leanSteerLimit": "Lo sterzo è limitato a quanto la velocità consente senza far cadere la moto. Disattivato, un colpo di manubrio troppo brusco può farla cadere."
+        "leanSteerLimit": "Lo sterzo è limitato a quanto la velocità consente senza far cadere la moto. Disattivato, un colpo di manubrio troppo brusco può farla cadere.",
+        "rollingResistance": "La parte del peso del veicolo con cui le sue ruote si oppongono al rotolamento, da 0 in su, finché toccano il suolo: di base quella di uno pneumatico stradale sull’asfalto, 0,010 per un’auto, 0,015 per una moto o un carro armato sui suoi cingoli.",
+        "airDrag": "La frenata dell’aria rispetto alla massa del veicolo, per metro, da 0 in su: ogni secondo perde questo valore per la sua velocità al quadrato. È metà della densità dell’aria per la sua superficie di resistenza, divisa per la sua massa.",
+        "engineBraking": "Ciò che il motore oppone, a gas chiuso, al suo regime massimo: una parte della sua coppia massima, da 0 in su (attriti e pompaggio). Ne oppone 0,22 da fermo, di più man mano che il regime sale, e meno quando si accelera. Trattiene il veicolo attraverso la marcia.",
+        "coastBrake": "La decelerazione, in m/s², che ferma un veicolo con cambio automatico quando entrambi i pedali sono rilasciati e il cambio ha lasciato il motore (in folle), da 0 in su: si ferma dove rotolerebbe ancora liberamente.",
+        "pedalTime": "I secondi che un pedale impiega per passare da rilasciato a premuto a fondo, da 0 in su; torna su due volte più in fretta, così un tasto toccato appena lo preme solo in parte.",
+        "centreTime": "I secondi che il volante impiega per tornare dalla sterzata completa al centro, lasciato o girato dall’altra parte, da 0 in su.",
+        "steerGrip": "La parte dell’aderenza delle ruote sterzanti che una sterzata completa chiede loro appena l’auto supera il passo d’uomo, da 0 in su: le ruote non sterzano oltre, mai fino alla scivolata, e seguono l’auto quando scivola. A 0 sterzano fino al fine corsa a qualsiasi velocità. Solo per un’auto.",
+        "tractionLimit": "La parte dell’aderenza degli pneumatici motori che l’acceleratore può chiedere loro, sopra 0: oltre, l’acceleratore viene trattenuto e le ruote non pattinano mai. Molto grande, non si trattiene nulla e il motore può farle pattinare. Per un’auto o una moto.",
+        "antiLock": "Lo slittamento a cui uno pneumatico frenato è tenuto oltre quello del picco della sua curva, un tasso di slittamento da 0 in su (0,10 sulla curva di base): sopra il passo d’uomo, ogni ruota frenata riceve la frenata che la porta lì, così non si blocca mai e il veicolo sterza mentre frena; al passo e sotto, tutta la frenata la tiene. Molto grande, non si rilascia nulla e i freni bloccano le ruote. Una ruota tenuta dal freno a mano non viene mai rilasciata. Per un’auto o una moto.",
+        "marks": "Ciò che gli pneumatici del veicolo lasciano sul suolo: la gomma che lasciano scivolando e l’impronta che imprimono in un suolo morbido. Cambiato in marcia, il veicolo lo legge al passo successivo.",
+        "marksFields": {
+          "enabled": "Se gli pneumatici del veicolo segnano o no il suolo.",
+          "slideStart": "La velocità di scivolamento sul suolo, in m/s, sotto la quale uno pneumatico non lascia gomma: il suo scivolamento lungo lo pneumatico e di traverso, insieme.",
+          "slideFull": "La velocità di scivolamento, in m/s, oltre la quale uno pneumatico lascia tutta la sua gomma (l’opacità massima dei segni, sotto il suo carico di riferimento); tra l’inizio e questa, il segno cresce con dolcezza.",
+          "loadRest": "Il carico, in newton, con cui uno pneumatico lascia la sua parte intera: caricato k volte tanto, ne lascia 2k / (1 + k), cioè due terzi a metà carico e quattro terzi al doppio. Vuoto, è il carico medio delle ruote a terra a ogni passo: il peso del veicolo ripartito.",
+          "contactWidth": "La parte della larghezza di una ruota che tocca il suolo e lo segna, da 0 a 1; le estremità di un segno sporgono della sua metà davanti e dietro, la lunghezza del contatto presa uguale alla sua larghezza.",
+          "treadPitch": "I metri tra due tasselli del battistrada di uno pneumatico, o due maglie di un cingolo: il motivo che l’impronta lascia su un suolo morbido. Vuoto, quello del tipo di veicolo: 0,04 per uno pneumatico, 0,15 per un cingolo."
+        },
+        "differentialsFields": {
+          "left": "La ruota sinistra del differenziale, con il suo numero nell’elenco delle ruote (da 0); −1 per nessuna (la sola ruota posteriore di una moto).",
+          "right": "La sua ruota destra, con il suo numero nell’elenco delle ruote; −1 per nessuna, ma non da entrambi i lati.",
+          "ratio": "Il rapporto tra i giri delle sue ruote e quelli del cambio, sopra 0.",
+          "split": "La parte della sua coppia che va alla ruota destra: 0 tutta a sinistra, 0,5 in parti uguali, 1 tutta a destra.",
+          "limitedSlip": "Oltre questo rapporto tra la velocità della sua ruota più veloce e quella della più lenta, tutta la sua coppia va alla più lenta; sopra 1, molto grande per un differenziale aperto.",
+          "torqueShare": "La sua quota della coppia del motore, da 0 in su; le quote di tutti i differenziali del veicolo sommano 1."
+        },
+        "antiRollBarsFields": {
+          "left": "La ruota sinistra della barra, con il suo numero nell’elenco delle ruote (da 0).",
+          "right": "La sua ruota destra, un altro numero dell’elenco delle ruote.",
+          "stiffness": "Quanto spinge per metro di differenza tra le molle delle sue due ruote, in N/m, da 0 in su: più è rigida, meno la scocca si inclina in curva."
+        }
       },
       "streamingSource": {
         "priority": "Da 0, il più alto, a 255, il più basso: una cella che più sorgenti richiedono si carica secondo la più alta delle loro priorità, prima del suo livello e della sua distanza. 128 per impostazione predefinita.",
@@ -4920,6 +4963,18 @@
         "foliage": {
           "foliageDensityScale": "Scala di densità del fogliame",
           "grassDensityScale": "Scala di densità dell’erba"
+        },
+        "marks": {
+          "marksCapacity": "Capacità dei segni",
+          "marksLifetime": "Durata (s)",
+          "marksFadeTime": "Dissolvenza finale (s)",
+          "marksRubberColor": "Tono della gomma",
+          "marksRubberRoughness": "Ruvidità della gomma",
+          "marksMaxOpacity": "Opacità massima",
+          "marksThickness": "Spessore (m)",
+          "marksMaxSurfaceAngle": "Angolo massimo di superficie (°)",
+          "marksSegmentLength": "Lunghezza del segmento (m)",
+          "marksTurnAngle": "Angolo di curva (°)"
         }
       },
       "world": {
@@ -5360,7 +5415,38 @@
           "leanIntegral": "Correzione accumulata dell’equilibrio",
           "leanIntegralDecay": "Oblio della correzione accumulata",
           "leanSmoothing": "Livellamento dell’inclinazione",
-          "leanSteerLimit": "Sterzo limitato dalla velocità"
+          "leanSteerLimit": "Sterzo limitato dalla velocità",
+          "rollingResistance": "Resistenza al rotolamento",
+          "airDrag": "Resistenza dell’aria (per m)",
+          "engineBraking": "Freno motore",
+          "coastBrake": "Arresto in folle (m/s²)",
+          "pedalTime": "Corsa dei pedali (s)",
+          "centreTime": "Ritorno dello sterzo (s)",
+          "steerGrip": "Sterzo limitato all’aderenza",
+          "tractionLimit": "Controllo di trazione",
+          "antiLock": "Antibloccaggio dei freni",
+          "marks": "Segni degli pneumatici",
+          "marksFields": {
+            "enabled": "Lasciare segni",
+            "slideStart": "Inizio della gomma (m/s)",
+            "slideFull": "Gomma piena (m/s)",
+            "loadRest": "Carico di riferimento (N)",
+            "contactWidth": "Larghezza di contatto",
+            "treadPitch": "Passo del battistrada (m)"
+          },
+          "differentialsFields": {
+            "left": "Ruota sinistra",
+            "right": "Ruota destra",
+            "ratio": "Rapporto",
+            "split": "Ripartizione sinistra-destra",
+            "limitedSlip": "Bloccaggio",
+            "torqueShare": "Quota della coppia motrice"
+          },
+          "antiRollBarsFields": {
+            "left": "Ruota sinistra",
+            "right": "Ruota destra",
+            "stiffness": "Rigidezza (N/m)"
+          }
         },
         "streamingSource": {
           "priority": "Priorità",
@@ -7041,7 +7127,12 @@
             "rubber": "Gomma",
             "ice": "Ghiaccio",
             "stone": "Pietra",
-            "glass": "Vetro"
+            "glass": "Vetro",
+            "asphalt": "Asfalto",
+            "sand": "Sabbia",
+            "snow": "Neve",
+            "grass": "Erba",
+            "mud": "Fango"
           },
           "domain": {
             "lightPattern": "Motivo di luce",

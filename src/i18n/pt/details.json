@@ -632,14 +632,26 @@
       "vehicleEngine": "Motor",
       "vehicleGearbox": "Caixa de câmbio",
       "vehicleSuspension": "Suspensão",
-      "vehicleSteering": "Direção e freios"
+      "vehicleSteering": "Direção",
+      "vehicleTyres": "Pneus e marcas",
+      "vehicleBrakes": "Freios",
+      "vehicleAssists": "Auxílios à condução",
+      "vehicleLean": "Inclinação da moto",
+      "vehicleTracks": "Esteiras",
+      "vehicleChassis": "Carroceria e contato com o chão"
     },
     "vehiclePartHints": {
-      "vehicle": "As rodas do veículo: quais filhos do corpo o motor faz girar, e o tamanho deles.",
+      "vehicle": "As rodas do veículo: quais filhos do corpo o motor faz girar, o tamanho deles e o que cada roda ajusta só para si.",
       "vehicleEngine": "O que o motor oferece: seu torque, suas rotações, a forma da curva e a embreagem.",
-      "vehicleGearbox": "A caixa automática: suas relações, quando troca de marcha e as rodas que aciona.",
+      "vehicleGearbox": "O câmbio, automático ou manual: suas relações, quando troca de marcha, as rodas que aciona e seus diferenciais.",
       "vehicleSuspension": "Como cada roda sustenta a carroceria: rigidez, amortecimento, curso e as barras estabilizadoras.",
-      "vehicleSteering": "Como o veículo vira e freia: esterçamento, velocidade do volante, aderência dos freios, e a inclinação de uma moto ou a curva de um veículo de esteiras."
+      "vehicleSteering": "Como o veículo vira: esterço máximo ou raio de giro, a velocidade do volante e o eixo em torno do qual as rodas direcionais giram.",
+      "vehicleTyres": "Como os pneus se agarram ao chão, o que freia as rodas que rolam e as marcas que deixam para trás.",
+      "vehicleBrakes": "A força dos freios e do freio de mão em cada roda, e a aderência com que travam as rodas.",
+      "vehicleAssists": "O que fica entre o motorista e as rodas: controle de tração, antitravamento, esterço limitado à aderência, a velocidade dos pedais e do volante, e a parada em ponto morto.",
+      "vehicleLean": "Como a moto fica em pé e se inclina nas curvas: inclinação máxima, regulador de equilíbrio e sua resposta.",
+      "vehicleTracks": "As esteiras de um veículo de esteiras: como viram, sua aderência, suas rodas motrizes, sua inércia, seu atrito e seu freio.",
+      "vehicleChassis": "Como a carroceria encontra o ar e o chão: arrasto do ar, inclinação máxima, gravidade própria e como cada roda procura o chão."
     },
     "wheels": {
       "hint": "Marcada, esta peça é uma roda do veículo: o motor a faz girar, esterçar na frente e a apoia na suspensão.",

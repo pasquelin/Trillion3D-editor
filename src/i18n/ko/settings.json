@@ -65,7 +65,8 @@
       "ambientOcclusion": "앰비언트 오클루전",
       "ambientCubemap": "앰비언트 큐브맵",
       "cubeCapture": "큐브 캡처",
-      "skyQuality": "하늘 품질"
+      "skyQuality": "하늘 품질",
+      "marks": "타이어 자국"
     },
     "restoreDefault": "기본값으로 되돌리기",
     "restoreDefaultHint": "원래 값, 즉 무엇도 바꾸기 전의 값으로 되돌립니다",
@@ -367,6 +368,13 @@
       "navigationCustom": "먼저 “탐색 방식”에서 “사용자 지정”을 고르세요.",
       "navigationLeftOrbit": "“회전 조작”이 왼쪽 클릭에 설정되어 있는 동안에는 효과가 없습니다. 회전은 왼쪽 드래그를 사용하고, 사각형은 Ctrl + Alt + 왼쪽 드래그로 옮겨집니다.",
       "levelOverrides": "열린 씬에는 효과가 없습니다: 씬이 자체 값을 정합니다. 이 창 위쪽의 “이 씬만”에서 바꾸세요."
+    },
+    "items": {
+      "add": "추가",
+      "addHint": "{{name}} 끝에 항목을 추가합니다. 각 필드는 기본값을 받으며, 기본값이 없는 필드는 채워야 합니다.",
+      "item": "{{name}} {{index}}번",
+      "remove": "제거",
+      "removeHint": "이 항목을 목록에서 제거합니다. 뒤의 항목들은 한 칸씩 올라옵니다. 비면 목록은 엔진의 값으로 돌아갑니다."
     }
   },
   "about": {

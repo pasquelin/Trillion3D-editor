@@ -632,14 +632,26 @@
       "vehicleEngine": "Motor",
       "vehicleGearbox": "Caja de cambios",
       "vehicleSuspension": "Suspensión",
-      "vehicleSteering": "Dirección y frenos"
+      "vehicleSteering": "Dirección",
+      "vehicleTyres": "Neumáticos y marcas",
+      "vehicleBrakes": "Frenos",
+      "vehicleAssists": "Ayudas a la conducción",
+      "vehicleLean": "Inclinación de la moto",
+      "vehicleTracks": "Orugas",
+      "vehicleChassis": "Carrocería y contacto con el suelo"
     },
     "vehiclePartHints": {
-      "vehicle": "Las ruedas del vehículo: qué hijos del cuerpo hace girar el motor, y su tamaño.",
+      "vehicle": "Las ruedas del vehículo: qué hijos del cuerpo hace girar el motor, su tamaño y lo que cada rueda ajusta solo para ella.",
       "vehicleEngine": "Lo que da el motor: su par, sus regímenes, la forma de su curva y su embrague.",
-      "vehicleGearbox": "La caja automática: sus relaciones, cuándo cambia de marcha y las ruedas que arrastra.",
+      "vehicleGearbox": "La caja de cambios, automática o manual: sus relaciones, cuándo cambia, las ruedas que mueve y sus diferenciales.",
       "vehicleSuspension": "Cómo sostiene cada rueda la carrocería: rigidez, amortiguación, recorrido y las barras estabilizadoras.",
-      "vehicleSteering": "Cómo gira y frena el vehículo: ángulo de dirección, velocidad del volante, agarre de frenado, y la inclinación de una moto o el giro de un vehículo de orugas."
+      "vehicleSteering": "Cómo gira el vehículo: giro máximo o radio de giro, la velocidad del volante y el eje sobre el que pivotan las ruedas directrices.",
+      "vehicleTyres": "Cómo se agarran los neumáticos al suelo, lo que frena las ruedas que ruedan y las marcas que dejan tras de sí.",
+      "vehicleBrakes": "La fuerza de los frenos y del freno de mano en cada rueda, y la adherencia con la que bloquean las ruedas.",
+      "vehicleAssists": "Lo que hay entre el conductor y las ruedas: control de tracción, antibloqueo, giro limitado por la adherencia, la velocidad de los pedales y del volante, y la parada en punto muerto.",
+      "vehicleLean": "Cómo la moto se mantiene en pie y se inclina en las curvas: su inclinación máxima, su regulador de equilibrio y su respuesta.",
+      "vehicleTracks": "Las orugas de un vehículo de orugas: cómo giran, su adherencia, sus ruedas motrices, su inercia, su rozamiento y su freno.",
+      "vehicleChassis": "Cómo la carrocería se encuentra con el aire y el suelo: resistencia del aire, inclinación máxima, gravedad propia y cómo cada rueda busca el suelo."
     },
     "wheels": {
       "hint": "Marcada, esta pieza es una rueda del vehículo: el motor la hace girar, la orienta en la parte delantera y la coloca sobre su suspensión.",
