@@ -266,7 +266,8 @@
       "resume": "Das Spiel fortsetzen",
       "step": "Das Spiel im Einzelschritt weiterführen",
       "timeDilation": "Spieltempo festlegen",
-      "clearSave": "Spielstand löschen"
+      "clearSave": "Spielstand löschen",
+      "clearMarks": "Reifenspuren löschen"
     },
     "inputMap": {
       "list": "Eingabebelegungen auflisten",

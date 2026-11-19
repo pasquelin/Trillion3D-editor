@@ -266,7 +266,8 @@
       "resume": "Retomar o jogo",
       "step": "Avançar o jogo um passo",
       "timeDilation": "Ajustar o ritmo do jogo",
-      "clearSave": "Apagar o salvamento do jogo"
+      "clearSave": "Apagar o salvamento do jogo",
+      "clearMarks": "Apagar as marcas de pneus"
     },
     "inputMap": {
       "list": "Listar os mapas de comandos",

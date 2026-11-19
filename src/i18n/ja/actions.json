@@ -266,7 +266,8 @@
       "resume": "ゲームを再開",
       "step": "ゲームをステップ",
       "timeDilation": "ゲームのペースを設定",
-      "clearSave": "ゲームのセーブを消去"
+      "clearSave": "ゲームのセーブを消去",
+      "clearMarks": "タイヤ痕を消す"
     },
     "inputMap": {
       "list": "入力マップを一覧",

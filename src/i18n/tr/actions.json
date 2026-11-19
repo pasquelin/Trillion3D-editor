@@ -266,7 +266,8 @@
       "resume": "Oyunu sürdür",
       "step": "Oyunu adımla",
       "timeDilation": "Oyunun temposunu ayarla",
-      "clearSave": "Oyun kaydını sil"
+      "clearSave": "Oyun kaydını sil",
+      "clearMarks": "Lastik izlerini sil"
     },
     "inputMap": {
       "list": "Girdi eşlemelerini listele",

@@ -266,7 +266,8 @@
       "resume": "게임 재개",
       "step": "게임 스텝 진행",
       "timeDilation": "게임 속도 설정",
-      "clearSave": "게임 저장 지우기"
+      "clearSave": "게임 저장 지우기",
+      "clearMarks": "타이어 자국 지우기"
     },
     "inputMap": {
       "list": "입력 맵 목록 보기",

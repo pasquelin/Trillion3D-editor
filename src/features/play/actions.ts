@@ -148,6 +148,23 @@ export const PLAY_ACTIONS: ActionDef[] = [
     },
   }),
   defineAction({
+    name: 'play.clearMarks',
+    title: 'actions.play.clearMarks',
+    description:
+      "Lets every tyre mark of the running game go at once (the engine's world.clearMarks): the rubber the vehicles' sliding tyres left and the prints they pressed into soft ground; the vehicles lay new ones as they drive on. The marks' settings are the tyre marks family of the engine settings (engine.schema), and each vehicle's own its marks field (engine.setActorFields target vehicle). Returns play.state.",
+    input: z.object({}),
+    risk: 'read',
+    module: 'marks',
+    unavailable: notPlaying,
+    run: async () => {
+      await untilSettled(START_WAIT)
+      const world = runningGame()?.world
+      if (!world) throw new Error('The game is not running yet')
+      world.clearMarks()
+      return playState()
+    },
+  }),
+  defineAction({
     name: 'play.screenshot',
     title: 'actions.play.screenshot',
     description:
