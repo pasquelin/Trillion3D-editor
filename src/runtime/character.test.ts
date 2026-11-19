@@ -232,7 +232,7 @@ describe('an avatar a sequence has moved', () => {
       world,
       level,
       { actor, body },
-      controlsOf({ drive, dispose: () => {} }),
+      controlsOf({ drive, tune: () => {}, wheels: () => [], dispose: () => {} }),
     )
     if (!rig) throw new Error('a vehicle rig')
     physics.velocity.set(0, -9, 0)
