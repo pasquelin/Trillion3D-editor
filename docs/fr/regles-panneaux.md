@@ -312,6 +312,25 @@ Propre à l'éditeur :
   le 9 novembre 2026).
 - `PropertyControl.tsx` : sa bulle passe par `tipOf` (`fieldDisabled.ts`), comme celle de toute
   ligne grisée : la raison finit sa phrase avant l'aide.
+- `ResetButton.tsx` (`label`, `description`, `tooltip`) : le même ↺ remet aussi toute une section,
+  dans sa ligne de titre. Son nom, celui qu'entend un lecteur d'écran, et sa bulle disent alors ce
+  qu'il remet (« Tout remettre par défaut : Amortissement ») ; `tooltip` ouvre sa bulle ailleurs
+  qu'à sa gauche, dessous dans une ligne de titre. Sans eux, c'est le ↺ d'une ligne. Les familles
+  d'un ragdoll dans Détails : réflexes, amortissement, chaque groupe des réglages fins.
+- `PropertySection.tsx` (`foldedUnderAnswer`) : repliée par défaut, une section le reste sous une
+  recherche qu'un titre au-dessus d'elle a trouvée — toutes ses lignes y répondent alors, comme
+  sans recherche — au lieu de s'ouvrir comme toute section sous une recherche. Les groupes des
+  réglages fins d'un ragdoll : sous « Réglages fins » ou « Ragdoll », ils se lisent repliés comme
+  sans recherche, et aucune ligne n'est montée avant qu'on en ouvre un.
+- `LinesOnSight.tsx`, `useSeenParent` (`lines`) : des lignes de propriété montées quand leur place
+  approche de l'écran — une vue d'avance dans ce qui les fait défiler, et dès le premier dessin
+  quand elles y sont déjà ; jusque-là, autant de lignes vides de la jauge partagée (`FIELD_ROW`)
+  gardent leur place, et rien ne bouge. Une lettre tapée dans la recherche de Détails monte ainsi
+  les lignes des groupes des réglages fins proches de l'écran, et non plus les quelque 400 qui y
+  répondent.
+- `SchemaForm.tsx` : le ↺ d'une ligne en « valeurs multiples » agit, même quand l'objet de tête ne
+  tient rien sur ce champ : un autre objet édité avec lui y tient une valeur, qu'il remet au défaut,
+  comme `commonFields` garde le ↺ d'une telle ligne.
 - `EmptyState.tsx` (`progress`) : une attente qui se mesure montre, sous sa phrase, la
   `ProgressBar` partagée et son pourcentage dessous, pour que rien ne bouge de côté quand il
   grandit. Sans mesure, pas de barre. L'onglet d'un modèle qui compile (demandé par l'auteur le

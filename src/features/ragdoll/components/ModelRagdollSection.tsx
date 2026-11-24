@@ -1,4 +1,5 @@
 import { mdiPlus } from '@mdi/js'
+import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AssetType } from '@shared/domain/asset'
 import { AssetField } from '@/components/AssetField/AssetField'
@@ -12,23 +13,20 @@ import { mixedKeys, useDetailsTargets, useKindPeers } from '@/features/details/d
 import { fieldWords } from '@/features/settings/fieldWords'
 import { SchemaForm } from '@/features/settings/SchemaForm'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
-import type { ActorOf, JsonValue } from '@/model/level'
-import { isPlainRecord } from '@shared/guards'
+import { useLatest } from '@/hooks/useLatest'
+import type { ActorOf } from '@/model/level'
+import { fieldsWhere } from '@shared/collections'
+import { NO_VALUES } from '../ragdollFamilies'
+import { RagdollFamily, RagdollTuningSection } from './RagdollFamilySection'
 
 const WORDS = fieldWords('ragdoll.ragdoll')
-const REFLEX_WORDS = fieldWords('ragdoll.reflexes')
-const NONE: Record<string, JsonValue> = {}
-
-/** The reflexes an actor's ragdoll sets, an object of numbers. */
-const reflexesOf = (ragdoll: Record<string, JsonValue> | undefined) => {
-  const held = ragdoll?.reflexes
-  return isPlainRecord(held) ? held : NONE
-}
 
 /**
  * A skinned model's « Ragdoll » category in the Details panel: whether its skeleton is simulated
  * in play, how it moves when the game starts, its muscles and its hold — the engine's own fields
- * (`RAGDOLL_SCHEMA.ragdoll`). Every change is `model.setRagdoll`.
+ * (`RAGDOLL_SCHEMA.ragdoll`) —, then the families the engine takes on a live ragdoll: its
+ * reflexes, its damping and its tuning (`RAGDOLL_SCHEMA.reflexes`, `damping`, `tuning`). Every
+ * change is `model.setRagdoll`.
  */
 export function ModelRagdollSection({ actor }: { actor: ActorOf<'model'> }) {
   const { t } = useTranslation()
@@ -37,17 +35,30 @@ export function ModelRagdollSection({ actor }: { actor: ActorOf<'model'> }) {
   const schema = useEngineSchema()
   // A model with no skeleton has no ragdoll: nothing to say about it.
   const rigged = useViewportClips(state => ids.some(id => state.rigged[id] !== false))
-  const values = actor.ragdoll ?? NONE
-  const reflexes = reflexesOf(actor.ragdoll)
-  const fields = schema?.ragdoll.ragdoll
-  const reflexFields = schema?.ragdoll.reflexes
-  // « Multiple Values »: the controls on which the models edited together disagree.
-  const mixed = mixedKeys([values, ...peers.map(peer => peer.ragdoll ?? NONE)])
-  const mixedReflexes = mixedKeys([reflexes, ...peers.map(peer => reflexesOf(peer.ragdoll))])
+  const values = actor.ragdoll ?? NO_VALUES
+  const theirs = peers.map(peer => peer.ragdoll ?? NO_VALUES)
+  const families = schema?.ragdoll
+  const controls = families?.ragdoll
+  // « Multiple Values »: the controls on which the models edited together disagree, read on the
+  // controls alone — each family below reads its own —: a family they disagree on would hand the
+  // memoised form a new set at each render.
+  const mixed = mixedKeys(
+    controls
+      ? [values, ...theirs].map(one => fieldsWhere(one, field => Object.hasOwn(controls, field)))
+      : [],
+  )
+  const latest = useLatest((input: Record<string, unknown>) =>
+    act('model.setRagdoll', ids.length > 1 ? { ids, ...input } : { id: actor.id, ...input }),
+  )
+  // The same function at every render: the families' memoised forms below are handed it.
+  const set = useCallback((input: Record<string, unknown>) => latest.current(input), [latest])
+  const onControl = useCallback(
+    (field: string, value: unknown) => set({ values: { [field]: value } }),
+    [set],
+  )
   if (!rigged) return null
   const on = Boolean(actor.ragdoll)
-  const set = (input: Record<string, unknown>) =>
-    act('model.setRagdoll', ids.length > 1 ? { ids, ...input } : { id: actor.id, ...input })
+  const host = { ragdoll: values, peers: theirs, write: set }
   return (
     <PropertySection
       title={t('ragdoll.actor.title')}
@@ -63,32 +74,35 @@ export function ModelRagdollSection({ actor }: { actor: ActorOf<'model'> }) {
         scId="ragdoll.on"
       />
       {on ? <RagdollAssetRow actor={actor} set={set} /> : null}
-      {on && fields ? (
+      {on && controls ? (
         <SchemaForm
-          fields={fields}
+          fields={controls}
           values={values}
-          onChange={(field, value) => set({ values: { [field]: value } })}
+          onChange={onControl}
           scId="ragdoll"
           words={WORDS}
           mixed={mixed}
         />
       ) : null}
-      {on && reflexFields ? (
-        <PropertySection
+      {on && families?.reflexes ? (
+        <RagdollFamily
+          name="reflexes"
           title={t('ragdoll.actor.reflexes')}
           description={t('ragdoll.actor.reflexesDescription')}
-          scId="ragdoll.reflexes"
-        >
-          <SchemaForm
-            fields={reflexFields}
-            values={reflexes}
-            onChange={(field, value) => set({ reflexes: { [field]: value } })}
-            scId="ragdoll.reflexes"
-            words={REFLEX_WORDS}
-            mixed={mixedReflexes}
-          />
-        </PropertySection>
+          fields={families.reflexes}
+          {...host}
+        />
       ) : null}
+      {on && families?.damping ? (
+        <RagdollFamily
+          name="damping"
+          title={t('ragdoll.actor.damping')}
+          description={t('ragdoll.actor.dampingDescription')}
+          fields={families.damping}
+          {...host}
+        />
+      ) : null}
+      {on && families?.tuning ? <RagdollTuningSection groups={families.tuning} {...host} /> : null}
     </PropertySection>
   )
 }

@@ -309,17 +309,25 @@ export const engineSchema = (): EngineSchema | null => loaded
 /** Hears each schema loaded: the bare one at start, then the one with its sentences. */
 export const onEngineSchema = published.on
 
-/** The family a setting field belongs to, and so the world member that writes it. */
+/**
+ * The family a setting field belongs to, and so the world member that writes it. Its own fields
+ * alone, here and in `settingField`: `constructor` or `toString`, every object's, is no setting.
+ */
 export function familyOf(
   schema: Pick<EngineSchema, 'families'>,
   field: string,
 ): SettingFamily | undefined {
-  return schema.families.find(family => field in family.fields)
+  return schema.families.find(family => Object.hasOwn(family.fields, field))
 }
 
 /** Every setting field with its schema, family fields and world options together. */
-export function settingField(schema: EngineSchema, field: string): FieldSchema | undefined {
-  return familyOf(schema, field)?.fields[field] ?? schema.world[field]
+export function settingField(
+  schema: Pick<EngineSchema, 'families' | 'world'>,
+  field: string,
+): FieldSchema | undefined {
+  const family = familyOf(schema, field)
+  if (family) return family.fields[field]
+  return Object.hasOwn(schema.world, field) ? schema.world[field] : undefined
 }
 
 /**
@@ -346,7 +354,8 @@ function fieldsProblem(
   inList: boolean,
 ): string | null {
   for (const [field, value] of Object.entries(values)) {
-    const schema = fields[field]
+    // Its own fields alone: `constructor` or `toString`, every object's, is none of them.
+    const schema = Object.hasOwn(fields, field) ? fields[field] : undefined
     const problem = schema
       ? checkValue(schema, value, inList)
       : `${unnamed}: ${Object.keys(fields).join(', ')}`

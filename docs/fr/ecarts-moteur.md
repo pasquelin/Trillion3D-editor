@@ -217,15 +217,63 @@ l'éditeur compris ; l'historique est dans git.
   cours sur la branche `1286-editor-gaps`.
 - **Statut** : en cours.
 
-## Le sens des réglages d'un ragdoll
+## Les réglages d'un ragdoll vivant
 
-- **Constat** : `RAGDOLL_SCHEMA` publie pour chaque réglage de `tuning` son unité et ses bornes,
-  mais pas ce qu'il fait : sa phrase dit seulement « values fitting X to the body ». Le sens est
-  dans les commentaires de `ragdollTuning.ts`, qu'un agent qui lit `engine.schema` ne voit pas.
-- **En attendant** : les bulles de l'éditeur (`engineFields.ragdoll.tuning`) sont écrites d'après
-  ces commentaires.
-- **À ajouter au moteur** : la phrase de chaque réglage de `tuning` dans le schéma publié, celle de
-  son commentaire.
+- **Constat** : `RAGDOLL_SCHEMA` ne dit pas lesquelles de ses familles sont des réglages d'un
+  ragdoll vivant, écrits par correctif (`reflexes`, `damping`, `tuning` :
+  `ragdoll.tuning = { fall: { land: 0.6 } }`), et lesquelles sont les options d'un appel (`shot`,
+  `grab`, `weapon`, `recover`, `staging`), des commandes (`acts`, `behaviours`), des événements
+  (`on`) ou des mesures lues (`measures`).
+- **En attendant** : `model.setRagdoll`, Détails › Ragdoll et le jeu (`FAMILIES`,
+  `src/runtime/ragdolls.ts`) nomment `reflexes`, `damping` et `tuning`.
+- **À ajouter au moteur** : dans `packages/sdk-core/src/llm/ragdollSchema.ts`, une marque des
+  familles qu'un ragdoll vivant prend par correctif.
+- **Statut** : ouvert.
+
+## Un ragdoll vivant ne remet au défaut qu'une famille entière
+
+- **Constat** : un ragdoll vivant ne rend ses défauts que famille par famille (`resetTuning`,
+  `resetReflexes`, `resetDamping`, `packages/sdk-browser/src/physics/ragdoll/ragdoll.ts`), ce qu'un
+  script y a posé compris ; un correctif ne remet aucune valeur seule à son défaut (un `null` est
+  refusé). Ses commandes (`mode`, `strength`, `hold`) n'ont pas de retour au défaut, et `mode` n'a
+  pas le sien dans `RAGDOLL_CONTROLS` (`packages/sdk-core/src/physics/ragdoll/ragdollSpec.ts`).
+- **En attendant** : une valeur ou une commande remise au défaut dans Détails pendant le jeu
+  reprend, seule, celle que son ragdoll tenait avant que l'acteur la pose, lue sur le ragdoll vivant
+  juste avant sa première écriture (`Held.start`, `setFamily`, `src/runtime/ragdolls.ts`) : le
+  défaut du moteur, ou celui de l'asset pour `tuning`. Le reste de sa famille, ce qu'un script y a
+  posé compris, ne bouge pas ; la valeur elle-même reprend celle d'avant l'acteur, même si un
+  script l'a changée depuis. Reposée ensuite, elle est relue.
+- **À ajouter au moteur** : `null` dans le correctif d'une famille, qui remet cette valeur seule à
+  son défaut, celui de l'asset pour `tuning` (`ragdoll.tuning = { fall: { land: null } }`) ; le
+  défaut de chaque commande, `mode` compris, dans `RAGDOLL_CONTROLS`.
+- **Statut** : ouvert.
+
+## Un correctif d'un ragdoll vivant est refusé en entier
+
+- **Constat** : `ragdoll.tuning`, `ragdoll.reflexes` et `ragdoll.damping` vérifient chaque valeur
+  d'un correctif avant d'en poser une, et le refusent en entier au premier problème (une
+  `RangeError` : `checkRagdollTuning` dans `packages/sdk-browser/src/physics/ragdoll/ragdollTune.ts`,
+  `assign` dans `ragdollReflexes.ts`). La liste des problèmes d'un correctif n'est pas publiée :
+  `checkRagdollTuning` (`packages/sdk-core/src/physics/ragdoll/ragdollCheck.ts`) n'est pas exporté,
+  `checkRagdollAsset` l'est. Une valeur qu'un acteur garde et qu'un autre pin du moteur ne prend
+  plus (un groupe, un nom retiré, une borne resserrée) empêcherait toutes les autres de sa famille.
+- **En attendant** : le jeu écrit chaque valeur dans son propre correctif et dit chaque refus par
+  son nom (`valuesOf`, `write`, `src/runtime/ragdolls.ts`).
+- **À ajouter au moteur** : la liste des problèmes d'un correctif de `tuning`, `reflexes` et
+  `damping` exportée, comme `checkRagdollAsset` ; le jeu écrira alors un seul correctif par
+  famille, sans les valeurs qu'elle nomme.
+- **Statut** : ouvert.
+
+## Les unités des réglages fins d'un ragdoll
+
+- **Constat** : le `unit` d'une valeur de `tuning` (`RAGDOLL_SCHEMA.tuning`) n'est publié que pour
+  cinq unités (`SHOWN`) : les longueurs et vitesses comptées dans le corps (`legs`, `arms`,
+  `heights`, `legsPerSecond`), les mégapascals et les rad/s² n'en ont pas, seule la phrase anglaise
+  le dit.
+- **En attendant** : le nom traduit de chaque valeur (`engineFields.labels.ragdoll.tuning`) porte
+  son unité ; une valeur que le moteur ajoute la montre dans sa bulle (la phrase du moteur).
+- **À ajouter au moteur** : dans `packages/sdk-core/src/llm/ragdollSchema.ts`, le `unit` de chaque
+  valeur de `tuning`, toutes les unités de `RagdollTuningUnit` comprises.
 - **Statut** : ouvert.
 
 ## L'avatar : avion, bateau, sous-marin et fusée
