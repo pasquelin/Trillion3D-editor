@@ -9432,7 +9432,7 @@
         "faceDown": "The animation played to get up when it lies on its front, from its first frame."
       },
       "on": {
-        "event": "What the ragdoll tells: a step to catch itself, its balance lost, its hands out, the fall, the rest, the get-up. The game puts it on its bus (RagdollStumbled, RagdollLostBalance…)."
+        "event": "What the ragdoll tells: a step to catch itself, its balance lost, its hands out, the fall, the rest, the get-up, a drop's edge, a low wall gone over, a hand gripping then letting go, down on its knees, a part torn off, a moving body's blow. The game puts it on its bus (RagdollStumbled … RagdollStruck)."
       },
       "fit": {
         "ragdoll": "The automatic fit’s rules, the compile’s own: a bone’s smallest size, the vertex weights, the capsules’ radius percentile, the total mass. On, the default fit."

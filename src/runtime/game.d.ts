@@ -202,9 +202,11 @@ declare module '@game' {
 
   /**
    * A model's ragdoll in play: its body knocked over, pushed, let go and stood up again, with
-   * muscles that pull it toward its animation and reflexes that catch it. What it does goes on the
-   * bus with `{ actor }`: `RagdollStumbled` (a step to catch a push), `RagdollLostBalance`,
-   * `RagdollBraced` (hands out), `RagdollFallen`, `RagdollSettled` (at rest), `RagdollGotUp`.
+   * muscles that pull it toward its animation and reflexes that catch it. Every event the engine
+   * lists for it (`RAGDOLL_EVENTS`) goes on the bus with its `RagdollEventData`, named `Ragdoll`
+   * and the event: `RagdollStumbled` (a step to catch a push), `RagdollFallen`, `RagdollGotUp`,
+   * `RagdollGrabbed` (a hand grips), `RagdollTorn` (a part torn off), `RagdollStruck` (a moving
+   * body's blow, heard only while a script listens to it)…
    */
   export type RagdollHandle = {
     /** `'animated'` follows the animation and pushes what it meets; `'active'` is pulled toward
@@ -336,6 +338,30 @@ declare module '@game' {
     /** The grids of a model actor (handle or name), the main grids first; none for a model
      *  compiled without a partition, one not yet loaded, or before `whenReady()`. */
     grids(actor: ActorHandle | string): StreamingGridHandle[]
+  }
+
+  /** What a ragdoll's event hands its listeners (`game.on('RagdollStruck', data => …)`). */
+  export type RagdollEventData = {
+    /** The name of the actor whose ragdoll told it. */
+    readonly actor: string
+    /** The part it tells of, for an event about one: torn off (`RagdollTorn`), struck
+     *  (`RagdollStruck`). */
+    readonly part?: RagdollPartInfo
+    /** The name of the actor that struck, for a blow an actor dealt (`RagdollStruck`). */
+    readonly by?: string
+  }
+
+  /** A part of a ragdoll, as its events name it. */
+  export type RagdollPartInfo = {
+    /** Its key: its bone's name, `name#rank` where several bones of the body bear it, its bone's
+     *  rank for a bone with none. */
+    readonly key: string
+    /** The rank of the bone it moves in the skeleton. */
+    readonly bone: number
+    /** What it is in the body: `'pelvis'`, `'thigh'`, `'head'`… */
+    readonly role: string
+    /** -1 on the body's left, 1 on its right, 0 in its middle. */
+    readonly side: -1 | 0 | 1
   }
 
   /** What catches a ragdoll, each 0 (off) to 1. */

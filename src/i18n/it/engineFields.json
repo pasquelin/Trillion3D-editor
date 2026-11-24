@@ -9432,7 +9432,7 @@
         "faceDown": "L’animazione riprodotta per rialzarsi quando è steso sulla pancia, dal suo primo fotogramma."
       },
       "on": {
-        "event": "Ciò che il ragdoll segnala: un passo per riprendersi, l’equilibrio perso, le mani tese, la caduta, la quiete, il rialzo. Il gioco lo invia sul suo bus (RagdollStumbled, RagdollLostBalance…)."
+        "event": "Ciò che il ragdoll segnala: un passo per riprendersi, l’equilibrio perso, le mani tese, la caduta, la quiete, il rialzo, il bordo di un vuoto, un muretto scavalcato, una mano che afferra e poi lascia, le ginocchia a terra, una parte strappata, il colpo di un corpo in movimento. Il gioco lo invia sul suo bus (RagdollStumbled … RagdollStruck)."
       },
       "fit": {
         "ragdoll": "Le regole dell’adattamento automatico, quelle della compilazione: dimensione minima di un osso, pesi dei vertici, percentile del raggio delle capsule, massa totale. Attivo, l’adattamento predefinito."

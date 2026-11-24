@@ -9432,7 +9432,7 @@
         "faceDown": "Die Animation, die zum Aufstehen abgespielt wird, wenn es auf dem Bauch liegt, ab ihrem ersten Bild."
       },
       "on": {
-        "event": "Was das Ragdoll meldet: einen Schritt zum Auffangen, das verlorene Gleichgewicht, die vorgestreckten Hände, den Sturz, die Ruhe, das Aufstehen. Das Spiel sendet es auf seinen Bus (RagdollStumbled, RagdollLostBalance…)."
+        "event": "Was das Ragdoll meldet: einen Schritt zum Auffangen, das verlorene Gleichgewicht, die vorgestreckten Hände, den Sturz, die Ruhe, das Aufstehen, den Rand eines Abgrunds, eine überwundene niedrige Mauer, eine Hand, die zupackt und dann loslässt, die Knie am Boden, ein abgerissenes Teil, den Schlag eines bewegten Körpers. Das Spiel sendet es auf seinen Bus (RagdollStumbled … RagdollStruck)."
       },
       "fit": {
         "ragdoll": "Die Regeln der automatischen Anpassung, die der Kompilierung: kleinste Knochengröße, Vertex-Gewichte, Radius-Perzentil der Kapseln, Gesamtmasse. Aktiviert: die Standardanpassung."

@@ -9432,7 +9432,7 @@
         "faceDown": "L’animation jouée pour se relever quand il est couché sur le ventre, depuis sa première image."
       },
       "on": {
-        "event": "Ce que le ragdoll signale : un pas pour se rattraper, l’équilibre perdu, les mains tendues, la chute, le repos, le relevé. Le jeu l’envoie sur son bus (RagdollStumbled, RagdollLostBalance…)."
+        "event": "Ce que le ragdoll signale : un pas pour se rattraper, l’équilibre perdu, les mains tendues, la chute, le repos, le relevé, le bord d’un vide, un muret franchi, une main qui agrippe puis lâche, les genoux à terre, une partie arrachée, le coup d’un corps qui bouge. Le jeu l’envoie sur son bus (RagdollStumbled … RagdollStruck)."
       },
       "fit": {
         "ragdoll": "Les règles de l’ajustement automatique, celles de la compilation : taille minimale d’un os, poids des sommets, centile du rayon des capsules, masse totale. Activé, l’ajustement par défaut."

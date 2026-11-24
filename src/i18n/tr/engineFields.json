@@ -9432,7 +9432,7 @@
         "faceDown": "Yüzüstü yattığında kalkmak için oynatılan animasyon, ilk karesinden başlayarak."
       },
       "on": {
-        "event": "Ragdoll’un bildirdikleri: kendini tutmak için bir adım, kaybedilen denge, uzatılan eller, düşüş, durgunluk, kalkış. Oyun bunları kendi olay yoluna gönderir (RagdollStumbled, RagdollLostBalance…)."
+        "event": "Ragdoll’un bildirdikleri: kendini tutmak için bir adım, kaybedilen denge, uzatılan eller, düşüş, durgunluk, kalkış, bir boşluğun kenarı, aşılan alçak bir duvar, kavrayıp sonra bırakan bir el, yere değen dizler, koparılan bir parça, hareket eden bir cismin darbesi. Oyun bunları kendi olay yoluna gönderir (RagdollStumbled … RagdollStruck)."
       },
       "fit": {
         "ragdoll": "Derlemenin kendi kuralları olan otomatik uydurma kuralları: bir kemiğin en küçük boyutu, köşe ağırlıkları, kapsül yarıçapı yüzdeliği, toplam kütle. Açıkken varsayılan uydurma."

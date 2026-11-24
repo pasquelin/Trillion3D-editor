@@ -8,6 +8,7 @@ import type {
   RagdollEvent,
   RagdollGrabOptions,
   RagdollMode,
+  RagdollPartControl,
   RagdollPerformParams,
   RagdollReflexes,
   RagdollShotReactions,
@@ -17,7 +18,7 @@ import type {
 } from 'trillion3d'
 import { sameValues } from '@/helpers/objects'
 import type { Actor, ActorOf, JsonValue } from '@/model/level'
-import { ragdollAssetFileOf, type RagdollAssetFile } from '@/model/ragdollAsset'
+import { keyedParts, ragdollAssetFileOf, type RagdollAssetFile } from '@/model/ragdollAsset'
 import { isVector3 } from '@shared/domain/propertySpec'
 import { isPlainRecord, messageOf } from '@shared/guards'
 import type { ScriptLog } from './scripting'
@@ -66,15 +67,14 @@ export const ragdollAssetOf = (asset: RagdollAssetFile): RagdollAsset =>
   ({ parts: asset.parts }) as RagdollAsset
 
 /** What a ragdoll tells, as the game's bus names it: `stumbled` is `RagdollStumbled`. */
-const EVENTS: readonly RagdollEvent[] = [
-  'stumbled',
-  'lostBalance',
-  'braced',
-  'fallen',
-  'settled',
-  'gotUp',
-]
 const busName = (event: RagdollEvent) => `Ragdoll${event[0]?.toUpperCase()}${event.slice(1)}`
+
+/**
+ * The event a ragdoll's physics writes only while it is heard (`Ragdoll.on('struck')`: « a ragdoll
+ * none hears has none written »), each blow in the buffer the scripts' contacts share: heard only
+ * while a script listens to it on the bus. Its schema marks none so (`docs/fr/ecarts-moteur.md`).
+ */
+const ON_DEMAND: RagdollEvent = 'struck'
 
 const xyz = (value: readonly number[]) => ({ x: value[0] ?? 0, y: value[1] ?? 0, z: value[2] ?? 0 })
 
@@ -122,6 +122,19 @@ const NO_SETTINGS: Settings = {}
  * engine marks none of them so (`docs/fr/ecarts-moteur.md`).
  */
 const FAMILIES: ReadonlySet<string> = new Set(['reflexes', 'damping', 'tuning'])
+
+/**
+ * Each part's key (`keyedParts`), in the order of the asset a ragdoll is made of: read once per
+ * asset, not at each blow an event tells of a part.
+ */
+const partKeys = new WeakMap<RagdollAsset, readonly string[]>()
+function keysOf(asset: RagdollAsset): readonly string[] {
+  const known = partKeys.get(asset)
+  if (known) return known
+  const keys = keyedParts(asset.parts).map(([key]) => key)
+  partKeys.set(asset, keys)
+  return keys
+}
 
 /**
  * Whether the ragdoll has a control `field`: a setter of that name, on itself or the prototype that
@@ -180,6 +193,8 @@ type Held = {
   asked: boolean
   gone: boolean
   off: (() => void)[]
+  /** What stops it hearing its blows (`ON_DEMAND`), while a script listens to them. */
+  blows: (() => void) | null
   /**
    * Each control and each value of a family the ragdoll took from the actor (`strength`,
    * `tuning.fall.land`), with what it held before: what it takes back, that value alone,
@@ -193,14 +208,23 @@ type Held = {
  * The game's ragdolls: every model actor whose Details › Ragdoll is on gets the ragdoll its
  * compile fitted (`model.ragdoll`) once its model has loaded, set as the actor says — its
  * controls and its families, `reflexes`, `damping`, `tuning` —, set again as it is edited while
- * the game plays (`tune`), and answers `self.ragdoll`. What it tells goes on the game's bus
- * (`RagdollStumbled` … `RagdollGotUp`).
+ * the game plays (`tune`), and answers `self.ragdoll`. Every event it tells goes on the game's bus
+ * (`RagdollStumbled` … `RagdollStruck`), with its actor, and the part and the actor that struck
+ * where it tells them; its blows only while a script listens to them.
  */
 export function createRagdolls(deps: {
   log: ScriptLog
+  /** Every event a ragdoll tells, as the engine lists them (`RAGDOLL_EVENTS`, the schema's
+   *  `ragdoll.on.event`): one the engine adds reaches the scripts with no change here. */
+  events: readonly RagdollEvent[]
   /** A project file as the game reads it: a ragdoll asset an actor names. */
   read(path: string): Promise<unknown>
   emit(event: string, data: Record<string, unknown>): void
+  /** Tells `told` whether a script listens to the bus's `event`, at once while one does, then as
+   *  its first listener comes and its last goes (`GameApi.listened`); returns what stops it. */
+  listened(event: string, told: (listening: boolean) => void): () => void
+  /** The name of the actor standing as `object` — what struck a ragdoll —; null for none. */
+  actorNameOf(object: Object3D): string | null
   /** The node of the actor a script names by handle or by name; null for none standing. */
   objectOf(actor: unknown): Object3D | null
   models: readonly { actor: ActorOf<'model'>; object: Object3D }[]
@@ -289,20 +313,55 @@ export function createRagdolls(deps: {
     }
   }
 
+  /** A part as a script reads it: its key (`keyedParts`), the rank of its bone, its role and its
+   *  side. */
+  const partInfo = (ragdoll: Ragdoll, part: RagdollPartControl) => ({
+    key: keysOf(ragdoll.asset)[part.index] ?? String(part.bone),
+    bone: part.bone,
+    role: part.role,
+    side: part.side,
+  })
+
+  /**
+   * `event` of `one`'s ragdoll put on the bus with its actor, and the part and the actor that
+   * struck where the engine tells them (`torn`, `struck`); what stops it.
+   */
+  const hear = (one: Held, ragdoll: Ragdoll, event: RagdollEvent) =>
+    ragdoll.on(event, (part?: RagdollPartControl, by?: Object3D | null) => {
+      const striker = by ? deps.actorNameOf(by) : null
+      deps.emit(busName(event), {
+        actor: one.actor.name,
+        ...(part ? { part: partInfo(ragdoll, part) } : {}),
+        ...(striker ? { by: striker } : {}),
+      })
+    })
+
+  /** Whether a script listens to the blows (`ON_DEMAND`): the ragdolls hear theirs only then. */
+  let blowsHeard = false
+  const hearBlows = (one: Held) => {
+    if (!blowsHeard || !one.ragdoll || one.gone || one.blows) return
+    one.blows = hear(one, one.ragdoll, ON_DEMAND)
+  }
+  const deafen = (one: Held) => {
+    one.blows?.()
+    one.blows = null
+  }
+
   const made = (one: Held, ragdoll: Ragdoll) => {
     if (one.gone) return ragdoll.dispose()
     one.ragdoll = ragdoll
     one.control = control(ragdoll)
     apply(one, ragdoll, NO_SETTINGS, one.actor.ragdoll ?? NO_SETTINGS)
-    const actor = one.actor.name
-    for (const event of EVENTS)
-      one.off.push(ragdoll.on(event, () => deps.emit(busName(event), { actor })))
+    for (const event of deps.events)
+      if (event !== ON_DEMAND) one.off.push(hear(one, ragdoll, event))
+    hearBlows(one)
   }
 
   /** The bones given back to the animation; a ragdoll answered later goes at once. */
   const release = (one: Held) => {
     one.gone = true
     for (const off of one.off) off()
+    deafen(one)
     one.ragdoll?.dispose()
   }
 
@@ -340,6 +399,7 @@ export function createRagdolls(deps: {
       asked: false,
       gone: false,
       off: [],
+      blows: null,
       start: new Map(),
     }
   }
@@ -362,6 +422,12 @@ export function createRagdolls(deps: {
       spawned.delete(one)
     }
   }
+  // The first script listening to the blows has every ragdoll hear them, the last one gone none:
+  // an engine that tells none has none heard.
+  const stopBlows = deps.listened(busName(ON_DEMAND), listening => {
+    blowsHeard = listening && deps.events.includes(ON_DEMAND)
+    for (const one of [...held.values(), ...spawned]) (blowsHeard ? hearBlows : deafen)(one)
+  })
 
   const control = (ragdoll: Ragdoll): RagdollControl => ({
     get mode() {
@@ -465,6 +531,7 @@ export function createRagdolls(deps: {
       return held.get(id)?.control ?? null
     },
     dispose() {
+      stopBlows()
       for (const one of held.values()) release(one)
       for (const one of spawned) release(one)
       held.clear()

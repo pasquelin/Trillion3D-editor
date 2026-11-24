@@ -9432,7 +9432,7 @@
         "faceDown": "A animação tocada para se levantar quando está deitado de bruços, desde o primeiro quadro."
       },
       "on": {
-        "event": "O que o ragdoll sinaliza: um passo para se recuperar, o equilíbrio perdido, as mãos estendidas, a queda, o repouso, o levantamento. O jogo o envia no seu bus (RagdollStumbled, RagdollLostBalance…)."
+        "event": "O que o ragdoll sinaliza: um passo para se recuperar, o equilíbrio perdido, as mãos estendidas, a queda, o repouso, o levantamento, a borda de um vazio, um murete transposto, uma mão que agarra e depois solta, os joelhos no chão, uma parte arrancada, o golpe de um corpo em movimento. O jogo o envia no seu bus (RagdollStumbled … RagdollStruck)."
       },
       "fit": {
         "ragdoll": "As regras do ajuste automático, as da compilação: tamanho mínimo de um osso, pesos dos vértices, percentil do raio das cápsulas, massa total. Ligado, o ajuste padrão."

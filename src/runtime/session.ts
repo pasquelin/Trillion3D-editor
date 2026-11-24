@@ -608,8 +608,11 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     })
     const ragdolls = createRagdolls({
       log,
+      events: engine.RAGDOLL_EVENTS,
       read: path => host.assets.read(path),
       emit: (event, data) => api.game.emit(event, data),
+      listened: api.listened,
+      actorNameOf: object => handleOf(actorIdOf(object))?.name ?? null,
       objectOf: objectOfActor,
       models,
     })
