@@ -573,6 +573,7 @@
     "model": {
       "setAnimation": "Imposta l’animazione di un modello",
       "setRagdoll": "Imposta il ragdoll di un modello",
+      "ragdollParts": "Leggi le parti del ragdoll di un modello",
       "listClips": "Elenca le clip di un modello",
       "listImages": "Elenca le immagini di un modello",
       "open": "Apri un modello",
@@ -704,6 +705,7 @@
       "list": "Elenca gli asset di ragdoll",
       "get": "Leggi un asset di ragdoll",
       "setPart": "Imposta una parte di un asset di ragdoll",
+      "setTuning": "Imposta le regolazioni fini di un asset ragdoll",
       "removePart": "Rimuovi una parte di un asset di ragdoll",
       "save": "Salva un asset di ragdoll",
       "undo": "Annulla in un asset di ragdoll",

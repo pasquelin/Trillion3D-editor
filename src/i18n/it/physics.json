@@ -25,7 +25,8 @@
       "partName": "{{role}} · {{side}} (osso {{bone}})",
       "partDescription": "La capsula di questa parte e il suo giunto, i campi stessi del motore. Un valore fuori dai suoi limiti viene rifiutato.",
       "problem": "{{field}}: {{message}}",
-      "pickHint": "Scegli una parte nell’elenco o fai clic sulla sua capsula nella vista per regolare il suo corpo e il suo giunto."
+      "pickHint": "Scegli una parte nell’elenco o fai clic sulla sua capsula nella vista per regolare il suo corpo e il suo giunto.",
+      "tuningDescription": "I valori che adattano ogni comportamento a questo corpo, gruppo per gruppo, per ogni personaggio fatto con questo asset; le regolazioni fini di ciascuno, nei suoi Dettagli, passano sopra. Ognuno parte da quello del motore."
     }
   }
 }

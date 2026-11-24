@@ -573,6 +573,7 @@
     "model": {
       "setAnimation": "Bir modelin animasyonunu ayarla",
       "setRagdoll": "Bir modelin ragdoll’unu ayarla",
+      "ragdollParts": "Bir modelin ragdoll parçalarını oku",
       "listClips": "Bir modelin kliplerini listele",
       "listImages": "Bir modelin görüntülerini listele",
       "open": "Bir model aç",
@@ -704,6 +705,7 @@
       "list": "Ragdoll varlıklarını listele",
       "get": "Ragdoll varlığını oku",
       "setPart": "Ragdoll varlığının bir parçasını ayarla",
+      "setTuning": "Bir ragdoll asset’inin ince ayarlarını ayarla",
       "removePart": "Ragdoll varlığının bir parçasını sil",
       "save": "Ragdoll varlığını kaydet",
       "undo": "Ragdoll varlığında geri al",

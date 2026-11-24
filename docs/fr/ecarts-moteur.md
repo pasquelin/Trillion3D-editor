@@ -221,13 +221,17 @@ l'éditeur compris ; l'historique est dans git.
 
 - **Constat** : `RAGDOLL_SCHEMA` ne dit pas lesquelles de ses familles sont des réglages d'un
   ragdoll vivant, écrits par correctif (`reflexes`, `damping`, `tuning` :
-  `ragdoll.tuning = { fall: { land: 0.6 } }`), et lesquelles sont les options d'un appel (`shot`,
-  `grab`, `weapon`, `recover`, `staging`), des commandes (`acts`, `behaviours`), des événements
-  (`on`) ou des mesures lues (`measures`).
-- **En attendant** : `model.setRagdoll`, Détails › Ragdoll et le jeu (`FAMILIES`,
-  `src/runtime/ragdolls.ts`) nomment `reflexes`, `damping` et `tuning`.
-- **À ajouter au moteur** : dans `packages/sdk-core/src/llm/ragdollSchema.ts`, une marque des
-  familles qu'un ragdoll vivant prend par correctif.
+  `ragdoll.tuning = { fall: { land: 0.6 } }`), lesquelles se règlent partie par partie
+  (`partControl` : `ragdoll.parts[i].strength`) ou d'un bloc sur le ragdoll (`getUpClips`), et
+  lesquelles sont les options d'un appel (`shot`, `grab`, `weapon`, `recover`, `staging`), des
+  commandes (`acts`, `behaviours`), des événements (`on`), des mesures lues (`measures`), le
+  compilateur (`fit`), l'aide de la vue (`guides`) ou le monde (`budget`).
+- **En attendant** : `model.setRagdoll`, Détails › Ragdoll et le jeu (`FAMILIES`, `PARTS`,
+  `GET_UP_CLIPS`, `src/runtime/ragdolls.ts`) nomment `reflexes`, `damping`, `tuning`, `parts` et
+  `getUpClips`.
+- **À ajouter au moteur** : dans `packages/sdk-core/src/llm/ragdollSchema.ts`, une marque de ce
+  que chaque famille est : un correctif d'un ragdoll vivant, un réglage d'une partie, une
+  propriété du ragdoll, les options d'un appel.
 - **Statut** : ouvert.
 
 ## Un ragdoll vivant ne remet au défaut qu'une famille entière
@@ -237,15 +241,19 @@ l'éditeur compris ; l'historique est dans git.
   script y a posé compris ; un correctif ne remet aucune valeur seule à son défaut (un `null` est
   refusé). Ses commandes (`mode`, `strength`, `hold`) n'ont pas de retour au défaut, et `mode` n'a
   pas le sien dans `RAGDOLL_CONTROLS` (`packages/sdk-core/src/physics/ragdoll/ragdollSpec.ts`).
+  Une partie (`RagdollPartControl`) prend `null` pour sa pose et sa collision, pas pour sa force
+  (`strength`) ni sa part dessinée (`blend`).
 - **En attendant** : une valeur ou une commande remise au défaut dans Détails pendant le jeu
   reprend, seule, celle que son ragdoll tenait avant que l'acteur la pose, lue sur le ragdoll vivant
   juste avant sa première écriture (`Held.start`, `setFamily`, `src/runtime/ragdolls.ts`) : le
   défaut du moteur, ou celui de l'asset pour `tuning`. Le reste de sa famille, ce qu'un script y a
   posé compris, ne bouge pas ; la valeur elle-même reprend celle d'avant l'acteur, même si un
-  script l'a changée depuis. Reposée ensuite, elle est relue.
+  script l'a changée depuis. Reposée ensuite, elle est relue. Il en va de même d'une valeur d'une
+  partie (`setParts`) et des clips de relevé (`setGetUpClips`).
 - **À ajouter au moteur** : `null` dans le correctif d'une famille, qui remet cette valeur seule à
   son défaut, celui de l'asset pour `tuning` (`ragdoll.tuning = { fall: { land: null } }`) ; le
-  défaut de chaque commande, `mode` compris, dans `RAGDOLL_CONTROLS`.
+  défaut de chaque commande, `mode` compris, dans `RAGDOLL_CONTROLS` ; `part.strength = null` et
+  `part.blend = null`, qui remettent la partie à son défaut.
 - **Statut** : ouvert.
 
 ## Un correctif d'un ragdoll vivant est refusé en entier
@@ -288,6 +296,104 @@ l'éditeur compris ; l'historique est dans git.
   les autres tant que le ragdoll vit.
 - **À ajouter au moteur** : dans `RAGDOLL_SCHEMA.on`, la marque des événements écrits à la demande.
 - **Statut** : ouvert.
+
+## Une partie d'un ragdoll ne se trouve que par son rang ou son rôle
+
+- **Constat** : `ragdoll.part(index)` et `ragdoll.part(role, side)` trouvent une partie par son
+  rang dans l'asset ou par son rôle ; rien ne la trouve par son os, alors que l'asset la lie par le
+  nom de son os (`boneName`) et que deux parties ont souvent le même rôle (trois `spine`).
+- **En attendant** : un acteur range les réglages d'une partie sous le nom de son os, `nom#rang`
+  quand plusieurs os du corps portent ce nom, son rang pour un os sans nom (`keyedParts`,
+  `src/model/ragdollAsset.ts`) ; le jeu retrouve la partie par l'asset du ragdoll
+  (`ragdoll.asset.parts`, `setParts`, `src/runtime/ragdolls.ts`). Un réglage reste sous l'os pour
+  lequel il a été posé : changer le nom d'os d'une partie dans l'asset ne renomme aucune clé des
+  acteurs. Ce nom (`boneName`) est en effet le lien même de la partie à l'os qu'elle bouge, et une
+  clé qui ne nomme plus aucune partie est déjà dite dans Détails (« os absent de ce modèle », avec
+  son ↺), par `model.setRagdoll` (`warnings`) et par `model.ragdollParts` (`orphans`).
+- **À ajouter au moteur** : `ragdoll.part({ bone: 'thigh_l' })` (nom ou rang de l'os), qui rende
+  la partie qui le bouge.
+- **Statut** : ouvert.
+
+## La partie racine d'un ragdoll n'a pas de pose
+
+- **Constat** : `RAGDOLL_SCHEMA.partControl` offre `pose` à chaque partie ; le moteur la refuse à
+  la racine, qu'aucune articulation ne tient (`RagdollPartControl.pose` : « A ragdoll's root part
+  has no joint to pose », une `RangeError`), et rien dans le schéma ne le dit.
+- **En attendant** : Détails › Ragdoll › Parties du corps dessine sans `pose` la racine, comme
+  toute autre partie sans parent d'un asset écrit à la main, et `model.setRagdoll` refuse une pose
+  de l'une d'elles quand les parties du modèle sont connues (`JOINT_POSE`, `jointlessKeys`,
+  `src/features/ragdoll/ragdollBody.ts`). Une pose posée avant qu'elles le soient est dessinée, se
+  remet valeur par valeur, et `model.setRagdoll` la dit (`warnings`) tant qu'elle reste.
+- **À ajouter au moteur** : dans `RAGDOLL_SCHEMA`, la marque des contrôles qu'une partie racine
+  n'a pas (`partControl.pose`), ou les contrôles de la racine à part.
+- **Statut** : ouvert.
+
+## Les clips de relevé d'un ragdoll ne se nomment pas
+
+- **Constat** : `RAGDOLL_SCHEMA.getUpClips` donne `faceUp` et `faceDown` pour `{ type: 'object' }`
+  : rien ne dit que ce sont des clips, ni comment en nommer un ; `ragdoll.getUpClips` ne prend que
+  des objets `Clip` déjà faits.
+- **En attendant** : Détails › Ragdoll › Clips de relevé (`RagdollGetUpClips.tsx`) offre, côté
+  par côté, les clips de Détails › Animation, gardés par leur nom ; le jeu fait chaque `Clip` pour
+  le modèle de l'acteur (`clipOf`, `src/runtime/animator.ts`) puis les pose d'un bloc.
+- **À ajouter au moteur** : dans `RAGDOLL_SCHEMA.getUpClips`, la marque d'un champ qui tient un
+  clip (`format: 'clip'`), ou `ragdoll.getUpClips = { faceUp: 'GetUp' }` qui prenne le nom d'un
+  clip du modèle.
+- **Statut** : ouvert.
+
+## Les couleurs des guides d'un ragdoll
+
+- **Constat** : les quatre couleurs de `RAGDOLL_SCHEMA.guides` (`capsule`, `joint`, `selected`,
+  `hovered`) sont publiées `{ type: 'string' }`, sans `format: 'color'` : un formulaire les
+  dessinerait en texte. Elles ne se donnent qu'à la création de l'aide
+  (`helper.ragdoll(ragdoll, couleurs)`) : `RagdollGuides` n'a rien pour les changer ensuite.
+- **En attendant** : l'onglet d'un asset de ragdoll dessine ses guides aux couleurs du moteur
+  (`src/features/physics/physicsPreview.ts`) ; rien ne les règle.
+- **À ajouter au moteur** : `format: 'color'` sur les quatre champs de `guides` ;
+  `guides.colours = { capsule: '#ff8800' }` sur une aide déjà faite.
+- **Statut** : ouvert.
+
+## Ce qu'un ragdoll laisse régler, et où l'éditeur le règle
+
+Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`, `RagdollAsset`,
+`RagdollOptions`), le 24 novembre 2026. « Détails » est Détails › Ragdoll d'un acteur modèle ;
+« l'onglet de l'asset », les Détails d'un asset de ragdoll ; « scripts », `self.ragdoll`.
+
+- **Création** (`model.ragdoll(asset, options)`) : l'asset (celui de la compilation, ou un asset
+  du projet) — Détails, « Asset de ragdoll » ; `options.collision` — posée juste après, par la
+  commande `collision` (même effet).
+- **Commandes** (`RAGDOLL_SCHEMA.ragdoll`) : `mode` (animated, active, limp ; animated),
+  `strength` (0 à 4 ; 1), `hold` (0 à 1 ; 1), `collision` (profil, canal, réponses, prise en
+  compte ; profil `ragdoll`), `selfCollision` (oui), `struckBy` (canaux ; tous) — Détails.
+- **Réflexes** (`reflexes`, 9, de 0 à 1) et **amortissement** (`damping`, 4) — Détails, une
+  section chacun.
+- **Réglages fins** (`tuning`, 72 groupes, 514 valeurs, chacune son unité, son défaut et ses
+  bornes) — Détails, un groupe par section ; ceux de l'asset — l'onglet de l'asset.
+- **Par partie** (`partControl` : `strength` 0 à 4 ; 1, `blend` 0 à 1 ; 1, `pose` { plane, normal,
+  twist } de −π à π ; aucune, `collision` ; celle du ragdoll) — Détails, « Parties du corps », une
+  section par partie de l'asset ou de la compilation, la racine sans `pose` ; `model.ragdollParts`
+  les liste avec leur clé.
+- **Clips de relevé** (`getUpClips` : `faceUp`, `faceDown` ; aucun, il se relève par ses muscles)
+  — Détails, « Clips de relevé ».
+- **Asset** (`RAGDOLL_SCHEMA.part` : `boneName`, `role`, `side`, `center`, `rotation`, `radius`,
+  `halfHeight`, `mass`, `joint` avec `planeCentre`, `normalCentre` et `soft`) — l'onglet de
+  l'asset, partie par partie ; `bone` et `parent` tiennent l'arbre et ne se tapent pas.
+- **Ajustement** (`fit.ragdoll` : oui, non, ou 56 réglages ; `ragdoll.refit`, `ragdoll.fitPart`) —
+  Paramètres › Compilateur ne dessine que oui ou non (le formulaire partagé ne dessine que la
+  première forme d'un champ qui en a deux) ; les 56 réglages, et un nouvel ajustement dans
+  l'onglet de l'asset (`ragdoll.refit`, qui veut les fichiers sources du modèle dans la page),
+  manquent encore dans l'éditeur.
+- **Guides** (`guides`) — manquent (« Les couleurs des guides d'un ragdoll », plus haut).
+- **Budget** (`budget.ragdolls`, entier ; 8) — Paramètres › Physique (`engine.setPhysicsWorld`).
+- **Événements** (`on.event`, 13) — sur le bus du jeu, chacun `Ragdoll` puis son nom, avec
+  `{ actor }`, la partie et l'acteur qui a frappé quand il les dit ; `struck` écouté seulement
+  tant qu'un script l'écoute.
+- **Options d'un appel**, réglées par les scripts au moment de l'appel : `recover.seconds`
+  (`recover`), `shot` (`shot`), `grab` (`grab`), `acts` (`act`), `behaviours` (`perform`, `is`).
+  `weapon` (`ragdoll.weapon`) et `staging` (`ragdoll.show`) n'ont pas d'entrée dans
+  `self.ragdoll`.
+- **Lectures** : `measures`, `fallen`, `settled`, `gripping`, `demoted`, `partsApart` — rien à
+  régler.
 
 ## L'avatar : avion, bateau, sous-marin et fusée
 
