@@ -276,6 +276,19 @@ l'éditeur compris ; l'historique est dans git.
   valeur de `tuning`, toutes les unités de `RagdollTuningUnit` comprises.
 - **Statut** : ouvert.
 
+## Un événement d'un ragdoll ne coûte que s'il est écouté
+
+- **Constat** : `ragdoll.on('struck')` fait écrire au module physique chaque coup que reçoit le
+  ragdoll, dans le tampon que partagent les contacts des scripts, lu à chaque image (« a ragdoll
+  none hears has none written », `packages/sdk-browser/src/physics/ragdoll/ragdoll.ts`) ; les
+  autres événements sont dits de toute façon. `RAGDOLL_SCHEMA.on.event` ne dit pas lequel ne
+  s'écrit qu'à la demande.
+- **En attendant** : le jeu n'écoute `struck` que tant qu'un script écoute `RagdollStruck` sur son
+  bus (`ON_DEMAND`, `src/runtime/ragdolls.ts` ; `listened`, `src/runtime/gameApi.ts`) ; il écoute
+  les autres tant que le ragdoll vit.
+- **À ajouter au moteur** : dans `RAGDOLL_SCHEMA.on`, la marque des événements écrits à la demande.
+- **Statut** : ouvert.
+
 ## L'avatar : avion, bateau, sous-marin et fusée
 
 - **Constat** : la famille `vehicle` n'a ni avion (portance, décrochage, gouvernes), ni bateau

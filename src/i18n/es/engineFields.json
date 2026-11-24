@@ -9432,7 +9432,7 @@
         "faceDown": "La animación que se reproduce para levantarse cuando está tumbado boca abajo, desde su primer fotograma."
       },
       "on": {
-        "event": "Lo que el ragdoll señala: un paso para recuperarse, el equilibrio perdido, las manos extendidas, la caída, el reposo, la incorporación. El juego lo envía a su bus (RagdollStumbled, RagdollLostBalance…)."
+        "event": "Lo que el ragdoll señala: un paso para recuperarse, el equilibrio perdido, las manos extendidas, la caída, el reposo, la incorporación, el borde de un vacío, un murete franqueado, una mano que agarra y luego suelta, las rodillas en el suelo, una parte arrancada, el golpe de un cuerpo en movimiento. El juego lo envía a su bus (RagdollStumbled … RagdollStruck)."
       },
       "fit": {
         "ragdoll": "Las reglas del ajuste automático, las de la compilación: tamaño mínimo de un hueso, pesos de los vértices, percentil del radio de las cápsulas, masa total. Activado, el ajuste por defecto."

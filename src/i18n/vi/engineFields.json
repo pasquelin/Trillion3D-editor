@@ -9432,7 +9432,7 @@
         "faceDown": "Hoạt ảnh phát để đứng dậy khi nằm sấp, từ khung đầu tiên."
       },
       "on": {
-        "event": "Điều ragdoll báo hiệu: một bước để tự đỡ, mất thăng bằng, tay đưa ra, ngã, yên nghỉ, đứng dậy. Trò chơi gửi nó lên bus sự kiện của mình (RagdollStumbled, RagdollLostBalance…)."
+        "event": "Điều ragdoll báo hiệu: một bước để tự đỡ, mất thăng bằng, tay đưa ra, ngã, yên nghỉ, đứng dậy, mép vực, bức tường thấp đã vượt qua, bàn tay nắm rồi buông, đầu gối chạm đất, một phần bị xé ra, cú va của một vật đang chuyển động. Trò chơi gửi nó lên bus sự kiện của mình (RagdollStumbled … RagdollStruck)."
       },
       "fit": {
         "ragdoll": "Các quy tắc khớp tự động, giống khi biên dịch: kích thước xương nhỏ nhất, trọng số đỉnh, phân vị bán kính viên nang, tổng khối lượng. Bật là cách khớp mặc định."

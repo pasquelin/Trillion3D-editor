@@ -9432,7 +9432,7 @@
         "faceDown": "Animasi yang dimainkan untuk bangkit saat ia berbaring telungkup, dari frame pertamanya."
       },
       "on": {
-        "event": "Yang dilaporkan ragdoll: langkah untuk menopang diri, keseimbangan yang hilang, tangan terulur, jatuh, diam, bangkit. Game mengirimkannya ke bus-nya (RagdollStumbled, RagdollLostBalance…)."
+        "event": "Yang dilaporkan ragdoll: langkah untuk menopang diri, keseimbangan yang hilang, tangan terulur, jatuh, diam, bangkit, tepi jurang, tembok rendah yang dilewati, tangan yang mencengkeram lalu melepas, lutut di tanah, bagian yang terlepas, benturan tubuh yang bergerak. Game mengirimkannya ke bus-nya (RagdollStumbled … RagdollStruck)."
       },
       "fit": {
         "ragdoll": "Aturan penyesuaian otomatis, sama dengan kompilasi: ukuran tulang terkecil, bobot verteks, persentil jari-jari kapsul, massa total. Aktif, penyesuaian bawaan."

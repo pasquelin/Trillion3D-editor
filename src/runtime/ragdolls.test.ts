@@ -1,16 +1,24 @@
-import type { Object3D } from 'trillion3d'
+import type { Object3D, RagdollEvent } from 'trillion3d'
 import { describe, expect, it, vi } from 'vitest'
 import { createActor } from '@/model/factory'
 import type { ActorOf } from '@/model/level'
 import { isPlainRecord } from '@shared/guards'
+import schemaText from '../../public/engine/schema.json?raw'
+import { createBus } from './gameApi'
 import { createRagdolls } from './ragdolls'
+
+/** Every event a ragdoll tells, as the engine's schema lists them (`ragdoll.on.event`): what the
+ *  game is handed (`RAGDOLL_EVENTS`). */
+const EVENTS: readonly RagdollEvent[] = JSON.parse(schemaText).ragdoll.on.event.enum
 
 /**
  * A ragdoll as the engine hands it: its controls, each a getter and a setter as the engine's are
  * (a reading such as `fallen` a getter alone), its events, what was asked of it.
  */
 function fakeRagdoll() {
-  const heard = new Map<string, () => void>()
+  const heard = new Map<string, (...told: unknown[]) => void>()
+  /** Each event a listener was asked for, in order. */
+  const asked: string[] = []
   const controls = { mode: 'animated', strength: 1, hold: 1 }
   const ragdoll = {
     get mode() {
@@ -53,7 +61,8 @@ function fakeRagdoll() {
     act(name: string, options: unknown) {
       ragdoll.acts.push([name, options])
     },
-    on(event: string, listener: () => void) {
+    on(event: string, listener: (...told: unknown[]) => void) {
+      asked.push(event)
       heard.set(event, listener)
       return () => heard.delete(event)
     },
@@ -61,8 +70,19 @@ function fakeRagdoll() {
       ragdoll.disposed = true
     },
   }
-  return { ragdoll, tell: (event: string) => heard.get(event)?.() }
+  return {
+    ragdoll,
+    tell: (event: string, ...told: unknown[]) => heard.get(event)?.(...told),
+    hears: (event: string) => heard.has(event),
+    asked,
+  }
 }
+
+/** A bus whose scripts listen to nothing. */
+const UNHEARD = () => () => {}
+
+/** What struck a ragdoll is no actor's. */
+const NO_ACTOR = () => null
 
 /** An actor's group with its model loaded under it, or not yet. */
 function scene(answer: Promise<unknown>) {
@@ -133,6 +153,9 @@ describe("the game's ragdolls", () => {
     const actor = hero({ mode: 'active', strength: 2 })
     const ragdolls = createRagdolls({
       log: vi.fn(),
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -149,6 +172,105 @@ describe("the game's ragdolls", () => {
     expect(ragdolls.control(actor.id)?.mode).toBe('active')
   })
 
+  // Six of the engine's thirteen were copied by hand: a fall over a wall, a grip or a blow never
+  // reached a script.
+  it('puts every event the engine lists on the bus, each under its own name', async () => {
+    const { ragdoll, tell } = fakeRagdoll()
+    const place = scene(Promise.resolve(ragdoll))
+    place.load()
+    const emit = vi.fn()
+    const actor = hero({})
+    // A script listens to the blows, which are heard only then.
+    const bus = createBus(vi.fn())
+    bus.on('RagdollStruck', () => {})
+    const ragdolls = createRagdolls({
+      log: vi.fn(),
+      events: EVENTS,
+      listened: bus.listened,
+      actorNameOf: NO_ACTOR,
+      read: vi.fn(),
+      emit,
+      objectOf: () => null,
+      models: [{ actor, object: place.group }],
+    })
+    ragdolls.step()
+    await settle()
+    for (const event of EVENTS) tell(event)
+    const told = emit.mock.calls.map(([name]) => name)
+    expect(told).toEqual(EVENTS.map(event => `Ragdoll${event[0]?.toUpperCase()}${event.slice(1)}`))
+    expect(told).toContain('RagdollStruck')
+    expect(emit).toHaveBeenCalledWith('RagdollTeetering', { actor: 'Hero' })
+  })
+
+  // Heard on every ragdoll, each blow went through the physics' buffer the scripts' contacts
+  // share, then to a bus no script listened to.
+  it('hears the blows only while a script listens to them, the other events all along', async () => {
+    const { ragdoll, hears, asked } = fakeRagdoll()
+    const place = scene(Promise.resolve(ragdoll))
+    place.load()
+    const bus = createBus(vi.fn())
+    const ragdolls = createRagdolls({
+      log: vi.fn(),
+      events: EVENTS,
+      listened: bus.listened,
+      actorNameOf: NO_ACTOR,
+      read: vi.fn(),
+      emit: bus.emit,
+      objectOf: () => null,
+      models: [{ actor: hero({}), object: place.group }],
+    })
+    ragdolls.step()
+    await settle()
+    const others = EVENTS.filter(event => event !== 'struck')
+    expect(others.every(hears)).toBe(true)
+    expect(hears('struck')).toBe(false)
+
+    const first = bus.on('RagdollStruck', () => {})
+    const second = bus.on('RagdollStruck', () => {})
+    expect(hears('struck')).toBe(true)
+    expect(asked.filter(event => event === 'struck')).toHaveLength(1)
+    first()
+    expect(hears('struck')).toBe(true)
+    second()
+    expect(hears('struck')).toBe(false)
+    expect(others.every(hears)).toBe(true)
+  })
+
+  // A part torn off or struck reached the scripts without the part, nor what struck it.
+  it('hands the part an event tells of, and the actor that struck it', async () => {
+    const { ragdoll, tell } = fakeRagdoll()
+    Object.assign(ragdoll, { asset: { parts: [{ bone: 0 }, { bone: 3, boneName: 'thigh_l' }] } })
+    const place = scene(Promise.resolve(ragdoll))
+    place.load()
+    const emit = vi.fn()
+    // The engine's node, reduced to what is compared: the very object.
+    const crate = { name: 'crate node' } as unknown as Object3D
+    const bus = createBus(vi.fn())
+    bus.on('RagdollStruck', () => {})
+    const ragdolls = createRagdolls({
+      log: vi.fn(),
+      events: EVENTS,
+      listened: bus.listened,
+      actorNameOf: object => (object === crate ? 'Crate' : null),
+      read: vi.fn(),
+      emit,
+      objectOf: () => null,
+      models: [{ actor: hero({}), object: place.group }],
+    })
+    ragdolls.step()
+    await settle()
+    const thigh = { index: 1, bone: 3, role: 'thigh', side: -1 }
+    tell('torn', thigh)
+    tell('struck', thigh, crate)
+    tell('struck', thigh, null)
+    const part = { key: 'thigh_l', bone: 3, role: 'thigh', side: -1 }
+    expect(emit.mock.calls).toEqual([
+      ['RagdollTorn', { actor: 'Hero', part }],
+      ['RagdollStruck', { actor: 'Hero', part, by: 'Crate' }],
+      ['RagdollStruck', { actor: 'Hero', part }],
+    ])
+  })
+
   it('sets the damping and the tuning the actor keeps, each as the patch the engine takes', async () => {
     const { ragdoll } = fakeRagdoll()
     const written: unknown[] = []
@@ -159,6 +281,9 @@ describe("the game's ragdolls", () => {
     const actor = hero({ damping: { tumble: 2 }, tuning: { fall: { land: 0.6 } } })
     const ragdolls = createRagdolls({
       log,
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -190,6 +315,9 @@ describe("the game's ragdolls", () => {
     })
     const ragdolls = createRagdolls({
       log,
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -225,6 +353,9 @@ describe("the game's ragdolls", () => {
     const actor = hero({ collision: { profile: 'gone' }, strength: 2 })
     const ragdolls = createRagdolls({
       log,
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
       read: vi.fn(),
       emit,
       objectOf: () => null,
@@ -254,6 +385,9 @@ describe("the game's ragdolls", () => {
     const log = vi.fn()
     const ragdolls = createRagdolls({
       log,
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -287,6 +421,9 @@ describe("the game's ragdolls", () => {
     const actor = hero({ damping: { tumble: 2 } })
     const ragdolls = createRagdolls({
       log,
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -324,6 +461,9 @@ describe("the game's ragdolls", () => {
     })
     const ragdolls = createRagdolls({
       log,
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -375,6 +515,9 @@ describe("the game's ragdolls", () => {
     const actor = hero({ strength: 2, tuning: { fall: { land: 0.6 } } })
     const ragdolls = createRagdolls({
       log: vi.fn(),
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -407,6 +550,9 @@ describe("the game's ragdolls", () => {
     const actor = hero({})
     const ragdolls = createRagdolls({
       log: vi.fn(),
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -444,6 +590,9 @@ describe("the game's ragdolls", () => {
     const actor = hero({ strength: 9 })
     const ragdolls = createRagdolls({
       log: vi.fn(),
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -471,6 +620,9 @@ describe("the game's ragdolls", () => {
     const actor = hero({ strength: 2 })
     const ragdolls = createRagdolls({
       log: vi.fn(),
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -506,6 +658,9 @@ describe("the game's ragdolls", () => {
     const late = scene(Promise.resolve(fakeRagdoll().ragdoll))
     const ragdolls = createRagdolls({
       log: vi.fn(),
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -555,6 +710,9 @@ describe("the game's ragdolls", () => {
     const actor = { ...hero({}), ragdollAsset: 'Models/Hero.physics.json' }
     const ragdolls = createRagdolls({
       log: vi.fn(),
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
       read,
       emit: vi.fn(),
       objectOf: () => null,
@@ -572,6 +730,9 @@ describe("the game's ragdolls", () => {
     const actor = hero()
     const ragdolls = createRagdolls({
       log: vi.fn(),
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -590,6 +751,9 @@ describe("the game's ragdolls", () => {
     const actor = hero({})
     const ragdolls = createRagdolls({
       log: vi.fn(),
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
       read: vi.fn(),
       emit,
       objectOf: () => null,
@@ -610,6 +774,9 @@ describe("the game's ragdolls", () => {
     const actor = hero({})
     const ragdolls = createRagdolls({
       log: vi.fn(),
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -645,6 +812,9 @@ describe("the game's ragdolls", () => {
     const crate = { name: 'crate node' } as unknown as Object3D
     const ragdolls = createRagdolls({
       log: vi.fn(),
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: named => (named === 'Crate' ? crate : null),
@@ -675,6 +845,9 @@ describe("the game's ragdolls", () => {
     slow.load()
     const ragdolls = createRagdolls({
       log,
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
