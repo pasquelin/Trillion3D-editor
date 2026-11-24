@@ -449,8 +449,9 @@ function SchemaField({
   const label = fieldLabel(t, name, words)
   const described = fieldHint(t, name, schema, words)
   const state = rowState(described, blocked)
-  // A field set away from its default reads at its reset button.
-  const reset = set ? () => onChange(null) : undefined
+  // A field set away from its default reads at its reset button. Where the anchor holds nothing but
+  // another target does (« Multiple Values »), it still acts on that one, as `commonFields` keeps it.
+  const reset = set || mixed ? () => onChange(null) : undefined
   // A field whose null is the engine's « none » (`none`): held as null, it shows no number, and
   // its button beside the number sets it or takes it back to the default.
   const none = schema.none === true && set && value === null && !mixed

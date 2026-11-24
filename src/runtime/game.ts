@@ -46,9 +46,9 @@ export type RunningGame = GameHandle & {
   /** What its sounds play now (`sound.status`). */
   sounds(): ReturnType<Session['sounds']>
   /**
-   * The scene's actors as the editor holds them while the game plays: the vehicles of the scene
-   * it was begun in tuned to them in place (`Session.tune`); another scene the game went to plays
-   * from its file, and hears none.
+   * The scene's actors as the editor holds them while the game plays: the vehicles and the
+   * ragdolls of the scene it was begun in tuned to them in place (`Session.tune`); another scene
+   * the game went to plays from its file, and hears none.
    */
   tune(actors: readonly Actor[]): void
   /** Each wheel of the vehicle the player drives, after the last step (`Session.wheels`). */

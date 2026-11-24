@@ -6,6 +6,8 @@ import {
   checkValue,
   EngineObjectClass,
   engineSchema,
+  type EngineSchema,
+  familyOf,
   type FieldSchema,
   loadEngineDescriptions,
   loadEngineSchema,
@@ -138,6 +140,33 @@ describe('a value checked against its field', () => {
     )
     expect(checkValue({ type: 'object' }, { anything: 1 })).toBeNull()
     expect(checkValue(shape, [1])).toBe('must be a record')
+  })
+
+  // Read off the prototype, a name every object has found a function there, which took any value.
+  it('refuses a name every object has, which no record of fields names', () => {
+    expect(checkValue(shape, { constructor: 1 })).toBe(
+      'constructor is not one of its fields: radius, axis',
+    )
+    expect(checkValue(shape, { toString: 1 })).toBe(
+      'toString is not one of its fields: radius, axis',
+    )
+  })
+})
+
+// Read off the prototype, a name every object has found a function in the first family, or in the
+// world's options: an engine setting of that name was taken, whatever its value, and written.
+describe('an engine setting by its name', () => {
+  it('is none for a name every object has', () => {
+    const schema: Pick<EngineSchema, 'families' | 'world'> = {
+      families: [{ name: 'bloom', member: 'bloom', group: null, fields: { bloomCross: {} } }],
+      world: { exposure: { type: 'number' } },
+    }
+    expect(familyOf(schema, 'bloomCross')?.member).toBe('bloom')
+    expect(settingField(schema, 'exposure')).toEqual({ type: 'number' })
+    for (const name of ['constructor', 'toString']) {
+      expect(familyOf(schema, name)).toBeUndefined()
+      expect(settingField(schema, name)).toBeUndefined()
+    }
   })
 })
 
