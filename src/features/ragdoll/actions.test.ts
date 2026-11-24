@@ -82,6 +82,52 @@ describe("a model actor's ragdoll", () => {
     await expect(run({ id, reflexes: { dance: 1 } })).rejects.toThrow(/no reflex/)
   })
 
+  it('takes its damping and its tuning group by group, each value back to its default by null', async () => {
+    const tuning = { body: { reaction: 0.5 }, fall: { land: 0.6 } }
+    expect(await run({ id, damping: { tumble: 2 }, tuning })).toEqual({
+      damping: { tumble: 2 },
+      tuning,
+    })
+    // A value null back to its default, a group null back whole: an empty group is not kept.
+    expect(await run({ id, tuning: { body: { reaction: null }, fall: null } })).toEqual({
+      damping: { tumble: 2 },
+    })
+    expect(await run({ id, damping: null })).toEqual({})
+  })
+
+  it('refuses a tuning value past its bounds, or a group or a value the engine lacks', async () => {
+    await expect(run({ id, tuning: { body: { reaction: 3 } } })).rejects.toThrow(
+      /body reaction must be at most 2/,
+    )
+    await expect(run({ id, tuning: { dance: { step: 1 } } })).rejects.toThrow(
+      /dance is no tuning group/,
+    )
+    await expect(run({ id, tuning: { body: { wobble: 1 } } })).rejects.toThrow(
+      /body wobble is not one of its fields/,
+    )
+    await expect(run({ id, damping: { tumble: -1 } })).rejects.toThrow(/tumble must be at least 0/)
+    await expect(run({ id, damping: { spin: 1 } })).rejects.toThrow(/no damping value/)
+    expect(model().ragdoll).toBeUndefined()
+  })
+
+  it('takes whole families back to their defaults on every model edited together', async () => {
+    await run({ ids: [id, other], reflexes: { getUp: 0 }, tuning: { body: { reaction: 0.5 } } })
+    await run({ ids: [id, other], reflexes: null, tuning: null })
+    expect(model().ragdoll).toEqual({})
+    expect(model(other).ragdoll).toEqual({})
+  })
+
+  // A reset sent to a model with none, alone or edited beside one that has one, turned it on.
+  it('turns on no model for a value taken back to its default', async () => {
+    await run({ id, tuning: { body: { reaction: 0.5 } } })
+    await run({ ids: [other, id], tuning: { body: { reaction: null } } })
+    await run({ ids: [other, id], tuning: { body: null } })
+    await run({ id: other, reflexes: { balance: null }, damping: { tumble: null } })
+    await run({ id: other, values: { mode: null } })
+    expect(model(other).ragdoll).toBeUndefined()
+    expect(model().ragdoll).toEqual({})
+  })
+
   it('sets several models at once', async () => {
     await run({ ids: [id, other], values: { mode: 'active' } })
     expect(model().ragdoll).toEqual({ mode: 'active' })

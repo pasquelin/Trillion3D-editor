@@ -82,7 +82,7 @@ export function usePlayGame(
         // `project`'s word.
         const stopModules = followProjectModules(game.world, { applied: project.modules })
         const stats = followEngineStats(game.world)
-        // A vehicle's field changed in Details while the game plays: the vehicle takes it in place.
+        // A vehicle or a ragdoll edited in Details while the game plays takes the change in place.
         const running = game
         const stopTuning = useLevelStore.subscribe((state, before) => {
           const actors = state.level?.actors

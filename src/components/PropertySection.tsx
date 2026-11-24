@@ -2,7 +2,7 @@ import { createContext, useContext, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/helpers/cn'
 import { useSectionFold } from '@/hooks/useSectionFold'
-import { PropertyMatch, usePropertyFiltering } from './propertyFilter'
+import { PropertyFilter, PropertyMatch } from './propertyFilter'
 import { PropertySectionHead, sectionInset, type SectionEnable } from './PropertySectionHead'
 import { FIELD_HELP, PROPERTY_BODY } from './styles'
 
@@ -37,6 +37,13 @@ export type PropertySectionProps = {
   plate?: boolean
   /** Sections a node rarely needs open on sight can start folded. */
   defaultOpen?: boolean
+  /**
+   * Starting folded, it stays so under a search a title above it answered — every row of it
+   * answers then, as with no search — rather than opening as a search opens every section: a run
+   * of many such sections (a ragdoll's tuning groups) reads as it does unsearched, and mounts no
+   * row until one is opened.
+   */
+  foldedUnderAnswer?: boolean
   /** The handle the MCP folds this section by. Never a translated word. */
   scId?: string
   /** A short value read at the end of the heading, folded or not (`PropertySectionHead`). */
@@ -58,12 +65,15 @@ export function PropertySection({
   description,
   plate,
   defaultOpen = true,
+  foldedUnderAnswer = false,
   scId,
   aside,
 }: PropertySectionProps) {
   const { t } = useTranslation()
-  // Open under the Details search whatever its default: folded, it mounts no row to answer it.
-  const searching = usePropertyFiltering()
+  // Open under the Details search whatever its default: folded, it mounts no row to answer it —
+  // but where a title above answered, and it asks to stay as it is unsearched.
+  const filter = useContext(PropertyFilter)
+  const searching = filter !== null && !(foldedUnderAnswer && filter.matched)
   const { open, toggle } = useSectionFold(defaultOpen || searching)
   const off = enable !== undefined && !enable.on
   const nested = useContext(NestedSection)

@@ -151,7 +151,8 @@ export type Session = {
   readonly time: number
   /** What its sounds play now, heard from its camera (`sound.status`). */
   sounds(): ReturnType<ReturnType<typeof createSessionSounds>['readings']>
-  /** The level's actors as edited while it plays: its vehicles tuned to them (`makeVehicles`). */
+  /** The level's actors as edited while it plays: its vehicles and its ragdolls tuned to them
+   *  (`makeVehicles`, `createRagdolls`). */
   tune(actors: readonly Actor[]): void
   /** Each wheel of the vehicle the player drives, after the last step; none on foot. */
   wheels(): WheelState[]
@@ -848,7 +849,10 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
         return time
       },
       sounds: () => sounds.readings(),
-      tune: actors => vehicles.tune(actors),
+      tune: actors => {
+        vehicles.tune(actors)
+        ragdolls.tune(actors)
+      },
       wheels() {
         const driven = rig.avatar ? actorIdOf(rig.avatar) : null
         return (driven && vehicles.of(driven)?.wheels()) || []

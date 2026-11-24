@@ -57,6 +57,8 @@ type RunState = {
   actors: (() => Iterable<{ id: string }>) | null
   /** Where the foliage reads the eye. */
   eye: (() => unknown) | null
+  /** The names of the actors the ragdolls were handed as edited while the run plays, in order. */
+  tuned: string[]
 }
 
 const run = vi.hoisted(() => {
@@ -75,6 +77,7 @@ const run = vi.hoisted(() => {
     rigAvatar: null,
     actors: null,
     eye: null,
+    tuned: [],
   }
   /** A fake's let-go, said by name; or thrown, where the test breaks `name`. */
   const said = (name: string) => () => {
@@ -211,6 +214,8 @@ vi.mock('./ragdolls', () => ({
     step: () => {},
     adopt: () => run.said('ragdoll spawn'),
     control: () => null,
+    tune: (actors: readonly { name: string }[]) =>
+      void run.state.tuned.push(...actors.map(actor => actor.name)),
     dispose: run.said('ragdolls'),
   }),
 }))
@@ -369,6 +374,7 @@ afterEach(() => {
   run.state.rigAvatar = null
   run.state.actors = null
   run.state.eye = null
+  run.state.tuned = []
   vi.restoreAllMocks()
 })
 
@@ -483,6 +489,17 @@ describe('a run that ends', () => {
     expect(into).toHaveLength(4)
     expect(into[0]).toBeDefined()
     expect(new Set(into).size).toBe(1)
+  })
+})
+
+describe('a run edited while it plays', () => {
+  // Only its vehicles heard the actors edited in Details: a ragdoll kept what the run began with.
+  it('hands its ragdolls the actors as edited, as it hands its vehicles', async () => {
+    const held = world()
+    const session = await started(held.world)
+    session.tune([statue('Hero'), statue('Guard')])
+    expect(run.state.tuned).toEqual(['Hero', 'Guard'])
+    session.dispose()
   })
 })
 

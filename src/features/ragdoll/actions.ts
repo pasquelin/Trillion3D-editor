@@ -8,8 +8,11 @@ import { requireSameModel } from '@/model/ragdollAsset'
 import { ragdollAssetFamily } from '@/features/physics/ragdollAssetFamily'
 import { editLevel, noLevel, requireModelActor } from '@/stores/level'
 import { withFields } from '@shared/collections'
-import { isPlainRecord } from '@shared/guards'
 import { engineFields } from '@shared/legacyNames'
+import { patchedFamily, patchedTuning } from './ragdollFamilies'
+
+/** A family's values by name, each set or, null, back to the engine's default. */
+const FamilyPatch = z.record(z.string(), z.number().nullable())
 
 export const RAGDOLL_ACTIONS: ActionDef[] = [
   defineAction({
@@ -18,7 +21,7 @@ export const RAGDOLL_ACTIONS: ActionDef[] = [
     // A skeleton simulated: the physics' alone.
     module: 'physics',
     description:
-      "Sets a model actor's ragdoll (`id`, or several at once with `ids`) — its Details › Ragdoll: on (true: in play its skeleton is simulated by the ragdoll its compile fitted, model.ragdoll; false: none), and values, its controls as the engine's RAGDOLL_SCHEMA.ragdoll names them (engine.schema { ragdoll: true }): mode (animated follows the animation, active is pulled toward it by its muscles and reacts to hits, limp falls as a rag doll: how it moves when the game starts), strength, hold; and reflexes, each 0 to 1, as RAGDOLL_SCHEMA.reflexes names them: balance (steps to catch a push, else falls), brace (hands out when falling), protectHead, writhe (moves weakly once down), getUp (gets up by itself), stagger (yields to a hit). A value null goes back to its default; values or reflexes alone turn it on. asset names a ragdoll asset (ragdollAsset.create, a .physics.json) its ragdoll is made of in place of the compiled one; null goes back to the compiled one. Scripts drive it in play: self.ragdoll (fall, hit, recover, mode, reflexes) and the RagdollStumbled, RagdollLostBalance, RagdollBraced, RagdollFallen, RagdollSettled and RagdollGotUp events. A model compiled before the engine fitted ragdolls has none: compile it again (model.compile). One undo step. Returns the actor's ragdoll.",
+      "Sets a model actor's ragdoll (`id`, or several at once with `ids`) — its Details › Ragdoll: on (true: in play its skeleton is simulated by the ragdoll its compile fitted, model.ragdoll; false: none), and values, its controls as the engine's RAGDOLL_SCHEMA.ragdoll names them (engine.schema { ragdoll: true }): mode (animated follows the animation, active is pulled toward it by its muscles and reacts to hits, limp falls as a rag doll: how it moves when the game starts), strength, hold; and reflexes, each 0 to 1, as RAGDOLL_SCHEMA.reflexes names them: balance (steps to catch a push, else falls), brace (hands out when falling), protectHead, writhe (moves weakly once down), getUp (gets up by itself), stagger (yields to a hit); damping, as RAGDOLL_SCHEMA.damping names it; and tuning, the values fitting each behaviour to the body, by group then by name as RAGDOLL_SCHEMA.tuning lists them, each with its unit, default and bounds ({ fall: { land: 0.6 } }). A value null goes back to its default; a tuning group null, or reflexes, damping or tuning given as null, goes back whole; a value set in values, reflexes, damping or tuning turns it on, nulls alone leave a model with none as it is. asset names a ragdoll asset (ragdollAsset.create, a .physics.json) its ragdoll is made of in place of the compiled one; null goes back to the compiled one. Scripts drive it in play: self.ragdoll (fall, hit, recover, mode, reflexes, tuning) and the RagdollStumbled, RagdollLostBalance, RagdollBraced, RagdollFallen, RagdollSettled and RagdollGotUp events. A model compiled before the engine fitted ragdolls has none: compile it again (model.compile). One undo step. Returns the actor's ragdoll.",
     input: z.object({
       id: z.string().optional().describe('The model actor'),
       ids: z
@@ -28,7 +31,13 @@ export const RAGDOLL_ACTIONS: ActionDef[] = [
         .describe('Several model actors given the same settings, one undo step; wins over id'),
       on: z.boolean().optional(),
       values: engineFields(z.record(z.string(), JsonValue)).optional(),
-      reflexes: z.record(z.string(), z.number().nullable()).optional(),
+      reflexes: FamilyPatch.nullable().optional().describe('By name, as RAGDOLL_SCHEMA.reflexes'),
+      damping: FamilyPatch.nullable().optional().describe('By name, as RAGDOLL_SCHEMA.damping'),
+      tuning: z
+        .record(z.string(), FamilyPatch.nullable())
+        .nullable()
+        .optional()
+        .describe('By group then by name, as RAGDOLL_SCHEMA.tuning'),
       asset: z
         .string()
         .nullable()
@@ -39,18 +48,20 @@ export const RAGDOLL_ACTIONS: ActionDef[] = [
     }),
     risk: 'edit',
     unavailable: noLevel,
-    run: async ({ id, ids, on, values = {}, reflexes = {}, asset }) => {
+    run: async ({ id, ids, on, values = {}, reflexes = {}, damping = {}, tuning = {}, asset }) => {
       const chosen = ids ?? (id ? [id] : [])
       if (!chosen.length) throw new Error('Give id or ids')
       const actors = () => chosen.map(requireModelActor)
       // Refused before the fetches: an id that names no model.
       actors()
       const within = editContext()
-      const { ragdoll: controls = {}, reflexes: reflexFields = {} } = (await loadEngineSchema())
-        .ragdoll
-      checkValues(values, controls, 'ragdoll control')
-      checkValues(reflexes, reflexFields, 'reflex')
-      const asked = Object.keys(values).length + Object.keys(reflexes).length > 0
+      const families = (await loadEngineSchema()).ragdoll
+      checkValues(values, families.ragdoll ?? {}, 'ragdoll control')
+      checkValues(reflexes ?? {}, families.reflexes ?? {}, 'reflex')
+      checkValues(damping ?? {}, families.damping ?? {}, 'damping value')
+      // A group's values are checked as the fields of its section: a name it lacks, a value past
+      // its bounds refused, each named under its group.
+      checkValues(tuning ?? {}, families.tuning ?? {}, 'tuning group')
       // An asset is read before it is named, by its project path: one of another model's skeleton
       // is refused.
       const named = asset ? await ragdollAssetFamily.target(asset, false) : asset
@@ -65,14 +76,18 @@ export const RAGDOLL_ACTIONS: ActionDef[] = [
             const { ragdoll, ragdollAsset, ...bare } = actor
             const chosen = named === undefined ? ragdollAsset : (named ?? undefined)
             const rest = chosen ? { ...bare, ragdollAsset: chosen } : bare
-            // Left unsaid, it stays as it was; values, reflexes or an asset alone turn it on.
-            const kept = on ?? (Boolean(ragdoll) || asked || Boolean(named))
+            const set = withFields(ragdoll ?? {}, values)
+            // Each family keeps only the values set on it, none once empty; the ragdoll holds JSON,
+            // which a family's values are one shape of.
+            const next = withFields<JsonValue>(set, {
+              reflexes: patchedFamily(set.reflexes, reflexes),
+              damping: patchedFamily(set.damping, damping),
+              tuning: patchedTuning(set.tuning, tuning),
+            })
+            // Left unsaid, it stays as it was; a value set or an asset alone turn it on: a reset
+            // to the defaults (nulls alone) leaves one off as it is, not `{}`.
+            const kept = on ?? (Boolean(ragdoll) || Object.keys(next).length > 0 || Boolean(named))
             if (!kept) return replaceActor(edited, rest)
-            const next = withFields(ragdoll ?? {}, values)
-            const held = next.reflexes
-            const reflexed = withFields(isPlainRecord(held) ? held : {}, reflexes)
-            if (Object.keys(reflexed).length) next.reflexes = reflexed
-            else delete next.reflexes
             return replaceActor(edited, { ...rest, ragdoll: next })
           }, level),
         ),

@@ -68,11 +68,12 @@ const VIEWPORT_WIDTH = 640
 const VIEWPORT_HEIGHT = 800
 
 /**
- * A fake `IntersectionObserver`, and the handle to make it report — ADS's, unchanged. `eager` is
- * the default because jsdom runs no layout: with nothing off screen, everything observed is on it.
+ * A fake `IntersectionObserver`, and the handle to make it report — ADS's, with `only`: the boxes
+ * the screen reaches, every one watched without it. `eager` is the default because jsdom runs no
+ * layout: with nothing off screen, everything observed is on it.
  */
 export function installIntersectionObserver({ eager = true }: { eager?: boolean } = {}): {
-  reveal: () => void
+  reveal: (only?: (target: Element) => boolean) => void
 } {
   const watching: { observer: IntersectionObserver; watched: Element[] }[] = []
 
@@ -114,8 +115,9 @@ export function installIntersectionObserver({ eager = true }: { eager?: boolean 
   globalThis.IntersectionObserver = Fake
 
   return {
-    reveal: () => {
-      for (const { observer, watched } of [...watching]) reported(observer, watched)
+    reveal: only => {
+      for (const { observer, watched } of [...watching])
+        reported(observer, only ? watched.filter(only) : watched)
     },
   }
 }
