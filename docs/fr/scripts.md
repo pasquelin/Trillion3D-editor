@@ -495,9 +495,15 @@ Un modèle compilé avant que le moteur ajuste les ragdolls n'en a pas : le reco
 | `reflexes`                   | Ses réflexes, chacun de 0 (coupé) à 1, en direct : `balance`, `brace`, `protectHead`, `writhe`, `getUp`, `stagger` |
 | `fallen`, `settled`          | À terre (bassin sous la moitié de sa hauteur debout) ; toutes ses parties au repos                |
 
-Le jeu envoie, avec `{ actor }` : `RagdollStumbled` (un pas pour se rattraper),
-`RagdollLostBalance`, `RagdollBraced` (mains en avant), `RagdollFallen`, `RagdollSettled` (au
-repos) et `RagdollGotUp`. `self.ragdoll.reflexes.getUp = 0` le laisse à terre.
+Le jeu envoie chaque événement que le moteur dit d'un ragdoll (`RAGDOLL_EVENTS`), nommé `Ragdoll`
+puis l'événement : `RagdollStumbled` (un pas pour se rattraper), `RagdollFallen`, `RagdollGotUp`,
+`RagdollGrabbed` (une main agrippe), `RagdollTorn` (une partie arrachée), `RagdollStruck` (le coup
+d'un corps qui bouge)… Il les envoie avec `{ actor }`, le nom de l'acteur ; un événement qui parle
+d'une partie (`RagdollTorn`, `RagdollStruck`) y ajoute `part` — sa clé `key` (le nom de son os,
+`nom#rang` quand plusieurs os du corps le portent, son rang pour un os sans nom), `bone` (le rang
+de son os), `role`, `side` —, et un coup porté par un acteur `by`, le nom de cet acteur
+(`RagdollEventData`). `RagdollStruck` n'est écouté dans le moteur que tant qu'un script l'écoute :
+sans script, ses coups ne coûtent rien. `self.ragdoll.reflexes.getUp = 0` le laisse à terre.
 
 ```ts
 import { defineScript } from '@game'
@@ -513,6 +519,7 @@ export default defineScript({
       game.after(3, () => body.recover(0.8))
     })
     game.on('RagdollFallen', () => game.log('à terre'))
+    game.on('RagdollStruck', data => game.log('frappé', data))
   },
 })
 ```

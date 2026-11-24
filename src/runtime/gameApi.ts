@@ -18,6 +18,7 @@ import type {
 } from '@game'
 import type { World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
+import { listeners as listenerSet } from '@/helpers/listeners'
 import type { GameInput } from './input'
 import { guarded, type ScriptLog } from './scripting'
 
@@ -74,6 +75,8 @@ type GameApi = {
   tick(time: number): void
   /** Forgets every listener and timer: the level ends. */
   clear(): void
+  /** Whether a script listens to an event of the bus, as `GameBus.listened` tells it. */
+  listened: GameBus['listened']
 }
 
 type Timer = { at: number; callback: () => void }
@@ -96,8 +99,57 @@ export function dilate(world: World, dilation: number): void {
   world.clock.timeDilation = dilation
 }
 
-export function createGameApi(deps: GameApiDeps): GameApi {
+/**
+ * The game's bus: what a script or the game puts on it (`game.emit`) heard by each listener
+ * (`game.on`), in its own guard; and whoever asks whether a script listens to an event — a
+ * ragdoll's blows, which cost only while one does — told as its first listener comes and its last
+ * goes.
+ */
+export function createBus(log: ScriptLog) {
   const listeners = new Map<string, Set<(data: unknown) => void>>()
+  const askers = new Map<string, ReturnType<typeof listenerSet<boolean>>>()
+  const tell = (event: string, listening: boolean) => askers.get(event)?.emit(listening)
+  return {
+    emit(event: string, data?: unknown) {
+      for (const listener of [...(listeners.get(event) ?? [])])
+        guarded(`game.on('${event}')`, () => listener(data), log)
+    },
+    on(event: string, listener: (data: unknown) => void): () => void {
+      const set = listeners.get(event) ?? new Set()
+      const first = set.size === 0
+      set.add(listener)
+      listeners.set(event, set)
+      if (first) tell(event, true)
+      return () => {
+        // One of a bus cleared since tells nothing: the clear told it.
+        if (!set.delete(listener) || set.size > 0 || listeners.get(event) !== set) return
+        tell(event, false)
+      }
+    },
+    /**
+     * Tells `told` whether a script listens to `event`: at once while one does, then as its first
+     * listener comes (true) and its last goes (false). Returns what stops it.
+     */
+    listened(event: string, told: (listening: boolean) => void): () => void {
+      const asking = askers.get(event) ?? listenerSet<boolean>()
+      askers.set(event, asking)
+      const stop = asking.on(told)
+      if (listeners.get(event)?.size) told(true)
+      return stop
+    },
+    /** Every listener forgotten: whoever asks is told none listens any more. */
+    clear() {
+      const heard = [...listeners.keys()]
+      listeners.clear()
+      for (const event of heard) tell(event, false)
+    },
+  }
+}
+
+type GameBus = ReturnType<typeof createBus>
+
+export function createGameApi(deps: GameApiDeps): GameApi {
+  const bus = createBus(deps.log)
   let timers: Timer[] = []
   const state: Record<string, unknown> = {}
 
@@ -116,16 +168,8 @@ export function createGameApi(deps: GameApiDeps): GameApi {
     findAll: tag => deps.findAll(String(tag)),
     spawn: (shape, options = {}) => deps.spawn(shape, options),
     log: (...values) => deps.log('info', values.map(logText).join(' ')),
-    emit(event, data) {
-      for (const listener of [...(listeners.get(event) ?? [])])
-        guarded(`game.on('${event}')`, () => listener(data), deps.log)
-    },
-    on(event, listener) {
-      const set = listeners.get(event) ?? new Set()
-      set.add(listener)
-      listeners.set(event, set)
-      return () => void set.delete(listener)
-    },
+    emit: bus.emit,
+    on: bus.on,
     restart: () => deps.restart(),
     loadScene: (scene, options) =>
       deps.loadScene(String(scene), typeof options?.start === 'string' ? options.start : undefined),
@@ -167,8 +211,9 @@ export function createGameApi(deps: GameApiDeps): GameApi {
       for (const timer of due) guarded('game.after', timer.callback, deps.log)
     },
     clear() {
-      listeners.clear()
+      bus.clear()
       timers = []
     },
+    listened: bus.listened,
   }
 }

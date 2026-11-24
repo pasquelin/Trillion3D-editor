@@ -64,6 +64,32 @@ export function ragdollAssetFileOf(value: unknown): RagdollAssetFile {
   return read.data
 }
 
+/** A part as its key reads it: the bone it moves, by its rank and by its name. */
+type Keyed = { readonly bone: number; readonly boneName?: unknown }
+
+/** The name of the bone a part moves; null for one its source left unnamed. */
+export const boneNameOf = (part: Keyed): string | null =>
+  typeof part.boneName === 'string' && part.boneName ? part.boneName : null
+
+/**
+ * Each of `parts` in order, with its key, how the editor and the game name a part: by the name of
+ * its bone, which holds whatever rank a source saved again gives the bone, as the engine binds a
+ * part (`boneName`); `name#rank` where several bones of the body bear that name, as the engine
+ * tells them apart by their rank; by its bone's rank where the source left it unnamed.
+ */
+export function keyedParts<T extends Keyed>(parts: readonly T[]): [key: string, part: T][] {
+  const borne = new Map<string, number>()
+  for (const part of parts) {
+    const name = boneNameOf(part)
+    if (name) borne.set(name, (borne.get(name) ?? 0) + 1)
+  }
+  return parts.map((part): [string, T] => {
+    const name = boneNameOf(part)
+    if (!name) return [String(part.bone), part]
+    return [(borne.get(name) ?? 0) > 1 ? `${name}#${part.bone}` : name, part]
+  })
+}
+
 /** A ragdoll asset of `model` holding `parts`. */
 export const ragdollAssetFile = (
   model: string,
