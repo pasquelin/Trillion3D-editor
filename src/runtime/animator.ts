@@ -1,4 +1,4 @@
-import type { Object3D } from 'trillion3d'
+import type { Clip, Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { ActorOf } from '@/model/level'
 import { animationGraphOf, type AnimationGraph } from '@shared/domain/animationGraph'
@@ -72,6 +72,24 @@ export function createAnimators(deps: {
     control(id: string): AnimControl | null {
       return animators.get(id)?.animator.control ?? null
     },
+    /**
+     * The engine's clip `clip` names for the model actor `id` — its own, a motion file retargeted
+     * onto it, as Details › Animation names one (a ragdoll's get-up) —, once its model has loaded;
+     * null for another actor, or a clip it cannot have (said by its animator). Never refused.
+     */
+    clipOf(id: string, clip: string): Promise<Clip | null> {
+      const model = animators.get(id)?.animator.sequenceModel
+      if (!model) return Promise.resolve(null)
+      return new Promise(resolve => {
+        const tracks = model.tracks()
+        if (tracks) return resolve(tracks.clip(clip))
+        // Made once the model has loaded; none if its animator goes first.
+        const off = model.onBound(() => {
+          off()
+          resolve(model.tracks()?.clip(clip) ?? null)
+        })
+      })
+    },
     dispose() {
       for (const { animator } of animators.values()) animator.dispose()
     },
@@ -132,6 +150,9 @@ export function stillAnimators(deps: {
     adopt: () => () => {},
     sequenceModel: () => null,
     control: id => controls.get(id) ?? null,
+    // No mixer: a ragdoll gets up by its own muscles, as the engine plays a get-up clip only
+    // while its animation runs.
+    clipOf: () => Promise.resolve(null),
     dispose: () => void ending.splice(0),
   }
 }

@@ -1,4 +1,5 @@
 import type {
+  Clip,
   Object3D,
   Ragdoll,
   RagdollActName,
@@ -18,7 +19,13 @@ import type {
 } from 'trillion3d'
 import { sameValues } from '@/helpers/objects'
 import type { Actor, ActorOf, JsonValue } from '@/model/level'
-import { keyedParts, ragdollAssetFileOf, type RagdollAssetFile } from '@/model/ragdollAsset'
+import {
+  GET_UP_CLIPS,
+  keyedParts,
+  PARTS,
+  ragdollAssetFileOf,
+  type RagdollAssetFile,
+} from '@/model/ragdollAsset'
 import { isVector3 } from '@shared/domain/propertySpec'
 import { isPlainRecord, messageOf } from '@shared/guards'
 import type { ScriptLog } from './scripting'
@@ -58,13 +65,14 @@ export type RagdollControl = {
 }
 
 /**
- * A ragdoll asset's parts as the engine takes them. Its roles and sides are the file's words: the
+ * A ragdoll asset's parts, and the tuning its body changes, as the engine takes them (its tuning
+ * under the one each character sets). Its roles and sides are the file's words: the
  * engine checks every one before it makes or swaps a ragdoll (`model.ragdoll`, `setAsset`),
  * refusing an asset whole, so nothing it does not hold is ever simulated.
  */
 export const ragdollAssetOf = (asset: RagdollAssetFile): RagdollAsset =>
   // Narrowed by the engine's own check at each use, as the comment above says.
-  ({ parts: asset.parts }) as RagdollAsset
+  ({ parts: asset.parts, ...(asset.tuning && { tuning: asset.tuning }) }) as RagdollAsset
 
 /** What a ragdoll tells, as the game's bus names it: `stumbled` is `RagdollStumbled`. */
 const busName = (event: RagdollEvent) => `Ragdoll${event[0]?.toUpperCase()}${event.slice(1)}`
@@ -181,6 +189,24 @@ function valuesOf(family: string, held: JsonValue | undefined) {
   return values
 }
 
+/**
+ * Each control `held` sets on the parts, by its whole name (`parts.thigh_l.strength`), with its
+ * part's key and its name (`RAGDOLL_SCHEMA.partControl`): written whole on its part, a pose or a
+ * collision. The parts that are no record, in a scene file written by hand, name no control; a
+ * part's entry that is none is left out of them, kept apart by its name (`loose`), to be said.
+ */
+function partValuesOf(held: JsonValue | undefined) {
+  const values = new Map<string, { value: JsonValue; path: readonly [string, string] }>()
+  const loose = new Map<string, JsonValue>()
+  if (!isPlainRecord(held)) return { values, loose }
+  for (const [key, controls] of Object.entries(held))
+    if (!isPlainRecord(controls)) loose.set(`${PARTS}.${key}`, controls)
+    else
+      for (const [name, value] of Object.entries(controls))
+        values.set(`${PARTS}.${key}.${name}`, { value, path: [key, name] })
+  return { values, loose }
+}
+
 type Held = {
   /** The actor as the editor last gave it: what its ragdoll is made from, and what a change while
    *  the game plays is read against. */
@@ -202,15 +228,18 @@ type Held = {
    * when the actor sets it again (`docs/fr/ecarts-moteur.md`).
    */
   readonly start: Map<string, unknown>
+  /** Bumped by each change of the clips it gets up by: an answer for an older one is dropped. */
+  clips: number
 }
 
 /**
  * The game's ragdolls: every model actor whose Details › Ragdoll is on gets the ragdoll its
  * compile fitted (`model.ragdoll`) once its model has loaded, set as the actor says — its
- * controls and its families, `reflexes`, `damping`, `tuning` —, set again as it is edited while
- * the game plays (`tune`), and answers `self.ragdoll`. Every event it tells goes on the game's bus
- * (`RagdollStumbled` … `RagdollStruck`), with its actor, and the part and the actor that struck
- * where it tells them; its blows only while a script listens to them.
+ * controls and its families, `reflexes`, `damping`, `tuning`, its parts' own controls and the
+ * clips it gets up by —, set again as it is edited while the game plays (`tune`), and answers
+ * `self.ragdoll`. Every event it tells goes on the game's bus (`RagdollStumbled` …
+ * `RagdollStruck`), with its actor, and the part and the actor that struck where it tells them;
+ * its blows only while a script listens to them.
  */
 export function createRagdolls(deps: {
   log: ScriptLog
@@ -219,6 +248,9 @@ export function createRagdolls(deps: {
   events: readonly RagdollEvent[]
   /** A project file as the game reads it: a ragdoll asset an actor names. */
   read(path: string): Promise<unknown>
+  /** The engine's clip `clip` names for the model actor `id` — its own, a motion file retargeted
+   *  onto it —, once its model has loaded; null for one it cannot have. */
+  clipOf(id: string, clip: string): Promise<Clip | null>
   emit(event: string, data: Record<string, unknown>): void
   /** Tells `told` whether a script listens to the bus's `event`, at once while one does, then as
    *  its first listener comes and its last goes (`GameApi.listened`); returns what stops it. */
@@ -235,15 +267,16 @@ export function createRagdolls(deps: {
     deps.log('warning', `${one.actor.name}: ragdoll ${name} (${why})`)
 
   /**
-   * `value` written on the ragdoll's `field`. Checked against the engine's schema when it was set
+   * `value` written on `target`'s `field` — the ragdoll's, one of its parts'. Checked against the
+   * engine's schema when it was set
    * (`model.setRagdoll`), it may meet another pin of the engine: refused — a name it no longer has,
    * a value past its new bounds, a collision profile it lacks, whatever the error —, it is said by
    * `name` and the rest is still set, as `writeOrNote` goes on; so is a family the ragdoll holds no
    * setter for, which takes nothing without a word (`Reflect.set` false). Whether it was taken.
    */
-  const write = (one: Held, ragdoll: Ragdoll, field: string, value: unknown, name = field) => {
+  const write = (one: Held, target: object, field: string, value: unknown, name = field) => {
     try {
-      if (Reflect.set(ragdoll, field, value)) return true
+      if (Reflect.set(target, field, value)) return true
       say(one, name, 'the engine takes no value there')
     } catch (error) {
       say(one, name, messageOf(error))
@@ -305,11 +338,96 @@ export function createRagdolls(deps: {
       )
   }
 
+  /**
+   * The parts' controls, held `before` then `after`, written value by value on the part each names
+   * (`keyedParts`, read on the asset the ragdoll is made of): one gone back to its default takes
+   * back what that part held before the actor set it, as a family's value does. A part the ragdoll
+   * lacks — another asset, another skeleton — is said by the value's name, and the rest still set.
+   */
+  const setParts = (
+    one: Held,
+    ragdoll: Ragdoll,
+    before: JsonValue | undefined,
+    after: JsonValue | undefined,
+  ) => {
+    if (before === after) return
+    const { values: was, loose: wasLoose } = partValuesOf(before)
+    const { values: now, loose } = partValuesOf(after)
+    // A part's entry that is no record is said as it comes, not again at each change of another.
+    for (const [key, entry] of loose)
+      if (!sameValues(wasLoose.get(key), entry)) say(one, key, 'it holds no part controls')
+    const keys = keysOf(ragdoll.asset)
+    const partOf = (key: string, name: string): RagdollPartControl | null => {
+      const found = ragdoll.parts[keys.indexOf(name)]
+      if (!found) say(one, key, 'no part of the ragdoll moves that bone')
+      return found ?? null
+    }
+    for (const [
+      key,
+      {
+        path: [name, field],
+      },
+    ] of was)
+      if (!now.has(key))
+        giveBack(one, key, start => {
+          const part = partOf(key, name)
+          if (part) write(one, part, field, start, key)
+        })
+    for (const [
+      key,
+      {
+        value,
+        path: [name, field],
+      },
+    ] of now) {
+      if (sameValues(was.get(key)?.value, value)) continue
+      const part = partOf(key, name)
+      if (!part) continue
+      if (!settable(part, field)) say(one, key, 'the engine has no such part control')
+      else take(one, key, Reflect.get(part, field), () => write(one, part, field, value, key))
+    }
+  }
+
+  /** The clips `named` by side, each made for the actor's model (`clipOf`): a side whose clip
+   *  cannot be had is left out, and gets up by its own muscles; none, null. The sides are made
+   *  together: each may fetch a motion file and fit it to the model. */
+  const clipsOf = async (one: Held, named: Readonly<Record<string, JsonValue>>) => {
+    const made = await Promise.all(
+      Object.entries(named).map(async ([side, clip]) => ({
+        side,
+        clip: typeof clip === 'string' ? await deps.clipOf(one.actor.id, clip) : null,
+      })),
+    )
+    const clips: Record<string, Clip> = {}
+    for (const { side, clip } of made) if (clip) clips[side] = clip
+    return Object.keys(clips).length ? clips : null
+  }
+
+  /**
+   * The clips it gets up by, as the actor's settings `after` name them, set whole once made. None
+   * named, it takes back what it held before the actor set them. An answer a later change
+   * overtook, or one for a ragdoll let go, is dropped.
+   */
+  const setGetUpClips = (one: Held, ragdoll: Ragdoll, after: JsonValue | undefined) => {
+    const asked = ++one.clips
+    if (!isPlainRecord(after))
+      return giveBack(one, GET_UP_CLIPS, start => write(one, ragdoll, GET_UP_CLIPS, start))
+    // What it gets up by before the actor's first clips, read before any is made.
+    const was: unknown = ragdoll.getUpClips
+    void clipsOf(one, after).then(clips => {
+      if (asked === one.clips && !one.gone)
+        take(one, GET_UP_CLIPS, was, () => write(one, ragdoll, GET_UP_CLIPS, clips))
+    })
+  }
+
   /** What the actor's settings `after` change from `before`, written on its ragdoll. */
   const apply = (one: Held, ragdoll: Ragdoll, before: Settings, after: Settings) => {
     for (const field of new Set([...Object.keys(before), ...Object.keys(after)])) {
       if (FAMILIES.has(field)) setFamily(one, ragdoll, field, before[field], after[field])
-      else if (!sameValues(before[field], after[field])) setControl(one, ragdoll, field, after)
+      else if (field === PARTS) setParts(one, ragdoll, before[field], after[field])
+      else if (sameValues(before[field], after[field])) continue
+      else if (field === GET_UP_CLIPS) setGetUpClips(one, ragdoll, after[field])
+      else setControl(one, ragdoll, field, after)
     }
   }
 
@@ -401,6 +519,7 @@ export function createRagdolls(deps: {
       off: [],
       blows: null,
       start: new Map(),
+      clips: 0,
     }
   }
   for (const { actor, object } of deps.models) {

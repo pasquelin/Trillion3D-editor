@@ -1,23 +1,28 @@
 // @vitest-environment jsdom
 import { installIntersectionObserver } from '@/testing/setup-fixtures'
-import { act, fireEvent, render, screen, tipOf, waitFor, within } from '@/testing/library-fixtures'
+import { act, fireEvent, render, tipOf, waitFor, within } from '@/testing/library-fixtures'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { registerActions, runAction } from '@/core/actions/registry'
-import { engineSchema, loadEngineDescriptions, type FieldSchema } from '@/engine/engineSchema'
+import { registerActions } from '@/core/actions/registry'
+import { engineSchema, type FieldSchema } from '@/engine/engineSchema'
 import { Details } from '@/features/details/Details'
 import { searchDetails } from '@/features/details/detailsSearch'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
 import { i18n } from '@/i18n/i18n'
 import { emptyLevel } from '@/model/factory'
-import { openLevel, selectActors, useLevelStore } from '@/stores/level'
+import { openLevel, selectActors } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
-import { ofKind } from '@/testing/actor-fixtures'
+import { asideOf, field, resetOf, section, settle, unfold } from '@/testing/details-fixtures'
+import { serveSchema } from '@/testing/engineSchema-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { parsedProject } from '@/testing/project-fixtures'
-import schemaText from '../../../../public/engine/schema.json?raw'
-import descriptionsText from '../../../../public/engine/schema-descriptions.json?raw'
+import {
+  probedSchema,
+  ragdollModel as model,
+  ragdollOf,
+  setRagdoll,
+} from '@/testing/ragdoll-fixtures'
 import { RAGDOLL_ACTIONS } from '../actions'
-import { shownTuning } from '../ragdollFamilies'
+import { shownGroups } from '../ragdollFamilies'
 
 /**
  * A model's ragdoll in Details: every family the engine takes on a live ragdoll drawn from the
@@ -30,45 +35,8 @@ const PROBE: FieldSchema = {
   properties: { wobble: { type: 'number', default: 0.25, minimum: 0, maximum: 1 } },
 }
 
-/** The engine's schema, the probe added to its tuning: what the page fetches. */
-function servedSchema(): string {
-  const schema: { ragdoll: { tuning: Record<string, FieldSchema> } } = JSON.parse(schemaText)
-  schema.ragdoll.tuning.probe = PROBE
-  return JSON.stringify(schema)
-}
-
-/** A skinned model whose ragdoll is on, at its defaults. */
-const model = (id: string) =>
-  ofKind('model', { id, name: id, source: 'Models/Hero/manifest.json', ragdoll: {} })
-
-const settle = () => act(() => new Promise(resolve => setTimeout(resolve, 0)))
-const section = (handle: string) => document.querySelector(`[data-sc="section:${handle}"]`)
-const field = (handle: string) => document.querySelector(`[data-sc="field:${handle}"]`)
 /** How many of the tuning's values are mounted. */
 const tuningRows = () => document.querySelectorAll('[data-sc^="field:ragdoll.tuning."]').length
-
-function unfold(handle: string): void {
-  const head = section(handle)
-  if (!head) throw new Error(`${handle} is drawn`)
-  fireEvent.click(head)
-}
-
-/**
- * The section's own button that takes every value of it back to the engine's: the one of the
- * panel a screen reader names by its title.
- */
-function resetOf(handle: string): HTMLElement {
-  const title = section(handle)?.textContent
-  if (!title) throw new Error(`${handle} is drawn`)
-  return screen.getByRole('button', { name: i18n.t('ragdoll.actor.resetFamily', { name: title }) })
-}
-
-/** What a section's title row says beside its title: how many values it sets. */
-function asideOf(handle: string): string | undefined {
-  const title = section(handle)
-  if (!title) throw new Error(`${handle} is drawn`)
-  return title.closest('div')?.textContent?.replace(title.textContent ?? '', '')
-}
 
 /** A value's row's own reset. */
 function rowResetOf(handle: string): HTMLElement {
@@ -77,25 +45,9 @@ function rowResetOf(handle: string): HTMLElement {
   return within(row).getByRole('button', { name: i18n.t('inspector.reset') })
 }
 
-const ragdollOf = (id: string) => {
-  const actor = useLevelStore.getState().level?.actors.find(one => one.id === id)
-  return actor?.kind === 'model' ? actor.ragdoll : undefined
-}
-
-async function setRagdoll(input: Record<string, unknown>): Promise<void> {
-  const result = await runAction('model.setRagdoll', input)
-  if (!result.ok) throw new Error(result.error)
-}
-
 beforeAll(async () => {
   registerActions([...LEVEL_ACTIONS, ...RAGDOLL_ACTIONS])
-  const served = servedSchema()
-  vi.stubGlobal(
-    'fetch',
-    async (url: string) =>
-      new Response(url.includes('schema-descriptions') ? descriptionsText : served),
-  )
-  await loadEngineDescriptions()
+  await serveSchema(probedSchema('tuning', 'probe', PROBE))
 })
 
 afterAll(() => vi.unstubAllGlobals())
@@ -297,19 +249,19 @@ describe('what a search draws of the tuning', () => {
   const labels = { groupLabel: (group: string) => group, fieldLabel: (_: string, f: string) => f }
 
   it('draws a group whose name answers whole, and only the answering values of the others', () => {
-    expect(shownTuning(groups, { words: ['body'], ...labels })).toEqual({
+    expect(shownGroups(groups, { words: ['body'], ...labels })).toEqual({
       body: groups.body?.properties,
     })
-    expect(shownTuning(groups, { words: ['land'], ...labels })).toEqual({
+    expect(shownGroups(groups, { words: ['land'], ...labels })).toEqual({
       fall: { land: { type: 'number' } },
     })
   })
 
   it('draws in the favourites view the values it marks alone, whatever their group is called', () => {
     const favourite = (group: string, name: string) => group === 'body' && name === 'ease'
-    expect(shownTuning(groups, { words: [], ...labels, favourite })).toEqual({
+    expect(shownGroups(groups, { words: [], ...labels, favourite })).toEqual({
       body: { ease: { type: 'number' } },
     })
-    expect(shownTuning(groups, { words: ['body'], ...labels, favourite })).toEqual({})
+    expect(shownGroups(groups, { words: ['body'], ...labels, favourite })).toEqual({})
   })
 })

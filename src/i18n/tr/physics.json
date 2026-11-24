@@ -25,7 +25,8 @@
       "partName": "{{role}} · {{side}} (kemik {{bone}})",
       "partDescription": "Bu parçanın kapsülü ve eklemi, motorun kendi alanları. Sınırların dışındaki bir değer reddedilir.",
       "problem": "{{field}}: {{message}}",
-      "pickHint": "Gövdesini ve eklemini ayarlamak için listeden bir parça seçin ya da görünümde kapsülüne tıklayın."
+      "pickHint": "Gövdesini ve eklemini ayarlamak için listeden bir parça seçin ya da görünümde kapsülüne tıklayın.",
+      "tuningDescription": "Her davranışı bu gövdeye uyduran değerler, grup grup, bu asset’ten yapılmış her karakter için; her birinin kendi ince ayarları, Ayrıntılar’ında, bunların üstüne geçer. Her biri motorunkinden başlar."
     }
   }
 }

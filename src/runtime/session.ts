@@ -610,6 +610,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       log,
       events: engine.RAGDOLL_EVENTS,
       read: path => host.assets.read(path),
+      clipOf: (id, clip) => animators.clipOf(id, clip),
       emit: (event, data) => api.game.emit(event, data),
       listened: api.listened,
       actorNameOf: object => handleOf(actorIdOf(object))?.name ?? null,

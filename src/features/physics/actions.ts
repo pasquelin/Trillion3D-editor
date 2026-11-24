@@ -4,12 +4,14 @@ import { folderField } from '@shared/domain/folderRole'
 import { defineAction, editContext, runAction, type ActionDef } from '@/core/actions/registry'
 import { capture } from '@/engine/captureStage'
 import { SHOT_LOOKS } from '@/engine/assetThumbnails'
-import { checkValue, loadEngineSchema, type FieldSchema } from '@/engine/engineSchema'
+import { checkValue, checkValues, loadEngineSchema, type FieldSchema } from '@/engine/engineSchema'
 import { loadEngine } from '@/engine/loadEngine'
+import { patchedGroups } from '@/features/ragdoll/ragdollFamilies'
 import { openDocument } from '@/features/shell/documents'
 import { modelNameOf } from '@/model/compiledModel'
 import { JsonValue } from '@/model/level'
 import {
+  AssetTuning,
   RAGDOLL_ASSET_EXTENSION,
   ragdollAssetFile,
   PhysicsPart,
@@ -32,7 +34,7 @@ import { ragdollAssetFamily as family } from './ragdollAssetFamily'
  * A model actor plays one through Details › Ragdoll (`model.setRagdoll { asset }`).
  */
 
-const FORMAT_HINT = `A ragdoll asset is a ${RAGDOLL_ASSET_EXTENSION} (JSON): { format: "trillion3d.ragdollAsset", version: 1, model (the compiled model's manifest.json path), parts: [...] }, root first, each part after its parent, as the engine's RAGDOLL_SCHEMA.part says (engine.schema { ragdoll: true }): bone (skeleton rank), parent (part rank, -1 the root), role, side (-1 left, 0 middle, 1 right), center [x,y,z] and rotation [x,y,z,w] of its capsule in its bone's frame at rest, radius, halfHeight (0 a sphere), mass (kg), joint { position, twistAxis, planeAxis, normalHalfCone, planeHalfCone, twistMin, twistMax } (radians).`
+const FORMAT_HINT = `A ragdoll asset is a ${RAGDOLL_ASSET_EXTENSION} (JSON): { format: "trillion3d.ragdollAsset", version: 1, model (the compiled model's manifest.json path), parts: [...] }, root first, each part after its parent, as the engine's RAGDOLL_SCHEMA.part says (engine.schema { ragdoll: true }): bone (skeleton rank), parent (part rank, -1 the root), role, side (-1 left, 0 middle, 1 right), center [x,y,z] and rotation [x,y,z,w] of its capsule in its bone's frame at rest, radius, halfHeight (0 a sphere), mass (kg), joint { position, twistAxis, planeAxis, normalHalfCone, planeHalfCone, twistMin, twistMax } (radians), and any other field RAGDOLL_SCHEMA.part gives a part or its joint, kept as given; and tuning, the engine's default tuning as this body changes it (RAGDOLL_SCHEMA.tuning), where it does.`
 
 const PATH = z
   .string()
@@ -54,14 +56,17 @@ const withModel = <T>(model: string, use: (loaded: LoadedModel) => Promise<T> | 
     }
   })
 
-/** The ragdoll the compile fitted to `model`. */
-async function compiledRagdoll(model: string): Promise<PhysicsPart[]> {
-  const parts = await withModel(model, loaded => loaded.skeleton.ragdoll?.parts ?? null)
-  if (!parts)
+/** The ragdoll the compile fitted to `model`: its parts, and the tuning its body changes. */
+async function compiledRagdoll(model: string) {
+  const asset = await withModel(model, loaded => loaded.skeleton.ragdoll)
+  if (!asset)
     throw new Error(
       `${model} carries no ragdoll: a skinned model compiled with this engine does (model.compile)`,
     )
-  return parts.map(part => PhysicsPart.parse(part))
+  return {
+    parts: asset.parts.map(part => PhysicsPart.parse(part)),
+    tuning: asset.tuning && AssetTuning.parse(asset.tuning),
+  }
 }
 
 /** Refuses a field `fields` lacks or a value out of its bounds; a joint's fields one level down. */
@@ -81,7 +86,16 @@ function checkFields(values: Record<string, unknown>, fields: Record<string, Fie
 const resets = (values: Record<string, JsonValue>): boolean =>
   Object.values(values).some(value => value === null || (isPlainRecord(value) && resets(value)))
 
-/** `values` laid over `held`, a null field taking its value from `fit`. */
+/** A record of no field: what a field holding none holds, and the fit of one the fit leaves out. */
+const EMPTY: Record<string, unknown> = {}
+
+/**
+ * `values` laid over `held`, a record merged into the record held there field by field, at any
+ * depth — a joint, its soft limit —; a null field taking its value from `fit`, what the compile
+ * fitted to the same bone, as a body's reset to its default, and one the fit leaves out — a bone's
+ * name, a joint's soft limit — going, as the engine reads none. A record emptied so holds nothing,
+ * and goes too.
+ */
 function laid(
   held: Record<string, unknown>,
   values: Record<string, unknown>,
@@ -89,35 +103,25 @@ function laid(
 ): Record<string, unknown> {
   const next = { ...held }
   for (const [field, value] of Object.entries(values)) {
-    if (value !== null) next[field] = value
-    else if (fit && field in fit) next[field] = fit[field]
-    else
+    const inner = next[field]
+    if (isPlainRecord(value)) {
+      const fitted = fit?.[field]
+      const merged = laid(
+        isPlainRecord(inner) ? inner : EMPTY,
+        value,
+        fit && (isPlainRecord(fitted) ? fitted : EMPTY),
+      )
+      if (Object.keys(merged).length || field in (fit ?? EMPTY)) next[field] = merged
+      else delete next[field]
+    } else if (value !== null) next[field] = value
+    else if (!fit)
       throw new Error(
         `${field} has no fitted value to go back to: the compile fitted no part on this bone`,
       )
+    else if (field in fit) next[field] = fit[field]
+    else delete next[field]
   }
   return next
-}
-
-/**
- * `part` with `values` laid over it, a joint's fields merged into its joint; a field set to null
- * goes back to what the compile fitted to the same bone (`fit`), as a body's reset to its default.
- */
-function withValues(
-  part: PhysicsPart,
-  values: Record<string, JsonValue>,
-  fit: PhysicsPart | undefined,
-): PhysicsPart {
-  const { joint, ...rest } = values
-  return PhysicsPart.parse({
-    ...laid(part, rest, fit),
-    joint:
-      joint === null
-        ? laid(part, { joint }, fit).joint
-        : isPlainRecord(joint)
-          ? laid(part.joint, joint, fit?.joint)
-          : part.joint,
-  })
 }
 
 /**
@@ -150,7 +154,8 @@ const ACTIONS: ActionDef[] = [
     run: async ({ model, name, folder, actor }) => {
       // Refused before anything is written: no file is left behind for an actor that cannot take it.
       if (actor) requireSameModel(model, requireModelActor(actor).source)
-      const asset = ragdollAssetFile(model, await compiledRagdoll(model))
+      const { parts, tuning } = await compiledRagdoll(model)
+      const asset = ragdollAssetFile(model, parts, tuning)
       const { path } = await createFromTemplate({
         role: 'models',
         extension: RAGDOLL_ASSET_EXTENSION,
@@ -213,18 +218,47 @@ const ACTIONS: ActionDef[] = [
         throw new Error(`No part ${part}: the asset holds ${before.parts.length}`)
       // A reset reads the model's fit; anything else needs no model.
       const fit = resets(values)
-        ? (await compiledRagdoll(before.model)).find(one => one.bone === bone)
+        ? (await compiledRagdoll(before.model)).parts.find(one => one.bone === bone)
         : undefined
       const at = await within(() =>
         family.edit(target, asset => ({
           ...asset,
           parts: asset.parts.map((one, rank) =>
-            rank === part ? withValues(one, values, fit) : one,
+            rank === part ? PhysicsPart.parse(laid(one, values, fit)) : one,
           ),
         })),
       )
-      const asset = family.value(at)
-      return { ...answer(at), problems: await problemsOf(asset) }
+      const held = answer(at)
+      return { ...held, problems: await problemsOf(held.asset) }
+    },
+  }),
+  defineAction({
+    name: 'ragdollAsset.setTuning',
+    title: 'actions.ragdollAsset.setTuning',
+    description: `Sets a ragdoll asset's own tuning — the engine's default tuning as this body changes it (RagdollAsset.tuning), under every character made of it, each character's own (model.setRagdoll { tuning }) over it: by group then by name, as RAGDOLL_SCHEMA.tuning lists them, each with its unit, default and bounds ({ fall: { land: 0.6 } }). A value null goes back to the engine's default, a group null whole, tuning null all of it. One undoable step; save with ragdollAsset.save. Returns the asset and the engine's problems with it.`,
+    input: z.object({
+      path: PATH,
+      tuning: z
+        .record(z.string(), z.record(z.string(), z.number().nullable()).nullable())
+        .nullable()
+        .describe('By group then by name, as RAGDOLL_SCHEMA.tuning'),
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, tuning }) => {
+      // Taken before the reads: a field's scrub stays one step of its gesture, named after this.
+      const within = editContext()
+      // A group's values are checked as the fields of its section, as an actor's tuning is.
+      checkValues(tuning ?? {}, (await loadEngineSchema()).ragdoll.tuning ?? {}, 'tuning group')
+      const target = await family.target(path, false)
+      const at = await within(() =>
+        family.edit(target, asset => {
+          const { tuning: held, ...rest } = asset
+          const next = patchedGroups(held, tuning)
+          return next ? { ...rest, tuning: AssetTuning.parse(next) } : rest
+        }),
+      )
+      return { ...answer(at), problems: await problemsOf(family.value(at)) }
     },
   }),
   defineAction({

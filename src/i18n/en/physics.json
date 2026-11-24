@@ -25,7 +25,8 @@
       "partName": "{{role}} · {{side}} (bone {{bone}})",
       "partDescription": "This part’s capsule and its joint, the engine’s own fields. A value out of its bounds is refused.",
       "problem": "{{field}}: {{message}}",
-      "pickHint": "Pick a part in the list or click its capsule in the view to set its body and its joint."
+      "pickHint": "Pick a part in the list or click its capsule in the view to set its body and its joint.",
+      "tuningDescription": "The values fitting each behaviour to this body, group by group, for every character made of this asset; each one’s own fine tuning, in its Details, goes over them. Each starts at the engine’s."
     }
   }
 }

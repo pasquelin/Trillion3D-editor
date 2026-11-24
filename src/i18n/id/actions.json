@@ -573,6 +573,7 @@
     "model": {
       "setAnimation": "Atur animasi model",
       "setRagdoll": "Atur ragdoll model",
+      "ragdollParts": "Baca bagian ragdoll model",
       "listClips": "Daftar klip model",
       "listImages": "Daftar gambar model",
       "open": "Buka model",
@@ -704,6 +705,7 @@
       "list": "Daftar aset ragdoll",
       "get": "Baca aset ragdoll",
       "setPart": "Atur sebagian aset ragdoll",
+      "setTuning": "Atur penyetelan halus aset ragdoll",
       "removePart": "Hapus sebagian aset ragdoll",
       "save": "Simpan aset ragdoll",
       "undo": "Batalkan di aset ragdoll",

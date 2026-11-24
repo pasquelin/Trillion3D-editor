@@ -2,36 +2,18 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { registerActions, runAction } from '@/core/actions/registry'
-import type { PhysicsPart } from '@/model/ragdollAsset'
 import { useProjectStore, watchedFileSystem } from '@/stores/project'
 import { ok } from '@/testing/actions-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { ragdollPart as part } from '@/testing/ragdoll-fixtures'
 import schemaText from '../../../public/engine/schema.json?raw'
 import { RAGDOLL_ASSET_ACTIONS } from './actions'
 import { ragdollAssetDocuments } from './ragdollAssetDocuments'
 
 const MODEL = 'Models/Hero/native/full/manifest.json'
 
-const part = (bone: number, parent: number, role: string): PhysicsPart => ({
-  bone,
-  parent,
-  role,
-  side: 0,
-  center: [0, 0.1, 0],
-  rotation: [0, 0, 0, 1],
-  radius: 0.1,
-  halfHeight: 0.1,
-  mass: 10,
-  joint: {
-    position: [0, 0, 0],
-    twistAxis: [0, 1, 0],
-    planeAxis: [1, 0, 0],
-    normalHalfCone: 0.5,
-    planeHalfCone: 0.5,
-    twistMin: -0.5,
-    twistMax: 0.5,
-  },
-})
+/** The tuning the compile fitted to the body. */
+const COMPILED_TUNING = { fall: { land: 0.6 } }
 /** Pelvis, spine under it, head under the spine, and a thigh beside the spine. */
 const COMPILED = [
   part(0, -1, 'pelvis'),
@@ -46,7 +28,10 @@ vi.mock('@/engine/captureStage', () => ({
     take({
       world: {
         scene: {
-          load: async () => ({ skeleton: { ragdoll: { parts: COMPILED } }, destroy: () => {} }),
+          load: async () => ({
+            skeleton: { ragdoll: { parts: COMPILED, tuning: COMPILED_TUNING } },
+            destroy: () => {},
+          }),
         },
       },
     }),
@@ -73,6 +58,7 @@ afterEach(() => vi.unstubAllGlobals())
 const Made = z.object({ path: z.string() })
 const created = async () => Made.parse(await ok('ragdollAsset.create', { model: MODEL })).path
 const partsOf = (path: string) => ragdollAssetDocuments.entryOf(path)?.value?.parts ?? []
+const tuningOf = (path: string) => ragdollAssetDocuments.entryOf(path)?.value?.tuning
 
 describe('a ragdoll asset', () => {
   it("is made from the ragdoll the model's compile fitted, beside the models", async () => {
@@ -117,6 +103,60 @@ describe('a ragdoll asset', () => {
       values: { radius: null, joint: { twistMax: null } },
     })
     expect(partsOf(path)[1]).toMatchObject({ radius: 0.1, joint: { twistMax: 0.5 } })
+  })
+
+  // A part's bone name, a joint's soft limit or the middle of its cone, drawn and taken, was lost
+  // at the next read: the file kept only the fields the editor named.
+  it('keeps the fields of a part the editor reads nothing of, as the engine is handed them', async () => {
+    const path = await created()
+    const soft = { margin: 0.1, frequency: 4, damping: 0.5 }
+    await ok('ragdollAsset.setPart', {
+      path,
+      part: 3,
+      values: { boneName: 'thigh_l', joint: { soft, planeCentre: 0.3 } },
+    })
+    expect(partsOf(path)[3]).toMatchObject({
+      boneName: 'thigh_l',
+      joint: { soft, planeCentre: 0.3, twistMax: 0.5 },
+    })
+  })
+
+  it('takes a field the compile fitted none of away on a reset, as the engine reads none', async () => {
+    const path = await created()
+    await ok('ragdollAsset.setPart', { path, part: 3, values: { boneName: 'thigh_l' } })
+    await ok('ragdollAsset.setPart', { path, part: 3, values: { boneName: null } })
+    expect(partsOf(path)[3]).not.toHaveProperty('boneName')
+  })
+
+  // A soft limit given in part replaced the whole of it, and a field of it reset was kept as a
+  // null, which the engine then refused.
+  it("merges a joint's soft limit field by field, a field reset going as the fit has none", async () => {
+    const path = await created()
+    const soft = (values: Record<string, unknown>) => ({ joint: { soft: values } })
+    await ok('ragdollAsset.setPart', { path, part: 3, values: soft({ margin: 0.1, frequency: 4 }) })
+    await ok('ragdollAsset.setPart', { path, part: 3, values: soft({ frequency: 6 }) })
+    expect(partsOf(path)[3]?.joint).toMatchObject({ soft: { margin: 0.1, frequency: 6 } })
+    await ok('ragdollAsset.setPart', { path, part: 3, values: soft({ margin: null }) })
+    expect(partsOf(path)[3]?.joint.soft).toEqual({ frequency: 6 })
+  })
+
+  it('keeps the tuning the compile fitted to the body', async () => {
+    expect(tuningOf(await created())).toEqual(COMPILED_TUNING)
+  })
+
+  it('sets the tuning its body changes value by value, each back by null, one undo step each', async () => {
+    const path = await created()
+    await ok('ragdollAsset.setTuning', { path, tuning: { body: { reaction: 0.5 } } })
+    expect(tuningOf(path)).toEqual({ ...COMPILED_TUNING, body: { reaction: 0.5 } })
+    await ok('ragdollAsset.setTuning', { path, tuning: { fall: { land: null } } })
+    expect(tuningOf(path)).toEqual({ body: { reaction: 0.5 } })
+    await ok('ragdollAsset.undo', { path })
+    expect(tuningOf(path)).toEqual({ ...COMPILED_TUNING, body: { reaction: 0.5 } })
+    await ok('ragdollAsset.setTuning', { path, tuning: null })
+    expect(tuningOf(path)).toBeUndefined()
+    await expect(
+      ok('ragdollAsset.setTuning', { path, tuning: { body: { reaction: 3 } } }),
+    ).rejects.toThrow(/body reaction must be at most 2/)
   })
 
   it('removes a part listed before its parent with it', async () => {
