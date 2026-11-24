@@ -573,6 +573,7 @@
     "model": {
       "setAnimation": "设置模型的动画",
       "setRagdoll": "设置模型的布娃娃",
+      "ragdollParts": "读取模型的布娃娃部件",
       "listClips": "列出模型的片段",
       "listImages": "列出模型的图像",
       "open": "打开模型",
@@ -704,6 +705,7 @@
       "list": "列出布娃娃资产",
       "get": "读取布娃娃资产",
       "setPart": "设置布娃娃资产的部件",
+      "setTuning": "设置布娃娃资产的精细调整",
       "removePart": "删除布娃娃资产的部件",
       "save": "保存布娃娃资产",
       "undo": "撤销布娃娃资产中的操作",

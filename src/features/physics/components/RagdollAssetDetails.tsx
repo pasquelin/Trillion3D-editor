@@ -1,5 +1,5 @@
 import { mdiAlertCircleOutline, mdiTrashCanOutline } from '@mdi/js'
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RagdollProblem } from 'trillion3d'
 import { PropertySection } from '@/components/PropertySection'
@@ -11,12 +11,18 @@ import { Tree } from '@/components/Tree'
 import { act } from '@/core/actions/registry'
 import type { FieldSchema } from '@/engine/engineSchema'
 import { boundedFields } from '@/features/details/engineFieldBounds'
+import {
+  RagdollTuningSection,
+  type Write,
+} from '@/features/ragdoll/components/RagdollFamilySection'
+import { NO_VALUES, type FamilyValues } from '@/features/ragdoll/ragdollFamilies'
 import { fieldWords } from '@/features/settings/fieldWords'
 import { SchemaForm } from '@/features/settings/SchemaForm'
 import { TIP_BOTTOM } from '@/helpers/tooltip'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import type { PhysicsPart } from '@/model/ragdollAsset'
 import { isPlainRecord } from '@shared/guards'
+import { partName } from '../partName'
 import { usePhysicsEditor } from '../physicsEditor'
 import { useRagdollAssetFile } from '../useRagdollAssetFile'
 
@@ -25,6 +31,8 @@ const PART_WORDS = fieldWords('ragdoll.part')
 const TREE_FIELDS = new Set(['bone', 'parent'])
 
 const NO_PROBLEM: readonly RagdollProblem[] = []
+/** An asset is edited alone: no other one says « Multiple Values ». */
+const NO_PEERS: readonly FamilyValues[] = []
 
 /** A part as the tree holds it: its rank its id, its parent's rank its parent. */
 type PartNode = { id: string; parentId: string | null; part: PhysicsPart; rank: number }
@@ -51,7 +59,8 @@ function partChange(
 /**
  * A ragdoll asset's Details, as the ragdoll asset editor's skeleton tree and details: its parts
  * from the root down — each its role and its side —, then the picked part's body and joint, the
- * engine's own fields (`RAGDOLL_SCHEMA.part`), and what the engine refuses of it.
+ * engine's own fields (`RAGDOLL_SCHEMA.part`), and what the engine refuses of it; then the tuning
+ * its body changes (`RagdollAsset.tuning`, `ragdollAsset.setTuning`), as a character's is drawn.
  */
 export function RagdollAssetDetails({ path }: { path: string }) {
   const { t } = useTranslation()
@@ -87,14 +96,17 @@ export function RagdollAssetDetails({ path }: { path: string }) {
       ),
     [schema],
   )
+  // The asset's tuning as a character's ragdoll holds one: the same section draws both.
+  const held = useMemo(
+    (): FamilyValues => (asset?.tuning ? { tuning: asset.tuning } : NO_VALUES),
+    [asset?.tuning],
+  )
+  const writeTuning = useCallback<Write>(
+    input => act('ragdollAsset.setTuning', { path, ...input }, 'ui'),
+    [path],
+  )
   if (!asset) return null
   const part = picked ? asset.parts[picked.part] : undefined
-  const nameOf = (one: PhysicsPart) =>
-    t('physics.details.partName', {
-      role: t(`engineFields.values.ragdoll.part.role.${one.role}`, { defaultValue: one.role }),
-      side: t(`engineFields.values.ragdoll.part.side.${one.side}`),
-      bone: one.bone,
-    })
 
   return (
     <div className="flex flex-col gap-3 p-3">
@@ -143,7 +155,7 @@ export function RagdollAssetDetails({ path }: { path: string }) {
               return (
                 <div className={ROW_WRAPPER}>
                   <Row
-                    title={nameOf(node.part)}
+                    title={partName(t, node.part)}
                     icon={wrong ? mdiAlertCircleOutline : undefined}
                     iconInk="text-danger"
                   />
@@ -155,7 +167,7 @@ export function RagdollAssetDetails({ path }: { path: string }) {
       </PropertySection>
       {part && picked ? (
         <PropertySection
-          title={nameOf(part)}
+          title={partName(t, part)}
           description={t('physics.details.partDescription')}
           scId="physics.part"
         >
@@ -180,6 +192,15 @@ export function RagdollAssetDetails({ path }: { path: string }) {
       ) : (
         <QuietNote>{t('physics.details.pickHint')}</QuietNote>
       )}
+      {schema?.ragdoll.tuning ? (
+        <RagdollTuningSection
+          groups={schema.ragdoll.tuning}
+          description={t('physics.details.tuningDescription')}
+          ragdoll={held}
+          peers={NO_PEERS}
+          write={writeTuning}
+        />
+      ) : null}
     </div>
   )
 }

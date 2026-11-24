@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import { memo, useCallback, useContext, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LinesOnSight } from '@/components/LinesOnSight'
@@ -19,18 +20,18 @@ import { TIP_BOTTOM } from '@/helpers/tooltip'
 import { sameOrder } from '@shared/collections'
 import {
   changedCount,
-  shownTuning,
-  tuningChanged,
+  groupsChanged,
+  shownGroups,
   valuesUnder,
   type FamilyValues,
-  type TuningSearch,
+  type GroupSearch,
 } from '../ragdollFamilies'
 
 /** `model.setRagdoll`'s input, written on every model edited together; the same at every render. */
-type Write = (input: Record<string, unknown>) => void
+export type Write = (input: Record<string, unknown>) => void
 
 /** What a family's section reads and writes: the anchor's ragdoll, the others edited with it. */
-type FamilyHost = {
+export type FamilyHost = {
   ragdoll: FamilyValues
   /** The ragdolls of the models edited with it: where they disagree, « Multiple Values ». */
   peers: readonly FamilyValues[]
@@ -41,11 +42,23 @@ type FamilyHost = {
 const TUNING = 'ragdoll.tuning'
 const TUNING_WORDS = fieldWords(TUNING)
 
-/** A tuning group's handle, which its rows' and their favourites' extend (`PropertyClipboard`). */
-const groupScId = (group: string) => `${TUNING}.${group}`
+/**
+ * How a family of groups names them (`FamilyGroups`): a group's title and sentence, and where a
+ * group's values find their words. The same object while what it names is: the groups' memo reads
+ * it.
+ */
+export type GroupNaming = {
+  title: (t: TFunction, group: string) => string
+  description: (t: TFunction, group: string, schema: FieldSchema) => string | undefined
+  words: (group: string) => FieldWords
+}
 
-/** Where a tuning group's values find their words: `<group>Fields`, as a section's own fields. */
-const groupWords = (group: string): FieldWords => fieldWords(childScope(TUNING, group))
+/** The tuning's groups, named by the engine's words: a group's values under `<group>Fields`. */
+const TUNING_NAMING: GroupNaming = {
+  title: (t, group) => fieldLabel(t, group, TUNING_WORDS),
+  description: (t, group, schema) => fieldHint(t, group, schema, TUNING_WORDS),
+  words: group => fieldWords(childScope(TUNING, group)),
+}
 
 /**
  * Whether any of the models edited together holds a value of the family — one the engine no
@@ -59,7 +72,7 @@ const anyHeld = (families: readonly FamilyValues[]) =>
  * and under each of `peers`: the anchor's values, where they disagree, how many of `counted` they
  * set, and whether any holds one.
  */
-const familyState = (
+export const familyState = (
   holder: FamilyValues,
   peers: readonly FamilyValues[],
   name: string,
@@ -105,52 +118,98 @@ export function RagdollFamily({
 
 /**
  * The tuning (`RAGDOLL_SCHEMA.tuning`): the values fitting each behaviour to the body, a folded
- * section per group of the engine's, each value at its default until set. Folded, nothing below
- * is mounted; a search of the Details draws only what it finds (`shownTuning`), its rows mounted
- * as they near the screen (`LinesOnSight`).
+ * section per group of the engine's, each value at its default until set — a character's, or a
+ * ragdoll asset's, which `description` says. Folded, nothing below is mounted; a search of the
+ * Details draws only what it finds (`shownGroups`), its rows mounted as they near the screen
+ * (`LinesOnSight`).
  */
 export function RagdollTuningSection({
   groups,
-  ragdoll,
-  peers,
-  write,
-}: FamilyHost & { groups: Record<string, FieldSchema> }) {
+  description,
+  ...host
+}: FamilyHost & { groups: Record<string, FieldSchema>; description?: string }) {
   const { t } = useTranslation()
-  const tuning = valuesUnder(ragdoll, 'tuning')
-  const theirs = peers.map(peer => valuesUnder(peer, 'tuning'))
-  const all = [tuning, ...theirs]
-  // A group's patch, under the tuning: the same function while `write` is, for the groups' memos.
-  const writeGroup = useCallback<Write>(input => write({ tuning: input }), [write])
   return (
-    <FamilyFrame
+    <GroupsFrame
+      name="tuning"
       title={t('ragdoll.actor.tuning')}
-      description={t('ragdoll.actor.tuningDescription')}
-      scId={TUNING}
-      defaultOpen={false}
-      changed={tuningChanged(groups, all)}
-      onReset={anyHeld(all) ? () => write({ tuning: null }) : undefined}
+      description={description ?? t('ragdoll.actor.tuningDescription')}
+      counted={groups}
+      {...host}
     >
-      <TuningGroups groups={groups} tuning={tuning} peers={theirs} write={writeGroup} />
-    </FamilyFrame>
+      {inner => <FamilyGroups groups={groups} naming={TUNING_NAMING} {...inner} />}
+    </GroupsFrame>
   )
 }
 
-type TuningGroupsProps = {
-  groups: Record<string, FieldSchema>
-  tuning: FamilyValues
-  /** The tunings of the models edited with it, listed anew at each render above. */
+/** What a family of groups hands its groups: the anchor's groups, the others', and the write of a
+ *  group's patch under the family — the same function while `write` is, for the groups' memos. */
+export type GroupsHost = {
+  /** Where its rows' handles start: a group's is `<scId>.<group>`, which its rows' and their
+   *  favourites' extend (`PropertyClipboard`). */
+  scId: string
+  held: FamilyValues
+  /** The families of the models edited with it, listed anew at each render above. */
   peers: readonly FamilyValues[]
   write: Write
 }
 
 /**
- * Its props as they were, the peers' tunings one by one: the section above lists them anew at each
- * of its renders — each step of a drag on another of the model's fields —, each the same object
- * while it is not edited.
+ * A family of groups — the tuning, the parts — under `name` of the ragdoll, its handle
+ * `ragdoll.<name>` as a family's (`RagdollFamily`): folded, counting what
+ * the models edited together set of `counted` and taking it all back; its groups (`children`)
+ * mounted once it is opened.
  */
-const sameGroupsProps = (before: TuningGroupsProps, after: TuningGroupsProps) =>
+export function GroupsFrame({
+  name,
+  title,
+  description,
+  counted,
+  ragdoll,
+  peers,
+  write,
+  children,
+}: FamilyHost & {
+  name: string
+  title: string
+  description: string
+  counted: Readonly<Record<string, FieldSchema>>
+  children: (host: GroupsHost) => ReactNode
+}) {
+  const scId = `ragdoll.${name}`
+  const held = valuesUnder(ragdoll, name)
+  const theirs = peers.map(peer => valuesUnder(peer, name))
+  const all = [held, ...theirs]
+  const writeGroup = useCallback<Write>(input => write({ [name]: input }), [name, write])
+  return (
+    <FamilyFrame
+      title={title}
+      description={description}
+      scId={scId}
+      defaultOpen={false}
+      changed={groupsChanged(counted, all)}
+      onReset={anyHeld(all) ? () => write({ [name]: null }) : undefined}
+    >
+      {children({ scId, held, peers: theirs, write: writeGroup })}
+    </FamilyFrame>
+  )
+}
+
+type FamilyGroupsProps = GroupsHost & {
+  groups: Record<string, FieldSchema>
+  naming: GroupNaming
+}
+
+/**
+ * Its props as they were, the peers' families one by one: the section above lists them anew at
+ * each of its renders — each step of a drag on another of the model's fields —, each the same
+ * object while it is not edited.
+ */
+const sameGroupsProps = (before: FamilyGroupsProps, after: FamilyGroupsProps) =>
   before.groups === after.groups &&
-  before.tuning === after.tuning &&
+  before.naming === after.naming &&
+  before.scId === after.scId &&
+  before.held === after.held &&
   before.write === after.write &&
   sameOrder(before.peers, after.peers)
 
@@ -161,12 +220,14 @@ const sameGroupsProps = (before: TuningGroupsProps, after: TuningGroupsProps) =>
  * rows mounted until one is opened. A title starting or stopping to answer mounts them afresh
  * (`PropertyMatch`), so each takes its fold anew.
  */
-const TuningGroups = memo(function TuningGroups({
+export const FamilyGroups = memo(function FamilyGroups({
   groups,
-  tuning,
+  naming,
+  scId,
+  held,
   peers,
   write,
-}: TuningGroupsProps) {
+}: FamilyGroupsProps) {
   const { t } = useTranslation()
   const filter = useContext(PropertyFilter)
   const favourites = useContext(FavouriteScopeContext)
@@ -174,22 +235,22 @@ const TuningGroups = memo(function TuningGroups({
   const marks = filter?.favourites ? favourites : null
   // Worded once per search, not at each edit: some 70 titles and sentences.
   const shown = useMemo(() => {
-    const asked: TuningSearch | null = filter && {
+    const asked: GroupSearch | null = filter && {
       words: filter.words,
-      groupLabel: group => fieldLabel(t, group, TUNING_WORDS),
-      fieldLabel: (group, field) => fieldLabel(t, field, groupWords(group)),
+      groupLabel: group => naming.title(t, group),
+      fieldLabel: (group, field) => fieldLabel(t, field, naming.words(group)),
       ...(filter.favourites && {
         favourite: (group: string, field: string) =>
-          marks?.has(`${groupScId(group)}.${field}`) === true,
+          marks?.has(`${scId}.${group}.${field}`) === true,
       }),
     }
-    return Object.entries(shownTuning(groups, asked)).map(([group, fields]) => ({
+    return Object.entries(shownGroups(groups, asked)).map(([group, fields]) => ({
       group,
       fields,
-      title: fieldLabel(t, group, TUNING_WORDS),
-      description: fieldHint(t, group, groups[group], TUNING_WORDS),
+      title: naming.title(t, group),
+      description: naming.description(t, group, groups[group]),
     }))
-  }, [groups, filter, marks, t])
+  }, [groups, naming, scId, filter, marks, t])
   // Made again only when what they draw or hold changes: a render for a star hands React the same
   // groups, which it leaves as they are.
   return useMemo(
@@ -201,23 +262,24 @@ const TuningGroups = memo(function TuningGroups({
           write={write}
           title={title}
           description={description}
-          scId={groupScId(group)}
+          scId={`${scId}.${group}`}
           fields={fields}
-          words={groupWords(group)}
+          words={naming.words(group)}
           // Counted on the group's whole, not on what a search draws of it.
-          {...familyState(tuning, peers, group, groups[group]?.properties ?? fields)}
+          {...familyState(held, peers, group, groups[group]?.properties ?? fields)}
           defaultOpen={false}
           foldedUnderAnswer
           onSight
         />
       )),
-    [shown, groups, tuning, peers, write],
+    [shown, groups, naming, scId, held, peers, write],
   )
 }, sameGroupsProps)
 
 /**
- * A family's section — `reflexes`, `damping`, a group of the tuning —: its values in the shared
- * form, in the frame of every family. `write` takes the patch of what holds it, `{ [name]: … }`.
+ * A family's section — `reflexes`, `damping`, a group of the tuning or of the parts —: its values
+ * in the shared form, in the frame of every family. `write` takes the patch of what holds it,
+ * `{ [name]: … }`.
  */
 const FamilySection = memo(function FamilySection({
   name,
@@ -250,7 +312,7 @@ const FamilySection = memo(function FamilySection({
   held: boolean
   defaultOpen?: boolean
   foldedUnderAnswer?: boolean
-  /** `fields` are exactly the rows it draws (a tuning group's, `shownTuning`): mounted as they
+  /** `fields` are exactly the rows it draws (a group's, `shownGroups`): mounted as they
    *  near the screen, their room kept till then. */
   onSight?: boolean
 }) {
@@ -291,7 +353,7 @@ const FamilySection = memo(function FamilySection({
  * greyed, `onReset` absent, while none of them holds one. A click is its own undo step, as a row's
  * reset.
  */
-function FamilyFrame({
+export function FamilyFrame({
   title,
   description,
   scId,

@@ -10,7 +10,9 @@ import { Vec3 } from './level'
  *
  * Its fields are the engine's (`RAGDOLL_SCHEMA.part`); the engine checks a whole asset
  * (`ragdoll.check`), so a value is held here as the file says and refused by the action that
- * writes it.
+ * writes it. A field of a part or of its joint that the editor reads nothing of — its bone's name,
+ * a joint's soft limit, the middle of its cone, one the engine adds — is kept as the file says: a
+ * part read here is the very part the engine is handed.
  */
 
 export const RAGDOLL_ASSET_EXTENSION = '.physics.json'
@@ -18,7 +20,7 @@ const FORMAT = 'trillion3d.ragdollAsset'
 
 const Quat = z.tuple([z.number(), z.number(), z.number(), z.number()])
 
-const Joint = z.object({
+const Joint = z.looseObject({
   position: Vec3,
   twistAxis: Vec3,
   planeAxis: Vec3,
@@ -29,7 +31,7 @@ const Joint = z.object({
 })
 
 /** One part: a bone's capsule and its joint to its parent part, as the engine names them. */
-export const PhysicsPart = z.object({
+export const PhysicsPart = z.looseObject({
   bone: z.number().int().min(0),
   parent: z.number().int().min(-1),
   role: z.string(),
@@ -43,6 +45,14 @@ export const PhysicsPart = z.object({
 })
 export type PhysicsPart = z.infer<typeof PhysicsPart>
 
+/**
+ * The changes to the engine's default tuning a body needs (`RagdollAsset.tuning`), by group then by
+ * name as `RAGDOLL_SCHEMA.tuning` lists them: under every character made of the asset, each one's
+ * own tuning over it.
+ */
+export const AssetTuning = z.record(z.string(), z.record(z.string(), z.number()))
+export type AssetTuning = z.infer<typeof AssetTuning>
+
 export const RagdollAssetFile = z.object({
   format: z.literal(FORMAT),
   version: z.literal(1),
@@ -55,6 +65,9 @@ export const RagdollAssetFile = z.object({
     .overwrite(normalizePath)
     .describe("The compiled model it is the ragdoll of: its manifest.json's project path"),
   parts: z.array(PhysicsPart).describe('Root first, every part after its parent'),
+  tuning: AssetTuning.optional().describe(
+    "The engine's default tuning as this body changes it, by group then by name",
+  ),
 })
 export type RagdollAssetFile = z.infer<typeof RagdollAssetFile>
 
@@ -63,6 +76,14 @@ export function ragdollAssetFileOf(value: unknown): RagdollAssetFile {
   if (!read.success) throw new Error(z.prettifyError(read.error))
   return read.data
 }
+
+/**
+ * Where an actor's ragdoll keeps its parts' own controls, by part key (`keyedParts`) then by name;
+ * the editor and the game both read it there.
+ */
+export const PARTS = 'parts'
+/** Where it keeps the clips it gets up by, by side, each named as Details › Animation names one. */
+export const GET_UP_CLIPS = 'getUpClips'
 
 /** A part as its key reads it: the bone it moves, by its rank and by its name. */
 type Keyed = { readonly bone: number; readonly boneName?: unknown }
@@ -90,15 +111,17 @@ export function keyedParts<T extends Keyed>(parts: readonly T[]): [key: string, 
   })
 }
 
-/** A ragdoll asset of `model` holding `parts`. */
+/** A ragdoll asset of `model` holding `parts`, and the tuning the body changes, if any. */
 export const ragdollAssetFile = (
   model: string,
   parts: readonly PhysicsPart[],
+  tuning?: AssetTuning,
 ): RagdollAssetFile => ({
   format: FORMAT,
   version: 1,
   model,
   parts: [...parts],
+  ...(tuning && { tuning }),
 })
 
 /** Refuses an asset made for `model` on a model actor showing `source`: its bones are another skeleton's. */

@@ -573,6 +573,7 @@
     "model": {
       "setAnimation": "모델 애니메이션 설정",
       "setRagdoll": "모델의 래그돌 설정",
+      "ragdollParts": "모델의 래그돌 파트 읽기",
       "listClips": "모델 클립 목록",
       "listImages": "모델 이미지 목록 보기",
       "open": "모델 열기",
@@ -704,6 +705,7 @@
       "list": "래그돌 에셋 목록",
       "get": "래그돌 에셋 읽기",
       "setPart": "래그돌 에셋의 파트 설정",
+      "setTuning": "래그돌 에셋의 세부 조정 설정",
       "removePart": "래그돌 에셋의 파트 제거",
       "save": "래그돌 에셋 저장",
       "undo": "래그돌 에셋에서 실행 취소",

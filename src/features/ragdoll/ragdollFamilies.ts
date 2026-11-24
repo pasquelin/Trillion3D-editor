@@ -7,9 +7,11 @@ import { matchesWords } from '@shared/text'
 /**
  * An actor's ragdoll keeps, beside its controls (`RAGDOLL_SCHEMA.ragdoll`), the families the engine
  * takes as a patch on a live ragdoll — `reflexes`, `damping`, and `tuning` group by group
- * (`ragdoll.tuning = { fall: { land: 0.6 } }`) —, each holding only the values set on it: one typed
- * equal to the engine's default stays its own, as any field keeps what is typed (`NumberField`
- * `follows`); one taken back to its default (null) is held no more.
+ * (`ragdoll.tuning = { fall: { land: 0.6 } }`) —, its parts' own controls part by part (`parts`,
+ * under each part's key, `keyedParts`, `RAGDOLL_SCHEMA.partControl`) and the clips it gets up by
+ * (`getUpClips`, by side), each holding only the values set on it: one typed equal to the engine's
+ * default stays its own, as any field keeps what is typed (`NumberField` `follows`); one taken back
+ * to its default (null) is held no more.
  */
 
 /** A family's values, or a tuning group's, as an actor keeps them. */
@@ -39,22 +41,32 @@ export function changedCount(
   return [...set].filter(field => Object.hasOwn(fields, field)).length
 }
 
-/** `changedCount` over the tuning's groups (`RAGDOLL_SCHEMA.tuning`): a group it lacks, none. */
-export function tuningChanged(
+/**
+ * `changedCount` over a family of groups — the tuning's (`RAGDOLL_SCHEMA.tuning`), the parts', each
+ * a section of its values —: a group it lacks, none.
+ */
+export function groupsChanged(
   groups: Readonly<Record<string, FieldSchema>>,
-  tunings: readonly FamilyValues[],
+  families: readonly FamilyValues[],
 ): number {
   let count = 0
-  for (const group of new Set(tunings.flatMap(tuning => Object.keys(tuning)))) {
+  for (const group of new Set(families.flatMap(family => Object.keys(family)))) {
     const fields = Object.hasOwn(groups, group) ? groups[group]?.properties : undefined
     if (fields)
       count += changedCount(
         fields,
-        tunings.map(tuning => valuesUnder(tuning, group)),
+        families.map(family => valuesUnder(family, group)),
       )
   }
   return count
 }
+
+/**
+ * A value as a family keeps it: a section emptied of its fields — a part's pose or collision, each
+ * field taken back — holds nothing, and goes back to its default as a null does.
+ */
+const keptValue = (value: JsonValue | null): JsonValue | null =>
+  isPlainRecord(value) && Object.keys(value).length === 0 ? null : value
 
 /**
  * `held` with `patch` laid over it; `null` takes the whole family back to the engine's defaults.
@@ -65,21 +77,25 @@ export function patchedFamily(
   patch: FamilyPatch | null,
 ): FamilyValues | null {
   if (patch === null) return null
-  const next = withFields(isPlainRecord(held) ? held : NO_VALUES, patch)
+  const laid = Object.fromEntries(
+    Object.entries(patch).map(([name, value]) => [name, keptValue(value)]),
+  )
+  const next = withFields(isPlainRecord(held) ? held : NO_VALUES, laid)
   return Object.keys(next).length ? next : null
 }
 
 /**
- * A tuning with `patch` laid over it, group by group: a group null back to its defaults, as the
- * whole tuning is by a `patch` of null. Null once it sets nothing.
+ * A family of groups — the tuning, the parts — with `patch` laid over it, group by group: a group
+ * null back to its defaults, as the whole family is by a `patch` of null. Null once it sets
+ * nothing.
  */
-export function patchedTuning(
+export function patchedGroups(
   held: JsonValue | undefined,
   patch: Record<string, FamilyPatch | null> | null,
 ): FamilyValues | null {
   if (patch === null) return null
   const groups = isPlainRecord(held) ? held : NO_VALUES
-  // Each group patched as a family, then laid over the tuning as its own patch: one emptied goes.
+  // Each group patched as a family, then laid over the whole as its own patch: one emptied goes.
   return patchedFamily(
     groups,
     Object.fromEntries(
@@ -89,10 +105,11 @@ export function patchedTuning(
 }
 
 /**
- * What a search of the Details asks of the tuning: its words, folded, and how the reader sees a
- * group's name and a value's. `favourite`, in the view of the favourites alone: a value it marks.
+ * What a search of the Details asks of a family of groups: its words, folded, and how the reader
+ * sees a group's name and a value's. `favourite`, in the view of the favourites alone: a value it
+ * marks.
  */
-export type TuningSearch = {
+export type GroupSearch = {
   words: readonly string[]
   groupLabel: (group: string) => string
   fieldLabel: (group: string, field: string) => string
@@ -100,15 +117,15 @@ export type TuningSearch = {
 }
 
 /**
- * The groups of the tuning (`RAGDOLL_SCHEMA.tuning`, a section of values each) a search draws, each
- * with the values it draws: every one with no search; else a group whose name answers whole, as
- * a section's title keeps its rows, and of the others the values whose names answer — in the
- * favourites view, those it marks. A group with none is not drawn: some 500 values are never all
- * mounted for a search, only those it finds.
+ * The groups of a family (the tuning's, `RAGDOLL_SCHEMA.tuning`, the parts', a section of values
+ * each) a search draws, each with the values it draws: every one with no search; else a group
+ * whose name answers whole, as a section's title keeps its rows, and of the others the values
+ * whose names answer — in the favourites view, those it marks. A group with none is not drawn: some
+ * 500 values are never all mounted for a search, only those it finds.
  */
-export function shownTuning(
+export function shownGroups(
   groups: Readonly<Record<string, FieldSchema>>,
-  search: TuningSearch | null,
+  search: GroupSearch | null,
 ): Record<string, Record<string, FieldSchema>> {
   const shown: Record<string, Record<string, FieldSchema>> = {}
   for (const [group, schema] of Object.entries(groups)) {

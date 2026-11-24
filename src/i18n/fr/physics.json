@@ -25,7 +25,8 @@
       "partName": "{{role}} · {{side}} (os {{bone}})",
       "partDescription": "La capsule de cette partie et son articulation, les champs mêmes du moteur. Une valeur hors de ses bornes est refusée.",
       "problem": "{{field}} : {{message}}",
-      "pickHint": "Choisissez une partie dans la liste ou cliquez sa capsule dans la vue pour régler son corps et son articulation."
+      "pickHint": "Choisissez une partie dans la liste ou cliquez sa capsule dans la vue pour régler son corps et son articulation.",
+      "tuningDescription": "Les valeurs qui ajustent chaque comportement à ce corps, groupe par groupe, pour chaque personnage fait de cet asset ; les réglages fins de chacun, dans ses Détails, passent par-dessus. Chacune part de celle du moteur."
     }
   }
 }

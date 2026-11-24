@@ -573,6 +573,7 @@
     "model": {
       "setAnimation": "Chỉnh hoạt ảnh của một mô hình",
       "setRagdoll": "Chỉnh ragdoll của một mô hình",
+      "ragdollParts": "Đọc các phần ragdoll của một mô hình",
       "listClips": "Liệt kê các clip của một mô hình",
       "listImages": "Liệt kê các hình ảnh của một mô hình",
       "open": "Mở một mô hình",
@@ -704,6 +705,7 @@
       "list": "Liệt kê các tài nguyên ragdoll",
       "get": "Đọc tài nguyên ragdoll",
       "setPart": "Chỉnh một phần của tài nguyên ragdoll",
+      "setTuning": "Đặt tinh chỉnh của một asset ragdoll",
       "removePart": "Xóa một phần của tài nguyên ragdoll",
       "save": "Lưu tài nguyên ragdoll",
       "undo": "Hoàn tác trong tài nguyên ragdoll",

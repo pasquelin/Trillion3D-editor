@@ -3,7 +3,6 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MODELS, type AssetType } from '@shared/domain/asset'
 import { AssetField } from '@/components/AssetField/AssetField'
-import type { AssetChoice } from '@/components/AssetField/assetChoice'
 import { NumberField } from '@/components/NumberField'
 import { ChoiceRow } from '@/components/rows'
 import { PropertySection } from '@/components/PropertySection'
@@ -16,10 +15,9 @@ import { useViewportClips } from '@/features/animation/viewportClips'
 import { sameFieldValue, useDetailsTargets, useKindPeers } from '@/features/details/detailsTargets'
 import { rowState, tipOf } from '@/components/fieldDisabled'
 import { clipRowWaitsOn, modelWaitsOn, type CharacterWait } from '../characterNeeds'
-import { clipChoiceOf, useMotionChoices } from '@/hooks/useSectionClips'
+import { useModelClipChoices } from '../modelClipChoices'
 import { ModelAnimation, PLAY_RATE, type ActorOf } from '@/model/level'
 import { animationModeOf } from '@/runtime/animation/modelAnimator'
-import { motionNameOf } from '@/runtime/animation/motionPath'
 
 /** What « no clip » and « no graph » are stored as. */
 const NONE = ''
@@ -104,28 +102,10 @@ function ClipFields({
   const settings: Partial<ModelAnimation> = actor.animation ?? {}
   const clip = settings.clip ?? NONE
   const own = useViewportClips(state => state.byActor[actor.id])
-  const ownNames = useMemo(() => own?.map(one => one.name) ?? NO_CLIPS, [own])
-  const { project, library } = useMotionChoices(ownNames)
   // What is made for a skeleton is offered only to a model that has one.
   const rigged = useViewportClips(state => state.rigged[actor.id] !== false)
-  const choices = useMemo((): AssetChoice[] => {
-    const ofModel = { group: t('character.actor.groups.model') }
-    const inProject = { group: t('character.actor.groups.project') }
-    const inLibrary = { group: t('character.actor.groups.library') }
-    const listed: AssetChoice[] = [
-      ...ownNames.map(name => clipChoiceOf(name, name, ofModel)),
-      ...(rigged
-        ? [
-            ...project.map(path => clipChoiceOf(path, motionNameOf(path), inProject)),
-            // A library clip is held by its name, copied into the project as it is chosen.
-            ...library.map(name => clipChoiceOf(name, name, inLibrary)),
-          ]
-        : []),
-    ]
-    if (clip !== NONE && !listed.some(option => option.id === clip))
-      listed.push(clipChoiceOf(clip, clip))
-    return listed
-  }, [clip, library, ownNames, project, rigged, t])
+  const held = useMemo(() => (clip === NONE ? NO_CLIPS : [clip]), [clip])
+  const choices = useModelClipChoices(actor.id, held, rigged)
   const duration = own?.find(one => one.name === clip)?.duration
   // Several models: a clip on any one of them is what the rows then write to.
   const waiting =

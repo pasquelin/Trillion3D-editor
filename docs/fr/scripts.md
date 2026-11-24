@@ -492,7 +492,7 @@ Un modèle compilé avant que le moteur ajuste les ragdolls n'en a pas : le reco
 | `lookAt(point)`, `aim(point, côté?)` | Tourne la tête, pointe un bras (-1 gauche, 1 droit, 0 les deux) vers `point` ; `null` rend la main à l'animation |
 | `grab(point, options?)`, `release(côté?)`, `gripping` | Tend les mains vers `point` et s'y agrippe ; lâche ; vrai tant qu'une main tient. Options : `object` (l'acteur, par sa poignée ou son nom, dont le corps porte le point), `hands` (-1, 0, 1), `strength` (newtons au-delà desquels il lâche), `pull` (0 à 1) |
 | `tuning`, `resetTuning()`    | Ses réglages groupe par groupe (`fall`, `step`, `fracture`…), chacun dans son unité ; lus, figés (les changer sur place lève une `TypeError`), écrits comme un correctif : `self.ragdoll.tuning = { fall: { land: 0.6 } }` ; `resetTuning()` oublie ceux des scripts |
-| `reflexes`                   | Ses réflexes, chacun de 0 (coupé) à 1, en direct : `balance`, `brace`, `protectHead`, `writhe`, `getUp`, `stagger` |
+| `reflexes`                   | Ses réflexes, chacun de 0 (coupé) à 1, en direct, tels que le moteur les nomme (`RAGDOLL_SCHEMA.reflexes` : `balance`, `getUp`, `teeter`…) |
 | `fallen`, `settled`          | À terre (bassin sous la moitié de sa hauteur debout) ; toutes ses parties au repos                |
 
 Le jeu envoie chaque événement que le moteur dit d'un ragdoll (`RAGDOLL_EVENTS`), nommé `Ragdoll`

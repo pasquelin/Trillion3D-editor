@@ -25,7 +25,8 @@
       "partName": "{{role}} · {{side}} (xương {{bone}})",
       "partDescription": "Viên nang của phần này và khớp của nó, chính các trường của động cơ. Giá trị vượt ngoài giới hạn sẽ bị từ chối.",
       "problem": "{{field}}: {{message}}",
-      "pickHint": "Chọn một phần trong danh sách hoặc nhấp viên nang của nó trong khung nhìn để chỉnh thân và khớp."
+      "pickHint": "Chọn một phần trong danh sách hoặc nhấp viên nang của nó trong khung nhìn để chỉnh thân và khớp.",
+      "tuningDescription": "Các giá trị điều chỉnh từng hành vi cho cơ thể này, theo từng nhóm, cho mọi nhân vật làm từ asset này; tinh chỉnh riêng của từng nhân vật, trong Chi tiết của nó, được ưu tiên hơn. Mỗi giá trị bắt đầu từ giá trị của công cụ."
     }
   }
 }

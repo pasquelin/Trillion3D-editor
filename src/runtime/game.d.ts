@@ -364,7 +364,8 @@ declare module '@game' {
     readonly side: -1 | 0 | 1
   }
 
-  /** What catches a ragdoll, each 0 (off) to 1. */
+  /** What catches a ragdoll, each 0 (off) to 1, as the engine names them (`engine.schema`
+   *  ragdoll=true, `reflexes`). */
   export type RagdollReflexes = {
     /** In `'active'`, keeps its weight over its feet, stepping to catch a push; past it, falls. */
     balance: number
@@ -378,6 +379,12 @@ declare module '@game' {
     getUp: number
     /** A hit makes the part struck yield, and the balance steps to catch it. */
     stagger: number
+    /** At a drop's edge, held back, leaning away, arms out, until it steadies or goes over. */
+    teeter: number
+    /** Its balance lost against a low wall, goes over it, trunk bent across the top. */
+    overWall: number
+    /** In a long fall, or held back at an edge, its arms circle the way its body turns. */
+    windmill: number
   }
 
   /** Who is played: the character on the Player Start, or the vehicle or aircraft (avatar). */

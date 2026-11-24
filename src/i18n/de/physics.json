@@ -25,7 +25,8 @@
       "partName": "{{role}} · {{side}} (Knochen {{bone}})",
       "partDescription": "Die Kapsel dieses Teils und sein Gelenk, die eigenen Felder der Engine. Ein Wert außerhalb seiner Grenzen wird abgelehnt.",
       "problem": "{{field}}: {{message}}",
-      "pickHint": "Wählen Sie einen Teil in der Liste oder klicken Sie in der Ansicht auf seine Kapsel, um seinen Körper und sein Gelenk einzustellen."
+      "pickHint": "Wählen Sie einen Teil in der Liste oder klicken Sie in der Ansicht auf seine Kapsel, um seinen Körper und sein Gelenk einzustellen.",
+      "tuningDescription": "Die Werte, die jedes Verhalten auf diesen Körper abstimmen, Gruppe für Gruppe, für jede aus diesem Asset gemachte Figur; die Feinabstimmung jeder Figur, in ihren Details, geht darüber. Jeder startet beim Wert der Engine."
     }
   }
 }

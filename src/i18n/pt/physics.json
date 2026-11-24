@@ -25,7 +25,8 @@
       "partName": "{{role}} · {{side}} (osso {{bone}})",
       "partDescription": "A cápsula desta parte e a sua articulação, os próprios campos do motor. Um valor fora dos limites é recusado.",
       "problem": "{{field}}: {{message}}",
-      "pickHint": "Escolha uma parte na lista ou clique na cápsula dela na vista para ajustar o corpo e a articulação."
+      "pickHint": "Escolha uma parte na lista ou clique na cápsula dela na vista para ajustar o corpo e a articulação.",
+      "tuningDescription": "Os valores que ajustam cada comportamento a este corpo, grupo por grupo, para cada personagem feito deste asset; os ajustes finos de cada um, nos seus Detalhes, passam por cima. Cada um parte do valor do motor."
     }
   }
 }

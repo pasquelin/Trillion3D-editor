@@ -18,6 +18,8 @@ import type { ActorOf } from '@/model/level'
 import { fieldsWhere } from '@shared/collections'
 import { NO_VALUES } from '../ragdollFamilies'
 import { RagdollFamily, RagdollTuningSection } from './RagdollFamilySection'
+import { RagdollGetUpClips } from './RagdollGetUpClips'
+import { RagdollPartsSection } from './RagdollPartsSection'
 
 const WORDS = fieldWords('ragdoll.ragdoll')
 
@@ -25,8 +27,9 @@ const WORDS = fieldWords('ragdoll.ragdoll')
  * A skinned model's « Ragdoll » category in the Details panel: whether its skeleton is simulated
  * in play, how it moves when the game starts, its muscles and its hold — the engine's own fields
  * (`RAGDOLL_SCHEMA.ragdoll`) —, then the families the engine takes on a live ragdoll: its
- * reflexes, its damping and its tuning (`RAGDOLL_SCHEMA.reflexes`, `damping`, `tuning`). Every
- * change is `model.setRagdoll`.
+ * reflexes, its damping, each of its parts' own controls (`partControl`), the clips it gets up by
+ * (`getUpClips`) and its tuning (`RAGDOLL_SCHEMA.reflexes`, `damping`, `tuning`). Every change is
+ * `model.setRagdoll`.
  */
 export function ModelRagdollSection({ actor }: { actor: ActorOf<'model'> }) {
   const { t } = useTranslation()
@@ -59,6 +62,11 @@ export function ModelRagdollSection({ actor }: { actor: ActorOf<'model'> }) {
   if (!rigged) return null
   const on = Boolean(actor.ragdoll)
   const host = { ragdoll: values, peers: theirs, write: set }
+  // A part is named by its bone: parts are set together only on one body, the same model made of
+  // the same asset.
+  const oneBody = peers.every(
+    peer => peer.source === actor.source && peer.ragdollAsset === actor.ragdollAsset,
+  )
   return (
     <PropertySection
       title={t('ragdoll.actor.title')}
@@ -101,6 +109,12 @@ export function ModelRagdollSection({ actor }: { actor: ActorOf<'model'> }) {
           fields={families.damping}
           {...host}
         />
+      ) : null}
+      {on && oneBody && families?.partControl ? (
+        <RagdollPartsSection actor={actor} fields={families.partControl} {...host} />
+      ) : null}
+      {on && families?.getUpClips ? (
+        <RagdollGetUpClips actorId={actor.id} sides={families.getUpClips} {...host} />
       ) : null}
       {on && families?.tuning ? <RagdollTuningSection groups={families.tuning} {...host} /> : null}
     </PropertySection>

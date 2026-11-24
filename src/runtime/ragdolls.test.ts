@@ -1,15 +1,20 @@
-import type { Object3D, RagdollEvent } from 'trillion3d'
+import type { Clip, Object3D, RagdollEvent } from 'trillion3d'
 import { describe, expect, it, vi } from 'vitest'
 import { createActor } from '@/model/factory'
-import type { ActorOf } from '@/model/level'
+import { Actor, type ActorOf } from '@/model/level'
+import { ragdollAssetFile } from '@/model/ragdollAsset'
 import { isPlainRecord } from '@shared/guards'
+import { ragdollPart } from '@/testing/ragdoll-fixtures'
 import schemaText from '../../public/engine/schema.json?raw'
 import { createBus } from './gameApi'
-import { createRagdolls } from './ragdolls'
+import { createRagdolls, ragdollAssetOf } from './ragdolls'
 
 /** Every event a ragdoll tells, as the engine's schema lists them (`ragdoll.on.event`): what the
  *  game is handed (`RAGDOLL_EVENTS`). */
 const EVENTS: readonly RagdollEvent[] = JSON.parse(schemaText).ragdoll.on.event.enum
+
+/** A model that has no clip to get up by: what the game makes of a name it cannot have. */
+const NO_CLIP = async () => null
 
 /**
  * A ragdoll as the engine hands it: its controls, each a getter and a setter as the engine's are
@@ -156,6 +161,7 @@ describe("the game's ragdolls", () => {
       events: EVENTS,
       listened: UNHEARD,
       actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -188,6 +194,7 @@ describe("the game's ragdolls", () => {
       events: EVENTS,
       listened: bus.listened,
       actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
       read: vi.fn(),
       emit,
       objectOf: () => null,
@@ -214,6 +221,7 @@ describe("the game's ragdolls", () => {
       events: EVENTS,
       listened: bus.listened,
       actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
       read: vi.fn(),
       emit: bus.emit,
       objectOf: () => null,
@@ -252,6 +260,7 @@ describe("the game's ragdolls", () => {
       events: EVENTS,
       listened: bus.listened,
       actorNameOf: object => (object === crate ? 'Crate' : null),
+      clipOf: NO_CLIP,
       read: vi.fn(),
       emit,
       objectOf: () => null,
@@ -284,6 +293,7 @@ describe("the game's ragdolls", () => {
       events: EVENTS,
       listened: UNHEARD,
       actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -318,6 +328,7 @@ describe("the game's ragdolls", () => {
       events: EVENTS,
       listened: UNHEARD,
       actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -356,6 +367,7 @@ describe("the game's ragdolls", () => {
       events: EVENTS,
       listened: UNHEARD,
       actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
       read: vi.fn(),
       emit,
       objectOf: () => null,
@@ -388,6 +400,7 @@ describe("the game's ragdolls", () => {
       events: EVENTS,
       listened: UNHEARD,
       actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -424,6 +437,7 @@ describe("the game's ragdolls", () => {
       events: EVENTS,
       listened: UNHEARD,
       actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -464,6 +478,7 @@ describe("the game's ragdolls", () => {
       events: EVENTS,
       listened: UNHEARD,
       actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -518,6 +533,7 @@ describe("the game's ragdolls", () => {
       events: EVENTS,
       listened: UNHEARD,
       actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -553,6 +569,7 @@ describe("the game's ragdolls", () => {
       events: EVENTS,
       listened: UNHEARD,
       actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -593,6 +610,7 @@ describe("the game's ragdolls", () => {
       events: EVENTS,
       listened: UNHEARD,
       actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -623,6 +641,7 @@ describe("the game's ragdolls", () => {
       events: EVENTS,
       listened: UNHEARD,
       actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -661,6 +680,7 @@ describe("the game's ragdolls", () => {
       events: EVENTS,
       listened: UNHEARD,
       actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -684,35 +704,16 @@ describe("the game's ragdolls", () => {
     const { ragdoll } = fakeRagdoll()
     const place = scene(Promise.resolve(ragdoll))
     place.load()
-    const parts = [{ bone: 0, parent: -1, role: 'pelvis', side: 0 }]
-    const read = vi.fn(async () => ({
-      format: 'trillion3d.ragdollAsset',
-      version: 1,
-      model: 'Models/Hero/manifest.json',
-      parts: parts.map(part => ({
-        ...part,
-        center: [0, 0, 0],
-        rotation: [0, 0, 0, 1],
-        radius: 0.1,
-        halfHeight: 0.1,
-        mass: 10,
-        joint: {
-          position: [0, 0, 0],
-          twistAxis: [0, 1, 0],
-          planeAxis: [1, 0, 0],
-          normalHalfCone: 0.5,
-          planeHalfCone: 0.5,
-          twistMin: -0.5,
-          twistMax: 0.5,
-        },
-      })),
-    }))
+    const read = vi.fn(async () =>
+      ragdollAssetFile('Models/Hero/manifest.json', [ragdollPart(0, -1, 'pelvis')]),
+    )
     const actor = { ...hero({}), ragdollAsset: 'Models/Hero.physics.json' }
     const ragdolls = createRagdolls({
       log: vi.fn(),
       events: EVENTS,
       listened: UNHEARD,
       actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
       read,
       emit: vi.fn(),
       objectOf: () => null,
@@ -733,6 +734,7 @@ describe("the game's ragdolls", () => {
       events: EVENTS,
       listened: UNHEARD,
       actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -754,6 +756,7 @@ describe("the game's ragdolls", () => {
       events: EVENTS,
       listened: UNHEARD,
       actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
       read: vi.fn(),
       emit,
       objectOf: () => null,
@@ -777,6 +780,7 @@ describe("the game's ragdolls", () => {
       events: EVENTS,
       listened: UNHEARD,
       actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -815,6 +819,7 @@ describe("the game's ragdolls", () => {
       events: EVENTS,
       listened: UNHEARD,
       actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: named => (named === 'Crate' ? crate : null),
@@ -848,6 +853,7 @@ describe("the game's ragdolls", () => {
       events: EVENTS,
       listened: UNHEARD,
       actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
       read: vi.fn(),
       emit: vi.fn(),
       objectOf: () => null,
@@ -863,5 +869,231 @@ describe("the game's ragdolls", () => {
     answer(late.ragdoll)
     await settle()
     expect(late.ragdoll.disposed).toBe(true)
+  })
+})
+
+/** A part as the engine hands it: the bone it moves, and its controls, each a getter and a setter
+ *  as the engine's are; `held` is what it holds. */
+function fakePart(bone: number) {
+  const held: Record<string, unknown> = { strength: 1, blend: 1, pose: null, collision: null }
+  const part = { bone }
+  for (const field of Object.keys(held))
+    Object.defineProperty(part, field, {
+      get: () => held[field],
+      set: (next: unknown) => {
+        held[field] = next
+      },
+    })
+  return { part, held }
+}
+
+describe("a ragdoll's parts and its get-up in the game", () => {
+  it("writes each part's controls on the part moving its bone, as the saved level keeps them", async () => {
+    const { ragdoll } = fakeRagdoll()
+    const pelvis = fakePart(0)
+    const thigh = fakePart(3)
+    // Bound to its skeleton: the pelvis by its bone's name, the thigh's bone left unnamed.
+    const asset = { parts: [{ bone: 0, boneName: 'hips' }, { bone: 3 }] }
+    Object.assign(ragdoll, { parts: [pelvis.part, thigh.part], asset })
+    const place = scene(Promise.resolve(ragdoll))
+    place.load()
+    const log = vi.fn()
+    // As the level file keeps it, and a load reads it again.
+    const settings = {
+      parts: { hips: { strength: 2 }, 3: { strength: 0.5, pose: { plane: 0.2 } }, 9: { blend: 0 } },
+    }
+    const saved = Actor.parse(JSON.parse(JSON.stringify(hero(settings))))
+    if (saved.kind !== 'model') throw new Error('a model actor')
+    const ragdolls = createRagdolls({
+      log,
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
+      read: vi.fn(),
+      emit: vi.fn(),
+      objectOf: () => null,
+      models: [{ actor: saved, object: place.group }],
+    })
+    ragdolls.step()
+    await settle()
+    expect(thigh.held).toEqual({ strength: 0.5, blend: 1, pose: { plane: 0.2 }, collision: null })
+    expect(pelvis.held).toMatchObject({ strength: 2, blend: 1 })
+    // No part of this ragdoll moves bone 9: said by its name, the rest set.
+    expect(log).toHaveBeenCalledWith(
+      'warning',
+      'Hero: ragdoll parts.9.blend (no part of the ragdoll moves that bone)',
+    )
+  })
+
+  // Two bones of one name gave their parts one key: the settings of both landed on the first.
+  it('tells two parts whose bones share a name apart by their rank, a name borne once by itself', async () => {
+    const { ragdoll } = fakeRagdoll()
+    const head = fakePart(2)
+    const left = fakePart(5)
+    const right = fakePart(9)
+    const asset = {
+      parts: [
+        { bone: 2, boneName: 'head' },
+        { bone: 5, boneName: 'hand' },
+        { bone: 9, boneName: 'hand' },
+      ],
+    }
+    Object.assign(ragdoll, { parts: [head.part, left.part, right.part], asset })
+    const place = scene(Promise.resolve(ragdoll))
+    place.load()
+    const parts = { head: { blend: 0.5 }, 'hand#5': { strength: 2 }, 'hand#9': { strength: 3 } }
+    const ragdolls = createRagdolls({
+      log: vi.fn(),
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
+      read: vi.fn(),
+      emit: vi.fn(),
+      objectOf: () => null,
+      models: [{ actor: hero({ parts }), object: place.group }],
+    })
+    ragdolls.step()
+    await settle()
+    expect(head.held).toMatchObject({ blend: 0.5 })
+    expect(left.held).toMatchObject({ strength: 2 })
+    expect(right.held).toMatchObject({ strength: 3 })
+  })
+
+  // A part's entry that is no record, in a scene file written by hand, was handed to its part as a
+  // control of no name; then skipped, it was said nowhere.
+  it('skips an entry of the parts that is no record, and sets the rest', async () => {
+    const { ragdoll } = fakeRagdoll()
+    const pelvis = fakePart(0)
+    const thigh = fakePart(3)
+    const asset = { parts: [{ bone: 0 }, { bone: 3 }] }
+    Object.assign(ragdoll, { parts: [pelvis.part, thigh.part], asset })
+    const place = scene(Promise.resolve(ragdoll))
+    place.load()
+    const log = vi.fn()
+    const actor = hero({ parts: { 0: { strength: 2 }, 3: 0.5 } })
+    const ragdolls = createRagdolls({
+      log,
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
+      read: vi.fn(),
+      emit: vi.fn(),
+      objectOf: () => null,
+      models: [{ actor, object: place.group }],
+    })
+    ragdolls.step()
+    await settle()
+    expect(pelvis.held).toMatchObject({ strength: 2 })
+    expect(thigh.held).toEqual({ strength: 1, blend: 1, pose: null, collision: null })
+    const said = ['warning', 'Hero: ragdoll parts.3 (it holds no part controls)']
+    expect(log.mock.calls).toEqual([said])
+
+    // Said once: not again as another part changes while the game plays.
+    ragdolls.tune([{ ...actor, ragdoll: { parts: { 0: { strength: 3 }, 3: 0.5 } } }])
+    expect(pelvis.held).toMatchObject({ strength: 3 })
+    expect(log.mock.calls).toEqual([said])
+  })
+
+  it('takes back what a part held before the actor set it, that value alone, while the game plays', async () => {
+    const { ragdoll } = fakeRagdoll()
+    const thigh = fakePart(3)
+    // What the part held before the actor's: its asset's, or a script's.
+    thigh.held.strength = 2
+    Object.assign(ragdoll, { parts: [thigh.part], asset: { parts: [{ bone: 3 }] } })
+    const place = scene(Promise.resolve(ragdoll))
+    place.load()
+    const actor = hero({ parts: { 3: { strength: 0.5, blend: 0.4 } } })
+    const ragdolls = createRagdolls({
+      log: vi.fn(),
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
+      clipOf: NO_CLIP,
+      read: vi.fn(),
+      emit: vi.fn(),
+      objectOf: () => null,
+      models: [{ actor, object: place.group }],
+    })
+    ragdolls.step()
+    await settle()
+    expect(thigh.held).toMatchObject({ strength: 0.5, blend: 0.4 })
+    ragdolls.tune([{ ...actor, ragdoll: { parts: { 3: { blend: 0.4 } } } }])
+    expect(thigh.held).toMatchObject({ strength: 2, blend: 0.4 })
+    ragdolls.tune([{ ...actor, ragdoll: {} }])
+    expect(thigh.held).toMatchObject({ strength: 2, blend: 1 })
+  })
+
+  it('gets up by the clips the actor names, made for its model, by its muscles once they go', async () => {
+    const { ragdoll } = fakeRagdoll()
+    Object.assign(ragdoll, { getUpClips: null })
+    const place = scene(Promise.resolve(ragdoll))
+    place.load()
+    // The engine's clip, reduced to what is compared: the very object.
+    const getUp = { name: 'GetUp' } as unknown as Clip
+    const made = new Map([['Animations/GetUp.glb', getUp]])
+    const clipOf = vi.fn(async (_id: string, clip: string) => made.get(clip) ?? null)
+    const actor = hero({ getUpClips: { faceUp: 'Animations/GetUp.glb', faceDown: 'Gone' } })
+    const ragdolls = createRagdolls({
+      log: vi.fn(),
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
+      clipOf,
+      read: vi.fn(),
+      emit: vi.fn(),
+      objectOf: () => null,
+      models: [{ actor, object: place.group }],
+    })
+    ragdolls.step()
+    await settle()
+    expect(clipOf).toHaveBeenCalledWith(actor.id, 'Animations/GetUp.glb')
+    // A clip it cannot have leaves its side to its muscles.
+    expect(Reflect.get(ragdoll, 'getUpClips')).toEqual({ faceUp: getUp })
+    ragdolls.tune([{ ...actor, ragdoll: {} }])
+    expect(Reflect.get(ragdoll, 'getUpClips')).toBeNull()
+  })
+
+  it('drops the clips of a change a later one overtook', async () => {
+    const { ragdoll } = fakeRagdoll()
+    Object.assign(ragdoll, { getUpClips: null })
+    const place = scene(Promise.resolve(ragdoll))
+    place.load()
+    // The engine's clips, reduced to what is compared: the very objects.
+    const slow = { name: 'Slow' } as unknown as Clip
+    const fast = { name: 'Fast' } as unknown as Clip
+    let answer: (clip: Clip) => void = () => {}
+    const answers = new Map<string, Promise<Clip | null>>([
+      ['Slow.glb', new Promise(resolve => (answer = resolve))],
+      ['Fast.glb', Promise.resolve(fast)],
+    ])
+    const clipOf = vi.fn((_id: string, clip: string) => answers.get(clip) ?? Promise.resolve(null))
+    const actor = hero({ getUpClips: { faceUp: 'Slow.glb' } })
+    const ragdolls = createRagdolls({
+      log: vi.fn(),
+      events: EVENTS,
+      listened: UNHEARD,
+      actorNameOf: NO_ACTOR,
+      clipOf,
+      read: vi.fn(),
+      emit: vi.fn(),
+      objectOf: () => null,
+      models: [{ actor, object: place.group }],
+    })
+    ragdolls.step()
+    await settle()
+    ragdolls.tune([{ ...actor, ragdoll: { getUpClips: { faceUp: 'Fast.glb' } } }])
+    await settle()
+    answer(slow)
+    await settle()
+    expect(Reflect.get(ragdoll, 'getUpClips')).toEqual({ faceUp: fast })
+  })
+
+  it('hands the engine the tuning a ragdoll asset changes, with its parts', () => {
+    const tuning = { fall: { land: 0.6 } }
+    const file = ragdollAssetFile('Models/Hero/manifest.json', [], tuning)
+    expect(ragdollAssetOf(file)).toEqual({ parts: [], tuning })
   })
 })

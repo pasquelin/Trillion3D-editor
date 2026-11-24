@@ -25,7 +25,8 @@
       "partName": "{{role}} · {{side}} (tulang {{bone}})",
       "partDescription": "Kapsul bagian ini dan sendinya, bidang milik mesin itu sendiri. Nilai di luar batasnya ditolak.",
       "problem": "{{field}}: {{message}}",
-      "pickHint": "Pilih bagian dalam daftar atau klik kapsulnya di tampilan untuk mengatur tubuh dan sendinya."
+      "pickHint": "Pilih bagian dalam daftar atau klik kapsulnya di tampilan untuk mengatur tubuh dan sendinya.",
+      "tuningDescription": "Nilai-nilai yang menyesuaikan setiap perilaku dengan tubuh ini, grup demi grup, untuk setiap karakter yang dibuat dari aset ini; penyetelan halus masing-masing, di Detail-nya, berlaku di atasnya. Masing-masing bermula dari nilai mesin."
     }
   }
 }
