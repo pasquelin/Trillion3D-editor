@@ -642,7 +642,7 @@
     },
     "vehiclePartHints": {
       "vehicle": "Las ruedas del vehículo: qué hijos del cuerpo hace girar el motor, su tamaño y lo que cada rueda ajusta solo para ella.",
-      "vehicleEngine": "Lo que da el motor: su par, sus regímenes, la forma de su curva y su embrague.",
+      "vehicleEngine": "Lo que da el motor: su par, sus regímenes, la forma de su curva y su embrague. Y, cuando el módulo Sonidos de vehículos está en marcha, el sonido del vehículo: su motor, sus neumáticos y sus choques.",
       "vehicleGearbox": "La caja de cambios, automática o manual: sus relaciones, cuándo cambia, las ruedas que mueve y sus diferenciales.",
       "vehicleSuspension": "Cómo sostiene cada rueda la carrocería: rigidez, amortiguación, recorrido y las barras estabilizadoras.",
       "vehicleSteering": "Cómo gira el vehículo: giro máximo o radio de giro, la velocidad del volante y el eje sobre el que pivotan las ruedas directrices.",

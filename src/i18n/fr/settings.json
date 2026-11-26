@@ -20,6 +20,7 @@
       "cut": "Coupe du DAG (niveau de détail)",
       "dynamicResolution": "Résolution dynamique",
       "animation": "Animation GPU",
+      "foliage": "Feuillage",
       "shading": "Ombrage des matériaux",
       "exposure": "Exposition",
       "temporal": "Anticrénelage temporel",
@@ -66,7 +67,8 @@
       "ambientCubemap": "Cubemap ambiante",
       "cubeCapture": "Captures de réflexion",
       "skyQuality": "Qualité du ciel",
-      "marks": "Traces de pneus"
+      "marks": "Traces de pneus",
+      "vehicleSounds": "Sons des véhicules"
     },
     "restoreDefault": "Restaurer la valeur par défaut",
     "restoreDefaultHint": "Remet la valeur d’origine, celle d’avant toute modification",
@@ -455,7 +457,8 @@
       "sortedTranslucency": "Translucidité triée",
       "reflections": "Réflexions tracées",
       "bounce": "Lumière indirecte",
-      "shadows": "Ombres"
+      "shadows": "Ombres",
+      "vehicleSounds": "Sons des véhicules"
     },
     "summaries": {
       "animation": "Ce qui bouge tout seul : les mouvements que jouent les modèles, leurs graphes d’animation, les séquences et leurs lecteurs, et l’objectif des caméras de cinéma. Désactivé, tout reste immobile.",
@@ -498,7 +501,8 @@
       "sortedTranslucency": "Le tri par pixel des couches semi-transparentes, composées de l’avant vers l’arrière là où le projet le demande.",
       "reflections": "Les réflexions tracées de toutes les surfaces, et les surfaces semi-transparentes dessinées par rayons.",
       "bounce": "La lumière qui rebondit : les sondes, leur cache, les sondes de la vue et la grille diffuse.",
-      "shadows": "Les ombres que portent les lumières : cartes d’ombre, champ de distance, ombres des capsules, de contact, par objet et tracées par rayons."
+      "shadows": "Les ombres que portent les lumières : cartes d’ombre, champ de distance, ombres des capsules, de contact, par objet et tracées par rayons.",
+      "vehicleSounds": "Les sons des véhicules : chaque moteur selon son régime et sa charge, le crissement et le roulement de ses pneus, les chocs de sa caisse, fabriqués sans fichier son et joués sur chaque véhicule par le module Audio. Désactivé, aucun véhicule ne s’entend."
     },
     "dependents": {
       "title": "Désactiver {{name}} ?",

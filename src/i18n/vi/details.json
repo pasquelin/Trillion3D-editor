@@ -642,7 +642,7 @@
     },
     "vehiclePartHints": {
       "vehicle": "Bánh xe của phương tiện: những con của body mà động cơ quay, kích thước của chúng, và những gì mỗi bánh tự đặt riêng cho mình.",
-      "vehicleEngine": "Động cơ cung cấp: mô-men xoắn, các vòng tua, hình dạng đường cong và ly hợp của nó.",
+      "vehicleEngine": "Động cơ cung cấp: mô-men xoắn, các vòng tua, hình dạng đường cong và ly hợp của nó. Và, khi mô-đun Âm thanh phương tiện đang chạy, âm thanh của phương tiện: động cơ, lốp và va đập.",
       "vehicleGearbox": "Hộp số, tự động hoặc số tay: các tỉ số, khi nào chuyển số, các bánh nó dẫn động và các bộ vi sai.",
       "vehicleSuspension": "Cách mỗi bánh xe đỡ thân xe: độ cứng, độ giảm chấn, hành trình và thanh chống lật.",
       "vehicleSteering": "Phương tiện rẽ thế nào: góc lái lớn nhất hoặc bán kính quay, tốc độ vô-lăng, và trục mà các bánh dẫn hướng xoay quanh.",

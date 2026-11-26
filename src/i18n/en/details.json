@@ -642,7 +642,7 @@
     },
     "vehiclePartHints": {
       "vehicle": "The vehicle's wheels: which of the body's children the engine turns, their size, and what each wheel sets for itself alone.",
-      "vehicleEngine": "What the engine gives: its torque, its speeds, the shape of its curve and its clutch.",
+      "vehicleEngine": "What the engine gives: its torque, its speeds, the shape of its curve and its clutch. And, while the Vehicle Sounds module runs, the vehicle's sound: its engine, its tyres, its impacts.",
       "vehicleGearbox": "The gearbox, automatic or manual: its ratios, when it shifts, the wheels it drives and its differentials.",
       "vehicleSuspension": "How each wheel carries the body: stiffness, damping, travel, and the anti-roll bars.",
       "vehicleSteering": "How the vehicle turns: its greatest lock or its turning radius, how fast the wheel turns, and the axis the steered wheels pivot about.",

@@ -423,6 +423,9 @@ const COMPOSED_KEYS: readonly string[] = [
     `modules.names.${module.name}`,
     `modules.summaries.${module.name}`,
   ]),
+  // The Settings window: each setting family of the engine's table, the title over its fields
+  // (`EngineFamilies`, `fieldNeeds`, else its raw name; `qualityReading`, else spelled out).
+  ...engineSchema.families.map(family => `settings.families.${family.name}`),
   ...Object.values(MODULE_USAGE)
     .flatMap(usage => usage({ levels: [], files: [] }))
     .flatMap(({ use }) => [`modules.uses.${use}_one`, `modules.uses.${use}_other`]),

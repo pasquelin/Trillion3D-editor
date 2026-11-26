@@ -2151,6 +2151,15 @@
         "marksMaxSurfaceAngle": "Wie weit in Grad die Normale einer Fläche von der des Bodens abweichen darf, damit sie noch eine Spur annimmt: die Lauffläche des Reifens und die Seiten dessen, was auf der Straße steht, bleiben frei.",
         "marksSegmentLength": "Die Meter, die eine Spur zwischen zwei Knoten höchstens geradeaus zurücklegt.",
         "marksTurnAngle": "Wie weit in Grad eine Spur abbiegen darf, bevor sie einen Knoten vor der Segmentlänge setzt: Eine Kurve wird rund gezeichnet."
+      },
+      "vehicleSounds": {
+        "vehicleSoundsEngineVolume": "Wie laut die Motoren der Fahrzeuge sind, ab 0: 1 unverändert, 0,5 der halbe Pegel, 0 stumm; mal der eigenen Lautstärke jedes Fahrzeugs.",
+        "vehicleSoundsTyreVolume": "Wie laut die Reifen der Fahrzeuge sind, ab 0: ihr Quietschen beim Rutschen und ihr Rollen auf dem Boden. 1 unverändert, 0 stumm; mal der eigenen Lautstärke jedes Fahrzeugs.",
+        "vehicleSoundsImpactVolume": "Wie laut die Stöße der Karosserien der Fahrzeuge gegen das sind, was sie treffen, ab 0: 1 unverändert, 0 stumm; mal der eigenen Lautstärke jedes Fahrzeugs.",
+        "vehicleSoundsImpactMinSpeed": "Die Geschwindigkeitsänderung in m/s, die ein Kontakt der Karosserie eines Fahrzeugs gibt (sein Impuls geteilt durch die Masse der Karosserie), unter der kein Stoß zu hören ist; über 0.",
+        "vehicleSoundsImpactFullSpeed": "Die Geschwindigkeitsänderung in m/s, die ein Kontakt der Karosserie eines Fahrzeugs gibt, ab der sein Stoß in voller Lautstärke zu hören ist, darunter leiser; 15,6 m/s sind die 56 km/h eines frontalen Crashtests. Über 0.",
+        "vehicleSoundsDistance": "Die Meter, ab denen ein Fahrzeug nicht mehr zu hören ist; bis dahin sinkt seine Lautstärke nach dem Gesetz des umgekehrten Abstands, 6 dB weniger bei jeder Verdopplung der Distanz. Über 0.",
+        "vehicleSoundsDoppler": "Wie stark die Tonhöhe der Fahrzeuge ihrer Geschwindigkeit und der der Kamera entlang der Linie zwischen ihnen folgt (der Doppler-Effekt), ab 0: 1 wie in der Luft, 0 gar nicht."
       }
     },
     "world": {
@@ -2293,7 +2302,7 @@
         "mobility": "Nur der Wert Beweglich ändert das Bild: Der Schatten wird gröber, solange das Licht sich bewegt, und das Durchdringen der Haut wird möglich. Statisch und Stationär verhalten sich gleich.",
         "atmosphereSun": "Dieses Licht kann die Sonne des Himmels werden: Es zeichnet ihre Scheibe, beleuchtet die Luft und wird am Abend rot. Die stärkste der Kandidatinnen setzt sich durch, die eingebaute Sonne des Himmels eingeschlossen; ausgehakt verschwinden die Einstellungen für Luft und Wolken.",
         "castTranslucentShadows": "Lässt die durchsichtigen Flächen, die es verlangen, den Schatten dieses Lichts entsprechend ihrer Deckkraft verdunkeln. Ausgehakt werfen sie nichts hinein.",
-        "atmosphereSunIndex": "0 für die Sonne, 1 für ein zweites Licht des Himmels, wie ein Mond. Jeder Platz behält seine stärkste Kandidatin; nur Platz 0 beleuchtet den Nebel und liest den Schatten in den Wolken.",
+        "atmosphereSunIndex": "„Sonne“ (Platz 0) oder „Zweites Licht“ (Platz 1), ein zweites Licht des Himmels wie ein Mond. Jeder Platz behält seine stärkste Kandidatin; nur „Sonne“, Platz 0, beleuchtet den Nebel und liest den Schatten in den Wolken.",
         "sunDiskTint": "Färbt die Scheibe der Sonne am Himmel, ohne das Licht auf der Szene zu ändern.",
         "shadowsFog": "Der Schatten dieses Lichts zeigt sich auch im volumetrischen Nebel: Objekte schneiden dort den Strahl. Ursprünglich angehakt bei einem gerichteten Licht, ausgehakt bei einer Lampe.",
         "needsUpdate": "Nach einem direkten Schreiben in die Beleuchtungskoeffizienten oder in die Farbkanäle ankreuzen, damit die Änderung von der Welt und der Szene gezählt und erneut gelesen wird. Standardmäßig wählt die Engine den Wert.",
@@ -2613,6 +2622,14 @@
           "loadRest": "Die Last in Newton, unter der ein Reifen seinen vollen Anteil hinterlässt: k-mal so stark belastet, hinterlässt er 2k / (1 + k) davon, also zwei Drittel bei halber Last und vier Drittel bei doppelter. Leer ist es die mittlere Last der Räder am Boden bei jedem Schritt: das geteilte Gewicht des Fahrzeugs.",
           "contactWidth": "Der Anteil der Radbreite, der den Boden berührt und zeichnet, von 0 bis 1; die Enden einer Spur ragen um die Hälfte davon nach vorn und hinten, die Länge der Aufstandsfläche gleich ihrer Breite genommen.",
           "treadPitch": "Die Meter zwischen zwei Profilblöcken eines Reifens oder zwei Gliedern einer Kette: das Muster, das der Abdruck auf weichem Boden hinterlässt. Leer, der der Fahrzeugart: 0,04 für einen Reifen, 0,15 für eine Kette."
+        },
+        "sound": "Wie das Fahrzeug klingt: die Zylinder, Takte und Klangfarbe seines Motors und seine Lautstärke, die Motor, Reifen und Stöße zusammen regelt. Während der Fahrt geändert, liest das Fahrzeug es im nächsten Schritt.",
+        "soundFields": {
+          "enabled": "Ob das Fahrzeug überhaupt zu hören ist: sein Motor, seine Reifen und seine Stöße.",
+          "cylinders": "Die Zylinder seines Motors, 0 bis 16, jeder zündet einmal pro Zyklus: der Ton des Motors in Hertz ist seine Drehzahl in U/min ÷ 60 × Zylinder × 2 ÷ Takte. 0 ist eine Gasturbine ohne Zündimpulse: sie pfeift und dröhnt. Leer, der Motor der Fahrzeugart: 8 für den V8 des Autos, 4 für den Vierzylinder des Motorrads, 0 für die Gasturbine des Panzers.",
+          "strokes": "Die Takte des Zyklus seines Motors: 4, zwei Kurbelwellenumdrehungen pro Zyklus, oder 2, eine.",
+          "timbre": "Wie hell sein Motor klingt, 0 bis 1: 0 ein gedämpfter Auspuff mit runden, tiefen Pulsen; 1 ein offener, scharf und reich an Obertönen.",
+          "volume": "Die Lautstärke all seiner Geräusche, ab 0: Motor, Reifen und Stöße zusammen, jeweils mit ihrer Lautstärke in den Einstellungen Fahrzeuggeräusche multipliziert. 1 unverändert, 0 stumm."
         },
         "differentialsFields": {
           "left": "Das linke Rad des Differentials, nach seiner Nummer in der Liste der Räder (ab 0); −1 für keines (das einzelne Hinterrad eines Motorrads).",
@@ -4979,6 +4996,15 @@
           "marksMaxSurfaceAngle": "Größter Flächenwinkel (°)",
           "marksSegmentLength": "Segmentlänge (m)",
           "marksTurnAngle": "Kurvenwinkel (°)"
+        },
+        "vehicleSounds": {
+          "vehicleSoundsEngineVolume": "Motorlautstärke",
+          "vehicleSoundsTyreVolume": "Reifenlautstärke",
+          "vehicleSoundsImpactVolume": "Stoßlautstärke",
+          "vehicleSoundsImpactMinSpeed": "Stöße ab (m/s)",
+          "vehicleSoundsImpactFullSpeed": "Voller Stoß ab (m/s)",
+          "vehicleSoundsDistance": "Hördistanz (m)",
+          "vehicleSoundsDoppler": "Doppler-Effekt"
         }
       },
       "world": {
@@ -5441,6 +5467,14 @@
             "loadRest": "Bezugslast (N)",
             "contactWidth": "Aufstandsbreite",
             "treadPitch": "Profilabstand (m)"
+          },
+          "sound": "Geräusch",
+          "soundFields": {
+            "enabled": "Hörbar",
+            "cylinders": "Zylinder",
+            "strokes": "Motortakte",
+            "timbre": "Klangfarbe",
+            "volume": "Lautstärke"
           },
           "differentialsFields": {
             "left": "Linkes Rad",
@@ -7212,6 +7246,10 @@
           },
           "shadowCacheInvalidation": {
             "rigid": "Starr"
+          },
+          "atmosphereSunIndex": {
+            "0": "Sonne",
+            "1": "Zweites Licht"
           }
         },
         "body": {
@@ -7234,6 +7272,12 @@
             "sphere": "Kugel",
             "cylinder": "Zylinder",
             "ray": "Strahl"
+          },
+          "soundFields": {
+            "strokes": {
+              "2": "Zweitakt",
+              "4": "Viertakt"
+            }
           }
         },
         "character": {

@@ -2151,6 +2151,15 @@
         "marksMaxSurfaceAngle": "Di quanto, in gradi, la normale di una superficie può scostarsi da quella del suolo e ricevere ancora un segno: il battistrada e i lati di ciò che sta sulla strada restano puliti.",
         "marksSegmentLength": "I metri che un segno percorre al massimo tra due nodi, in linea retta.",
         "marksTurnAngle": "Di quanto, in gradi, un segno può curvare prima di posare un nodo prima della lunghezza del segmento: una curva viene disegnata tonda."
+      },
+      "vehicleSounds": {
+        "vehicleSoundsEngineVolume": "Il volume dei motori dei veicoli, da 0 in su: 1 così com’è, 0,5 la metà del livello, 0 muto; moltiplicato per il volume del suono di ciascun veicolo.",
+        "vehicleSoundsTyreVolume": "Il volume degli pneumatici dei veicoli, da 0 in su: il loro stridio quando scivolano e il loro rotolamento sul suolo. 1 così com’è, 0 muto; moltiplicato per il volume del suono di ciascun veicolo.",
+        "vehicleSoundsImpactVolume": "Il volume degli urti della scocca dei veicoli contro ciò che colpisce, da 0 in su: 1 così com’è, 0 muto; moltiplicato per il volume del suono di ciascun veicolo.",
+        "vehicleSoundsImpactMinSpeed": "La variazione di velocità, in m/s, che un contatto dà alla scocca di un veicolo (il suo impulso diviso per la massa della scocca) sotto la quale nessun urto si sente; sopra 0.",
+        "vehicleSoundsImpactFullSpeed": "La variazione di velocità, in m/s, che un contatto dà alla scocca di un veicolo a partire dalla quale il suo urto si sente a pieno volume, più piano al di sotto; 15,6 m/s sono i 56 km/h di una prova d’urto frontale. Sopra 0.",
+        "vehicleSoundsDistance": "I metri oltre i quali un veicolo non si sente più; fin lì il suo volume scende secondo la legge dell’inverso della distanza, 6 dB in meno ogni volta che la distanza raddoppia. Sopra 0.",
+        "vehicleSoundsDoppler": "Quanto l’intonazione dei veicoli segue la loro velocità e quella della camera lungo la linea che li unisce (l’effetto Doppler), da 0 in su: 1 come nell’aria, 0 per niente."
       }
     },
     "world": {
@@ -2293,7 +2302,7 @@
         "mobility": "Solo il valore Mobile cambia l’immagine: l’ombra si alleggerisce mentre la luce si muove, e Attraversa la pelle diventa possibile. Statica e Stazionaria si comportano allo stesso modo.",
         "atmosphereSun": "Questa luce può diventare il sole del cielo: ne disegna il disco, illumina l’aria e arrossa al tramonto. Vince la più forte delle candidate, compreso il sole integrato del cielo; se deselezionata, le impostazioni dell’aria e delle nuvole spariscono.",
         "castTranslucentShadows": "Lascia che le superfici trasparenti che lo richiedono scuriscano l’ombra di questa luce in base alla loro opacità. Se deselezionata, non vi proiettano nulla.",
-        "atmosphereSunIndex": "0 per il sole, 1 per una seconda luce del cielo, come una luna. Ogni posizione mantiene la sua candidata più forte; solo la posizione 0 illumina la nebbia e legge l’ombra nelle nuvole.",
+        "atmosphereSunIndex": "«Sole» (posizione 0) o «Seconda luce» (posizione 1), una seconda luce del cielo come una luna. Ogni posizione mantiene la sua candidata più forte; solo «Sole», la posizione 0, illumina la nebbia e legge l’ombra nelle nuvole.",
         "sunDiskTint": "Colora il disco del sole nel cielo, senza cambiare la luce sulla scena.",
         "shadowsFog": "L’ombra di questa luce si vede anche nella nebbia volumetrica: gli oggetti vi tagliano il fascio. Selezionata per impostazione predefinita su una direzionale, deselezionata su una lampada.",
         "needsUpdate": "Da spuntare dopo una scrittura diretta nei coefficienti di illuminazione o nei canali di colore, perché la modifica venga conteggiata e riletta dal mondo e dalla scena. Per impostazione predefinita, sceglie il motore.",
@@ -2613,6 +2622,14 @@
           "loadRest": "Il carico, in newton, con cui uno pneumatico lascia la sua parte intera: caricato k volte tanto, ne lascia 2k / (1 + k), cioè due terzi a metà carico e quattro terzi al doppio. Vuoto, è il carico medio delle ruote a terra a ogni passo: il peso del veicolo ripartito.",
           "contactWidth": "La parte della larghezza di una ruota che tocca il suolo e lo segna, da 0 a 1; le estremità di un segno sporgono della sua metà davanti e dietro, la lunghezza del contatto presa uguale alla sua larghezza.",
           "treadPitch": "I metri tra due tasselli del battistrada di uno pneumatico, o due maglie di un cingolo: il motivo che l’impronta lascia su un suolo morbido. Vuoto, quello del tipo di veicolo: 0,04 per uno pneumatico, 0,15 per un cingolo."
+        },
+        "sound": "Come suona il veicolo: i cilindri, i tempi e il timbro del suo motore, e il suo volume, che regola insieme motore, pneumatici e urti. Cambiato in marcia, il veicolo lo legge al passo successivo.",
+        "soundFields": {
+          "enabled": "Se il veicolo si sente o no: il suo motore, i suoi pneumatici e i suoi urti.",
+          "cylinders": "I cilindri del suo motore, da 0 a 16, ciascuno acceso una volta per ciclo: la nota del motore, in hertz, è il suo regime in giri/min ÷ 60 × cilindri × 2 ÷ tempi. 0 è una turbina a gas, senza scoppi: fischia e rimbomba. Vuoto, il motore del tipo di veicolo: 8 per il V8 dell’auto, 4 per il quattro cilindri della moto, 0 per la turbina a gas del carro armato.",
+          "strokes": "I tempi del ciclo del suo motore: 4, due giri dell’albero motore per ciclo, o 2, uno solo.",
+          "timbre": "Quanto è brillante il suono del suo motore, da 0 a 1: 0 uno scarico soffocato, dalle pulsazioni rotonde e gravi; 1 uno scarico libero, vivo e ricco di armonici.",
+          "volume": "Il volume di tutti i suoi suoni, da 0 in su: motore, pneumatici e urti insieme, ciascuno moltiplicato per il suo volume nelle impostazioni Suoni dei veicoli. 1 così com’è, 0 muto."
         },
         "differentialsFields": {
           "left": "La ruota sinistra del differenziale, con il suo numero nell’elenco delle ruote (da 0); −1 per nessuna (la sola ruota posteriore di una moto).",
@@ -4979,6 +4996,15 @@
           "marksMaxSurfaceAngle": "Angolo massimo di superficie (°)",
           "marksSegmentLength": "Lunghezza del segmento (m)",
           "marksTurnAngle": "Angolo di curva (°)"
+        },
+        "vehicleSounds": {
+          "vehicleSoundsEngineVolume": "Volume dei motori",
+          "vehicleSoundsTyreVolume": "Volume degli pneumatici",
+          "vehicleSoundsImpactVolume": "Volume degli urti",
+          "vehicleSoundsImpactMinSpeed": "Inizio degli urti (m/s)",
+          "vehicleSoundsImpactFullSpeed": "Urto a pieno volume (m/s)",
+          "vehicleSoundsDistance": "Distanza di ascolto (m)",
+          "vehicleSoundsDoppler": "Effetto Doppler"
         }
       },
       "world": {
@@ -5441,6 +5467,14 @@
             "loadRest": "Carico di riferimento (N)",
             "contactWidth": "Larghezza di contatto",
             "treadPitch": "Passo del battistrada (m)"
+          },
+          "sound": "Suono",
+          "soundFields": {
+            "enabled": "Udibile",
+            "cylinders": "Cilindri",
+            "strokes": "Tempi del motore",
+            "timbre": "Timbro",
+            "volume": "Volume"
           },
           "differentialsFields": {
             "left": "Ruota sinistra",
@@ -7212,6 +7246,10 @@
           },
           "shadowCacheInvalidation": {
             "rigid": "Rigido"
+          },
+          "atmosphereSunIndex": {
+            "0": "Sole",
+            "1": "Seconda luce"
           }
         },
         "body": {
@@ -7234,6 +7272,12 @@
             "sphere": "Sfera",
             "cylinder": "Cilindro",
             "ray": "Raggio"
+          },
+          "soundFields": {
+            "strokes": {
+              "2": "Due tempi",
+              "4": "Quattro tempi"
+            }
           }
         },
         "character": {
