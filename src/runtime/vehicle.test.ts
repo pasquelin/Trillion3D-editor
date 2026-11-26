@@ -70,6 +70,18 @@ describe('what a change of a vehicle’s fields hands the engine', () => {
     expect(changedFields({}, { marks }, CAR)).toEqual({ marks })
     expect(changedFields({ marks }, {}, CAR)).toEqual({ marks: undefined })
   })
+
+  // The engine sets a field of fields over the one it holds: one left out would keep its value.
+  // Strict, as only it tells a field handed as `undefined` from one left out.
+  it('hands a field of fields with each one it dropped, put back to its default', () => {
+    const marks = { slideStart: 2, enabled: false }
+    expect(changedFields({ marks }, { marks: { enabled: false } }, CAR)).toStrictEqual({
+      marks: { enabled: false, slideStart: undefined },
+    })
+    expect(changedFields({ sound: { volume: 0.5 } }, { sound: {} }, CAR)).toStrictEqual({
+      sound: { volume: undefined },
+    })
+  })
 })
 
 describe('a vehicle tuned while the game plays', () => {
