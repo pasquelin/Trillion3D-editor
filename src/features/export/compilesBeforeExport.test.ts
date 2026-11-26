@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RefusalForPerson } from '@/core/actions/registry'
 import { patchJob, useCompileStore, type CompileJob } from '@/features/compile/compileStore'
 import { i18n } from '@/i18n/i18n'
@@ -9,8 +9,22 @@ import { openInStore } from '@/testing/project-fixtures'
 import { buildAfterCompiles } from './compilesBeforeExport'
 
 const preparing = vi.hoisted(() => ({ done: Promise.resolve() }))
-/** What the export did, in order: the packing held, the game built, the hold let go. */
-const steps = vi.hoisted((): string[] => [])
+/**
+ * What the export did, in order — the packing held, the game built, the hold let go —, told like
+ * each line of the log to the waits under way (`until`), each kept with what it waits for.
+ */
+const { steps, heard, tell, took } = vi.hoisted(() => {
+  const steps: string[] = []
+  const heard = new Map<() => void, string>()
+  const tell = () => {
+    for (const look of heard.keys()) look()
+  }
+  const took = (step: string) => {
+    steps.push(step)
+    tell()
+  }
+  return { steps, heard, tell, took }
+})
 
 // The compile jobs' module, which the export reads, reaches the bridge as it loads: none here.
 vi.mock('@/mcp/bridgeClient', () => ({
@@ -24,10 +38,10 @@ vi.mock('@/features/compile/jobs', async importOriginal => {
   return {
     ...jobs,
     holdPacking: () => {
-      steps.push('held')
+      took('held')
       const release = jobs.holdPacking()
       return () => {
-        steps.push('released')
+        took('released')
         release()
       }
     },
@@ -63,9 +77,41 @@ const holding = (...jobs: CompileJob[]) => useCompileStore.setState({ jobs })
 /** An export: the game built once the compiles are over. */
 const exported = () =>
   buildAfterCompiles(async () => {
-    steps.push('built')
+    took('built')
     return 'game'
   })
+
+/**
+ * Once `holds` is true, looked at again at each line the log takes and each step the export takes:
+ * the export's own pace, whatever the machine's — no deadline of its own to run out under load.
+ * Refused, naming `what`, where `exporting` ends first: nothing would wake it any more.
+ */
+function until(what: string, holds: () => boolean, exporting: Promise<unknown>): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const look = () => {
+      if (!holds()) return
+      heard.delete(look)
+      resolve()
+    }
+    const ended = (how: string) => {
+      if (heard.delete(look)) reject(new Error(`The export ${how} before it ${what}`))
+    }
+    heard.set(look, what)
+    void exporting.then(
+      () => ended('ended'),
+      (error: unknown) => ended(`was refused (${String(error)})`),
+    )
+    look()
+  })
+}
+
+/** Once `exporting` has said its first line. */
+const said = (exporting: Promise<unknown>) =>
+  until('said its first line', () => logged().length > 0, exporting)
+
+/** Once `exporting` has taken the packing hold. */
+const heldPacking = (exporting: Promise<unknown>) =>
+  until('took the packing hold', () => steps.length > 0, exporting)
 
 /** What an export answers when nothing is said of the wait. */
 const QUIET = { built: 'game', waited: {} }
@@ -88,6 +134,16 @@ const refusalOf = (waiting: Promise<unknown>): Promise<RefusalForPerson | null> 
     (error: unknown) => (error instanceof RefusalForPerson ? error : null),
   )
 
+// The compile jobs' module the export loads at its first call, loaded once before: a cold load on a
+// busy machine is no step of whichever test comes first, nor keeps its export running on into the
+// next test's log.
+beforeAll(async () => {
+  await import('@/features/compile/jobs')
+})
+
+/** The log, told to the waits under way from each test's start to its end. */
+let stopHearing: () => void = () => undefined
+
 beforeEach(() => {
   // The scene places the crate and the lamp, whose sources the project holds.
   openInStore(
@@ -106,6 +162,15 @@ beforeEach(() => {
   steps.length = 0
   holding()
   clearLog()
+  stopHearing = useLogStore.subscribe(tell)
+})
+
+// A wait left under way ends with its test, named: it never wakes on the next test's log.
+afterEach(() => {
+  stopHearing()
+  const waiting = [...heard.values()]
+  heard.clear()
+  if (waiting.length) throw new Error(`The test ended before the export ${waiting.join(', ')}`)
 })
 
 describe('an export with compiles under way', () => {
@@ -118,9 +183,8 @@ describe('an export with compiles under way', () => {
 
     const waiting = exported()
 
-    await vi.waitFor(() =>
-      expect(logged()).toEqual([i18n.t('export.waitingCompiles', { models: 'Models/Crate.glb' })]),
-    )
+    await said(waiting)
+    expect(logged()).toEqual([i18n.t('export.waitingCompiles', { models: 'Models/Crate.glb' })])
     expect(await settled(waiting)).toBe(false)
     patchJob('crate', { state: 'done' })
     await expect(waiting).resolves.toEqual(QUIET)
@@ -131,7 +195,8 @@ describe('an export with compiles under way', () => {
     holding(CRATE)
 
     const waiting = exported()
-    await vi.waitFor(() => expect(logged()).toHaveLength(1))
+    await said(waiting)
+    expect(logged()).toHaveLength(1)
     holding(LAMP, { ...CRATE, state: 'done' })
 
     expect(await settled(waiting)).toBe(false)
@@ -151,7 +216,8 @@ describe('an export with compiles under way', () => {
     holding(CRATE)
     started()
 
-    await vi.waitFor(() => expect(logged()).toHaveLength(1))
+    await said(waiting)
+    expect(logged()).toHaveLength(1)
     expect(await settled(waiting)).toBe(false)
     patchJob('crate', { state: 'done' })
     await expect(waiting).resolves.toEqual(QUIET)
@@ -172,11 +238,10 @@ describe('an export with compiles under way', () => {
     holding({ ...HLOD, state: 'writing' })
 
     const waiting = exported()
-    await vi.waitFor(() =>
-      expect(logged()).toEqual([
-        i18n.t('export.waitingCompiles', { models: 'Scenes/Main.scene.json' }),
-      ]),
-    )
+    await said(waiting)
+    expect(logged()).toEqual([
+      i18n.t('export.waitingCompiles', { models: 'Scenes/Main.scene.json' }),
+    ])
     expect(await settled(waiting)).toBe(false)
     patchJob('hlod', { state: 'done' })
 
@@ -203,7 +268,8 @@ describe('an export with compiles under way', () => {
     holding(CRATE)
 
     const waiting = exported()
-    await vi.waitFor(() => expect(logged()).toHaveLength(1))
+    await said(waiting)
+    expect(logged()).toHaveLength(1)
     expect(steps).toEqual([])
     patchJob('crate', { state: 'done' })
     await waiting
@@ -225,7 +291,8 @@ describe('an export with compiles under way', () => {
     holding(compileJob('spare', 'writing', { source: 'Models/Spare.glb', target: 'Models/Spare' }))
 
     const waiting = exported()
-    await vi.waitFor(() => expect(steps).toEqual(['held']))
+    await heldPacking(waiting)
+    expect(steps).toEqual(['held'])
     expect(await settled(waiting)).toBe(false)
     patchJob('spare', { state: 'done' })
 
@@ -237,7 +304,8 @@ describe('an export with compiles under way', () => {
   it('sees a preparation begun while it waits, and waits for its compiles', async () => {
     holding(CRATE)
     const waiting = exported()
-    await vi.waitFor(() => expect(logged()).toHaveLength(1))
+    await said(waiting)
+    expect(logged()).toHaveLength(1)
 
     let started: () => void = () => undefined
     preparing.done = new Promise(resolve => (started = () => resolve()))
@@ -258,7 +326,8 @@ describe('an export with compiles under way', () => {
     const packing = buildAfterCompiles(
       () => new Promise<void>(resolve => (first = () => resolve())),
     )
-    await vi.waitFor(() => expect(steps).toEqual(['held']))
+    await heldPacking(packing)
+    expect(steps).toEqual(['held'])
     holding({ ...HLOD, waitingToWrite: true }, { ...LAMP, runner: 'page', state: 'queued' })
 
     const second = exported()
@@ -299,7 +368,8 @@ describe('an export refused by a model left short of done', () => {
     holding(CRATE)
 
     const waiting = exported()
-    await vi.waitFor(() => expect(logged()).toHaveLength(1))
+    await said(waiting)
+    expect(logged()).toHaveLength(1)
     // The person's words as the job wrote them, and the cause an agent reads.
     patchJob('crate', {
       state: 'failed',
