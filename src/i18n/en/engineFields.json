@@ -2151,6 +2151,15 @@
         "marksMaxSurfaceAngle": "How far, in degrees, a surface's normal may turn from the ground's and still take a mark: the tyre's tread and the sides of what stands on the road are left bare.",
         "marksSegmentLength": "Metres a strip goes between two nodes, at most, on a straight line.",
         "marksTurnAngle": "How far, in degrees, a strip may turn before it lays a node short of the segment length: a curve is drawn round."
+      },
+      "vehicleSounds": {
+        "vehicleSoundsEngineVolume": "How loud the vehicles' engines are, 0 and up: 1 as they are, 0.5 half the level, 0 silent; times each vehicle's own sound volume.",
+        "vehicleSoundsTyreVolume": "How loud the vehicles' tyres are, 0 and up: their squeal as they slide and their roll on the ground. 1 as they are, 0 silent; times each vehicle's own sound volume.",
+        "vehicleSoundsImpactVolume": "How loud the impacts of the vehicles' bodies against what they strike are, 0 and up: 1 as they are, 0 silent; times each vehicle's own sound volume.",
+        "vehicleSoundsImpactMinSpeed": "The change of speed, in m/s, a contact gives a vehicle's body (its impulse over the body's mass) below which no impact is heard; above 0.",
+        "vehicleSoundsImpactFullSpeed": "The change of speed, in m/s, a contact gives a vehicle's body at which its impact is heard at full volume, quieter below; 15.6 m/s is the 56 km/h of a frontal crash test. Above 0.",
+        "vehicleSoundsDistance": "Metres from a vehicle past which it is no longer heard; out to there its volume falls by the inverse distance law, 6 dB less each time the distance doubles. Above 0.",
+        "vehicleSoundsDoppler": "How strongly the vehicles' pitch follows their speed and the camera's along the line between them (the Doppler effect), 0 and up: 1 as in air, 0 not at all."
       }
     },
     "world": {
@@ -2293,7 +2302,7 @@
         "mobility": "Only Movable changes the picture: the shadow gets coarser while the light moves, and Through skin becomes possible. Static and Stationary behave the same.",
         "atmosphereSun": "This light may become the sky’s sun: it draws the disk, lights the air and reddens at sunset. The strongest candidate wins, the sky’s built-in sun included; unticked, the air and cloud settings go away.",
         "castTranslucentShadows": "Lets the see-through surfaces that ask for it darken this light’s shadow by their opacity. Unticked, they cast nothing into it.",
-        "atmosphereSunIndex": "0 for the sun, 1 for a second light of the sky, like a moon. Each slot keeps its strongest candidate; only slot 0 lights the fog and reads the shadow in the clouds.",
+        "atmosphereSunIndex": "“Sun” (slot 0) or “Second light” (slot 1), a second light of the sky like a moon. Each slot keeps its strongest candidate; only “Sun”, slot 0, lights the fog and reads the shadow in the clouds.",
         "sunDiskTint": "Colours the sun’s disk in the sky, without changing the light on the scene.",
         "shadowsFog": "This light’s shadow also shows in the volumetric fog: objects cut through its beam. Ticked at first on a directional light, unticked on a lamp.",
         "needsUpdate": "`light.needsUpdate = true` after writing `sh` in place, or a colour’s `r`, `g`, `b` straight: the write is counted (`nodeWrites`), and the world and the scene watch read it again.",
@@ -2613,6 +2622,14 @@
           "loadRest": "The load, in newtons, a tyre lays its full share on: loaded k times that, it lays 2k / (1 + k) of it, two thirds at half the load and four thirds at twice it. Empty, the mean load of its wheels on the ground at each step: the vehicle's weight shared.",
           "contactWidth": "The share of a wheel's width that touches the ground and marks it, 0 to 1; a strip's ends reach half of it ahead and behind, the contact's length taken as its width.",
           "treadPitch": "Metres between two blocks of a tyre's tread, or two links of a track: the pattern its print leaves on soft ground. Empty, the vehicle kind's own: 0.04 for a tyre, 0.15 for a track."
+        },
+        "sound": "What the vehicle sounds like: its engine's cylinders, strokes and timbre, and its volume, which sets its engine, its tyres and its impacts together. Changed while driving, the vehicle reads it at its next step.",
+        "soundFields": {
+          "enabled": "Whether the vehicle is heard at all: its engine, its tyres and its impacts.",
+          "cylinders": "Its engine's cylinders, 0 to 16, each firing once a cycle: the engine's note, in hertz, is its rpm ÷ 60 × cylinders × 2 ÷ strokes. 0 is a gas turbine, which fires no pulse: it whines and roars. Empty, the vehicle kind's engine: 8 for the car's V8, 4 for the motorcycle's four, 0 for the tank's gas turbine.",
+          "strokes": "The strokes of its engine's cycle: 4, two crank turns a cycle, or 2, one.",
+          "timbre": "How bright its engine sounds, 0 to 1: 0 a muffled exhaust, its pulses round and low; 1 an open one, sharp and rich in harmonics.",
+          "volume": "The volume of all its sounds, 0 and up: its engine, its tyres and its impacts together, each times its volume in the Vehicle sounds settings. 1 as it is, 0 silent."
         },
         "differentialsFields": {
           "left": "The differential's left wheel, by its number in the list of wheels (from 0); −1 for none (a motorcycle's rear wheel alone).",
@@ -4979,6 +4996,15 @@
           "marksMaxSurfaceAngle": "Greatest surface angle (°)",
           "marksSegmentLength": "Segment length (m)",
           "marksTurnAngle": "Turn angle (°)"
+        },
+        "vehicleSounds": {
+          "vehicleSoundsEngineVolume": "Engine volume",
+          "vehicleSoundsTyreVolume": "Tyre volume",
+          "vehicleSoundsImpactVolume": "Impact volume",
+          "vehicleSoundsImpactMinSpeed": "Impacts heard from (m/s)",
+          "vehicleSoundsImpactFullSpeed": "Full impact at (m/s)",
+          "vehicleSoundsDistance": "Hearing distance (m)",
+          "vehicleSoundsDoppler": "Doppler effect"
         }
       },
       "world": {
@@ -5441,6 +5467,14 @@
             "loadRest": "Reference load (N)",
             "contactWidth": "Contact width",
             "treadPitch": "Tread pitch (m)"
+          },
+          "sound": "Sound",
+          "soundFields": {
+            "enabled": "Heard",
+            "cylinders": "Cylinders",
+            "strokes": "Engine strokes",
+            "timbre": "Timbre",
+            "volume": "Volume"
           },
           "differentialsFields": {
             "left": "Left wheel",
@@ -7212,6 +7246,10 @@
           },
           "shadowCacheInvalidation": {
             "rigid": "Rigid"
+          },
+          "atmosphereSunIndex": {
+            "0": "Sun",
+            "1": "Second light"
           }
         },
         "body": {
@@ -7234,6 +7272,12 @@
             "sphere": "Sphere",
             "cylinder": "Cylinder",
             "ray": "Ray"
+          },
+          "soundFields": {
+            "strokes": {
+              "2": "Two-stroke",
+              "4": "Four-stroke"
+            }
           }
         },
         "character": {

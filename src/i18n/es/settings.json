@@ -20,6 +20,7 @@
       "cut": "Corte del DAG (nivel de detalle)",
       "dynamicResolution": "Resolución dinámica",
       "animation": "Animación en GPU",
+      "foliage": "Follaje",
       "shading": "Sombreado de los materiales",
       "exposure": "Exposición",
       "temporal": "Suavizado de bordes temporal",
@@ -66,7 +67,8 @@
       "ambientCubemap": "Mapa cúbico ambiental",
       "cubeCapture": "Capturas de cubo",
       "skyQuality": "Calidad del cielo",
-      "marks": "Marcas de neumáticos"
+      "marks": "Marcas de neumáticos",
+      "vehicleSounds": "Sonidos de vehículos"
     },
     "restoreDefault": "Restablecer el valor predeterminado",
     "restoreDefaultHint": "Vuelve a poner el valor original, el de antes de cualquier cambio",
@@ -455,7 +457,8 @@
       "sortedTranslucency": "Translucidez ordenada",
       "reflections": "Reflexiones trazadas",
       "bounce": "Luz indirecta",
-      "shadows": "Sombras"
+      "shadows": "Sombras",
+      "vehicleSounds": "Sonidos de vehículos"
     },
     "summaries": {
       "animation": "Lo que se mueve solo: los movimientos que reproducen los modelos, sus grafos de animación, las secuencias y sus reproductores, y el objetivo de las cámaras de cine. Desactivado, todo permanece inmóvil.",
@@ -498,7 +501,8 @@
       "sortedTranslucency": "La ordenación por píxel de las capas semitransparentes, compuestas de delante hacia atrás donde el proyecto lo pide.",
       "reflections": "Las reflexiones trazadas de todas las superficies, y las superficies semitransparentes dibujadas por rayos.",
       "bounce": "La luz que rebota: las sondas, su caché, las sondas de la vista y la cuadrícula difusa.",
-      "shadows": "Las sombras que proyectan las luces: mapas de sombra, campo de distancia, sombras de cápsulas, de contacto, por objeto y trazadas por rayos."
+      "shadows": "Las sombras que proyectan las luces: mapas de sombra, campo de distancia, sombras de cápsulas, de contacto, por objeto y trazadas por rayos.",
+      "vehicleSounds": "Los sonidos de los vehículos: cada motor según sus revoluciones y su carga, el chirrido y la rodadura de sus neumáticos, los choques de su carrocería, creados sin archivo de sonido y reproducidos en cada vehículo a través del módulo Audio. Desactivado, no se oye ningún vehículo."
     },
     "dependents": {
       "title": "¿Desactivar {{name}}?",

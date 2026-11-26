@@ -20,6 +20,7 @@
       "cut": "DAG 切割（细节层次）",
       "dynamicResolution": "动态分辨率",
       "animation": "GPU 动画",
+      "foliage": "植被",
       "shading": "材质着色",
       "exposure": "曝光",
       "temporal": "时间性抗锯齿",
@@ -66,7 +67,8 @@
       "ambientCubemap": "环境立方体贴图",
       "cubeCapture": "立方体捕获",
       "skyQuality": "天空质量",
-      "marks": "胎痕"
+      "marks": "胎痕",
+      "vehicleSounds": "车辆声音"
     },
     "restoreDefault": "恢复默认值",
     "restoreDefaultHint": "放回原来的值，也就是任何修改之前的那一个",
@@ -455,7 +457,8 @@
       "sortedTranslucency": "排序半透明",
       "reflections": "追踪反射",
       "bounce": "间接光",
-      "shadows": "阴影"
+      "shadows": "阴影",
+      "vehicleSounds": "车辆声音"
     },
     "summaries": {
       "animation": "自己会动的内容：模型播放的动作、它们的动画图、序列及其播放器，以及电影摄像机的镜头。停用后，一切保持静止。",
@@ -498,7 +501,8 @@
       "sortedTranslucency": "对半透明层的逐像素排序，在项目要求的地方由前向后合成。",
       "reflections": "所有表面的追踪反射，以及通过光线绘制的半透明表面。",
       "bounce": "反弹的光：探针、其缓存、视图探针和漫反射栅格。",
-      "shadows": "灯光投下的阴影：阴影贴图、距离场、胶囊阴影、接触阴影、逐对象阴影和光线追踪阴影。"
+      "shadows": "灯光投下的阴影：阴影贴图、距离场、胶囊阴影、接触阴影、逐对象阴影和光线追踪阴影。",
+      "vehicleSounds": "车辆的声音：每台发动机随其转速与负荷发出的声音、轮胎的尖啸与滚动声、车身的撞击声，无需声音文件即可生成，并在每辆车上经音频模块播放。停用后，听不到任何车辆。"
     },
     "dependents": {
       "title": "停用{{name}}？",

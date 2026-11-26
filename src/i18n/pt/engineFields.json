@@ -2151,6 +2151,15 @@
         "marksMaxSurfaceAngle": "Quanto, em graus, a normal de uma superfície pode se afastar da do chão e ainda receber uma marca: a banda de rodagem e os lados do que se ergue na estrada ficam limpos.",
         "marksSegmentLength": "Os metros que uma marca percorre no máximo entre dois nós, em linha reta.",
         "marksTurnAngle": "Quanto, em graus, uma marca pode virar antes de pôr um nó antes do comprimento do segmento: uma curva é desenhada redonda."
+      },
+      "vehicleSounds": {
+        "vehicleSoundsEngineVolume": "O volume dos motores dos veículos, de 0 para cima: 1 tal como está, 0,5 a metade do nível, 0 mudo; multiplicado pelo volume do som de cada veículo.",
+        "vehicleSoundsTyreVolume": "O volume dos pneus dos veículos, de 0 para cima: seu chiado ao derrapar e sua rolagem no chão. 1 tal como está, 0 mudo; multiplicado pelo volume do som de cada veículo.",
+        "vehicleSoundsImpactVolume": "O volume dos impactos da carroceria dos veículos contra o que ela atinge, de 0 para cima: 1 tal como está, 0 mudo; multiplicado pelo volume do som de cada veículo.",
+        "vehicleSoundsImpactMinSpeed": "A mudança de velocidade, em m/s, que um contato dá à carroceria de um veículo (seu impulso dividido pela massa da carroceria) abaixo da qual nenhum impacto se ouve; acima de 0.",
+        "vehicleSoundsImpactFullSpeed": "A mudança de velocidade, em m/s, que um contato dá à carroceria de um veículo a partir da qual seu impacto se ouve em volume pleno, mais baixo abaixo dela; 15,6 m/s são os 56 km/h de um teste de colisão frontal. Acima de 0.",
+        "vehicleSoundsDistance": "Os metros além dos quais um veículo deixa de ser ouvido; até lá seu volume cai pela lei do inverso da distância, 6 dB a menos cada vez que a distância dobra. Acima de 0.",
+        "vehicleSoundsDoppler": "O quanto a altura do som dos veículos segue a velocidade deles e a da câmera ao longo da linha que os une (o efeito Doppler), de 0 para cima: 1 como no ar, 0 nada."
       }
     },
     "world": {
@@ -2293,7 +2302,7 @@
         "mobility": "Só o valor Móvel muda a imagem: a sombra fica mais grossa enquanto a luz se move, e Atravessar a pele torna-se possível. Estático e Estacionário se comportam da mesma forma.",
         "atmosphereSun": "Esta luz pode se tornar o sol do céu: ela desenha seu disco, ilumina o ar e avermelha no pôr do sol. Vence o candidato mais forte, incluindo o sol integrado do céu; desmarcada, os ajustes de ar e de nuvens desaparecem.",
         "castTranslucentShadows": "Deixa as superfícies transparentes que o pedem escurecer a sombra desta luz conforme a opacidade delas. Desmarcada, elas não projetam nada nela.",
-        "atmosphereSunIndex": "0 para o sol, 1 para uma segunda luz do céu, como uma lua. Cada posição guarda seu candidato mais forte; só a posição 0 ilumina a névoa e lê a sombra nas nuvens.",
+        "atmosphereSunIndex": "“Sol” (posição 0) ou “Segunda luz” (posição 1), uma segunda luz do céu como uma lua. Cada posição guarda seu candidato mais forte; só “Sol”, a posição 0, ilumina a névoa e lê a sombra nas nuvens.",
         "sunDiskTint": "Colore o disco do sol no céu, sem mudar a luz sobre a cena.",
         "shadowsFog": "A sombra desta luz também aparece na névoa volumétrica: os objetos recortam o feixe. Marcada de origem numa direcional, desmarcada numa lâmpada.",
         "needsUpdate": "Marcar após uma gravação direta nos coeficientes de iluminação ou nos canais de cor, para que a modificação seja contabilizada e relida pelo mundo e pela cena. Por padrão, o motor escolhe.",
@@ -2613,6 +2622,14 @@
           "loadRest": "A carga, em newtons, com que um pneu deixa sua parte inteira: carregado k vezes mais, deixa 2k / (1 + k), ou seja, dois terços com metade da carga e quatro terços com o dobro. Vazio, é a carga média das rodas no chão a cada passo: o peso do veículo repartido.",
           "contactWidth": "A parte da largura de uma roda que toca o chão e o marca, de 0 a 1; as pontas de uma marca avançam metade disso à frente e atrás, o comprimento do contato tomado igual à sua largura.",
           "treadPitch": "Os metros entre dois blocos da banda de rodagem de um pneu, ou dois elos de uma esteira: o padrão que a impressão deixa num chão macio. Vazio, o do tipo de veículo: 0,04 para um pneu, 0,15 para uma esteira."
+        },
+        "sound": "Como o veículo soa: os cilindros, os tempos e o timbre do seu motor, e o seu volume, que regula juntos o motor, os pneus e os impactos. Alterado em movimento, o veículo o lê no passo seguinte.",
+        "soundFields": {
+          "enabled": "Se o veículo é ouvido ou não: seu motor, seus pneus e seus impactos.",
+          "cylinders": "Os cilindros do seu motor, de 0 a 16, cada um acendendo uma vez por ciclo: a nota do motor, em hertz, é sua rotação em rpm ÷ 60 × cilindros × 2 ÷ tempos. 0 é uma turbina a gás, sem explosões: assobia e ronca. Vazio, o motor do tipo de veículo: 8 para o V8 do carro, 4 para o quatro cilindros da moto, 0 para a turbina a gás do tanque.",
+          "strokes": "Os tempos do ciclo do seu motor: 4, duas voltas do virabrequim por ciclo, ou 2, uma só.",
+          "timbre": "O quão brilhante soa o seu motor, de 0 a 1: 0 um escape abafado, de pulsos redondos e graves; 1 um escape livre, vivo e rico em harmônicos.",
+          "volume": "O volume de todos os seus sons, de 0 para cima: motor, pneus e impactos juntos, cada um multiplicado pelo seu volume nos ajustes Sons dos veículos. 1 tal como está, 0 mudo."
         },
         "differentialsFields": {
           "left": "A roda esquerda do diferencial, pelo seu número na lista de rodas (a partir de 0); −1 para nenhuma (a única roda traseira de uma moto).",
@@ -4979,6 +4996,15 @@
           "marksMaxSurfaceAngle": "Ângulo máximo de superfície (°)",
           "marksSegmentLength": "Comprimento do segmento (m)",
           "marksTurnAngle": "Ângulo de curva (°)"
+        },
+        "vehicleSounds": {
+          "vehicleSoundsEngineVolume": "Volume dos motores",
+          "vehicleSoundsTyreVolume": "Volume dos pneus",
+          "vehicleSoundsImpactVolume": "Volume dos impactos",
+          "vehicleSoundsImpactMinSpeed": "Início dos impactos (m/s)",
+          "vehicleSoundsImpactFullSpeed": "Impacto em volume pleno (m/s)",
+          "vehicleSoundsDistance": "Distância de audição (m)",
+          "vehicleSoundsDoppler": "Efeito Doppler"
         }
       },
       "world": {
@@ -5441,6 +5467,14 @@
             "loadRest": "Carga de referência (N)",
             "contactWidth": "Largura de contato",
             "treadPitch": "Passo da banda (m)"
+          },
+          "sound": "Som",
+          "soundFields": {
+            "enabled": "Audível",
+            "cylinders": "Cilindros",
+            "strokes": "Tempos do motor",
+            "timbre": "Timbre",
+            "volume": "Volume"
           },
           "differentialsFields": {
             "left": "Roda esquerda",
@@ -7212,6 +7246,10 @@
           },
           "shadowCacheInvalidation": {
             "rigid": "Rígido"
+          },
+          "atmosphereSunIndex": {
+            "0": "Sol",
+            "1": "Segunda luz"
           }
         },
         "body": {
@@ -7234,6 +7272,12 @@
             "sphere": "Esfera",
             "cylinder": "Cilindro",
             "ray": "Raio"
+          },
+          "soundFields": {
+            "strokes": {
+              "2": "Dois tempos",
+              "4": "Quatro tempos"
+            }
           }
         },
         "character": {

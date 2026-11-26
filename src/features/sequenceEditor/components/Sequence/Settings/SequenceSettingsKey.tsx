@@ -75,11 +75,11 @@ const TYPED: NumberControl = { kind: 'number' }
 type ShownNumber = { control: NumberControl; shown: number; keyed: (shown: number) => number }
 
 /**
- * How a number of `track` at `value` is drawn, as Details draws its field: its ends and notch the
- * engine's table's (`channelSchema`, `controlOf`) — a scale per channel's by each of its numbers —,
- * an angle the engine counts in radians shown in degrees (`shownField`), as its label says; a
- * colour picked's channels by the type's range; typed where nothing gives one. What is typed or
- * slid keys the nearest value the field takes (`takenNumber`): an open end, a step inside.
+ * How a number of `track` at `value` is drawn: its ends and notch the engine's table's
+ * (`channelSchema`, `controlOf`) — a scale per channel's by each of its numbers —, an angle the
+ * engine counts in radians shown in degrees (`shownField`), as its label says; a colour picked's
+ * channels by the type's range; typed where nothing gives one. What is typed or slid keys the
+ * nearest value the field takes (`takenNumber`): an open end, a step inside.
  */
 function shownNumber(
   schema: EngineSchema | null,
@@ -91,8 +91,9 @@ function shownNumber(
   if (track.type === 'color') return { ...typed, control: COLOR_CHANNEL }
   const one = channelSchema(schema, track)
   if (!one) return typed
-  // Drawn as its Details row is — the range and step the editor knows of the field (a sun's
-  // radius by hundredths of a degree) —, the engine's own schema taking what is keyed.
+  // Drawn from the schema `channelSchema` reads — the engine's table of object defaults, or of a
+  // camera's post-process —, with the range and step the editor knows of the field (a sun's
+  // radius by hundredths of a degree); that schema takes what is keyed.
   const drawn = boundedFields(`objects.${track.target}`, { [track.field]: one })[track.field] ?? one
   const seen = shownField(drawn, value)
   const shown = typeof seen.value === 'number' ? seen.value : value

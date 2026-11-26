@@ -642,7 +642,7 @@
     },
     "vehiclePartHints": {
       "vehicle": "Die Räder des Fahrzeugs: welche Kinder des Körpers der Motor dreht, ihre Größe und was jedes Rad für sich allein einstellt.",
-      "vehicleEngine": "Was der Motor liefert: sein Drehmoment, seine Drehzahlen, die Form seiner Kurve und seine Kupplung.",
+      "vehicleEngine": "Was der Motor liefert: sein Drehmoment, seine Drehzahlen, die Form seiner Kurve und seine Kupplung. Und, solange das Modul Fahrzeuggeräusche läuft, das Geräusch des Fahrzeugs: Motor, Reifen und Stöße.",
       "vehicleGearbox": "Das Getriebe, automatisch oder manuell: seine Übersetzungen, wann es schaltet, welche Räder es antreibt und seine Differentiale.",
       "vehicleSuspension": "Wie jedes Rad die Karosserie trägt: Härte, Dämpfung, Federweg und die Stabilisatoren.",
       "vehicleSteering": "Wie das Fahrzeug abbiegt: größter Lenkeinschlag oder Wenderadius, wie schnell das Lenkrad dreht und um welche Achse die gelenkten Räder schwenken.",

@@ -642,7 +642,7 @@
     },
     "vehiclePartHints": {
       "vehicle": "Roda kendaraan: anak badan mana yang diputar mesin, ukurannya, dan apa yang diatur setiap roda hanya untuk dirinya.",
-      "vehicleEngine": "Yang diberikan mesin: torsinya, putarannya, bentuk kurva torsinya, dan kopling.",
+      "vehicleEngine": "Yang diberikan mesin: torsinya, putarannya, bentuk kurva torsinya, dan kopling. Serta, saat modul Suara kendaraan berjalan, suara kendaraan: mesin, ban, dan benturannya.",
       "vehicleGearbox": "Transmisi, otomatis atau manual: rasionya, kapan ia berpindah gigi, roda yang digerakkannya, dan diferensialnya.",
       "vehicleSuspension": "Cara tiap roda menopang badan: kekakuan, redaman, langkah, dan batang antirol.",
       "vehicleSteering": "Bagaimana kendaraan berbelok: belokan terbesar atau radius putar, kecepatan setir, dan sumbu tempat roda kemudi berputar.",

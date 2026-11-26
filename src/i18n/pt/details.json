@@ -642,7 +642,7 @@
     },
     "vehiclePartHints": {
       "vehicle": "As rodas do veículo: quais filhos do corpo o motor faz girar, o tamanho deles e o que cada roda ajusta só para si.",
-      "vehicleEngine": "O que o motor oferece: seu torque, suas rotações, a forma da curva e a embreagem.",
+      "vehicleEngine": "O que o motor oferece: seu torque, suas rotações, a forma da curva e a embreagem. E, quando o módulo Sons dos veículos está em funcionamento, o som do veículo: motor, pneus e impactos.",
       "vehicleGearbox": "O câmbio, automático ou manual: suas relações, quando troca de marcha, as rodas que aciona e seus diferenciais.",
       "vehicleSuspension": "Como cada roda sustenta a carroceria: rigidez, amortecimento, curso e as barras estabilizadoras.",
       "vehicleSteering": "Como o veículo vira: esterço máximo ou raio de giro, a velocidade do volante e o eixo em torno do qual as rodas direcionais giram.",

@@ -20,6 +20,7 @@
       "cut": "Corte do DAG (nível de detalhe)",
       "dynamicResolution": "Resolução dinâmica",
       "animation": "Animação na GPU",
+      "foliage": "Folhagem",
       "shading": "Sombreamento dos materiais",
       "exposure": "Exposição",
       "temporal": "Antisserrilhamento temporal",
@@ -66,7 +67,8 @@
       "ambientCubemap": "Cubemap ambiente",
       "cubeCapture": "Capturas de cubo",
       "skyQuality": "Qualidade do céu",
-      "marks": "Marcas de pneus"
+      "marks": "Marcas de pneus",
+      "vehicleSounds": "Sons dos veículos"
     },
     "restoreDefault": "Restaurar o valor padrão",
     "restoreDefaultHint": "Devolve o valor original, o de antes de qualquer alteração",
@@ -455,7 +457,8 @@
       "sortedTranslucency": "Translucidez ordenada",
       "reflections": "Reflexos traçados",
       "bounce": "Luz indireta",
-      "shadows": "Sombras"
+      "shadows": "Sombras",
+      "vehicleSounds": "Sons dos veículos"
     },
     "summaries": {
       "animation": "Tudo o que se move sozinho: os movimentos que os modelos reproduzem, seus grafos de animação, as sequências e seus reprodutores, e a objetiva das câmeras de cinema. Desativado, tudo fica imóvel.",
@@ -498,7 +501,8 @@
       "sortedTranslucency": "A ordenação por pixel das camadas semitransparentes, compostas da frente para trás onde o projeto pedir.",
       "reflections": "Os reflexos traçados de todas as superfícies e as superfícies semitransparentes desenhadas por raios.",
       "bounce": "A luz que quica: as sondas, seu cache, as sondas da visualização e a grade difusa.",
-      "shadows": "As sombras projetadas pelas luzes: mapas de sombra, campo de distância, sombras de cápsulas, de contato, por objeto e traçadas por raios."
+      "shadows": "As sombras projetadas pelas luzes: mapas de sombra, campo de distância, sombras de cápsulas, de contato, por objeto e traçadas por raios.",
+      "vehicleSounds": "Os sons dos veículos: cada motor conforme sua rotação e sua carga, o chiado e a rolagem dos seus pneus, os impactos da sua carroceria, criados sem arquivo de som e tocados em cada veículo pelo módulo Áudio. Desativado, nenhum veículo se ouve."
     },
     "dependents": {
       "title": "Desativar {{name}}?",

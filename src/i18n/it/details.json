@@ -642,7 +642,7 @@
     },
     "vehiclePartHints": {
       "vehicle": "Le ruote del veicolo: quali figli del corpo fa girare il motore, la loro dimensione e ciò che ogni ruota regola solo per sé.",
-      "vehicleEngine": "Ciò che dà il motore: la sua coppia, i suoi regimi, la forma della curva e la frizione.",
+      "vehicleEngine": "Ciò che dà il motore: la sua coppia, i suoi regimi, la forma della curva e la frizione. E, quando il modulo Suoni dei veicoli è in funzione, il suono del veicolo: motore, pneumatici e urti.",
       "vehicleGearbox": "Il cambio, automatico o manuale: i suoi rapporti, quando cambia, le ruote che trascina e i suoi differenziali.",
       "vehicleSuspension": "Come ogni ruota sostiene la carrozzeria: rigidità, smorzamento, corsa e le barre antirollio.",
       "vehicleSteering": "Come gira il veicolo: sterzata massima o raggio di sterzata, velocità del volante e l’asse attorno a cui ruotano le ruote sterzanti.",

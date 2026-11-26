@@ -202,3 +202,36 @@ describe('what a tyre leaves, while the tyre marks run', () => {
     expect(marks?.properties?.enabled).toMatchObject({ type: 'boolean', default: true })
   })
 })
+
+describe('what a vehicle sounds like, while the vehicle sounds run', () => {
+  const soundsOff = worldFacts(schema, {}, false, { vehicleSounds: false })
+
+  it.each(KINDS)('draws a %s’s sound once, in its engine', kind => {
+    expect(everyRow(vehicle(kind)).filter(name => name === 'sound')).toEqual(['sound'])
+    expect(drawn(vehicle(kind), 'vehicleEngine')).toContain('sound')
+  })
+
+  it('draws none while they are off, nor leaves it to Engine (advanced)', () => {
+    const car = vehicle('car')
+    const rows = [
+      ...VEHICLE_PARTS.flatMap(part => placedFields(schema, car, part, soundsOff)),
+      ...unplacedFields(schema, car, soundsOff),
+    ].flatMap(group => Object.keys(group.fields))
+    expect(rows).not.toContain('sound')
+  })
+
+  it('holds the sound as an object of its five fields, each with its declared default', () => {
+    const sound = fields.sound
+    expect(sound?.type).toBe('object')
+    expect(Object.keys(sound?.properties ?? {}).sort()).toEqual(
+      ['cylinders', 'enabled', 'strokes', 'timbre', 'volume'].sort(),
+    )
+    expect(sound?.properties?.enabled).toMatchObject({ type: 'boolean', default: true })
+    // None: its kind's own engine.
+    expect(sound?.properties?.cylinders).toMatchObject({ type: 'number', default: null })
+    // Its two alone, a choice: a 3 would leave the vehicle refused whole when the game starts.
+    expect(sound?.properties?.strokes).toMatchObject({ type: 'number', enum: [2, 4], default: 4 })
+    expect(sound?.properties?.timbre).toMatchObject({ type: 'number', default: 0.5 })
+    expect(sound?.properties?.volume).toMatchObject({ type: 'number', default: 1 })
+  })
+})
