@@ -47,7 +47,7 @@
     "playbackHints": {
       "autoActivate": "Plays from the start of the game, and in the view with Window › Real-time audio. Unticked, it waits for a script to start it: game.sound(“actor name”).play()",
       "loop": "Starts again at the end of the file, endlessly, as an ambience does; unticked, it plays once and stops",
-      "volume": "Multiplies the file’s volume: 1 as it is, 0.5 half as loud, up to 4 times louder",
+      "volume": "Multiplies the file’s volume: 1 as it is, 0.5 half the level, up to 4 times the level",
       "pitch": "Speeds the sound up or slows it down: 2 plays it an octave up and twice as fast, 0.5 an octave down and twice as slow",
       "startTime": "Seconds of the file skipped each time it starts. Past its length, a sound that does not loop does not play",
       "fadeIn": "Seconds over which it rises from silence to its volume when it starts; 0 starts at once",

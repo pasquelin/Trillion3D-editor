@@ -642,7 +642,7 @@
     },
     "vehiclePartHints": {
       "vehicle": "Les roues du véhicule : quels enfants du corps le moteur fait tourner, leur taille, et ce que chaque roue règle pour elle seule.",
-      "vehicleEngine": "Ce que le moteur donne : son couple, ses régimes, la forme de sa courbe et son embrayage.",
+      "vehicleEngine": "Ce que le moteur donne : son couple, ses régimes, la forme de sa courbe et son embrayage. Et, quand le module Sons des véhicules tourne, le son du véhicule : son moteur, ses pneus, ses chocs.",
       "vehicleGearbox": "La boîte de vitesses, automatique ou manuelle : ses rapports, quand elle les passe, les roues qu’elle entraîne et ses différentiels.",
       "vehicleSuspension": "Comment chaque roue porte la caisse : fermeté, amortissement, course, et les barres antiroulis.",
       "vehicleSteering": "Comment le véhicule tourne : braquage maximal ou rayon de braquage, vitesse du volant, et l’axe autour duquel pivotent les roues directrices.",

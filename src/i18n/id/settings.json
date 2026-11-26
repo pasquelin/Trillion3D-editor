@@ -20,6 +20,7 @@
       "cut": "Potongan DAG (tingkat detail)",
       "dynamicResolution": "Resolusi dinamis",
       "animation": "Animasi GPU",
+      "foliage": "Vegetasi",
       "shading": "Shading material",
       "exposure": "Eksposur",
       "temporal": "Anti-aliasing temporal",
@@ -66,7 +67,8 @@
       "ambientCubemap": "Cubemap ambien",
       "cubeCapture": "Tangkapan kubus",
       "skyQuality": "Kualitas langit",
-      "marks": "Jejak ban"
+      "marks": "Jejak ban",
+      "vehicleSounds": "Suara kendaraan"
     },
     "restoreDefault": "Pulihkan nilai bawaan",
     "restoreDefaultHint": "Mengembalikan nilai asli, yang dari sebelum perubahan apa pun",
@@ -455,7 +457,8 @@
       "sortedTranslucency": "Tembus cahaya terurut",
       "reflections": "Pantulan terlacak",
       "bounce": "Cahaya tidak langsung",
-      "shadows": "Bayangan"
+      "shadows": "Bayangan",
+      "vehicleSounds": "Suara kendaraan"
     },
     "summaries": {
       "animation": "Segala yang bergerak sendiri: gerakan yang dimainkan model, graf animasinya, sekuens beserta pemutarnya, dan lensa kamera sinema. Jika dinonaktifkan, semuanya diam.",
@@ -498,7 +501,8 @@
       "sortedTranslucency": "Pengurutan per piksel lapisan tembus pandang, disusun dari depan ke belakang di tempat yang diminta proyek.",
       "reflections": "Pantulan terlacak dari semua permukaan, dan permukaan tembus pandang yang digambar dengan sinar.",
       "bounce": "Cahaya yang memantul: sonda, cache-nya, sonda tampilan, dan kisi baur.",
-      "shadows": "Bayangan yang dilemparkan lampu: peta bayangan, medan jarak, bayangan kapsul, bayangan kontak, per objek, dan bayangan yang dilacak dengan sinar."
+      "shadows": "Bayangan yang dilemparkan lampu: peta bayangan, medan jarak, bayangan kapsul, bayangan kontak, per objek, dan bayangan yang dilacak dengan sinar.",
+      "vehicleSounds": "Suara kendaraan: setiap mesin menurut putaran dan bebannya, decit dan gelinding bannya, benturan bodinya, dibuat tanpa file suara dan diputar pada setiap kendaraan lewat modul Audio. Jika dinonaktifkan, tidak ada kendaraan yang terdengar."
     },
     "dependents": {
       "title": "Nonaktifkan {{name}}?",

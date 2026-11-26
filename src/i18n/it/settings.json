@@ -20,6 +20,7 @@
       "cut": "Taglio del DAG (livello di dettaglio)",
       "dynamicResolution": "Risoluzione dinamica",
       "animation": "Animazione GPU",
+      "foliage": "Fogliame",
       "shading": "Ombreggiatura dei materiali",
       "exposure": "Esposizione",
       "temporal": "Antialiasing temporale",
@@ -66,7 +67,8 @@
       "ambientCubemap": "Cubemap ambientale",
       "cubeCapture": "Catture cubiche",
       "skyQuality": "Qualità del cielo",
-      "marks": "Segni degli pneumatici"
+      "marks": "Segni degli pneumatici",
+      "vehicleSounds": "Suoni dei veicoli"
     },
     "restoreDefault": "Ripristina il valore predefinito",
     "restoreDefaultHint": "Rimette il valore originale, quello di prima di ogni modifica",
@@ -455,7 +457,8 @@
       "sortedTranslucency": "Traslucenza ordinata",
       "reflections": "Riflessioni tracciate",
       "bounce": "Luce indiretta",
-      "shadows": "Ombre"
+      "shadows": "Ombre",
+      "vehicleSounds": "Suoni dei veicoli"
     },
     "summaries": {
       "animation": "Ciò che si muove da solo: i movimenti riprodotti dai modelli, i loro grafi di animazione, le sequenze e i loro lettori, e l’obiettivo delle camere da cinema. Disattivato, tutto resta immobile.",
@@ -498,7 +501,8 @@
       "sortedTranslucency": "L’ordinamento per pixel degli strati semitrasparenti, composti dal davanti al dietro dove il progetto lo richiede.",
       "reflections": "Le riflessioni tracciate di tutte le superfici, e le superfici semitrasparenti disegnate a raggi.",
       "bounce": "La luce che rimbalza: le sonde, la loro cache, le sonde della vista e la griglia diffusa.",
-      "shadows": "Le ombre proiettate dalle luci: mappe d’ombra, campo di distanza, ombre delle capsule, di contatto, per oggetto e tracciate a raggi."
+      "shadows": "Le ombre proiettate dalle luci: mappe d’ombra, campo di distanza, ombre delle capsule, di contatto, per oggetto e tracciate a raggi.",
+      "vehicleSounds": "I suoni dei veicoli: ogni motore secondo il suo regime e il suo carico, lo stridio e il rotolamento dei suoi pneumatici, gli urti della sua scocca, creati senza file audio e riprodotti su ogni veicolo tramite il modulo Audio. Disattivato, nessun veicolo si sente."
     },
     "dependents": {
       "title": "Disattivare {{name}}?",

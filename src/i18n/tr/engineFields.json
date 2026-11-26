@@ -2151,6 +2151,15 @@
         "marksMaxSurfaceAngle": "Bir yüzeyin normalinin zeminin normalinden kaç derece sapıp yine de iz alabileceği: lastiğin sırtı ve yolda duranların yanları temiz kalır.",
         "marksSegmentLength": "Bir izin iki düğüm arasında düz çizgide en fazla gittiği metre.",
         "marksTurnAngle": "Bir izin, parça uzunluğundan önce bir düğüm koymadan kaç derece dönebileceği: bir eğri yuvarlak çizilir."
+      },
+      "vehicleSounds": {
+        "vehicleSoundsEngineVolume": "Araçların motorlarının ses düzeyi, 0 ve üzeri: 1 olduğu gibi, 0,5 seviyenin yarısı, 0 sessiz; her aracın kendi ses düzeyiyle çarpılır.",
+        "vehicleSoundsTyreVolume": "Araçların lastiklerinin ses düzeyi, 0 ve üzeri: kayarken cıyaklamaları ve zeminde yuvarlanmaları. 1 olduğu gibi, 0 sessiz; her aracın kendi ses düzeyiyle çarpılır.",
+        "vehicleSoundsImpactVolume": "Araç gövdelerinin çarptıkları şeylere çarpmalarının ses düzeyi, 0 ve üzeri: 1 olduğu gibi, 0 sessiz; her aracın kendi ses düzeyiyle çarpılır.",
+        "vehicleSoundsImpactMinSpeed": "Bir temasın bir aracın gövdesine verdiği hız değişimi, m/s cinsinden (itkisinin gövdenin kütlesine bölümü); bunun altında hiçbir çarpma duyulmaz. 0’dan büyük.",
+        "vehicleSoundsImpactFullSpeed": "Bir temasın bir aracın gövdesine verdiği hız değişimi, m/s cinsinden; bu değerde çarpması tam ses düzeyinde duyulur, altında daha kısık; 15,6 m/s, önden çarpışma testindeki 56 km/sa hızdır. 0’dan büyük.",
+        "vehicleSoundsDistance": "Bir araçtan, ötesinde artık duyulmadığı metre; oraya kadar ses düzeyi ters mesafe yasasına göre düşer, mesafe her ikiye katlandığında 6 dB azalır. 0’dan büyük.",
+        "vehicleSoundsDoppler": "Araçların perdesinin, onlarla kamera arasındaki çizgi boyunca kendi hızlarını ve kameranın hızını ne kadar izlediği (Doppler etkisi), 0 ve üzeri: 1 havadaki gibi, 0 hiç."
       }
     },
     "world": {
@@ -2293,7 +2302,7 @@
         "mobility": "Yalnızca Hareketli değer görüntüyü değiştirir: ışık hareket ederken gölge hafifler ve “Deriden geçiş” kullanılabilir olur. Statik ve Sabit aynı şekilde davranır.",
         "atmosphereSun": "Bu ışık gökyüzünün güneşi olabilir: diskini çizer, havayı aydınlatır ve batışta kızartır. En güçlü aday kazanır; gökyüzünün yerleşik güneşi de dahil. İşaretsizse hava ve bulut ayarları kaybolur.",
         "castTranslucentShadows": "Bunu isteyen yarı saydam yüzeylerin, bu ışığın gölgesini opaklıklarına göre karartmasına izin verir. İşaretsizse oraya hiçbir şey yansıtmazlar.",
-        "atmosphereSunIndex": "0 güneş için, 1 bir ay gibi gökyüzünün ikinci bir ışığı için. Her konum en güçlü adayını tutar; yalnızca 0 numaralı konum sisi aydınlatır ve bulutlardaki gölgeyi okur.",
+        "atmosphereSunIndex": "“Güneş” (konum 0) ya da “İkinci ışık” (konum 1), bir ay gibi gökyüzünün ikinci bir ışığı. Her konum en güçlü adayını tutar; yalnızca “Güneş”, 0 numaralı konum, sisi aydınlatır ve bulutlardaki gölgeyi okur.",
         "sunDiskTint": "Gökyüzündeki güneş diskini renklendirir; sahnedeki ışığı değiştirmeden.",
         "shadowsFog": "Bu ışığın gölgesi hacimsel siste de görünür: nesneler ışının içinden keser. Bir yönlü ışıkta başta işaretli, bir lambada işaretsizdir.",
         "needsUpdate": "Aydınlatma katsayılarına ya da renk kanallarına doğrudan yazdıktan sonra işaretlenmelidir; böylece değişiklik dünya ve sahne tarafından sayılır ve yeniden okunur. Varsayılan olarak motor seçer.",
@@ -2613,6 +2622,14 @@
           "loadRest": "Bir lastiğin tam payını bıraktığı yük, newton: k kat yüklendiğinde 2k / (1 + k) kadarını bırakır, yani yarı yükte üçte ikisini, iki kat yükte üçte dördünü. Boşsa, her adımda yerdeki tekerleklerin ortalama yükü: aracın paylaştırılmış ağırlığı.",
           "contactWidth": "Bir tekerlek genişliğinin yere değip onu izleyen payı, 0’dan 1’e; bir izin uçları bunun yarısı kadar öne ve arkaya taşar, temasın uzunluğu genişliğine eşit alınır.",
           "treadPitch": "Bir lastiğin sırtındaki iki blok ya da bir paletin iki baklası arasındaki metre: izin yumuşak zeminde bıraktığı desen. Boşsa araç türünün kendi değeri: lastik için 0,04, palet için 0,15."
+        },
+        "sound": "Aracın sesi: motorunun silindirleri, zamanları ve tınısı ile motorunu, lastiklerini ve çarpmalarını birlikte ayarlayan ses düzeyi. Sürüş sırasında değiştirilirse araç bunu bir sonraki adımda okur.",
+        "soundFields": {
+          "enabled": "Aracın hiç duyulup duyulmadığı: motoru, lastikleri ve çarpmaları.",
+          "cylinders": "Motorunun silindirleri, 0 ile 16 arası, her biri döngü başına bir kez ateşlenir: motorun notası, hertz cinsinden, devrinin rpm ÷ 60 × silindir × 2 ÷ zaman sayısıdır. 0 bir gaz türbinidir, ateşleme darbesi yoktur: ıslık çalar ve gürler. Boşsa araç türünün motoru: otomobilin V8’i için 8, motosikletin dört silindiri için 4, tankın gaz türbini için 0.",
+          "strokes": "Motor döngüsünün zamanları: 4, döngü başına krank milinin iki turu, ya da 2, bir tur.",
+          "timbre": "Motorunun ne kadar parlak duyulduğu, 0 ile 1 arası: 0 boğuk bir egzoz, yuvarlak ve pes darbeler; 1 açık bir egzoz, keskin ve harmoniklerce zengin.",
+          "volume": "Tüm seslerinin ses düzeyi, 0 ve üzeri: motoru, lastikleri ve çarpmaları birlikte, her biri Araç sesleri ayarlarındaki kendi ses düzeyiyle çarpılır. 1 olduğu gibi, 0 sessiz."
         },
         "differentialsFields": {
           "left": "Diferansiyelin sol tekerleği, tekerlek listesindeki numarasıyla (0’dan başlar); hiçbiri için −1 (bir motosikletin tek arka tekerleği).",
@@ -4979,6 +4996,15 @@
           "marksMaxSurfaceAngle": "En büyük yüzey açısı (°)",
           "marksSegmentLength": "Parça uzunluğu (m)",
           "marksTurnAngle": "Dönüş açısı (°)"
+        },
+        "vehicleSounds": {
+          "vehicleSoundsEngineVolume": "Motor ses düzeyi",
+          "vehicleSoundsTyreVolume": "Lastik ses düzeyi",
+          "vehicleSoundsImpactVolume": "Çarpma ses düzeyi",
+          "vehicleSoundsImpactMinSpeed": "Çarpma başlangıcı (m/s)",
+          "vehicleSoundsImpactFullSpeed": "Tam çarpma (m/s)",
+          "vehicleSoundsDistance": "Duyulma mesafesi (m)",
+          "vehicleSoundsDoppler": "Doppler etkisi"
         }
       },
       "world": {
@@ -5441,6 +5467,14 @@
             "loadRest": "Referans yük (N)",
             "contactWidth": "Temas genişliği",
             "treadPitch": "Diş aralığı (m)"
+          },
+          "sound": "Ses",
+          "soundFields": {
+            "enabled": "Duyulur",
+            "cylinders": "Silindirler",
+            "strokes": "Motor zamanları",
+            "timbre": "Tını",
+            "volume": "Ses düzeyi"
           },
           "differentialsFields": {
             "left": "Sol tekerlek",
@@ -7212,6 +7246,10 @@
           },
           "shadowCacheInvalidation": {
             "rigid": "Katı"
+          },
+          "atmosphereSunIndex": {
+            "0": "Güneş",
+            "1": "İkinci ışık"
           }
         },
         "body": {
@@ -7234,6 +7272,12 @@
             "sphere": "Küre",
             "cylinder": "Silindir",
             "ray": "Işın"
+          },
+          "soundFields": {
+            "strokes": {
+              "2": "İki zamanlı",
+              "4": "Dört zamanlı"
+            }
           }
         },
         "character": {

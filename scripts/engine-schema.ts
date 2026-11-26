@@ -11,7 +11,7 @@
  *   world, read from the engine's declarations with their documentation; and the character's
  *   (`world.controls` of kind `character`: its body and moves, its head, its arm camera), from the
  *   engine's own defaults (`HUMAN_BODY`, `HEAD_DEFAULTS`, `ARM_DEFAULTS`); and a vehicle's
- *   (`vehicle.car`, `motorcycle`, `tracked`: its tyre marks and its lists of differentials,
+ *   (`vehicle.car`, `motorcycle`, `tracked`: its tyre marks, sound and lists of differentials,
  *   anti-roll bars and wheels' own specs with their items' fields, each list bounded by
  *   `VEHICLE_LIST_LIMITS`, a « none » of its own marked `none`), with `vehicleKinds`: each kind's
  *   own machine (`VEHICLE_SPECS`) and the options it never reads (`VEHICLE_UNREAD_OPTIONS`);
@@ -283,6 +283,10 @@ function schemaOf(
     if (list) return list
   }
   if (parts.every(t => t.flags & ts.TypeFlags.BooleanLike)) return { type: 'boolean' }
+  // A few numbers named alone (a sound's `strokes: 2 | 4`): a form's choices, from the least.
+  const counts = parts.filter(t => t.isNumberLiteral())
+  if (counts.length > 1 && counts.length === parts.length)
+    return { type: 'number', enum: counts.map(t => t.value).sort((a, b) => a - b) }
   if (parts.every(t => t.flags & ts.TypeFlags.NumberLike)) return { type: 'number' }
   // Names, and patterns a project names its own by (a collision channel's `custom${number}`):
   // the names are a form's choices.
@@ -438,7 +442,8 @@ type VehicleDeclarations = {
   /** `VehicleOptions`' fields: the wheels' meaning. */
   options: Record<string, Schema>
   kinds: string[]
-  /** The fields of each field that holds fields (`marks`, `VehicleMarksOptions`), by the field. */
+  /** The fields of each field that holds fields (`marks`, `VehicleMarksOptions`; `sound`,
+   *  `VehicleSoundOptions`), by the field. */
   objects: Record<string, Record<string, Schema>>
   /** The fields of each item of a list of them (`differentials`, `VehicleDifferential`), by the
    *  list. */
@@ -451,16 +456,19 @@ type VehicleDeclarations = {
 /**
  * A vehicle's fields, as `vehicle.<kind>(body, options)` and `vehicle.set` take them: each
  * declared field of `VehicleSpec`, its kind the declaration's — a list of gear ratios, a torque
- * curve of `[rpm, torque]` pairs, a vector —, read off the car's machine (`VEHICLE_SPECS`) where
- * it types none; a field that holds fields (its marks) with its own, and a list of items (its
- * differentials, its anti-roll bars, each wheel's own spec) with each item's, drawn item by item
- * (`itemized`); each list bounded by the most items the engine takes (`VEHICLE_LIST_LIMITS`). No
+ * curve of `[rpm, torque]` pairs, a vector —, refused where it types none this reads; a field
+ * that holds fields (marks, sound) with its own, and a list of items (its differentials, its
+ * anti-roll bars, each wheel's own spec) with each item's, drawn item by item (`itemized`); each
+ * list bounded by the most items the engine takes (`VEHICLE_LIST_LIMITS`). No
  * default at the top: each kind starts as its own machine (`vehicleKinds`); a field of a field or
  * of an item, which no machine sets, has its declaration's. Its kind and its wheels, which the
  * engine takes as the family's member and as meshes, are named: a kind, and the names of the
  * body's children.
  */
-function vehicleSchema(specs: VehicleKinds, declared: VehicleDeclarations): Record<string, Schema> {
+export function vehicleSchema(
+  specs: VehicleKinds,
+  declared: VehicleDeclarations,
+): Record<string, Schema> {
   const { spec: docs, options, kinds, objects, items, limits } = declared
   const car = specs.car ?? {}
   const limited = (fields: Record<string, Schema>): Record<string, Schema> =>
@@ -470,7 +478,7 @@ function vehicleSchema(specs: VehicleKinds, declared: VehicleDeclarations): Reco
         return [field, most === undefined ? schema : { ...schema, maxItems: most }]
       }),
     )
-  const kindOf = (field: string, value: unknown): Schema => {
+  const kindOf = (field: string): Schema => {
     const { default: _none, ...said } = docs[field] ?? {}
     const fields = objects[field]
     if (fields) return { ...said, type: 'object', properties: fields }
@@ -483,15 +491,12 @@ function vehicleSchema(specs: VehicleKinds, declared: VehicleDeclarations): Reco
         itemized: true,
       }
     if (said.type) return said
-    // A list the declaration types as none of the above: its kind read off the car's value, a
-    // list of lists (a curve) only where it holds one.
-    const pairs = Array.isArray(value) && value.length > 0 && value.every(Array.isArray)
-    const kind: Schema = pairs
-      ? { type: 'array', items: { type: 'number' }, minItems: 2, maxItems: 2 }
-      : { type: 'number' }
-    return { ...said, type: 'array', items: kind, minItems: 1 }
+    // A kind this reads nothing of: guessed, a field of fields would be drawn as a list of numbers.
+    throw new Error(
+      `A vehicle's ${field} is of no kind the schema reads (VehicleSpec): a field holding fields is declared under \`objects\` with its declaration (as \`sound\`, VehicleSoundOptions), a list of items under \`items\` (as \`differentials\`), any other kind in \`schemaOf\``,
+    )
   }
-  // The car's fields, then those it leaves out, an option no machine sets (its marks).
+  // The car's fields, then those it leaves out, options no machine sets (its marks, its sound).
   const names = [...new Set([...Object.keys(car), ...Object.keys(docs)])]
   return {
     kind: {
@@ -505,7 +510,7 @@ function vehicleSchema(specs: VehicleKinds, declared: VehicleDeclarations): Reco
       items: { type: 'string' },
       description: `The names of the body's children that are its wheels. ${String(options.wheels?.description ?? '')}`,
     },
-    ...limited(Object.fromEntries(names.map(field => [field, kindOf(field, car[field])]))),
+    ...limited(Object.fromEntries(names.map(field => [field, kindOf(field)]))),
   }
 }
 
@@ -619,6 +624,7 @@ async function main() {
     vehicleParts: 'sdk-core/src/physics/vehicle/vehicleSpecParts.d.ts',
     vehicleWheel: 'sdk-core/src/physics/vehicle/vehicleWheelSpec.d.ts',
     vehicleMarks: 'sdk-core/src/modules/marks/ring/vehicleMarks.d.ts',
+    vehicleSound: 'sdk-core/src/modules/vehicleSounds/options/vehicleSoundOptions.d.ts',
     vehicle: 'sdk-core/src/physics/vehicle/vehicle.d.ts',
     collision: 'sdk-core/src/physics/collisionChannels.d.ts',
     streamingSource: 'sdk-core/src/contracts/streamingSourceOptions.d.ts',
@@ -712,6 +718,9 @@ async function main() {
         kinds: literalsOf(types, path(FILES.vehicle), 'VehicleKind'),
         objects: {
           marks: declaredFields(types, path(FILES.vehicleMarks), 'VehicleMarksOptions', {
+            defaults: true,
+          }),
+          sound: declaredFields(types, path(FILES.vehicleSound), 'VehicleSoundOptions', {
             defaults: true,
           }),
         },

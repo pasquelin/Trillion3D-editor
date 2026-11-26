@@ -20,6 +20,7 @@
       "cut": "Cut",
       "dynamicResolution": "Dynamic resolution",
       "animation": "Animation",
+      "foliage": "Foliage",
       "shading": "Shading",
       "exposure": "Exposure",
       "temporal": "Temporal",
@@ -66,7 +67,8 @@
       "ambientCubemap": "Ambient cubemap",
       "cubeCapture": "Cube capture",
       "skyQuality": "Sky quality",
-      "marks": "Tyre marks"
+      "marks": "Tyre marks",
+      "vehicleSounds": "Vehicle sounds"
     },
     "restoreDefault": "Restore the default value",
     "restoreDefaultHint": "Puts back the original value, the one from before any change",
@@ -455,7 +457,8 @@
       "sortedTranslucency": "Sorted Translucency",
       "reflections": "Traced Reflections",
       "bounce": "Indirect Light",
-      "shadows": "Shadows"
+      "shadows": "Shadows",
+      "vehicleSounds": "Vehicle Sounds"
     },
     "summaries": {
       "animation": "What moves by itself: the motions models play, their animation graphs, the sequences and their players, and the lens of cinema cameras. Switched off, everything stands still.",
@@ -498,7 +501,8 @@
       "sortedTranslucency": "The per-pixel sorting of the see-through layers, composed front to back where the project asks for it.",
       "reflections": "The traced reflections of every surface, and the see-through surfaces drawn by rays.",
       "bounce": "The light that bounces: the probes, their cache, the view probes and the diffuse grid.",
-      "shadows": "The shadows the lights cast: shadow maps, distance field, capsule, contact, per-object and ray-traced shadows."
+      "shadows": "The shadows the lights cast: shadow maps, distance field, capsule, contact, per-object and ray-traced shadows.",
+      "vehicleSounds": "The vehicles’ sounds: each engine by its revs and its load, its tyres’ squeal and roll, its body’s impacts, made with no sound file and played on each vehicle through the Audio module. Switched off, no vehicle is heard."
     },
     "dependents": {
       "title": "Switch {{name}} off?",

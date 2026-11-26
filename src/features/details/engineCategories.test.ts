@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { EngineSchema } from '@/engine/engineSchema'
 import { TRANSLATIONS } from '@/i18n'
+import { i18n } from '@/i18n/i18n'
 import { lightActor, meshActor } from '@/model/factory'
 import type { Actor, ActorOf, JsonValue, LightType, MaterialDesc } from '@/model/level'
 import { isRecord } from '@shared/guards'
@@ -17,6 +18,7 @@ import {
   type Place,
 } from './engineCategories'
 import { worldFacts } from './engineWorld'
+import { needSentence } from './fieldNeeds'
 import type { EngineTarget } from '@/model/engineFields'
 
 // The generated file, read as the editor fetches it.
@@ -401,6 +403,26 @@ describe('a row that waits on something the person can turn on', () => {
       turn: 'on',
       names: [{ field: 'shaftBloom', scope: 'objects.light' }],
     })
+  })
+
+  it('asks a second light of the sky for the Sun, by its choice, to shade the clouds', () => {
+    // The words Details shows an engine field by, loaded as a form asks for them.
+    i18n.addResourceBundle('fr', 'translation', TRANSLATIONS.fr, true, true)
+    const sky = worldFacts(schema, {}, { atmosphere: true, clouds: true })
+    const shading = (sun: Actor) => waits(sun, 'cloudShadow', 'shadowsClouds', sky)
+
+    const need = shading(lamp('directional', { atmosphereSunIndex: 1 }))
+    expect(need).toEqual({
+      turn: 'set',
+      names: [{ field: 'atmosphereSunIndex', scope: 'objects.light' }],
+      to: 0,
+    })
+    expect(need && needSentence(i18n.t, need, schema)).toBe(
+      'Mettez d’abord « Rang dans le ciel » sur « Soleil ».',
+    )
+    // The Sun, chosen or left as the engine holds it, waits on nothing of the kind.
+    expect(shading(lamp('directional', { atmosphereSunIndex: 0 }))).toBeUndefined()
+    expect(shading(lamp('directional'))).toBeUndefined()
   })
 
   it('names a row the studio draws itself, by the key of its label', () => {

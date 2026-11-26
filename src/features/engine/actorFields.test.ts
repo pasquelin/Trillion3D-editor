@@ -185,6 +185,44 @@ describe('engine fields the engine refuses', () => {
   })
 })
 
+describe('a vehicle’s field of fields, one of the choices its schema lists', () => {
+  const car: Actor = {
+    ...meshActor('box', 'car'),
+    id: 'car',
+    physics: 'dynamic',
+    engine: { vehicle: { kind: 'car', wheels: [] } },
+  }
+
+  // Kept, a 3 would leave the car refused whole by the engine when the game starts.
+  it('refuses a sound’s strokes the engine does not take, set whole or edited, storing nothing', async () => {
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [car] })
+    for (const input of [
+      { values: { sound: { strokes: 3 } } },
+      { patch: { sound: { strokes: 3 } } },
+    ]) {
+      const refused = await runAction('engine.setActorFields', {
+        id: 'car',
+        target: 'vehicle',
+        ...input,
+      })
+      expect(refused.ok ? '' : refused.error).toMatch(/sound strokes must be one of 2, 4/)
+    }
+    expect(engineOf('car')?.vehicle).toEqual({ kind: 'car', wheels: [] })
+  })
+
+  it('takes one it does', async () => {
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [car] })
+    const taken = await runAction('engine.setActorFields', {
+      id: 'car',
+      target: 'vehicle',
+      patch: { sound: { strokes: 2 } },
+    })
+
+    expect(taken.ok).toBe(true)
+    expect(engineOf('car')?.vehicle).toMatchObject({ sound: { strokes: 2 } })
+  })
+})
+
 describe('engine fields on an actor of a kind that holds none', () => {
   const camera = (engine?: Actor['engine']): Actor => ({
     ...createActor('camera'),

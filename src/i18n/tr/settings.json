@@ -20,6 +20,7 @@
       "cut": "DAG kesimi (ayrıntı düzeyi)",
       "dynamicResolution": "Dinamik çözünürlük",
       "animation": "GPU animasyonu",
+      "foliage": "Bitki örtüsü",
       "shading": "Materyal gölgelendirmesi",
       "exposure": "Pozlama",
       "temporal": "Zamansal kenar yumuşatma",
@@ -66,7 +67,8 @@
       "ambientCubemap": "Ortam küp haritası",
       "cubeCapture": "Küp yakalamaları",
       "skyQuality": "Gökyüzü kalitesi",
-      "marks": "Lastik izleri"
+      "marks": "Lastik izleri",
+      "vehicleSounds": "Araç sesleri"
     },
     "restoreDefault": "Varsayılan değeri geri yükle",
     "restoreDefaultHint": "Özgün değeri, herhangi bir değişiklikten öncekini geri koyar",
@@ -455,7 +457,8 @@
       "sortedTranslucency": "Sıralı Yarı Saydamlık",
       "reflections": "İzlenmiş Yansımalar",
       "bounce": "Dolaylı Işık",
-      "shadows": "Gölgeler"
+      "shadows": "Gölgeler",
+      "vehicleSounds": "Araç sesleri"
     },
     "summaries": {
       "animation": "Kendiliğinden hareket eden her şey: modellerin oynattığı hareketler, animasyon grafikleri, sekanslar ve oynatıcıları, bir de sinema kameralarının merceği. Kapalıyken her şey hareketsiz kalır.",
@@ -498,7 +501,8 @@
       "sortedTranslucency": "Yarı saydam katmanların piksel başına sıralanması; projenin istediği yerde önden arkaya doğru birleştirilir.",
       "reflections": "Tüm yüzeylerin izlenmiş yansımaları ve ışınlarla çizilen yarı saydam yüzeyler.",
       "bounce": "Sekerek yayılan ışık: sondalar, önbellekleri, görünüm sondaları ve yayılım ızgarası.",
-      "shadows": "Işıkların düşürdüğü gölgeler: gölge haritaları, mesafe alanı, kapsül, temas, nesne başına ve ışın izlemeli gölgeler."
+      "shadows": "Işıkların düşürdüğü gölgeler: gölge haritaları, mesafe alanı, kapsül, temas, nesne başına ve ışın izlemeli gölgeler.",
+      "vehicleSounds": "Araçların sesleri: her motor devrine ve yüküne göre, lastiklerinin cıyaklaması ve yuvarlanması, gövdesinin çarpmaları; ses dosyası olmadan üretilir ve her araç üzerinde Ses modülü aracılığıyla çalınır. Kapalıyken hiçbir araç duyulmaz."
     },
     "dependents": {
       "title": "{{name}} kapatılsın mı?",

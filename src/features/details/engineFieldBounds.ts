@@ -169,7 +169,6 @@ const ENGINE_BOUNDS: Record<string, Record<string, Bounds>> = {
     shaftBloomScale: { min: 0, step: 0.05 },
     shaftBloomThreshold: { min: 0, step: 0.1 },
     shaftBloomMaxBrightness: { min: 0, step: 1 },
-    atmosphereSunIndex: { min: 0, max: 1, step: 1 },
     cloudShadowStrength: { min: 0, step: 0.1 },
     cloudShadowOnAtmosphereStrength: { min: 0, max: 1, step: 0.01 },
     cloudShadowOnSurfaceStrength: { min: 0, max: 1, step: 0.01 },

@@ -2151,6 +2151,15 @@
         "marksMaxSurfaceAngle": "Pháp tuyến của bề mặt được lệch bao nhiêu độ so với pháp tuyến mặt đất mà vẫn nhận vết: gai lốp và hai bên những gì đứng trên đường vẫn sạch.",
         "marksSegmentLength": "Số mét tối đa mà vết đi giữa hai nút, theo đường thẳng.",
         "marksTurnAngle": "Vết được rẽ bao nhiêu độ trước khi đặt một nút sớm hơn độ dài đoạn: đường cong được vẽ tròn."
+      },
+      "vehicleSounds": {
+        "vehicleSoundsEngineVolume": "Âm lượng động cơ của các phương tiện, từ 0 trở lên: 1 giữ nguyên, 0,5 một nửa mức, 0 im lặng; nhân với âm lượng âm thanh riêng của mỗi phương tiện.",
+        "vehicleSoundsTyreVolume": "Âm lượng lốp của các phương tiện, từ 0 trở lên: tiếng rít khi trượt và tiếng lăn trên mặt đất. 1 giữ nguyên, 0 im lặng; nhân với âm lượng âm thanh riêng của mỗi phương tiện.",
+        "vehicleSoundsImpactVolume": "Âm lượng tiếng va đập của thân xe các phương tiện vào những gì chúng đâm phải, từ 0 trở lên: 1 giữ nguyên, 0 im lặng; nhân với âm lượng âm thanh riêng của mỗi phương tiện.",
+        "vehicleSoundsImpactMinSpeed": "Thay đổi tốc độ, tính bằng m/s, mà một tiếp xúc gây ra cho thân xe của phương tiện (xung lực chia cho khối lượng thân xe), dưới mức này không nghe thấy va đập nào; lớn hơn 0.",
+        "vehicleSoundsImpactFullSpeed": "Thay đổi tốc độ, tính bằng m/s, mà một tiếp xúc gây ra cho thân xe của phương tiện, tại đó tiếng va đập được nghe ở âm lượng tối đa, nhỏ hơn thì nhỏ tiếng hơn; 15,6 m/s là 56 km/h của một bài thử va chạm trực diện. Lớn hơn 0.",
+        "vehicleSoundsDistance": "Số mét tính từ phương tiện mà quá đó nó không còn được nghe thấy; cho đến đó âm lượng giảm theo định luật nghịch đảo khoảng cách, giảm 6 dB mỗi lần khoảng cách tăng gấp đôi. Lớn hơn 0.",
+        "vehicleSoundsDoppler": "Mức độ cao độ của các phương tiện theo tốc độ của chúng và của camera dọc theo đường nối giữa chúng (hiệu ứng Doppler), từ 0 trở lên: 1 như trong không khí, 0 hoàn toàn không."
       }
     },
     "world": {
@@ -2293,7 +2302,7 @@
         "mobility": "Chỉ giá trị Di động làm thay đổi hình ảnh: bóng nhẹ đi trong lúc đèn di chuyển, và Xuyên qua da trở thành khả dụng. Tĩnh và Cố định hoạt động giống nhau.",
         "atmosphereSun": "Đèn này có thể trở thành mặt trời của bầu trời: nó vẽ đĩa của mặt trời, chiếu sáng không khí và ửng đỏ khi hoàng hôn. Đèn mạnh nhất trong các ứng viên thắng, kể cả mặt trời tích hợp sẵn của bầu trời; khi tắt, các cài đặt về không khí và mây biến mất.",
         "castTranslucentShadows": "Cho phép các bề mặt trong suốt yêu cầu điều đó làm tối bóng của đèn này theo độ đục của chúng. Khi tắt, chúng không đổ gì vào bóng này.",
-        "atmosphereSunIndex": "0 cho mặt trời, 1 cho một ánh sáng thứ hai của bầu trời, như mặt trăng. Mỗi vị trí giữ ứng viên mạnh nhất; chỉ vị trí 0 chiếu sáng sương mù và đọc bóng trong mây.",
+        "atmosphereSunIndex": "“Mặt trời” (vị trí 0) hoặc “Ánh sáng thứ hai” (vị trí 1), một ánh sáng thứ hai của bầu trời như mặt trăng. Mỗi vị trí giữ ứng viên mạnh nhất; chỉ “Mặt trời”, vị trí 0, chiếu sáng sương mù và đọc bóng trong mây.",
         "sunDiskTint": "Tô màu đĩa mặt trời trên bầu trời, mà không đổi ánh sáng trên cảnh.",
         "shadowsFog": "Bóng của đèn này cũng hiện trong sương mù thể tích: các vật cắt xuyên chùm sáng. Ban đầu bật trên đèn định hướng, tắt trên đèn điểm.",
         "needsUpdate": "Đánh dấu sau một lần ghi trực tiếp vào các hệ số chiếu sáng hoặc các kênh màu, để thay đổi được tính và đọc lại bởi thế giới và cảnh. Mặc định là do engine tự chọn.",
@@ -2613,6 +2622,14 @@
           "loadRest": "Tải, tính bằng newton, mà lốp để lại trọn phần của mình: chịu tải gấp k lần, nó để lại 2k / (1 + k), tức là hai phần ba khi nửa tải và bốn phần ba khi gấp đôi. Để trống thì là tải trung bình của các bánh chạm đất ở mỗi bước: trọng lượng phương tiện chia đều.",
           "contactWidth": "Phần bề rộng bánh xe chạm đất và in vết lên nó, từ 0 đến 1; hai đầu vết nhô ra một nửa phần đó phía trước và phía sau, chiều dài vùng tiếp xúc lấy bằng bề rộng.",
           "treadPitch": "Số mét giữa hai khối gai lốp, hoặc hai mắt xích: hoa văn mà dấu ấn để lại trên nền mềm. Để trống thì theo loại phương tiện: 0,04 cho lốp, 0,15 cho xích."
+        },
+        "sound": "Âm thanh của phương tiện: số xi-lanh, số kỳ và âm sắc của động cơ, cùng âm lượng điều chỉnh chung động cơ, lốp và va đập. Thay đổi khi đang chạy, phương tiện đọc nó ở bước kế tiếp.",
+        "soundFields": {
+          "enabled": "Phương tiện có được nghe thấy hay không: động cơ, lốp và va đập.",
+          "cylinders": "Số xi-lanh của động cơ, từ 0 đến 16, mỗi xi-lanh đánh lửa một lần mỗi chu kỳ: nốt của động cơ, tính bằng hertz, là vòng tua theo rpm ÷ 60 × số xi-lanh × 2 ÷ số kỳ. 0 là tua-bin khí, không có xung nổ: nó rít và gầm. Để trống thì theo động cơ của loại phương tiện: 8 cho V8 của ô tô, 4 cho động cơ bốn xi-lanh của xe máy, 0 cho tua-bin khí của xe tăng.",
+          "strokes": "Số kỳ trong chu kỳ động cơ: 4, hai vòng trục khuỷu mỗi chu kỳ, hoặc 2, một vòng.",
+          "timbre": "Động cơ nghe sáng đến mức nào, từ 0 đến 1: 0 ống xả bị bịt, xung tròn và trầm; 1 ống xả mở, sắc và giàu hài âm.",
+          "volume": "Âm lượng của mọi âm thanh của nó, từ 0 trở lên: động cơ, lốp và va đập cùng nhau, mỗi thứ nhân với âm lượng của nó trong cài đặt Âm thanh phương tiện. 1 giữ nguyên, 0 im lặng."
         },
         "differentialsFields": {
           "left": "Bánh trái của bộ vi sai, theo số của nó trong danh sách bánh (từ 0); −1 là không có (bánh sau duy nhất của xe máy).",
@@ -4979,6 +4996,15 @@
           "marksMaxSurfaceAngle": "Góc bề mặt lớn nhất (°)",
           "marksSegmentLength": "Độ dài đoạn (m)",
           "marksTurnAngle": "Góc rẽ (°)"
+        },
+        "vehicleSounds": {
+          "vehicleSoundsEngineVolume": "Âm lượng động cơ",
+          "vehicleSoundsTyreVolume": "Âm lượng lốp",
+          "vehicleSoundsImpactVolume": "Âm lượng va đập",
+          "vehicleSoundsImpactMinSpeed": "Bắt đầu va đập (m/s)",
+          "vehicleSoundsImpactFullSpeed": "Va đập tối đa (m/s)",
+          "vehicleSoundsDistance": "Khoảng cách nghe (m)",
+          "vehicleSoundsDoppler": "Hiệu ứng Doppler"
         }
       },
       "world": {
@@ -5441,6 +5467,14 @@
             "loadRest": "Tải tham chiếu (N)",
             "contactWidth": "Bề rộng tiếp xúc",
             "treadPitch": "Bước gai lốp (m)"
+          },
+          "sound": "Âm thanh",
+          "soundFields": {
+            "enabled": "Nghe thấy",
+            "cylinders": "Số xi-lanh",
+            "strokes": "Số kỳ động cơ",
+            "timbre": "Âm sắc",
+            "volume": "Âm lượng"
           },
           "differentialsFields": {
             "left": "Bánh trái",
@@ -7212,6 +7246,10 @@
           },
           "shadowCacheInvalidation": {
             "rigid": "Cứng"
+          },
+          "atmosphereSunIndex": {
+            "0": "Mặt trời",
+            "1": "Ánh sáng thứ hai"
           }
         },
         "body": {
@@ -7234,6 +7272,12 @@
             "sphere": "Mặt cầu",
             "cylinder": "Trụ",
             "ray": "Tia"
+          },
+          "soundFields": {
+            "strokes": {
+              "2": "Hai kỳ",
+              "4": "Bốn kỳ"
+            }
           }
         },
         "character": {

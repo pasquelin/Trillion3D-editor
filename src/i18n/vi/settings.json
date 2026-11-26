@@ -20,6 +20,7 @@
       "cut": "Lát cắt DAG (mức chi tiết)",
       "dynamicResolution": "Độ phân giải động",
       "animation": "Hoạt ảnh GPU",
+      "foliage": "Thảm thực vật",
       "shading": "Tô bóng vật liệu",
       "exposure": "Phơi sáng",
       "temporal": "Khử răng cưa theo thời gian",
@@ -66,7 +67,8 @@
       "ambientCubemap": "Cubemap môi trường",
       "cubeCapture": "Chụp cube",
       "skyQuality": "Chất lượng bầu trời",
-      "marks": "Vết lốp"
+      "marks": "Vết lốp",
+      "vehicleSounds": "Âm thanh phương tiện"
     },
     "restoreDefault": "Khôi phục giá trị mặc định",
     "restoreDefaultHint": "Trả lại giá trị ban đầu, giá trị trước mọi thay đổi",
@@ -455,7 +457,8 @@
       "sortedTranslucency": "Trong mờ được sắp xếp",
       "reflections": "Phản chiếu dò tia",
       "bounce": "Ánh sáng gián tiếp",
-      "shadows": "Bóng đổ"
+      "shadows": "Bóng đổ",
+      "vehicleSounds": "Âm thanh phương tiện"
     },
     "summaries": {
       "animation": "Những gì tự chuyển động: các chuyển động mà mô hình phát, đồ thị hoạt ảnh của chúng, các chuỗi và trình phát của chúng, và ống kính của camera điện ảnh. Khi tắt, mọi thứ đứng yên.",
@@ -498,7 +501,8 @@
       "sortedTranslucency": "Việc sắp xếp theo từng điểm ảnh các lớp bán trong suốt, được ghép từ trước ra sau ở nơi dự án yêu cầu.",
       "reflections": "Các phản chiếu dò tia của mọi bề mặt, và các bề mặt bán trong suốt được vẽ bằng tia.",
       "bounce": "Ánh sáng nảy lại: các probe, bộ nhớ đệm của chúng, các probe của khung nhìn và lưới khuếch tán.",
-      "shadows": "Các bóng do đèn đổ: bản đồ bóng, trường khoảng cách, bóng của capsule, bóng tiếp xúc, bóng theo từng đối tượng và bóng dò tia."
+      "shadows": "Các bóng do đèn đổ: bản đồ bóng, trường khoảng cách, bóng của capsule, bóng tiếp xúc, bóng theo từng đối tượng và bóng dò tia.",
+      "vehicleSounds": "Âm thanh của các phương tiện: mỗi động cơ theo vòng tua và tải, tiếng rít và tiếng lăn của lốp, tiếng va đập của thân xe, được tạo ra không cần tệp âm thanh và phát trên mỗi phương tiện qua mô-đun Âm thanh. Khi tắt, không phương tiện nào được nghe thấy."
     },
     "dependents": {
       "title": "Tắt {{name}}?",

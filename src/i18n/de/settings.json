@@ -20,6 +20,7 @@
       "cut": "DAG-Schnitt (Detailstufe)",
       "dynamicResolution": "Dynamische Auflösung",
       "animation": "GPU-Animation",
+      "foliage": "Blattwerk",
       "shading": "Schattierung der Materialien",
       "exposure": "Belichtung",
       "temporal": "Temporale Kantenglättung",
@@ -66,7 +67,8 @@
       "ambientCubemap": "Umgebungs-Cubemap",
       "cubeCapture": "Würfelerfassungen",
       "skyQuality": "Himmelsqualität",
-      "marks": "Reifenspuren"
+      "marks": "Reifenspuren",
+      "vehicleSounds": "Fahrzeuggeräusche"
     },
     "restoreDefault": "Standardwert wiederherstellen",
     "restoreDefaultHint": "Stellt den ursprünglichen Wert wieder her, den Wert von vor jeder Änderung",
@@ -455,7 +457,8 @@
       "sortedTranslucency": "Sortierte Transluzenz",
       "reflections": "Verfolgte Reflexionen",
       "bounce": "Indirektes Licht",
-      "shadows": "Schatten"
+      "shadows": "Schatten",
+      "vehicleSounds": "Fahrzeuggeräusche"
     },
     "summaries": {
       "animation": "Alles, was sich von selbst bewegt: die Bewegungen, die Modelle abspielen, ihre Animationsgraphen, die Sequenzen und ihre Player sowie das Objektiv der Kinokameras. Ausgeschaltet, bleibt alles unbewegt.",
@@ -498,7 +501,8 @@
       "sortedTranslucency": "Die Sortierung der halbtransparenten Schichten pro Pixel, von vorn nach hinten zusammengesetzt, wo das Projekt es verlangt.",
       "reflections": "Die verfolgten Reflexionen aller Oberflächen und die per Strahlen gezeichneten halbtransparenten Oberflächen.",
       "bounce": "Das Licht, das abprallt: die Sonden, ihr Cache, die Sonden der Ansicht und das diffuse Raster.",
-      "shadows": "Die Schatten, die die Lichter werfen: Schattenkarten, Distanzfeld, Schatten der Kapseln, Kontaktschatten, Schatten pro Objekt und per Strahlen verfolgte Schatten."
+      "shadows": "Die Schatten, die die Lichter werfen: Schattenkarten, Distanzfeld, Schatten der Kapseln, Kontaktschatten, Schatten pro Objekt und per Strahlen verfolgte Schatten.",
+      "vehicleSounds": "Die Geräusche der Fahrzeuge: jeder Motor nach seiner Drehzahl und Last, das Quietschen und Rollen seiner Reifen, die Stöße seiner Karosserie, ohne Tondatei erzeugt und an jedem Fahrzeug über das Modul Audio abgespielt. Ausgeschaltet, ist kein Fahrzeug zu hören."
     },
     "dependents": {
       "title": "{{name}} ausschalten?",

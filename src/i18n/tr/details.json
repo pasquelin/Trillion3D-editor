@@ -642,7 +642,7 @@
     },
     "vehiclePartHints": {
       "vehicle": "Aracın tekerlekleri: motorun döndürdüğü gövde çocukları, boyutları ve her tekerleğin yalnızca kendisi için ayarladıkları.",
-      "vehicleEngine": "Motorun verdikleri: torku, devirleri, tork eğrisinin şekli ve kavrama.",
+      "vehicleEngine": "Motorun verdikleri: torku, devirleri, tork eğrisinin şekli ve kavrama. Ve Araç sesleri modülü çalışırken aracın sesi: motoru, lastikleri ve çarpmaları.",
       "vehicleGearbox": "Vites kutusu, otomatik ya da manuel: oranları, ne zaman vites değiştirdiği, çevirdiği tekerlekler ve diferansiyelleri.",
       "vehicleSuspension": "Her tekerleğin gövdeyi nasıl taşıdığı: sertlik, sönümleme, strok ve denge çubukları.",
       "vehicleSteering": "Aracın nasıl döndüğü: en büyük direksiyon açısı ya da dönüş yarıçapı, direksiyonun hızı ve yönlendirilen tekerleklerin etrafında döndüğü eksen.",

@@ -636,7 +636,7 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
         CAST,
         {
           holds: actor => lightField(actor, 'atmosphereSunIndex', 0) !== 1,
-          need: { turn: 'lower', names: [lightRow('atmosphereSunIndex')], past: 1 },
+          need: { turn: 'set', names: [lightRow('atmosphereSunIndex')], to: 0 },
         },
       ],
     },
@@ -1043,6 +1043,9 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
         'engineBraking',
       ],
     },
+    // `VehicleSoundOptions`: what the vehicle sounds like — whether it is heard, its engine's
+    // cylinders, strokes and timbre, its volume —, the vehicle sounds module's alone.
+    { place: 'vehicleEngine', module: 'vehicleSounds', fields: ['sound'] },
     { place: 'vehicleGearbox', fields: ['gearbox', 'gears'] },
     { place: 'vehicleGearbox', fields: ['reverse'], when: besides('reverseGears') },
     { place: 'vehicleGearbox', fields: ['reverseGears'], when: besides('reverse') },

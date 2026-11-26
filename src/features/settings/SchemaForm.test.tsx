@@ -13,8 +13,9 @@ import {
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PropertyClipboard } from '@/components/PropertyClipboard'
 import { heldEditGesture } from '@/core/gesture'
-import type { FieldSchema } from '@/engine/engineSchema'
+import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
 import { i18n } from '@/i18n/i18n'
+import schemaJson from '../../../public/engine/schema.json'
 import { fieldWords } from './fieldWords'
 import { clipboardFieldOf, SchemaForm } from './SchemaForm'
 
@@ -98,6 +99,28 @@ describe('an engine form’s choices', () => {
     draw(side, { side: 'front' })
 
     expect(tips()).toContain('Quelles faces sont dessinées.')
+  })
+
+  // The engine takes these two alone (`2 | 4`): a 3 typed would leave the vehicle refused at Play.
+  it('offer a vehicle sound’s strokes as the numbers the engine takes, handing one back', () => {
+    const picked = vi.fn()
+    // The generated file, read as the editor fetches it.
+    const { sound } = (schemaJson as unknown as EngineSchema).objects.vehicle
+    const strokes = sound?.properties?.strokes ?? {}
+    render(
+      <SchemaForm
+        fields={{ strokes }}
+        values={{}}
+        onChange={picked}
+        scId="t"
+        words={fieldWords('objects.vehicle.soundFields')}
+      />,
+    )
+
+    const options = screen.getAllByRole('option')
+    expect(options.map(one => one.getAttribute('value'))).toEqual(['2', '4'])
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '2' } })
+    expect(picked).toHaveBeenCalledWith('strokes', 2)
   })
 })
 

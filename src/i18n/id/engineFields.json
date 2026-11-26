@@ -2151,6 +2151,15 @@
         "marksMaxSurfaceAngle": "Seberapa jauh, dalam derajat, normal permukaan boleh menyimpang dari normal tanah dan masih menerima jejak: tapak ban dan sisi benda yang berdiri di jalan tetap bersih.",
         "marksSegmentLength": "Meter yang ditempuh jejak paling jauh di antara dua simpul, dalam garis lurus.",
         "marksTurnAngle": "Seberapa jauh, dalam derajat, jejak boleh berbelok sebelum meletakkan simpul lebih awal dari panjang segmen: kurva digambar bulat."
+      },
+      "vehicleSounds": {
+        "vehicleSoundsEngineVolume": "Volume mesin kendaraan, 0 ke atas: 1 apa adanya, 0,5 setengah tingkat, 0 senyap; dikalikan dengan volume suara masing-masing kendaraan.",
+        "vehicleSoundsTyreVolume": "Volume ban kendaraan, 0 ke atas: decitnya saat tergelincir dan gelindingnya di tanah. 1 apa adanya, 0 senyap; dikalikan dengan volume suara masing-masing kendaraan.",
+        "vehicleSoundsImpactVolume": "Volume benturan bodi kendaraan dengan apa yang ditabraknya, 0 ke atas: 1 apa adanya, 0 senyap; dikalikan dengan volume suara masing-masing kendaraan.",
+        "vehicleSoundsImpactMinSpeed": "Perubahan kecepatan, dalam m/s, yang diberikan sebuah kontak pada bodi kendaraan (impulsnya dibagi massa bodi) yang di bawahnya tidak ada benturan yang terdengar; di atas 0.",
+        "vehicleSoundsImpactFullSpeed": "Perubahan kecepatan, dalam m/s, yang diberikan sebuah kontak pada bodi kendaraan yang membuat benturannya terdengar dengan volume penuh, lebih pelan di bawahnya; 15,6 m/s adalah 56 km/jam pada uji tabrak frontal. Di atas 0.",
+        "vehicleSoundsDistance": "Meter dari kendaraan yang setelahnya kendaraan itu tidak terdengar lagi; sampai di sana volumenya turun menurut hukum kebalikan jarak, 6 dB lebih pelan setiap kali jarak berlipat dua. Di atas 0.",
+        "vehicleSoundsDoppler": "Seberapa kuat nada kendaraan mengikuti kecepatannya dan kecepatan kamera di sepanjang garis di antara keduanya (efek Doppler), 0 ke atas: 1 seperti di udara, 0 sama sekali tidak."
       }
     },
     "world": {
@@ -2293,7 +2302,7 @@
         "mobility": "Hanya nilai Bergerak yang mengubah gambar: bayangan menjadi lebih ringan selama lampu bergerak, dan Menembus kulit menjadi mungkin. Statis dan Stasioner berperilaku sama.",
         "atmosphereSun": "Lampu ini dapat menjadi matahari langit: ia menggambar cakramnya, menerangi udara dan memerah saat senja. Kandidat terkuat yang menang, termasuk matahari bawaan langit; jika tidak dicentang, pengaturan udara dan awan menghilang.",
         "castTranslucentShadows": "Membiarkan permukaan transparan yang memintanya menggelapkan bayangan lampu ini sesuai opasitasnya. Jika tidak dicentang, permukaan itu tidak memproyeksikan apa pun ke dalamnya.",
-        "atmosphereSunIndex": "0 untuk matahari, 1 untuk cahaya langit kedua, seperti bulan. Setiap slot menyimpan kandidat terkuatnya; hanya slot 0 yang menerangi kabut dan membaca bayangan di awan.",
+        "atmosphereSunIndex": "“Matahari” (slot 0) atau “Cahaya kedua” (slot 1), cahaya langit kedua seperti bulan. Setiap slot menyimpan kandidat terkuatnya; hanya “Matahari”, slot 0, yang menerangi kabut dan membaca bayangan di awan.",
         "sunDiskTint": "Mewarnai cakram matahari di langit, tanpa mengubah cahaya pada adegan.",
         "shadowsFog": "Bayangan lampu ini juga terlihat di kabut volumetrik: objek memotong berkasnya. Dicentang secara bawaan pada lampu direksional, tidak dicentang pada lampu.",
         "needsUpdate": "Centang setelah penulisan langsung ke koefisien pencahayaan atau kanal warna, agar perubahan itu dihitung dan dibaca ulang oleh dunia dan adegan. Secara default, mesin yang memilih.",
@@ -2613,6 +2622,14 @@
           "loadRest": "Beban, dalam newton, yang membuat ban meninggalkan bagian penuhnya: dibebani k kali lipat, ia meninggalkan 2k / (1 + k), yaitu dua pertiga pada setengah beban dan empat pertiga pada dua kalinya. Jika kosong, beban rata-rata roda di tanah pada setiap langkah: berat kendaraan yang dibagi.",
           "contactWidth": "Bagian dari lebar roda yang menyentuh tanah dan menandainya, 0 sampai 1; ujung jejak menjorok setengahnya ke depan dan ke belakang, panjang kontak dianggap sama dengan lebarnya.",
           "treadPitch": "Meter di antara dua blok tapak ban, atau dua mata rantai: pola yang ditinggalkan cetakan di tanah lunak. Jika kosong, milik jenis kendaraannya: 0,04 untuk ban, 0,15 untuk rantai."
+        },
+        "sound": "Bunyi kendaraan: silinder, tak, dan warna suara mesinnya, serta volumenya, yang mengatur mesin, ban, dan benturannya sekaligus. Diubah saat berkendara, kendaraan membacanya pada langkah berikutnya.",
+        "soundFields": {
+          "enabled": "Apakah kendaraan terdengar sama sekali: mesinnya, bannya, dan benturannya.",
+          "cylinders": "Silinder mesinnya, 0 sampai 16, masing-masing menyala sekali per siklus: nada mesin, dalam hertz, adalah putarannya dalam rpm ÷ 60 × silinder × 2 ÷ tak. 0 adalah turbin gas, tanpa letupan: ia mendesing dan menderu. Jika kosong, mesin jenis kendaraannya: 8 untuk V8 mobil, 4 untuk empat silinder sepeda motor, 0 untuk turbin gas tank.",
+          "strokes": "Tak siklus mesinnya: 4, dua putaran engkol per siklus, atau 2, satu.",
+          "timbre": "Seberapa cerah suara mesinnya, 0 sampai 1: 0 knalpot teredam, denyutnya bulat dan rendah; 1 knalpot terbuka, tajam dan kaya harmonik.",
+          "volume": "Volume semua suaranya, 0 ke atas: mesin, ban, dan benturannya sekaligus, masing-masing dikalikan volumenya di pengaturan Suara kendaraan. 1 apa adanya, 0 senyap."
         },
         "differentialsFields": {
           "left": "Roda kiri diferensial, menurut nomornya dalam daftar roda (mulai dari 0); −1 untuk tidak ada (roda belakang tunggal sebuah motor).",
@@ -4979,6 +4996,15 @@
           "marksMaxSurfaceAngle": "Sudut permukaan terbesar (°)",
           "marksSegmentLength": "Panjang segmen (m)",
           "marksTurnAngle": "Sudut belok (°)"
+        },
+        "vehicleSounds": {
+          "vehicleSoundsEngineVolume": "Volume mesin",
+          "vehicleSoundsTyreVolume": "Volume ban",
+          "vehicleSoundsImpactVolume": "Volume benturan",
+          "vehicleSoundsImpactMinSpeed": "Awal benturan (m/s)",
+          "vehicleSoundsImpactFullSpeed": "Benturan penuh (m/s)",
+          "vehicleSoundsDistance": "Jarak dengar (m)",
+          "vehicleSoundsDoppler": "Efek Doppler"
         }
       },
       "world": {
@@ -5441,6 +5467,14 @@
             "loadRest": "Beban acuan (N)",
             "contactWidth": "Lebar kontak",
             "treadPitch": "Jarak alur (m)"
+          },
+          "sound": "Suara",
+          "soundFields": {
+            "enabled": "Terdengar",
+            "cylinders": "Silinder",
+            "strokes": "Tak mesin",
+            "timbre": "Warna suara",
+            "volume": "Volume"
           },
           "differentialsFields": {
             "left": "Roda kiri",
@@ -7212,6 +7246,10 @@
           },
           "shadowCacheInvalidation": {
             "rigid": "Kaku"
+          },
+          "atmosphereSunIndex": {
+            "0": "Matahari",
+            "1": "Cahaya kedua"
           }
         },
         "body": {
@@ -7234,6 +7272,12 @@
             "sphere": "Bola",
             "cylinder": "Silinder",
             "ray": "Sinar"
+          },
+          "soundFields": {
+            "strokes": {
+              "2": "Dua tak",
+              "4": "Empat tak"
+            }
           }
         },
         "character": {

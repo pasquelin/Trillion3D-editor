@@ -574,6 +574,45 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
      lit le volume et la pause, jamais `maxVoices` ni `hrtf`, qui ne règlent que les sons du moteur.
 - **Statut** : en partie fait.
 
+## Les sons des véhicules : des bornes et un module requis que le moteur ne publie pas
+
+- **Constat** : `VehicleSoundOptions` (`modules/vehicleSounds/options/vehicleSoundOptions.ts`) ne
+  dit ses bornes que dans ses phrases et dans `vehicleSoundFault`, qui les vérifie : `cylinders`,
+  un entier de 0 à 16 (`MOST_CYLINDERS`), `timbre`, de 0 à 1, et `volume`, 0 ou plus. Le schéma
+  publié les donne en nombres libres : une valeur hors bornes est gardée, puis refusée au lancement
+  du jeu, qui refuse alors le véhicule entier. Le module `vehicleSounds` déclare `requires: []`
+  alors que ses sons passent par le module audio, qui les tait tant qu'il est désactivé (sa
+  description, `modules/vehicleSounds/descriptor.ts`) : l'audio désactivé, la ligne Son d'un
+  véhicule reste dessinée et rien ne s'entend.
+- **En attendant** : rien dans l'éditeur. Les trois champs se tapent sans bornes, et la ligne Son
+  ne suit que le module `vehicleSounds` (`engineCategories.ts`). `strokes` (`2 | 4`), une union que
+  le générateur lit, est seul proposé en choix.
+- **À ajouter au moteur** : les bornes de `cylinders` (entier, de 0 à 16), de `timbre` (de 0 à 1)
+  et de `volume` (0 ou plus) là où le générateur du schéma les lit — une table de règles publiée,
+  comme `STREAMING_SOURCE_RULES`, ou des balises de la déclaration — ; `requires: ['audio']` au
+  module `vehicleSounds`.
+- **Statut** : à demander.
+
+## Le rang d'une lumière dans le ciel : un choix déclaré, un entier publié
+
+- **Constat** : la déclaration du moteur type `atmosphereSunIndex` en `0 | 1`
+  (`AtmosphereSunIndex`, `scene/light/contracts.ts`), que le générateur du schéma lit en choix dans
+  `objects.light` : `{"type":"number","enum":[0,1]}`. Les deux tables du moteur qui publient le
+  même champ le donnent en entier borné, `{"type":"integer","minimum":0,"maximum":1}` : la partie
+  Soleil du ciel (`sky.sun` de `SKY_SCHEMA`, par `SUN_LIGHT_RULES`, `modules/sky/sunPart.ts`, qui
+  reprend la règle `integerSetting` de `scene/light/lightNumberRules.ts`) et les valeurs par défaut
+  des objets (`objectDefaults.fields.Light`, `llm/objectDefaultsSchema.ts`), d'où une clé de
+  séquence tient son schéma.
+- **En attendant** : l'éditeur dessine ce que publie chaque table, sans cas écrit pour ce champ. Sur
+  une lumière directionnelle, dans Détails, un menu « Soleil / Seconde lumière » ; sur la partie
+  Soleil du ciel et sur une clé de séquence d'une lumière, un curseur entier de 0 à 1. L'explication
+  du champ sur la lumière, que reprend la clé, nomme chaque choix avec son rang : juste devant le
+  menu comme devant le curseur.
+- **À ajouter au moteur** : `enum: [0, 1]` à `atmosphereSunIndex` dans ses deux tables, la règle
+  de la partie Soleil (`LIGHT_NUMBER_RULES.atmosphereSunIndex`) et `objectDefaultsSchema.ts` : les
+  trois endroits dessineront alors le même menu.
+- **Statut** : à demander.
+
 ## La physique sous un ralenti accéléré
 
 - **Constat** : la physique du moteur avance par pas fixes (`PHYSICS_STEP`, 1/60 s) et une image
