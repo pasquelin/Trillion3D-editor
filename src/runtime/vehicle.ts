@@ -12,19 +12,19 @@ import type { Engine } from '@/engine/loadEngine'
 import type { Actor, JsonValue } from '@/model/level'
 import { isVehicle, machineOf } from '@/model/machine'
 import { runEach } from '@shared/collections'
-import { messageOf } from '@shared/guards'
+import { isPlainRecord, messageOf } from '@shared/guards'
 import { isMesh } from './meshes'
 import { samePedals, type Pedals } from './machines'
 
 /**
  * The scene's vehicles: every dynamic body whose Details make it one (`actor.engine.vehicle`) on
  * the engine's own vehicle (`vehicle.car`, `motorcycle`, `tracked`: its engine, gearbox,
- * differentials, suspension, brakes and tyre marks), its wheels the body's children it names. The
- * one the vehicle mode plays is driven; the others stand on their wheels, parked. A field changed
- * while the game plays is handed to the vehicle by `vehicle.set`, which it reads at its next step,
- * its engine, gear and wheels' spin kept — the engine makes it again itself for what shapes its
- * running gear (a wheel's size, travel or axis of travel, a track's sprocket); only its kind and
- * its wheels, which no `set` takes, make it again here.
+ * differentials, suspension, brakes, tyre marks and sound), its wheels the body's children it
+ * names. The one the vehicle mode plays is driven; the others stand on their wheels, parked. A
+ * field changed while the game plays is handed to the vehicle by `vehicle.set`, which it reads at
+ * its next step, its engine, gear and wheels' spin kept — the engine makes it again itself for what
+ * shapes its running gear (a wheel's size, travel or axis of travel, a track's sprocket); only its
+ * kind and its wheels, which no `set` takes, make it again here.
  */
 export type Car = {
   /** The pedals and the wheel; the engine hears them only when they change. */
@@ -50,9 +50,22 @@ function machineFields(fields: Readonly<Record<string, JsonValue>>): Partial<Veh
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 /**
+ * A field's value `after` as `set` is handed it over the one the vehicle holds, `before`. The
+ * engine sets a record of fields (the marks, the sound) over the one it holds, a field left out
+ * keeping its value: each field `before` held and `after` dropped, put back to its default, is
+ * handed as `undefined`, which the engine reads as its default. Any other value as it is.
+ */
+function setOver(before: unknown, after: unknown): unknown {
+  if (!isPlainRecord(before) || !isPlainRecord(after)) return after
+  const dropped = Object.keys(before).filter(field => !Object.hasOwn(after, field))
+  return { ...after, ...Object.fromEntries(dropped.map(field => [field, undefined])) }
+}
+
+/**
  * What `set` is handed to go from the fields `before` to `after`: each field that changed, one
- * taken away its kind's own machine's (`VEHICLE_SPECS`) — the marks, which no machine sets, none.
- * Empty where nothing of the machine changed.
+ * taken away its kind's own machine's (`VEHICLE_SPECS`) — the marks and the sound, which no
+ * machine sets, none —, a record with the fields it dropped (`setOver`). Empty where nothing of
+ * the machine changed.
  */
 export function changedFields(
   before: Readonly<Record<string, JsonValue>>,
@@ -63,7 +76,7 @@ export function changedFields(
   const start: Readonly<Record<string, unknown>> = machine
   for (const name of new Set([...Object.keys(before), ...Object.keys(after)])) {
     if (MADE_WITH.includes(name) || same(before[name], after[name])) continue
-    changed[name] = Object.hasOwn(after, name) ? after[name] : start[name]
+    changed[name] = Object.hasOwn(after, name) ? setOver(before[name], after[name]) : start[name]
   }
   return changed as Partial<VehicleSpec> // each the actor's or its kind's own, checked by `set`
 }
