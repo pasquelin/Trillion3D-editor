@@ -9,7 +9,7 @@ import type { QualityResolution, World } from 'trillion3d'
  */
 
 type Preset = World['quality']['preset']
-type Level = Parameters<World['quality']['set']>[1]
+type Level = Exclude<Parameters<World['quality']['set']>[1], object>
 type Group = Parameters<World['quality']['get']>[0]
 type Mode = QualityResolution['mode']
 
