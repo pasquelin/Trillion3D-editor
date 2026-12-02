@@ -148,6 +148,7 @@ describe('a choice row', () => {
 })
 
 describe('a choice row among asset fields', () => {
+  // Their glyph's column, and no tools' room: a list has no tools, it runs to the zone's end.
   const GLYPHS: Record<Preset, string> = { balanced: mdiEyeOutline, custom: mdiFloorPlan }
   const PRESETS: Preset[] = ['balanced', 'custom']
 
@@ -167,7 +168,7 @@ describe('a choice row among asset fields', () => {
     expect(fieldColumnsOf(screen.getByRole('combobox'))).toEqual({
       glyph: GLYPHS[value],
       quiet: false,
-      tools: true,
+      tools: false,
     })
   })
 
@@ -188,7 +189,7 @@ describe('a choice row among asset fields', () => {
     expect(fieldColumnsOf(screen.getByRole('combobox'))).toEqual({
       glyph: GLYPHS.custom,
       quiet: true,
-      tools: true,
+      tools: false,
     })
   })
   // Several edited together disagree: the leading one's glyph, quiet, never an empty box.
@@ -209,7 +210,7 @@ describe('a choice row among asset fields', () => {
     expect(fieldColumnsOf(screen.getByRole('combobox'))).toEqual({
       glyph: GLYPHS.custom,
       quiet: true,
-      tools: true,
+      tools: false,
     })
   })
 })

@@ -95,8 +95,8 @@ export const FIELD_THUMBNAIL = 'size-(--sc-control)'
 export const FIELD_GAP = 'gap-(--sc-field-gap)'
 
 /**
- * The columns a chooser field lays out after its name — its glyph, its control, its tools — so a
- * plain select standing among asset fields starts and ends where they do (`FieldColumns`).
+ * The columns a chooser field lays out after its name — its glyph, its control, its tools when it
+ * has some — so a plain select standing among asset fields starts where they do (`FieldColumns`).
  */
 export const FIELD_COLUMNS = cn('flex min-w-0 flex-1 items-center', FIELD_GAP)
 
@@ -117,9 +117,9 @@ export const FIELD_GLYPH_QUIET = 'text-muted'
 
 /**
  * The room a chooser field keeps for its tools — ← 🔍 ↗ of an asset field, `--sc-field-tool-count`
- * of them, one in a narrow section (`FIELD_SECTION`) —, drawn into or not, so the controls of a
- * group share one right edge whatever each row offers. `field-tools` counts the room where it
- * stands (`index-components.css`).
+ * of them, one in a narrow section (`FIELD_SECTION`) —, drawn on a row that has tools alone: a
+ * list has none and spans to the end of the control zone, where the tools end and the number
+ * fields too. `field-tools` counts the room where it stands (`index-components.css`).
  */
 export const FIELD_TOOLS = cn(
   'field-tools flex w-(--sc-field-tools) shrink-0 items-center justify-end',
@@ -127,8 +127,8 @@ export const FIELD_TOOLS = cn(
 )
 
 /**
- * A section's body, the width its rows' tools are counted by: narrow, every row keeps one tool's
- * room and a file field folds its tools into « ⋯ » (`index-components.css`, `@container`).
+ * A section's body, the width its rows' tools are counted by: narrow, a file field keeps one tool's
+ * room and folds its tools into « ⋯ » (`index-components.css`, `@container`).
  */
 export const FIELD_SECTION = 'field-section'
 
@@ -142,9 +142,9 @@ export const FIELD_TOOLS_SPREAD = 'field-tools-spread contents'
 export const FIELD_TOOLS_FOLDED = 'field-tools-folded'
 
 /**
- * What a plain list gives way of in a section too narrow for it to read beside the columns — its
- * default glyph and its empty tools' room —, so it spans the control as without them: reading the
- * choice wins over lining up (`index-components.css`, `@container`).
+ * What a plain list gives way of in a section too narrow for it to read beside the glyph's column —
+ * its default glyph —, so it spans the control as without it: reading the choice wins over lining
+ * up (`index-components.css`, `@container`).
  */
 export const FIELD_COLUMNS_YIELD = 'field-columns-yield'
 
