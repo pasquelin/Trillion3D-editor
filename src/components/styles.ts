@@ -87,14 +87,16 @@ export const STATUS_BUTTON = cn(
 )
 
 /**
- * A number's own cell in a line of figures, as wide as its usual values in tabular digits and set
- * against its unit: nothing beside it moves when a digit comes or goes. A wider number widens it
- * for as long as it lasts, rather than every line keeping a gap for it. `whole3` holds up to 999,
- * `tenths2` up to 99,9, its decimal sign given a digit's room.
+ * A reading's own cell in a line of figures — its number and its units — as wide as its usual
+ * value in tabular digits: nothing beside it moves when a digit comes or goes. The `usual` layer,
+ * hidden, holds that value written the same way, stacked under the `reading`; the cell takes the
+ * wider of the two, so a larger number widens it for as long as it lasts, and the spare room goes
+ * to its start, never between a number and its unit nor after the last unit.
  */
 export const FIGURE_CELL = {
-  whole3: 'inline-block min-w-[3ch] text-end tabular-nums',
-  tenths2: 'inline-block min-w-[4ch] text-end tabular-nums',
+  cell: 'inline-grid justify-items-end whitespace-nowrap tabular-nums',
+  usual: 'invisible col-start-1 row-start-1',
+  reading: 'col-start-1 row-start-1',
 }
 
 /**

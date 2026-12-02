@@ -2,6 +2,7 @@
 import '@/testing/setup-fixtures'
 import type { FrameVerdict } from 'trillion3d'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { Separator } from '@/components/Separator'
 import { FIGURE_CELL, TONE_TEXT } from '@/components/styles'
 import { registerAllActions } from '@/core/actions/catalog'
 import { watchFrames } from '@/engine/frameReadout'
@@ -15,9 +16,38 @@ import { entryLabelKey, menuRows, MENUS } from './menus'
 const MEBIBYTE = 1024 * 1024
 
 const readout = () => document.querySelector<HTMLElement>('[data-sc="header.readout"]')
-/** The readings, in order: the rate, the work, the memory. */
-const readings = () => [...(readout()?.querySelectorAll('bdi') ?? [])]
-const text = () => readout()?.textContent ?? null
+/** What the readout lines up: its cells and the dividers between them, in order. */
+const row = () => [...(readout()?.firstElementChild?.children ?? [])]
+const cells = () => row().filter(one => one.className === FIGURE_CELL.cell)
+/** The readings in sight, in order: the rate, the work, the memory. */
+const readings = () =>
+  cells().map(cell => {
+    const reading = cell.querySelector(':scope > :not([aria-hidden])')
+    if (reading?.className !== FIGURE_CELL.reading) throw new Error('A cell without its reading')
+    return reading
+  })
+/** A reading's number, the one part of it with a digit. */
+const figure = (reading: Element) =>
+  [...reading.children].find(part => /\d/.test(part.textContent ?? ''))
+/** The hidden value a cell keeps its width for. */
+const usual = (cell: Element) => cell.querySelector(':scope > [aria-hidden="true"]')
+const texts = () => readings().map(one => one.textContent)
+
+/** The divider the 3D view's toolbars draw between their groups, as they draw it. */
+function sharedDivider() {
+  const { container, unmount } = render(<Separator />)
+  const html = container.innerHTML
+  unmount()
+  container.remove()
+  return html
+}
+/** The readout's row as kinds: a cell, the shared divider, or anything else. */
+const kinds = () => {
+  const divider = sharedDivider()
+  return row().map(one =>
+    one.outerHTML === divider ? '│' : one.className === FIGURE_CELL.cell ? 'cell' : one.outerHTML,
+  )
+}
 
 type Frame = {
   realDelta: number
@@ -95,22 +125,47 @@ afterEach(() => {
 })
 
 describe('the header’s readout of the engine', () => {
-  it('reads « 120 FPS · 7,0 ms · RAM 391 Mio », each number in its own cell', () => {
+  it('reads « 120 FPS │ 7,0 ms │ RAM 391 Mio », three cells parted by the toolbars’ divider', () => {
     const draw = world()
     render(<EngineReadout />)
     // The device's 7 ms over the CPU's 4: the image takes the longer of the two to make.
     draw(1000 / 120, { cpu: 4, gpu: 7 }, 1000 / 120, 24)
     window200()
 
-    expect(text()).toBe(`120${NBSP}FPS · 7,0${NBSP}ms · RAM${NBSP}391${NBSP}Mio`)
+    expect(kinds()).toEqual(['cell', '│', 'cell', '│', 'cell'])
+    expect(texts()).toEqual([`120${NBSP}FPS`, `7,0${NBSP}ms`, `RAM${NBSP}391${NBSP}Mio`])
+    expect(readout()?.textContent).not.toContain('·')
     const [fps, ms, ram] = readings()
     expect(readout()?.className).toContain('tabular-nums')
-    expect(fps.firstElementChild?.className).toBe(FIGURE_CELL.whole3)
-    expect(fps.firstElementChild?.textContent).toBe('120')
-    expect(ms.firstElementChild?.className).toBe(FIGURE_CELL.tenths2)
-    expect(ms.firstElementChild?.textContent).toBe('7,0')
-    expect(ram.firstElementChild?.className).toBe(FIGURE_CELL.whole3)
-    expect(ram.firstElementChild?.textContent).toBe('391')
+    expect(figure(fps)?.textContent).toBe('120')
+    expect(figure(ms)?.textContent).toBe('7,0')
+    expect(figure(ram)?.textContent).toBe('391')
+  })
+
+  it('writes each unit in the secondary tint, never its number', () => {
+    const draw = world()
+    render(<EngineReadout />)
+    draw(1000 / 120, { cpu: 4 }, 1000 / 120, 24)
+    window200()
+
+    const parts = readings().map(reading =>
+      [...reading.children].map(part => [part.textContent, part.className]),
+    )
+    expect(parts).toEqual([
+      [
+        ['120', 'text-text'],
+        ['FPS', TONE_TEXT.muted],
+      ],
+      [
+        ['4,0', 'text-text'],
+        ['ms', TONE_TEXT.muted],
+      ],
+      [
+        ['RAM', TONE_TEXT.muted],
+        ['391', 'text-text'],
+        ['Mio', TONE_TEXT.muted],
+      ],
+    ])
   })
 
   it('reads the CPU’s time while the device is not timed, or while it is the longer', () => {
@@ -118,44 +173,58 @@ describe('the header’s readout of the engine', () => {
     render(<EngineReadout />)
     draw(1000 / 60, { cpu: 6.2 }, 1000 / 60, 12)
     window200()
-    expect(readings()[1].firstElementChild?.textContent).toBe('6,2')
+    expect(figure(readings()[1])?.textContent).toBe('6,2')
 
     draw(1000 / 60, { cpu: 9, gpu: 3 }, 1000 / 60, 12)
     window200()
-    expect(readings()[1].firstElementChild?.textContent).toBe('9,0')
+    expect(figure(readings()[1])?.textContent).toBe('9,0')
   })
 
-  it('keeps the rate’s cell as wide for two digits as for three', () => {
+  it('keeps each cell as wide as its usual reading, its spare room before it', () => {
     const draw = world()
     render(<EngineReadout />)
     draw(1000 / 120, { cpu: 4 }, 1000 / 120, 24)
     window200()
-    const three = readings()[0].firstElementChild?.className
-    expect(readings()[0].firstElementChild?.textContent).toBe('120')
+    const widths = () => cells().map(cell => [usual(cell)?.textContent, usual(cell)?.className])
+    const three = widths()
     draw(1000 / 90, { cpu: 4 }, 1000 / 120, 18)
     window200()
 
-    expect(readings()[0].firstElementChild?.textContent).toBe('90')
-    expect(readings()[0].firstElementChild?.className).toBe(three)
-    // Sized for the usual case, widened only while a number exceeds it.
-    expect(three).toContain('min-w-[3ch]')
-    expect(FIGURE_CELL.tenths2).toContain('min-w-[4ch]')
+    expect(figure(readings()[0])?.textContent).toBe('90')
+    expect(widths()).toEqual(three)
+    // Sized for three digits, « 99,9 » and three digits, written as the reading is.
+    expect(three).toEqual([
+      [`100${NBSP}FPS`, FIGURE_CELL.usual],
+      [`99,9${NBSP}ms`, FIGURE_CELL.usual],
+      [`RAM${NBSP}100${NBSP}Mio`, FIGURE_CELL.usual],
+    ])
+    // The hidden value and the reading share one grid area, set against its end: the cell takes
+    // the wider of the two, and the spare room falls at its start, against the divider before it.
+    expect(FIGURE_CELL.cell.split(' ')).toEqual(
+      expect.arrayContaining(['inline-grid', 'justify-items-end', 'whitespace-nowrap']),
+    )
+    expect(FIGURE_CELL.usual.split(' ')).toEqual(
+      expect.arrayContaining(['invisible', 'col-start-1', 'row-start-1']),
+    )
+    expect(FIGURE_CELL.reading.split(' ')).toEqual(
+      expect.arrayContaining(['col-start-1', 'row-start-1']),
+    )
   })
 
-  it('writes a work past 99,9 ms whole in its cell, the separators against their units', () => {
+  it('writes a work past 99,9 ms whole in its cell, which widens for it', () => {
     const draw = world()
     render(<EngineReadout />)
     draw(250, { cpu: 30, gpu: 180.4 }, 1000 / 60, 2)
     window200()
 
-    expect(text()).toBe(`4${NBSP}FPS · 180,4${NBSP}ms · RAM${NBSP}391${NBSP}Mio`)
-    expect(readings()[1].firstElementChild?.className).toBe(FIGURE_CELL.tenths2)
+    expect(texts()).toEqual([`4${NBSP}FPS`, `180,4${NBSP}ms`, `RAM${NBSP}391${NBSP}Mio`])
+    expect(usual(cells()[1])?.textContent).toBe(`99,9${NBSP}ms`)
   })
 
   it('tints the rate and the ms together by the work against the refresh, never the memory', () => {
     const draw = world()
     render(<EngineReadout />)
-    const tones = () => readings().map(one => one.className)
+    const tones = () => readings().map(one => figure(one)?.className)
     // 60 Hz: an image has 16,7 ms; four fifths of it are 13,3 ms.
     const at60 = (work: Work, intervalMs = 1000 / 60) => {
       draw(intervalMs, work, 1000 / 60, 6)
@@ -163,22 +232,22 @@ describe('the header’s readout of the engine', () => {
       return tones()
     }
 
-    expect(at60({ cpu: 13 })).toEqual(['', '', ''])
-    expect(at60({ cpu: 4, gpu: 13.4 })).toEqual([TONE_TEXT.warning, TONE_TEXT.warning, ''])
-    expect(at60({ cpu: 16.6 })).toEqual([TONE_TEXT.warning, TONE_TEXT.warning, ''])
-    expect(at60({ cpu: 4, gpu: 16.8 })).toEqual([TONE_TEXT.danger, TONE_TEXT.danger, ''])
+    expect(at60({ cpu: 13 })).toEqual(['text-text', 'text-text', 'text-text'])
+    expect(at60({ cpu: 4, gpu: 13.4 })).toEqual([TONE_TEXT.warning, TONE_TEXT.warning, 'text-text'])
+    expect(at60({ cpu: 16.6 })).toEqual([TONE_TEXT.warning, TONE_TEXT.warning, 'text-text'])
+    expect(at60({ cpu: 4, gpu: 16.8 })).toEqual([TONE_TEXT.danger, TONE_TEXT.danger, 'text-text'])
     // A late interval with light work tints nothing: the rate already says it.
-    expect(at60({ cpu: 4 }, 1000 / 30)).toEqual(['', '', ''])
+    expect(at60({ cpu: 4 }, 1000 / 30)).toEqual(['text-text', 'text-text', 'text-text'])
     // The same work on a 30 Hz display fits.
     draw(1000 / 30, { cpu: 20 }, 1000 / 30, 6)
     window200()
-    expect(tones()).toEqual(['', '', ''])
+    expect(tones()).toEqual(['text-text', 'text-text', 'text-text'])
     // A 120 Hz display paced at 60: each image has two refreshes, 10 ms fits.
     draw(1000 / 60, { cpu: 10 }, 1000 / 120, 6, 2)
     window200()
-    expect(tones()).toEqual(['', '', ''])
+    expect(tones()).toEqual(['text-text', 'text-text', 'text-text'])
     // 16,66 ms reads « 16,7 », past 16,67 once rounded: the tint reads the work itself.
-    expect(at60({ cpu: 16.66 })).toEqual([TONE_TEXT.warning, TONE_TEXT.warning, ''])
+    expect(at60({ cpu: 16.66 })).toEqual([TONE_TEXT.warning, TONE_TEXT.warning, 'text-text'])
   })
 
   it('reads the rate of the last image, and a click reads its mean over the window, and back', () => {
@@ -187,8 +256,8 @@ describe('the header’s readout of the engine', () => {
     draw(1000 / 60, { cpu: 5 }, 1000 / 60, 11)
     draw(1000 / 30, { cpu: 11 }, 1000 / 60)
     window200()
-    const rate = () => readings()[0].firstElementChild?.textContent
-    const ms = () => readings()[1].firstElementChild?.textContent
+    const rate = () => figure(readings()[0])?.textContent
+    const ms = () => figure(readings()[1])?.textContent
     const hint = () => readout()?.getAttribute('data-tooltip-content') ?? ''
 
     expect(rate()).toBe('30')
@@ -209,13 +278,13 @@ describe('the header’s readout of the engine', () => {
     expect(rate()).toBe('30')
   })
 
-  it('shows the memory alone at rest', () => {
+  it('shows the memory alone at rest, with no divider', () => {
     world()
     render(<EngineReadout />)
     window200()
 
-    expect(text()).toBe(`RAM${NBSP}391${NBSP}Mio`)
-    expect(readings()).toHaveLength(1)
+    expect(kinds()).toEqual(['cell'])
+    expect(texts()).toEqual([`RAM${NBSP}391${NBSP}Mio`])
     expect(readout()?.getAttribute('data-tooltip-content')).toMatch(/au repos/)
   })
 
