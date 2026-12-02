@@ -337,6 +337,7 @@
       "takeNothing": "Seleziona prima un file nel Content Browser.",
       "takeRefused": "Il file selezionato nel Content Browser non è un file che accetta questo campo.",
       "takeHeld": "Questo campo contiene già il file selezionato.",
+      "takeReadOnly": "Questo campo mostra soltanto ciò che contiene: non si modifica qui.",
       "reveal": "Mostra nel Content Browser",
       "revealHint": "Apre il Content Browser sulla cartella di questo file, con il file selezionato",
       "open": "Apri",

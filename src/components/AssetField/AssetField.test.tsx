@@ -3,11 +3,16 @@ import '@/testing/setup-fixtures'
 import { act, fireEvent, render, screen, waitFor } from '@/testing/library-fixtures'
 import userEvent from '@/testing/userEvent-fixtures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { PICTURES, type Asset, type AssetType } from '@shared/domain/asset'
+import { mdiFileClockOutline as LAST } from '@mdi/js'
+import { PICTURES, SCENES, type Asset, type AssetType } from '@shared/domain/asset'
+import { FIELD_GAP } from '@/components/panelStyles'
 import { useContentStore } from '@/features/content/contentStore'
+import { KIND_ICON } from '@/features/content/kindStyle'
 import { ASSET_MIME } from '@/features/content/assetDrag'
 import { startAssetDrag } from '@/helpers/assetDrag'
 import { dragTransfer } from '@/helpers/drag-fixtures'
+import { i18n } from '@/i18n/i18n'
+import { fieldColumnsOf, fieldToolsOf } from '@/testing/fieldColumns-fixtures'
 import { AssetField, type AssetFieldProps } from './AssetField'
 
 /**
@@ -99,6 +104,34 @@ describe('the asset field', () => {
     const { box } = renderField({ value: null, unnamedLabel: 'Valeurs multiples' })
 
     expect(box).toHaveTextContent('Valeurs multiples')
+  })
+
+  // The columns a plain select of its group keeps too: the glyph's box, the room of the tools.
+  it('lays out its glyph, its list and its tools in the shared columns', () => {
+    const { box } = renderField({ value: 'Images/Rust.png' })
+
+    expect(fieldColumnsOf(box)?.tools).toBe(true)
+  })
+
+  // « The scene last opened » is a choice of its own: it wears its glyph, never an empty box.
+  it('wears the glyph its host gives its « none », and none while it holds a file', () => {
+    const main = 'Scenes/Main.scene.json'
+    const scene = (value: string | null) => (
+      <AssetField label="Scène" value={value} accepts={SCENES} files={[main]} emptyIcon={LAST} />
+    )
+    const { rerender } = render(scene(null))
+    expect(fieldColumnsOf(screen.getByRole('combobox'))).toEqual({
+      glyph: LAST,
+      quiet: false,
+      tools: true,
+    })
+
+    rerender(scene(main))
+    expect(fieldColumnsOf(screen.getByRole('combobox'))).toEqual({
+      glyph: KIND_ICON.level,
+      quiet: false,
+      tools: true,
+    })
   })
 
   it('opens its list on a press, each file beside its picture', async () => {
@@ -389,11 +422,14 @@ describe('a drop on the asset field', () => {
   it('takes nothing where it only shows what it holds', async () => {
     render(<Field value="Images/Rust.png" />)
     const box = screen.getByRole('combobox', { name: 'Texture' })
+    act(() => useContentStore.setState({ selection: ['Images/Brick.png'] }))
 
     await userEvent.click(box)
 
     expect(screen.queryByRole('searchbox')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Utiliser la sélection' })).toBeNull()
+    // Drawn, so the row keeps its neighbours' columns, yet deaf even to a file it would take.
+    const take = screen.getByRole('button', { name: 'Utiliser la sélection' })
+    expect(take).toHaveAttribute('aria-disabled', 'true')
   })
 })
 
@@ -436,5 +472,150 @@ describe('the asset field waiting on something else', () => {
     fireEvent.contextMenu(box)
 
     expect(screen.queryByRole('menu')).toBeNull()
+  })
+})
+
+/**
+ * A row of a group read one under the other never shows an empty box where its neighbours show a
+ * glyph: holding nothing, a field draws the glyph of what it takes, in the quiet ink.
+ */
+describe('the asset field holding nothing', () => {
+  const glyphOf = (props: Given) => {
+    const { box, unmount } = renderField(props)
+    const columns = fieldColumnsOf(box)
+    unmount()
+    return columns
+  }
+
+  it.each<[string, Given, string]>([
+    ['empty, drawn by its kind', { value: null, accepts: ['gui'], look: 'icon' }, KIND_ICON.gui],
+    ['empty, drawn by picture', { value: null }, KIND_ICON.texture],
+    ['empty, of several kinds', { value: null, accepts: ['skybox', 'texture'] }, KIND_ICON.other],
+    [
+      'holding several files at once',
+      { value: null, accepts: ['gui'], unnamedLabel: '2 interfaces' },
+      KIND_ICON.gui,
+    ],
+    [
+      'holding several files, though its « none » has a glyph',
+      { value: null, accepts: ['gui'], unnamedLabel: '2 interfaces', emptyIcon: LAST },
+      KIND_ICON.gui,
+    ],
+  ])('draws what it takes, quiet, while %s', (_, props, glyph) => {
+    expect(glyphOf(props)).toEqual({ glyph, quiet: true, tools: true })
+  })
+
+  it('draws what it holds in full', () => {
+    expect(
+      glyphOf({ value: 'GUI/HUD.ui.json', accepts: ['gui'], files: ['GUI/HUD.ui.json'] }),
+    ).toEqual({ glyph: KIND_ICON.gui, quiet: false, tools: true })
+  })
+})
+
+/**
+ * A file deleted, or the project's index still being read: the field holds a value no choice
+ * names. It draws that value's kind, quiet, so the row keeps its neighbours' columns.
+ */
+describe('the asset field holding what it cannot find', () => {
+  const columnsOf = (props: Given) => {
+    const { box, unmount } = renderField(props)
+    const columns = fieldColumnsOf(box)
+    unmount()
+    return columns
+  }
+
+  it.each<[string, Given, string]>([
+    ['a picture gone', { value: 'Images/Gone.png' }, KIND_ICON.texture],
+    [
+      'an interface gone',
+      { value: 'GUI/Gone.ui.json', accepts: ['gui'], files: [] },
+      KIND_ICON.gui,
+    ],
+    ['a value of no kind', { value: 'Idle', accepts: ['model'], look: 'icon' }, KIND_ICON.model],
+    ['a value that is no path', { value: '../Out.png' }, KIND_ICON.texture],
+  ])('draws its kind, quiet: %s', (_, props, glyph) => {
+    expect(columnsOf(props)).toEqual({ glyph, quiet: true, tools: true })
+  })
+})
+
+/**
+ * A model's clips are taken through the models (`accepts`): the host says what the field takes,
+ * so the glyph keeps its kind whether a clip is held, none, or one gone.
+ */
+describe('the asset field told the glyph of what it takes', () => {
+  const CLIP = KIND_ICON.animationGraph
+  const clip = { id: 'Walk', name: 'Walk', file: false, icon: CLIP }
+  const columnsOf = (value: string | null) => {
+    const { box, unmount } = renderField({
+      value,
+      accepts: ['model'],
+      files: [],
+      extras: [clip],
+      look: 'icon',
+      acceptsIcon: CLIP,
+    })
+    const columns = fieldColumnsOf(box)
+    unmount()
+    return columns
+  }
+
+  it('draws it quiet while it holds nothing, or a clip gone', () => {
+    expect(columnsOf(null)).toEqual({ glyph: CLIP, quiet: true, tools: true })
+    expect(columnsOf('Run')).toEqual({ glyph: CLIP, quiet: true, tools: true })
+  })
+
+  it('draws it full while it holds a clip', () => {
+    expect(columnsOf('Walk')).toEqual({ glyph: CLIP, quiet: false, tools: true })
+  })
+
+  it('draws a clip that is a project’s file as a clip, not as that file’s own kind', () => {
+    const motion = { id: 'Animations/Run.glb', name: 'Run', file: true, icon: CLIP }
+    const { box, unmount } = renderField({
+      value: motion.id,
+      accepts: ['model'],
+      files: [],
+      extras: [motion],
+      look: 'icon',
+      acceptsIcon: CLIP,
+    })
+    expect(fieldColumnsOf(box)).toEqual({ glyph: CLIP, quiet: false, tools: true })
+    unmount()
+  })
+})
+
+describe('the tools of the asset field', () => {
+  /** The box that lays a tool out beside the others: the first one up that is not `contents`. */
+  const spacing = (button: Element) => {
+    let box = button.parentElement
+    while (box?.classList.contains('contents')) box = box.parentElement
+    return [...(box?.classList ?? [])].filter(one => one.startsWith('gap-'))
+  }
+
+  // ← 🔍 ↗ sit where the rows beside put them, whether the field acts or waits.
+  it('stand as far apart while it waits as while it acts', () => {
+    const acting = renderField({ value: 'Images/Rust.png' })
+    const apart = fieldToolsOf(acting.box).map(spacing)
+    acting.unmount()
+    const waiting = renderField({ value: 'Images/Rust.png', waiting: 'Choisissez d’abord.' })
+
+    expect(apart).toHaveLength(3)
+    expect(apart[0]).toEqual(FIELD_GAP.split(' '))
+    expect(fieldToolsOf(waiting.box).map(spacing)).toEqual(apart)
+  })
+
+  // A field that only shows what it holds keeps its three tools, ← greyed with its reason.
+  it('draws ← inert on a field that only shows, saying why', () => {
+    render(<Field value="Images/Rust.png" />)
+    const tools = fieldToolsOf(screen.getByRole('combobox', { name: 'Texture' }))
+
+    expect(tools.map(one => one.getAttribute('aria-label'))).toEqual([
+      'Utiliser la sélection',
+      'Montrer dans le Navigateur de contenu',
+      'Ouvrir',
+    ])
+    expect(tools[0]).toHaveAttribute('aria-disabled', 'true')
+    expect(tools[0]?.getAttribute('data-tooltip-content')).toContain(
+      i18n.t('assets.field.takeReadOnly'),
+    )
   })
 })

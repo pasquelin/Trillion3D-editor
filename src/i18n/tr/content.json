@@ -337,6 +337,7 @@
       "takeNothing": "Önce İçerik Tarayıcısı’nda bir dosya seçin.",
       "takeRefused": "İçerik Tarayıcısı’nda seçili dosya bu alanın kabul ettiği bir dosya değil.",
       "takeHeld": "Bu alan zaten seçili dosyayı tutuyor.",
+      "takeReadOnly": "Bu alan yalnızca tuttuğunu gösterir: burada değiştirilmez.",
       "reveal": "İçerik Tarayıcısı’nda göster",
       "revealHint": "İçerik Tarayıcısı’nı bu dosyanın klasöründe açar ve dosyayı seçili gösterir",
       "open": "Aç",

@@ -337,6 +337,7 @@
       "takeNothing": "Seleccione primero un archivo en el Explorador de contenido.",
       "takeRefused": "El archivo seleccionado en el Explorador de contenido no es un archivo que acepte este campo.",
       "takeHeld": "Este campo ya contiene el archivo seleccionado.",
+      "takeReadOnly": "Este campo solo muestra lo que contiene: no se cambia aquí.",
       "reveal": "Mostrar en el Explorador de contenido",
       "revealHint": "Abre el Explorador de contenido en la carpeta de este archivo, con el archivo seleccionado",
       "open": "Abrir",
