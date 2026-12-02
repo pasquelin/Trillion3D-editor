@@ -116,6 +116,8 @@
     "mode_fastHint": "Görünümün kenar başına yarısı, piksellerin dörtte biri: kare başına yaklaşık dört kat daha az iş, daha yumuşak bir görüntü için.",
     "mode_turbo": "Ultra performans",
     "mode_turboHint": "Kenar başına görünümün üçte biri, piksellerin dokuzda biri: en hızlısı, belirgin biçimde daha yumuşak bir görüntü için; zamansal kenar yumuşatma gerisini yeniden oluşturur.",
+    "modeCustom": "Özel",
+    "modeCustomHint": "Ölçek satırında ayarlanan pay, {{mode}} modunun kendi payı yerine: burada bir mod seçmek ya da Ölçek satırının sonundaki düğme, bir modun kendi payına döner.",
     "scale": "Ölçek (%)",
     "scaleHint": "Modun payını kendi değerinizle değiştirir, kenar başına görünümün %33’ü ile %100’ü arasında: %70’te piksellerin yaklaşık yarısı hesaplanır. Satırın sonundaki düğme moda kendi payını geri verir.",
     "dynamic": "Uyarlanabilir",

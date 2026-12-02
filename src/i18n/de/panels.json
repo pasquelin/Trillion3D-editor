@@ -116,6 +116,8 @@
     "mode_fastHint": "Die Hälfte der Ansicht pro Seite, ein Viertel der Pixel: etwa viermal weniger Arbeit pro Frame, für ein weicheres Bild.",
     "mode_turbo": "Ultra-Leistung",
     "mode_turboHint": "Ein Drittel der Ansicht pro Seite, ein Neuntel der Pixel: das Schnellste, für ein deutlich weicheres Bild; die zeitliche Kantenglättung rekonstruiert den Rest.",
+    "modeCustom": "Benutzerdefiniert",
+    "modeCustomHint": "Der in der Zeile Skalierung eingestellte Anteil statt des Anteils des Modus {{mode}}: Die Wahl eines Modus hier oder die Schaltfläche am Ende der Zeile Skalierung kehrt zum Anteil eines Modus zurück.",
     "scale": "Skalierung (%)",
     "scaleHint": "Ersetzt den Anteil des Modus durch Ihren eigenen, von 33 bis 100 % der Ansicht pro Seite: Bei 70 % werden etwa die Hälfte der Pixel berechnet. Die Schaltfläche am Ende der Zeile gibt dem Modus seinen eigenen Anteil zurück.",
     "dynamic": "Adaptiv",

@@ -116,6 +116,8 @@
     "mode_fastHint": "Một nửa khung nhìn mỗi cạnh, một phần tư số pixel: ít hơn khoảng bốn lần công việc mỗi khung hình, cho hình ảnh mềm hơn.",
     "mode_turbo": "Siêu hiệu suất",
     "mode_turboHint": "Một phần ba khung nhìn mỗi cạnh, một phần chín số pixel: nhanh nhất, đổi lấy hình ảnh mềm hơn rõ rệt; khử răng cưa theo thời gian dựng lại phần còn lại.",
+    "modeCustom": "Tùy chỉnh",
+    "modeCustomHint": "Phần được đặt ở dòng Tỉ lệ, thay cho phần của chế độ {{mode}}: chọn một chế độ tại đây, hoặc nút ở cuối dòng Tỉ lệ, sẽ quay về phần của một chế độ.",
     "scale": "Tỉ lệ (%)",
     "scaleHint": "Thay phần tỉ lệ của chế độ bằng giá trị của bạn, từ 33 đến 100% khung nhìn mỗi cạnh: ở 70%, khoảng một nửa số pixel được tính. Nút ở cuối dòng trả lại cho chế độ tỉ lệ riêng của nó.",
     "dynamic": "Thích ứng",

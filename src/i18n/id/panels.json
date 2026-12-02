@@ -116,6 +116,8 @@
     "mode_fastHint": "Setengah tampilan per sisi, seperempat piksel: sekitar empat kali lebih sedikit kerja per frame, untuk gambar yang lebih lembut.",
     "mode_turbo": "Ultra performa",
     "mode_turboHint": "Sepertiga tampilan per sisi, sepersembilan piksel: tercepat, untuk gambar yang jauh lebih lembut; anti-aliasing temporal merekonstruksi sisanya.",
+    "modeCustom": "Kustom",
+    "modeCustomHint": "Bagian yang diatur di baris Skala, menggantikan bagian milik mode {{mode}}: memilih mode di sini, atau tombol di ujung baris Skala, kembali ke bagian milik sebuah mode.",
     "scale": "Skala (%)",
     "scaleHint": "Mengganti porsi mode dengan porsi Anda sendiri, dari 33 hingga 100% tampilan per sisi: pada 70%, sekitar setengah piksel dihitung. Tombol di ujung baris mengembalikan porsi mode itu sendiri.",
     "dynamic": "Adaptif",
