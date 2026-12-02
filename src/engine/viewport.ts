@@ -42,6 +42,7 @@ import {
   projectModules,
 } from './openProjectModules'
 import { closeViewport } from './viewportClose'
+import { openEditorWorld, type EditorWorldFor } from './engineSettings'
 import { cineLoaded, type Engine } from './loadEngine'
 import { MODEL_LIGHT, studioLights } from './previewStage'
 import { createDisplay } from './displayMode'
@@ -207,13 +208,20 @@ const poseOf = ({ position: p, rotation: r, scale: s }: Object3D): Pose => ({
   scale: { x: s.x, y: s.y, z: s.z },
 })
 
+/** A world made for no project and no level: a new scene's settings, the engine's own. */
+const NO_SETTINGS: EditorWorldFor = { project: null, level: null }
+
 export function createViewport(
   engine: Engine,
   canvas: HTMLCanvasElement,
   assets: AssetSource,
   events: ViewportEvents,
+  made: EditorWorldFor = NO_SETTINGS,
 ) {
-  const world: World = engine.createWorld(canvas, { controls: 'orbit' })
+  // Made with the project's and the level's settings, as the engine's preparation was asked
+  // (`prepareEngineAtStart`) and the player makes its own (`gameSettings`): what was compiled is
+  // what it draws with, and its settings followed find nothing to write until they change.
+  const world: World = openEditorWorld(options => engine.createWorld(canvas, options), made)
   // Every gesture is the editor's own (`navigation.ts`): `none` is the engine's word for a page
   // that poses the camera itself.
   world.controls.kind = 'none'

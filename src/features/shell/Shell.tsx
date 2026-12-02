@@ -5,7 +5,6 @@ import '@pasquelin/panels/styles.css'
 import 'dockview-react/dist/styles/dockview.css'
 import '@/styles/dockview-theme.css'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
-import { TooltipHost } from '@/components/TooltipHost'
 import { UiIcon } from '@/components/UiIcon'
 import { CompileDialogs } from '@/features/compile/CompileDialogs'
 import { useFileDropGuard } from '@/features/content/useFileDropGuard'
@@ -128,7 +127,6 @@ export function Shell() {
       <Dialogs />
       {/* The long way to fill a picture slot, which any field may ask for (`assetPicker.ts`). */}
       <AssetPicker />
-      <TooltipHost />
     </>
   )
 }

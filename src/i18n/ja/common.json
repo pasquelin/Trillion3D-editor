@@ -90,5 +90,36 @@
     "mebibyte": "MiB",
     "gibibyte": "GiB",
     "creative": "{{units}} CU"
+  },
+  "editorStart": {
+    "engine": "エンジンを準備しています…",
+    "project": "前回のプロジェクトを開き直しています…",
+    "scene": "シーンを開いています…",
+    "sceneStep": "シーンを開いています：{{step}}…",
+    "showEditor": "エディターを表示",
+    "showEditorHint": "今すぐスタート画面を閉じてエディターに移ります。読み込み中のものは続行され、進捗はビューに表示されます。",
+    "steps": {
+      "device": "GPUを要求中",
+      "models": "モデルを読み込み中",
+      "meshes": "メッシュを準備中",
+      "opening": "ビューを開いています",
+      "cache": "キャッシュを読み込み中",
+      "scene": "シーンを読み込み中",
+      "pages": "ビューのページを読み込み中",
+      "fields": "メッシュのディスタンスフィールドを構築中",
+      "textures": "テクスチャを準備中",
+      "blendResources": "透明なサーフェスを準備中",
+      "visibilityPrograms": "可視性シェーダーをコンパイル中",
+      "transparentCompaction": "透明なレイヤーを準備中",
+      "lightingPrograms": "ライティングシェーダーをコンパイル中",
+      "directLights": "ライトを準備中",
+      "shadowPipelines": "シャドウシェーダーをコンパイル中",
+      "globalPasses": "ライトパスをコンパイル中",
+      "gpuCut": "ビュー用にジオメトリを分割中",
+      "coverageBootstrap": "最初の分割を準備中",
+      "firstImagePrograms": "最初の画像のシェーダーをコンパイル中",
+      "image": "最初の画像を描画中",
+      "network": "ネットワークを待機中"
+    }
   }
 }

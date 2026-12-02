@@ -155,6 +155,19 @@ describe('what waits on an open scene', () => {
 
     expect(scope()?.getAttribute('aria-disabled')).toBeNull()
   })
+
+  // Only `auto` reads the measure kept for this GPU: under a named preset, none read says nothing.
+  it('says the GPU was never measured under `auto` only', () => {
+    const never = 'Ce GPU n’a pas encore été mesuré.'
+    // `as`: as `LIVE`, the preset the engine draws added.
+    draw({ preset: 'auto', hardware: null } as unknown as QualityState, null)
+    expect(screen.queryByText(never)).not.toBeNull()
+    cleanup()
+
+    draw({ preset: 'balanced', hardware: null } as unknown as QualityState, null)
+    expect(screen.queryByText(never)).toBeNull()
+    expect(measure().getAttribute('aria-disabled')).toBeNull()
+  })
 })
 
 describe('the diagnostics', () => {

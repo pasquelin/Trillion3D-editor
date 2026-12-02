@@ -90,5 +90,36 @@
     "mebibyte": "MiB",
     "gibibyte": "GiB",
     "creative": "{{units}} CU"
+  },
+  "editorStart": {
+    "engine": "엔진을 준비하는 중…",
+    "project": "마지막 프로젝트를 다시 여는 중…",
+    "scene": "씬을 여는 중…",
+    "sceneStep": "씬을 여는 중: {{step}}…",
+    "showEditor": "에디터 표시",
+    "showEditorHint": "지금 시작 화면을 떠나 에디터로 이동합니다. 아직 로드 중인 항목은 계속 진행되며, 진행 상황은 뷰에 표시됩니다.",
+    "steps": {
+      "device": "GPU 요청 중",
+      "models": "모델 불러오는 중",
+      "meshes": "메시 준비 중",
+      "opening": "뷰 여는 중",
+      "cache": "캐시 읽는 중",
+      "scene": "씬 읽는 중",
+      "pages": "뷰의 페이지 불러오는 중",
+      "fields": "메시의 거리 필드 만드는 중",
+      "textures": "텍스처 준비 중",
+      "blendResources": "투명한 표면 준비 중",
+      "visibilityPrograms": "가시성 셰이더 컴파일 중",
+      "transparentCompaction": "투명 레이어 준비 중",
+      "lightingPrograms": "조명 셰이더 컴파일 중",
+      "directLights": "조명 준비 중",
+      "shadowPipelines": "그림자 셰이더 컴파일 중",
+      "globalPasses": "조명 패스 컴파일 중",
+      "gpuCut": "뷰를 위해 지오메트리 분할 중",
+      "coverageBootstrap": "첫 분할 준비 중",
+      "firstImagePrograms": "첫 이미지의 셰이더 컴파일 중",
+      "image": "첫 이미지 그리는 중",
+      "network": "네트워크 대기 중"
+    }
   }
 }

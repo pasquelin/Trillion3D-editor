@@ -36,6 +36,12 @@ export type EmptyStateProps = {
    * promise what the studio cannot keep.
    */
   progress?: number
+  /**
+   * The sentence is said again to a reader of the page each time it changes (`role="status"`):
+   * for a wait that moves on by itself. The sentence alone — the bar's every tick read out would
+   * drown it.
+   */
+  live?: boolean
 }
 
 /**
@@ -51,12 +57,18 @@ export function EmptyState({
   secondary,
   detail,
   progress,
+  live = false,
 }: EmptyStateProps) {
   const { i18n } = useTranslation()
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
       <UiIcon path={icon} size={32} className="text-muted/40" />
-      <p className="text-muted max-w-56 text-xs leading-relaxed">{message}</p>
+      <p
+        className="text-muted max-w-56 text-xs leading-relaxed"
+        {...(live && { role: 'status', 'aria-live': 'polite' })}
+      >
+        {message}
+      </p>
 
       {/* The figure under the bar rather than beside it: as it grows, nothing moves sideways. */}
       {progress !== undefined && (

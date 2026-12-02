@@ -1,3 +1,4 @@
+import { WithStartScreen } from '@/features/shell/EditorStartScreen'
 import { Shell } from '@/features/shell/Shell'
 import { followDocumentFamily } from '@/features/generation/documentFamily'
 import { connectLanding } from '@/features/generation/landing'
@@ -29,5 +30,9 @@ export function App() {
   ])
   useAppearance()
 
-  return <Shell />
+  return (
+    <WithStartScreen>
+      <Shell />
+    </WithStartScreen>
+  )
 }

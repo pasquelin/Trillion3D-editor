@@ -90,5 +90,36 @@
     "mebibyte": "MiB",
     "gibibyte": "GiB",
     "creative": "{{units}} CU"
+  },
+  "editorStart": {
+    "engine": "Motor wird vorbereitet…",
+    "project": "Letztes Projekt wird wieder geöffnet…",
+    "scene": "Szene wird geöffnet…",
+    "sceneStep": "Szene wird geöffnet: {{step}}…",
+    "showEditor": "Editor anzeigen",
+    "showEditorHint": "Verlässt den Startbildschirm jetzt für den Editor: Was noch lädt, läuft weiter, sein Fortschritt erscheint in der Ansicht.",
+    "steps": {
+      "device": "GPU wird angefragt",
+      "models": "Modelle werden geladen",
+      "meshes": "Meshes werden vorbereitet",
+      "opening": "Ansicht wird geöffnet",
+      "cache": "Cache wird gelesen",
+      "scene": "Szene wird gelesen",
+      "pages": "Seiten der Ansicht werden geladen",
+      "fields": "Distanzfelder der Meshes werden aufgebaut",
+      "textures": "Texturen werden vorbereitet",
+      "blendResources": "Transparente Flächen werden vorbereitet",
+      "visibilityPrograms": "Sichtbarkeits-Shader werden kompiliert",
+      "transparentCompaction": "Transparente Ebenen werden vorbereitet",
+      "lightingPrograms": "Beleuchtungs-Shader werden kompiliert",
+      "directLights": "Lichter werden vorbereitet",
+      "shadowPipelines": "Schatten-Shader werden kompiliert",
+      "globalPasses": "Licht-Durchgänge werden kompiliert",
+      "gpuCut": "Geometrie wird für die Ansicht zerlegt",
+      "coverageBootstrap": "Erster Zuschnitt wird vorbereitet",
+      "firstImagePrograms": "Shader des ersten Bilds werden kompiliert",
+      "image": "Erstes Bild wird gezeichnet",
+      "network": "Warten auf das Netzwerk"
+    }
   }
 }
