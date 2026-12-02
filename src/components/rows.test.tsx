@@ -3,6 +3,8 @@ import '@/testing/setup-fixtures'
 import { describe, expect, it, vi } from 'vitest'
 import { currentEditGesture, type EditGesture } from '@/core/gesture'
 import { i18n } from '@/i18n/i18n'
+import { mdiEyeOutline, mdiFloorPlan } from '@mdi/js'
+import { fieldColumnsOf } from '@/testing/fieldColumns-fixtures'
 import { fireEvent, render, screen, tips } from '@/testing/library-fixtures'
 import { UNCHOSEN } from './panelStyles'
 import { ChoiceRow, NumberRow } from './rows'
@@ -142,6 +144,73 @@ describe('a choice row', () => {
     expect(screen.getByRole('combobox')).toHaveProperty('value', '')
     expect(screen.getAllByRole('option')[0]?.textContent).toBe(UNCHOSEN)
     expect(tips()).toEqual([HINT])
+  })
+})
+
+describe('a choice row among asset fields', () => {
+  const GLYPHS: Record<Preset, string> = { balanced: mdiEyeOutline, custom: mdiFloorPlan }
+  const PRESETS: Preset[] = ['balanced', 'custom']
+
+  it.each(PRESETS)('shows the glyph of %s, in their columns', value => {
+    render(
+      <ChoiceRow<Preset>
+        label="Préréglage"
+        value={value}
+        options={PRESETS}
+        prefix="quality.preset_"
+        glyphs={GLYPHS}
+        scId="quality.presetValue"
+        onChange={vi.fn()}
+      />,
+    )
+
+    expect(fieldColumnsOf(screen.getByRole('combobox'))).toEqual({
+      glyph: GLYPHS[value],
+      quiet: false,
+      tools: true,
+    })
+  })
+
+  // A mode a switched-off module no longer offers: still held, so still its glyph, never a hole.
+  it('keeps the glyph of a value it holds but no longer offers', () => {
+    render(
+      <ChoiceRow<Preset>
+        label="Préréglage"
+        value="custom"
+        options={['balanced']}
+        prefix="quality.preset_"
+        glyphs={GLYPHS}
+        scId="quality.presetValue"
+        onChange={vi.fn()}
+      />,
+    )
+
+    expect(fieldColumnsOf(screen.getByRole('combobox'))).toEqual({
+      glyph: GLYPHS.custom,
+      quiet: true,
+      tools: true,
+    })
+  })
+  // Several edited together disagree: the leading one's glyph, quiet, never an empty box.
+  it('draws the leading value’s glyph, quiet, while several disagree', () => {
+    render(
+      <ChoiceRow<Preset>
+        label="Préréglage"
+        value="custom"
+        mixed
+        options={PRESETS}
+        prefix="quality.preset_"
+        glyphs={GLYPHS}
+        scId="quality.presetValue"
+        onChange={vi.fn()}
+      />,
+    )
+
+    expect(fieldColumnsOf(screen.getByRole('combobox'))).toEqual({
+      glyph: GLYPHS.custom,
+      quiet: true,
+      tools: true,
+    })
   })
 })
 

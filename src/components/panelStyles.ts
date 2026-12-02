@@ -89,6 +89,46 @@ export const READING_BLOCK =
 export const FIELD_THUMBNAIL = 'size-(--sc-control)'
 
 /**
+ * The space between a chooser field's columns, and between its tools: `--sc-field-gap`, which
+ * `--sc-field-tools` counts too, so the room kept for the tools is the room they take.
+ */
+export const FIELD_GAP = 'gap-(--sc-field-gap)'
+
+/**
+ * The columns a chooser field lays out after its name — its glyph, its control, its tools — so a
+ * plain select standing among asset fields starts and ends where they do (`FieldColumns`).
+ */
+export const FIELD_COLUMNS = cn('flex min-w-0 flex-1 items-center', FIELD_GAP)
+
+/** The box a field keeps for the glyph of what it holds: the picture's box, drawn with a glyph. */
+export const FIELD_GLYPH = cn(
+  FIELD_THUMBNAIL,
+  'grid shrink-0 place-items-center rounded-(--radius-sc-sm)',
+)
+
+/** The glyph itself, at the size a header's tool draws its own (`--sc-icon-header`). */
+export const FIELD_GLYPH_DRAWN = 'flex size-(--sc-icon-header)'
+
+/**
+ * The ink of a glyph that says what a field would hold rather than what it holds: an empty
+ * field's kinds, a list on « none ». Drawn all the same, so no row of a group shows a hole.
+ */
+export const FIELD_GLYPH_QUIET = 'text-muted'
+
+/**
+ * The room a chooser field keeps for its tools — ← 🔍 ↗ of an asset field, `--sc-field-tool-count`
+ * of them —, drawn into or not, so the controls of a group share one right edge whatever each
+ * row offers.
+ */
+export const FIELD_TOOLS = cn(
+  'flex w-(--sc-field-tools) shrink-0 items-center justify-end',
+  FIELD_GAP,
+)
+
+/** The tools greyed together while the field waits (`GreyedGroup`): spaced as when they act. */
+export const FIELD_TOOLS_GREYED = cn('flex items-center', FIELD_GAP)
+
+/**
  * The box a row keeps for its picture, and the height the line itself measures — paired, because
  * one is the other less `--sc-row-pad`. `Row` picks the pair from what it carries; no caller
  * sizes a row's picture, which is how four sizes and four paddings became one of each.

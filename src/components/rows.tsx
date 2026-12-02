@@ -146,6 +146,7 @@ export function ChoiceRow<V extends string>({
   blocked,
   explained,
   waiting,
+  glyphs,
   resettable,
   onReset,
 }: ValueRow<V> & {
@@ -158,6 +159,8 @@ export function ChoiceRow<V extends string>({
   explained?: boolean
   /** Values listed but not to be picked, yet or ever: the row's `hint` says why. */
   waiting?: readonly V[]
+  /** The glyph of each value, where the row stands among asset fields (`glyphOf`). */
+  glyphs?: Readonly<Record<V, string>>
 } & Pick<SelectFieldProps<V>, 'resettable' | 'onReset'>) {
   const { t } = useTranslation()
   const choices = choicesOf(options, prefix, t)
@@ -179,6 +182,9 @@ export function ChoiceRow<V extends string>({
       scId={scId}
       resettable={resettable}
       onReset={onReset}
+      // The value held, offered or not; the leading one's while several disagree, which the
+      // select draws quiet.
+      glyphOf={glyphs && (held => glyphs[held ?? value])}
       onChange={ownGesture(onChange)}
     />
   )

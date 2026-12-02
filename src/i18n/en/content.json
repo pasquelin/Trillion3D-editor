@@ -337,6 +337,7 @@
       "takeNothing": "Select a file in the Content Browser first.",
       "takeRefused": "The file selected in the Content Browser is not a file this field takes.",
       "takeHeld": "This field already holds the selected file.",
+      "takeReadOnly": "This field only shows what it holds: it is not changed here.",
       "reveal": "Show in Content Browser",
       "revealHint": "Opens the Content Browser on this file’s folder, the file selected",
       "open": "Open",

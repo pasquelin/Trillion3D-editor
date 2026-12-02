@@ -229,6 +229,16 @@
   /* The room every property line keeps at its end, drawn into or not — two controls, the most any
      line asks for: padlock and reset on Scale, browse and clear on a link. */
   --sc-row-actions: calc(var(--sc-control) * 2);
+  /* The room a chooser field keeps for its tools before that end: its controls — ← 🔍 ↗ of an
+     asset field, always drawn — and the gaps between them, kept by a plain select of the same
+     group too, so their lists share one right edge (`FIELD_TOOLS`). The gap is the one between
+     the field's columns as well (`FIELD_GAP`). */
+  --sc-field-gap: 0.25rem;
+  --sc-field-tool-count: 3;
+  --sc-field-tools: calc(
+    var(--sc-control) * var(--sc-field-tool-count) + var(--sc-field-gap) *
+      (var(--sc-field-tool-count) - 1)
+  );
   /* Ten property rows and their nine standard gaps before a long interactive group scrolls. */
   --sc-field-list: calc(var(--sc-control) * 10 + 72px);
   /* Where a surface laid BESIDE the pane's tool column starts. Derived, so a density that moves

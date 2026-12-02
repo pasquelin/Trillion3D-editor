@@ -337,6 +337,7 @@
       "takeNothing": "Selecione primeiro um arquivo no Navegador de conteúdo.",
       "takeRefused": "O arquivo selecionado no Navegador de conteúdo não é um arquivo que este campo aceita.",
       "takeHeld": "Este campo já contém o arquivo selecionado.",
+      "takeReadOnly": "Este campo apenas mostra o que contém: não é alterado aqui.",
       "reveal": "Mostrar no Navegador de conteúdo",
       "revealHint": "Abre o Navegador de conteúdo na pasta deste arquivo, com o arquivo selecionado",
       "open": "Abrir",

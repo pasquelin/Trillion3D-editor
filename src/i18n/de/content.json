@@ -337,6 +337,7 @@
       "takeNothing": "Wählen Sie zuerst eine Datei im Inhaltsbrowser aus.",
       "takeRefused": "Die im Inhaltsbrowser ausgewählte Datei ist keine, die dieses Feld annimmt.",
       "takeHeld": "Dieses Feld enthält bereits die ausgewählte Datei.",
+      "takeReadOnly": "Dieses Feld zeigt nur an, was es enthält: Es wird hier nicht geändert.",
       "reveal": "Im Inhaltsbrowser anzeigen",
       "revealHint": "Öffnet den Inhaltsbrowser im Ordner dieser Datei, mit der ausgewählten Datei",
       "open": "Öffnen",

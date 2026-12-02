@@ -11,8 +11,10 @@ import type { AssetListing } from '@/hooks/useProjectAssets'
 import { useContextMenu } from '@/hooks/useContextMenu'
 import { assetKindOf } from '@/model/project'
 import { DropAimContext } from '../AssetDropTarget'
+import { FieldColumns } from '../FieldColumns'
 import { greyed } from '../fieldDisabled'
 import { GreyedGroup } from '../GreyedGroup'
+import { FIELD_TOOLS_GREYED } from '../panelStyles'
 import { PropertyLine } from '../PropertyLine'
 import { ResetButton } from '../ResetButton'
 import { fieldHandle } from '../scHandle'
@@ -56,6 +58,18 @@ export type AssetFieldProps = {
   picturePath?: string
   /** What the empty field reads: « None » unless the host says what none means here. */
   emptyLabel?: string
+  /**
+   * The glyph of that « none », in full ink, where it means a thing of its own: the scene last
+   * opened. Without it, the empty field draws the glyph of what it takes (`acceptsIcon`), quiet.
+   */
+  emptyIcon?: string
+  /**
+   * The glyph of what the field takes, where its kinds do not say it: a model's clips, taken
+   * through the models (`accepts`). Drawn quiet while it holds nothing — unless `emptyIcon` says
+   * that « none » — and for a value it cannot find whose own kind is not known (a file gone draws
+   * its kind's glyph). Unsaid, it is the glyph of the kinds it takes.
+   */
+  acceptsIcon?: string
   /** Whether it may be emptied, « None » heading its list. Yes unless said. */
   clearable?: boolean
   /** What it reads while the elements edited together hold different files. */
@@ -238,16 +252,35 @@ export function AssetField(props: AssetFieldProps) {
           ) : undefined
         }
       >
-        <span ref={control} className="flex min-w-0 flex-1 items-center gap-1">
-          <GreyedGroup reason={reason} className="flex shrink-0">
-            <AssetFieldPicture
-              look={look}
-              held={held}
-              shown={shown}
-              press={listPress}
-              open={openNow}
-            />
-          </GreyedGroup>
+        <FieldColumns
+          ref={control}
+          glyph={
+            <GreyedGroup reason={reason} className="flex shrink-0">
+              <AssetFieldPicture
+                look={look}
+                value={value}
+                held={held}
+                shown={shown}
+                press={listPress}
+                open={openNow}
+                accepts={accepts}
+                acceptsIcon={props.acceptsIcon}
+                // A « none » of its own wears its glyph; several files disagreeing are no « none ».
+                emptyIcon={unnamed ? undefined : props.emptyIcon}
+              />
+            </GreyedGroup>
+          }
+          tools={
+            // Greyed together, spaced as when they act: the rows beside keep theirs.
+            <GreyedGroup reason={reason} className={FIELD_TOOLS_GREYED}>
+              <AssetFieldActions
+                take={onChange && { takenOf, value, choose }}
+                reveal={reveal}
+                open={open}
+              />
+            </GreyedGroup>
+          }
+        >
           <span
             className={cn(
               'text-text relative inline-flex min-w-0 flex-1 items-center',
@@ -287,14 +320,7 @@ export function AssetField(props: AssetFieldProps) {
               />
             )}
           </span>
-          <GreyedGroup reason={reason}>
-            <AssetFieldActions
-              take={onChange && { takenOf, value, choose }}
-              reveal={reveal}
-              open={open}
-            />
-          </GreyedGroup>
-        </span>
+        </FieldColumns>
       </PropertyLine>
       {offer && searchFrom !== null && control.current && (
         <AssetFieldList

@@ -1,5 +1,6 @@
 import { useId, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { cn } from '@/helpers/cn'
+import { FieldColumns, FieldGlyph } from './FieldColumns'
 import { greyed } from './fieldDisabled'
 import { PropertyLine } from './PropertyLine'
 import { ResetButton } from './ResetButton'
@@ -30,6 +31,13 @@ export type SelectFieldProps<V extends string> = {
   resettable?: boolean
   /** What puts the choice back; absent at its default, the Reset drawn inert, as while greyed. */
   onReset?: () => void
+  /**
+   * The glyph of each choice, where the select stands among asset fields: given, the row lays out
+   * their columns (`FieldColumns`) — the glyph of the value held, the list kept to their width,
+   * their tools' room kept empty. Asked of the value held, `null` when none is; the glyph is
+   * drawn quiet while the list names no choice of it (none, one not offered, several at once).
+   */
+  glyphOf?: (value: V | null) => string | undefined
 }
 /** What the select holds while the elements edited together disagree: « Multiple Values ». */
 const UNNAMED = ''
@@ -139,7 +147,12 @@ function selectControl<V extends string>({
 type SelectLayoutProps = Pick<
   SelectFieldProps<string>,
   'label' | 'layout' | 'hint' | 'actions' | 'className'
-> & { id: string; children: ReactNode }
+> & {
+  id: string
+  children: ReactNode
+  /** The glyph's box, where the row lays out an asset field's columns; absent, it does not. */
+  glyph?: ReactNode
+}
 
 function selectLayout({
   label,
@@ -149,6 +162,7 @@ function selectLayout({
   className,
   id,
   children,
+  glyph,
 }: SelectLayoutProps) {
   const inner = (
     <>
@@ -167,7 +181,7 @@ function selectLayout({
         actions={actions}
         className={className}
       >
-        {children}
+        {glyph === undefined ? children : <FieldColumns glyph={glyph}>{children}</FieldColumns>}
       </PropertyLine>
     )
   if (layout === 'inline')
@@ -192,10 +206,11 @@ export function SelectField<V extends string>({
   disabled,
   resettable,
   onReset,
+  glyphOf,
 }: SelectFieldProps<V>) {
   const id = useId()
-  const unnamed =
-    unnamedLabel !== undefined && (value === null || !options.some(one => one.value === value))
+  const offered = value !== null && options.some(one => one.value === value)
+  const unnamed = unnamedLabel !== undefined && !offered
   const named = layout === 'row'
   const control = {
     label,
@@ -227,5 +242,10 @@ export function SelectField<V extends string>({
     className,
     id,
     children,
+    // The glyph of the value held, known or not offered; quiet while the list names no choice,
+    // as an empty asset field's; greyed with the list.
+    glyph: glyphOf && (
+      <FieldGlyph icon={glyphOf(value)} quiet={!offered} className={greyed(!!disabled).className} />
+    ),
   })
 }

@@ -1,4 +1,5 @@
 import { mdiArrowLeft, mdiMagnify, mdiOpenInNew } from '@mdi/js'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { useContentStore } from '@/features/content/contentStore'
 import { TIP_LEFT } from '@/helpers/tooltip'
@@ -17,7 +18,7 @@ export type AssetTake = {
 }
 
 type AssetFieldActionsProps = {
-  /** ← The file picked in the Content Browser put in the field; absent on a field that shows only. */
+  /** ← The file picked in the Content Browser put in the field; absent, ← is drawn inert. */
   take?: AssetTake
   /** 🔍 The file held shown in the Content Browser. */
   reveal: AssetAction
@@ -49,20 +50,28 @@ function TakeButton({ takenOf, value, choose }: AssetTake) {
   const { t } = useTranslation()
   const picked = useContentStore(state => state.selection.at(-1))
   const taken = picked === undefined ? undefined : takenOf(picked)
+  return takeButton(
+    t,
+    taken === undefined
+      ? t('assets.field.takeNothing')
+      : taken === null
+        ? t('assets.field.takeRefused')
+        : taken === value
+          ? t('assets.field.takeHeld')
+          : undefined,
+    () => taken && choose(taken),
+  )
+}
+
+/** ← On a field that only shows what it holds: drawn all the same, greyed, saying why (rule 9). */
+function ReadOnlyTake() {
+  const { t } = useTranslation()
+  return takeButton(t, t('assets.field.takeReadOnly'), () => {})
+}
+
+function takeButton(t: TFunction, refusal: string | undefined, run: () => void) {
   return actionButton(
-    {
-      label: t('assets.field.take'),
-      hint: t('assets.field.takeHint'),
-      refusal:
-        taken === undefined
-          ? t('assets.field.takeNothing')
-          : taken === null
-            ? t('assets.field.takeRefused')
-            : taken === value
-              ? t('assets.field.takeHeld')
-              : undefined,
-      run: () => taken && choose(taken),
-    },
+    { label: t('assets.field.take'), hint: t('assets.field.takeHint'), refusal, run },
     mdiArrowLeft,
     // The arrow points at the field: to the start, whichever way the language reads.
     'rtl:-scale-x-100',
@@ -71,13 +80,14 @@ function TakeButton({ takenOf, value, choose }: AssetTake) {
 
 /**
  * The field's own buttons, beside the list it opens: ← takes what the Content Browser has picked,
- * 🔍 shows what it holds there, ↗ opens it in its tab. Always drawn, greyed with their reason, so
- * the list keeps its width whatever the field holds.
+ * 🔍 shows what it holds there, ↗ opens it in its tab. Always drawn — ← too, on a field that only
+ * shows —, greyed with their reason, so the list keeps its width whatever the field holds or
+ * allows, as many as `--sc-field-tool-count` keeps room for.
  */
 export function AssetFieldActions({ take, reveal, open }: AssetFieldActionsProps) {
   return (
     <>
-      {take && <TakeButton {...take} />}
+      {take ? <TakeButton {...take} /> : <ReadOnlyTake />}
       {actionButton(reveal, mdiMagnify)}
       {actionButton(open, mdiOpenInNew)}
     </>

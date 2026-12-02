@@ -337,6 +337,7 @@
       "takeNothing": "Pilih dulu file di Content Browser.",
       "takeRefused": "File yang dipilih di Content Browser bukan file yang diterima kolom ini.",
       "takeHeld": "Kolom ini sudah berisi file yang dipilih.",
+      "takeReadOnly": "Kolom ini hanya menampilkan isinya: tidak diubah di sini.",
       "reveal": "Tampilkan di Content Browser",
       "revealHint": "Membuka Content Browser di folder file ini, dengan file yang dipilih",
       "open": "Buka",
