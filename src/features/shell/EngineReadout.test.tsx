@@ -3,21 +3,28 @@ import '@/testing/setup-fixtures'
 import type { FrameVerdict } from 'trillion3d'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Separator } from '@/components/Separator'
-import { FIGURE_CELL, TONE_TEXT } from '@/components/styles'
+import { createPanelsStore, PanelsProvider } from '@pasquelin/panels'
+import { FIGURE_CELL, TITLE_BAR_TRIGGER, TONE_TEXT } from '@/components/styles'
 import { registerAllActions } from '@/core/actions/catalog'
 import { watchFrames } from '@/engine/frameReadout'
 import { useEditorStore } from '@/stores/editor'
+import { useProjectStore } from '@/stores/project'
+import { parsedProject } from '@/testing/project-fixtures'
 import { NO_BREAK_SPACE as NBSP } from '@shared/i18n/typography'
-import { act, render } from '@/testing/library-fixtures'
+import { act, fireEvent, render as mount, screen, tipOf } from '@/testing/library-fixtures'
 import { EngineReadout } from './EngineReadout'
 import { runEntry } from './menuRunner'
+import { documentId, useFrontDocument } from './documents'
 import { entryLabelKey, menuRows, MENUS } from './menus'
 
 const MEBIBYTE = 1024 * 1024
 
+/** The readout's label: its cells and the dividers between them, inside its trigger. */
 const readout = () => document.querySelector<HTMLElement>('[data-sc="header.readout"]')
+/** The title-bar select the readout is, which opens its menu. */
+const trigger = () => readout()?.closest('button') ?? null
 /** What the readout lines up: its cells and the dividers between them, in order. */
-const row = () => [...(readout()?.firstElementChild?.children ?? [])]
+const row = () => [...(readout()?.children ?? [])]
 const cells = () => row().filter(one => one.className === FIGURE_CELL.cell)
 /** The readings in sight, in order: the rate, the work, the memory. */
 const readings = () =>
@@ -32,6 +39,8 @@ const figure = (reading: Element) =>
 /** The hidden value a cell keeps its width for. */
 const usual = (cell: Element) => cell.querySelector(':scope > [aria-hidden="true"]')
 const texts = () => readings().map(one => one.textContent)
+/** A number with no class of its own: it takes the title bar's ink from the readout. */
+const BAR_INK = ''
 
 /** The divider the 3D view's toolbars draw between their groups, as they draw it. */
 function sharedDivider() {
@@ -101,6 +110,26 @@ function world() {
 
 const stops: (() => void)[] = []
 
+/** The readout under the panels its Engine statistics row reads, as the header holds it. */
+const render = (ui: React.ReactElement) =>
+  mount(
+    <PanelsProvider store={createPanelsStore()} storage={null}>
+      {ui}
+    </PanelsProvider>,
+  )
+
+/** Opens the readout's menu and picks one of its rows by name. */
+function choose(name: string) {
+  act(() => trigger()?.click())
+  act(() => screen.getByRole('menuitemradio', { name }).click())
+}
+
+/** Puts the open menu away, as Escape does: a click on its trigger keeps it. */
+function shut() {
+  fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
+  expect(screen.queryByRole('menu')).toBeNull()
+}
+
 /** One window of the readout goes by. */
 const window200 = () => act(() => void vi.advanceTimersByTime(200))
 
@@ -122,6 +151,8 @@ afterEach(() => {
   for (const stop of stops.splice(0)) stop()
   vi.useRealTimers()
   Reflect.deleteProperty(performance, 'memory')
+  useProjectStore.setState({ project: null, known: false })
+  useFrontDocument.setState({ id: null })
 })
 
 describe('the header’s readout of the engine', () => {
@@ -136,36 +167,50 @@ describe('the header’s readout of the engine', () => {
     expect(texts()).toEqual([`120${NBSP}FPS`, `7,0${NBSP}ms`, `RAM${NBSP}391${NBSP}Mio`])
     expect(readout()?.textContent).not.toContain('·')
     const [fps, ms, ram] = readings()
-    expect(readout()?.className).toContain('tabular-nums')
+    for (const cell of cells()) expect(cell).toHaveClass('tabular-nums')
     expect(figure(fps)?.textContent).toBe('120')
     expect(figure(ms)?.textContent).toBe('7,0')
     expect(figure(ram)?.textContent).toBe('391')
   })
 
-  it('writes each unit in the secondary tint, never its number', () => {
+  it('is a title-bar select as the project is: its trigger, its glyph, its chevron, its menu', () => {
     const draw = world()
     render(<EngineReadout />)
     draw(1000 / 120, { cpu: 4 }, 1000 / 120, 24)
     window200()
 
+    // `TitleBarSelect`'s own trigger, no ceiling: the cells hold their own widths.
+    expect(trigger()?.className).toBe(TITLE_BAR_TRIGGER)
+    expect(trigger()).toHaveClass('text-tiny text-muted')
+    expect(trigger()?.getAttribute('aria-haspopup')).toBe('menu')
+    expect(trigger()?.getAttribute('aria-expanded')).toBe('false')
+    // The leading glyph, then the label, then the chevron.
+    expect(trigger()?.querySelectorAll(':scope > svg')).toHaveLength(2)
+    expect(trigger()?.querySelector(':scope > .truncate')?.firstElementChild).toBe(readout())
+    // Its name holds what the eye reads (WCAG 2.5.3).
+    expect(trigger()).toHaveAccessibleName(
+      `Mesures du moteur : 120${NBSP}FPS, 4,0${NBSP}ms, RAM${NBSP}391${NBSP}Mio`,
+    )
+  })
+
+  it('writes each number and its units in the title bar’s one ink, the number alone a span', () => {
+    const draw = world()
+    render(<EngineReadout />)
+    draw(1000 / 120, { cpu: 4 }, 1000 / 120, 24)
+    window200()
+
+    // The units are bare text: no tint of their own, nothing brighter than the bar.
     const parts = readings().map(reading =>
-      [...reading.children].map(part => [part.textContent, part.className]),
+      [...reading.childNodes].map(part =>
+        part instanceof Element ? [part.textContent, part.className] : part.textContent,
+      ),
     )
     expect(parts).toEqual([
-      [
-        ['120', 'text-text'],
-        ['FPS', TONE_TEXT.muted],
-      ],
-      [
-        ['4,0', 'text-text'],
-        ['ms', TONE_TEXT.muted],
-      ],
-      [
-        ['RAM', TONE_TEXT.muted],
-        ['391', 'text-text'],
-        ['Mio', TONE_TEXT.muted],
-      ],
+      [['120', BAR_INK], `${NBSP}FPS`],
+      [['4,0', BAR_INK], `${NBSP}ms`],
+      [`RAM${NBSP}`, ['391', BAR_INK], `${NBSP}Mio`],
     ])
+    expect(readout()?.querySelector('.text-text')).toBeNull()
   })
 
   it('reads the CPU’s time while the device is not timed, or while it is the longer', () => {
@@ -232,25 +277,25 @@ describe('the header’s readout of the engine', () => {
       return tones()
     }
 
-    expect(at60({ cpu: 13 })).toEqual(['text-text', 'text-text', 'text-text'])
-    expect(at60({ cpu: 4, gpu: 13.4 })).toEqual([TONE_TEXT.warning, TONE_TEXT.warning, 'text-text'])
-    expect(at60({ cpu: 16.6 })).toEqual([TONE_TEXT.warning, TONE_TEXT.warning, 'text-text'])
-    expect(at60({ cpu: 4, gpu: 16.8 })).toEqual([TONE_TEXT.danger, TONE_TEXT.danger, 'text-text'])
+    expect(at60({ cpu: 13 })).toEqual([BAR_INK, BAR_INK, BAR_INK])
+    expect(at60({ cpu: 4, gpu: 13.4 })).toEqual([TONE_TEXT.warning, TONE_TEXT.warning, BAR_INK])
+    expect(at60({ cpu: 16.6 })).toEqual([TONE_TEXT.warning, TONE_TEXT.warning, BAR_INK])
+    expect(at60({ cpu: 4, gpu: 16.8 })).toEqual([TONE_TEXT.danger, TONE_TEXT.danger, BAR_INK])
     // A late interval with light work tints nothing: the rate already says it.
-    expect(at60({ cpu: 4 }, 1000 / 30)).toEqual(['text-text', 'text-text', 'text-text'])
+    expect(at60({ cpu: 4 }, 1000 / 30)).toEqual([BAR_INK, BAR_INK, BAR_INK])
     // The same work on a 30 Hz display fits.
     draw(1000 / 30, { cpu: 20 }, 1000 / 30, 6)
     window200()
-    expect(tones()).toEqual(['text-text', 'text-text', 'text-text'])
+    expect(tones()).toEqual([BAR_INK, BAR_INK, BAR_INK])
     // A 120 Hz display paced at 60: each image has two refreshes, 10 ms fits.
     draw(1000 / 60, { cpu: 10 }, 1000 / 120, 6, 2)
     window200()
-    expect(tones()).toEqual(['text-text', 'text-text', 'text-text'])
+    expect(tones()).toEqual([BAR_INK, BAR_INK, BAR_INK])
     // 16,66 ms reads « 16,7 », past 16,67 once rounded: the tint reads the work itself.
-    expect(at60({ cpu: 16.66 })).toEqual([TONE_TEXT.warning, TONE_TEXT.warning, 'text-text'])
+    expect(at60({ cpu: 16.66 })).toEqual([TONE_TEXT.warning, TONE_TEXT.warning, BAR_INK])
   })
 
-  it('reads the rate of the last image, and a click reads its mean over the window, and back', () => {
+  it('reads the rate of the last image, and its menu reads the mean over the window, and back', () => {
     const draw = world()
     render(<EngineReadout />)
     draw(1000 / 60, { cpu: 5 }, 1000 / 60, 11)
@@ -258,23 +303,39 @@ describe('the header’s readout of the engine', () => {
     window200()
     const rate = () => figure(readings()[0])?.textContent
     const ms = () => figure(readings()[1])?.textContent
-    const hint = () => readout()?.getAttribute('data-tooltip-content') ?? ''
+    const hint = () => tipOf(trigger())
+    /** The two rows of the rate, as the open menu ticks them. */
+    const ticks = () => {
+      act(() => trigger()?.click())
+      const rows = screen
+        .getAllByRole('menuitemradio')
+        .map(one => [one.textContent, one.getAttribute('aria-checked')])
+      shut()
+      return rows
+    }
 
     expect(rate()).toBe('30')
     // The ms is the mean work whatever the rate reads: (11 × 5 + 11) / 12.
     expect(ms()).toBe('5,5')
-    expect(readout()?.getAttribute('aria-pressed')).toBe('false')
-    expect(hint()).toMatch(/dernière image, un clic pour changer/)
+    expect(ticks()).toEqual([
+      ['FPS par image', 'true'],
+      ['FPS moyen sur 0,2 s', 'false'],
+    ])
     expect(hint()).toMatch(/le temps que prend une image à se faire/)
+    // A click opens the menu; it switches nothing by itself.
+    expect(trigger()?.hasAttribute('aria-pressed')).toBe(false)
 
-    act(() => readout()?.click())
+    choose('FPS moyen sur 0,2 s')
     // Twelve images in 216,7 ms.
     expect(rate()).toBe('55')
     expect(ms()).toBe('5,5')
-    expect(readout()?.getAttribute('aria-pressed')).toBe('true')
-    expect(hint()).toMatch(/moyen sur 0,2\sseconde, un clic pour changer/)
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(ticks()).toEqual([
+      ['FPS par image', 'false'],
+      ['FPS moyen sur 0,2 s', 'true'],
+    ])
 
-    act(() => readout()?.click())
+    choose('FPS par image')
     expect(rate()).toBe('30')
   })
 
@@ -285,36 +346,146 @@ describe('the header’s readout of the engine', () => {
 
     expect(kinds()).toEqual(['cell'])
     expect(texts()).toEqual([`RAM${NBSP}391${NBSP}Mio`])
-    expect(readout()?.getAttribute('data-tooltip-content')).toMatch(/au repos/)
+    expect(tipOf(trigger())).toMatch(/au repos/)
   })
 
-  // No rate in sight: nothing for a click to change, nor for the tooltip to offer.
-  it('is no switch of the rate at rest', () => {
+  it('keeps its menu at rest, the memory alone in sight', () => {
     world()
     render(<EngineReadout />)
     window200()
-    act(() => readout()?.click())
+    act(() => trigger()?.click())
 
-    expect(readout()?.hasAttribute('aria-pressed')).toBe(false)
-    expect(readout()?.getAttribute('data-tooltip-content')).not.toMatch(/clic/)
-    // Nothing to press: not reached by Tab, its tooltip kept.
-    expect(readout()?.tagName).toBe('SPAN')
-    expect(readout()?.getAttribute('data-tooltip-content')).toMatch(/au repos/)
+    expect(trigger()?.getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getAllByRole('menuitemradio').map(one => one.textContent)).toEqual([
+      'FPS par image',
+      'FPS moyen sur 0,2 s',
+    ])
+    expect(screen.getByRole('menuitemcheckbox', { name: /Statistiques du moteur/ })).toBeTruthy()
+    expect(texts()).toEqual([`RAM${NBSP}391${NBSP}Mio`])
+    expect(trigger()).toHaveAccessibleName(`Mesures du moteur : RAM${NBSP}391${NBSP}Mio`)
   })
 
-  it('leaves the engine’s statistics to their entry of Window › Show, which still opens them', () => {
+  it('ticks its statistics row again while open, whoever switches them', () => {
+    world()
+    render(<EngineReadout />)
+    window200()
+    act(() => trigger()?.click())
+    const stats = () => screen.getByRole('menuitemcheckbox', { name: /Statistiques du moteur/ })
+    expect(stats().getAttribute('aria-checked')).toBe('false')
+
+    // An agent's call, the menu still open.
+    act(() => useEditorStore.setState({ engineStats: true }))
+    expect(stats().getAttribute('aria-checked')).toBe('true')
+    act(() => useEditorStore.setState({ engineStats: false }))
+    expect(stats().getAttribute('aria-checked')).toBe('false')
+  })
+
+  it('offers Window › Show › Engine statistics, the menu bar’s very row, after a divider', () => {
     world()
     render(<EngineReadout />)
     window200()
 
-    act(() => readout()?.click())
+    // Opening the menu switches nothing.
+    act(() => trigger()?.click())
     expect(useEditorStore.getState().engineStats).toBe(false)
+    const menu = screen.getByRole('menu')
+    const stats = screen.getByRole('menuitemcheckbox', { name: /Statistiques du moteur/ })
+    expect(stats.getAttribute('aria-checked')).toBe('false')
+    // Two radios, the divider, then the toggle: nothing else.
+    const items = [...menu.querySelectorAll('[role^="menuitem"], [aria-hidden="true"].bg-border')]
+    expect(items.map(one => one.getAttribute('role') ?? '│')).toEqual([
+      'menuitemradio',
+      'menuitemradio',
+      '│',
+      'menuitemcheckbox',
+    ])
 
+    act(() => stats.click())
+    expect(useEditorStore.getState().engineStats).toBe(true)
+    expect(screen.queryByRole('menu')).toBeNull()
+
+    // The menu bar's entry is the same switch: it reads the state the readout's row set.
     const entry = MENUS.flatMap(menuRows).find(
       row => row.type === 'toggle' && entryLabelKey(row) === 'menus.items.stats',
     )
     if (!entry) throw new Error('No Engine statistics row')
     act(() => runEntry(entry))
+    expect(useEditorStore.getState().engineStats).toBe(false)
+    act(() => trigger()?.click())
+    act(() => screen.getByRole('menuitemcheckbox', { name: /Statistiques du moteur/ }).click())
     expect(useEditorStore.getState().engineStats).toBe(true)
+  })
+
+  /** The menu's rows and its divider, in order, by role: `│` for the divider. */
+  const menuItems = () =>
+    [
+      ...screen
+        .getByRole('menu')
+        .querySelectorAll('[role^="menuitem"], [aria-hidden="true"].bg-border'),
+    ].map(one => one.getAttribute('role') ?? '│')
+
+  it('offers its statistics row only where the menu bar offers it, its divider with it', () => {
+    world()
+    render(<EngineReadout />)
+    window200()
+    // The project switches the stats module off: Window › Show has no Engine statistics.
+    act(() => useProjectStore.setState({ project: parsedProject({ stats: false }), known: true }))
+    act(() => trigger()?.click())
+    expect(menuItems()).toEqual(['menuitemradio', 'menuitemradio'])
+    act(() => trigger()?.click())
+
+    // A material in front: the Show submenu acts on a scene, and is not offered.
+    act(() => {
+      useProjectStore.setState({ project: parsedProject() })
+      useFrontDocument.setState({ id: documentId('material', 'Materials/a.material.json') })
+    })
+    act(() => trigger()?.click())
+    expect(menuItems()).toEqual(['menuitemradio', 'menuitemradio'])
+    act(() => trigger()?.click())
+
+    act(() => useFrontDocument.setState({ id: documentId('level', 'Scenes/Main.scene.json') }))
+    act(() => trigger()?.click())
+    expect(menuItems()).toEqual(['menuitemradio', 'menuitemradio', '│', 'menuitemcheckbox'])
+  })
+
+  it('keeps its menu open as the scene comes to rest, with no memory to read', () => {
+    Reflect.deleteProperty(performance, 'memory')
+    const draw = world()
+    render(<EngineReadout />)
+    draw(1000 / 60, { cpu: 5 }, 1000 / 60, 12)
+    window200()
+    act(() => trigger()?.click())
+    expect(screen.getByRole('menu')).toBeTruthy()
+
+    // No image in the next window, and no memory: nothing to read, the menu kept.
+    window200()
+    expect(screen.getByRole('menu')).toBeTruthy()
+    expect(texts()).toEqual([])
+    expect(trigger()).toHaveAccessibleName('Mesures du moteur, au repos')
+    shut()
+    expect(tipOf(trigger())).toMatch(/au repos/)
+  })
+
+  it('says in its tooltip which rate it reads', () => {
+    const draw = world()
+    render(<EngineReadout />)
+    draw(1000 / 60, { cpu: 5 }, 1000 / 60, 12)
+    window200()
+    expect(tipOf(trigger())).toContain('Les FPS de la dernière image dessinée')
+
+    choose('FPS moyen sur 0,2 s')
+    expect(tipOf(trigger())).toContain('Les FPS moyens des images dessinées')
+    expect(tipOf(trigger())).not.toContain('Les FPS de la dernière image dessinée')
+  })
+
+  it('draws its three rows alike: no glyph on one alone', () => {
+    world()
+    render(<EngineReadout />)
+    window200()
+    act(() => trigger()?.click())
+    // The two rows unticked, the mean and the statistics, side by side.
+    const mean = screen.getByRole('menuitemradio', { name: 'FPS moyen sur 0,2 s' })
+    const stats = screen.getByRole('menuitemcheckbox', { name: /Statistiques du moteur/ })
+    expect(stats.querySelectorAll('svg')).toHaveLength(mean.querySelectorAll('svg').length)
   })
 })

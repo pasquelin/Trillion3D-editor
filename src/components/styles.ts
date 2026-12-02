@@ -138,6 +138,12 @@ export const INLINE_LINK = cn(
 )
 
 /**
+ * The title bar's words, its ink and its size: one for its triggers and the labels beside them, so
+ * nothing in the bar reads brighter or larger than the rest.
+ */
+const TITLE_BAR_WORDS = 'text-muted text-tiny'
+
+/**
  * A control of the title bar: the space pills on one end, the account trigger on the other.
  * Nothing until hovered, so the bar reads as a row of destinations rather than as a strip of
  * buttons. Gauge, padding and the active state stay with the caller — a pill is as wide as its
@@ -158,7 +164,17 @@ export const TITLE_BAR_GHOST = cn(
  * account trigger. Both carry an icon and a word at the gauge, which is what the pills beside
  * them do not: a pill is as wide as the space it stands for and pads to match.
  */
-export const TITLE_BAR_TRIGGER = cn(TITLE_BAR_GHOST, 'text-tiny h-(--sc-control) gap-1.5 px-2')
+export const TITLE_BAR_TRIGGER = cn(
+  TITLE_BAR_GHOST,
+  TITLE_BAR_WORDS,
+  'h-(--sc-control) gap-1.5 px-2',
+)
+
+/**
+ * Words the title bar shows without being pressed — the open scene's name beside the project:
+ * the triggers' own words, laid out as a glyph before a name that truncates.
+ */
+export const TITLE_BAR_LABEL = cn(TITLE_BAR_WORDS, 'flex min-w-0 items-center gap-1')
 
 /**
  * The shape of ONE LINE: how it is laid out, and its inset from whatever paints the fill.

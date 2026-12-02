@@ -1,6 +1,7 @@
 import { mdiCog, mdiFullscreen, mdiFullscreenExit } from '@mdi/js'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { TITLE_BAR_LABEL, TONE_TEXT } from '@/components/styles'
 import { ToolButton } from '@/components/ToolButton'
 import { UiIcon } from '@/components/UiIcon'
 import { KIND_ICON, KIND_INK } from '@/features/content/kindStyle'
@@ -52,13 +53,13 @@ export function Header() {
           // The scene wears its kind's glyph and colour, as in the Content Browser: a dash before
           // a bare name did not say what the name was.
           <span
-            className="text-muted text-tiny ms-3 flex min-w-0 items-center gap-1"
+            className={cn(TITLE_BAR_LABEL, 'ms-3')}
             {...HINT_BOTTOM(t('common.openSceneHint', { path: levelPath ?? levelName }))}
           >
             <UiIcon path={KIND_ICON.level} size={12} className={cn('shrink-0', KIND_INK.level)} />
             <span className="min-w-0 truncate">{levelName}</span>
             {dirty && (
-              <span className="text-warning ms-1" aria-label={t('common.unsaved')}>
+              <span className={cn(TONE_TEXT.warning, 'ms-1')} aria-label={t('common.unsaved')}>
                 ●
               </span>
             )}

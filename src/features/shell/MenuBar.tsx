@@ -30,6 +30,7 @@ import {
   shownMenus,
   type MenuDef,
   type MenuEntry,
+  type MenuRowEntry,
   type MenuSubmenuEntry,
 } from './menus'
 import { followAll, type Followed } from './frontVerbs'
@@ -137,9 +138,10 @@ const SHELL_STORES: readonly Followed[] = [useEditorStore, useProjectStore, useL
  * greyed —, followed in the stores its rows read (`entryFollows`), each once: an agent's
  * `image.setView` ticks the open menu as a click would, and a picture's rows wake once it has
  * loaded. Drawn again only when one of them reads otherwise: not on every line of the log.
+ * Exported for a menu elsewhere that holds rows of the bar (`MenuEntryRow`): `rows` keeps one
+ * identity across renders, or the stores are subscribed again each time.
  */
-function useFollowed(menu: MenuDef): void {
-  const rows = useMemo(() => menuRows(menu), [menu])
+export function useFollowed(rows: readonly MenuRowEntry[]): void {
   const subscribe = useCallback(
     (listener: () => void) => followAll([...SHELL_STORES, ...rows.flatMap(entryFollows)], listener),
     [rows],
@@ -162,7 +164,7 @@ function OpenMenu({
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  useFollowed(menu)
+  useFollowed(useMemo(() => menuRows(menu), [menu]))
   const submenus = useSubmenus()
 
   return (
@@ -184,7 +186,7 @@ function OpenMenu({
             submenus={submenus}
           >
             {entry.entries.map((row, at) => (
-              <Entry key={at} entry={row} onDone={onClose} />
+              <MenuEntryRow key={at} entry={row} onDone={onClose} />
             ))}
           </SubmenuRow>
         ) : (
@@ -194,7 +196,7 @@ function OpenMenu({
             className="flex flex-col"
             onPointerEnter={() => submenus.hover(null, null)}
           >
-            <Entry entry={entry} onDone={onClose} />
+            <MenuEntryRow entry={entry} onDone={onClose} />
           </div>
         ),
       )}
@@ -202,7 +204,12 @@ function OpenMenu({
   )
 }
 
-function Entry({
+/**
+ * One row of the menu bar, drawn from its entry: its words, glyph, key, tick and why it is greyed.
+ * Exported for a menu elsewhere that offers the same command (the header's readout offers
+ * Engine statistics): the row is this one, never a copy that could drift from it.
+ */
+export function MenuEntryRow({
   entry,
   onDone,
 }: {

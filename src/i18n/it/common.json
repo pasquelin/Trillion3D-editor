@@ -45,8 +45,12 @@
     "readoutMsHint": "ms: il tempo che serve per fare un’immagine, in millisecondi, in media su 0,2 secondi; i due numeri diventano arancioni quando si avvicina al tempo che il motore lascia a ogni immagine mostrata, rossi quando lo supera.",
     "readoutRamHint": "RAM: la memoria occupata dalla pagina, in media su 0,2 secondi.",
     "readoutIdleHint": "Il motore disegna solo quando qualcosa cambia: a riposo, si vede solo la memoria.",
-    "readoutFrameMode": "Modalità: FPS dell’ultima immagine, un clic per cambiare.",
-    "readoutMeanMode": "Modalità: FPS medio su 0,2 secondi, un clic per cambiare."
+    "readoutName": "Misure del motore: {{reading}}",
+    "readoutIdleName": "Misure del motore, a riposo",
+    "readoutFrame": "FPS per immagine",
+    "readoutFrameHint": "I FPS dell’ultima immagine disegnata, che seguono ogni scatto.",
+    "readoutMean": "FPS medio su 0,2 s",
+    "readoutMeanHint": "I FPS medi delle immagini disegnate in 0,2 secondi, più calmi da leggere."
   },
   "help": {
     "about": {
