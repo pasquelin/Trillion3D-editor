@@ -38,12 +38,15 @@
     "bridgeSwitchHint": "Açıkken editör bu bilgisayardaki MCP köprüsünü hemen arar ve sekmeye her dönüşünüzde yeniden arar. Kapalıyken aramayı durdurur: tarayıcı konsolunda artık başarısız bağlantı olmaz. Ayarlar › Giriş yolu (MCP) ile aynı ayar.",
     "lastAction": "Yapay zekânın son eylemi: {{action}}, {{when}}",
     "noAction": "Yapay zekâ bu sekmede henüz bir şey yapmadı.",
-    "readoutFps": "{{fps}} FPS",
-    "readoutIdle": "– FPS",
-    "readoutGpu": "GPU {{size}}",
-    "readoutHeap": "JS {{size}}",
-    "readoutHint": "Saniyede çizilen kare, ekran kartı belleği ve sayfa belleği. Bir tire: motor yalnızca bir şey değiştiğinde çizer. Tıklayınca istatistik paneli açılır.",
-    "readoutFiguresHint": "Saniyede çizilen kareler, ekran kartı belleği ve sayfa belleği. Bir tire: motor yalnızca bir şey değiştiğinde çizer. İstatistik paneli bu projede kapalı (Düzenleme › Modüller…)."
+    "readoutFps": "FPS",
+    "readoutMs": "ms",
+    "readoutRam": "RAM",
+    "readoutFpsHint": "FPS: motorun saniyede çizdiği görüntüler.",
+    "readoutMsHint": "ms: bir görüntünün hazırlanması için geçen süre, milisaniye cinsinden, 0,2 saniyelik ortalama; motorun gösterilen her görüntüye bıraktığı süreye yaklaştığında iki sayı da turuncu, aştığında kırmızı olur.",
+    "readoutRamHint": "RAM: sayfanın kapladığı bellek, 0,2 saniyelik ortalama.",
+    "readoutIdleHint": "Motor yalnızca bir şey değiştiğinde çizer: dururken yalnızca bellek görünür.",
+    "readoutFrameMode": "Mod: son görüntünün FPS değeri; değiştirmek için tıklayın.",
+    "readoutMeanMode": "Mod: 0,2 saniyelik ortalama FPS; değiştirmek için tıklayın."
   },
   "help": {
     "about": {

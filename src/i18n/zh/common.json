@@ -38,12 +38,15 @@
     "bridgeSwitchHint": "开启时，编辑器会在本机立即查找 MCP 桥接，并且每次你回到此标签页时都会再次查找。关闭时，它停止查找：浏览器控制台中不再出现连接失败。与“设置 › 入口（MCP）”为同一设置。",
     "lastAction": "AI 最近一次动作：{{action}}，{{when}}",
     "noAction": "AI 在此标签页中还没有执行任何操作。",
-    "readoutFps": "{{fps}} FPS",
-    "readoutIdle": "– FPS",
-    "readoutGpu": "GPU {{size}}",
-    "readoutHeap": "JS {{size}}",
-    "readoutHint": "每秒绘制的帧数、显卡内存和页面内存。短横线表示引擎仅在有变化时才绘制。点击即可打开其统计面板。",
-    "readoutFiguresHint": "每秒绘制的图像数、显卡内存和页面内存。显示短横线：引擎只在有内容变化时才绘制。引擎的统计面板在本项目中已停用（编辑 › 模块…）。"
+    "readoutFps": "FPS",
+    "readoutMs": "ms",
+    "readoutRam": "RAM",
+    "readoutFpsHint": "FPS：引擎每秒绘制的图像数。",
+    "readoutMsHint": "ms：生成一幅图像所需的时间，单位毫秒，取 0.2 秒内的平均值；接近引擎留给每幅显示图像的时间时两个数字变为橙色，超过时变为红色。",
+    "readoutRamHint": "RAM：页面占用的内存，取 0.2 秒内的平均值。",
+    "readoutIdleHint": "引擎只在有变化时才绘制：静止时只显示内存。",
+    "readoutFrameMode": "模式：最后一幅图像的 FPS，点击一次切换。",
+    "readoutMeanMode": "模式：0.2 秒内的平均 FPS，点击一次切换。"
   },
   "help": {
     "about": {

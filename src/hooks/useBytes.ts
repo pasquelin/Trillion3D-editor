@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatBytes } from '@/helpers/format'
+import { byteParts, formatBytes } from '@/helpers/format'
 
 /**
  * A size, in the reader's language and units. Five older surfaces still spell the three arguments
@@ -11,6 +11,16 @@ export function useBytes(): (value: number) => string {
 
   return useMemo(
     () => value => formatBytes(value, unit => t(`units.${unit}`), i18n.language),
+    [t, i18n.language],
+  )
+}
+
+/** The same size, its number and its unit apart (`byteParts`). */
+export function useByteParts(): (value: number) => { figure: string; unit: string } {
+  const { t, i18n } = useTranslation()
+
+  return useMemo(
+    () => value => byteParts(value, unit => t(`units.${unit}`), i18n.language),
     [t, i18n.language],
   )
 }

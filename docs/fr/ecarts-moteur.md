@@ -1196,3 +1196,17 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
 - **À ajouter au moteur** : la table des noms changés, publique et en lecture seule (l'ancien nom
   par le nouveau), ou l'ancien nom de chaque champ dans ses schémas.
 - **Statut** : ouvert.
+
+## Le temps du GPU d'une image après la fermeture de son minuteur
+
+- **Constat** : `FrameMetrics.gpuFrameMs` doit être nul « sans lecteur » (son contrat,
+  `sdk-core/src/contracts/metrics.ts`). Mais le moteur ne l'écrit qu'à l'arrivée d'un échantillon
+  (`noteSample`, `frame/prepare/timing.ts`) et ne l'efface que sur une image tenue
+  (`frame/loop/hold.ts`) : quand l'échelle de rendu automatique est coupée et que personne ne lit le
+  temps du GPU, le minuteur se ferme (`gpuTimer.sampleEveryFrames` à `Infinity`) et chaque image
+  dessinée ensuite porte le dernier échantillon, si vieux soit-il.
+- **En attendant** : la lecture du bandeau (`src/engine/frameReadout.ts`) ne prend pas le temps du
+  GPU d'une image dont le minuteur est fermé ; son « ms » est alors le temps CPU seul.
+- **À ajouter au moteur** : `gpuFrameMs` (et les temps qui vont avec) remis à `null` quand le
+  minuteur se ferme, comme sur une image tenue.
+- **Statut** : ouvert.

@@ -87,6 +87,17 @@ export const STATUS_BUTTON = cn(
 )
 
 /**
+ * A number's own cell in a line of figures, as wide as its usual values in tabular digits and set
+ * against its unit: nothing beside it moves when a digit comes or goes. A wider number widens it
+ * for as long as it lasts, rather than every line keeping a gap for it. `whole3` holds up to 999,
+ * `tenths2` up to 99,9, its decimal sign given a digit's room.
+ */
+export const FIGURE_CELL = {
+  whole3: 'inline-block min-w-[3ch] text-end tabular-nums',
+  tenths2: 'inline-block min-w-[4ch] text-end tabular-nums',
+}
+
+/**
  * A read-out laid over a viewport: the counters in one corner, the flight keys along the bottom.
  *
  * Deaf to the pointer — it covers the canvas, and a click meant for the model must not land on a

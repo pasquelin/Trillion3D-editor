@@ -38,12 +38,15 @@
     "bridgeSwitchHint": "On, the editor looks for the MCP bridge on this computer, at once and whenever you come back to the tab. Off, it stops looking: no more failed connections in the browser console. The same setting as Settings › Way in (MCP).",
     "lastAction": "The AI’s last action: {{action}}, {{when}}",
     "noAction": "The AI has not done anything in this tab yet.",
-    "readoutFps": "{{fps}} FPS",
-    "readoutIdle": "– FPS",
-    "readoutGpu": "GPU {{size}}",
-    "readoutHeap": "JS {{size}}",
-    "readoutHint": "Images drawn per second, graphics card memory and page memory. A dash: the engine draws only when something changes. A click opens its statistics panel.",
-    "readoutFiguresHint": "Images drawn per second, graphics card memory and page memory. A dash: the engine draws only when something changes. Its statistics panel is switched off in this project (Edit › Modules…)."
+    "readoutFps": "FPS",
+    "readoutMs": "ms",
+    "readoutRam": "RAM",
+    "readoutFpsHint": "FPS: the images the engine draws per second.",
+    "readoutMsHint": "ms: the time an image takes to make, in milliseconds, averaged over 0.2 seconds; both numbers turn orange when it comes close to the time the engine gives each shown image, red when it goes past it.",
+    "readoutRamHint": "RAM: the memory the page takes up, averaged over 0.2 seconds.",
+    "readoutIdleHint": "The engine draws only when something changes: at rest, only the memory shows.",
+    "readoutFrameMode": "Mode: FPS of the last image, one click to change.",
+    "readoutMeanMode": "Mode: FPS averaged over 0.2 seconds, one click to change."
   },
   "help": {
     "about": {
