@@ -13,7 +13,7 @@
   },
   "trillion3d": {
     "repository": "/Users/pasquelin/Applications/Trillion3D/Trillion3D-Motor",
-    "commit": "0e8325a557c80d8d111a1c81ed0ab33349237321"
+    "commit": "027cb4d546d106d99b9a4b9b46716badb2aa7ab5"
   },
   "imports": {
     "#engine/*": "./.engine/*"
