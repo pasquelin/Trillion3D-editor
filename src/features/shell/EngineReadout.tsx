@@ -1,17 +1,23 @@
+import { mdiSpeedometer } from '@mdi/js'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { type MenuRowSpec, renderMenuRows } from '@/components/menuRows'
 import { Separator } from '@/components/Separator'
-import { FIGURE_CELL, STATUS_BUTTON, TONE_TEXT } from '@/components/styles'
+import { FIGURE_CELL, TONE_TEXT } from '@/components/styles'
+import { TitleBarSelect } from '@/components/TitleBarSelect'
+import { UiIcon } from '@/components/UiIcon'
 import { type ImagePace, useFrameReadout } from '@/engine/frameReadout'
-import { cn } from '@/helpers/cn'
 import { formatDecimal } from '@/helpers/format'
-import { HINT_BOTTOM } from '@/helpers/tooltip'
+import { HINT_RIGHT } from '@/helpers/tooltip'
 import { useByteParts } from '@/hooks/useBytes'
 import { NO_BREAK_SPACE } from '@shared/i18n/typography'
+import { MenuEntryRow, useFollowed } from './MenuBar'
+import { entryShown, menuRows, MENUS, type MenuRowEntry } from './menus'
+import { usePanelState } from './panels'
 
 /**
  * The frame's one tone, which tints its rate and its ms alike, by its work against the time the
- * engine gives each image (`ImagePace`): the readout's own colour while it fits, the warning near
+ * engine gives each image (`ImagePace`): the title bar's own ink while it fits, the warning near
  * the end, the danger past it. The interval between two images is the rate itself, and says
  * nothing more.
  */
@@ -28,19 +34,21 @@ type ReadingProps = {
   tone?: string
 }
 
-/** A number and its units, the units in the secondary tint: « 120 FPS », « RAM 391 Mio ». */
+/** A reading in words, as the eye reads it — the readout's accessible name is made of these. */
+const spoken = ({ before, figure, unit }: ReadingProps) =>
+  [before, figure, unit].filter(Boolean).join(NO_BREAK_SPACE)
+
+/**
+ * A number and its units, « 120 FPS », « RAM 391 Mio », in the title bar's one ink: its muted text
+ * is already the bar's darkest step, so there is none left to set the units apart, and the number
+ * alone takes a tint, the pace's, when its image is late.
+ */
 function Reading({ before, figure, unit, tone }: ReadingProps) {
   return (
     <>
-      {before && (
-        <>
-          <span className={TONE_TEXT.muted}>{before}</span>
-          {NO_BREAK_SPACE}
-        </>
-      )}
-      <span className={tone ?? 'text-text'}>{figure}</span>
-      {NO_BREAK_SPACE}
-      <span className={TONE_TEXT.muted}>{unit}</span>
+      {before && `${before}${NO_BREAK_SPACE}`}
+      <span className={tone}>{figure}</span>
+      {`${NO_BREAK_SPACE}${unit}`}
     </>
   )
 }
@@ -61,83 +69,115 @@ function Cell({ usual, ...reading }: ReadingProps & { usual: string }) {
 }
 
 /**
+ * Window › Show › Engine statistics, as the menu bar holds it: the readout's menu offers that very
+ * row (`scene.stats`), its words, key, tick and refusal read from the one entry — offered where the
+ * bar offers it (`entryShown`). Without its glyph: the two rates beside it have none, and a menu
+ * has a glyph on every row or on none.
+ */
+const STATS_ROW = MENUS.flatMap(menuRows).find(
+  row => 'binding' in row && row.binding === 'scene.stats',
+)
+/** One identity for `useFollowed`, which subscribes again whenever its rows change. */
+const STATS_ROWS = STATS_ROW ? [STATS_ROW] : []
+
+/** The statistics row, ticked again while the menu is open, as the menu bar ticks its own. */
+function StatsRow({ entry, close }: { entry: MenuRowEntry; close: () => void }) {
+  useFollowed(STATS_ROWS)
+  return <MenuEntryRow entry={{ ...entry, icon: undefined }} onDone={close} />
+}
+
+/**
  * What the engine draws and the page holds, always in sight: « 120 FPS │ 7,0 ms │ RAM 391 Mio »,
  * three cells parted by the toolbars' divider. Each keeps the width of its usual reading — three
  * digits, « 99,9 », three digits — so nothing moves as its digits change; a larger one widens it
- * while it lasts. The rate is the last image's; a click reads it as the mean of the last window
- * instead, and back. At rest — a world draws only when something changed — the memory alone. The
- * engine's panel of statistics opens from Window › Show › Engine statistics.
+ * while it lasts. At rest — a world draws only when something changed — the memory alone, or
+ * nothing where the page does not tell its memory (Firefox, Safari): the select stays in place
+ * even then, since its menu may be open, and goes only when asked to.
+ *
+ * A title-bar select, as the project beside it: its menu reads the rate per image or as the mean
+ * of the last window, and switches the engine's statistics, the row of Window › Show.
  */
 export function EngineReadout() {
   const { t, i18n } = useTranslation()
   const sizeParts = useByteParts()
   const { fps, meanFps, ms, pace, heapBytes } = useFrameReadout()
   const [mean, setMean] = useState(false)
+  const panelState = usePanelState()
   const rate = mean ? meanFps : fps
   const drawn = rate !== null && ms !== null
-  if (!drawn && heapBytes === null) return null
+  const stats = STATS_ROW && entryShown(STATS_ROW, panelState) ? STATS_ROW : null
   const decimal = (value: number, digits: number) =>
     formatDecimal(value, i18n.language, { digits, least: digits, grouped: false })
   const memory = heapBytes === null ? null : sizeParts(heapBytes)
   const tone = pace ? PACE_TONE[pace] : undefined
+  const readings = {
+    rate: drawn ? { figure: decimal(rate, 0), unit: t('status.readoutFps'), tone } : null,
+    ms: drawn ? { figure: decimal(ms, 1), unit: t('status.readoutMs'), tone } : null,
+    ram: memory && { before: t('status.readoutRam'), figure: memory.figure, unit: memory.unit },
+  }
   const figures = (
-    <span className="inline-flex items-center">
-      {drawn && (
+    <span data-sc="header.readout" className="inline-flex items-center">
+      {readings.rate && readings.ms && (
         <>
-          <Cell
-            figure={decimal(rate, 0)}
-            usual={decimal(100, 0)}
-            unit={t('status.readoutFps')}
-            tone={tone}
-          />
+          <Cell {...readings.rate} usual={decimal(100, 0)} />
           <Separator />
-          <Cell
-            figure={decimal(ms, 1)}
-            usual={decimal(99.9, 1)}
-            unit={t('status.readoutMs')}
-            tone={tone}
-          />
-          {memory && <Separator />}
+          <Cell {...readings.ms} usual={decimal(99.9, 1)} />
+          {readings.ram && <Separator />}
         </>
       )}
-      {memory && (
-        <Cell
-          before={t('status.readoutRam')}
-          figure={memory.figure}
-          usual={decimal(100, 0)}
-          unit={memory.unit}
-        />
-      )}
+      {readings.ram && <Cell {...readings.ram} usual={decimal(100, 0)} />}
     </span>
   )
   const hint = [
     drawn && t('status.readoutFpsHint'),
+    // Which of the two rates is in sight, which the number alone does not say.
+    drawn && t(mean ? 'status.readoutMeanHint' : 'status.readoutFrameHint'),
     drawn && t('status.readoutMsHint'),
     memory && t('status.readoutRamHint'),
-    drawn
-      ? t(mean ? 'status.readoutMeanMode' : 'status.readoutFrameMode')
-      : t('status.readoutIdleHint'),
+    !drawn && t('status.readoutIdleHint'),
   ]
-  const shared = {
-    'data-sc': 'header.readout',
-    ...HINT_BOTTOM(hint.filter(Boolean).join(' ')),
-  }
-  // At rest no rate is in sight: nothing to press, so nothing Tab stops on.
-  if (!drawn)
-    return (
-      <span {...shared} className={cn(STATUS_BUTTON, 'me-3 tabular-nums')}>
-        {figures}
-      </span>
-    )
+  /** The rate's two readings, one of them ticked. */
+  const mode = (on: boolean, label: string, tip: string): MenuRowSpec => ({
+    key: String(on),
+    label,
+    checked: mean === on,
+    tick: 'one-of',
+    tip: HINT_RIGHT(tip),
+    onSelect: close => {
+      close()
+      setMean(on)
+    },
+  })
+  const modes = [
+    mode(false, t('status.readoutFrame'), t('status.readoutFrameHint')),
+    mode(true, t('status.readoutMean'), t('status.readoutMeanHint')),
+  ]
+
+  const spokenAll = [readings.rate, readings.ms, readings.ram]
+    .flatMap(one => (one ? [spoken(one)] : []))
+    .join(', ')
+
   return (
-    <button
-      type="button"
-      aria-pressed={mean}
-      {...shared}
-      className={cn(STATUS_BUTTON, 'me-3 cursor-pointer tabular-nums')}
-      onClick={() => setMean(on => !on)}
-    >
-      {figures}
-    </button>
+    <TitleBarSelect
+      leading={<UiIcon path={mdiSpeedometer} size={12} className="shrink-0" />}
+      label={figures}
+      // The name holds what the eye reads (WCAG 2.5.3): the readings themselves.
+      name={
+        spokenAll ? t('status.readoutName', { reading: spokenAll }) : t('status.readoutIdleName')
+      }
+      hint={hint.filter(Boolean).join(' ')}
+      rowCount={modes.length + (stats ? 1 : 0)}
+      rows={close => (
+        <>
+          {renderMenuRows(modes, close)}
+          {stats && (
+            <>
+              <Separator orientation="horizontal" className="self-center" />
+              <StatsRow entry={stats} close={close} />
+            </>
+          )}
+        </>
+      )}
+    />
   )
 }

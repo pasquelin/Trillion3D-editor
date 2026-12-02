@@ -45,8 +45,12 @@
     "readoutMsHint": "ms: bir görüntünün hazırlanması için geçen süre, milisaniye cinsinden, 0,2 saniyelik ortalama; motorun gösterilen her görüntüye bıraktığı süreye yaklaştığında iki sayı da turuncu, aştığında kırmızı olur.",
     "readoutRamHint": "RAM: sayfanın kapladığı bellek, 0,2 saniyelik ortalama.",
     "readoutIdleHint": "Motor yalnızca bir şey değiştiğinde çizer: dururken yalnızca bellek görünür.",
-    "readoutFrameMode": "Mod: son görüntünün FPS değeri; değiştirmek için tıklayın.",
-    "readoutMeanMode": "Mod: 0,2 saniyelik ortalama FPS; değiştirmek için tıklayın."
+    "readoutName": "Motor ölçümleri: {{reading}}",
+    "readoutIdleName": "Motor ölçümleri, dururken",
+    "readoutFrame": "Görüntü başına FPS",
+    "readoutFrameHint": "Çizilen son görüntünün FPS değeri; her takılmayı izler.",
+    "readoutMean": "0,2 saniyelik ortalama FPS",
+    "readoutMeanHint": "0,2 saniyede çizilen görüntülerin ortalama FPS değeri; okumak daha rahattır."
   },
   "help": {
     "about": {

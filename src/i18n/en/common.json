@@ -45,8 +45,12 @@
     "readoutMsHint": "ms: the time an image takes to make, in milliseconds, averaged over 0.2 seconds; both numbers turn orange when it comes close to the time the engine gives each shown image, red when it goes past it.",
     "readoutRamHint": "RAM: the memory the page takes up, averaged over 0.2 seconds.",
     "readoutIdleHint": "The engine draws only when something changes: at rest, only the memory shows.",
-    "readoutFrameMode": "Mode: FPS of the last image, one click to change.",
-    "readoutMeanMode": "Mode: FPS averaged over 0.2 seconds, one click to change."
+    "readoutName": "Engine readout: {{reading}}",
+    "readoutIdleName": "Engine readout, at rest",
+    "readoutFrame": "FPS per image",
+    "readoutFrameHint": "The FPS of the last image drawn, which follows every hitch.",
+    "readoutMean": "Mean FPS over 0.2 s",
+    "readoutMeanHint": "The mean FPS of the images drawn over 0.2 seconds, steadier to read."
   },
   "help": {
     "about": {

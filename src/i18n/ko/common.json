@@ -45,8 +45,12 @@
     "readoutMsHint": "ms: 이미지 한 장이 만들어지는 데 걸리는 시간, 밀리초 단위, 0.2초 평균. 엔진이 표시되는 이미지 한 장마다 허용하는 시간에 가까워지면 두 숫자가 주황색, 넘으면 빨간색이 됩니다.",
     "readoutRamHint": "RAM: 페이지가 차지하는 메모리, 0.2초 평균.",
     "readoutIdleHint": "엔진은 무언가 바뀔 때만 그립니다. 정지 상태에서는 메모리만 표시됩니다.",
-    "readoutFrameMode": "모드: 마지막 이미지의 FPS, 클릭하면 전환.",
-    "readoutMeanMode": "모드: 0.2초 평균 FPS, 클릭하면 전환."
+    "readoutName": "엔진 측정값: {{reading}}",
+    "readoutIdleName": "엔진 측정값, 정지 상태",
+    "readoutFrame": "이미지별 FPS",
+    "readoutFrameHint": "마지막으로 그린 이미지의 FPS로, 모든 끊김을 그대로 따라갑니다.",
+    "readoutMean": "0.2초 평균 FPS",
+    "readoutMeanHint": "0.2초 동안 그린 이미지의 평균 FPS로, 더 차분하게 읽을 수 있습니다."
   },
   "help": {
     "about": {

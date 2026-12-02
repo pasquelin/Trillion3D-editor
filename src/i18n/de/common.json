@@ -45,8 +45,12 @@
     "readoutMsHint": "ms: die Zeit, die ein Bild bis zur Fertigstellung braucht, in Millisekunden, gemittelt über 0,2 Sekunden; beide Zahlen werden orange, sobald dieser Wert sich der Zeit nähert, die die Engine jedem angezeigten Bild lässt, und rot, sobald er sie überschreitet.",
     "readoutRamHint": "RAM: der Speicher, den die Seite belegt, gemittelt über 0,2 Sekunden.",
     "readoutIdleHint": "Die Engine zeichnet nur, wenn sich etwas ändert: im Ruhezustand wird nur der Speicher angezeigt.",
-    "readoutFrameMode": "Modus: FPS des letzten Bildes, ein Klick zum Wechseln.",
-    "readoutMeanMode": "Modus: FPS gemittelt über 0,2 Sekunden, ein Klick zum Wechseln."
+    "readoutName": "Messwerte der Engine: {{reading}}",
+    "readoutIdleName": "Messwerte der Engine, im Ruhezustand",
+    "readoutFrame": "FPS pro Bild",
+    "readoutFrameHint": "Die FPS des zuletzt gezeichneten Bildes, die jedem Ruckler folgen.",
+    "readoutMean": "Mittlere FPS über 0,2 s",
+    "readoutMeanHint": "Die mittleren FPS der in 0,2 Sekunden gezeichneten Bilder, ruhiger zu lesen."
   },
   "help": {
     "about": {

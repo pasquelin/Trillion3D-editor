@@ -45,8 +45,12 @@
     "readoutMsHint": "ms: waktu yang dibutuhkan untuk membuat satu gambar, dalam milidetik, rata-rata selama 0,2 detik; kedua angka menjadi oranye saat mendekati waktu yang diberikan mesin untuk setiap gambar yang ditampilkan, merah saat melampauinya.",
     "readoutRamHint": "RAM: memori yang dipakai halaman, rata-rata selama 0,2 detik.",
     "readoutIdleHint": "Mesin hanya menggambar saat ada yang berubah: saat diam, hanya memori yang tampil.",
-    "readoutFrameMode": "Mode: FPS gambar terakhir, satu klik untuk mengganti.",
-    "readoutMeanMode": "Mode: FPS rata-rata selama 0,2 detik, satu klik untuk mengganti."
+    "readoutName": "Pengukuran mesin: {{reading}}",
+    "readoutIdleName": "Pengukuran mesin, saat diam",
+    "readoutFrame": "FPS per gambar",
+    "readoutFrameHint": "FPS gambar terakhir yang digambar, yang mengikuti setiap kali tersendat.",
+    "readoutMean": "FPS rata-rata selama 0,2 detik",
+    "readoutMeanHint": "FPS rata-rata gambar yang digambar selama 0,2 detik, lebih tenang dibaca."
   },
   "help": {
     "about": {
