@@ -31,6 +31,7 @@ import {
 } from '@/model/level'
 import { moduleOfPlayerMode } from '@/model/kindModules'
 import { machineOf } from '@/model/machine'
+import { PLAYER_MODE_GLYPHS } from '@/model/playerModeGlyphs'
 import { useLevelStore } from '@/stores/level'
 import { AVATARS, type AssetType } from '@shared/domain/asset'
 import type { PropertyField } from '@shared/domain/propertySpec'
@@ -124,6 +125,8 @@ function AvatarRow({
       options={machines.map(name => ({ value: name, label: name }))}
       hint={HINT_LEFT(t('details.settings.avatarHint'))}
       scId={scId}
+      // Among the interface's and the keys' asset fields: the machine it drives, as its mode's.
+      glyphOf={() => PLAYER_MODE_GLYPHS[flown ? 'aircraft' : 'vehicle']}
       onChange={ownGesture(value => write({ field: 'avatar', value }))}
     />
   )
@@ -360,6 +363,7 @@ export function GameModeRows(props: GameModeRowsProps) {
         value={player.mode}
         options={offered}
         prefix="details.settings.playerModes."
+        glyphs={PLAYER_MODE_GLYPHS}
         hint={hintOf('mode')}
         scId={`gameMode.${part}.mode`}
         resettable
