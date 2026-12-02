@@ -18,8 +18,9 @@ import type { FileSystem } from '@/vfs/types'
 import { DocumentKind, onDocumentOpened, type HeldDocument } from './documents'
 
 /**
- * How many the centre shows, and the list keeps: one row of the Content Browser's tiles at their
- * first size (112 px and their gap) across a centre of a thousand pixels.
+ * How many the centre lists, and the list keeps: rows at the top of the library's right column.
+ * The template picked below them stays in sight whatever this says: on a low centre the list
+ * gives way and scrolls (`RecentDocuments`).
  */
 export const RECENT_DOCUMENTS = 8
 

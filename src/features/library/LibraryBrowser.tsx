@@ -1,4 +1,4 @@
-import { useMemo, type ComponentProps } from 'react'
+import { useMemo, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore, type StoreApi } from 'zustand'
 import { Button } from '@/components/Button'
@@ -54,6 +54,8 @@ type LibraryBrowserProps = {
   foldSlot: TreeFoldPanel
   /** A low stage, in a band too short to hold a square one and the description. */
   compact?: boolean
+  /** Over what is picked, in the right column: the empty centre's recent documents. */
+  lead?: ReactNode
 }
 
 /**
@@ -61,7 +63,7 @@ type LibraryBrowserProps = {
  * the tiles in the middle, what is picked on the right. A double-click or « Créer » makes the
  * document and opens it; beside a scene, a drag onto it makes it and places it where it falls.
  */
-export function LibraryBrowser({ view, foldSlot, compact }: LibraryBrowserProps) {
+export function LibraryBrowser({ view, foldSlot, compact, lead }: LibraryBrowserProps) {
   const { t } = useTranslation()
   const modules = useProjectModules()
   const kinds = useMemo(() => libraryKindsIn(modules), [modules])
@@ -110,6 +112,7 @@ export function LibraryBrowser({ view, foldSlot, compact }: LibraryBrowserProps)
       </div>
       <LibraryPreview
         compact={compact}
+        lead={lead}
         entry={chosen}
         note={chosen ? t(noteOf(chosen, sceneBeside)) : undefined}
         actions={
