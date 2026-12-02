@@ -1,5 +1,22 @@
 import { describe, expect, it } from 'vitest'
-import { vehicleSchema } from './engine-schema.ts'
+import { resolutionSchema, vehicleSchema } from './engine-schema.ts'
+
+describe('the resolution modes, as the schema generator reads them', () => {
+  // A mode is nothing but its share: the editor stores a scale on one as that mode.
+  it('carry each mode’s share beside the modes, in the table’s order', () => {
+    expect(resolutionSchema({ native: 1, half: 0.5, third: 1 / 3 })).toEqual({
+      resolutionModes: ['native', 'half', 'third'],
+      resolutionShares: { native: 1, half: 0.5, third: 1 / 3 },
+    })
+  })
+
+  it('stop at a table with no mode, or a share no render scale is', () => {
+    expect(() => resolutionSchema({})).toThrow(/no mode/)
+    expect(() => resolutionSchema({ native: 1, wide: 1.5 })).toThrow(/wide the share 1.5/)
+    expect(() => resolutionSchema({ native: 1, none: 0 })).toThrow(/none the share 0/)
+    expect(() => resolutionSchema({ native: 'all' })).toThrow(/native the share all/)
+  })
+})
 
 /**
  * What a car's fields are read from: its `horn`, declared with no kind a form draws, and the

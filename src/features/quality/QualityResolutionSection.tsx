@@ -4,7 +4,12 @@ import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { ToggleField } from '@/components/ToggleField'
-import { MIN_RESOLUTION_PERCENT, MIN_RESOLUTION_SCALE } from '@/features/engine/quality'
+import {
+  minResolutionPercent,
+  minResolutionScale,
+  modeOfScale,
+  storedResolution,
+} from '@/features/engine/quality'
 import { choicesOf } from '@/components/unionChoices'
 import { formatPercent } from '@/helpers/format'
 import { useWriteOnRelease } from '@/hooks/useWriteOnRelease'
@@ -15,7 +20,8 @@ import { STANDARD_MODE } from './qualityWords'
 /** The scale row counts in percent of the display per axis: a screen percentage. */
 const PERCENT = 100
 
-/** The Mode row's choice while a scale of one's own stands over the mode: shown, never stored. */
+/** The Mode row's choice while a scale that is no mode's share stands over the mode: shown, never
+ *  stored. */
 const CUSTOM = 'custom'
 
 /**
@@ -25,7 +31,10 @@ const CUSTOM = 'custom'
 export function QualityResolutionSection({ section }: { section: QualitySection }) {
   const { t } = useTranslation()
   const { schema, quality, live, levels, words } = section
-  const resolution = quality.resolution
+  const shares = schema.quality.resolutionShares
+  // Read as a write stores it: a file written before that rule, a scale on a mode's share, shows
+  // that mode.
+  const resolution = quality.resolution && storedResolution(shares, quality.resolution)
   // The engine's own, made dynamic or not, is the first row's; it reads no scale
   // (`engineResolution`), and a scale asked on it leaves it for the native mode (`nextQuality`).
   const asked = resolution && !resolution.standard ? resolution : undefined
@@ -34,7 +43,7 @@ export function QualityResolutionSection({ section }: { section: QualitySection 
   const modes = choicesOf([STANDARD_MODE, ...schema.quality.resolutionModes], 'quality.mode_', t)
   // The scale shown: the one asked, else the mode's own, else what the engine drew last.
   const scale = Math.max(
-    MIN_RESOLUTION_SCALE,
+    minResolutionScale(shares),
     asked?.scale ?? scales?.[mode] ?? live?.renderScale ?? 1,
   )
   const shown = Math.round(scale * PERCENT)
@@ -52,17 +61,25 @@ export function QualityResolutionSection({ section }: { section: QualitySection 
     percent => section.set({ resolution: { scale: percent / PERCENT } }),
     JSON.stringify(resolution ?? null),
   )
-  // A scale of one's own replaces the mode's share: the row says so, the very percent the scale
-  // row shows — the one held while a drag's write lands, which will be one's own too.
-  const custom =
+  // The mode the scale row's percent is — the one held while a drag's write lands, which the
+  // write stores as that mode when it is one's share (`storedResolution`). A scale that is no
+  // mode's share replaces it: the row says so, with that very percent.
+  const held =
     asked?.scale === undefined && scaled.value === shown
-      ? undefined
-      : { value: CUSTOM, label: shareLabel(t('quality.modeCustom'), scaled.value / PERCENT) }
-  const choiceHint = custom
-    ? t('quality.modeCustomHint', {
-        mode: modes.options.find(option => option.value === mode)?.label ?? mode,
-      })
-    : modes.hintOf(mode)
+      ? mode
+      : modeOfScale(shares, scaled.value / PERCENT)
+  const [choices, choiceHint] =
+    held === undefined
+      ? [
+          [
+            ...options,
+            { value: CUSTOM, label: shareLabel(t('quality.modeCustom'), scaled.value / PERCENT) },
+          ],
+          t('quality.modeCustomHint', {
+            mode: modes.options.find(option => option.value === mode)?.label ?? mode,
+          }),
+        ]
+      : [options, modes.hintOf(held)]
 
   const size = live?.renderSize
   const display = live?.display
@@ -71,8 +88,8 @@ export function QualityResolutionSection({ section }: { section: QualitySection 
     <PropertySection title={t('quality.resolution')} scId="quality.resolution">
       <SelectField
         label={t('quality.mode')}
-        value={custom?.value ?? mode}
-        options={custom ? [...options, custom] : options}
+        value={held ?? CUSTOM}
+        options={choices}
         hint={HINT_LEFT(`${t('quality.modeHint')} ${choiceHint}`)}
         scId="quality.mode"
         // A mode asks its own share: a scale of one's own would hide the change.
@@ -88,7 +105,7 @@ export function QualityResolutionSection({ section }: { section: QualitySection 
       <SliderField
         label={t('quality.scale')}
         {...scaled}
-        min={MIN_RESOLUTION_PERCENT}
+        min={minResolutionPercent(shares)}
         max={PERCENT}
         step={1}
         hint={HINT_LEFT(t('quality.scaleHint'))}

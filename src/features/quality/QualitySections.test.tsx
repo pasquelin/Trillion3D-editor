@@ -101,7 +101,7 @@ describe('the Mode row tells the share in force', () => {
     let current = quality
     const draw = () => <QualityResolutionSection section={{ ...sectionOf(current, MODES), set }} />
     const set = (change: QualityChange) => {
-      current = nextQuality(current, change)
+      current = nextQuality(schema.quality.resolutionShares, current, change)
       view.rerender(draw())
     }
     const view = render(draw())
@@ -128,17 +128,17 @@ describe('the Mode row tells the share in force', () => {
   })
 
   it('a scale of one’s own: « Personnalisée » at that scale, chosen, over its mode', () => {
-    drawn({ resolution: { mode: 'native', scale: 0.33 } })
+    drawn({ resolution: { mode: 'native', scale: 0.4 } })
 
     expect(select()).toHaveProperty('value', 'custom')
-    expect(modeLabel('custom')).toMatch(/^Personnalisée · 33\s%$/)
+    expect(modeLabel('custom')).toMatch(/^Personnalisée · 40\s%$/)
     expect(modeLabel('native')).toMatch(/^Native · 100\s%$/)
     expect(modeHint()).toContain('Échelle')
     expect(modeHint()).toContain('Native')
   })
 
   it('a mode picked drops the scale, and the choice of one’s own leaves the list', () => {
-    const { now } = drawn({ resolution: { mode: 'native', scale: 0.33 } })
+    const { now } = drawn({ resolution: { mode: 'native', scale: 0.4 } })
     expect(modes()).toContain('custom')
 
     fireEvent.change(select(), { target: { value: 'fast' } })
@@ -161,12 +161,12 @@ describe('the Mode row tells the share in force', () => {
 
   it('a scale set on the engine’s own leaves it: « Personnalisée » over Native', () => {
     // What the scale row writes on the engine's own, as its release does.
-    const scaled = nextQuality({}, { resolution: { scale: 0.5 } })
+    const scaled = nextQuality(schema.quality.resolutionShares, {}, { resolution: { scale: 0.45 } })
     drawn(scaled)
 
-    expect(scaled.resolution).toEqual({ mode: 'native', scale: 0.5 })
+    expect(scaled.resolution).toEqual({ mode: 'native', scale: 0.45 })
     expect(select()).toHaveProperty('value', 'custom')
-    expect(modeLabel('custom')).toMatch(/^Personnalisée · 50\s%$/)
+    expect(modeLabel('custom')).toMatch(/^Personnalisée · 45\s%$/)
     expect(modeHint()).toContain('Native')
   })
 
@@ -182,7 +182,7 @@ describe('the Mode row tells the share in force', () => {
 
   it('« Personnalisée », only telling the state, writes nothing when chosen', () => {
     const written: QualityChange[] = []
-    const quality = { resolution: { mode: 'native', scale: 0.33 } }
+    const quality = { resolution: { mode: 'native', scale: 0.4 } }
     render(
       <QualityResolutionSection
         section={{ ...sectionOf(quality, MODES), set: change => void written.push(change) }}
@@ -192,6 +192,28 @@ describe('the Mode row tells the share in force', () => {
     fireEvent.change(select(), { target: { value: 'custom' } })
 
     expect(written).toEqual([])
+  })
+
+  it('a scale released on a mode’s share is that mode: no « Personnalisée »', async () => {
+    const { now } = drawn({ resolution: { mode: 'native', scale: 0.8 } })
+    const slider = within(scaleRow()).getByRole('slider')
+
+    fireEvent.pointerDown(slider)
+    fireEvent.change(slider, { target: { value: '33' } })
+    await act(() => void window.dispatchEvent(new Event('pointerup')))
+
+    expect(now().resolution).toEqual({ mode: 'turbo' })
+    expect(select()).toHaveProperty('value', 'turbo')
+    expect(modeLabel('turbo')).toMatch(/^Ultra performance · 33\s%$/)
+    expect(modes()).not.toContain('custom')
+  })
+
+  it('a file holding a scale on a mode’s share shows that mode', () => {
+    drawn({ resolution: { mode: 'native', scale: 1 / 3, dynamic: true } })
+
+    expect(select()).toHaveProperty('value', 'turbo')
+    expect(modes()).not.toContain('custom')
+    expect(resetScale().getAttribute('aria-disabled')).toBe('true')
   })
 
   it('« Personnalisée » says the very percent the Scale row shows', () => {
@@ -229,7 +251,7 @@ describe('the Mode row during a drag of the scale', () => {
   const release = () => act(() => void window.dispatchEvent(new Event('pointerup')))
 
   it('says the value dragged to, the very one the Scale row shows, over a scale', async () => {
-    const written = drawn({ resolution: { mode: 'native', scale: 0.33 } }, TAKEN)
+    const written = drawn({ resolution: { mode: 'native', scale: 0.4 } }, TAKEN)
 
     dragTo(60)
 
@@ -247,6 +269,15 @@ describe('the Mode row during a drag of the scale', () => {
 
     expect(select()).toHaveProperty('value', 'custom')
     expect(modeLabel('custom')).toMatch(/^Personnalisée · 70\s%$/)
+  })
+
+  it('says the mode whose share the scale is dragged to, never « Personnalisée »', () => {
+    drawn({ resolution: { mode: 'native' } }, TAKEN)
+
+    dragTo(50)
+
+    expect(select()).toHaveProperty('value', 'fast')
+    expect(modes()).not.toContain('custom')
   })
 
   it('goes back with the Scale row when the write is refused', async () => {
