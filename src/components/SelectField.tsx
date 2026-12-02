@@ -1,6 +1,8 @@
+import { mdiFormDropdown } from '@mdi/js'
 import { useId, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { cn } from '@/helpers/cn'
-import { FieldColumns, FieldGlyph } from './FieldColumns'
+import { FieldColumns, FieldGlyph, useColumnsReserved, useWearsGlyph } from './FieldColumns'
+import { FIELD_COLUMNS_YIELD } from './panelStyles'
 import { greyed } from './fieldDisabled'
 import { PropertyLine } from './PropertyLine'
 import { ResetButton } from './ResetButton'
@@ -32,15 +34,23 @@ export type SelectFieldProps<V extends string> = {
   /** What puts the choice back; absent at its default, the Reset drawn inert, as while greyed. */
   onReset?: () => void
   /**
-   * The glyph of each choice, where the select stands among asset fields: given, the row lays out
-   * their columns (`FieldColumns`) — the glyph of the value held, the list kept to their width,
-   * their tools' room kept empty. Asked of the value held, `null` when none is; the glyph is
+   * The glyph of each choice. The row lays out the asset fields' columns (`FieldColumns`) — the
+   * glyph, the list kept to their width, their tools' room kept empty — wherever its section
+   * reserves them (`FieldColumnsScope`), which a glyph given here makes it do; this is the glyph
+   * drawn in it, else `LIST_GLYPH`. Asked of the value held, `null` when none is; the glyph is
    * drawn quiet while the list names no choice of it (none, one not offered, several at once).
    */
   glyphOf?: (value: V | null) => string | undefined
 }
 /** What the select holds while the elements edited together disagree: « Multiple Values ». */
 const UNNAMED = ''
+
+/**
+ * The glyph of a list whose host gives none, in a section whose rows wear glyphs: « a choice in a
+ * list », the same on every such row and meaning nothing else in the editor, drawn quiet — it
+ * says what the row is, not what it holds.
+ */
+const LIST_GLYPH = mdiFormDropdown
 
 type OptionRun<V extends string> = {
   group?: string
@@ -150,8 +160,10 @@ type SelectLayoutProps = Pick<
 > & {
   id: string
   children: ReactNode
-  /** The glyph's box, where the row lays out an asset field's columns; absent, it does not. */
+  /** The glyph's box, where the row lays out an asset field's columns; absent, it reserves none. */
   glyph?: ReactNode
+  /** Its columns give way in a section too narrow for the list to read beside them. */
+  yields?: boolean
 }
 
 function selectLayout({
@@ -163,6 +175,7 @@ function selectLayout({
   id,
   children,
   glyph,
+  yields,
 }: SelectLayoutProps) {
   const inner = (
     <>
@@ -181,7 +194,9 @@ function selectLayout({
         actions={actions}
         className={className}
       >
-        {glyph === undefined ? children : <FieldColumns glyph={glyph}>{children}</FieldColumns>}
+        <FieldColumns glyph={glyph} yields={yields}>
+          {children}
+        </FieldColumns>
       </PropertyLine>
     )
   if (layout === 'inline')
@@ -209,9 +224,15 @@ export function SelectField<V extends string>({
   glyphOf,
 }: SelectFieldProps<V>) {
   const id = useId()
+  const row = layout === 'row'
+  // A glyph of its host's is one its section's lists line up on; the default one is not. Held while
+  // mounted, hidden by the Details search included, on purpose: nothing jumps as a person types.
+  useWearsGlyph(row && glyphOf !== undefined)
+  const reserved = useColumnsReserved() || glyphOf !== undefined
+  // A plain list: its default glyph and its empty room give way together.
+  const yields = !glyphOf
   const offered = value !== null && options.some(one => one.value === value)
   const unnamed = unnamedLabel !== undefined && !offered
-  const named = layout === 'row'
   const control = {
     label,
     value,
@@ -223,7 +244,7 @@ export function SelectField<V extends string>({
     scId,
     id,
     unnamed,
-    named,
+    named: row,
     disabled,
   }
   const children = selectControl(control)
@@ -242,10 +263,16 @@ export function SelectField<V extends string>({
     className,
     id,
     children,
-    // The glyph of the value held, known or not offered; quiet while the list names no choice,
-    // as an empty asset field's; greyed with the list.
-    glyph: glyphOf && (
-      <FieldGlyph icon={glyphOf(value)} quiet={!offered} className={greyed(!!disabled).className} />
-    ),
+    // The glyph of the value held, known or not offered, quiet while the list names no choice, as
+    // an empty asset field's; else the list's own, quiet, which gives way with its empty tools'
+    // room where the section is too narrow for the list to read beside them. Greyed with the list.
+    glyph: reserved ? (
+      <FieldGlyph
+        icon={glyphOf ? glyphOf(value) : LIST_GLYPH}
+        quiet={!glyphOf || !offered}
+        className={cn(greyed(!!disabled).className, yields && FIELD_COLUMNS_YIELD)}
+      />
+    ) : undefined,
+    yields,
   })
 }

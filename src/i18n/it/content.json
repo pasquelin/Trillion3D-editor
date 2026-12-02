@@ -342,6 +342,7 @@
       "revealHint": "Apre il Content Browser sulla cartella di questo file, con il file selezionato",
       "open": "Apri",
       "openHint": "Apre questo file nella sua scheda, come fa un doppio clic nel Content Browser",
+      "toolsHint": "Usa la selezione, mostra nel Content Browser, apri: gli strumenti di questo campo, raccolti qui mentre il pannello è stretto",
       "clear": "Svuota",
       "clearHint": "Rimuove il file da questo campo, senza toccare il file",
       "emptyReason": "Questo campo non contiene alcun file.",

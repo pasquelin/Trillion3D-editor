@@ -117,13 +117,39 @@ export const FIELD_GLYPH_QUIET = 'text-muted'
 
 /**
  * The room a chooser field keeps for its tools — ← 🔍 ↗ of an asset field, `--sc-field-tool-count`
- * of them —, drawn into or not, so the controls of a group share one right edge whatever each
- * row offers.
+ * of them, one in a narrow section (`FIELD_SECTION`) —, drawn into or not, so the controls of a
+ * group share one right edge whatever each row offers. `field-tools` counts the room where it
+ * stands (`index-components.css`).
  */
 export const FIELD_TOOLS = cn(
-  'flex w-(--sc-field-tools) shrink-0 items-center justify-end',
+  'field-tools flex w-(--sc-field-tools) shrink-0 items-center justify-end',
   FIELD_GAP,
 )
+
+/**
+ * A section's body, the width its rows' tools are counted by: narrow, every row keeps one tool's
+ * room and a file field folds its tools into « ⋯ » (`index-components.css`, `@container`).
+ */
+export const FIELD_SECTION = 'field-section'
+
+/**
+ * A file field's tools as buttons, shown while its section is wide enough for them: a `contents`
+ * box, so they stand in the room's own flex and gap; the narrow section hides it.
+ */
+export const FIELD_TOOLS_SPREAD = 'field-tools-spread contents'
+
+/** The same tools folded into one « ⋯ », shown in their place while the section is narrow. */
+export const FIELD_TOOLS_FOLDED = 'field-tools-folded'
+
+/**
+ * What a plain list gives way of in a section too narrow for it to read beside the columns — its
+ * default glyph and its empty tools' room —, so it spans the control as without them: reading the
+ * choice wins over lining up (`index-components.css`, `@container`).
+ */
+export const FIELD_COLUMNS_YIELD = 'field-columns-yield'
+
+/** A glyph that points along the reading, an arrow, turned over right to left: button and row. */
+export const RTL_MIRRORED = 'rtl:-scale-x-100'
 
 /** The tools greyed together while the field waits (`GreyedGroup`): spaced as when they act. */
 export const FIELD_TOOLS_GREYED = cn('flex items-center', FIELD_GAP)

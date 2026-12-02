@@ -342,6 +342,7 @@
       "revealHint": "Öffnet den Inhaltsbrowser im Ordner dieser Datei, mit der ausgewählten Datei",
       "open": "Öffnen",
       "openHint": "Öffnet diese Datei in ihrem Tab, wie ein Doppelklick im Inhaltsbrowser",
+      "toolsHint": "Auswahl verwenden, im Inhaltsbrowser anzeigen, öffnen: die Werkzeuge dieses Felds, hier gesammelt, solange das Panel schmal ist",
       "clear": "Leeren",
       "clearHint": "Entfernt die Datei aus diesem Feld, ohne die Datei selbst anzutasten",
       "emptyReason": "Dieses Feld enthält keine Datei.",

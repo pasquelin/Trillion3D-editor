@@ -342,6 +342,7 @@
       "revealHint": "Abre o Navegador de conteúdo na pasta deste arquivo, com o arquivo selecionado",
       "open": "Abrir",
       "openHint": "Abre este arquivo na sua aba, como um clique duplo no Navegador de conteúdo",
+      "toolsHint": "Usar a seleção, mostrar no Navegador de conteúdo, abrir: as ferramentas deste campo, reunidas aqui enquanto o painel está estreito",
       "clear": "Esvaziar",
       "clearHint": "Tira o arquivo deste campo, sem tocar no arquivo",
       "emptyReason": "Este campo não contém nenhum arquivo.",

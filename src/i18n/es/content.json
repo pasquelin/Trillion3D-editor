@@ -342,6 +342,7 @@
       "revealHint": "Abre el Explorador de contenido en la carpeta de este archivo, con el archivo seleccionado",
       "open": "Abrir",
       "openHint": "Abre este archivo en su pestaña, como hace un doble clic en el Explorador de contenido",
+      "toolsHint": "Usar la selección, mostrar en el Explorador de contenido, abrir: las herramientas de este campo, reunidas aquí mientras el panel es estrecho",
       "clear": "Vaciar",
       "clearHint": "Quita el archivo de este campo, sin tocar el archivo",
       "emptyReason": "Este campo no contiene ningún archivo.",

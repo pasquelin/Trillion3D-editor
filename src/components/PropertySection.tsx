@@ -2,9 +2,10 @@ import { createContext, useContext, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/helpers/cn'
 import { useSectionFold } from '@/hooks/useSectionFold'
+import { FieldColumnsScope } from './FieldColumns'
 import { PropertyFilter, PropertyMatch } from './propertyFilter'
 import { PropertySectionHead, sectionInset, type SectionEnable } from './PropertySectionHead'
-import { FIELD_HELP, PROPERTY_BODY } from './styles'
+import { FIELD_HELP, FIELD_SECTION, PROPERTY_BODY } from './styles'
 
 export type PropertySectionProps = {
   title: string
@@ -110,11 +111,15 @@ export function PropertySection({
       {/* Unmounted rather than hidden: a folded section keeps no field mounted, and a scene with
           six sections folded costs nothing to render. */}
       {open && !off && (
-        <div className={cn(PROPERTY_BODY, inset)}>
+        // Its width is what its rows' tools are counted by (`FIELD_SECTION`).
+        <div className={cn(PROPERTY_BODY, FIELD_SECTION, inset)}>
           {/* The heading answers the search too: « Nuages » keeps every row of the clouds, none of
               which says the word. */}
           <NestedSection.Provider value>
-            <PropertyMatch label={title}>{children}</PropertyMatch>
+            {/* Its rows' columns are its own, a nested section's apart (`FieldColumnsScope`). */}
+            <FieldColumnsScope>
+              <PropertyMatch label={title}>{children}</PropertyMatch>
+            </FieldColumnsScope>
           </NestedSection.Provider>
         </div>
       )}

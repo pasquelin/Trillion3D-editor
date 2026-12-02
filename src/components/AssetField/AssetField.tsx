@@ -11,7 +11,7 @@ import type { AssetListing } from '@/hooks/useProjectAssets'
 import { useContextMenu } from '@/hooks/useContextMenu'
 import { assetKindOf } from '@/model/project'
 import { DropAimContext } from '../AssetDropTarget'
-import { FieldColumns } from '../FieldColumns'
+import { FieldColumns, useWearsGlyph } from '../FieldColumns'
 import { greyed } from '../fieldDisabled'
 import { GreyedGroup } from '../GreyedGroup'
 import { FIELD_TOOLS_GREYED } from '../panelStyles'
@@ -125,6 +125,9 @@ export function AssetField(props: AssetFieldProps) {
   const box = useRef<HTMLButtonElement>(null)
   const control = useRef<HTMLSpanElement>(null)
   const [searchFrom, setSearchFrom] = useState<string | null>(null)
+  // Its picture's box is a glyph's: the lists of its section take its columns. Held while mounted,
+  // hidden by the Details search included, on purpose: the lists do not jump as a person types.
+  useWearsGlyph(true)
   const menu = useContextMenu()
   const aimAt = useContext(DropAimContext)
   const choosing = onChange !== undefined && waiting === undefined
