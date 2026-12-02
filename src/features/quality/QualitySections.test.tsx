@@ -8,6 +8,7 @@ import {
   render,
   renderHook,
   screen,
+  typeOnSlider,
   within,
 } from '@/testing/library-fixtures'
 import i18n from 'i18next'
@@ -15,7 +16,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { ActionResult } from '@/core/actions/registry'
 import { loadEngineSchema, type EngineSchema } from '@/engine/engineSchema'
 import type { QualityState } from '@/engine/engineSettings'
-import { MIN_RESOLUTION_PERCENT, nextQuality, type QualityChange } from '@/features/engine/quality'
+import { minResolutionPercent, nextQuality, type QualityChange } from '@/features/engine/quality'
 import { sequenceDocuments } from '@/features/sequenceEditor/sequenceDocuments'
 import { useSceneRefusal } from '@/features/sequenceEditor/workingScene'
 import { documentId, useFrontDocument } from '@/features/shell/documents'
@@ -197,11 +198,7 @@ describe('the Mode row tells the share in force', () => {
 
   it('a scale released on a mode’s share is that mode: no « Personnalisée »', async () => {
     const { now } = drawn({ resolution: { mode: 'native', scale: 0.8 } })
-    const slider = within(scaleRow()).getByRole('slider')
-
-    fireEvent.pointerDown(slider)
-    fireEvent.change(slider, { target: { value: '33' } })
-    await act(() => void window.dispatchEvent(new Event('pointerup')))
+    typeOnSlider(within(scaleRow()).getByRole('slider'), '33')
 
     expect(now().resolution).toEqual({ mode: 'turbo' })
     expect(select()).toHaveProperty('value', 'turbo')
@@ -249,8 +246,8 @@ describe('the Mode row during a drag of the scale', () => {
   const dragTo = (percent: number) => {
     const box = slider().closest<HTMLElement>('[data-slider-box]')
     if (!box) throw new Error('no Scale box')
-    box.getBoundingClientRect = () =>
-      new DOMRect(MIN_RESOLUTION_PERCENT, 0, 100 - MIN_RESOLUTION_PERCENT, 24)
+    const least = minResolutionPercent(schema.quality.resolutionShares)
+    box.getBoundingClientRect = () => new DOMRect(least, 0, 100 - least, 24)
     fireEvent.pointerDown(box, { pointerId: 1, button: 0, clientX: percent + 10 })
     fireEvent.pointerMove(box, { pointerId: 1, clientX: percent })
   }
