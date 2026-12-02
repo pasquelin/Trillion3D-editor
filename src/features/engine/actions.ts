@@ -363,7 +363,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
     name: 'engine.setQuality',
     title: 'actions.engine.setQuality',
     description:
-      "Sets the quality, as the Render Quality panel does: preset auto | smooth | balanced | fine | max | cinematic (auto measures the GPU once and keeps it); groups, each of the quality groups engine.schema lists (quality.groups: viewDistance, shadows, foliage…) → a level of the preset names or \"preset\" (follow the preset); resolution { mode, scale, dynamic }, merged into the current one, null for the engine's own (the display's default fraction: 100 % up to 720p, about 73 % at 1080p, 50 % at 4K); { dynamic: true } on the engine's own makes it the automatic one, the frame budget's choice up to that fraction (stored { mode: native, standard: true, dynamic: true }), where native dynamic reaches the display's full size. Read what the viewport draws with engine.quality.",
+      "Sets the quality, as the Render Quality panel does: preset auto | smooth | balanced | fine | max | cinematic (auto measures the GPU once and keeps it); groups, each of the quality groups engine.schema lists (quality.groups: viewDistance, shadows, foliage…) → a level of the preset names or \"preset\" (follow the preset); resolution { mode, scale, standard, dynamic }, merged into the current one; { standard: true } for the engine's own (the display's default fraction: 100 % up to 720p, about 73 % at 1080p, 50 % at 4K); { dynamic: true } on the engine's own makes it the automatic one, the frame budget's choice up to that fraction (stored { mode: native, standard: true, dynamic: true }), where native dynamic reaches the display's full size. At project scope null is the engine's own too; at level scope null removes the level's own resolution and the project's applies again, a part changed starts from the resolution in force (the level's own, else the project's), and a result equal to the project's is not stored: the level follows the project. Read what the viewport draws with engine.quality.",
     input: z.object({
       scope: Scope.default('project'),
       preset: z.string().optional(),
@@ -374,15 +374,21 @@ export const ENGINE_ACTIONS: ActionDef[] = [
     unavailable: noProject,
     run: async ({ scope, ...change }) => {
       const schema = await loadEngineSchema()
+      const project = useProjectStore.getState().project?.engine?.quality
       const current =
-        scope === 'project'
-          ? useProjectStore.getState().project?.engine?.quality
-          : useLevelStore.getState().level?.settings.engine?.quality
-      const problems = qualityProblems(schema.quality, change, nextQuality(current, change))
+        scope === 'project' ? project : useLevelStore.getState().level?.settings.engine?.quality
+      // A level with no resolution of its own draws the project's: a part of it changed there
+      // starts from that one, as the level's page shows it.
+      const inherited = scope === 'level' ? project?.resolution : undefined
+      const problems = qualityProblems(
+        schema.quality,
+        change,
+        nextQuality(current, change, inherited),
+      )
       if (problems.length) throw new Error(problems.join('\n'))
       return writeSettings(scope, settings => ({
         ...settings,
-        quality: nextQuality(settings.quality, change),
+        quality: nextQuality(settings.quality, change, inherited),
       }))
     },
   }),

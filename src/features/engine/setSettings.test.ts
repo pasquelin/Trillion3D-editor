@@ -1,7 +1,9 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
 import type { EngineSchema } from '@/engine/engineSchema'
+import { mergedSettings } from '@/engine/engineSettings'
 import { emptyLevel } from '@/model/factory'
+import type { QualityResolution } from '@/model/level'
 import { Project } from '@/model/project'
 import { openLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
@@ -113,5 +115,134 @@ describe('engine.setSettings given a setting by the name the engine gave up', ()
     expect(useLevelStore.getState().level?.settings.engine?.values).toEqual({
       bloomResolutionShare: 50,
     })
+  })
+})
+
+describe('engine.setQuality on a level that inherits the project’s resolution', () => {
+  /** The project's resolution under a level of none: the level's page shows the project's. */
+  const inheriting = (resolution: QualityResolution) => {
+    open()
+    useProjectStore.setState({ project: { ...project(), engine: { quality: { resolution } } } })
+  }
+  const levelQuality = () => useLevelStore.getState().level?.settings.engine?.quality
+  const setLevel = async (resolution: object) => {
+    const result = await runAction('engine.setQuality', { scope: 'level', resolution })
+    expect(result.ok ? '' : result.error).toBe('')
+    return levelQuality()?.resolution
+  }
+
+  it('gives the inherited mode its own share back when its scale is reset', async () => {
+    inheriting({ mode: 'native', scale: 0.33 })
+    expect(await setLevel({ scale: null })).toEqual({ mode: 'native' })
+  })
+
+  it('keeps the inherited mode and Adaptive under a scale of one’s own', async () => {
+    inheriting({ mode: 'fast', dynamic: true })
+    expect(await setLevel({ scale: 0.4 })).toEqual({ mode: 'fast', scale: 0.4, dynamic: true })
+  })
+
+  it('unticks Adaptive on the inherited mode, keeping it', async () => {
+    inheriting({ mode: 'fast', dynamic: true })
+    expect(await setLevel({ dynamic: false })).toEqual({ mode: 'fast', dynamic: false })
+  })
+
+  it('stores the engine’s own over an inherited mode, which would come back otherwise', async () => {
+    inheriting({ mode: 'fast', scale: 0.6 })
+    expect(await setLevel({ standard: true })).toEqual({ mode: 'native', standard: true })
+    inheriting({ mode: 'fast', dynamic: true })
+    expect(await setLevel({ standard: true })).toEqual({
+      mode: 'native',
+      standard: true,
+      dynamic: true,
+    })
+    inheriting({ mode: 'native', standard: true, dynamic: true })
+    expect(await setLevel({ dynamic: false })).toEqual({ mode: 'native', standard: true })
+  })
+
+  it('leaves the engine’s own for Native under a scale, Adaptive kept', async () => {
+    inheriting({ mode: 'native', standard: true, dynamic: true })
+    expect(await setLevel({ scale: 0.5 })).toEqual({ mode: 'native', scale: 0.5, dynamic: true })
+  })
+
+  it('reads the level’s own resolution alone once it has one', async () => {
+    inheriting({ mode: 'fast', dynamic: true })
+    useLevelStore.setState(state => ({
+      level: state.level && {
+        ...state.level,
+        settings: {
+          ...state.level.settings,
+          engine: { quality: { resolution: { mode: 'sharp' } } },
+        },
+      },
+    }))
+    expect(await setLevel({ scale: 0.4 })).toEqual({ mode: 'sharp', scale: 0.4 })
+  })
+
+  it('writes nothing of the resolution when the change asks none of it', async () => {
+    inheriting({ mode: 'fast', dynamic: true })
+    const result = await runAction('engine.setQuality', { scope: 'level', preset: 'fine' })
+    expect(result.ok ? '' : result.error).toBe('')
+    expect(levelQuality()).toEqual({ preset: 'fine', groups: {} })
+  })
+})
+
+describe('engine.setQuality on a level brought back to the project’s resolution', () => {
+  const inheriting = (resolution: QualityResolution) => {
+    open()
+    useProjectStore.setState({ project: { ...project(), engine: { quality: { resolution } } } })
+  }
+  const set = async (scope: 'level', resolution: object) => {
+    const result = await runAction('engine.setQuality', { scope, resolution })
+    expect(result.ok ? '' : result.error).toBe('')
+  }
+  /** The project changed afterwards, as its own page would (its file left aside here). */
+  const projectTo = (resolution: QualityResolution) =>
+    useProjectStore.setState(state => ({
+      project: state.project && { ...state.project, engine: { quality: { resolution } } },
+    }))
+  const levelResolution = () => useLevelStore.getState().level?.settings.engine?.quality?.resolution
+  /** What the level's page shows and its world draws: the project's under the level's own. */
+  const shown = () =>
+    mergedSettings(useProjectStore.getState().project, useLevelStore.getState().level).quality
+      ?.resolution
+
+  it('follows the project again after Adaptive ticked then unticked', async () => {
+    inheriting({ mode: 'fast' })
+    await set('level', { dynamic: true })
+    expect(levelResolution()).toEqual({ mode: 'fast', dynamic: true })
+
+    await set('level', { dynamic: false })
+    expect(levelResolution()).toBeUndefined()
+    expect(shown()).toEqual({ mode: 'fast' })
+
+    projectTo({ mode: 'turbo' })
+    expect(shown()).toEqual({ mode: 'turbo' })
+  })
+
+  it('stores nothing when the level picks what the project already holds: its mode, or the engine’s own', async () => {
+    inheriting({ mode: 'fast', dynamic: false })
+    await set('level', { mode: 'fast', scale: null })
+    expect(levelResolution()).toBeUndefined()
+
+    inheriting({ mode: 'native', standard: true })
+    await set('level', { standard: true })
+    expect(levelResolution()).toBeUndefined()
+    expect(shown()).toEqual({ mode: 'native', standard: true })
+  })
+
+  it('lets go of the level’s own once it says what the project says', async () => {
+    inheriting({ mode: 'fast' })
+    await set('level', { mode: 'sharp' })
+    expect(levelResolution()).toEqual({ mode: 'sharp' })
+
+    await set('level', { mode: 'fast' })
+    expect(levelResolution()).toBeUndefined()
+    expect(shown()).toEqual({ mode: 'fast' })
+  })
+
+  it('keeps a level’s own that differs, and the page shows it', async () => {
+    inheriting({ mode: 'native', scale: 0.33 })
+    await set('level', { scale: null })
+    expect(shown()).toEqual({ mode: 'native' })
   })
 })
