@@ -5,6 +5,7 @@ import { AssetField } from '@/components/AssetField/AssetField'
 import { tipOf } from '@/components/fieldDisabled'
 import type { FieldSchema } from '@/engine/engineSchema'
 import { useModelClipChoices } from '@/features/character/modelClipChoices'
+import { KIND_ICON } from '@/features/content/kindStyle'
 import { fieldHint, fieldLabel, fieldWords } from '@/features/settings/fieldWords'
 import { GET_UP_CLIPS } from '@/model/ragdollAsset'
 import type { FamilyValues } from '../ragdollFamilies'
@@ -86,6 +87,8 @@ const ClipRows = memo(function ClipRows({
             files={NONE}
             extras={choices}
             look="icon"
+            // A clip, though taken through its model: the glyph a clip held wears (`clipChoiceOf`).
+            acceptsIcon={KIND_ICON.animationGraph}
             emptyLabel={t('ragdoll.actor.ownMuscles')}
             onChange={next => set(side, next)}
             resettable

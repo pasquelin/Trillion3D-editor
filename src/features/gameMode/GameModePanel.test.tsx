@@ -2,6 +2,9 @@
 import '@/testing/setup-fixtures'
 import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { mdiHistory } from '@mdi/js'
+import { KIND_ICON } from '@/features/content/kindStyle'
+import { fieldColumnsOf } from '@/testing/fieldColumns-fixtures'
 import { z } from 'zod'
 import { defineAction, registerActions, runAction } from '@/core/actions/registry'
 import { NEEDS_SEQUENCE } from '@/features/details/SequencePlayerSection'
@@ -13,14 +16,16 @@ import { documentId, useFrontDocument } from '@/features/shell/documents'
 import { i18n } from '@/i18n/i18n'
 import { emptyLevel } from '@/model/factory'
 import { patchedGameMode, type GameModePatch } from '@/model/gameMode'
-import type { LevelSettings } from '@/model/level'
+import { OnFootMode, PlayerMode, type LevelSettings } from '@/model/level'
 import { emptySequence } from '@/model/sequence'
 import type { Project } from '@/model/project'
 import { openLevel, undoLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
+import { requireTemplate } from '@/templates/templates'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
-import { GameModePanel } from './GameModePanel'
+import { GameModePanel, LAST_OPENED_GLYPH } from './GameModePanel'
+import { PLAYER_MODE_GLYPHS } from '@/model/playerModeGlyphs'
 
 /**
  * What `project.update` handed the project, call by call, its game mode laid over the project as
@@ -44,6 +49,7 @@ vi.mock('@/project/projects', async importOriginal => ({
 const MAIN = 'Scenes/Main.scene.json'
 const HOUSE = 'Scenes/House.scene.json'
 const HUD = 'GUI/HUD.ui.json'
+const AVATAR = 'Avatars/Player_Module.avatar.json'
 const INTRO = 'Sequences/Intro.seq.json'
 
 const settle = () => act(() => new Promise(resolve => setTimeout(resolve, 60)))
@@ -105,6 +111,7 @@ async function show(
       [HUD]: '{}',
       [INTRO]: '{}',
       'Controls/hero.input.json': '{}',
+      [AVATAR]: '{}',
     }),
   })
   const level = emptyLevel('Main')
@@ -146,6 +153,216 @@ describe('the game mode panel', () => {
     const { container } = await show(undefined)
     expect(container.textContent).toContain('Projet (toutes les scènes)')
     expect(container.textContent).toContain('Cette scène : Main')
+  })
+})
+
+/** What a row lays out around its control: its glyph and its tools' room (`FieldColumns`). */
+const columnsOf = (id: string) => fieldColumnsOf(field(id))
+
+/** The glyph the « Player » row shows for each mode, the scene's taking the machines. */
+async function playerGlyphs() {
+  const glyphs = new Map<PlayerMode, string | null>()
+  for (const mode of OnFootMode.options) {
+    const view = await show({ player: { mode } })
+    glyphs.set(mode, columnsOf('project.mode')?.glyph ?? null)
+    view.unmount()
+  }
+  const machines: PlayerMode[] = ['vehicle', 'aircraft']
+  for (const mode of machines) {
+    const view = await show(undefined, { player: { mode } })
+    glyphs.set(mode, columnsOf('scene.mode')?.glyph ?? null)
+    view.unmount()
+  }
+  return glyphs
+}
+
+const OFF = { physics: false }
+const FRONT_FILM = 'Sequences/Film.seq.json'
+
+/** Every chooser row the panel draws on a scene's tab, part by part. */
+const EVERY_ROW = [
+  'project.startLevel',
+  'project.editorStartLevel',
+  'project.mode',
+  'project.avatarFile',
+  'project.gui',
+  'project.controls',
+  'startSequence.sequence',
+  'scene.mode',
+  'scene.avatarFile',
+  'scene.gui',
+  'scene.controls',
+]
+
+/**
+ * Each state a row of the panel can be in, with the chooser rows of each part it draws, read one
+ * under the other — and those that say what they would hold rather than what they hold (quiet).
+ */
+const STATES: {
+  state: string
+  shown: Parameters<typeof show>
+  rows: string[]
+  quiet: string[]
+  /** What the state needs in front: a Level Sequence's tab, whose stage is no scene. */
+  film?: boolean
+}[] = [
+  {
+    state: 'empty',
+    shown: [undefined],
+    rows: EVERY_ROW,
+    quiet: [
+      'project.avatarFile',
+      'project.gui',
+      'project.controls',
+      'startSequence.sequence',
+      'scene.avatarFile',
+      'scene.gui',
+      'scene.controls',
+    ],
+  },
+  {
+    state: 'holding a file in each',
+    shown: [
+      {
+        player: { avatar: AVATAR },
+        gui: [HUD],
+        controls: 'Controls/hero.input.json',
+        startSequence: { sequence: INTRO },
+      },
+      {},
+      { startLevel: HOUSE },
+    ],
+    rows: EVERY_ROW,
+    quiet: [],
+  },
+  {
+    state: 'several interfaces',
+    shown: [{ gui: [HUD, HUD] }],
+    rows: ['project.mode', 'project.avatarFile', 'project.gui', 'project.controls'],
+    quiet: ['project.avatarFile', 'project.gui', 'project.controls'],
+  },
+  {
+    state: '« none » driven',
+    shown: [undefined, { player: { mode: 'vehicle' } }],
+    rows: ['scene.mode', 'scene.avatar', 'scene.gui', 'scene.controls'],
+    quiet: ['scene.avatar', 'scene.gui', 'scene.controls'],
+  },
+  {
+    state: 'a mode not offered',
+    shown: [undefined, { player: { mode: 'aircraft' } }, undefined, OFF],
+    rows: ['scene.mode', 'scene.gui', 'scene.controls'],
+    quiet: ['scene.mode', 'scene.gui', 'scene.controls'],
+  },
+  {
+    state: 'holding files gone',
+    shown: [
+      {
+        player: { avatar: 'Avatars/Gone.avatar.json' },
+        gui: ['GUI/Gone.ui.json'],
+        controls: 'Controls/gone.input.json',
+        startSequence: { sequence: 'Sequences/Gone.seq.json' },
+      },
+      {},
+      { startLevel: 'Scenes/Gone.scene.json' },
+    ],
+    rows: EVERY_ROW,
+    quiet: [
+      'project.editorStartLevel',
+      'project.avatarFile',
+      'project.gui',
+      'project.controls',
+      'startSequence.sequence',
+      'scene.avatarFile',
+      'scene.gui',
+      'scene.controls',
+    ],
+  },
+  {
+    state: 'waiting on a scene tab',
+    shown: [{ gui: [HUD] }],
+    rows: ['scene.mode', 'scene.avatarFile', 'scene.gui', 'scene.controls'],
+    quiet: ['scene.avatarFile', 'scene.controls'],
+    film: true,
+  },
+]
+
+describe('the rows of a part, read one under the other', () => {
+  // No row shows an empty box where the rows above and below show a glyph, whatever it holds;
+  // each keeps the tools' room, so every list ends on one edge. The rows named say too whether
+  // they hold what they draw; every other the panel lays out so is held to the rule all the same.
+  it.each(STATES)('each draw a glyph and keep the tools’ room: $state', async state => {
+    if (state.film) {
+      sequenceDocuments.hold(FRONT_FILM, emptySequence('custom', null))
+      useFrontDocument.setState({ id: documentId('levelSequence', FRONT_FILM) })
+    }
+    try {
+      await show(...state.shown)
+      for (const id of state.rows)
+        expect(columnsOf(id), id).toEqual({
+          glyph: expect.any(String),
+          quiet: state.quiet.includes(id),
+          tools: true,
+        })
+      const drawn = [...document.querySelectorAll('[data-field-columns]')]
+      expect(drawn.length).toBeGreaterThanOrEqual(state.rows.length)
+      for (const columns of drawn) {
+        const control = columns.querySelector('select, [role="combobox"]')
+        expect(fieldColumnsOf(control), control?.getAttribute('data-sc') ?? '').toEqual({
+          glyph: expect.any(String),
+          quiet: expect.any(Boolean),
+          tools: true,
+        })
+      }
+    } finally {
+      sequenceDocuments.forget(FRONT_FILM)
+      useFrontDocument.setState({ id: null })
+    }
+  })
+
+  it('show the « Player » row’s glyph for each mode, none a file kind’s', async () => {
+    const glyphs = await playerGlyphs()
+    expect(new Set(glyphs.values()).size).toBe(5)
+    for (const [mode, glyph] of glyphs) {
+      expect(glyph, mode).toBe(PLAYER_MODE_GLYPHS[mode])
+      expect(Object.values(KIND_ICON)).not.toContain(glyph)
+    }
+  })
+
+  // A new project's templates draw the same modes: one glyph a mode, wherever it is drawn.
+  it('wear the glyph the template of each mode wears', () => {
+    const templateOf: Record<PlayerMode, string> = {
+      firstPerson: 'firstPerson',
+      thirdPerson: 'thirdPerson',
+      topDown: 'topDown',
+      vehicle: 'car',
+      aircraft: 'plane',
+    }
+    for (const mode of PlayerMode.options)
+      expect(requireTemplate(templateOf[mode]).icon, mode).toBe(PLAYER_MODE_GLYPHS[mode])
+  })
+
+  // A scene not offered its mode still plays it: the row keeps that mode's glyph.
+  it('keep the glyph of a mode the project no longer offers', async () => {
+    await show(undefined, { player: { mode: 'vehicle' } }, undefined, OFF)
+    expect(columnsOf('scene.mode')?.glyph).toBe(PLAYER_MODE_GLYPHS.vehicle)
+  })
+
+  // The machine row on « none » draws the machine quiet: the second glyph says none is held.
+  it('draw the actor a machine drives as its mode, quiet while none is chosen', async () => {
+    await show(undefined, { player: { mode: 'vehicle' } })
+    expect(columnsOf('scene.avatar')).toEqual({
+      glyph: PLAYER_MODE_GLYPHS.vehicle,
+      quiet: true,
+      tools: true,
+    })
+  })
+
+  // « The scene last opened » wears a glyph of its own, neither the history's nor a file kind's.
+  it('give « the scene last opened » a glyph of its own', async () => {
+    await show(undefined)
+    const glyph = columnsOf('project.editorStartLevel')?.glyph
+    expect(glyph).toBe(LAST_OPENED_GLYPH)
+    expect([mdiHistory, ...Object.values(KIND_ICON)]).not.toContain(glyph)
   })
 })
 
@@ -441,8 +658,6 @@ describe('the scene’s part', () => {
 })
 
 describe('the game mode of a project that switched the physics off', () => {
-  const OFF = { physics: false }
-
   // A machine is a body the physics drives: a scene that plays one keeps it, with nothing to set.
   it('offers no vehicle nor aeroplane, and sets up no machine a scene still plays', async () => {
     await show(undefined, { player: { mode: 'vehicle' } }, undefined, OFF)

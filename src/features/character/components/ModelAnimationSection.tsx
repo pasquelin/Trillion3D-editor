@@ -16,6 +16,7 @@ import { sameFieldValue, useDetailsTargets, useKindPeers } from '@/features/deta
 import { rowState, tipOf } from '@/components/fieldDisabled'
 import { clipRowWaitsOn, modelWaitsOn, type CharacterWait } from '../characterNeeds'
 import { useModelClipChoices } from '../modelClipChoices'
+import { KIND_ICON } from '@/features/content/kindStyle'
 import { ModelAnimation, PLAY_RATE, type ActorOf } from '@/model/level'
 import { animationModeOf } from '@/runtime/animation/modelAnimator'
 
@@ -138,6 +139,8 @@ function ClipFields({
         files={NO_FILES}
         extras={choices}
         look="icon"
+        // A clip, though taken through its model: the glyph a clip held wears (`clipChoiceOf`).
+        acceptsIcon={KIND_ICON.animationGraph}
         emptyLabel={t('character.actor.noClip')}
         // A drop takes only a motion of the project offered here: a model dropped is no clip.
         onChange={next => set({ clip: next })}

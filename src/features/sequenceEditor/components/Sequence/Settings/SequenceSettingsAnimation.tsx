@@ -13,6 +13,7 @@ import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { useViewportClips } from '@/features/animation/viewportClips'
+import { KIND_ICON } from '@/features/content/kindStyle'
 import { rowState } from '@/components/fieldDisabled'
 import { resetTo } from '@/helpers/resetTo'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
@@ -79,6 +80,8 @@ export function SequenceSettingsAnimation({ path, found }: { path: string; found
         files={NO_FILES}
         extras={choices}
         look="icon"
+        // A clip, though taken through its model: the glyph a clip held wears (`clipChoiceOf`).
+        acceptsIcon={KIND_ICON.animationGraph}
         clearable={false}
         // A drop takes only a motion the section can play: a model dropped is no clip.
         onChange={clip => clip !== null && edit({ clip })}
