@@ -7,6 +7,8 @@ import { disposeWorld } from '@/runtime/worldGone'
 import { loadEngine, type Engine } from './loadEngine'
 import { followProjectModules } from './openProjectModules'
 import { THUMBNAIL_GROUND } from './thumbnailGround'
+import { writeLog } from '@/stores/editor'
+import { readyOrFault, sayWorldFaults } from './worldFaults'
 
 /**
  * The one world the editor draws its unwatched pictures in — the Content Browser's thumbnails,
@@ -83,19 +85,36 @@ async function opened(): Promise<Held> {
   // the particles, a particle system file's picture being its particles, drawn whatever the
   // project says.
   let stopModules = (): void => {}
+  let stopFaults = (): void => {}
+  const stopHearing = (): void => {
+    stopFaults()
+    stopModules()
+  }
   try {
     // No temporal smoothing: a shot is one image, with no history for its jitter to settle over.
-    world = engine.createWorld(canvas, { temporalAntialiasing: false, pixelRatio: 1 })
+    // No engine loading indicator: a shot is the editor's, never a page's (`EDITOR_WORLD`).
+    world = engine.createWorld(canvas, {
+      temporalAntialiasing: false,
+      pixelRatio: 1,
+      loadingIndicator: false,
+    })
+    // Its loading's faults in the Output Log: no engine indicator says them, and no one sees it.
+    stopFaults = sayWorldFaults(world, 'The thumbnail stage', text =>
+      writeLog('error', 'viewport', text),
+    )
     stopModules = followProjectModules(world, { keeps: ['sky', 'particles'] })
     world.scene.sky = CAPTURE_SKY
     world.scene.background = engine.math.color(THUMBNAIL_GROUND)
-    await world.ready
+    // A fault that stops its opening gives the world up — said in the Output Log above —: the
+    // engine's `ready` would wait while it stands, and every shot queued behind it.
+    if ((await readyOrFault(world).outcome) === 'fault')
+      throw new Error('The thumbnail stage could not open')
     const stage: Held = { engine, world, host, film: world.toneMapping, clear: false }
-    onClosed(stage, stopModules)
+    onClosed(stage, stopHearing)
     return stage
   } catch (error) {
     // Nothing of a world that did not open is left in the page: the next shot opens its own.
-    stopModules()
+    stopHearing()
     if (world) disposeWorld(world)
     host.remove()
     throw error

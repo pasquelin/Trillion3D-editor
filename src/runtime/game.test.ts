@@ -167,6 +167,7 @@ type FrameHook = (frame: { delta: number; realDelta: number }) => void
 
 function world() {
   let hook: FrameHook = () => {}
+  let heard: (loading: { fault: unknown }) => void = () => {}
   // The listener as the engine makes it: what a change of scene gives back.
   const listener: {
     node: object | null
@@ -204,6 +205,13 @@ function world() {
     invalidate: () => {},
     ready: Promise.resolve(),
     dispose: () => {},
+    // Its loading, as the game hears it: a fault told through `fault`.
+    loading: { fault: null },
+    onLoading(next: (loading: { fault: unknown }) => void) {
+      heard = next
+      return () => void (heard = () => {})
+    },
+    fault: (fault: { code: string; message: string } | null) => heard({ fault }),
   }
 }
 
@@ -262,6 +270,25 @@ beforeEach(() => {
 })
 
 afterEach(() => vi.unstubAllGlobals())
+
+describe('a fault of the game’s world', () => {
+  it('is said in the game’s log, once, in words and with its code', async () => {
+    const shown = world()
+    const said: [string, string][] = []
+    const game = createGame({
+      ...optionsOf(shown, () => {}),
+      log: (level, text) => void said.push([level, text]),
+    })
+    await vi.waitFor(() => expect(run.host).not.toBeNull())
+    const fault = { code: 'SCENE_UNREADABLE', message: 'The scene file is not valid' }
+    shown.fault(fault)
+    shown.fault(fault)
+    expect(said.filter(([, text]) => text.includes('could not open'))).toEqual([
+      ['error', 'The game could not open: The scene file is not valid (SCENE_UNREADABLE)'],
+    ])
+    game.dispose()
+  })
+})
 
 describe('a game’s data', () => {
   it('is read before the level starts, and handed to its scripts', async () => {

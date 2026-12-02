@@ -161,6 +161,8 @@ describe("a game's scene loading on the engine's own world", () => {
         invalidate: () => {},
         ready: Promise.resolve(),
         dispose: () => {},
+        loading: { fault: null },
+        onLoading: () => () => {},
       }
       const seconds = new Float64Array(1)
       /** A frame as the engine's frames run one (`frames.ts`): its real seconds mapped by the

@@ -6,8 +6,8 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { registerAllActions } from '@/core/actions/catalog'
 import { onAction } from '@/core/actions/registry'
 import { IS_MAC } from '@/helpers/platform'
-import { i18n, i18nReady } from '@/i18n/i18n'
-import { useEditorStart, type StartWait } from './editorStart'
+import { englishReady, i18n, i18nReady } from '@/i18n/i18n'
+import { START_STEPS, useEditorStart, type StartWait } from './editorStart'
 import { EditorStartScreen, UnderStartScreen, WithStartScreen } from './EditorStartScreen'
 import { keysQuiet } from './shortcuts'
 import { useGlobalShortcuts } from './useGlobalShortcuts'
@@ -33,30 +33,77 @@ afterEach(() => {
   useEditorStart.setState({ wayOut: false })
 })
 
+/** Every wait the start can show: each part, with no step yet and at each step it names. */
+const EVERY_WAIT: [StartWait['on'], StartWait['step']][] = [
+  ['project', null],
+  ...(['engine', 'scene'] satisfies StartWait['on'][]).flatMap(on =>
+    [null, ...START_STEPS].map((step): [StartWait['on'], StartWait['step']] => [
+      on,
+      // `as`: a name of `START_STEPS`, which holds the engine's steps alone.
+      step as StartWait['step'],
+    ]),
+  ),
+]
+
 describe('the editor’s start screen', () => {
-  it('says what it waits for, in order: the project, the engine, the scene', () => {
+  it('says the editor loads, and under it the step under way: the project’s, the engine’s', () => {
     wait('project')
     render(<EditorStartScreen />)
+    const title = screen.getByText(i18n.t('editorStart.title'))
     expect(screen.getByText(i18n.t('editorStart.project'))).toBeInTheDocument()
     act(() => wait('engine'))
     expect(screen.getByText(i18n.t('editorStart.engine'))).toBeInTheDocument()
     act(() => wait('scene'))
-    expect(screen.getByText(i18n.t('editorStart.scene'))).toBeInTheDocument()
+    expect(screen.getByText(i18n.t('editorStart.steps.opening'))).toBeInTheDocument()
+    // The same title throughout: it is the editor that loads.
+    expect(title).toBeInTheDocument()
+  })
+
+  it('with no project, says the editor loads and the engine’s step alone', () => {
+    wait('engine', 'lightingPrograms', [2, 8])
+    render(<EditorStartScreen />)
+    expect(screen.getByText(i18n.t('editorStart.title'))).toBeInTheDocument()
+    expect(
+      screen.getByText(i18n.t('editorStart.steps.lightingPrograms'), asWritten),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25')
+  })
+
+  it('with a project and a scene, shows the scene’s step under the editor’s title', () => {
+    wait('scene', 'fields', [1, 4])
+    render(<EditorStartScreen />)
+    const status = screen.getByRole('status')
+    const title = screen.getByText(i18n.t('editorStart.title'))
+    const step = screen.getByText(i18n.t('editorStart.steps.fields'))
+    expect(status.contains(title) && status.contains(step)).toBe(true)
+    expect(title.compareDocumentPosition(step)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  it.each(['fr', 'en'])('never names the scene, in any state (%s)', async language => {
+    await englishReady()
+    const before = i18n.language
+    await i18n.changeLanguage(language)
+    try {
+      wait('project')
+      const { container } = render(<EditorStartScreen />)
+      for (const [on, step] of EVERY_WAIT) {
+        act(() => wait(on, step))
+        expect(container.textContent).not.toMatch(/scène|scene/i)
+      }
+    } finally {
+      await i18n.changeLanguage(before)
+    }
   })
 
   it('follows the engine’s step in the editor’s words, its count as a bar', () => {
     wait('scene', 'lightingPrograms', [3, 4])
     render(<EditorStartScreen />)
-    const step = i18n.t('editorStart.steps.lightingPrograms')
     expect(
-      screen.getByText(i18n.t('editorStart.sceneStep', { step }), asWritten),
+      screen.getByText(i18n.t('editorStart.steps.lightingPrograms'), asWritten),
     ).toBeInTheDocument()
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '75')
     act(() => wait('scene', 'image'))
-    const drawing = i18n.t('editorStart.steps.image')
-    expect(
-      screen.getByText(i18n.t('editorStart.sceneStep', { step: drawing }), asWritten),
-    ).toBeInTheDocument()
+    expect(screen.getByText(i18n.t('editorStart.steps.image'), asWritten)).toBeInTheDocument()
     // A step that counts nothing draws no bar.
     expect(screen.queryByRole('progressbar')).toBeNull()
   })
@@ -68,15 +115,15 @@ describe('the editor’s start screen', () => {
     expect(container.childElementCount).toBe(0)
   })
 
-  it('says its sentence alone to a reader of the page, as it changes', () => {
+  it('says its sentence and its step alone to a reader of the page, as they change', () => {
     wait('scene', 'fields', [1, 4])
     render(<EditorStartScreen />)
     const status = screen.getByRole('status')
-    const words = i18n.t('editorStart.sceneStep', { step: i18n.t('editorStart.steps.fields') })
+    const words = i18n.t('editorStart.title') + i18n.t('editorStart.steps.fields')
     // Never held back: a busy region says nothing until it is no longer busy.
     expect(status).not.toHaveAttribute('aria-busy')
     expect(status).toHaveAttribute('aria-live', 'polite')
-    // The sentence alone: the bar's every tick is not read out, nor the way out.
+    // The sentence and its step alone: the bar's every tick is not read out, nor the way out.
     expect(status.textContent).toBe(words)
     expect(status.contains(screen.getByRole('progressbar'))).toBe(false)
     act(() => useEditorStart.setState({ wayOut: true }))

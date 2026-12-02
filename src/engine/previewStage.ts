@@ -2,6 +2,7 @@ import type { Mesh, Object3D, World } from 'trillion3d'
 import type { ParticleSystem } from '@/model/particleSystem'
 import { framingOf, planSystem } from '@/runtime/particles/plan'
 import { createEditStreaming } from './editStreaming'
+import { EDITOR_WORLD } from './engineSettings'
 import { followEngineStats, watchFrames } from './frameReadout'
 import type { Engine } from './loadEngine'
 import { followProjectModules } from './openProjectModules'
@@ -9,6 +10,8 @@ import { disposeWorld } from '@/runtime/worldGone'
 import { pictureAspect } from './navigationMath'
 import { poseTriple } from './poseTriple'
 import { AXIS_COLOR } from './viewAids'
+import { writeLog } from '@/stores/editor'
+import { sayWorldFaults } from './worldFaults'
 
 /**
  * The stage a preview tab shows its subject on — a particle system, a character, a material: a
@@ -162,7 +165,8 @@ export function createPreviewStage(
   canvas: HTMLCanvasElement,
   options: PreviewStageOptions,
 ): PreviewStage {
-  const world: World = engine.createWorld(canvas, { controls: 'orbit' })
+  // The editor's world: orbited, with no engine loading indicator.
+  const world: World = engine.createWorld(canvas, EDITOR_WORLD)
   // The open project's modules, before anything of the preview switches one on.
   const stopModules = followProjectModules(world, { keeps: options.keeps })
   // A preview shows its subject whole: a compiled model's cells past its loading range — a tower
@@ -204,6 +208,10 @@ export function createPreviewStage(
   world.scene.add(lights)
 
   const stopWatching = watchFrames(world, engine)
+  // Its loading's faults in the Output Log: no engine indicator says them over the preview.
+  const stopFaults = sayWorldFaults(world, 'The preview', text =>
+    writeLog('error', 'viewport', text),
+  )
   const stats = options.followsStats ? followEngineStats(world) : null
 
   return {
@@ -212,6 +220,7 @@ export function createPreviewStage(
     dispose() {
       stats?.stop()
       stopWatching()
+      stopFaults()
       stopModules()
       disposeWorld(world)
     },

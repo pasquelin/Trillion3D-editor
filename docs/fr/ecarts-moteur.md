@@ -1210,3 +1210,14 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
 - **À ajouter au moteur** : `gpuFrameMs` (et les temps qui vont avec) remis à `null` quand le
   minuteur se ferme, comme sur une image tenue.
 - **Statut** : ouvert.
+
+## L'étape de la préparation du moteur, que personne n'entend
+
+- **Constat** : `prepareEngine` donne l'étape en cours par `loading`, une simple lecture : rien ne
+  prévient quand elle change, alors qu'un monde le dit (`world.onLoading`).
+- **En attendant** : l'écran de démarrage relit `loading` tous les dixièmes de seconde tant que la
+  préparation dure (`PREPARATION_READ_MS`, `src/features/shell/editorStart.ts`), et s'arrête dès
+  qu'elle est finie ou que l'écran s'en va.
+- **À ajouter au moteur** : un `onLoading(écoute)` sur ce que rend `prepareEngine`, comme celui
+  d'un monde.
+- **Statut** : ouvert.

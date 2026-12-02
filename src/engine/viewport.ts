@@ -93,6 +93,7 @@ import { surfaceLift, surfaceRayFrom, surfaceTurn } from './surfaceSnap'
 import { worldSight, type Sight } from './sight'
 import { currentViewport } from './viewportRegistry'
 import { conjugate, multiply, type Quat, type V3 } from '@shared/vec3'
+import { sayWorldFaults } from './worldFaults'
 
 /**
  * The level editor's view: a Trillion3D world on a canvas, the level drawn through
@@ -226,6 +227,13 @@ export function createViewport(
   // that poses the camera itself.
   world.controls.kind = 'none'
   const stopWatching = watchFrames(world, engine)
+  // Its loading's faults in the Output Log: no engine indicator says them over the view.
+  const viewName =
+    (events.avatar && 'The avatar view') ||
+    (events.model && 'The model view') ||
+    (events.stage && 'The sequence stage') ||
+    'The scene view'
+  const stopFaults = sayWorldFaults(world, viewName, text => writeLog('error', 'viewport', text))
   // The editor's own tools whatever the project says: its guides and handles, and the measure of
   // this machine its view's Auto quality reads (`keeps`); the selection's outline, drawn by the
   // engine's effects, kept while the project switches the effects off, its bloom, depth of field
@@ -2075,6 +2083,7 @@ export function createViewport(
       // A rebuild still on its way is dropped, not placed in a world that is going.
       levelSync.stop()
       stopWatching()
+      stopFaults()
       stopModules()
       stopRebuilds()
       stopFiles()

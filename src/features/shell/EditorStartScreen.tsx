@@ -7,34 +7,37 @@ import { TooltipHost } from '@/components/TooltipHost'
 import { act } from '@/core/actions/registry'
 import { START_STEPS, useEditorStart, type StartWait } from './editorStart'
 
-/** What the start waits for, in the editor's words: the scene's step as the engine names it. */
-function startWords(t: TFunction, wait: StartWait): string {
-  if (wait.on === 'engine') return t('editorStart.engine')
-  if (wait.on === 'project') return t('editorStart.project')
-  if (wait.step && START_STEPS.has(wait.step))
-    return t('editorStart.sceneStep', { step: t(`editorStart.steps.${wait.step}`) })
-  return t('editorStart.scene')
+/**
+ * The step of the editor's loading under way, in the editor's words — the engine's own steps
+ * (`editorStart.steps`), whichever part they load, the engine or the scene: the screen names the
+ * editor, never the part. Before the engine names one, the part's own: the project reopening, the
+ * engine preparing, the view opening.
+ */
+function startStep(t: TFunction, { on, step }: StartWait): string {
+  if (on === 'project') return t('editorStart.project')
+  if (step !== null && START_STEPS.has(step)) return t(`editorStart.steps.${step}`)
+  return on === 'engine' ? t('editorStart.engine') : t('editorStart.steps.opening')
 }
 
-/** How far the scene's step has gone, where the engine counts it. */
+/** How far the engine's or the scene's step has gone, where the engine counts it. */
 const ratioOf = (wait: StartWait | null): number | undefined =>
   wait && wait.completed !== null && wait.total ? wait.completed / wait.total : undefined
 
 /**
  * The editor's start screen, over the whole window from its first frame until everything it
  * starts with is ready (`followEditorStart`): the editor lays itself out under it, its view at its
- * real size, so nothing moves as it leaves. It says what it waits for — the project, the engine,
- * the scene and its step — with the panels' own empty state, offers to show the editor at once
- * once it has stood a while (`editor.showNow`), and never comes back. The focus is left where it
- * is as it goes.
+ * real size, so nothing moves as it leaves. It says that the editor loads, project or none, and
+ * under it the step under way (`startStep`), with the panels' own empty state, offers to show the
+ * editor at once once it has stood a while (`editor.showNow`), and never comes back. The focus is
+ * left where it is as it goes.
  */
 export function EditorStartScreen() {
   const { t } = useTranslation()
   // What is shown, not the wait itself: a loading tick that changes neither draws nothing again.
-  const words = useEditorStart(state => state.waiting && startWords(t, state.waiting))
+  const step = useEditorStart(state => state.waiting && startStep(t, state.waiting))
   const progress = useEditorStart(state => ratioOf(state.waiting))
   const wayOut = useEditorStart(state => state.wayOut)
-  if (!words) return null
+  if (!step) return null
   return (
     // Above the modals (`z-40`); on the layer of the toasts and the tooltips (`z-50`), over the
     // editor's own and under the tooltip host that follows it (`WithStartScreen`), which explains
@@ -43,7 +46,8 @@ export function EditorStartScreen() {
     <div className="bg-panel fixed inset-0 z-50">
       <EmptyState
         icon={mdiCubeOutline}
-        message={words}
+        message={t('editorStart.title')}
+        step={step}
         progress={progress}
         live
         action={
