@@ -8,7 +8,12 @@
     "pickHint": "Scegli una tessera per vedere cosa fa",
     "startTitle": "Per iniziare, scegliete un modello",
     "createHint": "Crea il documento da questo modello, nella cartella del suo tipo, come fa un doppio clic sulla sua tessera",
+    "reopenHint": "Riapre questo documento nella vista in cui è stato aperto l’ultima volta, come fa un doppio clic sulla sua tessera",
     "searchHint": "Mantiene solo i modelli il cui nome, descrizione, famiglia o tipo contiene ogni parola digitata.",
+    "searchRecentHint": "Mantiene solo i modelli il cui nome, descrizione, famiglia o tipo contiene ogni parola digitata, e i documenti recenti il cui nome, tipo o cartella la contiene.",
+    "recentHint_one": "Mostra l’ultimo documento aperto in questo progetto",
+    "recentHint_many": "Mostra gli ultimi {{count}} documenti aperti in questo progetto, dal più recente",
+    "recentHint_other": "Mostra gli ultimi {{count}} documenti aperti in questo progetto, dal più recente",
     "dropNeedsActor": "Rilascia «{{name}}» su un attore della scena che può portarlo",
     "dropMissed": "«{{name}}» non è stato posizionato: la scena è cambiata, oppure la vista non ha potuto dire dove cadeva. Non è stato creato nulla: trascinalo di nuovo.",
     "families": {
@@ -99,7 +104,8 @@
       "place": "Trascina la tessera nella scena per creare il file e posizionare l’effetto dove cade; un doppio clic lo crea e lo apre",
       "wear": "Trascina la tessera su un attore della scena per creare il file e assegnarglielo; un doppio clic lo crea e lo apre",
       "open": "Un doppio clic crea il file e lo apre",
-      "palette": "Un doppio clic crea il file e lo aggiunge alla tavolozza della modalità Fogliame"
+      "palette": "Un doppio clic crea il file e lo aggiunge alla tavolozza della modalità Fogliame",
+      "reopen": "Un doppio clic riapre questo documento"
     },
     "chooseFirst": "Scegli prima un modello."
   }

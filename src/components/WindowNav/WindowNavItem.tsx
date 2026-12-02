@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/helpers/cn'
-import { HINT_LEFT, HINT_RIGHT } from '@/helpers/tooltip'
-import { windowFieldHandle } from '../scHandle'
+import { HINT_RIGHT } from '@/helpers/tooltip'
 import { windowChoice } from '../windowStyles'
 
 export type WindowNavItemProps = {
@@ -33,13 +32,6 @@ export type WindowNavItemProps = {
    * and a reader walking a column otherwise counts a level the sections do not have.
    */
   nested?: ReactNode
-  /** The handle a script drives it by, where the entry stands for one thing of the project. */
-  scId?: string
-  /**
-   * Where the hint opens: away from the window's edge the column stands against. Rightwards by
-   * default, for a column on the left; leftwards for one on the right, which would push it off.
-   */
-  hintSide?: 'right' | 'left'
   children: ReactNode
 }
 
@@ -48,9 +40,9 @@ export type WindowNavItemProps = {
  * manual chapters — each with the same `li`, the same button, and the same two classes over
  * `windowChoice`. What genuinely differed was the spacing, which stays with the caller.
  *
- * The hint opens towards the room the column faces (`hintSide`): rightwards from a column against
- * the left edge, which most are, leftwards from one against the right — the empty centre's recent
- * documents, beside the template picked.
+ * The hint opens rightwards and no prop says otherwise, unlike the chips of these same windows:
+ * a chip sits wherever its row was put, whereas this list IS the column, always against the left
+ * edge. A placement prop here would be a question every caller answers the same way.
  */
 export function WindowNavItem({
   active,
@@ -60,20 +52,17 @@ export function WindowNavItem({
   depth,
   className,
   nested,
-  scId,
-  hintSide = 'right',
   children,
 }: WindowNavItemProps) {
   return (
     <li>
       <button
         type="button"
-        data-sc={windowFieldHandle(scId)}
         // Unavailable through `aria-disabled`, not `disabled`: a disabled button gets no hover, so
         // its hint, the one place that says why it is dimmed, never showed.
         aria-disabled={disabled || undefined}
         aria-current={active ? 'page' : undefined}
-        {...(hintSide === 'left' ? HINT_LEFT : HINT_RIGHT)(hint)}
+        {...HINT_RIGHT(hint)}
         onClick={disabled ? undefined : onSelect}
         style={
           depth === undefined ? undefined : { paddingLeft: `calc(var(--sc-indent) * ${depth + 1})` }

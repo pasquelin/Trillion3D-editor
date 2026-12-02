@@ -9,6 +9,7 @@
       "about": "Sobre o Trillion3D Editor",
       "openProject": "Abrir um projeto…",
       "openFolder": "Abrir uma pasta do disco…",
+      "noRecentDocuments": "Nenhum documento recente",
       "importProject": "Importar um projeto (.zip)…",
       "exportProject": "Exportar o projeto (.zip)",
       "closeProject": "Fechar o projeto",
@@ -69,6 +70,7 @@
     "notInFront": "A aba em primeiro plano não tem esse comando",
     "hints": {
       "about": "O que é o Trillion3D Editor, em que motor ele roda e de onde vem a sua interface",
+      "noRecentDocuments": "Os documentos que você abrir neste projeto aparecem aqui, os mais recentes primeiro",
       "shape": "Adiciona à cena um ator desta forma",
       "stop": "Encerra a partida em andamento e volta à cena como estava antes de jogar",
       "mcpSetup": "Explica como conectar uma IA (Claude Code, Claude Desktop, Cursor…) ao editor, para que ela o controle",

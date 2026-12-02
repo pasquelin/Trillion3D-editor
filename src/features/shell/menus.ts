@@ -46,6 +46,7 @@ import {
   mdiFullscreen,
   mdiGamepadVariantOutline,
   mdiGrid,
+  mdiHistory,
   mdiImageFilterHdr,
   mdiImport,
   mdiInformationOutline,
@@ -235,8 +236,19 @@ export type MenuSubmenuEntry = {
   module?: string
 }
 
+/**
+ * File › Recent documents ▸: a submenu whose rows are the open project's documents opened last,
+ * read from its files while the menu is open (`RecentDocumentsSubmenu`) — no table here can list
+ * them. It runs no command of its own: it carries no row for the shortcuts.
+ */
+export type MenuRecentEntry = { type: 'recentDocuments'; label: string; icon: string }
+
 export type MenuEntry =
-  MenuRowEntry | MenuSubmenuEntry | { type: 'separator' } | { type: 'heading'; label: string }
+  | MenuRowEntry
+  | MenuSubmenuEntry
+  | MenuRecentEntry
+  | { type: 'separator' }
+  | { type: 'heading'; label: string }
 
 /** The show flags the Game View draws none of, so their switch waits on leaving it (`viewport.ts`). */
 const GAME_VIEW_DROPS: ReadonlySet<ShowFlag> = new Set<ShowFlag>(['icons', 'volumes', 'bounds'])
@@ -253,7 +265,7 @@ export function menuRows(menu: MenuDef): MenuRowEntry[] {
   return menu.entries.flatMap(entry =>
     entry.type === 'submenu'
       ? entry.entries.map(row => of(within(row, entry.requires ?? menu.requires), entry.module))
-      : entry.type === 'separator' || entry.type === 'heading'
+      : entry.type === 'separator' || entry.type === 'heading' || entry.type === 'recentDocuments'
         ? []
         : [within(entry, menu.requires)],
   )
@@ -282,7 +294,9 @@ export type MenuDef = {
  * front, no other.
  */
 export function entryShown(entry: MenuEntry, state: PanelState): boolean {
-  if (entry.type === 'separator' || entry.type === 'heading') return true
+  // The recent documents' row stays without any, greyed inside, as a native File menu's does.
+  if (entry.type === 'separator' || entry.type === 'heading' || entry.type === 'recentDocuments')
+    return true
   if (!meets(entry.requires, state) || !moduleOn(state.modules, entry.module)) return false
   return entry.type !== 'panel' || panelRefusal(entry.panel, state) === null
 }
@@ -441,6 +455,8 @@ export const MENUS: MenuDef[] = [
         icon: mdiFolderOpenOutline,
         binding: 'project.openFolder',
       },
+      // After the rows that open, as File › Open Recent ▸ sits in a desktop editor's menu.
+      { type: 'recentDocuments', label: 'documents.recentDocuments', icon: mdiHistory },
       {
         type: 'command',
         label: 'menus.items.importProject',

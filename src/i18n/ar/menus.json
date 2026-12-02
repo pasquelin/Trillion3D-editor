@@ -9,6 +9,7 @@
       "about": "حول Trillion3D Editor",
       "openProject": "فتح مشروع…",
       "openFolder": "فتح مجلد من القرص…",
+      "noRecentDocuments": "لا توجد مستندات حديثة",
       "importProject": "استيراد مشروع (.zip)…",
       "exportProject": "تصدير المشروع (.zip)",
       "closeProject": "إغلاق المشروع",
@@ -69,6 +70,7 @@
     "notInFront": "التبويب الظاهر لا يملك هذا الأمر",
     "hints": {
       "about": "ما هو Trillion3D Editor، وعلى أي محرّك يعمل، ومن أين تأتي واجهته",
+      "noRecentDocuments": "تظهر هنا المستندات التي تفتحها في هذا المشروع، الأحدث أولًا",
       "shape": "يضيف إلى المشهد ممثلًا بهذا الشكل",
       "stop": "يوقف اللعبة الجارية ويعود إلى المشهد كما كان قبل التشغيل",
       "mcpSetup": "يشرح كيفية ربط ذكاء اصطناعي (Claude Code أو Claude Desktop أو Cursor…) بالمحرّر، ليقوده",

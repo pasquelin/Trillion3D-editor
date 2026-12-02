@@ -194,6 +194,23 @@ describe('reading the list', () => {
     expect(paths()).toEqual([material(2), 'Models/Car.glb#images/2.png', material(1)])
   })
 
+  it('fails when a file could not be looked at, rather than listing it as gone', async () => {
+    noteRecentDocument(ID, { kind: 'material', path: material(1) })
+    noteRecentDocument(ID, { kind: 'material', path: material(2) })
+    const files = memoryFileSystem({ [material(1)]: '' })
+    // Its permission taken back: the look itself fails, where a file gone answers null.
+    const fs = {
+      ...files,
+      stat: (path: string) =>
+        path === material(1)
+          ? Promise.reject(new DOMException('denied', 'NotAllowedError'))
+          : files.stat(path),
+    }
+
+    await expect(recentDocumentsIn(fs, ID)).rejects.toThrow()
+    expect(paths()).toEqual([material(2), material(1)])
+  })
+
   it('leaves a document moving meanwhile for its move to carry', async () => {
     noteRecentDocument(ID, { kind: 'material', path: material(1) })
     // Copied, its old file removed, the project walked: read in between, it is nowhere.

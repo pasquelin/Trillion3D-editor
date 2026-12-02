@@ -33,23 +33,10 @@ export const ROW_DETAIL = 'flex flex-col pb-1 ps-4'
 export const PANEL_HEAD = 'border-border flex flex-col gap-2 border-b p-2'
 
 /**
- * The rule under a titled section of a column — the library's families, the empty centre's recent
- * documents —, so a heading reads as starting a run. The last of a run draws none: the column's
- * own edge closes it.
+ * The rule under a titled section of a column — the library's families —, so a heading reads as
+ * starting a run. The last of a run draws none: the column's own edge closes it.
  */
 export const SECTION_RULE = 'border-border border-b last:border-b-0'
-
-/**
- * A section that gives way to what follows it in its column: it shrinks down to its heading rather
- * than pushing its neighbours out of sight, and its list (`WindowNav`) scrolls on its own inside.
- *
- * 🛑 The floor is the heading's height (`PropertySectionHead`, one control high), written out:
- * `min-h-0` let the section reach 0 px and its heading slide under the next block, and no
- * automatic minimum can stand in — a browser sizes a flex or grid item's content-based minimum by
- * laying it out whole, list included (`minmax(0, 1fr)` rows too), so it would never shrink at all.
- * `box-content` keeps its rule (`SECTION_RULE`) outside that floor rather than over the heading.
- */
-export const SECTION_YIELDS = 'box-content flex min-h-(--sc-control) flex-col'
 
 /** A block set off from the one above it — the same boundary as `PANEL_HEAD`, drawn on top. */
 export const PANEL_SECTION = 'border-border flex flex-col gap-2 border-t pt-2'

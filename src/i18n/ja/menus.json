@@ -9,6 +9,7 @@
       "about": "Trillion3D Editorについて",
       "openProject": "プロジェクトを開く…",
       "openFolder": "ディスクのフォルダーを開く…",
+      "noRecentDocuments": "最近使用したドキュメントはありません",
       "importProject": "プロジェクトを読み込む（.zip）…",
       "exportProject": "プロジェクトを書き出す（.zip）",
       "closeProject": "プロジェクトを閉じる",
@@ -69,6 +70,7 @@
     "notInFront": "最前面のタブにはこのコマンドがありません",
     "hints": {
       "about": "Trillion3D Editorとは何か、どのエンジン上で動くか、そしてそのインターフェースの出どころ",
+      "noRecentDocuments": "このプロジェクトで開いたドキュメントが、新しい順にここに表示されます",
       "shape": "この形のアクターをシーンに追加します",
       "stop": "実行中のゲームを止め、再生する前のシーンに戻ります",
       "mcpSetup": "AI（Claude Code、Claude Desktop、Cursorなど）をエディターに接続し、AIがエディターを操作できるようにする方法を説明します",

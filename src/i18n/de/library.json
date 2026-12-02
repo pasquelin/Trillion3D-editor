@@ -8,7 +8,12 @@
     "pickHint": "Wählen Sie eine Kachel, um zu sehen, was sie tut",
     "startTitle": "Wählen Sie zum Start eine Vorlage",
     "createHint": "Erstellt das Dokument aus dieser Vorlage, im Ordner ihres Typs, so wie ein Doppelklick auf ihre Kachel",
+    "reopenHint": "Öffnet dieses Dokument erneut in der Ansicht, in der es zuletzt geöffnet war, so wie ein Doppelklick auf seine Kachel",
     "searchHint": "Behält nur die Vorlagen, deren Name, Beschreibung, Familie oder Typ jedes eingegebene Wort enthält.",
+    "searchRecentHint": "Behält nur die Vorlagen, deren Name, Beschreibung, Familie oder Typ jedes eingegebene Wort enthält, sowie die zuletzt geöffneten Dokumente, deren Name, Typ oder Ordner es enthält.",
+    "recentHint_one": "Zeigt das zuletzt in diesem Projekt geöffnete Dokument",
+    "recentHint_many": "Zeigt die {{count}} zuletzt in diesem Projekt geöffneten Dokumente, das neueste zuerst",
+    "recentHint_other": "Zeigt die {{count}} zuletzt in diesem Projekt geöffneten Dokumente, das neueste zuerst",
     "dropNeedsActor": "Legen Sie „{{name}}“ auf einen Akteur der Szene ab, der es tragen kann",
     "dropMissed": "„{{name}}“ wurde nicht platziert: Die Szene hat sich geändert, oder die Ansicht konnte nicht bestimmen, wo es landete. Nichts wurde erstellt: Legen Sie es erneut ab.",
     "families": {
@@ -99,7 +104,8 @@
       "place": "Ziehen Sie die Kachel in die Szene, um die Datei zu erstellen und den Effekt dort zu platzieren, wo sie fällt; ein Doppelklick erstellt sie und öffnet sie",
       "wear": "Ziehen Sie die Kachel auf einen Akteur der Szene, um die Datei zu erstellen und sie ihm zu geben; ein Doppelklick erstellt sie und öffnet sie",
       "open": "Ein Doppelklick erstellt die Datei und öffnet sie",
-      "palette": "Ein Doppelklick erstellt die Datei und fügt sie der Palette des Blattwerk-Modus hinzu"
+      "palette": "Ein Doppelklick erstellt die Datei und fügt sie der Palette des Blattwerk-Modus hinzu",
+      "reopen": "Ein Doppelklick öffnet dieses Dokument erneut"
     },
     "chooseFirst": "Wählen Sie zuerst eine Vorlage."
   }

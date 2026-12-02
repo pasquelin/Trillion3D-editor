@@ -8,7 +8,12 @@
     "pickHint": "Pilih ubin untuk melihat fungsinya",
     "startTitle": "Untuk memulai, pilih templat",
     "createHint": "Membuat dokumen dari templat ini, di folder jenisnya, seperti klik ganda pada ubinnya",
+    "reopenHint": "Membuka dokumen ini lagi di tampilan tempat terakhir kali dibuka, seperti klik ganda pada ubinnya",
     "searchHint": "Hanya menyimpan template yang nama, deskripsi, famili atau jenisnya memuat setiap kata yang diketik.",
+    "searchRecentHint": "Hanya menyimpan templat yang nama, deskripsi, keluarga atau jenisnya memuat setiap kata yang diketik, serta dokumen terbaru yang nama, jenis atau foldernya memuatnya.",
+    "recentHint_one": "Menampilkan dokumen terakhir yang dibuka di proyek ini",
+    "recentHint_many": "Menampilkan {{count}} dokumen terakhir yang dibuka di proyek ini, yang terbaru lebih dulu",
+    "recentHint_other": "Menampilkan {{count}} dokumen terakhir yang dibuka di proyek ini, yang terbaru lebih dulu",
     "dropNeedsActor": "Jatuhkan “{{name}}” pada aktor adegan yang dapat memakainya",
     "dropMissed": "“{{name}}” tidak ditempatkan: adegan berubah, atau tampilan tidak dapat menentukan di mana ia jatuh. Tidak ada yang dibuat: jatuhkan lagi.",
     "families": {
@@ -99,7 +104,8 @@
       "place": "Seret ubin ke dalam adegan untuk membuat file dan menempatkan efeknya di tempat ubin itu jatuh; klik dua kali akan membuat file itu dan membukanya",
       "wear": "Seret ubin ke aktor dalam adegan untuk membuat file dan memberikannya kepada aktor itu; klik dua kali akan membuat file itu dan membukanya",
       "open": "Klik dua kali membuat file dan membukanya",
-      "palette": "Klik dua kali membuat file dan menambahkannya ke palet mode Vegetasi"
+      "palette": "Klik dua kali membuat file dan menambahkannya ke palet mode Vegetasi",
+      "reopen": "Klik ganda membuka dokumen ini lagi"
     },
     "chooseFirst": "Pilih dulu templat."
   }

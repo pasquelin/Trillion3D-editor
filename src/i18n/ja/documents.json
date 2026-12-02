@@ -38,6 +38,7 @@
     "recentProjects": "最近のプロジェクト",
     "recentDocuments": "最近のドキュメント",
     "recentHint": "{{folder}}の{{kind}}。クリックするとこのドキュメントをもう一度開きます。",
+    "recentTileHint": "{{folder}}の{{kind}}",
     "newByKind": {
       "material": "新規マテリアル",
       "script": "新規スクリプト",

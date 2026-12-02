@@ -38,6 +38,7 @@
     "recentProjects": "最近的项目",
     "recentDocuments": "最近的文档",
     "recentHint": "{{folder}}中的{{kind}}。点击可再次打开此文档。",
+    "recentTileHint": "{{kind}}在{{folder}}",
     "newByKind": {
       "material": "新建材质",
       "script": "新建脚本",

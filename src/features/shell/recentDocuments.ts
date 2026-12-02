@@ -18,9 +18,8 @@ import type { FileSystem } from '@/vfs/types'
 import { DocumentKind, onDocumentOpened, type HeldDocument } from './documents'
 
 /**
- * How many the centre lists, and the list keeps: rows at the top of the library's right column.
- * The template picked below them stays in sight whatever this says: on a low centre the list
- * gives way and scrolls (`RecentDocuments`).
+ * How many the centre lists, and the list keeps: the tiles of the library's « Documents récents »
+ * family, and the rows of File › Recent documents ▸.
  */
 export const RECENT_DOCUMENTS = 8
 
@@ -174,14 +173,17 @@ async function lookedAt(fs: FileSystem, projectId: string) {
  * The project's recent documents, most recent first, those whose file is in the project — not
  * deleted, gone to the trash, moved outside the editor. Only a read: it writes nothing, as a file
  * may be gone for the blink a move takes before the move carries its document
- * (`followRecentDocuments`).
+ * (`followRecentDocuments`). It fails when a file could not be looked at: a list without it would
+ * say less than the project holds — « none » when it was the only one.
  */
 export async function recentDocumentsIn(
   fs: FileSystem,
   projectId: string,
 ): Promise<HeldDocument[]> {
   const looked = await lookedAt(fs, projectId)
-  return looked.flatMap(({ document, stands }) => (stands === true ? [document] : []))
+  if (looked.some(({ stands }) => stands === null))
+    throw new Error('a recent document could not be looked at')
+  return looked.flatMap(({ document, stands }) => (stands ? [document] : []))
 }
 
 /**

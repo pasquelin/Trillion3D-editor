@@ -8,7 +8,12 @@
     "pickHint": "Ne yaptığını görmek için bir karo seçin",
     "startTitle": "Başlamak için bir şablon seçin",
     "createHint": "Bu şablondan, türünün klasöründe, karoya çift tıklamakla aynı şekilde belge oluşturur",
+    "reopenHint": "Bu belgeyi en son açıldığı görünümde, karosuna çift tıklamakla aynı şekilde yeniden açar",
     "searchHint": "Adı, açıklaması, ailesi ya da türü yazılan her sözcüğü içeren şablonları tutar.",
+    "searchRecentHint": "Adı, açıklaması, ailesi ya da türü yazılan her sözcüğü içeren şablonları ve adı, türü ya da klasörü onu içeren son belgeleri tutar.",
+    "recentHint_one": "Bu projede en son açılan belgeyi gösterir",
+    "recentHint_many": "Bu projede en son açılan {{count}} belgeyi, en yenisi başta olacak şekilde gösterir",
+    "recentHint_other": "Bu projede en son açılan {{count}} belgeyi, en yenisi başta olacak şekilde gösterir",
     "dropNeedsActor": "“{{name}}” öğesini sahnedeki onu taşıyabilecek bir aktörün üzerine bırakın",
     "dropMissed": "“{{name}}” yerleştirilmedi: sahne değişti ya da görünüm nereye düştüğünü belirleyemedi. Hiçbir şey oluşturulmadı: yeniden bırakın.",
     "families": {
@@ -99,7 +104,8 @@
       "place": "Dosyayı oluşturmak ve efekti karoyu bıraktığınız yere yerleştirmek için karoyu sahneye sürükleyin; çift tıklama dosyayı oluşturur ve açar",
       "wear": "Dosyayı oluşturmak ve o aktöre vermek için karoyu sahnedeki bir aktörün üzerine sürükleyin; çift tıklama dosyayı oluşturur ve açar",
       "open": "Çift tıklama dosyayı oluşturur ve açar",
-      "palette": "Çift tıklama dosyayı oluşturur ve Bitki örtüsü modunun paletine ekler"
+      "palette": "Çift tıklama dosyayı oluşturur ve Bitki örtüsü modunun paletine ekler",
+      "reopen": "Çift tıklama bu belgeyi yeniden açar"
     },
     "chooseFirst": "Önce bir şablon seçin."
   }

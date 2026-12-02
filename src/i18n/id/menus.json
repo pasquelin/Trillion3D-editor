@@ -9,6 +9,7 @@
       "about": "Tentang Trillion3D Editor",
       "openProject": "Buka proyek…",
       "openFolder": "Buka folder dari disk…",
+      "noRecentDocuments": "Tidak ada dokumen terbaru",
       "importProject": "Impor proyek (.zip)…",
       "exportProject": "Ekspor proyek (.zip)",
       "closeProject": "Tutup proyek",
@@ -69,6 +70,7 @@
     "notInFront": "Tab di depan tidak memiliki perintah ini",
     "hints": {
       "about": "Apa itu Trillion3D Editor, mesin apa yang menjalankannya, dan dari mana antarmukanya berasal",
+      "noRecentDocuments": "Dokumen yang Anda buka di proyek ini muncul di sini, yang terbaru lebih dulu",
       "shape": "Menambahkan aktor berbentuk ini ke adegan",
       "stop": "Menghentikan permainan yang sedang berjalan dan kembali ke adegan seperti keadaannya sebelum dimainkan",
       "mcpSetup": "Menjelaskan cara menghubungkan sebuah AI (Claude Code, Claude Desktop, Cursor…) ke editor, agar AI itu dapat mengendalikannya",

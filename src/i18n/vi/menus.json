@@ -9,6 +9,7 @@
       "about": "Giới thiệu về Trillion3D Editor",
       "openProject": "Mở dự án…",
       "openFolder": "Mở một thư mục trên đĩa…",
+      "noRecentDocuments": "Không có tài liệu gần đây",
       "importProject": "Nhập dự án (.zip)…",
       "exportProject": "Xuất dự án (.zip)",
       "closeProject": "Đóng dự án",
@@ -69,6 +70,7 @@
     "notInFront": "Tab ở phía trước không có lệnh này",
     "hints": {
       "about": "Trillion3D Editor là gì, chạy trên công cụ nào và giao diện của nó đến từ đâu",
+      "noRecentDocuments": "Các tài liệu bạn mở trong dự án này hiện ở đây, mới nhất trước",
       "shape": "Thêm vào cảnh một actor có hình dạng này",
       "stop": "Dừng trò chơi đang chạy và quay lại cảnh như trước khi chơi",
       "mcpSetup": "Giải thích cách liên kết một AI (Claude Code, Claude Desktop, Cursor…) với trình chỉnh sửa, để AI điều khiển nó",

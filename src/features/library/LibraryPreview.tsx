@@ -13,6 +13,7 @@ import type { MaterialNodeTable } from '@/model/materialNodeTable'
 import { ParticleTemplate, particleTemplate } from '@/model/particleTemplates'
 import { writeLog } from '@/stores/editor'
 import type { LibraryEntry } from './libraryCatalog'
+import type { ShelfItem } from './libraryShelf'
 import { materialShown, materialSource, type MaterialShown } from './libraryMaterials'
 import { ENGINE_CANVAS } from '@/components/panelStyles'
 
@@ -130,47 +131,59 @@ function MaterialStage({ shown }: { shown: MaterialShown }) {
   return table ? <MaterialWorld shown={shown} table={table} /> : null
 }
 
+/** A tile's glyph, large, in its hue. */
+function Glyph({ icon, ink }: { icon: string; ink?: string }) {
+  return (
+    <div className="flex h-full items-center justify-center">
+      <UiIcon path={icon} size={72} className={cn('shrink-0', ink)} />
+    </div>
+  )
+}
+
 /** What a tile can show of itself, played; its glyph otherwise, or while nobody is there. */
 function Stage({ entry, resting }: { entry: LibraryEntry; resting: boolean }) {
   // A function and an instance show nothing: nothing to wear until called, or given a parent.
   const shown = entry.kind === 'material' ? materialShown(entry.id) : null
   if (!resting && entry.kind === 'particleSystem') return <ParticleStage entry={entry} />
   if (!resting && shown) return <MaterialStage shown={shown} />
-  return (
-    <div className="flex h-full items-center justify-center">
-      <UiIcon path={entry.icon} size={72} className={cn('shrink-0', KIND_INK[entry.kind])} />
-    </div>
-  )
+  return <Glyph icon={entry.icon} ink={KIND_INK[entry.kind]} />
 }
 
 type LibraryPreviewProps = {
   entry: LibraryEntry | null
+  /** A shelf's item picked, shown in the entry's place: its glyph, its name and its hint. */
+  item?: ShelfItem | null
   /** What can be done with it. */
   actions?: ReactNode
   /** Said under the description: what else a tile can do here. */
   note?: string
   /** A low stage, in a band too short to hold a square one and the description. */
   compact?: boolean
-  /** Drawn at the top of the column, above what is picked: the empty centre's recent documents. */
-  lead?: ReactNode
 }
 
 /**
  * What the tile picked is before making it: the effect itself where it can be played, its glyph
- * elsewhere, and the sentence that says what it does, with no hovering to read it.
+ * elsewhere, and the sentence that says what it does, with no hovering to read it. A shelf's item
+ * shows its glyph, its name and its hint.
  */
-export function LibraryPreview({ entry, actions, note, compact, lead }: LibraryPreviewProps) {
+export function LibraryPreview({ entry, item, actions, note, compact }: LibraryPreviewProps) {
   const { t } = useTranslation()
   const column = useRef<HTMLElement>(null)
   const resting = useResting(column)
+  const shown = item
+    ? { caption: item.caption, hint: item.hint, stage: <Glyph icon={item.icon} ink={item.ink} /> }
+    : entry && {
+        caption: t(entry.caption),
+        hint: t(entry.hint),
+        stage: <Stage entry={entry} resting={resting} />,
+      }
 
   return (
     <aside
       ref={column}
       className="border-border flex w-64 shrink-0 flex-col gap-2 overflow-y-auto border-s p-2"
     >
-      {lead}
-      {entry ? (
+      {shown ? (
         <>
           <div
             className={cn(
@@ -178,10 +191,10 @@ export function LibraryPreview({ entry, actions, note, compact, lead }: LibraryP
               compact ? 'aspect-video' : 'aspect-square',
             )}
           >
-            <Stage entry={entry} resting={resting} />
+            {shown.stage}
           </div>
-          <h3 className="m-0 text-sm font-medium">{t(entry.caption)}</h3>
-          <p className="text-muted m-0 text-xs">{t(entry.hint)}</p>
+          <h3 className="m-0 text-sm font-medium">{shown.caption}</h3>
+          <p className="text-muted m-0 text-xs">{shown.hint}</p>
           {note && (
             <div className="text-muted flex items-start gap-1.5 text-xs">
               <UiIcon path={mdiGestureTapHold} size={14} className="shrink-0" />

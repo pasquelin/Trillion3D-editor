@@ -38,6 +38,7 @@
     "recentProjects": "Недавние проекты",
     "recentDocuments": "Недавние документы",
     "recentHint": "{{kind}} в {{folder}}. Щелчок снова открывает этот документ.",
+    "recentTileHint": "{{kind}} в {{folder}}",
     "newByKind": {
       "material": "Новый материал",
       "script": "Новый скрипт",

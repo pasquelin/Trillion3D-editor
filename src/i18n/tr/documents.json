@@ -38,6 +38,7 @@
     "recentProjects": "Son projeler",
     "recentDocuments": "Son belgeler",
     "recentHint": "{{folder}} içinde {{kind}}. Bir tıklama bu belgeyi yeniden açar.",
+    "recentTileHint": "{{folder}} içinde {{kind}}",
     "newByKind": {
       "material": "Yeni materyal",
       "script": "Yeni betik",

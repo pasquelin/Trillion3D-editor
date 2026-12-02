@@ -8,7 +8,12 @@
     "pickHint": "Escolha um cartão para ver o que ele faz",
     "startTitle": "Para começar, escolha um modelo",
     "createHint": "Cria o documento a partir deste modelo, na pasta do tipo dele, como um duplo clique na respectiva miniatura faz",
+    "reopenHint": "Reabre este documento na vista em que foi aberto pela última vez, como um duplo clique na respectiva miniatura faz",
     "searchHint": "Mantém apenas os modelos cujo nome, descrição, família ou tipo contém cada palavra digitada.",
+    "searchRecentHint": "Mantém apenas os modelos cujo nome, descrição, família ou tipo contém cada palavra digitada, e os documentos recentes cujo nome, tipo ou pasta a contém.",
+    "recentHint_one": "Mostra o último documento aberto neste projeto",
+    "recentHint_many": "Mostra os {{count}} últimos documentos abertos neste projeto, o mais recente primeiro",
+    "recentHint_other": "Mostra os {{count}} últimos documentos abertos neste projeto, o mais recente primeiro",
     "dropNeedsActor": "Solte “{{name}}” sobre um ator da cena que possa recebê-lo",
     "dropMissed": "“{{name}}” não foi posicionado: a cena mudou, ou a vista não pôde dizer onde ele caiu. Nada foi criado: solte-o de novo.",
     "families": {
@@ -99,7 +104,8 @@
       "place": "Arraste o cartão até a cena para criar o arquivo e posicionar o efeito onde ele cair; um duplo clique o cria e o abre",
       "wear": "Arraste o cartão sobre um ator da cena para criar o arquivo e atribuí-lo a ele; um duplo clique o cria e o abre",
       "open": "Um duplo clique cria o arquivo e o abre",
-      "palette": "Um duplo clique cria o arquivo e o adiciona à paleta do modo Folhagem"
+      "palette": "Um duplo clique cria o arquivo e o adiciona à paleta do modo Folhagem",
+      "reopen": "Um duplo clique reabre este documento"
     },
     "chooseFirst": "Escolha primeiro um modelo."
   }

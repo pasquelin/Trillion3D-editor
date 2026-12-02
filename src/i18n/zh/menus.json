@@ -9,6 +9,7 @@
       "about": "关于 Trillion3D Editor",
       "openProject": "打开项目…",
       "openFolder": "打开磁盘上的文件夹…",
+      "noRecentDocuments": "没有最近的文档",
       "importProject": "导入项目（.zip）…",
       "exportProject": "导出项目（.zip）",
       "closeProject": "关闭项目",
@@ -69,6 +70,7 @@
     "notInFront": "前台标签页没有此命令",
     "hints": {
       "about": "Trillion3D Editor 是什么、它运行在哪个引擎上，以及其界面来自何处",
+      "noRecentDocuments": "在此项目中打开的文档会显示在这里，最新的在前",
       "shape": "向场景添加一个此形状的 Actor",
       "stop": "停止当前游戏，并恢复为开始运行前的场景",
       "mcpSetup": "说明如何将 AI（Claude Code、Claude Desktop、Cursor…）连接到编辑器，以便由它来操作编辑器",

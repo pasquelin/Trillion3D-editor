@@ -30,12 +30,14 @@ import {
   shownMenus,
   type MenuDef,
   type MenuEntry,
+  type MenuRecentEntry,
   type MenuRowEntry,
   type MenuSubmenuEntry,
 } from './menus'
 import { followAll, type Followed } from './frontVerbs'
 import { entryChecked, entryFollows, entryUnavailable, runEntry } from './menuRunner'
 import { usePanelState, type PanelId } from './panels'
+import { RecentDocumentsSubmenu } from './RecentDocumentsSubmenu'
 
 /**
  * A macOS-style menu bar for a web page: the application's name in bold, then File, Edit…
@@ -189,6 +191,14 @@ function OpenMenu({
               <MenuEntryRow key={at} entry={row} onDone={onClose} />
             ))}
           </SubmenuRow>
+        ) : entry.type === 'recentDocuments' ? (
+          <RecentDocumentsSubmenu
+            key={index}
+            id={String(index)}
+            entry={entry}
+            submenus={submenus}
+            onClose={onClose}
+          />
         ) : (
           // Any other row the pointer comes onto closes the submenu open, as in a native menu.
           <div
@@ -213,7 +223,7 @@ export function MenuEntryRow({
   entry,
   onDone,
 }: {
-  entry: Exclude<MenuEntry, MenuSubmenuEntry>
+  entry: Exclude<MenuEntry, MenuSubmenuEntry | MenuRecentEntry>
   onDone: () => void
 }): ReactNode {
   const { t } = useTranslation()
