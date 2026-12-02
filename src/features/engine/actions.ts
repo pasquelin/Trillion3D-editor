@@ -383,12 +383,12 @@ export const ENGINE_ACTIONS: ActionDef[] = [
       const problems = qualityProblems(
         schema.quality,
         change,
-        nextQuality(current, change, inherited),
+        nextQuality(schema.quality.resolutionShares, current, change, inherited),
       )
       if (problems.length) throw new Error(problems.join('\n'))
       return writeSettings(scope, settings => ({
         ...settings,
-        quality: nextQuality(settings.quality, change, inherited),
+        quality: nextQuality(schema.quality.resolutionShares, settings.quality, change, inherited),
       }))
     },
   }),
@@ -430,7 +430,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
       await world.quality.benchmark(workScale ? { workScale } : undefined)
       await writeSettingsOf(scope, measured, settings => ({
         ...settings,
-        quality: nextQuality(settings.quality, { preset: 'auto' }),
+        quality: nextQuality(schema.quality.resolutionShares, settings.quality, { preset: 'auto' }),
       }))
       return qualityState(world, schema.quality.groups, false)
     },

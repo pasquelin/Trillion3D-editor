@@ -148,6 +148,9 @@ export type EngineSchema = {
     groups: string[]
     levels: string[]
     resolutionModes: string[]
+    /** Each resolution mode's share of the display per axis, by the mode (`RESOLUTION_MODES`): a
+     *  mode is nothing but its share. */
+    resolutionShares: Record<string, number>
     /** What each level of each group writes over the defaults (`QUALITY_LEVELS`), by setting. */
     levelWrites?: Record<string, Record<string, Record<string, unknown>>>
   }

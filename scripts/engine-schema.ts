@@ -6,7 +6,8 @@
  *   through which alone it acts (`MODULE_SETTING_FAMILIES`: the sky's quality) and its
  *   fields with the engine's descriptions, defaults and bounds (`EXPLORER_OPTIONS_SCHEMA`);
  * - `world`: the other world options (budgets, pixel ratio…);
- * - `quality`, `diagnostics`, `compiler` (`COMPILER_OPTIONS_SCHEMA`, HLOD included);
+ * - `quality` (each resolution mode with its share, `resolutionShares`), `diagnostics`, `compiler`
+ *   (`COMPILER_OPTIONS_SCHEMA`, HLOD included);
  * - `objects`: the writable fields of Material, Light, Mesh/Object3D and of a physics body and
  *   world, read from the engine's declarations with their documentation; and the character's
  *   (`world.controls` of kind `character`: its body and moves, its head, its arm camera), from the
@@ -527,6 +528,27 @@ function vehicleKinds(specs: VehicleKinds, unread: VehicleKinds) {
   )
 }
 
+/**
+ * The resolution modes (`RESOLUTION_MODES`), in the table's order, and each one's share of the
+ * display per axis, by the mode: a mode is nothing but its share, so a scale on it is that mode.
+ * Refused when the table lists no mode, or a share no render scale is (above 0, at most 1).
+ */
+export function resolutionSchema(modes: Record<string, unknown>): {
+  resolutionModes: string[]
+  resolutionShares: Record<string, number>
+} {
+  const shares = Object.entries(modes)
+  if (shares.length === 0) throw new Error('RESOLUTION_MODES lists no mode')
+  for (const [mode, share] of shares)
+    if (typeof share !== 'number' || !(share > 0 && share <= 1))
+      throw new Error(`RESOLUTION_MODES gives ${mode} the share ${String(share)}: none in (0, 1]`)
+  return {
+    resolutionModes: shares.map(([mode]) => mode),
+    // Every share checked a number just above.
+    resolutionShares: Object.fromEntries(shares) as Record<string, number>,
+  }
+}
+
 type ModuleDescriptor = {
   name: string
   summary: string
@@ -646,7 +668,7 @@ async function main() {
       presets: ['auto', ...tables.QUALITY_PRESETS],
       groups: tables.QUALITY_GROUPS,
       levels: ['preset', ...tables.QUALITY_PRESETS],
-      resolutionModes: Object.keys(tables.RESOLUTION_MODES),
+      ...resolutionSchema(tables.RESOLUTION_MODES),
       levelWrites: tables.QUALITY_LEVELS,
     },
     diagnostics: Object.entries(tables.DIAGNOSTICS).map(([mode, info]) => ({
