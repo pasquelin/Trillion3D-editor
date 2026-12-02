@@ -2,7 +2,9 @@
   "library": {
     "titleOf": "Bibliothek — {{kind}}",
     "familiesLabel": "Vorlagenfamilien",
-    "familyHint": "Zeigt die {{count}} Vorlagen der Familie {{family}}",
+    "familyHint_one": "Zeigt die einzige Vorlage der Familie {{family}}",
+    "familyHint_many": "Zeigt die {{count}} Vorlagen der Familie {{family}}",
+    "familyHint_other": "Zeigt die {{count}} Vorlagen der Familie {{family}}",
     "kindHint": "Zeigt alle Vorlagen vom Typ {{kind}}: {{count}} insgesamt, nach Familie",
     "choose": "Wählen",
     "pickHint": "Wählen Sie eine Kachel, um zu sehen, was sie tut",

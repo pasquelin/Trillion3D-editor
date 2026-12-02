@@ -2,7 +2,10 @@
   "library": {
     "titleOf": "Библиотека — {{kind}}",
     "familiesLabel": "Семейства шаблонов",
-    "familyHint": "Показывает шаблоны семейства {{family}}: {{count}}",
+    "familyHint_one": "Показывает единственный шаблон семейства {{family}}",
+    "familyHint_few": "Показывает шаблоны семейства {{family}}: {{count}}",
+    "familyHint_many": "Показывает шаблоны семейства {{family}}: {{count}}",
+    "familyHint_other": "Показывает шаблоны семейства {{family}}: {{count}}",
     "kindHint": "Показывает все шаблоны типа {{kind}}: всего {{count}}, по семействам",
     "choose": "Выбрать",
     "pickHint": "Выберите плитку, чтобы увидеть, что она делает",

@@ -2,7 +2,9 @@
   "library": {
     "titleOf": "Pustaka — {{kind}}",
     "familiesLabel": "Keluarga templat",
-    "familyHint": "Menampilkan {{count}} templat keluarga {{family}}",
+    "familyHint_one": "Menampilkan satu-satunya templat keluarga {{family}}",
+    "familyHint_many": "Menampilkan {{count}} templat keluarga {{family}}",
+    "familyHint_other": "Menampilkan {{count}} templat keluarga {{family}}",
     "kindHint": "Menampilkan semua templat jenis {{kind}}: total {{count}}, per keluarga",
     "choose": "Pilih",
     "pickHint": "Pilih ubin untuk melihat fungsinya",
