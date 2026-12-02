@@ -116,6 +116,8 @@
     "mode_fastHint": "Metade da vista por lado, um quarto dos pixels: cerca de quatro vezes menos trabalho por quadro, para uma imagem mais suave.",
     "mode_turbo": "Ultra desempenho",
     "mode_turboHint": "Um terço da vista por lado, um nono dos pixels: o mais rápido, para uma imagem bem mais suave; o antisserrilhamento temporal reconstrói o resto.",
+    "modeCustom": "Personalizada",
+    "modeCustomHint": "A parcela ajustada na linha Escala, no lugar da do modo {{mode}}: escolher um modo aqui, ou o botão no fim da linha Escala, volta à parcela de um modo.",
     "scale": "Escala (%)",
     "scaleHint": "Substitui a parte do modo pela sua, de 33 a 100% da vista por lado: em 70%, cerca de metade dos pixels é calculada. O botão no fim da linha devolve ao modo a sua própria parte.",
     "dynamic": "Adaptativa",

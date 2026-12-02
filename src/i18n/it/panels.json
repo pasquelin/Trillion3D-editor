@@ -116,6 +116,8 @@
     "mode_fastHint": "Metà della vista per lato, un quarto dei pixel: circa quattro volte meno lavoro per fotogramma, per un’immagine più morbida.",
     "mode_turbo": "Ultra prestazioni",
     "mode_turboHint": "Un terzo della vista per lato, un nono dei pixel: il più rapido, per un’immagine nettamente più morbida; l’antialiasing temporale ricostruisce il resto.",
+    "modeCustom": "Personalizzata",
+    "modeCustomHint": "La parte impostata nella riga Scala, al posto di quella della modalità {{mode}}: scegliere una modalità qui, o il pulsante in fondo alla riga Scala, riporta alla parte di una modalità.",
     "scale": "Scala (%)",
     "scaleHint": "Sostituisce la quota della modalità con la tua, dal 33 al 100% della vista per lato: al 70%, si calcola circa la metà dei pixel. Il pulsante in fondo alla riga restituisce alla modalità la sua quota.",
     "dynamic": "Adattiva",

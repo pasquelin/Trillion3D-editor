@@ -116,6 +116,8 @@
     "mode_fastHint": "La moitié de la vue par côté, un quart des pixels : environ quatre fois moins de travail par image, pour une image plus douce.",
     "mode_turbo": "Ultra performance",
     "mode_turboHint": "Un tiers de la vue par côté, un neuvième des pixels : le plus rapide, pour une image nettement plus douce ; l’anticrénelage temporel reconstruit le reste.",
+    "modeCustom": "Personnalisée",
+    "modeCustomHint": "La part réglée à la ligne Échelle, à la place de celle du mode {{mode}} : choisir un mode ici, ou le bouton en bout de la ligne Échelle, revient à la part d’un mode.",
     "scale": "Échelle (%)",
     "scaleHint": "Remplace la part du mode par la vôtre, de 33 à 100 % de la vue par côté : à 70 %, environ la moitié des pixels sont calculés. Le bouton en bout de ligne rend au mode sa propre part.",
     "dynamic": "Adaptative",
