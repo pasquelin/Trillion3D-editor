@@ -90,5 +90,36 @@
     "mebibyte": "MiB",
     "gibibyte": "GiB",
     "creative": "{{units}} CU"
+  },
+  "editorStart": {
+    "engine": "Đang chuẩn bị engine…",
+    "project": "Đang mở lại dự án gần nhất…",
+    "scene": "Đang mở cảnh…",
+    "sceneStep": "Đang mở cảnh: {{step}}…",
+    "showEditor": "Hiện trình chỉnh sửa",
+    "showEditorHint": "Rời màn hình khởi động để vào trình chỉnh sửa ngay: những gì còn đang tải vẫn tiếp tục, tiến độ được hiển thị trong góc nhìn.",
+    "steps": {
+      "device": "yêu cầu GPU",
+      "models": "tải các mô hình",
+      "meshes": "chuẩn bị các lưới",
+      "opening": "mở góc nhìn",
+      "cache": "đọc bộ nhớ đệm",
+      "scene": "đọc cảnh",
+      "pages": "tải các trang của góc nhìn",
+      "fields": "dựng các trường khoảng cách của lưới",
+      "textures": "chuẩn bị các texture",
+      "blendResources": "chuẩn bị các bề mặt trong suốt",
+      "visibilityPrograms": "biên dịch các shader hiển thị",
+      "transparentCompaction": "chuẩn bị các lớp trong suốt",
+      "lightingPrograms": "biên dịch các shader chiếu sáng",
+      "directLights": "chuẩn bị các đèn",
+      "shadowPipelines": "biên dịch các shader bóng đổ",
+      "globalPasses": "biên dịch các lượt ánh sáng",
+      "gpuCut": "cắt hình học cho góc nhìn",
+      "coverageBootstrap": "chuẩn bị lần cắt đầu tiên",
+      "firstImagePrograms": "biên dịch các shader của ảnh đầu tiên",
+      "image": "vẽ ảnh đầu tiên",
+      "network": "chờ mạng"
+    }
   }
 }

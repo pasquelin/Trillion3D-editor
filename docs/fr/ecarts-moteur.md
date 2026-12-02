@@ -1134,6 +1134,26 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
   demande (`world.quality.reread()`).
 - **Statut** : ouvert.
 
+## La mesure du GPU sous un préréglage nommé
+
+- **Constat** : seul le préréglage `auto` lit le résultat de la mesure gardé pour l'adaptateur
+  (`quality.ts`, `writePreset` → `hardware.look()`). Un monde ouvert sur un préréglage nommé —
+  celui de la scène éditée, qui s'ouvre sur le préréglage du projet — laisse
+  `world.quality.hardware` à `null`, même sur une machine déjà mesurée : la page ne peut pas dire
+  ce que la mesure a trouvé. Et quand ce monde passe en `auto`, chaque groupe est écrit d'abord au
+  niveau que `hardware.level()` donne tant que le résultat gardé se lit, `max`
+  (`qualityHardware.ts`), puis au niveau du résultat. La lecture n'attend que l'appareil, déjà là
+  dans un monde ouvert, et le stockage de la page, lu sans attendre : aucune image ne devrait être
+  dessinée en `max` entre les deux, mais ce que l'écriture de `max` lance à elle seule n'est pas
+  vérifié.
+- **En attendant** : le panneau Qualité (`src/features/quality/QualityPresetSection.tsx`) ne dit
+  « Ce GPU n'a pas encore été mesuré » que sous `auto` ; sous un préréglage nommé sans résultat lu,
+  il ne montre pas de ligne de mesure, le bouton « Mesurer le GPU » reste.
+- **À ajouter au moteur** : `world.quality.hardware` rempli du résultat gardé quel que soit le
+  préréglage ; un passage en `auto` qui écrit le niveau de mesure (`MEASURING_LEVEL`), pas `max`,
+  tant que le résultat gardé se lit.
+- **Statut** : ouvert.
+
 ## Les fichiers que seuls les modules demandent, pour une autre construction du moteur
 
 - **Constat** : le moteur dit, pour son propre paquet, quels fichiers seuls ses modules demandent

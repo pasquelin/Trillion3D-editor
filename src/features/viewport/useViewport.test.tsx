@@ -3,6 +3,7 @@ import '@/testing/setup-fixtures'
 // The engine's runtime loaded first: `loadEngine` answers it from then on, as on the page.
 import '@/testing/engine-fixtures'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { mergedSettings, writtenOn } from '@/engine/engineSettings'
 import { ownedView, watchViewport } from '@/engine/viewportRegistry'
 import { attachViewportAnimation } from '@/features/animation/viewportAnimation'
 import { attachViewportEffects } from '@/features/particles/viewportEffects'
@@ -16,7 +17,9 @@ import {
   SCENE_DOCUMENT,
   showLevelDocument,
 } from '@/stores/level'
+import { useProjectStore } from '@/stores/project'
 import { act, renderHook, waitFor } from '@/testing/library-fixtures'
+import { parsedProject } from '@/testing/project-fixtures'
 import { useBorrowedViewport, useViewport } from './useViewport'
 
 // The engine's settings schema is a file the dev server serves, which no suite runs.
@@ -144,6 +147,31 @@ describe('the scene’s effects and models animated', () => {
     expect(built()).toEqual(before)
 
     hidden.unmount()
+    unmount()
+  })
+})
+
+describe('the scene’s own world', () => {
+  // Its project let go even when the test fails: the next ones open with none.
+  afterEach(() => useProjectStore.setState({ project: null }))
+
+  // Prepared with the project's and the scene's settings (`prepareEngineAtStart`), it was made at
+  // the engine's defaults, the project's preset written later: programs compiled for nothing.
+  it('is made with the options its preparation was asked with, its settings noted as written', async () => {
+    const project = { ...parsedProject(), engine: { quality: { preset: 'fine' } } }
+    useProjectStore.setState({ project })
+    const level = emptyLevel('Main')
+    openLevel('Scenes/Main.scene.json', level)
+    const canvas = { current: canvasInPage() }
+    const { unmount } = renderHook(() => useViewport(canvas, SCENE_DOCUMENT))
+    await waitFor(() => expect(ownedView(SCENE_DOCUMENT).viewport).not.toBeNull())
+    const world = ownedView(SCENE_DOCUMENT).viewport?.world
+    if (!world) throw new Error('the scene’s own world')
+
+    expect(world.quality.preset).toBe('fine')
+    // What its settings, followed, compare with: nothing to write again.
+    expect(writtenOn(world)).toEqual(mergedSettings(project, level))
+
     unmount()
   })
 })

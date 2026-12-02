@@ -90,5 +90,36 @@
     "mebibyte": "MiB",
     "gibibyte": "GiB",
     "creative": "{{units}} CU"
+  },
+  "editorStart": {
+    "engine": "Preparing the engine…",
+    "project": "Reopening the last project…",
+    "scene": "Opening the scene…",
+    "sceneStep": "Opening the scene: {{step}}…",
+    "showEditor": "Show the editor",
+    "showEditorHint": "Leaves the start screen for the editor now: what still loads goes on, its progress shown in the view.",
+    "steps": {
+      "device": "asking for the graphics device",
+      "models": "loading the models",
+      "meshes": "preparing the meshes",
+      "opening": "opening the view",
+      "cache": "reading the cache",
+      "scene": "reading the scene",
+      "pages": "loading the pages of the view",
+      "fields": "building the distance fields of the meshes",
+      "textures": "preparing the textures",
+      "blendResources": "preparing the see-through surfaces",
+      "visibilityPrograms": "compiling the visibility programs",
+      "transparentCompaction": "preparing the see-through layers",
+      "lightingPrograms": "compiling the lighting programs",
+      "directLights": "preparing the lights",
+      "shadowPipelines": "compiling the shadow programs",
+      "globalPasses": "compiling the light passes",
+      "gpuCut": "cutting the geometry for the view",
+      "coverageBootstrap": "preparing the first cut",
+      "firstImagePrograms": "compiling the programs of the first image",
+      "image": "drawing the first image",
+      "network": "waiting for the network"
+    }
   }
 }

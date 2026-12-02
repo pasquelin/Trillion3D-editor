@@ -90,5 +90,36 @@
     "mebibyte": "MiB",
     "gibibyte": "GiB",
     "creative": "{{units}} CU"
+  },
+  "editorStart": {
+    "engine": "Preparando el motor…",
+    "project": "Reabriendo el último proyecto…",
+    "scene": "Abriendo la escena…",
+    "sceneStep": "Abriendo la escena: {{step}}…",
+    "showEditor": "Mostrar el editor",
+    "showEditorHint": "Deja la pantalla de inicio por el editor ahora mismo: lo que aún se carga continúa y su avance se muestra en la vista.",
+    "steps": {
+      "device": "solicitando la GPU",
+      "models": "cargando los modelos",
+      "meshes": "preparando las mallas",
+      "opening": "abriendo la vista",
+      "cache": "leyendo la caché",
+      "scene": "leyendo la escena",
+      "pages": "cargando las páginas de la vista",
+      "fields": "construyendo los campos de distancia de las mallas",
+      "textures": "preparando las texturas",
+      "blendResources": "preparando las superficies transparentes",
+      "visibilityPrograms": "compilando los shaders de visibilidad",
+      "transparentCompaction": "preparando las capas transparentes",
+      "lightingPrograms": "compilando los shaders de iluminación",
+      "directLights": "preparando las luces",
+      "shadowPipelines": "compilando los shaders de sombras",
+      "globalPasses": "compilando los pases de luz",
+      "gpuCut": "cortando la geometría para la vista",
+      "coverageBootstrap": "preparando el primer corte",
+      "firstImagePrograms": "compilando los shaders de la primera imagen",
+      "image": "dibujando la primera imagen",
+      "network": "esperando la red"
+    }
   }
 }

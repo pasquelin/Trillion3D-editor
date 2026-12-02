@@ -90,5 +90,36 @@
     "mebibyte": "MiB",
     "gibibyte": "GiB",
     "creative": "{{units}} CU"
+  },
+  "editorStart": {
+    "engine": "Preparazione del motore…",
+    "project": "Riapertura dell’ultimo progetto…",
+    "scene": "Apertura della scena…",
+    "sceneStep": "Apertura della scena: {{step}}…",
+    "showEditor": "Mostra l’editor",
+    "showEditorHint": "Lascia subito la schermata di avvio per l’editor: ciò che è ancora in caricamento continua, con l’avanzamento mostrato nella vista.",
+    "steps": {
+      "device": "richiesta della GPU",
+      "models": "caricamento dei modelli",
+      "meshes": "preparazione delle mesh",
+      "opening": "apertura della vista",
+      "cache": "lettura della cache",
+      "scene": "lettura della scena",
+      "pages": "caricamento delle pagine della vista",
+      "fields": "costruzione dei campi di distanza delle mesh",
+      "textures": "preparazione delle texture",
+      "blendResources": "preparazione delle superfici trasparenti",
+      "visibilityPrograms": "compilazione degli shader di visibilità",
+      "transparentCompaction": "preparazione dei livelli trasparenti",
+      "lightingPrograms": "compilazione degli shader di illuminazione",
+      "directLights": "preparazione delle luci",
+      "shadowPipelines": "compilazione degli shader delle ombre",
+      "globalPasses": "compilazione dei passaggi di luce",
+      "gpuCut": "taglio della geometria per la vista",
+      "coverageBootstrap": "preparazione del primo taglio",
+      "firstImagePrograms": "compilazione degli shader della prima immagine",
+      "image": "disegno della prima immagine",
+      "network": "attesa della rete"
+    }
   }
 }

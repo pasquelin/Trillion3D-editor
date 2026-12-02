@@ -12,14 +12,37 @@ import { takesKey } from '@/helpers/typing'
 import { modalOpen } from '@/hooks/useEscapeClose'
 import { currentOverrides } from '@/stores/bindings'
 import { useEditorStore } from '@/stores/editor'
+import { useEditorStart } from './editorStart'
+
+/** Whether the editor is still starting, unseen under its start screen (`UnderStartScreen`). */
+const editorStarting = (): boolean => useEditorStart.getState().waiting !== null
 
 /**
  * Whether a key is none of a document's or the page's business: a surface already took it, a game
- * is running, or a window or a dialog owns the keyboard. What the focused control keeps for itself
- * is `hearKey`'s to ask (`takesKey`).
+ * is running, a window or a dialog owns the keyboard, or the editor is still starting. What the
+ * focused control keeps for itself is `hearKey`'s to ask (`takesKey`).
  */
 export const keysQuiet = (event: KeyboardEvent): boolean =>
-  event.defaultPrevented || useEditorStore.getState().play === 'playing' || modalOpen()
+  event.defaultPrevented ||
+  useEditorStore.getState().play === 'playing' ||
+  modalOpen() ||
+  // No key acts on an editor not seen yet.
+  editorStarting()
+
+/**
+ * Hears a key while the editor starts unseen (`keysQuiet`): a chord it binds in `scopes` is still
+ * taken from the browser — ⌘S opens no "Save Page As" over the start screen — and runs nothing;
+ * one it does not bind (a reload, the developer tools) stays the browser's. Answers whether the
+ * editor is starting: the key is then none of its business.
+ */
+export function keyWhileStarting(
+  event: KeyboardEvent,
+  scopes: () => readonly CommandScope[],
+): boolean {
+  if (!editorStarting()) return false
+  if (!event.defaultPrevented) hearKey(event, scopes(), () => 'refused')
+  return true
+}
 
 /**
  * What a surface does with a command its key names: runs it, refuses it — its row is greyed, and

@@ -90,5 +90,36 @@
     "mebibyte": "MiB",
     "gibibyte": "GiB",
     "creative": "{{units}} CU"
+  },
+  "editorStart": {
+    "engine": "Menyiapkan mesin…",
+    "project": "Membuka kembali proyek terakhir…",
+    "scene": "Membuka adegan…",
+    "sceneStep": "Membuka adegan: {{step}}…",
+    "showEditor": "Tampilkan editor",
+    "showEditorHint": "Meninggalkan layar mulai menuju editor sekarang: yang masih dimuat terus berjalan, kemajuannya ditampilkan di tampilan.",
+    "steps": {
+      "device": "meminta GPU",
+      "models": "memuat model",
+      "meshes": "menyiapkan mesh",
+      "opening": "membuka tampilan",
+      "cache": "membaca cache",
+      "scene": "membaca adegan",
+      "pages": "memuat halaman tampilan",
+      "fields": "membangun medan jarak mesh",
+      "textures": "menyiapkan tekstur",
+      "blendResources": "menyiapkan permukaan transparan",
+      "visibilityPrograms": "mengompilasi shader visibilitas",
+      "transparentCompaction": "menyiapkan lapisan transparan",
+      "lightingPrograms": "mengompilasi shader pencahayaan",
+      "directLights": "menyiapkan lampu",
+      "shadowPipelines": "mengompilasi shader bayangan",
+      "globalPasses": "mengompilasi tahap cahaya",
+      "gpuCut": "memotong geometri untuk tampilan",
+      "coverageBootstrap": "menyiapkan pemotongan pertama",
+      "firstImagePrograms": "mengompilasi shader gambar pertama",
+      "image": "menggambar gambar pertama",
+      "network": "menunggu jaringan"
+    }
   }
 }

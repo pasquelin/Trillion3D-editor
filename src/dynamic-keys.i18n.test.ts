@@ -62,6 +62,7 @@ import {
   RainMode,
 } from '@/features/landscape/sculptSettings'
 import { LOG_LEVELS, LOG_TOPICS } from '@/stores/editor'
+import { START_STEPS } from '@/features/shell/editorStart'
 import { CLOUD_IDS } from '@shared/domain/aiCloud'
 import { CLOUD_ASSET_TYPES } from '@shared/domain/cloudAsset'
 import { JOB_STATUSES } from '@shared/domain/job'
@@ -391,6 +392,8 @@ const COMPOSED_KEYS: readonly string[] = [
     names.flatMap(name => [`quality.${kind}_${name}`, `quality.${kind}_${name}Hint`]),
   ),
   ...Scope.options.flatMap(scope => [`quality.scope_${scope}`, `quality.scope_${scope}Hint`]),
+  // The start screen: each step of the scene's loading the engine names.
+  ...Array.from(START_STEPS, step => `editorStart.steps.${step}`),
   // The Output Log's filters: one word per level and per topic.
   ...LOG_LEVELS.map(level => `activity.levels.${level}`),
   ...LOG_TOPICS.map(topic => `activity.topics.${topic}`),
