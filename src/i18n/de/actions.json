@@ -105,6 +105,7 @@
       "showPanel": "Panel anzeigen",
       "showDocument": "Ein Dokument in den Vordergrund holen",
       "closeDocument": "Dokument-Tab schließen",
+      "listRecentDocuments": "Zuletzt verwendete Dokumente auflisten",
       "setMode": "Modus wechseln",
       "help": "Trillion3D-Hilfe (Website)",
       "getBindings": "Tastenkürzel und Maus lesen",

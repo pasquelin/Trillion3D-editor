@@ -36,6 +36,8 @@
     "newKinds": "Belge türleri",
     "noProjectBody": "Bir belge, bir projenin içindeki bir dosyadır. Başlamak için bir proje açın ya da oluşturun.",
     "recentProjects": "Son projeler",
+    "recentDocuments": "Son belgeler",
+    "recentHint": "{{folder}} içinde {{kind}}. Bir tıklama bu belgeyi yeniden açar.",
     "newByKind": {
       "material": "Yeni materyal",
       "script": "Yeni betik",

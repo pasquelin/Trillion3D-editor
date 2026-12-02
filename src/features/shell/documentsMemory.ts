@@ -15,6 +15,7 @@ import {
   showDocumentTab,
   useFrontDocument,
 } from './documents'
+import { pruneRecentDocuments, startRecentDocuments } from './recentDocuments'
 
 /**
  * The documents open beside the level, kept per project so a reload opens them again, in the
@@ -49,12 +50,17 @@ function remember(): void {
 /**
  * Another project opened, or none: the tabs of the one left go, and wait in its memory. Its files
  * are not in the next project, where a tab would read them for ever. What they held unsaved was
- * settled before leaving (`settleLeaving`). The answer stops listening.
+ * settled before leaving (`settleLeaving`). The one opened has its recent documents pruned there
+ * and then (`pruneRecentDocuments`): its files settled, no move of the editor's begun yet, whether
+ * a scene of it opens after or none does. The answer stops listening.
  */
-export function closeTabsOfLeftProject(): () => void {
+export function followProjectChange(): () => void {
   return useProjectStore.subscribe((state, previous) => {
     const left = previous.project?.id
-    if (!left || state.project?.id === left) return
+    const entered = state.project?.id
+    if (entered === left) return
+    if (entered && state.fs) void pruneRecentDocuments(state.fs, entered)
+    if (!left) return
     keep(left)
     visit = null
     for (const id of fileTabs()) dropTab(id)
@@ -64,8 +70,9 @@ export function closeTabsOfLeftProject(): () => void {
 /** For the page's life: what is open as it goes away is what the next visit reopens. */
 export function startDocumentsMemory(): void {
   window.addEventListener('pagehide', remember)
-  closeTabsOfLeftProject()
+  followProjectChange()
   rememberOpenScene()
+  startRecentDocuments()
 }
 
 /**

@@ -8,7 +8,9 @@ import { LibraryPanel } from '@/features/library/LibraryPanel'
 import { emptyLevel } from '@/model/factory'
 import type { Project } from '@/model/project'
 import { closeLevel, openLevel } from '@/stores/level'
-import { useProjectStore } from '@/stores/project'
+import { storedRecentDocuments } from '@/project/recentDocuments'
+import { projectFs, useProjectStore } from '@/stores/project'
+import { noteRecentDocument } from '../recentDocuments'
 import { DocumentsIdle } from './DocumentsIdle'
 // Loaded up front: the centre imports it lazily, and the first import of the library is slow.
 import './DocumentsLibrary'
@@ -57,9 +59,9 @@ function tile(scope: ParentNode, id: string): HTMLElement {
 const railInFront = (scope: ParentNode): string =>
   scope.querySelector('[aria-current="page"]')?.textContent ?? ''
 
-/** The centre of an open project, once its library has arrived. */
-async function idleCentre(): Promise<HTMLElement> {
-  useProjectStore.setState({ project: PROJECT, fs: memoryFileSystem() })
+/** The centre of an open project holding `files`, once its library has arrived. */
+async function idleCentre(files: Record<string, string> = {}): Promise<HTMLElement> {
+  useProjectStore.setState({ project: PROJECT, fs: memoryFileSystem(files) })
   const { container } = render(<DocumentsIdle {...watermark()} />)
   await screen.findByText(START_TITLE)
   return container
@@ -71,6 +73,7 @@ beforeAll(() => {
 })
 
 beforeEach(() => {
+  localStorage.clear()
   useProjectStore.setState({ project: null, fs: null, known: true, opening: false })
   closeLevel()
   mocks.runAction.mockReset()
@@ -144,6 +147,179 @@ describe('the empty centre', () => {
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
     expect(screen.getByText(/Aucun document ouvert/)).toBeInTheDocument()
+  })
+})
+
+describe('the documents opened last, above the library', () => {
+  const RECENT = 'Documents récents'
+  const BRICK = 'Materials/Brick.mtlx'
+  const HUD = 'GUI/Hud.ui.json'
+
+  /** The recent tiles, in the order the row draws them, by the path each opens. */
+  const recentTiles = (scope: ParentNode): string[] =>
+    [...scope.querySelectorAll<HTMLElement>('[data-sc^="field:documents.recent."]')].map(one =>
+      (one.dataset.sc ?? '').replace('field:documents.recent.', ''),
+    )
+
+  it('shows nothing, not even its title, in a project that opened none yet', async () => {
+    const centre = await idleCentre()
+
+    expect(screen.queryByText(RECENT)).not.toBeInTheDocument()
+    expect(recentTiles(centre)).toEqual([])
+  })
+
+  it('lists them most recent first under a title of its own', async () => {
+    noteRecentDocument(PROJECT.id, { kind: 'material', path: BRICK })
+    noteRecentDocument(PROJECT.id, { kind: 'gui', path: HUD })
+    const centre = await idleCentre({ [BRICK]: '', [HUD]: '' })
+
+    expect(await screen.findByText(RECENT)).toBeInTheDocument()
+    expect(recentTiles(centre)).toEqual([HUD, BRICK])
+  })
+
+  it('says on each tile the kind of its document, and where it lies', async () => {
+    noteRecentDocument(PROJECT.id, { kind: 'material', path: BRICK })
+    await idleCentre({ [BRICK]: '' })
+
+    const tile = await screen.findByRole('button', { name: /Brick/ })
+    expect(within(tile).getByText('Brick.mtlx')).toBeInTheDocument()
+    expect(tile.querySelector('[data-tooltip-content]')).toHaveAttribute(
+      'data-tooltip-content',
+      'Matière dans Materials. Un clic rouvre ce document.',
+    )
+  })
+
+  it('opens a document as the Content Browser does, on a click', async () => {
+    noteRecentDocument(PROJECT.id, { kind: 'gui', path: HUD })
+    await idleCentre({ [HUD]: '' })
+
+    fireEvent.click(await screen.findByRole('button', { name: /Hud/ }))
+
+    expect(mocks.runAction).toHaveBeenCalledWith('files.open', { path: HUD })
+  })
+
+  it('opens a file again in the view it was last opened in', async () => {
+    const MAP = 'Input/Player.input.json'
+    noteRecentDocument(PROJECT.id, { kind: 'code', path: MAP })
+    await idleCentre({ [MAP]: '' })
+
+    fireEvent.click(await screen.findByRole('button', { name: /Player/ }))
+
+    expect(mocks.runAction).toHaveBeenCalledWith('code.open', { path: MAP })
+    expect(mocks.runAction).not.toHaveBeenCalledWith('files.open', expect.anything())
+  })
+
+  it('says an image a model carries lies in the model’s folder', async () => {
+    const IMAGE = 'Models/Car.glb#images/2.png'
+    noteRecentDocument(PROJECT.id, { kind: 'image', path: IMAGE })
+    const centre = await idleCentre({ 'Models/Car.glb': '' })
+
+    await vi.waitFor(() => expect(recentTiles(centre)).toEqual([IMAGE]))
+    const tile = centre.querySelector(`[data-sc="field:documents.recent.${IMAGE}"]`)
+    expect(tile?.querySelector('[data-tooltip-content]')).toHaveAttribute(
+      'data-tooltip-content',
+      'Image dans Models. Un clic rouvre ce document.',
+    )
+  })
+
+  it('follows the documents another tab of the project opens', async () => {
+    noteRecentDocument(PROJECT.id, { kind: 'material', path: BRICK })
+    const centre = await idleCentre({ [BRICK]: '', [HUD]: '' })
+    await screen.findByText(RECENT)
+
+    // Written by the other tab: this one hears it from the browser alone.
+    const key = `trillion3d.recentDocuments.${PROJECT.id}`
+    const written = [
+      { kind: 'gui', path: HUD },
+      { kind: 'material', path: BRICK },
+    ]
+    localStorage.setItem(key, JSON.stringify(written))
+    act(() => void window.dispatchEvent(new StorageEvent('storage', { key })))
+
+    await vi.waitFor(() => expect(recentTiles(centre)).toEqual([HUD, BRICK]))
+  })
+
+  it('takes away, back on the page, a document deleted outside the editor', async () => {
+    noteRecentDocument(PROJECT.id, { kind: 'material', path: BRICK })
+    const centre = await idleCentre({ [BRICK]: '' })
+    await screen.findByText(RECENT)
+
+    // A folder on disk tells the editor nothing of its changes.
+    await projectFs().remove(BRICK)
+    act(() => void window.dispatchEvent(new Event('focus')))
+
+    await vi.waitFor(() => expect(recentTiles(centre)).toEqual([]))
+  })
+
+  it('takes away the tile of a document a click finds gone', async () => {
+    noteRecentDocument(PROJECT.id, { kind: 'material', path: BRICK })
+    const centre = await idleCentre({ [BRICK]: '' })
+    const tile = await screen.findByRole('button', { name: /Brick/ })
+
+    await projectFs().remove(BRICK)
+    mocks.runAction.mockResolvedValue({ ok: false, error: `Nothing at ${BRICK}` })
+    fireEvent.click(tile)
+
+    await vi.waitFor(() => expect(recentTiles(centre)).toEqual([]))
+  })
+
+  const CAR = 'Models/Car.glb'
+  /** A model as a `.gltf`'s text, carrying two images. */
+  const TWO_IMAGES = '{"asset":{"version":"2.0"},"images":[{},{}]}'
+
+  /** The recent tile that opens `path`, once the row has drawn it. */
+  const recentTile = (scope: ParentNode, path: string): Promise<HTMLElement> =>
+    vi.waitFor(() => {
+      const found = scope.querySelector<HTMLElement>(`[data-sc="field:documents.recent.${path}"]`)
+      if (!found) throw new Error(`no recent tile ${path}`)
+      return found
+    })
+
+  it('takes the tile away for good when a click finds its image gone from its model', async () => {
+    const IMAGE = 'Models/Car.glb#images/2.png'
+    noteRecentDocument(PROJECT.id, { kind: 'image', path: IMAGE })
+    // Exported again with two images: the third is no longer in it.
+    const centre = await idleCentre({ [CAR]: TWO_IMAGES })
+    const tile = await recentTile(centre, IMAGE)
+
+    mocks.runAction.mockResolvedValue({ ok: false, error: 'the file has no image 2' })
+    fireEvent.click(tile)
+
+    await vi.waitFor(() => expect(recentTiles(centre)).toEqual([]))
+    expect(storedRecentDocuments(PROJECT.id)).toEqual([])
+  })
+
+  it('keeps the tile of a document a refused click finds still there', async () => {
+    const IMAGE = 'Models/Car.glb#images/1.png'
+    noteRecentDocument(PROJECT.id, { kind: 'image', path: IMAGE })
+    noteRecentDocument(PROJECT.id, { kind: 'material', path: BRICK })
+    const centre = await idleCentre({ [CAR]: TWO_IMAGES, [BRICK]: '' })
+    const tile = await recentTile(centre, IMAGE)
+
+    mocks.runAction.mockResolvedValue({ ok: false, error: 'too large' })
+    fireEvent.click(tile)
+    fireEvent.click(screen.getByRole('button', { name: /Brick/ }))
+
+    await vi.waitFor(() => expect(mocks.runAction).toHaveBeenCalledTimes(2))
+    await act(() => new Promise(resolve => setTimeout(resolve, 0)))
+    expect(recentTiles(centre)).toEqual([BRICK, IMAGE])
+    expect(storedRecentDocuments(PROJECT.id).map(one => one.path)).toEqual([BRICK, IMAGE])
+  })
+
+  it('leaves out a document deleted since, and the whole block when none is left', async () => {
+    noteRecentDocument(PROJECT.id, { kind: 'material', path: BRICK })
+    noteRecentDocument(PROJECT.id, { kind: 'gui', path: HUD })
+    const centre = await idleCentre({ [HUD]: '' })
+
+    // The row has read the list: the document that stands is drawn, the one deleted is not.
+    await screen.findByRole('button', { name: /Hud/ })
+    expect(recentTiles(centre)).toEqual([HUD])
+
+    await projectFs().remove(HUD)
+    act(() => void window.dispatchEvent(new Event('focus')))
+
+    await vi.waitFor(() => expect(screen.queryByText(RECENT)).not.toBeInTheDocument())
+    expect(recentTiles(centre)).toEqual([])
   })
 })
 

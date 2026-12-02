@@ -41,6 +41,7 @@ import { skyboxDocuments } from '@/features/skybox/skyboxDocuments'
 import {
   DOCUMENT_KINDS,
   openDocument,
+  openLoadedDocument,
   type DocumentKind,
   type HeldDocument,
 } from '@/features/shell/documents'
@@ -538,7 +539,12 @@ export function openFile(path: string): Exclude<DocumentKind, 'level'> | null {
   if (!kind || kind === 'level') return null
   const off = moduleOffRefusal(DOCUMENT_KIND_SPECS[kind].module)
   if (off) throw new RefusalForPerson(off.error, off.toPerson)
-  openDocument(kind, path)
+  const scenes = kind === 'model' ? modelScenes : kind === 'avatar' ? avatarScenes : null
+  // A model or an avatar is opened as `model.open` and `avatar.open` open it, its reading the one
+  // its tab asks for (`sceneDocument` shares it): told an opening once read. Not waited for: one
+  // that cannot be read says so in its tab and in the log, as before.
+  if (scenes) void openLoadedDocument(kind, path, () => scenes.open(path)).catch(() => undefined)
+  else openDocument(kind, path)
   return kind
 }
 
