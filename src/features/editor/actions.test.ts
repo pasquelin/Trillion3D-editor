@@ -52,6 +52,7 @@ import {
 import { tabMenuPress } from '@/testing/tabMenu-fixtures'
 import { markOf } from '@/core/history'
 import { followFrontTab } from '@/features/viewport/frontDocument'
+import { useEditorStart } from '@/features/shell/editorStart'
 import { VIEWPORT_ACTIONS } from '@/features/viewport/actions'
 import { EDITOR_ACTIONS } from './actions'
 
@@ -1010,5 +1011,36 @@ describe('the open tabs, as editor.state lists them', () => {
         ],
       },
     })
+  })
+})
+
+describe('the editor’s start, as editor.state says it', () => {
+  afterEach(() => useEditorStart.setState({ waiting: null, wayOut: false }))
+
+  it('says what it waits for while it starts, and null once it has started', async () => {
+    useEditorStart.setState({
+      waiting: { on: 'scene', step: 'fields', completed: 2, total: 5 },
+    })
+    expect(await asAgent('editor.state', {})).toMatchObject({
+      ok: true,
+      data: { starting: { on: 'scene', step: 'fields', completed: 2, total: 5, wayOut: false } },
+    })
+    useEditorStart.setState({ waiting: null })
+    expect(await asAgent('editor.state', {})).toMatchObject({ ok: true, data: { starting: null } })
+  })
+
+  it('says when the way out is offered, and editor.showNow takes it', async () => {
+    useEditorStart.setState({
+      waiting: { on: 'scene', step: 'network', completed: null, total: null },
+      wayOut: true,
+    })
+    expect(await asAgent('editor.state', {})).toMatchObject({
+      data: { starting: { on: 'scene', wayOut: true } },
+    })
+    expect(await asAgent('editor.showNow', {})).toMatchObject({
+      ok: true,
+      data: { starting: null },
+    })
+    expect(useEditorStart.getState().waiting).toBeNull()
   })
 })

@@ -90,5 +90,36 @@
     "mebibyte": "Mio",
     "gibibyte": "Gio",
     "creative": "{{units}} UC"
+  },
+  "editorStart": {
+    "engine": "Préparation du moteur…",
+    "project": "Réouverture du dernier projet…",
+    "scene": "Ouverture de la scène…",
+    "sceneStep": "Ouverture de la scène : {{step}}…",
+    "showEditor": "Afficher l’éditeur",
+    "showEditorHint": "Laisse l’écran de démarrage pour l’éditeur dès maintenant : ce qui se charge encore continue, son avancement affiché dans la vue.",
+    "steps": {
+      "device": "demande de la carte graphique",
+      "models": "chargement des modèles",
+      "meshes": "préparation des maillages",
+      "opening": "ouverture de la vue",
+      "cache": "lecture du cache",
+      "scene": "lecture de la scène",
+      "pages": "chargement des pages de la vue",
+      "fields": "construction des champs de distance des maillages",
+      "textures": "préparation des textures",
+      "blendResources": "préparation des surfaces transparentes",
+      "visibilityPrograms": "compilation des programmes de visibilité",
+      "transparentCompaction": "préparation des couches transparentes",
+      "lightingPrograms": "compilation des programmes d’éclairage",
+      "directLights": "préparation des lumières",
+      "shadowPipelines": "compilation des programmes d’ombres",
+      "globalPasses": "compilation des passes de lumière",
+      "gpuCut": "découpe de la géométrie pour la vue",
+      "coverageBootstrap": "préparation de la première découpe",
+      "firstImagePrograms": "compilation des programmes de la première image",
+      "image": "dessin de la première image",
+      "network": "attente du réseau"
+    }
   }
 }

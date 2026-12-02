@@ -1,5 +1,5 @@
 import { DockviewReact, type DockviewReadyEvent, type IDockviewPanelProps } from 'dockview-react'
-import { lazy, useEffect, useRef, type FC } from 'react'
+import { lazy, useEffect, useRef, type ComponentType, type FC, type ReactNode } from 'react'
 import { AssetDropTarget } from '@/components/AssetDropTarget'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { openEntry } from '@/features/content/contentCommands'
@@ -7,6 +7,7 @@ import { OPENABLE } from '@/features/document/documentKinds'
 import { isPaintedPicture } from '@/model/project'
 import { LevelDocument } from '@/features/viewport/LevelDocument'
 import { followFrontTab } from '@/features/viewport/frontDocument'
+import { SceneTabBoundary } from '@/features/viewport/ViewFailed'
 import { scenePathOf, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { DocumentOverflow } from './Document/DocumentOverflow'
@@ -107,13 +108,17 @@ function byPath(Document: FC<{ path: string }>): DocumentPanel {
 }
 
 /**
- * Every document is opened the same way: the tab checks its document still exists, then renders.
+ * Every document is opened the same way: the tab checks its document still exists, then renders;
+ * one that throws shows the panel's failure, or what `Boundary` shows where its kind says more.
  *
  * The press brings the panel forward — Dockview activates a group off FOCUS, and a viewport is a
  * canvas a click does not always focus. In capture, because the engines below stop the
  * propagation of their own pointer gestures.
  */
-function panelFor(Document: DocumentPanel): DocumentPanel {
+function panelFor(
+  Document: DocumentPanel,
+  Boundary: ComponentType<{ children: ReactNode }> = ErrorBoundary,
+): DocumentPanel {
   return props => (
     // Outside the boundary, so a document that threw is still a panel one can bring forward.
     <div
@@ -124,9 +129,9 @@ function panelFor(Document: DocumentPanel): DocumentPanel {
     >
       {/* Above the `Suspense` of the guard: a rejected `lazy()` import is an error, not a
           fallback — the tab stays closable. */}
-      <ErrorBoundary>
+      <Boundary>
         <DocumentsGuard id={props.api.id}>{() => <Document {...props} />}</DocumentsGuard>
-      </ErrorBoundary>
+      </Boundary>
     </div>
   )
 }
@@ -142,7 +147,9 @@ function ImagePanel(props: IDockviewPanelProps<DocumentParams>) {
 
 /** Document components handed to Dockview, keyed by `DocumentKind`. */
 const DOCUMENT_COMPONENTS: Record<DocumentKind, DocumentPanel> = {
-  level: panelFor(LevelDocument),
+  // A level document that threw says its view failed, so what waits for it stops, and writes why
+  // in the Output Log; its panel only says it failed.
+  level: panelFor(LevelDocument, SceneTabBoundary),
   code: panelFor(CodeDocument),
   image: panelFor(ImagePanel),
   gui: panelFor(GuiDocument),

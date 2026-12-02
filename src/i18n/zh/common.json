@@ -90,5 +90,36 @@
     "mebibyte": "MiB",
     "gibibyte": "GiB",
     "creative": "{{units}} CU"
+  },
+  "editorStart": {
+    "engine": "正在准备引擎…",
+    "project": "正在重新打开上次的项目…",
+    "scene": "正在打开场景…",
+    "sceneStep": "正在打开场景：{{step}}…",
+    "showEditor": "显示编辑器",
+    "showEditorHint": "立即离开启动画面进入编辑器：仍在加载的内容会继续加载，其进度显示在视角中。",
+    "steps": {
+      "device": "请求 GPU",
+      "models": "加载模型",
+      "meshes": "准备网格体",
+      "opening": "打开视角",
+      "cache": "读取缓存",
+      "scene": "读取场景",
+      "pages": "加载视角的页面",
+      "fields": "构建网格体的距离场",
+      "textures": "准备纹理",
+      "blendResources": "准备透明表面",
+      "visibilityPrograms": "编译可见性着色器",
+      "transparentCompaction": "准备透明层",
+      "lightingPrograms": "编译光照着色器",
+      "directLights": "准备灯光",
+      "shadowPipelines": "编译阴影着色器",
+      "globalPasses": "编译光照通道",
+      "gpuCut": "为视角切分几何体",
+      "coverageBootstrap": "准备首次切分",
+      "firstImagePrograms": "编译首帧画面的着色器",
+      "image": "绘制首帧画面",
+      "network": "等待网络"
+    }
   }
 }

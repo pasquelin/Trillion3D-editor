@@ -19,13 +19,18 @@ import type { QualitySection } from './qualitySection'
 /** The benchmark's indices, whole: their decimals are noise between two runs. */
 const INDEX = { digits: 0 }
 
+/**
+ * What the measure found; null where nothing true can be said: only `auto` reads the result kept
+ * for this GPU, so under a named preset none read does not mean none kept
+ * (`docs/fr/ecarts-moteur.md`).
+ */
 function measuredText(
-  hardware: QualityState['hardware'],
+  { hardware, preset }: QualityState,
   chose: string,
   language: string,
   t: TFunction,
-): string {
-  if (!hardware?.gpuIndex) return t('quality.measuredNone')
+): string | null {
+  if (!hardware?.gpuIndex) return preset === 'auto' ? t('quality.measuredNone') : null
   const gpu = formatDecimal(hardware.gpuIndex, language, INDEX)
   if (!hardware.cpuIndex) return t('quality.measuredGpu', { gpu, chose })
   return t('quality.measured', {
@@ -62,6 +67,7 @@ export function QualityPresetSection({ section, scope, onScope, levelRefused }: 
   // The measure runs in a view (`engine.benchmark`), which only an open scene has.
   const refused = measuring || !live
   const measureTip = tipOf(t('quality.benchmarkHint'), live ? undefined : t('quality.needs.scene'))
+  const measured = live && measuredText(live, chose, words.language, t)
 
   const measure = async () => {
     setMeasuring(true)
@@ -112,9 +118,9 @@ export function QualityPresetSection({ section, scope, onScope, levelRefused }: 
           {t(measuring ? 'quality.measuring' : 'quality.measure')}
         </Button>
       </PropertyLine>
-      {live && (
+      {measured && (
         <div {...HINT_LEFT(t('quality.measuredHint'))}>
-          <QuietNote>{measuredText(live.hardware, chose, words.language, t)}</QuietNote>
+          <QuietNote>{measured}</QuietNote>
         </div>
       )}
     </PropertySection>

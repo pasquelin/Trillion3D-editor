@@ -90,5 +90,36 @@
     "mebibyte": "MiB",
     "gibibyte": "GiB",
     "creative": "{{units}} CU"
+  },
+  "editorStart": {
+    "engine": "Motor hazırlanıyor…",
+    "project": "Son proje yeniden açılıyor…",
+    "scene": "Sahne açılıyor…",
+    "sceneStep": "Sahne açılıyor: {{step}}…",
+    "showEditor": "Düzenleyiciyi göster",
+    "showEditorHint": "Başlangıç ekranını şimdi bırakıp düzenleyiciye geçer: hâlâ yüklenenler devam eder, ilerlemesi görünümde gösterilir.",
+    "steps": {
+      "device": "GPU isteniyor",
+      "models": "modeller yükleniyor",
+      "meshes": "meshler hazırlanıyor",
+      "opening": "görünüm açılıyor",
+      "cache": "önbellek okunuyor",
+      "scene": "sahne okunuyor",
+      "pages": "görünümün sayfaları yükleniyor",
+      "fields": "meshlerin uzaklık alanları oluşturuluyor",
+      "textures": "dokular hazırlanıyor",
+      "blendResources": "saydam yüzeyler hazırlanıyor",
+      "visibilityPrograms": "görünürlük gölgelendiricileri derleniyor",
+      "transparentCompaction": "saydam katmanlar hazırlanıyor",
+      "lightingPrograms": "aydınlatma gölgelendiricileri derleniyor",
+      "directLights": "ışıklar hazırlanıyor",
+      "shadowPipelines": "gölge gölgelendiricileri derleniyor",
+      "globalPasses": "ışık geçişleri derleniyor",
+      "gpuCut": "geometri görünüm için kesiliyor",
+      "coverageBootstrap": "ilk kesim hazırlanıyor",
+      "firstImagePrograms": "ilk görüntünün gölgelendiricileri derleniyor",
+      "image": "ilk görüntü çiziliyor",
+      "network": "ağ bekleniyor"
+    }
   }
 }

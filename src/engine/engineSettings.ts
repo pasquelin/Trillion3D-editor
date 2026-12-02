@@ -1,4 +1,4 @@
-import type { QualityResolution as EngineResolution, World } from 'trillion3d'
+import type { QualityResolution as EngineResolution, World, WorldOptions } from 'trillion3d'
 import type { EngineSettings, JsonValue, Level, QualityResolution } from '@/model/level'
 import type { Project } from '@/model/project'
 import { sameValues } from '@/helpers/objects'
@@ -53,6 +53,47 @@ export function worldOptionsOf(settings: EngineSettings): Record<string, unknown
 
 /** The engine's own resolution, the display's default fraction: what a removed one goes back to. */
 const STANDARD_RESOLUTION: EngineResolution = { mode: 'native', standard: true }
+
+/** What the editor's view makes its world with (`createViewport`), whatever the project says. */
+export const EDITOR_WORLD: WorldOptions = { controls: 'orbit' }
+
+/** What an editor's view opens its world for: the open project, and the level it shows. */
+export type EditorWorldFor = {
+  project: Pick<Project, 'engine'> | null
+  level: Pick<Level, 'settings'> | null
+}
+
+/**
+ * The options the editor's view of `level` makes its world with (`openEditorWorld`), and its
+ * preparation is asked with (`prepareEngine`): the editor's own (`EDITOR_WORLD`) over the
+ * project's and the level's settings — a preset other than `auto` draws with programs of its own.
+ * No project and no level: what a new scene opens with.
+ */
+export const editorWorldOptions = ({ project, level }: EditorWorldFor): WorldOptions => ({
+  ...worldOptionsOf(mergedSettings(project, level)),
+  ...EDITOR_WORLD,
+})
+
+/**
+ * The world of an editor's view, made by `make` with `editorWorldOptions` and noted as written
+ * with those settings (`writtenOn`): its view, following them, finds nothing to write at once. One
+ * the engine refuses so — a preset it no longer names — is made with the editor's own options
+ * alone (`EDITOR_WORLD`), and noted as nothing: the view writes the settings then, its warnings
+ * saying each one refused.
+ */
+export function openEditorWorld(
+  make: (options: WorldOptions) => World,
+  made: EditorWorldFor,
+): World {
+  let world: World
+  try {
+    world = make(editorWorldOptions(made))
+  } catch {
+    return make(EDITOR_WORLD)
+  }
+  lastWritten.set(world, mergedSettings(made.project, made.level))
+  return world
+}
 
 /** A resolution of the settings as `world.quality.resolution` takes it; none is the engine's own. */
 export function engineResolution(resolution: QualityResolution | undefined): EngineResolution {

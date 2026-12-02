@@ -20,6 +20,7 @@ import { startModelPreparing } from '@/features/compile/prepareModels'
 import { buildHlodOnSave } from '@/features/level/buildHlodOnSave'
 import { guardUnsavedWork } from '@/features/shell/Document/unsavedDocuments'
 import { startDocumentsMemory } from '@/features/shell/documentsMemory'
+import { followEditorStart, prepareEngineAtStart } from '@/features/shell/editorStart'
 import { holdSoundWhileAudioOff } from '@/features/sound/audioOff'
 import { App } from './App'
 
@@ -55,6 +56,10 @@ void restoreLastProject()
     writeLog('warning', 'project', `The last project did not reopen: ${String(error)}`),
   )
   .finally(() => useProjectStore.setState({ known: true }))
+// The editor shows itself once all it starts with is ready: the project reopened, then the scene it
+// reopens on drawn, the engine prepared for it with that scene's options (`EditorStartScreen`).
+void prepareEngineAtStart()
+followEditorStart()
 startBridgeClient()
 registerWebMcp()
 

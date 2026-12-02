@@ -44,7 +44,7 @@ import { followBuiltWorld, useBuiltWorld } from '@/features/level/builtWorld'
 import { duplicateDragged } from '@/features/level/duplicateDrag'
 import { gizmoSnap } from './snapping'
 import { useEditedTab } from './frontDocument'
-import { applyEngineSettings, mergedSettings } from '@/engine/engineSettings'
+import { applyEngineSettings, mergedSettings, writtenOn } from '@/engine/engineSettings'
 import { loadEngineSchema } from '@/engine/engineSchema'
 import { isCompiledManifest } from '@/model/compiledModel'
 import { onPictureLook, PAINTED_SKIES } from '@/stores/livePictures'
@@ -141,13 +141,15 @@ const WORLD_EVENTS = {
 type WorldEvents = Omit<ViewportEvents, keyof typeof WORLD_EVENTS>
 
 /**
- * A world of its own made in `target` once the engine has loaded (`createViewport`): `ready` once
- * it stands, `failed` — said in the log — when it cannot. Answers how to let it go: `leaving` is
- * told what stands, if anything, before it goes.
+ * A world of its own made in `target` once the engine has loaded (`createViewport`), with the open
+ * project's settings and those of the level `level` reads then: `ready` once it stands, `failed` —
+ * said in the log — when it cannot. Answers how to let it go: `leaving` is told what stands, if
+ * anything, before it goes.
  */
 function startWorld(
   target: HTMLCanvasElement,
   events: WorldEvents,
+  level: () => Level | null,
   told: {
     ready: (made: SceneViewport) => void
     failed: () => void
@@ -160,7 +162,13 @@ function startWorld(
     try {
       const engine = await loadEngine()
       if (disposed) return
-      made = createViewport(engine, target, editorAssets, { ...WORLD_EVENTS, ...events })
+      made = createViewport(
+        engine,
+        target,
+        editorAssets,
+        { ...WORLD_EVENTS, ...events },
+        { project: useProjectStore.getState().project, level: level() },
+      )
       told.ready(made)
     } catch (error) {
       writeLog('error', 'viewport', messageOf(error))
@@ -273,7 +281,7 @@ export function useViewport(
       model: isModelDocument(document),
       document,
     }
-    return startWorld(target, events, {
+    return startWorld(target, events, () => levelDocumentState(document)?.level ?? null, {
       ready: made => {
         if (document !== SCENE_DOCUMENT) made.lightAsStudio()
         // Its document edited, it is the actions' view: the takeover below says so. Lent to
@@ -518,9 +526,15 @@ function followWorldRate(viewport: SceneViewport, drawn: boolean): () => void {
   return useEditorStore.subscribe(apply)
 }
 
-/** The project's engine settings and `level`'s, written on the view's world whenever they change. */
+/**
+ * The project's engine settings and `level`'s, written on the view's world whenever they change:
+ * those it was made with (`openEditorWorld`) are not written again.
+ */
 function followEngineSettings(viewport: Viewport, level: () => Level | null): () => void {
-  let applied = ''
+  const made = writtenOn(viewport.world)
+  let applied = made ? JSON.stringify(made) : ''
+  // The edit view's streaming goes over those it was made with, as over any written.
+  if (made) viewport.settingsApplied(made.values ?? {})
   let sources: unknown[] | null = null
   let left = false
   const apply = async () => {
@@ -674,7 +688,7 @@ export function useStageViewport(
       document: tab,
       stage: true,
     }
-    return startWorld(target, events, {
+    return startWorld(target, events, () => level, {
       ready: made => {
         made.sync(level, NOTHING_PICKED)
         const look = level.editorCamera ?? EDITOR_LOOK
