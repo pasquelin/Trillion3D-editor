@@ -2,7 +2,9 @@
   "library": {
     "titleOf": "Kitaplık — {{kind}}",
     "familiesLabel": "Şablon aileleri",
-    "familyHint": "{{family}} ailesindeki {{count}} şablonu gösterir",
+    "familyHint_one": "{{family}} ailesindeki tek şablonu gösterir",
+    "familyHint_many": "{{family}} ailesindeki {{count}} şablonu gösterir",
+    "familyHint_other": "{{family}} ailesindeki {{count}} şablonu gösterir",
     "kindHint": "{{kind}} türündeki tüm şablonları gösterir: ailelere göre toplam {{count}}",
     "choose": "Seç",
     "pickHint": "Ne yaptığını görmek için bir karo seçin",
