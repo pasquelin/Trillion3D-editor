@@ -79,6 +79,7 @@ French first, in [`docs/fr/`](docs/fr).
 | [`regles-panneaux.md`](docs/fr/regles-panneaux.md)  | The one visual pattern every panel follows     |
 | [`dependances.md`](docs/fr/dependances.md)          | What is greyed, and why                        |
 | [`ecarts-moteur.md`](docs/fr/ecarts-moteur.md)      | What the engine lacks                          |
+| [`audit-formulaires.md`](docs/fr/audit-formulaires.md) | Every form held to one row pattern, and the cure |
 
 The engine's own documentation is on [trillion3d.com](https://www.trillion3d.com). To contribute, read
 [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md).
