@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Separator } from '@/components/Separator'
 import { FIGURE_CELL, STATUS_BUTTON, TONE_TEXT } from '@/components/styles'
 import { type ImagePace, useFrameReadout } from '@/engine/frameReadout'
 import { cn } from '@/helpers/cn'
@@ -20,34 +21,52 @@ const PACE_TONE: Record<ImagePace, string | undefined> = {
   late: TONE_TEXT.danger,
 }
 
-/** A number in its cell, its unit after it: the cell holds a whole number, or one to a tenth. */
-function Figure({
-  text,
-  tenths,
-  unit,
-  tone,
-}: {
-  text: string
-  tenths: boolean
+type ReadingProps = {
+  before?: string
+  figure: string
   unit: string
   tone?: string
-}) {
+}
+
+/** A number and its units, the units in the secondary tint: « 120 FPS », « RAM 391 Mio ». */
+function Reading({ before, figure, unit, tone }: ReadingProps) {
   return (
-    <bdi className={tone}>
-      <span className={tenths ? FIGURE_CELL.tenths2 : FIGURE_CELL.whole3}>{text}</span>
+    <>
+      {before && (
+        <>
+          <span className={TONE_TEXT.muted}>{before}</span>
+          {NO_BREAK_SPACE}
+        </>
+      )}
+      <span className={tone ?? 'text-text'}>{figure}</span>
       {NO_BREAK_SPACE}
-      {unit}
-    </bdi>
+      <span className={TONE_TEXT.muted}>{unit}</span>
+    </>
+  )
+}
+
+/** A reading in its cell, held as wide as its `usual` figure (`FIGURE_CELL`). */
+function Cell({ usual, ...reading }: ReadingProps & { usual: string }) {
+  return (
+    <span className={FIGURE_CELL.cell}>
+      {/* Untinted: a tint changes no width, and the pace would rewrite an unseen class. */}
+      <bdi aria-hidden="true" className={FIGURE_CELL.usual}>
+        <Reading before={reading.before} figure={usual} unit={reading.unit} />
+      </bdi>
+      <bdi className={FIGURE_CELL.reading}>
+        <Reading {...reading} />
+      </bdi>
+    </span>
   )
 }
 
 /**
- * What the engine draws and the page holds, always in sight: « 120 FPS · 7,0 ms · RAM 391 Mio ».
- * Each number keeps a cell sized for its usual values, so nothing moves as its digits change; a
- * larger one widens it while it lasts, and each « · » stays against the unit before it. The rate
- * is the last image's; a click reads it as the mean of the last window instead, and back. At rest
- * — a world draws only when something changed — the memory alone. The engine's panel of
- * statistics opens from Window › Show › Engine statistics.
+ * What the engine draws and the page holds, always in sight: « 120 FPS │ 7,0 ms │ RAM 391 Mio »,
+ * three cells parted by the toolbars' divider. Each keeps the width of its usual reading — three
+ * digits, « 99,9 », three digits — so nothing moves as its digits change; a larger one widens it
+ * while it lasts. The rate is the last image's; a click reads it as the mean of the last window
+ * instead, and back. At rest — a world draws only when something changed — the memory alone. The
+ * engine's panel of statistics opens from Window › Show › Engine statistics.
  */
 export function EngineReadout() {
   const { t, i18n } = useTranslation()
@@ -62,28 +81,32 @@ export function EngineReadout() {
   const memory = heapBytes === null ? null : sizeParts(heapBytes)
   const tone = pace ? PACE_TONE[pace] : undefined
   const figures = (
-    <span className="whitespace-nowrap">
+    <span className="inline-flex items-center">
       {drawn && (
         <>
-          <Figure
-            text={decimal(rate, 0)}
-            tenths={false}
+          <Cell
+            figure={decimal(rate, 0)}
+            usual={decimal(100, 0)}
             unit={t('status.readoutFps')}
             tone={tone}
           />
-          {' · '}
-          <Figure text={decimal(ms, 1)} tenths unit={t('status.readoutMs')} tone={tone} />
-          {memory && ' · '}
+          <Separator />
+          <Cell
+            figure={decimal(ms, 1)}
+            usual={decimal(99.9, 1)}
+            unit={t('status.readoutMs')}
+            tone={tone}
+          />
+          {memory && <Separator />}
         </>
       )}
       {memory && (
-        <bdi>
-          {t('status.readoutRam')}
-          {NO_BREAK_SPACE}
-          <span className={FIGURE_CELL.whole3}>{memory.figure}</span>
-          {NO_BREAK_SPACE}
-          {memory.unit}
-        </bdi>
+        <Cell
+          before={t('status.readoutRam')}
+          figure={memory.figure}
+          usual={decimal(100, 0)}
+          unit={memory.unit}
+        />
       )}
     </span>
   )
