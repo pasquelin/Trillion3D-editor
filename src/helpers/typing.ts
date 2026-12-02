@@ -79,6 +79,12 @@ const ARROWS: ReadonlySet<string> = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp
 /** What a native slider or list also steps by, besides the arrows. */
 const STRIDES: ReadonlySet<string> = new Set(['Home', 'End', 'PageUp', 'PageDown'])
 
+/** Every key a slider moves by: the arrows and its strides. */
+export const SLIDER_KEYS: ReadonlySet<string> = new Set([...ARROWS, ...STRIDES])
+
+/** The keys that turn a slider row's box (`SliderBox`) into its typing field. */
+export const SLIDER_TYPING_KEYS: ReadonlySet<string> = new Set(['Enter', 'F2'])
+
 /**
  * Whether a field keeps its keys whole: a caret writes, steps, commits on Enter and gives up on
  * Escape, and a native list types ahead. Plus the code editor: Monaco types into an EditContext
@@ -94,9 +100,9 @@ function writes(target: HTMLElement): boolean {
 /**
  * Whether the focused control does something with this key, so no shortcut may take it: every key
  * of a text field or a list; Enter and Space of a button, a link, a tick, a colour square; the
- * arrows of a slider, a radio group, a tree, a menu; Escape of an open menu. Anything else — a
- * letter after a colour was picked, Delete from a layer's row, an arrow from a tick — is the
- * page's. One answer for every listener (the shortcuts, a document's keys, a panel's, a flight,
+ * arrows of a slider, a radio group, a tree, a menu, and a slider's strides; the keys that type a
+ * slider row's box; Escape of an open menu. Anything else — a letter after a colour was picked,
+ * Delete from a layer's row, an arrow from a tick — is the page's. One answer for every listener (the shortcuts, a document's keys, a panel's, a flight,
  * the canvas's held space), so a key never acts twice or not at all.
  */
 export function takesKey(event: { target: EventTarget | null; key: string }): boolean {
@@ -104,9 +110,12 @@ export function takesKey(event: { target: EventTarget | null; key: string }): bo
   if (!(target instanceof HTMLElement)) return false
   if (writes(target)) return true
   const input = target instanceof HTMLInputElement ? target.type : null
+  // A slider row's box (`SliderBox`) strides as a native slider does, and types on its own keys.
+  const slider = input === 'range' || (input === null && target.matches('[role="slider"]'))
+  if (slider && input === null && SLIDER_TYPING_KEYS.has(key)) return true
   if (key === 'Enter' || key === ' ')
     return input === null ? target.matches(PRESSED) : PRESSED_INPUTS.has(input)
-  if (input === 'range' && (ARROWS.has(key) || STRIDES.has(key))) return true
+  if (slider && SLIDER_KEYS.has(key)) return true
   if (ARROWS.has(key)) return input === 'radio' || target.closest(STEPPED) !== null
   if (key === 'Escape') return target.closest(CLOSED_BY_ESCAPE) !== null
   return false

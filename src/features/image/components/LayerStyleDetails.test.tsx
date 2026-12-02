@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { fireEvent, render, screen } from '@/testing/library-fixtures'
+import { fireEvent, render, screen, typeOnSlider } from '@/testing/library-fixtures'
 import { i18n } from '@/i18n/i18n'
 import {
   DEFAULT_CANVAS,
@@ -74,7 +74,7 @@ describe('the style picked in the Layers panel', () => {
     show([background, wearing({ dropShadow: defaultStyle('dropShadow') })], 'dropShadow')
     const on = { path: PICTURE, layerId: 'paint', style: 'dropShadow' }
 
-    fireEvent.change(control('image.style.dropShadow.distance'), { target: { value: '20' } })
+    typeOnSlider(control('image.style.dropShadow.distance'), '20')
     expect(lastInput('image.setLayerStyle')).toEqual({ ...on, distance: 20 })
 
     fireEvent.change(control('image.style.dropShadow.color'), { target: { value: '#ff0000' } })

@@ -4,6 +4,7 @@ import {
   act,
   cleanup,
   fireEvent,
+  lineOf,
   render,
   renderHook,
   screen,
@@ -14,7 +15,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { ActionResult } from '@/core/actions/registry'
 import { loadEngineSchema, type EngineSchema } from '@/engine/engineSchema'
 import type { QualityState } from '@/engine/engineSettings'
-import { nextQuality, type QualityChange } from '@/features/engine/quality'
+import { MIN_RESOLUTION_PERCENT, nextQuality, type QualityChange } from '@/features/engine/quality'
 import { sequenceDocuments } from '@/features/sequenceEditor/sequenceDocuments'
 import { useSceneRefusal } from '@/features/sequenceEditor/workingScene'
 import { documentId, useFrontDocument } from '@/features/shell/documents'
@@ -115,7 +116,7 @@ describe('the Mode row tells the share in force', () => {
       .find(tip => tip.startsWith(editorWords.t('quality.modeHint')))
   /** The Scale row: its slider, its readout and its reset. */
   const scaleRow = () =>
-    document.querySelector('[data-sc="field:quality.scale"]')?.closest('label') ?? document.body
+    lineOf(document.querySelector('[data-sc="field:quality.scale"]')) ?? document.body
   const resetName = () => editorWords.t('inspector.reset')
   const resetScale = () => within(scaleRow()).getByRole('button', { name: resetName() })
 
@@ -244,9 +245,14 @@ describe('the Mode row during a drag of the scale', () => {
     render(<QualityResolutionSection section={{ ...sectionOf(quality, MODES), set }} />)
     return written
   }
+  /** Drags the Scale box to `percent`: laid from its least percent to 100 px, one px a percent. */
   const dragTo = (percent: number) => {
-    fireEvent.pointerDown(slider())
-    fireEvent.change(slider(), { target: { value: String(percent) } })
+    const box = slider().closest<HTMLElement>('[data-slider-box]')
+    if (!box) throw new Error('no Scale box')
+    box.getBoundingClientRect = () =>
+      new DOMRect(MIN_RESOLUTION_PERCENT, 0, 100 - MIN_RESOLUTION_PERCENT, 24)
+    fireEvent.pointerDown(box, { pointerId: 1, button: 0, clientX: percent + 10 })
+    fireEvent.pointerMove(box, { pointerId: 1, clientX: percent })
   }
   const release = () => act(() => void window.dispatchEvent(new Event('pointerup')))
 
@@ -289,7 +295,7 @@ describe('the Mode row during a drag of the scale', () => {
 
     expect(select()).toHaveProperty('value', 'native')
     expect(modes()).not.toContain('custom')
-    expect(slider()).toHaveProperty('value', '100')
+    expect(slider().getAttribute('aria-valuenow')).toBe('100')
   })
 })
 

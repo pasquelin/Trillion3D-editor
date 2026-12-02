@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { fireEvent, render, screen } from '@/testing/library-fixtures'
+import { fireEvent, render, screen, typeOnSlider } from '@/testing/library-fixtures'
 import { describe, expect, it, vi } from 'vitest'
 import { LANGUAGES } from '@shared/i18n/languages'
 import { TRANSLATIONS } from '@/i18n'
@@ -80,9 +80,11 @@ describe('a field that waits on another option', () => {
     const handle = screen.getByRole('slider')
 
     reads(handle)
-    fireEvent.change(handle, { target: { value: '7' } })
-    fireEvent.pointerDown(handle)
+    fireEvent.pointerDown(handle, { pointerId: 1, button: 0, clientX: 0 })
+    fireEvent.pointerMove(handle, { pointerId: 1, clientX: 50 })
+    fireEvent.pointerUp(handle, { pointerId: 1, button: 0, clientX: 50 })
     fireEvent.keyDown(handle, { key: 'ArrowRight' })
+    expect(() => typeOnSlider(handle, '7')).toThrow('the slider opened no field to type in')
 
     expect(onChange).not.toHaveBeenCalled()
     expect(onGestureStart).not.toHaveBeenCalled()
@@ -110,8 +112,10 @@ describe('a field that waits on another option', () => {
     if (!from || !to) throw new Error('two handles')
 
     reads(from)
-    fireEvent.change(from, { target: { value: '0' } })
-    fireEvent.change(to, { target: { value: '7' } })
+    for (const end of [from, to]) {
+      fireEvent.keyDown(end, { key: 'Home' })
+      expect(() => typeOnSlider(end, '7')).toThrow('the slider opened no field to type in')
+    }
 
     expect(onChange).not.toHaveBeenCalled()
     resetIsInert()

@@ -6,13 +6,14 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/helpers/cn'
-import { formatDecimal, parseDecimal } from '@/helpers/format'
+import { parseDecimal } from '@/helpers/format'
 import { usePointerDrag } from '@/hooks/usePointerDrag'
 import { bound, type NumericBounds } from '@shared/numeric'
 import { greyed } from './fieldDisabled'
 import { PropertyLine } from './PropertyLine'
 import { ResetButton } from './ResetButton'
 import { Input } from './Input'
+import { typingOf } from './Readout'
 import { fieldHandle } from './scHandle'
 import { type GestureProps, type FieldHandle, type FieldReset } from './styles'
 export type NumberFieldProps = NumericBounds &
@@ -48,9 +49,11 @@ export type NumberFieldProps = NumericBounds &
     exactTyping?: boolean
   }
 const DEFAULT_STEP = 0.1
-const SCRUB_SLACK = 4
-const PRIMARY_BUTTON = 0
-const FAST_MULTIPLIER = 10
+/** How far a press travels before it is a drag rather than a click — a slider row's box too. */
+export const SCRUB_SLACK = 4
+export const PRIMARY_BUTTON = 0
+/** What Shift multiplies a step by, in a drag here and at a slider row's keys. */
+export const FAST_MULTIPLIER = 10
 type Drag = {
   x: number
   from: number
@@ -163,10 +166,7 @@ export function NumberField({
   const drag = usePointerDrag<Drag>()
   const [typed, setTyped] = useState<string | null>(null)
   const { t, i18n } = useTranslation()
-  const shown =
-    mixed || unset
-      ? ''
-      : formatDecimal(value === 0 ? 0 : value, i18n.language, { digits: 20, grouped: false })
+  const shown = mixed || unset ? '' : typingOf(value, i18n.language)
   const emit = (raw: number, typedNow = false): void => {
     if (!Number.isFinite(raw)) return
     const next = bound(raw, { min, max, step: typedNow && exactTyping ? undefined : step })

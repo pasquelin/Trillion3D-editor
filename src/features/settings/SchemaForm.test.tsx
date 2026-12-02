@@ -8,6 +8,7 @@ import {
   scElement,
   screen,
   tips,
+  typeOnSlider,
   within,
 } from '@/testing/library-fixtures'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -125,12 +126,12 @@ describe('an engine form’s choices', () => {
 })
 
 describe('an engine form’s numbers', () => {
-  const draw = (field: FieldSchema) =>
+  const draw = (field: FieldSchema, changed: (name: string, value: unknown) => void = onChange) =>
     render(
       <SchemaForm
         fields={{ amount: field }}
         values={{}}
-        onChange={onChange}
+        onChange={changed}
         scId="t"
         words={words}
       />,
@@ -160,9 +161,14 @@ describe('an engine form’s numbers', () => {
   })
 
   it('slide by the notch their schema names', () => {
-    draw({ type: 'number', minimum: 0, maximum: 10, step: 0.05, default: 0.7 })
+    const changed = vi.fn()
+    draw({ type: 'number', minimum: 0, maximum: 10, step: 0.05, default: 0.7 }, changed)
 
-    expect(slider()?.getAttribute('step')).toBe('0.05')
+    const at = slider()
+    if (!at) throw new Error('no slider')
+    fireEvent.keyDown(at, { key: 'ArrowRight' })
+    fireEvent.keyUp(at, { key: 'ArrowRight' })
+    expect(changed).toHaveBeenLastCalledWith('amount', 0.75)
   })
 
   it('wait for a first value, even with both ends known, where the engine holds none', () => {
@@ -291,11 +297,18 @@ describe('an engine form’s row that waits on another option', () => {
       '[aria-disabled="true"] input, input[aria-disabled="true"]',
     ))
       fireEvent.change(control, { target: { value: '0.25' } })
+    const sliders = document.querySelectorAll('[aria-disabled="true"] [role="slider"]')
+    expect(sliders.length).toBeGreaterThan(0)
+    for (const slider of sliders) {
+      fireEvent.keyDown(slider, { key: 'ArrowRight' })
+      fireEvent.keyUp(slider, { key: 'ArrowRight' })
+      expect(() => typeOnSlider(slider, '0.25')).toThrow('the slider opened no field to type in')
+    }
     expect(changed).not.toHaveBeenCalled()
 
     const free = handle('free')
     if (!free) throw new Error('the free row')
-    fireEvent.change(free, { target: { value: '0.25' } })
+    typeOnSlider(free, '0.25')
     expect(changed).toHaveBeenCalledWith('free', 0.25)
   })
 
