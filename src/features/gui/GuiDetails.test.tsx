@@ -522,14 +522,14 @@ describe('a value between two ends', () => {
   it('is a slider while the ends make a range', () => {
     show(bar)
 
-    expect(field('gui.value')?.getAttribute('type')).toBe('range')
+    expect(field('gui.value')?.getAttribute('role')).toBe('slider')
   })
 
   it('is a number, greyed with the bar’s fill, while they do not', () => {
     if (bar.type !== 'progress') throw new Error('a progress bar was asked for')
     show({ ...bar, progress: { ...bar.progress, min: 5, max: 5 } })
 
-    expect(field('gui.value')?.getAttribute('type')).not.toBe('range')
+    expect(field('gui.value')?.getAttribute('role')).not.toBe('slider')
     expect(greyed('gui.value')).toBe(true)
     expect(tipOf('gui.value')).toContain('« Maximum » au-dessus de 5')
     expect(greyed('gui.fill')).toBe(true)
@@ -546,13 +546,20 @@ describe('a value between two ends', () => {
     expect(open('gui.rangeMin')).toBe(true)
   })
 
-  it('is a slider for a weight, held to what a face can be', () => {
+  it('is a slider for a weight, held to what a face can be', async () => {
     show(typed('text'))
 
-    expect(field('gui.weight')?.getAttribute('type')).toBe('range')
-    expect(field('gui.weight')?.getAttribute('min')).toBe('100')
-    expect(field('gui.weight')?.getAttribute('max')).toBe('900')
-    expect(field('gui.weight')?.getAttribute('step')).toBe('100')
+    const weight = field('gui.weight')
+    expect(weight?.getAttribute('role')).toBe('slider')
+    expect(weight?.getAttribute('aria-valuemin')).toBe('100')
+    expect(weight?.getAttribute('aria-valuemax')).toBe('900')
+    // One notch a key: a face's weight goes by hundreds.
+    const before = Number(weight?.getAttribute('aria-valuenow'))
+    if (!weight) throw new Error('no weight')
+    fireEvent.keyDown(weight, { key: 'ArrowRight' })
+    fireEvent.keyUp(weight, { key: 'ArrowRight' })
+    await settle()
+    expect(Number(field('gui.weight')?.getAttribute('aria-valuenow'))).toBe(before + 100)
   })
 })
 

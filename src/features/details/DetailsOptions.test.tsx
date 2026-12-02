@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import '@/testing/engine-fixtures'
-import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
+import { act, fireEvent, render, screen, sliderOf } from '@/testing/library-fixtures'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerActions } from '@/core/actions/registry'
 import { ENGINE_ACTIONS } from '@/features/engine/actions'
@@ -276,13 +276,14 @@ describe('a camera in Details', () => {
     selectActors(['lensed'])
     render(<Details />)
     await settle()
-    expect(control('camera.fov').value).toBe('90')
+    const fov = () => sliderOf('camera.fov')
+    expect(fov().getAttribute('aria-valuenow')).toBe('90')
 
     cine.loaded = true
     act(() => {
       for (const heard of cine.waiting) heard()
     })
-    expect(control('camera.fov').value).not.toBe('90')
+    expect(fov().getAttribute('aria-valuenow')).not.toBe('90')
   })
 })
 

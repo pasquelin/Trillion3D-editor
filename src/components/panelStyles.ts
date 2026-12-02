@@ -231,17 +231,19 @@ export const FIELD_LABEL =
   'text-muted border-border w-(--sc-label-share) max-w-(--sc-label-max) shrink-0 border-e pe-2'
 
 /**
- * The number beside a track — "somewhere past the middle" is not a value anyone can write down.
- * Worn by `Readout`, which is what every track uses; this is here only because it is a shape.
+ * The box a value is written in — border, fill, corners, height and focus ring — worn by every
+ * text field (`Input`) and by a slider row's box (`SliderBox`), so the two read as one kind.
  *
- * Tabular figures are the point: without them the row twitches sideways as the digits change.
- * The width belongs to the style rather than to each caller — a readout that reserves more room
- * takes it off the track beside it, and an inspector ends up stacking sliders of two lengths.
- * Fourteen fits the widest of them, a range's `0–1`.
+ * `w-full min-w-0` over the plugin's `clamp(3rem, 20rem, 100%)`: a field here sits in a row that
+ * has already decided its width, the clamp cut it at 20rem inside wide panels, and a flex child
+ * sized to its content pushes the row wider than the panel holding it.
  */
-export const FIELD_READOUT = 'text-muted w-14 shrink-0 text-end tabular-nums'
+export const FIELD_BOX = 'input input-sm w-full min-w-0'
 
-/** The box a slider is drawn in: the rail sits absolute inside it, the input covers it whole. */
+/**
+ * The rail of a bar's slider (`Slider`), not a row's: the rail sits absolute inside it, the
+ * input covers it whole.
+ */
 export const SLIDER_TRACK = 'relative h-(--sc-control) min-w-0'
 
 /**

@@ -18,7 +18,7 @@ function modelPlaying(animation: ModelAnimation): ActorOf<'model'> {
   return { ...base, source: HERO, animation }
 }
 
-const row = (id: string) => document.querySelector<HTMLInputElement>(`[data-sc="field:${id}"]`)
+const row = (id: string) => document.querySelector(`[data-sc="field:${id}"]`)
 /** A slider wears its waiting state on what holds the handle, a field on itself. */
 const greyed = (id: string) => row(id)?.closest('[aria-disabled="true"]') != null
 
@@ -34,8 +34,8 @@ describe('Details › Animation, the rows of a clip', () => {
 
     render(<ModelAnimationSection actor={actor} />)
 
-    expect(row('animation.start')?.type).toBe('range')
-    expect(row('animation.start')?.max).toBe('1.5')
+    expect(row('animation.start')?.getAttribute('role')).toBe('slider')
+    expect(row('animation.start')?.getAttribute('aria-valuemax')).toBe('1.5')
   })
 
   // The panel only knows the length of a model's own clips: a motion file is read by the animator.
@@ -45,7 +45,7 @@ describe('Details › Animation, the rows of a clip', () => {
     )
 
     expect(row('animation.start')).not.toBeNull()
-    expect(row('animation.start')?.type).not.toBe('range')
+    expect(row('animation.start')?.getAttribute('role')).not.toBe('slider')
   })
 
   it('leaves Start a number on a clip of no length, which no slider can span', () => {
@@ -54,7 +54,7 @@ describe('Details › Animation, the rows of a clip', () => {
 
     render(<ModelAnimationSection actor={actor} />)
 
-    expect(row('animation.start')?.type).not.toBe('range')
+    expect(row('animation.start')?.getAttribute('role')).not.toBe('slider')
   })
 
   it('bounds the Speed slider by what the document accepts', () => {
@@ -62,9 +62,9 @@ describe('Details › Animation, the rows of a clip', () => {
       <ModelAnimationSection actor={modelPlaying({ mode: 'asset', clip: 'Animations/Run.glb' })} />,
     )
 
-    expect(row('animation.playRate')?.type).toBe('range')
-    expect(row('animation.playRate')?.min).toBe(String(PLAY_RATE.min))
-    expect(row('animation.playRate')?.max).toBe(String(PLAY_RATE.max))
+    expect(row('animation.playRate')?.getAttribute('role')).toBe('slider')
+    expect(row('animation.playRate')?.getAttribute('aria-valuemin')).toBe(String(PLAY_RATE.min))
+    expect(row('animation.playRate')?.getAttribute('aria-valuemax')).toBe(String(PLAY_RATE.max))
   })
 
   it('greys the playing rows while no clip is chosen, saying to choose one', () => {

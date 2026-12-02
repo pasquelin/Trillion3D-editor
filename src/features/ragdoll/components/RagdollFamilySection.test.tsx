@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { installIntersectionObserver } from '@/testing/setup-fixtures'
-import { act, fireEvent, render, tipOf, waitFor, within } from '@/testing/library-fixtures'
+import { act, fireEvent, lineOf, render, tipOf, waitFor, within } from '@/testing/library-fixtures'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { registerActions } from '@/core/actions/registry'
 import { engineSchema, type FieldSchema } from '@/engine/engineSchema'
@@ -40,7 +40,7 @@ const tuningRows = () => document.querySelectorAll('[data-sc^="field:ragdoll.tun
 
 /** A value's row's own reset. */
 function rowResetOf(handle: string): HTMLElement {
-  const row = field(handle)?.closest('label')
+  const row = lineOf(field(handle))
   if (!(row instanceof HTMLElement)) throw new Error(`${handle} is drawn`)
   return within(row).getByRole('button', { name: i18n.t('inspector.reset') })
 }
@@ -88,8 +88,8 @@ describe("a model's fine tuning in Details", () => {
     await settle()
     unfold('ragdoll.tuning')
     unfold('ragdoll.tuning.body')
-    const input = field('ragdoll.tuning.body.reaction')
-    expect(input instanceof HTMLInputElement && input.value).toBe('0.5')
+    const slider = field('ragdoll.tuning.body.reaction')
+    expect(slider?.getAttribute('aria-valuenow')).toBe('0.5')
     const group = section('ragdoll.tuning.body')?.closest('section')
     expect(group?.textContent).toContain(i18n.t('ragdoll.actor.changed', { count: 1 }))
 
@@ -106,7 +106,7 @@ describe("a model's fine tuning in Details", () => {
     await settle()
     unfold('ragdoll.tuning')
     unfold('ragdoll.tuning.body')
-    const row = field('ragdoll.tuning.body.reaction')?.closest('label')
+    const row = lineOf(field('ragdoll.tuning.body.reaction'))
     const tipped = row ? [...row.querySelectorAll('[data-tooltip-content]')].map(tipOf) : []
     expect(tipped).toContain(i18n.t('details.multipleValues'))
 
