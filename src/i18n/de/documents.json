@@ -38,6 +38,7 @@
     "recentProjects": "Zuletzt verwendete Projekte",
     "recentDocuments": "Zuletzt verwendete Dokumente",
     "recentHint": "{{kind}} in {{folder}}. Ein Klick öffnet dieses Dokument erneut.",
+    "recentTileHint": "{{kind}} in {{folder}}",
     "newByKind": {
       "material": "Neues Material",
       "script": "Neues Skript",

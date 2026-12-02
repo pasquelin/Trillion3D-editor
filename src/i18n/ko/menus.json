@@ -9,6 +9,7 @@
       "about": "Trillion3D Editor 정보",
       "openProject": "프로젝트 열기…",
       "openFolder": "디스크의 폴더 열기…",
+      "noRecentDocuments": "최근 문서 없음",
       "importProject": "프로젝트 가져오기 (.zip)…",
       "exportProject": "프로젝트 내보내기 (.zip)",
       "closeProject": "프로젝트 닫기",
@@ -69,6 +70,7 @@
     "notInFront": "앞에 있는 탭에는 이 명령이 없습니다",
     "hints": {
       "about": "Trillion3D Editor의 정체, 실행되는 엔진, 인터페이스의 출처입니다.",
+      "noRecentDocuments": "이 프로젝트에서 연 문서가 최신순으로 여기에 표시됩니다",
       "shape": "이 모양의 액터를 씬에 추가합니다.",
       "stop": "실행 중인 게임을 멈추고, 플레이하기 전의 씬으로 돌아갑니다.",
       "mcpSetup": "AI(Claude Code, Claude Desktop, Cursor…)를 편집기에 연결해 편집기를 조작하게 하는 방법을 설명합니다.",

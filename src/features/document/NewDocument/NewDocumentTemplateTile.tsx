@@ -10,8 +10,9 @@ type NewDocumentTemplateTileProps = {
   caption: string
   hint: string
   icon: string
-  /** What the glyph is inked in — the hue its section wears, handed over already resolved. */
-  ink: string
+  /** What the glyph is inked in — the hue its section wears, handed over already resolved; none
+   * keeps the text's. */
+  ink?: string
   /** Absent on a tile that opens something rather than being chosen: « Voir plus ». */
   selected?: boolean
   onPick: () => void

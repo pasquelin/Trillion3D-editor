@@ -38,6 +38,7 @@
     "recentProjects": "Dự án gần đây",
     "recentDocuments": "Tài liệu gần đây",
     "recentHint": "{{kind}} trong {{folder}}. Nhấp một lần sẽ mở lại tài liệu này.",
+    "recentTileHint": "{{kind}} trong {{folder}}",
     "newByKind": {
       "material": "Vật liệu mới",
       "script": "Script mới",

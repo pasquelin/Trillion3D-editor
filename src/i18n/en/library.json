@@ -8,7 +8,12 @@
     "pickHint": "Pick a tile to see what it does",
     "startTitle": "To start, pick a template",
     "createHint": "Makes the document from this template, in the folder of its kind, as a double-click on its tile does",
+    "reopenHint": "Opens this document again in the view it was last opened in, as a double-click on its tile does",
     "searchHint": "Keeps only the templates whose name, description, family or type holds every word typed.",
+    "searchRecentHint": "Keeps only the templates whose name, description, family or type holds every word typed, and the recent documents whose name, type or folder does.",
+    "recentHint_one": "Shows the last document opened in this project",
+    "recentHint_many": "Shows the last {{count}} documents opened in this project, most recent first",
+    "recentHint_other": "Shows the last {{count}} documents opened in this project, most recent first",
     "dropNeedsActor": "Drop {{name}} on an actor of the scene that can wear it",
     "dropMissed": "{{name}} was not placed: the scene changed, or the view could not say where it fell. Nothing was made: drop it again.",
     "families": {
@@ -99,7 +104,8 @@
       "place": "Drag the tile onto the scene to make the file and place the effect where it falls; a double-click makes it and opens it",
       "wear": "Drag the tile onto an actor of the scene to make the file and give it to that actor; a double-click makes it and opens it",
       "open": "A double-click makes the file and opens it",
-      "palette": "A double-click makes the file and adds it to the Foliage mode palette"
+      "palette": "A double-click makes the file and adds it to the Foliage mode palette",
+      "reopen": "A double-click opens this document again"
     },
     "chooseFirst": "Choose a template first."
   }

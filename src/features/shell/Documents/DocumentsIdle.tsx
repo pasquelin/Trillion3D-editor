@@ -7,8 +7,6 @@ import { useProjectStore } from '@/stores/project'
 import { NoProject } from '../NoProject'
 import { useSceneComing } from '../sceneComing'
 import { DocumentsMessage } from './DocumentsMessage'
-import { RecentDocuments } from './RecentDocuments'
-import { START_FOLD_SLOT } from './startFoldSlot'
 
 /** Loaded the first time the centre stands empty: the library's 1,400 tiles stay out of startup. */
 const DocumentsLibrary = lazy(async () => ({
@@ -19,9 +17,9 @@ const DocumentsLibrary = lazy(async () => ({
  * What the middle of the window holds with no document open: Dockview's watermark, taken down on
  * the first group — so it costs nothing while a document is worked on.
  *
- * In a project, the template library, the documents opened last at the top of its right column,
- * so the first gesture takes up the work again or makes something; with no project at all, the two
- * ways to one.
+ * In a project, the template library, the documents opened last a family at the head of its
+ * column, so the first gesture takes up the work again or makes something; with no project at
+ * all, the two ways to one.
  *
  * The library waits while a scene is on its way (`sceneComing`): the centre is about to be filled,
  * and the library would flash for that blink. It keeps the quiet « loading » the restore showed
@@ -42,8 +40,7 @@ export function DocumentsIdle({ group }: IWatermarkPanelProps) {
       // down with it.
       <ErrorBoundary>
         <Suspense fallback={null}>
-          {/* The library's fold slot: « fold all » in its title row folds the list too. */}
-          <DocumentsLibrary lead={<RecentDocuments foldSlot={START_FOLD_SLOT} />} />
+          <DocumentsLibrary />
         </Suspense>
       </ErrorBoundary>
     )

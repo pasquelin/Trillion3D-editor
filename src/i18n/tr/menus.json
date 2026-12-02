@@ -9,6 +9,7 @@
       "about": "Trillion3D Editor hakkında",
       "openProject": "Proje aç…",
       "openFolder": "Diskten klasör aç…",
+      "noRecentDocuments": "Son belge yok",
       "importProject": "Proje içe aktar (.zip)…",
       "exportProject": "Projeyi dışa aktar (.zip)",
       "closeProject": "Projeyi kapat",
@@ -69,6 +70,7 @@
     "notInFront": "Ön plandaki sekmenin bu komutu yok",
     "hints": {
       "about": "Trillion3D Editor’ün ne olduğu, hangi motor üzerinde çalıştığı ve arayüzünün nereden geldiği",
+      "noRecentDocuments": "Bu projede açtığınız belgeler burada en yeniden başlayarak listelenir",
       "shape": "Sahneye bu biçimde bir aktör ekler",
       "stop": "Çalışan oyunu durdurur ve sahneyi oynatılmadan önceki haline döndürür",
       "mcpSetup": "Bir yapay zekânın (Claude Code, Claude Desktop, Cursor…) editörü yönetmesi için editöre nasıl bağlanacağını açıklar",

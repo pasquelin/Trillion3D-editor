@@ -8,7 +8,12 @@
     "pickHint": "Chọn một thẻ để xem nó làm gì",
     "startTitle": "Để bắt đầu, hãy chọn một mẫu",
     "createHint": "Tạo tài liệu từ mẫu này, trong thư mục theo loại của nó, giống như nhấp đúp vào thẻ của mẫu",
+    "reopenHint": "Mở lại tài liệu này trong chế độ xem đã mở lần gần nhất, giống như nhấp đúp vào thẻ của nó",
     "searchHint": "Chỉ giữ các mẫu có tên, mô tả, họ hoặc loại chứa mọi từ đã gõ.",
+    "searchRecentHint": "Chỉ giữ các mẫu có tên, mô tả, họ hoặc loại chứa mọi từ đã gõ, cùng các tài liệu gần đây có tên, loại hoặc thư mục chứa từ đó.",
+    "recentHint_one": "Hiển thị tài liệu được mở gần nhất trong dự án này",
+    "recentHint_many": "Hiển thị {{count}} tài liệu được mở gần nhất trong dự án này, mới nhất trước",
+    "recentHint_other": "Hiển thị {{count}} tài liệu được mở gần nhất trong dự án này, mới nhất trước",
     "dropNeedsActor": "Thả “{{name}}” lên một actor trong cảnh có thể mang nó",
     "dropMissed": "“{{name}}” chưa được đặt: cảnh đã thay đổi, hoặc chế độ xem không xác định được nó rơi vào đâu. Chưa có gì được tạo: hãy thả lại.",
     "families": {
@@ -99,7 +104,8 @@
       "place": "Kéo thẻ vào cảnh để tạo tệp và đặt hiệu ứng ở nơi nó rơi xuống; nhấp đúp để tạo và mở tệp",
       "wear": "Kéo thẻ lên một actor trong cảnh để tạo tệp và gán nó cho actor đó; nhấp đúp để tạo và mở tệp",
       "open": "Nhấp đúp để tạo tệp và mở tệp",
-      "palette": "Nhấp đúp để tạo tệp và thêm nó vào bảng của chế độ Thảm thực vật"
+      "palette": "Nhấp đúp để tạo tệp và thêm nó vào bảng của chế độ Thảm thực vật",
+      "reopen": "Nhấp đúp để mở lại tài liệu này"
     },
     "chooseFirst": "Chọn một mẫu trước."
   }
