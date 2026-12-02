@@ -337,6 +337,7 @@
       "takeNothing": "Hãy chọn một tệp trong Trình duyệt nội dung trước.",
       "takeRefused": "Tệp được chọn trong Trình duyệt nội dung không phải tệp mà trường này nhận.",
       "takeHeld": "Trường này đã giữ tệp được chọn.",
+      "takeReadOnly": "Trường này chỉ hiển thị những gì nó giữ: không thể thay đổi ở đây.",
       "reveal": "Hiện trong Trình duyệt nội dung",
       "revealHint": "Mở Trình duyệt nội dung tại thư mục của tệp này, với tệp được chọn",
       "open": "Mở",
