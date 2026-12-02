@@ -1,4 +1,4 @@
-import type { WorldLoadingStep } from 'trillion3d'
+import type { WorldLoading, WorldLoadingStep } from 'trillion3d'
 import { create } from 'zustand'
 import { editorWorldOptions } from '@/engine/engineSettings'
 import { loadEngine, type Engine } from '@/engine/loadEngine'
@@ -17,9 +17,9 @@ import { followSceneComing, sceneComing } from './sceneComing'
 
 /**
  * What the editor's start waits for now, the first still pending in the order a person reads them:
- * the last project reopened, then — when it reopens on a scene — the engine prepared and that
- * scene drawn; for the scene, the step its world's loading is at and that step's count, as the
- * engine says them.
+ * the last project reopened, then the engine prepared — a project or none —, then, when it reopens
+ * on a scene, that scene drawn; for the engine and the scene, the step their loading is at and
+ * that step's count, as the engine says them.
  */
 export type StartWait = {
   on: 'engine' | 'project' | 'scene'
@@ -62,6 +62,19 @@ export const START_STEPS: ReadonlySet<string> = new Set(Object.keys(STEPS))
 /** Where the engine's preparation (`prepareEngine`) stands. */
 type Preparation = 'preparing' | 'prepared' | 'failed'
 
+/** A loading's step and its count, as the engine says them (`WorldLoading`). */
+type StepCount = Pick<StartWait, 'step' | 'completed' | 'total'>
+
+const NO_STEP: StepCount = { step: null, completed: null, total: null }
+
+const stepOf = ({ step, completed, total }: WorldLoading): StepCount => ({ step, completed, total })
+
+/**
+ * How often the step of the engine's preparation is read while it runs: the engine tells it to no
+ * one (`EnginePreparation.loading`, a getter), so it is read — `docs/fr/ecarts-moteur.md`.
+ */
+export const PREPARATION_READ_MS = 100
+
 /**
  * How long the start screen stands before it offers to show the editor at once: a load slow but
  * moving is never cut by a timer, the person or an agent decides (`showEditorNow`).
@@ -70,6 +83,8 @@ export const WAY_OUT_AFTER_MS = 10_000
 
 type EditorStart = {
   engine: Preparation
+  /** The step the engine's preparation is at while it runs, as its loading says it. */
+  engineStep: StepCount
   /**
    * What the start waits for now; null once nothing is: the start screen has left, once and for
    * good, and a scene opened later loads in the editor. Null too before the start is followed
@@ -81,18 +96,14 @@ type EditorStart = {
   wayOut: boolean
 }
 
-const waitOn = (on: StartWait['on']): StartWait => ({
-  on,
-  step: null,
-  completed: null,
-  total: null,
-})
+const waitOn = (on: StartWait['on']): StartWait => ({ on, ...NO_STEP })
 
 /** The scene's first image shown, its models still landing (`viewport.idle`): no count told. */
 const MODELS: StartWait = { ...waitOn('scene'), step: 'models' }
 
 export const useEditorStart = create<EditorStart>(() => ({
   engine: 'preparing',
+  engineStep: NO_STEP,
   waiting: null,
   wayOut: false,
 }))
@@ -107,8 +118,8 @@ export function editorStarting(): (StartWait & { wayOut: boolean }) | null {
 }
 
 /**
- * Shows the editor at once, the start screen gone for good: what still loads goes on under the
- * view's own indicator. Nothing to do once it has started.
+ * Shows the editor at once, the start screen gone for good: what still loads goes on. Nothing to
+ * do once it has started.
  */
 export function showEditorNow(): void {
   if (useEditorStart.getState().waiting !== null) useEditorStart.setState({ waiting: null })
@@ -131,8 +142,9 @@ const sceneOpen = (): boolean =>
 /**
  * Prepares the engine at the page's start (`prepareEngine`): its bundle fetched at once, its
  * device asked and the programs of a world's first image compiled once the project that reopens
- * is known — with the options the scene's world opens with (`editorWorldOptions`), as the engine
- * asks: it prepares once. A failure is said in the Output Log where no scene's view says it as it
+ * is known — with the options the scene's world opens with (`editorWorldOptions`), a new scene's
+ * where no project reopens, as the engine asks: it prepares once. Its step is read as it moves
+ * (`PREPARATION_READ_MS`), while the start screen stands. A failure is said in the Output Log where no scene's view says it as it
  * starts, and stops the wait.
  */
 export async function prepareEngineAtStart(
@@ -142,13 +154,28 @@ export async function prepareEngineAtStart(
     const [engine] = await Promise.all([load(), whenProjectSettled()])
     const { project } = useProjectStore.getState()
     const level = levelDocumentState(SCENE_DOCUMENT)?.level ?? null
-    await engine.prepareEngine(editorWorldOptions({ project, level })).ready
-    useEditorStart.setState({ engine: 'prepared' })
+    const preparation = engine.prepareEngine(editorWorldOptions({ project, level }))
+    const read = (): void => {
+      // Read for the start screen alone: gone (`showEditorNow`), nothing reads the step any more.
+      if (useEditorStart.getState().waiting === null) return clearInterval(reading)
+      const { loading } = preparation
+      const engineStep = loading ? stepOf(loading) : NO_STEP
+      if (!sameValues(engineStep, useEditorStart.getState().engineStep))
+        useEditorStart.setState({ engineStep })
+    }
+    const reading = setInterval(read, PREPARATION_READ_MS)
+    read()
+    try {
+      await preparation.ready
+    } finally {
+      clearInterval(reading)
+    }
+    useEditorStart.setState({ engine: 'prepared', engineStep: NO_STEP })
   } catch (error) {
     await whenProjectSettled()
     if (!sceneOpen())
       writeLog('error', 'engine', `The engine could not be prepared: ${messageOf(error)}`)
-    useEditorStart.setState({ engine: 'failed' })
+    useEditorStart.setState({ engine: 'failed', engineStep: NO_STEP })
   }
 }
 
@@ -194,25 +221,25 @@ function awaitedScene(): { viewport: SceneViewport | null } | null {
 /**
  * What the scene's world still asks to wait for: its step, else `drawn` once its first image
  * stands and nothing more is waited for, else null — a fault, or a read the network holds once
- * the first image is shown (the engine's step `network`): an outage, not the editor loading, which
- * the view's own indicator goes on saying.
+ * the first image is shown (the engine's step `network`): an outage, not the editor loading.
  */
 function sceneWait({ viewport }: Followed): StartWait | 'drawn' | null {
   const { loading } = viewport.world
   if (loading.fault) return null
   if (!loading.opening && loading.step === 'network') return null
   if (!loading.opening && !loading.waiting) return 'drawn'
-  return { on: 'scene', step: loading.step, completed: loading.completed, total: loading.total }
+  return { on: 'scene', ...stepOf(loading) }
 }
 
 /**
  * Follows the editor's start until it is over (`useEditorStart`): the last project's reopening
- * settled and — when that project reopens on a scene whose world the tab in front draws — the
- * engine prepared (`prepareEngineAtStart`) and that scene's world showing its first image, the
- * models its level asked for landed and nothing more waited for. A step refused or failed ends its
- * wait at once, its fault said in the Output Log or over the view; a slow one keeps it, but the
- * screen offers to show the editor at once after `WAY_OUT_AFTER_MS` (`showEditorNow`). Answers how
- * to stop following.
+ * settled, the engine prepared (`prepareEngineAtStart`) — with no project too: the editor shows
+ * on an engine ready to draw — and, when that project reopens on a scene whose world the tab in
+ * front draws, that scene's world showing its first image, the models its level asked for landed
+ * and nothing more waited for. A step refused or failed ends its wait at once, its fault said by
+ * its view — in the Output Log (`sayWorldFaults`) or its message; a slow one keeps it, but the
+ * screen offers to show the editor at once after `WAY_OUT_AFTER_MS` (`showEditorNow`). Answers
+ * how to stop following.
  */
 export function followEditorStart(): () => void {
   let done = false
@@ -247,8 +274,9 @@ export function followEditorStart(): () => void {
     if (!projectSettled()) return waitOn('project')
     const scene = awaitedScene()
     follow(scene?.viewport ?? null)
+    const { engine, engineStep } = useEditorStart.getState()
+    if (engine === 'preparing') return { on: 'engine', ...engineStep }
     if (!scene) return null
-    if (useEditorStart.getState().engine === 'preparing') return waitOn('engine')
     if (!followed) return waitOn('scene')
     const wait = sceneWait(followed)
     if (wait !== 'drawn') {
@@ -275,9 +303,6 @@ export function followEditorStart(): () => void {
         useEditorStart.setState({ waiting })
       return
     }
-    const fault = followed?.viewport.world.loading.fault
-    if (fault)
-      writeLog('error', 'viewport', `The scene could not open: ${fault.message} (${fault.code})`)
     stop()
     useEditorStart.setState({ waiting: null })
   }
@@ -289,7 +314,7 @@ export function followEditorStart(): () => void {
     useEditorStart.subscribe((state, previous) => {
       // Shown at once (`showEditorNow`): nothing more is followed.
       if (state.waiting === null) stop()
-      else if (state.engine !== previous.engine) check()
+      else if (state.engine !== previous.engine || state.engineStep !== previous.engineStep) check()
     }),
     // The project's and the level's facts the wait reads, not each edit of the level.
     followSceneComing(check),

@@ -11,12 +11,16 @@ const opened = vi.hoisted(
     toneMapping: unknown
     films: unknown[]
     backgrounds: unknown[]
+    /** Who hears its loading (`world.onLoading`). */
+    hooks: Set<(loading: { fault: unknown }) => void>
     /** The editor's words on its modules (`world.modules.editor`), in their order. */
     words: string[]
   }[] => [],
 )
 /** How many of the next opens fail, as a device the browser refuses does. */
 const refusals = vi.hoisted(() => ({ left: 0 }))
+/** How many of the next worlds never show their first image: a fault stands, as told. */
+const stalls = vi.hoisted(() => ({ left: 0 }))
 
 vi.mock('./loadEngine', () => ({
   loadEngine: async () => ({
@@ -38,6 +42,13 @@ vi.mock('./loadEngine', () => ({
           },
         },
         invalidate: () => {},
+        // Its loading, as the stage hears it: a fault told through `tell`.
+        loading: { fault: null },
+        hooks: new Set<(loading: { fault: unknown }) => void>(),
+        onLoading(hook: (loading: { fault: unknown }) => void) {
+          this.hooks.add(hook)
+          return () => void this.hooks.delete(hook)
+        },
         words,
         scene: {
           sky: null,
@@ -45,7 +56,8 @@ vi.mock('./loadEngine', () => ({
             backgrounds.push(value)
           },
         },
-        ready: Promise.resolve(),
+        // A world whose loading a fault stopped never shows its first image: `ready` waits.
+        ready: stalls.left-- > 0 ? new Promise<void>(() => {}) : Promise.resolve(),
         exposure: 'auto',
         toneMapping: 'film',
         dispose: vi.fn(),
@@ -72,10 +84,39 @@ beforeEach(() => {
 
 afterEach(() => {
   opened.length = 0
+  stalls.left = 0
   vi.useRealTimers()
 })
 
 describe('the one world unwatched pictures are drawn in', () => {
+  it('says a fault of its loading in the Output Log, once, in words and with its code', async () => {
+    const capture = await fresh()
+    await capture({ exposure: 2 }, async () => null)
+    const { useLogStore } = await import('@/stores/editor')
+    const fault = { code: 'DEVICE_LOST', message: 'The device was lost' }
+    for (const hook of opened[0]?.hooks ?? []) {
+      hook({ fault })
+      hook({ fault })
+    }
+    expect(useLogStore.getState().entries.map(entry => entry.text)).toEqual([
+      'The thumbnail stage could not open: The device was lost (DEVICE_LOST)',
+    ])
+  })
+
+  it('gives up a world whose loading a fault stopped: the next shot opens its own', async () => {
+    const capture = await fresh()
+    stalls.left = 1
+    const first = capture({ exposure: 1 }, async () => 'first')
+    const refused = expect(first).rejects.toThrow()
+    await vi.waitFor(() => expect(opened[0]?.hooks.size).toBeGreaterThan(0))
+    for (const hook of [...(opened[0]?.hooks ?? [])])
+      hook({ fault: { code: 'DEVICE_LOST', message: 'The device was lost' } })
+    await refused
+    expect(opened[0]?.hooks.size).toBe(0)
+    expect(await capture({ exposure: 1 }, async () => 'second')).toBe('second')
+    expect(opened).toHaveLength(2)
+  })
+
   it('draws every kind of shot on one world, each under its own look, one after the other', async () => {
     const capture = await fresh()
     const looks: unknown[] = []

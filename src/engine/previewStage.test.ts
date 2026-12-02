@@ -47,6 +47,8 @@ describe('a preview’s world', () => {
         },
       },
       invalidate: () => {},
+      loading: { fault: null },
+      onLoading: () => () => {},
       scene: {
         set sky(value: unknown) {
           said.push(`scene sky ${String(value)}`)
@@ -84,6 +86,8 @@ describe('a preview’s world', () => {
         },
       },
       invalidate: () => {},
+      loading: { fault: null },
+      onLoading: () => () => {},
       scene: { sky: null, background: null, add: () => {} },
     }
     const lamp = () => ({ add: () => {}, position: { set: () => {} } })

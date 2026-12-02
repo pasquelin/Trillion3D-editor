@@ -31,6 +31,7 @@ import { startSession, type Session } from './session'
 import { createGuiLayer } from './ui/guiLayer'
 import { keptView } from './worldView'
 import { disposeWorld } from './worldGone'
+import { sayWorldFaults } from '@/engine/worldFaults'
 
 /**
  * A game: its own world on the canvas given, the level run in it (`session.ts`), the HUD over it
@@ -106,7 +107,12 @@ export function createGame(options: GameOptions): RunningGame {
   const { engine, canvas, log } = options
   installGameModule()
   const setup = gameSettings(options.project, options.level)
-  const world = engine.createWorld(canvas, setup.world)
+  const world = engine.createWorld(canvas, {
+    ...setup.world,
+    ...(options.loadingIndicator === false && { loadingIndicator: false }),
+  })
+  // Its loading's faults in the game's log: under the editor's Play, no engine indicator says them.
+  const stopFaults = sayWorldFaults(world, 'The game', text => log('error', text))
   // The project's modules switched off, as the editor's word, before any script runs: none of them
   // switches one on. Made without its physics where the project switched it off — the option
   // fetches its code —, the game still says it runs one, its word kept beneath the editor's: a play
@@ -637,6 +643,7 @@ export function createGame(options: GameOptions): RunningGame {
       setPaused(false)
       disposed = true
       stopFrames()
+      stopFaults()
       session?.dispose()
       session = null
       save.flush()

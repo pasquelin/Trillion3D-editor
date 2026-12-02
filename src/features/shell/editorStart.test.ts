@@ -14,6 +14,7 @@ import { useFrontDocument } from './documents'
 import {
   editorStarting,
   followEditorStart,
+  PREPARATION_READ_MS,
   prepareEngineAtStart,
   showEditorNow,
   useEditorStart,
@@ -102,6 +103,7 @@ let stop = () => {}
 beforeEach(() => {
   useEditorStart.setState({
     engine: 'preparing',
+    engineStep: { step: null, completed: null, total: null },
     waiting: { on: 'engine', step: null, completed: null, total: null },
   })
   stop = followEditorStart()
@@ -118,10 +120,19 @@ afterEach(() => {
 })
 
 describe('the editor’s start', () => {
-  it('with no scene, leaves once the project has settled, the engine still preparing', () => {
+  it('with no project, waits for the engine once the project has settled, then leaves', () => {
     expect(editorStarting()?.on).toBe('project')
     settle()
-    expect(useEditorStart.getState().engine).toBe('preparing')
+    // The editor shows on an engine ready to draw, a project or none.
+    expect(editorStarting()?.on).toBe('engine')
+    prepared()
+    expect(started()).toBe(true)
+  })
+
+  it('with no project, leaves once the engine could not be prepared', () => {
+    settle()
+    expect(started()).toBe(false)
+    useEditorStart.setState({ engine: 'failed' })
     expect(started()).toBe(true)
   })
 
@@ -336,7 +347,8 @@ describe('the editor’s start', () => {
     })
     setOwnedView('level', 'ready', scene.viewport)
     expect(started()).toBe(true)
-    expect(useLogStore.getState().entries).toHaveLength(1)
+    // Its fault is its view's to say (`sayWorldFaults`), never the start's as well.
+    expect(useLogStore.getState().entries).toHaveLength(0)
     expect(scene.heard()).toBe(0)
   })
 })
@@ -449,9 +461,16 @@ describe('the engine’s preparation', () => {
   const preparer = () => {
     let ready = () => {}
     const preparation = new Promise<void>(done => (ready = done))
-    const prepare = vi.fn((_options?: WorldOptions) => ({ ready: preparation, loading: null }))
+    // The step the preparation is at, as its world's loading says it: read, never told.
+    const state = { loading: null as WorldLoading | null }
+    const prepare = vi.fn((_options?: WorldOptions) => ({
+      ready: preparation,
+      get loading() {
+        return state.loading
+      },
+    }))
     const load = () => Promise.resolve({ prepareEngine: prepare })
-    return { prepare, load, ready }
+    return { prepare, load, ready, state }
   }
 
   it('is asked once the reopened project is known, with what its world opens with', async () => {
@@ -494,16 +513,64 @@ describe('the engine’s preparation', () => {
     expect(editorStarting()?.on).toBe('scene')
   })
 
-  it('with no scene to draw, goes on unawaited once the project has settled', async () => {
+  it('with a project and no scene, holds the start until it is done', async () => {
     const { prepare, load, ready } = preparer()
     const preparing = prepareEngineAtStart(load)
     settle(PROJECT)
     await flush()
     expect(prepare).toHaveBeenCalledOnce()
-    expect(started()).toBe(true)
+    expect(editorStarting()?.on).toBe('engine')
     ready()
     await preparing
     expect(useEditorStart.getState().engine).toBe('prepared')
+    expect(started()).toBe(true)
+  })
+
+  it('with no project, holds the start on the step it is at, as it moves', async () => {
+    vi.useFakeTimers()
+    try {
+      const { load, ready, state } = preparer()
+      const preparing = prepareEngineAtStart(load)
+      settle()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(editorStarting()).toMatchObject({ on: 'engine', step: null })
+      state.loading = { ...OPENING, step: 'lightingPrograms', completed: 2, total: 9 }
+      await vi.advanceTimersByTimeAsync(PREPARATION_READ_MS)
+      expect(editorStarting()).toMatchObject({
+        on: 'engine',
+        step: 'lightingPrograms',
+        completed: 2,
+        total: 9,
+      })
+      ready()
+      await preparing
+      expect(started()).toBe(true)
+      // Nothing more read once it is done.
+      expect(useEditorStart.getState().engineStep.step).toBeNull()
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('never done, lets the editor show at once, and is read no more from then', async () => {
+    vi.useFakeTimers()
+    try {
+      const { load, state } = preparer()
+      void prepareEngineAtStart(load)
+      settle()
+      await vi.advanceTimersByTimeAsync(PREPARATION_READ_MS)
+      expect(editorStarting()?.on).toBe('engine')
+      showEditorNow()
+      expect(started()).toBe(true)
+      state.loading = { ...OPENING, step: 'lightingPrograms', completed: 2, total: 9 }
+      await vi.advanceTimersByTimeAsync(PREPARATION_READ_MS)
+      // The start is over: no reading left running for a screen that is gone.
+      expect(vi.getTimerCount()).toBe(0)
+      expect(useEditorStart.getState().engineStep.step).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 
@@ -528,15 +595,14 @@ describe('a step that fails lets the editor show, still', () => {
     },
   )
 
-  it('the scene not read: its world’s fault said in the Output Log', () => {
+  it('the scene not read: ends at once, its fault said once, by its view', () => {
     prepared()
     sceneInFront()
     const scene = sceneView()
     setOwnedView('level', 'ready', scene.viewport)
     scene.tell({ fault: { code: 'SCENE_UNREADABLE', message: 'The scene file is not valid' } })
     expect(started()).toBe(true)
-    expect(lastLog()).toBe(
-      'The scene could not open: The scene file is not valid (SCENE_UNREADABLE)',
-    )
+    // The view says it (`sayWorldFaults`): the start writes nothing of its own.
+    expect(useLogStore.getState().entries).toHaveLength(0)
   })
 })

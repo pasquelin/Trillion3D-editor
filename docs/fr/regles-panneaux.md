@@ -335,3 +335,7 @@ Propre à l'éditeur :
   `ProgressBar` partagée et son pourcentage dessous, pour que rien ne bouge de côté quand il
   grandit. Sans mesure, pas de barre. L'onglet d'un modèle qui compile (demandé par l'auteur le
   8 novembre 2026).
+- `EmptyState.tsx` (`step`) : une attente faite d'étapes dit, sous sa phrase et en plus petit,
+  l'étape en cours, première lettre en capitale ; le lecteur d'écran entend les deux. L'écran de
+  démarrage : « Chargement de l’éditeur… », puis « Compilation des programmes d’éclairage »
+  (demandé par l'auteur le 2 décembre 2026).

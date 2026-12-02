@@ -27,6 +27,12 @@ export type GameLogLevel = 'info' | 'warning' | 'error'
 export type GameOptions = {
   engine: Engine
   canvas: HTMLCanvasElement
+  /**
+   * `false` where the page says the game's loading itself: the editor's Play
+   * (`usePlayGame.ts`). Left out, the engine's loading indicator shows over the canvas
+   * (`WorldOptions.loadingIndicator`), as the exported player's page, which has no other, wants.
+   */
+  loadingIndicator?: false
   /** The element the HUD texts and messages are drawn into, laid over the canvas. */
   overlay: HTMLElement
   /** The scene the game starts on. */
