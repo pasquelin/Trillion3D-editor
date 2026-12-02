@@ -36,6 +36,8 @@
     "newKinds": "文档类型",
     "noProjectBody": "文档是项目里的一个文件。打开一个项目，或者新建一个，才能开始。",
     "recentProjects": "最近的项目",
+    "recentDocuments": "最近的文档",
+    "recentHint": "{{folder}}中的{{kind}}。点击可再次打开此文档。",
     "newByKind": {
       "material": "新建材质",
       "script": "新建脚本",

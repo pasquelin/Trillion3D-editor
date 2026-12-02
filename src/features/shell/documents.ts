@@ -7,6 +7,7 @@ import { splitName } from '@/features/content/fileOps'
 import { documentFace } from '@/features/content/kindStyle'
 import { modelImageTitle } from '@/model/modelImage'
 import { assetKindOf, documentExtensionOf, documentStemOf } from '@/model/project'
+import { listeners } from '@/helpers/listeners'
 import { DOUBLE_CLICK_WINDOW } from '@/hooks/useDeferredPress'
 import { basename, projectPathOf, normalizePath } from '@/vfs/types'
 
@@ -313,22 +314,64 @@ const tabOf = (kind: DocumentKind, path: string, title = fileTitleOf(path)) => (
   renderer: rendererOf(kind),
 })
 
+const opened = listeners<HeldDocument>()
+
+/**
+ * Told every document opened: a tab laid down, in front, for a document that had none, whoever
+ * laid it — a person, an agent's open, an agent's edit that opens the tab it edits in (a
+ * sequence's, an image's) —, once laid (`openDocument`, a sequence in `openSequence`), or once
+ * read for one read after its tab (`openLoadedDocument`: a model, an avatar). What the project's
+ * recent documents keep (`recentDocuments.ts`). A tab only brought forward — clicked, by Play, by
+ * an edit of its file — is no opening, nor a visit's tabs laid back behind (`openDocumentBehind`).
+ * The scene's tab, which follows the scene open, is told by the level's store instead.
+ */
+export const onDocumentOpened = opened.on
+
 /** Opens (or brings forward) a document tab, in the group in front. */
 export function openDocument(kind: DocumentKind, given: string, title = fileTitleOf(given)): void {
   const path = normalizePath(given)
   whenReady(() => {
-    if (!api) return
-    if (kind === 'levelSequence') return showDocumentTab(openSequence(api, path))
-    const open = api.getPanel(documentId(kind, path))
-    if (open) {
-      showDocumentTab(open.id)
-      if (kind === 'level') open.api.updateParameters({ path })
-      if (title && open.title !== title) open.api.setTitle(title)
-      return
-    }
-    // No `position`: Dockview opens a panel in the active group, which is what ADS relies on.
-    api.addPanel(tabOf(kind, path, title))
+    if (layTab(kind, path, title) && kind !== 'level') opened.emit({ kind, path })
   })
+}
+
+/**
+ * `path`'s tab of `kind` in front, laid down when it has none; whether it was laid. A sequence's
+ * opening is `openSequence`'s to tell.
+ */
+function layTab(kind: DocumentKind, path: string, title: string): boolean {
+  if (!api) return false
+  if (kind === 'levelSequence') {
+    showDocumentTab(openSequence(api, path))
+    return false
+  }
+  const open = api.getPanel(documentId(kind, path))
+  if (open) {
+    showDocumentTab(open.id)
+    if (kind === 'level') open.api.updateParameters({ path })
+    if (title && open.title !== title) open.api.setTitle(title)
+    return false
+  }
+  // No `position`: Dockview opens a panel in the active group, which is what ADS relies on.
+  api.addPanel(tabOf(kind, path, title))
+  return true
+}
+
+/**
+ * Opens a document whose tab comes before what it shows is read — a model open as a scene, an
+ * avatar —, as `openDocument` does, `load` reading it: told an opening once read, and only when
+ * its tab is new. One whose reading throws was never opened.
+ */
+export async function openLoadedDocument(
+  kind: DocumentKind,
+  given: string,
+  load: () => Promise<void>,
+): Promise<void> {
+  const path = normalizePath(given)
+  const laid = !api?.getPanel(documentId(kind, path))
+  whenReady(() => void layTab(kind, path, fileTitleOf(path)))
+  await load()
+  if (laid) opened.emit({ kind, path })
 }
 
 /**
@@ -404,6 +447,8 @@ function openSequence(
   sequenceEditorWay.setState(trailTo(sequenceEditorWay.getState(), path, into))
   if (shown) replaceTab(shown.id, 'levelSequence', path)
   else dock.addPanel({ ...tabOf('levelSequence', path), ...(behind && { inactive: true }) })
+  // Laid down for a sequence it did not show: an opening, but a visit's laid back behind.
+  if (!behind) opened.emit({ kind: 'levelSequence', path })
   return id
 }
 
