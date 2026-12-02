@@ -38,6 +38,7 @@
     "recentProjects": "최근 프로젝트",
     "recentDocuments": "최근 문서",
     "recentHint": "{{folder}}의 {{kind}}. 클릭하면 이 문서를 다시 엽니다.",
+    "recentTileHint": "{{folder}}의 {{kind}}",
     "newByKind": {
       "material": "새 머티리얼",
       "script": "새 스크립트",

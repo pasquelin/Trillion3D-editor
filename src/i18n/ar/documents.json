@@ -38,6 +38,7 @@
     "recentProjects": "المشاريع الأخيرة",
     "recentDocuments": "المستندات الأخيرة",
     "recentHint": "{{kind}} في {{folder}}. النقر يعيد فتح هذا المستند.",
+    "recentTileHint": "{{kind}} في {{folder}}",
     "newByKind": {
       "material": "خامة جديدة",
       "script": "نص برمجي جديد",
