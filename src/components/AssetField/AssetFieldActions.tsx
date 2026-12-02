@@ -44,7 +44,7 @@ function actionButton({ key, icon, action, mirrored }: FieldTool) {
       label={action.label}
       description={said(action)}
       tooltip={TIP_LEFT}
-      variant="header"
+      variant="field"
       disabled={action.refusal !== undefined}
       className={mirrored ? RTL_MIRRORED : undefined}
       onClick={action.run}
@@ -141,7 +141,7 @@ function FoldedTools({ take, held }: { take: AssetTake | undefined; held: FieldT
       label={t('collection.overflow')}
       description={t('assets.field.toolsHint')}
       tooltip={TIP_LEFT}
-      variant="header"
+      variant="field"
       rowCount={held.length + 1}
       opensOnClick
       // One per row down a panel: going down the column must not raise a menu over each.

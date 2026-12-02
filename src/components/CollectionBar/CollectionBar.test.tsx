@@ -4,6 +4,7 @@ import { render, screen } from '@/testing/library-fixtures'
 import userEvent from '@/testing/userEvent-fixtures'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HEADER_SEARCH } from '../headerSearch'
+import { SELECT_BOX } from '../styles'
 import type { BarItem } from './barTools'
 import { CollectionBar } from './CollectionBar'
 import { DEFAULT_COLLECTION_STATE, type FacetDescriptor } from '@/helpers/collectionState'
@@ -186,5 +187,16 @@ describe('the header layout, every title row’s bar', () => {
     expect(screen.getByRole('menuitemradio', { name: /Taille/ })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('menuitem', { name: /Précédent/ }))
     expect(back).toHaveBeenCalledOnce()
+  })
+
+  // In a toolbar a bare glyph is the bar's own language: its « ⋯ » wears none of a list's box,
+  // which only a field's tools put on, to read beside their list.
+  it('draws its « ⋯ » bare, as the bar’s other tools', () => {
+    Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, value: 9999 })
+    header()
+    const more = screen.getByRole('button', { name: 'Plus d’outils' })
+
+    expect(SELECT_BOX.split(' ').filter(one => more.classList.contains(one))).toEqual([])
+    expect(more).toHaveClass('size-(--sc-control)')
   })
 })

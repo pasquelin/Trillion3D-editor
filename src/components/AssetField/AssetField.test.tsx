@@ -6,13 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mdiFileClockOutline as LAST } from '@mdi/js'
 import { PICTURES, SCENES, type Asset, type AssetType } from '@shared/domain/asset'
 import { FIELD_GAP } from '@/components/panelStyles'
+import { SELECT_BOX } from '@/components/styles'
 import { useContentStore } from '@/features/content/contentStore'
 import { KIND_ICON } from '@/features/content/kindStyle'
 import { ASSET_MIME } from '@/features/content/assetDrag'
 import { startAssetDrag } from '@/helpers/assetDrag'
 import { dragTransfer } from '@/helpers/drag-fixtures'
 import { i18n } from '@/i18n/i18n'
-import { fieldColumnsOf, fieldToolsOf } from '@/testing/fieldColumns-fixtures'
+import { fieldColumnsOf, fieldToolsOf, foldedToolsOf } from '@/testing/fieldColumns-fixtures'
 import { AssetField, type AssetFieldProps } from './AssetField'
 
 /**
@@ -617,5 +618,28 @@ describe('the tools of the asset field', () => {
     expect(tools[0]?.getAttribute('data-tooltip-content')).toContain(
       i18n.t('assets.field.takeReadOnly'),
     )
+  })
+
+  // A bare glyph beside the list's box read as text, not as something to press: ← 🔍 ↗ and the
+  // « ⋯ » that folds them wear the list's own box, read where the list reads it, at its gauge.
+  it('wear the box of the list beside them, spread and folded, square at the control', () => {
+    const { box } = renderField({ value: 'Images/Rust.png' })
+    const tools = [...fieldToolsOf(box), ...foldedToolsOf(box)]
+
+    expect(box).toHaveClass(SELECT_BOX)
+    expect(tools).toHaveLength(4)
+    for (const tool of tools) {
+      expect(tool).toHaveClass(SELECT_BOX)
+      expect(tool).toHaveClass('size-(--sc-control)')
+    }
+  })
+
+  // Greyed, ← stays that box, greyed as any tool (rule 9), not a bare glyph.
+  it('keeps the box of a greyed ←', () => {
+    render(<Field value="Images/Rust.png" />)
+    const take = fieldToolsOf(screen.getByRole('combobox', { name: 'Texture' }))[0]
+
+    expect(take).toHaveAttribute('aria-disabled', 'true')
+    expect(take).toHaveClass(SELECT_BOX, 'size-(--sc-control)')
   })
 })

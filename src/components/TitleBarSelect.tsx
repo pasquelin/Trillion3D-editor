@@ -38,7 +38,7 @@ export type TitleBarSelectProps = {
  * Written once for the two that live there. They were the same forty lines twice — the anchoring,
  * the grace period, the `aria-haspopup`/`aria-expanded` pair and the `truncate` under a ceiling —
  * which is the drift `MenuButton` was written to stop for the panel headers. This is that
- * component's other host: `ToolButton` is square by gauge and wears `BUTTON_BASE`, and this end
+ * component's other host: `ToolButton` is square by gauge and its bare hosts wear `BUTTON_BASE`, and this end
  * of the bar wears `TITLE_BAR_GHOST` over a draggable chrome.
  */
 export function TitleBarSelect({
