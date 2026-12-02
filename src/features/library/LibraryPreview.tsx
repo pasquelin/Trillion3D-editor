@@ -151,13 +151,15 @@ type LibraryPreviewProps = {
   note?: string
   /** A low stage, in a band too short to hold a square one and the description. */
   compact?: boolean
+  /** Drawn at the top of the column, above what is picked: the empty centre's recent documents. */
+  lead?: ReactNode
 }
 
 /**
  * What the tile picked is before making it: the effect itself where it can be played, its glyph
  * elsewhere, and the sentence that says what it does, with no hovering to read it.
  */
-export function LibraryPreview({ entry, actions, note, compact }: LibraryPreviewProps) {
+export function LibraryPreview({ entry, actions, note, compact, lead }: LibraryPreviewProps) {
   const { t } = useTranslation()
   const column = useRef<HTMLElement>(null)
   const resting = useResting(column)
@@ -167,6 +169,7 @@ export function LibraryPreview({ entry, actions, note, compact }: LibraryPreview
       ref={column}
       className="border-border flex w-64 shrink-0 flex-col gap-2 overflow-y-auto border-s p-2"
     >
+      {lead}
       {entry ? (
         <>
           <div

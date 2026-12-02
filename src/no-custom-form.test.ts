@@ -604,7 +604,6 @@ const BUTTONS_NOT_YET: Counts = {
   'features/sequenceEditor/components/SequenceView.tsx': { R5: 1 },
   'features/settings/SettingsWindow/SettingsWindowResultRow.tsx': { R5: 1 },
   'features/settings/SettingsWindow/SettingsWindowSearchResults.tsx': { R5: 1 },
-  'features/shell/Documents/RecentDocuments.tsx': { R5: 1 },
   'features/shell/LicencesWindow.tsx': { R5: 1 },
   'features/shell/MenuBar.tsx': { R5: 1 },
   'features/shell/StatusBar.tsx': { R5: 1 },

@@ -3,7 +3,8 @@ import { useDeferredValue, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCategoryFolds } from '@/components/CategoryPanel/CategoryPanel'
 import { EmptyState } from '@/components/EmptyState'
-import { PANEL_SCROLL } from '@/components/panelStyles'
+import { PANEL_SCROLL, SECTION_RULE } from '@/components/panelStyles'
+import { cn } from '@/helpers/cn'
 import { useLatest } from '@/hooks/useLatest'
 import { PropertySectionHead } from '@/components/PropertySectionHead'
 import type { CreatableKind } from '@/features/document/creatable'
@@ -64,7 +65,10 @@ export function LibraryGrid({
           <section
             key={group.id}
             // A section out of sight costs no layout: a kind may hold hundreds of tiles.
-            className="border-border border-b [contain-intrinsic-size:auto_240px] [content-visibility:auto] last:border-b-0"
+            className={cn(
+              SECTION_RULE,
+              '[contain-intrinsic-size:auto_240px] [content-visibility:auto]',
+            )}
           >
             <PropertySectionHead
               title={group.title}
