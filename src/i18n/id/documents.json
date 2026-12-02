@@ -36,6 +36,8 @@
     "newKinds": "Jenis dokumen",
     "noProjectBody": "Dokumen adalah file di dalam sebuah proyek. Buka satu, atau buat satu, untuk memulai.",
     "recentProjects": "Proyek terbaru",
+    "recentDocuments": "Dokumen terbaru",
+    "recentHint": "{{kind}} di {{folder}}. Satu klik membuka dokumen ini lagi.",
     "newByKind": {
       "material": "Material baru",
       "script": "Skrip baru",

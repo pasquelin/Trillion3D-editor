@@ -105,6 +105,7 @@
       "showPanel": "Afficher un panneau",
       "showDocument": "Mettre un document devant",
       "closeDocument": "Fermer un onglet de document",
+      "listRecentDocuments": "Lister les documents récents",
       "setMode": "Changer de mode",
       "help": "Aide Trillion3D (site)",
       "getBindings": "Lire les raccourcis et la souris",

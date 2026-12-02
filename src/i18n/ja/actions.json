@@ -105,6 +105,7 @@
       "showPanel": "パネルを表示",
       "showDocument": "ドキュメントを前面に出す",
       "closeDocument": "ドキュメントのタブを閉じる",
+      "listRecentDocuments": "最近のドキュメントを一覧",
       "setMode": "モードを変更",
       "help": "Trillion3Dヘルプ（サイト）",
       "getBindings": "ショートカットとマウスを読む",

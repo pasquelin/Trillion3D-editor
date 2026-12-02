@@ -36,6 +36,7 @@ import { settleParts } from './partsMigration'
 import { settleAvatars } from './avatarMigration'
 import { forgetScene, rememberedScene } from './lastScene'
 import { migrateProjectLayout } from './layoutMigration'
+import { forgetRecentDocuments } from './recentDocuments'
 import { settleSequencePlayers } from './sequenceMigration'
 import { openLevelFile, type Leave } from './levelFiles'
 import { readRoles, settleRoleFolders } from './roleFolders'
@@ -349,8 +350,10 @@ export async function deleteProject(record: ProjectRecord): Promise<void> {
     await projects.removeEntry(id, { recursive: true })
   }
   await dbDelete(STORES.projects, id)
-  // What this browser kept for it beside its files: the scene it opens on, its Play's saved data.
+  // What this browser kept for it beside its files: the scene it opens on, the documents opened
+  // last, its Play's saved data.
   forgetScene(id)
+  forgetRecentDocuments(id)
   clearPlaySave(id)
   void relistProjects()
 }

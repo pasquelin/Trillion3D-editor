@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readStoredJson } from '@/helpers/storage'
 import type { Project } from '@/model/project'
+import { storedRecentDocuments, storeRecentDocuments } from '@/project/recentDocuments'
 import { useProjectStore } from '@/stores/project'
 import {
   documentsCentre,
@@ -18,7 +19,7 @@ import {
   openDocumentIds,
   useFrontDocument,
 } from './documents'
-import { closeTabsOfLeftProject, reopenDocuments } from './documentsMemory'
+import { followProjectChange, reopenDocuments } from './documentsMemory'
 
 const MATERIAL_TAB = documentId('material', MATERIAL)
 const FILES = { [MATERIAL]: '', 'GUI/Hud.ui.json': '' }
@@ -34,7 +35,7 @@ describe('a project left', () => {
     useProjectStore.setState({ project: project('first') })
     await reopenDocuments('first')
     documentsCentre(LEVEL_AND_MATERIAL)
-    stop = closeTabsOfLeftProject()
+    stop = followProjectChange()
   })
 
   afterEach(() => {
@@ -158,6 +159,32 @@ describe('a project left', () => {
     useProjectStore.setState({ project: { id: 'eleventh' } as Project, fs: files })
     await reopenDocuments('eleventh')
     expect(openDocumentIds()).toEqual(['level', MATERIAL_TAB, ragdoll])
+  })
+
+  it('takes off its recent documents, as it opens on no scene, those no longer in the project', async () => {
+    storeRecentDocuments('twelfth', [
+      { kind: 'material', path: 'Materials/Gone.mtlx' },
+      { kind: 'material', path: MATERIAL },
+    ])
+
+    useProjectStore.setState({ project: project('twelfth'), fs: memoryFileSystem(FILES) })
+
+    await vi.waitFor(() =>
+      expect(storedRecentDocuments('twelfth')).toEqual([{ kind: 'material', path: MATERIAL }]),
+    )
+  })
+
+  it('prunes none of them as its first scene opens: a move begun meanwhile carries its document', async () => {
+    useProjectStore.setState({ project: project('thirteenth'), fs: memoryFileSystem(FILES) })
+    // Being moved in the Content Browser: nowhere at its old path until the move is followed.
+    const moving = [{ kind: 'material', path: 'Materials/Moving.mtlx' }]
+    storeRecentDocuments('thirteenth', moving)
+
+    await reopenDocuments('thirteenth')
+    // Every look of a prune, had one started, has answered by then.
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    expect(storedRecentDocuments('thirteenth')).toEqual(moving)
   })
 
   it('closes them when no project follows', () => {

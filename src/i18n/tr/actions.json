@@ -105,6 +105,7 @@
       "showPanel": "Panel göster",
       "showDocument": "Bir belgeyi öne getir",
       "closeDocument": "Belge sekmesini kapat",
+      "listRecentDocuments": "Son belgeleri listele",
       "setMode": "Mod değiştir",
       "help": "Trillion3D yardımı (site)",
       "getBindings": "Kısayolları ve fareyi oku",

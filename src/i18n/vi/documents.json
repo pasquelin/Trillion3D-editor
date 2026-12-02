@@ -36,6 +36,8 @@
     "newKinds": "Các loại tài liệu",
     "noProjectBody": "Tài liệu là một tệp bên trong dự án. Mở một dự án, hoặc tạo một dự án, để bắt đầu.",
     "recentProjects": "Dự án gần đây",
+    "recentDocuments": "Tài liệu gần đây",
+    "recentHint": "{{kind}} trong {{folder}}. Nhấp một lần sẽ mở lại tài liệu này.",
     "newByKind": {
       "material": "Vật liệu mới",
       "script": "Script mới",

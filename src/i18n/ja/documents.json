@@ -36,6 +36,8 @@
     "newKinds": "ドキュメントの種類",
     "noProjectBody": "ドキュメントはプロジェクトの中のファイルです。始めるにはプロジェクトを開くか作成してください。",
     "recentProjects": "最近のプロジェクト",
+    "recentDocuments": "最近のドキュメント",
+    "recentHint": "{{folder}}の{{kind}}。クリックするとこのドキュメントをもう一度開きます。",
     "newByKind": {
       "material": "新規マテリアル",
       "script": "新規スクリプト",

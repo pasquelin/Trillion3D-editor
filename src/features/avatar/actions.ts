@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { folderField } from '@shared/domain/folderRole'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
-import { openDocument } from '@/features/shell/documents'
+import { openLoadedDocument } from '@/features/shell/documents'
 import { at, createActor, IDENTITY } from '@/model/factory'
 import { actorsById, subtreeIds } from '@/model/hierarchy'
 import type { Actor } from '@/model/level'
@@ -89,8 +89,7 @@ const OPEN: ActionDef = defineAction({
   run: async ({ path }) => {
     if (!isAvatarPath(path))
       throw new Error(`${path} is no avatar: an avatar is a ${AVATAR_EXTENSION}`)
-    openDocument('avatar', path)
-    await avatarScenes.open(path)
+    await openLoadedDocument('avatar', path, () => avatarScenes.open(path))
     return { path }
   },
 })
@@ -144,8 +143,7 @@ const CREATE: ActionDef = defineAction({
       value: avatarText(avatarFileOf(name, actors)),
       create: writeText,
     })
-    openDocument('avatar', path)
-    await avatarScenes.open(path)
+    await openLoadedDocument('avatar', path, () => avatarScenes.open(path))
     return { path }
   },
 })

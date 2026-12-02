@@ -105,6 +105,7 @@
       "showPanel": "إظهار لوحة",
       "showDocument": "إحضار مستند إلى المقدمة",
       "closeDocument": "إغلاق علامة تبويب مستند",
+      "listRecentDocuments": "سرد المستندات الأخيرة",
       "setMode": "تغيير الوضع",
       "help": "مساعدة Trillion3D (الموقع)",
       "getBindings": "قراءة الاختصارات والفأرة",

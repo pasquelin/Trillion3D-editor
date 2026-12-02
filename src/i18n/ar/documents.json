@@ -36,6 +36,8 @@
     "newKinds": "أنواع المستندات",
     "noProjectBody": "المستند ملف داخل مشروع. افتح مشروعًا، أو أنشئ واحدًا، للبدء.",
     "recentProjects": "المشاريع الأخيرة",
+    "recentDocuments": "المستندات الأخيرة",
+    "recentHint": "{{kind}} في {{folder}}. النقر يعيد فتح هذا المستند.",
     "newByKind": {
       "material": "خامة جديدة",
       "script": "نص برمجي جديد",

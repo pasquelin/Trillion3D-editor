@@ -36,6 +36,8 @@
     "newKinds": "Tipos de documento",
     "noProjectBody": "Un documento es un archivo dentro de un proyecto. Abre uno, o crea uno, para empezar.",
     "recentProjects": "Proyectos recientes",
+    "recentDocuments": "Documentos recientes",
+    "recentHint": "{{kind}} en {{folder}}. Un clic vuelve a abrir este documento.",
     "newByKind": {
       "material": "Nuevo material",
       "script": "Nuevo script",

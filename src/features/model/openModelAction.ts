@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineAction, runPart, type ActionDef } from '@/core/actions/registry'
-import { openDocument } from '@/features/shell/documents'
+import { openLoadedDocument } from '@/features/shell/documents'
 import { moduleOfMode } from '@/features/viewport/documentModes'
 import { isGltfPath } from '@/runtime/gltfContainer'
 import { EditorModeSchema } from '@/stores/editor'
@@ -34,8 +34,7 @@ const OPEN: ActionDef = defineAction({
           ? `${model} was compiled from no glTF file the editor can open as a scene: export its source as one .glb, then open that`
           : `${model} is neither a glTF model nor a compiled model`,
       )
-    openDocument('model', source)
-    await modelScenes.open(source)
+    await openLoadedDocument('model', source, () => modelScenes.open(source))
     if (mode) await runPart('editor.setMode', { mode }, how)
     return { path: source, opened: 'scene' }
   },

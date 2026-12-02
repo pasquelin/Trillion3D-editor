@@ -105,6 +105,7 @@
       "showPanel": "Show panel",
       "showDocument": "Bring a document to the front",
       "closeDocument": "Close a document tab",
+      "listRecentDocuments": "List recent documents",
       "setMode": "Set editor mode",
       "help": "Trillion3D help (site)",
       "getBindings": "Read Shortcuts and Mouse",

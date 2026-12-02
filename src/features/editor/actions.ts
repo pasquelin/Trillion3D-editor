@@ -26,7 +26,8 @@ import {
   useLogStore,
 } from '@/stores/editor'
 import { isLevelDirty, selectActors, useLevelStore } from '@/stores/level'
-import { useProjectStore } from '@/stores/project'
+import { noProject, projectFs, useProjectStore } from '@/stores/project'
+import { RECENT_DOCUMENTS, recentDocumentsIn } from '@/features/shell/recentDocuments'
 import { projectModules } from '@/engine/openProjectModules'
 import { moduleOfMode, modesOf } from '@/features/viewport/documentModes'
 import { keepToModelMode } from '@/features/viewport/frontDocument'
@@ -35,6 +36,7 @@ import {
   DocumentKind,
   documentIdParts,
   documentOf,
+  fileTitleOf,
   isSequenceTab,
   otherTabs,
   openDocuments,
@@ -289,6 +291,20 @@ export const EDITOR_ACTIONS: ActionDef[] = [
       const shown = showOpenDocument(normalizePath(path))
       if (shown) return shown
       throw new Error(`No open tab holds ${path}; files.open opens a file. ${openTabsSaid()}`)
+    },
+  }),
+  defineAction({
+    name: 'editor.listRecentDocuments',
+    title: 'actions.editor.listRecentDocuments',
+    description: `The documents last opened in the open project, most recent first, at most ${RECENT_DOCUMENTS}: what the centre shows above the template library while no document is open. Each is { kind, path, title }: kind is the tab it opened in (as editor.state's documents), path its project path, title its tab's name. Opened again in that view by code.open for kind code (files.open would choose the file's own editor), model.open for kind model, files.open for the rest. A document counts as opened when a tab is laid down for it, whoever laid it, or a scene is opened in the scene's tab; a model or an avatar only once its file is read, so one that cannot be read does not count; never the scene a project opens on, nor a tab only brought forward. A file is listed once, under the view it was last opened in; one renamed or moved in the editor is listed where it went, one deleted or gone to the trash leaves the list; one whose file is not in the project is not listed. Reading changes nothing. Kept in this browser, per project.`,
+    input: z.object({}),
+    risk: 'read',
+    unavailable: noProject,
+    run: async () => {
+      const { project } = useProjectStore.getState()
+      if (!project) return []
+      const documents = await recentDocumentsIn(projectFs(), project.id)
+      return documents.map(held => ({ ...held, title: fileTitleOf(held.path) }))
     },
   }),
   defineAction({

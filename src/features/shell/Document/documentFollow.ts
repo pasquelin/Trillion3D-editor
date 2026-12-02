@@ -12,6 +12,7 @@ import {
   openDocumentIds,
   type DocumentKind,
 } from '../documents'
+import { followRecentDocuments } from '../recentDocuments'
 import { dropTab } from './closeTab'
 
 /**
@@ -28,12 +29,15 @@ import { dropTab } from './closeTab'
 const goesWith = (kind: DocumentKind, path: string, from: string): boolean =>
   isAtOrUnder(documentFileOf(kind, path), from)
 
+/** A change that took a file to the trash. */
+const toTrash = ({ from, to }: PathChange): boolean => !!to && isInTrash(to) && !isInTrash(from)
+
 /**
  * The tabs of what went to the trash go with it, their edits too: a tab over a file that is gone
  * shows nothing. The author's choice, where ADS keeps the tab. A restore does not bring them back.
  */
 function dropTabsOfTrashed(changes: readonly PathChange[]): void {
-  const trashed = changes.filter(({ from, to }) => to && isInTrash(to) && !isInTrash(from))
+  const trashed = changes.filter(toTrash)
   // Sequences are kept with no tab — on the Sequence editor's trail, or edited by path, unseen: they go as
   // a tab would, edits and all, before the tab of the one shown is looked at. Saved on leaving,
   // their work would write the trashed file back.
@@ -56,6 +60,19 @@ function landing(kind: DocumentKind, path: string, changes: readonly PathChange[
     )
     .sort((one, other) => other.from.length - one.from.length)[0]
   return carried ? `${carried.to}${path.slice(carried.from.length)}` : null
+}
+
+/**
+ * The project's recent documents follow their files as the open ones do; what went to the trash,
+ * or went for good, leaves the list.
+ */
+function followRecent(changes: readonly PathChange[]): void {
+  const went = changes.filter(change => change.from && (!change.to || toTrash(change)))
+  followRecentDocuments(({ kind, path }) =>
+    went.some(({ from }) => goesWith(kind, path, from))
+      ? null
+      : (landing(kind, path, changes) ?? path),
+  )
 }
 
 /** The paths a document of `kind` stands at: one it holds, or one its tab is open on. */
@@ -100,6 +117,7 @@ export function followOpenDocuments(
     })
   })
   for (const { kind, from, to } of moves) followDocument(kind, from, to)
+  followRecent(changes)
   if (!follow) return
   // Held again: the moves above changed the paths.
   for (const { path, spec } of heldPaths()) {

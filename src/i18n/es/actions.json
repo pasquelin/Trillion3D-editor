@@ -105,6 +105,7 @@
       "showPanel": "Mostrar un panel",
       "showDocument": "Poner un documento delante",
       "closeDocument": "Cerrar una pestaña de documento",
+      "listRecentDocuments": "Listar los documentos recientes",
       "setMode": "Cambiar de modo",
       "help": "Ayuda de Trillion3D (sitio)",
       "getBindings": "Leer los atajos y el ratón",
