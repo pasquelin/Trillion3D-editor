@@ -232,13 +232,10 @@
   /* The room a chooser field keeps for its tools before that end: its controls — ← 🔍 ↗ of an
      asset field, always drawn — and the gaps between them, kept by a plain select of the same
      group too, so their lists share one right edge (`FIELD_TOOLS`). The gap is the one between
-     the field's columns as well (`FIELD_GAP`). */
+     the field's columns as well (`FIELD_GAP`). The room itself, `--sc-field-tools`, is counted
+     on the room (`.field-tools`), so a narrow section's count reaches it. */
   --sc-field-gap: 0.25rem;
   --sc-field-tool-count: 3;
-  --sc-field-tools: calc(
-    var(--sc-control) * var(--sc-field-tool-count) + var(--sc-field-gap) *
-      (var(--sc-field-tool-count) - 1)
-  );
   /* Ten property rows and their nine standard gaps before a long interactive group scrolls. */
   --sc-field-list: calc(var(--sc-control) * 10 + 72px);
   /* Where a surface laid BESIDE the pane's tool column starts. Derived, so a density that moves
@@ -386,4 +383,92 @@ body,
 .virtual-field-list {
   height: var(--sc-field-list);
   overflow-y: auto;
+}
+
+/* The room a chooser field keeps for its tools (`FIELD_TOOLS`), counted where it stands: the count
+   a narrow section sets below reaches it, a count left at the root would not. */
+.field-tools {
+  --sc-field-tools: calc(
+    var(--sc-control) * var(--sc-field-tool-count) + var(--sc-field-gap) *
+      (var(--sc-field-tool-count) - 1)
+  );
+}
+
+/* A section's body (`FIELD_SECTION`): every row of it reads one width, its own. */
+.field-section {
+  container: field-section / inline-size;
+}
+
+/* A file field's tools as buttons (`FIELD_TOOLS_SPREAD`, a `contents` box), or folded in one
+   « ⋯ » (`FIELD_TOOLS_FOLDED`): one set shown, the other `display: none`, out of the tab order
+   and of the accessibility tree. */
+.field-tools-folded {
+  display: none;
+}
+
+/*
+ * Where a list that reserves the field's columns keeps under 60px of text — ten characters of
+ * `--text-tiny` — the rows of the section keep ONE tool's room instead of three, and a file
+ * field's ← 🔍 ↗ fold into « ⋯ ». The edges stay shared: every row of the section reads the same
+ * body, so the same answer.
+ *
+ * The body's content box is the row's width R. Normal density:
+ *   control zone = R − label 0.3R − two row gaps 2×8 − end room (56 − 7 of lean) = 0.7R − 65
+ *   list text    = zone − glyph 28 − two field gaps 2×4 − tools (3×28 + 2×4) − select padding
+ *                  (12 + 28) = 0.7R − 233 ≥ 60  ⇔  R ≥ 419px
+ * Compact density (control 24, lean 5, gaps unchanged):
+ *   control zone = R − 0.3R − 16 − (48 − 5) = 0.7R − 59
+ *   list text    = zone − 24 − 8 − (3×24 + 2×4) − 40 = 0.7R − 211 ≥ 60  ⇔  R ≥ 388px
+ * The label stays under its 200px (180px) cap at both widths. A container query takes no
+ * variable, so the two figures are written here and nowhere else.
+ */
+@container field-section (width < 419px) {
+  :root:not([data-density='compact']) .field-tools {
+    --sc-field-tool-count: 1;
+  }
+
+  :root:not([data-density='compact']) .field-tools-spread {
+    display: none;
+  }
+
+  :root:not([data-density='compact']) .field-tools-folded {
+    display: contents;
+  }
+}
+
+@container field-section (width < 388px) {
+  :root[data-density='compact'] .field-tools {
+    --sc-field-tool-count: 1;
+  }
+
+  :root[data-density='compact'] .field-tools-spread {
+    display: none;
+  }
+
+  :root[data-density='compact'] .field-tools-folded {
+    display: contents;
+  }
+}
+
+/*
+ * Narrower still, a list keeps under 60px of text beside even one tool's room, and a PLAIN list
+ * gives its columns way (`FIELD_COLUMNS_YIELD`): no default glyph, no empty room, the list spans
+ * the control as it does with no glyph in its section — reading the choice wins over lining up.
+ * A list wearing its host's glyph keeps its columns; a file field keeps its glyph and « ⋯ ».
+ *
+ * With one tool's room, the tools take one control and no gap:
+ *   normal:  list text = (0.7R − 65) − 28 − 8 − 28 − 40 = 0.7R − 169 ≥ 60  ⇔  R ≥ 328px
+ *   compact: list text = (0.7R − 59) − 24 − 8 − 24 − 40 = 0.7R − 155 ≥ 60  ⇔  R ≥ 308px
+ * Given way, the list keeps 0.7R − 105 (normal), 0.7R − 99 (compact).
+ */
+@container field-section (width < 328px) {
+  :root:not([data-density='compact']) .field-columns-yield {
+    display: none;
+  }
+}
+
+@container field-section (width < 308px) {
+  :root[data-density='compact'] .field-columns-yield {
+    display: none;
+  }
 }

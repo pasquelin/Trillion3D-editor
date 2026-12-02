@@ -342,6 +342,7 @@
       "revealHint": "Mở Trình duyệt nội dung tại thư mục của tệp này, với tệp được chọn",
       "open": "Mở",
       "openHint": "Mở tệp này trong thẻ của nó, như nhấp đúp trong Trình duyệt nội dung",
+      "toolsHint": "Dùng lựa chọn, hiện trong Trình duyệt nội dung, mở: các công cụ của trường này, gộp ở đây khi bảng hẹp",
       "clear": "Xóa",
       "clearHint": "Gỡ tệp khỏi trường này, không đụng tới tệp",
       "emptyReason": "Trường này không giữ tệp nào.",

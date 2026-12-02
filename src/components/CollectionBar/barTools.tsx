@@ -1,25 +1,26 @@
 import type { ReactNode } from 'react'
 import { HINT_RIGHT, TIP_BOTTOM } from '@/helpers/tooltip'
 import { closingRow } from '../closingRow'
-import type { MenuRowChoice } from '../MenuRow'
+import type { MenuRowBase, MenuRowChoice } from '../MenuRow'
 import type { MenuRowSpec } from '../menuRows'
 import { ToolButton } from '../ToolButton'
 
 /** One control of a bar, declared once: a button while it fits, a « ⋯ » row once folded. */
-export type BarTool = MenuRowChoice & {
-  key: string
-  icon?: string
-  label: string
-  /** What it does, for its bubble — never its label again. */
-  hint: string
-  disabled?: boolean
-  run: () => void
-  /**
-   * When it leaves the bar for « ⋯ » as the bar narrows: the sort and the zoom go at 1, the view
-   * switch last, a tool's own number between. None: it never leaves the bar.
-   */
-  folds?: number
-}
+export type BarTool = MenuRowChoice &
+  Pick<MenuRowBase, 'mirrored'> & {
+    key: string
+    icon?: string
+    label: string
+    /** What it does, for its bubble — never its label again. */
+    hint: string
+    disabled?: boolean
+    run: () => void
+    /**
+     * When it leaves the bar for « ⋯ » as the bar narrows: the sort and the zoom go at 1, the view
+     * switch last, a tool's own number between. None: it never leaves the bar.
+     */
+    folds?: number
+  }
 
 /** A control drawn as it is, which never folds: a menu button, a field. */
 export type BarNode = { key: string; node: ReactNode }

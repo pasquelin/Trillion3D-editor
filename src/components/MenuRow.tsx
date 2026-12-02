@@ -1,6 +1,7 @@
 import { mdiCheck } from '@mdi/js'
 import type { ReactNode } from 'react'
 import { cn } from '@/helpers/cn'
+import { RTL_MIRRORED } from './panelStyles'
 import { ROW_MEDIA_CONTROL } from './styles'
 import { UiIcon } from './UiIcon'
 
@@ -34,6 +35,8 @@ export type MenuRowBase = {
    * do: a hue on the solid accent would be lost.
    */
   ink?: string
+  /** A glyph that points along the reading, an arrow: mirrored right to left, as its button. */
+  mirrored?: boolean
   /**
    * The picture of what the row stands for — a project file in a list of them — in the box a row
    * keeps for one (`ROW_MEDIA_CONTROL`), at the row's own height. A row without one draws no box.
@@ -86,6 +89,7 @@ export function MenuRow({
   label,
   icon,
   ink,
+  mirrored,
   picture,
   shortcut,
   note,
@@ -142,6 +146,7 @@ export function MenuRow({
             size={14}
             className={cn(
               ink,
+              mirrored && RTL_MIRRORED,
               // A row that cannot run takes no fill under the pointer, so its glyph keeps the hue.
               ink && !disabled && pointed && 'group-hover:text-accent-content',
               ink && !disabled && 'group-focus-visible:text-accent-content',
