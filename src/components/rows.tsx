@@ -159,7 +159,7 @@ export function ChoiceRow<V extends string>({
   explained?: boolean
   /** Values listed but not to be picked, yet or ever: the row's `hint` says why. */
   waiting?: readonly V[]
-  /** The glyph of each value, where the row stands among asset fields (`glyphOf`). */
+  /** The glyph of each value, worn in the glyph's column over the list's own (`glyphOf`). */
   glyphs?: Readonly<Record<V, string>>
 } & Pick<SelectFieldProps<V>, 'resettable' | 'onReset'>) {
   const { t } = useTranslation()

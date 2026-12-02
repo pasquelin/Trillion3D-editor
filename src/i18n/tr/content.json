@@ -342,6 +342,7 @@
       "revealHint": "İçerik Tarayıcısı’nı bu dosyanın klasöründe açar ve dosyayı seçili gösterir",
       "open": "Aç",
       "openHint": "Bu dosyayı kendi sekmesinde açar; İçerik Tarayıcısı’nda çift tıklamayla aynı şey olur",
+      "toolsHint": "Seçimi kullan, İçerik Tarayıcısı’nda göster, aç: bu alanın araçları, panel dar olduğu sürece burada toplanır",
       "clear": "Boşalt",
       "clearHint": "Dosyayı bu alandan çıkarır; dosyanın kendisine dokunmaz",
       "emptyReason": "Bu alan hiçbir dosya tutmuyor.",

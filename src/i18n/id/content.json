@@ -342,6 +342,7 @@
       "revealHint": "Membuka Content Browser di folder file ini, dengan file yang dipilih",
       "open": "Buka",
       "openHint": "Membuka file ini di tabnya, seperti klik dua kali di Content Browser",
+      "toolsHint": "Gunakan pilihan, tampilkan di Content Browser, buka: alat kolom ini, dikumpulkan di sini selama panel sempit",
       "clear": "Kosongkan",
       "clearHint": "Mengeluarkan file dari kolom ini, tanpa menyentuh file itu sendiri",
       "emptyReason": "Kolom ini tidak berisi file.",

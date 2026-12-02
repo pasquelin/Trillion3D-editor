@@ -342,6 +342,7 @@
       "revealHint": "Ouvre le Navigateur de contenu sur le dossier de ce fichier, le fichier sélectionné",
       "open": "Ouvrir",
       "openHint": "Ouvre ce fichier dans son onglet, comme un double-clic dans le Navigateur de contenu",
+      "toolsHint": "Utiliser la sélection, montrer dans le Navigateur de contenu, ouvrir : les outils de ce champ, rassemblés ici quand le panneau est étroit",
       "clear": "Vider",
       "clearHint": "Retire le fichier de ce champ, sans toucher au fichier",
       "emptyReason": "Ce champ ne tient aucun fichier.",

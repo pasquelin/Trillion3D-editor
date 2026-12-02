@@ -342,6 +342,7 @@
       "revealHint": "Opens the Content Browser on this file’s folder, the file selected",
       "open": "Open",
       "openHint": "Opens this file in its tab, as a double-click in the Content Browser does",
+      "toolsHint": "Use selection, show in the Content Browser, open: this field’s tools, gathered here while the panel is narrow",
       "clear": "Clear",
       "clearHint": "Takes the file out of this field, without touching the file",
       "emptyReason": "This field holds no file.",
