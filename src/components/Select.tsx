@@ -2,6 +2,7 @@ import { mdiChevronDown } from '@mdi/js'
 import type { ComponentProps } from 'react'
 import { cn } from '@/helpers/cn'
 import { windowFieldHandle, type ScHandle } from './scHandle'
+import { SELECT_BOX } from './styles'
 import { UiIcon } from './UiIcon'
 
 export type SelectProps = ComponentProps<'select'> & {
@@ -17,7 +18,8 @@ export type SelectProps = ComponentProps<'select'> & {
  * The studio's `<select>`: daisyUI's list wearing the studio's gauges, with the chevron the
  * plugin draws replaced by the studio's own.
  *
- * `bg-none` removes the plugin's own chevron, which it draws as a pair of background gradients:
+ * Its box is `SELECT_BOX`, which the tools beside a list wear too. Its `bg-none` removes the
+ * plugin's own chevron, which it draws as a pair of background gradients:
  * `RowChevron`, `MenuButton` and `TitleBarSelect` all open a list with the mdi glyph, and a fifth
  * shape for the same gesture is what this component exists to stop. The room the glyph stands in
  * is daisyUI's own `padding-inline: .75rem 1.75rem`, which is why none is added.
@@ -36,7 +38,7 @@ export function Select({ className, children, ref, 'data-sc': sc, ...rest }: Sel
       <select
         ref={ref}
         data-sc={windowFieldHandle(sc)}
-        className="select select-sm w-full bg-none text-inherit"
+        className={cn(SELECT_BOX, 'w-full text-inherit')}
         {...rest}
       >
         {children}
