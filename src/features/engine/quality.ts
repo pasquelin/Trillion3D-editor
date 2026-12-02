@@ -10,12 +10,20 @@ import { defined } from '@shared/guards'
  * is checked and merged the same way whoever asks.
  */
 
+/** Each resolution mode's share of the display per axis, by the mode: the schema's
+ *  (`quality.resolutionShares`, the engine's `RESOLUTION_MODES`). A mode is nothing but its share:
+ *  the engine sends the render scale alone (`renderScaleOf`), so a scale equal to a mode's is that
+ *  mode. */
+export type ResolutionShares = EngineSchema['quality']['resolutionShares']
+
 /** The least fraction of the display per axis a page asks, fixed or dynamic (`MIN_RENDER_SCALE`):
  *  the coarsest mode's, a third, so every mode is drawn at its own share. */
-export const MIN_RESOLUTION_SCALE = 1 / 3
+export const minResolutionScale = (shares: ResolutionShares): number =>
+  Math.min(...Object.values(shares))
 
 /** The same in whole percents, as the panel and an agent write it: 33, drawn at the third. */
-export const MIN_RESOLUTION_PERCENT = Math.floor(MIN_RESOLUTION_SCALE * 100)
+export const minResolutionPercent = (shares: ResolutionShares): number =>
+  Math.floor(minResolutionScale(shares) * 100)
 
 export const ResolutionChange = z.object({
   mode: z
@@ -26,13 +34,13 @@ export const ResolutionChange = z.object({
     ),
   scale: z
     .number()
-    // Drawn at the third (`nextQuality`).
-    .min(MIN_RESOLUTION_PERCENT / 100)
+    // Its least, the coarsest mode's share, is the schema's: checked with it (`qualityProblems`).
+    .positive()
     .max(1)
     .nullable()
     .optional()
     .describe(
-      "A fraction of the display per axis, 0.33 to 1, in place of the mode's; null gives the mode its own back",
+      "A fraction of the display per axis, from the coarsest mode's share to 1, in place of the mode's; null gives the mode its own back. One equal to a mode's share in whole percents (engine.schema quality.resolutionShares) is stored as that mode, with no scale",
     ),
   standard: z
     .literal(true)
@@ -69,14 +77,37 @@ const AUTO_RESOLUTION: NonNullable<Quality['resolution']> = {
   dynamic: true,
 }
 
-/** The quality `change` makes of `current`. With no mode and no scale asked, the resolution stays
- *  the engine's own, made dynamic or not; a mode or a scale asked on it starts from the native one,
- *  as the engine reads a field changed on its own resolution. `inherited` is the resolution in
- *  force when `current` has none — a level's, the project's (`mergedSettings`): a level's own
- *  replaces it whole, so a part of it changed starts from it, and the engine's own is then stored
- *  rather than left out, which would give it back; a result that says what `inherited` says is
- *  not stored, so the level follows it again. */
+/** The mode whose share `scale` is, compared as the Mode row shows shares: in whole percents, so a
+ *  scale released on 33 is the third's mode. */
+export function modeOfScale(shares: ResolutionShares, scale: number): string | undefined {
+  const percent = Math.round(scale * 100)
+  return Object.entries(shares).find(([, share]) => Math.round(share * 100) === percent)?.[0]
+}
+
+/** `resolution` as it is stored: a scale that is a mode's share is that mode, with no scale, its
+ *  Dynamic kept. Every write goes through it (`nextResolution`), the panel's and an agent's
+ *  alike. */
+export function storedResolution(
+  shares: ResolutionShares,
+  resolution: NonNullable<Quality['resolution']>,
+): NonNullable<Quality['resolution']> {
+  const mode =
+    resolution.standard || resolution.scale === undefined
+      ? undefined
+      : modeOfScale(shares, resolution.scale)
+  return mode ? { mode, ...defined({ dynamic: resolution.dynamic }) } : resolution
+}
+
+/** The quality `change` makes of `current`, a mode's share read in `shares`. With no mode and no
+ *  scale asked, the resolution stays the engine's own, made dynamic or not; a mode or a scale asked
+ *  on it starts from the native one, as the engine reads a field changed on its own resolution.
+ *  `inherited` is the resolution in force when `current` has none — a level's, the project's
+ *  (`mergedSettings`): a level's own replaces it whole, so a part of it changed starts from it,
+ *  and the engine's own is then stored rather than left out, which would give it back; a result
+ *  that says what `inherited` says is not stored, so the level follows it again. A scale that is
+ *  a mode's share is stored as that mode (`storedResolution`). */
 export function nextQuality(
+  shares: ResolutionShares,
   current: Quality | undefined,
   change: QualityChange,
   inherited?: Quality['resolution'],
@@ -91,10 +122,12 @@ export function nextQuality(
   if (resolution === null) return next
   if (resolution === undefined) return own ? { ...next, resolution: own } : next
   const made =
-    nextResolution(own ?? inherited, resolution) ?? (inherited ? STANDARD_RESOLUTION : undefined)
+    nextResolution(shares, own ?? inherited, resolution) ??
+    (inherited ? STANDARD_RESOLUTION : undefined)
   // Stored, the level's own would hold it to this one when the project's changes: one that says
   // what the project's does is let go, and the level follows the project again.
-  if (!made || (inherited && sameResolution(made, inherited))) return next
+  // `made` is stored already; `inherited` may be a file's from before it was (`storedResolution`).
+  if (!made || (inherited && sameResolution(made, storedResolution(shares, inherited)))) return next
   return { ...next, resolution: made }
 }
 
@@ -113,6 +146,7 @@ function sameResolution(
 
 /** The resolution `resolution` makes of `before`; none is the engine's own, fixed. */
 function nextResolution(
+  shares: ResolutionShares,
   before: Quality['resolution'],
   resolution: ResolutionChange,
 ): Quality['resolution'] {
@@ -124,11 +158,11 @@ function nextResolution(
       ? kept?.scale
       : asked === null
         ? undefined
-        : Math.max(MIN_RESOLUTION_SCALE, asked)
+        : Math.max(minResolutionScale(shares), asked)
   const dynamic = resolution.dynamic ?? before?.dynamic
   const mode = resolution.standard ? undefined : (resolution.mode ?? kept?.mode)
   if (mode === undefined && scale === undefined) return dynamic ? AUTO_RESOLUTION : undefined
-  return { mode: mode ?? 'native', ...defined({ scale, dynamic }) }
+  return storedResolution(shares, { mode: mode ?? 'native', ...defined({ scale, dynamic }) })
 }
 
 /** Why `change` is not one the engine takes, in English and by the schema's own names; `next` is
@@ -147,9 +181,15 @@ export function qualityProblems(
     else if (!schema.levels.includes(level))
       problems.push(`${group} must be one of ${schema.levels.join(', ')}`)
   }
-  const mode = next.resolution?.mode
+  // The name asked, which a scale on a mode's share replaces in `next` (`storedResolution`).
+  const mode = change.resolution?.mode ?? next.resolution?.mode
   if (change.resolution && mode && !schema.resolutionModes.includes(mode))
     problems.push(`resolution.mode must be one of ${schema.resolutionModes.join(', ')}`)
+  // Drawn at the coarsest mode's share (`nextResolution`): its percent, floored, is taken too.
+  const least = minResolutionPercent(schema.resolutionShares) / 100
+  const scale = change.resolution?.scale
+  if (typeof scale === 'number' && scale < least)
+    problems.push(`resolution.scale must be from ${least} to 1`)
   return problems
 }
 

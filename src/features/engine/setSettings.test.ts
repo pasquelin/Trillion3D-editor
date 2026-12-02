@@ -161,7 +161,27 @@ describe('engine.setQuality on a level that inherits the project’s resolution'
 
   it('leaves the engine’s own for Native under a scale, Adaptive kept', async () => {
     inheriting({ mode: 'native', standard: true, dynamic: true })
-    expect(await setLevel({ scale: 0.5 })).toEqual({ mode: 'native', scale: 0.5, dynamic: true })
+    expect(await setLevel({ scale: 0.45 })).toEqual({ mode: 'native', scale: 0.45, dynamic: true })
+  })
+
+  it('stores a scale on a mode’s share as that mode over the inherited one, Adaptive kept', async () => {
+    inheriting({ mode: 'sharp', dynamic: true })
+    expect(await setLevel({ scale: 0.33 })).toEqual({ mode: 'turbo', dynamic: true })
+    // The inherited mode's own share: the level follows the project again.
+    expect(await setLevel({ scale: 0.67 })).toBeUndefined()
+  })
+
+  it('stores that mode, with no scale, Adaptive kept; another scale stays one’s own', async () => {
+    // A level of its own resolution: none inherited.
+    open()
+    expect(await setLevel({ scale: 0.8, dynamic: true })).toEqual({
+      mode: 'native',
+      scale: 0.8,
+      dynamic: true,
+    })
+    expect(await setLevel({ scale: 0.33 })).toEqual({ mode: 'turbo', dynamic: true })
+    expect(await setLevel({ scale: 0.5 })).toEqual({ mode: 'fast', dynamic: true })
+    expect(await setLevel({ scale: 0.45 })).toEqual({ mode: 'fast', scale: 0.45, dynamic: true })
   })
 
   it('reads the level’s own resolution alone once it has one', async () => {
