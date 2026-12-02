@@ -11,8 +11,10 @@ import {
 } from '@/testing/library-fixtures'
 import i18n from 'i18next'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import type { ActionResult } from '@/core/actions/registry'
 import { loadEngineSchema, type EngineSchema } from '@/engine/engineSchema'
 import type { QualityState } from '@/engine/engineSettings'
+import { nextQuality, type QualityChange } from '@/features/engine/quality'
 import { sequenceDocuments } from '@/features/sequenceEditor/sequenceDocuments'
 import { useSceneRefusal } from '@/features/sequenceEditor/workingScene'
 import { documentId, useFrontDocument } from '@/features/shell/documents'
@@ -90,6 +92,173 @@ describe('the resolution modes', () => {
     render(<QualityResolutionSection section={sectionOf({}, null)} />)
 
     expect(modes()).toContain('turbo')
+  })
+})
+
+describe('the Mode row tells the share in force', () => {
+  /** The section over `quality`, its writes made the way the store makes them, drawn again. */
+  function drawn(quality: QualitySection['quality']) {
+    let current = quality
+    const draw = () => <QualityResolutionSection section={{ ...sectionOf(current, MODES), set }} />
+    const set = (change: QualityChange) => {
+      current = nextQuality(current, change)
+      view.rerender(draw())
+    }
+    const view = render(draw())
+    return { now: () => current }
+  }
+  const select = () => screen.getByRole('combobox')
+  /** The Mode row's tooltip: the row's own sentence, then the choice in hand's. */
+  const modeHint = () =>
+    Array.from(document.querySelectorAll('[data-tooltip-content]'))
+      .map(tip => tip.getAttribute('data-tooltip-content') ?? '')
+      .find(tip => tip.startsWith(editorWords.t('quality.modeHint')))
+  /** The Scale row: its slider, its readout and its reset. */
+  const scaleRow = () =>
+    document.querySelector('[data-sc="field:quality.scale"]')?.closest('label') ?? document.body
+  const resetName = () => editorWords.t('inspector.reset')
+  const resetScale = () => within(scaleRow()).getByRole('button', { name: resetName() })
+
+  it('a mode alone: that mode at its own share, no choice of one’s own', () => {
+    drawn({ resolution: { mode: 'fast' } })
+
+    expect(select()).toHaveProperty('value', 'fast')
+    expect(modeLabel('fast')).toMatch(/^Performance · 50\s%$/)
+    expect(modes()).not.toContain('custom')
+  })
+
+  it('a scale of one’s own: « Personnalisée » at that scale, chosen, over its mode', () => {
+    drawn({ resolution: { mode: 'native', scale: 0.33 } })
+
+    expect(select()).toHaveProperty('value', 'custom')
+    expect(modeLabel('custom')).toMatch(/^Personnalisée · 33\s%$/)
+    expect(modeLabel('native')).toMatch(/^Native · 100\s%$/)
+    expect(modeHint()).toContain('Échelle')
+    expect(modeHint()).toContain('Native')
+  })
+
+  it('a mode picked drops the scale, and the choice of one’s own leaves the list', () => {
+    const { now } = drawn({ resolution: { mode: 'native', scale: 0.33 } })
+    expect(modes()).toContain('custom')
+
+    fireEvent.change(select(), { target: { value: 'fast' } })
+
+    expect(now().resolution).toEqual({ mode: 'fast' })
+    expect(select()).toHaveProperty('value', 'fast')
+    expect(modes()).not.toContain('custom')
+  })
+
+  it('the scale reset gives the mode its own share back', () => {
+    const { now } = drawn({ resolution: { mode: 'sharp', scale: 0.4 } })
+    expect(select()).toHaveProperty('value', 'custom')
+
+    fireEvent.click(resetScale())
+
+    expect(now().resolution).toEqual({ mode: 'sharp' })
+    expect(select()).toHaveProperty('value', 'sharp')
+    expect(modes()).not.toContain('custom')
+  })
+
+  it('a scale set on the engine’s own leaves it: « Personnalisée » over Native', () => {
+    // What the scale row writes on the engine's own, as its release does.
+    const scaled = nextQuality({}, { resolution: { scale: 0.5 } })
+    drawn(scaled)
+
+    expect(scaled.resolution).toEqual({ mode: 'native', scale: 0.5 })
+    expect(select()).toHaveProperty('value', 'custom')
+    expect(modeLabel('custom')).toMatch(/^Personnalisée · 50\s%$/)
+    expect(modeHint()).toContain('Native')
+  })
+
+  it('the engine’s own reads no scale: a stray one makes no choice of its own', () => {
+    drawn({ resolution: { mode: 'native', standard: true, scale: 0.5 } })
+
+    expect(select()).toHaveProperty('value', 'standard')
+    expect(modes()).not.toContain('custom')
+    // Nor does the Scale row read it: no scale of one's own to reset, none shown.
+    expect(resetScale().getAttribute('aria-disabled')).toBe('true')
+    expect(scaleRow().textContent).not.toMatch(/\b50\b/)
+  })
+
+  it('« Personnalisée », only telling the state, writes nothing when chosen', () => {
+    const written: QualityChange[] = []
+    const quality = { resolution: { mode: 'native', scale: 0.33 } }
+    render(
+      <QualityResolutionSection
+        section={{ ...sectionOf(quality, MODES), set: change => void written.push(change) }}
+      />,
+    )
+
+    fireEvent.change(select(), { target: { value: 'custom' } })
+
+    expect(written).toEqual([])
+  })
+
+  it('« Personnalisée » says the very percent the Scale row shows', () => {
+    for (const [scale, percent] of [
+      [0.565, 56],
+      [0.575, 57],
+    ]) {
+      drawn({ resolution: { mode: 'native', scale } })
+
+      expect(scaleRow().textContent).toMatch(new RegExp(`\\b${percent}\\b`))
+      expect(modeLabel('custom')).toMatch(new RegExp(`^Personnalisée · ${percent}\\s%$`))
+      cleanup()
+    }
+  })
+})
+
+describe('the Mode row during a drag of the scale', () => {
+  const TAKEN: ActionResult = { ok: true, data: null }
+  const select = () => screen.getByRole('combobox')
+  const slider = () => within(document.body).getByRole('slider')
+  /** The section over `quality`, each write answered by `answer`. */
+  function drawn(quality: QualitySection['quality'], answer: ActionResult) {
+    const written: QualityChange[] = []
+    const set = (change: QualityChange) => {
+      written.push(change)
+      return Promise.resolve(answer)
+    }
+    render(<QualityResolutionSection section={{ ...sectionOf(quality, MODES), set }} />)
+    return written
+  }
+  const dragTo = (percent: number) => {
+    fireEvent.pointerDown(slider())
+    fireEvent.change(slider(), { target: { value: String(percent) } })
+  }
+  const release = () => act(() => void window.dispatchEvent(new Event('pointerup')))
+
+  it('says the value dragged to, the very one the Scale row shows, over a scale', async () => {
+    const written = drawn({ resolution: { mode: 'native', scale: 0.33 } }, TAKEN)
+
+    dragTo(60)
+
+    expect(select()).toHaveProperty('value', 'custom')
+    expect(modeLabel('custom')).toMatch(/^Personnalisée · 60\s%$/)
+    expect(written).toEqual([])
+    await release()
+    expect(written).toEqual([{ resolution: { scale: 0.6 } }])
+  })
+
+  it('says « Personnalisée » from the first move over a mode', () => {
+    drawn({ resolution: { mode: 'native' } }, TAKEN)
+
+    dragTo(70)
+
+    expect(select()).toHaveProperty('value', 'custom')
+    expect(modeLabel('custom')).toMatch(/^Personnalisée · 70\s%$/)
+  })
+
+  it('goes back with the Scale row when the write is refused', async () => {
+    drawn({ resolution: { mode: 'native' } }, { ok: false, error: 'refused' })
+
+    dragTo(70)
+    expect(select()).toHaveProperty('value', 'custom')
+    await release()
+
+    expect(select()).toHaveProperty('value', 'native')
+    expect(modes()).not.toContain('custom')
+    expect(slider()).toHaveProperty('value', '100')
   })
 })
 

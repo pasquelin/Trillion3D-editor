@@ -116,6 +116,8 @@
     "mode_fastHint": "La mitad de la vista por lado, una cuarta parte de los píxeles: unas cuatro veces menos trabajo por imagen, para una imagen más suave.",
     "mode_turbo": "Ultra rendimiento",
     "mode_turboHint": "Un tercio de la vista por lado, un noveno de los píxeles: el más rápido, para una imagen claramente más suave; el antialiasing temporal reconstruye el resto.",
+    "modeCustom": "Personalizada",
+    "modeCustomHint": "La parte ajustada en la fila Escala, en lugar de la del modo {{mode}}: elegir un modo aquí, o el botón al final de la fila Escala, vuelve a la parte de un modo.",
     "scale": "Escala (%)",
     "scaleHint": "Reemplaza la parte del modo por la tuya, del 33 al 100 % de la vista por lado: al 70 %, se calcula aproximadamente la mitad de los píxeles. El botón al final de la fila devuelve al modo su propia parte.",
     "dynamic": "Adaptativa",

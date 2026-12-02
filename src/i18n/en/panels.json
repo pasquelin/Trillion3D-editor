@@ -116,6 +116,8 @@
     "mode_fastHint": "Half the view per side, a quarter of the pixels: about four times less work per frame, for a softer image.",
     "mode_turbo": "Ultra Performance",
     "mode_turboHint": "A third of the view per side, a ninth of the pixels: the fastest, for a clearly softer image; temporal anti-aliasing rebuilds the rest.",
+    "modeCustom": "Custom",
+    "modeCustomHint": "The share set on the Scale row, in place of the {{mode}} mode’s own: picking a mode here, or the button at the end of the Scale row, goes back to a mode’s own share.",
     "scale": "Scale (%)",
     "scaleHint": "Replaces the mode’s share with your own, from 33 to 100% of the view per side: at 70%, about half the pixels are worked out. The button at the end of the row gives the mode its own share back.",
     "dynamic": "Adaptive",
