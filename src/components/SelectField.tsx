@@ -34,11 +34,12 @@ export type SelectFieldProps<V extends string> = {
   /** What puts the choice back; absent at its default, the Reset drawn inert, as while greyed. */
   onReset?: () => void
   /**
-   * The glyph of each choice. The row lays out the asset fields' columns (`FieldColumns`) — the
-   * glyph, the list kept to their width, their tools' room kept empty — wherever its section
-   * reserves them (`FieldColumnsScope`), which a glyph given here makes it do; this is the glyph
-   * drawn in it, else `LIST_GLYPH`. Asked of the value held, `null` when none is; the glyph is
-   * drawn quiet while the list names no choice of it (none, one not offered, several at once).
+   * The glyph of each choice. The row lays out the asset fields' glyph column (`FieldColumns`) —
+   * the glyph, then the list to the end of the control zone, with no tools' room since it has no
+   * tools — wherever its section reserves it (`FieldColumnsScope`), which a glyph given here makes
+   * it do; this is the glyph drawn in it, else `LIST_GLYPH`. Asked of the value held, `null` when
+   * none is; the glyph is drawn quiet while the list names no choice of it (none, one not offered,
+   * several at once).
    */
   glyphOf?: (value: V | null) => string | undefined
 }
@@ -162,8 +163,6 @@ type SelectLayoutProps = Pick<
   children: ReactNode
   /** The glyph's box, where the row lays out an asset field's columns; absent, it reserves none. */
   glyph?: ReactNode
-  /** Its columns give way in a section too narrow for the list to read beside them. */
-  yields?: boolean
 }
 
 function selectLayout({
@@ -175,7 +174,6 @@ function selectLayout({
   id,
   children,
   glyph,
-  yields,
 }: SelectLayoutProps) {
   const inner = (
     <>
@@ -194,9 +192,7 @@ function selectLayout({
         actions={actions}
         className={className}
       >
-        <FieldColumns glyph={glyph} yields={yields}>
-          {children}
-        </FieldColumns>
+        <FieldColumns glyph={glyph}>{children}</FieldColumns>
       </PropertyLine>
     )
   if (layout === 'inline')
@@ -229,8 +225,6 @@ export function SelectField<V extends string>({
   // mounted, hidden by the Details search included, on purpose: nothing jumps as a person types.
   useWearsGlyph(row && glyphOf !== undefined)
   const reserved = useColumnsReserved() || glyphOf !== undefined
-  // A plain list: its default glyph and its empty room give way together.
-  const yields = !glyphOf
   const offered = value !== null && options.some(one => one.value === value)
   const unnamed = unnamedLabel !== undefined && !offered
   const control = {
@@ -264,15 +258,14 @@ export function SelectField<V extends string>({
     id,
     children,
     // The glyph of the value held, known or not offered, quiet while the list names no choice, as
-    // an empty asset field's; else the list's own, quiet, which gives way with its empty tools'
-    // room where the section is too narrow for the list to read beside them. Greyed with the list.
+    // an empty asset field's; else the list's own, quiet, which gives way where the section is
+    // too narrow for the list to read beside it. Greyed with the list.
     glyph: reserved ? (
       <FieldGlyph
         icon={glyphOf ? glyphOf(value) : LIST_GLYPH}
         quiet={!glyphOf || !offered}
-        className={cn(greyed(!!disabled).className, yields && FIELD_COLUMNS_YIELD)}
+        className={cn(greyed(!!disabled).className, !glyphOf && FIELD_COLUMNS_YIELD)}
       />
     ) : undefined,
-    yields,
   })
 }
