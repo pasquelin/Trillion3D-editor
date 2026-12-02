@@ -45,8 +45,12 @@
     "readoutMsHint": "ms：1枚の画像ができるまでの時間（ミリ秒、0.2秒間の平均）。エンジンが表示する画像1枚ごとに与える時間に近づくと両方の数字がオレンジ、超えると赤になります。",
     "readoutRamHint": "RAM：ページが使っているメモリ（0.2秒間の平均）。",
     "readoutIdleHint": "エンジンは何かが変わったときだけ描きます。静止中はメモリだけを表示します。",
-    "readoutFrameMode": "モード：最後の画像のFPS。クリックで切り替え。",
-    "readoutMeanMode": "モード：0.2秒間の平均FPS。クリックで切り替え。"
+    "readoutName": "エンジンの計測値：{{reading}}",
+    "readoutIdleName": "エンジンの計測値（静止中）",
+    "readoutFrame": "画像ごとのFPS",
+    "readoutFrameHint": "最後に描いた画像のFPS。カクつきにすべて追従します。",
+    "readoutMean": "0.2秒間の平均FPS",
+    "readoutMeanHint": "0.2秒間に描いた画像の平均FPS。より落ち着いて読めます。"
   },
   "help": {
     "about": {

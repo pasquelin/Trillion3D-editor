@@ -1,7 +1,7 @@
 import { mdiChevronDown } from '@mdi/js'
 import type { ReactNode } from 'react'
 import { cn } from '@/helpers/cn'
-import { TIP_BOTTOM } from '@/helpers/tooltip'
+import { TIP_BOTTOM, withoutTip } from '@/helpers/tooltip'
 import { useHoverFlyout } from '@/hooks/useHoverFlyout'
 import { Flyout } from './Flyout'
 import { TITLE_BAR_TRIGGER } from './styles'
@@ -10,8 +10,11 @@ import { UiIcon } from './UiIcon'
 export type TitleBarSelectProps = {
   /** Drawn before the label — a folder glyph, a connection dot. Decorative: `name` carries it. */
   leading: ReactNode
-  /** What the eye reads: the project that is open, the account in use. Truncated, never wrapped. */
-  label: string
+  /**
+   * What the eye reads: the project that is open, the account in use, or a line of cells — the
+   * engine's readout, whose cells hold their own widths (`FIGURE_CELL`). Truncated, never wrapped.
+   */
+  label: ReactNode
   /** The accessible name. `MenuRow` handles its own; this is the closed button's. */
   name: string
   /** The sentence the tooltip explains it with, since the label alone says nothing about acting. */
@@ -28,8 +31,11 @@ export type TitleBarSelectProps = {
   onAct?: () => void
   /** Run when the menu appears, for a caller whose rows report something read over the network. */
   onOpen?: () => void
-  /** The label's ceiling. It is per caller: a project name is longer than an account's. */
-  width: string
+  /**
+   * The label's ceiling. It is per caller: a project name is longer than an account's. Absent for
+   * a label of cells, which hold their own widths and must not be cut.
+   */
+  width?: string
 }
 
 /**
@@ -53,12 +59,15 @@ export function TitleBarSelect({
   width,
 }: TitleBarSelectProps) {
   const flyout = useHoverFlyout(rowCount, { onShow: onOpen })
+  const tip = TIP_BOTTOM(name, false, hint)
 
   return (
     <div {...flyout.wrapProps} className="contents">
       <button
         type="button"
-        {...TIP_BOTTOM(name, false, hint)}
+        // The tip hangs below, where the menu does: shown together, one covers the other, as
+        // `MenuButton` knows. The name stays — it is not the tooltip's to lose.
+        {...(flyout.showing ? withoutTip(tip) : tip)}
         // The anchor, the ARIA pair and the `Alt+ArrowDown` chord, all from the hook. This site
         // declared the first two by hand and had never had the third: on the title bar's own
         // selectors, the gesture that opens every other menu of the studio did nothing.

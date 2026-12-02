@@ -45,8 +45,12 @@
     "readoutMsHint": "ms: thời gian để tạo ra một hình ảnh, tính bằng mili giây, trung bình trong 0,2 giây; cả hai con số chuyển sang màu cam khi thời gian này gần chạm đến thời gian engine dành cho mỗi hình ảnh được hiển thị, và màu đỏ khi vượt quá.",
     "readoutRamHint": "RAM: bộ nhớ mà trang chiếm, trung bình trong 0,2 giây.",
     "readoutIdleHint": "Engine chỉ vẽ khi có gì đó thay đổi: khi đứng yên, chỉ bộ nhớ được hiển thị.",
-    "readoutFrameMode": "Chế độ: FPS của hình ảnh cuối cùng, nhấp một lần để đổi.",
-    "readoutMeanMode": "Chế độ: FPS trung bình trong 0,2 giây, nhấp một lần để đổi."
+    "readoutName": "Số đo của engine: {{reading}}",
+    "readoutIdleName": "Số đo của engine, khi đứng yên",
+    "readoutFrame": "FPS theo từng hình ảnh",
+    "readoutFrameHint": "FPS của hình ảnh được vẽ gần nhất, theo sát từng cú giật.",
+    "readoutMean": "FPS trung bình trong 0,2 giây",
+    "readoutMeanHint": "FPS trung bình của các hình ảnh được vẽ trong 0,2 giây, dễ đọc hơn."
   },
   "help": {
     "about": {

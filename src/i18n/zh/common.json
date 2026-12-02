@@ -45,8 +45,12 @@
     "readoutMsHint": "ms：生成一幅图像所需的时间，单位毫秒，取 0.2 秒内的平均值；接近引擎留给每幅显示图像的时间时两个数字变为橙色，超过时变为红色。",
     "readoutRamHint": "RAM：页面占用的内存，取 0.2 秒内的平均值。",
     "readoutIdleHint": "引擎只在有变化时才绘制：静止时只显示内存。",
-    "readoutFrameMode": "模式：最后一幅图像的 FPS，点击一次切换。",
-    "readoutMeanMode": "模式：0.2 秒内的平均 FPS，点击一次切换。"
+    "readoutName": "引擎读数：{{reading}}",
+    "readoutIdleName": "引擎读数（静止）",
+    "readoutFrame": "每幅图像的 FPS",
+    "readoutFrameHint": "最后绘制的图像的 FPS，会跟随每一次卡顿。",
+    "readoutMean": "0.2 秒内的平均 FPS",
+    "readoutMeanHint": "0.2 秒内所绘制图像的平均 FPS，读起来更平稳。"
   },
   "help": {
     "about": {

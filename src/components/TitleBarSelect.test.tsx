@@ -120,4 +120,17 @@ describe('TitleBarSelect', () => {
     await userEvent.click(button())
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
   })
+
+  /** The tip is drawn under the button, where the menu hangs: shown together, one hides the other. */
+  it('drops its tooltip while its menu is open, its name kept', async () => {
+    mount()
+
+    await userEvent.click(button())
+    expect(screen.getByRole('menu')).toBeInTheDocument()
+    expect(button()).not.toHaveAttribute('data-tooltip-content')
+    expect(button()).toHaveAccessibleName('Projet : Été')
+
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Un' }))
+    expect(button()).toHaveAttribute('data-tooltip-content', 'Choisir autre chose')
+  })
 })
