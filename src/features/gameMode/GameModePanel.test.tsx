@@ -159,6 +159,9 @@ describe('the game mode panel', () => {
 /** What a row lays out around its control: its glyph and its tools' room (`FieldColumns`). */
 const columnsOf = (id: string) => fieldColumnsOf(field(id))
 
+/** Whether a row has tools: a file field's ← 🔍 ↗; a list has none. */
+const hasTools = (control: Element | null) => !(control instanceof HTMLSelectElement)
+
 /** The glyph the « Player » row shows for each mode, the scene's taking the machines. */
 async function playerGlyphs() {
   const glyphs = new Map<PlayerMode, string | null>()
@@ -288,36 +291,40 @@ const STATES: {
 
 describe('the rows of a part, read one under the other', () => {
   // No row shows an empty box where the rows above and below show a glyph, whatever it holds;
-  // each keeps the tools' room, so every list ends on one edge. The rows named say too whether
-  // they hold what they draw; every other the panel lays out so is held to the rule all the same.
-  it.each(STATES)('each draw a glyph and keep the tools’ room: $state', async state => {
-    if (state.film) {
-      sequenceDocuments.hold(FRONT_FILM, emptySequence('custom', null))
-      useFrontDocument.setState({ id: documentId('levelSequence', FRONT_FILM) })
-    }
-    try {
-      await show(...state.shown)
-      for (const id of state.rows)
-        expect(columnsOf(id), id).toEqual({
-          glyph: expect.any(String),
-          quiet: state.quiet.includes(id),
-          tools: true,
-        })
-      const drawn = [...document.querySelectorAll('[data-field-columns]')]
-      expect(drawn.length).toBeGreaterThanOrEqual(state.rows.length)
-      for (const columns of drawn) {
-        const control = columns.querySelector('select, [role="combobox"]')
-        expect(fieldColumnsOf(control), control?.getAttribute('data-sc') ?? '').toEqual({
-          glyph: expect.any(String),
-          quiet: expect.any(Boolean),
-          tools: true,
-        })
+  // a row that has tools keeps their room, and a list, which has none, keeps none: it runs to the
+  // end of the control zone, where the tools end. The rows named say too whether they hold what
+  // they draw; every other the panel lays out so is held to the rule all the same.
+  it.each(STATES)(
+    'each draw a glyph, and a tools’ room where it has tools: $state',
+    async state => {
+      if (state.film) {
+        sequenceDocuments.hold(FRONT_FILM, emptySequence('custom', null))
+        useFrontDocument.setState({ id: documentId('levelSequence', FRONT_FILM) })
       }
-    } finally {
-      sequenceDocuments.forget(FRONT_FILM)
-      useFrontDocument.setState({ id: null })
-    }
-  })
+      try {
+        await show(...state.shown)
+        for (const id of state.rows)
+          expect(columnsOf(id), id).toEqual({
+            glyph: expect.any(String),
+            quiet: state.quiet.includes(id),
+            tools: hasTools(field(id)),
+          })
+        const drawn = [...document.querySelectorAll('[data-field-columns]')]
+        expect(drawn.length).toBeGreaterThanOrEqual(state.rows.length)
+        for (const columns of drawn) {
+          const control = columns.querySelector('select, [role="combobox"]')
+          expect(fieldColumnsOf(control), control?.getAttribute('data-sc') ?? '').toEqual({
+            glyph: expect.any(String),
+            quiet: expect.any(Boolean),
+            tools: hasTools(control),
+          })
+        }
+      } finally {
+        sequenceDocuments.forget(FRONT_FILM)
+        useFrontDocument.setState({ id: null })
+      }
+    },
+  )
 
   it('show the « Player » row’s glyph for each mode, none a file kind’s', async () => {
     const glyphs = await playerGlyphs()
@@ -350,10 +357,12 @@ describe('the rows of a part, read one under the other', () => {
   // The machine row on « none » draws the machine quiet: the second glyph says none is held.
   it('draw the actor a machine drives as its mode, quiet while none is chosen', async () => {
     await show(undefined, { player: { mode: 'vehicle' } })
+    // A list: no tools, so no room for them.
+    expect(field('scene.avatar')).toBeInstanceOf(HTMLSelectElement)
     expect(columnsOf('scene.avatar')).toEqual({
       glyph: PLAYER_MODE_GLYPHS.vehicle,
       quiet: true,
-      tools: true,
+      tools: false,
     })
   })
 

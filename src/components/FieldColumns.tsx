@@ -10,7 +10,6 @@ import {
 import { cn } from '@/helpers/cn'
 import {
   FIELD_COLUMNS,
-  FIELD_COLUMNS_YIELD,
   FIELD_GLYPH,
   FIELD_GLYPH_DRAWN,
   FIELD_GLYPH_QUIET,
@@ -28,32 +27,31 @@ type FieldColumnsProps = {
   glyph?: ReactNode
   /** The control, which takes what the glyph and the tools leave. */
   children: ReactNode
-  /** The field's own tools; their room is drawn whenever a glyph or they are given. */
-  tools?: ReactNode
   /**
-   * The tools' room gives way in a section too narrow for a list to read beside it
-   * (`FIELD_COLUMNS_YIELD`): a plain list's empty room, whose default glyph gives way with it.
+   * The field's own tools; their room is drawn only when they are given. A row without them — a
+   * list — spans to the end of the control zone, where the number fields end.
    */
-  yields?: boolean
+  tools?: ReactNode
   ref?: Ref<HTMLSpanElement>
 }
 
 /**
  * The columns of a chooser field after its name: the glyph of what it holds, the control, the
- * room of its tools. Written once for the asset field and the plain select that stands among
- * them, so in a group read one under the other their lists share both edges, and no row leaves a
- * hole where its neighbours show a glyph. The parts are marked (`data-field-…`) for what reads
- * the layout back: the tests, never a style.
+ * room of its tools on a row that has some. Written once for the asset field and the plain select
+ * that stands among them, so in a group read one under the other their lists share their left
+ * edge, and no row leaves a hole where its neighbours show a glyph; a list ends at the end of the
+ * control zone, a file field before its tools, which end there. The parts are marked
+ * (`data-field-…`) for what reads the layout back: the tests, never a style.
  */
-export function FieldColumns({ glyph, children, tools, yields, ref }: FieldColumnsProps) {
+export function FieldColumns({ glyph, children, tools, ref }: FieldColumnsProps) {
   const reserved = glyph !== undefined || tools !== undefined
   // The slots keep their places whether drawn or not: the control is never re-parented.
   return (
     <span ref={ref} className={FIELD_COLUMNS} data-field-columns={reserved ? '' : undefined}>
       {glyph}
       {children}
-      {reserved && (
-        <span className={cn(FIELD_TOOLS, yields && FIELD_COLUMNS_YIELD)} data-field-tools="">
+      {tools !== undefined && (
+        <span className={FIELD_TOOLS} data-field-tools="">
           {tools}
         </span>
       )}
@@ -96,8 +94,9 @@ const ColumnsHeld = createContext<(() => () => void) | null>(null)
 /**
  * The run of rows one section lays out one under the other (`PropertySection`'s body): where any
  * of them wears a glyph — an asset field, a list its host gives glyphs —, every list of the run
- * reserves the glyph's column and the tools' room (`useColumnsReserved`), so they all share their
- * left and right edges; where none does, nothing is reserved. No feature asks for it.
+ * reserves the glyph's column (`useColumnsReserved`), so they all share their left edge; where none
+ * does, nothing is reserved. No feature asks for it. The tools' room is a file field's alone: a
+ * list has no tools, and spans to the end of the control zone, where the number fields end.
  *
  * The decision is for LIST rows alone: a plain select, a choice row, a file field. The other kinds
  * — number, slider, toggle, colour, text, a row whose control is a button — keep the whole control
@@ -134,7 +133,7 @@ export function useWearsGlyph(wears: boolean) {
   useLayoutEffect(() => (wears && hold ? hold() : undefined), [wears, hold])
 }
 
-/** Whether a list of this section reserves the glyph's column and the tools' room. */
+/** Whether a list of this section reserves the glyph's column. */
 export function useColumnsReserved(): boolean {
   return useContext(ColumnsReserved)
 }

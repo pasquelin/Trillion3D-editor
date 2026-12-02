@@ -230,10 +230,11 @@
      line asks for: padlock and reset on Scale, browse and clear on a link. */
   --sc-row-actions: calc(var(--sc-control) * 2);
   /* The room a chooser field keeps for its tools before that end: its controls — ← 🔍 ↗ of an
-     asset field, always drawn — and the gaps between them, kept by a plain select of the same
-     group too, so their lists share one right edge (`FIELD_TOOLS`). The gap is the one between
-     the field's columns as well (`FIELD_GAP`). The room itself, `--sc-field-tools`, is counted
-     on the room (`.field-tools`), so a narrow section's count reaches it. */
+     asset field, always drawn — and the gaps between them, on a row that has tools alone; a plain
+     select has none and spans to that end, where the number fields end (`FIELD_TOOLS`). The gap
+     is the one between the field's columns as well (`FIELD_GAP`). The room itself,
+     `--sc-field-tools`, is counted on the room (`.field-tools`), so a narrow section's count
+     reaches it. */
   --sc-field-gap: 0.25rem;
   --sc-field-tool-count: 3;
   /* Ten property rows and their nine standard gaps before a long interactive group scrolls. */
@@ -407,18 +408,18 @@ body,
 }
 
 /*
- * Where a list that reserves the field's columns keeps under 60px of text — ten characters of
- * `--text-tiny` — the rows of the section keep ONE tool's room instead of three, and a file
- * field's ← 🔍 ↗ fold into « ⋯ ». The edges stay shared: every row of the section reads the same
- * body, so the same answer.
+ * Where a file field's name keeps under 60px of text — ten characters of `--text-tiny` — beside
+ * its glyph and its three tools, the file fields of the section keep ONE tool's room instead of
+ * three, and their ← 🔍 ↗ fold into « ⋯ ». Their edges stay shared: every row of the section
+ * reads the same body, so the same answer.
  *
  * The body's content box is the row's width R. Normal density:
  *   control zone = R − label 0.3R − two row gaps 2×8 − end room (56 − 7 of lean) = 0.7R − 65
- *   list text    = zone − glyph 28 − two field gaps 2×4 − tools (3×28 + 2×4) − select padding
+ *   name text    = zone − glyph 28 − two field gaps 2×4 − tools (3×28 + 2×4) − box padding
  *                  (12 + 28) = 0.7R − 233 ≥ 60  ⇔  R ≥ 419px
  * Compact density (control 24, lean 5, gaps unchanged):
  *   control zone = R − 0.3R − 16 − (48 − 5) = 0.7R − 59
- *   list text    = zone − 24 − 8 − (3×24 + 2×4) − 40 = 0.7R − 211 ≥ 60  ⇔  R ≥ 388px
+ *   name text    = zone − 24 − 8 − (3×24 + 2×4) − 40 = 0.7R − 211 ≥ 60  ⇔  R ≥ 388px
  * The label stays under its 200px (180px) cap at both widths. A container query takes no
  * variable, so the two figures are written here and nowhere else.
  */
@@ -451,23 +452,23 @@ body,
 }
 
 /*
- * Narrower still, a list keeps under 60px of text beside even one tool's room, and a PLAIN list
- * gives its columns way (`FIELD_COLUMNS_YIELD`): no default glyph, no empty room, the list spans
- * the control as it does with no glyph in its section — reading the choice wins over lining up.
- * A list wearing its host's glyph keeps its columns; a file field keeps its glyph and « ⋯ ».
+ * Narrower still, a list keeps under 60px of text beside the glyph's column alone (a list has no
+ * tools' room), and a PLAIN list gives its glyph way (`FIELD_COLUMNS_YIELD`): no default glyph,
+ * the list spans the control as it does with no glyph in its section — reading the choice wins
+ * over lining up. A list wearing its host's glyph keeps it; a file field keeps its glyph and « ⋯ ».
  *
- * With one tool's room, the tools take one control and no gap:
- *   normal:  list text = (0.7R − 65) − 28 − 8 − 28 − 40 = 0.7R − 169 ≥ 60  ⇔  R ≥ 328px
- *   compact: list text = (0.7R − 59) − 24 − 8 − 24 − 40 = 0.7R − 155 ≥ 60  ⇔  R ≥ 308px
+ * Beside the glyph, one field gap:
+ *   normal:  list text = (0.7R − 65) − 28 − 4 − 40 = 0.7R − 137 ≥ 60  ⇔  R ≥ 282px
+ *   compact: list text = (0.7R − 59) − 24 − 4 − 40 = 0.7R − 127 ≥ 60  ⇔  R ≥ 268px
  * Given way, the list keeps 0.7R − 105 (normal), 0.7R − 99 (compact).
  */
-@container field-section (width < 328px) {
+@container field-section (width < 282px) {
   :root:not([data-density='compact']) .field-columns-yield {
     display: none;
   }
 }
 
-@container field-section (width < 308px) {
+@container field-section (width < 268px) {
   :root[data-density='compact'] .field-columns-yield {
     display: none;
   }

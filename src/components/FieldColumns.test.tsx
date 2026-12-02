@@ -65,13 +65,14 @@ const List = ({ label = 'Mode', glyph }: { label?: string; glyph?: string }) => 
 
 const list = (name = 'Mode') => screen.getByRole('combobox', { name })
 
-/** The columns of a list that reserves them with the default glyph: quiet, its tools' room kept. */
-const DEFAULT = { glyph: mdiFormDropdown, quiet: true, tools: true }
+/** The columns of a list that reserves them with the default glyph: quiet, and no tools' room. */
+const DEFAULT = { glyph: mdiFormDropdown, quiet: true, tools: false }
 
 describe('the lists of a section', () => {
-  // Nothing passed by the feature: the file field beside it is what makes the list take its
-  // columns, so the two start and end on the same lines.
-  it('reserve the glyph and the tools where a file field stands among them', () => {
+  // Nothing passed by the feature: the file field beside it is what makes the list take the glyph's
+  // column, so the two start on the same line. The list has no tools: it runs to the end of the
+  // control zone, where the number fields end, and the file field keeps the room of its own.
+  it('reserve the glyph, and no tools’ room, where a file field stands among them', () => {
     render(
       <PropertySection title="Scène">
         <List />
@@ -80,6 +81,7 @@ describe('the lists of a section', () => {
     )
 
     expect(fieldColumnsOf(list())).toEqual(DEFAULT)
+    expect(fieldColumnsOf(box())?.tools).toBe(true)
   })
 
   it('reserve them as well for a choice row, through the same list', () => {
@@ -125,7 +127,7 @@ describe('the lists of a section', () => {
     expect(fieldColumnsOf(list('Avatar'))).toEqual({
       glyph: mdiCarOutline,
       quiet: false,
-      tools: true,
+      tools: false,
     })
     expect(fieldColumnsOf(list())).toEqual(DEFAULT)
   })
@@ -337,27 +339,24 @@ describe('a section too narrow for three tools', () => {
     )
   })
 
-  // A plain list keeps an empty room of one tool there, as of three above: the same room, which
-  // the narrow count shrinks for every row of the section at once.
-  it('keeps a plain list’s room the one the file field keeps', () => {
+  // The room the narrow count shrinks is the file field's alone: a plain list keeps none there,
+  // as above, and runs to the end of the control zone.
+  it('keeps the room on the file field alone, none on a plain list', () => {
     render(
       <PropertySection title="Scène">
         <List />
         <File />
       </PropertySection>,
     )
-    const room = list().closest('[data-field-columns]')?.querySelector('[data-field-tools]')
 
-    // The same room, and only what gives way under the second width beside it.
-    expect(room?.className).toBe(`${FIELD_TOOLS} ${FIELD_COLUMNS_YIELD}`)
-    expect(room?.childElementCount).toBe(0)
+    expect(list().closest('[data-field-columns]')?.querySelector('[data-field-tools]')).toBeNull()
     expect(
       box().closest('[data-field-columns]')?.querySelector('[data-field-tools]')?.className,
     ).toBe(FIELD_TOOLS)
   })
 })
 
-describe('a section too narrow for a list beside even one tool', () => {
+describe('a section too narrow for a list beside its glyph', () => {
   /** The glyph's box and the tools' room of a control's columns. */
   const partsOf = (control: Element) => {
     const columns = control.closest('[data-field-columns]')
@@ -367,10 +366,10 @@ describe('a section too narrow for a list beside even one tool', () => {
     ]
   }
 
-  // Under 328px of row (308px compact), a plain list's default glyph and empty room give way.
+  // Under 282px of row (268px compact), a plain list's default glyph gives way.
   it.each([
-    ['normal', 'width < 328px', ":root:not([data-density='compact'])"],
-    ['compact', 'width < 308px', ":root[data-density='compact']"],
+    ['normal', 'width < 282px', ":root:not([data-density='compact'])"],
+    ['compact', 'width < 268px', ":root[data-density='compact']"],
   ])('lets a plain list span its control, in %s density', (_, width, root) => {
     const narrow = block(components, `@container field-section (${width})`)
 
@@ -385,7 +384,8 @@ describe('a section too narrow for a list beside even one tool', () => {
       </PropertySection>,
     )
 
-    for (const part of partsOf(list())) expect(part).toHaveClass(FIELD_COLUMNS_YIELD)
+    // A list has no tools' room to give way (`keeps the room on the file field alone`).
+    expect(partsOf(list())[0]).toHaveClass(FIELD_COLUMNS_YIELD)
     for (const part of partsOf(box())) expect(part).not.toHaveClass(FIELD_COLUMNS_YIELD)
   })
 
@@ -398,7 +398,7 @@ describe('a section too narrow for a list beside even one tool', () => {
       </PropertySection>,
     )
 
-    for (const part of partsOf(list('Avatar'))) expect(part).not.toHaveClass(FIELD_COLUMNS_YIELD)
+    expect(partsOf(list('Avatar'))[0]).not.toHaveClass(FIELD_COLUMNS_YIELD)
   })
 })
 

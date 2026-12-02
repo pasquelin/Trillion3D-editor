@@ -59,11 +59,10 @@ export function foldedToolsOf(control: Element | null): HTMLButtonElement[] {
 }
 
 function toolSetOf(control: Element | null, set: 'spread' | 'folded'): HTMLButtonElement[] {
-  const room = ownColumnsOf(control)?.querySelector('[data-field-tools]')
-  // A room with no sets marked — a plain list's, or one a host fills — shows what it holds.
-  const shown = room?.querySelector('[data-field-tools-set]')
-    ? room.querySelector(`[data-field-tools-set="${set}"]`)
-    : room
+  // A file field's room, its two sets marked: no other row has tools.
+  const shown = ownColumnsOf(control)?.querySelector(
+    `[data-field-tools] [data-field-tools-set="${set}"]`,
+  )
   return shown ? [...shown.querySelectorAll('button')] : []
 }
 

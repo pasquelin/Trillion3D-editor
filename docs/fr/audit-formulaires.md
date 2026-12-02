@@ -352,7 +352,8 @@ fonctionnalité n'écrit `w-*`, `grid-cols-*` ni `gap-*` sur une ligne.
 - Nom : `PropertyLabel`, `FIELD_LABEL` (comme aujourd'hui).
 - Icône : `FIELD_GLYPH`, une case de `--sc-control`.
 - Contrôle : `flex-1`, jamais dimensionné par l'appelant.
-- Outils : `FIELD_TOOLS`, `--sc-field-tools` (← 🔍 ↗ d'un champ de fichier).
+- Outils : `FIELD_TOOLS`, `--sc-field-tools` (← 🔍 ↗ d'un champ de fichier), seulement sur une
+  ligne qui a des outils.
 - ↺ : `FieldActions`, `--sc-row-actions` (comme aujourd'hui).
 
 Les pièces existent déjà en partie, dans le lot `lot-game-mode-rows` : `components/FieldColumns.tsx`
@@ -366,9 +367,11 @@ En clair : dans une section où une seule ligne a une icône, toutes les listes 
 d'icône, et les autres lignes s'étirent. Plus précisément, dans une section où **une** ligne porte
 une icône :
 
-- chaque ligne **de liste** (liste, choix, fichier) garde les colonnes icône et outils, et porte une
-  icône : celle qu'on lui donne ; une icône neutre si on ne lui en donne pas ; celle de sa sorte,
-  d'une teinte discrète, quand elle ne tient rien ;
+- chaque ligne **de liste** (liste, choix, fichier) garde la colonne icône, et porte une icône :
+  celle qu'on lui donne ; une icône neutre si on ne lui en donne pas ; celle de sa sorte, d'une
+  teinte discrète, quand elle ne tient rien ;
+- seule une ligne qui a des outils (un fichier) garde la colonne outils. Une liste sans outils va
+  jusqu'au bout de la zone, là où finissent les champs de nombre ;
 - les autres sortes (nombre, curseur, case, couleur, texte) ne prennent pas d'icône : leur contrôle
   remplit toute la zone icône + contrôle + outils. Chaque ligne de la section a donc les mêmes bords
   extérieurs.
@@ -382,8 +385,8 @@ toutes.
 - Le corps de la section porte deux variables, à zéro par défaut. Une règle
   `:has([data-field-glyph])` sur ce corps leur donne la largeur d'une icône et des outils. Les
   marques `data-field-*` sont déjà écrites dans `lot-game-mode-rows`.
-- Une ligne de liste pose toujours ses deux cases, larges de ces variables. Hors d'une section à
-  icônes, elles ne prennent aucune place.
+- Une ligne de liste pose toujours sa case d'icône, et une ligne qui a des outils, la leur, larges
+  de ces variables. Hors d'une section à icônes, elles ne prennent aucune place.
 - Pourquoi `:has()` :
   - aucun code dans la fonctionnalité ;
   - aucun dessin de plus ;

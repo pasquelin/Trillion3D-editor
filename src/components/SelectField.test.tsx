@@ -73,8 +73,8 @@ describe('a select field', () => {
     expect(fieldColumnsOf(screen.getByRole('combobox'))).toBeNull()
   })
 
-  // Among asset fields: the glyph of the choice in the glyph's box, the list ending where theirs
-  // end, before the room of their tools.
+  // Among asset fields: the glyph of the choice in the glyph's box, then the list to the end of the
+  // control zone: it has no tools, so no room for them.
   it('takes the asset fields’ columns where it has a glyph for its choices', () => {
     render(
       <SelectField
@@ -89,7 +89,7 @@ describe('a select field', () => {
     expect(fieldColumnsOf(screen.getByRole('combobox'))).toEqual({
       glyph: mdiEyeOutline,
       quiet: false,
-      tools: true,
+      tools: false,
     })
   })
 })
@@ -117,7 +117,7 @@ describe('a select field among asset fields', () => {
     expect(fieldColumnsOf(glyphed(null))).toEqual({
       glyph: mdiCarOutline,
       quiet: true,
-      tools: true,
+      tools: false,
     })
   })
 
@@ -126,7 +126,7 @@ describe('a select field among asset fields', () => {
     expect(fieldColumnsOf(glyphed('z'))).toEqual({
       glyph: mdiAirplaneTakeoff,
       quiet: true,
-      tools: true,
+      tools: false,
     })
   })
 
@@ -145,7 +145,7 @@ describe('a select field among asset fields', () => {
     expect(fieldColumnsOf(screen.getByRole('combobox'))).toEqual({
       glyph: mdiAirplaneTakeoff,
       quiet: true,
-      tools: true,
+      tools: false,
     })
   })
 
