@@ -2,7 +2,9 @@
   "library": {
     "titleOf": "Biblioteca — {{kind}}",
     "familiesLabel": "Familias de plantillas",
-    "familyHint": "Muestra las {{count}} plantillas de la familia {{family}}",
+    "familyHint_one": "Muestra la única plantilla de la familia {{family}}",
+    "familyHint_many": "Muestra las {{count}} plantillas de la familia {{family}}",
+    "familyHint_other": "Muestra las {{count}} plantillas de la familia {{family}}",
     "kindHint": "Muestra todas las plantillas de tipo {{kind}}: {{count}} en total, por familia",
     "choose": "Elegir",
     "pickHint": "Elija una tarjeta para ver qué hace",

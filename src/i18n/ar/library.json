@@ -2,7 +2,12 @@
   "library": {
     "titleOf": "المكتبة — {{kind}}",
     "familiesLabel": "عائلات القوالب",
-    "familyHint": "يعرض {{count}} قالبًا من عائلة {{family}}",
+    "familyHint_zero": "يعرض {{count}} قالب من عائلة {{family}}",
+    "familyHint_one": "يعرض القالب الوحيد من عائلة {{family}}",
+    "familyHint_two": "يعرض {{count}} قالبَين من عائلة {{family}}",
+    "familyHint_few": "يعرض {{count}} قوالب من عائلة {{family}}",
+    "familyHint_many": "يعرض {{count}} قالبًا من عائلة {{family}}",
+    "familyHint_other": "يعرض {{count}} قالب من عائلة {{family}}",
     "kindHint": "يعرض كل القوالب من نوع {{kind}}: {{count}} إجمالًا، حسب العائلة",
     "choose": "اختيار",
     "pickHint": "اختر بلاطة لترى ما تفعله",

@@ -2,7 +2,9 @@
   "library": {
     "titleOf": "Biblioteca — {{kind}}",
     "familiesLabel": "Famílias de modelos",
-    "familyHint": "Mostra os {{count}} modelos da família {{family}}",
+    "familyHint_one": "Mostra o único modelo da família {{family}}",
+    "familyHint_many": "Mostra os {{count}} modelos da família {{family}}",
+    "familyHint_other": "Mostra os {{count}} modelos da família {{family}}",
     "kindHint": "Mostra todos os modelos do tipo {{kind}}: {{count}} no total, por família",
     "choose": "Escolher",
     "pickHint": "Escolha um cartão para ver o que ele faz",

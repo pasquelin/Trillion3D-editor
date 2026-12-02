@@ -2,7 +2,9 @@
   "library": {
     "titleOf": "ライブラリ — {{kind}}",
     "familiesLabel": "テンプレートのファミリー",
-    "familyHint": "{{family}} ファミリーのテンプレート {{count}} 件を表示します。",
+    "familyHint_one": "{{family}} ファミリーにある唯一のテンプレートを表示します。",
+    "familyHint_many": "{{family}} ファミリーのテンプレート {{count}} 件を表示します。",
+    "familyHint_other": "{{family}} ファミリーのテンプレート {{count}} 件を表示します。",
     "kindHint": "{{kind}} タイプのテンプレートをすべて表示します。合計 {{count}} 件、ファミリー別です。",
     "choose": "選択",
     "pickHint": "タイルを選択すると、何をするか確認できます。",

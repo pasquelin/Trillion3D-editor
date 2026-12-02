@@ -2,7 +2,9 @@
   "library": {
     "titleOf": "Thư viện — {{kind}}",
     "familiesLabel": "Họ mẫu",
-    "familyHint": "Hiển thị {{count}} mẫu của họ {{family}}",
+    "familyHint_one": "Hiển thị mẫu duy nhất của họ {{family}}",
+    "familyHint_many": "Hiển thị {{count}} mẫu của họ {{family}}",
+    "familyHint_other": "Hiển thị {{count}} mẫu của họ {{family}}",
     "kindHint": "Hiển thị tất cả mẫu loại {{kind}}: tổng cộng {{count}}, theo từng họ",
     "choose": "Chọn",
     "pickHint": "Chọn một thẻ để xem nó làm gì",

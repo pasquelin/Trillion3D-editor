@@ -2,7 +2,9 @@
   "library": {
     "titleOf": "Library — {{kind}}",
     "familiesLabel": "Template families",
-    "familyHint": "Shows the {{count}} templates of the {{family}} family",
+    "familyHint_one": "Shows the only template of the {{family}} family",
+    "familyHint_many": "Shows the {{count}} templates of the {{family}} family",
+    "familyHint_other": "Shows the {{count}} templates of the {{family}} family",
     "kindHint": "Shows every {{kind}} template: {{count}} in all, by family",
     "choose": "Choose",
     "pickHint": "Pick a tile to see what it does",

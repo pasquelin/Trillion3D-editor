@@ -2,7 +2,9 @@
   "library": {
     "titleOf": "लाइब्रेरी — {{kind}}",
     "familiesLabel": "टेम्पलेट परिवार",
-    "familyHint": "{{family}} परिवार के {{count}} टेम्पलेट दिखाता है",
+    "familyHint_one": "{{family}} परिवार का एकमात्र टेम्पलेट दिखाता है",
+    "familyHint_many": "{{family}} परिवार के {{count}} टेम्पलेट दिखाता है",
+    "familyHint_other": "{{family}} परिवार के {{count}} टेम्पलेट दिखाता है",
     "kindHint": "{{kind}} प्रकार के सभी टेम्पलेट दिखाता है: कुल {{count}}, परिवार के अनुसार",
     "choose": "चुनें",
     "pickHint": "वह क्या करती है यह देखने के लिए कोई टाइल चुनें",

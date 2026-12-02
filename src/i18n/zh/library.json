@@ -2,7 +2,9 @@
   "library": {
     "titleOf": "素材库 — {{kind}}",
     "familiesLabel": "模板系列",
-    "familyHint": "显示{{family}}系列中的{{count}}个模板",
+    "familyHint_one": "显示{{family}}系列中唯一的模板",
+    "familyHint_many": "显示{{family}}系列中的{{count}}个模板",
+    "familyHint_other": "显示{{family}}系列中的{{count}}个模板",
     "kindHint": "显示{{kind}}类型的所有模板：共{{count}}个，按系列分类",
     "choose": "选择",
     "pickHint": "选择一块磁贴即可查看它的作用",
