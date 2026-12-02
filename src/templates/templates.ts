@@ -1,16 +1,11 @@
 import { z } from 'zod'
 import {
-  mdiAirplane,
   mdiAutoFix,
-  mdiCarHatchback,
   mdiCubeOutline,
-  mdiEyeOutline,
-  mdiGrid,
   mdiGridLarge,
   mdiHomeOutline,
   mdiMovieOpenOutline,
   mdiSpotlightBeam,
-  mdiVideoOutline,
 } from '@mdi/js'
 import {
   Actor,
@@ -21,6 +16,7 @@ import {
   type Vec3,
 } from '@/model/level'
 import { emptyLevel } from '@/model/factory'
+import { PLAYER_MODE_GLYPHS } from '@/model/playerModeGlyphs'
 import { partsOf } from '@/model/levelUpgrade'
 import { DEFAULT_ROLE_PATHS } from '@shared/domain/folderRole'
 import { avatarPath, avatarText, splitStart } from '@/model/avatar'
@@ -355,7 +351,7 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
     id: 'firstPerson',
     title: 'documents.templates.firstPerson',
     description: 'documents.templateHints.firstPerson',
-    icon: mdiEyeOutline,
+    icon: PLAYER_MODE_GLYPHS.firstPerson,
     levels: () => ({
       [MAIN]: characterLevel(
         [firstPerson().mark],
@@ -379,7 +375,7 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
     id: 'thirdPerson',
     title: 'documents.templates.thirdPerson',
     description: 'documents.templateHints.thirdPerson',
-    icon: mdiVideoOutline,
+    icon: PLAYER_MODE_GLYPHS.thirdPerson,
     levels: () => ({
       [MAIN]: characterLevel(
         [thirdPerson().mark],
@@ -402,7 +398,7 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
     id: 'topDown',
     title: 'documents.templates.topDown',
     description: 'documents.templateHints.topDown',
-    icon: mdiGrid,
+    icon: PLAYER_MODE_GLYPHS.topDown,
     levels: () => ({
       [MAIN]: characterLevel(
         [topDown().mark],
@@ -425,7 +421,7 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
     id: 'car',
     title: 'documents.templates.car',
     description: 'documents.templateHints.car',
-    icon: mdiCarHatchback,
+    icon: PLAYER_MODE_GLYPHS.vehicle,
     // No walker on the pad: it would win the camera over the car.
     levels: () => {
       const seat = carCamera()
@@ -469,7 +465,7 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
     id: 'plane',
     title: 'documents.templates.plane',
     description: 'documents.templateHints.plane',
-    icon: mdiAirplane,
+    icon: PLAYER_MODE_GLYPHS.aircraft,
     levels: () => ({
       [MAIN]: level(
         'Main',

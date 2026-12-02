@@ -1,4 +1,4 @@
-import { mdiGamepadVariantOutline } from '@mdi/js'
+import { mdiFileClockOutline, mdiGamepadVariantOutline } from '@mdi/js'
 import type { TFunction } from 'i18next'
 import { useMemo } from 'react'
 import { SCENES, SEQUENCES } from '@shared/domain/asset'
@@ -25,6 +25,13 @@ import { projectSequenceFinder } from '@/model/sequencePlayer'
 import { editsModel, useLevelStore } from '@/stores/level'
 import { useOpenGameMode, useProjectStore } from '@/stores/project'
 import { GameModeRows, type GameModeChange, type HintedField } from './GameModeRows'
+
+/**
+ * The glyph of « the scene last opened », the editor's start scene left unsaid: a choice of its
+ * own, so it wears its own glyph — neither the history's (Undo History, the activity log) nor a
+ * file kind's.
+ */
+export const LAST_OPENED_GLYPH = mdiFileClockOutline
 
 /** What the project's rows say, each the sentence of its line. */
 const PROJECT_HINTS: Record<HintedField, string> = {
@@ -107,6 +114,7 @@ function ProjectPart() {
         accepts={SCENES}
         // Left out, the editor opens the scene last opened in this browser.
         emptyLabel={t('settings.editorStartLevel.last')}
+        emptyIcon={LAST_OPENED_GLYPH}
         hint={HINT_LEFT(t('settings.editorStartLevel.help'))}
         scId="gameMode.project.editorStartLevel"
         onChange={path => update({ editor: { startLevel: path } })}
