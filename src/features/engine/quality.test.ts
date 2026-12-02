@@ -83,6 +83,14 @@ describe('engine.setQuality', () => {
     expect(nextQuality(current, { resolution: null })).not.toHaveProperty('resolution')
   })
 
+  it('stores what the project asks as asked, with nothing over it to follow', () => {
+    const fast = { resolution: { mode: 'fast', dynamic: true } }
+    expect(nextQuality(fast, { resolution: { dynamic: false } }).resolution).toEqual({
+      mode: 'fast',
+      dynamic: false,
+    })
+  })
+
   it('keeps the resolution, the preset and the other groups when it sets one group', () => {
     const current = { preset: 'fine', groups: { shadows: 'max' }, resolution: { mode: 'sharp' } }
     expect(nextQuality(current, { groups: { viewDistance: 'smooth' } })).toEqual({

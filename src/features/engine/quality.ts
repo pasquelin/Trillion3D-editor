@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import type { EngineSchema } from '@/engine/engineSchema'
+import { engineResolution } from '@/engine/engineSettings'
+import { sameValues } from '@/helpers/objects'
 import type { EngineSettings } from '@/model/level'
 import { defined } from '@shared/guards'
 
@@ -50,50 +52,83 @@ export type ResolutionChange = z.infer<typeof ResolutionChange>
 export type QualityChange = {
   preset?: string
   groups?: Record<string, string>
-  /** Merged into the current one; `null` removes it (the engine's own, the display's default). */
+  /** Merged into the current one; `null` removes it: the engine's own on the project, the
+   *  project's on a level. */
   resolution?: ResolutionChange | null
 }
 
 type Quality = NonNullable<EngineSettings['quality']>
 
+/** The engine's own resolution, fixed, said outright: on a level, none would be the project's. */
+const STANDARD_RESOLUTION: NonNullable<Quality['resolution']> = { mode: 'native', standard: true }
+
 /** The engine's own resolution made dynamic, as the engine names it: the frame budget's choice,
  *  up to the display's default fraction. Made fixed again, it is no resolution at all. */
 const AUTO_RESOLUTION: NonNullable<Quality['resolution']> = {
-  mode: 'native',
-  standard: true,
+  ...STANDARD_RESOLUTION,
   dynamic: true,
 }
 
 /** The quality `change` makes of `current`. With no mode and no scale asked, the resolution stays
  *  the engine's own, made dynamic or not; a mode or a scale asked on it starts from the native one,
- *  as the engine reads a field changed on its own resolution. */
-export function nextQuality(current: Quality | undefined, change: QualityChange): Quality {
+ *  as the engine reads a field changed on its own resolution. `inherited` is the resolution in
+ *  force when `current` has none — a level's, the project's (`mergedSettings`): a level's own
+ *  replaces it whole, so a part of it changed starts from it, and the engine's own is then stored
+ *  rather than left out, which would give it back; a result that says what `inherited` says is
+ *  not stored, so the level follows it again. */
+export function nextQuality(
+  current: Quality | undefined,
+  change: QualityChange,
+  inherited?: Quality['resolution'],
+): Quality {
   const { preset, groups, resolution } = change
-  const { resolution: before, ...rest } = current ?? {}
+  const { resolution: own, ...rest } = current ?? {}
   const next: Quality = {
     ...rest,
     ...(preset ? { preset } : {}),
     groups: { ...current?.groups, ...groups },
   }
   if (resolution === null) return next
-  if (resolution === undefined) return before ? { ...next, resolution: before } : next
+  if (resolution === undefined) return own ? { ...next, resolution: own } : next
+  const made =
+    nextResolution(own ?? inherited, resolution) ?? (inherited ? STANDARD_RESOLUTION : undefined)
+  // Stored, the level's own would hold it to this one when the project's changes: one that says
+  // what the project's does is let go, and the level follows the project again.
+  if (!made || (inherited && sameResolution(made, inherited))) return next
+  return { ...next, resolution: made }
+}
+
+/** Whether two resolutions ask the engine the same thing, as it is sent them (`engineResolution`):
+ *  no Adaptive is Adaptive off, and the engine's own lets its mode and scale go. */
+function sameResolution(
+  left: NonNullable<Quality['resolution']>,
+  right: NonNullable<Quality['resolution']>,
+): boolean {
+  const sent = (resolution: NonNullable<Quality['resolution']>) => ({
+    dynamic: false,
+    ...engineResolution(resolution),
+  })
+  return sameValues(sent(left), sent(right))
+}
+
+/** The resolution `resolution` makes of `before`; none is the engine's own, fixed. */
+function nextResolution(
+  before: Quality['resolution'],
+  resolution: ResolutionChange,
+): Quality['resolution'] {
   // Asked back to the engine's own, the mode and scale go; dynamic stays.
-  const own = before?.standard || resolution.standard ? undefined : before
+  const kept = before?.standard || resolution.standard ? undefined : before
   const asked = resolution.standard ? undefined : resolution.scale
   const scale =
     asked === undefined
-      ? own?.scale
+      ? kept?.scale
       : asked === null
         ? undefined
         : Math.max(MIN_RESOLUTION_SCALE, asked)
   const dynamic = resolution.dynamic ?? before?.dynamic
-  const mode = resolution.standard ? undefined : (resolution.mode ?? own?.mode)
-  if (mode === undefined && scale === undefined)
-    return dynamic ? { ...next, resolution: AUTO_RESOLUTION } : next
-  return {
-    ...next,
-    resolution: { mode: mode ?? 'native', ...defined({ scale, dynamic }) },
-  }
+  const mode = resolution.standard ? undefined : (resolution.mode ?? kept?.mode)
+  if (mode === undefined && scale === undefined) return dynamic ? AUTO_RESOLUTION : undefined
+  return { mode: mode ?? 'native', ...defined({ scale, dynamic }) }
 }
 
 /** Why `change` is not one the engine takes, in English and by the schema's own names; `next` is
