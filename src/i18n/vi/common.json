@@ -38,12 +38,15 @@
     "bridgeSwitchHint": "Khi bật, trình chỉnh sửa tìm cầu nối MCP trên máy tính này, ngay lập tức và mỗi khi bạn quay lại thẻ này. Khi tắt, nó ngừng tìm: không còn kết nối lỗi trong bảng điều khiển của trình duyệt. Cùng một cài đặt với Cài đặt › Điểm truy cập (MCP).",
     "lastAction": "Hành động gần nhất của AI: {{action}}, {{when}}",
     "noAction": "AI chưa làm gì trong thẻ này.",
-    "readoutFps": "{{fps}} FPS",
-    "readoutIdle": "– FPS",
-    "readoutGpu": "GPU {{size}}",
-    "readoutHeap": "JS {{size}}",
-    "readoutHint": "Số khung hình vẽ mỗi giây, bộ nhớ card đồ họa và bộ nhớ trang. Dấu gạch ngang: động cơ chỉ vẽ lại khi có gì đó thay đổi. Nhấp chuột sẽ mở bảng thống kê của nó.",
-    "readoutFiguresHint": "Số ảnh được vẽ mỗi giây, bộ nhớ card đồ họa và bộ nhớ trang. Dấu gạch: engine chỉ vẽ khi có gì đó thay đổi. Bảng thống kê của nó đã bị tắt trong dự án này (Chỉnh sửa › Mô-đun…)."
+    "readoutFps": "FPS",
+    "readoutMs": "ms",
+    "readoutRam": "RAM",
+    "readoutFpsHint": "FPS: số hình ảnh mà engine vẽ mỗi giây.",
+    "readoutMsHint": "ms: thời gian để tạo ra một hình ảnh, tính bằng mili giây, trung bình trong 0,2 giây; cả hai con số chuyển sang màu cam khi thời gian này gần chạm đến thời gian engine dành cho mỗi hình ảnh được hiển thị, và màu đỏ khi vượt quá.",
+    "readoutRamHint": "RAM: bộ nhớ mà trang chiếm, trung bình trong 0,2 giây.",
+    "readoutIdleHint": "Engine chỉ vẽ khi có gì đó thay đổi: khi đứng yên, chỉ bộ nhớ được hiển thị.",
+    "readoutFrameMode": "Chế độ: FPS của hình ảnh cuối cùng, nhấp một lần để đổi.",
+    "readoutMeanMode": "Chế độ: FPS trung bình trong 0,2 giây, nhấp một lần để đổi."
   },
   "help": {
     "about": {

@@ -266,6 +266,19 @@ export function formatBytes(
   unitName: (unit: ByteUnit) => string,
   language: string,
 ): string {
+  const { figure, unit } = byteParts(bytes, unitName, language)
+  // The space binds, like every other number-and-unit the studio writes: assembled HERE rather
+  // than in a bundle, it is the one no guard on the French values can ever see.
+  return `${figure}${NO_BREAK_SPACE}${unit}`
+}
+
+/** A size's number and its unit apart, as `formatBytes` writes them: for a line that sets its
+ *  number in a cell of its own. */
+export function byteParts(
+  bytes: number,
+  unitName: (unit: ByteUnit) => string,
+  language: string,
+): { figure: string; unit: string } {
   let value = bytes
   let unit: ByteUnit = 'byte'
 
@@ -279,9 +292,10 @@ export function formatBytes(
   // says nothing `847 Mio` did not. Kept even when it is a zero — a download counter refreshing
   // from `1 Gio` to `1,1 Gio` would jump a character wide under a `tabular-nums` column.
   const digits = value < 10 && unit !== 'byte' ? 1 : 0
-  // The space binds, like every other number-and-unit the studio writes: assembled HERE rather
-  // than in a bundle, it is the one no guard on the French values can ever see.
-  return `${formatDecimal(value, language, { digits, least: digits })}${NO_BREAK_SPACE}${unitName(unit)}`
+  return {
+    figure: formatDecimal(value, language, { digits, least: digits }),
+    unit: unitName(unit),
+  }
 }
 
 /**

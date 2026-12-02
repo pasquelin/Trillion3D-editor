@@ -38,12 +38,15 @@
     "bridgeSwitchHint": "Activado, el editor busca el puente MCP en este ordenador, en el momento y cada vez que usted vuelve a la pestaña. Desactivado, deja de buscarlo: no más conexiones fallidas en la consola del navegador. Es el mismo ajuste que Ajustes › Punto de entrada (MCP).",
     "lastAction": "Última acción de la IA: {{action}}, {{when}}",
     "noAction": "La IA todavía no ha hecho nada en esta pestaña.",
-    "readoutFps": "{{fps}} FPS",
-    "readoutIdle": "– FPS",
-    "readoutGpu": "GPU {{size}}",
-    "readoutHeap": "JS {{size}}",
-    "readoutHint": "Imágenes dibujadas por segundo, memoria de la tarjeta gráfica y memoria de la página. Un guion: el motor solo dibuja cuando algo cambia. Un clic abre su panel de estadísticas.",
-    "readoutFiguresHint": "Imágenes dibujadas por segundo, memoria de la tarjeta gráfica y memoria de la página. Un guion: el motor solo dibuja si algo cambia. Su panel de estadísticas está desactivado en este proyecto (Edición › Módulos…)."
+    "readoutFps": "FPS",
+    "readoutMs": "ms",
+    "readoutRam": "RAM",
+    "readoutFpsHint": "FPS: las imágenes que el motor dibuja por segundo.",
+    "readoutMsHint": "ms: el tiempo que tarda en hacerse una imagen, en milisegundos, de media en 0,2 segundos; los dos números se ponen en naranja cuando se acerca al tiempo que el motor deja a cada imagen mostrada y en rojo cuando lo supera.",
+    "readoutRamHint": "RAM: la memoria que ocupa la página, de media en 0,2 segundos.",
+    "readoutIdleHint": "El motor solo dibuja cuando algo cambia: en reposo, solo se muestra la memoria.",
+    "readoutFrameMode": "Modo: FPS de la última imagen, un clic para cambiar.",
+    "readoutMeanMode": "Modo: FPS medio en 0,2 segundos, un clic para cambiar."
   },
   "help": {
     "about": {

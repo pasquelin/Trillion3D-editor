@@ -38,12 +38,15 @@
     "bridgeSwitchHint": "Coché, l’éditeur cherche le pont MCP sur cet ordinateur, tout de suite puis chaque fois que vous revenez sur l’onglet. Décoché, il arrête de le chercher : plus de connexion en échec dans la console du navigateur. Le même réglage que Réglages › Point d’entrée (MCP).",
     "lastAction": "Dernière action de l’IA : {{action}}, {{when}}",
     "noAction": "L’IA n’a encore rien fait dans cet onglet.",
-    "readoutFps": "{{fps}} FPS",
-    "readoutIdle": "– FPS",
-    "readoutGpu": "GPU {{size}}",
-    "readoutHeap": "JS {{size}}",
-    "readoutHint": "Images dessinées par seconde, mémoire de la carte graphique et mémoire de la page. Un tiret : le moteur ne dessine que si quelque chose change. Un clic ouvre son panneau de statistiques.",
-    "readoutFiguresHint": "Images dessinées par seconde, mémoire de la carte graphique et mémoire de la page. Un tiret : le moteur ne dessine que si quelque chose change. Son panneau de statistiques est désactivé dans ce projet (Édition › Modules…)."
+    "readoutFps": "FPS",
+    "readoutMs": "ms",
+    "readoutRam": "RAM",
+    "readoutFpsHint": "FPS : les images que le moteur dessine par seconde.",
+    "readoutMsHint": "ms : le temps que prend une image à se faire, en millisecondes, en moyenne sur 0,2 seconde ; les deux nombres passent en orange quand il approche du temps que le moteur laisse à chaque image affichée, en rouge quand il le dépasse.",
+    "readoutRamHint": "RAM : la mémoire qu’occupe la page, en moyenne sur 0,2 seconde.",
+    "readoutIdleHint": "Le moteur ne dessine que si quelque chose change : au repos, seule la mémoire s’affiche.",
+    "readoutFrameMode": "Mode : FPS de la dernière image, un clic pour changer.",
+    "readoutMeanMode": "Mode : FPS moyen sur 0,2 seconde, un clic pour changer."
   },
   "help": {
     "about": {

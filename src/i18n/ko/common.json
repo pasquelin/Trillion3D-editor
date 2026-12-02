@@ -38,12 +38,15 @@
     "bridgeSwitchHint": "켜면 편집기는 이 컴퓨터에서 MCP 브리지를 바로 찾고, 이 브라우저 탭으로 돌아올 때마다 다시 찾습니다. 끄면 찾기를 멈추고, 브라우저 콘솔에 연결 실패 메시지가 더 이상 나오지 않습니다. “설정 › 진입점 (MCP)”과 같은 설정입니다.",
     "lastAction": "AI의 마지막 액션: {{action}}, {{when}}",
     "noAction": "AI가 이 탭에서 아직 아무것도 하지 않았습니다",
-    "readoutFps": "{{fps}} FPS",
-    "readoutIdle": "– FPS",
-    "readoutGpu": "GPU {{size}}",
-    "readoutHeap": "JS {{size}}",
-    "readoutHint": "초당 그려지는 이미지 수, 그래픽 카드 메모리, 페이지 메모리를 보여 줍니다. 대시(–)는 엔진이 무언가 바뀔 때만 그린다는 뜻입니다. 클릭하면 통계 패널이 열립니다.",
-    "readoutFiguresHint": "초당 그려지는 이미지 수, 그래픽 카드 메모리, 페이지 메모리입니다. 대시: 엔진은 무언가 바뀔 때만 그립니다. 엔진의 통계 패널은 이 프로젝트에서 꺼져 있습니다(편집 › 모듈…)."
+    "readoutFps": "FPS",
+    "readoutMs": "ms",
+    "readoutRam": "RAM",
+    "readoutFpsHint": "FPS: 엔진이 초당 그리는 이미지 수.",
+    "readoutMsHint": "ms: 이미지 한 장이 만들어지는 데 걸리는 시간, 밀리초 단위, 0.2초 평균. 엔진이 표시되는 이미지 한 장마다 허용하는 시간에 가까워지면 두 숫자가 주황색, 넘으면 빨간색이 됩니다.",
+    "readoutRamHint": "RAM: 페이지가 차지하는 메모리, 0.2초 평균.",
+    "readoutIdleHint": "엔진은 무언가 바뀔 때만 그립니다. 정지 상태에서는 메모리만 표시됩니다.",
+    "readoutFrameMode": "모드: 마지막 이미지의 FPS, 클릭하면 전환.",
+    "readoutMeanMode": "모드: 0.2초 평균 FPS, 클릭하면 전환."
   },
   "help": {
     "about": {

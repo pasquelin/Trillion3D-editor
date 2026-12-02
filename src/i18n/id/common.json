@@ -38,12 +38,15 @@
     "bridgeSwitchHint": "Dicentang, editor mencari jembatan MCP di komputer ini, segera dan setiap kali Anda kembali ke tab. Tidak dicentang, editor berhenti mencari: tidak ada lagi koneksi gagal di konsol browser. Pengaturan yang sama dengan Pengaturan › Titik masuk (MCP).",
     "lastAction": "Aksi AI terakhir: {{action}}, {{when}}",
     "noAction": "AI belum melakukan apa pun di tab ini.",
-    "readoutFps": "{{fps}} FPS",
-    "readoutIdle": "– FPS",
-    "readoutGpu": "GPU {{size}}",
-    "readoutHeap": "JS {{size}}",
-    "readoutHint": "Gambar yang digambar per detik, memori kartu grafis, dan memori halaman. Tanda hubung: mesin hanya menggambar saat ada yang berubah. Satu klik membuka panel statistiknya.",
-    "readoutFiguresHint": "Gambar yang digambar per detik, memori kartu grafis, dan memori halaman. Tanda hubung: mesin hanya menggambar jika ada yang berubah. Panel statistiknya dinonaktifkan di proyek ini (Edit › Modul…)."
+    "readoutFps": "FPS",
+    "readoutMs": "ms",
+    "readoutRam": "RAM",
+    "readoutFpsHint": "FPS: gambar yang digambar mesin per detik.",
+    "readoutMsHint": "ms: waktu yang dibutuhkan untuk membuat satu gambar, dalam milidetik, rata-rata selama 0,2 detik; kedua angka menjadi oranye saat mendekati waktu yang diberikan mesin untuk setiap gambar yang ditampilkan, merah saat melampauinya.",
+    "readoutRamHint": "RAM: memori yang dipakai halaman, rata-rata selama 0,2 detik.",
+    "readoutIdleHint": "Mesin hanya menggambar saat ada yang berubah: saat diam, hanya memori yang tampil.",
+    "readoutFrameMode": "Mode: FPS gambar terakhir, satu klik untuk mengganti.",
+    "readoutMeanMode": "Mode: FPS rata-rata selama 0,2 detik, satu klik untuk mengganti."
   },
   "help": {
     "about": {
