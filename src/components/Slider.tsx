@@ -18,7 +18,11 @@ export type SliderProps = GestureProps & {
   className?: string
 }
 
-/** One value along a rail. The number itself belongs to the host, which prints it beside. */
+/**
+ * One value along a rail, for a bar or a settings window — a flyout's speed, a clip's playhead.
+ * A property row's slider is a box instead (`SliderField`). The number itself belongs to the
+ * host, which prints it beside.
+ */
 export function Slider({
   value,
   onChange,

@@ -297,7 +297,7 @@ describe('what the panel shows of a sequence', () => {
 
     const sliders = screen.getAllByRole('slider')
     expect(sliders).toHaveLength(3)
-    expect(sliders[0]?.getAttribute('max')).toBe('1')
+    expect(sliders[0]?.getAttribute('aria-valuemax')).toBe('1')
   })
 
   describe('a key of an engine field', () => {
@@ -337,9 +337,9 @@ describe('what the panel shows of a sequence', () => {
 
     // Its ends and notch are the engine's own (`keyedSchema`), as Details draws the field.
     it('slides a share between the ends the engine’s table gives', async () => {
-      expect((await keyOf(light('diffuseShare'), 0.5))?.getAttribute('max')).toBe('1')
+      expect((await keyOf(light('diffuseShare'), 0.5))?.getAttribute('aria-valuemax')).toBe('1')
       cleanup()
-      expect((await keyOf(light('shadowBias'), 1))?.getAttribute('max')).toBe('4')
+      expect((await keyOf(light('shadowBias'), 1))?.getAttribute('aria-valuemax')).toBe('4')
     })
 
     it('types a number with an open end, on the floor its track holds it to', async () => {

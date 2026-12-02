@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { act, fireEvent, render, screen, within, tips } from '@/testing/library-fixtures'
+import { act, fireEvent, lineOf, render, screen, within, tips } from '@/testing/library-fixtures'
 import { i18n } from '@/i18n/i18n'
 import { isolate } from '@/helpers/format'
 import {
@@ -284,7 +284,7 @@ describe('an adjustment layer', () => {
     expect(field('image.shapeFilled')).toBeNull()
     expect(field('image.adjustment.contrast')).toBeNull()
 
-    const row = control('image.adjustment.exposure').closest('label')
+    const row = lineOf(control('image.adjustment.exposure'))
     if (!row) throw new Error('no row around the exposure slider')
     fireEvent.click(within(row).getByRole('button', { name: t('inspector.reset') }))
     expect(lastInput('image.setAdjustment')).toEqual({ path: PICTURE, layerId: 'adj', exposure: 0 })
@@ -317,7 +317,7 @@ describe('an adjustment picked in the Layers panel', () => {
     )
     render(<ImageDetails path={PICTURE} />)
 
-    const row = control('image.adjustmentOpacity').closest('label')
+    const row = lineOf(control('image.adjustmentOpacity'))
     if (!row) throw new Error('no row around the opacity slider')
     fireEvent.click(within(row).getByRole('button', { name: t('inspector.reset') }))
     expect(lastInput('image.setAdjustment')).toEqual({

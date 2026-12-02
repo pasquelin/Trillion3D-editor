@@ -68,6 +68,16 @@ describe('who a key belongs to', () => {
     expect(takes(control('<input data-at type="range">'), 'End')).toBe(true)
   })
 
+  it('gives a slider row’s box its strides and the Enter that types it, as a native slider', () => {
+    const slider = control('<div data-at role="slider" tabindex="0"></div>')
+
+    // F2 too: it types the box, where a page shortcut would rename the selection underneath.
+    for (const key of ['Home', 'End', 'PageUp', 'PageDown', 'Enter', 'F2'])
+      expect(takes(slider, key), key).toBe(true)
+    expect(takes(slider, 'b')).toBe(false)
+    expect(takes(slider, 'Escape')).toBe(false)
+  })
+
   it('leaves Escape to the page but in an open menu, and a row its letters', () => {
     expect(takes(control('<button data-at></button>'), 'Escape')).toBe(false)
     expect(

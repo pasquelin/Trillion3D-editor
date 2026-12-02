@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { fireEvent, render, screen, tipOf } from '@/testing/library-fixtures'
+import { fireEvent, render, screen, tipOf, typeOnSlider } from '@/testing/library-fixtures'
 import { DEFAULT_BRUSH } from '@/engines/canvas/brush'
 import { pixelLayer } from '@/engines/canvas/canvasState'
 import type { SelectionMode } from '@/engines/canvas/selectionOps'
@@ -62,7 +62,7 @@ describe('the magic wand’s options', () => {
     armed('selectWand')
     fireEvent.click(control('image.toolSettings.menu'))
 
-    fireEvent.change(control('image.tolerance'), { target: { value: '12' } })
+    typeOnSlider(control('image.tolerance'), '12')
     expect(lastInput('image.setTool')).toMatchObject({ path: PICTURE, tolerance: 12 })
     fireEvent.click(screen.getByRole('button', { name: /Revenir à la valeur par défaut/ }))
     expect(lastInput('image.setTool')).toMatchObject({ path: PICTURE, tolerance: 32 })
@@ -172,7 +172,7 @@ describe('the healing brushes’ options', () => {
     armed('spotHeal')
     fireEvent.click(control('image.toolSettings.menu'))
 
-    fireEvent.change(control('image.hardness'), { target: { value: '0.5' } })
+    typeOnSlider(control('image.hardness'), '0.5')
 
     expect(lastInput('image.setTool')).toMatchObject({ path: PICTURE, hardness: 0.5 })
   })
@@ -195,7 +195,7 @@ describe('the blur and sharpen brushes’ options', () => {
     expect(readOf(control('image.toolSettings.menu'))).not.toContain('%')
     fireEvent.click(control('image.toolSettings.menu'))
 
-    fireEvent.change(control('image.strength'), { target: { value: '0.8' } })
+    typeOnSlider(control('image.strength'), '0.8')
 
     expect(lastInput('image.setTool')).toMatchObject({ path: PICTURE, strength: 0.8 })
   })

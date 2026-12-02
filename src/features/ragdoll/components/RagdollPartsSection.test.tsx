@@ -1,5 +1,14 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, tipOf, waitFor, within } from '@/testing/library-fixtures'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  lineOf,
+  render,
+  tipOf,
+  waitFor,
+  within,
+} from '@/testing/library-fixtures'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerActions } from '@/core/actions/registry'
 import { engineSchema, type FieldSchema } from '@/engine/engineSchema'
@@ -102,8 +111,8 @@ describe("a model's body parts in Details", () => {
     for (const bone of BONES) expect(section(`ragdoll.parts.${bone}`)).not.toBeNull()
     expect(partRows()).toBe(0)
     unfold('ragdoll.parts.3')
-    const input = field('ragdoll.parts.3.strength')
-    expect(input instanceof HTMLInputElement && input.value).toBe('0.5')
+    const slider = field('ragdoll.parts.3.strength')
+    expect(slider?.getAttribute('aria-valuenow')).toBe('0.5')
 
     fireEvent.click(resetOf('ragdoll.parts.3'))
     // The other part keeps what it set.
@@ -118,7 +127,7 @@ describe("a model's body parts in Details", () => {
     unfold('ragdoll.parts')
     await waitFor(() => expect(section('ragdoll.parts.3')).not.toBeNull())
     unfold('ragdoll.parts.3')
-    const row = field('ragdoll.parts.3.strength')?.closest('label')
+    const row = lineOf(field('ragdoll.parts.3.strength'))
     const tipped = row ? [...row.querySelectorAll('[data-tooltip-content]')].map(tipOf) : []
     expect(tipped).toContain(i18n.t('details.multipleValues'))
 

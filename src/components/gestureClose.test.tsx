@@ -100,7 +100,7 @@ describe('closing a gesture does not depend on the field being enabled', () => {
     start.mockClear()
     end.mockClear()
     const { container, rerender } = render(draw(false))
-    const handle = () => container.querySelector('[role="slider"], input[type="range"]')
+    const handle = () => container.querySelector('[role="slider"]')
     const first = handle()
     if (!first) throw new Error('no handle')
     fireEvent.pointerDown(first)

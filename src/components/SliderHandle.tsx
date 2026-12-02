@@ -1,4 +1,3 @@
-import { cn } from '@/helpers/cn'
 import { fieldHandle } from './scHandle'
 import { SLIDER_HANDLE, type GestureProps } from './styles'
 
@@ -8,14 +7,10 @@ export type SliderHandleProps = GestureProps & {
   min: number
   max: number
   step: number
-  /** Names the input where nothing visible does — each end of a span says which one it is. */
-  label?: string
   id?: string
   describedBy?: string
-  /** The handle the MCP steers this control by, a span's end having already added its own word. */
+  /** The handle the MCP steers this control by. */
   scId?: string
-  /** Laid over the shared skin: `RangeField` stacks two of these on one rail and lifts one. */
-  className?: string
 }
 
 /** What a range input answers to by moving. Tab and Escape are not among them, deliberately. */
@@ -31,9 +26,9 @@ const STEPPING_KEYS: ReadonlySet<string> = new Set([
 ])
 
 /**
- * The `<input type="range">` of the studio, and the only one. What a PRESS opens belongs to the
- * track this sits on, never here: `RangeField` stacks two handles transparent to the pointer but
- * for their thumbs, so only the track sees every press.
+ * The `<input type="range">` of the studio, and the only one: a bar's slider (`Slider`), a
+ * row's being a box (`SliderBox`). What a PRESS opens belongs to the track this sits on, never
+ * here, since the focus and blur of a handle do not bracket a drag.
  */
 export function SliderHandle({
   value,
@@ -41,11 +36,9 @@ export function SliderHandle({
   min,
   max,
   step,
-  label,
   id,
   describedBy,
   scId,
-  className,
   onGestureStart,
   onGestureEnd,
 }: SliderHandleProps) {
@@ -53,7 +46,6 @@ export function SliderHandle({
     <input
       type="range"
       id={id}
-      aria-label={label}
       aria-describedby={describedBy}
       data-sc={scId && fieldHandle(scId)}
       value={value}
@@ -73,7 +65,7 @@ export function SliderHandle({
       onKeyUp={event => {
         if (STEPPING_KEYS.has(event.key)) onGestureEnd?.()
       }}
-      className={cn(SLIDER_HANDLE, className)}
+      className={SLIDER_HANDLE}
     />
   )
 }

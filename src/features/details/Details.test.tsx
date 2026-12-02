@@ -1,6 +1,14 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { act, cleanup, fireEvent, render, screen } from '@/testing/library-fixtures'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  sliderOf,
+  typeOnSlider,
+} from '@/testing/library-fixtures'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { inEditGesture, newEditGesture } from '@/core/gesture'
@@ -287,17 +295,17 @@ describe('what the selected actor does while the game runs', () => {
     expect(container.textContent).toContain('Source de chargement')
     expect(document.querySelector(`[data-sc^="field:components.${id}.targetGrids"]`)).not.toBeNull()
 
-    const priority = field(`components.${id}.priority`)
-    expect(priority.value).toBe('64')
-    type(priority, '200')
+    const priority = () => sliderOf(`components.${id}.priority`)
+    expect(priority().getAttribute('aria-valuenow')).toBe('64')
+    typeOnSlider(priority(), '200')
     await settle()
     expect(actor('crate')?.components[0]?.props.priority).toBe(200)
 
-    fireEvent.click(resetOf(priority))
+    fireEvent.click(resetOf(priority()))
     await settle()
     expect(actor('crate')?.components[0]?.props).not.toHaveProperty('priority')
-    const shown = field(`components.${id}.priority`)
-    expect(shown.value).toBe('128')
+    const shown = priority()
+    expect(shown.getAttribute('aria-valuenow')).toBe('128')
     expect(resetOf(shown).getAttribute('aria-disabled')).toBe('true')
   })
 

@@ -1,14 +1,7 @@
-import type { FieldHandle, FieldReset } from './styles'
 import type { ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
-import { cn } from '@/helpers/cn'
-import { bound } from '@shared/numeric'
-import { HINT_LEFT } from '@/helpers/tooltip'
-import { FIELD_READOUT } from './styles'
-import { Readout } from './Readout'
+import { SliderBox } from './SliderBox'
 import { SliderFieldShell } from './SliderFieldShell'
-import { Slider } from './Slider'
-import type { GestureProps } from './styles'
+import type { FieldHandle, FieldReset, GestureProps } from './styles'
 
 export type SliderFieldProps = GestureProps &
   FieldHandle &
@@ -23,15 +16,15 @@ export type SliderFieldProps = GestureProps &
     actions?: ReactNode
     /** Tooltip attributes already resolved, worn by the row as `NumberField` wears them. */
     hint?: Record<string, string>
-    /** « Multiple Values »: the handle stands on the anchor's, the number says they differ. */
+    /** « Multiple Values »: the box reads a dash and draws no fill; a move sets them all. */
     mixed?: boolean
-    /** Greyed, the handle taking no move; `hint` says what it waits on (`fieldDisabled`). */
+    /** Greyed, the box taking no move; `hint` says what it waits on (`fieldDisabled`). */
     disabled?: boolean
   }
 
 /**
- * A bounded value — roughness, metalness, the penumbra of a spot. The number stays beside the
- * slider: "somewhere past the middle" is not a value anyone can write down.
+ * A bounded value — roughness, metalness, the penumbra of a spot — in one box: its number written
+ * in it, the fill behind showing its share of the range (`SliderBox`).
  */
 export function SliderField({
   label,
@@ -49,43 +42,24 @@ export function SliderField({
   mixed,
   disabled,
 }: SliderFieldProps) {
-  const { t } = useTranslation()
-  const body = (
-    <>
-      <Slider
-        value={value}
-        min={min}
-        max={max}
-        step={step}
-        onChange={raw => {
-          if (!disabled) onChange(bound(raw, { min, max, step }))
-        }}
-        scId={scId}
-        onGestureStart={disabled ? undefined : onGestureStart}
-        // Starting needs the field to act; closing a gesture it held does not.
-        onGestureEnd={onGestureEnd}
-        className={cn('flex-1', disabled && 'pointer-events-none')}
-      />
-
-      {mixed ? (
-        <span {...HINT_LEFT(t('details.multipleValues'))} className={FIELD_READOUT}>
-          {t('details.multipleValuesShort')}
-        </span>
-      ) : (
-        <Readout values={[value]} />
-      )}
-    </>
-  )
   return (
     <SliderFieldShell
       label={label}
-      root="label"
       hint={hint}
       actions={actions}
       onReset={onReset}
       disabled={disabled}
     >
-      {body}
+      <SliderBox
+        ends={[{ value, label, scId, onChange }]}
+        min={min}
+        max={max}
+        step={step}
+        mixed={mixed}
+        disabled={disabled}
+        onGestureStart={onGestureStart}
+        onGestureEnd={onGestureEnd}
+      />
     </SliderFieldShell>
   )
 }

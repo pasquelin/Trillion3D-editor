@@ -1,5 +1,6 @@
 import { act, createElement, type ReactElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
+import { FIELD_ROW } from '@/components/panelStyles'
 
 /**
  * The part of `@testing-library/react` the suites ported from AI Desktop Studio call — `render`,
@@ -608,3 +609,31 @@ export const scElement = (scId: string): Element | null =>
 
 /** Whether a row or a section whose id ends with `scId` is drawn. */
 export const shown = (scId: string): boolean => scElement(scId) !== null
+
+/** The class only a property line wears (`FIELD_ROW`, `PropertyLine`): its gauge. */
+const LINE = `[class*="${FIELD_ROW.split(' ')[1]}"]`
+
+/** The property line a control stands in: its name, its control, its end column. */
+export const lineOf = (control: Element | null): HTMLElement | null =>
+  control?.closest<HTMLElement>(LINE) ?? null
+
+/** A slider row's value (`SliderBox`), by its handle; throws for none. */
+export function sliderOf(handle: string): HTMLElement {
+  const found = document.querySelector(`[data-sc="field:${handle}"][role="slider"]`)
+  if (!(found instanceof HTMLElement)) throw new Error(`no slider ${handle}`)
+  return found
+}
+
+/**
+ * Sets a slider row's value as a person types it (`SliderBox`): a click on its box opens the
+ * typing field, then the text and Enter. A row that opens none — greyed — throws.
+ */
+export function typeOnSlider(slider: Element, text: string): void {
+  const box = slider.closest('[data-slider-box]')
+  fireEvent.pointerDown(slider, { pointerId: 1, button: 0, clientX: 0 })
+  fireEvent.pointerUp(slider, { pointerId: 1, button: 0, clientX: 0 })
+  const field = box?.querySelector('input')
+  if (!field) throw new Error('the slider opened no field to type in')
+  fireEvent.change(field, { target: { value: text } })
+  fireEvent.keyDown(field, { key: 'Enter' })
+}

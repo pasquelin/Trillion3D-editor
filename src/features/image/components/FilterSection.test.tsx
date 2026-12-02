@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { fireEvent, render, within, tipOf } from '@/testing/library-fixtures'
+import { fireEvent, lineOf, render, within, tipOf, typeOnSlider } from '@/testing/library-fixtures'
 import { pixelLayer } from '@/engines/canvas/canvasState'
 import { i18n } from '@/i18n/i18n'
 import { useCanvasViews } from '@/stores/canvasViews'
@@ -35,7 +35,7 @@ function setting(filter: PendingFilter['filter'], settings: FilterSettings) {
 
 /** The row around the control `handle` names: its label, its value, its reset. */
 function rowOf(handle: string): HTMLElement {
-  const row = control(handle).closest('label')
+  const row = lineOf(control(handle))
   if (!row) throw new Error(`no row around ${handle}`)
   return row
 }
@@ -67,12 +67,12 @@ describe('a filter being set, in Details', () => {
     setting('unsharpMask', { amount: 150, radius: 1, threshold: 0 })
     const row = rowOf('image.filter.amount')
 
-    expect(control('image.filter.amount').getAttribute('type')).toBe('range')
+    expect(control('image.filter.amount').getAttribute('role')).toBe('slider')
     expect(row.textContent).toContain('150')
     expect(tipOf(row.querySelector('[data-tooltip-content]'))).toContain(
       'Combien de détail est ajouté',
     )
-    fireEvent.change(control('image.filter.amount'), { target: { value: '220' } })
+    typeOnSlider(control('image.filter.amount'), '220')
 
     expect(lastInput('image.setFilter')).toEqual({ path: PICTURE, amount: 220 })
   })
@@ -103,8 +103,8 @@ describe('a filter being set, in Details', () => {
   it('reaches Offset’s sliders across the picture, not across the largest one', () => {
     setting('offset', { horizontal: 4, vertical: 2, edges: 'wrap' })
 
-    expect(control('image.filter.horizontal').getAttribute('max')).toBe('1024')
-    expect(control('image.filter.vertical').getAttribute('min')).toBe('-1024')
+    expect(control('image.filter.horizontal').getAttribute('aria-valuemax')).toBe('1024')
+    expect(control('image.filter.vertical').getAttribute('aria-valuemin')).toBe('-1024')
     expect(field('image.filter.edges')).not.toBeNull()
   })
 })

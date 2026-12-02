@@ -41,7 +41,7 @@ const shows = (key: string) => screen.queryByText(i18n.t(key)) !== null
 /** The row a label names: the closest box holding both the name and a control. */
 function rowOf(key: string): HTMLElement {
   let at: HTMLElement | null = screen.getByText(i18n.t(key))
-  while (at && !at.querySelector('input, select, button[aria-pressed], canvas'))
+  while (at && !at.querySelector('input, select, button[aria-pressed], canvas, [role="slider"]'))
     at = at.parentElement
   if (!at) throw new Error(`No row for ${key}`)
   return at
