@@ -16,6 +16,12 @@ type EmptyStateAction = {
 export type EmptyStateProps = {
   icon: string
   message: string
+  /**
+   * The step of the wait under way, in a smaller line under the sentence, which names the whole —
+   * the editor loading, and the step it is at. Its first letter is a capital, as a line's: a step
+   * also said inside a sentence is written in lower case. The bar, if any, measures it.
+   */
+  step?: string
   /** The way out, for a panel whose emptiness the user can act on. */
   action?: EmptyStateAction
   /**
@@ -37,9 +43,9 @@ export type EmptyStateProps = {
    */
   progress?: number
   /**
-   * The sentence is said again to a reader of the page each time it changes (`role="status"`):
-   * for a wait that moves on by itself. The sentence alone — the bar's every tick read out would
-   * drown it.
+   * The sentence and its step are said again to a reader of the page each time they change
+   * (`role="status"`): for a wait that moves on by itself. Those alone — the bar's every tick read
+   * out would drown them.
    */
   live?: boolean
 }
@@ -53,6 +59,7 @@ export type EmptyStateProps = {
 export function EmptyState({
   icon,
   message,
+  step,
   action,
   secondary,
   detail,
@@ -63,17 +70,22 @@ export function EmptyState({
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
       <UiIcon path={icon} size={32} className="text-muted/40" />
-      <p
-        className="text-muted max-w-56 text-xs leading-relaxed"
+      <div
+        className="flex flex-col items-center gap-1"
         {...(live && { role: 'status', 'aria-live': 'polite' })}
       >
-        {message}
-      </p>
+        <p className="text-muted max-w-56 text-xs leading-relaxed">{message}</p>
+        {step && (
+          <p className="text-muted text-tiny max-w-64 leading-relaxed first-letter:uppercase">
+            {step}
+          </p>
+        )}
+      </div>
 
       {/* The figure under the bar rather than beside it: as it grows, nothing moves sideways. */}
       {progress !== undefined && (
         <div className="flex w-40 flex-col items-center gap-1.5">
-          <ProgressBar ratio={progress} label={message} className="w-full" />
+          <ProgressBar ratio={progress} label={step ?? message} className="w-full" />
           <span className="text-muted text-tiny tabular-nums">
             {formatPercent(progress, i18n.language)}
           </span>

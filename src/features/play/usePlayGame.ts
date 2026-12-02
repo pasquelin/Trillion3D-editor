@@ -4,6 +4,7 @@ import { loadEngine } from '@/engine/loadEngine'
 import { projectScriptSource } from '@/features/code/projectScripts'
 import { followEngineStats, watchFrames } from '@/engine/frameReadout'
 import { followProjectModules, projectModules } from '@/engine/openProjectModules'
+import { readyOrFault } from '@/engine/worldFaults'
 import { readLevelFile } from '@/project/levelFiles'
 import type { RunningGame } from '@/runtime/game'
 import { gameSaveKey, readGameSave } from '@/runtime/gameSave'
@@ -65,6 +66,8 @@ export function usePlayGame(
           assets: editorAssets,
           scripts: projectScriptSource,
           log: gameLog,
+          // The editor says its Play starting (`PlayOverlay`): the engine's indicator is a page's.
+          loadingIndicator: false,
           project,
           // A module switched during Play: the next scene entered is built by the word then.
           modules: projectModules,
@@ -89,14 +92,24 @@ export function usePlayGame(
           if (actors && actors !== before.level?.actors && scenePathOf(state) === edited)
             running.tune(actors)
         })
+        // A fault that stops its world's loading: the game's `ready` waits while it stands, and no
+        // engine indicator says it over the canvas — Play has failed, its fault in the Output Log
+        // already (`sayWorldFaults`, `game.ts`).
+        const started = readyOrFault(game.world, game.ready)
         stopFollowing = () => {
           stopWatching()
           stopModules()
           stats.stop()
           stopTuning()
+          started.stop()
         }
-        await game.ready
+        const outcome = await started.outcome
         if (cancelled) return
+        if (outcome === 'fault') {
+          setPhase('failed')
+          gameSettled(false)
+          return
+        }
         setPhase('running')
         gameSettled(true)
       } catch (error) {

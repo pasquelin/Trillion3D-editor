@@ -54,8 +54,12 @@ export function worldOptionsOf(settings: EngineSettings): Record<string, unknown
 /** The engine's own resolution, the display's default fraction: what a removed one goes back to. */
 const STANDARD_RESOLUTION: EngineResolution = { mode: 'native', standard: true }
 
-/** What the editor's view makes its world with (`createViewport`), whatever the project says. */
-export const EDITOR_WORLD: WorldOptions = { controls: 'orbit' }
+/**
+ * What the editor's view makes its world with (`createViewport`), whatever the project says. No
+ * engine loading indicator: it is for a page that shows a world alone, a website's example; the
+ * editor says its own loading — its start screen, its view's message.
+ */
+export const EDITOR_WORLD: WorldOptions = { controls: 'orbit', loadingIndicator: false }
 
 /** What an editor's view opens its world for: the open project, and the level it shows. */
 export type EditorWorldFor = {
