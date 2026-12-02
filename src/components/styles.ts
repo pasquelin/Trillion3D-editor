@@ -7,14 +7,30 @@ import { cn } from '@/helpers/cn'
  */
 
 /**
+ * What makes a button press like one, whatever box it is drawn in: its content centred, the
+ * pointer, and the greying of a native `disabled`. `BUTTON_BASE` draws the docks' bare box around
+ * it; a field's tool draws the list's (`SELECT_BOX`) instead.
+ */
+export const BUTTON_PRESS = cn(
+  'inline-flex cursor-pointer items-center justify-center transition-colors',
+  'disabled:cursor-not-allowed disabled:opacity-40',
+)
+
+/**
  * The chrome every button of the docks shares, whether it carries a glyph or a label. Its own
  * gauge is left to the caller: `ToolButton` is square, `Button` is as wide as its word.
  */
-export const BUTTON_BASE = cn(
-  'inline-flex cursor-pointer items-center justify-center rounded-(--radius-sc-md)',
-  'border-none transition-colors',
-  'disabled:cursor-not-allowed disabled:opacity-40',
-)
+export const BUTTON_BASE = cn(BUTTON_PRESS, 'rounded-(--radius-sc-md) border-none')
+
+/**
+ * The box a list is drawn in: daisyUI's `.select` at the control's gauge (`select-sm`, which
+ * `--size-field` sizes to `--sc-control`), less the plugin's chevron (`bg-none`) — `Select` draws
+ * the studio's glyph in its place. Its border, ground, radius and the border a focus lights are
+ * the plugin's, read from the theme, and are written nowhere else: every list wears this, and so do
+ * the tools that stand beside one in a field's row, so the controls of a row read as one kind of
+ * thing to press.
+ */
+export const SELECT_BOX = 'select select-sm bg-none'
 
 /**
  * What a button of the docks is FILLED with when it is not the one action a surface exists for —
@@ -22,8 +38,8 @@ export const BUTTON_BASE = cn(
  *
  * Apart from `BUTTON_BASE` because the two answer different questions: that one is the shape,
  * this one is the colour. **A site can want the chrome and not the fill, and
- * `ToolButton` is the witness**: it takes `BUTTON_BASE` over `bg-transparent`, because a tool sits
- * on the bar it belongs to rather than on a surface of its own.
+ * `ToolButton` is the witness**: its bare hosts take `BUTTON_BASE` over `bg-transparent`, because
+ * a tool sits on the bar it belongs to rather than on a surface of its own.
  *
  * Worn by `Button`'s neutral variant, and by that alone since `Spark`'s idea card was removed —
  * this paragraph named it as a second site for a good while after it had gone. It stays a shared

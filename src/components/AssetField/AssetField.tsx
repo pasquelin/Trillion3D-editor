@@ -18,6 +18,7 @@ import { FIELD_TOOLS_GREYED } from '../panelStyles'
 import { PropertyLine } from '../PropertyLine'
 import { ResetButton } from '../ResetButton'
 import { fieldHandle } from '../scHandle'
+import { SELECT_BOX } from '../styles'
 import { UiIcon } from '../UiIcon'
 import {
   assetNameOf,
@@ -302,7 +303,7 @@ export function AssetField(props: AssetFieldProps) {
               data-sc={props.scId && fieldHandle(props.scId)}
               {...(boxTip ? HINT_LEFT(boxTip) : undefined)}
               {...grey}
-              className="select select-sm w-full bg-none text-inherit"
+              className={cn(SELECT_BOX, 'w-full text-inherit')}
               onClick={() => {
                 if (choosing) setSearchFrom(open => (open === null ? '' : null))
               }}
