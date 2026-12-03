@@ -47,7 +47,7 @@
     "playbackHints": {
       "autoActivate": "Phát từ đầu trò chơi, và trong khung nhìn với Cửa sổ › Âm thanh thời gian thực. Khi bỏ chọn, nó đợi một script gọi đến: game.sound(“nom de l’acteur”).play()",
       "loop": "Quay lại đầu khi hết tệp, không ngừng, như một âm thanh môi trường; khi bỏ chọn, nó phát một lần rồi dừng.",
-      "volume": "Nhân âm lượng của tệp: 1 giữ nguyên, 0,5 nhỏ đi một nửa, tối đa to gấp 4 lần.",
+      "volume": "Nhân âm lượng của tệp: 1 giữ nguyên, 0,5 là một nửa mức, tối đa gấp 4 lần mức",
       "pitch": "Làm âm thanh nhanh lên hoặc chậm lại: 2 phát cao hơn một quãng tám và nhanh gấp đôi, 0,5 thấp hơn một quãng tám và chậm gấp đôi.",
       "startTime": "Số giây của tệp được bỏ qua mỗi lần bắt đầu. Vượt quá độ dài của nó, một âm thanh không lặp sẽ không phát.",
       "fadeIn": "Số giây mà nó tăng dần từ im lặng lên tới âm lượng của nó khi bắt đầu; 0 thì bắt đầu ngay.",

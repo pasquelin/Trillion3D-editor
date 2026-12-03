@@ -47,7 +47,7 @@
     "playbackHints": {
       "autoActivate": "Diputar sejak awal permainan, dan di tampilan dengan Jendela › Suara real-time. Jika tidak dicentang, ia menunggu skrip memulainya: game.sound(“nom de l’acteur”).play()",
       "loop": "Mulai lagi dari awal hingga akhir file, tanpa henti, seperti suara ambien; jika tidak dicentang, ia diputar sekali lalu berhenti",
-      "volume": "Mengalikan volume file: 1 apa adanya, 0,5 setengah lebih pelan, hingga 4 kali lebih keras",
+      "volume": "Mengalikan volume file: 1 apa adanya, 0,5 setengah dari tingkatnya, hingga 4 kali tingkatnya",
       "pitch": "Mempercepat atau memperlambat suara: 2 memainkannya satu oktaf lebih tinggi dan dua kali lebih cepat, 0,5 satu oktaf lebih rendah dan dua kali lebih lambat",
       "startTime": "Detik file yang dilewati setiap kali mulai diputar. Melebihi durasinya, suara tanpa loop tidak diputar",
       "fadeIn": "Detik selama suara naik dari senyap ke volumenya saat mulai; 0 langsung dimulai sekaligus",
