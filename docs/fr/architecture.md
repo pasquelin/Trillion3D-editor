@@ -2314,7 +2314,7 @@ Pour traduire des lignes nouvelles :
 6. `pnpm i18n:apply` : prend chaque partie sans problème (guillemets ramenés au style de la
    langue), assemble et enregistre les empreintes. Quand tout est passé, `.i18n-round/` est
    supprimé ; sinon les parties refusées restent, à reprendre puis à réappliquer ;
-7. `npx vitest run src/i18n src/*.i18n.test.ts` et `pnpm typecheck`.
+7. `npx vitest run src/i18n src/*.i18n.test.ts scripts/i18n` et `pnpm typecheck`.
 
 Pour corriger une ligne déjà traduite dont le français n'a pas bougé (une relecture l'a trouvée
 fausse) : `pnpm i18n:round --keys <clé,clé…> --langs <langue,langue…> --why "<ce qui ne va pas>"`
@@ -2327,8 +2327,9 @@ qu'elle se corrige. Avec `--round <dossier>`, elle ne gêne pas une passe en cou
 
 Les gardes sont `src/i18n/allLanguages.test.ts` (aucune ligne restée en anglais, mêmes
 `{{trous}}`, toutes les formes du pluriel, pas de guillemet ASCII), `bundles.test.ts`,
-`sections.test.ts`, `src/known-keys.i18n.test.ts`, `src/dynamic-keys.i18n.test.ts` et
-`src/no-hardcoded-text.test.ts`.
+`sections.test.ts`, `src/known-keys.i18n.test.ts`, `src/dynamic-keys.i18n.test.ts`,
+`src/no-hardcoded-text.test.ts` et `scripts/i18n/assemble.test.ts` (un assemblage ne remet aucune
+traduction en anglais sans la mettre de côté : `sources.json` suit les langues construites).
 
 Les scripts prennent `--dir <dossier i18n>`, `--memory <sources.json>` et `--round <dossier>` pour
 travailler sur une copie. Si `sources.json` était perdu, `assemble.ts --seed` le refait depuis les
