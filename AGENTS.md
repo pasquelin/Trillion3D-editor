@@ -74,9 +74,12 @@ engine in it, never several, closed when read.
 
 **Sub-agents** each write one small lot, its files named: ten at most, none for what the lead does
 in a few steps, none to wait. A lot is written in the main checkout; lots written at once each
-take a light tree, `.worktrees/lot-<name>` on a branch `lot-<name>` cut from `develop`
-(dependencies and the engine linked, nothing installed there), which goes with its branch the
-moment the lot merges or stops. No tree for a test, a review or a reference. An agent codes and
+take a light tree, `.worktrees/lot-<name>` on a branch `lot-<name>` cut from `develop`, which goes
+with its branch the moment the lot merges or stops. In it `node_modules`, `.engine`,
+`.engine-types` and `public/player` are links to the main checkout, and `public/engine` is a copy:
+the test runner reads no file outside the tree. Nothing is installed there and no `pnpm` command
+runs, which would check the install again through the link: the binaries of `node_modules/.bin`
+are called. No tree for a test, a review or a reference. An agent codes and
 writes its tests, runs the type check and the test files it touched (`--maxWorkers=1`), and
 commits nothing: the lead reviews, runs the gate, commits and merges. Every launch names the
 model: `opus` for code and its reviews; `sonnet` for research, mechanical work (a rebase, a fix
