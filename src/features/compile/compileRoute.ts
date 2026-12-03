@@ -40,10 +40,22 @@ export type CompileFacts = {
   page: PageBlock | null
   /** The options build HLODs, which bake on a GPU. */
   hlod: boolean
-  /** The page has a WebGPU adapter. */
+  /** The engine can draw with WebGPU on this page (`webGpuRefusal`); true, unasked, when the route
+   *  does not read it (`readsGpu`). */
   gpu: boolean
   bridge: BridgeCompiler
 }
+
+/** The facts that say whether a route reads `gpu`, known before the engine is asked. */
+export type GpuQuestion = Pick<CompileFacts, 'asked' | 'page' | 'hlod'>
+
+/**
+ * Whether a route reads `gpu`: for HLODs that would bake in a page able to compile, not on a bridge
+ * asked for. `routeCompile` decides by it and so does the caller that asks the engine (`jobs.ts`),
+ * so the engine is asked exactly when its answer is read.
+ */
+export const readsGpu = ({ asked, page, hlod }: GpuQuestion): boolean =>
+  hlod && asked !== 'bridge' && page === null
 
 type Route = { runner: 'page' } | { runner: 'bridge'; reason: BridgeReason } | { refused: string }
 
@@ -54,7 +66,8 @@ export const PAGE_BLOCKS: Record<PageBlock | 'noGpu', string> = {
   notIsolated:
     'the page is not cross-origin isolated (its server must send Cross-Origin-Opener-Policy: same-origin and Cross-Origin-Embedder-Policy: credentialless or require-corp)',
   noWaitAsync: 'this browser has no Atomics.waitAsync',
-  noGpu: 'this model builds HLODs, which bake on a GPU, and the page has no WebGPU adapter',
+  noGpu:
+    'this model builds HLODs, which bake on a GPU, and the engine cannot draw with WebGPU on this page',
 }
 
 const NO_BRIDGE = 'start the MCP bridge (`pnpm bridge`, or `pnpm mcp`) to compile on this machine'
@@ -70,7 +83,7 @@ export function routeCompile(facts: CompileFacts): Route {
     return bridge === 'ready'
       ? { runner: 'bridge', reason: 'asked' }
       : { refused: BRIDGE_ONLY[bridge] }
-  const block = facts.page ?? (facts.hlod && !facts.gpu ? 'noGpu' : null)
+  const block = facts.page ?? (readsGpu(facts) && !facts.gpu ? 'noGpu' : null)
   if (!block) return { runner: 'page' }
   if (asked === null && bridge === 'ready') return { runner: 'bridge', reason: block }
   const why = `This page cannot compile the model: ${PAGE_BLOCKS[block]}`

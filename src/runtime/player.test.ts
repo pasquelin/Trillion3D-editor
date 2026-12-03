@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@/testing/library-fixtures'
+import { PAGE } from '@/features/export/layout'
 import { indexHtml } from '@/features/export/page'
 import { usePlayGame } from '@/features/play/usePlayGame'
 import { emptyDataTable } from '@/model/dataTable'
@@ -10,6 +11,8 @@ import { parseLevel, type Level } from '@/model/level'
 import { Project, PROJECT_FILE } from '@/model/project'
 import { emptySequence } from '@/model/sequence'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { webGpu, webGpuLackingWgsl } from '@/testing/webGpu-fixtures'
+import en from '@/i18n/en/export.json'
 import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import type { GameOptions } from './contract'
@@ -35,10 +38,14 @@ vi.mock('./game', () => ({
 }))
 /** How many times the engine's film camera was asked for (`loadFilmCamera`). */
 const cine = vi.hoisted(() => ({ asked: 0 }))
-vi.mock('@/engine/loadEngine', () => ({
-  loadEngine: async () => ({}),
-  loadFilmCamera: async () => void (cine.asked += 1),
-}))
+// The engine's own test of WebGPU answers for the engine loaded.
+vi.mock('@/engine/loadEngine', async () => {
+  const { engineAskingWebGpu } = await import('@/testing/webGpu-fixtures')
+  return {
+    loadEngine: async () => engineAskingWebGpu,
+    loadFilmCamera: async () => void (cine.asked += 1),
+  }
+})
 
 const PROJECT = Project.parse({
   format: 't3d-project',
@@ -68,8 +75,9 @@ function level(): Level {
   }
 }
 
-/** The exported game's page, its manifest and its start level, as `buildGame` writes them. */
-function serveGame(files: Record<string, unknown>) {
+/** The exported game's page, its manifest and its start level, as `buildGame` writes them, in a
+ *  browser whose WebGPU is `gpu`. */
+function serveGame(files: Record<string, unknown>, gpu: object = webGpu()) {
   const page = new DOMParser().parseFromString(indexHtml(PROJECT.name, 'en'), 'text/html')
   document.body.replaceChildren(...page.body.children)
   vi.stubGlobal('fetch', async (url: string) => {
@@ -80,7 +88,7 @@ function serveGame(files: Record<string, unknown>) {
   })
   Object.defineProperty(navigator, 'gpu', {
     configurable: true,
-    value: { requestAdapter: async () => ({}) },
+    value: gpu,
   })
 }
 
@@ -236,5 +244,50 @@ describe('a game exported from a project saved under earlier names', () => {
       bindings: [{ tracks: [{ field: 'renderMarkedDepth' }] }],
     })
     expect(await game.dataTables?.read('Data/Loot.table.json')).toEqual(loot)
+  })
+})
+
+describe('the exported player in a browser whose WebGPU the engine cannot draw with', () => {
+  // WebGPU offered and an adapter granted, but a shader language the engine's programs need more
+  // of: the player said yes, and the engine's refusal came out as a failure with no word of WebGPU.
+  it('says the game needs WebGPU, and starts nothing', async () => {
+    vi.resetModules()
+    serveGame({ 'project.json': PROJECT, [PROJECT.startLevel]: level() }, webGpuLackingWgsl())
+    await import('./player')
+
+    const loader = document.getElementById(PAGE.loader)
+    expect(loader?.querySelector('h1')?.textContent).toBe(en.export.player.noWebGpuTitle)
+    expect(document.getElementById(PAGE.message)?.textContent).toBe(en.export.player.noWebGpu)
+    expect(started.options).toEqual([])
+  })
+
+  // The engine's test throwing — its adapter request rejecting —: the player showed the raw error.
+  it('says the game needs WebGPU when the engine cannot even be asked', async () => {
+    vi.resetModules()
+    const gpu = webGpu()
+    const rejecting = {
+      ...gpu,
+      requestAdapter: async () => {
+        throw new Error('the GPU process restarted')
+      },
+    }
+    serveGame({ 'project.json': PROJECT, [PROJECT.startLevel]: level() }, rejecting)
+    await import('./player')
+
+    const loader = document.getElementById(PAGE.loader)
+    expect(loader?.querySelector('h1')?.textContent).toBe(en.export.player.noWebGpuTitle)
+    expect(document.getElementById(PAGE.message)?.textContent).toBe(en.export.player.noWebGpu)
+    expect(started.options).toEqual([])
+  })
+
+  // Its start scene unreadable too: the file's error came first, read beside the engine's answer.
+  it('says so first, before a game file it cannot read', async () => {
+    vi.resetModules()
+    serveGame({ 'project.json': PROJECT }, webGpuLackingWgsl())
+    await import('./player')
+
+    const loader = document.getElementById(PAGE.loader)
+    expect(loader?.querySelector('h1')?.textContent).toBe(en.export.player.noWebGpuTitle)
+    expect(document.getElementById(PAGE.message)?.textContent).toBe(en.export.player.noWebGpu)
   })
 })

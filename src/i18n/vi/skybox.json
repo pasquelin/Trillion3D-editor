@@ -79,7 +79,7 @@
       "loadFailed": "Không đọc được bầu trời này: tệp không đọc được hoặc không phải là glTF.",
       "invalid": "Bầu trời này không đúng định dạng.",
       "writeFailed": "Không lưu được bầu trời này.",
-      "unsupported": "Trình duyệt này không có WebGPU: bầu trời không thể hiển thị.",
+      "unsupported": "Engine không thể vẽ bằng WebGPU trong trình duyệt này: bầu trời không thể hiển thị.",
       "failed": "Bầu trời không thể hiển thị (Nhật ký đầu ra cho biết lý do)."
     }
   },

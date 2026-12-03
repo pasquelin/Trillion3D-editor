@@ -30,7 +30,7 @@
       "burstHint": "Genera subito 50 particelle in ogni emettitore, oltre alla sua frequenza di generazione",
       "readout": "≈ {{alive}} particelle · {{pools}} riserve",
       "starting": "Avvio dell’anteprima…",
-      "unsupported": "Questo browser non ha WebGPU: l’anteprima non può avviarsi.",
+      "unsupported": "Il motore non può disegnare con WebGPU in questo browser: l’anteprima non può avviarsi.",
       "failed": "L’anteprima non ha potuto avviarsi (l’Output Log dice perché)."
     },
     "timeline": {

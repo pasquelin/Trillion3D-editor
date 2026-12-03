@@ -81,7 +81,8 @@ export const ownedView = (document: string): Owned => owned.get(document) ?? CLO
 /** Why a view at `at` cannot be reached now, or null: while it starts, the action waits. */
 function unavailableAt(at: ViewportStatus, levelOpen: boolean): string | null {
   if (at === 'ready' || at === 'starting') return null
-  if (at === 'unsupported') return 'This browser has no WebGPU: the viewport cannot start'
+  if (at === 'unsupported')
+    return 'The engine cannot draw with WebGPU in this browser: the viewport cannot start (the Output Log says why)'
   if (at === 'failed') return 'The viewport failed to start (the Output Log says why)'
   return levelOpen ? null : 'No scene is open'
 }

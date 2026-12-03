@@ -30,7 +30,7 @@
       "burstHint": "Her yayıcıda hemen 50 parçacık doğurur; doğuş hızına ek olarak",
       "readout": "≈ {{alive}} parçacık · {{pools}} havuz",
       "starting": "Önizleme başlatılıyor…",
-      "unsupported": "Bu tarayıcı WebGPU desteklemiyor: önizleme başlatılamaz.",
+      "unsupported": "Motor bu tarayıcıda WebGPU ile çizim yapamıyor: önizleme başlatılamaz.",
       "failed": "Önizleme başlatılamadı (nedeni Çıktı Günlüğü’nde yazıyor)."
     },
     "timeline": {

@@ -2,7 +2,7 @@
   "viewport": {
     "starting": "Đang khởi động engine…",
     "calibrating": "Lần mở đầu tiên: engine đo GPU (vài giây, chỉ một lần)",
-    "noWebgpu": "Trình duyệt này không có WebGPU. Hãy mở trình chỉnh sửa trong Chrome, Edge hoặc Safari phiên bản mới.",
+    "noWebgpu": "Engine không thể vẽ bằng WebGPU trong trình duyệt này. Hãy mở trình chỉnh sửa trong Chrome, Edge hoặc Safari phiên bản mới nhất.",
     "failed": "Engine không thể khởi động trong khung nhìn này: Nhật ký đầu ra cho biết lý do.",
     "mode": "Chế độ trình chỉnh sửa: thứ mà cột công cụ và các bảng đang làm việc trên tab ở phía trước",
     "editorModes": {

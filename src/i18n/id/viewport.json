@@ -2,7 +2,7 @@
   "viewport": {
     "starting": "Memulai mesin…",
     "calibrating": "Kunjungan pertama: mesin mengukur GPU (beberapa detik, sekali saja)",
-    "noWebgpu": "Browser ini tidak memiliki WebGPU. Buka editor di Chrome, Edge, atau Safari versi terbaru.",
+    "noWebgpu": "Mesin tidak dapat menggambar dengan WebGPU di browser ini. Buka editor di Chrome, Edge, atau Safari versi terbaru.",
     "failed": "Mesin tidak dapat dimulai di tampilan ini: Output Log menjelaskan alasannya.",
     "mode": "Mode editor: apa yang dikerjakan kolom alat dan panel pada tab yang ada di depan",
     "editorModes": {

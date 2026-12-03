@@ -56,7 +56,7 @@
       "noModule": "Trình chỉnh sửa này được xuất bản mà không có trình biên dịch của trang: việc biên dịch chuyển sang cầu nối MCP.",
       "notIsolated": "Trang không được cách ly (các tiêu đề COOP và COEP): việc biên dịch chuyển sang cầu nối MCP.",
       "noWaitAsync": "Trình duyệt này không có Atomics.waitAsync: việc biên dịch chuyển sang cầu nối MCP.",
-      "noGpu": "Mô hình này xây dựng HLOD, được nướng trên GPU, mà trang không có WebGPU: việc biên dịch chuyển sang cầu nối MCP.",
+      "noGpu": "Mô hình này xây dựng HLOD, được nướng trên GPU, mà engine không thể vẽ bằng WebGPU trong trang này: việc biên dịch chuyển sang cầu nối MCP.",
       "memory": "Việc biên dịch được chạy lại trên cầu nối MCP, với bộ nhớ của máy tính này.",
       "gpu": "Việc biên dịch được chạy lại trên cầu nối MCP, với GPU của máy tính này."
     },

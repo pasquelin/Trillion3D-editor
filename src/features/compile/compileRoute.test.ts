@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  readsGpu,
   routeCompile,
   type BridgeCompiler,
   type CompileFacts,
   type PageBlock,
+  type Runner,
 } from './compileRoute'
 
 const facts = (patch: Partial<CompileFacts>): CompileFacts => ({
@@ -62,5 +64,29 @@ describe('routeCompile', () => {
     const route = routeCompile(facts({ asked: 'page', page: 'noModule', bridge: 'ready' }))
     expect(route).toHaveProperty('refused', expect.stringContaining('in-page compiler'))
     expect(route).not.toHaveProperty('refused', expect.stringContaining('pnpm bridge'))
+  })
+})
+
+describe('readsGpu', () => {
+  // The caller asks the engine by it: a route that read `gpu` unasked would take `true` for an
+  // answer, one that ignored it would have the engine asked for nothing.
+  it('says exactly when the route reads gpu, over every combination of the other facts', () => {
+    const askings: (Runner | null)[] = [null, 'page', 'bridge']
+    const pages: (PageBlock | null)[] = [null, 'noModule', 'notIsolated', 'noWaitAsync']
+    const bridges: BridgeCompiler[] = ['none', 'noCompiler', 'ready']
+    const disagreements = askings.flatMap(asked =>
+      pages.flatMap(page =>
+        [false, true].flatMap(hlod =>
+          bridges.flatMap(bridge => {
+            const known = { asked, page, hlod, bridge }
+            const reads =
+              JSON.stringify(routeCompile({ ...known, gpu: true })) !==
+              JSON.stringify(routeCompile({ ...known, gpu: false }))
+            return reads === readsGpu(known) ? [] : [JSON.stringify({ ...known, reads })]
+          }),
+        ),
+      ),
+    )
+    expect(disagreements).toEqual([])
   })
 })

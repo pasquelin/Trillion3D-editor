@@ -56,7 +56,7 @@
       "noModule": "Editor ini dipublikasikan tanpa kompilator halaman: kompilasi diteruskan ke jembatan MCP.",
       "notIsolated": "Halaman tidak terisolasi (header COOP dan COEP): kompilasi diteruskan ke jembatan MCP.",
       "noWaitAsync": "Browser ini tidak memiliki Atomics.waitAsync: kompilasi diteruskan ke jembatan MCP.",
-      "noGpu": "Model ini membangun HLOD, yang dipanggang di GPU, dan halaman tidak memiliki WebGPU: kompilasi diteruskan ke jembatan MCP.",
+      "noGpu": "Model ini membangun HLOD, yang dipanggang di GPU, dan mesin tidak dapat menggambar dengan WebGPU di halaman ini: kompilasi diteruskan ke jembatan MCP.",
       "memory": "Kompilasi dimulai ulang di jembatan MCP, dengan memori komputer ini.",
       "gpu": "Kompilasi dimulai ulang di jembatan MCP, dengan GPU komputer ini."
     },

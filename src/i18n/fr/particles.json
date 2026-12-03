@@ -30,7 +30,7 @@
       "burstHint": "Fait naître 50 particules tout de suite dans chaque émetteur, en plus de son flux continu",
       "readout": "≈ {{alive}} particules · {{pools}} pools",
       "starting": "Démarrage de l’aperçu…",
-      "unsupported": "Ce navigateur n’a pas WebGPU : l’aperçu ne peut pas démarrer.",
+      "unsupported": "Le moteur ne peut pas dessiner avec WebGPU dans ce navigateur : l’aperçu ne peut pas démarrer.",
       "failed": "L’aperçu n’a pas pu démarrer (le Journal de sortie dit pourquoi)."
     },
     "timeline": {

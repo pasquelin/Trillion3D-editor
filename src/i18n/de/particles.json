@@ -30,7 +30,7 @@
       "burstHint": "Erzeugt sofort 50 Partikel in jedem Emitter, zusätzlich zu dessen Erzeugungsrate",
       "readout": "≈ {{alive}} Partikel · {{pools}} Pools",
       "starting": "Vorschau wird gestartet…",
-      "unsupported": "Dieser Browser hat kein WebGPU: Die Vorschau kann nicht starten.",
+      "unsupported": "Die Engine kann in diesem Browser nicht mit WebGPU zeichnen: Die Vorschau kann nicht starten.",
       "failed": "Die Vorschau konnte nicht starten (das Ausgabeprotokoll nennt den Grund)."
     },
     "timeline": {

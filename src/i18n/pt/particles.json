@@ -30,7 +30,7 @@
       "burstHint": "Gera 50 partículas de uma vez em cada emissor, além do seu fluxo contínuo",
       "readout": "≈ {{alive}} partículas · {{pools}} pools",
       "starting": "Iniciando a prévia…",
-      "unsupported": "Este navegador não tem WebGPU: a prévia não pode iniciar.",
+      "unsupported": "O motor não consegue desenhar com WebGPU neste navegador: a prévia não pode iniciar.",
       "failed": "A prévia não pôde iniciar (o Registro de saída diz por quê)."
     },
     "timeline": {

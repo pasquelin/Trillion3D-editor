@@ -79,7 +79,7 @@
       "loadFailed": "This sky could not be read: the file is unreadable or is not glTF.",
       "invalid": "This sky does not follow the format.",
       "writeFailed": "This sky could not be saved.",
-      "unsupported": "This browser has no WebGPU: the sky cannot be shown.",
+      "unsupported": "The engine cannot draw with WebGPU in this browser: the sky cannot be shown.",
       "failed": "The sky could not be shown (the Output Log says why)."
     }
   },

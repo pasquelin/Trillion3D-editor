@@ -30,7 +30,7 @@
       "burstHint": "Sinh ngay 50 hạt trong mỗi bộ phát, thêm vào luồng liên tục của nó.",
       "readout": "≈ {{alive}} hạt · {{pools}} vùng đệm",
       "starting": "Đang khởi động xem trước…",
-      "unsupported": "Trình duyệt này không hỗ trợ WebGPU: không thể khởi động xem trước.",
+      "unsupported": "Engine không thể vẽ bằng WebGPU trong trình duyệt này: không thể khởi động xem trước.",
       "failed": "Không thể khởi động xem trước (Nhật ký đầu ra cho biết lý do)."
     },
     "timeline": {

@@ -2,7 +2,7 @@
   "viewport": {
     "starting": "Iniciando el motor…",
     "calibrating": "Primera visita: el motor mide la GPU (unos segundos, una sola vez)",
-    "noWebgpu": "Este navegador no tiene WebGPU. Abre el editor en una versión reciente de Chrome, Edge o Safari.",
+    "noWebgpu": "El motor no puede dibujar con WebGPU en este navegador. Abre el editor en una versión actualizada de Chrome, Edge o Safari.",
     "failed": "El motor no ha podido arrancar en esta vista: el Registro de salida dice por qué.",
     "mode": "Modo del editor: lo que la columna de herramientas y los paneles trabajan en la pestaña activa",
     "editorModes": {
