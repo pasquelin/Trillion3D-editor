@@ -3,12 +3,17 @@ import '@/testing/setup-fixtures'
 import { act, cleanup, render, screen } from '@/testing/library-fixtures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_PREVIEW, type MaterialDomain } from '@/model/materialAsset'
+import { webGpu } from '@/testing/webGpu-fixtures'
 import { MaterialPreviewStage } from './MaterialPreviewStage'
 
 /** Each world opened, with what it was asked to show since. */
 const worlds = vi.hoisted(() => [] as { shown: string[]; disposed: boolean }[])
 
-vi.mock('@/engine/loadEngine', () => ({ loadEngine: async () => ({}) }))
+// The engine's own test of WebGPU answers for the engine loaded.
+vi.mock('@/engine/loadEngine', async () => {
+  const { engineAskingWebGpu } = await import('@/testing/webGpu-fixtures')
+  return { loadEngine: async () => engineAskingWebGpu }
+})
 vi.mock('@/engine/materialPreview', () => ({
   createMaterialPreview: (_engine: unknown, _canvas: unknown, path: string) => {
     const world = { shown: [path], disposed: false }
@@ -38,7 +43,7 @@ const stage = (path: string, kept: boolean, domain: MaterialDomain = 'surface') 
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
-  vi.stubGlobal('navigator', { gpu: {} })
+  vi.stubGlobal('navigator', { gpu: webGpu() })
   // Laid out at once: a canvas with no size is one still being laid out.
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300)
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(200)
@@ -98,8 +103,13 @@ describe('the material preview', () => {
   })
 
   it('says why it draws nothing in a browser without WebGPU', async () => {
-    vi.stubGlobal('navigator', {})
-    const view = render(stage('A.mtlx', false))
+    // A page afresh: the engine's answer is kept once per page. Its words read the languages.
+    vi.resetModules()
+    vi.stubGlobal('navigator', { languages: ['fr'], language: 'fr' })
+    const { MaterialPreviewStage: Fresh } = await import('./MaterialPreviewStage')
+    const view = render(
+      <Fresh path="A.mtlx" preview={DEFAULT_PREVIEW} domain="surface" kept={false} />,
+    )
     await flush()
     expect(screen.getByRole('status').textContent).toMatch(/WebGPU/)
     view.unmount()

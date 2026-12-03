@@ -56,7 +56,7 @@
       "noModule": "Bu düzenleyici sayfanın derleyicisi olmadan yayımlandı: derleme MCP köprüsüne gider.",
       "notIsolated": "Sayfa yalıtılmış değil (COOP ve COEP başlıkları): derleme MCP köprüsüne gider.",
       "noWaitAsync": "Bu tarayıcıda Atomics.waitAsync yok: derleme MCP köprüsüne gider.",
-      "noGpu": "Bu model GPU’da pişirilen HLOD’lar kurar, sayfada ise WebGPU yok: derleme MCP köprüsüne gider.",
+      "noGpu": "Bu model GPU’da pişirilen HLOD’lar kurar, sayfada ise motor WebGPU ile çizim yapamıyor: derleme MCP köprüsüne gider.",
       "memory": "Derleme, bu bilgisayarın belleğiyle MCP köprüsünde yeniden başlar.",
       "gpu": "Derleme, bu bilgisayarın GPU’suyla MCP köprüsünde yeniden başlar."
     },

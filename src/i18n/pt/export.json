@@ -56,7 +56,7 @@
       "noModule": "Este editor foi publicado sem o compilador da página: a compilação passa para a ponte MCP.",
       "notIsolated": "A página não está isolada (cabeçalhos COOP e COEP): a compilação passa para a ponte MCP.",
       "noWaitAsync": "Este navegador não tem Atomics.waitAsync: a compilação passa para a ponte MCP.",
-      "noGpu": "Este modelo constrói HLODs, assados em uma GPU, e a página não tem WebGPU: a compilação passa para a ponte MCP.",
+      "noGpu": "Este modelo constrói HLODs, assados em uma GPU, e o motor não consegue desenhar com WebGPU nesta página: a compilação passa para a ponte MCP.",
       "memory": "A compilação recomeça na ponte MCP, com a memória deste computador.",
       "gpu": "A compilação recomeça na ponte MCP, com a GPU deste computador."
     },

@@ -56,7 +56,7 @@
       "noModule": "此编辑器发布时未附带页面编译器：编译将转交给 MCP 桥接。",
       "notIsolated": "页面未隔离（COOP 和 COEP 标头）：编译将转交给 MCP 桥接。",
       "noWaitAsync": "此浏览器没有 Atomics.waitAsync：编译将转交给 MCP 桥接。",
-      "noGpu": "此模型需要构建 HLOD，并在 GPU 上烘焙，而页面没有 WebGPU：编译将转交给 MCP 桥接。",
+      "noGpu": "此模型需要构建 HLOD，并在 GPU 上烘焙，而引擎无法在此页面使用 WebGPU 绘制：编译将转交给 MCP 桥接。",
       "memory": "编译将在 MCP 桥接上重新开始，使用本机的内存。",
       "gpu": "编译将在 MCP 桥接上重新开始，使用本机的 GPU。"
     },

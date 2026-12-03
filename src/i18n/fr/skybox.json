@@ -79,7 +79,7 @@
       "loadFailed": "Ce ciel n’a pas pu être lu : le fichier est illisible ou n’est pas un glTF.",
       "invalid": "Ce ciel ne respecte pas le format.",
       "writeFailed": "Ce ciel n’a pas pu être enregistré.",
-      "unsupported": "Ce navigateur n’a pas WebGPU : le ciel ne peut pas s’afficher.",
+      "unsupported": "Le moteur ne peut pas dessiner avec WebGPU dans ce navigateur : le ciel ne peut pas s’afficher.",
       "failed": "Le ciel n’a pas pu s’afficher (le Journal de sortie dit pourquoi)."
     }
   },

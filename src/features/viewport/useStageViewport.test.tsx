@@ -2,7 +2,7 @@
 import '@/testing/setup-fixtures'
 // The engine's runtime loaded first: `loadEngine` answers it from then on, as on the page.
 import '@/testing/engine-fixtures'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { act as runAct } from '@/core/actions/registry'
 import type { ViewportEvents } from '@/engine/viewport'
 import { currentViewport, ownedView, setViewportStatus } from '@/engine/viewportRegistry'
@@ -21,6 +21,7 @@ import {
 } from '@/stores/level'
 import { documentsCentre } from '@/testing/documentsCentre-fixtures'
 import { act, renderHook, waitFor } from '@/testing/library-fixtures'
+import { webGpu, webGpuLackingWgsl } from '@/testing/webGpu-fixtures'
 import { followFrontTab, useEditedTab } from './frontDocument'
 import { useStageViewport } from './useViewport'
 
@@ -58,9 +59,9 @@ const TAB = `levelSequence:${SEQUENCE}`
 const MODEL = 'Models/Hero.glb'
 
 beforeAll(() => {
-  // The view starts where the browser has WebGPU; the engine finds no adapter in this one, as in
-  // jsdom, and draws nothing.
-  Object.defineProperty(navigator, 'gpu', { value: {}, configurable: true })
+  // The view starts where the engine says the browser has WebGPU; the adapter of this one grants
+  // no device, as in jsdom, and the engine draws nothing.
+  Object.defineProperty(navigator, 'gpu', { value: webGpu(), configurable: true })
   globalThis.ResizeObserver ??= class {
     observe() {}
     unobserve() {}
@@ -199,5 +200,28 @@ describe('a sequence’s own stage', () => {
 
     expect(goes).toHaveBeenCalledOnce()
     expect(grid).not.toHaveBeenCalled()
+  })
+})
+
+describe('a sequence’s own stage where the engine cannot draw with WebGPU', () => {
+  afterAll(() => {
+    Object.defineProperty(navigator, 'gpu', { value: webGpu(), configurable: true })
+  })
+
+  // WebGPU offered and an adapter granted, but a shader language the engine's programs need more
+  // of: the stage started, and the engine's refusal came out as a failure with no word of WebGPU.
+  it('says so, and stands no world', async () => {
+    // A page afresh: the engine's answer is kept once per page.
+    vi.resetModules()
+    Object.defineProperty(navigator, 'gpu', { value: webGpuLackingWgsl(), configurable: true })
+    await import('@/testing/engine-fixtures')
+    const { useStageViewport: useStage } = await import('./useViewport')
+    const canvas = canvasInPage()
+    const level = stageLevel()
+    const { result, unmount } = renderHook(() => useStage(canvas, TAB, true, level))
+
+    await waitFor(() => expect(result.current.status).toBe('unsupported'))
+    expect(result.current.viewport).toBeNull()
+    unmount()
   })
 })

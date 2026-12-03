@@ -23,6 +23,7 @@ import { JsonValue } from '@/model/level'
 import { isModelSource, MODEL_EXTENSIONS, safeFileName, sourceModelName } from '@/model/project'
 import { folderFor } from '@/project/roleFolders'
 import { writeLog } from '@/stores/editor'
+import { webGpuRefusal } from '@/engine/webGpuRefusal'
 import { DownloadFailed, fetchBytes } from '@/runtime/assetRead'
 import { addActorIn, NewActor } from '@/features/level/actions'
 import { stageReached } from '@/features/sequenceEditor/workingScene'
@@ -61,7 +62,13 @@ import { onBeforeMove } from '@/project/fileOps'
 import { isAtOrUnder } from '@shared/domain/folder'
 import { settledWithin } from '@/helpers/settledWithin'
 import { bridgeCompiler, pageBlock } from './compileAvailability'
-import { routeCompile, type BridgeReason, type Runner } from './compileRoute'
+import {
+  readsGpu,
+  routeCompile,
+  type BridgeReason,
+  type GpuQuestion,
+  type Runner,
+} from './compileRoute'
 import { checkHlod, hlodForm, mergedMaterials } from './hlodModel'
 import { BUILT_SETTINGS_FILE, BUILT_WORLD_FILE, worldSources, type WorldExtras } from './worldFile'
 import { COMPILE_FILE, readModelSettings, updateModelSettings } from './modelSettings'
@@ -72,7 +79,6 @@ import {
   folderChanges,
   listInPage,
   pageFailure,
-  pageHasGpu,
   pageLacked,
   pageOptions,
   type PageFailure,
@@ -248,13 +254,9 @@ export async function startCompile(request: CompileRequest): Promise<CompileJob>
   // reaches no other check.
   checkHlod(options.hlod)
   const hlod = hlodForm(options) !== 'none'
-  const route = routeCompile({
-    asked: request.runner ?? null,
-    page: await pageBlock(),
-    hlod,
-    gpu: !hlod || (await pageHasGpu()),
-    bridge: bridgeCompiler(),
-  })
+  const asked = request.runner ?? null
+  const known: GpuQuestion = { asked, page: await pageBlock(), hlod }
+  const route = routeCompile({ ...known, gpu: await pageBakes(known), bridge: bridgeCompiler() })
   if ('refused' in route) throw new Error(route.refused)
   // Closed or left during the reads: the job would only be stopped, its project gone.
   if (!isOpenProject(project)) throw new ProjectChanged(projectChanged())
@@ -264,7 +266,7 @@ export async function startCompile(request: CompileRequest): Promise<CompileJob>
     ...newJob(request.source, target, project, options),
     place: request.place ?? false,
     runner: onBridge ? 'bridge' : 'page',
-    asked: request.runner ?? null,
+    asked,
     state: onBridge ? 'uploading' : 'queued',
     phase: onBridge ? 'upload' : 'queued',
   }
@@ -278,6 +280,15 @@ export async function startCompile(request: CompileRequest): Promise<CompileJob>
   }
   return job
 }
+
+/**
+ * `CompileFacts.gpu`: whether the page can bake the job's HLODs, the engine saying whether it can
+ * draw with WebGPU here. Asked only when the route reads it (`readsGpu`): the page's engine is none
+ * of another job's business. An engine that does not load rejects the start with its own error: it
+ * says nothing about WebGPU.
+ */
+const pageBakes = async (known: GpuQuestion): Promise<boolean> =>
+  !readsGpu(known) || (await webGpuRefusal()) === null
 
 /** A scene's build: its world file, the folder it is written to, and the job's options. */
 type WorldRequest = {
@@ -310,13 +321,9 @@ export async function startWorldCompile(request: WorldRequest): Promise<CompileJ
     ...(materials ? { materials } : {}),
   }
   checkHlod(options.hlod)
-  const route = routeCompile({
-    asked: 'page',
-    page: await pageBlock(),
-    hlod: hlodForm(options) !== 'none',
-    gpu: await pageHasGpu(),
-    bridge: bridgeCompiler(),
-  })
+  const hlod = hlodForm(options) !== 'none'
+  const known: GpuQuestion = { asked: 'page', page: await pageBlock(), hlod }
+  const route = routeCompile({ ...known, gpu: await pageBakes(known), bridge: bridgeCompiler() })
   if ('refused' in route) throw new Error(route.refused)
   if (!isOpenProject(project)) throw new ProjectChanged(projectChanged())
   const job: CompileJob = {

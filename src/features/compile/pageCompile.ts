@@ -30,21 +30,6 @@ const MAX_THREADS = 64
 
 const engineFile = (name: string) => editorUrl(`engine/${name}`)
 
-let adapter: Promise<boolean> | null = null
-
-/** Whether the page has a WebGPU adapter, which an HLOD bakes on. */
-export function pageHasGpu(): Promise<boolean> {
-  adapter ??= (async () => {
-    try {
-      return Boolean(await navigator.gpu?.requestAdapter())
-    } catch (error) {
-      console.warn('[compile] no WebGPU adapter', error)
-      return false
-    }
-  })()
-  return adapter
-}
-
 /**
  * The options a page compile takes: the ones the editor sets itself left out, a memory or thread
  * count above what a page holds brought down to it; `lowered` names those brought down. The whole

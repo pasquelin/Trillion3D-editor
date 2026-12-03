@@ -79,7 +79,7 @@
       "loadFailed": "Langit ini tidak dapat dibaca: filenya tidak terbaca atau bukan glTF.",
       "invalid": "Langit ini tidak sesuai format.",
       "writeFailed": "Langit ini tidak dapat disimpan.",
-      "unsupported": "Browser ini tidak memiliki WebGPU: langit tidak dapat ditampilkan.",
+      "unsupported": "Mesin tidak dapat menggambar dengan WebGPU di browser ini: langit tidak dapat ditampilkan.",
       "failed": "Langit tidak dapat ditampilkan (Output Log menjelaskan alasannya)."
     }
   },

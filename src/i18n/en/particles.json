@@ -30,7 +30,7 @@
       "burstHint": "Spawns 50 particles at once in every emitter, on top of its rate",
       "readout": "≈ {{alive}} particles · {{pools}} pools",
       "starting": "Starting the preview…",
-      "unsupported": "This browser has no WebGPU: the preview cannot start.",
+      "unsupported": "The engine cannot draw with WebGPU in this browser: the preview cannot start.",
       "failed": "The preview could not start (the Output Log says why)."
     },
     "timeline": {

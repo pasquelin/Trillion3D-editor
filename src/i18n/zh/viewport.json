@@ -2,7 +2,7 @@
   "viewport": {
     "starting": "正在启动引擎…",
     "calibrating": "首次打开：引擎正在测量 GPU（几秒钟，仅此一次）",
-    "noWebgpu": "这个浏览器不支持 WebGPU。请在较新版本的 Chrome、Edge 或 Safari 中打开编辑器。",
+    "noWebgpu": "引擎无法在此浏览器中使用 WebGPU 绘制。请在最新版本的 Chrome、Edge 或 Safari 中打开编辑器。",
     "failed": "引擎无法在此视图中启动：输出日志会说明原因。",
     "mode": "编辑器模式：工具列和面板在当前标签页中操作的对象",
     "editorModes": {

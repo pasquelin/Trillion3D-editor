@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { EDITOR_ACTIONS } from '@/features/editor/actions'
-import { clearLog, useLogStore, writeLog } from '@/stores/editor'
+import { clearLog, useLogStore, writeLog, writeLogOnce } from '@/stores/editor'
 
 /**
  * `writeLog` is called all over the editor with the levels it had before ADS's journal: each one
@@ -95,6 +95,38 @@ describe('a line written to the Output Log', () => {
     clearLog()
 
     expect(useLogStore.getState()).toMatchObject({ entries: [], unread: [], failures: 0 })
+  })
+})
+
+describe('a line written once', () => {
+  const texts = () =>
+    useLogStore.getState().entries.map(entry => [entry.level, entry.source, entry.text])
+
+  it('is not added again while the log holds it, under the same level and source', () => {
+    writeLogOnce('warning', 'engine', 'No WebGPU: its WGSL lacks a feature')
+    writeLogOnce('warn', 'engine', 'No WebGPU: its WGSL lacks a feature\nand a detail')
+
+    expect(texts()).toEqual([['warn', 'engine', 'No WebGPU: its WGSL lacks a feature']])
+  })
+
+  it('is added under another source or another level', () => {
+    writeLogOnce('warning', 'engine', 'No WebGPU')
+    writeLogOnce('warning', 'viewport', 'No WebGPU')
+    writeLogOnce('error', 'engine', 'No WebGPU')
+
+    expect(texts()).toEqual([
+      ['error', 'engine', 'No WebGPU'],
+      ['warn', 'viewport', 'No WebGPU'],
+      ['warn', 'engine', 'No WebGPU'],
+    ])
+  })
+
+  it('is said again once the log no longer holds it', () => {
+    writeLogOnce('warning', 'engine', 'No WebGPU')
+    clearLog()
+    writeLogOnce('warning', 'engine', 'No WebGPU')
+
+    expect(texts()).toEqual([['warn', 'engine', 'No WebGPU']])
   })
 })
 

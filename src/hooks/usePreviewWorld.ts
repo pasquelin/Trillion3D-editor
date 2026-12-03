@@ -1,7 +1,8 @@
 import { useEffect, useState, type DependencyList, type RefObject } from 'react'
 import { messageOf } from '@shared/guards'
 import { loadEngine, type Engine } from '@/engine/loadEngine'
-import { writeLog } from '@/stores/editor'
+import { refusalLine, webGpuRefusal } from '@/engine/webGpuRefusal'
+import { writeLog, writeLogOnce } from '@/stores/editor'
 import { useLatest } from './useLatest'
 
 export type PreviewStatus = 'starting' | 'ready' | 'unsupported' | 'failed'
@@ -35,10 +36,6 @@ export function usePreviewWorld<P extends PreviewWorld>(
   useEffect(() => {
     const target = canvas.current
     if (!target) return
-    if (!('gpu' in navigator)) {
-      setStatus('unsupported')
-      return
-    }
     let engine: Engine | null = null
     let made: P | null = null
     let gone = false
@@ -67,9 +64,17 @@ export function usePreviewWorld<P extends PreviewWorld>(
     }
     const observer = new ResizeObserver(follow)
     observer.observe(target)
-    loadEngine()
-      .then(loaded => {
-        engine = loaded
+    // The engine says whether it can draw here before a world is opened.
+    webGpuRefusal()
+      .then(async refusal => {
+        if (gone) return
+        if (refusal) {
+          // A fact of the engine on this page, said once between every view that meets it.
+          writeLogOnce('warning', 'engine', refusalLine(refusal))
+          setStatus('unsupported')
+          return
+        }
+        engine = await loadEngine()
         follow()
       })
       .catch(error => {

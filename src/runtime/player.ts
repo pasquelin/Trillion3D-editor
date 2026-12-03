@@ -5,6 +5,7 @@
  * the export's layout.
  */
 import { loadEngine } from '@/engine/loadEngine'
+import { webGpuRefusal } from '@/engine/webGpuRefusal'
 import { ENGINE_SCHEMA_PATH, SettingsSchema } from '@/engine/engineSchema'
 import {
   DOCUMENT_INDEXES,
@@ -104,16 +105,6 @@ async function readLevel(path: string): Promise<Level> {
   return parsed.level
 }
 
-async function hasWebGpu(): Promise<boolean> {
-  if (!('gpu' in navigator) || !navigator.gpu) return false
-  try {
-    return (await navigator.gpu.requestAdapter()) !== null
-  } catch (error) {
-    console.warn('[trillion3d] no WebGPU adapter', error)
-    return false
-  }
-}
-
 const scripts: ScriptSource = {
   async load(path) {
     const loaded: unknown = await import(/* @vite-ignore */ gameUrl(scriptModulePath(path)))
@@ -183,21 +174,33 @@ async function firstScene(
   }
 }
 
-async function play() {
-  if (location.protocol === 'file:') return fail(words.fileProtocolTitle, words.fileProtocol)
-  say(words.loading)
-  if (!(await hasWebGpu())) return fail(words.noWebGpuTitle, words.noWebGpu)
-
+/** The game's manifest, its save and the scene the visit begins on. */
+async function readStart() {
   // Under the names it holds now, as the editor read it: the export carries it as it was saved.
   const project = Project.parse(await readGame(GAME_MANIFEST))
-  document.title = project.name
   // Read once: the scene the visit begins on comes from it, and the game's save starts from it.
   const save = readGameSave(gameSaveKey(project.id, 'game'))
   // The world is made with the settings of the scene the visit begins on.
-  const [first, engine] = await Promise.all([
-    firstScene(project, savedSceneOf(save)),
-    loadEngine(new URL(`${ENGINE_DIR}/engine.js`, ROOT).href),
-  ])
+  return { project, save, first: await firstScene(project, savedSceneOf(save)) }
+}
+
+async function play() {
+  if (location.protocol === 'file:') return fail(words.fileProtocolTitle, words.fileProtocol)
+  say(words.loading)
+  // The engine says whether it can draw here, loaded while the game's files are read; its answer
+  // is looked at first, so a game file that cannot be read never hides that WebGPU is missing.
+  const engineUrl = new URL(`${ENGINE_DIR}/engine.js`, ROOT).href
+  const reading = readStart()
+  // Handled here so it is no unhandled rejection while the engine answers; awaited below.
+  void reading.catch(() => undefined)
+  const refusal = await webGpuRefusal(engineUrl)
+  if (refusal) {
+    console.warn('[trillion3d] no WebGPU:', refusal)
+    return fail(words.noWebGpuTitle, words.noWebGpu)
+  }
+  const { project, save, first } = await reading
+  document.title = project.name
+  const engine = await loadEngine(engineUrl)
   // Compiled scripts read `@game` from `globalThis` (`runtime/compile.ts` rewrites the import).
   installGameModule()
 

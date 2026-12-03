@@ -2,7 +2,7 @@
   "viewport": {
     "starting": "Motor başlatılıyor…",
     "calibrating": "İlk ziyaret: motor GPU’yu ölçüyor (birkaç saniye, yalnızca bir kez)",
-    "noWebgpu": "Bu tarayıcıda WebGPU yok. Düzenleyiciyi Chrome, Edge ya da Safari’nin güncel bir sürümünde açın.",
+    "noWebgpu": "Motor bu tarayıcıda WebGPU ile çizim yapamıyor. Düzenleyiciyi Chrome, Edge ya da Safari’nin güncel bir sürümünde açın.",
     "failed": "Motor bu görünümde başlatılamadı: nedeni Çıktı Günlüğü’nde yazıyor.",
     "mode": "Düzenleyici modu: önündeki sekmede araç sütununun ve panellerin neyle çalışacağı",
     "editorModes": {

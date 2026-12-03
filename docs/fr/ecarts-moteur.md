@@ -1221,3 +1221,14 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
 - **À ajouter au moteur** : un `onLoading(écoute)` sur ce que rend `prepareEngine`, comme celui
   d'un monde.
 - **Statut** : ouvert.
+
+## Test WebGPU du moteur : une demande d'adaptateur qui échoue
+
+- **Constat** : `detectCapabilities` attend `gpu.requestAdapter()` sans le protéger : quand le
+  navigateur rejette la demande au lieu de rendre `null`, le test rejette au lieu de répondre
+  `unavailable` avec sa raison.
+- **En attendant** : `src/engine/webGpuRefusal.ts` attrape ce rejet et en fait un refus, dans les
+  mots de l'erreur, qu'il ne garde pas.
+- **À ajouter au moteur** : `detectCapabilities` répond `unavailable`, raison comprise, quand la
+  demande d'adaptateur échoue.
+- **Statut** : demandé (moteur #1628).

@@ -30,7 +30,7 @@
       "burstHint": "在每个发射器中立即生成 50 个粒子，此外还按其生成速率继续生成",
       "readout": "≈ {{alive}} 个粒子 · {{pools}} 个池",
       "starting": "正在启动预览…",
-      "unsupported": "此浏览器不支持 WebGPU：无法启动预览。",
+      "unsupported": "引擎无法在此浏览器中使用 WebGPU 绘制：无法启动预览。",
       "failed": "预览无法启动（“输出日志”中有原因）。"
     },
     "timeline": {

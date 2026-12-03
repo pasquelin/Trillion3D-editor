@@ -30,7 +30,7 @@
       "burstHint": "Genera de inmediato 50 partículas en cada emisor, además de su flujo continuo",
       "readout": "≈ {{alive}} partículas · {{pools}} reservas",
       "starting": "Iniciando la vista previa…",
-      "unsupported": "Este navegador no tiene WebGPU: la vista previa no puede iniciarse.",
+      "unsupported": "El motor no puede dibujar con WebGPU en este navegador: la vista previa no puede iniciarse.",
       "failed": "No se ha podido iniciar la vista previa (el Registro de salida dice por qué)."
     },
     "timeline": {

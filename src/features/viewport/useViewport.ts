@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } fro
 import { sameOrder } from '@shared/collections'
 import { act } from '@/core/actions/registry'
 import { loadEngine } from '@/engine/loadEngine'
+import { refusalLine, webGpuRefusal } from '@/engine/webGpuRefusal'
 import type { ScreenBox } from '@/engine/marqueeSelection'
 import {
   createViewport,
@@ -34,7 +35,7 @@ import {
 import { setTransforms } from '@/model/edits'
 import { EDITOR_LOOK } from '@/model/factory'
 import { useSettings } from '@/stores/appearance'
-import { NO_HLOD_VIEW, resetLooking, useEditorStore, writeLog } from '@/stores/editor'
+import { NO_HLOD_VIEW, resetLooking, useEditorStore, writeLog, writeLogOnce } from '@/stores/editor'
 import { editorAssets } from '@/vfs/projectUrls'
 import { attachViewportEffects } from '@/features/particles/viewportEffects'
 import { attachViewportAnimation } from '@/features/animation/viewportAnimation'
@@ -142,9 +143,10 @@ type WorldEvents = Omit<ViewportEvents, keyof typeof WORLD_EVENTS>
 
 /**
  * A world of its own made in `target` once the engine has loaded (`createViewport`), with the open
- * project's settings and those of the level `level` reads then: `ready` once it stands, `failed` —
- * said in the log — when it cannot. Answers how to let it go: `leaving` is told what stands, if
- * anything, before it goes.
+ * project's settings and those of the level `level` reads then: `ready` once it stands,
+ * `unsupported` — the engine's reason said in the log — where the engine cannot draw with WebGPU,
+ * `failed` — said in the log — when it cannot. Answers how to let it go: `leaving` is told what
+ * stands, if anything, before it goes.
  */
 function startWorld(
   target: HTMLCanvasElement,
@@ -152,7 +154,7 @@ function startWorld(
   level: () => Level | null,
   told: {
     ready: (made: SceneViewport) => void
-    failed: () => void
+    stopped: (status: 'unsupported' | 'failed') => void
     leaving: (made: SceneViewport | null) => void
   },
 ): () => void {
@@ -160,6 +162,14 @@ function startWorld(
   let made: SceneViewport | null = null
   const start = async () => {
     try {
+      const refusal = await webGpuRefusal()
+      if (disposed) return
+      if (refusal) {
+        // A fact of the engine on this page, said once between every view that meets it.
+        writeLogOnce('warning', 'engine', refusalLine(refusal))
+        told.stopped('unsupported')
+        return
+      }
       const engine = await loadEngine()
       if (disposed) return
       made = createViewport(
@@ -172,7 +182,8 @@ function startWorld(
       told.ready(made)
     } catch (error) {
       writeLog('error', 'viewport', messageOf(error))
-      told.failed()
+      // Let go meanwhile: its going said 'closed', which a late failure must not overwrite.
+      if (!disposed) told.stopped('failed')
     }
   }
   void start()
@@ -250,13 +261,6 @@ export function useViewport(
     const say = (next: ViewportStatus, made: Viewport | null = null) => {
       if (isEdited(document)) setViewportStatus(next, made)
     }
-    if (!('gpu' in navigator)) {
-      setStatus('unsupported')
-      setOwnedView(document, 'unsupported')
-      say('unsupported')
-      // Its tab gone, nothing is said of its view any more: a model's tab opened and closed.
-      return () => setOwnedView(document, 'closed')
-    }
     setOwnedView(document, 'starting')
     say('starting')
     const events: WorldEvents = {
@@ -289,13 +293,14 @@ export function useViewport(
         setViewport(made)
         setStatus('ready')
       },
-      failed: () => {
-        setStatus('failed')
-        setOwnedView(document, 'failed')
-        say('failed')
+      stopped: status => {
+        setStatus(status)
+        setOwnedView(document, status)
+        say(status)
       },
       leaving: made => {
-        // Gone before its world: a view borrowing it finds none from now on.
+        // Gone before its world: a view borrowing it finds none from now on — nor, its tab gone,
+        // one that could not start (a model's tab opened and closed).
         setOwnedView(document, 'closed')
         // Another document's view, the one edited now, stays the actions'.
         if (made && currentViewport() === made) setViewportStatus('closed')
@@ -666,10 +671,6 @@ export function useStageViewport(
   useEffect(() => {
     const target = canvas.current
     if (!target) return
-    if (!('gpu' in navigator)) {
-      setStatus('unsupported')
-      return
-    }
     const ignore = () => {}
     const path = documentIdParts(tab)?.path
     const events: WorldEvents = {
@@ -696,7 +697,7 @@ export function useStageViewport(
         setViewport(made)
         setStatus('ready')
       },
-      failed: () => setStatus('failed'),
+      stopped: setStatus,
       leaving: made => {
         setViewport(null)
         if (made) handBack(made)

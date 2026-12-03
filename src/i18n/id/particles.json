@@ -30,7 +30,7 @@
       "burstHint": "Memunculkan 50 partikel sekaligus di setiap emitor, di samping aliran berkelanjutannya",
       "readout": "≈ {{alive}} partikel · {{pools}} cadangan",
       "starting": "Memulai pratinjau…",
-      "unsupported": "Browser ini tidak memiliki WebGPU: pratinjau tidak dapat dimulai.",
+      "unsupported": "Mesin tidak dapat menggambar dengan WebGPU di browser ini: pratinjau tidak dapat dimulai.",
       "failed": "Pratinjau tidak dapat dimulai (Output Log menjelaskan alasannya)."
     },
     "timeline": {

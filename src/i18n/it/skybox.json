@@ -79,7 +79,7 @@
       "loadFailed": "Impossibile leggere questo cielo: il file è illeggibile o non è un glTF.",
       "invalid": "Questo cielo non rispetta il formato.",
       "writeFailed": "Impossibile salvare questo cielo.",
-      "unsupported": "Questo browser non ha WebGPU: il cielo non può essere mostrato.",
+      "unsupported": "Il motore non può disegnare con WebGPU in questo browser: il cielo non può essere mostrato.",
       "failed": "Il cielo non ha potuto essere mostrato (l’Output Log spiega il motivo)."
     }
   },

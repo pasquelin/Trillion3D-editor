@@ -79,7 +79,7 @@
       "loadFailed": "Bu gök okunamadı: dosya okunamaz durumda ya da glTF değil.",
       "invalid": "Bu gök biçime uymuyor.",
       "writeFailed": "Bu gök kaydedilemedi.",
-      "unsupported": "Bu tarayıcıda WebGPU desteği yok: gökyüzü gösterilemez.",
+      "unsupported": "Motor bu tarayıcıda WebGPU ile çizim yapamıyor: gökyüzü gösterilemez.",
       "failed": "Gökyüzü gösterilemedi (nedeni Çıktı Günlüğü’nde yazıyor)."
     }
   },

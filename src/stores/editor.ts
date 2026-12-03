@@ -291,17 +291,23 @@ const isToastWorthy = (entry: LogEntry): boolean =>
 const failing = (entry: LogEntry | undefined): number => (entry?.level === 'error' ? 1 : 0)
 
 /**
- * Writes one line. A text on several lines is a message and what follows it — compile errors, a
- * stack — so its first line is the message and the rest joins the detail.
+ * A text on several lines is a message and what follows it — compile errors, a stack — so its
+ * first line is the message the log holds, and the rest joins the detail.
  */
+function splitMessage(text: string): { message: string; rest: string } {
+  const [message = '', ...rest] = text.split('\n')
+  return { message, rest: rest.join('\n') }
+}
+
+/** Writes one line: `text`'s first line, the rest in the detail (`splitMessage`). */
 export function writeLog(
   level: LogWriteLevel,
   source: string,
   text: string,
   options: { detail?: string; reveal?: string; announce?: boolean } = {},
 ): void {
-  const [message = '', ...rest] = text.split('\n')
-  const detail = [rest.join('\n'), options.detail ?? ''].filter(Boolean).join('\n')
+  const { message, rest } = splitMessage(text)
+  const detail = [rest, options.detail ?? ''].filter(Boolean).join('\n')
   const entry: LogEntry = {
     id: nextLogId++,
     at: Date.now(),
@@ -322,6 +328,21 @@ export function writeLog(
       ...(isToastWorthy(entry) && { unread: [entry, ...state.unread].slice(0, TOAST_LIMIT) }),
     }
   })
+}
+
+/**
+ * Writes one line, unless the log already holds it under the same level and source (its first
+ * line, as `writeLog` keeps it): a fact every view of a page would say again is read once, and
+ * said again once the log no longer holds it — cleared, or pushed out past its limit.
+ */
+export function writeLogOnce(level: LogWriteLevel, source: string, text: string): void {
+  const { message } = splitMessage(text)
+  const held = useLogStore
+    .getState()
+    .entries.some(
+      entry => entry.level === LEVEL_OF[level] && entry.source === source && entry.text === message,
+    )
+  if (!held) writeLog(level, source, text)
 }
 
 export function clearLog(): void {

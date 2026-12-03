@@ -255,7 +255,7 @@ export function prepareModels(ask: PrepareAsk): Promise<Prepared> {
 
 /**
  * Settles once every preparation asked so far has listed its compiles — each waits on the page's
- * checks (`pageBlock`, `pageHasGpu`) before its job is listed, one model after another: what an
+ * checks (`pageBlock`, `webGpuRefusal`) before its job is listed, one model after another: what an
  * export waits for before it reads the list.
  */
 export const modelsPrepared = async (): Promise<void> => void (await lastPrepared)
