@@ -79,7 +79,7 @@
       "loadFailed": "Este céu não pôde ser lido: o arquivo é ilegível ou não é um glTF.",
       "invalid": "Este céu não respeita o formato.",
       "writeFailed": "Este céu não pôde ser salvo.",
-      "unsupported": "Este navegador não tem WebGPU: o céu não pode ser exibido.",
+      "unsupported": "O motor não consegue desenhar com WebGPU neste navegador: o céu não pode ser exibido.",
       "failed": "O céu não pôde ser exibido (o Registro de saída diz por quê)."
     }
   },

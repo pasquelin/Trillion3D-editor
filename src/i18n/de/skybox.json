@@ -79,7 +79,7 @@
       "loadFailed": "Dieser Himmel konnte nicht gelesen werden: Die Datei ist unlesbar oder kein glTF.",
       "invalid": "Dieser Himmel entspricht nicht dem Format.",
       "writeFailed": "Dieser Himmel konnte nicht gespeichert werden.",
-      "unsupported": "Dieser Browser unterstützt kein WebGPU: Der Himmel kann nicht angezeigt werden.",
+      "unsupported": "Die Engine kann in diesem Browser nicht mit WebGPU zeichnen: Der Himmel kann nicht angezeigt werden.",
       "failed": "Der Himmel konnte nicht angezeigt werden (das Ausgabeprotokoll nennt den Grund)."
     }
   },

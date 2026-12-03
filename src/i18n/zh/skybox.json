@@ -79,7 +79,7 @@
       "loadFailed": "无法读取此天空：文件不可读，或不是 glTF。",
       "invalid": "此天空不符合格式。",
       "writeFailed": "无法保存此天空。",
-      "unsupported": "此浏览器不支持 WebGPU：无法显示天空。",
+      "unsupported": "引擎无法在此浏览器中使用 WebGPU 绘制：无法显示天空。",
       "failed": "无法显示天空（输出日志中有原因）。"
     }
   },

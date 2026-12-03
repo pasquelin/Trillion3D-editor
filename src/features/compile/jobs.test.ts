@@ -15,10 +15,12 @@ import {
   SCENE_DOCUMENT,
   useLevelStore,
 } from '@/stores/level'
+import { useLogStore } from '@/stores/editor'
 import { aimAtProject, ProjectChanged } from '@/stores/project'
 import { compileJob } from '@/testing/compileJob-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { openInStore } from '@/testing/project-fixtures'
+import { webGpu, webGpuLackingWgsl } from '@/testing/webGpu-fixtures'
 import { decoder, walkFiles, type FileSystem } from '@/vfs/types'
 import {
   clearFinishedJobs,
@@ -38,9 +40,17 @@ import {
 } from './jobs'
 import { moveFiles } from '@/project/fileOps'
 import { jobSummary } from './jobSummary'
+import { PAGE_BLOCKS, type PageBlock, type Runner } from './compileRoute'
 import { worldFileOf } from './worldFile'
 
 const mocks = vi.hoisted(() => ({
+  /** Whether the page's engine loads. */
+  engine: { loads: true },
+  /** The page's engine, as a job asks for it: whether it was asked at all. */
+  loadEngine: vi.fn(),
+  /** What keeps the page from compiling, if anything. */
+  // `as`: a bare null would type the field as null alone, and a test sets a block in it.
+  page: null as PageBlock | null,
   compileInPage: vi.fn(),
   listInPage: vi.fn(),
   fetchBytes: vi.fn(),
@@ -69,7 +79,7 @@ vi.mock('@/mcp/bridgeClient', () => ({
 vi.mock('./compileAvailability', () => ({
   pageBlock: async () => {
     mocks.duringStart()
-    return null
+    return mocks.page
   },
   bridgeCompiler: () => (mocks.bridge.on ? 'ready' : 'none'),
 }))
@@ -77,8 +87,19 @@ vi.mock('./pageCompile', async importOriginal => ({
   ...(await importOriginal<typeof import('./pageCompile')>()),
   compileInPage: mocks.compileInPage,
   listInPage: mocks.listInPage,
-  pageHasGpu: async () => true,
 }))
+// The engine's own test of WebGPU answers for the engine loaded.
+vi.mock('@/engine/loadEngine', async importOriginal => {
+  const { engineAskingWebGpu } = await import('@/testing/webGpu-fixtures')
+  mocks.loadEngine.mockImplementation(async () => {
+    if (!mocks.engine.loads) throw new Error('engine/engine.js: HTTP 404')
+    return engineAskingWebGpu
+  })
+  return {
+    ...(await importOriginal<typeof import('@/engine/loadEngine')>()),
+    loadEngine: mocks.loadEngine,
+  }
+})
 vi.mock('@/model/compiledModel', async importOriginal => {
   const original = await importOriginal<typeof import('@/model/compiledModel')>()
   return {
@@ -127,7 +148,11 @@ beforeEach(() => {
   mocks.listInPage.mockReset()
   mocks.fetchBytes.mockReset()
   mocks.link.send.mockReset()
+  // Cleared, not reset: its answer is the module mock's own.
+  mocks.loadEngine.mockClear()
   mocks.bridge.on = false
+  mocks.engine.loads = true
+  mocks.page = null
   mocks.duringStart = () => undefined
   mocks.placed = null
   useCompileStore.setState({ jobs: [] })
@@ -135,10 +160,12 @@ beforeEach(() => {
     'fetch',
     vi.fn(async () => new Response('', { status: 200 })),
   )
+  Object.defineProperty(navigator, 'gpu', { configurable: true, value: webGpu() })
 })
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  Reflect.deleteProperty(navigator, 'gpu')
 })
 
 describe('a compile that ends after another project opened', () => {
@@ -610,5 +637,70 @@ describe('a listing of a source', () => {
     await expect(listed).rejects.toThrow(i18n.t('compile.listingProjectChanged'))
     expect(mocks.listInPage).not.toHaveBeenCalled()
     await finished(job.id)
+  })
+})
+
+describe('a compile that bakes HLODs in a browser whose WebGPU the engine cannot draw with', () => {
+  // WebGPU offered and an adapter granted, but a shader language the engine's programs need more
+  // of: the page was said to have a GPU, and the bake was routed to it.
+  it('is told the page has no GPU', async () => {
+    vi.resetModules()
+    Object.defineProperty(navigator, 'gpu', { configurable: true, value: webGpuLackingWgsl() })
+    // Asked afresh: the answer is kept once per page.
+    const { startCompile: start } = await import('./jobs')
+    const { openInStore: open } = await import('@/testing/project-fixtures')
+    open(memoryFileSystem({ [SOURCE]: 'a source' }), 'a')
+
+    await expect(
+      start({ source: SOURCE, target: TARGET, options: { hlod: { levels: 2 } } }),
+    ).rejects.toThrow(PAGE_BLOCKS.noGpu)
+  })
+})
+
+describe('a compile that bakes HLODs while the page’s engine does not load', () => {
+  // The bridge's route never reads the page's GPU: the engine is not asked, nor its load said.
+  const toBridge: [string, Runner | undefined, PageBlock | null][] = [
+    ['asked of it', 'bridge', null],
+    ['left to the editor, the page unable to compile', undefined, 'notIsolated'],
+  ]
+  it.each(toBridge)('goes to the bridge %s, the engine never asked', async (_, runner, page) => {
+    mocks.engine.loads = false
+    mocks.bridge.on = true
+    mocks.page = page
+    openInStore(memoryFileSystem({ [SOURCE]: 'a source' }), 'a')
+
+    const job = await startCompile({
+      source: SOURCE,
+      target: TARGET,
+      runner,
+      options: { hlod: { levels: 2 } },
+    })
+
+    expect(job.runner).toBe('bridge')
+    expect(mocks.loadEngine).not.toHaveBeenCalled()
+    const said = useLogStore.getState().entries.filter(entry => entry.text.includes('HTTP 404'))
+    expect(said).toEqual([])
+  })
+
+  // The page's GPU is read: a load that fails is that failure, not a browser without WebGPU.
+  const cases: [string, Runner | undefined, boolean][] = [
+    ['asked of the page', 'page', false],
+    ['left to the editor, the bridge ready', undefined, true],
+  ]
+  it.each(cases)('%s, rejects with the load’s own error', async (_, runner, bridge) => {
+    // No fresh modules: `webGpuRefusal` loads before it reads any answer it keeps.
+    mocks.engine.loads = false
+    mocks.bridge.on = bridge
+    openInStore(memoryFileSystem({ [SOURCE]: 'a source' }), 'a')
+
+    const started = startCompile({
+      source: SOURCE,
+      target: TARGET,
+      runner,
+      options: { hlod: { levels: 2 } },
+    })
+
+    await expect(started).rejects.toThrow('engine/engine.js: HTTP 404')
+    await expect(started).rejects.not.toThrow(/WebGPU/)
   })
 })

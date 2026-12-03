@@ -56,7 +56,7 @@
       "noModule": "This editor was published without the page’s compiler: the compile goes to the MCP bridge.",
       "notIsolated": "The page is not isolated (COOP and COEP headers): the compile goes to the MCP bridge.",
       "noWaitAsync": "This browser has no Atomics.waitAsync: the compile goes to the MCP bridge.",
-      "noGpu": "This model builds HLODs, baked on a GPU, and the page has no WebGPU: the compile goes to the MCP bridge.",
+      "noGpu": "This model builds HLODs, baked on a GPU, and the engine cannot draw with WebGPU on this page: the compile goes to the MCP bridge.",
       "memory": "The compile starts again on the MCP bridge, with this computer’s memory.",
       "gpu": "The compile starts again on the MCP bridge, with this computer’s GPU."
     },

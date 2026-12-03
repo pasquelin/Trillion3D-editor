@@ -56,7 +56,7 @@
       "noModule": "Dieser Editor wurde ohne den Compiler der Seite veröffentlicht: Die Kompilierung läuft über die MCP-Brücke.",
       "notIsolated": "Die Seite ist nicht isoliert (Header COOP und COEP): Die Kompilierung läuft über die MCP-Brücke.",
       "noWaitAsync": "Dieser Browser unterstützt Atomics.waitAsync nicht: Die Kompilierung läuft über die MCP-Brücke.",
-      "noGpu": "Dieses Modell baut HLODs, die auf einer GPU gebacken werden, und die Seite hat kein WebGPU: Die Kompilierung läuft über die MCP-Brücke.",
+      "noGpu": "Dieses Modell baut HLODs, die auf einer GPU gebacken werden, und die Engine kann auf dieser Seite nicht mit WebGPU zeichnen: Die Kompilierung läuft über die MCP-Brücke.",
       "memory": "Die Kompilierung startet erneut über die MCP-Brücke, mit dem Arbeitsspeicher dieses Computers.",
       "gpu": "Die Kompilierung startet erneut über die MCP-Brücke, mit der GPU dieses Computers."
     },

@@ -15616,7 +15616,7 @@
     "noModule": "20f4fc",
     "notIsolated": "9b1cef",
     "noWaitAsync": "b213df",
-    "noGpu": "584b61",
+    "noGpu": "bd7529",
     "memory": "6fcca1",
     "gpu": "01630c"
    },
@@ -19564,7 +19564,7 @@
     "burstHint": "1d56db",
     "readout": "84ed9c",
     "starting": "3af2d3",
-    "unsupported": "ff378a",
+    "unsupported": "b44d06",
     "failed": "fff2c1"
    },
    "timeline": {
@@ -22219,7 +22219,7 @@
     "loadFailed": "09b18e",
     "invalid": "2b7f34",
     "writeFailed": "accdd0",
-    "unsupported": "16a3fd",
+    "unsupported": "d7acf6",
     "failed": "98c05d"
    }
   },
@@ -22452,7 +22452,7 @@
   "viewport": {
    "starting": "d02e89",
    "calibrating": "8a2a3a",
-   "noWebgpu": "14664c",
+   "noWebgpu": "2914bb",
    "failed": "8a014d",
    "mode": "08bc3b",
    "editorModes": {

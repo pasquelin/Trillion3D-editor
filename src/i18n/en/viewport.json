@@ -2,7 +2,7 @@
   "viewport": {
     "starting": "Starting the engine…",
     "calibrating": "First visit: the engine measures the GPU (a few seconds, once)",
-    "noWebgpu": "This browser has no WebGPU. Open the editor in a recent Chrome, Edge or Safari.",
+    "noWebgpu": "The engine cannot draw with WebGPU in this browser. Open the editor in an up-to-date Chrome, Edge or Safari.",
     "failed": "The engine could not start in this view: the Output Log says why.",
     "mode": "Editor mode: what the tool column and the panels work on in the tab in front",
     "editorModes": {
