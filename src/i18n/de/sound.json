@@ -47,7 +47,7 @@
     "playbackHints": {
       "autoActivate": "Spielt ab Spielbeginn, und in der Ansicht mit Fenster › Echtzeit-Audio. Ohne Häkchen wartet er, bis ein Skript ihn startet: game.sound(„nom de l’acteur“).play()",
       "loop": "Beginnt am Ende der Datei wieder von vorn, endlos, wie ein Umgebungston; ohne Häkchen spielt er einmal und verstummt",
-      "volume": "Multipliziert die Lautstärke der Datei: 1 unverändert, 0,5 halb so laut, bis zu 4-mal lauter",
+      "volume": "Multipliziert die Lautstärke der Datei: 1 unverändert, 0,5 die Hälfte des Pegels, bis zum 4-Fachen des Pegels",
       "pitch": "Beschleunigt oder verlangsamt den Ton: 2 spielt ihn eine Oktave höher und doppelt so schnell, 0,5 eine Oktave tiefer und doppelt so langsam",
       "startTime": "Die Sekunden der Datei, die bei jedem Start übersprungen werden. Jenseits seiner Dauer spielt ein Ton ohne Schleife nicht",
       "fadeIn": "Die Sekunden, über die er beim Start von der Stille auf seine Lautstärke ansteigt; 0 startet sofort",

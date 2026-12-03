@@ -47,7 +47,7 @@
     "playbackHints": {
       "autoActivate": "Se reproduce desde el inicio de la partida y en la vista con Ventana › Sonido en tiempo real. Desmarcado, espera a que un script lo lance: game.sound(«nom de l’acteur»).play()",
       "loop": "Vuelve a empezar al final del archivo, sin fin, como un sonido ambiente; desmarcado, se reproduce una vez y luego calla",
-      "volume": "Multiplica el volumen del archivo: 1 tal cual, 0,5 la mitad de fuerte, hasta 4 veces más fuerte",
+      "volume": "Multiplica el volumen del archivo: 1 tal cual, 0,5 la mitad del nivel, hasta 4 veces el nivel",
       "pitch": "Acelera o ralentiza el sonido: 2 lo reproduce una octava más alto y dos veces más rápido, 0,5 una octava más bajo y dos veces más lento",
       "startTime": "Los segundos del archivo que se saltan en cada inicio. Más allá de su duración, un sonido sin bucle no se reproduce",
       "fadeIn": "Los segundos durante los que sube del silencio a su volumen al arrancar; 0 arranca de golpe",
