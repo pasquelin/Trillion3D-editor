@@ -5,7 +5,11 @@ import { PAGE, PLAYER_DIR } from './layout'
 
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`)
 
-/** The game's page: a full-window canvas, the HUD over it, a loader until the level is ready. */
+/**
+ * The game's page: a full-window canvas, the HUD over it, a loader until the level is ready. A
+ * project has no icon of its own, and the page says so (`data:,`): a page that names no icon sends
+ * every browser to ask the game's host for `/favicon.ico`.
+ */
 export function indexHtml(title: string, language: string): string {
   // The player re-declares both for its visitor; these hold until it has loaded.
   const spoken = isSupportedLanguage(language) ? language : 'en'
@@ -16,6 +20,7 @@ export function indexHtml(title: string, language: string): string {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content="Trillion3D Editor" />
+    <link rel="icon" href="data:," />
     <title>${escapeHtml(title)}</title>
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #0e0f11; color: #e8e9eb;
