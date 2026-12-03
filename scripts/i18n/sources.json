@@ -108,6 +108,7 @@
     "showPanel": "266411",
     "showDocument": "c8385c",
     "closeDocument": "35964a",
+    "listRecentDocuments": "afaad5",
     "setMode": "4b1356",
     "help": "c20c1d",
     "getBindings": "91e041",
@@ -269,7 +270,8 @@
     "resume": "4fc3f1",
     "step": "1c1f0d",
     "timeDilation": "d471eb",
-    "clearSave": "e42b1f"
+    "clearSave": "e42b1f",
+    "clearMarks": "e5eacf"
    },
    "inputMap": {
     "list": "078b0e",
@@ -575,6 +577,7 @@
    "model": {
     "setAnimation": "b44f26",
     "setRagdoll": "694e6c",
+    "ragdollParts": "eb7111",
     "listClips": "093872",
     "listImages": "5b2443",
     "open": "64bd2f",
@@ -706,6 +709,7 @@
     "list": "15502e",
     "get": "249743",
     "setPart": "d26408",
+    "setTuning": "79a97a",
     "removePart": "97285b",
     "save": "16a279",
     "undo": "4277a7",
@@ -1190,12 +1194,19 @@
    "bridgeSwitchHint": "abaa78",
    "lastAction": "379f66",
    "noAction": "441091",
-   "readoutFps": "cd8d7e",
-   "readoutIdle": "994061",
-   "readoutGpu": "bf5d5f",
-   "readoutHeap": "daca45",
-   "readoutHint": "477f7b",
-   "readoutFiguresHint": "27178d"
+   "readoutFps": "b87b7e",
+   "readoutMs": "8964cb",
+   "readoutRam": "0764a8",
+   "readoutFpsHint": "414e37",
+   "readoutMsHint": "96f94a",
+   "readoutRamHint": "c7e689",
+   "readoutIdleHint": "d1e426",
+   "readoutName": "bf60ee",
+   "readoutIdleName": "26a904",
+   "readoutFrame": "5a910e",
+   "readoutFrameHint": "1700a1",
+   "readoutMean": "5e6129",
+   "readoutMeanHint": "794d57"
   },
   "help": {
    "about": {
@@ -1242,6 +1253,36 @@
    "mebibyte": "dd7df0",
    "gibibyte": "5dd1f6",
    "creative": "82cb01"
+  },
+  "editorStart": {
+   "title": "c40d23",
+   "engine": "107a3f",
+   "project": "f38eaf",
+   "showEditor": "72a74b",
+   "showEditorHint": "797203",
+   "steps": {
+    "device": "c40bd2",
+    "models": "393f9a",
+    "meshes": "dc7b16",
+    "opening": "4de3a7",
+    "cache": "cc8442",
+    "scene": "0f0cc6",
+    "pages": "e6ba03",
+    "fields": "e8b9ea",
+    "textures": "da4468",
+    "blendResources": "085f8f",
+    "visibilityPrograms": "dbc2d4",
+    "transparentCompaction": "9ad091",
+    "lightingPrograms": "650079",
+    "directLights": "e46c52",
+    "shadowPipelines": "ecef8d",
+    "globalPasses": "719ab1",
+    "gpuCut": "dbfb75",
+    "coverageBootstrap": "61cbe0",
+    "firstImagePrograms": "0dcbc1",
+    "image": "1a1908",
+    "network": "3fa73a"
+   }
   },
   "intents": {
    "backdrop": "19d561",
@@ -1581,10 +1622,12 @@
     "takeNothing": "53c444",
     "takeRefused": "056551",
     "takeHeld": "c498cf",
+    "takeReadOnly": "c81d42",
     "reveal": "570037",
     "revealHint": "31fbb6",
     "open": "d2c957",
     "openHint": "402a7a",
+    "toolsHint": "37f4b2",
     "clear": "d3902b",
     "clearHint": "c574b4",
     "emptyReason": "78978d",
@@ -2400,14 +2443,26 @@
     "vehicleEngine": "00ccb0",
     "vehicleGearbox": "1686e1",
     "vehicleSuspension": "1c4b1f",
-    "vehicleSteering": "ba3326"
+    "vehicleSteering": "a47d62",
+    "vehicleTyres": "21bd40",
+    "vehicleBrakes": "d8732a",
+    "vehicleAssists": "091f68",
+    "vehicleLean": "ea22c0",
+    "vehicleTracks": "0abb2d",
+    "vehicleChassis": "463cf6"
    },
    "vehiclePartHints": {
-    "vehicle": "020281",
-    "vehicleEngine": "77ebf9",
-    "vehicleGearbox": "40db77",
+    "vehicle": "ec6df3",
+    "vehicleEngine": "6a1fb0",
+    "vehicleGearbox": "7ece1c",
     "vehicleSuspension": "8527a0",
-    "vehicleSteering": "36f124"
+    "vehicleSteering": "358711",
+    "vehicleTyres": "86051b",
+    "vehicleBrakes": "783323",
+    "vehicleAssists": "7eccc0",
+    "vehicleLean": "8940e3",
+    "vehicleTracks": "d051fb",
+    "vehicleChassis": "0fc65f"
    },
    "wheels": {
     "hint": "9392e9",
@@ -2536,6 +2591,9 @@
    "newKinds": "de52cc",
    "noProjectBody": "990f1b",
    "recentProjects": "d3d2e8",
+   "recentDocuments": "d8d1c4",
+   "recentHint": "3cfb02",
+   "recentTileHint": "47e850",
    "newByKind": {
     "material": "e5f53c",
     "script": "f7476d",
@@ -7657,6 +7715,27 @@
     "foliage": {
      "foliageDensityScale": "265e0e",
      "grassDensityScale": "79e875"
+    },
+    "marks": {
+     "marksCapacity": "4a387b",
+     "marksLifetime": "42bb8d",
+     "marksFadeTime": "5bcbf0",
+     "marksRubberColor": "5ca00b",
+     "marksRubberRoughness": "bf8291",
+     "marksMaxOpacity": "512fd1",
+     "marksThickness": "b31674",
+     "marksMaxSurfaceAngle": "c3c0a9",
+     "marksSegmentLength": "8dd9ab",
+     "marksTurnAngle": "548a9b"
+    },
+    "vehicleSounds": {
+     "vehicleSoundsEngineVolume": "3db706",
+     "vehicleSoundsTyreVolume": "291a60",
+     "vehicleSoundsImpactVolume": "9580f6",
+     "vehicleSoundsImpactMinSpeed": "0d02c7",
+     "vehicleSoundsImpactFullSpeed": "916dfd",
+     "vehicleSoundsDistance": "03cb5b",
+     "vehicleSoundsDoppler": "ed419d"
     }
    },
    "world": {
@@ -7719,8 +7798,10 @@
      "translucentDirectionalLightShadowQuality": "94aa6b",
      "physics": "b9e552",
      "density": "289784",
-     "friction": "fb1523",
-     "restitution": "039920",
+     "friction": "4dc6d6",
+     "restitution": "24ae18",
+     "rubber": "e393ff",
+     "print": "026a4d",
      "version": "d9c318",
      "needsUpdate": "d733d7",
      "domain": "04de08",
@@ -7797,7 +7878,7 @@
      "mobility": "0c3bce",
      "atmosphereSun": "031019",
      "castTranslucentShadows": "636963",
-     "atmosphereSunIndex": "baae54",
+     "atmosphereSunIndex": "439f7e",
      "sunDiskTint": "f02122",
      "shadowsFog": "81f436",
      "needsUpdate": "6cb098",
@@ -7922,8 +8003,10 @@
      "sensor": "a42968",
      "ccd": "796bef",
      "decorative": "f18da2",
-     "friction": "1b8039",
-     "restitution": "ca1dbb",
+     "friction": "d70294",
+     "restitution": "ae81f0",
+     "rubber": "90ce95",
+     "print": "34daa7",
      "maxAngularVelocity": "82fc5b",
      "startAwake": "12f76d",
      "damping": "c4fe70",
@@ -8028,9 +8111,9 @@
      "torquePerKg": "a5619d",
      "idleRPM": "4cd4ab",
      "maxRPM": "717e6a",
-     "torqueCurve": "735922",
+     "torqueCurve": "15c355",
      "clutch": "95c11e",
-     "gears": "c485c4",
+     "gears": "3ff75f",
      "reverse": "eab02a",
      "finalDrive": "edfcfe",
      "shiftUpRPM": "8c1d4b",
@@ -8068,11 +8151,11 @@
      "wheelInertia": "cccab1",
      "wheelDamping": "ad9a1c",
      "engineInertia": "f3451a",
-     "engineDamping": "ebcabe",
+     "engineDamping": "6ebe29",
      "gearbox": "5f2456",
      "reverseGears": "1095c0",
-     "limitedSlip": "bb3e71",
-     "centreLimitedSlip": "41f466",
+     "limitedSlip": "8dd606",
+     "centreLimitedSlip": "c3cc9f",
      "differentials": "064596",
      "suspensionStiffness": "f7dcc0",
      "suspensionDampingRate": "ec0564",
@@ -8097,7 +8180,46 @@
      "leanIntegral": "cc525c",
      "leanIntegralDecay": "44a491",
      "leanSmoothing": "c1d7dd",
-     "leanSteerLimit": "5d6b11"
+     "leanSteerLimit": "5d6b11",
+     "rollingResistance": "75dff1",
+     "airDrag": "ab29cf",
+     "engineBraking": "02bd8a",
+     "coastBrake": "ba0004",
+     "pedalTime": "676d73",
+     "centreTime": "53a340",
+     "steerGrip": "9ea85b",
+     "tractionLimit": "6058d1",
+     "antiLock": "03db97",
+     "marks": "eff513",
+     "marksFields": {
+      "enabled": "040c4c",
+      "slideStart": "c5c34f",
+      "slideFull": "e15385",
+      "loadRest": "b2c002",
+      "contactWidth": "d8d111",
+      "treadPitch": "06962e"
+     },
+     "sound": "9484fd",
+     "soundFields": {
+      "enabled": "b4b276",
+      "cylinders": "7f9cc5",
+      "strokes": "249942",
+      "timbre": "0fbdd2",
+      "volume": "8e97ae"
+     },
+     "differentialsFields": {
+      "left": "94ddf0",
+      "right": "dd7a43",
+      "ratio": "3396b6",
+      "split": "08b092",
+      "limitedSlip": "142580",
+      "torqueShare": "ecebb4"
+     },
+     "antiRollBarsFields": {
+      "left": "d0fc84",
+      "right": "0cf470",
+      "stiffness": "48557d"
+     }
     },
     "streamingSource": {
      "priority": "7d0553",
@@ -10438,6 +10560,27 @@
      "foliage": {
       "foliageDensityScale": "7ae853",
       "grassDensityScale": "d0f6ad"
+     },
+     "marks": {
+      "marksCapacity": "496567",
+      "marksLifetime": "775d3c",
+      "marksFadeTime": "43e8d4",
+      "marksRubberColor": "984625",
+      "marksRubberRoughness": "c42d50",
+      "marksMaxOpacity": "988c8e",
+      "marksThickness": "bedb84",
+      "marksMaxSurfaceAngle": "eab3f6",
+      "marksSegmentLength": "6b1861",
+      "marksTurnAngle": "41844f"
+     },
+     "vehicleSounds": {
+      "vehicleSoundsEngineVolume": "fe566b",
+      "vehicleSoundsTyreVolume": "3cb7e2",
+      "vehicleSoundsImpactVolume": "67ce65",
+      "vehicleSoundsImpactMinSpeed": "19c375",
+      "vehicleSoundsImpactFullSpeed": "d11965",
+      "vehicleSoundsDistance": "b07a11",
+      "vehicleSoundsDoppler": "c709a6"
      }
     },
     "world": {
@@ -10500,8 +10643,10 @@
       "translucentDirectionalLightShadowQuality": "bd3c5e",
       "physics": "a4eb6a",
       "density": "06a55b",
-      "friction": "4f1c8a",
-      "restitution": "31981b",
+      "friction": "7f4a1b",
+      "restitution": "9f08e2",
+      "rubber": "bda1c1",
+      "print": "df2076",
       "version": "43c856",
       "needsUpdate": "3f5a4c",
       "domain": "e8ef60",
@@ -10705,6 +10850,8 @@
       "decorative": "cbef1b",
       "friction": "4f1c8a",
       "restitution": "1a083b",
+      "rubber": "d30faa",
+      "print": "7d7eb1",
       "maxAngularVelocity": "53e24a",
       "startAwake": "3636e9",
       "damping": "cbc2d8",
@@ -10878,7 +11025,46 @@
       "leanIntegral": "c04e44",
       "leanIntegralDecay": "935ed1",
       "leanSmoothing": "31e0a7",
-      "leanSteerLimit": "cc684f"
+      "leanSteerLimit": "cc684f",
+      "rollingResistance": "346060",
+      "airDrag": "17324d",
+      "engineBraking": "0c93e5",
+      "coastBrake": "9a6ca0",
+      "pedalTime": "cdfb9b",
+      "centreTime": "87fbb4",
+      "steerGrip": "453ff0",
+      "tractionLimit": "1e75dc",
+      "antiLock": "261b51",
+      "marks": "1e781e",
+      "marksFields": {
+       "enabled": "fe6d63",
+       "slideStart": "48d0ed",
+       "slideFull": "0b7d20",
+       "loadRest": "fc07c2",
+       "contactWidth": "a048b2",
+       "treadPitch": "b9c6d2"
+      },
+      "sound": "60e7b1",
+      "soundFields": {
+       "enabled": "47494f",
+       "cylinders": "8ee4a7",
+       "strokes": "9941fe",
+       "timbre": "ec0880",
+       "volume": "9e3b24"
+      },
+      "differentialsFields": {
+       "left": "0c8fbe",
+       "right": "b9f9e5",
+       "ratio": "cfda89",
+       "split": "89d0dd",
+       "limitedSlip": "6adf17",
+       "torqueShare": "c5d845"
+      },
+      "antiRollBarsFields": {
+       "left": "0c8fbe",
+       "right": "b9f9e5",
+       "stiffness": "f40712"
+      }
      },
      "streamingSource": {
       "priority": "776ec9",
@@ -12559,7 +12745,12 @@
        "rubber": "ca0af7",
        "ice": "1d4fe9",
        "stone": "f872a6",
-       "glass": "9df7d8"
+       "glass": "9df7d8",
+       "asphalt": "be9386",
+       "sand": "13171b",
+       "snow": "37b5d5",
+       "grass": "f4078e",
+       "mud": "7d4566"
       },
       "domain": {
        "lightPattern": "2a1d44",
@@ -12631,6 +12822,10 @@
       },
       "shadowCacheInvalidation": {
        "rigid": "165fa4"
+      },
+      "atmosphereSunIndex": {
+       "0": "346aa3",
+       "1": "7cabc2"
       }
      },
      "body": {
@@ -12653,6 +12848,12 @@
        "sphere": "073a01",
        "cylinder": "63b256",
        "ray": "125c43"
+      },
+      "soundFields": {
+       "strokes": {
+        "2": "594430",
+        "4": "dc160a"
+       }
       }
      },
      "character": {
@@ -14851,7 +15052,7 @@
      "faceDown": "41a248"
     },
     "on": {
-     "event": "8dbce2"
+     "event": "0080d6"
     },
     "fit": {
      "ragdoll": "976305"
@@ -18144,18 +18345,29 @@
    "needPaintLayer": "66e0a3",
    "needLayer": "8ed15f",
    "paintLayersFull": "03c56d",
-   "generateReliefBusy": "341edd"
+   "generateReliefBusy": "341edd",
+   "layerRubber": "d30faa",
+   "layerRubberHint": "d81b2b",
+   "layerPrint": "7d7eb1",
+   "layerPrintHint": "9e91e9"
   },
   "library": {
    "titleOf": "c82ace",
    "familiesLabel": "3e780f",
-   "familyHint": "7bb0a2",
+   "familyHint_one": "8c342b",
+   "familyHint_many": "8c342b",
+   "familyHint_other": "8c342b",
    "kindHint": "170ece",
    "choose": "769068",
    "pickHint": "e4760a",
    "startTitle": "7b8947",
    "createHint": "91094f",
+   "reopenHint": "59c715",
    "searchHint": "b638a6",
+   "searchRecentHint": "203160",
+   "recentHint_one": "cd311f",
+   "recentHint_many": "cd311f",
+   "recentHint_other": "cd311f",
    "dropNeedsActor": "a51a32",
    "dropMissed": "6eeff8",
    "families": {
@@ -18246,7 +18458,8 @@
     "place": "c6a12e",
     "wear": "6f0bee",
     "open": "0585d4",
-    "palette": "079416"
+    "palette": "079416",
+    "reopen": "786e4d"
    },
    "chooseFirst": "25e594"
   },
@@ -18862,6 +19075,7 @@
     "about": "536b84",
     "openProject": "c8ca2d",
     "openFolder": "050b0b",
+    "noRecentDocuments": "820ac6",
     "importProject": "fcd619",
     "exportProject": "33d066",
     "closeProject": "835bae",
@@ -18922,6 +19136,7 @@
    "notInFront": "e3df98",
    "hints": {
     "about": "094a3e",
+    "noRecentDocuments": "cf0dae",
     "shape": "e82fc5",
     "stop": "fb9e68",
     "mcpSetup": "981d2b",
@@ -19116,6 +19331,8 @@
    "mode_fastHint": "54fd7a",
    "mode_turbo": "0502d6",
    "mode_turboHint": "5c2523",
+   "modeCustom": "bde057",
+   "modeCustomHint": "d5c56b",
    "scale": "81c661",
    "scaleHint": "91837e",
    "dynamic": "9cf585",
@@ -19746,7 +19963,8 @@
     "partName": "d0fec9",
     "partDescription": "8055b1",
     "problem": "ae5ab5",
-    "pickHint": "c52f5f"
+    "pickHint": "c52f5f",
+    "tuningDescription": "554d8c"
    }
   },
   "play": {
@@ -19770,7 +19988,12 @@
     "faults_one": "a44a3b",
     "faults_many": "a44a3b",
     "faults_other": "a44a3b",
-    "readout": "9ba39b"
+    "readout": "9ba39b",
+    "wheel": "d41747",
+    "wheelAir": "3fa081",
+    "wheelGround": "5b0ae8",
+    "wheelGroundOwn": "393c09",
+    "wheelGroundNone": "adbbbf"
    },
    "window": {
     "debug": "a5bd4c",
@@ -20109,6 +20332,23 @@
     "onHint": "a805cc",
     "reflexes": "6f5014",
     "reflexesDescription": "fa6f47",
+    "damping": "93349d",
+    "dampingDescription": "87be7b",
+    "tuning": "344853",
+    "tuningDescription": "ad6e80",
+    "parts": "e2072e",
+    "partsDescription": "117c6a",
+    "partsWaiting": "6b8543",
+    "partGone": "1bcafe",
+    "partGoneDescription": "ce470c",
+    "getUpClips": "e51567",
+    "getUpClipsDescription": "0ee44f",
+    "ownMuscles": "0b765c",
+    "changed_one": "f2b6df",
+    "changed_many": "f2b6df",
+    "changed_other": "f2b6df",
+    "resetFamily": "452037",
+    "resetFamilyHint": "2c7fe1",
     "compiled": "efceda",
     "asset": "83a690",
     "assetHint": "429cbf",
@@ -20540,6 +20780,7 @@
     "cut": "4ef553",
     "dynamicResolution": "41c9ef",
     "animation": "6f6d54",
+    "foliage": "ce5528",
     "shading": "1dee54",
     "exposure": "6a7494",
     "temporal": "b2da24",
@@ -20585,7 +20826,9 @@
     "ambientOcclusion": "bd928f",
     "ambientCubemap": "e1d3cd",
     "cubeCapture": "99b62b",
-    "skyQuality": "658be5"
+    "skyQuality": "658be5",
+    "marks": "1e781e",
+    "vehicleSounds": "94fdfb"
    },
    "restoreDefault": "052296",
    "restoreDefaultHint": "961948",
@@ -20887,6 +21130,18 @@
     "navigationCustom": "d7ca57",
     "navigationLeftOrbit": "8a40cb",
     "levelOverrides": "6e891f"
+   },
+   "none": {
+    "label": "8fb0f5",
+    "hint": "27c54e"
+   },
+   "items": {
+    "add": "6113f4",
+    "full": "3acdc1",
+    "addHint": "252926",
+    "item": "f4a2f3",
+    "remove": "45a486",
+    "removeHint": "a3df76"
    }
   },
   "about": {
@@ -20937,6 +21192,7 @@
     "compiler": "201ad7",
     "volumes": "60c77c",
     "decals": "407549",
+    "marks": "fb3ba8",
     "subsurface": "d6d708",
     "sampledLights": "d562da",
     "deformation": "037fe8",
@@ -20961,7 +21217,8 @@
     "sortedTranslucency": "1eab66",
     "reflections": "1e7f1f",
     "bounce": "765b03",
-    "shadows": "ae7359"
+    "shadows": "ae7359",
+    "vehicleSounds": "14a5cd"
    },
    "summaries": {
     "animation": "381eeb",
@@ -20979,6 +21236,7 @@
     "compiler": "b78b82",
     "volumes": "a5c491",
     "decals": "7b144a",
+    "marks": "f77961",
     "subsurface": "c45636",
     "sampledLights": "fbf32b",
     "deformation": "a59395",
@@ -21003,7 +21261,8 @@
     "sortedTranslucency": "d3b02a",
     "reflections": "d1a159",
     "bounce": "b9ba57",
-    "shadows": "4dddbd"
+    "shadows": "4dddbd",
+    "vehicleSounds": "a69da6"
    },
    "dependents": {
     "title": "f87ec5",
