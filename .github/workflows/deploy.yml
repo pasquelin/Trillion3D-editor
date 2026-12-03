@@ -24,12 +24,18 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # A cold compile of the model compiler (the pin moved, or its cache was evicted) takes most of
+    # it; a run that restores the compiler stays well under ten minutes.
+    timeout-minutes: 60
     outputs:
       deploy: ${{ steps.plan.outputs.deploy }}
       isolation: ${{ steps.isolation.outputs.headers }}
     env:
       TRILLION3D_REPOSITORY: https://github.com/pasquelin/Trillion3D.git
+      # The wasi-sdk the model compiler is built with: the release the engine's maintainer builds it
+      # with, and the SHA-256 GitHub lists for its x86_64 Linux archive.
+      WASI_SDK_VERSION: '34.0'
+      WASI_SDK_SHA256: b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4
     steps:
       - uses: actions/checkout@v7
       # pnpm BEFORE setup-node: `cache: pnpm` asks it where the store is, and it reads the version
@@ -49,14 +55,87 @@ jobs:
       # The pin can be ahead of what the engine has pushed: with nothing to build against, the run
       # stops here with that reason, and nothing is published.
       - name: Require the pinned engine on GitHub
+        id: pin
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           commit=$(node -p "require('./package.json').trillion3d.commit")
           gh api "repos/pasquelin/Trillion3D/commits/$commit" --silent ||
             { echo "::error::Engine commit $commit is not on GitHub yet: nothing was built or published."; exit 1; }
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          {
+            echo "ENGINE_SOURCES=$RUNNER_TEMP/engine"
+            echo "TRILLION3D_COMPILER_WASM=$RUNNER_TEMP/compiler/trillion3d-compiler.wasm"
+          } >> "$GITHUB_ENV"
+      # The model compiler a page runs (`trillion3d-compiler.wasm`, scripts/engine-compiler.ts): the
+      # engine does not commit it, and `pnpm build` refuses to publish an editor without it. It
+      # depends on the pinned commit alone — `pnpm build` checks its sources' hash against the pin —,
+      # so it is cached under that commit: a run whose pin did not move restores it and compiles
+      # nothing; the steps below that build it run only on a miss.
+      - name: Restore the model compiler of the pinned engine
+        id: compiler
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.TRILLION3D_COMPILER_WASM }}
+          key: compiler-wasm-${{ steps.pin.outputs.commit }}-wasi-sdk-${{ env.WASI_SDK_VERSION }}
+      # A whole checkout, outside the editor's folder: `.engine` holds only the folders the editor
+      # reads, without the cargo configuration (its C and C++ flags), the scripts or the physics
+      # submodule the compiler's build needs (`build.rs` of `asset-compiler-rust`).
+      - name: Check out the pinned engine with its physics submodule
+        if: steps.compiler.outputs.cache-hit != 'true'
+        env:
+          COMMIT: ${{ steps.pin.outputs.commit }}
+        run: |
+          git init --quiet "$ENGINE_SOURCES"
+          cd "$ENGINE_SOURCES"
+          git remote add origin "$TRILLION3D_REPOSITORY"
+          git fetch --quiet --depth 1 origin "$COMMIT"
+          git checkout --quiet --detach FETCH_HEAD
+          git submodule update --quiet --init --depth 1
+      # The engine's own toolchain (stable, as its workflows), with the threads' WebAssembly target.
+      - if: steps.compiler.outputs.cache-hit != 'true'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip1-threads
+      # The compiled dependencies, kept from one pin to the next: a moved pin recompiles the
+      # compiler's own crates and the physics cook, not the two hundred crates it links.
+      - if: steps.compiler.outputs.cache-hit != 'true'
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ env.ENGINE_SOURCES }}/packages/asset-compiler-rust
+          key: compiler-wasm
+      # Its C and C++ compilers and libraries, for ufbx, meshoptimizer and the physics cook: an exact
+      # release, its archive checked against the digest GitHub lists for it. CMake, which builds the
+      # cook, is on the runner.
+      - name: Install wasi-sdk
+        if: steps.compiler.outputs.cache-hit != 'true'
+        run: |
+          archive="wasi-sdk-$WASI_SDK_VERSION-x86_64-linux.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-${WASI_SDK_VERSION%%.*}/$archive"
+          echo "$WASI_SDK_SHA256  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          mkdir "$RUNNER_TEMP/wasi-sdk"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/wasi-sdk" --strip-components 1
+          rm "$RUNNER_TEMP/$archive"
+          echo "WASI_SDK_PATH=$RUNNER_TEMP/wasi-sdk" >> "$GITHUB_ENV"
+          cmake --version
+      # The engine's recipe (`pnpm run build:compiler-wasm`), run by Node alone: the script imports
+      # nothing but Node and its own files, so the engine's dependencies are not installed. Saved
+      # at once, so that a later step failing does not lose the compile.
+      - name: Build the model compiler
+        if: steps.compiler.outputs.cache-hit != 'true'
+        working-directory: ${{ env.ENGINE_SOURCES }}
+        run: |
+          node scripts/build/build-compiler-wasm.ts
+          install -D packages/sdk-browser/src/compiler/trillion3d-compiler.wasm "$TRILLION3D_COMPILER_WASM"
+      - if: steps.compiler.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.TRILLION3D_COMPILER_WASM }}
+          key: ${{ steps.compiler.outputs.cache-primary-key }}
       - run: pnpm install --frozen-lockfile
-      # Runtime (engine checkout, bundle, schema, player), types, then Vite.
+      # Runtime (engine checkout, bundle with the model compiler above, schema, player), types,
+      # then Vite.
       - run: pnpm build
       # The headers the dev and preview servers send (vite.config.ts, ISOLATION), read from the
       # config itself so the published check below asks the server for exactly those.

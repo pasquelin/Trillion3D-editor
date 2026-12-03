@@ -95,8 +95,15 @@ gh workflow run deploy.yml -f deploy=true --ref main
 ```
 
 The build first checks that the pinned engine commit is on GitHub: if it is not, the run fails with
-that reason and nothing is published. The deploy job gzips the text files, transfers `dist/` with
-`rsync --delete-delay --delay-updates` to the editor's folder (leaving `.well-known/` alone), then
+that reason and nothing is published. It then builds the model compiler a page runs
+(`trillion3d-compiler.wasm`, which the engine does not commit) from a whole checkout of that commit,
+its physics submodule included, with the engine's recipe (`build:compiler-wasm`): stable Rust and
+its `wasm32-wasip1-threads` target, wasi-sdk 34.0 (checked against its SHA-256) and the runner's
+CMake. The module is cached under the pinned commit, so only a run whose pin moved compiles it (the
+Rust dependencies are cached too); `pnpm build` receives it through `TRILLION3D_COMPILER_WASM` and
+refuses it unless it was built from the pinned sources. The deploy job gzips the text files,
+transfers `dist/` with `rsync --delete-delay --delay-updates` to the editor's folder (leaving
+`.well-known/` alone), then
 checks that the published page, its service worker, a hashed script and the engine's WebAssembly
 answer 200 with the headers below. The isolation headers it asks for are read from
 `vite.config.ts` (`ISOLATION`), the ones the dev and preview servers send.
