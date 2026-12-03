@@ -22,9 +22,11 @@ export const ENGINE_TYPES = resolve(ROOT, '.engine-types')
 
 /**
  * The engine folders the editor reads: the browser SDK, its workers and WebAssembly, the maths;
- * and the build's lists, which say what files each module alone asks (`build-engine.ts`).
+ * and the engine's scripts, whole. The editor calls two of them, the build's lists, which say what
+ * files each module alone asks (`build-engine.ts`), and the gate `check:joined` runs on the
+ * editor's program; what those import among their neighbours is the engine's to choose.
  */
-const SPARSE = ['packages', 'scripts/build']
+const SPARSE = ['packages', 'scripts']
 
 type Pin = { repository: string; commit: string }
 
