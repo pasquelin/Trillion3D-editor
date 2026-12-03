@@ -47,7 +47,7 @@
     "playbackHints": {
       "autoActivate": "Oyunun başından itibaren oynar; ayrıca Pencere › Gerçek zamanlı ses ile görünümde. İşaret kaldırılınca bir betik onu başlatana kadar bekler: game.sound(“nom de l’acteur”).play()",
       "loop": "Dosyanın sonuna gelince baştan başlar, sonsuz olarak, bir ortam sesi gibi; işaret kaldırılınca bir kez çalar, sonra durur.",
-      "volume": "Dosyanın ses düzeyini çarpar: 1 olduğu gibi, 0,5 yarısı kadar yüksek, 4 dört kat daha yüksek.",
+      "volume": "Dosyanın ses düzeyini çarpar: 1 olduğu gibi, 0,5 düzeyin yarısı, en fazla 4 ile düzeyin dört katı",
       "pitch": "Sesi hızlandırır ya da yavaşlatır: 2 onu bir oktav yukarıda ve iki kat hızlı, 0,5 bir oktav aşağıda ve iki kat yavaş çalar.",
       "startTime": "Her başlayışta atlanan dosya saniyeleri. Dosyanın uzunluğunun ötesinde, döngüye girmeyen bir ses çalmaz.",
       "fadeIn": "Başladığında sessizlikten ses düzeyine yükseldiği saniyeler; 0 hemen başlar.",
