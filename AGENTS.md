@@ -163,7 +163,8 @@ store.
   (`scripts/i18n/TRANSLATOR.md`), `pnpm i18n:apply` — the flow is in `docs/fr/architecture.md`
   (« Les langues »). The 13 others are built: edit them by hand only to correct a translation.
   The guards are `src/i18n/*.test.ts`, `src/known-keys.i18n.test.ts`,
-  `src/dynamic-keys.i18n.test.ts`, `src/no-hardcoded-text.test.ts`.
+  `src/dynamic-keys.i18n.test.ts`, `src/no-hardcoded-text.test.ts`,
+  `scripts/i18n/assemble.test.ts`.
 - async/await, `cn()` for classes, zod for every input that crosses a boundary.
 - Comments say why, briefly. No commented-out code, no dead exports.
 - Never write « Unreal » in code, comments, tests, action descriptions, UI strings, documents or
