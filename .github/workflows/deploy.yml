@@ -135,8 +135,11 @@ jobs:
           key: ${{ steps.compiler.outputs.cache-primary-key }}
       - run: pnpm install --frozen-lockfile
       # Runtime (engine checkout, bundle with the model compiler above, schema, player), types,
-      # then Vite.
+      # then Vite. Node's default heap, about 2 GiB here, runs out while the engine is bundled with
+      # its types; the runner has 16 GiB.
       - run: pnpm build
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
       # The headers the dev and preview servers send (vite.config.ts, ISOLATION), read from the
       # config itself so the published check below asks the server for exactly those.
       - id: isolation
