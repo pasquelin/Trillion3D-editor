@@ -36,7 +36,7 @@ The path of a change through GitHub. A session on the author's machine lands its
 `develop` instead, as the Protocol of [`AGENTS.md`](AGENTS.md) says.
 
 1. Open an issue from the template, or name the one the change closes.
-2. Run `pnpm validate`: types, tests and format.
+2. Run `pnpm validate`: types, the engine objects' gate (`check:joined`), tests and format.
 3. Before pushing, run a simplification pass and a code review, and say in the pull request what they
    found.
 4. Open the pull request from the template: what changed, the proof, and what is not proven.

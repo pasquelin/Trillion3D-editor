@@ -1159,10 +1159,8 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
 - **Constat** : le moteur dit, pour son propre paquet, quels fichiers seuls ses modules demandent
   (`bundleModules`, `scripts/build/build-bundle.ts`, qui écrit
   `trillion3d.module.js.modules.json`). Mais cette fonction est liée à la forme de sa construction
-  — son point d'entrée `trillion3d.module.js`, ses morceaux nommés dans `dist/` — et elle importe
-  les outils git du moteur (`scripts/git/repository-files.ts`), hors de la copie partielle que
-  l'éditeur prend (`packages`, `scripts/build`) : l'éditeur ne peut ni l'importer ni l'appliquer à
-  sa propre construction du moteur.
+  — son point d'entrée `trillion3d.module.js`, ses morceaux nommés dans `dist/` : l'éditeur ne peut
+  pas l'appliquer à sa propre construction du moteur.
 - **En attendant** : `scripts/build-engine.ts` (`engineModuleFiles`) refait ce travail pour la
   construction de l'éditeur avec les tables et la règle du moteur (`MODULE_FILES`,
   `FAMILY_MODULES`, `moduleRoots`, `filesOfModules`) : il trouve le morceau de chaque famille dans
@@ -1171,8 +1169,7 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
   des modules désactivés.
 - **À ajouter au moteur** : une variante de `bundleModules` libre de la forme de sa construction —
   le `metafile`, le nom du point d'entrée et un moyen de nommer le morceau d'une famille donnés par
-  l'appelant —, dans `scripts/build/module-files.ts` ou un fichier qui n'importe que des modules
-  `node:` et les listes de la construction.
+  l'appelant.
 - **Statut** : ouvert.
 
 ## Les anciens noms des réglages
@@ -1232,3 +1229,24 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
 - **À ajouter au moteur** : `detectCapabilities` répond `unavailable`, raison comprise, quand la
   demande d'adaptateur échoue.
 - **Statut** : demandé (moteur #1628).
+
+## La garde des objets du moteur, lancée par un autre dépôt
+
+- **Constat** : le moteur publie la règle de sa garde (`joinedHits`,
+  `scripts/check/check-joined-spreads.ts`), pas son lancement : `checkJoined` lit ses projets depuis
+  la racine du moteur, son refus d'un projet sans types ne connaît que le `dist/` du moteur, et
+  l'affichage — les constats, le conseil, la ligne `check:joined` — reste dans son bloc de
+  lancement. La garde charge aussi son propre `typescript`, celui que trouve le chemin réel de
+  `.engine` : quand `.engine` est un lien — vers une copie locale du moteur (`TRILLION3D_ENGINE`),
+  ou, dans un arbre de travail, vers le dossier principal —, le `tsconfig.json` est lu par le
+  compilateur de cet autre dossier, pas par celui de l'arbre où la garde est lancée.
+- **En attendant** : `scripts/check-joined.ts` refait ce lancement pour le programme de l'éditeur
+  (`tsconfig.json`) : il le construit avec les outils du moteur (`parseProject`,
+  `projectProgram`), refuse un projet où `trillion3d` ne se résout pas (`readsDist`, le test du
+  moteur), appelle `joinedHits` et affiche. Les scripts et le pont (`tsconfig.node.json`) ne sont
+  pas lus.
+- **À ajouter au moteur** : un `checkJoined(projets, racine)` qui prend la racine de l'appelant et
+  refuse un projet qui importe `trillion3d` sans le résoudre ; une fonction publiée qui affiche et
+  rend le code de sortie ; le compilateur de l'appelant, quand il en donne un. L'éditeur lui
+  passera alors ses deux projets.
+- **Statut** : demandé (moteur #1630).

@@ -47,8 +47,10 @@ What the author asked for, and what every change is measured against:
 The commands are listed in `README.md` ("Quick start"); the gate is rule 4 of the Protocol.
 `pnpm dev` prepares the runtime (engine checkout, engine bundle, schema, player) then serves Vite
 on :5199; `pnpm dev:fast` is Vite only, when the runtime is already prepared. The MCP bridge is
-`pnpm bridge` (HTTP, 127.0.0.1:5198) or `pnpm mcp` (stdio). `pnpm check:joined` refuses a spread,
-an `Object.keys` or a JSON of an engine object: its members are on its prototype.
+`pnpm bridge` (HTTP, 127.0.0.1:5198) or `pnpm mcp` (stdio). `pnpm check:joined` runs the engine's
+own gate on the editor's program: it refuses a spread, an `Object.keys` or a JSON of an engine
+object, whose members are on its prototype, and an engine object declared as a type that drops
+its brand.
 
 Vite serves with `COOP: same-origin` and `COEP: credentialless` (the engine's threaded physics
 needs cross-origin isolation). The first visit runs a GPU benchmark: the canvas stays blank a

@@ -50,7 +50,7 @@ The first visit runs a GPU benchmark: the canvas stays blank for a few seconds.
 | `pnpm dev`                                      | Prepares the runtime (engine checkout, bundle, schema, player), then Vite   |
 | `pnpm dev:fast`                                 | Vite only, when the runtime is already prepared                             |
 | `pnpm bridge` / `pnpm mcp`                      | The MCP bridge on 127.0.0.1:5198 (HTTP) / over stdio                        |
-| `pnpm validate`                                 | Types, tests and format                                                     |
+| `pnpm validate`                                 | Types, the engine objects' gate (`check:joined`), tests and format          |
 | `pnpm engine:schema`                            | Regenerates `public/engine/schema.json` from the engine tables              |
 | `pnpm i18n:assemble`                            | Builds the 13 translated languages from French and English                  |
 | `pnpm i18n:round` / `i18n:check` / `i18n:apply` | Translates the lines that changed: the parts, the checker, the merge back   |
