@@ -19,6 +19,7 @@ import {
   sideViewHeight,
   type PaneView,
 } from './paneView'
+import { sameValues } from '@/helpers/objects'
 
 /**
  * The four views of a modelling package — top, front, left and the one being flown — as AI
@@ -292,8 +293,7 @@ export function createQuadView(
       const target = lookedAt()
       for (const pane of panes) {
         const view = views[pane.index] ?? 'free'
-        if (JSON.stringify(view) !== JSON.stringify(before[pane.index] ?? 'free'))
-          placePane(pane, view, target)
+        if (!sameValues(view, before[pane.index] ?? 'free')) placePane(pane, view, target)
       }
       world.invalidate()
     },
