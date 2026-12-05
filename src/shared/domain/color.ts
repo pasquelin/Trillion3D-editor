@@ -1,3 +1,4 @@
+import { linearToSrgb, srgbToLinear } from '#engine/packages/math/src/color/color.ts'
 import { readString } from '../guards'
 import { clamp } from '../numeric'
 
@@ -69,12 +70,6 @@ function channels(colour: string): [number, number, number] {
   ]
 }
 
-export const toLinear = (value: number): number =>
-  value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
-
-export const toSrgb = (value: number): number =>
-  value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055
-
 /**
  * `#rrggbb` as the LINEAR triple every interchange format writes a colour in — glTF's
  * `KHR_lights_punctual` among them, whose specification says so in as many words.
@@ -85,12 +80,12 @@ export const toSrgb = (value: number): number =>
  */
 export function linearRgbOf(colour: string): [number, number, number] {
   const [red, green, blue] = channels(HEX_COLOR.test(colour) ? colour : '#000000')
-  return [toLinear(red / 255), toLinear(green / 255), toLinear(blue / 255)]
+  return [srgbToLinear(red / 255), srgbToLinear(green / 255), srgbToLinear(blue / 255)]
 }
 
 /** The way back, for a file written elsewhere. Out-of-range channels are clamped, never wrapped. */
 export function colourFromLinearRgb(linear: readonly number[]): string {
-  return toHex([0, 1, 2].map(index => toSrgb(clamp(linear[index] ?? 0, 0, 1)) * 255))
+  return toHex([0, 1, 2].map(index => linearToSrgb(clamp(linear[index] ?? 0, 0, 1)) * 255))
 }
 
 /** Relative luminance, WCAG 2.x. Expects the `#rrggbb` shape above; anything else reads as black. */
