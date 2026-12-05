@@ -1,4 +1,5 @@
 import { timingSafeEqual } from 'node:crypto'
+import { EDITOR_PORT } from '../src/mcp/protocol.ts'
 
 /**
  * Who may reach the bridge. It listens on the loopback interface only; on top of that a request
@@ -31,7 +32,9 @@ export function editorOrigins(extra: string | undefined, named: readonly string[
   const listed = [...(extra ?? '').split(','), ...named]
     .map(siteOrigin)
     .filter(origin => origin !== null)
-  return [...new Set(['http://localhost:5199', 'http://127.0.0.1:5199', ...listed])]
+  return [
+    ...new Set([`http://localhost:${EDITOR_PORT}`, `http://127.0.0.1:${EDITOR_PORT}`, ...listed]),
+  ]
 }
 
 /** `https://example.com/editor/` → `https://example.com`, what a browser sends as Origin; null for

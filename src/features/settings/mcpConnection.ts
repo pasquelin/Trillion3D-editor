@@ -1,7 +1,8 @@
-import { isLocalPage } from '@/mcp/bridgeClient'
+import { BRIDGE_HTTP, isLocalPage } from '@/mcp/bridgeClient'
+import { MCP_PATH } from '@/mcp/protocol'
 
-/** The bridge of this checkout, over HTTP (`pnpm bridge`). */
-const BRIDGE_URL = 'http://127.0.0.1:5198/mcp'
+/** The bridge this page pairs with, over HTTP (`pnpm bridge`, or the one `?bridgePort` names). */
+const BRIDGE_URL = `${BRIDGE_HTTP}${MCP_PATH}`
 /** The bridge as npm publishes it, for a visitor of the published site (`packages/trillion3d-mcp`). */
 const BRIDGE_PACKAGE = '@pasquelin/trillion3d-mcp'
 

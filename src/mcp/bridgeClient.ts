@@ -89,7 +89,8 @@ function bridgePort(): number {
 }
 
 const BRIDGE_URL = `ws://127.0.0.1:${bridgePort()}${EDITOR_PATH}`
-const BRIDGE_HTTP = `http://127.0.0.1:${bridgePort()}`
+/** This page's bridge over HTTP: its `/compile` routes, and the MCP address shown to a person. */
+export const BRIDGE_HTTP = `http://127.0.0.1:${bridgePort()}`
 const RETRY_MS = [1000, 2000, 4000, 8000, 15_000]
 
 let started = false

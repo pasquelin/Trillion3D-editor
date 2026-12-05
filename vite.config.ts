@@ -3,6 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { configDefaults, defineConfig } from 'vitest/config'
 import { freshPlayer } from './scripts/fresh-player.ts'
+import { EDITOR_PORT } from './src/mcp/protocol.ts'
 
 /**
  * Cross-origin isolation: the engine's physics runs on several threads only on an isolated page
@@ -14,6 +15,9 @@ const ISOLATION = {
   'Cross-Origin-Embedder-Policy': 'credentialless',
 }
 
+/** `T3D_PORT` moves the dev server and the preview alike. */
+const EDITOR_SERVER_PORT = Number(process.env.T3D_PORT ?? EDITOR_PORT)
+
 export default defineConfig({
   plugins: [react(), tailwindcss(), freshPlayer()],
   resolve: {
@@ -22,8 +26,8 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-  server: { port: Number(process.env.T3D_PORT ?? 5199), strictPort: true, headers: ISOLATION },
-  preview: { port: 5199, strictPort: true, headers: ISOLATION },
+  server: { port: EDITOR_SERVER_PORT, strictPort: true, headers: ISOLATION },
+  preview: { port: EDITOR_SERVER_PORT, strictPort: true, headers: ISOLATION },
   worker: { format: 'es' },
   build: {
     target: 'es2022',
