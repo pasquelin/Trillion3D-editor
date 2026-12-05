@@ -2,6 +2,7 @@ import { mdiTextureBox } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
 import { ColorField } from '@/components/ColorField'
 import { DescriptorSection } from '@/components/DescriptorSection'
+import { fieldHintWord, MATERIAL_WORDS } from '@/features/settings/fieldWords'
 import { EmptyState } from '@/components/EmptyState'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
@@ -222,7 +223,7 @@ function PropertiesSection({
       {drawn === 'surface' && graph && (
         <ChoiceRow
           label={t('material.shadingModel')}
-          hint={t('material.shadingModelHint')}
+          hint={fieldHintWord(t, 'shadingModel', MATERIAL_WORDS)}
           scId="material.shadingModel"
           value={shown.shadingModel ?? 'defaultLit'}
           options={GRAPH_SHADING_MODELS}
@@ -236,7 +237,7 @@ function PropertiesSection({
         <>
           <ChoiceRow
             label={t('material.blendableLocation')}
-            hint={t('material.blendableLocationHint')}
+            hint={fieldHintWord(t, 'blendableLocation', MATERIAL_WORDS)}
             scId="material.blendableLocation"
             value={shown.blendableLocation ?? 'sceneColorAfterTonemapping'}
             options={BLENDABLE_LOCATIONS}
@@ -355,6 +356,7 @@ function MaterialFileDetails({ path, file }: { path: string; file: MaterialFile 
           title={t('material.sections.surface')}
           scId="material.surface"
           fields={fields}
+          engineWords={MATERIAL_WORDS}
           onChange={setSurface}
         />
       )}
@@ -363,6 +365,7 @@ function MaterialFileDetails({ path, file }: { path: string; file: MaterialFile 
           title={t('details.materialPhysical')}
           scId="material.physical"
           fields={physicalFields(file.surface)}
+          engineWords={MATERIAL_WORDS}
           onChange={setSurface}
         />
       )}

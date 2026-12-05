@@ -528,7 +528,6 @@
     "functionPins": "المدخلات: {{inputs}} · المخرجات: {{outputs}}",
     "pickFunction": "الدالة المراد استدعاؤها",
     "shadingModel": "نموذج التظليل",
-    "shadingModelHint": "كيف تُضيء الإضاءة كل بكسل من الخامة؛ يتيح «من المخطط» لمخرج نموذج التظليل في المخطط أن يختار ذلك، بكسلًا بكسل",
     "shadingModels": {
       "defaultLit": "افتراضي",
       "unlit": "غير مُضاء",
@@ -545,7 +544,6 @@
       "fromMaterialExpression": "من المخطط"
     },
     "blendableLocation": "موقع",
-    "blendableLocationHint": "أين تنضم الخامة إلى الصورة: قبل عمق الميدان أو بعده، فوق الشفافية بعده، على الصورة التي تقرؤها انعكاسات الشاشة، قبل التوهّج، مكان تعيين النغمات أو بعده",
     "blendableLocations": {
       "sceneColorBeforeDof": "قبل عمق الميدان",
       "sceneColorAfterDof": "بعد عمق الميدان",

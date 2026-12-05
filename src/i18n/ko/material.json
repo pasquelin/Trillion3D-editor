@@ -522,7 +522,6 @@
     "functionPins": "입력: {{inputs}} · 출력: {{outputs}}",
     "pickFunction": "호출할 함수",
     "shadingModel": "셰이딩 모델",
-    "shadingModelHint": "빛이 머티리얼의 각 픽셀에 닿는 방식입니다. “그래프에서”를 고르면 그래프의 셰이딩 모델 출력이 픽셀마다 선택합니다.",
     "shadingModels": {
       "defaultLit": "기본 조명",
       "unlit": "조명 없음",
@@ -539,7 +538,6 @@
       "fromMaterialExpression": "그래프에서"
     },
     "blendableLocation": "위치",
-    "blendableLocationHint": "머티리얼이 이미지에 합류하는 위치: 피사계 심도 이전 또는 이후, 그 이후의 반투명 위, 화면 반사가 읽는 이미지, 블룸 이전, 톤 매핑 대신, 또는 그 이후",
     "blendableLocations": {
       "sceneColorBeforeDof": "피사계 심도 이전",
       "sceneColorAfterDof": "피사계 심도 이후",

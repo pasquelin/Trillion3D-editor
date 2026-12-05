@@ -154,6 +154,15 @@ export function fieldChannel(
   return wordOf(t, words, at => at.channelPrefix, `${name}.${index}`)
 }
 
+/** What a field does in the reader's language, as the bundle words it under `words`; '' for none. */
+export function fieldHintWord(t: TFunction, name: string, words: FieldWords): string {
+  wantFieldWords()
+  return wordOf(t, words, at => at.hintPrefix, name)
+}
+
+/** The words of a material's fields, which Details, the material editor and « + Track » share. */
+export const MATERIAL_WORDS = fieldWords('objects.material')
+
 /** What a field does in the reader's language, else the engine's own sentence; never its label. */
 export function fieldHint(
   t: TFunction,
@@ -161,11 +170,6 @@ export function fieldHint(
   schema: FieldSchema,
   words?: FieldWords,
 ): string | undefined {
-  if (words) wantFieldWords()
   wantEngineDescriptions()
-  return (
-    (words && wordOf(t, words, at => at.hintPrefix, name)) ||
-    schema.description?.trim() ||
-    undefined
-  )
+  return (words && fieldHintWord(t, name, words)) || schema.description?.trim() || undefined
 }

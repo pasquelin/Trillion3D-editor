@@ -522,7 +522,6 @@
     "functionPins": "Entradas: {{inputs}} · Salidas: {{outputs}}",
     "pickFunction": "Función a llamar",
     "shadingModel": "Modelo de sombreado",
-    "shadingModelHint": "Cómo cae la luz sobre cada píxel del material; «Desde el grafo» deja que la salida Modelo de sombreado del grafo lo elija, píxel a píxel",
     "shadingModels": {
       "defaultLit": "Predeterminado",
       "unlit": "Sin iluminación",
@@ -539,7 +538,6 @@
       "fromMaterialExpression": "Desde el grafo"
     },
     "blendableLocation": "Ubicación",
-    "blendableLocationHint": "Dónde se une el material a la imagen: antes o después de la profundidad de campo, sobre la transparencia después de ella, en la imagen que leen los reflejos de pantalla, antes del resplandor, en lugar del mapeo tonal o después de él",
     "blendableLocations": {
       "sceneColorBeforeDof": "Antes de la profundidad de campo",
       "sceneColorAfterDof": "Después de la profundidad de campo",
