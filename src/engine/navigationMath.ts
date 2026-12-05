@@ -3,6 +3,7 @@ import type { MotionId } from '@shared/domain/shortcut'
 import type { ViewSide } from '@shared/domain/command'
 import { clampElevation, normalizeAzimuth, type SphericalAngles } from '@shared/domain/angles'
 import { clamp } from '@shared/numeric'
+import { basisMatrix4, decomposeMatrix4 } from '#engine/packages/math/src/matrix/matrix4Trs.ts'
 import {
   add,
   cross,
@@ -54,33 +55,12 @@ export function lookRotation(forward: V3): Quat {
   if (length(x) < 1e-9) x = cross(v3(0, 0, z.y > 0 ? 1 : -1), z)
   x = normalize(x)
   const y = cross(z, x)
-  // Rotation matrix columns x, y, z → quaternion (three.js `setFromRotationMatrix`).
-  const [m11, m12, m13, m21, m22, m23, m31, m32, m33] = [
-    x.x,
-    y.x,
-    z.x,
-    x.y,
-    y.y,
-    z.y,
-    x.z,
-    y.z,
-    z.z,
-  ]
-  const trace = m11 + m22 + m33
-  if (trace > 0) {
-    const s = 0.5 / Math.sqrt(trace + 1)
-    return { w: 0.25 / s, x: (m32 - m23) * s, y: (m13 - m31) * s, z: (m21 - m12) * s }
-  }
-  if (m11 > m22 && m11 > m33) {
-    const s = 2 * Math.sqrt(1 + m11 - m22 - m33)
-    return { w: (m32 - m23) / s, x: 0.25 * s, y: (m12 + m21) / s, z: (m13 + m31) / s }
-  }
-  if (m22 > m33) {
-    const s = 2 * Math.sqrt(1 + m22 - m11 - m33)
-    return { w: (m13 - m31) / s, x: (m12 + m21) / s, y: 0.25 * s, z: (m23 + m32) / s }
-  }
-  const s = 2 * Math.sqrt(1 + m33 - m11 - m22)
-  return { w: (m21 - m12) / s, x: (m13 + m31) / s, y: (m23 + m32) / s, z: 0.25 * s }
+  // The basis of columns x, y, z read as a turn by the engine.
+  const basis = new Array<number>(16)
+  basisMatrix4(basis, [x.x, x.y, x.z], [y.x, y.y, y.z], [z.x, z.y, z.z], [0, 0, 0])
+  const turn: [number, number, number, number] = [0, 0, 0, 1]
+  decomposeMatrix4(basis, [], turn, [])
+  return { x: turn[0], y: turn[1], z: turn[2], w: turn[3] }
 }
 
 // —— Gestures ————————————————————————————————————————————————————————————————————————————
