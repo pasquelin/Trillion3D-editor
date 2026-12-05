@@ -50,8 +50,10 @@ export const MCP_PATH = '/mcp'
 export const STATUS_PATH = '/status'
 /** `PUT /compile/<job>/source/<path>`, `GET /compile/<job>/output/<path>`, `DELETE /compile/<job>`. */
 export const COMPILE_PATH = '/compile'
+/** The port the editor's dev and preview servers listen on, unless `T3D_PORT` names another. */
+export const EDITOR_PORT = 5199
 /** Where an agent is told to open the editor (`pnpm dev`). */
-export const EDITOR_URL = 'http://localhost:5199'
+export const EDITOR_URL = `http://localhost:${EDITOR_PORT}`
 
 /**
  * How long the bridge holds an agent's call for the editor's answer, at the least:
