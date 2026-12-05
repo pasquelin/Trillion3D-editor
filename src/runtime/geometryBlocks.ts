@@ -126,14 +126,13 @@ export function boxSizeOf(block: GeometryBlock): Record<string, number> {
 }
 
 /**
- * A block as the engine draws it: normals made from its faces when the file gave none. Each
- * geometry owns copies of the block's numbers: a session failed on two geometries sharing one
- * array (`HELD_PAGE_RELEASED`, `ecarts-moteur.md`), kept until the viewport shows the engine's fix
- * (406f40a31a) holds.
+ * A block as the engine draws it: normals made from its faces when the file gave none. Every node
+ * that draws one block shares its numbers: the engine names a page by its content, so letting one
+ * geometry go leaves another's pages in place.
  */
 export function engineGeometry(engine: Engine, block: GeometryBlock): Geometry {
   const attribute = (values: Float32Array | Uint16Array | Uint32Array, size: number) =>
-    new engine.BufferAttribute(values.slice(), size)
+    new engine.BufferAttribute(values, size)
   const geometry = engine.geometry.createBuffer({
     position: attribute(block.positions, 3),
     ...(block.normals ? { normal: attribute(block.normals, 3) } : {}),
