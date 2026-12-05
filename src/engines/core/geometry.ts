@@ -17,6 +17,9 @@ export type Size = { width: number; height: number }
 
 export type Point = { x: number; y: number }
 
+/** A panel's size before it is laid out: what a view's host reads until its observer says. */
+export const NO_HOST: Size = { width: 0, height: 0 }
+
 /** Whether two sizes are the same: a texture that already fits, a size asked again. */
 export const sameSize = (one: Size, other: Size): boolean =>
   one.width === other.width && one.height === other.height

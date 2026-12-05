@@ -32,13 +32,11 @@ import {
   type CanvasView,
   type Viewport,
 } from '@/engines/canvas/viewport'
-import { sameSize, type Size } from '@/engines/core/geometry'
+import { NO_HOST, sameSize, type Size } from '@/engines/core/geometry'
 import type { PendingFilter } from '@/features/image/filterSettings'
 import { DEFAULT_MODES, groupOf, type ImageToolId } from '@/features/image/imageTools'
 import { samePicks } from '@/helpers/selection'
 import { useCanvases } from './canvases'
-
-const NO_HOST: Size = { width: 0, height: 0 }
 
 /**
  * What the hand holds over a picture: the armed tool, the mode each group of the column shows, and
@@ -250,9 +248,9 @@ export const useCanvasViews = create<CanvasViewsState>()(set => {
       }),
 
     setHost: (path, size) =>
-      write(path, session => {
-        return sameSize(session.host ?? NO_HOST, size) ? session : { ...session, host: size }
-      }),
+      write(path, session =>
+        sameSize(session.host ?? NO_HOST, size) ? session : { ...session, host: size },
+      ),
 
     setSelection: (path, selection) => write(path, session => ({ ...session, selection })),
 
