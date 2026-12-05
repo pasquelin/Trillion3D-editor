@@ -522,7 +522,6 @@
     "functionPins": "Input: {{inputs}} · Output: {{outputs}}",
     "pickFunction": "Fungsi yang akan dipanggil",
     "shadingModel": "Model shading",
-    "shadingModelHint": "Cara cahaya jatuh pada setiap piksel material; “Dari graf” membiarkan output Model shading graf memilihnya, piksel demi piksel",
     "shadingModels": {
       "defaultLit": "Bawaan (diterangi)",
       "unlit": "Tidak diterangi",
@@ -539,7 +538,6 @@
       "fromMaterialExpression": "Dari graf"
     },
     "blendableLocation": "Lokasi",
-    "blendableLocationHint": "Tempat material bergabung dengan gambar: sebelum atau sesudah kedalaman bidang, di atas transparansi sesudahnya, pada gambar yang dibaca pantulan layar, sebelum halo cahaya, menggantikan pemetaan nada, atau sesudahnya",
     "blendableLocations": {
       "sceneColorBeforeDof": "Sebelum kedalaman bidang",
       "sceneColorAfterDof": "Sesudah kedalaman bidang",

@@ -18,6 +18,8 @@ import { replaceActor } from '@/model/edits'
 import type { Actor, Component } from '@/model/level'
 import { editLevel, openLevel, selectActors, undoLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
+import { i18n } from '@/i18n/i18n'
+import fieldWords from '@/i18n/fr/engineFields.json'
 import { loadEngineSchema } from '@/engine/engineSchema'
 import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
@@ -99,6 +101,8 @@ describe('the Details panel, on the selection', () => {
 
   /** The author's rule: a tooltip explains the field, it never repeats its name. */
   it('explains every row, and never by its own label', async () => {
+    // A material's rows the editor words none of read the engine field's words, fetched when drawn.
+    i18n.addResourceBundle('fr', 'translation', fieldWords, true, true)
     for (const id of ['crate', 'lamp']) {
       selectActors([id])
       const { container } = render(<Details />)
