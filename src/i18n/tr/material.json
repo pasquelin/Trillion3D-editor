@@ -522,7 +522,6 @@
     "functionPins": "Girişler: {{inputs}} · Çıkışlar: {{outputs}}",
     "pickFunction": "Çağrılacak fonksiyon",
     "shadingModel": "Gölgelendirme modeli",
-    "shadingModelHint": "Işığın materyalin her pikseline nasıl düştüğü; “Grafikten” seçeneği, grafiğin Gölgelendirme modeli çıkışının pikselden piksele seçmesini sağlar",
     "shadingModels": {
       "defaultLit": "Varsayılan aydınlatma",
       "unlit": "Aydınlatılmamış",
@@ -539,7 +538,6 @@
       "fromMaterialExpression": "Grafikten"
     },
     "blendableLocation": "Konum",
-    "blendableLocationHint": "Materyalin görüntüye katıldığı yer: alan derinliğinden önce ya da sonra, sonrasında saydamlığın üzerinde, ekran yansımalarının okuduğu görüntüde, parlamadan önce, ton eşlemenin yerine ya da ondan sonra",
     "blendableLocations": {
       "sceneColorBeforeDof": "Alan derinliğinden önce",
       "sceneColorAfterDof": "Alan derinliğinden sonra",
