@@ -15,6 +15,7 @@ import { runEach } from '@shared/collections'
 import { isPlainRecord, messageOf } from '@shared/guards'
 import { isMesh } from './meshes'
 import { samePedals, type Pedals } from './machines'
+import { sameValues } from '@/helpers/objects'
 
 /**
  * The scene's vehicles: every dynamic body whose Details make it one (`actor.engine.vehicle`) on
@@ -47,8 +48,6 @@ function machineFields(fields: Readonly<Record<string, JsonValue>>): Partial<Veh
   return machine as Partial<VehicleSpec> // checked by the engine as it makes or sets the vehicle
 }
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
-
 /**
  * A field's value `after` as `set` is handed it over the one the vehicle holds, `before`. The
  * engine sets a record of fields (the marks, the sound) over the one it holds, a field left out
@@ -75,7 +74,7 @@ export function changedFields(
   const changed: Record<string, unknown> = {}
   const start: Readonly<Record<string, unknown>> = machine
   for (const name of new Set([...Object.keys(before), ...Object.keys(after)])) {
-    if (MADE_WITH.includes(name) || same(before[name], after[name])) continue
+    if (MADE_WITH.includes(name) || sameValues(before[name], after[name])) continue
     changed[name] = Object.hasOwn(after, name) ? setOver(before[name], after[name]) : start[name]
   }
   return changed as Partial<VehicleSpec> // each the actor's or its kind's own, checked by `set`
@@ -166,7 +165,7 @@ function makeVehicle(
       // Made another machine, or none, while the game plays: that waits for the next run.
       const as = held.kind
       if (typeof as !== 'string' || !isKind(as)) return
-      if (as !== running || !same(held.wheels, applied.wheels)) return remake(held, as)
+      if (as !== running || !sameValues(held.wheels, applied.wheels)) return remake(held, as)
       const options = changedFields(applied, held, engine.VEHICLE_SPECS[running])
       try {
         if (Object.keys(options).length > 0) vehicle.set(options)
