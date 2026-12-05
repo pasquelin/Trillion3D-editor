@@ -1,7 +1,6 @@
 /**
- * What the API accepts, by extension — ported from AI Desktop Studio's `assetMime.ts`. Anything
- * absent is refused rather than guessed: the upload endpoint validates the content type
- * server-side, and a wrong one fails after the whole file has gone up.
+ * A file's content type, by extension: the one table the editor reads, both for what the project's
+ * URLs serve and for what goes up to the API — ported from AI Desktop Studio's `assetMime.ts`.
  */
 const MIME_BY_EXTENSION: Record<string, string> = {
   '.png': 'image/png',
@@ -28,12 +27,29 @@ const MIME_BY_EXTENSION: Record<string, string> = {
   '.ply': 'model/ply',
   '.dae': 'model/vnd.collada+xml',
   '.usdz': 'model/vnd.usdz+zip',
+  '.json': 'application/json',
+  '.js': 'text/javascript',
+  '.ts': 'text/plain',
+  '.bin': 'application/octet-stream',
+  '.wasm': 'application/wasm',
 }
+
+/**
+ * The project's own files, which the API never takes. Anything else absent from the table is
+ * refused too rather than guessed: the upload endpoint validates the content type server-side,
+ * and a wrong one fails after the whole file has gone up.
+ */
+const NEVER_UPLOADED = new Set(['.json', '.js', '.ts', '.bin', '.wasm'])
+
+/** The content type of a file of extension `extension` (`.png`, any case); null for another. */
+export const mimeTypeOfExtension = (extension: string): string | null =>
+  MIME_BY_EXTENSION[extension.toLowerCase()] ?? null
 
 /** The content type of a file about to go up, or `null` when the API does not take it. */
 export function uploadMimeTypeOf(fileName: string): string | null {
   const dot = fileName.lastIndexOf('.')
-  return dot === -1 ? null : (MIME_BY_EXTENSION[fileName.slice(dot).toLowerCase()] ?? null)
+  const extension = fileName.slice(dot).toLowerCase()
+  return dot === -1 || NEVER_UPLOADED.has(extension) ? null : mimeTypeOfExtension(extension)
 }
 
 /** The `kind` the upload endpoint sorts a file under; the API's word for a mesh is `3d`. */

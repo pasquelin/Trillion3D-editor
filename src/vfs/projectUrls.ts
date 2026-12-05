@@ -1,5 +1,6 @@
 import { livePictureUrl } from '@/stores/livePictures'
 import { z } from 'zod'
+import { mimeTypeOfExtension } from '@shared/domain/assetMime'
 import { fileRevision, openProjectId, projectFs } from '@/stores/project'
 import type { AssetSource } from '@/runtime/build'
 import { modelImageFile, modelImageOf } from '@/model/modelImage'
@@ -15,25 +16,8 @@ import { extname, normalizePath, readText } from './types'
 
 export const PROJECT_PREFIX = '/@project/'
 
-const TYPES: Record<string, string> = {
-  '.json': 'application/json',
-  '.js': 'text/javascript',
-  '.ts': 'text/plain',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.gif': 'image/gif',
-  '.avif': 'image/avif',
-  '.svg': 'image/svg+xml',
-  '.mp3': 'audio/mpeg',
-  '.ogg': 'audio/ogg',
-  '.wav': 'audio/wav',
-  '.bin': 'application/octet-stream',
-  '.wasm': 'application/wasm',
-}
-
-export const contentTypeOf = (path: string) => TYPES[extname(path)] ?? 'application/octet-stream'
+export const contentTypeOf = (path: string) =>
+  mimeTypeOfExtension(extname(path)) ?? 'application/octet-stream'
 
 let ready: Promise<void> | null = null
 
