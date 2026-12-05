@@ -1,4 +1,5 @@
-import { LUMA_WEIGHTS, toLinear, toSrgb } from '@shared/domain/color'
+import { LUMA_WEIGHTS } from '@shared/domain/color'
+import { linearToSrgb, srgbToLinear } from '#engine/packages/math/src/color/color.ts'
 import {
   adjustUniformsOf,
   NEUTRAL_ADJUSTMENTS,
@@ -36,12 +37,12 @@ const BLUR_BOX = 4
 const BLUR_PASSES = 3
 
 /** The linear light of each sRGB byte. */
-const LINEAR_OF_BYTE = Float32Array.from({ length: 256 }, (_, byte) => toLinear(byte / 255))
+const LINEAR_OF_BYTE = Float32Array.from({ length: 256 }, (_, byte) => srgbToLinear(byte / 255))
 
 /** Steps of the table back to bytes: fine enough to land on the same byte in the dark end too. */
 const BYTE_STEPS = 1 << 14
 const BYTE_OF_LINEAR = Uint8Array.from({ length: BYTE_STEPS + 1 }, (_, step) =>
-  Math.round(toSrgb(step / BYTE_STEPS) * 255),
+  Math.round(linearToSrgb(step / BYTE_STEPS) * 255),
 )
 
 /** A NaN falls through both tests and lands on the table's first entry, black. */
