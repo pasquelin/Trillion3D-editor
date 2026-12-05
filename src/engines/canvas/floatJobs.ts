@@ -1,4 +1,4 @@
-import { toSrgb } from '@shared/domain/color'
+import { linearToSrgb } from '#engine/packages/math/src/color/color.ts'
 import {
   decodeFloatPicture,
   encodeFloatPicture,
@@ -32,7 +32,7 @@ export function bytesOfLight({ width, height, pixels }: FloatImage): RgbaImage {
     const alpha = Math.min(Math.max(pixels[at + 3], 0), 1)
     for (let channel = 0; channel < 3; channel += 1) {
       const colour = alpha > 0 ? pixels[at + channel] / alpha : 0
-      bytes[at + channel] = Math.round(toSrgb(Math.min(Math.max(colour, 0), 1)) * 255)
+      bytes[at + channel] = Math.round(linearToSrgb(Math.min(Math.max(colour, 0), 1)) * 255)
     }
     bytes[at + 3] = Math.round(alpha * 255)
   }

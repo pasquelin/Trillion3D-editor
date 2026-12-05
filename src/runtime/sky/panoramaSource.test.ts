@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { exrFromPicture, pictureFromExr } from '@shared/domain/openExr'
-import { toSrgb } from '@shared/domain/color'
+import { linearToSrgb } from '#engine/packages/math/src/color/color.ts'
 import { decodeRgbe, encodeRgbe } from '@shared/domain/rgbe'
 import { encodeBytes, reduceLinear } from './grading'
 import { openPicture, paintedPanorama } from './panoramaSource'
@@ -95,7 +95,7 @@ describe('an 8-bit picture opened for a viewer', () => {
     const reduced = reduceLinear({ width, height, pixels }, 4)
     expect(opened).toEqual({ ...reduced, pixels: encodeBytes(reduced.pixels) })
     // A quarter of white's light; averaged as sRGB bytes, it would be byte 64: 0.05 of it.
-    const quarter = Math.round(toSrgb(0.25) * 255)
+    const quarter = Math.round(linearToSrgb(0.25) * 255)
     expect(opened.pixels[0]).toBe(quarter)
     expect(opened.pixels.at(-4)).toBe(quarter)
   })

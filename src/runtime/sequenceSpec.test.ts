@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { Camera, Object3D, SequenceSoundVoice, SequenceTrack, World } from 'trillion3d'
-import { toLinear } from '@shared/domain/color'
+import { srgbToLinear } from '#engine/packages/math/src/color/color.ts'
 import { SECOND } from '@shared/domain/time'
 import { createActor } from '@/model/factory'
 import {
@@ -674,7 +674,7 @@ describe('what the engine plays, held as the game always held it', () => {
     const target = track.target as { color: { setRGB(r: number, g: number, b: number): void } }
     target.color.setRGB(-1, 0.5, 4)
     // Held to 0–1 in sRGB, written in linear light.
-    expect(set).toHaveBeenCalledWith(0, toLinear(0.5), 1)
+    expect(set).toHaveBeenCalledWith(0, srgbToLinear(0.5), 1)
   })
 
   it('cuts the shots of a sub-sequence where the outer sequence has one', async () => {
