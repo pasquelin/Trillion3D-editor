@@ -80,6 +80,7 @@ import {
 } from './MaterialGraphNode'
 import { MaterialPalette, PALETTE_MIME } from './MaterialPalette'
 import { graphTools } from './materialTools'
+import { sameValues } from '@/helpers/objects'
 
 /** A node no wire leaves from, or none goes into. */
 const NO_RANKS: ReadonlySet<number> = new Set()
@@ -154,9 +155,6 @@ function useSpaceHeld(surface: { readonly current: HTMLElement | null }) {
  */
 const fromCanvas = (event: { target: EventTarget | null; currentTarget: Element }): boolean =>
   event.target instanceof Node && event.currentTarget.contains(event.target)
-
-const sameAim = (one: WireAim | null, other: WireAim | null): boolean =>
-  JSON.stringify(one) === JSON.stringify(other)
 
 /** A function's graph has no material node to wire into. */
 const NO_OUTPUTS: readonly string[] = []
@@ -481,7 +479,7 @@ export const MaterialGraphCanvas = memo(function MaterialGraphCanvas({
     } else {
       setPointer(toGraph(event.clientX, event.clientY))
       const next = pinUnder(event.clientX, event.clientY, drag.from)
-      setAim(was => (sameAim(was, next) ? was : next))
+      setAim(was => (sameValues(was, next) ? was : next))
     }
   }
 

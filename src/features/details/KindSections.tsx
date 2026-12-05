@@ -12,6 +12,8 @@ import { useModuleOn, useProjectModules } from '@/engine/openProjectModules'
 import { actorBuilt } from '@/model/animationModule'
 import { moduleOfField, moduleOfKind } from '@/model/kindModules'
 import { DescriptorSection } from '@/components/DescriptorSection'
+import { sameValues } from '@/helpers/objects'
+import { MATERIAL_WORDS } from '@/features/settings/fieldWords'
 import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
 import { TextField } from '@/components/TextField'
@@ -64,7 +66,6 @@ import { EDIT_GESTURE } from '@/core/gesture'
 import { MaterialSlotSection } from '@/features/material/components/MaterialSlotSection'
 import { useActorChoices } from './actorChoices'
 import {
-  sameFieldValue,
   sharedFields,
   useCommonFields,
   useDetailsTargets,
@@ -223,6 +224,7 @@ function MeshSections({ actor }: { actor: ActorOf<'mesh'> }) {
           title={t('inspector.material')}
           scId="material"
           fields={sharedFields(actor, peers, one => materialFields(one.material))}
+          engineWords={MATERIAL_WORDS}
           onChange={setMaterial}
           onPatch={setMaterials}
           actionFor={fieldKeys.material}
@@ -233,6 +235,7 @@ function MeshSections({ actor }: { actor: ActorOf<'mesh'> }) {
           title={t('details.materialPhysical')}
           scId="material.physical"
           fields={sharedFields(actor, peers, one => physicalFields(one.material))}
+          engineWords={MATERIAL_WORDS}
           onChange={setMaterial}
           onPatch={setMaterials}
           actionFor={fieldKeys.material}
@@ -593,7 +596,7 @@ export function ActorSection({ actor }: { actor: Actor }) {
   const { t } = useTranslation()
   const patch = usePatch(actor)
   const { actors, spawn } = useDetailsTargets(actor)
-  const mixedTags = actors.some(one => !sameFieldValue(one.tags, actor.tags))
+  const mixedTags = actors.some(one => !sameValues(one.tags, actor.tags))
   return (
     <PropertySection title={t('inspector.actor')} scId="actor">
       {spawn && (

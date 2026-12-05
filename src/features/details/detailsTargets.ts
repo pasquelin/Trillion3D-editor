@@ -5,6 +5,7 @@ import type { Actor } from '@/model/level'
 import type { EngineTarget } from '@/model/engineFields'
 import type { FieldValue, PropertyField } from '@shared/domain/propertySpec'
 import { isPlainRecord } from '@shared/guards'
+import { sameValues } from '@/helpers/objects'
 
 /**
  * Multi-selection editing: what the Details panel's sections write to and read their
@@ -73,15 +74,10 @@ export function sharedFields<A extends Actor>(
   return peers.length ? commonFields(own, peers.map(fieldsOf)) : own
 }
 
-export function sameFieldValue(one: unknown, other: unknown): boolean {
-  if (one === other) return true
-  return JSON.stringify(one) === JSON.stringify(other)
-}
-
 /** Whether another target reads otherwise than the anchor through `read`: « Multiple Values ». */
 export function useDiffer<A extends Actor>(actor: A): (read: (one: A) => unknown) => boolean {
   const peers = useKindPeers(actor)
-  return read => peers.some(peer => !sameFieldValue(read(peer), read(actor)))
+  return read => peers.some(peer => !sameValues(read(peer), read(actor)))
 }
 
 /**
@@ -103,7 +99,7 @@ export function commonFields(
       values.push(peer.value)
       if (peer.unset !== field.unset) unsetApart = true
     }
-    const mixed = unsetApart || values.some(value => !sameFieldValue(value, field.value))
+    const mixed = unsetApart || values.some(value => !sameValues(value, field.value))
     // The anchor holds nothing but another does: the field is no longer empty, its reset stays.
     return [mixed ? { ...field, mixed, ...(unsetApart ? { unset: false } : {}) } : field]
   })
@@ -116,7 +112,7 @@ export function mixedKeys(records: readonly Record<string, unknown>[]): Readonly
   const mixed = new Set<string>()
   const keys = new Set(records.flatMap(record => Object.keys(record)))
   for (const key of keys)
-    if (rest.some(record => !sameFieldValue(record[key], first[key]))) mixed.add(key)
+    if (rest.some(record => !sameValues(record[key], first[key]))) mixed.add(key)
   // One empty answer for all: a memoised form handed a new set would redraw whole.
   return mixed.size ? mixed : NO_KEYS
 }
@@ -150,7 +146,7 @@ export function changesOf(before: unknown, after: unknown): unknown {
   const was = before ?? {}
   const changed: Record<string, unknown> = {}
   for (const key of new Set([...Object.keys(was), ...Object.keys(after)]))
-    if (!sameFieldValue(was[key], after[key]))
+    if (!sameValues(was[key], after[key]))
       changed[key] = after[key] === undefined ? null : changesOf(was[key], after[key])
   return changed
 }

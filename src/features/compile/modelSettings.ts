@@ -19,6 +19,7 @@ import { isAtOrUnder } from '@shared/domain/folder'
 import { messageOf } from '@shared/guards'
 import { oddObjectSettings, withObjectSettings, type Options } from './hlodModel'
 import { checkOptionNames, projectDefaults } from './options'
+import { sameValues } from '@/helpers/objects'
 
 /**
  * A model's own compile settings, its streaming and HLOD layer settings for that one model:
@@ -170,9 +171,6 @@ export const effectiveOptions = (settings: ModelSettings): Options => ({
   ...settings.options,
 })
 
-const same = (one: JsonValue | undefined, other: JsonValue | undefined) =>
-  JSON.stringify(one) === JSON.stringify(other)
-
 /**
  * The model's own options once the options a job gets go from `before` to `after`: each option
  * that changed becomes the model's — given back to the project when it equals the project's,
@@ -186,8 +184,8 @@ export function ownOptionsAfter(
 ): Options {
   const next: Options = { ...own }
   for (const name of new Set([...Object.keys(before), ...Object.keys(after)])) {
-    if (same(before[name], after[name])) continue
-    if (name in after && !same(after[name], defaults[name])) next[name] = after[name]
+    if (sameValues(before[name], after[name])) continue
+    if (name in after && !sameValues(after[name], defaults[name])) next[name] = after[name]
     else if (!(name in after) && name in defaults) next[name] = null
     else delete next[name]
   }

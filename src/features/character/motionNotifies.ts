@@ -7,6 +7,7 @@ import { projectFs } from '@/stores/project'
 import { clamp } from '@shared/numeric'
 import { pushCharacterStep } from './profileEdits'
 import { inSourceTurn } from './sourceFile'
+import { sameValues } from '@/helpers/objects'
 
 /**
  * The notifies of a motion — events at a time of a clip — kept in the motion's own file
@@ -79,7 +80,7 @@ async function edit(
   if (!held) throw new Error(`${target.file} holds no clip ${target.clip + 1}`)
   const before = held.notifies
   const after = change(before, held.duration).sort((a, b) => a.time - b.time)
-  if (JSON.stringify(after) === JSON.stringify(before)) return
+  if (sameValues(after, before)) return
   let written = Promise.resolve()
   pushCharacterStep(target.model, `${label}:${target.file}`, {
     apply: () => void (written = write(target.file, target.clip, after)),

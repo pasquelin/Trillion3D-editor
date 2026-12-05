@@ -62,6 +62,7 @@ import { canvasHost, type CanvasHost } from './canvasHosts'
 import { cleared, pathRefusal, throwRefusal } from './layerRules'
 import { selected } from './selectionActions'
 import { maskShifter } from './vectorPorts'
+import { sameValues } from '@/helpers/objects'
 
 /**
  * The picture's vector paths as agents drive them — Photoshop's Paths panel and its pen: a path
@@ -278,7 +279,7 @@ export const PATH_ACTIONS: ActionDef[] = [
         ...defined({ name, subpaths: subpaths && subpathsOf(subpaths) }),
       }
       // Pushed only when it changes: `setEntry('paths', …)` refuses the path it already is.
-      if (JSON.stringify(next) !== JSON.stringify(held))
+      if (!sameValues(next, held))
         edit.step(() => setEntry('paths', next), `${held.name} did not change`)
       return report(edit.at())
     },

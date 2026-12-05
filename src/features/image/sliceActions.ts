@@ -27,6 +27,7 @@ import {
 import { numberedName, sliceFileKey } from './components/layerWords'
 import { madeBeside } from './imageFiles'
 import { cleared } from './layerRules'
+import { sameValues } from '@/helpers/objects'
 
 /**
  * The picture's slices as agents drive them — the frame group's slice tool: named rectangles, in
@@ -169,7 +170,7 @@ export const SLICE_ACTIONS: ActionDef[] = [
       const resized = given.width !== undefined || given.height !== undefined
       const box = resized ? boxIn(asked, state, edit.at()) : keptInside(asked, state)
       const next = { ...held, ...box, ...defined({ name }) }
-      if (JSON.stringify(next) !== JSON.stringify(held))
+      if (!sameValues(next, held))
         edit.step(() => setEntry('slices', next), `${held.name} did not change`)
       return report(edit.at())
     },
