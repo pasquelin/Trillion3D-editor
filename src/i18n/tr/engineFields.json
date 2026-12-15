@@ -2141,7 +2141,9 @@
       },
       "foliage": {
         "foliageDensityScale": "Örneklenmiş bir modelin yoğunluğu izleyen kopyalarından çizilenlerin payı: bir kopya, örnek başına rastgele sayısı bu değerin üstünde değilse çizilir. 1 hepsini tutar, 0 hiçbirini; bitki örtüsü kalite grubu bunu yazar (akıcıda 0, dengelide 0,4, ayrıntılıda 0,8).",
-        "grassDensityScale": "Arazinin çimeninin büyüdüğü yoğunluğun ölçeği, her çimen türünün kendi ölçeğiyle çarpılır: 0 hiç çimen büyütmez. Bitki örtüsü kalite grubu bunu bitki örtüsü yoğunluğuyla birlikte yazar."
+        "grassDensityScale": "Arazinin çimeninin büyüdüğü yoğunluğun ölçeği, her çimen türünün kendi ölçeğiyle çarpılır: 0 hiç çimen büyütmez. Bitki örtüsü kalite grubu bunu bitki örtüsü yoğunluğuyla birlikte yazar.",
+        "grassShadowDistanceScale": "Çimenin gölgesini ne kadar uzağa düşürdüğü, her çimen yaprağı çeşidinin kendi Gölge mesafesinin katı olarak: 1 onu korur, 2 ikiye katlar, 0 çimen gölgesi düşürmez. Ötesinde yalnızca temas gölgeleri kalır. 0 ile 4 arası.",
+        "grassWindShadowLevelBias": "Rüzgârla sallanan çimenin gölgesinin Güneş gölgesinin kaç seviyesinde sabit kaldığı. Kameraya yakın seviyelerde gölge rüzgârla birlikte hareket eder; bu seviyelerin uzak ucundan başlayarak bu kadar seviye onu ortalama rüzgâr için bir kez çizer ve saklar, bu da daha az maliyetlidir. 0 onu sallanmanın göründüğü her yerde oynatır, 8 en çoğunu sabit tutar."
       },
       "marks": {
         "marksCapacity": "Tüm araçların lastik izlerinin birlikte tuttuğu en fazla düğüm sayısı: bunun ötesinde en eskiler, halkanın son on altıda birinde solduktan sonra üzerine yazılır. Yeni bir değer izleri siler.",
@@ -2382,6 +2384,7 @@
         "visibleInReflections": "Çizilen bir nesne için: onu küp yakalamalarında ve gökyüzü ışığının yakaladığı sahnede gösterir. Bir ışık hiçbir şey çizmez: bu ayar onu değiştirmez.",
         "visibleInRayTracing": "Çizilen bir nesne için: sahne boyunca izlenen ışınların ona çarpmasına izin verir. Bir ışığın üçgeni yoktur: bu ayar onu değiştirmez.",
         "affectIndirectLighting": "Çizilen bir nesne için: ona yüzey atlasında ışığını yansıttığı bir yer verir. Bir ışık hiçbir şey çizmez: bu ayar onu değiştirmez.",
+        "grassUnder": "Işığın altındaki çimeni temizleyecek bir yüzeyi yoktur: bu ayar onu değiştirmez.",
         "shadowBias": "Klasik gölgeyi onu atan nesneden uzaklaştırır, 0 ile 4 arası (varsayılan 0,5): yükseldikçe bir yüzey kendi üzerine lekeler halinde gölge atmaz, ama gölge ayağından kalkar. Yalnızca sayfalı gölgeler kapalıyken etki eder.",
         "shadowSlopeBias": "Aynı itme, ama ışığın gördüğü yüzeyin eğimine göre, 0 ile 4 arası (varsayılan 0,5): teğet yüzeylerdeki lekeleri giderir. Yalnızca sayfalı gölgeler kapalıyken etki eder.",
         "shadowSharpen": "Klasik gölgenin yarı gölgesini ortasına doğru daraltır, 0 ile 1 arası: 1 onu sekiz kat keskinleştirir. Yalnızca sayfalı gölgeler kapalıyken etki eder.",
@@ -2427,6 +2430,7 @@
         "visibleInReflections": "Nesneyi onu aydınlatan sahne yakalamalarında gösterir: küp yakalamaları ve gökyüzü ışığının yakaladığı sahne. İşaretsizken orada artık görünmez, ek maliyet olmadan. Varsayılan olarak işaretli.",
         "visibleInRayTracing": "Sahnenin üçgenleri boyunca izlenen ışınların nesneye çarpmasına izin verir, ayna yansımalarınınki gibi. İşaretsizken bu yansımalar içinden geçer. Varsayılan olarak işaretli.",
         "affectIndirectLighting": "Nesneye yüzey atlasında yerini verir: ışığını çevresine yansıtır ve ışınların sahneden okuduğu şeyde görünür. İşaretsizken artık hiçbir şeyi dolaylı olarak aydınlatmaz. Varsayılan olarak işaretli.",
+        "grassUnder": "Nesnenin altındaki çimene ne yaptığı. Otomatik, nesne sabit ve saydam değilse ve çimen yaprağı çeşidi nesnelerin altını temizliyorsa çimeni temizler. Temizle onu her zaman temizler, Koru asla. Çimen yalnızca nesnenin çimen yapraklarının uçlarından daha aşağıya indiği yerde temizlenir.",
         "maxDrawDistance": "Kameradan bu uzaklığın ötesinde nesne artık çizilmez, ne gölgelerde ne ışınlarda; görüntü hafifler. 0’da sınır yok.",
         "editorHelper": "Bir lambanın ya da kameranın gövdesi gibi editör nesnesini işaretler: gölge atmaz, dolaylı olarak hiçbir şeyi aydınlatmaz ve yansımaların ile ışınların dışında kalır."
       },
@@ -4996,7 +5000,9 @@
         },
         "foliage": {
           "foliageDensityScale": "Bitki örtüsü yoğunluk ölçeği",
-          "grassDensityScale": "Çimen yoğunluk ölçeği"
+          "grassDensityScale": "Çimen yoğunluk ölçeği",
+          "grassShadowDistanceScale": "Çimen gölge mesafesi ölçeği",
+          "grassWindShadowLevelBias": "Sabit çimen gölgesi seviyeleri"
         },
         "marks": {
           "marksCapacity": "İz kapasitesi",
@@ -5237,6 +5243,7 @@
           "visibleInReflections": "Yakalanan yansımalarda",
           "visibleInRayTracing": "Işınlarca vurulur",
           "affectIndirectLighting": "Dolaylı aydınlatma",
+          "grassUnder": "Alttaki çimen",
           "shadowBias": "Gölge sapması",
           "shadowSlopeBias": "Eğim sapması",
           "shadowSharpen": "Gölge keskinliği",
@@ -5282,6 +5289,7 @@
           "visibleInReflections": "Yakalanan yansımalarda",
           "visibleInRayTracing": "Işınlarca vurulur",
           "affectIndirectLighting": "Dolaylı aydınlatma",
+          "grassUnder": "Alttaki çimen",
           "maxDrawDistance": "Maks. uzaklık (m)",
           "editorHelper": "Editör yardımcısı"
         },
@@ -7242,6 +7250,11 @@
             "stationary": "Sabit",
             "movable": "Hareketli"
           },
+          "grassUnder": {
+            "auto": "Otomatik",
+            "clear": "Temizle",
+            "keep": "Koru"
+          },
           "shadowCacheInvalidation": {
             "rigid": "Katı"
           }
@@ -7251,6 +7264,11 @@
             "static": "Statik",
             "stationary": "Sabit",
             "movable": "Hareketli"
+          },
+          "grassUnder": {
+            "auto": "Otomatik",
+            "clear": "Temizle",
+            "keep": "Koru"
           },
           "intensityUnits": {
             "unitless": "Birimsiz",

@@ -156,6 +156,8 @@ describe('a variety of blades and the engine’s', () => {
       { allowedDensityRange: [0.2, 0.8] },
       { allowedDensityRange: [0.8, 0.2] },
       { castShadow: false },
+      { clearUnderObjects: false },
+      { clearUnderObjects: 0 },
       { blades: { height: [0, 2] } },
       { blades: { height: [-0.1, 0.2] } },
       { blades: { width: [0.01, 0.005] } },

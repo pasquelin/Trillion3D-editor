@@ -102,6 +102,7 @@ export const BladesField = z.enum([
   'opacity',
   'castShadow',
   'shadowDistance',
+  'clearUnderObjects',
   'enableDensityScaling',
 ])
 export type BladesField = z.infer<typeof BladesField>

@@ -271,6 +271,16 @@ export function BladesDetails({
         scId={`${scId}.shadowDistance`}
       />
       <ToggleField
+        label={label('clearUnderObjects')}
+        {...state('clearUnderObjects')}
+        value={variety.clearUnderObjects}
+        onChange={clearUnderObjects => set({ clearUnderObjects })}
+        onReset={resetTo(variety.clearUnderObjects, DEFAULTS.clearUnderObjects, clearUnderObjects =>
+          set({ clearUnderObjects }),
+        )}
+        scId={`${scId}.clearUnderObjects`}
+      />
+      <ToggleField
         label={label('enableDensityScaling')}
         {...state('enableDensityScaling')}
         // Left out, the type's: shown as what it follows, put back to following it by the reset.

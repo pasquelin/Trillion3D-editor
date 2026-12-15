@@ -363,6 +363,8 @@
       "castShadowHint": "Las briznas proyectan su sombra hasta la Distancia de sombra. Marcado, activa Distancia de sombra",
       "shadowDistance": "Distancia de sombra (m)",
       "shadowDistanceHint": "Más allá de esta distancia a la cámara, en metros, las briznas ya no proyectan sombra",
+      "clearUnderObjects": "Despejar bajo los objetos",
+      "clearUnderObjectsHint": "No crece ninguna brizna bajo los objetos fijos y no transparentes que se apoyan en la hierba, como una roca, un suelo o una losa. Una mesa alta conserva su hierba. El ajuste Hierba debajo de un objeto prevalece sobre este",
       "enableDensityScaling": "Densidad según calidad",
       "enableDensityScalingHint": "Fuera del modo Follaje y en el juego, estas briznas se aclaran según la escala de densidad de la hierba, como su tipo de hierba. Sin tocar, sigue el ajuste del tipo; el restablecimiento lo devuelve a él"
     }

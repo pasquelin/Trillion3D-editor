@@ -2141,7 +2141,9 @@
       },
       "foliage": {
         "foliageDensityScale": "The share of the copies of an instanced model, those that follow the density, which are drawn: a copy is drawn where its per-instance random number is not above this value. 1 keeps every copy, 0 none; the foliage quality group writes it (0 at smooth, 0.4 at balanced, 0.8 at fine).",
-        "grassDensityScale": "The scale of the density a terrain’s grass grows at, times each grass type’s own: 0 grows none. The foliage quality group writes it along with the foliage density."
+        "grassDensityScale": "The scale of the density a terrain’s grass grows at, times each grass type’s own: 0 grows none. The foliage quality group writes it along with the foliage density.",
+        "grassShadowDistanceScale": "How far the grass casts its shadow, as a multiple of each blade variety’s own Shadow distance: 1 keeps it, 2 doubles it, 0 casts no grass shadow. Past that distance, only the contact shadows are left. From 0 to 4.",
+        "grassWindShadowLevelBias": "How many of the sun shadow’s levels keep the swaying grass’s shadow still. On the levels nearest the camera it moves with the wind; from the farther end of those, this many levels draw it once for the average wind and keep it, which costs less. 0 moves it everywhere the sway shows, 8 keeps the most still."
       },
       "marks": {
         "marksCapacity": "Nodes the tyre marks hold at most, every vehicle's together: past it the oldest are written over, faded out over the last sixteenth of the ring first. A new value clears the marks.",
@@ -2382,6 +2384,7 @@
         "visibleInReflections": "For a drawn object: shows it in the cube captures and the scene the sky light captures. A light draws nothing: this setting does not change it.",
         "visibleInRayTracing": "For a drawn object: lets the rays traced through the scene meet it. A light has no triangles: this setting does not change it.",
         "affectIndirectLighting": "For a drawn object: gives it a place in the surface atlas, from which it bounces its light. A light draws nothing: this setting does not change it.",
+        "grassUnder": "A light has no surface to clear the grass under: this setting does not change it.",
         "shadowBias": "Pushes the classic shadow off what casts it, from 0 to 4 (0.5 by default): higher, a surface no longer shadows itself in patches, but the shadow lifts off its foot. Acts only with paged shadows turned off.",
         "shadowSlopeBias": "The same push, by the slope of the surface as the light sees it, from 0 to 4 (0.5 by default): fixes patches on grazing surfaces. Acts only with paged shadows turned off.",
         "shadowSharpen": "Narrows the classic shadow’s penumbra about its middle, from 0 to 1: 1 makes it eight times sharper. Acts only with paged shadows turned off.",
@@ -2427,6 +2430,7 @@
         "visibleInReflections": "Shows the object in the scene captures that light it: the cube captures and the scene the sky light captures. Unchecked, it no longer appears there, at no extra cost. Checked by default.",
         "visibleInRayTracing": "Lets rays traced through the scene’s triangles meet the object, such as those of mirror reflections. Unchecked, those reflections pass through it. Checked by default.",
         "affectIndirectLighting": "Gives the object its place in the surface atlas: it bounces its light onto what surrounds it and shows in what the rays read of the scene. Unchecked, it no longer lights anything indirectly. Checked by default.",
+        "grassUnder": "What the object does to the grass under it. Auto clears the grass when the object is fixed and not see-through, and the blade variety clears under objects. Clear always clears it, Keep never does. Grass is cleared only where the object comes lower than the blade tips.",
         "maxDrawDistance": "Past this distance from the camera, the object is no longer drawn, nor in shadows or rays, to lighten the image. At 0, no limit.",
         "editorHelper": "Marks an object of the editor, like a lamp’s or a camera’s body: it casts no shadow, lights nothing indirectly and stays out of reflections and rays."
       },
@@ -4996,7 +5000,9 @@
         },
         "foliage": {
           "foliageDensityScale": "Foliage density scale",
-          "grassDensityScale": "Grass density scale"
+          "grassDensityScale": "Grass density scale",
+          "grassShadowDistanceScale": "Grass shadow distance scale",
+          "grassWindShadowLevelBias": "Still grass shadow levels"
         },
         "marks": {
           "marksCapacity": "Mark capacity",
@@ -5237,6 +5243,7 @@
           "visibleInReflections": "In captured reflections",
           "visibleInRayTracing": "Hit by rays",
           "affectIndirectLighting": "Indirect lighting",
+          "grassUnder": "Grass under",
           "shadowBias": "Shadow bias",
           "shadowSlopeBias": "Slope bias",
           "shadowSharpen": "Shadow sharpness",
@@ -5282,6 +5289,7 @@
           "visibleInReflections": "In captured reflections",
           "visibleInRayTracing": "Hit by rays",
           "affectIndirectLighting": "Indirect lighting",
+          "grassUnder": "Grass under",
           "maxDrawDistance": "Max distance (m)",
           "editorHelper": "Editor helper"
         },
@@ -7242,6 +7250,11 @@
             "stationary": "Stationary",
             "movable": "Movable"
           },
+          "grassUnder": {
+            "auto": "Auto",
+            "clear": "Clear",
+            "keep": "Keep"
+          },
           "shadowCacheInvalidation": {
             "rigid": "Rigid"
           }
@@ -7251,6 +7264,11 @@
             "static": "Static",
             "stationary": "Stationary",
             "movable": "Movable"
+          },
+          "grassUnder": {
+            "auto": "Auto",
+            "clear": "Clear",
+            "keep": "Keep"
           },
           "intensityUnits": {
             "unitless": "Unitless",

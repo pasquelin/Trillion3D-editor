@@ -363,6 +363,8 @@
       "castShadowHint": "Die Halme werfen ihren Schatten bis zur Schattendistanz. Angekreuzt, schaltet Schattendistanz ein",
       "shadowDistance": "Schattendistanz (m)",
       "shadowDistanceHint": "Jenseits dieser Entfernung zur Kamera, in Metern, werfen die Halme keinen Schatten mehr",
+      "clearUnderObjects": "Unter Objekten freiräumen",
+      "clearUnderObjectsHint": "Unter festen, nicht durchsichtigen Objekten, die auf dem Gras stehen, etwa einem Felsen, einem Boden oder einer Platte, wächst kein Halm. Ein hoher Tisch behält sein Gras. Die Einstellung Gras darunter eines Objekts hat Vorrang vor dieser",
       "enableDensityScaling": "Dichte nach Qualität",
       "enableDensityScalingHint": "Außerhalb des Blattwerk-Modus und im Spiel werden diese Halme nach der Dichteskala des Grases dünner, wie ihr Grastyp. Unverändert folgt es der Einstellung des Typs; das Zurücksetzen bringt es dorthin zurück"
     }

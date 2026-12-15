@@ -2141,7 +2141,9 @@
       },
       "foliage": {
         "foliageDensityScale": "La part des copies d’un modèle instancié, celles qui suivent la densité, qui sont dessinées : une copie l’est si son nombre aléatoire par instance n’est pas au-dessus de cette valeur. 1 les garde toutes, 0 n’en garde aucune ; le groupe de qualité du feuillage l’écrit (0 en fluide, 0,4 en équilibré, 0,8 en fin).",
-        "grassDensityScale": "L’échelle de densité à laquelle l’herbe du terrain pousse, multipliée par celle de chaque type d’herbe : 0 n’en fait pousser aucune. Le groupe de qualité du feuillage l’écrit avec la densité du feuillage."
+        "grassDensityScale": "L’échelle de densité à laquelle l’herbe du terrain pousse, multipliée par celle de chaque type d’herbe : 0 n’en fait pousser aucune. Le groupe de qualité du feuillage l’écrit avec la densité du feuillage.",
+        "grassShadowDistanceScale": "Jusqu’où l’herbe projette son ombre, en multiple de la distance d’ombre de chaque variété de brins : 1 la garde, 2 la double, 0 ne projette aucune ombre d’herbe. Au-delà, il ne reste que les ombres de contact. De 0 à 4.",
+        "grassWindShadowLevelBias": "Combien de niveaux de l’ombre du soleil gardent immobile l’ombre de l’herbe agitée. Sur les niveaux les plus proches de la caméra, elle bouge avec le vent ; à partir du bout le plus éloigné de ceux-ci, ce nombre de niveaux la dessinent une fois pour le vent moyen et la gardent, ce qui coûte moins. 0 la fait bouger partout où l’agitation se voit, 8 en garde le plus d’immobile."
       },
       "marks": {
         "marksCapacity": "Le nombre maximal de nœuds que gardent les traces de pneus, tous véhicules confondus : au-delà, les plus anciens sont réécrits, après s’être estompés sur le dernier seizième de l’anneau. Une nouvelle valeur efface les traces.",
@@ -2382,6 +2384,7 @@
         "visibleInReflections": "Pour un objet dessiné : le montre dans les captures de reflets et la scène que capte la lumière du ciel. Une lumière ne dessine rien : ce réglage ne la change pas.",
         "visibleInRayTracing": "Pour un objet dessiné : laisse les rayons tracés dans la scène le rencontrer. Une lumière n’a pas de triangles : ce réglage ne la change pas.",
         "affectIndirectLighting": "Pour un objet dessiné : lui donne une place dans le cache de surfaces, d’où il renvoie sa lumière. Une lumière ne dessine rien : ce réglage ne la change pas.",
+        "grassUnder": "Une lumière n’a pas de surface qui dégage l’herbe dessous : ce réglage ne la change pas.",
         "shadowBias": "Écarte l’ombre classique de ce qui la projette, de 0 à 4 (0,5 par défaut) : plus haut, une surface ne s’ombre plus elle-même par taches, mais l’ombre se décolle de son pied. N’agit qu’avec les ombres virtuelles coupées.",
         "shadowSlopeBias": "Le même écart, mais selon la pente de la surface vue par la lumière, de 0 à 4 (0,5 par défaut) : corrige les taches sur les surfaces rasantes. N’agit qu’avec les ombres virtuelles coupées.",
         "shadowSharpen": "Resserre la pénombre de l’ombre classique autour de son milieu, de 0 à 1 : 1 la rend huit fois plus nette. N’agit qu’avec les ombres virtuelles coupées.",
@@ -2427,6 +2430,7 @@
         "visibleInReflections": "Montre l’objet dans les captures de la scène qui l’éclairent : les captures de reflets et la scène que capte la lumière du ciel. Décoché, il n’y apparaît plus, sans rien coûter de plus. Coché par défaut.",
         "visibleInRayTracing": "Laisse les rayons tracés dans les triangles de la scène rencontrer l’objet, comme ceux des reflets miroir. Décoché, ces reflets le traversent. Coché par défaut.",
         "affectIndirectLighting": "Donne à l’objet sa place dans le cache de surfaces : il renvoie sa lumière sur ce qui l’entoure et se voit dans ce que les rayons lisent de la scène. Décoché, il n’éclaire plus rien indirectement. Coché par défaut.",
+        "grassUnder": "Ce que l’objet fait à l’herbe qui est dessous. Auto la dégage quand l’objet est fixe et non transparent, et que la variété de brins dégage sous les objets. Dégager la dégage toujours, Garder jamais. L’herbe n’est dégagée que là où l’objet descend plus bas que la pointe des brins.",
         "maxDrawDistance": "Au-delà de cette distance de la caméra, l’objet n’est plus dessiné, ni dans les ombres ni dans les rayons, pour alléger l’image. À 0, aucune limite.",
         "editorHelper": "Marque un objet de l’éditeur, comme le corps d’une lampe ou d’une caméra : il ne projette pas d’ombre, n’éclaire rien indirectement et reste hors des reflets et des rayons."
       },
@@ -4996,7 +5000,9 @@
         },
         "foliage": {
           "foliageDensityScale": "Échelle de densité du feuillage",
-          "grassDensityScale": "Échelle de densité de l’herbe"
+          "grassDensityScale": "Échelle de densité de l’herbe",
+          "grassShadowDistanceScale": "Échelle de distance d’ombre de l’herbe",
+          "grassWindShadowLevelBias": "Niveaux d’ombre d’herbe immobiles"
         },
         "marks": {
           "marksCapacity": "Capacité des traces",
@@ -5237,6 +5243,7 @@
           "visibleInReflections": "Dans les reflets captés",
           "visibleInRayTracing": "Touché par les rayons",
           "affectIndirectLighting": "Éclairage indirect",
+          "grassUnder": "Herbe dessous",
           "shadowBias": "Biais d’ombre",
           "shadowSlopeBias": "Biais de pente",
           "shadowSharpen": "Netteté d’ombre",
@@ -5282,6 +5289,7 @@
           "visibleInReflections": "Dans les reflets captés",
           "visibleInRayTracing": "Touché par les rayons",
           "affectIndirectLighting": "Éclairage indirect",
+          "grassUnder": "Herbe dessous",
           "maxDrawDistance": "Distance max (m)",
           "editorHelper": "Aide d’éditeur"
         },
@@ -7242,6 +7250,11 @@
             "stationary": "Stationnaire",
             "movable": "Mobile"
           },
+          "grassUnder": {
+            "auto": "Auto",
+            "clear": "Dégager",
+            "keep": "Garder"
+          },
           "shadowCacheInvalidation": {
             "rigid": "Rigide"
           }
@@ -7251,6 +7264,11 @@
             "static": "Statique",
             "stationary": "Stationnaire",
             "movable": "Mobile"
+          },
+          "grassUnder": {
+            "auto": "Auto",
+            "clear": "Dégager",
+            "keep": "Garder"
           },
           "intensityUnits": {
             "unitless": "Sans unité",

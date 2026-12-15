@@ -90,6 +90,45 @@ describe('the world’s wind, in the schema', () => {
   )
 })
 
+describe('the foliage settings, in the schema', () => {
+  // The grass's shadow settings are the engine's own: each field at its default and bounds.
+  it(
+    'lists the grass’s shadow distance and wind shadow levels with the engine’s default and bounds',
+    {
+      timeout: 30_000,
+    },
+    async () => {
+      const { FOLIAGE_RULES } =
+        await import('#engine/packages/sdk-core/src/contracts/foliageOptions.ts')
+      const schema: EngineSchema = JSON.parse(schemaText)
+      const foliage = schema.families.find(family => family.name === 'foliage')
+      expect(Object.keys(foliage?.fields ?? {})).toEqual(Object.keys(FOLIAGE_RULES))
+      for (const [field, rule] of Object.entries(FOLIAGE_RULES))
+        expect(foliage?.fields[field]?.default).toBe(rule.default)
+      expect(foliage?.fields.grassShadowDistanceScale).toMatchObject({
+        default: 1,
+        minimum: 0,
+        maximum: 4,
+      })
+      expect(foliage?.fields.grassWindShadowLevelBias).toMatchObject({
+        type: 'integer',
+        default: 3,
+        minimum: 0,
+        maximum: 8,
+      })
+      expect(familyOf(schema, 'grassShadowDistanceScale')?.name).toBe('foliage')
+    },
+  )
+
+  it('lists what an object does to the grass under it, three words, auto by default', () => {
+    const schema: EngineSchema = JSON.parse(schemaText)
+    expect(schema.objects.object.grassUnder).toEqual({
+      type: 'string',
+      enum: ['auto', 'clear', 'keep'],
+    })
+  })
+})
+
 describe('the engine’s modules, in the schema', () => {
   // `pnpm engine:schema` reads them off the engine's one table: its order, its sentences. The
   // table's first import transforms the engine's module sources, past 5 s on a loaded machine.

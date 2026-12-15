@@ -318,6 +318,9 @@ export const GrassBladesVariety = z
     /** The layer weights a blade grows at: above the first, up to the second. */
     allowedDensityRange: Span.default(() => pair(GRASS_BLADE_DEFAULTS.allowedDensityRange)),
     castShadow: z.boolean().default(GRASS_BLADE_DEFAULTS.castShadow),
+    /** Whether the fixed, opaque objects standing over the blades clear them (an object's own
+     *  `grassUnder` overrides it). */
+    clearUnderObjects: z.boolean().default(GRASS_BLADE_DEFAULTS.clearUnderObjects),
     /** Whether its density follows the quality; left out, its grass type's. */
     enableDensityScaling: z.boolean().optional(),
   })

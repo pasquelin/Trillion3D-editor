@@ -2141,7 +2141,9 @@
       },
       "foliage": {
         "foliageDensityScale": "Der Anteil der Kopien eines instanziierten Modells, die der Dichte folgen und gezeichnet werden: Eine Kopie wird gezeichnet, wenn ihre Zufallszahl pro Instanz nicht über diesem Wert liegt. 1 behält alle, 0 keine; die Qualitätsgruppe des Blattwerks schreibt ihn (0 bei flüssig, 0,4 bei ausgewogen, 0,8 bei fein).",
-        "grassDensityScale": "Die Dichteskala, mit der das Gras des Geländes wächst, multipliziert mit der jeder Grasart: 0 lässt keines wachsen. Die Qualitätsgruppe des Blattwerks schreibt sie zusammen mit der Dichte des Blattwerks."
+        "grassDensityScale": "Die Dichteskala, mit der das Gras des Geländes wächst, multipliziert mit der jeder Grasart: 0 lässt keines wachsen. Die Qualitätsgruppe des Blattwerks schreibt sie zusammen mit der Dichte des Blattwerks.",
+        "grassShadowDistanceScale": "Wie weit das Gras seinen Schatten wirft, als Vielfaches der eigenen Schattendistanz jeder Halm-Variante: 1 behält sie, 2 verdoppelt sie, 0 wirft keinen Grasschatten. Darüber hinaus bleiben nur die Kontaktschatten. Von 0 bis 4.",
+        "grassWindShadowLevelBias": "Auf wie vielen Stufen des Sonnenschattens der Schatten des vom Wind bewegten Grases stillsteht. Auf den Stufen nahe der Kamera bewegt er sich mit dem Wind; ab dem fernen Ende dieser Stufen wird er auf so vielen Stufen einmal für den mittleren Wind gezeichnet und behalten, was weniger kostet. 0 bewegt ihn überall, wo das Schwanken zu sehen ist, 8 hält am meisten still."
       },
       "marks": {
         "marksCapacity": "Die größte Zahl an Knoten, die die Reifenspuren aller Fahrzeuge zusammen halten: Darüber werden die ältesten überschrieben, nachdem sie über das letzte Sechzehntel des Rings ausgeblendet wurden. Ein neuer Wert löscht die Spuren.",
@@ -2382,6 +2384,7 @@
         "visibleInReflections": "Für ein gezeichnetes Objekt: zeigt es in den Würfelaufnahmen und der Szene, die das Himmelslicht aufnimmt. Ein Licht zeichnet nichts: Diese Einstellung ändert es nicht.",
         "visibleInRayTracing": "Für ein gezeichnetes Objekt: lässt die durch die Szene verfolgten Strahlen es treffen. Ein Licht hat keine Dreiecke: Diese Einstellung ändert es nicht.",
         "affectIndirectLighting": "Für ein gezeichnetes Objekt: gibt ihm einen Platz im Oberflächen-Atlas, von dem aus es sein Licht zurückwirft. Ein Licht zeichnet nichts: Diese Einstellung ändert es nicht.",
+        "grassUnder": "Eine Lampe hat keine Fläche, unter der Gras freigeräumt werden könnte: Diese Einstellung ändert bei ihr nichts.",
         "shadowBias": "Rückt den klassischen Schatten von dem Objekt weg, das ihn wirft, von 0 bis 4 (standardmäßig 0,5): Je höher, desto beschattet sich eine Fläche nicht mehr selbst in Flecken, aber der Schatten löst sich von seinem Fuß. Wirkt nur, wenn die seitenweisen Schatten ausgeschaltet sind.",
         "shadowSlopeBias": "Derselbe Abstand, aber nach der Neigung der Fläche, so wie das Licht sie sieht, von 0 bis 4 (standardmäßig 0,5): Behebt Flecken auf streifend beleuchteten Flächen. Wirkt nur, wenn die seitenweisen Schatten ausgeschaltet sind.",
         "shadowSharpen": "Verengt den Halbschatten des klassischen Schattens um seine Mitte, von 0 bis 1: 1 macht ihn achtmal schärfer. Wirkt nur, wenn die seitenweisen Schatten ausgeschaltet sind.",
@@ -2427,6 +2430,7 @@
         "visibleInReflections": "Zeigt das Objekt in den Szenenaufnahmen, die es beleuchten: den Würfelaufnahmen und der Szene, die das Himmelslicht aufnimmt. Abgewählt erscheint es dort nicht mehr, ohne Mehrkosten. Standardmäßig aktiviert.",
         "visibleInRayTracing": "Lässt die durch die Dreiecke der Szene verfolgten Strahlen das Objekt treffen, etwa die der Spiegelreflexionen. Abgewählt gehen diese Reflexionen durch es hindurch. Standardmäßig aktiviert.",
         "affectIndirectLighting": "Gibt dem Objekt seinen Platz im Oberflächen-Atlas: Es wirft sein Licht auf seine Umgebung und erscheint in dem, was die Strahlen von der Szene lesen. Abgewählt beleuchtet es nichts mehr indirekt. Standardmäßig aktiviert.",
+        "grassUnder": "Was das Objekt mit dem Gras darunter macht. Automatisch räumt das Gras frei, wenn das Objekt fest und nicht durchsichtig ist und die Halm-Variante unter Objekten freiräumt. Freiräumen räumt es immer frei, Behalten nie. Das Gras wird nur dort freigeräumt, wo das Objekt tiefer reicht als die Halmspitzen.",
         "maxDrawDistance": "Jenseits dieser Entfernung von der Kamera wird das Objekt nicht mehr gezeichnet, auch nicht in Schatten oder Strahlen, um das Bild zu entlasten. Bei 0 keine Grenze.",
         "editorHelper": "Kennzeichnet ein Objekt des Editors, wie den Körper einer Lampe oder einer Kamera: Es wirft keinen Schatten, beleuchtet nichts indirekt und bleibt aus Spiegelungen und Strahlen heraus."
       },
@@ -4996,7 +5000,9 @@
         },
         "foliage": {
           "foliageDensityScale": "Dichteskala des Blattwerks",
-          "grassDensityScale": "Dichteskala des Grases"
+          "grassDensityScale": "Dichteskala des Grases",
+          "grassShadowDistanceScale": "Skala der Grasschatten-Distanz",
+          "grassWindShadowLevelBias": "Stillstehende Grasschatten-Stufen"
         },
         "marks": {
           "marksCapacity": "Spurenkapazität",
@@ -5237,6 +5243,7 @@
           "visibleInReflections": "In erfassten Reflexionen",
           "visibleInRayTracing": "Von Strahlen getroffen",
           "affectIndirectLighting": "Indirekte Beleuchtung",
+          "grassUnder": "Gras darunter",
           "shadowBias": "Schatten-Bias",
           "shadowSlopeBias": "Neigungs-Bias",
           "shadowSharpen": "Schattenschärfe",
@@ -5282,6 +5289,7 @@
           "visibleInReflections": "In erfassten Reflexionen",
           "visibleInRayTracing": "Von Strahlen getroffen",
           "affectIndirectLighting": "Indirekte Beleuchtung",
+          "grassUnder": "Gras darunter",
           "maxDrawDistance": "Max. Entfernung (m)",
           "editorHelper": "Editor-Hilfsobjekt"
         },
@@ -7242,6 +7250,11 @@
             "stationary": "Stationär",
             "movable": "Beweglich"
           },
+          "grassUnder": {
+            "auto": "Automatisch",
+            "clear": "Freiräumen",
+            "keep": "Behalten"
+          },
           "shadowCacheInvalidation": {
             "rigid": "Starr"
           }
@@ -7251,6 +7264,11 @@
             "static": "Statisch",
             "stationary": "Stationär",
             "movable": "Beweglich"
+          },
+          "grassUnder": {
+            "auto": "Automatisch",
+            "clear": "Freiräumen",
+            "keep": "Behalten"
           },
           "intensityUnits": {
             "unitless": "Ohne Einheit",

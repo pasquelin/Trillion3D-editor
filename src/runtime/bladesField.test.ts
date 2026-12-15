@@ -27,6 +27,15 @@ describe('a grass type’s blades as the engine takes them', () => {
     })
   })
 
+  it('gives the engine whether the objects over the blades clear them, on by default', () => {
+    const [kept] =
+      bladesOptions(grassType({ id: 'a', varieties: [bladesVariety()] }), ['r'])?.varieties ?? []
+    expect(kept).toMatchObject({ clearUnderObjects: true })
+    const open = grassType({ id: 'b', varieties: [bladesVariety({ clearUnderObjects: false })] })
+    const [left] = bladesOptions(open, ['r'])?.varieties ?? []
+    expect(left).toMatchObject({ clearUnderObjects: false })
+  })
+
   it('keeps a variety’s own density scaling, and its height layer where the terrain paints it', () => {
     const variety = bladesVariety({ enableDensityScaling: false, blades: { heightLayer: 'b' } })
     const lawn = grassType({ id: 'lawn', layer: 'r', varieties: [variety] })

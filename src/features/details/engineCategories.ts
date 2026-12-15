@@ -803,6 +803,8 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
       place: 'rendering',
       fields: ['visibleInReflections', 'visibleInRayTracing', 'affectIndirectLighting'],
     },
+    // `object3d.ts`: what the object does to the grass under it, whatever the grass says.
+    { place: 'rendering', fields: ['grassUnder'] },
     { place: 'performance', fields: ['maxDrawDistance'] },
   ],
   material: [
@@ -1200,6 +1202,8 @@ const HIDDEN: Record<EngineTarget, ReadonlySet<string>> = {
     'visibleInReflections',
     'visibleInRayTracing',
     'affectIndirectLighting',
+    // A light has no surface to clear the grass under.
+    'grassUnder',
     // A file is the actor's own field (the light's IES row), the one writer of the engine's id
     // of it; `iesBrightness` is the brightness the engine reads from that file, never typed.
     ...LIGHT_FILE_FIELDS,

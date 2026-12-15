@@ -2141,7 +2141,9 @@
       },
       "foliage": {
         "foliageDensityScale": "Bagian salinan model berinstans, yaitu yang mengikuti kepadatan, yang digambar: sebuah salinan digambar jika bilangan acak per instansnya tidak melebihi nilai ini. 1 mempertahankan semua salinan, 0 tidak ada satu pun; grup kualitas vegetasi menuliskannya (0 pada lancar, 0,4 pada seimbang, 0,8 pada halus).",
-        "grassDensityScale": "Skala kepadatan tempat rumput terrain tumbuh, dikalikan dengan skala setiap jenis rumput: 0 tidak menumbuhkan apa pun. Grup kualitas vegetasi menuliskannya bersama kepadatan vegetasi."
+        "grassDensityScale": "Skala kepadatan tempat rumput terrain tumbuh, dikalikan dengan skala setiap jenis rumput: 0 tidak menumbuhkan apa pun. Grup kualitas vegetasi menuliskannya bersama kepadatan vegetasi.",
+        "grassShadowDistanceScale": "Sejauh mana rumput memberi bayangan, sebagai kelipatan dari Jarak bayangan milik setiap varian helai: 1 mempertahankannya, 2 menggandakannya, 0 tidak memberi bayangan rumput. Di luar itu hanya tersisa bayangan kontak. Dari 0 sampai 4.",
+        "grassWindShadowLevelBias": "Pada berapa tingkat bayangan matahari bayangan rumput yang bergoyang tetap diam. Pada tingkat yang dekat dengan kamera, bayangan bergerak bersama angin; mulai dari ujung terjauh tingkat itu, sebanyak ini tingkat menggambarnya sekali untuk angin rata-rata dan menyimpannya, yang lebih murah. 0 menggerakkannya di mana pun goyangan terlihat, 8 menahan paling banyak tetap diam."
       },
       "marks": {
         "marksCapacity": "Jumlah simpul terbanyak yang disimpan jejak ban semua kendaraan bersama: melewatinya, yang tertua ditimpa setelah memudar di seperenam belas terakhir cincin. Nilai baru menghapus jejak.",
@@ -2382,6 +2384,7 @@
         "visibleInReflections": "Untuk objek yang digambar: menampilkannya dalam tangkapan kubus dan adegan yang ditangkap cahaya langit. Lampu tidak menggambar apa pun: pengaturan ini tidak mengubahnya.",
         "visibleInRayTracing": "Untuk objek yang digambar: membiarkan sinar yang ditelusuri melalui adegan mengenainya. Lampu tidak punya segitiga: pengaturan ini tidak mengubahnya.",
         "affectIndirectLighting": "Untuk objek yang digambar: memberinya tempat di atlas permukaan, tempat ia memantulkan cahayanya. Lampu tidak menggambar apa pun: pengaturan ini tidak mengubahnya.",
+        "grassUnder": "Lampu tidak punya permukaan untuk membersihkan rumput di bawahnya: pengaturan ini tidak mengubahnya.",
         "shadowBias": "Mendorong bayangan klasik menjauh dari benda yang memproyeksikannya, dari 0 sampai 4 (0,5 secara bawaan): makin tinggi, permukaan tidak lagi membayangi dirinya sendiri dalam bercak, tetapi bayangan terlepas dari pangkalnya. Hanya berlaku saat bayangan berhalaman dimatikan.",
         "shadowSlopeBias": "Dorongan yang sama, tetapi menurut kemiringan permukaan seperti yang dilihat cahaya, dari 0 sampai 4 (0,5 secara bawaan): memperbaiki bercak pada permukaan miring. Hanya berlaku saat bayangan berhalaman dimatikan.",
         "shadowSharpen": "Mempersempit penumbra bayangan klasik di sekitar titik tengahnya, dari 0 sampai 1: 1 membuatnya delapan kali lebih tajam. Hanya berlaku saat bayangan berhalaman dimatikan.",
@@ -2427,6 +2430,7 @@
         "visibleInReflections": "Menampilkan objek dalam tangkapan adegan yang meneranginya: tangkapan kubus dan adegan yang ditangkap cahaya langit. Jika tidak dicentang, objek tidak lagi muncul di sana, tanpa biaya tambahan. Dicentang secara default.",
         "visibleInRayTracing": "Membiarkan sinar yang ditelusuri melalui segitiga adegan mengenai objek, seperti sinar pantulan cermin. Jika tidak dicentang, pantulan itu menembusnya. Dicentang secara default.",
         "affectIndirectLighting": "Memberi objek tempatnya di atlas permukaan: objek memantulkan cahayanya ke sekitarnya dan tampak dalam apa yang dibaca sinar dari adegan. Jika tidak dicentang, objek tidak lagi menerangi apa pun secara tidak langsung. Dicentang secara default.",
+        "grassUnder": "Apa yang dilakukan objek pada rumput di bawahnya. Otomatis membersihkan rumput jika objek tetap dan tidak tembus pandang, dan varian helai membersihkan di bawah objek. Bersihkan selalu membersihkannya, Pertahankan tidak pernah. Rumput hanya dibersihkan di tempat objek turun lebih rendah daripada ujung helai.",
         "maxDrawDistance": "Melewati jarak ini dari kamera, objek tidak lagi digambar, baik dalam bayangan maupun sinar, untuk meringankan gambar. Pada 0, tanpa batas.",
         "editorHelper": "Menandai objek editor, seperti badan lampu atau kamera: objek tidak memproyeksikan bayangan, tidak menerangi apa pun secara tidak langsung, dan tetap di luar pantulan serta sinar."
       },
@@ -4996,7 +5000,9 @@
         },
         "foliage": {
           "foliageDensityScale": "Skala kepadatan vegetasi",
-          "grassDensityScale": "Skala kepadatan rumput"
+          "grassDensityScale": "Skala kepadatan rumput",
+          "grassShadowDistanceScale": "Skala jarak bayangan rumput",
+          "grassWindShadowLevelBias": "Tingkat bayangan rumput yang diam"
         },
         "marks": {
           "marksCapacity": "Kapasitas jejak",
@@ -5237,6 +5243,7 @@
           "visibleInReflections": "Dalam pantulan yang ditangkap",
           "visibleInRayTracing": "Terkena sinar",
           "affectIndirectLighting": "Pencahayaan tidak langsung",
+          "grassUnder": "Rumput di bawah",
           "shadowBias": "Bias bayangan",
           "shadowSlopeBias": "Bias kemiringan",
           "shadowSharpen": "Ketajaman bayangan",
@@ -5282,6 +5289,7 @@
           "visibleInReflections": "Dalam pantulan yang ditangkap",
           "visibleInRayTracing": "Terkena sinar",
           "affectIndirectLighting": "Pencahayaan tidak langsung",
+          "grassUnder": "Rumput di bawah",
           "maxDrawDistance": "Jarak maks. (m)",
           "editorHelper": "Pembantu editor"
         },
@@ -7242,6 +7250,11 @@
             "stationary": "Stasioner",
             "movable": "Bergerak"
           },
+          "grassUnder": {
+            "auto": "Otomatis",
+            "clear": "Bersihkan",
+            "keep": "Pertahankan"
+          },
           "shadowCacheInvalidation": {
             "rigid": "Kaku"
           }
@@ -7251,6 +7264,11 @@
             "static": "Statis",
             "stationary": "Stasioner",
             "movable": "Bergerak"
+          },
+          "grassUnder": {
+            "auto": "Otomatis",
+            "clear": "Bersihkan",
+            "keep": "Pertahankan"
           },
           "intensityUnits": {
             "unitless": "Tanpa satuan",

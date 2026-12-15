@@ -7718,7 +7718,9 @@
     },
     "foliage": {
      "foliageDensityScale": "265e0e",
-     "grassDensityScale": "79e875"
+     "grassDensityScale": "79e875",
+     "grassShadowDistanceScale": "2d37b4",
+     "grassWindShadowLevelBias": "ee8555"
     },
     "marks": {
      "marksCapacity": "4a387b",
@@ -7959,6 +7961,7 @@
      "visibleInReflections": "3f7c78",
      "visibleInRayTracing": "6ebaad",
      "affectIndirectLighting": "532451",
+     "grassUnder": "edae41",
      "shadowBias": "ddc0dc",
      "shadowSlopeBias": "faef74",
      "shadowSharpen": "5bf806",
@@ -8004,6 +8007,7 @@
      "visibleInReflections": "46c4a7",
      "visibleInRayTracing": "4dbf9d",
      "affectIndirectLighting": "21b7aa",
+     "grassUnder": "3eb1d5",
      "maxDrawDistance": "efda9a",
      "editorHelper": "75afaf"
     },
@@ -10573,7 +10577,9 @@
      },
      "foliage": {
       "foliageDensityScale": "7ae853",
-      "grassDensityScale": "d0f6ad"
+      "grassDensityScale": "d0f6ad",
+      "grassShadowDistanceScale": "f5f6ce",
+      "grassWindShadowLevelBias": "6650cc"
      },
      "marks": {
       "marksCapacity": "496567",
@@ -10814,6 +10820,7 @@
       "visibleInReflections": "b424ca",
       "visibleInRayTracing": "6d1791",
       "affectIndirectLighting": "997d1c",
+      "grassUnder": "c90e8d",
       "shadowBias": "9e85df",
       "shadowSlopeBias": "56e0e2",
       "shadowSharpen": "e690eb",
@@ -10859,6 +10866,7 @@
       "visibleInReflections": "b424ca",
       "visibleInRayTracing": "6d1791",
       "affectIndirectLighting": "997d1c",
+      "grassUnder": "c90e8d",
       "maxDrawDistance": "06b44b",
       "editorHelper": "a63490"
      },
@@ -12819,6 +12827,11 @@
        "stationary": "6bc1f4",
        "movable": "001f92"
       },
+      "grassUnder": {
+       "auto": "d88e69",
+       "clear": "d96763",
+       "keep": "81aa0b"
+      },
       "shadowCacheInvalidation": {
        "rigid": "165fa4"
       }
@@ -12828,6 +12841,11 @@
        "static": "14695e",
        "stationary": "6bc1f4",
        "movable": "001f92"
+      },
+      "grassUnder": {
+       "auto": "d88e69",
+       "clear": "d96763",
+       "keep": "81aa0b"
       },
       "intensityUnits": {
        "unitless": "ab7f96",
@@ -16237,6 +16255,8 @@
     "castShadowHint": "d32674",
     "shadowDistance": "14d479",
     "shadowDistanceHint": "bad4b2",
+    "clearUnderObjects": "d5d26e",
+    "clearUnderObjectsHint": "6c9c98",
     "enableDensityScaling": "9116f9",
     "enableDensityScalingHint": "56f4c5"
    }

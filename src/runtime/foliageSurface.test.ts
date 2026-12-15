@@ -18,6 +18,9 @@ import {
 /** What each Foliage quality level writes of the foliage family, as the engine's table says. */
 const LEVEL_WRITES = schema.quality.levelWrites.foliage
 
+/** The shares of the foliage family the surface reads. */
+type Density = Pick<World['foliage'], 'foliageDensityScale' | 'grassDensityScale'>
+
 /**
  * The foliage family as the engine resolves it while the Foliage group follows the preset: its
  * defaults, what the preset's level writes over them, and a project's or a scene's values over
@@ -26,7 +29,7 @@ const LEVEL_WRITES = schema.quality.levelWrites.foliage
 const foliageAt = (
   presetLevel: keyof typeof LEVEL_WRITES,
   values: Partial<World['foliage']> = {},
-): World['foliage'] => ({
+): Density => ({
   foliageDensityScale: 1,
   grassDensityScale: 1,
   ...LEVEL_WRITES[presetLevel],
@@ -60,7 +63,7 @@ function oneCell(count: number): FoliageInstances {
 }
 
 /** A surface drawing 100 scalable foliage instances and 50 scalable grass ones, by `world`. */
-function surfaceIn(world: Pick<World, 'foliage'>) {
+function surfaceIn(world: { foliage: Density }) {
   const surface = createFoliageSurface(node(), {
     // Only its groups are asked of it.
     engine: { object: { group: node } } as unknown as Engine,
