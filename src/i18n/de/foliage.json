@@ -371,6 +371,10 @@
       "shadowDistanceHint": "Jenseits dieser Entfernung zur Kamera, in Metern, werfen die Halme keinen Schatten mehr",
       "clearUnderObjects": "Unter Objekten freiräumen",
       "clearUnderObjectsHint": "Unter festen, nicht durchsichtigen Objekten, die auf dem Gras stehen, etwa einem Felsen, einem Boden oder einer Platte, wächst kein Halm. Ein hoher Tisch behält sein Gras. Die Einstellung Gras darunter eines Objekts hat Vorrang vor dieser",
+      "groundCover": "Bodenbedeckung",
+      "groundCoverHint": "Der Boden zwischen den Halmen nimmt die Farbe des Grases an, in der Ferne und zwischen den Halmen, von 0 bis 1. Bei 0 bleibt das eigene Material des Geländes sichtbar",
+      "nearCover": "Nahbedeckung",
+      "nearCoverHint": "Welchen Anteil des Bodens die Halme nahe am Auge verdecken, von 0 bis 1. Die Dichte steigt zum Auge hin und kehrt dort zum Normalwert zurück, wo ein Halm so dünn wie ein Pixel wird. Bei 0 wird nichts hinzugefügt. Die Größe der Halme ändert sich nie",
       "enableDensityScaling": "Dichte nach Qualität",
       "enableDensityScalingHint": "Außerhalb des Blattwerk-Modus und im Spiel werden diese Halme nach der Dichteskala des Grases dünner, wie ihr Grastyp. Unverändert folgt es der Einstellung des Typs; das Zurücksetzen bringt es dorthin zurück"
     }

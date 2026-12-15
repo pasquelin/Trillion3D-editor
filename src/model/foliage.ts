@@ -333,6 +333,11 @@ export const GrassBladesVariety = z
     /** Whether the fixed, opaque objects standing over the blades clear them (an object's own
      *  `grassUnder` overrides it). */
     clearUnderObjects: z.boolean().default(GRASS_BLADE_DEFAULTS.clearUnderObjects),
+    /** How much of the canopy the ground under the blades shows, 0 to 1: at 1 it reads as the
+     *  bottom of the grass, at 0 as the terrain's own material between the blades. */
+    groundCover: Unit.default(GRASS_BLADE_DEFAULTS.groundCover),
+    /** How much of the ground the blades hide near the eye, 0 to 1; 0 adds none. */
+    nearCover: Unit.default(GRASS_BLADE_DEFAULTS.nearCover),
     /** Whether its density follows the quality; left out, its grass type's. */
     enableDensityScaling: z.boolean().optional(),
   })

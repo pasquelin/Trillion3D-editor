@@ -496,6 +496,22 @@ describe('a grass type of blades', () => {
     expect(rowOf('foliage.blades.clearUnderObjects').querySelector('input')?.checked).toBe(false)
   })
 
+  it('shows the ground and near cover at the engine’s defaults, and a variety’s own', async () => {
+    bladesWith()
+    const shown = (field: 'groundCover' | 'nearCover') =>
+      Number(
+        rowOf(`foliage.blades.${field}`)
+          .querySelector('[role="slider"]')
+          ?.getAttribute('aria-valuenow'),
+      )
+    const { groundCover, nearCover } = bladesVariety()
+    expect([shown('groundCover'), shown('nearCover')]).toEqual([groundCover, nearCover])
+    expect([groundCover, nearCover]).toEqual([1, 0.6])
+    cleanup()
+    bladesWith({ groundCover: 0.25, nearCover: 0 })
+    expect([shown('groundCover'), shown('nearCover')]).toEqual([0.25, 0])
+  })
+
   it('shows the wake under a step at the engine’s defaults, and a variety’s own', () => {
     const fields = ['trampleHold', 'trampleDuration', 'trampleDepth'] as const
     const shown = () =>

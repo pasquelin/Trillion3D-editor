@@ -371,6 +371,10 @@
       "shadowDistanceHint": "Oltre questa distanza dalla camera, in metri, gli steli non proiettano più ombra",
       "clearUnderObjects": "Libera sotto gli oggetti",
       "clearUnderObjectsHint": "Nessuno stelo cresce sotto gli oggetti fissi e non trasparenti appoggiati sull’erba, come una roccia, un pavimento o una lastra. Un tavolo alto mantiene la sua erba. L’impostazione Erba sotto di un oggetto ha la precedenza su questa",
+      "groundCover": "Copertura del suolo",
+      "groundCoverHint": "Il suolo tra i fili prende il colore dell’erba, in lontananza e tra i fili, da 0 a 1. A 0 resta visibile il materiale proprio del terreno",
+      "nearCover": "Copertura da vicino",
+      "nearCoverHint": "Quanta parte del suolo i fili nascondono vicino all’occhio, da 0 a 1. La densità sale verso l’occhio, poi torna normale dove un filo diventa sottile come un pixel. A 0 non si aggiunge nulla. La dimensione dei fili non cambia mai",
       "enableDensityScaling": "Densità secondo la qualità",
       "enableDensityScalingHint": "Fuori dalla modalità Fogliame e in gioco, questi steli si diradano secondo la scala di densità dell’erba, come il loro tipo di erba. Lasciato così com’è, segue l’impostazione del tipo; il ripristino lo riporta a essa"
     }

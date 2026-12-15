@@ -371,6 +371,10 @@
       "shadowDistanceHint": "Au-delà de cette distance à la caméra, en mètres, les brins ne projettent plus d’ombre",
       "clearUnderObjects": "Dégager sous les objets",
       "clearUnderObjectsHint": "Aucun brin ne pousse sous les objets fixes et non transparents posés sur l’herbe, comme un rocher, un sol ou une dalle. Une table haute garde son herbe. Le réglage Herbe dessous d’un objet l’emporte sur celui-ci",
+      "groundCover": "Couverture du sol",
+      "groundCoverHint": "Le sol entre les brins prend la couleur de l’herbe, au loin comme entre les brins, de 0 à 1. À 0, le matériau propre du terrain reste visible",
+      "nearCover": "Couverture de près",
+      "nearCoverHint": "Quelle part du sol les brins cachent près de l’œil, de 0 à 1. La densité monte vers l’œil, puis revient à la normale là où un brin devient fin comme un pixel. À 0, rien n’est ajouté. La taille des brins ne change jamais",
       "enableDensityScaling": "Densité selon la qualité",
       "enableDensityScalingHint": "Hors du mode Feuillage et en jeu, ces brins s’éclaircissent selon l’échelle de densité de l’herbe, comme leur type d’herbe. Laissé tel quel, suit le réglage du type ; la remise à zéro l’y ramène"
     }
