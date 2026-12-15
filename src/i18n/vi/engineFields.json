@@ -2141,7 +2141,9 @@
       },
       "foliage": {
         "foliageDensityScale": "Phần các bản sao của một mô hình được instance, những bản theo mật độ, được vẽ ra: một bản được vẽ nếu số ngẫu nhiên theo từng instance của nó không vượt quá giá trị này. 1 giữ lại tất cả, 0 không giữ bản nào; nhóm chất lượng thảm thực vật ghi giá trị này (0 ở mức mượt, 0,4 ở mức cân bằng, 0,8 ở mức mịn).",
-        "grassDensityScale": "Tỉ lệ mật độ mà cỏ của địa hình mọc theo, nhân với tỉ lệ của từng loại cỏ: 0 thì không mọc cỏ nào. Nhóm chất lượng thảm thực vật ghi giá trị này cùng với mật độ thảm thực vật."
+        "grassDensityScale": "Tỉ lệ mật độ mà cỏ của địa hình mọc theo, nhân với tỉ lệ của từng loại cỏ: 0 thì không mọc cỏ nào. Nhóm chất lượng thảm thực vật ghi giá trị này cùng với mật độ thảm thực vật.",
+        "grassShadowDistanceScale": "Cỏ đổ bóng xa tới đâu, tính theo bội số của Khoảng cách bóng riêng của từng biến thể ngọn cỏ: 1 giữ nguyên, 2 gấp đôi, 0 không đổ bóng cỏ. Xa hơn chỉ còn bóng tiếp xúc. Từ 0 đến 4.",
+        "grassWindShadowLevelBias": "Bóng của cỏ đung đưa đứng yên ở bao nhiêu cấp của bóng mặt trời. Ở các cấp gần camera, bóng di chuyển theo gió; từ đầu xa nhất của các cấp đó, chừng này cấp vẽ nó một lần cho gió trung bình rồi giữ lại, nên tốn ít hơn. 0 cho nó di chuyển ở mọi nơi thấy được độ đung đưa, 8 giữ đứng yên nhiều nhất."
       },
       "marks": {
         "marksCapacity": "Số nút tối đa mà vết lốp của mọi phương tiện cùng giữ: vượt quá đó, những nút cũ nhất bị ghi đè sau khi mờ dần trên một phần mười sáu cuối của vòng. Một giá trị mới sẽ xóa các vết.",
@@ -2382,6 +2384,7 @@
         "visibleInReflections": "Với một vật được vẽ: hiện nó trong ảnh chụp phản chiếu và cảnh mà ánh sáng bầu trời chụp. Đèn không vẽ gì: thiết lập này không thay đổi nó.",
         "visibleInRayTracing": "Với một vật được vẽ: cho các tia dò qua cảnh gặp nó. Đèn không có tam giác: thiết lập này không thay đổi nó.",
         "affectIndirectLighting": "Với một vật được vẽ: cho nó một chỗ trong atlas bề mặt, từ đó nó dội ánh sáng. Đèn không vẽ gì: thiết lập này không thay đổi nó.",
+        "grassUnder": "Đèn không có bề mặt để dọn cỏ ở dưới: cài đặt này không thay đổi gì ở nó.",
         "shadowBias": "Đẩy bóng cổ điển ra khỏi vật đổ bóng, từ 0 đến 4 (mặc định 0,5): càng cao, bề mặt không còn tự đổ bóng lên chính nó thành từng mảng, nhưng bóng sẽ tách khỏi chân vật. Chỉ có tác dụng khi tắt bóng phân trang.",
         "shadowSlopeBias": "Cùng độ đẩy đó, nhưng theo độ dốc của bề mặt như ánh sáng nhìn thấy, từ 0 đến 4 (mặc định 0,5): sửa các mảng trên bề mặt lướt sát. Chỉ có tác dụng khi tắt bóng phân trang.",
         "shadowSharpen": "Thu hẹp vùng nửa tối của bóng cổ điển quanh điểm giữa, từ 0 đến 1: 1 làm bóng sắc nét gấp tám lần. Chỉ có tác dụng khi tắt bóng phân trang.",
@@ -2427,6 +2430,7 @@
         "visibleInReflections": "Hiện vật trong các ảnh chụp cảnh chiếu sáng nó: ảnh chụp phản chiếu và cảnh mà ánh sáng bầu trời chụp. Bỏ chọn thì vật không còn xuất hiện ở đó, không tốn thêm gì. Mặc định được chọn.",
         "visibleInRayTracing": "Cho các tia được dò qua các tam giác của cảnh gặp vật, như tia của phản chiếu gương. Bỏ chọn thì các phản chiếu đó xuyên qua nó. Mặc định được chọn.",
         "affectIndirectLighting": "Cho vật chỗ của nó trong atlas bề mặt: nó dội ánh sáng lên xung quanh và hiện trong những gì các tia đọc từ cảnh. Bỏ chọn thì nó không còn chiếu sáng gián tiếp gì nữa. Mặc định được chọn.",
+        "grassUnder": "Vật làm gì với cỏ ở dưới nó. Tự động dọn cỏ khi vật cố định và không trong suốt, và biến thể ngọn cỏ dọn dưới các vật. Dọn sạch luôn dọn, Giữ không bao giờ. Cỏ chỉ bị dọn ở chỗ vật thấp hơn đầu ngọn cỏ.",
         "maxDrawDistance": "Quá khoảng cách này tính từ camera, vật không còn được vẽ, cả trong bóng lẫn trong tia, để nhẹ hình ảnh. Bằng 0 thì không giới hạn.",
         "editorHelper": "Đánh dấu một vật của trình chỉnh sửa, như thân đèn hay thân camera: vật không đổ bóng, không chiếu sáng gián tiếp và nằm ngoài phản xạ và tia sáng."
       },
@@ -4996,7 +5000,9 @@
         },
         "foliage": {
           "foliageDensityScale": "Tỉ lệ mật độ thảm thực vật",
-          "grassDensityScale": "Tỉ lệ mật độ cỏ"
+          "grassDensityScale": "Tỉ lệ mật độ cỏ",
+          "grassShadowDistanceScale": "Tỉ lệ khoảng cách bóng của cỏ",
+          "grassWindShadowLevelBias": "Số cấp bóng cỏ đứng yên"
         },
         "marks": {
           "marksCapacity": "Dung lượng vết",
@@ -5237,6 +5243,7 @@
           "visibleInReflections": "Trong phản chiếu được chụp",
           "visibleInRayTracing": "Bị tia chạm",
           "affectIndirectLighting": "Chiếu sáng gián tiếp",
+          "grassUnder": "Cỏ bên dưới",
           "shadowBias": "Độ lệch bóng",
           "shadowSlopeBias": "Độ lệch độ dốc",
           "shadowSharpen": "Độ sắc nét bóng",
@@ -5282,6 +5289,7 @@
           "visibleInReflections": "Trong phản chiếu được chụp",
           "visibleInRayTracing": "Bị tia chạm",
           "affectIndirectLighting": "Chiếu sáng gián tiếp",
+          "grassUnder": "Cỏ bên dưới",
           "maxDrawDistance": "Khoảng cách tối đa (m)",
           "editorHelper": "Trợ giúp biên tập"
         },
@@ -7242,6 +7250,11 @@
             "stationary": "Cố định",
             "movable": "Di động"
           },
+          "grassUnder": {
+            "auto": "Tự động",
+            "clear": "Dọn sạch",
+            "keep": "Giữ"
+          },
           "shadowCacheInvalidation": {
             "rigid": "Cứng"
           }
@@ -7251,6 +7264,11 @@
             "static": "Tĩnh",
             "stationary": "Cố định",
             "movable": "Di động"
+          },
+          "grassUnder": {
+            "auto": "Tự động",
+            "clear": "Dọn sạch",
+            "keep": "Giữ"
           },
           "intensityUnits": {
             "unitless": "Không đơn vị",

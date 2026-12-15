@@ -2141,7 +2141,9 @@
       },
       "foliage": {
         "foliageDensityScale": "A parte das cópias de um modelo instanciado, as que seguem a densidade, que é desenhada: uma cópia o é se seu número aleatório por instância não estiver acima deste valor. 1 as mantém todas, 0 não mantém nenhuma; o grupo de qualidade da folhagem o escreve (0 em fluido, 0,4 em equilibrado, 0,8 em fino).",
-        "grassDensityScale": "A escala de densidade com que a grama do terreno cresce, multiplicada pela de cada tipo de grama: 0 não faz crescer nenhuma. O grupo de qualidade da folhagem a escreve junto com a densidade da folhagem."
+        "grassDensityScale": "A escala de densidade com que a grama do terreno cresce, multiplicada pela de cada tipo de grama: 0 não faz crescer nenhuma. O grupo de qualidade da folhagem a escreve junto com a densidade da folhagem.",
+        "grassShadowDistanceScale": "Até onde a grama projeta sua sombra, como múltiplo da Distância da sombra própria de cada variedade de lâminas: 1 a mantém, 2 a dobra, 0 não projeta sombra de grama. Além disso, restam só as sombras de contato. De 0 a 4.",
+        "grassWindShadowLevelBias": "Em quantos níveis da sombra do sol a sombra da grama agitada fica parada. Nos níveis próximos da câmera ela se move com o vento; a partir da extremidade mais distante desses níveis, essa quantidade de níveis a desenha uma vez para o vento médio e a mantém, o que custa menos. 0 a move onde quer que a agitação apareça, 8 mantém a maior parte parada."
       },
       "marks": {
         "marksCapacity": "O número máximo de nós que as marcas de pneus guardam, de todos os veículos juntos: além disso, os mais antigos são reescritos, depois de esmaecerem no último dezesseis avos do anel. Um novo valor apaga as marcas.",
@@ -2382,6 +2384,7 @@
         "visibleInReflections": "Para um objeto desenhado: mostra-o nas capturas de cubos e na cena que a luz do céu captura. Uma luz não desenha nada: esta configuração não a muda.",
         "visibleInRayTracing": "Para um objeto desenhado: deixa os raios traçados pela cena o encontrarem. Uma luz não tem triângulos: esta configuração não a muda.",
         "affectIndirectLighting": "Para um objeto desenhado: dá a ele um lugar no atlas de superfície, de onde devolve sua luz. Uma luz não desenha nada: esta configuração não a muda.",
+        "grassUnder": "Uma luz não tem superfície sob a qual liberar a grama: esta configuração não a altera.",
         "shadowBias": "Afasta a sombra clássica do que a projeta, de 0 a 4 (0,5 por padrão): quanto mais alto, uma superfície já não se sombreia a si mesma em manchas, mas a sombra se desprende da base. Só age com as sombras paginadas desativadas.",
         "shadowSlopeBias": "A mesma distância, mas segundo a inclinação da superfície vista pela luz, de 0 a 4 (0,5 por padrão): corrige as manchas em superfícies rasantes. Só age com as sombras paginadas desativadas.",
         "shadowSharpen": "Estreita a penumbra da sombra clássica em torno do seu meio, de 0 a 1: 1 a torna oito vezes mais nítida. Só age com as sombras paginadas desativadas.",
@@ -2427,6 +2430,7 @@
         "visibleInReflections": "Mostra o objeto nas capturas da cena que o iluminam: as capturas de cubos e a cena que a luz do céu captura. Desmarcado, ele não aparece mais nelas, sem custo extra. Marcado por padrão.",
         "visibleInRayTracing": "Deixa os raios traçados pelos triângulos da cena encontrarem o objeto, como os dos reflexos espelhados. Desmarcado, esses reflexos o atravessam. Marcado por padrão.",
         "affectIndirectLighting": "Dá ao objeto seu lugar no atlas de superfície: ele devolve sua luz ao que o cerca e aparece no que os raios leem da cena. Desmarcado, ele não ilumina mais nada indiretamente. Marcado por padrão.",
+        "grassUnder": "O que o objeto faz com a grama que está embaixo dele. Automático a libera quando o objeto é fixo e não transparente, e a variedade de lâminas libera sob os objetos. Liberar sempre a libera, Manter nunca. A grama só é liberada onde o objeto desce mais do que as pontas das lâminas.",
         "maxDrawDistance": "Além dessa distância da câmera, o objeto não é mais desenhado, nem nas sombras nem nos raios, para aliviar a imagem. Em 0, sem limite.",
         "editorHelper": "Marca um objeto do editor, como o corpo de uma lâmpada ou de uma câmera: ele não projeta sombra, não ilumina nada indiretamente e fica fora dos reflexos e dos raios."
       },
@@ -4996,7 +5000,9 @@
         },
         "foliage": {
           "foliageDensityScale": "Escala de densidade da folhagem",
-          "grassDensityScale": "Escala de densidade da grama"
+          "grassDensityScale": "Escala de densidade da grama",
+          "grassShadowDistanceScale": "Escala da distância da sombra da grama",
+          "grassWindShadowLevelBias": "Níveis de sombra da grama parados"
         },
         "marks": {
           "marksCapacity": "Capacidade das marcas",
@@ -5237,6 +5243,7 @@
           "visibleInReflections": "Nos reflexos capturados",
           "visibleInRayTracing": "Atingido por raios",
           "affectIndirectLighting": "Iluminação indireta",
+          "grassUnder": "Grama embaixo",
           "shadowBias": "Viés de sombra",
           "shadowSlopeBias": "Viés de inclinação",
           "shadowSharpen": "Nitidez da sombra",
@@ -5282,6 +5289,7 @@
           "visibleInReflections": "Nos reflexos capturados",
           "visibleInRayTracing": "Atingido por raios",
           "affectIndirectLighting": "Iluminação indireta",
+          "grassUnder": "Grama embaixo",
           "maxDrawDistance": "Distância máx. (m)",
           "editorHelper": "Ajuda do editor"
         },
@@ -7242,6 +7250,11 @@
             "stationary": "Estacionário",
             "movable": "Móvel"
           },
+          "grassUnder": {
+            "auto": "Automático",
+            "clear": "Liberar",
+            "keep": "Manter"
+          },
           "shadowCacheInvalidation": {
             "rigid": "Rígido"
           }
@@ -7251,6 +7264,11 @@
             "static": "Estático",
             "stationary": "Estacionário",
             "movable": "Móvel"
+          },
+          "grassUnder": {
+            "auto": "Automático",
+            "clear": "Liberar",
+            "keep": "Manter"
           },
           "intensityUnits": {
             "unitless": "Sem unidade",

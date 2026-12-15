@@ -363,6 +363,8 @@
       "castShadowHint": "Çimen yaprakları gölgelerini Gölge mesafesine kadar düşürür. İşaretlenince Gölge mesafesini etkinleştirir",
       "shadowDistance": "Gölge mesafesi (m)",
       "shadowDistanceHint": "Kameraya olan bu uzaklığın, metre cinsinden, ötesinde çimen yaprakları artık gölge düşürmez",
+      "clearUnderObjects": "Nesnelerin altını temizle",
+      "clearUnderObjectsHint": "Çimenin üzerinde duran sabit ve saydam olmayan nesnelerin, örneğin bir kayanın, bir zeminin ya da bir levhanın altında hiç çimen yaprağı büyümez. Yüksek bir masa çimenini korur. Bir nesnenin kendi Alttaki çimen ayarı bunun önüne geçer",
       "enableDensityScaling": "Kaliteye göre yoğunluk",
       "enableDensityScalingHint": "Bitki örtüsü modunun dışında ve oyunda, bu çimen yaprakları, çimen türleri gibi, çimen yoğunluk ölçeğine göre seyrekleşir. Dokunulmazsa türün ayarını izler; sıfırlama onu oraya geri getirir"
     }

@@ -363,6 +363,8 @@
       "castShadowHint": "As lâminas projetam sua sombra até a Distância da sombra. Marcado, ativa Distância da sombra",
       "shadowDistance": "Distância da sombra (m)",
       "shadowDistanceHint": "Além desta distância até a câmera, em metros, as lâminas não projetam mais sombra",
+      "clearUnderObjects": "Liberar sob os objetos",
+      "clearUnderObjectsHint": "Nenhuma lâmina cresce sob os objetos fixos e não transparentes apoiados na grama, como uma rocha, um piso ou uma laje. Uma mesa alta mantém sua grama. A configuração Grama embaixo de um objeto tem prioridade sobre esta",
       "enableDensityScaling": "Densidade conforme a qualidade",
       "enableDensityScalingHint": "Fora do modo Folhagem e no jogo, estas lâminas rareiam conforme a escala de densidade da grama, como o tipo de grama delas. Deixado como está, segue a configuração do tipo; a redefinição o devolve a ela"
     }

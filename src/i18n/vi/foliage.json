@@ -363,6 +363,8 @@
       "castShadowHint": "Các ngọn cỏ đổ bóng tới Khoảng cách bóng. Khi chọn, sẽ bật Khoảng cách bóng",
       "shadowDistance": "Khoảng cách bóng (m)",
       "shadowDistanceHint": "Vượt quá khoảng cách này tới camera, tính bằng mét, các ngọn cỏ không còn đổ bóng",
+      "clearUnderObjects": "Dọn sạch dưới các vật",
+      "clearUnderObjectsHint": "Không ngọn cỏ nào mọc dưới những vật cố định, không trong suốt, đặt trên cỏ, như một tảng đá, một sàn hay một tấm lát. Một cái bàn cao vẫn giữ cỏ của nó. Cài đặt Cỏ bên dưới của chính vật được ưu tiên hơn cài đặt này",
       "enableDensityScaling": "Mật độ theo chất lượng",
       "enableDensityScalingHint": "Ngoài chế độ Thảm thực vật và khi chơi, các ngọn cỏ này thưa đi theo tỉ lệ mật độ cỏ, như loại cỏ của chúng. Để nguyên thì theo thiết lập của loại; đặt lại sẽ đưa nó về đó"
     }

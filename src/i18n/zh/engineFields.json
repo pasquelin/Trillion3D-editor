@@ -2141,7 +2141,9 @@
       },
       "foliage": {
         "foliageDensityScale": "实例化模型中被绘制的副本比例（指跟随密度的那些副本）：若副本的每实例随机数不高于该值，就会被绘制。1 全部保留，0 一个不留；植被质量组会写入它（流畅为 0，均衡为 0.4，精细为 0.8）。",
-        "grassDensityScale": "地形上草生长的密度缩放，再乘以每种草类型的缩放：0 则不长草。植被质量组会将它与植被密度一同写入。"
+        "grassDensityScale": "地形上草生长的密度缩放，再乘以每种草类型的缩放：0 则不长草。植被质量组会将它与植被密度一同写入。",
+        "grassShadowDistanceScale": "草投射阴影的最远距离，是每种草叶变体自身“阴影距离”的倍数：1 保持不变，2 加倍，0 不投射草的阴影。超出后只剩接触阴影。范围 0 到 4。",
+        "grassWindShadowLevelBias": "在太阳阴影的多少个层级上，被风吹动的草的阴影保持不动。在靠近相机的层级上，它随风移动；从这些层级较远的一端起，这么多个层级只按平均风绘制一次并保留，开销更低。0 会在所有看得到摆动的地方移动它，8 让最多的层级保持不动。"
       },
       "marks": {
         "marksCapacity": "所有车辆的胎痕合计保存的最大节点数：超过后，最旧的节点在环的最后十六分之一中淡出后被覆盖。设定新值会清除胎痕。",
@@ -2382,6 +2384,7 @@
         "visibleInReflections": "用于被绘制的物体：在立方体捕获和天空光捕获的场景中显示它。灯光不绘制任何东西：此设置不会改变它。",
         "visibleInRayTracing": "用于被绘制的物体：让在场景中追踪的光线能碰到它。灯光没有三角形：此设置不会改变它。",
         "affectIndirectLighting": "用于被绘制的物体：在表面图集中给它一个位置，由此反弹其光。灯光不绘制任何东西：此设置不会改变它。",
+        "grassUnder": "灯光没有可清除其下方草的表面：此设置不会改变它。",
         "shadowBias": "将经典阴影从投影物体上推开，取值 0 到 4（默认 0.5）：数值越高，表面不再以斑块方式给自身投影，但阴影会离开其底部。仅在关闭分页阴影时生效。",
         "shadowSlopeBias": "同样的推移，但依据光源所见表面的坡度，取值 0 到 4（默认 0.5）：修正掠射表面上的斑块。仅在关闭分页阴影时生效。",
         "shadowSharpen": "使经典阴影的半影在其中部附近收窄，取值 0 到 1：为 1 时锐度提高八倍。仅在关闭分页阴影时生效。",
@@ -2427,6 +2430,7 @@
         "visibleInReflections": "在照亮该物体的场景捕获中显示它：立方体捕获以及天空光捕获的场景。取消勾选后，它不再出现在其中，且没有额外开销。默认勾选。",
         "visibleInRayTracing": "让在场景三角形中追踪的光线（如镜面反射的光线）能碰到该物体。取消勾选后，这些反射会穿过它。默认勾选。",
         "affectIndirectLighting": "让物体在表面图集中占有位置：它把光反弹到周围，并出现在光线从场景读取的内容中。取消勾选后，它不再间接照亮任何东西。默认勾选。",
+        "grassUnder": "物体对其下方的草所做的事。“自动”在物体固定且不透明、并且草叶变体会清除物体下方时清除草。“清除”总是清除，“保留”从不清除。只有在物体低于草叶尖端的地方，草才会被清除。",
         "maxDrawDistance": "超过离相机的这个距离后，物体不再绘制，阴影和光线中也不再出现，以减轻画面负担。为 0 时不限。",
         "editorHelper": "标记编辑器的一个对象，如灯具或相机的外壳：它不投射阴影，不间接照亮任何东西，并且不参与反射和光线计算。"
       },
@@ -4996,7 +5000,9 @@
         },
         "foliage": {
           "foliageDensityScale": "植被密度缩放",
-          "grassDensityScale": "草密度缩放"
+          "grassDensityScale": "草密度缩放",
+          "grassShadowDistanceScale": "草阴影距离缩放",
+          "grassWindShadowLevelBias": "静止的草阴影层级"
         },
         "marks": {
           "marksCapacity": "胎痕容量",
@@ -5237,6 +5243,7 @@
           "visibleInReflections": "在捕获的反射中",
           "visibleInRayTracing": "被光线击中",
           "affectIndirectLighting": "间接光照",
+          "grassUnder": "下方的草",
           "shadowBias": "阴影偏移",
           "shadowSlopeBias": "坡度偏移",
           "shadowSharpen": "阴影锐度",
@@ -5282,6 +5289,7 @@
           "visibleInReflections": "在捕获的反射中",
           "visibleInRayTracing": "被光线击中",
           "affectIndirectLighting": "间接光照",
+          "grassUnder": "下方的草",
           "maxDrawDistance": "最大距离 (m)",
           "editorHelper": "编辑器辅助"
         },
@@ -7242,6 +7250,11 @@
             "stationary": "固定",
             "movable": "可移动"
           },
+          "grassUnder": {
+            "auto": "自动",
+            "clear": "清除",
+            "keep": "保留"
+          },
           "shadowCacheInvalidation": {
             "rigid": "刚性"
           }
@@ -7251,6 +7264,11 @@
             "static": "静态",
             "stationary": "固定",
             "movable": "可移动"
+          },
+          "grassUnder": {
+            "auto": "自动",
+            "clear": "清除",
+            "keep": "保留"
           },
           "intensityUnits": {
             "unitless": "无单位",
