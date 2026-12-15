@@ -14,6 +14,7 @@ import { TIP_LEFT } from '@/helpers/tooltip'
 import { BLADES_DENSITY_MAX, type GrassBlades, type GrassBladesVariety } from '@/model/foliage'
 import type { GrassType } from '@/model/foliage'
 import { GROUND_MATERIAL_CHANNELS, type GroundMaterialChannel } from '@/model/world'
+import { GRASS_TRAMPLE_MOST_SECONDS } from '#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts'
 import { hexToLinear } from '@shared/color'
 import { colourFromLinearRgb } from '@shared/domain/color'
 import { bladesVariety } from './foliageDefaults'
@@ -31,6 +32,7 @@ type UnitField =
   | 'lean'
   | 'twist'
   | 'stiffness'
+  | 'trampleDepth'
   | 'clumping'
   | 'dryness'
   | 'drynessVariation'
@@ -40,6 +42,8 @@ type UnitField =
   | 'transmission'
   | 'opacity'
 const SHAPE: readonly UnitField[] = ['tipTaper', 'bend', 'lean', 'twist', 'stiffness', 'clumping']
+/** The seconds of a wake under a step, one number each, from 0 to the engine's most. */
+type SecondsField = 'trampleHold' | 'trampleDuration'
 const COLOUR_SHARES: readonly UnitField[] = [
   'dryness',
   'drynessVariation',
@@ -47,6 +51,7 @@ const COLOUR_SHARES: readonly UnitField[] = [
   'groundTint',
 ]
 const LIGHT: readonly UnitField[] = ['roughness', 'transmission', 'opacity']
+const TRAMPLE_SECONDS: readonly SecondsField[] = ['trampleHold', 'trampleDuration']
 const COLOURS = ['rootColor', 'tipColor', 'dryColor'] satisfies readonly (BladesField &
   keyof GrassBlades)[]
 /** The variety's own switches, one box each, reset to the engine's default. */
@@ -101,6 +106,23 @@ export function BladesDetails({
       min={0}
       max={1}
       step={0.01}
+      onChange={value => setBlades({ [field]: value })}
+      onReset={resetTo(variety.blades[field], DEFAULTS.blades[field], value =>
+        setBlades({ [field]: value }),
+      )}
+      scId={`${scId}.${field}`}
+    />
+  )
+
+  const seconds = (field: SecondsField) => (
+    <NumberField
+      key={field}
+      label={label(field)}
+      {...state(field)}
+      value={variety.blades[field]}
+      min={0}
+      max={GRASS_TRAMPLE_MOST_SECONDS}
+      step={0.1}
       onChange={value => setBlades({ [field]: value })}
       onReset={resetTo(variety.blades[field], DEFAULTS.blades[field], value =>
         setBlades({ [field]: value }),
@@ -191,6 +213,8 @@ export function BladesDetails({
         onChange={span => setBlades({ width: [span.min, span.max] })}
       />
       {SHAPE.map(unit)}
+      {TRAMPLE_SECONDS.map(seconds)}
+      {unit('trampleDepth')}
       <NumberField
         label={label('heightVariationScale')}
         {...state('heightVariationScale')}

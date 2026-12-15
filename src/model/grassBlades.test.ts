@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Terrain, TerrainGrassOptions } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
+import { GRASS_BLADE_DEFAULTS } from '#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts'
 import { isRecord } from '@shared/guards'
 import { bladesVariety, grassType, grassVariety } from '@/features/foliage/foliageDefaults'
 import { bladesOptions, createBladesField } from '@/runtime/bladesField'
@@ -118,6 +119,15 @@ describe('a variety of blades and the engine’s', () => {
     expect([own.heightLayer, heightLayer]).toEqual([undefined, null])
   })
 
+  it('gives a scene written before the wake under a step the engine’s defaults', () => {
+    const old = GrassBladesVariety.parse({ kind: 'blades', blades: { stiffness: 0.4 } })
+    const engine = engineRead(old).blades
+    for (const field of ['trampleHold', 'trampleDuration', 'trampleDepth'] as const) {
+      expect(old.blades[field]).toBe(GRASS_BLADE_DEFAULTS.blades[field])
+      expect(isRecord(engine) ? engine[field] : null).toBe(old.blades[field])
+    }
+  })
+
   it('begins to thin out where the engine does when only a nearer end is given', () => {
     const near = bladesVariety({ endCullDistance: 30 })
     expect([near.startCullDistance, engineRead(near).startCullDistance]).toEqual([30, 30])
@@ -166,6 +176,12 @@ describe('a variety of blades and the engine’s', () => {
       { blades: { heightVariation: { scale: 10, amount: 1.1 } } },
       { blades: { rootColor: [1, 1, 1] } },
       { blades: { dryColor: [0, -0.1, 0] } },
+      ...[0, 2.5, 8, 8.01, -0.1].flatMap(seconds => [
+        { blades: { trampleHold: seconds } },
+        { blades: { trampleDuration: seconds } },
+      ]),
+      { blades: { trampleDepth: 0 } },
+      { blades: { trampleDepth: -0.1 } },
       { blades: { shadowDistance: 0 } },
       { blades: { shadowDistance: -1 } },
       ...[
@@ -174,6 +190,7 @@ describe('a variety of blades and the engine’s', () => {
         'lean',
         'twist',
         'stiffness',
+        'trampleDepth',
         'clumping',
         'dryness',
         'drynessVariation',

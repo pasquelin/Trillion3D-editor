@@ -23,7 +23,7 @@ import { addWorldLayer } from '@/model/worldEdits'
 import { reliefLayer } from '@/shared/domain/world'
 import { openLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
-import { act, fireEvent, render, screen, tips, waitFor } from '@/testing/library-fixtures'
+import { act, cleanup, fireEvent, render, screen, tips, waitFor } from '@/testing/library-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { projectOfModules } from '@/testing/project-fixtures'
 import {
@@ -494,6 +494,33 @@ describe('a grass type of blades', () => {
   it('shows a variety that keeps the grass under objects unticked', () => {
     bladesWith({ clearUnderObjects: false })
     expect(rowOf('foliage.blades.clearUnderObjects').querySelector('input')?.checked).toBe(false)
+  })
+
+  it('shows the wake under a step at the engine’s defaults, and a variety’s own', () => {
+    const fields = ['trampleHold', 'trampleDuration', 'trampleDepth'] as const
+    const shown = () =>
+      fields.map(field => {
+        const row = rowOf(`foliage.blades.${field}`)
+        const box = row.querySelector('input')?.value.replace(',', '.')
+        return Number(box ?? row.querySelector('[role="slider"]')?.getAttribute('aria-valuenow'))
+      })
+    bladesWith()
+    const { blades } = bladesVariety()
+    expect(shown()).toEqual(fields.map(field => blades[field]))
+    cleanup()
+    bladesWith({ blades: { trampleHold: 4, trampleDuration: 6, trampleDepth: 0.5 } })
+    expect(shown()).toEqual([4, 6, 0.5])
+  })
+
+  it('writes the seconds a trodden blade stays laid back to the variety', async () => {
+    bladesWith()
+    const box = rowOf('foliage.blades.trampleHold').querySelector('input')
+    if (!box) throw new Error('no box on the laid-down time')
+    fireEvent.change(box, { target: { value: '3' } })
+    fireEvent.blur(box)
+    await waitFor(() =>
+      expect(varietiesNow()).toEqual([bladesVariety({ blades: { trampleHold: 3 } })]),
+    )
   })
 
   it('greys the shadow distance while the blades cast none', () => {
