@@ -415,7 +415,6 @@
         "colorImage": "Nessun effetto senza un’immagine: scegline prima una in «Colore di base».",
         "hiddenActor": "Nessun effetto finché l’oggetto è visibile: nascondilo prima, oppure mettilo sotto un gruppo.",
         "bladesGrass": "Nessun effetto senza steli d’erba: nel pannello Fogliame, fai prima clic su «Aggiungi steli» in un tipo d’erba attivo.",
-        "bladesClearUnder": "Nessun effetto finché nessuna varietà di steli libera sotto gli oggetti: nel pannello Fogliame, spunta prima «Libera sotto gli oggetti» in una varietà di steli.",
         "lightPattern": "Scegli prima un’«Immagine proiettata», qui sopra.",
         "iesProfile": "Scegli prima un «Profilo IES» per questa lampada: senza file non c’è luminosità da leggere. Questa riga attende il file indicato, non la sua lettura: un file illeggibile la lascia senza effetto.",
         "emissiveColor": "Il nero non emette nulla: scegli prima un altro colore in «Emissione».",
