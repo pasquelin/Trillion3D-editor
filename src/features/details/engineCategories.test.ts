@@ -3,7 +3,7 @@ import type { EngineSchema } from '@/engine/engineSchema'
 import { TRANSLATIONS } from '@/i18n'
 import { i18n } from '@/i18n/i18n'
 import { bladesVariety, grassType, grassVariety } from '@/features/foliage/foliageDefaults'
-import { lightActor, meshActor } from '@/model/factory'
+import { createActor, lightActor, meshActor } from '@/model/factory'
 import type { GrassType } from '@/model/foliage'
 import type { Actor, ActorOf, JsonValue, LightType, MaterialDesc } from '@/model/level'
 import { isRecord } from '@shared/guards'
@@ -264,6 +264,14 @@ describe('a mesh’s engine rows, each only while it changes the image', () => {
     expect(acting(box(), 'rendering', growing)).toContain('grassUnder')
     for (const place of [...CATEGORIES, 'light', 'shadows'] as const)
       expect(drawn(light('spot'), place, growing)).not.toContain('grassUnder')
+  })
+
+  it('give a compiled model what it does to the grass under it, and no other row', () => {
+    const rock = createActor('model', { name: 'Rock' })
+    const places = [...CATEGORIES, 'shadows', 'light', 'physics'] as const
+    expect(places.flatMap(place => drawn(rock, place, growing))).toEqual(['grassUnder'])
+    expect(acting(rock, 'rendering', growing)).toEqual(['grassUnder'])
+    expect(unplacedFields(schema, rock, growing)).toEqual([])
   })
 
   it('grey what an object does to the grass under it while no blades of grass grow', () => {
