@@ -68,7 +68,8 @@
       "cubeCapture": "Captures de réflexion",
       "skyQuality": "Qualité du ciel",
       "marks": "Traces de pneus",
-      "vehicleSounds": "Sons des véhicules"
+      "vehicleSounds": "Sons des véhicules",
+      "wind": "Vent"
     },
     "restoreDefault": "Restaurer la valeur par défaut",
     "restoreDefaultHint": "Remet la valeur d’origine, celle d’avant toute modification",

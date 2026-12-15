@@ -132,7 +132,12 @@ import {
 import { COMMAND_SCOPES } from '@shared/domain/command'
 import { FLY_MODES, NAVIGATION_PRESETS } from '@shared/domain/navigationPreset'
 import { REAPPLY_FLAGS, SinglePlacement } from '@/features/foliage/foliageStore'
-import { FoliageField, FoliageRange } from '@/features/foliage/foliageFields'
+import {
+  BladesField,
+  BladesRange,
+  FoliageField,
+  FoliageRange,
+} from '@/features/foliage/foliageFields'
 import { FoliageNeed } from '@/features/foliage/foliageWaits'
 import { FoliageScaling } from '@/model/foliage'
 import {
@@ -240,6 +245,16 @@ const COMPOSED_KEYS: readonly string[] = [
     `foliage.${range}Min`,
     `foliage.${range}Max`,
     `foliage.${range}Hint`,
+  ]),
+  // A variety of blades' rows, the engine's own fields.
+  ...BladesField.options.flatMap(field => [
+    `foliage.blades.${field}`,
+    `foliage.blades.${field}Hint`,
+  ]),
+  ...BladesRange.options.flatMap(range => [
+    `foliage.blades.${range}Min`,
+    `foliage.blades.${range}Max`,
+    `foliage.blades.${range}Hint`,
   ]),
   ...FoliageScaling.options.flatMap(scaling => [
     `foliage.scaling_${scaling}`,

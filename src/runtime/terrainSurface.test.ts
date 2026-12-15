@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import type { TerrainGrassOptions } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
+import { bladesVariety, grassType, grassVariety } from '@/features/foliage/foliageDefaults'
 import { NO_INFOS, type LayerInfo } from '@/model/landscape'
 import type { ReliefLayer } from '@/model/world'
 import { packDeltas } from '@/shared/domain/relief'
@@ -42,6 +44,8 @@ type Seen = {
   hold?: Promise<void>
   /** Makes the terrain fail to be put in place, after it was made. */
   failPlace?: boolean
+  /** The grass the engine was asked to grow (`terrain.grass`), and whether it was let go. */
+  grown?: { terrain: unknown; options: TerrainGrassOptions; disposed: boolean }[]
 }
 
 /** The engine members a terrain reaches, its terrains made when `land` says so. */
@@ -78,6 +82,15 @@ function fakeEngine(
       },
     },
     terrain: {
+      async grass(_world: unknown, terrain: unknown, options: TerrainGrassOptions) {
+        const held = { terrain, options, disposed: false }
+        seen.grown?.push(held)
+        return {
+          dispose() {
+            held.disposed = true
+          },
+        }
+      },
       async create(
         _world: unknown,
         options: {
@@ -533,6 +546,46 @@ describe('a terrain whose ground is the engine’s layers', () => {
     )
   const over = (made: FakeTerrain[], editor = false) =>
     surfaceOver(fakeEngine(made), assets, editor, undefined, paintFiles({ current: paint }))
+
+  it('grows a grass type’s blades on the terrain that paints its layer, again as they change', async () => {
+    const made: FakeTerrain[] = []
+    const seen: Seen = { tints: [], refuse: false, levels: 0, grown: [] }
+    const grown = seen.grown ?? []
+    const surface = surfaceOverSeen(made, seen)
+    const lawn = grassType({
+      id: 'lawn',
+      layer: 'g',
+      varieties: [
+        grassVariety({ mesh: 'Models/Blade/native/full/manifest.json' }),
+        bladesVariety({ density: 4000, blades: { heightLayer: 'r' } }),
+      ],
+    })
+    // No terrain drawn yet: nothing asked.
+    surface.grass([lawn])
+    expect(grown).toEqual([])
+    surface.sync([ground], infos)
+    await settle()
+    // Its blades alone, on the terrain made, its height layer one the terrain paints.
+    expect(grown).toHaveLength(1)
+    expect(grown[0]?.terrain).toBe(made[0])
+    expect(grown[0]?.options).toMatchObject({
+      layer: 'g',
+      name: 'lawn',
+      enableDensityScaling: true,
+      varieties: [{ density: 4000, blades: { heightLayer: 'r' } }],
+    })
+    // The same list grows nothing again; a layer the terrain does not paint lets them go.
+    surface.grass([lawn])
+    surface.grass([{ ...lawn, layer: 'b' }])
+    await settle()
+    expect(grown).toHaveLength(1)
+    expect(grown[0]?.disposed).toBe(true)
+    surface.grass([lawn])
+    await settle()
+    expect(grown).toHaveLength(2)
+    surface.dispose()
+    expect(grown[1]?.disposed).toBe(true)
+  })
 
   it('makes the terrain with a layer a channel, its Layer Info on it', async () => {
     const made: FakeTerrain[] = []

@@ -1,14 +1,17 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { actionNamed, registerActions } from '@/core/actions/registry'
 import { i18n } from '@/i18n/i18n'
 import { emptyLevel } from '@/model/factory'
 import {
   FALLING_CURVE,
   type FoliageProcedural,
   type FoliageType,
-  type GrassVariety,
+  type GrassModelVariety,
 } from '@/model/foliage'
+import type { BladesPatch } from './foliageDefaults'
+import { BladesField, BladesRange } from './foliageFields'
 import {
   addFoliageBlocking,
   addFoliageType,
@@ -20,15 +23,18 @@ import { addWorldLayer } from '@/model/worldEdits'
 import { reliefLayer } from '@/shared/domain/world'
 import { openLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
-import { act, fireEvent, render, screen, tips } from '@/testing/library-fixtures'
+import { act, fireEvent, render, screen, tips, waitFor } from '@/testing/library-fixtures'
+import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { projectOfModules } from '@/testing/project-fixtures'
 import {
+  bladesVariety,
   foliageBlockingVolume,
   foliageType,
   foliageVolume,
   grassType,
   grassVariety,
 } from './foliageDefaults'
+import { FOLIAGE_ACTIONS } from './actions'
 import { FoliageDetails } from './FoliageDetails'
 import { useFoliageStore } from './foliageStore'
 import { needOn, needSentence } from '@/features/details/fieldNeeds'
@@ -94,7 +100,7 @@ const paintedLevel = () =>
     reliefLayer({ assetId: 'h.exr' }, { id: 't', groundWeights: { assetId: 'w.png' } }),
   )
 
-function grassWith(variety: Partial<GrassVariety>) {
+function grassWith(variety: Partial<GrassModelVariety>) {
   const grass = grassType({ id: 'lawn', varieties: [grassVariety({ mesh: MESH, ...variety })] })
   details(addGrassType(paintedLevel(), grass), 'lawn')
 }
@@ -418,6 +424,65 @@ describe('a grass type', () => {
   it('tells that 0 grows grass up to its reach, where a painted type is never cut', () => {
     grassWith({})
     expect(tips()).toContain(i18n.t('foliage.grassCullDistanceHint'))
+  })
+})
+
+describe('a grass type of blades', () => {
+  beforeAll(() => {
+    if (!actionNamed('foliage.updateGrass')) registerActions(FOLIAGE_ACTIONS)
+  })
+  // The grass's actions are the terrain's, which a project switches on.
+  beforeEach(() =>
+    useProjectStore.setState({ project: projectOfModules({}), fs: memoryFileSystem({}) }),
+  )
+  afterEach(() => useProjectStore.setState({ project: null, fs: null }))
+  function bladesWith(patch: BladesPatch = {}) {
+    const grass = grassType({ id: 'lawn', varieties: [bladesVariety(patch)] })
+    details(addGrassType(paintedLevel(), grass), 'lawn')
+  }
+  const varietiesNow = () => useLevelStore.getState().level?.foliage?.grass?.[0]?.varieties
+
+  it('draws every field of the engine’s blades, no model asked for', () => {
+    bladesWith()
+    expect(shows('foliage.bladesVariety')).toBe(true)
+    for (const field of BladesField.options) expect(shows(`foliage.blades.${field}`)).toBe(true)
+    for (const range of BladesRange.options) {
+      expect(shows(`foliage.blades.${range}Min`)).toBe(true)
+      expect(shows(`foliage.blades.${range}Max`)).toBe(true)
+    }
+    // A layer and a quality to act on: blades are a variety.
+    expect(greyedBy('foliage.grassLayer')).toBeNull()
+    expect(greyedBy('foliage.blades.bend')).toBeNull()
+  })
+
+  it('adds blades at the engine’s defaults beside a model, and removes them', async () => {
+    grassWith({})
+    fireEvent.click(screen.getByText(i18n.t('foliage.addBlades')))
+    await waitFor(() =>
+      expect(varietiesNow()).toEqual([grassVariety({ mesh: MESH }), bladesVariety()]),
+    )
+    const [, remove] = screen.getAllByLabelText(i18n.t('foliage.removeVariety'))
+    if (!remove) throw new Error('no Remove on the blades')
+    fireEvent.click(remove)
+    await waitFor(() => expect(varietiesNow()).toEqual([grassVariety({ mesh: MESH })]))
+  })
+
+  it('greys its rows while it grows nothing, and the shadow distance with no shadow', () => {
+    bladesWith({ density: 0 })
+    expect(greyedBy('foliage.blades.density')).toBeNull()
+    expect(greyed('foliage.blades.bend', raise('blades.density'))).toBe(true)
+  })
+
+  it('greys what it draws past an end of 0, and the shadow distance with no shadow', () => {
+    bladesWith({ endCullDistance: 0, castShadow: false })
+    expect(greyedBy('foliage.blades.cullDistanceMax')).toBeNull()
+    expect(greyed('foliage.blades.tipTaper', raise('blades.cullDistanceMax'))).toBe(true)
+  })
+
+  it('greys the shadow distance while the blades cast none', () => {
+    bladesWith({ castShadow: false })
+    expect(greyed('foliage.blades.shadowDistance', turnOn('blades.castShadow'))).toBe(true)
+    expect(greyedBy('foliage.blades.castShadow')).toBeNull()
   })
 })
 

@@ -125,7 +125,8 @@
       "coverageBootstrap": "첫 분할 준비 중",
       "firstImagePrograms": "첫 이미지의 셰이더 컴파일 중",
       "image": "첫 이미지 그리는 중",
-      "network": "네트워크 대기 중"
+      "network": "네트워크 대기 중",
+      "hidden": "페이지가 표시되기를 기다리는 중"
     }
   }
 }

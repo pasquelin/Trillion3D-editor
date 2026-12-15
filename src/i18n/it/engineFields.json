@@ -371,7 +371,8 @@
         "localExposureHighlightThreshold": "Distanza, in stop sopra il grigio medio, entro la quale il livello di base mantiene il proprio contrasto, a partire da 0. 0 per impostazione predefinita.",
         "localExposureShadowThreshold": "Distanza, in stop sotto il grigio medio, entro la quale il livello di base mantiene il proprio contrasto, a partire da 0. 0 per impostazione predefinita.",
         "localExposureHighlightThresholdStrength": "Velocità con cui il contrasto delle alte luci subentra oltre la sua soglia, da 0 a 1: a 1, la transizione è la più netta. 1 per impostazione predefinita.",
-        "localExposureShadowThresholdStrength": "Velocità con cui il contrasto delle ombre subentra oltre la sua soglia, da 0 a 1: a 1, la transizione è la più netta. 1 per impostazione predefinita."
+        "localExposureShadowThresholdStrength": "Velocità con cui il contrasto delle ombre subentra oltre la sua soglia, da 0 a 1: a 1, la transizione è la più netta. 1 per impostazione predefinita.",
+        "localExposure": "Se l’esposizione locale viene calcolata; attiva per impostazione predefinita. Disattivata, nessuno dei suoi passaggi viene disegnato, qualunque siano i contrasti e le curve: l’immagine è finita come con contrasti neutri."
       },
       "temporal": {
         "temporalResurrection": "Conserva vecchie immagini per restituire il dettaglio di un pixel dopo una disocclusione, quando una zona ricompare dietro un oggetto. «Secondo il livello» segue il livello di anti-aliasing temporale (medio e oltre), «Attivato» o «Inattivo» lo impongono qualunque sia il livello; «Attivato» occupa byte per le immagini conservate. «Secondo il livello» per impostazione predefinita.",
@@ -474,7 +475,8 @@
       "simpleLight": {
         "allowCheapLights": "Le luci semplici che l’applicazione consegna a un’immagine, come le luci di particelle ed effetti che la scena non contiene, vengono prese in considerazione. Disattivato, un’immagine non viene illuminata da nessuna di esse. Attivato per impostazione predefinita.",
         "hairSimpleLights": "Fa illuminare le ciocche di capelli dalle luci semplici; disattivato, queste luci non illuminano le ciocche. Attivato per impostazione predefinita.",
-        "sampledSimpleLights": "Quali luci semplici prende l’illuminazione campionata, dove una vista si illumina con essa: « 0 » nessuna (il passaggio classico le illumina tutte), « 1 » quelle il cui input la consente, ma per impostazione predefinita nessun input la consente, quindi nessuna; « 2 » tutte. « 1 » per impostazione predefinita."
+        "sampledSimpleLights": "Quali luci semplici prende l’illuminazione campionata, dove una vista si illumina con essa: « 0 » nessuna (il passaggio classico le illumina tutte), « 1 » quelle il cui input la consente, ma per impostazione predefinita nessun input la consente, quindi nessuna; « 2 » tutte. « 1 » per impostazione predefinita.",
+        "directLights": "Se le luci della scena — soli, lampade — e le luci semplici illuminano l’immagine; attivo per impostazione predefinita. Disattivato, non viene disegnato alcun elenco di luci, alcuna mappa d’ombra né passaggio di luce: l’immagine conserva solo la luce del cielo, l’emissione e la luce che ne rimbalza."
       },
       "bakedLightVolume": {
         "bakedLightVolume": "Fa leggere la luce indiretta precalcolata della scena (il suo volume di luce precalcolata) al termine statico della nebbia e all’illuminazione degli oggetti mobili. Disattivato, ogni lettura risponde nero, come per una scena senza lightmap; nessun effetto se la scena non ne ha una. Attivato per impostazione predefinita.",
@@ -1393,7 +1395,8 @@
         "surfaceAtlasCursorImprintLayer": "Livello dell’impronta sotto il cursore che l’anteprima mostra: «0» l’albedo, «1» la normale, «2» l’emissione, «3» la luce diretta, «4» la luce indiretta. 3 per impostazione predefinita.",
         "surfaceAtlasRadiosityVisualizeProbes": "Disegna una sfera su ogni sonda di radiosità delle impronte, sopra l’immagine, per il debug; il suo colore è la luce che le armoniche della sonda danno secondo la normale della sfera. Richiede la radiosità dell’atlante di superficie. Disattivato per impostazione predefinita.",
         "surfaceAtlasRadiosityVisualizeProbeRadius": "Raggio, in cm, delle sfere disegnate sulle sonde di radiosità, per il debug; si applica solo se la visualizzazione delle sonde è attivata. 10 cm per impostazione predefinita.",
-        "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Disegna anche in rosa le sonde che non si trovano su alcuna superficie, quando la visualizzazione delle sonde di radiosità è attivata, per il debug. Disattivato per impostazione predefinita."
+        "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Disegna anche in rosa le sonde che non si trovano su alcuna superficie, quando la visualizzazione delle sonde di radiosità è attivata, per il debug. Disattivato per impostazione predefinita.",
+        "surfaceAtlasOn": "Se l’atlante delle superfici viene calcolato; attivo per impostazione predefinita. Disattivato, nulla di esso viene creato, catturato né illuminato e la sua memoria viene restituita: i raggi del rimbalzo e dei riflessi che toccano una superficie non vi leggono alcuna luce, e l’atlante viene catturato di nuovo quando torna attivo."
       },
       "volumetricFog": {
         "volumetricFogQuality": "Regola la finezza della griglia che porta la nebbia volumetrica: più fine, rende i volumi e i fasci più precisi, a costo di un calcolo più pesante. «Inattivo» non disegna alcun volume e lascia solo la nebbia analitica; «Basso», «Alto» e «Ultra» aumentano in finezza e nei campioni di illuminazione. «Alto» per impostazione predefinita.",
@@ -2160,6 +2163,13 @@
         "vehicleSoundsImpactFullSpeed": "La variazione di velocità, in m/s, che un contatto dà alla scocca di un veicolo a partire dalla quale il suo urto si sente a pieno volume, più piano al di sotto; 15,6 m/s sono i 56 km/h di una prova d’urto frontale. Sopra 0.",
         "vehicleSoundsDistance": "I metri oltre i quali un veicolo non si sente più; fin lì il suo volume scende secondo la legge dell’inverso della distanza, 6 dB in meno ogni volta che la distanza raddoppia. Sopra 0.",
         "vehicleSoundsDoppler": "Quanto l’intonazione dei veicoli segue la loro velocità e quella della camera lungo la linea che li unisce (l’effetto Doppler), da 0 in su: 1 come nell’aria, 0 per niente."
+      },
+      "wind": {
+        "windDirection": "La direzione verso cui soffia il vento, in gradi sul terreno dall’asse +X del mondo girando verso +Z: 0 soffia verso +X, 90 verso +Z.",
+        "windSpeed": "La velocità del vento tra le sue raffiche, in metri al secondo, e quella a cui i suoi vortici derivano nella sua direzione; 0 è aria calma.",
+        "windGustStrength": "Ciò che una raffica aggiunge alla velocità del vento al suo massimo: 1 la raddoppia, 0 non dà alcuna raffica.",
+        "windGustFrequency": "Quante raffiche al secondo in media, al massimo 10, ciascuna che sale e scende dolcemente; 0 non ne dà alcuna.",
+        "windScale": "La dimensione, in metri, dei vortici del vento: le zone di aria più forte e più debole che derivano sul terreno."
       }
     },
     "world": {
@@ -3216,7 +3226,8 @@
           "localExposureHighlightThreshold": "Soglia delle alte luci",
           "localExposureShadowThreshold": "Soglia delle ombre",
           "localExposureHighlightThresholdStrength": "Fermezza della soglia, alte luci",
-          "localExposureShadowThresholdStrength": "Fermezza della soglia, ombre"
+          "localExposureShadowThresholdStrength": "Fermezza della soglia, ombre",
+          "localExposure": "Esposizione locale"
         },
         "temporal": {
           "temporalResurrection": "Resurrezione temporale",
@@ -3319,7 +3330,8 @@
         "simpleLight": {
           "allowCheapLights": "Accetta le luci semplici",
           "hairSimpleLights": "Luci semplici sui capelli",
-          "sampledSimpleLights": "Luci semplici campionate"
+          "sampledSimpleLights": "Luci semplici campionate",
+          "directLights": "Luci dirette"
         },
         "bakedLightVolume": {
           "bakedLightVolume": "Lettura del volume di luce precalcolata",
@@ -4238,7 +4250,8 @@
           "surfaceAtlasCursorImprintLayer": "Livello dell’anteprima dell’impronta",
           "surfaceAtlasRadiosityVisualizeProbes": "Mostra le sonde di radiosità",
           "surfaceAtlasRadiosityVisualizeProbeRadius": "Raggio delle sfere delle sonde",
-          "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Sonde fuori superficie, in rosa"
+          "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Sonde fuori superficie, in rosa",
+          "surfaceAtlasOn": "Atlante delle superfici"
         },
         "volumetricFog": {
           "volumetricFogQuality": "Qualità della nebbia volumetrica",
@@ -5005,6 +5018,13 @@
           "vehicleSoundsImpactFullSpeed": "Urto a pieno volume (m/s)",
           "vehicleSoundsDistance": "Distanza di ascolto (m)",
           "vehicleSoundsDoppler": "Effetto Doppler"
+        },
+        "wind": {
+          "windDirection": "Vento verso (°)",
+          "windSpeed": "Velocità del vento",
+          "windGustStrength": "Forza delle raffiche",
+          "windGustFrequency": "Frequenza delle raffiche",
+          "windScale": "Dimensione dei vortici"
         }
       },
       "world": {

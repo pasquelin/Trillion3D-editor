@@ -1,14 +1,16 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { registerAllActions } from '@/core/actions/catalog'
-import { runAction } from '@/core/actions/registry'
+import { runAction, toolDescriptors } from '@/core/actions/registry'
 import { holdFoliageView } from '@/engine/foliageViewRegistry'
 import { creatablesOfRole } from '@/features/document/creatable'
 import {
+  bladesVariety,
   foliageBlockingVolume,
   foliageType,
   foliageVolume,
   grassType,
+  grassVariety,
 } from '@/features/foliage/foliageDefaults'
 import { useFoliageStore } from '@/features/foliage/foliageStore'
 import { libraryKindsIn } from '@/features/library/libraryCatalog'
@@ -302,5 +304,52 @@ describe('what a project uses the foliage for', () => {
       { use: 'unplantedScenes', count: 3 },
       { use: 'foliageTypes', count: 1 },
     ])
+  })
+})
+
+describe('the grass of blades, by an agent', () => {
+  const grassNow = (id: string) => foliageNow()?.grass?.find(grass => grass.id === id)
+
+  it('adds a type of blades with no model, at the engine’s defaults', async () => {
+    const added = await runAction('foliage.addGrass', { layer: 'g', blades: true }, 'mcp')
+    if (!added.ok) throw new Error(added.error)
+    const id = useFoliageStore.getState().current ?? ''
+    expect(grassNow(id)?.varieties).toEqual([bladesVariety()])
+    expect(grassNow(id)?.layer).toBe('g')
+  })
+
+  it('changes the varieties of both kinds, each field left out at its default, and undoes it', async () => {
+    const before = foliageNow()?.grass
+    const varieties = [
+      { mesh: PINE, density: 20 },
+      { kind: 'blades', density: 4000, endCullDistance: 40, blades: { height: [0.03, 0.08] } },
+    ]
+    expect(await said('foliage.updateGrass', { id: 'meadow', varieties })).toBe('')
+    expect(grassNow('meadow')?.varieties).toEqual([
+      grassVariety({ mesh: PINE, density: 20 }),
+      bladesVariety({ density: 4000, endCullDistance: 40, blades: { height: [0.03, 0.08] } }),
+    ])
+    // Only a nearer end given: the thinning begins there, as the engine's.
+    expect(grassNow('meadow')?.varieties[1]).toMatchObject({ startCullDistance: 40 })
+    undoLevel()
+    expect(foliageNow()?.grass).toBe(before)
+  })
+
+  it('refuses blades out of the engine’s bounds, the scene left as it was', async () => {
+    const before = foliageNow()?.grass
+    const tall = [{ kind: 'blades', blades: { height: [0.8, 0.2] } }]
+    expect(await said('foliage.updateGrass', { id: 'meadow', varieties: tall })).not.toBe('')
+    const dense = [{ kind: 'blades', density: 600_000 }]
+    expect(await said('foliage.updateGrass', { id: 'meadow', varieties: dense })).not.toBe('')
+    expect(foliageNow()?.grass).toBe(before)
+  })
+
+  it('publishes both kinds of variety in its tool’s schema', () => {
+    const tool = toolDescriptors().find(one => one.action === 'foliage.updateGrass')
+    const schema = JSON.stringify(tool?.inputSchema)
+    expect(schema).toContain('"blades"')
+    expect(schema).toContain('heightLayer')
+    expect(schema).toContain('"mesh"')
+    expect(tool?.description).toContain('kind "blades"')
   })
 })

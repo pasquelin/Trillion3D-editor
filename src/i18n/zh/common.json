@@ -125,7 +125,8 @@
       "coverageBootstrap": "准备首次切分",
       "firstImagePrograms": "编译首帧画面的着色器",
       "image": "绘制首帧画面",
-      "network": "等待网络"
+      "network": "等待网络",
+      "hidden": "等待页面显示"
     }
   }
 }

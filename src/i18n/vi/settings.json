@@ -68,7 +68,8 @@
       "cubeCapture": "Chụp cube",
       "skyQuality": "Chất lượng bầu trời",
       "marks": "Vết lốp",
-      "vehicleSounds": "Âm thanh phương tiện"
+      "vehicleSounds": "Âm thanh phương tiện",
+      "wind": "Gió"
     },
     "restoreDefault": "Khôi phục giá trị mặc định",
     "restoreDefaultHint": "Trả lại giá trị ban đầu, giá trị trước mọi thay đổi",

@@ -51,6 +51,7 @@ const STEPS: Record<WorldLoadingStep, true> = {
   firstImagePrograms: true,
   image: true,
   network: true,
+  hidden: true,
 }
 
 /**

@@ -125,7 +125,8 @@
       "coverageBootstrap": "ilk kesim hazırlanıyor",
       "firstImagePrograms": "ilk görüntünün gölgelendiricileri derleniyor",
       "image": "ilk görüntü çiziliyor",
-      "network": "ağ bekleniyor"
+      "network": "ağ bekleniyor",
+      "hidden": "sayfanın gösterilmesi bekleniyor"
     }
   }
 }

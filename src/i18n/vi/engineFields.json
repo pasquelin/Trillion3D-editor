@@ -371,7 +371,8 @@
         "localExposureHighlightThreshold": "Khoảng cách, tính bằng nấc trên xám trung bình, trong đó lớp nền giữ tương phản riêng của nó, từ 0 trở lên. Mặc định là 0.",
         "localExposureShadowThreshold": "Khoảng cách, tính bằng nấc dưới xám trung bình, trong đó lớp nền giữ tương phản riêng của nó, từ 0 trở lên. Mặc định là 0.",
         "localExposureHighlightThresholdStrength": "Tốc độ mà tương phản vùng sáng tiếp nối sau khi vượt ngưỡng, từ 0 đến 1: ở 1 thì chuyển tiếp rõ nhất. Mặc định là 1.",
-        "localExposureShadowThresholdStrength": "Tốc độ mà tương phản vùng tối tiếp nối sau khi vượt ngưỡng, từ 0 đến 1: ở 1 thì chuyển tiếp rõ nhất. Mặc định là 1."
+        "localExposureShadowThresholdStrength": "Tốc độ mà tương phản vùng tối tiếp nối sau khi vượt ngưỡng, từ 0 đến 1: ở 1 thì chuyển tiếp rõ nhất. Mặc định là 1.",
+        "localExposure": "Có tính độ phơi sáng cục bộ hay không; mặc định là bật. Khi tắt, không lượt vẽ nào của nó được thực hiện, bất kể độ tương phản và các đường cong: ảnh được hoàn thiện như với độ tương phản trung tính."
       },
       "temporal": {
         "temporalResurrection": "Giữ các ảnh cũ để khôi phục chi tiết của pixel sau khi giải che khuất, khi một vùng xuất hiện lại sau một đối tượng. “Theo mức” theo mức khử răng cưa theo thời gian (trung bình trở lên), “Bật” hoặc “Tắt” áp đặt bất kể mức; “Bật” tốn thêm byte cho các khung được giữ. Mặc định là “Theo mức”.",
@@ -474,7 +475,8 @@
       "simpleLight": {
         "allowCheapLights": "Các đèn đơn giản mà ứng dụng trao cho một khung hình, như đèn của hạt và hiệu ứng mà cảnh không chứa, được tính đến. Khi tắt, một khung hình không được chiếu sáng bởi đèn nào trong số đó. Bật mặc định.",
         "hairSimpleLights": "Khiến các lọn tóc được đèn đơn giản chiếu sáng; khi tắt, các đèn này không chiếu sáng lọn tóc. Bật mặc định.",
-        "sampledSimpleLights": "Những đèn đơn giản nào được chiếu sáng lấy mẫu lấy vào, ở nơi một khung nhìn được chiếu sáng bằng nó: “0” không có đèn nào (lượt cổ điển chiếu sáng tất cả), “1” những đèn mà đầu vào cho phép chiếu sáng lấy mẫu, mà mặc định không đầu vào nào cho phép, nên không có đèn nào; “2” tất cả. “1” mặc định."
+        "sampledSimpleLights": "Những đèn đơn giản nào được chiếu sáng lấy mẫu lấy vào, ở nơi một khung nhìn được chiếu sáng bằng nó: “0” không có đèn nào (lượt cổ điển chiếu sáng tất cả), “1” những đèn mà đầu vào cho phép chiếu sáng lấy mẫu, mà mặc định không đầu vào nào cho phép, nên không có đèn nào; “2” tất cả. “1” mặc định.",
+        "directLights": "Có cho các đèn của cảnh (mặt trời, đèn) và các đèn đơn giản chiếu sáng hình ảnh hay không; mặc định là bật. Khi tắt, không có danh sách đèn, bản đồ bóng hay lượt vẽ ánh sáng nào được thực hiện: hình ảnh chỉ còn ánh sáng bầu trời, phát sáng và ánh sáng nảy ra từ chúng."
       },
       "bakedLightVolume": {
         "bakedLightVolume": "Khiến ánh sáng gián tiếp đã tính trước của cảnh (thể tích ánh sáng đã bake của nó) được đọc tại thành phần tĩnh của sương mù và khi chiếu sáng các đối tượng động. Khi tắt, mỗi lần đọc cho ra màu đen, như với cảnh không có lightmap; không có tác dụng nếu cảnh không có lightmap. Bật mặc định.",
@@ -1393,7 +1395,8 @@
         "surfaceAtlasCursorImprintLayer": "Lớp của dấu in dưới con trỏ mà bản xem trước hiển thị: “0” albedo, “1” pháp tuyến, “2” phát xạ, “3” ánh sáng trực tiếp, “4” ánh sáng gián tiếp. Mặc định 3.",
         "surfaceAtlasRadiosityVisualizeProbes": "Vẽ một hình cầu tại mỗi đầu dò radiosity của dấu in, đè lên hình ảnh, để gỡ lỗi; màu của nó là ánh sáng mà các hệ số hài bậc cao của đầu dò cho theo pháp tuyến của hình cầu. Cần radiosity của atlas bề mặt. Tắt mặc định.",
         "surfaceAtlasRadiosityVisualizeProbeRadius": "Bán kính, tính bằng cm, của các hình cầu vẽ trên đầu dò radiosity, để gỡ lỗi; nó chỉ áp dụng khi hiển thị đầu dò đang bật. Mặc định 10 cm.",
-        "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Cũng vẽ bằng màu hồng các đầu dò không nằm trên bề mặt nào, khi hiển thị đầu dò radiosity đang bật, để gỡ lỗi. Tắt mặc định."
+        "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Cũng vẽ bằng màu hồng các đầu dò không nằm trên bề mặt nào, khi hiển thị đầu dò radiosity đang bật, để gỡ lỗi. Tắt mặc định.",
+        "surfaceAtlasOn": "Có tính atlas bề mặt hay không; mặc định là bật. Khi tắt, không có gì của nó được tạo, chụp hay chiếu sáng và bộ nhớ của nó được trả lại: các tia nảy và phản chiếu chạm vào một bề mặt không đọc được ánh sáng nào ở đó, và atlas được chụp lại khi bật trở lại."
       },
       "volumetricFog": {
         "volumetricFogQuality": "Chỉnh độ mịn của lưới mang sương mù thể tích: mịn hơn thì các khối và chùm sáng chính xác hơn, đổi lại tính toán nặng hơn. “Vô hiệu hóa” không vẽ khối nào và chỉ để lại sương mù giải tích; “Thấp”, “Cao” và “Cực cao” tăng dần độ mịn và số mẫu chiếu sáng. Mặc định là “Cao”.",
@@ -2160,6 +2163,13 @@
         "vehicleSoundsImpactFullSpeed": "Thay đổi tốc độ, tính bằng m/s, mà một tiếp xúc gây ra cho thân xe của phương tiện, tại đó tiếng va đập được nghe ở âm lượng tối đa, nhỏ hơn thì nhỏ tiếng hơn; 15,6 m/s là 56 km/h của một bài thử va chạm trực diện. Lớn hơn 0.",
         "vehicleSoundsDistance": "Số mét tính từ phương tiện mà quá đó nó không còn được nghe thấy; cho đến đó âm lượng giảm theo định luật nghịch đảo khoảng cách, giảm 6 dB mỗi lần khoảng cách tăng gấp đôi. Lớn hơn 0.",
         "vehicleSoundsDoppler": "Mức độ cao độ của các phương tiện theo tốc độ của chúng và của camera dọc theo đường nối giữa chúng (hiệu ứng Doppler), từ 0 trở lên: 1 như trong không khí, 0 hoàn toàn không."
+      },
+      "wind": {
+        "windDirection": "Hướng gió thổi tới, tính bằng độ trên mặt đất, từ trục +X của thế giới quay về phía +Z: 0 thổi về +X, 90 về +Z.",
+        "windSpeed": "Tốc độ gió giữa các cơn gió giật, tính bằng mét trên giây, cũng là tốc độ các xoáy của nó trôi theo hướng gió; 0 là không khí lặng.",
+        "windGustStrength": "Mức một cơn gió giật cộng thêm vào tốc độ gió ở lúc mạnh nhất: 1 nhân đôi, 0 không có gió giật.",
+        "windGustFrequency": "Trung bình bao nhiêu cơn gió giật mỗi giây, tối đa 10, mỗi cơn tăng rồi giảm êm; 0 là không có cơn nào.",
+        "windScale": "Kích thước, tính bằng mét, của các xoáy gió: những vùng không khí mạnh hơn và yếu hơn trôi trên mặt đất."
       }
     },
     "world": {
@@ -3216,7 +3226,8 @@
           "localExposureHighlightThreshold": "Ngưỡng vùng sáng",
           "localExposureShadowThreshold": "Ngưỡng vùng tối",
           "localExposureHighlightThresholdStrength": "Độ dứt khoát của ngưỡng, vùng sáng",
-          "localExposureShadowThresholdStrength": "Độ dứt khoát của ngưỡng, vùng tối"
+          "localExposureShadowThresholdStrength": "Độ dứt khoát của ngưỡng, vùng tối",
+          "localExposure": "Phơi sáng cục bộ"
         },
         "temporal": {
           "temporalResurrection": "Hồi sinh theo thời gian",
@@ -3319,7 +3330,8 @@
         "simpleLight": {
           "allowCheapLights": "Nhận đèn đơn giản",
           "hairSimpleLights": "Đèn đơn giản trên tóc",
-          "sampledSimpleLights": "Đèn đơn giản lấy mẫu"
+          "sampledSimpleLights": "Đèn đơn giản lấy mẫu",
+          "directLights": "Đèn trực tiếp"
         },
         "bakedLightVolume": {
           "bakedLightVolume": "Đọc thể tích ánh sáng đã bake",
@@ -4238,7 +4250,8 @@
           "surfaceAtlasCursorImprintLayer": "Lớp xem trước dấu in",
           "surfaceAtlasRadiosityVisualizeProbes": "Hiển thị đầu dò radiosity",
           "surfaceAtlasRadiosityVisualizeProbeRadius": "Bán kính khối cầu đầu dò",
-          "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Đầu dò ngoài bề mặt, màu hồng"
+          "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Đầu dò ngoài bề mặt, màu hồng",
+          "surfaceAtlasOn": "Atlas bề mặt"
         },
         "volumetricFog": {
           "volumetricFogQuality": "Chất lượng sương mù thể tích",
@@ -5005,6 +5018,13 @@
           "vehicleSoundsImpactFullSpeed": "Va đập tối đa (m/s)",
           "vehicleSoundsDistance": "Khoảng cách nghe (m)",
           "vehicleSoundsDoppler": "Hiệu ứng Doppler"
+        },
+        "wind": {
+          "windDirection": "Gió thổi tới (°)",
+          "windSpeed": "Tốc độ gió",
+          "windGustStrength": "Sức gió giật",
+          "windGustFrequency": "Tần số gió giật",
+          "windScale": "Kích thước xoáy"
         }
       },
       "world": {

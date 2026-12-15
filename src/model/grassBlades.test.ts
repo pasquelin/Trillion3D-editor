@@ -1,0 +1,170 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+import { isRecord } from '@shared/guards'
+import { bladesVariety, grassType, grassVariety } from '@/features/foliage/foliageDefaults'
+import { bladesOptions } from '@/runtime/bladesField'
+import { emptyLevel } from './factory'
+import { GrassBladesVariety, GrassVariety } from './foliage'
+import { addGrassType } from './foliageEdits'
+import { parseLevel } from './level'
+
+const MESH = 'Models/Blade/native/full/manifest.json'
+
+/**
+ * The engine's own check of a terrain's grass (`checkedGrass`), which gives every field its
+ * default and refuses one out of its bounds. Named by a variable: the type checker would otherwise
+ * read the whole of the engine's browser code behind it.
+ */
+const GRASS_OPTIONS = '#engine/packages/sdk-browser/src/modules/terrain/grass/grassOptions.ts'
+type CheckGrass = (
+  options: unknown,
+  layers: readonly { name: string }[],
+) => { blades: readonly Record<string, unknown>[] }
+const isCheckGrass = (value: unknown): value is CheckGrass => typeof value === 'function'
+let checkedGrass: CheckGrass = () => {
+  throw new Error('the engine’s check is not loaded')
+}
+beforeAll(async () => {
+  const engine: unknown = await import(/* @vite-ignore */ GRASS_OPTIONS)
+  const found = isRecord(engine) ? engine.checkedGrass : undefined
+  if (!isCheckGrass(found)) throw new Error('the engine has no checkedGrass')
+  checkedGrass = found
+})
+
+/** A level written to its file and read back, as a save and an open do. */
+function savedAndRead(level: unknown) {
+  const read = parseLevel(JSON.parse(JSON.stringify(level)))
+  if (!read.ok) throw new Error(read.error)
+  return read.level
+}
+
+describe('a grass variety in a scene', () => {
+  it('reads one written before the blades as copies of its model, field for field', () => {
+    const { kind: _kind, ...written } = grassVariety({ mesh: MESH, density: 120 })
+    const level = addGrassType(emptyLevel('Old'), grassType({ id: 'lawn' }))
+    const old = {
+      ...level,
+      foliage: {
+        ...level.foliage,
+        grass: [{ ...grassType({ id: 'lawn' }), varieties: [written] }],
+      },
+    }
+    const read = savedAndRead(old)
+    expect(read.foliage?.grass?.[0]?.varieties).toEqual([{ kind: 'model', ...written }])
+    // Read again once saved: the same scene.
+    expect(savedAndRead(read)).toEqual(read)
+  })
+
+  it('keeps a variety of blades through a save and an open, its height layer too', () => {
+    const blades = bladesVariety({
+      density: 4000,
+      endCullDistance: 80,
+      blades: { height: [0.03, 0.08], heightLayer: 'g', tipColor: [0.1, 0.4, 0.05] },
+    })
+    const level = addGrassType(
+      emptyLevel('Lawn'),
+      grassType({ id: 'lawn', varieties: [grassVariety({ mesh: MESH }), blades] }),
+    )
+    const read = savedAndRead(level)
+    expect(read.foliage?.grass?.[0]?.varieties).toEqual([grassVariety({ mesh: MESH }), blades])
+  })
+
+  it('refuses a variety of blades out of the engine’s bounds', () => {
+    const accepted = (variety: object) =>
+      GrassVariety.safeParse({ kind: 'blades', ...variety }).success
+    expect(accepted({ density: 500_001 })).toBe(false)
+    expect(accepted({ blades: { tipTaper: 1.5 } })).toBe(false)
+    expect(accepted({ blades: { height: [0.6, 0.2] } })).toBe(false)
+    expect(accepted({ blades: { rootColor: [0, 2, 0] } })).toBe(false)
+    expect(accepted({ startCullDistance: -1 })).toBe(false)
+    expect(accepted({ density: 500_000, blades: { tipTaper: 1 } })).toBe(true)
+  })
+})
+
+describe('a variety of blades and the engine’s', () => {
+  const LAYERS = [{ name: 'r' }, { name: 'g' }]
+  /** What the engine makes of the editor's variety: its fields checked, its defaults given. */
+  const engineRead = (variety: GrassBladesVariety) => {
+    const options = bladesOptions(grassType({ id: 'lawn', varieties: [variety] }), ['r', 'g'])
+    if (!options) throw new Error('no blades')
+    const [checked] = checkedGrass(options, LAYERS).blades
+    if (!checked) throw new Error('no blades checked')
+    return checked
+  }
+
+  it('holds the engine’s defaults, every one', () => {
+    const editor = bladesVariety()
+    const { blades, rank: _rank, enableDensityScaling, ...engine } = engineRead(editor)
+    const { kind: _kind, blades: own, enableDensityScaling: ownScaling, ...rest } = editor
+    expect(rest).toEqual(engine)
+    // Left out, the type's, which is on by default.
+    expect([ownScaling, enableDensityScaling]).toEqual([undefined, true])
+    const { heightLayer, ...shape } = isRecord(blades) ? blades : {}
+    expect(own).toEqual(shape)
+    expect([own.heightLayer, heightLayer]).toEqual([undefined, null])
+  })
+
+  it('begins to thin out where the engine does when only a nearer end is given', () => {
+    const near = bladesVariety({ endCullDistance: 30 })
+    expect([near.startCullDistance, engineRead(near).startCullDistance]).toEqual([30, 30])
+    expect(bladesVariety({ endCullDistance: 200 }).startCullDistance).toBe(60)
+  })
+
+  it('takes what the engine takes and refuses what it refuses, at each bound', () => {
+    const takes = (patch: Record<string, unknown>) => {
+      const parsed = GrassBladesVariety.safeParse({ kind: 'blades', ...patch })
+      let engine = true
+      try {
+        const options = {
+          layer: 'r',
+          varieties: [{ blades: {}, ...patch }],
+        }
+        checkedGrass(options, LAYERS)
+      } catch {
+        engine = false
+      }
+      return [parsed.success, engine]
+    }
+    const cases: Record<string, unknown>[] = [
+      { density: 500_000 },
+      { density: 500_001 },
+      { density: -1 },
+      { startCullDistance: 0 },
+      { endCullDistance: -0.5 },
+      { endCullDistance: 30 },
+      { startCullDistance: 80, endCullDistance: 70 },
+      { startCullDistance: 70, endCullDistance: 70 },
+      { allowedDensityRange: [0.2, 0.8] },
+      { allowedDensityRange: [0.8, 0.2] },
+      { castShadow: false },
+      { blades: { height: [0, 2] } },
+      { blades: { height: [-0.1, 0.2] } },
+      { blades: { width: [0.01, 0.005] } },
+      { blades: { heightVariation: { scale: 0, amount: 1 } } },
+      { blades: { heightVariation: { scale: 0.5, amount: 0 } } },
+      { blades: { heightVariation: { scale: 10, amount: 1.1 } } },
+      { blades: { rootColor: [1, 1, 1] } },
+      { blades: { dryColor: [0, -0.1, 0] } },
+      { blades: { shadowDistance: 0 } },
+      { blades: { shadowDistance: -1 } },
+      ...[
+        'tipTaper',
+        'bend',
+        'lean',
+        'twist',
+        'stiffness',
+        'clumping',
+        'dryness',
+        'drynessVariation',
+        'colorVariation',
+        'groundTint',
+        'roughness',
+        'transmission',
+        'opacity',
+      ].flatMap(field => [{ blades: { [field]: 1 } }, { blades: { [field]: 1.01 } }]),
+    ]
+    for (const patch of cases) {
+      const [editor, engine] = takes(patch)
+      expect({ patch, editor }).toEqual({ patch, editor: engine })
+    }
+  })
+})

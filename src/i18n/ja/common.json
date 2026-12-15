@@ -125,7 +125,8 @@
       "coverageBootstrap": "最初の分割を準備中",
       "firstImagePrograms": "最初の画像のシェーダーをコンパイル中",
       "image": "最初の画像を描画中",
-      "network": "ネットワークを待機中"
+      "network": "ネットワークを待機中",
+      "hidden": "ページが表示されるのを待っています"
     }
   }
 }

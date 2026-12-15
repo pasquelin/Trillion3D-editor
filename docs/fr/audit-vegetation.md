@@ -111,7 +111,9 @@ choisi dans la palette. La dispersion d'ADS reste au mode Paysage, à l'identiqu
 
 | Fonction | ADS | Éditeur | Moteur | Plan |
 | --- | --- | --- | --- | --- |
-| Herbe par couche | catégorie Herbe + « Générer automatiquement » (masque copié une fois) | ajouté : types d'herbe (`foliage.addGrass`) dont les variétés repoussent autour de la caméra d'après le poids de la couche, à chaque peinture du terrain | manque au moteur : herbe générée sur le GPU (ici sur le processeur, cellule par cellule) | — |
+| Herbe par couche | catégorie Herbe + « Générer automatiquement » (masque copié une fois) | ajouté : types d'herbe (`foliage.addGrass`) dont les variétés repoussent autour de la caméra d'après le poids de la couche, à chaque peinture du terrain | variétés de modèles : sur le processeur, cellule par cellule (`grassField.ts`) | — |
+| Herbe en brins | — | ajouté : variété de brins (`kind: 'blades'`) sans modèle, créée par « Ajouter de l'herbe en brins » ou « Ajouter des brins », chaque champ du moteur réglable dans Détails (hauteur, largeur, forme, touffes, ondulation, couche de hauteur, couleurs, sécheresse, lumière, ombre, distances, densité) ; `foliage.addGrass` (`blades: true`) et `foliage.updateGrass` la prennent ; `bladesField.ts` la donne à `terrain.grass` sur chaque terrain dessiné | herbe générée sur le GPU (`terrain.grass`, variété `blades`) : en cours sur la branche moteur `1682-grass-blades`, absente du moteur épinglé | épingle à monter |
+| Vent | — | ajouté : famille `wind` dans les réglages du moteur (direction, vitesse, rafales, taille des tourbillons) | `world.wind` (branche `1682-grass-blades`) | épingle à monter |
 | Règles de dispersion d'ADS (densité, espacement, échelle, rotation, inclinaison, alignement, altitude, pente, suivi du relief, graine, catégorie) | oui | fait | — | — |
 | Masques peint / hauteur / pente | oui | fait | — | — |
 | Rendu de la dispersion | `InstancedMesh`, LOD, cellules, distance 1 000 m | ajouté : dessinée par les cellules du feuillage, plus de plafond de 4 000 (les cellules les plus proches dans le budget) | manque au moteur : tampon d'instances | — |

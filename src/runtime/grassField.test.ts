@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { emptyLevel } from '@/model/factory'
+import type { GrassVariety } from '@/model/foliage'
 import { createCellEdit, instanceCount } from '@/model/foliageInstances'
 import { withLayers } from '@/model/worldEdits'
 import { reliefLayer } from '@shared/domain/world'
 import type { FoliageGround } from './foliageGround'
-import { grassType, grassVariety } from '@/features/foliage/foliageDefaults'
+import { bladesVariety, grassType, grassVariety } from '@/features/foliage/foliageDefaults'
 import type { DrawnSet } from './foliageSurface'
 import { createGrassField, grownCell } from './grassField'
 import { createTerrainFiles } from './terrainFiles'
@@ -26,16 +27,11 @@ const ground: FoliageGround = {
   layerWeight: (x, _z, channel) => (channel === 'r' && x < 16 ? 1 : 0),
 }
 
-const meadow = grassType({
-  id: 'meadow',
-  layer: 'r',
-  varieties: [grassVariety({ mesh: 'Models/Blade/native/full/manifest.json', density: 100 })],
-})
+const variety = grassVariety({ mesh: 'Models/Blade/native/full/manifest.json', density: 100 })
+const meadow = grassType({ id: 'meadow', layer: 'r', varieties: [variety] })
 
 describe('the grass of a paint layer', () => {
   it('grows where its layer is painted, at the variety’s density, on the ground', () => {
-    const variety = meadow.varieties[0]
-    if (!variety) throw new Error('no variety')
     const chunk = grownCell(meadow, variety, 0, 0, 0, ground)
     const grown = chunk
       ? createCellEdit({ chunks: [chunk] })
@@ -49,8 +45,6 @@ describe('the grass of a paint layer', () => {
   })
 
   it('grows the same cell the same way every time', () => {
-    const variety = meadow.varieties[0]
-    if (!variety) throw new Error('no variety')
     const first = grownCell(meadow, variety, 0, 3, 4, ground)
     const again = grownCell(meadow, variety, 0, 3, 4, ground)
     expect(again?.payload).toBe(first?.payload)
@@ -58,8 +52,6 @@ describe('the grass of a paint layer', () => {
 
   it('grows nothing on another layer', () => {
     const elsewhere = grassType({ ...meadow, layer: 'g' })
-    const variety = meadow.varieties[0]
-    if (!variety) throw new Error('no variety')
     expect(grownCell(elsewhere, variety, 0, 0, 0, ground)).toBeNull()
   })
 })
@@ -72,12 +64,14 @@ describe('the grass grown denser than its density', () => {
     (sets ?? []).reduce((sum, set) => sum + instanceCount(set.instances), 0)
 
   /** A field of one grass type on a 64 m terrain, the nine cells its edges reach, at `scale()`. */
-  async function fieldOf(enableDensityScaling: boolean, scale: () => number) {
-    const blades = grassType({
-      id: 'blades',
-      enableDensityScaling,
-      varieties: [grassVariety({ mesh: 'Models/Blade/native/full/manifest.json', density: 100 })],
-    })
+  async function fieldOf(
+    enableDensityScaling: boolean,
+    scale: () => number,
+    varieties: readonly GrassVariety[] = [
+      grassVariety({ mesh: 'Models/Blade/native/full/manifest.json', density: 100 }),
+    ],
+  ) {
+    const blades = grassType({ id: 'blades', enableDensityScaling, varieties })
     const terrain = reliefLayer(
       { assetId: 'h.exr' },
       { id: 't', origin: { x: 0, z: 0 }, size: { x: 64, z: 64 } },
@@ -138,5 +132,15 @@ describe('the grass grown denser than its density', () => {
     expect(chunksOf(after).every((chunk, at) => chunk === chunksOf(before)[at])).toBe(true)
     expect(chunksOf(after)).toHaveLength(9)
     expect(field.growing()).toBe(false)
+  })
+
+  it('leaves the blades to the engine: none grown here, the models beside them as before', async () => {
+    const model = grassVariety({ mesh: 'Models/Blade/native/full/manifest.json', density: 100 })
+    const alone = grownAll(await fieldOf(true, () => 1, [bladesVariety()]))
+    expect([alone.blades, alone.sets]).toEqual([0, []])
+    const mixed = grownAll(await fieldOf(true, () => 1, [bladesVariety(), model]))
+    // The model's set alone, at its rank among both, which seeds its cells.
+    expect(mixed.sets.map(set => set.id)).toEqual(['grass:blades:1'])
+    expect(mixed.blades).toBe(9 * 1024)
   })
 })

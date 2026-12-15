@@ -1,4 +1,4 @@
-import type { GrassType, GrassVariety } from '@/model/foliage'
+import type { GrassModelVariety, GrassType } from '@/model/foliage'
 import { cellKey, createCellEdit, FOLIAGE_CELL } from '@/model/foliageInstances'
 import { infosOf } from '@/model/landscape'
 import type { Level } from '@/model/level'
@@ -29,7 +29,7 @@ const EYE_STEP = 8
 /** One cell of one variety: its instances where the layer is painted, from a seed of its own. */
 export function grownCell(
   grass: GrassType,
-  variety: GrassVariety,
+  variety: GrassModelVariety,
   varietyIndex: number,
   column: number,
   row: number,
@@ -123,7 +123,7 @@ export function createGrassField(
   let dirty = true
   let serial = 0
 
-  const wantedCells = (variety: GrassVariety, eye: { x: number; z: number }) => {
+  const wantedCells = (variety: GrassModelVariety, eye: { x: number; z: number }) => {
     const reach = variety.cullDistance.max > 0 ? variety.cullDistance.max : UNCULLED_REACH
     const out: { column: number; row: number; distance: number }[] = []
     for (const area of terrains) {
@@ -159,7 +159,10 @@ export function createGrassField(
       )
         return
       inputs = next
-      grass = (level.foliage?.grass ?? []).filter(one => one.enabled && one.varieties.length)
+      // The blades are the engine's to grow (`bladesField.ts`): a type of blades alone grows none here.
+      grass = (level.foliage?.grass ?? []).filter(
+        one => one.enabled && one.varieties.some(variety => variety.kind === 'model'),
+      )
       terrains = enabledTerrains(layersOf(level)).map(areaOf)
       grown = new Map()
       ground = null
@@ -192,6 +195,8 @@ export function createGrassField(
       const sets: DrawnSet[] = []
       for (const type of grass)
         type.varieties.forEach((variety, index) => {
+          // Its rank among every variety stays its seed, blades between or not.
+          if (variety.kind !== 'model') return
           const density = type.enableDensityScaling ? variety.density * scale : variety.density
           const grows = density === variety.density ? variety : { ...variety, density }
           const chunks: PackedReliefChunk[] = []

@@ -9,7 +9,8 @@ import type { FoliageRange } from './foliageFields'
  * range: two rows, min then max, as its scatter's Échelle min. and max. One end never crosses the
  * other: moving it past pushes the other along. `name` finds both rows' labels and their tooltip;
  * `hint` replaces the tooltip where one label means something else elsewhere (the grass's cull).
- * `blocked` greys both rows with what to do first, `minBlocked` the first one alone.
+ * `blocked` greys both rows with what to do first, `minBlocked` the first one alone. `name` is a
+ * range's key, or its words already read (a variety of blades').
  */
 export function IntervalField({
   name,
@@ -24,7 +25,7 @@ export function IntervalField({
   minBlocked,
   onChange,
 }: {
-  name: FoliageRange
+  name: FoliageRange | { min: string; max: string; hint: string }
   hint?: string
   value: Interval
   min: number
@@ -37,12 +38,20 @@ export function IntervalField({
   onChange: (next: Interval) => void
 }) {
   const { t } = useTranslation()
-  const said = hint ?? t(`foliage.${name}Hint`)
+  const words =
+    typeof name === 'string'
+      ? {
+          min: t(`foliage.${name}Min`),
+          max: t(`foliage.${name}Max`),
+          hint: t(`foliage.${name}Hint`),
+        }
+      : name
+  const said = hint ?? words.hint
   const minWaits = blocked ?? minBlocked
   return (
     <>
       <NumberField
-        label={t(`foliage.${name}Min`)}
+        label={words.min}
         {...rowState(said, minWaits)}
         value={value.min}
         min={min}
@@ -57,7 +66,7 @@ export function IntervalField({
         }
       />
       <NumberField
-        label={t(`foliage.${name}Max`)}
+        label={words.max}
         {...rowState(said, blocked)}
         value={value.max}
         min={min}
