@@ -371,7 +371,8 @@
         "localExposureHighlightThreshold": "中灰之上的距离（以档计），在此范围内基础层保留其自身的对比度，从 0 起算。默认 0。",
         "localExposureShadowThreshold": "中灰之下的距离（以档计），在此范围内基础层保留其自身的对比度，从 0 起算。默认 0。",
         "localExposureHighlightThresholdStrength": "高光对比度超过其阈值后接替的速度，范围 0 到 1：为 1 时过渡最为锐利。默认 1。",
-        "localExposureShadowThresholdStrength": "阴影对比度超过其阈值后接替的速度，范围 0 到 1：为 1 时过渡最为锐利。默认 1。"
+        "localExposureShadowThresholdStrength": "阴影对比度超过其阈值后接替的速度，范围 0 到 1：为 1 时过渡最为锐利。默认 1。",
+        "localExposure": "是否计算局部曝光；默认开启。关闭后，它的所有绘制阶段都不会执行，无论对比度和曲线如何设置：图像按中性对比度完成。"
       },
       "temporal": {
         "temporalResurrection": "保留若干较早的图像，以便在去遮挡后（即区域出现在物体后方时）恢复像素的细节。“按级别”遵循时间抗锯齿的级别（中及以上），“启用”或“禁用”则无论级别如何都强制设定；“启用”会占用所保留图像的字节。“按级别”为默认值。",
@@ -474,7 +475,8 @@
       "simpleLight": {
         "allowCheapLights": "应用程序提交给某一帧的简单光源（例如场景中不包含的粒子和特效光源）会被计入。关闭后，该帧不会受其中任何光源照明。默认启用。",
         "hairSimpleLights": "让简单光源照亮发丝；关闭后，这些光源不再照亮发丝。默认启用。",
-        "sampledSimpleLights": "在使用采样光照照明的视图中，采样光照会取用哪些简单光源：“0”一个也不取用（经典渲染通道会照亮全部）；“1”只取用其入口允许采样光照的光源，而默认情况下没有任何入口允许，因此一个也不取用；“2”取用全部。默认为“1”。"
+        "sampledSimpleLights": "在使用采样光照照明的视图中，采样光照会取用哪些简单光源：“0”一个也不取用（经典渲染通道会照亮全部）；“1”只取用其入口允许采样光照的光源，而默认情况下没有任何入口允许，因此一个也不取用；“2”取用全部。默认为“1”。",
+        "directLights": "场景中的灯光（太阳、灯）和简单灯光是否照亮图像；默认开启。关闭后，不会生成灯光列表、阴影贴图，也不会执行灯光绘制阶段：图像只保留天空光、自发光及其反弹的光。"
       },
       "bakedLightVolume": {
         "bakedLightVolume": "让体积雾的静态项以及可移动对象的光照读取场景预计算的间接光（即其烘焙光体积）。关闭后，每次读取都返回黑色，与没有烘焙光体积的场景一样；若场景本身没有烘焙光体积，则不起作用。默认启用。",
@@ -1393,7 +1395,8 @@
         "surfaceAtlasCursorImprintLayer": "预览所显示的光标下印记的图层：“0” 为反照率，“1” 为法线，“2” 为自发光，“3” 为直接光，“4” 为间接光。默认值为 3。",
         "surfaceAtlasRadiosityVisualizeProbes": "调试用：在画面上方为每个印记辐射度探针绘制一个球体；其颜色是探针的球谐函数沿球面法线给出的光照。需要启用表面图集辐射度。默认关闭。",
         "surfaceAtlasRadiosityVisualizeProbeRadius": "调试用：绘制在辐射度探针上的球体半径（厘米）；仅当探针显示已启用时才应用。默认值为 10 cm。",
-        "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "调试用：在辐射度探针显示已启用时，也将不位于任何表面上的探针以粉色绘制。默认关闭。"
+        "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "调试用：在辐射度探针显示已启用时，也将不位于任何表面上的探针以粉色绘制。默认关闭。",
+        "surfaceAtlasOn": "是否计算表面图集；默认开启。关闭后，它的任何内容都不会生成、捕获或照亮，内存也会归还：反弹和反射中碰到表面的光线读不到任何光，重新开启时图集会再次捕获。"
       },
       "volumetricFog": {
         "volumetricFogQuality": "设定承载体积雾的网格的精细程度：越精细，体积和光束越精确，但计算越重。“关闭” 不绘制任何体积，只保留解析雾；“低”、“高” 和 “超高” 逐级提高精细度和光照采样数。默认值为“高”。",
@@ -2160,6 +2163,13 @@
         "vehicleSoundsImpactFullSpeed": "一次接触使车辆车身产生的速度变化，单位 m/s，达到此值时冲击声以满音量听到，更小则更轻；15.6 m/s 即正面碰撞试验的 56 km/h。大于 0。",
         "vehicleSoundsDistance": "距车辆超过此米数便听不到它；在此之前音量按距离反比定律下降，距离每加倍降低 6 dB。大于 0。",
         "vehicleSoundsDoppler": "车辆的音高随其速度与摄像机的速度（沿两者连线方向）变化的程度（多普勒效应），为 0 或更大：1 与空气中相同，0 完全不变。"
+      },
+      "wind": {
+        "windDirection": "风吹向的方向，以地面上的度数表示，从世界 +X 轴向 +Z 旋转：0 吹向 +X，90 吹向 +Z。",
+        "windSpeed": "阵风之间的风速，单位为米每秒，也是其涡流沿风向漂移的速度；0 为无风。",
+        "windGustStrength": "阵风在最强时给风速增加的量：1 使风速加倍，0 则没有阵风。",
+        "windGustFrequency": "平均每秒有多少次阵风，最多 10 次，每次都平缓地升起和回落；0 则没有阵风。",
+        "windScale": "风的涡流的大小，单位为米：在地面上漂移的风力较强和较弱的气流区域。"
       }
     },
     "world": {
@@ -3216,7 +3226,8 @@
           "localExposureHighlightThreshold": "高光阈值",
           "localExposureShadowThreshold": "阴影阈值",
           "localExposureHighlightThresholdStrength": "高光阈值陡度",
-          "localExposureShadowThresholdStrength": "阴影阈值陡度"
+          "localExposureShadowThresholdStrength": "阴影阈值陡度",
+          "localExposure": "局部曝光"
         },
         "temporal": {
           "temporalResurrection": "时间复原",
@@ -3319,7 +3330,8 @@
         "simpleLight": {
           "allowCheapLights": "允许简单光源",
           "hairSimpleLights": "简单光源照亮发丝",
-          "sampledSimpleLights": "采样的简单光源"
+          "sampledSimpleLights": "采样的简单光源",
+          "directLights": "直接光"
         },
         "bakedLightVolume": {
           "bakedLightVolume": "读取烘焙光体积",
@@ -4238,7 +4250,8 @@
           "surfaceAtlasCursorImprintLayer": "印记预览图层",
           "surfaceAtlasRadiosityVisualizeProbes": "显示辐射度探针",
           "surfaceAtlasRadiosityVisualizeProbeRadius": "探针球体半径",
-          "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "表面外探针用粉色"
+          "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "表面外探针用粉色",
+          "surfaceAtlasOn": "表面图集"
         },
         "volumetricFog": {
           "volumetricFogQuality": "体积雾质量",
@@ -5005,6 +5018,13 @@
           "vehicleSoundsImpactFullSpeed": "冲击满音量（m/s）",
           "vehicleSoundsDistance": "可听距离（m）",
           "vehicleSoundsDoppler": "多普勒效应"
+        },
+        "wind": {
+          "windDirection": "风吹向（°）",
+          "windSpeed": "风速",
+          "windGustStrength": "阵风强度",
+          "windGustFrequency": "阵风频率",
+          "windScale": "涡流大小"
         }
       },
       "world": {

@@ -371,7 +371,8 @@
         "localExposureHighlightThreshold": "Distancia, en escalones por encima del gris medio, dentro de la cual la capa base conserva su propio contraste, a partir de 0. 0 por defecto.",
         "localExposureShadowThreshold": "Distancia, en escalones por debajo del gris medio, dentro de la cual la capa base conserva su propio contraste, a partir de 0. 0 por defecto.",
         "localExposureHighlightThresholdStrength": "Velocidad con la que el contraste de las altas luces toma el relevo más allá de su umbral, de 0 a 1: en 1, la transición es la más nítida. 1 por defecto.",
-        "localExposureShadowThresholdStrength": "Velocidad con la que el contraste de las sombras toma el relevo más allá de su umbral, de 0 a 1: en 1, la transición es la más nítida. 1 por defecto."
+        "localExposureShadowThresholdStrength": "Velocidad con la que el contraste de las sombras toma el relevo más allá de su umbral, de 0 a 1: en 1, la transición es la más nítida. 1 por defecto.",
+        "localExposure": "Si la exposición local se calcula; activada por defecto. Desactivada, ninguna de sus pasadas se dibuja, sean cuales sean los contrastes y las curvas: la imagen se termina como con contrastes neutros."
       },
       "temporal": {
         "temporalResurrection": "Conserva fotogramas anteriores para recuperar el detalle de un píxel tras una desoclusión, cuando una zona reaparece detrás de un objeto. «Según el nivel» sigue el nivel de antialiasing temporal (medio y superiores), «Activado» o «Desactivado» lo imponen sea cual sea el nivel; «Activado» cuesta bytes por los fotogramas conservados. «Según el nivel» por defecto.",
@@ -474,7 +475,8 @@
       "simpleLight": {
         "allowCheapLights": "Se tienen en cuenta las luces simples que la aplicación entrega a una imagen, como las luces de partículas y de efectos que la escena no contiene. Desactivado, ninguna de ellas ilumina una imagen. Activado por defecto.",
         "hairSimpleLights": "Hace que las mechas de cabello sean iluminadas por las luces simples; desactivado, estas luces no iluminan las mechas. Activado por defecto.",
-        "sampledSimpleLights": "Qué luces simples toma la iluminación muestreada, allí donde una vista se ilumina por ella: « 0 » ninguna (el pase clásico las ilumina todas), « 1 » aquellas cuya entrada permite la iluminación muestreada, pero por defecto ninguna entrada lo permite, así que ninguna; « 2 » todas. « 1 » por defecto."
+        "sampledSimpleLights": "Qué luces simples toma la iluminación muestreada, allí donde una vista se ilumina por ella: « 0 » ninguna (el pase clásico las ilumina todas), « 1 » aquellas cuya entrada permite la iluminación muestreada, pero por defecto ninguna entrada lo permite, así que ninguna; « 2 » todas. « 1 » por defecto.",
+        "directLights": "Si las luces de la escena —soles, lámparas— y las luces simples iluminan la imagen; activado por defecto. Desactivado, no se dibuja ninguna lista de luces, ningún mapa de sombras ni pasada de luz: la imagen conserva solo la luz del cielo, la emisión y la luz que rebota de ellas."
       },
       "bakedLightVolume": {
         "bakedLightVolume": "Hace que el término estático de la niebla y la iluminación de los objetos móviles lean la luz indirecta precalculada de la escena (su volumen de luz precalculada). Desactivado, cada lectura responde negro, como en una escena sin lightmap; sin efecto si la escena no tiene ninguno. Activado por defecto.",
@@ -1393,7 +1395,8 @@
         "surfaceAtlasCursorImprintLayer": "Capa de la impronta bajo el cursor que muestra la vista previa: «0» el albedo, «1» la normal, «2» la emisión, «3» la luz directa, «4» la luz indirecta. 3 por defecto.",
         "surfaceAtlasRadiosityVisualizeProbes": "Dibuja una esfera en cada sonda de radiosidad de las improntas, sobre el fotograma, para depurar; su color es la luz que dan los armónicos de la sonda según la normal de la esfera. Requiere la radiosidad del atlas de superficie. Desactivado por defecto.",
         "surfaceAtlasRadiosityVisualizeProbeRadius": "Radio, en cm, de las esferas dibujadas en las sondas de radiosidad, para depurar; solo se aplica si la visualización de las sondas está activada. 10 cm por defecto.",
-        "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Dibuja también en rosa las sondas que no se encuentran en ninguna superficie, cuando la visualización de las sondas de radiosidad está activada, para depurar. Desactivado por defecto."
+        "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Dibuja también en rosa las sondas que no se encuentran en ninguna superficie, cuando la visualización de las sondas de radiosidad está activada, para depurar. Desactivado por defecto.",
+        "surfaceAtlasOn": "Si el atlas de superficies se calcula; activado por defecto. Desactivado, nada de él se crea, captura ni ilumina y su memoria se libera: los rayos del rebote y de los reflejos que tocan una superficie no leen en ella ninguna luz, y el atlas se captura de nuevo cuando vuelve a activarse."
       },
       "volumetricFog": {
         "volumetricFogQuality": "Ajusta la finura de la rejilla que lleva la niebla volumétrica: más fina, hace que los volúmenes y los haces sean más precisos, a costa de un cálculo más pesado. «Desactivado» no dibuja ningún volumen y deja solo la niebla analítica; «Bajo», «Alto» y «Ultra» aumentan la finura y las muestras de iluminación. «Alto» por defecto.",
@@ -2160,6 +2163,13 @@
         "vehicleSoundsImpactFullSpeed": "El cambio de velocidad, en m/s, que un contacto da a la carrocería de un vehículo a partir del cual su choque se oye a pleno volumen, más bajo por debajo; 15,6 m/s son los 56 km/h de una prueba de choque frontal. Mayor que 0.",
         "vehicleSoundsDistance": "Los metros más allá de los cuales un vehículo ya no se oye; hasta ahí su volumen baja según la ley de la inversa de la distancia, 6 dB menos cada vez que la distancia se duplica. Mayor que 0.",
         "vehicleSoundsDoppler": "Cuánto sigue el tono de los vehículos su velocidad y la de la cámara a lo largo de la línea que los une (el efecto Doppler), de 0 en adelante: 1 como en el aire, 0 nada en absoluto."
+      },
+      "wind": {
+        "windDirection": "La dirección hacia la que sopla el viento, en grados sobre el suelo desde el eje +X del mundo girando hacia +Z: 0 sopla hacia +X, 90 hacia +Z.",
+        "windSpeed": "La velocidad del viento entre sus ráfagas, en metros por segundo, y la a la que sus remolinos derivan en su dirección; 0 es aire en calma.",
+        "windGustStrength": "Lo que una ráfaga añade a la velocidad del viento en su punto máximo: 1 la duplica, 0 no da ninguna ráfaga.",
+        "windGustFrequency": "Cuántas ráfagas por segundo de media, 10 como máximo, cada una subiendo y bajando suavemente; 0 no da ninguna.",
+        "windScale": "El tamaño, en metros, de los remolinos del viento: las zonas de aire más fuerte y más débil que derivan sobre el suelo."
       }
     },
     "world": {
@@ -3216,7 +3226,8 @@
           "localExposureHighlightThreshold": "Umbral de las altas luces",
           "localExposureShadowThreshold": "Umbral de las sombras",
           "localExposureHighlightThresholdStrength": "Firmeza del umbral, altas luces",
-          "localExposureShadowThresholdStrength": "Firmeza del umbral, sombras"
+          "localExposureShadowThresholdStrength": "Firmeza del umbral, sombras",
+          "localExposure": "Exposición local"
         },
         "temporal": {
           "temporalResurrection": "Resurrección temporal",
@@ -3319,7 +3330,8 @@
         "simpleLight": {
           "allowCheapLights": "Aceptar luces simples",
           "hairSimpleLights": "Luces simples en el cabello",
-          "sampledSimpleLights": "Luces simples muestreadas"
+          "sampledSimpleLights": "Luces simples muestreadas",
+          "directLights": "Luces directas"
         },
         "bakedLightVolume": {
           "bakedLightVolume": "Lectura del volumen de luz precalculada",
@@ -4238,7 +4250,8 @@
           "surfaceAtlasCursorImprintLayer": "Capa de la vista previa",
           "surfaceAtlasRadiosityVisualizeProbes": "Ver las sondas de radiosidad",
           "surfaceAtlasRadiosityVisualizeProbeRadius": "Radio de sonda",
-          "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Sondas fuera de superficie, en rosa"
+          "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Sondas fuera de superficie, en rosa",
+          "surfaceAtlasOn": "Atlas de superficies"
         },
         "volumetricFog": {
           "volumetricFogQuality": "Calidad de la niebla volumétrica",
@@ -5005,6 +5018,13 @@
           "vehicleSoundsImpactFullSpeed": "Choque a pleno volumen (m/s)",
           "vehicleSoundsDistance": "Distancia de escucha (m)",
           "vehicleSoundsDoppler": "Efecto Doppler"
+        },
+        "wind": {
+          "windDirection": "Viento hacia (°)",
+          "windSpeed": "Velocidad del viento",
+          "windGustStrength": "Fuerza de las ráfagas",
+          "windGustFrequency": "Frecuencia de las ráfagas",
+          "windScale": "Tamaño de los remolinos"
         }
       },
       "world": {

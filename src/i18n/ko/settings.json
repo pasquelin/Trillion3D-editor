@@ -68,7 +68,8 @@
       "cubeCapture": "큐브 캡처",
       "skyQuality": "하늘 품질",
       "marks": "타이어 자국",
-      "vehicleSounds": "차량 사운드"
+      "vehicleSounds": "차량 사운드",
+      "wind": "바람"
     },
     "restoreDefault": "기본값으로 되돌리기",
     "restoreDefaultHint": "원래 값, 즉 무엇도 바꾸기 전의 값으로 되돌립니다",

@@ -1,12 +1,14 @@
+import type { z } from 'zod'
 import {
   FoliageInstanceSettings,
   FoliagePainting,
   FoliagePlacement,
   FoliageProcedural,
+  GrassBladesVariety,
   NO_FALLOFF,
   type FoliageBlockingVolume,
+  type GrassModelVariety,
   type GrassType,
-  type GrassVariety,
   type FoliageType,
   type FoliageVolume,
 } from '@/model/foliage'
@@ -180,8 +182,11 @@ export const OFF_GROUND_THRESHOLD = 0.05
  * A grass variety's defaults: 400 per 10 m × 10 m, a grid fully jittered,
  * shown to 100 m, uniform scale (1, 1), random yaw, aligned to the ground.
  */
-export function grassVariety(patch: Partial<GrassVariety> & { mesh: string }): GrassVariety {
+export function grassVariety(
+  patch: Partial<GrassModelVariety> & { mesh: string },
+): GrassModelVariety {
   return {
+    kind: 'model',
     mesh: patch.mesh,
     density: patch.density ?? 400,
     useGrid: patch.useGrid ?? true,
@@ -195,6 +200,13 @@ export function grassVariety(patch: Partial<GrassVariety> & { mesh: string }): G
     alignToSurface: patch.alignToSurface ?? true,
   }
 }
+
+/** What a variety of blades is written with: any of its fields, its blades' too. */
+export type BladesPatch = Omit<z.input<typeof GrassBladesVariety>, 'kind'>
+
+/** A variety of blades, each field left out at the engine's default (`GrassBladesVariety`). */
+export const bladesVariety = (patch: BladesPatch = {}): GrassBladesVariety =>
+  GrassBladesVariety.parse({ ...patch, kind: 'blades' })
 
 const DEFAULT_GRASS_NAME = 'Grass'
 

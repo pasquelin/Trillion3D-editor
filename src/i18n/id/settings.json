@@ -68,7 +68,8 @@
       "cubeCapture": "Tangkapan kubus",
       "skyQuality": "Kualitas langit",
       "marks": "Jejak ban",
-      "vehicleSounds": "Suara kendaraan"
+      "vehicleSounds": "Suara kendaraan",
+      "wind": "Angin"
     },
     "restoreDefault": "Pulihkan nilai bawaan",
     "restoreDefaultHint": "Mengembalikan nilai asli, yang dari sebelum perubahan apa pun",

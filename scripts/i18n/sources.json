@@ -1281,7 +1281,8 @@
     "coverageBootstrap": "61cbe0",
     "firstImagePrograms": "0dcbc1",
     "image": "1a1908",
-    "network": "3fa73a"
+    "network": "3fa73a",
+    "hidden": "d054d1"
    }
   },
   "intents": {
@@ -5947,7 +5948,8 @@
      "localExposureHighlightThreshold": "e71952",
      "localExposureShadowThreshold": "3ed5ba",
      "localExposureHighlightThresholdStrength": "8bcd0d",
-     "localExposureShadowThresholdStrength": "f6912e"
+     "localExposureShadowThresholdStrength": "f6912e",
+     "localExposure": "52eb7b"
     },
     "temporal": {
      "temporalResurrection": "c872a4",
@@ -6050,7 +6052,8 @@
     "simpleLight": {
      "allowCheapLights": "052baf",
      "hairSimpleLights": "8b21d7",
-     "sampledSimpleLights": "9ff3ef"
+     "sampledSimpleLights": "9ff3ef",
+     "directLights": "dc3ca2"
     },
     "bakedLightVolume": {
      "bakedLightVolume": "fc9fba",
@@ -6969,7 +6972,8 @@
      "surfaceAtlasCursorImprintLayer": "974508",
      "surfaceAtlasRadiosityVisualizeProbes": "ee0fff",
      "surfaceAtlasRadiosityVisualizeProbeRadius": "de7dd3",
-     "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "947876"
+     "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "947876",
+     "surfaceAtlasOn": "868ed1"
     },
     "volumetricFog": {
      "volumetricFogQuality": "04469d",
@@ -7736,6 +7740,13 @@
      "vehicleSoundsImpactFullSpeed": "916dfd",
      "vehicleSoundsDistance": "03cb5b",
      "vehicleSoundsDoppler": "ed419d"
+    },
+    "wind": {
+     "windDirection": "c6ddd3",
+     "windSpeed": "e36e33",
+     "windGustStrength": "b68fe3",
+     "windGustFrequency": "cef800",
+     "windScale": "427a00"
     }
    },
    "world": {
@@ -8792,7 +8803,8 @@
       "localExposureHighlightThreshold": "671337",
       "localExposureShadowThreshold": "b48027",
       "localExposureHighlightThresholdStrength": "4fed51",
-      "localExposureShadowThresholdStrength": "1e535d"
+      "localExposureShadowThresholdStrength": "1e535d",
+      "localExposure": "de242c"
      },
      "temporal": {
       "temporalResurrection": "bef09a",
@@ -8895,7 +8907,8 @@
      "simpleLight": {
       "allowCheapLights": "b3fc7f",
       "hairSimpleLights": "ad4fb1",
-      "sampledSimpleLights": "185246"
+      "sampledSimpleLights": "185246",
+      "directLights": "5321b1"
      },
      "bakedLightVolume": {
       "bakedLightVolume": "761c41",
@@ -9814,7 +9827,8 @@
       "surfaceAtlasCursorImprintLayer": "31ff28",
       "surfaceAtlasRadiosityVisualizeProbes": "478cfc",
       "surfaceAtlasRadiosityVisualizeProbeRadius": "f3b744",
-      "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "77a7c1"
+      "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "77a7c1",
+      "surfaceAtlasOn": "f473fa"
      },
      "volumetricFog": {
       "volumetricFogQuality": "cede12",
@@ -10581,6 +10595,13 @@
       "vehicleSoundsImpactFullSpeed": "d11965",
       "vehicleSoundsDistance": "b07a11",
       "vehicleSoundsDoppler": "c709a6"
+     },
+     "wind": {
+      "windDirection": "7b89a7",
+      "windSpeed": "42a7d7",
+      "windGustStrength": "a62579",
+      "windGustFrequency": "daa25e",
+      "windScale": "0ce0ac"
      }
     },
     "world": {
@@ -16048,7 +16069,7 @@
     "typeTicked": "fa6fa9",
     "growable": "563f58",
     "volume": "53c5c4",
-    "variety": "806079",
+    "variety": "fb93b7",
     "showGrass": "9b4979"
    },
    "tools": {
@@ -16151,7 +16172,74 @@
    "removeType": "e16129",
    "removeTypeHint": "0b68c5",
    "needsUsable": "8500ce",
-   "needsChecked": "515ed6"
+   "needsChecked": "515ed6",
+   "bladesVariety": "ffff58",
+   "removeBladesHint": "ecad89",
+   "addBlades": "8cccfe",
+   "addBladesHint": "ea51b2",
+   "addBladesGrass": "ab7f19",
+   "addBladesGrassHint": "a1bb64",
+   "blades": {
+    "noHeightLayer": "4c7e35",
+    "density": "08d103",
+    "densityHint": "e679dd",
+    "cullDistanceMin": "f78f63",
+    "cullDistanceMax": "bacae9",
+    "cullDistanceHint": "026861",
+    "allowedDensityRangeMin": "4dfbd4",
+    "allowedDensityRangeMax": "680ce3",
+    "allowedDensityRangeHint": "904263",
+    "heightMin": "37be2d",
+    "heightMax": "472bfc",
+    "heightHint": "9fdfff",
+    "widthMin": "b790b2",
+    "widthMax": "ad75f5",
+    "widthHint": "3876a5",
+    "tipTaper": "59d4ea",
+    "tipTaperHint": "4c052a",
+    "bend": "618e07",
+    "bendHint": "b22f92",
+    "lean": "accfdc",
+    "leanHint": "1129ef",
+    "twist": "8ca939",
+    "twistHint": "787caa",
+    "stiffness": "07aba1",
+    "stiffnessHint": "48634f",
+    "clumping": "40ae5b",
+    "clumpingHint": "ada3e0",
+    "heightVariationScale": "3b9094",
+    "heightVariationScaleHint": "2bff08",
+    "heightVariationAmount": "f81d1d",
+    "heightVariationAmountHint": "de5c15",
+    "heightLayer": "db1592",
+    "heightLayerHint": "e02e87",
+    "rootColor": "69b7c3",
+    "rootColorHint": "d60ca6",
+    "tipColor": "0b6102",
+    "tipColorHint": "45c6e7",
+    "dryColor": "bd109c",
+    "dryColorHint": "b0adf8",
+    "dryness": "043109",
+    "drynessHint": "e3ab9b",
+    "drynessVariation": "add236",
+    "drynessVariationHint": "6d2a98",
+    "colorVariation": "8e91a8",
+    "colorVariationHint": "ced494",
+    "groundTint": "a0452b",
+    "groundTintHint": "1590fe",
+    "roughness": "c9b37c",
+    "roughnessHint": "373e7d",
+    "transmission": "0b87ef",
+    "transmissionHint": "16256d",
+    "opacity": "1c4670",
+    "opacityHint": "292b0a",
+    "castShadow": "1a2459",
+    "castShadowHint": "d32674",
+    "shadowDistance": "14d479",
+    "shadowDistanceHint": "bad4b2",
+    "enableDensityScaling": "9116f9",
+    "enableDensityScalingHint": "56f4c5"
+   }
   },
   "generation": {
    "noParameter": "884c19",
@@ -20828,7 +20916,8 @@
     "cubeCapture": "99b62b",
     "skyQuality": "658be5",
     "marks": "1e781e",
-    "vehicleSounds": "94fdfb"
+    "vehicleSounds": "94fdfb",
+    "wind": "330a6f"
    },
    "restoreDefault": "052296",
    "restoreDefaultHint": "961948",
