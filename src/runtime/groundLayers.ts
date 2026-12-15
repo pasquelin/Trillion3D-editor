@@ -57,7 +57,8 @@ export type EngineGround = {
 
 /**
  * The engine's layers of `terrain`: its ground materials in channel order, named by their channel,
- * each with how it blends, which is all the drawing reads. With `physics`, also what only a body
+ * each with how it blends, which is all the drawing reads — a mask (`LayerInfo.mask`) with its
+ * word alone, never drawn, which takes none of a drawn layer's fields. With `physics`, also what only a body
  * or a ray reads: the least weight that lets the layer dominate a quad, and its physical material
  * (named, with its friction, its restitution and what a tyre leaves on it, its rubber and its
  * print; none while it names none). The editor draws without them, so a Layer Info slider never
@@ -71,7 +72,9 @@ export function engineGround(
   const { layers: reading } = preparedFor(terrain, infos)
   const layers = reading.channels.map((channel, index): TerrainLayer => {
     const info = layerInfoIn(infos, terrain.id, channel)
-    const layer: TerrainLayer = { name: channel, blend: reading.blends[index] }
+    const blend = reading.blends[index]
+    if (blend === 'mask') return { name: channel, mask: true }
+    const layer: TerrainLayer = { name: channel, blend }
     if (!physics) return layer
     layer.minimumWeight = info.minimumWeight
     if (info.physicalMaterial)
@@ -135,8 +138,11 @@ function preparedFor(terrain: ReliefLayer, infos: readonly LayerInfo[]): Prepare
     info: layerInfoIn(infos, terrain.id, channel),
   }))
   const held: Prepared = {
-    layers: paintLayersOf(ordered.map(({ channel, info }) => ({ channel, blend: info.blend }))),
-    least: ordered.map(({ info }) => 4 * 255 * info.minimumWeight),
+    layers: paintLayersOf(
+      ordered.map(({ channel, info }) => ({ channel, blend: info.mask ? 'mask' : info.blend })),
+    ),
+    // A mask dominates no quad, as the engine's never does.
+    least: ordered.map(({ info }) => (info.mask ? Infinity : 4 * 255 * info.minimumWeight)),
     physical: ordered.map(({ info }) => info.physicalMaterial),
     sums: ordered.map(() => 0),
     corner: ordered.map(() => 0),
@@ -328,7 +334,11 @@ export function softnessReader(
   infos: readonly LayerInfo[],
 ): (x: number, z: number) => number {
   const layers = paintLayersFor(terrain, infos)
-  const hardness = layers.channels.map(channel => layerInfoIn(infos, terrain.id, channel).hardness)
+  // A mask is no ground: its weight is what names it reads, never a softness.
+  const hardness = layers.channels.map(channel => {
+    const info = layerInfoIn(infos, terrain.id, channel)
+    return info.mask ? 0 : info.hardness
+  })
   return (x, z) => {
     const weights = settledWeightsAt(paint, terrain, layers, x, z)
     let softness = 1

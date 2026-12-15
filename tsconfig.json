@@ -33,6 +33,9 @@
       ],
       "trillion3d": [
         "./.engine-types/sdk/browser.d.ts"
+      ],
+      "#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts": [
+        "./.engine-types/sdk-browser/src/modules/terrain/grass/varietyDefaults.d.ts"
       ]
     }
   },

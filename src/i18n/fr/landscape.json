@@ -447,6 +447,8 @@
     "layerHardnessHint": "Combien cette couche résiste à l’outil Érosion quand l’option « Selon la dureté » de l’Érosion est cochée : 0 s’érode tout à fait, 1 jamais",
     "layerMinimumWeight": "Poids minimal",
     "layerMinimumWeightHint": "Le poids que cette couche doit atteindre en un point pour y compter comme le sol",
+    "layerMask": "Masque seul",
+    "layerMaskHint": "Peint un masque que seule l’herbe qui le nomme lit — sa couche, ou la couche de hauteur de ses brins : une bande tondue, un chemin. La couche n’est jamais dessinée et ne compte jamais comme le sol : son mélange, son matériau physique, son poids minimal et sa dureté sont mis de côté, gardés pour quand elle sera de nouveau dessinée",
     "layerBlend": "Mélange",
     "layerBlendHint": "Comment le terrain mêle cette couche : Poids l’ajoute selon son poids ; Hauteur accentue son poids contre les autres pour que la plus peinte l’emporte aux transitions (aucune image de hauteur par couche n’est lue encore) ; Alpha la pose en dernier, sur toutes les autres couches, selon son poids",
     "layerBlend_weight": "Poids",

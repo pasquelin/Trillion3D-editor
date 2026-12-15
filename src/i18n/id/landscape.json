@@ -447,6 +447,8 @@
     "layerHardnessHint": "Seberapa kuat lapisan ini melawan alat Erosi saat Kekerasan lapisan dicentang: 0 terkikis seluruhnya, 1 tidak pernah",
     "layerMinimumWeight": "Bobot minimum",
     "layerMinimumWeightHint": "Bobot yang harus dicapai lapisan ini di suatu titik agar dihitung sebagai tanah di sana",
+    "layerMask": "Hanya masker",
+    "layerMaskHint": "Melukis masker yang hanya dibaca oleh rumput yang menyebutnya — lapisannya, atau lapisan tinggi helainya: jalur yang dipangkas, jalan setapak. Lapisan ini tidak pernah digambar dan tidak pernah dihitung sebagai tanah: campuran, material fisik, bobot minimum, dan kekerasannya disisihkan, disimpan untuk saat lapisan ini digambar lagi",
     "layerBlend": "Campuran",
     "layerBlendHint": "Cara terrain mencampur lapisan ini: Bobot menambahkannya sesuai bobotnya; Ketinggian mempertajam bobotnya terhadap yang lain sehingga lapisan paling banyak dicat menang di transisi (belum ada gambar ketinggian per lapisan yang dibaca); Alfa meletakkannya terakhir, di atas semua lapisan lain, sesuai bobotnya",
     "layerBlend_weight": "Bobot",

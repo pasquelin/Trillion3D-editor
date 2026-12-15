@@ -62,6 +62,11 @@ export const LayerInfo = z.object({
   hardness: z.number().min(0).max(1),
   /** Minimum weight: the least weight it needs to count underfoot. */
   minimumWeight: z.number().min(0).max(1),
+  /** A mask: painted only for what names it — a grass's layer or height layer, a mown strip, a
+   *  path —, never drawn, never the ground underfoot; its blend, physical material, minimum weight
+   *  and hardness are kept but read by nothing while it is one. A scene saved before it opens as a
+   *  drawn layer. */
+  mask: z.boolean().default(false),
   /** How the engine's terrain mixes the layer's material in: by its weight, by its weight with the
    *  layers renormalised (`height`), or laid over the others by its weight. A scene saved before
    *  it opens as weight. */

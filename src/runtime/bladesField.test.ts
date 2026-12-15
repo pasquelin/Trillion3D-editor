@@ -1,7 +1,8 @@
-import { describe, expect, it, vi } from 'vitest'
-import type { Terrain, TerrainGrassOptions } from 'trillion3d'
+import { describe, expect, it, vi, type Mock } from 'vitest'
+import type { GrassBladesChanges, Terrain, TerrainGrassOptions } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { bladesVariety, grassType, grassVariety } from '@/features/foliage/foliageDefaults'
+import type { GrassType } from '@/model/foliage'
 import { bladesOptions, createBladesField } from './bladesField'
 
 const MESH = 'Models/Blade/native/full/manifest.json'
@@ -50,13 +51,18 @@ describe('a grass type’s blades as the engine takes them', () => {
 })
 
 describe('the blades over the terrains', () => {
-  /** An engine whose grass lands when `land` says, each handle telling its disposal. */
+  /** An engine whose grass lands when `land` says, each handle telling its disposal and changes. */
   function engineOf(land: Promise<void> = Promise.resolve(), refuse = false) {
-    const grown: { terrain: unknown; options: TerrainGrassOptions; dispose: () => void }[] = []
+    const grown: {
+      terrain: unknown
+      options: TerrainGrassOptions
+      dispose: () => void
+      setVariety: Mock<(index: number, changes: GrassBladesChanges) => void>
+    }[] = []
     const grass = vi.fn(async (_world: unknown, terrain: unknown, options: TerrainGrassOptions) => {
       await land
       if (refuse) throw new Error('INVALID_GRASS')
-      const one = { terrain, options, dispose: vi.fn() }
+      const one = { terrain, options, dispose: vi.fn(), setVariety: vi.fn() }
       grown.push(one)
       return one
     })
@@ -68,47 +74,125 @@ describe('the blades over the terrains', () => {
   const land = { name: 'land' } as unknown as Terrain
   const other = { name: 'other' } as unknown as Terrain
   const lawn = grassType({ id: 'lawn', varieties: [bladesVariety()] })
+  const on = (terrain: Terrain, layers = ['r', 'g']) => [{ id: 't', terrain, layers }]
   const settle = () => new Promise(resolve => setTimeout(resolve, 0))
-  const fieldOf = (engine: Engine, warn = vi.fn()) =>
-    createBladesField({ engine, world: { name: 'world' } as never, onChange() {}, warn }) // as: never read
+  const fieldOf = (engine: Engine, warn = vi.fn(), onChange = vi.fn()) =>
+    createBladesField({ engine, world: { name: 'world' } as never, onChange, warn }) // as: never read
 
-  it('grows each type on each terrain once, and again only for what changed', async () => {
+  it('grows each type on each terrain once, and again for another terrain', async () => {
     const { engine, grass, grown } = engineOf()
     const field = fieldOf(engine)
-    field.sync([{ id: 't', terrain: land, layers: ['r'] }], [lawn])
-    field.sync([{ id: 't', terrain: land, layers: ['r'] }], [lawn])
+    field.sync(on(land), [lawn])
+    field.sync(on(land), [lawn])
     await settle()
     expect(grass).toHaveBeenCalledTimes(1)
     expect(grown[0]?.terrain).toBe(land)
-    // Another density: let go and grown again; another terrain under the same id too.
-    const denser = { ...lawn, varieties: [bladesVariety({ density: 9000 })] }
-    field.sync([{ id: 't', terrain: land, layers: ['r'] }], [denser])
+    field.sync(on(other), [lawn])
     await settle()
+    expect(grown.map(one => one.terrain)).toEqual([land, other])
     expect(grown[0]?.dispose).toHaveBeenCalledTimes(1)
-    field.sync([{ id: 't', terrain: other, layers: ['r'] }], [denser])
-    await settle()
-    expect(grown.map(one => one.terrain)).toEqual([land, land, other])
-    expect(grown[1]?.dispose).toHaveBeenCalledTimes(1)
     field.dispose()
-    expect(grown[2]?.dispose).toHaveBeenCalledTimes(1)
+    expect(grown[1]?.dispose).toHaveBeenCalledTimes(1)
+  })
+
+  it('changes a variety’s own fields live, a slider’s every step, nothing grown again', async () => {
+    const { engine, grass, grown } = engineOf()
+    const onChange = vi.fn()
+    const field = fieldOf(engine, vi.fn(), onChange)
+    field.sync(on(land), [lawn])
+    await settle()
+    onChange.mockClear()
+    // A drag: one change a step, each reaching the blades at once.
+    for (const tipTaper of [0.5, 0.6, 0.7]) {
+      const variety = bladesVariety({ density: 9000, blades: { tipTaper, heightLayer: 'g' } })
+      field.sync(on(land), [{ ...lawn, varieties: [variety] }])
+    }
+    expect(grass).toHaveBeenCalledTimes(1)
+    expect(grown[0]?.dispose).not.toHaveBeenCalled()
+    const changes = grown[0]?.setVariety.mock.calls ?? []
+    expect(changes).toHaveLength(3)
+    expect(changes[2]?.[0]).toBe(0)
+    expect(changes[2]?.[1]).toMatchObject({
+      density: 9000,
+      blades: { tipTaper: 0.7, heightLayer: 'g' },
+    })
+    expect(onChange).toHaveBeenCalledTimes(3)
+    // The same again: nothing sent. A height layer taken away goes back to none, by `undefined`.
+    field.sync(on(land), [
+      { ...lawn, varieties: [bladesVariety({ density: 9000, blades: { tipTaper: 0.7 } })] },
+    ])
+    const last = grown[0]?.setVariety.mock.calls.at(-1)?.[1]
+    expect(grown[0]?.setVariety).toHaveBeenCalledTimes(4)
+    expect(last?.blades).toHaveProperty('heightLayer', undefined)
+    expect(last).toHaveProperty('enableDensityScaling', undefined)
+  })
+
+  it('grows again for another layer, another count of varieties or the type’s scaling', async () => {
+    const { engine, grass, grown } = engineOf()
+    const field = fieldOf(engine)
+    field.sync(on(land), [lawn])
+    await settle()
+    const changes: GrassType[] = [
+      { ...lawn, layer: 'g' },
+      { ...lawn, layer: 'g', varieties: [bladesVariety(), bladesVariety({ density: 10 })] },
+      {
+        ...lawn,
+        layer: 'g',
+        enableDensityScaling: false,
+        varieties: [bladesVariety(), bladesVariety({ density: 10 })],
+      },
+    ]
+    for (const type of changes) {
+      field.sync(on(land), [type])
+      await settle()
+    }
+    expect(grass).toHaveBeenCalledTimes(4)
+    expect(grown.slice(0, 3).every(one => vi.mocked(one.dispose).mock.calls.length === 1)).toBe(
+      true,
+    )
+    expect(grown.some(one => one.setVariety.mock.calls.length > 0)).toBe(false)
+  })
+
+  it('brings blades still growing to what was asked meanwhile, once landed', async () => {
+    let landed = () => {}
+    const { engine, grass, grown } = engineOf(new Promise(resolve => (landed = resolve)))
+    const field = fieldOf(engine)
+    field.sync(on(land), [lawn])
+    field.sync(on(land), [{ ...lawn, varieties: [bladesVariety({ density: 7000 })] }])
+    landed()
+    await settle()
+    expect(grass).toHaveBeenCalledTimes(1)
+    expect(grown[0]?.setVariety).toHaveBeenCalledTimes(1)
+    expect(grown[0]?.setVariety.mock.calls[0]?.[1]).toMatchObject({ density: 7000 })
   })
 
   it('lets go at once what lands after it was let go', async () => {
     let landed = () => {}
     const { engine, grown } = engineOf(new Promise(resolve => (landed = resolve)))
     const field = fieldOf(engine)
-    field.sync([{ id: 't', terrain: land, layers: ['r'] }], [lawn])
-    field.sync([{ id: 't', terrain: land, layers: ['r'] }], [])
+    field.sync(on(land), [lawn])
+    field.sync(on(land), [])
     landed()
     await settle()
     expect(grown[0]?.dispose).toHaveBeenCalledTimes(1)
   })
 
-  it('says a refusal of the engine', async () => {
+  it('says a refusal of the engine, at the growing and at a change', async () => {
     const { engine } = engineOf(Promise.resolve(), true)
     const warn = vi.fn()
-    fieldOf(engine, warn).sync([{ id: 't', terrain: land, layers: ['r'] }], [lawn])
+    fieldOf(engine, warn).sync(on(land), [lawn])
     await settle()
     expect(warn).toHaveBeenCalledWith('grass lawn: INVALID_GRASS')
+
+    const taking = engineOf()
+    const told = vi.fn()
+    const field = fieldOf(taking.engine, told)
+    field.sync(on(land), [lawn])
+    await settle()
+    taking.grown[0]?.setVariety.mockImplementation(() => {
+      throw new Error('INVALID_GRASS density')
+    })
+    field.sync(on(land), [{ ...lawn, varieties: [bladesVariety({ density: 7000 })] }])
+    expect(told).toHaveBeenCalledWith('grass lawn: INVALID_GRASS density')
   })
 })

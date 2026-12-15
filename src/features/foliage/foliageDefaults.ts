@@ -1,4 +1,5 @@
 import type { z } from 'zod'
+import { GRASS_MODEL_DEFAULTS as MODEL } from '#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts'
 import {
   FoliageInstanceSettings,
   FoliagePainting,
@@ -178,9 +179,13 @@ export const SINGLE_INSTANCE_RADIUS = 0.2
 /** `foliage.OffGroundThreshold`: 5 cm off the ground makes an instance invalid. */
 export const OFF_GROUND_THRESHOLD = 0.05
 
+/** An engine range `[low, high]` as the editor's `{ min, max }`. */
+const interval = ([min, max]: readonly [number, number]) => ({ min, max })
+
 /**
- * A grass variety's defaults: 400 per 10 m × 10 m, a grid fully jittered,
- * shown to 100 m, uniform scale (1, 1), random yaw, aligned to the ground.
+ * A grass variety's defaults, the engine's for a variety of copies (`terrain.grassModelDefaults`):
+ * 400 per 10 m × 10 m, a grid fully jittered, shown to 100 m, uniform scale (1, 1), random yaw,
+ * aligned to the ground.
  */
 export function grassVariety(
   patch: Partial<GrassModelVariety> & { mesh: string },
@@ -188,16 +193,19 @@ export function grassVariety(
   return {
     kind: 'model',
     mesh: patch.mesh,
-    density: patch.density ?? 400,
-    useGrid: patch.useGrid ?? true,
-    placementJitter: patch.placementJitter ?? 1,
-    cullDistance: patch.cullDistance ?? { min: 100, max: 100 },
-    scaling: patch.scaling ?? 'uniform',
-    scaleX: patch.scaleX ?? { min: 1, max: 1 },
-    scaleY: patch.scaleY ?? { min: 1, max: 1 },
-    scaleZ: patch.scaleZ ?? { min: 1, max: 1 },
-    randomRotation: patch.randomRotation ?? true,
-    alignToSurface: patch.alignToSurface ?? true,
+    density: patch.density ?? MODEL.density,
+    useGrid: patch.useGrid ?? MODEL.useGrid,
+    placementJitter: patch.placementJitter ?? MODEL.placementJitter,
+    cullDistance: patch.cullDistance ?? {
+      min: MODEL.startCullDistance,
+      max: MODEL.endCullDistance,
+    },
+    scaling: patch.scaling ?? MODEL.scaling,
+    scaleX: patch.scaleX ?? interval(MODEL.scaleX),
+    scaleY: patch.scaleY ?? interval(MODEL.scaleY),
+    scaleZ: patch.scaleZ ?? interval(MODEL.scaleZ),
+    randomRotation: patch.randomRotation ?? MODEL.randomRotation,
+    alignToSurface: patch.alignToSurface ?? MODEL.alignToSurface,
   }
 }
 

@@ -447,6 +447,8 @@
     "layerHardnessHint": "Bu katman, Katman sertliği işaretliyken Erozyon aracına ne kadar direnir: 0 tamamen aşınır, 1 hiç aşınmaz",
     "layerMinimumWeight": "En düşük ağırlık",
     "layerMinimumWeightHint": "Bu katmanın bir noktada zemin sayılmak için ulaşması gereken ağırlık",
+    "layerMask": "Yalnızca maske",
+    "layerMaskHint": "Yalnızca onu adlandıran çimenin okuduğu bir maske boyar — çimenin katmanı ya da yapraklarının yükseklik katmanı: biçilmiş bir şerit, bir patika. Katman hiç çizilmez ve hiçbir zaman zemin sayılmaz: karışımı, fiziksel materyali, en düşük ağırlığı ve sertliği bir kenara konur, yeniden çizileceği zamana saklanır",
     "layerBlend": "Karışım",
     "layerBlendHint": "Arazinin bu katmanı nasıl karıştırdığı: Ağırlık onu ağırlığına göre ekler; Yükseklik, en çok boyanan katmanın geçişlerde kazanması için ağırlığını diğerlerine karşı keskinleştirir (katman başına henüz bir yükseklik görüntüsü okunmuyor); Alfa onu, ağırlığına göre, en son ve diğer tüm katmanların üzerine koyar",
     "layerBlend_weight": "Ağırlık",

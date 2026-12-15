@@ -1,4 +1,11 @@
-import type { Terrain, TerrainGrass, TerrainGrassOptions, World } from 'trillion3d'
+import type {
+  GrassBladesChanges,
+  GrassVariety,
+  Terrain,
+  TerrainGrass,
+  TerrainGrassOptions,
+  World,
+} from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { GrassBladesVariety, GrassType } from '@/model/foliage'
 import { messageOf } from '@shared/guards'
@@ -6,8 +13,10 @@ import { messageOf } from '@shared/guards'
 /**
  * The grass's blades, the engine's to grow and draw (`terrain.grass`, a variety of `blades`): no
  * copy placed on the CPU, nothing kept by the editor but the handle each grass type's blades have
- * on each terrain, let go and grown again whenever what they were grown from changes. The grass of
- * models stays `grassField.ts`'s.
+ * on each terrain. A change of a variety's own fields — its shape, colours, light, density,
+ * distances, shadows, height layer — reaches the blades grown live (`TerrainGrass.setVariety`), so
+ * a slider drags smoothly; another layer, terrain, grass-wide scaling or count of varieties lets
+ * them go and grows them again. The grass of models stays `grassField.ts`'s.
  */
 
 /** A terrain drawn, with the names of the paint layers it was made with (`engineGround`). */
@@ -55,12 +64,41 @@ export type BladesFieldHost = {
   warn(text: string): void
 }
 
-/** One type's blades on one terrain: asked for, then held until let go. */
-type Grown = { terrain: Terrain; key: string; node: TerrainGrass | null; gone: boolean }
+/**
+ * One type's blades on one terrain: asked for, then held until let go. `frame` is what only a
+ * growth changes; `applied`, the options the blades hold now; `wanted`, the latest asked for, which
+ * a variety's own change brings them to once they have landed.
+ */
+type Grown = {
+  terrain: Terrain
+  frame: string
+  node: TerrainGrass | null
+  gone: boolean
+  applied: TerrainGrassOptions
+  wanted: TerrainGrassOptions
+}
+
+/** What `setVariety` cannot change, the grass's own: another one grows the blades again. */
+const frameOf = ({ layer, name, enableDensityScaling, varieties }: TerrainGrassOptions) =>
+  JSON.stringify({ layer, name, enableDensityScaling, count: varieties.length })
+
+/**
+ * `variety` as a change of the one the blades hold: every field given, and the two a variety may
+ * leave out given as `undefined`, which puts back the default (the type's scaling, no height layer).
+ */
+function changesOf(variety: GrassVariety): GrassBladesChanges {
+  if (!('blades' in variety)) throw new Error('a variety of copies is grown, never changed live')
+  return {
+    enableDensityScaling: undefined,
+    ...variety,
+    blades: { heightLayer: undefined, ...variety.blades },
+  }
+}
 
 /**
  * The blades of a level's grass types over its terrains: `sync` takes the terrains drawn and the
- * types as they change, and grows again only the pairs whose terrain or options changed.
+ * types as they change; a pair whose varieties alone changed is changed live, and only one whose
+ * terrain or grass changed is grown again.
  */
 export function createBladesField(host: BladesFieldHost) {
   const grown = new Map<string, Grown>()
@@ -71,13 +109,43 @@ export function createBladesField(host: BladesFieldHost) {
     held.node = null
   }
 
-  const grow = (terrain: Terrain, options: TerrainGrassOptions, key: string): Grown => {
-    const held: Grown = { terrain, key, node: null, gone: false }
+  /** The blades landed brought to what was last asked, variety by variety, live. */
+  const bring = (held: Grown) => {
+    const { node, applied, wanted } = held
+    if (!node || applied === wanted) return
+    const varieties = [...applied.varieties]
+    let changed = false
+    wanted.varieties.forEach((variety, index) => {
+      if (JSON.stringify(variety) === JSON.stringify(applied.varieties[index])) return
+      try {
+        node.setVariety(index, changesOf(variety))
+        varieties[index] = variety
+        changed = true
+      } catch (error) {
+        host.warn(`grass ${wanted.name ?? wanted.layer}: ${messageOf(error)}`)
+      }
+    })
+    // A refused variety stays as it was, and is asked again by the next change.
+    held.applied = { ...wanted, varieties }
+    if (changed) host.onChange()
+  }
+
+  const grow = (terrain: Terrain, options: TerrainGrassOptions): Grown => {
+    const held: Grown = {
+      terrain,
+      frame: frameOf(options),
+      node: null,
+      gone: false,
+      applied: options,
+      wanted: options,
+    }
     host.engine.terrain.grass(host.world, terrain, options).then(
       node => {
         // Let go while it grew: what landed goes at once.
         if (held.gone) return node.dispose()
         held.node = node
+        // Changed while it grew: brought to the latest.
+        bring(held)
         host.onChange()
       },
       error => {
@@ -89,25 +157,24 @@ export function createBladesField(host: BladesFieldHost) {
 
   return {
     sync(terrains: readonly BladesTerrain[], grass: readonly GrassType[]) {
-      // Each pair's options, by what they say: the same ones grow nothing again.
-      const wanted = new Map<
-        string,
-        { terrain: Terrain; options: TerrainGrassOptions; key: string }
-      >()
+      const wanted = new Map<string, { terrain: Terrain; options: TerrainGrassOptions }>()
       for (const { id, terrain, layers } of terrains)
         for (const type of grass) {
           const options = bladesOptions(type, layers)
-          if (options)
-            wanted.set(`${id}\n${type.id}`, { terrain, options, key: JSON.stringify(options) })
+          if (options) wanted.set(`${id}\n${type.id}`, { terrain, options })
         }
       for (const [pair, held] of grown) {
         const next = wanted.get(pair)
-        if (next && next.terrain === held.terrain && next.key === held.key) continue
+        if (next && next.terrain === held.terrain && frameOf(next.options) === held.frame) {
+          held.wanted = next.options
+          bring(held)
+          continue
+        }
         letGo(held)
         grown.delete(pair)
       }
-      for (const [pair, { terrain, options, key }] of wanted)
-        if (!grown.has(pair)) grown.set(pair, grow(terrain, options, key))
+      for (const [pair, { terrain, options }] of wanted)
+        if (!grown.has(pair)) grown.set(pair, grow(terrain, options))
     },
     dispose() {
       for (const held of grown.values()) letGo(held)

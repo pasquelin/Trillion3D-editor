@@ -447,6 +447,8 @@
     "layerHardnessHint": "Wie stark diese Ebene dem Werkzeug Erosion widersteht, wenn die Option „Ebenenhärte“ der Erosion aktiviert ist: 0 erodiert vollständig, 1 nie",
     "layerMinimumWeight": "Minimales Gewicht",
     "layerMinimumWeightHint": "Das Gewicht, das diese Ebene an einem Punkt erreichen muss, um dort als Boden zu zählen",
+    "layerMask": "Nur Maske",
+    "layerMaskHint": "Malt eine Maske, die nur das Gras liest, das sie nennt — seine Malebene oder die Höhen-Malebene seiner Halme: ein gemähter Streifen, ein Weg. Die Malebene wird nie gezeichnet und zählt nie als Boden: ihre Mischung, ihr physikalisches Material, ihr minimales Gewicht und ihre Härte werden beiseitegelegt und aufbewahrt, bis sie wieder gezeichnet wird",
     "layerBlend": "Mischung",
     "layerBlendHint": "Wie das Gelände diese Ebene einmischt: Gewicht fügt sie nach ihrem Gewicht hinzu; Höhe schärft ihr Gewicht gegenüber den anderen, sodass die am stärksten bemalte Ebene an den Übergängen gewinnt (es wird noch kein Höhenbild je Ebene gelesen); Alpha legt sie zuletzt über alle anderen Ebenen, nach ihrem Gewicht",
     "layerBlend_weight": "Gewicht",
