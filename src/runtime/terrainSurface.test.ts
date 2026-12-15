@@ -23,7 +23,9 @@ type FakeTerrain = {
   stretch: number[]
   writes: number
   /** The layers it was made with, and the weights written into them. */
-  layers: { name: string; blend?: string; physicalMaterial?: { name: string } }[]
+  layers: { name: string; blend?: string; mask?: boolean; physicalMaterial?: { name: string } }[]
+  /** The inputs its ground was last blended with (`blendLayers`), one a layer by its rank. */
+  blended?: readonly unknown[]
   weightWrites: { layer: number; region: Region; weights: Float32Array }[]
   /** Tells its listeners a component was loaded or let go. */
   tell(): void
@@ -120,7 +122,11 @@ function fakeEngine(
           writes: 0,
           layers: options.layers ?? [],
           weightWrites,
-          blendLayers: () => ({}),
+          blended: undefined as readonly unknown[] | undefined, // as: set by the blend
+          blendLayers(_graph: unknown, inputs: readonly unknown[]) {
+            terrain.blended = inputs
+            return {}
+          },
           writeWeights(layer: number, region: Region, weights: Float32Array) {
             terrain.weightWrites.push({ layer, region, weights })
           },
@@ -518,6 +524,7 @@ describe('a terrain whose ground is the engine’s layers', () => {
       physicalMaterial: 'Gravel',
       hardness: 0,
       minimumWeight: 0.2,
+      mask: false,
       blend: 'height',
       friction: 0.9,
       restitution: 0.1,
@@ -833,6 +840,25 @@ describe('a terrain whose ground is the engine’s layers', () => {
     await settle()
     expect(made).toHaveLength(2)
     expect(made[1]?.layers.map(layer => layer.blend)).toEqual(['weight', 'alpha'])
+  })
+
+  it('makes a mask layer by its word alone and blends no picture for it', async () => {
+    const [one] = infos
+    if (!one) throw new Error('no info')
+    for (const editor of [true, false]) {
+      const made: FakeTerrain[] = []
+      const surface = over(made, editor)
+      surface.sync([ground], [{ ...one, mask: true }])
+      await settle()
+      expect(made[0]?.layers).toEqual([
+        editor ? { name: 'r', blend: 'weight' } : { name: 'r', blend: 'weight', minimumWeight: 0 },
+        { name: 'g', mask: true },
+      ])
+      const blended = made.at(-1)?.blended
+      expect(blended?.[0]).toBeDefined()
+      expect(blended).toHaveLength(2)
+      expect(blended?.[1]).toBeUndefined()
+    }
   })
 
   it('leaves the editor’s terrain alone for what only a body reads, not a game’s', async () => {
