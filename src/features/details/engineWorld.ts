@@ -4,7 +4,7 @@ import { mergedSettings } from '@/engine/engineSettings'
 import { moduleOn, type ProjectModules } from '@/engine/projectModules'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { holdsTerrainPaint } from '@/features/foliage/foliageWaits'
-import { growsBlades } from '@/model/foliage'
+import { growsBlades, growsClearingBlades, type GrassType } from '@/model/foliage'
 import type { Level, Sky, SkyPartName } from '@/model/level'
 import { skyAsDrawn } from '@/model/skyDrawn'
 import { isOn, partsOf } from '@/model/skyParts'
@@ -35,6 +35,11 @@ export type WorldFacts = {
    * (`undersideObjects.ts`).
    */
   bladesGrow: boolean
+  /**
+   * Whether some of those blades clear under the fixed objects (`clearUnderObjects`): an object's
+   * `auto` and its mobility change the grass then alone (`undersideObjects.ts`, `modeOf`).
+   */
+  bladesClearUnderObjects: boolean
 }
 
 /** The module the grass grows in (`landscapeModule.ts`): none of it while it is off. */
@@ -68,32 +73,41 @@ export function worldFacts(
   sky: Sky = false,
   modules: ProjectModules = undefined,
   grassGrowsBlades = false,
+  grassClearsUnderObjects = false,
 ): WorldFacts {
   // The level keeps its sky saved while the module is off; the world then draws none of it.
   const skyOn = moduleOn(modules, SKY_MODULE)
   const drawn = skyAsDrawn(skyOn ? sky : false)
+  const bladesGrow = grassGrowsBlades && moduleOn(modules, TERRAIN_MODULE)
   return {
     setting: name => values[name] ?? defaultsOf(schema).get(name),
     skyHas: part => isOn(partsOf(drawn)[part]),
     moduleOn: name => moduleOn(modules, name),
     skyOffReason: skyOn ? undefined : SKY_OFF_REASON,
-    bladesGrow: grassGrowsBlades && moduleOn(modules, TERRAIN_MODULE),
+    bladesGrow,
+    bladesClearUnderObjects: bladesGrow && grassClearsUnderObjects,
   }
 }
 
 /**
- * Whether `level`'s grass grows blades (`bladesOptions`): a type that grows them (`growsBlades`),
- * over a terrain that paints — the fact the grass rows wait on (`holdsTerrainPaint`).
+ * Whether `level`'s grass grows blades (`bladesOptions`): a type that grows them (`growsBlades`, or
+ * those `grows` asks for), over a terrain that paints — the fact the grass rows wait on
+ * (`holdsTerrainPaint`).
  */
-export const bladesGrowIn = (level: Level | null): boolean =>
-  level !== null && (level.foliage?.grass?.some(growsBlades) ?? false) && holdsTerrainPaint(level)
+export const bladesGrowIn = (
+  level: Level | null,
+  grows: (type: GrassType) => boolean = growsBlades,
+): boolean =>
+  level !== null && (level.foliage?.grass?.some(grows) ?? false) && holdsTerrainPaint(level)
 
 /** The facts as the open project and level hold them; a new answer only when a setting changes,
- *  or whether the grass grows blades (`bladesGrowIn`): not at each edit of the grass. */
+ *  or whether the grass grows blades, and ones that clear under objects (`bladesGrowIn`): not at
+ *  each edit of the grass. */
 export function useWorldFacts(schema: EngineSchema | null): WorldFacts | null {
   const project = useProjectStore(state => state.project)
   const settings = useLevelStore(state => state.level?.settings)
   const blades = useLevelStore(state => bladesGrowIn(state.level))
+  const clearing = useLevelStore(state => bladesGrowIn(state.level, growsClearingBlades))
   return useMemo(
     () =>
       schema &&
@@ -103,7 +117,8 @@ export function useWorldFacts(schema: EngineSchema | null): WorldFacts | null {
         settings?.sky,
         project?.modules,
         blades,
+        clearing,
       ),
-    [schema, project, settings, blades],
+    [schema, project, settings, blades, clearing],
   )
 }
