@@ -7,6 +7,7 @@ import type { Actor, ActorOf, Level } from '@/model/level'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { compiledModel, isTrial, testEngine as engine } from '@/testing/engine-fixtures'
 import { isMesh } from './meshes'
+import { modelIn } from './actors'
 import { framedWorld, NO_WORLD } from '@/testing/world-fixtures'
 import type { SyncOptions } from './levelSync'
 import { createLevelSync } from './levelSync'
@@ -962,5 +963,7 @@ describe('what a model does to the grass under it', () => {
 })
 
 /** The compiled model hung under an actor's object. */
-const modelOf = (sync: ReturnType<typeof createLevelSync>, id: string) =>
-  sync.objectOf(id)?.children.find(child => 'isLoadedModel' in child)
+const modelOf = (sync: ReturnType<typeof createLevelSync>, id: string) => {
+  const object = sync.objectOf(id)
+  return object && modelIn(object)
+}

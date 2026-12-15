@@ -97,38 +97,23 @@ export function BladesDetails({
     hint: t(`foliage.blades.${key}Hint`),
   })
 
+  /** A number of the blades from 0 up, its row's label, hint, reset and shortcut. */
+  const numeric = (field: UnitField | SecondsField) => ({
+    label: label(field),
+    ...state(field),
+    value: variety.blades[field],
+    min: 0,
+    onChange: (value: number) => setBlades({ [field]: value }),
+    onReset: resetTo(variety.blades[field], DEFAULTS.blades[field], value =>
+      setBlades({ [field]: value }),
+    ),
+    scId: `${scId}.${field}`,
+  })
   const unit = (field: UnitField) => (
-    <SliderField
-      key={field}
-      label={label(field)}
-      {...state(field)}
-      value={variety.blades[field]}
-      min={0}
-      max={1}
-      step={0.01}
-      onChange={value => setBlades({ [field]: value })}
-      onReset={resetTo(variety.blades[field], DEFAULTS.blades[field], value =>
-        setBlades({ [field]: value }),
-      )}
-      scId={`${scId}.${field}`}
-    />
+    <SliderField key={field} {...numeric(field)} max={1} step={0.01} />
   )
-
   const seconds = (field: SecondsField) => (
-    <NumberField
-      key={field}
-      label={label(field)}
-      {...state(field)}
-      value={variety.blades[field]}
-      min={0}
-      max={GRASS_TRAMPLE_MOST_SECONDS}
-      step={0.1}
-      onChange={value => setBlades({ [field]: value })}
-      onReset={resetTo(variety.blades[field], DEFAULTS.blades[field], value =>
-        setBlades({ [field]: value }),
-      )}
-      scId={`${scId}.${field}`}
-    />
+    <NumberField key={field} {...numeric(field)} max={GRASS_TRAMPLE_MOST_SECONDS} step={0.1} />
   )
 
   const toggle = (field: SwitchField) => (
