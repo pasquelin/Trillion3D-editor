@@ -2141,7 +2141,9 @@
       },
       "foliage": {
         "foliageDensityScale": "La parte de las copias de un modelo instanciado, las que siguen la densidad, que se dibujan: una copia se dibuja si su número aleatorio por instancia no supera este valor. 1 las conserva todas, 0 ninguna; el grupo de calidad del follaje lo escribe (0 en fluido, 0,4 en equilibrado, 0,8 en fino).",
-        "grassDensityScale": "La escala de densidad a la que crece la hierba del terreno, multiplicada por la de cada tipo de hierba: 0 no hace crecer ninguna. El grupo de calidad del follaje la escribe junto con la densidad del follaje."
+        "grassDensityScale": "La escala de densidad a la que crece la hierba del terreno, multiplicada por la de cada tipo de hierba: 0 no hace crecer ninguna. El grupo de calidad del follaje la escribe junto con la densidad del follaje.",
+        "grassShadowDistanceScale": "Hasta dónde proyecta su sombra la hierba, como múltiplo de la Distancia de sombra propia de cada variedad de briznas: 1 la mantiene, 2 la duplica, 0 no proyecta sombra de hierba. Más allá solo quedan las sombras de contacto. De 0 a 4.",
+        "grassWindShadowLevelBias": "En cuántos niveles de la sombra del sol queda quieta la sombra de la hierba agitada. En los niveles cercanos a la cámara se mueve con el viento; desde el extremo más lejano de esos niveles, esta cantidad de niveles la dibuja una vez para el viento medio y la conserva, lo que cuesta menos. 0 la mueve en todas partes donde se ve la agitación, 8 deja quieta la mayor parte."
       },
       "marks": {
         "marksCapacity": "El número máximo de nodos que guardan las marcas de neumáticos, de todos los vehículos juntos: más allá, los más antiguos se reescriben, tras desvanecerse en el último dieciseisavo del anillo. Un valor nuevo borra las marcas.",
@@ -2382,6 +2384,7 @@
         "visibleInReflections": "Para un objeto dibujado: lo muestra en las capturas de cubo y en la escena que capta la luz del cielo. Una luz no dibuja nada: este ajuste no la cambia.",
         "visibleInRayTracing": "Para un objeto dibujado: deja que los rayos trazados por la escena lo alcancen. Una luz no tiene triángulos: este ajuste no la cambia.",
         "affectIndirectLighting": "Para un objeto dibujado: le da un lugar en el atlas de superficie, desde donde devuelve su luz. Una luz no dibuja nada: este ajuste no la cambia.",
+        "grassUnder": "Una luz no tiene superficie bajo la que despejar la hierba: este ajuste no le cambia nada.",
         "shadowBias": "Aleja la sombra clásica de lo que la proyecta, de 0 a 4 (0,5 por defecto): cuanto más alto, una superficie ya no se sombrea a sí misma por manchas, pero la sombra se despega de su base. Solo actúa con las sombras paginadas desactivadas.",
         "shadowSlopeBias": "La misma separación, pero según la pendiente de la superficie tal como la ve la luz, de 0 a 4 (0,5 por defecto): corrige las manchas en las superficies rasantes. Solo actúa con las sombras paginadas desactivadas.",
         "shadowSharpen": "Estrecha la penumbra de la sombra clásica alrededor de su centro, de 0 a 1: 1 la hace ocho veces más nítida. Solo actúa con las sombras paginadas desactivadas.",
@@ -2427,6 +2430,7 @@
         "visibleInReflections": "Muestra el objeto en las capturas de la escena que lo iluminan: las capturas de cubo y la escena que capta la luz del cielo. Desmarcado, ya no aparece en ellas, sin coste adicional. Marcado por defecto.",
         "visibleInRayTracing": "Permite que los rayos trazados por los triángulos de la escena alcancen el objeto, como los de los reflejos de espejo. Desmarcado, esos reflejos lo atraviesan. Marcado por defecto.",
         "affectIndirectLighting": "Da al objeto su lugar en el atlas de superficie: devuelve su luz a lo que lo rodea y aparece en lo que los rayos leen de la escena. Desmarcado, ya no ilumina nada de forma indirecta. Marcado por defecto.",
+        "grassUnder": "Lo que hace el objeto con la hierba que tiene debajo. Auto la despeja cuando el objeto es fijo y no transparente, y la variedad de briznas despeja bajo los objetos. Despejar siempre la despeja, Mantener nunca. La hierba solo se despeja donde el objeto llega más abajo que las puntas de las briznas.",
         "maxDrawDistance": "Más allá de esta distancia de la cámara, el objeto ya no se dibuja, ni en las sombras ni en los rayos, para aligerar la imagen. En 0, sin límite.",
         "editorHelper": "Marca un objeto del editor, como el cuerpo de una lámpara o de una cámara: no proyecta sombra, no ilumina nada de forma indirecta y queda fuera de los reflejos y de los rayos."
       },
@@ -4996,7 +5000,9 @@
         },
         "foliage": {
           "foliageDensityScale": "Escala de densidad del follaje",
-          "grassDensityScale": "Escala de densidad de la hierba"
+          "grassDensityScale": "Escala de densidad de la hierba",
+          "grassShadowDistanceScale": "Escala de distancia de sombra de la hierba",
+          "grassWindShadowLevelBias": "Niveles de sombra de hierba quietos"
         },
         "marks": {
           "marksCapacity": "Capacidad de las marcas",
@@ -5237,6 +5243,7 @@
           "visibleInReflections": "En los reflejos captados",
           "visibleInRayTracing": "Alcanzado por rayos",
           "affectIndirectLighting": "Iluminación indirecta",
+          "grassUnder": "Hierba debajo",
           "shadowBias": "Sesgo de sombra",
           "shadowSlopeBias": "Sesgo de pendiente",
           "shadowSharpen": "Nitidez de sombra",
@@ -5282,6 +5289,7 @@
           "visibleInReflections": "En los reflejos captados",
           "visibleInRayTracing": "Alcanzado por rayos",
           "affectIndirectLighting": "Iluminación indirecta",
+          "grassUnder": "Hierba debajo",
           "maxDrawDistance": "Distancia máx. (m)",
           "editorHelper": "Ayuda del editor"
         },
@@ -7242,6 +7250,11 @@
             "stationary": "Estacionario",
             "movable": "Móvil"
           },
+          "grassUnder": {
+            "auto": "Automático",
+            "clear": "Despejar",
+            "keep": "Mantener"
+          },
           "shadowCacheInvalidation": {
             "rigid": "Rígido"
           }
@@ -7251,6 +7264,11 @@
             "static": "Estático",
             "stationary": "Estacionario",
             "movable": "Móvil"
+          },
+          "grassUnder": {
+            "auto": "Automático",
+            "clear": "Despejar",
+            "keep": "Mantener"
           },
           "intensityUnits": {
             "unitless": "Sin unidad",

@@ -363,6 +363,8 @@
       "castShadowHint": "Helai memberi bayangan hingga Jarak bayangan. Jika dicentang, mengaktifkan Jarak bayangan",
       "shadowDistance": "Jarak bayangan (m)",
       "shadowDistanceHint": "Di luar jarak ini dari kamera, dalam meter, helai tidak lagi memberi bayangan",
+      "clearUnderObjects": "Bersihkan di bawah objek",
+      "clearUnderObjectsHint": "Tidak ada helai yang tumbuh di bawah objek tetap yang tidak tembus pandang dan berdiri di atas rumput, seperti batu, lantai, atau lempengan. Meja yang tinggi tetap memiliki rumputnya. Pengaturan Rumput di bawah milik objek lebih diutamakan daripada ini",
       "enableDensityScaling": "Kepadatan menurut kualitas",
       "enableDensityScalingHint": "Di luar mode Vegetasi dan dalam permainan, helai ini menipis menurut skala kepadatan rumput, seperti jenis rumputnya. Jika dibiarkan, mengikuti pengaturan jenisnya; reset mengembalikannya ke sana"
     }

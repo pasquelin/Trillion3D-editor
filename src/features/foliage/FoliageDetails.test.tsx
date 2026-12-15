@@ -479,6 +479,23 @@ describe('a grass type of blades', () => {
     expect(greyed('foliage.blades.tipTaper', raise('blades.cullDistanceMax'))).toBe(true)
   })
 
+  it('clears under objects by default, and writes the box ticked off back to the variety', async () => {
+    bladesWith()
+    const box = rowOf('foliage.blades.clearUnderObjects').querySelector('input')
+    if (!box) throw new Error('no box on Clear under objects')
+    expect(box.checked).toBe(true)
+    expect(greyedBy('foliage.blades.clearUnderObjects')).toBeNull()
+    fireEvent.click(box)
+    await waitFor(() =>
+      expect(varietiesNow()).toEqual([bladesVariety({ clearUnderObjects: false })]),
+    )
+  })
+
+  it('shows a variety that keeps the grass under objects unticked', () => {
+    bladesWith({ clearUnderObjects: false })
+    expect(rowOf('foliage.blades.clearUnderObjects').querySelector('input')?.checked).toBe(false)
+  })
+
   it('greys the shadow distance while the blades cast none', () => {
     bladesWith({ castShadow: false })
     expect(greyed('foliage.blades.shadowDistance', turnOn('blades.castShadow'))).toBe(true)

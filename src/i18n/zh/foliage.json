@@ -363,6 +363,8 @@
       "castShadowHint": "草叶投射阴影，最远到“阴影距离”。勾选后会启用“阴影距离”",
       "shadowDistance": "阴影距离（m）",
       "shadowDistanceHint": "超过到相机的这个距离，单位为米，草叶不再投射阴影",
+      "clearUnderObjects": "清除物体下方",
+      "clearUnderObjectsHint": "放在草上的固定且不透明的物体（如岩石、地面或板）下方不会长出草叶。高的桌子下仍保留草。物体自身的“下方的草”设置优先于此项",
       "enableDensityScaling": "按质量调整密度",
       "enableDensityScalingHint": "在植被模式之外且在游戏中，这些草叶会按草密度缩放变稀，与其草类型相同。保持不变时，沿用类型的设置；重置会使其回到该设置"
     }

@@ -245,6 +245,12 @@ describe('a mesh’s engine rows, each only while it changes the image', () => {
     expect(names(box({}, { castShadow: false }), 'rendering')).not.toContain('mobility')
   })
 
+  it('keep what an object does to the grass under it in Rendering, for a mesh and no light', () => {
+    expect(names(box(), 'rendering')).toContain('grassUnder')
+    for (const place of [...CATEGORIES, 'light', 'shadows'] as const)
+      expect(names(light('spot'), place)).not.toContain('grassUnder')
+  })
+
   it('keep a shadow for a hidden actor only where one can be hidden', () => {
     expect(names(box(), 'shadows')).not.toContain('castHiddenShadow')
     expect(names(box({}, { visible: false }), 'shadows')).toContain('castHiddenShadow')

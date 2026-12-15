@@ -363,6 +363,8 @@
       "castShadowHint": "Gli steli proiettano la loro ombra fino alla Distanza d’ombra. Se spuntato, attiva Distanza d’ombra",
       "shadowDistance": "Distanza d’ombra (m)",
       "shadowDistanceHint": "Oltre questa distanza dalla camera, in metri, gli steli non proiettano più ombra",
+      "clearUnderObjects": "Libera sotto gli oggetti",
+      "clearUnderObjectsHint": "Nessuno stelo cresce sotto gli oggetti fissi e non trasparenti appoggiati sull’erba, come una roccia, un pavimento o una lastra. Un tavolo alto mantiene la sua erba. L’impostazione Erba sotto di un oggetto ha la precedenza su questa",
       "enableDensityScaling": "Densità secondo la qualità",
       "enableDensityScalingHint": "Fuori dalla modalità Fogliame e in gioco, questi steli si diradano secondo la scala di densità dell’erba, come il loro tipo di erba. Lasciato così com’è, segue l’impostazione del tipo; il ripristino lo riporta a essa"
     }

@@ -363,6 +363,8 @@
       "castShadowHint": "Les brins projettent leur ombre jusqu’à la Distance d’ombre. Coché, active Distance d’ombre",
       "shadowDistance": "Distance d’ombre (m)",
       "shadowDistanceHint": "Au-delà de cette distance à la caméra, en mètres, les brins ne projettent plus d’ombre",
+      "clearUnderObjects": "Dégager sous les objets",
+      "clearUnderObjectsHint": "Aucun brin ne pousse sous les objets fixes et non transparents posés sur l’herbe, comme un rocher, un sol ou une dalle. Une table haute garde son herbe. Le réglage Herbe dessous d’un objet l’emporte sur celui-ci",
       "enableDensityScaling": "Densité selon la qualité",
       "enableDensityScalingHint": "Hors du mode Feuillage et en jeu, ces brins s’éclaircissent selon l’échelle de densité de l’herbe, comme leur type d’herbe. Laissé tel quel, suit le réglage du type ; la remise à zéro l’y ramène"
     }
