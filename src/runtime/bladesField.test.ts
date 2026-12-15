@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, type Mock } from 'vitest'
 import type { GrassBladesChanges, Terrain, TerrainGrassOptions } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
+import { GRASS_BLADE_DEFAULTS } from '#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts'
 import { bladesVariety, grassType, grassVariety } from '@/features/foliage/foliageDefaults'
 import type { GrassType } from '@/model/foliage'
 import { bladesOptions, createBladesField } from './bladesField'
@@ -34,6 +35,27 @@ describe('a grass type’s blades as the engine takes them', () => {
     const open = grassType({ id: 'b', varieties: [bladesVariety({ clearUnderObjects: false })] })
     const [left] = bladesOptions(open, ['r'])?.varieties ?? []
     expect(left).toMatchObject({ clearUnderObjects: false })
+  })
+
+  it('gives the engine the wake a step leaves in the blades, at its defaults left alone', () => {
+    const lawn = grassType({ id: 'a', varieties: [bladesVariety()] })
+    const [kept] = bladesOptions(lawn, ['r'])?.varieties ?? []
+    const { trampleHold, trampleDuration, trampleDepth } = GRASS_BLADE_DEFAULTS.blades
+    expect(kept && 'blades' in kept ? kept.blades : null).toMatchObject({
+      trampleHold,
+      trampleDuration,
+      trampleDepth,
+    })
+    const trodden = bladesVariety({
+      blades: { trampleHold: 1, trampleDuration: 3, trampleDepth: 0.4 },
+    })
+    const [own] =
+      bladesOptions(grassType({ id: 'b', varieties: [trodden] }), ['r'])?.varieties ?? []
+    expect(own && 'blades' in own ? own.blades : null).toMatchObject({
+      trampleHold: 1,
+      trampleDuration: 3,
+      trampleDepth: 0.4,
+    })
   })
 
   it('keeps a variety’s own density scaling, and its height layer where the terrain paints it', () => {

@@ -2,7 +2,10 @@ import { z } from 'zod'
 // The engine's published defaults (`terrain.grassBladeDefaults`), read from their own light file:
 // a schema's defaults are known before the engine loads. Its types are the engine's declarations
 // (`tsconfig.json`), so the type check reads none of the engine's code behind it.
-import { GRASS_BLADE_DEFAULTS } from '#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts'
+import {
+  GRASS_BLADE_DEFAULTS,
+  GRASS_TRAMPLE_MOST_SECONDS,
+} from '#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts'
 import { CurvePoint } from './curve'
 import { GroundMaterialChannel, PackedReliefChunk, Size, XZ } from './world'
 
@@ -235,6 +238,8 @@ const BLADE = GRASS_BLADE_DEFAULTS.blades
 
 /** A share from 0 to 1. */
 const Unit = z.number().min(0).max(1)
+/** Seconds from 0 to the most a wake in the grass lasts, the engine's bound. */
+const TrampleSeconds = z.number().min(0).max(GRASS_TRAMPLE_MOST_SECONDS)
 /** Metres, a finite number 0 or more. */
 const Metres = z.number().min(0)
 /** Two numbers, the first not above the second, as the engine's grass takes a range. */
@@ -268,6 +273,13 @@ export const GrassBlades = z.object({
   twist: Unit.default(BLADE.twist),
   /** How hard a blade stands against the wind and what pushes it. */
   stiffness: Unit.default(BLADE.stiffness),
+  /** Seconds a blade trodden down stays laid before it begins to stand back up. */
+  trampleHold: TrampleSeconds.default(BLADE.trampleHold),
+  /** Seconds after a step its wake is gone, the blades standing again; under the hold, read as
+   *  it. */
+  trampleDuration: TrampleSeconds.default(BLADE.trampleDuration),
+  /** How far a blade trodden down lies over, 0 upright to 1 flat on the ground. */
+  trampleDepth: Unit.default(BLADE.trampleDepth),
   /** How much the blades gather in clumps sharing their height, facing and colour. */
   clumping: Unit.default(BLADE.clumping),
   /** Slow swells of the height over wide stretches: their size, metres above 0, and the share
