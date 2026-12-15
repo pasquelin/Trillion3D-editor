@@ -372,7 +372,7 @@
       "clearUnderObjects": "Despejar bajo los objetos",
       "clearUnderObjectsHint": "No crece ninguna brizna bajo los objetos fijos y no transparentes que se apoyan en la hierba, como una roca, un suelo o una losa. Una mesa alta conserva su hierba. El ajuste Hierba debajo de un objeto prevalece sobre este",
       "groundCover": "Cobertura del suelo",
-      "groundCoverHint": "El suelo entre las briznas toma el color de la hierba, lejos y entre las briznas, de 0 a 1. A 0 se ve el material propio del terreno",
+      "groundCoverHint": "La parte del suelo que una hierba fina oculta bajo las briznas, a cualquier distancia, de 0 a 1. Más lejos, donde las briznas ya no se dibujan una a una, el fondo cubre más, hasta todo el suelo. A 0 no hay hierba fina, pero el fondo sigue completando las briznas que la imagen ya no dibuja a lo lejos",
       "nearCover": "Cobertura cercana",
       "nearCoverHint": "Qué parte del suelo ocultan las briznas cerca del ojo, de 0 a 1. La densidad sube hacia el ojo y vuelve a la normal donde una brizna es fina como un píxel. A 0 no se añade nada. El tamaño de las briznas nunca cambia",
       "enableDensityScaling": "Densidad según calidad",

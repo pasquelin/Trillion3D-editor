@@ -372,7 +372,7 @@
       "clearUnderObjects": "Clear under objects",
       "clearUnderObjectsHint": "No blades grow under the fixed objects that are not see-through and stand on the grass, such as a rock, a floor or a slab. A high table keeps its grass. An object’s own Grass under setting wins over this one",
       "groundCover": "Ground cover",
-      "groundCoverHint": "The ground between the blades takes the grass colour, far away and between the blades, 0 to 1. At 0 the terrain’s own material shows",
+      "groundCoverHint": "The share of the ground a fine grass hides under the blades, at any distance, 0 to 1. Farther, where the blades are no longer drawn one by one, it covers more, up to the whole ground. At 0 there is no fine grass, but the backdrop still fills in the blades no longer drawn far away",
       "nearCover": "Near cover",
       "nearCoverHint": "How much of the ground the blades hide near the eye, 0 to 1. The density rises toward the eye, then returns to normal where a blade is as thin as a pixel. At 0 nothing is added. The blades’ size never changes",
       "enableDensityScaling": "Density by quality",
