@@ -18,6 +18,7 @@ const facts = (values: Record<string, unknown>): SettingFacts => ({
   dynamicResolution: false,
   moduleOn: () => true,
   skyOffReason: undefined,
+  bladesGrow: false,
   levelWritten: new Set(),
 })
 

@@ -3,6 +3,7 @@ import type { EngineSchema } from '@/engine/engineSchema'
 import { mergedSettings } from '@/engine/engineSettings'
 import { moduleOn, type ProjectModules } from '@/engine/projectModules'
 import { cachedOn } from '@/engines/core/cachedOn'
+import type { GrassType } from '@/model/foliage'
 import type { Sky, SkyPartName } from '@/model/level'
 import { skyAsDrawn } from '@/model/skyDrawn'
 import { isOn, partsOf } from '@/model/skyParts'
@@ -26,7 +27,16 @@ export type WorldFacts = {
    * back on. Undefined while the sky is on.
    */
   skyOffReason: string | undefined
+  /**
+   * Whether the scene's grass grows blades (`bladesField.ts`): a grass type on with a variety of
+   * them, none while the project switches the terrain off (`landscapeBuilt`). What an object does to
+   * the grass under it changes the image then alone (`undersideObjects.ts`).
+   */
+  bladesGrow: boolean
 }
+
+/** The module the grass grows in (`landscapeModule.ts`): none of it while it is off. */
+const TERRAIN_MODULE = 'terrain'
 
 /** The module the sky's facts are of (`projectModules.ts`): none of them while it is off. */
 const SKY_MODULE = 'sky'
@@ -55,6 +65,7 @@ export function worldFacts(
   values: Record<string, unknown> = {},
   sky: Sky = false,
   modules: ProjectModules = undefined,
+  grass: readonly GrassType[] = [],
 ): WorldFacts {
   // The level keeps its sky saved while the module is off; the world then draws none of it.
   const skyOn = moduleOn(modules, SKY_MODULE)
@@ -64,13 +75,18 @@ export function worldFacts(
     skyHas: part => isOn(partsOf(drawn)[part]),
     moduleOn: name => moduleOn(modules, name),
     skyOffReason: skyOn ? undefined : SKY_OFF_REASON,
+    bladesGrow:
+      moduleOn(modules, TERRAIN_MODULE) &&
+      grass.some(type => type.enabled && type.varieties.some(variety => variety.kind === 'blades')),
   }
 }
 
-/** The facts as the open project and level hold them; a new answer only when a setting changes. */
+/** The facts as the open project and level hold them; a new answer only when a setting or the
+ *  grass changes. */
 export function useWorldFacts(schema: EngineSchema | null): WorldFacts | null {
   const project = useProjectStore(state => state.project)
   const settings = useLevelStore(state => state.level?.settings)
+  const grass = useLevelStore(state => state.level?.foliage?.grass)
   return useMemo(
     () =>
       schema &&
@@ -79,7 +95,8 @@ export function useWorldFacts(schema: EngineSchema | null): WorldFacts | null {
         mergedSettings(project, settings ? { settings } : null).values,
         settings?.sky,
         project?.modules,
+        grass,
       ),
-    [schema, project, settings],
+    [schema, project, settings, grass],
   )
 }

@@ -796,8 +796,18 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
       fields: ['holdout'],
       needs: [settingOn('propagateAlpha'), settingOn('primitiveAlphaHoldout')],
     },
-    // `mobilityState.ts:102`: a shadow cache's word; a mesh without a shadow is in no cache.
-    { place: 'rendering', fields: ['mobility'], needs: [CASTING_MESH] },
+    // `mobilityState.ts:102`: a shadow cache's word, a mesh without a shadow in no cache; and
+    // `undersideObjects.ts:318`: a Movable object keeps the blades of grass under it in Auto.
+    {
+      place: 'rendering',
+      fields: ['mobility'],
+      needs: [
+        {
+          holds: (actor, world) => CASTING_MESH.holds(actor, world) || world.bladesGrow,
+          need: CASTING_MESH.need,
+        },
+      ],
+    },
     // `offsetSwitches.ts:69`: who sees the object beyond the views.
     {
       place: 'rendering',

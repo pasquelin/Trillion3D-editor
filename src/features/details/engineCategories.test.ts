@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import type { EngineSchema } from '@/engine/engineSchema'
 import { TRANSLATIONS } from '@/i18n'
 import { i18n } from '@/i18n/i18n'
+import { bladesVariety, grassType } from '@/features/foliage/foliageDefaults'
 import { lightActor, meshActor } from '@/model/factory'
+import type { GrassType } from '@/model/foliage'
 import type { Actor, ActorOf, JsonValue, LightType, MaterialDesc } from '@/model/level'
 import { isRecord } from '@shared/guards'
 import schemaJson from '../../../public/engine/schema.json'
@@ -40,6 +42,12 @@ const waits = (actor: Actor, place: Place, field: string, facts?: ReturnType<typ
     .map(group => group.blocked?.[field])
     .find(Boolean)
 const light = (type: LightType) => lightActor(type, type)
+/** A scene's grass: one type, on, growing a variety of blades. */
+const meadow = (patch: Partial<GrassType> = {}): GrassType[] => [
+  grassType({ id: 'meadow', varieties: [bladesVariety()], ...patch }),
+]
+/** The facts of a scene whose grass grows blades. */
+const growing = worldFacts(schema, {}, false, undefined, meadow())
 
 describe('Details’ engine rows in their categories', () => {
   it('place or hide each field once', () => {
@@ -243,6 +251,13 @@ describe('a mesh’s engine rows, each only while it changes the image', () => {
   it('keep the shadow cache’s word out of Transform, in Rendering, while there is a shadow', () => {
     expect(names(box(), 'rendering')).toContain('mobility')
     expect(names(box({}, { castShadow: false }), 'rendering')).not.toContain('mobility')
+  })
+
+  it('let Mobility act on an object with no shadow while blades of grass grow', () => {
+    // `undersideObjects.ts`: a Movable object keeps the grass under it in Auto.
+    const shadowless = box({}, { castShadow: false })
+    expect(acting(shadowless, 'rendering', growing)).toContain('mobility')
+    expect(names(shadowless, 'rendering')).not.toContain('mobility')
   })
 
   it('keep what an object does to the grass under it in Rendering, for a mesh and no light', () => {
