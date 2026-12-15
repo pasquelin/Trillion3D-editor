@@ -3,6 +3,7 @@ import type { EngineSchema } from '@/engine/engineSchema'
 import schema from '../../../public/engine/schema.json'
 import { bladesVariety, grassType } from '@/features/foliage/foliageDefaults'
 import { emptyLevel } from '@/model/factory'
+import { growsClearingBlades } from '@/model/foliage'
 import type { Level } from '@/model/level'
 import { addWorldLayer } from '@/model/worldEdits'
 import { reliefLayer } from '@/shared/domain/world'
@@ -51,5 +52,14 @@ describe('whether the scene’s grass grows blades', () => {
     expect(bladesGrowIn(withGrass(terrain(null)))).toBe(false)
     expect(bladesGrowIn(terrain({ assetId: 'w.png' }))).toBe(false)
     expect(bladesGrowIn(withGrass(terrain({ assetId: 'w.png' })))).toBe(true)
+  })
+
+  it('tells the blades that clear under objects apart, which an object’s mobility changes', () => {
+    const painted = withGrass(terrain({ assetId: 'w.png' }))
+    expect(bladesGrowIn(painted, growsClearingBlades)).toBe(true)
+    const open = grassType({ id: 'open', varieties: [bladesVariety({ clearUnderObjects: false })] })
+    const keeping = { ...painted, foliage: { types: [], volumes: [], grass: [open] } }
+    expect(bladesGrowIn(keeping)).toBe(true)
+    expect(bladesGrowIn(keeping, growsClearingBlades)).toBe(false)
   })
 })
