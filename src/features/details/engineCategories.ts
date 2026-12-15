@@ -318,6 +318,11 @@ const lightingChosen: Condition = actor => {
   const mesh = meshOf(actor)
   return mesh !== null && !unlit(mesh) && kindOf(mesh.material) !== 'shadow'
 }
+/** `undersideObjects.ts`: what clears the grass under an object reads blades, and nothing else. */
+const BLADES: Requirement = {
+  holds: (_, world) => world.bladesGrow,
+  need: { say: 'bladesGrass' },
+}
 const CASTING_MESH: Requirement = {
   holds: actor => actor.kind === 'mesh' && actor.castShadow,
   need: needOn('inspector.castShadow'),
@@ -803,7 +808,7 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
       fields: ['mobility'],
       needs: [
         {
-          holds: (actor, world) => CASTING_MESH.holds(actor, world) || world.bladesGrow,
+          holds: (actor, world) => CASTING_MESH.holds(actor, world) || BLADES.holds(actor, world),
           need: CASTING_MESH.need,
         },
       ],
@@ -813,8 +818,9 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
       place: 'rendering',
       fields: ['visibleInReflections', 'visibleInRayTracing', 'affectIndirectLighting'],
     },
-    // `object3d.ts`: what the object does to the grass under it, whatever the grass says.
-    { place: 'rendering', fields: ['grassUnder'] },
+    // `object3d.ts`: what the object does to the grass under it, whatever the grass says; only
+    // blades are cleared (`undersideObjects.ts`), none while no grass grows them.
+    { place: 'rendering', fields: ['grassUnder'], needs: [BLADES] },
     { place: 'performance', fields: ['maxDrawDistance'] },
   ],
   material: [
