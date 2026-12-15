@@ -372,7 +372,7 @@
       "clearUnderObjects": "Dọn sạch dưới các vật",
       "clearUnderObjectsHint": "Không ngọn cỏ nào mọc dưới những vật cố định, không trong suốt, đặt trên cỏ, như một tảng đá, một sàn hay một tấm lát. Một cái bàn cao vẫn giữ cỏ của nó. Cài đặt Cỏ bên dưới của chính vật được ưu tiên hơn cài đặt này",
       "groundCover": "Độ phủ mặt đất",
-      "groundCoverHint": "Mặt đất giữa các lá cỏ lấy màu của cỏ, ở xa và giữa các lá, từ 0 đến 1. Ở 0, chất liệu riêng của địa hình hiện ra",
+      "groundCoverHint": "Phần mặt đất mà cỏ mịn che dưới các lá cỏ, ở mọi khoảng cách, từ 0 đến 1. Ở xa hơn, nơi các lá cỏ không còn được vẽ từng chiếc, nền che nhiều hơn, tới cả mặt đất. Ở 0 không có cỏ mịn, nhưng nền vẫn bổ sung các lá cỏ không còn được vẽ ở xa",
       "nearCover": "Độ phủ gần",
       "nearCoverHint": "Phần mặt đất mà các lá cỏ che gần mắt, từ 0 đến 1. Mật độ tăng dần về phía mắt, rồi trở lại bình thường ở nơi lá cỏ mảnh như một điểm ảnh. Ở 0 không thêm gì. Kích thước lá cỏ không bao giờ thay đổi",
       "enableDensityScaling": "Mật độ theo chất lượng",

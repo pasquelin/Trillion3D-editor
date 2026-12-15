@@ -372,7 +372,7 @@
       "clearUnderObjects": "Dégager sous les objets",
       "clearUnderObjectsHint": "Aucun brin ne pousse sous les objets fixes et non transparents posés sur l’herbe, comme un rocher, un sol ou une dalle. Une table haute garde son herbe. Le réglage Herbe dessous d’un objet l’emporte sur celui-ci",
       "groundCover": "Couverture du sol",
-      "groundCoverHint": "Le sol entre les brins prend la couleur de l’herbe, au loin comme entre les brins, de 0 à 1. À 0, le matériau propre du terrain reste visible",
+      "groundCoverHint": "La part du sol qu’une herbe fine cache sous les brins, à toute distance, de 0 à 1. Plus loin, là où les brins ne sont plus dessinés un à un, le fond couvre davantage, jusqu’au sol entier. À 0, il n’y a pas d’herbe fine, mais le fond complète encore les brins que l’image ne dessine plus au loin",
       "nearCover": "Couverture de près",
       "nearCoverHint": "Quelle part du sol les brins cachent près de l’œil, de 0 à 1. La densité monte vers l’œil, puis revient à la normale là où un brin devient fin comme un pixel. À 0, rien n’est ajouté. La taille des brins ne change jamais",
       "enableDensityScaling": "Densité selon la qualité",
