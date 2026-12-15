@@ -24,10 +24,12 @@ export function targetsOfKind(kind: Actor['kind']): EngineTarget[] {
 
 /**
  * The object fields a compiled model takes, written on the model's root, where the engine reads
- * them (`undersideObjects.ts`): what it does to the grass under it. Its other object fields act on
- * the meshes its compile made, which the editor does not reach.
+ * them (`undersideObjects.ts`, `lookModel` and `modeOf`): what it does to the grass under it, and
+ * whether it moves — a Movable one keeps the grass under it in Auto. A mesh's other object fields
+ * mean nothing on a model's root: the engine reads them on the meshes its compile made, which the
+ * editor does not reach.
  */
-export const MODEL_OBJECT_FIELDS: readonly string[] = ['grassUnder']
+export const MODEL_OBJECT_FIELDS: readonly string[] = ['grassUnder', 'mobility']
 
 /** Whether an actor of `kind` takes the field `field` of the class `target` it holds fields of. */
 export const takesField = (kind: Actor['kind'], target: string, field: string) =>

@@ -311,11 +311,24 @@ describe('what a compiled model does to the grass under it', () => {
     expect(engineOf('rock')?.object?.grassUnder).toBeUndefined()
   })
 
-  it('is the one object field a model takes', async () => {
-    const refused = await runAction('engine.setActorFields', {
+  it('takes whether the model moves, one undo step', async () => {
+    const set = await runAction('engine.setActorFields', {
       id: 'rock',
       target: 'object',
       values: { mobility: 'movable' },
+    })
+
+    expect(set.ok).toBe(true)
+    expect(engineOf('rock')).toEqual({ object: { mobility: 'movable' } })
+    undoLevel()
+    expect(engineOf('rock')?.object?.mobility).toBeUndefined()
+  })
+
+  it('refuses an object field of a mesh the model does not take', async () => {
+    const refused = await runAction('engine.setActorFields', {
+      id: 'rock',
+      target: 'object',
+      values: { holdout: true },
     })
 
     expect(refused.ok).toBe(false)
