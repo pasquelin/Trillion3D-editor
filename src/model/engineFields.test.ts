@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { engineFieldsRefused } from './engineFields'
-import { createActor } from './factory'
+import { engineFieldsRefused, fieldsOutOfKind, targetsOfKind } from './engineFields'
+import { createActor, emptyLevel } from './factory'
+import { parseLevel } from './level'
 
 describe('the IES profile of a light', () => {
   const spot = createActor('light', { light: 'spot' })
@@ -93,5 +94,27 @@ describe('the shape of a mesh body', () => {
 
     expect(engineFieldsRefused(older, given({ ...terrain, quad: 2 }))).toBeNull()
     expect(engineFieldsRefused(older, given({ type: 'cone' }))).toContain('must be one of')
+  })
+})
+
+// `undersideObjects.ts:497`: the engine reads it on a compiled model's root, a rock imported.
+describe('the engine fields of a compiled model', () => {
+  const rock = createActor('model', { name: 'Rock' })
+
+  it('are what it does to the grass under it, alone', () => {
+    expect(targetsOfKind('model')).toEqual(['object'])
+    expect(fieldsOutOfKind('model', { object: { grassUnder: 'keep' } })).toEqual([])
+    expect(engineFieldsRefused(rock, { object: { grassUnder: 'clear' } })).toBeNull()
+    expect(fieldsOutOfKind('model', { object: { mobility: 'movable' } })).toEqual([
+      { target: 'object', field: 'mobility' },
+    ])
+    expect(engineFieldsRefused(rock, { object: { mobility: 'movable' } })).toContain('grassUnder')
+    expect(engineFieldsRefused(rock, { material: { side: 'double' } })).toContain('not material')
+  })
+
+  it('are saved with the scene and read back', () => {
+    const kept = { ...rock, engine: { object: { grassUnder: 'keep' } } }
+    const read = parseLevel(JSON.parse(JSON.stringify({ ...emptyLevel('Main'), actors: [kept] })))
+    expect(read.ok && read.level.actors[0]?.engine).toEqual({ object: { grassUnder: 'keep' } })
   })
 })

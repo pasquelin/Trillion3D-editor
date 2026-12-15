@@ -3,6 +3,7 @@ import { cachedOn } from '@/engines/core/cachedOn'
 import { kept } from '@/helpers/format'
 import {
   LIGHT_FILE_FIELDS,
+  MODEL_OBJECT_FIELDS,
   iesFileOf,
   takesIesProfile,
   targetsOfKind,
@@ -1285,11 +1286,14 @@ const HIDDEN: Record<EngineTarget, ReadonlySet<string>> = {
 }
 
 /**
- * What `actor`'s object of `target` never draws: the fields the table hides, and on a vehicle what
- * its kind does not read, which the engine refuses on it — every field of a body that is none.
+ * What `actor`'s object of `target` never draws: the fields the table hides, on a vehicle what its
+ * kind does not read, which the engine refuses on it — every field of a body that is none —, and on
+ * a compiled model every field but its own.
  */
 function hiddenOf(schema: EngineSchema, actor: Actor, target: EngineTarget) {
   const table = HIDDEN[target]
+  // A compiled model's object takes its own few fields (`MODEL_OBJECT_FIELDS`), never a mesh's.
+  if (actor.kind === 'model') return (name: string) => !MODEL_OBJECT_FIELDS.includes(name)
   if (target !== 'vehicle') return (name: string) => table.has(name)
   const ignored = schema.vehicleKinds[machineOf(actor)]?.ignored
   return (name: string) => ignored === undefined || name in ignored || table.has(name)
@@ -1360,7 +1364,9 @@ export function placedFields(
     const blocked = Object.fromEntries(
       rules.flatMap(rule => {
         const need = rule.needs?.find(one => !one.holds(actor, world))?.need
-        return need ? rule.fields.filter(name => name in known).map(name => [name, need]) : []
+        return need
+          ? rule.fields.filter(name => name in known && !hidden(name)).map(name => [name, need])
+          : []
       }),
     )
     return names.length

@@ -290,3 +290,35 @@ describe("a camera's lens, as an agent reads it", () => {
     expect(read.data).toHaveProperty('aperture.description', expect.stringMatching(/f-stop/))
   })
 })
+
+// `undersideObjects.ts:497`: a rock imported, the grass under it forced object by object.
+describe('what a compiled model does to the grass under it', () => {
+  beforeEach(() => {
+    const rock = { ...createActor('model', { name: 'Rock' }), id: 'rock' }
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [rock] })
+  })
+
+  it('is set on the model actor, one undo step', async () => {
+    const set = await runAction('engine.setActorFields', {
+      id: 'rock',
+      target: 'object',
+      values: { grassUnder: 'keep' },
+    })
+
+    expect(set.ok).toBe(true)
+    expect(engineOf('rock')).toEqual({ object: { grassUnder: 'keep' } })
+    undoLevel()
+    expect(engineOf('rock')?.object?.grassUnder).toBeUndefined()
+  })
+
+  it('is the one object field a model takes', async () => {
+    const refused = await runAction('engine.setActorFields', {
+      id: 'rock',
+      target: 'object',
+      values: { mobility: 'movable' },
+    })
+
+    expect(refused.ok).toBe(false)
+    expect(engineOf('rock')).toBeUndefined()
+  })
+})
