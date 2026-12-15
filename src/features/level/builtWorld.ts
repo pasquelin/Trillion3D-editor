@@ -17,7 +17,6 @@ import {
   type WorldActorEntry,
 } from '@/features/compile/worldFile'
 import { compiledManifestPath, modelFolderOfManifest } from '@/model/compiledModel'
-import { MODEL_OBJECT_FIELDS } from '@/model/engineFields'
 import { actorsById } from '@/model/hierarchy'
 import type { ActorOf, Level } from '@/model/level'
 import type { MaterialAsset } from '@/model/materialAsset'
@@ -61,35 +60,9 @@ export const useBuiltWorld = create<{ built: BuiltWorld | null }>(() => ({ built
 /** How long the built meshes' materials wait for the edits of one to pause before being read. */
 const RESTAMP_DELAY_MS = 200
 
-/**
- * What a world entry says of an actor, its source by its model's name, and `own` its model's own
- * engine fields: equal, unchanged. A built world holds none of those — the engine clears the grass
- * under it as one model, by its own root (`undersideObjects.ts`) —, so a model that sets one is
- * drawn by its own model, which reads it.
- */
-const entryKey = (
-  entry: Omit<WorldActorEntry, 'source'>,
-  model: string,
-  own: Record<string, unknown> | null = null,
-): string =>
-  JSON.stringify([
-    model,
-    entry.translation,
-    entry.rotation,
-    entry.scale,
-    entry.settings ?? null,
-    own,
-  ])
-
-/** The engine fields `actor`'s model takes (`MODEL_OBJECT_FIELDS`) that it sets; null for none. */
-function modelFieldsOf(actor: ActorOf<'model'>): Record<string, unknown> | null {
-  const object = actor.engine?.object
-  const set = MODEL_OBJECT_FIELDS.flatMap(name => {
-    const value = object?.[name]
-    return value === undefined || value === null ? [] : [[name, value] as const]
-  })
-  return set.length ? Object.fromEntries(set) : null
-}
+/** What a world entry says of an actor, its source by its model's name: equal, unchanged. */
+const entryKey = (entry: Omit<WorldActorEntry, 'source'>, model: string): string =>
+  JSON.stringify([model, entry.translation, entry.rotation, entry.scale, entry.settings ?? null])
 
 /** What is known of the built meshes' materials, replaced as a unit (`followBuiltWorld`). */
 type Reading = {
@@ -115,10 +88,9 @@ function partsOf(entry: WorldActorEntry): ReturnType<typeof meshPartsOf> {
 }
 
 /**
- * The built entries' actors that changed since: their place, their rule, their model, a field of
- * their model's own the built world does not hold (`entryKey`), or a reason to leave them out
- * (hidden, made skinned or emptied, driven by the game, a model with no source) that they have
- * come to have. A mesh is compared by what it is made of (`meshKeyOf`) always; its
+ * The built entries' actors that changed since: their place, their rule, their model, or a reason
+ * to leave them out (hidden, made skinned or emptied, driven by the game, a model with no source or
+ * saying its own word of its root) that they have come to have. A mesh is compared by what it is made of (`meshKeyOf`) always; its
  * pose only where its maps lie by the world, which `placed` — which material files place theirs so
  * — says, and a mesh wearing a material file is taken as built there while `placed` is `null`, not
  * read yet: opening a scene must not flash such meshes as changed. Its material is read apart
@@ -139,8 +111,7 @@ export function staleActors(
     if (actor.kind === 'model') {
       if (!actor.source) return [entry.id]
       const model = basename(modelFolderOfManifest(actor.source))
-      return entryKey(now, model, modelFieldsOf(actor)) ===
-        entryKey(entry, sourceModelName(entry.source))
+      return entryKey(now, model) === entryKey(entry, sourceModelName(entry.source))
         ? []
         : [entry.id]
     }

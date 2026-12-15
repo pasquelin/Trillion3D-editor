@@ -10,6 +10,7 @@ import {
 } from '@/features/level/partitionRule'
 import { actorsById } from '@/model/hierarchy'
 import { modelFolderOfManifest } from '@/model/compiledModel'
+import { modelSaysOwn } from '@/model/engineFields'
 import { LAYER_FILE_FIELDS } from '@/model/hlodLayer'
 import type { Actor, ActorOf, JsonValue, Level, Transform } from '@/model/level'
 import { composedTransform, quatOf } from '@/model/transforms'
@@ -47,7 +48,7 @@ import { worldFileOf, type WorldActorEntry } from './worldFile'
  */
 
 /** Why an actor that could stream is not in the world: the compiler's reasons, or the editor's. */
-export type LeftOutReason = PartitionRefusal | 'mesh' | 'unsourced' | 'hidden'
+export type LeftOutReason = PartitionRefusal | 'mesh' | 'unsourced' | 'hidden' | 'modelSwitches'
 
 export type SceneWorld = {
   /** The world file's text, every source a project path. */
@@ -78,13 +79,17 @@ export function worldSettingsOf(rule: Options | undefined): Record<string, JsonV
 /**
  * Why `actor` stays out of the world whatever its source, or null: what the game drives, a hidden
  * actor, a mesh the glTF cannot hold — one bound to bones is the game's to bend — or that draws
- * nothing. A built world is stale for an actor that has come to have one.
+ * nothing, a model saying of its own root what the engine does not by itself (`modelSaysOwn`): the
+ * built world is one model, read by its own root alone (`undersideObjects.ts`, `castingMark.ts`,
+ * `offsetRow.ts`), so such a model draws itself, its word read. A built world is stale for an
+ * actor that has come to have one, until the next build leaves it out.
  */
 export function leftOutReason(actor: PlacedActor): LeftOutReason | null {
   const refused = partitionRefusal(actor)
   if (refused) return refused
   if (!actor.visible) return 'hidden'
-  return actor.kind === 'mesh' && (actor.skin || meshDrawsNothing(actor)) ? 'mesh' : null
+  if (actor.kind === 'model') return modelSaysOwn(actor) ? 'modelSwitches' : null
+  return actor.skin || meshDrawsNothing(actor) ? 'mesh' : null
 }
 
 /**
