@@ -276,12 +276,31 @@ describe('a mesh’s engine rows, each only while it changes the image', () => {
       expect(drawn(light('spot'), place, growing)).not.toContain('grassUnder')
   })
 
-  it('give a compiled model what it does to the grass under it, and no other row', () => {
+  it('give a compiled model whether it moves and what it does to the grass, and no other row', () => {
     const rock = createActor('model', { name: 'Rock' })
     const places = [...CATEGORIES, 'shadows', 'light', 'physics'] as const
-    expect(places.flatMap(place => drawn(rock, place, growing))).toEqual(['grassUnder'])
-    expect(acting(rock, 'rendering', growing)).toEqual(['grassUnder'])
+    const own = ['mobility', 'grassUnder']
+    expect(places.flatMap(place => drawn(rock, place, growing))).toEqual(own)
+    expect(acting(rock, 'rendering', growing)).toEqual(own)
     expect(unplacedFields(schema, rock, growing)).toEqual([])
+  })
+
+  it('grey a compiled model’s Mobility while it changes nothing of the grass', () => {
+    // `modeOf`: read on the model's root for its `auto`, by the blades that clear under objects.
+    const rock = createActor('model', { name: 'Rock' })
+    const mobility = (facts: ReturnType<typeof worldFacts>) =>
+      waits(rock, 'rendering', 'mobility', facts)
+    expect(mobility(grassFacts([]))).toEqual({ say: 'bladesGrass' })
+    const keeping = meadow({ varieties: [bladesVariety({ clearUnderObjects: false })] })
+    expect(mobility(grassFacts(keeping))).toEqual({ say: 'bladesClearUnder' })
+    expect(mobility(grassFacts(meadow(), { foliage: false }))).toEqual({
+      own: 'modules.off.foliageRows',
+    })
+    expect(mobility(growing)).toBeUndefined()
+    // A mesh without a shadow still asks for its shadow first.
+    expect(
+      waits(box({}, { castShadow: false }), 'rendering', 'mobility', grassFacts(keeping)),
+    ).toEqual({ turn: 'on', names: [{ key: 'inspector.castShadow' }] })
   })
 
   it('grey what a compiled model does to the grass under it while the foliage module is off', () => {
