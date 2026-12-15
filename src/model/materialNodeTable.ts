@@ -163,6 +163,7 @@ const CATEGORIES: Record<string, string> = {
   vertexNormal: 'world',
   pixelNormal: 'world',
   cameraVector: 'world',
+  viewFocal: 'world',
   add: 'math',
   subtract: 'math',
   multiply: 'math',
