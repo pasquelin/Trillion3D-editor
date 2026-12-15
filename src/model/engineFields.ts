@@ -23,11 +23,12 @@ export function targetsOfKind(kind: Actor['kind']): EngineTarget[] {
 }
 
 /**
- * The object fields a compiled model takes, written on the model's root, where the engine reads
- * them (`undersideObjects.ts`, `lookModel` and `modeOf`): what it does to the grass under it, and
- * whether it moves — a Movable one keeps the grass under it in Auto. A mesh's other object fields
- * mean nothing on a model's root: the engine reads them on the meshes its compile made, which the
- * editor does not reach.
+ * The object fields a compiled model takes, written on the model's root: what it does to the grass
+ * under it, read on the root (`undersideObjects.ts`, `lookModel` and `modeOf`), and whether it
+ * moves, which its meshes take where they hold no word of their own (`placedRows.ts`,
+ * `inherited`): a Movable one keeps the grass under it in Auto, its meshes' shadows in the dynamic
+ * cache (`castingMark.ts`, `MOVABLE_ROOT`) and leaves no marks (`offsetRow.ts`). The root passes
+ * its other switches down as well, but the editor offers these alone on a model for now.
  */
 export const MODEL_OBJECT_FIELDS: readonly string[] = ['grassUnder', 'mobility']
 

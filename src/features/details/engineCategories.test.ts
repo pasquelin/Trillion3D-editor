@@ -285,19 +285,18 @@ describe('a mesh’s engine rows, each only while it changes the image', () => {
     expect(unplacedFields(schema, rock, growing)).toEqual([])
   })
 
-  it('grey a compiled model’s Mobility while it changes nothing of the grass', () => {
-    // `modeOf`: read on the model's root for its `auto`, by the blades that clear under objects.
+  it('leave a compiled model’s Mobility on, as its meshes take it for their shadows', () => {
+    // `placedRows.ts`, `inherited`: the root's mobility is its meshes' own, read for the shadow
+    // cache (`castingMark.ts`, `MOVABLE_ROOT`) and the marks (`offsetRow.ts`), grass or none.
     const rock = createActor('model', { name: 'Rock' })
     const mobility = (facts: ReturnType<typeof worldFacts>) =>
       waits(rock, 'rendering', 'mobility', facts)
-    expect(mobility(grassFacts([]))).toEqual({ say: 'bladesGrass' })
     const keeping = meadow({ varieties: [bladesVariety({ clearUnderObjects: false })] })
-    expect(mobility(grassFacts(keeping))).toEqual({ say: 'bladesClearUnder' })
-    expect(mobility(grassFacts(meadow(), { foliage: false }))).toEqual({
-      own: 'modules.off.foliageRows',
-    })
+    expect(mobility(grassFacts([]))).toBeUndefined()
+    expect(mobility(grassFacts(keeping))).toBeUndefined()
+    expect(mobility(grassFacts(meadow(), { foliage: false }))).toBeUndefined()
     expect(mobility(growing)).toBeUndefined()
-    // A mesh without a shadow still asks for its shadow first.
+    // A mesh without a shadow still asks for its shadow first, as a model's mesh never can.
     expect(
       waits(box({}, { castShadow: false }), 'rendering', 'mobility', grassFacts(keeping)),
     ).toEqual({ turn: 'on', names: [{ key: 'inspector.castShadow' }] })

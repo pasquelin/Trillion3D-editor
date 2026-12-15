@@ -415,7 +415,6 @@
         "colorImage": "Görüntü olmadan etkisi yok: önce “Temel renk” içinden bir tane seçin.",
         "hiddenActor": "Nesne görünürken etkisi yok: önce gizleyin ya da bir Grup’un altına yerleştirin.",
         "bladesGrass": "Çimen yaprakları olmadan etkisi yok: önce Bitki örtüsü panelinde açık bir çimen türünde “Çimen yaprakları ekle”ye tıklayın.",
-        "bladesClearUnder": "Hiçbir çimen yaprağı çeşidi nesnelerin altını temizlemediği sürece etkisi yok: önce Bitki örtüsü panelinde bir çimen yaprağı çeşidinde “Nesnelerin altını temizle”yi işaretleyin.",
         "lightPattern": "Önce hemen yukarıdan bir “Yansıtılan görüntü” seçin.",
         "iesProfile": "Önce bu lamba için bir “IES profili” seçin: dosya yoksa okunacak parlaklık yoktur. Bu satır adlandırılan dosyayı bekler, okunmasını değil: okunamayan bir dosya onu etkisiz bırakır.",
         "emissiveColor": "Siyah hiçbir şey yaymaz: önce “Işıma” içinden başka bir renk seçin.",

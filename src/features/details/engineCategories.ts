@@ -324,28 +324,19 @@ const BLADES: Requirement = {
   holds: (_, world) => world.bladesGrow,
   need: { say: 'bladesGrass' },
 }
-/** What a compiled model alone waits on: any other actor goes past it. */
-const onModel = (requirement: Requirement): Requirement => ({
-  ...requirement,
-  holds: (actor, world, schema) =>
-    actor.kind !== 'model' || requirement.holds(actor, world, schema),
-})
 /** `undersideObjects.ts`, `lookModel`: a compiled model clears nothing while its world's foliage
  *  module is off; a mesh's triangles are read all the same. */
-const MODEL_FOLIAGE = onModel({
-  holds: (_, world) => world.moduleOn('foliage'),
+const MODEL_FOLIAGE: Requirement = {
+  holds: (actor, world) => actor.kind !== 'model' || world.moduleOn('foliage'),
   need: { own: 'modules.off.foliageRows' },
-})
+}
 const CASTING_MESH: Requirement = {
   holds: actor => actor.kind === 'mesh' && actor.castShadow,
   need: needOn('inspector.castShadow'),
 }
 /** `undersideObjects.ts`, `modeOf`: what an object's mobility changes of the grass, its `auto`, read
  *  by the blades that clear under objects alone (`bladesFrame.ts`, `sowVariety`). */
-const CLEARING_BLADES: Requirement = {
-  holds: (_, world) => world.bladesClearUnderObjects,
-  need: { say: 'bladesClearUnder' },
-}
+const CLEARING_BLADES: Condition = (_, world) => world.bladesClearUnderObjects
 /** `objectShadowFeed.ts:108`: an object's volume shadow, off in a default project. */
 const VOLUME_SHADOWS = [settingOff('shadowVirtualEnable'), settingOn('translucentObjectShadows')]
 /** `objectShadowFeed.ts:141`, `objectShadowDraw.ts`: what the material's volume shadow rows act on. */
@@ -822,7 +813,9 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
     },
     // `mobilityState.ts:102`: a shadow cache's word, a mesh without a shadow in no cache; and
     // `undersideObjects.ts:318`: a Movable object keeps the blades of grass under it in Auto, which
-    // only the blades that clear under objects read — on a compiled model, all it changes.
+    // only the blades that clear under objects read. A compiled model's root passes it to its
+    // meshes (`placedRows.ts`, `inherited`), which cast as compiled, out of the editor's reach: it
+    // acts on their shadows (`castingMark.ts`, `MOVABLE_ROOT`) and marks (`offsetRow.ts`) always.
     {
       place: 'rendering',
       fields: ['mobility'],
@@ -832,11 +825,8 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
           holds: (actor, world) =>
             actor.kind !== 'mesh' ||
             CASTING_MESH.holds(actor, world) ||
-            CLEARING_BLADES.holds(actor, world),
+            CLEARING_BLADES(actor, world),
         },
-        onModel(BLADES),
-        onModel(CLEARING_BLADES),
-        MODEL_FOLIAGE,
       ],
     },
     // `offsetSwitches.ts:69`: who sees the object beyond the views.
