@@ -95,6 +95,13 @@ beforeAll(() => {
   ])
 })
 
+// A project file is read through `editorAssets.read`, which imports the documents' kinds when it
+// first reads — a graph reaching every feature, seconds to load on a busy machine. Loaded here, a
+// row is awaited for what the panel does, not for that first import.
+beforeAll(async () => {
+  await import('@/features/document/documentKinds')
+}, 30_000)
+
 afterEach(() => {
   opened.length = 0
   selected.length = 0
