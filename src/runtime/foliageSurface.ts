@@ -58,7 +58,7 @@ type FoliageHost = {
 
 /** The shares of the world's foliage family the surface reads: the scalable foliage and the grass
  *  drawn (its shadow settings are the engine's own, never read here). */
-type FoliageDensity = Pick<World['foliage'], 'foliageDensityScale' | 'grassDensityScale'>
+export type FoliageDensity = Pick<World['foliage'], 'foliageDensityScale' | 'grassDensityScale'>
 
 /** Every copy drawn: no world's density, or the Foliage mode painting them. */
 export const ALL_DRAWN: FoliageDensity = Object.freeze({
