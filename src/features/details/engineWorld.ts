@@ -3,7 +3,7 @@ import type { EngineSchema } from '@/engine/engineSchema'
 import { mergedSettings } from '@/engine/engineSettings'
 import { moduleOn, type ProjectModules } from '@/engine/projectModules'
 import { cachedOn } from '@/engines/core/cachedOn'
-import type { GrassType } from '@/model/foliage'
+import { growsBlades } from '@/model/foliage'
 import type { Sky, SkyPartName } from '@/model/level'
 import { skyAsDrawn } from '@/model/skyDrawn'
 import { isOn, partsOf } from '@/model/skyParts'
@@ -65,7 +65,7 @@ export function worldFacts(
   values: Record<string, unknown> = {},
   sky: Sky = false,
   modules: ProjectModules = undefined,
-  grass: readonly GrassType[] = [],
+  grassGrowsBlades = false,
 ): WorldFacts {
   // The level keeps its sky saved while the module is off; the world then draws none of it.
   const skyOn = moduleOn(modules, SKY_MODULE)
@@ -75,18 +75,16 @@ export function worldFacts(
     skyHas: part => isOn(partsOf(drawn)[part]),
     moduleOn: name => moduleOn(modules, name),
     skyOffReason: skyOn ? undefined : SKY_OFF_REASON,
-    bladesGrow:
-      moduleOn(modules, TERRAIN_MODULE) &&
-      grass.some(type => type.enabled && type.varieties.some(variety => variety.kind === 'blades')),
+    bladesGrow: grassGrowsBlades && moduleOn(modules, TERRAIN_MODULE),
   }
 }
 
-/** The facts as the open project and level hold them; a new answer only when a setting or the
- *  grass changes. */
+/** The facts as the open project and level hold them; a new answer only when a setting changes,
+ *  or whether the grass grows blades (`growsBlades`): not at each edit of the grass. */
 export function useWorldFacts(schema: EngineSchema | null): WorldFacts | null {
   const project = useProjectStore(state => state.project)
   const settings = useLevelStore(state => state.level?.settings)
-  const grass = useLevelStore(state => state.level?.foliage?.grass)
+  const blades = useLevelStore(state => state.level?.foliage?.grass?.some(growsBlades) ?? false)
   return useMemo(
     () =>
       schema &&
@@ -95,8 +93,8 @@ export function useWorldFacts(schema: EngineSchema | null): WorldFacts | null {
         mergedSettings(project, settings ? { settings } : null).values,
         settings?.sky,
         project?.modules,
-        grass,
+        blades,
       ),
-    [schema, project, settings, grass],
+    [schema, project, settings, blades],
   )
 }

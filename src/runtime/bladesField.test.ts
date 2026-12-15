@@ -38,24 +38,16 @@ describe('a grass type’s blades as the engine takes them', () => {
   })
 
   it('gives the engine the wake a step leaves in the blades, at its defaults left alone', () => {
-    const lawn = grassType({ id: 'a', varieties: [bladesVariety()] })
-    const [kept] = bladesOptions(lawn, ['r'])?.varieties ?? []
+    /** The blades the engine is given for a type growing `variety` alone. */
+    const bladesOf = (variety: ReturnType<typeof bladesVariety>) => {
+      const [given] =
+        bladesOptions(grassType({ id: 'a', varieties: [variety] }), ['r'])?.varieties ?? []
+      return given && 'blades' in given ? given.blades : null
+    }
     const { trampleHold, trampleDuration, trampleDepth } = GRASS_BLADE_DEFAULTS.blades
-    expect(kept && 'blades' in kept ? kept.blades : null).toMatchObject({
-      trampleHold,
-      trampleDuration,
-      trampleDepth,
-    })
-    const trodden = bladesVariety({
-      blades: { trampleHold: 1, trampleDuration: 3, trampleDepth: 0.4 },
-    })
-    const [own] =
-      bladesOptions(grassType({ id: 'b', varieties: [trodden] }), ['r'])?.varieties ?? []
-    expect(own && 'blades' in own ? own.blades : null).toMatchObject({
-      trampleHold: 1,
-      trampleDuration: 3,
-      trampleDepth: 0.4,
-    })
+    expect(bladesOf(bladesVariety())).toMatchObject({ trampleHold, trampleDuration, trampleDepth })
+    const trodden = { trampleHold: 1, trampleDuration: 3, trampleDepth: 0.4 }
+    expect(bladesOf(bladesVariety({ blades: trodden }))).toMatchObject(trodden)
   })
 
   it('keeps a variety’s own density scaling, and its height layer where the terrain paints it', () => {
