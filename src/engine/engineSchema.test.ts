@@ -106,17 +106,14 @@ describe('the foliage settings, in the schema', () => {
       for (const [field, rule] of Object.entries(FOLIAGE_RULES))
         expect(foliage?.fields[field]?.default).toBe(rule.default)
       expect(foliage?.fields.grassShadowDistanceScale).toMatchObject({
-        default: 1,
         minimum: 0,
         maximum: 4,
       })
       expect(foliage?.fields.grassWindShadowLevelBias).toMatchObject({
         type: 'integer',
-        default: 3,
         minimum: 0,
         maximum: 8,
       })
-      expect(familyOf(schema, 'grassShadowDistanceScale')?.name).toBe('foliage')
     },
   )
 

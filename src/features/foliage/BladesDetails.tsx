@@ -49,6 +49,8 @@ const COLOUR_SHARES: readonly UnitField[] = [
 const LIGHT: readonly UnitField[] = ['roughness', 'transmission', 'opacity']
 const COLOURS = ['rootColor', 'tipColor', 'dryColor'] satisfies readonly (BladesField &
   keyof GrassBlades)[]
+/** The variety's own switches, one box each, reset to the engine's default. */
+type SwitchField = 'castShadow' | 'clearUnderObjects'
 
 /** The height layer's choice: none, or one of the paint layers. */
 type HeightLayerChoice = GroundMaterialChannel | 'none'
@@ -103,6 +105,17 @@ export function BladesDetails({
       onReset={resetTo(variety.blades[field], DEFAULTS.blades[field], value =>
         setBlades({ [field]: value }),
       )}
+      scId={`${scId}.${field}`}
+    />
+  )
+
+  const toggle = (field: SwitchField) => (
+    <ToggleField
+      label={label(field)}
+      {...state(field)}
+      value={variety[field]}
+      onChange={value => set({ [field]: value })}
+      onReset={resetTo(variety[field], DEFAULTS[field], value => set({ [field]: value }))}
       scId={`${scId}.${field}`}
     />
   )
@@ -245,16 +258,7 @@ export function BladesDetails({
       ))}
       {COLOUR_SHARES.map(unit)}
       {LIGHT.map(unit)}
-      <ToggleField
-        label={label('castShadow')}
-        {...state('castShadow')}
-        value={variety.castShadow}
-        onChange={castShadow => set({ castShadow })}
-        onReset={resetTo(variety.castShadow, DEFAULTS.castShadow, castShadow =>
-          set({ castShadow }),
-        )}
-        scId={`${scId}.castShadow`}
-      />
+      {toggle('castShadow')}
       <NumberField
         label={label('shadowDistance')}
         {...state('shadowDistance', 'shadowDistance')}
@@ -270,16 +274,7 @@ export function BladesDetails({
         )}
         scId={`${scId}.shadowDistance`}
       />
-      <ToggleField
-        label={label('clearUnderObjects')}
-        {...state('clearUnderObjects')}
-        value={variety.clearUnderObjects}
-        onChange={clearUnderObjects => set({ clearUnderObjects })}
-        onReset={resetTo(variety.clearUnderObjects, DEFAULTS.clearUnderObjects, clearUnderObjects =>
-          set({ clearUnderObjects }),
-        )}
-        scId={`${scId}.clearUnderObjects`}
-      />
+      {toggle('clearUnderObjects')}
       <ToggleField
         label={label('enableDensityScaling')}
         {...state('enableDensityScaling')}
