@@ -413,7 +413,6 @@
         "colorImage": "Sans effet sans image : choisissez-en d’abord une dans « Couleur de base ».",
         "hiddenActor": "Sans effet tant que l’objet est visible : masquez-le d’abord, ou rangez-le sous un groupe.",
         "bladesGrass": "Sans effet sans brins d’herbe : dans le panneau Feuillage, cliquez d’abord sur « Ajouter des brins » d’un type d’herbe activé.",
-        "bladesClearUnder": "Sans effet tant qu’aucune variété de brins ne dégage sous les objets : dans le panneau Feuillage, cochez d’abord « Dégager sous les objets » dans une variété de brins.",
         "lightPattern": "Choisissez d’abord une « Image projetée », juste au-dessus.",
         "iesProfile": "Choisissez d’abord un « Profil IES » pour cette lampe : sans fichier, il n’y a pas de luminosité à lire. Cette ligne attend le fichier nommé, pas sa lecture : un fichier illisible la laisse sans effet.",
         "emissiveColor": "Le noir n’émet rien : choisissez d’abord une autre couleur dans « Émission ».",

@@ -31,8 +31,6 @@ const SAID = [
   'hiddenActor',
   // `undersideObjects.ts`: an object clears the blades of grass under it, and nothing else.
   'bladesGrass',
-  // `bladesFrame.ts`, `sowVariety`: an object's Auto is read by the blades that clear under objects.
-  'bladesClearUnder',
   'lightPattern',
   // `light.d.ts`: a profile's brightness reads an IES file, which the lamp wears or does not.
   'iesProfile',

@@ -415,7 +415,6 @@
         "colorImage": "Sin efecto sin imagen: elige primero una en «Color base».",
         "hiddenActor": "Sin efecto mientras el objeto esté visible: ocúltalo primero o colócalo bajo un grupo.",
         "bladesGrass": "Sin efecto sin briznas de hierba: en el panel Follaje, pulsa primero «Añadir briznas» en un tipo de hierba activado.",
-        "bladesClearUnder": "Sin efecto mientras ninguna variedad de briznas despeje bajo los objetos: en el panel Follaje, marca primero «Despejar bajo los objetos» en una variedad de briznas.",
         "lightPattern": "Elige primero una «Imagen proyectada», justo arriba.",
         "iesProfile": "Elija primero un «Perfil IES» para esta lámpara: sin archivo no hay luminosidad que leer. Esta línea espera al archivo indicado, no a su lectura: un archivo ilegible la deja sin efecto.",
         "emissiveColor": "El negro no emite nada: elige primero otro color en «Emisión».",
