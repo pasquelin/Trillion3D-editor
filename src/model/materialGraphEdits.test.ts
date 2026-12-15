@@ -17,7 +17,7 @@ import {
   setNode,
   withStarterGraph,
 } from './materialGraphEdits'
-import { MaterialNodeTable, outputsOf, paletteKinds } from './materialNodeTable'
+import { categoryOf, MaterialNodeTable, outputsOf, paletteKinds } from './materialNodeTable'
 
 const table = MaterialNodeTable.parse(tableJson)
 
@@ -172,6 +172,11 @@ describe('the material graph edits', () => {
     ])
     const light = withStarterGraph({ ...newMaterial(), domain: 'lightPattern' }, table)
     expect(Object.keys(light.graph?.outputs ?? {})).toEqual(['emissive'])
+  })
+
+  it('files the view’s focal length with the world nodes beside the camera', () => {
+    expect(categoryOf('viewFocal')).toBe(categoryOf('cameraVector'))
+    expect(categoryOf('viewFocal')).toBe('world')
   })
 
   it('offers the editor’s switch and leaves out what the engine cannot draw here', () => {
