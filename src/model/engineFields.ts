@@ -31,6 +31,22 @@ export function targetsOfKind(kind: Actor['kind']): EngineTarget[] {
  */
 export const MODEL_OBJECT_FIELDS: readonly string[] = ['grassUnder', 'mobility']
 
+/**
+ * The engine's value of a model field when none is written (`offsetSwitches.ts` `DEFAULTS`):
+ * `auto` for the grass; no mobility at all, the root then the object it is — `movable` where a skin
+ * or a morph bends it, `static` otherwise (`castFlags.ts`) —, which a written `static` is not for a
+ * bent one.
+ */
+const MODEL_FIELD_DEFAULTS: Readonly<Record<string, unknown>> = { grassUnder: 'auto' }
+
+/** Whether `actor`'s model says one of its fields (`MODEL_OBJECT_FIELDS`) other than the engine
+ *  does by itself: a word only its own root holds. */
+export const modelSaysOwn = (actor: ActorOf<'model'>): boolean =>
+  MODEL_OBJECT_FIELDS.some(name => {
+    const value = actor.engine?.object?.[name]
+    return value !== undefined && value !== null && value !== MODEL_FIELD_DEFAULTS[name]
+  })
+
 /** Whether an actor of `kind` takes the field `field` of the class `target` it holds fields of. */
 export const takesField = (kind: Actor['kind'], target: string, field: string) =>
   kind !== 'model' || target !== 'object' || MODEL_OBJECT_FIELDS.includes(field)
