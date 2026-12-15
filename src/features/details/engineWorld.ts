@@ -3,8 +3,9 @@ import type { EngineSchema } from '@/engine/engineSchema'
 import { mergedSettings } from '@/engine/engineSettings'
 import { moduleOn, type ProjectModules } from '@/engine/projectModules'
 import { cachedOn } from '@/engines/core/cachedOn'
+import { holdsTerrainPaint } from '@/features/foliage/foliageWaits'
 import { growsBlades } from '@/model/foliage'
-import type { Sky, SkyPartName } from '@/model/level'
+import type { Level, Sky, SkyPartName } from '@/model/level'
 import { skyAsDrawn } from '@/model/skyDrawn'
 import { isOn, partsOf } from '@/model/skyParts'
 import { useLevelStore } from '@/stores/level'
@@ -29,8 +30,9 @@ export type WorldFacts = {
   skyOffReason: string | undefined
   /**
    * Whether the scene's grass grows blades (`bladesField.ts`): a grass type on with a variety of
-   * them, none while the project switches the terrain off (`landscapeBuilt`). What an object does to
-   * the grass under it changes the image then alone (`undersideObjects.ts`).
+   * them over a terrain that paints (`bladesGrowIn`), none while the project switches the terrain
+   * off (`landscapeBuilt`). What an object does to the grass under it changes the image then alone
+   * (`undersideObjects.ts`).
    */
   bladesGrow: boolean
 }
@@ -79,12 +81,19 @@ export function worldFacts(
   }
 }
 
+/**
+ * Whether `level`'s grass grows blades (`bladesOptions`): a type that grows them (`growsBlades`),
+ * over a terrain that paints — the fact the grass rows wait on (`holdsTerrainPaint`).
+ */
+export const bladesGrowIn = (level: Level | null): boolean =>
+  level !== null && (level.foliage?.grass?.some(growsBlades) ?? false) && holdsTerrainPaint(level)
+
 /** The facts as the open project and level hold them; a new answer only when a setting changes,
- *  or whether the grass grows blades (`growsBlades`): not at each edit of the grass. */
+ *  or whether the grass grows blades (`bladesGrowIn`): not at each edit of the grass. */
 export function useWorldFacts(schema: EngineSchema | null): WorldFacts | null {
   const project = useProjectStore(state => state.project)
   const settings = useLevelStore(state => state.level?.settings)
-  const blades = useLevelStore(state => state.level?.foliage?.grass?.some(growsBlades) ?? false)
+  const blades = useLevelStore(state => bladesGrowIn(state.level))
   return useMemo(
     () =>
       schema &&
