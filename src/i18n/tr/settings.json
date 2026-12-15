@@ -525,7 +525,8 @@
       "open": "Modülleri aç",
       "openHint": "Motorun her bütün özelliğinin tüm proje için açılıp kapatıldığı Modüller penceresini açar.",
       "refusal": "{{name}} modülü bu projede kapalı: Düzenleme › Modüller… onu yeniden açar.",
-      "skyRows": "Gökyüzü modülü bu projede kapalı: Düzenleme › Modüller… onu yeniden açar."
+      "skyRows": "Gökyüzü modülü bu projede kapalı: Düzenleme › Modüller… onu yeniden açar.",
+      "foliageRows": "Bitki örtüsü modülü bu projede kapalı: derlenmiş bir model o zaman hiç çimen temizlemez. Düzenleme › Modüller… onu yeniden açar."
     },
     "uses": {
       "sequencePlayers_one": "{{count, number}} sekans oynatıcılı sahne",

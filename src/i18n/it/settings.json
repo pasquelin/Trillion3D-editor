@@ -525,7 +525,8 @@
       "open": "Apri Moduli",
       "openHint": "Apre la finestra Moduli, dove ogni funzione intera del motore si attiva o si disattiva per tutto il progetto.",
       "refusal": "Il modulo {{name}} è disattivato in questo progetto: Modifica › Moduli… lo riattiva.",
-      "skyRows": "Il modulo Cielo è disattivato in questo progetto: Modifica › Moduli… lo riattiva."
+      "skyRows": "Il modulo Cielo è disattivato in questo progetto: Modifica › Moduli… lo riattiva.",
+      "foliageRows": "Il modulo Fogliame è disattivato in questo progetto: un modello compilato non libera allora alcuna erba. Modifica › Moduli… lo riattiva."
     },
     "uses": {
       "sequencePlayers_one": "{{count, number}} scena con un lettore di sequenze",

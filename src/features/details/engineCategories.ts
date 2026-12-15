@@ -324,6 +324,12 @@ const BLADES: Requirement = {
   holds: (_, world) => world.bladesGrow,
   need: { say: 'bladesGrass' },
 }
+/** `undersideObjects.ts`, `lookModel`: a compiled model clears nothing while its world's foliage
+ *  module is off; a mesh's triangles are read all the same. */
+const MODEL_FOLIAGE: Requirement = {
+  holds: (actor, world) => actor.kind !== 'model' || world.moduleOn('foliage'),
+  need: { own: 'modules.off.foliageRows' },
+}
 const CASTING_MESH: Requirement = {
   holds: actor => actor.kind === 'mesh' && actor.castShadow,
   need: needOn('inspector.castShadow'),
@@ -821,7 +827,7 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
     },
     // `object3d.ts`: what the object does to the grass under it, whatever the grass says; only
     // blades are cleared (`undersideObjects.ts`), none while no grass grows them.
-    { place: 'rendering', fields: ['grassUnder'], needs: [BLADES] },
+    { place: 'rendering', fields: ['grassUnder'], needs: [BLADES, MODEL_FOLIAGE] },
     { place: 'performance', fields: ['maxDrawDistance'] },
   ],
   material: [

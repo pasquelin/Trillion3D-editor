@@ -21400,7 +21400,8 @@
     "open": "2250b0",
     "openHint": "ac1fdc",
     "refusal": "41fd99",
-    "skyRows": "3a9c52"
+    "skyRows": "3a9c52",
+    "foliageRows": "844e5e"
    },
    "uses": {
     "sequencePlayers_one": "1d284f",

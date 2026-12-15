@@ -525,7 +525,8 @@
       "open": "Open Modules",
       "openHint": "Opens the Modules window, where each whole feature of the engine is switched on or off for the whole project.",
       "refusal": "The {{name}} module is switched off in this project: Edit › Modules… switches it back on.",
-      "skyRows": "The Sky module is switched off in this project: Edit › Modules… switches it back on."
+      "skyRows": "The Sky module is switched off in this project: Edit › Modules… switches it back on.",
+      "foliageRows": "The Foliage module is switched off in this project: a compiled model then clears no grass. Edit › Modules… switches it back on."
     },
     "uses": {
       "sequencePlayers_one": "{{count, number}} scene with a sequence player",
