@@ -68,7 +68,8 @@
       "cubeCapture": "Cube capture",
       "skyQuality": "Sky quality",
       "marks": "Tyre marks",
-      "vehicleSounds": "Vehicle sounds"
+      "vehicleSounds": "Vehicle sounds",
+      "wind": "Wind"
     },
     "restoreDefault": "Restore the default value",
     "restoreDefaultHint": "Puts back the original value, the one from before any change",

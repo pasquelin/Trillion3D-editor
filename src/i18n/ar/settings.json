@@ -68,7 +68,8 @@
       "cubeCapture": "التقاطات مكعبية",
       "skyQuality": "جودة السماء",
       "marks": "آثار الإطارات",
-      "vehicleSounds": "أصوات المركبات"
+      "vehicleSounds": "أصوات المركبات",
+      "wind": "الريح"
     },
     "restoreDefault": "استعادة القيمة الافتراضية",
     "restoreDefaultHint": "يعيد القيمة الأصلية، تلك التي كانت قبل أي تغيير",

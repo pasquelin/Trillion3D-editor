@@ -68,7 +68,8 @@
       "cubeCapture": "キューブキャプチャ",
       "skyQuality": "空の品質",
       "marks": "タイヤ痕",
-      "vehicleSounds": "車両の音"
+      "vehicleSounds": "車両の音",
+      "wind": "風"
     },
     "restoreDefault": "デフォルト値を復元",
     "restoreDefaultHint": "元の値を戻します。変更前のものです。",

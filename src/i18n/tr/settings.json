@@ -68,7 +68,8 @@
       "cubeCapture": "Küp yakalamaları",
       "skyQuality": "Gökyüzü kalitesi",
       "marks": "Lastik izleri",
-      "vehicleSounds": "Araç sesleri"
+      "vehicleSounds": "Araç sesleri",
+      "wind": "Rüzgâr"
     },
     "restoreDefault": "Varsayılan değeri geri yükle",
     "restoreDefaultHint": "Özgün değeri, herhangi bir değişiklikten öncekini geri koyar",

@@ -68,7 +68,8 @@
       "cubeCapture": "क्यूब कैप्चर",
       "skyQuality": "आकाश की गुणवत्ता",
       "marks": "टायर के निशान",
-      "vehicleSounds": "वाहनों की ध्वनियाँ"
+      "vehicleSounds": "वाहनों की ध्वनियाँ",
+      "wind": "हवा"
     },
     "restoreDefault": "डिफ़ॉल्ट मान बहाल करें",
     "restoreDefaultHint": "मूल मान वापस लाता है, वही जो किसी भी बदलाव से पहले था",

@@ -1,14 +1,17 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { afterEach, describe, expect, it } from 'vitest'
+import { actionNamed, registerActions } from '@/core/actions/registry'
 import { i18n } from '@/i18n/i18n'
 import { emptyLevel } from '@/model/factory'
 import { addFoliageType } from '@/model/foliageEdits'
-import { openLevel } from '@/stores/level'
+import { openLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
-import { fireEvent, render, screen } from '@/testing/library-fixtures'
+import { fireEvent, render, screen, waitFor } from '@/testing/library-fixtures'
+import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { projectOfModules } from '@/testing/project-fixtures'
-import { foliageType, grassType } from './foliageDefaults'
+import { FOLIAGE_ACTIONS } from './actions'
+import { bladesVariety, foliageType, grassType } from './foliageDefaults'
 import { useFoliageDetails } from './FoliageDetails'
 import { FoliagePanel } from './FoliagePanel'
 import { useFoliageStore } from './foliageStore'
@@ -65,6 +68,23 @@ describe('the foliage panel’s grass', () => {
     grassIn(true)
 
     expect(screen.queryByText('Meadow')).not.toBeNull()
+  })
+
+  it('makes a type of blades on the red layer, no model dropped, shown in Details', async () => {
+    if (!actionNamed('foliage.addGrass')) registerActions(FOLIAGE_ACTIONS)
+    grassIn(true)
+    useProjectStore.setState({ fs: memoryFileSystem({}) })
+    fireEvent.click(screen.getByText(i18n.t('foliage.addBladesGrass')))
+    await waitFor(() =>
+      expect(useLevelStore.getState().level?.foliage?.grass?.[1]).toMatchObject({
+        layer: 'r',
+        varieties: [bladesVariety()],
+      }),
+    )
+    expect(useFoliageStore.getState().current).toBe(
+      useLevelStore.getState().level?.foliage?.grass?.[1]?.id,
+    )
+    useProjectStore.setState({ fs: null })
   })
 })
 

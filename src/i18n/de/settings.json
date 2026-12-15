@@ -68,7 +68,8 @@
       "cubeCapture": "Würfelerfassungen",
       "skyQuality": "Himmelsqualität",
       "marks": "Reifenspuren",
-      "vehicleSounds": "Fahrzeuggeräusche"
+      "vehicleSounds": "Fahrzeuggeräusche",
+      "wind": "Windfeld"
     },
     "restoreDefault": "Standardwert wiederherstellen",
     "restoreDefaultHint": "Stellt den ursprünglichen Wert wieder her, den Wert von vor jeder Änderung",
