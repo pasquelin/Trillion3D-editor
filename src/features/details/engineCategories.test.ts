@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { EngineSchema } from '@/engine/engineSchema'
 import { TRANSLATIONS } from '@/i18n'
 import { i18n } from '@/i18n/i18n'
-import { bladesVariety, grassType } from '@/features/foliage/foliageDefaults'
+import { bladesVariety, grassType, grassVariety } from '@/features/foliage/foliageDefaults'
 import { lightActor, meshActor } from '@/model/factory'
 import type { GrassType } from '@/model/foliage'
 import type { Actor, ActorOf, JsonValue, LightType, MaterialDesc } from '@/model/level'
@@ -261,9 +261,22 @@ describe('a mesh’s engine rows, each only while it changes the image', () => {
   })
 
   it('keep what an object does to the grass under it in Rendering, for a mesh and no light', () => {
-    expect(names(box(), 'rendering')).toContain('grassUnder')
+    expect(acting(box(), 'rendering', growing)).toContain('grassUnder')
     for (const place of [...CATEGORIES, 'light', 'shadows'] as const)
-      expect(names(light('spot'), place)).not.toContain('grassUnder')
+      expect(drawn(light('spot'), place, growing)).not.toContain('grassUnder')
+  })
+
+  it('grey what an object does to the grass under it while no blades of grass grow', () => {
+    const none = { say: 'bladesGrass' }
+    const off = (grass: GrassType[], modules?: Record<string, boolean>) =>
+      worldFacts(schema, {}, false, modules, grass)
+    expect(drawn(box(), 'rendering')).toContain('grassUnder')
+    expect(waits(box(), 'rendering', 'grassUnder')).toEqual(none)
+    expect(waits(box(), 'rendering', 'grassUnder', off(meadow({ enabled: false })))).toEqual(none)
+    const copies = meadow({ varieties: [grassVariety({ mesh: 'Models/Tuft/manifest.json' })] })
+    expect(waits(box(), 'rendering', 'grassUnder', off(copies))).toEqual(none)
+    expect(waits(box(), 'rendering', 'grassUnder', off(meadow(), { terrain: false }))).toEqual(none)
+    expect(waits(box(), 'rendering', 'grassUnder', growing)).toBeUndefined()
   })
 
   it('keep a shadow for a hidden actor only where one can be hidden', () => {

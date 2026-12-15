@@ -414,6 +414,7 @@
         "opaqueSurface": "Sem efeito em uma superfície transparente: primeiro, volte a opacidade para 1 e o modo de mesclagem para Normal.",
         "colorImage": "Sem efeito sem imagem: escolha primeiro uma em “Cor base”.",
         "hiddenActor": "Sem efeito enquanto o objeto estiver visível: oculte-o primeiro, ou coloque-o em um grupo.",
+        "bladesGrass": "Sem efeito sem lâminas de grama: no painel Folhagem, clique primeiro em “Adicionar lâminas” num tipo de grama ativado.",
         "lightPattern": "Escolha primeiro uma “Imagem projetada”, logo acima.",
         "iesProfile": "Escolha primeiro um “Perfil IES” para esta luminária: sem arquivo não há brilho a ler. Esta linha espera pelo arquivo nomeado, não pela sua leitura: um arquivo ilegível a deixa sem efeito.",
         "emissiveColor": "O preto não emite nada: escolha primeiro outra cor em “Emissão”.",
