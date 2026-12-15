@@ -90,6 +90,24 @@ describe('a scene’s built world', () => {
     const swapped = scene({ ...model('tower', 'Shop', 5), id: 'tower' }, model('shop', 'Shop'))
     expect(staleActors(swapped, entries)).toEqual(['tower'])
   })
+
+  // `undersideObjects.ts`: the built world clears the grass as one model, by its own root's
+  // switches; a model's own say over the grass under it is read on its own model alone.
+  it('says a model changed when it says what it does to the grass, or that it moves', async () => {
+    const level = scene(model('tower', 'Tower', 5), model('shop', 'Shop'))
+    const entries = worldActorsIn((await sceneWorldOf(files(), level)).world)
+    const own = (fields: Record<string, string>) => ({
+      ...model('tower', 'Tower', 5),
+      engine: { object: fields },
+    })
+    expect(staleActors(scene(own({ grassUnder: 'keep' }), model('shop', 'Shop')), entries)).toEqual(
+      ['tower'],
+    )
+    expect(
+      staleActors(scene(own({ mobility: 'movable' }), model('shop', 'Shop')), entries),
+    ).toEqual(['tower'])
+    expect(staleActors(scene(own({}), model('shop', 'Shop')), entries)).toEqual([])
+  })
 })
 
 /** One triangle: enough geometry for a mesh to be written. */
