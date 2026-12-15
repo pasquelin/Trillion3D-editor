@@ -223,10 +223,14 @@ function setPlacement(graph: Graph, placement: Placement): void {
   graph.set(TINT_SIZE, [tint.width, tint.height])
 }
 
+/** The albedos blended, a mask's left out at its rank: it is never drawn, its picture never read. */
 function groundColor(g: Graph, uv: Pin, { albedos, terrain }: Ground): Pin {
+  const { layers } = terrain
   return terrain.blendLayers(
     g,
-    albedos.map(albedo => g.channel(g.textureSample(albedo, { uv }), 'rgb')),
+    albedos.map((albedo, rank) =>
+      layers[rank]?.mask ? undefined : g.channel(g.textureSample(albedo, { uv }), 'rgb'),
+    ),
   )
 }
 

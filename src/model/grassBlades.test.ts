@@ -1,7 +1,9 @@
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import type { Terrain, TerrainGrassOptions } from 'trillion3d'
+import type { Engine } from '@/engine/loadEngine'
 import { isRecord } from '@shared/guards'
 import { bladesVariety, grassType, grassVariety } from '@/features/foliage/foliageDefaults'
-import { bladesOptions } from '@/runtime/bladesField'
+import { bladesOptions, createBladesField } from '@/runtime/bladesField'
 import { emptyLevel } from './factory'
 import { GrassBladesVariety, GrassVariety } from './foliage'
 import { addGrassType } from './foliageEdits'
@@ -19,15 +21,28 @@ type CheckGrass = (
   options: unknown,
   layers: readonly { name: string }[],
 ) => { blades: readonly Record<string, unknown>[] }
-const isCheckGrass = (value: unknown): value is CheckGrass => typeof value === 'function'
-let checkedGrass: CheckGrass = () => {
+/** The engine's change of a variety of blades (`changedBlades`, what `setVariety` checks). */
+type ChangeBlades = (
+  written: unknown,
+  changes: unknown,
+  rank: number,
+  scaled: boolean,
+  layers: readonly { name: string }[],
+) => { written: unknown; checked: Record<string, unknown> }
+const isFunction = (value: unknown): value is CheckGrass & ChangeBlades =>
+  typeof value === 'function'
+const unloaded = () => {
   throw new Error('the engine’s check is not loaded')
 }
+let checkedGrass: CheckGrass = unloaded
+let changedBlades: ChangeBlades = unloaded
 beforeAll(async () => {
   const engine: unknown = await import(/* @vite-ignore */ GRASS_OPTIONS)
-  const found = isRecord(engine) ? engine.checkedGrass : undefined
-  if (!isCheckGrass(found)) throw new Error('the engine has no checkedGrass')
-  checkedGrass = found
+  const check = isRecord(engine) ? engine.checkedGrass : undefined
+  const change = isRecord(engine) ? engine.changedBlades : undefined
+  if (!isFunction(check) || !isFunction(change)) throw new Error('the engine’s checks are gone')
+  checkedGrass = check
+  changedBlades = change
 })
 
 /** A level written to its file and read back, as a save and an open do. */
@@ -109,6 +124,11 @@ describe('a variety of blades and the engine’s', () => {
     expect(bladesVariety({ endCullDistance: 200 }).startCullDistance).toBe(60)
   })
 
+  it('keeps a start past the end, which the engine reads as the end: a sharp cut', () => {
+    const cut = bladesVariety({ startCullDistance: 80, endCullDistance: 70 })
+    expect([cut.startCullDistance, engineRead(cut).startCullDistance]).toEqual([80, 70])
+  })
+
   it('takes what the engine takes and refuses what it refuses, at each bound', () => {
     const takes = (patch: Record<string, unknown>) => {
       const parsed = GrassBladesVariety.safeParse({ kind: 'blades', ...patch })
@@ -166,5 +186,36 @@ describe('a variety of blades and the engine’s', () => {
       const [editor, engine] = takes(patch)
       expect({ patch, editor }).toEqual({ patch, editor: engine })
     }
+  })
+
+  it('changes the blades live into what growing them again would give', async () => {
+    const before = bladesVariety({ density: 4000, blades: { heightLayer: 'g', tipTaper: 0.2 } })
+    const after = bladesVariety({ startCullDistance: 90, endCullDistance: 50 })
+    // An engine whose grass keeps what the page wrote and lays each change over it as its own does.
+    let written: unknown = null
+    let checked: Record<string, unknown> | null = null
+    const grass = vi.fn(
+      async (_world: unknown, _terrain: unknown, options: TerrainGrassOptions) => {
+        written = options.varieties[0]
+        return {
+          dispose: () => {},
+          setVariety: (index: number, changes: unknown) => {
+            const next = changedBlades(written, changes, index, true, LAYERS)
+            written = next.written
+            checked = next.checked
+          },
+        }
+      },
+    )
+    // as: the one member the blades reach
+    const engine = { terrain: { grass } } as unknown as Engine
+    const field = createBladesField({ engine, world: {} as never, onChange() {}, warn() {} }) // as: never read
+    // as: the blades hand the terrain to the engine and read nothing of it
+    const terrains = [{ id: 't', terrain: {} as Terrain, layers: ['r', 'g'] }]
+    field.sync(terrains, [grassType({ id: 'lawn', varieties: [before] })])
+    await new Promise(resolve => setTimeout(resolve, 0))
+    field.sync(terrains, [grassType({ id: 'lawn', varieties: [after] })])
+    expect(grass).toHaveBeenCalledTimes(1)
+    expect(checked).toEqual(engineRead(after))
   })
 })
