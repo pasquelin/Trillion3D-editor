@@ -91,22 +91,35 @@ describe('a scene’s built world', () => {
     expect(staleActors(swapped, entries)).toEqual(['tower'])
   })
 
-  // `undersideObjects.ts`: the built world clears the grass as one model, by its own root's
-  // switches; a model's own say over the grass under it is read on its own model alone.
-  it('says a model changed when it says what it does to the grass, or that it moves', async () => {
-    const level = scene(model('tower', 'Tower', 5), model('shop', 'Shop'))
-    const entries = worldActorsIn((await sceneWorldOf(files(), level)).world)
-    const own = (fields: Record<string, string>) => ({
+  // `undersideObjects.ts`, `castingMark.ts`, `offsetRow.ts`: the built world is one model, read
+  // by its own root's switches; a model's own word on the grass, its shadows or its marks is read
+  // on its own model alone, so the build leaves out the model that says one, which draws itself.
+  it('leaves out a model that says what it does to the grass or how it moves, never stale', async () => {
+    type Fields = Record<string, string>
+    const own = (fields: Fields) => ({
       ...model('tower', 'Tower', 5),
       engine: { object: fields },
     })
-    expect(staleActors(scene(own({ grassUnder: 'keep' }), model('shop', 'Shop')), entries)).toEqual(
-      ['tower'],
-    )
-    expect(
-      staleActors(scene(own({ mobility: 'movable' }), model('shop', 'Shop')), entries),
-    ).toEqual(['tower'])
-    expect(staleActors(scene(own({}), model('shop', 'Shop')), entries)).toEqual([])
+    const plain = scene(model('tower', 'Tower', 5), model('shop', 'Shop'))
+    const entries = worldActorsIn((await sceneWorldOf(files(), plain)).world)
+    // The engine's own default is no word: built as any model, never stale for it.
+    const unsaid: Fields[] = [{}, { grassUnder: 'auto' }]
+    for (const fields of unsaid) {
+      const level = scene(own(fields), model('shop', 'Shop'))
+      const built = await sceneWorldOf(files(), level)
+      expect(built.actors).toEqual(['tower', 'shop'])
+      expect(staleActors(level, entries)).toEqual([])
+    }
+    const said: Fields[] = [{ grassUnder: 'keep' }, { mobility: 'movable' }, { mobility: 'static' }]
+    for (const fields of said) {
+      const level = scene(own(fields), model('shop', 'Shop'))
+      // Built before it said so: stale, and the next build repairs it.
+      expect(staleActors(level, entries)).toEqual(['tower'])
+      const built = await sceneWorldOf(files(), level)
+      expect(built.actors).toEqual(['shop'])
+      expect(built.leftOut).toEqual([{ id: 'tower', reason: 'modelSwitches' }])
+      expect(staleActors(level, worldActorsIn(built.world))).toEqual([])
+    }
   })
 })
 
