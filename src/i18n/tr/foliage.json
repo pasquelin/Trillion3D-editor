@@ -372,7 +372,7 @@
       "clearUnderObjects": "Nesnelerin altını temizle",
       "clearUnderObjectsHint": "Çimenin üzerinde duran sabit ve saydam olmayan nesnelerin, örneğin bir kayanın, bir zeminin ya da bir levhanın altında hiç çimen yaprağı büyümez. Yüksek bir masa çimenini korur. Bir nesnenin kendi Alttaki çimen ayarı bunun önüne geçer",
       "groundCover": "Zemin örtüsü",
-      "groundCoverHint": "Otlar arasındaki zemin, uzakta ve otların arasında, otun rengini alır, 0 ile 1 arası. 0’da arazinin kendi malzemesi görünür",
+      "groundCoverHint": "İnce bir otun, otların altında gizlediği zemin payı, her uzaklıkta, 0 ile 1 arası. Daha uzakta, otların artık tek tek çizilmediği yerde arka plan daha çok örter, zeminin tamamına kadar. 0’da ince ot yoktur, ama arka plan uzakta artık çizilmeyen otları yine de tamamlar",
       "nearCover": "Yakın örtü",
       "nearCoverHint": "Otların gözün yakınında zeminin ne kadarını gizlediği, 0 ile 1 arası. Yoğunluk göze doğru artar, bir ot piksel kadar inceldiği yerde normale döner. 0’da hiçbir şey eklenmez. Otların boyutu hiç değişmez",
       "enableDensityScaling": "Kaliteye göre yoğunluk",

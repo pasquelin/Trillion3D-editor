@@ -372,7 +372,7 @@
       "clearUnderObjects": "Unter Objekten freiräumen",
       "clearUnderObjectsHint": "Unter festen, nicht durchsichtigen Objekten, die auf dem Gras stehen, etwa einem Felsen, einem Boden oder einer Platte, wächst kein Halm. Ein hoher Tisch behält sein Gras. Die Einstellung Gras darunter eines Objekts hat Vorrang vor dieser",
       "groundCover": "Bodenbedeckung",
-      "groundCoverHint": "Der Boden zwischen den Halmen nimmt die Farbe des Grases an, in der Ferne und zwischen den Halmen, von 0 bis 1. Bei 0 bleibt das eigene Material des Geländes sichtbar",
+      "groundCoverHint": "Der Anteil des Bodens, den ein feines Gras unter den Halmen verdeckt, in jeder Entfernung, von 0 bis 1. Weiter weg, wo die Halme nicht mehr einzeln gezeichnet werden, deckt der Hintergrund mehr ab, bis zum ganzen Boden. Bei 0 gibt es kein feines Gras, aber der Hintergrund ergänzt weiter die Halme, die in der Ferne nicht mehr gezeichnet werden",
       "nearCover": "Nahbedeckung",
       "nearCoverHint": "Welchen Anteil des Bodens die Halme nahe am Auge verdecken, von 0 bis 1. Die Dichte steigt zum Auge hin und kehrt dort zum Normalwert zurück, wo ein Halm so dünn wie ein Pixel wird. Bei 0 wird nichts hinzugefügt. Die Größe der Halme ändert sich nie",
       "enableDensityScaling": "Dichte nach Qualität",

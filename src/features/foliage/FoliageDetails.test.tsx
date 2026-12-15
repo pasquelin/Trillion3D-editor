@@ -506,7 +506,7 @@ describe('a grass type of blades', () => {
       )
     const { groundCover, nearCover } = bladesVariety()
     expect([shown('groundCover'), shown('nearCover')]).toEqual([groundCover, nearCover])
-    expect([groundCover, nearCover]).toEqual([1, 0.6])
+    expect([groundCover, nearCover]).toEqual([0.85, 0.6])
     cleanup()
     bladesWith({ groundCover: 0.25, nearCover: 0 })
     expect([shown('groundCover'), shown('nearCover')]).toEqual([0.25, 0])
