@@ -4,7 +4,7 @@ import { TRANSLATIONS } from '@/i18n'
 import { i18n } from '@/i18n/i18n'
 import { bladesVariety, grassType, grassVariety } from '@/features/foliage/foliageDefaults'
 import { createActor, lightActor, meshActor } from '@/model/factory'
-import type { GrassType } from '@/model/foliage'
+import { growsBlades, type GrassType } from '@/model/foliage'
 import type { Actor, ActorOf, JsonValue, LightType, MaterialDesc } from '@/model/level'
 import { isRecord } from '@shared/guards'
 import schemaJson from '../../../public/engine/schema.json'
@@ -47,7 +47,7 @@ const meadow = (patch: Partial<GrassType> = {}): GrassType[] => [
   grassType({ id: 'meadow', varieties: [bladesVariety()], ...patch }),
 ]
 /** The facts of a scene whose grass grows blades. */
-const growing = worldFacts(schema, {}, false, undefined, meadow())
+const growing = worldFacts(schema, {}, false, undefined, meadow().some(growsBlades))
 
 describe('Details’ engine rows in their categories', () => {
   it('place or hide each field once', () => {
@@ -277,7 +277,7 @@ describe('a mesh’s engine rows, each only while it changes the image', () => {
   it('grey what an object does to the grass under it while no blades of grass grow', () => {
     const none = { say: 'bladesGrass' }
     const off = (grass: GrassType[], modules?: Record<string, boolean>) =>
-      worldFacts(schema, {}, false, modules, grass)
+      worldFacts(schema, {}, false, modules, grass.some(growsBlades))
     expect(drawn(box(), 'rendering')).toContain('grassUnder')
     expect(waits(box(), 'rendering', 'grassUnder')).toEqual(none)
     expect(waits(box(), 'rendering', 'grassUnder', off(meadow({ enabled: false })))).toEqual(none)

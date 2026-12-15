@@ -30,7 +30,7 @@ export function targetsOfKind(kind: Actor['kind']): EngineTarget[] {
 export const MODEL_OBJECT_FIELDS: readonly string[] = ['grassUnder']
 
 /** Whether an actor of `kind` takes the field `field` of the class `target` it holds fields of. */
-const takesField = (kind: Actor['kind'], target: string, field: string) =>
+export const takesField = (kind: Actor['kind'], target: string, field: string) =>
   kind !== 'model' || target !== 'object' || MODEL_OBJECT_FIELDS.includes(field)
 
 /**

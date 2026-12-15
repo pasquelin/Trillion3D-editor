@@ -3,8 +3,8 @@ import { cachedOn } from '@/engines/core/cachedOn'
 import { kept } from '@/helpers/format'
 import {
   LIGHT_FILE_FIELDS,
-  MODEL_OBJECT_FIELDS,
   iesFileOf,
+  takesField,
   takesIesProfile,
   targetsOfKind,
   type EngineTarget,
@@ -809,8 +809,8 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
       fields: ['mobility'],
       needs: [
         {
+          ...CASTING_MESH,
           holds: (actor, world) => CASTING_MESH.holds(actor, world) || BLADES.holds(actor, world),
-          need: CASTING_MESH.need,
         },
       ],
     },
@@ -1293,10 +1293,10 @@ const HIDDEN: Record<EngineTarget, ReadonlySet<string>> = {
 function hiddenOf(schema: EngineSchema, actor: Actor, target: EngineTarget) {
   const table = HIDDEN[target]
   // A compiled model's object takes its own few fields (`MODEL_OBJECT_FIELDS`), never a mesh's.
-  if (actor.kind === 'model') return (name: string) => !MODEL_OBJECT_FIELDS.includes(name)
-  if (target !== 'vehicle') return (name: string) => table.has(name)
+  const hidden = (name: string) => table.has(name) || !takesField(actor.kind, target, name)
+  if (target !== 'vehicle') return hidden
   const ignored = schema.vehicleKinds[machineOf(actor)]?.ignored
-  return (name: string) => ignored === undefined || name in ignored || table.has(name)
+  return (name: string) => ignored === undefined || name in ignored || hidden(name)
 }
 
 /** The engine classes an actor has fields of now, which Details draws: a mesh's body only once its
@@ -1361,12 +1361,11 @@ export function placedFields(
     )
     const hidden = hiddenOf(schema, actor, target)
     const names = rules.flatMap(rule => rule.fields).filter(name => name in known && !hidden(name))
+    const drawn = new Set(names)
     const blocked = Object.fromEntries(
       rules.flatMap(rule => {
         const need = rule.needs?.find(one => !one.holds(actor, world))?.need
-        return need
-          ? rule.fields.filter(name => name in known && !hidden(name)).map(name => [name, need])
-          : []
+        return need ? rule.fields.filter(name => drawn.has(name)).map(name => [name, need]) : []
       }),
     )
     return names.length

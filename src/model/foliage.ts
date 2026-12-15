@@ -364,6 +364,10 @@ export const GrassType = z.object({
 })
 export type GrassType = z.infer<typeof GrassType>
 
+/** Whether `type` grows blades the engine draws (`bladesField.ts`): on, with a variety of them. */
+export const growsBlades = (type: GrassType): boolean =>
+  type.enabled && type.varieties.some(variety => variety.kind === 'blades')
+
 /** What a level holds of foliage: its painted foliage types and its procedural volumes. */
 export const LevelFoliage = z.object({
   types: z.array(FoliageType).readonly(),
