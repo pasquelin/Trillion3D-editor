@@ -525,7 +525,8 @@
       "open": "Module öffnen",
       "openHint": "Öffnet das Fenster Module, in dem jede gesamte Funktion der Engine für das ganze Projekt ein- oder ausgeschaltet wird.",
       "refusal": "Das Modul {{name}} ist in diesem Projekt ausgeschaltet: Bearbeiten › Module… schaltet es wieder ein.",
-      "skyRows": "Das Modul Himmel ist in diesem Projekt ausgeschaltet: Bearbeiten › Module… schaltet es wieder ein."
+      "skyRows": "Das Modul Himmel ist in diesem Projekt ausgeschaltet: Bearbeiten › Module… schaltet es wieder ein.",
+      "foliageRows": "Das Modul Blattwerk ist in diesem Projekt ausgeschaltet: Ein kompiliertes Modell räumt dann kein Gras frei. Bearbeiten › Module… schaltet es wieder ein."
     },
     "uses": {
       "sequencePlayers_one": "{{count, number}} Szene mit einem Sequenz-Player",

@@ -274,6 +274,19 @@ describe('a mesh’s engine rows, each only while it changes the image', () => {
     expect(unplacedFields(schema, rock, growing)).toEqual([])
   })
 
+  it('grey what a compiled model does to the grass under it while the foliage module is off', () => {
+    // `undersideObjects.ts`, `lookModel`: a model clears nothing while its world's foliage is off.
+    const rock = createActor('model', { name: 'Rock' })
+    const off = worldFacts(schema, {}, false, { foliage: false }, meadow().some(growsBlades))
+    const need = { own: 'modules.off.foliageRows' }
+    expect(waits(rock, 'rendering', 'grassUnder', off)).toEqual(need)
+    expect(waits(rock, 'rendering', 'grassUnder', growing)).toBeUndefined()
+    // A mesh's triangles are read whatever the module says.
+    expect(waits(box(), 'rendering', 'grassUnder', off)).toBeUndefined()
+    i18n.addResourceBundle('fr', 'translation', TRANSLATIONS.fr, true, true)
+    expect(needSentence(i18n.t, need, schema)).toContain('Édition › Modules…')
+  })
+
   it('grey what an object does to the grass under it while no blades of grass grow', () => {
     const none = { say: 'bladesGrass' }
     const off = (grass: GrassType[], modules?: Record<string, boolean>) =>
