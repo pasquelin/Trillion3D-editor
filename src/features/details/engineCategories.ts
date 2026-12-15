@@ -334,6 +334,9 @@ const CASTING_MESH: Requirement = {
   holds: actor => actor.kind === 'mesh' && actor.castShadow,
   need: needOn('inspector.castShadow'),
 }
+/** `undersideObjects.ts`, `modeOf`: what an object's mobility changes of the grass, its `auto`, read
+ *  by the blades that clear under objects alone (`bladesFrame.ts`, `sowVariety`). */
+const CLEARING_BLADES: Condition = (_, world) => world.bladesClearUnderObjects
 /** `objectShadowFeed.ts:108`: an object's volume shadow, off in a default project. */
 const VOLUME_SHADOWS = [settingOff('shadowVirtualEnable'), settingOn('translucentObjectShadows')]
 /** `objectShadowFeed.ts:141`, `objectShadowDraw.ts`: what the material's volume shadow rows act on. */
@@ -809,14 +812,16 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
       needs: [settingOn('propagateAlpha'), settingOn('primitiveAlphaHoldout')],
     },
     // `mobilityState.ts:102`: a shadow cache's word, a mesh without a shadow in no cache; and
-    // `undersideObjects.ts:318`: a Movable object keeps the blades of grass under it in Auto.
+    // `undersideObjects.ts:318`: a Movable object keeps the blades of grass under it in Auto, which
+    // only the blades that clear under objects read.
     {
       place: 'rendering',
       fields: ['mobility'],
       needs: [
         {
           ...CASTING_MESH,
-          holds: (actor, world) => CASTING_MESH.holds(actor, world) || BLADES.holds(actor, world),
+          holds: (actor, world) =>
+            CASTING_MESH.holds(actor, world) || CLEARING_BLADES(actor, world),
         },
       ],
     },

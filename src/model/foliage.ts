@@ -364,9 +364,17 @@ export const GrassType = z.object({
 })
 export type GrassType = z.infer<typeof GrassType>
 
+/** Whether `type` is on with a variety of blades that `holds` says yes to. */
+const growsBladesThat = (type: GrassType, holds: (variety: GrassBladesVariety) => boolean) =>
+  type.enabled && type.varieties.some(variety => variety.kind === 'blades' && holds(variety))
+
 /** Whether `type` grows blades the engine draws (`bladesField.ts`): on, with a variety of them. */
-export const growsBlades = (type: GrassType): boolean =>
-  type.enabled && type.varieties.some(variety => variety.kind === 'blades')
+export const growsBlades = (type: GrassType): boolean => growsBladesThat(type, () => true)
+
+/** Whether `type` grows blades that clear under the fixed objects (`clearUnderObjects`): the ones
+ *  an object's `auto` and its mobility change (`undersideObjects.ts`). */
+export const growsClearingBlades = (type: GrassType): boolean =>
+  growsBladesThat(type, variety => variety.clearUnderObjects)
 
 /** What a level holds of foliage: its painted foliage types and its procedural volumes. */
 export const LevelFoliage = z.object({
