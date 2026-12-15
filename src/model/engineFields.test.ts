@@ -101,20 +101,26 @@ describe('the shape of a mesh body', () => {
 describe('the engine fields of a compiled model', () => {
   const rock = createActor('model', { name: 'Rock' })
 
-  it('are what it does to the grass under it, alone', () => {
+  it('are what it does to the grass under it and whether it moves, alone', () => {
     expect(targetsOfKind('model')).toEqual(['object'])
     expect(fieldsOutOfKind('model', { object: { grassUnder: 'keep' } })).toEqual([])
     expect(engineFieldsRefused(rock, { object: { grassUnder: 'clear' } })).toBeNull()
-    expect(fieldsOutOfKind('model', { object: { mobility: 'movable' } })).toEqual([
-      { target: 'object', field: 'mobility' },
+    // `modeOf`: a Movable model keeps the grass under it in Auto, a rock a script moves.
+    expect(fieldsOutOfKind('model', { object: { mobility: 'movable' } })).toEqual([])
+    expect(engineFieldsRefused(rock, { object: { mobility: 'movable' } })).toBeNull()
+    expect(fieldsOutOfKind('model', { object: { holdout: true } })).toEqual([
+      { target: 'object', field: 'holdout' },
     ])
-    expect(engineFieldsRefused(rock, { object: { mobility: 'movable' } })).toContain('grassUnder')
+    expect(engineFieldsRefused(rock, { object: { holdout: true } })).toContain(
+      'grassUnder, mobility alone',
+    )
     expect(engineFieldsRefused(rock, { material: { side: 'double' } })).toContain('not material')
   })
 
   it('are saved with the scene and read back', () => {
-    const kept = { ...rock, engine: { object: { grassUnder: 'keep' } } }
+    const own = { grassUnder: 'keep', mobility: 'movable' }
+    const kept = { ...rock, engine: { object: own } }
     const read = parseLevel(JSON.parse(JSON.stringify({ ...emptyLevel('Main'), actors: [kept] })))
-    expect(read.ok && read.level.actors[0]?.engine).toEqual({ object: { grassUnder: 'keep' } })
+    expect(read.ok && read.level.actors[0]?.engine).toEqual({ object: own })
   })
 })

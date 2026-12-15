@@ -960,6 +960,21 @@ describe('what a model does to the grass under it', () => {
     expect(model.grassUnder).toBe(engine.object.group().grassUnder)
     expect(model.grassUnder).not.toBe('clear')
   })
+
+  it('takes whether it moves the same way: as it lands, edited in place, undone', async () => {
+    const { sync, land } = modelView()
+    const rock = { ...modelActor(CRATE), engine: { object: { mobility: 'movable' } } }
+    sync.sync(levelOf(rock))
+    const { model } = await land()
+    expect(model.mobility).toBe('movable')
+
+    sync.sync(levelOf({ ...rock, engine: { object: { mobility: 'static' } } }))
+    expect(model.mobility).toBe('static')
+    sync.sync(levelOf({ ...rock, engine: {} }))
+    await settle()
+    expect(modelOf(sync, rock.id)).toBe(model)
+    expect(model.mobility).toBe(engine.object.group().mobility)
+  })
 })
 
 /** The compiled model hung under an actor's object. */
