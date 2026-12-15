@@ -56,6 +56,9 @@ const COLOURS = ['rootColor', 'tipColor', 'dryColor'] satisfies readonly (Blades
   keyof GrassBlades)[]
 /** The variety's own switches, one box each, reset to the engine's default. */
 type SwitchField = 'castShadow' | 'clearUnderObjects'
+/** The variety's own shares from 0 to 1, one slider each, reset to the engine's default. */
+type CoverField = 'groundCover' | 'nearCover'
+const COVER: readonly CoverField[] = ['groundCover', 'nearCover']
 
 /** The height layer's choice: none, or one of the paint layers. */
 type HeightLayerChoice = GroundMaterialChannel | 'none'
@@ -121,6 +124,21 @@ export function BladesDetails({
       label={label(field)}
       {...state(field)}
       value={variety[field]}
+      onChange={value => set({ [field]: value })}
+      onReset={resetTo(variety[field], DEFAULTS[field], value => set({ [field]: value }))}
+      scId={`${scId}.${field}`}
+    />
+  )
+
+  const cover = (field: CoverField) => (
+    <SliderField
+      key={field}
+      label={label(field)}
+      {...state(field)}
+      value={variety[field]}
+      min={0}
+      max={1}
+      step={0.01}
       onChange={value => set({ [field]: value })}
       onReset={resetTo(variety[field], DEFAULTS[field], value => set({ [field]: value }))}
       scId={`${scId}.${field}`}
@@ -284,6 +302,7 @@ export function BladesDetails({
         scId={`${scId}.shadowDistance`}
       />
       {toggle('clearUnderObjects')}
+      {COVER.map(cover)}
       <ToggleField
         label={label('enableDensityScaling')}
         {...state('enableDensityScaling')}

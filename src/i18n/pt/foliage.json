@@ -371,6 +371,10 @@
       "shadowDistanceHint": "Além desta distância até a câmera, em metros, as lâminas não projetam mais sombra",
       "clearUnderObjects": "Liberar sob os objetos",
       "clearUnderObjectsHint": "Nenhuma lâmina cresce sob os objetos fixos e não transparentes apoiados na grama, como uma rocha, um piso ou uma laje. Uma mesa alta mantém sua grama. A configuração Grama embaixo de um objeto tem prioridade sobre esta",
+      "groundCover": "Cobertura do solo",
+      "groundCoverHint": "O solo entre as lâminas ganha a cor da grama, ao longe e entre as lâminas, de 0 a 1. Com 0, o material próprio do terreno aparece",
+      "nearCover": "Cobertura de perto",
+      "nearCoverHint": "Quanto do solo as lâminas escondem perto do olho, de 0 a 1. A densidade sobe em direção ao olho e volta ao normal onde uma lâmina fica fina como um pixel. Com 0, nada é acrescentado. O tamanho das lâminas nunca muda",
       "enableDensityScaling": "Densidade conforme a qualidade",
       "enableDensityScalingHint": "Fora do modo Folhagem e no jogo, estas lâminas rareiam conforme a escala de densidade da grama, como o tipo de grama delas. Deixado como está, segue a configuração do tipo; a redefinição o devolve a ela"
     }

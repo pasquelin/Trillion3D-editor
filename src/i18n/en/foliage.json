@@ -371,6 +371,10 @@
       "shadowDistanceHint": "Past this distance to the camera, in metres, the blades cast no shadow",
       "clearUnderObjects": "Clear under objects",
       "clearUnderObjectsHint": "No blades grow under the fixed objects that are not see-through and stand on the grass, such as a rock, a floor or a slab. A high table keeps its grass. An object’s own Grass under setting wins over this one",
+      "groundCover": "Ground cover",
+      "groundCoverHint": "The ground between the blades takes the grass colour, far away and between the blades, 0 to 1. At 0 the terrain’s own material shows",
+      "nearCover": "Near cover",
+      "nearCoverHint": "How much of the ground the blades hide near the eye, 0 to 1. The density rises toward the eye, then returns to normal where a blade is as thin as a pixel. At 0 nothing is added. The blades’ size never changes",
       "enableDensityScaling": "Density by quality",
       "enableDensityScalingHint": "Outside the Foliage mode and in the game, these blades thin out by the grass density scale, as their grass type does. Left alone, follows the type’s setting; the reset brings it back to it"
     }
