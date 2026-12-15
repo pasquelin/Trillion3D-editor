@@ -371,6 +371,10 @@
       "shadowDistanceHint": "Di luar jarak ini dari kamera, dalam meter, helai tidak lagi memberi bayangan",
       "clearUnderObjects": "Bersihkan di bawah objek",
       "clearUnderObjectsHint": "Tidak ada helai yang tumbuh di bawah objek tetap yang tidak tembus pandang dan berdiri di atas rumput, seperti batu, lantai, atau lempengan. Meja yang tinggi tetap memiliki rumputnya. Pengaturan Rumput di bawah milik objek lebih diutamakan daripada ini",
+      "groundCover": "Penutup tanah",
+      "groundCoverHint": "Tanah di antara helai mengambil warna rumput, di kejauhan dan di antara helai, dari 0 sampai 1. Pada 0, material asli medan terlihat",
+      "nearCover": "Penutup dekat",
+      "nearCoverHint": "Seberapa banyak tanah yang ditutupi helai di dekat mata, dari 0 sampai 1. Kepadatan naik ke arah mata, lalu kembali normal di tempat helai setipis satu piksel. Pada 0 tidak ada yang ditambahkan. Ukuran helai tidak pernah berubah",
       "enableDensityScaling": "Kepadatan menurut kualitas",
       "enableDensityScalingHint": "Di luar mode Vegetasi dan dalam permainan, helai ini menipis menurut skala kepadatan rumput, seperti jenis rumputnya. Jika dibiarkan, mengikuti pengaturan jenisnya; reset mengembalikannya ke sana"
     }

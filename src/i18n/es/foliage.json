@@ -371,6 +371,10 @@
       "shadowDistanceHint": "Más allá de esta distancia a la cámara, en metros, las briznas ya no proyectan sombra",
       "clearUnderObjects": "Despejar bajo los objetos",
       "clearUnderObjectsHint": "No crece ninguna brizna bajo los objetos fijos y no transparentes que se apoyan en la hierba, como una roca, un suelo o una losa. Una mesa alta conserva su hierba. El ajuste Hierba debajo de un objeto prevalece sobre este",
+      "groundCover": "Cobertura del suelo",
+      "groundCoverHint": "El suelo entre las briznas toma el color de la hierba, lejos y entre las briznas, de 0 a 1. A 0 se ve el material propio del terreno",
+      "nearCover": "Cobertura cercana",
+      "nearCoverHint": "Qué parte del suelo ocultan las briznas cerca del ojo, de 0 a 1. La densidad sube hacia el ojo y vuelve a la normal donde una brizna es fina como un píxel. A 0 no se añade nada. El tamaño de las briznas nunca cambia",
       "enableDensityScaling": "Densidad según calidad",
       "enableDensityScalingHint": "Fuera del modo Follaje y en el juego, estas briznas se aclaran según la escala de densidad de la hierba, como su tipo de hierba. Sin tocar, sigue el ajuste del tipo; el restablecimiento lo devuelve a él"
     }
