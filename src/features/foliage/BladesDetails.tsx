@@ -17,7 +17,7 @@ import { GROUND_MATERIAL_CHANNELS, type GroundMaterialChannel } from '@/model/wo
 import { GRASS_TRAMPLE_MOST_SECONDS } from '#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts'
 import { hexToLinear } from '@shared/color'
 import { colourFromLinearRgb } from '@shared/domain/color'
-import { bladesVariety } from './foliageDefaults'
+import { bladesVariety, interval } from './foliageDefaults'
 import type { BladesField, BladesRange } from './foliageFields'
 import { bladesRowWaitsOn, type FoliageWait } from './foliageWaits'
 import { IntervalField } from './IntervalField'
@@ -145,6 +145,10 @@ export function BladesDetails({
     />
   )
 
+  const variation = variety.blades.heightVariation
+  const setVariation = (patch: Partial<typeof variation>) =>
+    setBlades({ heightVariation: { ...variation, ...patch } })
+
   const heightLayer: HeightLayerChoice = variety.blades.heightLayer ?? 'none'
   return (
     <PropertySection
@@ -184,33 +188,33 @@ export function BladesDetails({
       />
       <IntervalField
         name={range('allowedDensityRange')}
-        value={spanOf(variety.allowedDensityRange)}
+        value={interval(variety.allowedDensityRange)}
         min={0}
         max={1}
         step={0.01}
-        defaults={spanOf(DEFAULTS.allowedDensityRange)}
+        defaults={interval(DEFAULTS.allowedDensityRange)}
         scId={`${scId}.allowedDensityRange`}
         blocked={waits('other')}
         onChange={span => set({ allowedDensityRange: [span.min, span.max] })}
       />
       <IntervalField
         name={range('height')}
-        value={spanOf(variety.blades.height)}
+        value={interval(variety.blades.height)}
         min={0}
         max={10}
         step={0.01}
-        defaults={spanOf(DEFAULTS.blades.height)}
+        defaults={interval(DEFAULTS.blades.height)}
         scId={`${scId}.height`}
         blocked={waits('other')}
         onChange={span => setBlades({ height: [span.min, span.max] })}
       />
       <IntervalField
         name={range('width')}
-        value={spanOf(variety.blades.width)}
+        value={interval(variety.blades.width)}
         min={0}
         max={1}
         step={0.001}
-        defaults={spanOf(DEFAULTS.blades.width)}
+        defaults={interval(DEFAULTS.blades.width)}
         scId={`${scId}.width`}
         blocked={waits('other')}
         onChange={span => setBlades({ width: [span.min, span.max] })}
@@ -221,34 +225,26 @@ export function BladesDetails({
       <NumberField
         label={label('heightVariationScale')}
         {...state('heightVariationScale')}
-        value={variety.blades.heightVariation.scale}
+        value={variation.scale}
         min={0}
         max={10_000}
         step={1}
-        onChange={scale =>
-          setBlades({ heightVariation: { ...variety.blades.heightVariation, scale } })
-        }
-        onReset={resetTo(
-          variety.blades.heightVariation.scale,
-          DEFAULTS.blades.heightVariation.scale,
-          scale => setBlades({ heightVariation: { ...variety.blades.heightVariation, scale } }),
+        onChange={scale => setVariation({ scale })}
+        onReset={resetTo(variation.scale, DEFAULTS.blades.heightVariation.scale, scale =>
+          setVariation({ scale }),
         )}
         scId={`${scId}.heightVariationScale`}
       />
       <SliderField
         label={label('heightVariationAmount')}
         {...state('heightVariationAmount')}
-        value={variety.blades.heightVariation.amount}
+        value={variation.amount}
         min={0}
         max={1}
         step={0.01}
-        onChange={amount =>
-          setBlades({ heightVariation: { ...variety.blades.heightVariation, amount } })
-        }
-        onReset={resetTo(
-          variety.blades.heightVariation.amount,
-          DEFAULTS.blades.heightVariation.amount,
-          amount => setBlades({ heightVariation: { ...variety.blades.heightVariation, amount } }),
+        onChange={amount => setVariation({ amount })}
+        onReset={resetTo(variation.amount, DEFAULTS.blades.heightVariation.amount, amount =>
+          setVariation({ amount }),
         )}
         scId={`${scId}.heightVariationAmount`}
       />
@@ -320,9 +316,6 @@ export function BladesDetails({
     </PropertySection>
   )
 }
-
-/** A range of the engine's, as the range rows edit one. */
-const spanOf = ([min, max]: readonly [number, number]) => ({ min, max })
 
 const sameList = (one: readonly number[], other: readonly number[]) =>
   one.length === other.length && one.every((value, at) => value === other[at])
