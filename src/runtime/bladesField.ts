@@ -22,14 +22,18 @@ import { messageOf } from '@shared/guards'
 /** A terrain drawn, with the names of the paint layers it was made with (`engineGround`). */
 export type BladesTerrain = { id: string; terrain: Terrain; layers: readonly string[] }
 
-/** One variety of blades as the engine takes it: its `heightLayer` only where the terrain paints it. */
-function engineBlades(variety: GrassBladesVariety, layers: readonly string[]) {
+/**
+ * One variety of blades as the engine takes it: its `heightLayer` only where the terrain paints it;
+ * every blade drawn, whatever the quality, where `allDrawn` says so.
+ */
+function engineBlades(variety: GrassBladesVariety, layers: readonly string[], allDrawn: boolean) {
   const { kind: _kind, blades, enableDensityScaling, ...rest } = variety
   const { heightLayer, ...shape } = blades
+  const scaling = allDrawn ? false : enableDensityScaling
   return {
     ...rest,
     blades: heightLayer !== undefined && layers.includes(heightLayer) ? blades : shape,
-    ...(enableDensityScaling === undefined ? {} : { enableDensityScaling }),
+    ...(scaling === undefined ? {} : { enableDensityScaling: scaling }),
   }
 }
 
@@ -37,15 +41,18 @@ function engineBlades(variety: GrassBladesVariety, layers: readonly string[]) {
  * What `terrain.grass` is given for `grass`'s blades on a terrain made with the paint layers
  * `layers` (each named by its channel, `engineGround`): null where it grows none there — the type
  * hidden, its layer not among the terrain's, or no variety of blades. Its name is the type's id,
- * which seeds the blades: two types on one layer grow apart.
+ * which seeds the blades: two types on one layer grow apart. `allDrawn`, the Foliage mode painting
+ * them: every variety at its own density, none thinned by the quality, as the copies are
+ * (`ALL_DRAWN`) — said by each variety, which the blades take live, the grass's own word kept.
  */
 export function bladesOptions(
   grass: GrassType,
   layers: readonly string[],
+  allDrawn = false,
 ): TerrainGrassOptions | null {
   if (!grass.enabled || !layers.includes(grass.layer)) return null
   const varieties = grass.varieties.flatMap(variety =>
-    variety.kind === 'blades' ? [engineBlades(variety, layers)] : [],
+    variety.kind === 'blades' ? [engineBlades(variety, layers, allDrawn)] : [],
   )
   if (varieties.length === 0) return null
   return {
@@ -162,11 +169,12 @@ export function createBladesField(host: BladesFieldHost) {
   }
 
   return {
-    sync(terrains: readonly BladesTerrain[], grass: readonly GrassType[]) {
+    /** `allDrawn`: every blade drawn, whatever the quality (`bladesOptions`). */
+    sync(terrains: readonly BladesTerrain[], grass: readonly GrassType[], allDrawn = false) {
       const wanted = new Map<string, { terrain: Terrain; options: TerrainGrassOptions }>()
       for (const { id, terrain, layers } of terrains)
         for (const type of grass) {
-          const options = bladesOptions(type, layers)
+          const options = bladesOptions(type, layers, allDrawn)
           if (options) wanted.set(`${id}\n${type.id}`, { terrain, options })
         }
       for (const [pair, held] of grown) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { TerrainGrassOptions } from 'trillion3d'
+import type { GrassBladesChanges, TerrainGrassOptions } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { bladesVariety, grassType, grassVariety } from '@/features/foliage/foliageDefaults'
 import { NO_INFOS, type LayerInfo } from '@/model/landscape'
@@ -47,7 +47,12 @@ type Seen = {
   /** Makes the terrain fail to be put in place, after it was made. */
   failPlace?: boolean
   /** The grass the engine was asked to grow (`terrain.grass`), and whether it was let go. */
-  grown?: { terrain: unknown; options: TerrainGrassOptions; disposed: boolean }[]
+  grown?: {
+    terrain: unknown
+    options: TerrainGrassOptions
+    disposed: boolean
+    changes?: GrassBladesChanges[]
+  }[]
 }
 
 /** The engine members a terrain reaches, its terrains made when `land` says so. */
@@ -85,11 +90,14 @@ function fakeEngine(
     },
     terrain: {
       async grass(_world: unknown, terrain: unknown, options: TerrainGrassOptions) {
-        const held = { terrain, options, disposed: false }
+        const held = { terrain, options, disposed: false, changes: [] as GrassBladesChanges[] } // as: filled by the changes
         seen.grown?.push(held)
         return {
           dispose() {
             held.disposed = true
+          },
+          setVariety(_index: number, changes: GrassBladesChanges) {
+            held.changes.push(changes)
           },
         }
       },
@@ -592,6 +600,24 @@ describe('a terrain whose ground is the engine’s layers', () => {
     expect(grown).toHaveLength(2)
     surface.dispose()
     expect(grown[1]?.disposed).toBe(true)
+  })
+
+  it('draws every blade in the Foliage mode, its density no longer thinned, nothing regrown', async () => {
+    const made: FakeTerrain[] = []
+    const seen: Seen = { tints: [], refuse: false, levels: 0, grown: [] }
+    const grown = seen.grown ?? []
+    const surface = surfaceOverSeen(made, seen)
+    surface.grass([grassType({ id: 'lawn', layer: 'g', varieties: [bladesVariety()] })])
+    surface.sync([ground], infos)
+    await settle()
+    surface.allDrawn(true)
+    expect(grown).toHaveLength(1)
+    expect(grown[0]?.changes).toEqual([expect.objectContaining({ enableDensityScaling: false })])
+    // The grass's own scaling kept: leaving the mode gives the blades back to it.
+    surface.allDrawn(false)
+    expect(grown[0]?.changes?.[1]).toHaveProperty('enableDensityScaling', undefined)
+    expect(grown).toHaveLength(1)
+    surface.dispose()
   })
 
   it('makes the terrain with a layer a channel, its Layer Info on it', async () => {
