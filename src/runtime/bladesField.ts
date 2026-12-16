@@ -67,13 +67,15 @@ export type BladesFieldHost = {
 /**
  * One type's blades on one terrain: asked for, then held until let go. `frame` is what only a
  * growth changes; `applied`, the options the blades hold now; `wanted`, the latest asked for, which
- * a variety's own change brings them to once they have landed.
+ * a variety's own change brings them to once they have landed; `refused`, the options the engine
+ * refused to grow, which only other options are grown again for.
  */
 type Grown = {
   terrain: Terrain
   frame: string
   node: TerrainGrass | null
   gone: boolean
+  refused: string | null
   applied: TerrainGrassOptions
   wanted: TerrainGrassOptions
 }
@@ -136,6 +138,7 @@ export function createBladesField(host: BladesFieldHost) {
       frame: frameOf(options),
       node: null,
       gone: false,
+      refused: null,
       applied: options,
       wanted: options,
     }
@@ -149,7 +152,10 @@ export function createBladesField(host: BladesFieldHost) {
         host.onChange()
       },
       error => {
-        if (!held.gone) host.warn(`grass ${options.name ?? options.layer}: ${messageOf(error)}`)
+        if (held.gone) return
+        // Refused: grown again by the next sync that asks for other options, the field mended.
+        held.refused = JSON.stringify(options)
+        host.warn(`grass ${options.name ?? options.layer}: ${messageOf(error)}`)
       },
     )
     return held
@@ -165,10 +171,15 @@ export function createBladesField(host: BladesFieldHost) {
         }
       for (const [pair, held] of grown) {
         const next = wanted.get(pair)
-        if (next && next.terrain === held.terrain && frameOf(next.options) === held.frame) {
-          held.wanted = next.options
-          bring(held)
-          continue
+        if (next && next.terrain === held.terrain) {
+          // Refused: the same options again would be refused again.
+          if (held.refused !== null) {
+            if (JSON.stringify(next.options) === held.refused) continue
+          } else if (frameOf(next.options) === held.frame) {
+            held.wanted = next.options
+            bring(held)
+            continue
+          }
         }
         letGo(held)
         grown.delete(pair)

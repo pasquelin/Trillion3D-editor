@@ -75,7 +75,10 @@ describe('a grass type’s blades as the engine takes them', () => {
 
 describe('the blades over the terrains', () => {
   /** An engine whose grass lands when `land` says, each handle telling its disposal and changes. */
-  function engineOf(land: Promise<void> = Promise.resolve(), refuse = false) {
+  function engineOf(
+    land: Promise<void> = Promise.resolve(),
+    refuse: boolean | ((options: TerrainGrassOptions) => boolean) = false,
+  ) {
     const grown: {
       terrain: unknown
       options: TerrainGrassOptions
@@ -84,7 +87,7 @@ describe('the blades over the terrains', () => {
     }[] = []
     const grass = vi.fn(async (_world: unknown, terrain: unknown, options: TerrainGrassOptions) => {
       await land
-      if (refuse) throw new Error('INVALID_GRASS')
+      if (typeof refuse === 'function' ? refuse(options) : refuse) throw new Error('INVALID_GRASS')
       const one = { terrain, options, dispose: vi.fn(), setVariety: vi.fn() }
       grown.push(one)
       return one
@@ -217,5 +220,27 @@ describe('the blades over the terrains', () => {
     })
     field.sync(on(land), [{ ...lawn, varieties: [bladesVariety({ density: 7000 })] }])
     expect(told).toHaveBeenCalledWith('grass lawn: INVALID_GRASS density')
+  })
+
+  it('grows again blades the engine refused once the field is mended, not for the same again', async () => {
+    const { engine, grass, grown } = engineOf(Promise.resolve(), options =>
+      options.varieties.some(variety => variety.density === 13),
+    )
+    const warn = vi.fn()
+    const field = fieldOf(engine, warn)
+    const wrong = { ...lawn, varieties: [bladesVariety({ density: 13 })] }
+    field.sync(on(land), [wrong])
+    await settle()
+    expect(warn).toHaveBeenCalledWith('grass lawn: INVALID_GRASS')
+    // The same refused options: not asked again.
+    field.sync(on(land), [{ ...wrong }])
+    await settle()
+    expect(grass).toHaveBeenCalledTimes(1)
+    // Mended: grown again, the blades landed.
+    field.sync(on(land), [{ ...lawn, varieties: [bladesVariety({ density: 7000 })] }])
+    await settle()
+    expect(grass).toHaveBeenCalledTimes(2)
+    expect(grown).toHaveLength(1)
+    expect(grown[0]?.options.varieties[0]).toMatchObject({ density: 7000 })
   })
 })
