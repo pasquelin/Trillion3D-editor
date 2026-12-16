@@ -9,9 +9,15 @@ import type { Quat } from './quat'
  * correction made there turns a bone here exactly as it did there.
  */
 
+/** The engine's answers, written here and copied out: no buffer made per call. */
+const TURN = new Float64Array(4)
+const ANGLES = new Float64Array(3)
+/** Column-major; the entries the XYZ reading never looks at stay zero. */
+const COLUMNS = Float64Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+
 export function quatOfEuler({ x, y, z }: Vector3): Quat {
-  const [qx, qy, qz, qw] = localTurnQuaternion(new Float64Array(4), x, y, z)
-  return [qx, qy, qz, qw]
+  localTurnQuaternion(TURN, x, y, z)
+  return [TURN[0], TURN[1], TURN[2], TURN[3]]
 }
 
 /**
@@ -27,8 +33,13 @@ export function eulerOfQuat([x, y, z, w]: Quat): Vector3 {
   const m23 = 2 * (y * z - x * w)
   const m32 = 2 * (y * z + x * w)
   const m33 = 1 - 2 * (x * x + y * y)
-  // Column-major; the entries the XYZ reading never looks at stay zero.
-  const columns = [m11, 0, 0, 0, m12, m22, m32, 0, m13, m23, m33, 0, 0, 0, 0, 1]
-  const [ax, ay, az] = eulerFromRotationMatrix([0, 0, 0], columns)
-  return { x: ax, y: ay, z: az }
+  COLUMNS[0] = m11
+  COLUMNS[4] = m12
+  COLUMNS[5] = m22
+  COLUMNS[6] = m32
+  COLUMNS[8] = m13
+  COLUMNS[9] = m23
+  COLUMNS[10] = m33
+  eulerFromRotationMatrix(ANGLES, COLUMNS)
+  return { x: ANGLES[0], y: ANGLES[1], z: ANGLES[2] }
 }

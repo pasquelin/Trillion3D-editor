@@ -263,7 +263,7 @@ with them, and `modules.set` refuses a name the engine does not have.
   (risk `files`). Switching on also switches on the modules it requires. Switching off is refused,
   with the reason, while modules still on require it (unless `withDependents: true`, which switches
   them off with it) and while the project uses it, the counts given (unless `acknowledgeUse:
-  true`). The open tabs of its documents (a ragdoll asset, a sky, a particle system, an animation graph, a
+true`). The open tabs of its documents (a ragdoll asset, a sky, a particle system, an animation graph, a
   sequence, a sound take) are closed; a tab with unsaved work is
   refused and nothing closes, unless `saveFirst` (saves, then closes) or `discardUnsaved` (drops
   it). Nothing is deleted: what the project holds of the module stays saved and comes back when it
@@ -271,7 +271,7 @@ with them, and `modules.set` refuses a name the engine does not have.
   touched: `true` on, `false` off.
 - **An action of a switched-off module is refused** (it stays listed), with an error saying the
   module is switched off for this project and how to switch it back on: `modules.set { "name": "…",
-  "enabled": true }`. This holds for `level.addActor` / `level.updateActor` (the kind or fields of a
+"enabled": true }`. This holds for `level.addActor` / `level.updateActor` (the kind or fields of a
   switched-off module), `level.duplicate` / `level.paste` (an actor of a kind of the module), `levelSequence.spawn` / `updateSpawn` (a particle effect), the `particleSystem.*`, `terrain.*` and
   `foliage.addGrass` / `updateGrass` / `removeGrass` actions (the grass actions, which are the
   terrain's), what judges the foliage placed against the ground of a scene that has a terrain
@@ -346,13 +346,14 @@ serve the folder over HTTP, for example `npx serve .`.
 
 ## Settings
 
-| Variable                  | Default              | Meaning                                                                  |
-| ------------------------- | -------------------- | ------------------------------------------------------------------------ |
-| `T3D_BRIDGE_PORT`         | `5198`               | The bridge's port (the page follows with `?bridgePort=`)                 |
-| `T3D_BRIDGE_TOKEN`        | none                 | When set, `/mcp` and `/status` require `Authorization: Bearer <token>`   |
-| `T3D_EDITOR_ORIGINS`      | none                 | More editor page origins, comma separated (e.g. `http://localhost:4173`) |
-| `T3D_CALL_TIMEOUT_MS`     | `60000`              | How long one call waits for the editor's answer                          |
-| `TRILLION3D_COMPILER_BIN` | the checkout's build | The native model compiler, the bridge's                                  |
+| Variable                  | Default              | Meaning                                                                            |
+| ------------------------- | -------------------- | ---------------------------------------------------------------------------------- |
+| `T3D_BRIDGE_PORT`         | `5198`               | The bridge's port (the page follows with `?bridgePort=`)                           |
+| `T3D_BRIDGE_TOKEN`        | none                 | When set, `/mcp` and `/status` require `Authorization: Bearer <token>`             |
+| `T3D_PORT`                | `5199`               | The editor's dev server port; the bridge lets that page in and points agents to it |
+| `T3D_EDITOR_ORIGINS`      | none                 | More editor page origins, comma separated (e.g. `http://localhost:4173`)           |
+| `T3D_CALL_TIMEOUT_MS`     | `60000`              | How long one call waits for the editor's answer                                    |
+| `TRILLION3D_COMPILER_BIN` | the checkout's build | The native model compiler, the bridge's                                            |
 
 `T3D_CALL_TIMEOUT_MS` can only raise the wait: under `60000`, the waits an action holds open
 (`task.wait`, `compile.wait`, `job.waitForCloudGeneration`, `skybox.export`, up to 50 s) would be cut

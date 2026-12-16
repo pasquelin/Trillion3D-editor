@@ -52,8 +52,27 @@ export const STATUS_PATH = '/status'
 export const COMPILE_PATH = '/compile'
 /** The port the editor's dev and preview servers listen on, unless `T3D_PORT` names another. */
 export const EDITOR_PORT = 5199
-/** Where an agent is told to open the editor (`pnpm dev`). */
-export const EDITOR_URL = `http://localhost:${EDITOR_PORT}`
+/** Where an agent is told to open the editor (`pnpm dev`) served on `port`. */
+export const editorUrlAt = (port: number) => `http://localhost:${port}`
+export const EDITOR_URL = editorUrlAt(EDITOR_PORT)
+
+/** A setting read from the environment (`T3D_CALL_TIMEOUT_MS`…): a positive number, or `fallback`. */
+export const positiveNumber = (value: string | undefined, fallback: number) => {
+  const parsed = Number(value)
+  return value && Number.isFinite(parsed) && parsed > 0 ? parsed : fallback
+}
+
+/** A port read from the environment (`T3D_PORT`, `T3D_BRIDGE_PORT`): a whole 1–65535, or `fallback`. */
+export const portNumber = (value: string | undefined, fallback: number) => {
+  const parsed = Number(value)
+  return value && Number.isInteger(parsed) && parsed >= 1 && parsed <= 65535 ? parsed : fallback
+}
+
+const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]'])
+
+/** A host name of this machine: where `pnpm dev` serves the editor, on whatever port. */
+export const isLoopbackHost = (hostname: string) =>
+  LOOPBACK.has(hostname) || hostname.endsWith('.localhost')
 
 /**
  * How long the bridge holds an agent's call for the editor's answer, at the least:

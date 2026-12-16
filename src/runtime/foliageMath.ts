@@ -123,11 +123,16 @@ export function fromEuler(e: V3): Mat3 {
   return multiply(multiply(aroundX(e.x), aroundY(e.y)), aroundZ(e.z))
 }
 
+/** `toEuler`'s column-major matrix and the engine's answer, reused: no buffer made per instance. */
+const COLUMNS = Float64Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+const ANGLES = new Float64Array(3)
+
 /** The XYZ Euler angles of a rotation matrix, read by the engine from its column-major form. */
 export function toEuler(m: Mat3): V3 {
-  const columns = [m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, 0, 0, 0, 1]
-  const [x, y, z] = eulerFromRotationMatrix([0, 0, 0], columns)
-  return { x, y, z }
+  for (let row = 0; row < 3; row += 1)
+    for (let column = 0; column < 3; column += 1) COLUMNS[column * 4 + row] = m[row * 3 + column]
+  eulerFromRotationMatrix(ANGLES, COLUMNS)
+  return { x: ANGLES[0], y: ANGLES[1], z: ANGLES[2] }
 }
 
 /** Degrees between `normal` and straight up. */

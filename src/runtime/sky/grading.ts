@@ -1,5 +1,5 @@
 import { LUMA_WEIGHTS } from '@shared/domain/color'
-import { linearToSrgb, srgbToLinear } from '#engine/packages/math/src/color/color.ts'
+import { linearToSrgb8, srgbToLinear } from '#engine/packages/math/src/color/color.ts'
 import {
   adjustUniformsOf,
   NEUTRAL_ADJUSTMENTS,
@@ -42,7 +42,7 @@ const LINEAR_OF_BYTE = Float32Array.from({ length: 256 }, (_, byte) => srgbToLin
 /** Steps of the table back to bytes: fine enough to land on the same byte in the dark end too. */
 const BYTE_STEPS = 1 << 14
 const BYTE_OF_LINEAR = Uint8Array.from({ length: BYTE_STEPS + 1 }, (_, step) =>
-  Math.round(linearToSrgb(step / BYTE_STEPS) * 255),
+  linearToSrgb8(step / BYTE_STEPS),
 )
 
 /** A NaN falls through both tests and lands on the table's first entry, black. */

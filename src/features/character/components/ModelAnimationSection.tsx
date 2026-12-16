@@ -12,8 +12,7 @@ import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { NotifyRows } from '@/features/animation/components/NotifyRows'
 import { useViewportClips } from '@/features/animation/viewportClips'
-import { useDetailsTargets, useKindPeers } from '@/features/details/detailsTargets'
-import { sameValues } from '@/helpers/objects'
+import { useDetailsTargets, useDiffer, useKindPeers } from '@/features/details/detailsTargets'
 import { rowState, tipOf } from '@/components/fieldDisabled'
 import { clipRowWaitsOn, modelWaitsOn, type CharacterWait } from '../characterNeeds'
 import { useModelClipChoices } from '../modelClipChoices'
@@ -42,7 +41,7 @@ export function ModelAnimationSection({ actor }: { actor: ActorOf<'model'> }) {
   const { ids } = useDetailsTargets(actor)
   const peers = useKindPeers(actor)
   // « Multiple Values »: where one of the models edited together plays otherwise.
-  const differ: Differ = pick => peers.some(peer => !sameValues(pick(peer), pick(actor)))
+  const differ: Differ = useDiffer(actor)
   const set = (input: Input) =>
     act('model.setAnimation', ids.length > 1 ? { ids, ...input } : { id: actor.id, ...input })
   const unloaded = modelWaitsOn(Boolean(actor.source) || differ(one => one.source))

@@ -4,8 +4,6 @@
  * the exported game and in a test; the same formulas `scripts/build-hero.ts` retargets Hero with.
  */
 
-import { decomposeMatrix4 } from '#engine/packages/math/src/matrix/matrix4Trs.ts'
-
 export type Vec = [number, number, number]
 export type Quat = [number, number, number, number]
 export type Mat = number[]
@@ -120,14 +118,28 @@ export const transformPoint = (m: Mat, v: Vec): Vec => [
   at(m, 2) * v[0] + at(m, 6) * v[1] + at(m, 10) * v[2] + at(m, 14),
 ]
 
-/**
- * A glTF node's `matrix` as translation, rotation and scale (no shear, as glTF requires), as the
- * engine reads one: a mirrored matrix's reversal carried by its `x` scale.
- */
+/** A glTF node's `matrix` as translation, rotation and scale (no shear, as glTF requires). */
 export function decompose(m: Mat): { t: Vec; q: Quat; s: Vec } {
-  const t: Vec = [0, 0, 0]
-  const q: Quat = [0, 0, 0, 1]
-  const s: Vec = [1, 1, 1]
-  decomposeMatrix4(m, t, q, s)
-  return { t, q, s }
+  const sx = Math.hypot(at(m, 0), at(m, 1), at(m, 2)) || 1
+  const sy = Math.hypot(at(m, 4), at(m, 5), at(m, 6)) || 1
+  const sz = Math.hypot(at(m, 8), at(m, 9), at(m, 10)) || 1
+  const [m00, m10, m20] = [at(m, 0) / sx, at(m, 1) / sx, at(m, 2) / sx]
+  const [m01, m11, m21] = [at(m, 4) / sy, at(m, 5) / sy, at(m, 6) / sy]
+  const [m02, m12, m22] = [at(m, 8) / sz, at(m, 9) / sz, at(m, 10) / sz]
+  const trace = m00 + m11 + m22
+  let q: Quat
+  if (trace > 0) {
+    const s = 0.5 / Math.sqrt(trace + 1)
+    q = [(m21 - m12) * s, (m02 - m20) * s, (m10 - m01) * s, 0.25 / s]
+  } else if (m00 > m11 && m00 > m22) {
+    const s = 2 * Math.sqrt(1 + m00 - m11 - m22)
+    q = [0.25 * s, (m01 + m10) / s, (m02 + m20) / s, (m21 - m12) / s]
+  } else if (m11 > m22) {
+    const s = 2 * Math.sqrt(1 + m11 - m00 - m22)
+    q = [(m01 + m10) / s, 0.25 * s, (m12 + m21) / s, (m02 - m20) / s]
+  } else {
+    const s = 2 * Math.sqrt(1 + m22 - m00 - m11)
+    q = [(m02 + m20) / s, (m12 + m21) / s, 0.25 * s, (m10 - m01) / s]
+  }
+  return { t: positionOf(m), q: qnorm(q), s: [sx, sy, sz] }
 }
