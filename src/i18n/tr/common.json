@@ -127,5 +127,13 @@
       "image": "ilk görüntü çiziliyor",
       "network": "ağ bekleniyor"
     }
+  },
+  "editorAbout": {
+    "title": "Trillion3D Editor: ücretsiz çevrimiçi 3D oyun editörü",
+    "what": "Web tarayıcınızda çalışan, hiçbir şey kurmanız gerekmeyen bir oyun editörü. 3D seviyeler oluşturun, araziyi şekillendirip boyayın, modeller yerleştirin, malzemeleri, ışıkları ve gökyüzünü ayarlayın, fizik ve parçacıklar ekleyin, betikler yazın, oyunun arayüzünü tasarlayın ve hemen oynayın. Oyun hazır olduğunda, herkesin açabileceği bir web sayfası olarak dışa aktarın.",
+    "engine": "Büyük dünyaları web üzerinden akıtmak için yapılmış bir WebGPU 3D motoru olan Trillion3D üzerinde çalışır ve motorun her ayarına panellerinden ulaşılabilir. Her komut yapay zekâ ajanlarına da açıktır; böylece bir asistan sizinle birlikte ya da sizin yerinize oyun yapabilir.",
+    "browser": "Projeler tarayıcınızda kalır. Editör 15 dili konuşur ve WebGPU destekli bir tarayıcı gerektirir.",
+    "learn": "Trillion3D motorunu öğrenin",
+    "learnRest": "{{link}}: dersler, bir API başvurusu ve yüzlerce canlı 3D örnek."
   }
 }
