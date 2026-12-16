@@ -14,9 +14,10 @@ import type { TerrainFiles } from './terrainFiles'
 /**
  * The landscape grass: grown again, cell by cell, around the eye, wherever a terrain's paint layer
  * is painted — kept nowhere, so painting the layer or sculpting the ground changes it at once. A
- * point of a variety's jittered grid is kept where the layer's weight beats a random draw from 0
- * to 1; the instance stands on the terrain, turned and sized as the variety says. Cells are grown
- * nearest first, a few a frame.
+ * point of a variety's jittered grid is kept where the layer's weight is within the variety's
+ * `allowedDensityRange` — above its first, up to its second, as the engine keeps a copy — and beats
+ * a random draw from 0 to 1; the instance stands on the terrain, turned and sized as the variety
+ * says. Cells are grown nearest first, a few a frame.
  */
 
 /** Cells grown a frame: a 32 m cell at 4 an m² is 4 000 points to read the ground for. */
@@ -55,10 +56,11 @@ export function grownCell(
     for (let at = 0; at < count; at++)
       points.push({ x: minX + random() * FOLIAGE_CELL, z: minZ + random() * FOLIAGE_CELL })
   }
+  const [least, most] = variety.allowedDensityRange
   for (const { x, z } of points) {
     const weight = ground.layerWeight(x, z, grass.layer)
     const draw = random()
-    if (weight === null || weight <= 0 || weight < draw) continue
+    if (weight === null || weight <= least || weight > most || weight < draw) continue
     const hit = ground.trace(x, z, { landscape: true, staticMesh: false })
     if (!hit) continue
     const yaw = variety.randomRotation ? random() * Math.PI * 2 : 0
@@ -223,6 +225,7 @@ export function createGrassField(
             cullDistance: variety.cullDistance,
             instances: { chunks },
             densityScaling: type.enableDensityScaling ? 'grassDensityScale' : undefined,
+            castShadow: variety.castShadow,
           })
         })
       // Cells far behind go: a roaming eye would otherwise keep every cell it ever passed.

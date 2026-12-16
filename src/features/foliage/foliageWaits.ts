@@ -244,6 +244,8 @@ export type VarietyRow =
   | 'alignToSurface'
   | 'useGrid'
   | 'placementJitter'
+  | 'allowedDensityRange'
+  | 'castShadow'
 
 /** A variety's row: `grownCell` grows nothing at density 0, and reads the jitter on a grid only. */
 export function varietyRowWaitsOn(

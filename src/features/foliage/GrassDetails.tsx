@@ -20,7 +20,13 @@ import { resetTo } from '@/helpers/resetTo'
 import { useLevelStore } from '@/stores/level'
 import { onCompiledModel } from './compiledDrop'
 import { BladesDetails } from './BladesDetails'
-import { bladesVariety, DENSITY_RANGE, grassType, grassVariety } from './foliageDefaults'
+import {
+  bladesVariety,
+  COPIES_DENSITY_RANGE,
+  grassType,
+  grassVariety,
+  interval,
+} from './foliageDefaults'
 import {
   grassRowWaitsOn,
   holdsTerrainPaint,
@@ -136,7 +142,7 @@ export function GrassDetails({ grass }: { grass: GrassType }) {
               label={t('foliage.grassDensity')}
               {...state(variety, 'grassDensity', t('foliage.grassDensityHint'))}
               value={variety.density}
-              {...DENSITY_RANGE}
+              {...COPIES_DENSITY_RANGE}
               onChange={density => setVariety(index, { density })}
               onReset={resetTo(variety.density, DEFAULTS.density, density =>
                 setVariety(index, { density }),
@@ -205,6 +211,31 @@ export function GrassDetails({ grass }: { grass: GrassType }) {
                 setVariety(index, { placementJitter }),
               )}
               scId={`foliage.variety.${index}.placementJitter`}
+            />
+            <IntervalField
+              name={{
+                min: t('foliage.grassAllowedDensityRangeMin'),
+                max: t('foliage.grassAllowedDensityRangeMax'),
+                hint: t('foliage.grassAllowedDensityRangeHint'),
+              }}
+              value={interval(variety.allowedDensityRange)}
+              min={0}
+              max={1}
+              step={0.01}
+              defaults={interval(DEFAULTS.allowedDensityRange)}
+              scId={`foliage.variety.${index}.allowedDensityRange`}
+              blocked={waits(variety, 'allowedDensityRange')}
+              onChange={span => setVariety(index, { allowedDensityRange: [span.min, span.max] })}
+            />
+            <ToggleField
+              label={t('foliage.grassCastShadow')}
+              {...state(variety, 'castShadow', t('foliage.grassCastShadowHint'))}
+              value={variety.castShadow}
+              onChange={castShadow => setVariety(index, { castShadow })}
+              onReset={resetTo(variety.castShadow, DEFAULTS.castShadow, castShadow =>
+                setVariety(index, { castShadow }),
+              )}
+              scId={`foliage.variety.${index}.castShadow`}
             />
           </PropertySection>
         ),

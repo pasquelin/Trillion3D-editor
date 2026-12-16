@@ -644,3 +644,46 @@ describe('the terrain’s rows, while the project switches the terrain off', () 
     expect(shows('foliage.grassLayer')).toBe(false)
   })
 })
+
+describe('a grass variety of copies', () => {
+  beforeAll(() => {
+    if (!actionNamed('foliage.updateGrass')) registerActions(FOLIAGE_ACTIONS)
+  })
+  // The grass's actions are the terrain's, which a project switches on.
+  beforeEach(() =>
+    useProjectStore.setState({ project: projectOfModules({}), fs: memoryFileSystem({}) }),
+  )
+  afterEach(() => useProjectStore.setState({ project: null, fs: null }))
+  const varietiesNow = () => useLevelStore.getState().level?.foliage?.grass?.[0]?.varieties
+
+  it('draws its layer weights and its shadows, each explained', () => {
+    grassWith({})
+    expect(shows('foliage.grassAllowedDensityRangeMin')).toBe(true)
+    expect(shows('foliage.grassAllowedDensityRangeMax')).toBe(true)
+    expect(greyedBy('foliage.grassCastShadow')).toBeNull()
+    const drawn = tips()
+    expect(drawn).toContain(i18n.t('foliage.grassAllowedDensityRangeHint'))
+    expect(drawn).toContain(i18n.t('foliage.grassCastShadowHint'))
+  })
+
+  it('writes its shadows to the variety', async () => {
+    grassWith({})
+    const box = rowOf('foliage.grassCastShadow').querySelector('input')
+    if (!box) throw new Error('no box on the shadows')
+    fireEvent.click(box)
+    await waitFor(() =>
+      expect(varietiesNow()).toEqual([grassVariety({ mesh: MESH, castShadow: false })]),
+    )
+  })
+
+  it('holds its density to the most the engine grows', async () => {
+    grassWith({})
+    const box = rowOf('foliage.grassDensity').querySelector('input')
+    if (!box) throw new Error('no box on the density')
+    fireEvent.change(box, { target: { value: '5000' } })
+    fireEvent.blur(box)
+    await waitFor(() =>
+      expect(varietiesNow()).toEqual([grassVariety({ mesh: MESH, density: 1000 })]),
+    )
+  })
+})

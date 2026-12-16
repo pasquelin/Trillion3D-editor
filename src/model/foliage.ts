@@ -4,6 +4,7 @@ import { z } from 'zod'
 // (`tsconfig.json`), so the type check reads none of the engine's code behind it.
 import {
   GRASS_BLADE_DEFAULTS,
+  GRASS_MODEL_DEFAULTS,
   GRASS_TRAMPLE_MOST_SECONDS,
 } from '#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts'
 import { CurvePoint } from './curve'
@@ -203,32 +204,6 @@ export const FoliageBlockingVolume = z.object({
 })
 export type FoliageBlockingVolume = z.infer<typeof FoliageBlockingVolume>
 
-/**
- * One mesh of a grass type: how dense it grows where its layer is
- * painted, how it is spread, sized and turned, and how far it shows. `kind` is `model`, which a
- * scene written before the blades leaves out.
- */
-export const GrassModelVariety = z.object({
-  kind: z.literal('model').default('model'),
-  /** A compiled model's `manifest.json`. */
-  mesh: z.string().min(1),
-  /** Instances per 10 m × 10 m where the layer is fully painted. */
-  density: z.number().min(0),
-  /** A jittered grid rather than a random scatter. */
-  useGrid: z.boolean(),
-  /** How far a grid point may stray from its place, 0 to 1. */
-  placementJitter: z.number().min(0).max(1),
-  /** Metres from the eye where it thins out and where it ends. */
-  cullDistance: Interval,
-  scaling: FoliageScaling,
-  scaleX: Interval,
-  scaleY: Interval,
-  scaleZ: Interval,
-  randomRotation: z.boolean(),
-  alignToSurface: z.boolean(),
-})
-export type GrassModelVariety = z.infer<typeof GrassModelVariety>
-
 /** The engine's frozen ranges and colours, copied into the tuples a scene holds. */
 const pair = ([low, high]: readonly [number, number]): [number, number] => [low, high]
 const rgb = ([r, g, b]: readonly [number, number, number]): [number, number, number] => [r, g, b]
@@ -252,6 +227,43 @@ const SizeSpan = z
   .refine(([low, high]) => low <= high, 'the first is not above the second')
 /** A linear red, green and blue, each from 0 to 1. */
 const LinearColor = z.tuple([Unit, Unit, Unit])
+
+/** The most copies per 100 m² the engine grows (`terrain.grass`, a variety of copies). */
+export const COPIES_DENSITY_MAX = 1000
+
+/**
+ * One mesh of a grass type: how dense it grows where its layer is
+ * painted, how it is spread, sized and turned, and how far it shows. `kind` is `model`, which a
+ * scene written before the blades leaves out.
+ */
+export const GrassModelVariety = z.object({
+  kind: z.literal('model').default('model'),
+  /** A compiled model's `manifest.json`. */
+  mesh: z.string().min(1),
+  /** Instances per 10 m × 10 m where the layer is fully painted, up to the engine's most. An older
+   *  scene's above it is read at it, as the engine would grow it, rather than refused. */
+  density: z
+    .number()
+    .min(0)
+    .transform(density => Math.min(density, COPIES_DENSITY_MAX)),
+  /** A jittered grid rather than a random scatter. */
+  useGrid: z.boolean(),
+  /** How far a grid point may stray from its place, 0 to 1. */
+  placementJitter: z.number().min(0).max(1),
+  /** Metres from the eye where it thins out and where it ends. */
+  cullDistance: Interval,
+  scaling: FoliageScaling,
+  scaleX: Interval,
+  scaleY: Interval,
+  scaleZ: Interval,
+  randomRotation: z.boolean(),
+  alignToSurface: z.boolean(),
+  /** The layer weights a copy grows at: above the first, up to the second. */
+  allowedDensityRange: Span.default(() => pair(GRASS_MODEL_DEFAULTS.allowedDensityRange)),
+  /** Whether its copies cast shadows. */
+  castShadow: z.boolean().default(GRASS_MODEL_DEFAULTS.castShadow),
+})
+export type GrassModelVariety = z.infer<typeof GrassModelVariety>
 
 /**
  * The blades the engine's GPU draws where the layer is painted (`terrain.grass`, a variety's

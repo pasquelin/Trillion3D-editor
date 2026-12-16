@@ -166,3 +166,55 @@ describe('the order a cell’s models draw its instances in', () => {
     expect(quarter.filter(at => at >= 750).length).toBeGreaterThan(40)
   })
 })
+
+describe('the shadows of the grass copies', () => {
+  /** A copy of a model: its root and one mesh under it, each telling whether it casts. */
+  function copy() {
+    const parts = [{ castShadow: true }, { castShadow: true }]
+    const made = Object.assign(node(), {
+      parts,
+      traverse: (visit: (one: { castShadow: boolean }) => void) => parts.forEach(visit),
+    })
+    return made
+  }
+
+  it('takes the shadows off every copy of a variety that casts none, and gives them back', async () => {
+    const made: ReturnType<typeof copy>[] = []
+    const surface = createFoliageSurface(node(), {
+      // Only its groups are asked of it.
+      engine: { object: { group: node } } as unknown as Engine,
+      scene: {
+        load: async () => {
+          const one = copy()
+          made.push(one)
+          return one
+        },
+      },
+      assets: NO_ASSETS,
+      eye: () => ({ x: 16, y: 0, z: 16 }),
+      onChange: () => {},
+      warn: () => {},
+    })
+    const set = (castShadow: boolean): DrawnSet => ({
+      id: 'grass:meadow:0',
+      name: 'Meadow',
+      mesh: 'Models/Blade/manifest.json',
+      enabled: true,
+      cullDistance: { min: 0, max: 0 },
+      instances: oneCell(3),
+      castShadow,
+    })
+    surface.draw('grass', [set(false)])
+    surface.frame()
+    await vi.waitFor(() => expect(surface.stats().visible).toBe(3))
+    expect(made.flatMap(one => one.parts.map(part => part.castShadow))).toEqual(
+      Array(6).fill(false),
+    )
+    // Cast again: copies made anew, each as its model says.
+    surface.draw('grass', [set(true)])
+    surface.frame()
+    await vi.waitFor(() => expect(made).toHaveLength(6))
+    expect(made.slice(3).every(one => one.parts.every(part => part.castShadow))).toBe(true)
+    surface.dispose()
+  })
+})

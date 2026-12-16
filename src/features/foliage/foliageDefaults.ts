@@ -1,6 +1,7 @@
 import type { z } from 'zod'
 import { GRASS_MODEL_DEFAULTS as MODEL } from '#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts'
 import {
+  COPIES_DENSITY_MAX,
   FoliageInstanceSettings,
   FoliagePainting,
   FoliagePlacement,
@@ -174,6 +175,8 @@ export const DENSITY_STEP = 0.02
  * density is under 1 (`foliageTemplates.ts`), and a step of 1 rounded it away once typed.
  */
 export const DENSITY_RANGE = Object.freeze({ min: 0, max: 10_000, step: 0.1 })
+/** A grass variety of copies' density field: up to the engine's most (`COPIES_DENSITY_MAX`). */
+export const COPIES_DENSITY_RANGE = Object.freeze({ ...DENSITY_RANGE, max: COPIES_DENSITY_MAX })
 /** Single Instance mode places at the cursor with a 20 cm brush. */
 export const SINGLE_INSTANCE_RADIUS = 0.2
 /** `foliage.OffGroundThreshold`: 5 cm off the ground makes an instance invalid. */
@@ -185,7 +188,7 @@ export const interval = ([min, max]: readonly [number, number]) => ({ min, max }
 /**
  * A grass variety's defaults, the engine's for a variety of copies (`terrain.grassModelDefaults`):
  * 400 per 10 m × 10 m, a grid fully jittered, shown to 100 m, uniform scale (1, 1), random yaw,
- * aligned to the ground.
+ * aligned to the ground, at every layer weight, casting shadows.
  */
 export function grassVariety(
   patch: Partial<GrassModelVariety> & { mesh: string },
@@ -206,6 +209,11 @@ export function grassVariety(
     scaleZ: patch.scaleZ ?? interval(MODEL.scaleZ),
     randomRotation: patch.randomRotation ?? MODEL.randomRotation,
     alignToSurface: patch.alignToSurface ?? MODEL.alignToSurface,
+    allowedDensityRange: patch.allowedDensityRange ?? [
+      MODEL.allowedDensityRange[0],
+      MODEL.allowedDensityRange[1],
+    ],
+    castShadow: patch.castShadow ?? MODEL.castShadow,
   }
 }
 

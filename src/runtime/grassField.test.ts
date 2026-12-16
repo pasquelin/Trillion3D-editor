@@ -50,6 +50,28 @@ describe('the grass of a paint layer', () => {
     expect(again?.payload).toBe(first?.payload)
   })
 
+  it('grows only at the layer weights its allowed range keeps: above the first, up to the second', () => {
+    /** Flat ground whose red layer weighs 0.25 on x < 16 and 0.75 past it. */
+    const graded: FoliageGround = {
+      trace: () => ({ y: 0, normal: { x: 0, y: 1, z: 0 }, surface: 'landscape' }),
+      layerWeight: (x, _z, channel) => (channel === 'r' ? (x < 16 ? 0.25 : 0.75) : 0),
+    }
+    const xsOf = (allowedDensityRange: [number, number]) => {
+      const kept = { ...variety, allowedDensityRange }
+      const chunk = grownCell(meadow, kept, 0, 0, 0, graded)
+      return chunk
+        ? createCellEdit({ chunks: [chunk] })
+            .all()
+            .map(({ instance }) => instance.x)
+        : []
+    }
+    // The light paint alone, the heavy alone, neither: the first weight itself is left out.
+    expect(xsOf([0, 0.5]).every(x => x < 16)).toBe(true)
+    expect(xsOf([0.5, 1]).every(x => x >= 16)).toBe(true)
+    expect(xsOf([0.5, 1]).length).toBeGreaterThan(0)
+    expect(xsOf([0.25, 0.7])).toEqual([])
+  })
+
   it('grows nothing on another layer', () => {
     const elsewhere = grassType({ ...meadow, layer: 'g' })
     expect(grownCell(elsewhere, variety, 0, 0, 0, ground)).toBeNull()
@@ -119,6 +141,16 @@ describe('the grass grown denser than its density', () => {
     // Under 1, it grows as its density says: the surface thins it.
     scale = 0.5
     expect(grownAll(field).blades).toBe(base.blades)
+  })
+
+  it('tells the surface whether a variety’s copies cast shadows', async () => {
+    const shadowless = grassVariety({
+      mesh: 'Models/Blade/native/full/manifest.json',
+      density: 100,
+      castShadow: false,
+    })
+    const { sets } = grownAll(await fieldOf(true, () => 1, [variety, shadowless]))
+    expect(sets.map(set => set.castShadow)).toEqual([true, false])
   })
 
   it('leaves a type without density scaling at its own density', async () => {

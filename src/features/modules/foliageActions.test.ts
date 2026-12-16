@@ -344,6 +344,26 @@ describe('the grass of blades, by an agent', () => {
     expect(foliageNow()?.grass).toBe(before)
   })
 
+  it('gives copies their layer range and shadows, and refuses more of them than the engine grows', async () => {
+    const before = foliageNow()?.grass
+    const dense = [{ mesh: PINE, density: 1001 }]
+    expect(await said('foliage.updateGrass', { id: 'meadow', varieties: dense })).not.toBe('')
+    expect(foliageNow()?.grass).toBe(before)
+    const varieties = [
+      { mesh: PINE, density: 1000, allowedDensityRange: [0.2, 0.8], castShadow: false },
+    ]
+    expect(await said('foliage.updateGrass', { id: 'meadow', varieties })).toBe('')
+    expect(grassNow('meadow')?.varieties).toEqual([
+      grassVariety({
+        mesh: PINE,
+        density: 1000,
+        allowedDensityRange: [0.2, 0.8],
+        castShadow: false,
+      }),
+    ])
+    undoLevel()
+  })
+
   it('publishes both kinds of variety in its tool’s schema', () => {
     const tool = toolDescriptors().find(one => one.action === 'foliage.updateGrass')
     const schema = JSON.stringify(tool?.inputSchema)
