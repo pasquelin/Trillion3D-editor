@@ -1284,6 +1284,14 @@
     "network": "3fa73a"
    }
   },
+  "editorAbout": {
+   "title": "1848f8",
+   "what": "53e408",
+   "engine": "45eb0f",
+   "browser": "9bf61a",
+   "learn": "67634a",
+   "learnRest": "9c5344"
+  },
   "intents": {
    "backdrop": "19d561",
    "backdropHint": "72a5ae",
