@@ -1,12 +1,7 @@
-/** Bounds and step, shared by every numeric control of the studio. */
-export function clamp(value: number, low: number, high: number): number {
-  return Math.min(high, Math.max(low, value))
-}
+import { clamp, lerp } from '#engine/packages/math/src/scalar/reals.ts'
 
-/** The point `by` of the way from `from` to `to`: `from` at 0, `to` at 1. */
-export function lerp(from: number, to: number, by: number): number {
-  return from + (to - from) * by
-}
+/** Bounds and step, shared by every numeric control of the studio: the engine's own clamp and blend. */
+export { clamp, lerp }
 
 /**
  * A `width` × `height` grid read bilinearly at (x, y), in cells, through `read(column, row)`. The
