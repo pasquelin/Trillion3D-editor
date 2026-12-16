@@ -70,6 +70,27 @@ describe('a grass variety in a scene', () => {
     expect(savedAndRead(read)).toEqual(read)
   })
 
+  it('reads copies written before their layer range and shadows at the engine’s, none past its most', () => {
+    const {
+      kind: _kind,
+      allowedDensityRange: _range,
+      castShadow: _shadow,
+      ...written
+    } = grassVariety({ mesh: MESH, density: 2000 })
+    const level = addGrassType(emptyLevel('Old'), grassType({ id: 'lawn' }))
+    const old = {
+      ...level,
+      foliage: {
+        ...level.foliage,
+        grass: [{ ...grassType({ id: 'lawn' }), varieties: [written] }],
+      },
+    }
+    const [read] = savedAndRead(old).foliage?.grass?.[0]?.varieties ?? []
+    // The engine's most, as it would grow them; the range and shadows at its defaults.
+    expect(read).toEqual(grassVariety({ mesh: MESH, density: 1000 }))
+    expect(read).toMatchObject({ allowedDensityRange: [0, 1], castShadow: true })
+  })
+
   it('keeps a variety of blades through a save and an open, its height layer too', () => {
     const blades = bladesVariety({
       density: 4000,
