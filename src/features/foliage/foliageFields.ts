@@ -108,6 +108,7 @@ export const BladesField = z.enum([
   'clearUnderObjects',
   'groundCover',
   'nearCover',
+  'tuftCards',
   'enableDensityScaling',
 ])
 export type BladesField = z.infer<typeof BladesField>

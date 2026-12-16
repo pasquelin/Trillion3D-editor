@@ -375,6 +375,8 @@
       "groundCoverHint": "La parte del suolo che un’erba fine nasconde sotto i fili, a qualsiasi distanza, da 0 a 1. Più lontano, dove i fili non sono più disegnati uno a uno, lo sfondo copre di più, fino a tutto il suolo. A 0 non c’è erba fine, ma lo sfondo completa ancora i fili che l’immagine non disegna più in lontananza",
       "nearCover": "Copertura da vicino",
       "nearCoverHint": "Quanta parte del suolo i fili nascondono vicino all’occhio, da 0 a 1. La densità sale verso l’occhio, poi torna normale dove un filo diventa sottile come un pixel. A 0 non si aggiunge nulla. La dimensione dei fili non cambia mai",
+      "tuftCards": "Ciuffi in lontananza",
+      "tuftCardsHint": "In lontananza, dove un filo d’erba è alto da 8 a 4 pixel, i fili sono disegnati come ciuffi: una carta ogni quattro fili, con meno vertici e una grana più grossa. Spento all’inizio; nessun livello di qualità lo accende",
       "enableDensityScaling": "Densità secondo la qualità",
       "enableDensityScalingHint": "Fuori dalla modalità Fogliame e in gioco, questi steli si diradano secondo la scala di densità dell’erba, come il loro tipo di erba. Lasciato così com’è, segue l’impostazione del tipo; il ripristino lo riporta a essa"
     }

@@ -375,6 +375,8 @@
       "groundCoverHint": "Bagian tanah yang disembunyikan rumput halus di bawah helai, pada jarak berapa pun, dari 0 sampai 1. Lebih jauh, di tempat helai tidak lagi digambar satu per satu, latar menutup lebih banyak, sampai seluruh tanah. Pada 0 tidak ada rumput halus, tetapi latar tetap melengkapi helai yang tidak lagi digambar di kejauhan",
       "nearCover": "Penutup dekat",
       "nearCoverHint": "Seberapa banyak tanah yang ditutupi helai di dekat mata, dari 0 sampai 1. Kepadatan naik ke arah mata, lalu kembali normal di tempat helai setipis satu piksel. Pada 0 tidak ada yang ditambahkan. Ukuran helai tidak pernah berubah",
+      "tuftCards": "Rumpun di kejauhan",
+      "tuftCardsHint": "Di kejauhan, tempat sehelai rumput setinggi 8 sampai 4 piksel, helai-helai rumput digambar sebagai rumpun: satu kartu untuk empat helai, dengan lebih sedikit titik sudut dan butiran yang lebih kasar. Mati di awal; tidak ada tingkat kualitas yang menyalakannya",
       "enableDensityScaling": "Kepadatan menurut kualitas",
       "enableDensityScalingHint": "Di luar mode Vegetasi dan dalam permainan, helai ini menipis menurut skala kepadatan rumput, seperti jenis rumputnya. Jika dibiarkan, mengikuti pengaturan jenisnya; reset mengembalikannya ke sana"
     }
