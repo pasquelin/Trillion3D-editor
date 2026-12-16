@@ -134,6 +134,6 @@
     "engine": "它运行在 Trillion3D 之上。Trillion3D 是为在网页上流式加载巨大世界而打造的 WebGPU 3D 引擎，引擎的每项设置都能在面板中调整。所有命令同样向 AI 智能体开放，因此助手可以与你一起，或代替你制作游戏。",
     "browser": "项目保存在你的浏览器中。编辑器支持 15 种语言，需要支持 WebGPU 的浏览器。",
     "learn": "学习 Trillion3D 引擎",
-    "learnRest": "课程、API 参考和数百个实时 3D 示例。"
+    "learnRest": "{{link}}：课程、API 参考和数百个实时 3D 示例。"
   }
 }
