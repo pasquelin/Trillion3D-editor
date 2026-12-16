@@ -3,7 +3,7 @@ import type { MotionId } from '@shared/domain/shortcut'
 import type { ViewSide } from '@shared/domain/command'
 import { clampElevation, normalizeAzimuth, type SphericalAngles } from '@shared/domain/angles'
 import { clamp } from '@shared/numeric'
-import { basisMatrix4, decomposeMatrix4 } from '#engine/packages/math/src/matrix/matrix4Trs.ts'
+import { decomposeMatrix4 } from '#engine/packages/math/src/matrix/matrix4Trs.ts'
 import {
   add,
   cross,
@@ -45,6 +45,11 @@ export const gazeOf = (q: Quat): V3 => rotate(v3(0, 0, -1), q)
 export const rightOf = (q: Quat): V3 => rotate(v3(1, 0, 0), q)
 export const upOf = (q: Quat): V3 => rotate(v3(0, 1, 0), q)
 
+/** `lookRotation`'s matrix (origin 0, last row 0 0 0 1), turn, and the position and scale it drops. */
+const BASIS = Float64Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+const TURN = new Float64Array(4)
+const SPOT = new Float64Array(3)
+
 /**
  * The orientation of a camera looking along `forward`, world up kept. Straight up or down the up
  * vector is undefined, and the screen's top then points to −Z, as a top view is read.
@@ -56,11 +61,17 @@ export function lookRotation(forward: V3): Quat {
   x = normalize(x)
   const y = cross(z, x)
   // The basis of columns x, y, z read as a turn by the engine.
-  const basis = new Array<number>(16)
-  basisMatrix4(basis, [x.x, x.y, x.z], [y.x, y.y, y.z], [z.x, z.y, z.z], [0, 0, 0])
-  const turn: [number, number, number, number] = [0, 0, 0, 1]
-  decomposeMatrix4(basis, [], turn, [])
-  return { x: turn[0], y: turn[1], z: turn[2], w: turn[3] }
+  BASIS[0] = x.x
+  BASIS[1] = x.y
+  BASIS[2] = x.z
+  BASIS[4] = y.x
+  BASIS[5] = y.y
+  BASIS[6] = y.z
+  BASIS[8] = z.x
+  BASIS[9] = z.y
+  BASIS[10] = z.z
+  decomposeMatrix4(BASIS, SPOT, TURN, SPOT)
+  return { x: TURN[0], y: TURN[1], z: TURN[2], w: TURN[3] }
 }
 
 // —— Gestures ————————————————————————————————————————————————————————————————————————————

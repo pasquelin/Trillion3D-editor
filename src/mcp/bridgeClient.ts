@@ -12,6 +12,7 @@ import {
   CLOSE_REPLACED,
   CLOSE_STANDBY,
   EDITOR_PATH,
+  isLoopbackHost,
   PROTOCOL_VERSION,
   encodeResult,
   parseBridgeMessage,
@@ -28,12 +29,10 @@ import {
  * turned off.
  */
 
-const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]'])
 const CHOICE_KEY = 't3d-editor.bridge'
 
 /** A page served from this machine (`pnpm dev`): its developer's, which looks unless told not to. */
-export const isLocalPage = () =>
-  LOOPBACK.has(location.hostname) || location.hostname.endsWith('.localhost')
+export const isLocalPage = () => isLoopbackHost(location.hostname)
 
 /**
  * « Connecter Claude » as the person set it, read from storage once a visit and held here: a

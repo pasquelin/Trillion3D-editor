@@ -222,7 +222,7 @@ par `package.json` (`trillion3d.repository`, construit là-bas avec `pnpm run bu
   écrit dans `<dossier de la scène>/<nom>_HLOD/` ; il répond tout de suite avec le travail
   (`compile.wait`) et `leftOut`, les acteurs laissés dehors avec la raison. La vue d’édition
   dessine ce monde à la place des acteurs tant qu’aucun n’a changé. `viewport.showHlodLevel
-  {level}` force un niveau partout dans la vue ; `{level, actor}` montre la seule maquette de cet
+{level}` force un niveau partout dans la vue ; `{level, actor}` montre la seule maquette de cet
   acteur, sur la cellule du monde construit qui le tient (`standIn` dit si elle existe).
 - Les longs travaux de l’éditeur lui-même (un export de ciel) : `skybox.export` répond en 50 s au
   plus, sinon avec `{ taskId }` ; `task.wait {taskId, seconds}` attend au plus 50 s et répond où
@@ -270,7 +270,7 @@ le moteur publié avec eux, et `modules.set` refuse un nom que le moteur n'a pas
   (risque `files`). Allumer rallume aussi les modules qu’il demande. Éteindre est refusé, avec la
   raison, tant que des modules encore allumés le demandent (sauf `withDependents: true`, qui les
   éteint avec lui) et tant que le projet l’utilise, décomptes à l’appui (sauf `acknowledgeUse:
-  true`). Les onglets ouverts de ses documents (une ressource physique, un ciel, un système de particules, un
+true`). Les onglets ouverts de ses documents (une ressource physique, un ciel, un système de particules, un
   graphe d'animation, une séquence, une prise de son) sont fermés ; un onglet
   qui porte un travail non enregistré est refusé, et rien ne se ferme, sauf `saveFirst` (enregistre
   puis ferme) ou `discardUnsaved` (abandonne). Rien n’est supprimé : ce que le projet contient du
@@ -278,7 +278,7 @@ le moteur publié avec eux, et `modules.set` refuse un nom que le moteur n'a pas
   donne le mot écrit pour chaque module touché : `true` allumé, `false` éteint.
 - **Une action d’un module éteint est refusée** (elle reste dans la liste), par une erreur qui dit
   que le module est éteint pour ce projet et comment le rallumer : `modules.set { "name": "…",
-  "enabled": true }`. Cela vaut aussi pour `level.addActor` / `level.updateActor` (la sorte ou les
+"enabled": true }`. Cela vaut aussi pour `level.addActor` / `level.updateActor` (la sorte ou les
   champs d’un module éteint), `level.duplicate` / `level.paste` (un acteur d’une sorte du module), `levelSequence.spawn` / `updateSpawn` (un effet de particules), les actions `particleSystem.*`,
   `terrain.*` et `foliage.addGrass` / `updateGrass` / `removeGrass` (celles de l’herbe, qui est du
   paysage), ce qui juge le feuillage posé contre le sol d’une scène qui a un terrain
@@ -355,13 +355,14 @@ son fichier et sa ligne). Décompressez-le et servez le dossier en HTTP, par exe
 
 ## Réglages
 
-| Variable                  | Par défaut     | Rôle                                                                         |
-| ------------------------- | -------------- | ---------------------------------------------------------------------------- |
-| `T3D_BRIDGE_PORT`         | `5198`         | Port du pont (la page suit avec `?bridgePort=`)                              |
-| `T3D_BRIDGE_TOKEN`        | aucun          | S’il est défini, `/mcp` et `/status` exigent `Authorization: Bearer <jeton>` |
-| `T3D_EDITOR_ORIGINS`      | aucune         | Autres origines de la page de l’éditeur, séparées par des virgules           |
-| `T3D_CALL_TIMEOUT_MS`     | `60000`        | Durée d’attente de la réponse de l’éditeur pour un appel                     |
-| `TRILLION3D_COMPILER_BIN` | build du dépôt | Le compilateur natif de modèles, celui du pont                               |
+| Variable                  | Par défaut     | Rôle                                                                                          |
+| ------------------------- | -------------- | --------------------------------------------------------------------------------------------- |
+| `T3D_BRIDGE_PORT`         | `5198`         | Port du pont (la page suit avec `?bridgePort=`)                                               |
+| `T3D_BRIDGE_TOKEN`        | aucun          | S’il est défini, `/mcp` et `/status` exigent `Authorization: Bearer <jeton>`                  |
+| `T3D_PORT`                | `5199`         | Port du serveur de dev de l’éditeur ; le pont laisse entrer cette page et y envoie les agents |
+| `T3D_EDITOR_ORIGINS`      | aucune         | Autres origines de la page de l’éditeur, séparées par des virgules                            |
+| `T3D_CALL_TIMEOUT_MS`     | `60000`        | Durée d’attente de la réponse de l’éditeur pour un appel                                      |
+| `TRILLION3D_COMPILER_BIN` | build du dépôt | Le compilateur natif de modèles, celui du pont                                                |
 
 `T3D_CALL_TIMEOUT_MS` ne peut qu’allonger l’attente : sous `60000`, les attentes qu’une action tient
 ouvertes (`task.wait`, `compile.wait`, `job.waitForCloudGeneration`, `skybox.export`, jusqu’à 50 s)
