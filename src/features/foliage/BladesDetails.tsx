@@ -226,7 +226,8 @@ export function BladesDetails({
         label={label('heightVariationScale')}
         {...state('heightVariationScale')}
         value={variation.scale}
-        min={0}
+        // A positive scale, which the variety demands: the least its step reaches.
+        min={1}
         max={10_000}
         step={1}
         onChange={scale => setVariation({ scale })}
