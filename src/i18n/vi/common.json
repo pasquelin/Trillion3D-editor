@@ -127,5 +127,13 @@
       "image": "vẽ ảnh đầu tiên",
       "network": "chờ mạng"
     }
+  },
+  "editorAbout": {
+    "title": "Trillion3D Editor: trình soạn thảo game 3D trực tuyến miễn phí",
+    "what": "Một trình soạn thảo game chạy ngay trong trình duyệt web, không cần cài đặt gì. Tạo màn chơi 3D, điêu khắc và tô màu địa hình, đặt mô hình, thiết lập vật liệu, ánh sáng và bầu trời, thêm vật lý và hạt, viết script, thiết kế giao diện cho game rồi chơi thử ngay. Khi game đã sẵn sàng, hãy xuất nó thành một trang web mà ai cũng có thể mở.",
+    "engine": "Trình soạn thảo chạy trên Trillion3D, một engine 3D WebGPU được tạo ra để phát trực tiếp những thế giới khổng lồ trên web, và mọi thiết lập của engine đều truy cập được từ các bảng điều khiển. Mọi lệnh cũng mở cho các tác nhân AI, nên một trợ lý có thể cùng bạn hoặc thay bạn làm game.",
+    "browser": "Dự án nằm lại trong trình duyệt của bạn. Trình soạn thảo hỗ trợ 15 ngôn ngữ và cần một trình duyệt có WebGPU.",
+    "learn": "Tìm hiểu engine Trillion3D",
+    "learnRest": "bài học, tài liệu tham chiếu API và hàng trăm ví dụ 3D trực tiếp."
   }
 }
