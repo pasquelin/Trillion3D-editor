@@ -1,5 +1,6 @@
 import type { Vector3 } from '@shared/domain/transform'
-import { clamp } from '@shared/numeric'
+import { eulerFromRotationMatrix } from '#engine/packages/math/src/matrix/euler.ts'
+import { localTurnQuaternion } from '#engine/packages/math/src/quaternion/quaternion.ts'
 import type { Quat } from './quat'
 
 /**
@@ -9,16 +10,15 @@ import type { Quat } from './quat'
  */
 
 export function quatOfEuler({ x, y, z }: Vector3): Quat {
-  const [c1, c2, c3] = [Math.cos(x / 2), Math.cos(y / 2), Math.cos(z / 2)]
-  const [s1, s2, s3] = [Math.sin(x / 2), Math.sin(y / 2), Math.sin(z / 2)]
-  return [
-    s1 * c2 * c3 + c1 * s2 * s3,
-    c1 * s2 * c3 - s1 * c2 * s3,
-    c1 * c2 * s3 + s1 * s2 * c3,
-    c1 * c2 * c3 - s1 * s2 * s3,
-  ]
+  const [qx, qy, qz, qw] = localTurnQuaternion(new Float64Array(4), x, y, z)
+  return [qx, qy, qz, qw]
 }
 
+/**
+ * The angles are the engine's reading of the turn's matrix. The matrix is written here rather than
+ * by the engine's `rotationMatrix4`, which doubles before it multiplies: in the subnormal range a
+ * product rounds otherwise there, and an angle would differ in its last bit.
+ */
 export function eulerOfQuat([x, y, z, w]: Quat): Vector3 {
   const m11 = 1 - 2 * (y * y + z * z)
   const m12 = 2 * (x * y - z * w)
@@ -27,9 +27,8 @@ export function eulerOfQuat([x, y, z, w]: Quat): Vector3 {
   const m23 = 2 * (y * z - x * w)
   const m32 = 2 * (y * z + x * w)
   const m33 = 1 - 2 * (x * x + y * y)
-  const pitch = Math.asin(clamp(m13, -1, 1))
-  // Past this the turn about Y is a quarter: X and Z spin about one axis and only their sum counts.
-  if (Math.abs(m13) < 0.9999999)
-    return { x: Math.atan2(-m23, m33), y: pitch, z: Math.atan2(-m12, m11) }
-  return { x: Math.atan2(m32, m22), y: pitch, z: 0 }
+  // Column-major; the entries the XYZ reading never looks at stay zero.
+  const columns = [m11, 0, 0, 0, m12, m22, m32, 0, m13, m23, m33, 0, 0, 0, 0, 1]
+  const [ax, ay, az] = eulerFromRotationMatrix([0, 0, 0], columns)
+  return { x: ax, y: ay, z: az }
 }

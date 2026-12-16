@@ -1,3 +1,4 @@
+import { eulerFromRotationMatrix } from '#engine/packages/math/src/matrix/euler.ts'
 import { clamp } from '@shared/numeric'
 import { DEG, normalize, type V3 } from '@shared/vec3'
 
@@ -122,12 +123,11 @@ export function fromEuler(e: V3): Mat3 {
   return multiply(multiply(aroundX(e.x), aroundY(e.y)), aroundZ(e.z))
 }
 
-/** The XYZ Euler angles of a rotation matrix (three's decomposition for order XYZ). */
+/** The XYZ Euler angles of a rotation matrix, read by the engine from its column-major form. */
 export function toEuler(m: Mat3): V3 {
-  const y = Math.asin(clamp(m[2], -1, 1))
-  if (Math.abs(m[2]) < 0.9999999)
-    return { x: Math.atan2(-m[5], m[8]), y, z: Math.atan2(-m[1], m[0]) }
-  return { x: Math.atan2(m[7], m[4]), y, z: 0 }
+  const columns = [m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, 0, 0, 0, 1]
+  const [x, y, z] = eulerFromRotationMatrix([0, 0, 0], columns)
+  return { x, y, z }
 }
 
 /** Degrees between `normal` and straight up. */
