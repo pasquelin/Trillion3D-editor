@@ -62,6 +62,20 @@ describe('a grass type’s blades as the engine takes them', () => {
     expect(left && 'blades' in left ? left.blades : null).not.toHaveProperty('heightLayer')
   })
 
+  it('draws every blade where all are drawn, each variety unthinned, the grass’s word kept', () => {
+    const lawn = grassType({
+      id: 'lawn',
+      varieties: [bladesVariety(), bladesVariety({ enableDensityScaling: true })],
+    })
+    const options = bladesOptions(lawn, ['r'], true)
+    expect(options?.enableDensityScaling).toBe(true)
+    expect(
+      options?.varieties.map(variety =>
+        'blades' in variety ? variety.enableDensityScaling : null,
+      ),
+    ).toEqual([false, false])
+  })
+
   it('grows none for a hidden type, a layer the terrain does not paint, or models alone', () => {
     const blades = [bladesVariety()]
     expect(bladesOptions(grassType({ id: 'a', enabled: false, varieties: blades }), ['r'])).toBe(

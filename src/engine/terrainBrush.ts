@@ -93,6 +93,12 @@ export function createTerrainView(
     region: (terrainId, width, height) => regionReader(terrainId, width, height),
   })
   setCurrentTerrainView({ layers })
+  // The Foliage mode draws every blade, as every copy (`foliageView.ts`, `ALL_DRAWN`).
+  const allDrawn = (mode: string) => layers.terrain.allDrawn(mode === 'foliage')
+  allDrawn(useEditorStore.getState().mode)
+  const stopMode = useEditorStore.subscribe((state, previous) => {
+    if (state.mode !== previous.mode) allDrawn(state.mode)
+  })
   const guides = createTerrainGuides(world, layers)
   const pasteGizmo = createPasteGizmo(engine, world, layers)
   const flattenPreview = createFlattenPreview(world)
@@ -423,6 +429,7 @@ export function createTerrainView(
       window.removeEventListener('pointercancel', release)
       canvas.removeEventListener('pointerleave', clearRings)
       stopRings()
+      stopMode()
       sizeDrag.dispose()
       clearRings()
       setCurrentTerrainView(null)

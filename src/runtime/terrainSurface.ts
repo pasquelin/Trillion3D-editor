@@ -147,6 +147,8 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
   /** The grass's blades, grown by the engine on each terrain drawn (`bladesField.ts`). */
   const blades = createBladesField(host)
   let grass: readonly GrassType[] = []
+  /** Every blade drawn, whatever the quality: the Foliage mode painting them (`allDrawn`). */
+  let allDrawn = false
   /** The blades over the terrains drawn now, each with the layers it was made with. */
   const regrow = () => {
     const drawn: BladesTerrain[] = []
@@ -157,7 +159,7 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
           terrain: view.terrain,
           layers: view.drawn.ground.layers.map(layer => layer.name),
         })
-    blades.sync(drawn, grass)
+    blades.sync(drawn, grass, allDrawn)
   }
 
   const drop = (id: string, view: TerrainView) => {
@@ -650,6 +652,15 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
     grass(types: readonly GrassType[]) {
       if (types === grass) return
       grass = types
+      regrow()
+    },
+    /**
+     * Whether every blade is drawn at its variety's own density, none thinned by the quality: the
+     * editor's Foliage mode, as it draws every copy (`ALL_DRAWN`). Changed live, nothing regrown.
+     */
+    allDrawn(on: boolean) {
+      if (on === allDrawn) return
+      allDrawn = on
       regrow()
     },
     /** Every enabled terrain made: what the play mode waits for before it walks on them. */
