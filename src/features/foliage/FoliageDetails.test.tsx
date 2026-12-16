@@ -537,6 +537,20 @@ describe('a grass type of blades', () => {
     expect(shown()).toEqual([4, 6, 0.5])
   })
 
+  it('holds the height variation’s scale above 0, which the variety refuses', async () => {
+    bladesWith()
+    const box = rowOf('foliage.blades.heightVariationScale').querySelector('input')
+    if (!box) throw new Error('no box on the height variation’s scale')
+    fireEvent.change(box, { target: { value: '0' } })
+    fireEvent.blur(box)
+    const amount = bladesVariety().blades.heightVariation.amount
+    await waitFor(() =>
+      expect(varietiesNow()).toEqual([
+        bladesVariety({ blades: { heightVariation: { scale: 1, amount } } }),
+      ]),
+    )
+  })
+
   it('writes the seconds a trodden blade stays laid back to the variety', async () => {
     bladesWith()
     const box = rowOf('foliage.blades.trampleHold').querySelector('input')
