@@ -19,8 +19,11 @@ import {
   CALL_TIMEOUT_MS,
   COMPILE_PATH,
   EDITOR_PATH,
-  EDITOR_URL,
+  EDITOR_PORT,
+  editorUrlAt,
   MCP_PATH,
+  portNumber,
+  positiveNumber,
   STATUS_PATH,
 } from '../src/mcp/protocol.ts'
 import { messageOf } from '../src/shared/guards.ts'
@@ -34,6 +37,8 @@ export type BridgeConfig = {
   editorOrigins: string[]
   /** Where an agent is told to open the editor: the first site named, else the dev server. */
   editorUrl: string
+  /** Whether `editorUrl` is the dev server (`pnpm dev`) rather than a site named with `--origin`. */
+  editorIsDevServer: boolean
   /** How long a call waits for the editor: `CALL_TIMEOUT_MS` at least, which the editor's own
    *  waits are measured against (`CALL_WAIT_SECONDS`). */
   timeoutMs: number
@@ -59,18 +64,16 @@ export function readConfig(
   compiler: string | null,
   argv: readonly string[] = [],
 ): BridgeConfig {
-  const number = (value: string | undefined, fallback: number) => {
-    const parsed = Number(value)
-    return value && Number.isFinite(parsed) && parsed > 0 ? parsed : fallback
-  }
   const named = originFlags(argv)
   const site = named.find(url => siteOrigin(url) !== null)
-  const askedTimeout = number(env.T3D_CALL_TIMEOUT_MS, CALL_TIMEOUT_MS)
+  const askedTimeout = positiveNumber(env.T3D_CALL_TIMEOUT_MS, CALL_TIMEOUT_MS)
+  const editorPort = portNumber(env.T3D_PORT, EDITOR_PORT)
   return {
-    port: number(env.T3D_BRIDGE_PORT, BRIDGE_PORT),
+    port: portNumber(env.T3D_BRIDGE_PORT, BRIDGE_PORT),
     token: env.T3D_BRIDGE_TOKEN?.trim() || null,
-    editorOrigins: editorOrigins(env.T3D_EDITOR_ORIGINS, named),
-    editorUrl: site ? new URL(site).href : EDITOR_URL,
+    editorOrigins: editorOrigins(env.T3D_EDITOR_ORIGINS, named, editorPort),
+    editorUrl: site ? new URL(site).href : editorUrlAt(editorPort),
+    editorIsDevServer: !site,
     // Raised only: under it, a wait the editor holds open (task.wait, compile.wait) is cut off.
     timeoutMs: Math.max(CALL_TIMEOUT_MS, askedTimeout),
     raisedTimeoutMs: askedTimeout < CALL_TIMEOUT_MS ? askedTimeout : null,
@@ -152,6 +155,7 @@ export async function startBridge(
     timeoutMs: config.timeoutMs,
     cachePath: config.cachePath,
     editorUrl: config.editorUrl,
+    editorIsDevServer: config.editorIsDevServer,
     log,
     compiler,
   })
@@ -168,7 +172,14 @@ export async function startBridge(
     compiler: compiler.info(),
     catalogue: hub.catalogue(),
   })
-  const backend = localBackend({ hub, status, log, graceMs: 5000, editorUrl: config.editorUrl })
+  const backend = localBackend({
+    hub,
+    status,
+    log,
+    graceMs: 5000,
+    editorUrl: config.editorUrl,
+    editorIsDevServer: config.editorIsDevServer,
+  })
 
   const route = async (request: IncomingMessage, response: ServerResponse) => {
     const path = (request.url ?? '').split('?')[0]
