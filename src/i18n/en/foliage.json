@@ -375,6 +375,8 @@
       "groundCoverHint": "The share of the ground a fine grass hides under the blades, at any distance, 0 to 1. Farther, where the blades are no longer drawn one by one, it covers more, up to the whole ground. At 0 there is no fine grass, but the backdrop still fills in the blades no longer drawn far away",
       "nearCover": "Near cover",
       "nearCoverHint": "How much of the ground the blades hide near the eye, 0 to 1. The density rises toward the eye, then returns to normal where a blade is as thin as a pixel. At 0 nothing is added. The blades’ size never changes",
+      "tuftCards": "Distant tufts",
+      "tuftCardsHint": "Far off, where a blade is 8 to 4 pixels tall, the blades are drawn as tufts: one card for four blades, with fewer vertices and a coarser grain. Off at the start; no quality level turns it on",
       "enableDensityScaling": "Density by quality",
       "enableDensityScalingHint": "Outside the Foliage mode and in the game, these blades thin out by the grass density scale, as their grass type does. Left alone, follows the type’s setting; the reset brings it back to it"
     }

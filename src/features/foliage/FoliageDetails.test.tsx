@@ -491,6 +491,15 @@ describe('a grass type of blades', () => {
     )
   })
 
+  it('leaves the distant tufts off by default, and writes the box ticked back to the variety', async () => {
+    bladesWith()
+    const box = rowOf('foliage.blades.tuftCards').querySelector('input')
+    if (!box) throw new Error('no box on Distant tufts')
+    expect(box.checked).toBe(false)
+    fireEvent.click(box)
+    await waitFor(() => expect(varietiesNow()).toEqual([bladesVariety({ tuftCards: true })]))
+  })
+
   it('shows a variety that keeps the grass under objects unticked', () => {
     bladesWith({ clearUnderObjects: false })
     expect(rowOf('foliage.blades.clearUnderObjects').querySelector('input')?.checked).toBe(false)

@@ -375,6 +375,8 @@
       "groundCoverHint": "La parte del suelo que una hierba fina oculta bajo las briznas, a cualquier distancia, de 0 a 1. Más lejos, donde las briznas ya no se dibujan una a una, el fondo cubre más, hasta todo el suelo. A 0 no hay hierba fina, pero el fondo sigue completando las briznas que la imagen ya no dibuja a lo lejos",
       "nearCover": "Cobertura cercana",
       "nearCoverHint": "Qué parte del suelo ocultan las briznas cerca del ojo, de 0 a 1. La densidad sube hacia el ojo y vuelve a la normal donde una brizna es fina como un píxel. A 0 no se añade nada. El tamaño de las briznas nunca cambia",
+      "tuftCards": "Matas lejanas",
+      "tuftCardsHint": "A lo lejos, donde una brizna mide de 8 a 4 píxeles de alto, las briznas se dibujan como matas: una tarjeta por cada cuatro briznas, con menos vértices y un grano más grueso. Apagado al inicio; ningún nivel de calidad lo enciende",
       "enableDensityScaling": "Densidad según calidad",
       "enableDensityScalingHint": "Fuera del modo Follaje y en el juego, estas briznas se aclaran según la escala de densidad de la hierba, como su tipo de hierba. Sin tocar, sigue el ajuste del tipo; el restablecimiento lo devuelve a él"
     }

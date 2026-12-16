@@ -338,6 +338,8 @@ export const GrassBladesVariety = z
     groundCover: Unit.default(GRASS_BLADE_DEFAULTS.groundCover),
     /** How much of the ground the blades hide near the eye, 0 to 1; 0 adds none. */
     nearCover: Unit.default(GRASS_BLADE_DEFAULTS.nearCover),
+    /** Whether the farthest blades are drawn as tuft cards, one for four; by hand alone. */
+    tuftCards: z.boolean().default(GRASS_BLADE_DEFAULTS.tuftCards),
     /** Whether its density follows the quality; left out, its grass type's. */
     enableDensityScaling: z.boolean().optional(),
   })

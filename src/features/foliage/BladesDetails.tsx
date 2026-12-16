@@ -55,7 +55,7 @@ const TRAMPLE_SECONDS: readonly SecondsField[] = ['trampleHold', 'trampleDuratio
 const COLOURS = ['rootColor', 'tipColor', 'dryColor'] satisfies readonly (BladesField &
   keyof GrassBlades)[]
 /** The variety's own switches, one box each, reset to the engine's default. */
-type SwitchField = 'castShadow' | 'clearUnderObjects'
+type SwitchField = 'castShadow' | 'clearUnderObjects' | 'tuftCards'
 /** The variety's own shares from 0 to 1, one slider each, reset to the engine's default. */
 type CoverField = 'groundCover' | 'nearCover'
 const COVER: readonly CoverField[] = ['groundCover', 'nearCover']
@@ -303,6 +303,7 @@ export function BladesDetails({
       />
       {toggle('clearUnderObjects')}
       {COVER.map(cover)}
+      {toggle('tuftCards')}
       <ToggleField
         label={label('enableDensityScaling')}
         {...state('enableDensityScaling')}

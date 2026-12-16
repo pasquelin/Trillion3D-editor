@@ -168,6 +168,7 @@ describe('a variety of blades and the engine’s', () => {
       { castShadow: false },
       { clearUnderObjects: false },
       { clearUnderObjects: 0 },
+      { tuftCards: 1 },
       ...[0, 0.5, 1, 1.01, -0.1].flatMap(share => [{ groundCover: share }, { nearCover: share }]),
       { blades: { height: [0, 2] } },
       { blades: { height: [-0.1, 0.2] } },
