@@ -48,7 +48,7 @@ export function DocumentsIdle({ group }: IWatermarkPanelProps) {
   // With no project, the start screen also says what the editor is: its heading and the words a
   // search engine shows, read by everyone.
   return (
-    <div className="flex size-full flex-col items-center justify-center overflow-auto">
+    <div className="flex size-full flex-col items-center justify-center overflow-auto px-2">
       {/* Its own height, not the centre's: the words follow the two buttons. */}
       <div>
         <NoProject icon={mdiFileOutline} message={t('documents.noProjectBody')} offers />

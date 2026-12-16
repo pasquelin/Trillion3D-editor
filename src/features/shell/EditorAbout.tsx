@@ -11,7 +11,7 @@ export function EditorAbout() {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? 'en'
   return (
-    <section className="text-muted max-w-prose px-6 pb-6 text-start text-xs leading-relaxed">
+    <section className="text-muted max-w-prose px-4 pb-6 text-start text-xs leading-relaxed">
       <h1 className="text-base-content mb-2 text-sm font-semibold">{t('editorAbout.title')}</h1>
       <p className="mb-2">{t('editorAbout.what')}</p>
       <p className="mb-2">{t('editorAbout.engine')}</p>
