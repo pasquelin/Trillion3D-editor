@@ -28,7 +28,10 @@
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The Trillion3D Editor with a 3D level open in its viewport" />
+    <meta
+      property="og:image:alt"
+      content="The Trillion3D Editor with a 3D level open in its viewport"
+    />
     <!-- X reads the og:* tags for the rest. -->
     <meta name="twitter:card" content="summary_large_image" />
 
@@ -66,28 +69,46 @@
             "@id": "https://www.trillion3d.com/#organization",
             "name": "Trillion3D",
             "url": "https://www.trillion3d.com/",
-            "logo": "https://www.trillion3d.com/favicon.ico",
+            "logo": {
+              "@type": "ImageObject",
+              "@id": "https://www.trillion3d.com/#logo",
+              "url": "https://www.trillion3d.com/assets/brand/logo-512.png",
+              "contentUrl": "https://www.trillion3d.com/assets/brand/logo-512.png",
+              "width": 512,
+              "height": 512,
+              "caption": "Trillion3D"
+            },
             "sameAs": ["https://github.com/pasquelin/Trillion3D"]
           }
         ]
       }
     </script>
     <style>
-      /* The page's words for crawlers and screen readers, out of sight as a screen reader's text
-         is: outside #root, so they stay once the editor draws, the page's h1. Its link is out of the
-         tab order: a focus nobody sees would leave the editor on Enter. */
-      .seo-intro {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
+      /* What the editor is, shown until it draws (and to a reader with no JavaScript): inside #root,
+         which the editor replaces with its start screen, where the same words stand. */
+      .intro {
+        max-width: 40rem;
+        margin: 4rem auto;
+        padding: 0 1.5rem;
+        font:
+          14px/1.6 system-ui,
+          sans-serif;
+        color: #e8eaed;
+      }
+      .intro h1 {
+        font-size: 1.25rem;
+      }
+      .intro a {
+        color: #9ad8a4;
+      }
+      body {
+        background: #202124;
       }
     </style>
   </head>
   <body>
-    <section class="seo-intro" lang="en">
+    <div id="root">
+      <section class="intro" lang="en">
         <h1>Trillion3D Editor: a free online 3D game editor</h1>
         <p>
           Trillion3D Editor is a game editor that runs in your web browser, with nothing to install.
@@ -105,11 +126,11 @@
           WebGPU.
         </p>
         <p>
-          <a href="https://www.trillion3d.com/" tabindex="-1">Learn the Trillion3D engine</a>: lessons, an API
+          <a href="https://www.trillion3d.com/">Learn the Trillion3D engine</a>: lessons, an API
           reference and hundreds of live 3D examples.
         </p>
-    </section>
-    <div id="root"></div>
+      </section>
+    </div>
     <noscript>
       <p>Trillion3D Editor needs JavaScript and a browser with WebGPU.</p>
     </noscript>
