@@ -222,7 +222,8 @@ describe('a scene’s meshes in its world', () => {
     const plain = scene(own({ grassUnder: 'auto' }), rust)
     expect((await sceneWorldOf(files(), plain, parts)).actors).toEqual(['crate', 'rust'])
     expect(staleActors(plain, entries)).toEqual([])
-    for (const fields of [{ grassUnder: 'keep' }, { mobility: 'movable' }]) {
+    const said: Record<string, string>[] = [{ grassUnder: 'keep' }, { mobility: 'movable' }]
+    for (const fields of said) {
       const level = scene(own(fields), rust)
       // Built before it said so: stale, and the next build leaves it out to draw itself.
       expect(staleActors(level, entries)).toEqual(['crate'])
