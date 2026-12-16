@@ -375,6 +375,8 @@
       "groundCoverHint": "Phần mặt đất mà cỏ mịn che dưới các lá cỏ, ở mọi khoảng cách, từ 0 đến 1. Ở xa hơn, nơi các lá cỏ không còn được vẽ từng chiếc, nền che nhiều hơn, tới cả mặt đất. Ở 0 không có cỏ mịn, nhưng nền vẫn bổ sung các lá cỏ không còn được vẽ ở xa",
       "nearCover": "Độ phủ gần",
       "nearCoverHint": "Phần mặt đất mà các lá cỏ che gần mắt, từ 0 đến 1. Mật độ tăng dần về phía mắt, rồi trở lại bình thường ở nơi lá cỏ mảnh như một điểm ảnh. Ở 0 không thêm gì. Kích thước lá cỏ không bao giờ thay đổi",
+      "tuftCards": "Cụm cỏ ở xa",
+      "tuftCardsHint": "Ở xa, nơi một ngọn cỏ cao từ 8 đến 4 pixel, các ngọn cỏ được vẽ thành cụm: một thẻ cho bốn ngọn, với ít đỉnh hơn và hạt thô hơn. Tắt lúc đầu; không mức chất lượng nào bật nó",
       "enableDensityScaling": "Mật độ theo chất lượng",
       "enableDensityScalingHint": "Ngoài chế độ Thảm thực vật và khi chơi, các ngọn cỏ này thưa đi theo tỉ lệ mật độ cỏ, như loại cỏ của chúng. Để nguyên thì theo thiết lập của loại; đặt lại sẽ đưa nó về đó"
     }

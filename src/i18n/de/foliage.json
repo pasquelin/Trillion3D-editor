@@ -375,6 +375,8 @@
       "groundCoverHint": "Der Anteil des Bodens, den ein feines Gras unter den Halmen verdeckt, in jeder Entfernung, von 0 bis 1. Weiter weg, wo die Halme nicht mehr einzeln gezeichnet werden, deckt der Hintergrund mehr ab, bis zum ganzen Boden. Bei 0 gibt es kein feines Gras, aber der Hintergrund ergänzt weiter die Halme, die in der Ferne nicht mehr gezeichnet werden",
       "nearCover": "Nahbedeckung",
       "nearCoverHint": "Welchen Anteil des Bodens die Halme nahe am Auge verdecken, von 0 bis 1. Die Dichte steigt zum Auge hin und kehrt dort zum Normalwert zurück, wo ein Halm so dünn wie ein Pixel wird. Bei 0 wird nichts hinzugefügt. Die Größe der Halme ändert sich nie",
+      "tuftCards": "Büschel in der Ferne",
+      "tuftCardsHint": "In der Ferne, wo ein Halm 8 bis 4 Pixel hoch ist, werden die Halme als Büschel gezeichnet: eine Karte für vier Halme, mit weniger Eckpunkten und einer gröberen Körnung. Anfangs aus; keine Qualitätsstufe schaltet sie ein",
       "enableDensityScaling": "Dichte nach Qualität",
       "enableDensityScalingHint": "Außerhalb des Blattwerk-Modus und im Spiel werden diese Halme nach der Dichteskala des Grases dünner, wie ihr Grastyp. Unverändert folgt es der Einstellung des Typs; das Zurücksetzen bringt es dorthin zurück"
     }

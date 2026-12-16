@@ -375,6 +375,8 @@
       "groundCoverHint": "İnce bir otun, otların altında gizlediği zemin payı, her uzaklıkta, 0 ile 1 arası. Daha uzakta, otların artık tek tek çizilmediği yerde arka plan daha çok örter, zeminin tamamına kadar. 0’da ince ot yoktur, ama arka plan uzakta artık çizilmeyen otları yine de tamamlar",
       "nearCover": "Yakın örtü",
       "nearCoverHint": "Otların gözün yakınında zeminin ne kadarını gizlediği, 0 ile 1 arası. Yoğunluk göze doğru artar, bir ot piksel kadar inceldiği yerde normale döner. 0’da hiçbir şey eklenmez. Otların boyutu hiç değişmez",
+      "tuftCards": "Uzaktaki öbekler",
+      "tuftCardsHint": "Uzakta, bir çimen yaprağının boyu 8 ile 4 piksel arasındayken yapraklar öbek olarak çizilir: dört yaprak için bir kart, daha az köşe noktası ve daha kaba bir doku ile. Başlangıçta kapalıdır; hiçbir kalite düzeyi onu açmaz",
       "enableDensityScaling": "Kaliteye göre yoğunluk",
       "enableDensityScalingHint": "Bitki örtüsü modunun dışında ve oyunda, bu çimen yaprakları, çimen türleri gibi, çimen yoğunluk ölçeğine göre seyrekleşir. Dokunulmazsa türün ayarını izler; sıfırlama onu oraya geri getirir"
     }

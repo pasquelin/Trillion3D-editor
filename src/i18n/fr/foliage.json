@@ -375,6 +375,8 @@
       "groundCoverHint": "La part du sol qu’une herbe fine cache sous les brins, à toute distance, de 0 à 1. Plus loin, là où les brins ne sont plus dessinés un à un, le fond couvre davantage, jusqu’au sol entier. À 0, il n’y a pas d’herbe fine, mais le fond complète encore les brins que l’image ne dessine plus au loin",
       "nearCover": "Couverture de près",
       "nearCoverHint": "Quelle part du sol les brins cachent près de l’œil, de 0 à 1. La densité monte vers l’œil, puis revient à la normale là où un brin devient fin comme un pixel. À 0, rien n’est ajouté. La taille des brins ne change jamais",
+      "tuftCards": "Touffes au loin",
+      "tuftCardsHint": "Au loin, là où un brin mesure de 8 à 4 pixels de haut, les brins sont dessinés en touffes : une carte pour quatre brins, avec moins de sommets et un grain plus grossier. Éteint au départ ; aucun niveau de qualité ne l’allume",
       "enableDensityScaling": "Densité selon la qualité",
       "enableDensityScalingHint": "Hors du mode Feuillage et en jeu, ces brins s’éclaircissent selon l’échelle de densité de l’herbe, comme leur type d’herbe. Laissé tel quel, suit le réglage du type ; la remise à zéro l’y ramène"
     }
