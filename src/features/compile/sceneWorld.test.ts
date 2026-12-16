@@ -215,6 +215,24 @@ describe('a scene’s meshes in its world', () => {
     ])
   })
 
+  it('leaves out a mesh that says what it does to the grass or how it moves, never stale', async () => {
+    const entries = worldActorsIn((await sceneWorldOf(files(), scene(crate, rust), parts)).world)
+    const own = (fields: Record<string, string>) => ({ ...crate, engine: { object: fields } })
+    // The engine's own default is no word: built as any mesh.
+    const plain = scene(own({ grassUnder: 'auto' }), rust)
+    expect((await sceneWorldOf(files(), plain, parts)).actors).toEqual(['crate', 'rust'])
+    expect(staleActors(plain, entries)).toEqual([])
+    for (const fields of [{ grassUnder: 'keep' }, { mobility: 'movable' }]) {
+      const level = scene(own(fields), rust)
+      // Built before it said so: stale, and the next build leaves it out to draw itself.
+      expect(staleActors(level, entries)).toEqual(['crate'])
+      const built = await sceneWorldOf(files(), level, parts)
+      expect(built.actors).toEqual(['rust'])
+      expect(built.leftOut).toEqual([{ id: 'crate', reason: 'modelSwitches' }])
+      expect(staleActors(level, worldActorsIn(built.world))).toEqual([])
+    }
+  })
+
   it('says a mesh changed when its place, its shape or its material did', async () => {
     const level = scene(crate, rust)
     const entries = worldActorsIn((await sceneWorldOf(files(), level, parts)).world)
