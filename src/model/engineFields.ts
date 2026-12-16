@@ -40,9 +40,9 @@ export const MODEL_OBJECT_FIELDS: readonly string[] = ['grassUnder', 'mobility']
  */
 const MODEL_FIELD_DEFAULTS: Readonly<Record<string, unknown>> = { grassUnder: 'auto' }
 
-/** Whether `actor`'s model says one of its fields (`MODEL_OBJECT_FIELDS`) other than the engine
- *  does by itself: a word only its own root holds. */
-export const modelSaysOwn = (actor: ActorOf<'model'>): boolean =>
+/** Whether `actor`'s object — a model's root or a mesh — says one of the fields a model takes
+ *  (`MODEL_OBJECT_FIELDS`) other than the engine does by itself: a word only its own root holds. */
+export const saysOwnSwitches = (actor: Pick<Actor, 'engine'>): boolean =>
   MODEL_OBJECT_FIELDS.some(name => {
     const value = actor.engine?.object?.[name]
     return value !== undefined && value !== null && value !== MODEL_FIELD_DEFAULTS[name]
