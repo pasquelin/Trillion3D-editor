@@ -1,0 +1,6 @@
+# Trillion3D Editor: one public page, the editor itself. Its scripts, engine and models are
+# fetched by that page, so crawlers that render it may load them too.
+User-agent: *
+Allow: /
+
+Sitemap: https://editor.trillion3d.com/sitemap.xml

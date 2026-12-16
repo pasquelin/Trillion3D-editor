@@ -7,6 +7,7 @@ import { registerAllActions } from '@/core/actions/catalog'
 import { onAction } from '@/core/actions/registry'
 import { IS_MAC } from '@/helpers/platform'
 import { englishReady, i18n, i18nReady } from '@/i18n/i18n'
+import { useProjectStore } from '@/stores/project'
 import { START_STEPS, useEditorStart, type StartWait } from './editorStart'
 import { EditorStartScreen, UnderStartScreen, WithStartScreen } from './EditorStartScreen'
 import { keysQuiet } from './shortcuts'
@@ -31,6 +32,7 @@ beforeAll(async () => {
 afterEach(() => {
   wait('engine')
   useEditorStart.setState({ wayOut: false })
+  useProjectStore.setState({ known: false })
 })
 
 /** Every wait the start can show: each part, with no step yet and at each step it names. */
@@ -108,6 +110,29 @@ describe('the editor’s start screen', () => {
     expect(screen.queryByRole('progressbar')).toBeNull()
   })
 
+  it('holds its place as its count and its way out come and go: nothing on it moves', () => {
+    wait('scene', 'image')
+    render(<EditorStartScreen />)
+    const column = screen.getByRole('status').parentElement
+    // Each box's classes, `invisible` aside: what places it, not whether it is drawn.
+    const boxes = () =>
+      [...(column?.children ?? [])].map(box =>
+        [...box.classList].filter(name => name !== 'invisible'),
+      )
+    // No count yet: the bar's room is held, unseen and unread.
+    const held = boxes()
+    expect(column?.querySelector('[aria-hidden="true"].invisible')).not.toBeNull()
+    act(() => wait('scene', 'lightingPrograms', [1, 4]))
+    // The bar in the same box as its room: the same boxes, the room drawn.
+    expect(boxes()).toEqual(held)
+    expect(column?.querySelector('.invisible')).toBeNull()
+    // The way out hangs under the wait, out of its flow.
+    act(() => useEditorStart.setState({ wayOut: true }))
+    expect(
+      screen.getByRole('button', { name: i18n.t('editorStart.showEditor') }).parentElement,
+    ).toHaveClass('absolute')
+  })
+
   it('leaves once the editor has started, and stays gone', () => {
     wait('project')
     const { container } = render(<EditorStartScreen />)
@@ -172,18 +197,40 @@ describe('the way out of the start screen', () => {
 })
 
 describe('the editor under the start screen', () => {
-  it('is out of reach while the screen stands, with no box of its own', () => {
-    wait('project')
+  const renderUnder = () =>
     render(
       <UnderStartScreen>
         <button type="button">Save</button>
       </UnderStartScreen>,
     )
+
+  it('is out of reach while the screen stands, with no box of its own', () => {
+    wait('project')
+    useProjectStore.setState({ known: true })
+    renderUnder()
     const under = screen.getByRole('button', { name: 'Save', hidden: true }).parentElement
     expect(under).toHaveAttribute('inert')
     expect(under).toHaveClass('contents')
     act(() => useEditorStart.setState({ waiting: null }))
     expect(under).not.toHaveAttribute('inert')
+  })
+
+  it('is mounted at once but out of sight until the last project’s reopening has settled', () => {
+    wait('project')
+    useProjectStore.setState({ known: false })
+    renderUnder()
+    const under = screen.getByRole('button', { name: 'Save', hidden: true }).parentElement
+    expect(under).toHaveStyle({ visibility: 'hidden' })
+    act(() => useProjectStore.setState({ known: true }))
+    expect(under).not.toHaveStyle({ visibility: 'hidden' })
+  })
+
+  it('shows the editor shown at once, its project still unknown', () => {
+    wait('project')
+    useProjectStore.setState({ known: false })
+    renderUnder()
+    act(() => useEditorStart.setState({ waiting: null }))
+    expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument()
   })
 
   it('hears no shortcut while the screen stands', () => {

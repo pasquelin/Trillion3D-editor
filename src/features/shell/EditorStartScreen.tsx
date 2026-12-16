@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/EmptyState'
 import { TooltipHost } from '@/components/TooltipHost'
 import { act } from '@/core/actions/registry'
+import { useProjectStore } from '@/stores/project'
 import { START_STEPS, useEditorStart, type StartWait } from './editorStart'
 
 /**
@@ -68,11 +69,25 @@ export function EditorStartScreen() {
  * The editor under the start screen, out of reach while it stands (`inert`): neither the pointer,
  * the focus nor a reader of the page reaches what is not seen. No box of its own (`contents`): the
  * editor lays itself out as without it.
+ *
+ * Mounted from the first frame, so its panels, documents and viewport ready themselves while the
+ * last project reopens; but out of sight (`visibility: hidden`, inherited through the box-less
+ * wrapper) until that reopening has settled (`known`). Its panels and menus follow that project —
+ * a scene's columns, or the start screen's files alone — and a seen element that moves is a layout
+ * shift the page is measured by (CLS 0.15 before), though the opaque screen covers it. Shown from
+ * then on, not only once the screen leaves: what it paints is the page's largest content the
+ * moment it is settled, not after the scene is drawn (LCP). Hidden, it keeps its boxes: every size
+ * is measured true.
  */
 export function UnderStartScreen({ children }: { children: ReactNode }) {
   const starting = useEditorStart(state => state.waiting !== null)
+  const known = useProjectStore(state => state.known)
   return (
-    <div className="contents" inert={starting}>
+    <div
+      className="contents"
+      inert={starting}
+      style={starting && !known ? { visibility: 'hidden' } : undefined}
+    >
       {children}
     </div>
   )

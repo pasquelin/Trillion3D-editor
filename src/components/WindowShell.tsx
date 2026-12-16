@@ -78,7 +78,7 @@ export function WindowShell({
           </nav>
         )}
 
-        <main
+        <div
           className={
             content === 'panels'
               ? 'min-h-0 min-w-0 flex-1 overflow-hidden'
@@ -86,7 +86,7 @@ export function WindowShell({
           }
         >
           {children}
-        </main>
+        </div>
       </div>
 
       {footer}
