@@ -273,4 +273,23 @@ describe('the blades over the terrains', () => {
     expect(grass.mock.calls[1]?.[2].varieties[0]).toMatchObject({ density: 7000 })
     expect(grown).toHaveLength(1)
   })
+
+  it('does not ask a third time for blades refused once mended and refused again', async () => {
+    let landed = () => {}
+    const { engine, grass } = engineOf(new Promise(resolve => (landed = resolve)), options =>
+      options.varieties.some(variety => variety.density === 13 || variety.density === 14),
+    )
+    const field = fieldOf(engine)
+    field.sync(on(land), [{ ...lawn, varieties: [bladesVariety({ density: 13 })] }])
+    // Mended before the refusal comes, to options the engine refuses as well.
+    field.sync(on(land), [{ ...lawn, varieties: [bladesVariety({ density: 14 })] }])
+    landed()
+    await settle()
+    expect(grass).toHaveBeenCalledTimes(2)
+    expect(grass.mock.calls[1]?.[2].varieties[0]).toMatchObject({ density: 14 })
+    // The same refused options again: not asked a third time.
+    field.sync(on(land), [{ ...lawn, varieties: [bladesVariety({ density: 14 })] }])
+    await settle()
+    expect(grass).toHaveBeenCalledTimes(2)
+  })
 })
