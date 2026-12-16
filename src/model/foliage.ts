@@ -205,7 +205,7 @@ export const FoliageBlockingVolume = z.object({
 export type FoliageBlockingVolume = z.infer<typeof FoliageBlockingVolume>
 
 /** The engine's frozen ranges and colours, copied into the tuples a scene holds. */
-const pair = ([low, high]: readonly [number, number]): [number, number] => [low, high]
+export const pair = ([low, high]: readonly [number, number]): [number, number] => [low, high]
 const rgb = ([r, g, b]: readonly [number, number, number]): [number, number, number] => [r, g, b]
 
 /** The engine's defaults of a variety of blades (`terrain.grassBladeDefaults`). */
