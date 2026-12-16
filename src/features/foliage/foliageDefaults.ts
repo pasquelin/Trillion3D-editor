@@ -8,6 +8,7 @@ import {
   FoliageProcedural,
   GrassBladesVariety,
   NO_FALLOFF,
+  pair,
   type FoliageBlockingVolume,
   type GrassModelVariety,
   type GrassType,
@@ -209,10 +210,7 @@ export function grassVariety(
     scaleZ: patch.scaleZ ?? interval(MODEL.scaleZ),
     randomRotation: patch.randomRotation ?? MODEL.randomRotation,
     alignToSurface: patch.alignToSurface ?? MODEL.alignToSurface,
-    allowedDensityRange: patch.allowedDensityRange ?? [
-      MODEL.allowedDensityRange[0],
-      MODEL.allowedDensityRange[1],
-    ],
+    allowedDensityRange: patch.allowedDensityRange ?? pair(MODEL.allowedDensityRange),
     castShadow: patch.castShadow ?? MODEL.castShadow,
   }
 }

@@ -98,6 +98,9 @@ export type DrawnSet = {
   castShadow?: boolean
 }
 
+/** Whether a set's copies cast as their model says (`DrawnSet.castShadow`). */
+const casts = (set: DrawnSet) => set.castShadow !== false
+
 type Held = { type: DrawnSet; url: Promise<string>; cells: Map<string, Cell>; group: Object3D }
 
 export function createFoliageSurface(root: Object3D, host: FoliageHost) {
@@ -134,11 +137,7 @@ export function createFoliageSurface(root: Object3D, host: FoliageHost) {
   const syncType = (type: DrawnSet) => {
     let entry = held.get(type.id)
     // Another model, or shadows given back to the model's own word: its copies made again.
-    if (
-      entry &&
-      (entry.type.mesh !== type.mesh ||
-        (entry.type.castShadow !== false) !== (type.castShadow !== false))
-    ) {
+    if (entry && (entry.type.mesh !== type.mesh || casts(entry.type) !== casts(type))) {
       dropGroup(entry.cells.values(), entry.group)
       held.delete(type.id)
       entry = undefined
@@ -203,7 +202,7 @@ export function createFoliageSurface(root: Object3D, host: FoliageHost) {
           return
         }
         for (const model of made) cell.group.add(model)
-        if (entry.type.castShadow === false)
+        if (!casts(entry.type))
           for (const model of made)
             model.traverse(node => {
               node.castShadow = false
