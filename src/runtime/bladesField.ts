@@ -139,7 +139,7 @@ export function createBladesField(host: BladesFieldHost) {
     if (changed) host.onChange()
   }
 
-  const grow = (terrain: Terrain, options: TerrainGrassOptions): Grown => {
+  const grow = (pair: string, terrain: Terrain, options: TerrainGrassOptions): Grown => {
     const held: Grown = {
       terrain,
       frame: frameOf(options),
@@ -160,8 +160,15 @@ export function createBladesField(host: BladesFieldHost) {
       },
       error => {
         if (held.gone) return
-        // Refused: grown again by the next sync that asks for other options, the field mended.
-        held.refused = JSON.stringify(options)
+        const refused = JSON.stringify(options)
+        // Mended while it grew: the options last asked for grown at once, each refusal a sync's.
+        if (JSON.stringify(held.wanted) !== refused) {
+          letGo(held)
+          grown.set(pair, grow(pair, terrain, held.wanted))
+        } else {
+          // Refused: grown again by the next sync that asks for other options, the field mended.
+          held.refused = refused
+        }
         host.warn(`grass ${options.name ?? options.layer}: ${messageOf(error)}`)
       },
     )
@@ -193,7 +200,7 @@ export function createBladesField(host: BladesFieldHost) {
         grown.delete(pair)
       }
       for (const [pair, { terrain, options }] of wanted)
-        if (!grown.has(pair)) grown.set(pair, grow(terrain, options))
+        if (!grown.has(pair)) grown.set(pair, grow(pair, terrain, options))
     },
     dispose() {
       for (const held of grown.values()) letGo(held)
