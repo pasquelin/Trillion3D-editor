@@ -134,6 +134,6 @@
     "engine": "Büyük dünyaları web üzerinden akıtmak için yapılmış bir WebGPU 3D motoru olan Trillion3D üzerinde çalışır ve motorun her ayarına panellerinden ulaşılabilir. Her komut yapay zekâ ajanlarına da açıktır; böylece bir asistan sizinle birlikte ya da sizin yerinize oyun yapabilir.",
     "browser": "Projeler tarayıcınızda kalır. Editör 15 dili konuşur ve WebGPU destekli bir tarayıcı gerektirir.",
     "learn": "Trillion3D motorunu öğrenin",
-    "learnRest": "dersler, bir API başvurusu ve yüzlerce canlı 3D örnek."
+    "learnRest": "{{link}}: dersler, bir API başvurusu ve yüzlerce canlı 3D örnek."
   }
 }

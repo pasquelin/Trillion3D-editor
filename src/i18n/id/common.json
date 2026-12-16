@@ -134,6 +134,6 @@
     "engine": "Editor ini berjalan di atas Trillion3D, mesin 3D WebGPU yang dibuat untuk men-streaming dunia raksasa di web, dan setiap pengaturan mesin dapat dijangkau dari panelnya. Setiap perintah juga terbuka bagi agen AI, sehingga asisten dapat membuat game bersama Anda atau untuk Anda.",
     "browser": "Proyek tetap berada di browser Anda. Editor tersedia dalam 15 bahasa dan membutuhkan browser dengan WebGPU.",
     "learn": "Pelajari mesin Trillion3D",
-    "learnRest": "pelajaran, referensi API, dan ratusan contoh 3D langsung."
+    "learnRest": "{{link}}: pelajaran, referensi API, dan ratusan contoh 3D langsung."
   }
 }

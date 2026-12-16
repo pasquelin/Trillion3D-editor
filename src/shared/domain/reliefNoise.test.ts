@@ -122,9 +122,10 @@ describe('a procedural relief', () => {
     const grid = { width: 513, height: 513 }
     const noise = { ...DEFAULT_RELIEF_NOISE, octaves: 6 }
     generateRelief({ width: 65, height: 65 }, SIZE, noise) // let the JIT warm up
-    // The best of three: another program on the machine slows one run, not all three.
+    // The best of three: another program on the machine slows one run, not all three. A calm
+    // machine stops at the first.
     let best = Infinity
-    for (let run = 0; run < 3; run++) {
+    for (let run = 0; run < 3 && best >= 600; run++) {
       const started = performance.now()
       generateRelief(grid, SIZE, noise)
       best = Math.min(best, performance.now() - started)

@@ -134,6 +134,6 @@
     "engine": "Trình soạn thảo chạy trên Trillion3D, một engine 3D WebGPU được tạo ra để phát trực tiếp những thế giới khổng lồ trên web, và mọi thiết lập của engine đều truy cập được từ các bảng điều khiển. Mọi lệnh cũng mở cho các tác nhân AI, nên một trợ lý có thể cùng bạn hoặc thay bạn làm game.",
     "browser": "Dự án nằm lại trong trình duyệt của bạn. Trình soạn thảo hỗ trợ 15 ngôn ngữ và cần một trình duyệt có WebGPU.",
     "learn": "Tìm hiểu engine Trillion3D",
-    "learnRest": "bài học, tài liệu tham chiếu API và hàng trăm ví dụ 3D trực tiếp."
+    "learnRest": "{{link}}: bài học, tài liệu tham chiếu API và hàng trăm ví dụ 3D trực tiếp."
   }
 }

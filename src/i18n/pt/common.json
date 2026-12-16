@@ -134,6 +134,6 @@
     "engine": "Ele roda no Trillion3D, um motor 3D WebGPU feito para transmitir mundos enormes na web, e cada ajuste do motor pode ser acessado pelos seus painéis. Todo comando também está aberto a agentes de IA, então um assistente pode criar um jogo com você ou por você.",
     "browser": "Os projetos ficam no seu navegador. O editor fala 15 idiomas e precisa de um navegador com WebGPU.",
     "learn": "Aprenda o motor Trillion3D",
-    "learnRest": "aulas, uma referência da API e centenas de exemplos 3D ao vivo."
+    "learnRest": "{{link}}: aulas, uma referência da API e centenas de exemplos 3D ao vivo."
   }
 }
