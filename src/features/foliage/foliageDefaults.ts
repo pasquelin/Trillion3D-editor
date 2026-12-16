@@ -180,7 +180,7 @@ export const SINGLE_INSTANCE_RADIUS = 0.2
 export const OFF_GROUND_THRESHOLD = 0.05
 
 /** An engine range `[low, high]` as the editor's `{ min, max }`. */
-const interval = ([min, max]: readonly [number, number]) => ({ min, max })
+export const interval = ([min, max]: readonly [number, number]) => ({ min, max })
 
 /**
  * A grass variety's defaults, the engine's for a variety of copies (`terrain.grassModelDefaults`):
