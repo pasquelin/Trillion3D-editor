@@ -134,6 +134,6 @@
     "engine": "Er läuft auf Trillion3D, einer 3D-Engine auf Basis von WebGPU, die riesige Welten im Web streamen kann, und jede Einstellung der Engine ist über die Bedienfelder erreichbar. Jeder Befehl steht auch KI-Agenten offen, sodass ein Assistent ein Spiel mit Ihnen oder für Sie bauen kann.",
     "browser": "Projekte bleiben in Ihrem Browser. Der Editor spricht 15 Sprachen und benötigt einen Browser mit WebGPU.",
     "learn": "Die Trillion3D-Engine kennenlernen",
-    "learnRest": "Lektionen, eine API-Referenz und Hunderte interaktive 3D-Beispiele."
+    "learnRest": "{{link}}: Lektionen, eine API-Referenz und Hunderte interaktive 3D-Beispiele."
   }
 }
