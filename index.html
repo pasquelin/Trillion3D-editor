@@ -1,13 +1,118 @@
 <!doctype html>
-<html lang="fr">
+<!-- English until `i18n.ts` sets the reader's language: it is what a crawler, which brings no
+     language preference, is served. Every word below is the editor's public page, read by search
+     engines and link previews before any script runs. -->
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Trillion3D Editor: free online 3D game editor (WebGPU)</title>
+    <meta
+      name="description"
+      content="Make 3D games in your browser with Trillion3D Editor: levels, terrain, materials, lights, physics, scripts and export, on a WebGPU engine. Free, no install."
+    />
+    <meta name="robots" content="max-image-preview:large" />
+    <link rel="canonical" href="https://editor.trillion3d.com/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Trillion3D Editor</title>
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Trillion3D" />
+    <meta property="og:url" content="https://editor.trillion3d.com/" />
+    <meta property="og:title" content="Trillion3D Editor: free online 3D game editor (WebGPU)" />
+    <meta
+      property="og:description"
+      content="Make 3D games in your browser with Trillion3D Editor: levels, terrain, materials, lights, physics, scripts and export, on a WebGPU engine. Free, no install."
+    />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://editor.trillion3d.com/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Trillion3D Editor with a 3D level open in its viewport" />
+    <!-- X reads the og:* tags for the rest. -->
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- The organization keeps the @id the Trillion3D site gives it, so both sites name one publisher. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://editor.trillion3d.com/#website",
+            "url": "https://editor.trillion3d.com/",
+            "name": "Trillion3D Editor",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://www.trillion3d.com/#organization" }
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://editor.trillion3d.com/#page",
+            "url": "https://editor.trillion3d.com/",
+            "name": "Trillion3D Editor: free online 3D game editor (WebGPU)",
+            "description": "Make 3D games in your browser with Trillion3D Editor: levels, terrain, materials, lights, physics, scripts and export, on a WebGPU engine. Free, no install.",
+            "inLanguage": "en",
+            "isPartOf": { "@id": "https://editor.trillion3d.com/#website" },
+            "primaryImageOfPage": {
+              "@type": "ImageObject",
+              "url": "https://editor.trillion3d.com/og.jpg",
+              "width": 1200,
+              "height": 630
+            },
+            "publisher": { "@id": "https://www.trillion3d.com/#organization" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://www.trillion3d.com/#organization",
+            "name": "Trillion3D",
+            "url": "https://www.trillion3d.com/",
+            "logo": "https://www.trillion3d.com/favicon.ico",
+            "sameAs": ["https://github.com/pasquelin/Trillion3D"]
+          }
+        ]
+      }
+    </script>
+    <style>
+      /* The page's words for crawlers and screen readers, out of sight as a screen reader's text
+         is: outside #root, so they stay once the editor draws, the page's h1. Its link is out of the
+         tab order: a focus nobody sees would leave the editor on Enter. */
+      .seo-intro {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    </style>
   </head>
   <body>
+    <section class="seo-intro" lang="en">
+        <h1>Trillion3D Editor: a free online 3D game editor</h1>
+        <p>
+          Trillion3D Editor is a game editor that runs in your web browser, with nothing to install.
+          Build 3D levels, sculpt and paint terrain, place models, set up materials, lights and the
+          sky, add physics and particles, write scripts, design the game's interface and play it on
+          the spot. When the game is ready, export it as a web page anyone can open.
+        </p>
+        <p>
+          It runs on Trillion3D, a WebGPU 3D engine made to stream huge worlds on the web, and every
+          setting of the engine can be reached from its panels. Every command is also open to AI
+          agents, so an assistant can build a game with you or for you.
+        </p>
+        <p>
+          Projects stay in your browser. The editor speaks 15 languages and needs a browser with
+          WebGPU.
+        </p>
+        <p>
+          <a href="https://www.trillion3d.com/" tabindex="-1">Learn the Trillion3D engine</a>: lessons, an API
+          reference and hundreds of live 3D examples.
+        </p>
+    </section>
     <div id="root"></div>
+    <noscript>
+      <p>Trillion3D Editor needs JavaScript and a browser with WebGPU.</p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

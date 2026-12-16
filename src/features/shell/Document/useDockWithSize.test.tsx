@@ -9,9 +9,9 @@ const { layoutDocuments } = vi.hoisted(() => ({ layoutDocuments: vi.fn() }))
 
 vi.mock('../documents', () => ({ layoutDocuments }))
 
-function Host() {
+function Host({ arrangement }: { arrangement?: unknown }) {
   const host = useRef<HTMLDivElement>(null)
-  useDockWithSize(host)
+  useDockWithSize(host, arrangement)
   return <div ref={host} />
 }
 
@@ -43,6 +43,7 @@ afterEach(() => {
 describe('the centre changing size', () => {
   it('lays the tabs out as the browser reports it', () => {
     render(<Host />)
+    layoutDocuments.mockReset()
 
     report(938.4, 600.6)
 
@@ -51,10 +52,26 @@ describe('the centre changing size', () => {
 
   it('leaves them alone while the centre is hidden and measures nothing', () => {
     render(<Host />)
+    layoutDocuments.mockReset()
 
     report(0, 0)
 
     expect(layoutDocuments).not.toHaveBeenCalled()
+  })
+
+  it('lays them out again in the commit the panels round the centre change, before any report', () => {
+    // Every element's size under the fixtures (`setup-fixtures`).
+    const { clientWidth: WIDTH, clientHeight: HEIGHT } = document.createElement('div')
+    const { rerender } = render(<Host arrangement="start" />)
+    // Mounted: at the size the centre has in the very commit.
+    expect(layoutDocuments).toHaveBeenCalledExactlyOnceWith(WIDTH, HEIGHT)
+    layoutDocuments.mockReset()
+
+    rerender(<Host arrangement="start" />)
+    expect(layoutDocuments).not.toHaveBeenCalled()
+
+    rerender(<Host arrangement="band declared" />)
+    expect(layoutDocuments).toHaveBeenCalledExactlyOnceWith(WIDTH, HEIGHT)
   })
 
   it('stops listening when it goes', () => {
