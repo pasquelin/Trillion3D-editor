@@ -127,5 +127,13 @@
       "image": "menggambar gambar pertama",
       "network": "menunggu jaringan"
     }
+  },
+  "editorAbout": {
+    "title": "Trillion3D Editor: editor game 3D online gratis",
+    "what": "Editor game yang berjalan di browser web Anda, tanpa perlu menginstal apa pun. Bangun level 3D, pahat dan warnai medan, tempatkan model, atur material, cahaya, dan langit, tambahkan fisika dan partikel, tulis skrip, rancang antarmuka game, lalu mainkan saat itu juga. Setelah game siap, ekspor sebagai halaman web yang bisa dibuka siapa saja.",
+    "engine": "Editor ini berjalan di atas Trillion3D, mesin 3D WebGPU yang dibuat untuk men-streaming dunia raksasa di web, dan setiap pengaturan mesin dapat dijangkau dari panelnya. Setiap perintah juga terbuka bagi agen AI, sehingga asisten dapat membuat game bersama Anda atau untuk Anda.",
+    "browser": "Proyek tetap berada di browser Anda. Editor tersedia dalam 15 bahasa dan membutuhkan browser dengan WebGPU.",
+    "learn": "Pelajari mesin Trillion3D",
+    "learnRest": "{{link}}: pelajaran, referensi API, dan ratusan contoh 3D langsung."
   }
 }

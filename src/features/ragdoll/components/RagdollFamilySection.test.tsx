@@ -169,7 +169,8 @@ describe("a model's fine tuning in Details", () => {
     expect(field('ragdoll.on')).not.toBeNull()
     unfold('ragdoll.tuning.probe')
     expect(field('ragdoll.tuning.probe.wobble')).not.toBeNull()
-  })
+    // It mounts every matching row of a whole model: about 3.6 s alone, more on a busy machine.
+  }, 20_000)
 
   // Kept mounted when the title stopped answering, a group left folded by it stayed so: the value
   // the words then found was out of sight.
