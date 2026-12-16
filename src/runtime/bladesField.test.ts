@@ -257,4 +257,20 @@ describe('the blades over the terrains', () => {
     expect(grown).toHaveLength(1)
     expect(grown[0]?.options.varieties[0]).toMatchObject({ density: 7000 })
   })
+
+  it('grows what was mended while the refused blades were still growing', async () => {
+    let landed = () => {}
+    const { engine, grass, grown } = engineOf(new Promise(resolve => (landed = resolve)), options =>
+      options.varieties.some(variety => variety.density === 13),
+    )
+    const field = fieldOf(engine)
+    field.sync(on(land), [{ ...lawn, varieties: [bladesVariety({ density: 13 })] }])
+    // Mended before the refusal comes: the mended options are grown once it does.
+    field.sync(on(land), [{ ...lawn, varieties: [bladesVariety({ density: 7000 })] }])
+    landed()
+    await settle()
+    expect(grass).toHaveBeenCalledTimes(2)
+    expect(grass.mock.calls[1]?.[2].varieties[0]).toMatchObject({ density: 7000 })
+    expect(grown).toHaveLength(1)
+  })
 })
