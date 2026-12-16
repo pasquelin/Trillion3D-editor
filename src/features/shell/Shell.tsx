@@ -1,5 +1,5 @@
 import { Panel, Panels } from '@pasquelin/panels'
-import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import '@pasquelin/panels/styles.css'
 import 'dockview-react/dist/styles/dockview.css'
@@ -61,7 +61,9 @@ export function Shell() {
   useGlobalShortcuts()
   useFileDropGuard()
   useEffect(followModes, [])
-  useEffect(followDocuments, [])
+  // Before the first paint: the chassis lays out the view it starts on, and the tab's own coming
+  // after it moved the centre on screen — a layout shift the page was measured by.
+  useLayoutEffect(followDocuments, [])
   useEffect(followSequenceEditor, [])
   const mode = useEditorStore(state => state.mode)
   const panelState = usePanelState()
@@ -112,12 +114,13 @@ export function Shell() {
         ))}
         <Panels.Center>
           {/* The centre takes the accent OFF the rail: an icon left lit while the reader is back
-              in the document says a column has the focus when the canvas does. */}
-          <div className="size-full" onPointerDownCapture={dropFocus}>
+              in the document says a column has the focus when the canvas does. It is the page's
+              main landmark: the document being worked on. */}
+          <main className="size-full" onPointerDownCapture={dropFocus}>
             <ErrorBoundary>
               <DocumentArea />
             </ErrorBoundary>
-          </div>
+          </main>
         </Panels.Center>
 
         <ActivityToasts />
