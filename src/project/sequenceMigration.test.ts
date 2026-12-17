@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { i18n } from '@/i18n/i18n'
@@ -342,6 +342,23 @@ describe('a project whose sequences said how they play', () => {
         }
         return disk.read(path)
       },
+    }
+    // The browser's Web Locks, which Node gives only from 24: one holder per name, the others
+    // waiting their turn.
+    if (!('locks' in navigator)) {
+      const held = new Map<string, Promise<unknown>>()
+      const request = (name: string, task: () => Promise<unknown>) => {
+        const turn = (held.get(name) ?? Promise.resolve()).then(task, task)
+        held.set(
+          name,
+          turn.catch(() => undefined),
+        )
+        return turn
+      }
+      Object.defineProperty(navigator, 'locks', { value: { request }, configurable: true })
+      onTestFinished(() => {
+        delete (navigator as { locks?: unknown }).locks
+      })
     }
     // The other tab: its own modules, its own turns per file.
     vi.resetModules()
