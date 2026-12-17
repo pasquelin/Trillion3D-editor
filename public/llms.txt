@@ -1,0 +1,7 @@
+# Trillion3D Editor
+
+> A free game editor that runs in the web browser, on the Trillion3D WebGPU engine: 3D levels, terrain, materials, lights, sky, physics, particles, scripts, a game interface editor, play mode and export to a web page. Every command is open to AI agents (MCP and WebMCP).
+
+- [The editor](https://editor.trillion3d.com/): opens in the browser, nothing to install; needs WebGPU.
+- [Trillion3D engine](https://www.trillion3d.com/): lessons, the API reference and live 3D examples.
+- [Engine documentation for language models](https://www.trillion3d.com/llms.txt)

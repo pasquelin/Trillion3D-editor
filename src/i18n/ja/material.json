@@ -524,7 +524,6 @@
     "functionPins": "入力：{{inputs}} · 出力：{{outputs}}",
     "pickFunction": "呼び出す関数",
     "shadingModel": "シェーディング モデル",
-    "shadingModelHint": "マテリアルの各ピクセルにライトがどう当たるか。「グラフから」を選ぶと、グラフのシェーディング モデル出力がピクセルごとに選択します",
     "shadingModels": {
       "defaultLit": "デフォルトのライティング",
       "unlit": "アンリット",
@@ -541,7 +540,6 @@
       "fromMaterialExpression": "グラフから"
     },
     "blendableLocation": "場所",
-    "blendableLocationHint": "マテリアルが画像に加わる位置：被写界深度の前または後、その後の半透明の上、スクリーン反射が読む画像、ブルームの前、トーンマッピングの代わり、またはその後",
     "blendableLocations": {
       "sceneColorBeforeDof": "被写界深度の前",
       "sceneColorAfterDof": "被写界深度の後",

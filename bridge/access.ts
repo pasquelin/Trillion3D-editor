@@ -1,4 +1,5 @@
 import { timingSafeEqual } from 'node:crypto'
+import { EDITOR_PORT, editorUrlAt } from '../src/mcp/protocol.ts'
 
 /**
  * Who may reach the bridge. It listens on the loopback interface only; on top of that a request
@@ -23,15 +24,20 @@ export function hostAllowed(headers: Headers, port: number): boolean {
 }
 
 /**
- * The editor page's own origins: the Vite dev server under both loopback spellings, then the
- * sites the editor is published on, as the person names them (`--origin`, `T3D_EDITOR_ORIGINS`).
- * Only those pages are let in: any other site open in the browser could otherwise take the agent.
+ * The editor page's own origins: the Vite dev server on `port` (`T3D_PORT`) under both loopback
+ * spellings, then the sites the editor is published on, as the person names them (`--origin`,
+ * `T3D_EDITOR_ORIGINS`). Only those pages are let in: any other site open in the browser could
+ * otherwise take the agent.
  */
-export function editorOrigins(extra: string | undefined, named: readonly string[] = []): string[] {
+export function editorOrigins(
+  extra: string | undefined,
+  named: readonly string[] = [],
+  port: number = EDITOR_PORT,
+): string[] {
   const listed = [...(extra ?? '').split(','), ...named]
     .map(siteOrigin)
     .filter(origin => origin !== null)
-  return [...new Set(['http://localhost:5199', 'http://127.0.0.1:5199', ...listed])]
+  return [...new Set([editorUrlAt(port), `http://127.0.0.1:${port}`, ...listed])]
 }
 
 /** `https://example.com/editor/` → `https://example.com`, what a browser sends as Origin; null for

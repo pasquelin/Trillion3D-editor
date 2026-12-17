@@ -524,7 +524,6 @@
     "functionPins": "Entradas: {{inputs}} · Saídas: {{outputs}}",
     "pickFunction": "Função a chamar",
     "shadingModel": "Modelo de sombreamento",
-    "shadingModelHint": "Como a luz incide em cada pixel do material; “A partir do grafo” deixa a saída Modelo de sombreamento do grafo escolher, pixel a pixel",
     "shadingModels": {
       "defaultLit": "Padrão",
       "unlit": "Sem iluminação",
@@ -541,7 +540,6 @@
       "fromMaterialExpression": "A partir do grafo"
     },
     "blendableLocation": "Local",
-    "blendableLocationHint": "Onde o material se junta à imagem: antes ou depois da profundidade de campo, sobre a transparência depois dela, na imagem que os reflexos de tela leem, antes do bloom, no lugar do mapeamento de tons ou depois dele",
     "blendableLocations": {
       "sceneColorBeforeDof": "Antes da profundidade de campo",
       "sceneColorAfterDof": "Depois da profundidade de campo",

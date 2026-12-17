@@ -524,7 +524,6 @@
     "functionPins": "Eingaben: {{inputs}} · Ausgaben: {{outputs}}",
     "pickFunction": "Aufzurufende Funktion",
     "shadingModel": "Shading-Modell",
-    "shadingModelHint": "Wie das Licht auf jedes Pixel des Materials fällt; „Aus dem Graphen“ überlässt die Wahl der Ausgabe Shading-Modell des Graphen, Pixel für Pixel",
     "shadingModels": {
       "defaultLit": "Standard",
       "unlit": "Unbeleuchtet",
@@ -541,7 +540,6 @@
       "fromMaterialExpression": "Aus dem Graphen"
     },
     "blendableLocation": "Speicherort",
-    "blendableLocationHint": "Wo das Material ins Bild eingeht: vor oder nach der Tiefenschärfe, auf der Transparenz danach, auf dem Bild, das die Bildschirmreflexionen lesen, vor dem Bloom, anstelle des Tonemappings oder danach",
     "blendableLocations": {
       "sceneColorBeforeDof": "Vor der Tiefenschärfe",
       "sceneColorAfterDof": "Nach der Tiefenschärfe",

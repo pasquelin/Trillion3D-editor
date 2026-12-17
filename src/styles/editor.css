@@ -88,8 +88,9 @@ body {
  * 1280 × 720 the layout stops being usable — two rails, two side columns and a viewport no longer
  * fit. A browser cannot refuse to shrink, so the page holds the floor itself, and only below it
  * does the page scroll: squeezed instead, the docks would be saved at a size the window forced.
+ * Not under the words `index.html` shows before the editor mounts: they follow the screen.
  */
-#root {
+#root:not(:has(> .intro)) {
   min-width: 1280px;
   min-height: 720px;
 }

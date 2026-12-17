@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from './Button'
 import { ProgressBar } from './ProgressBar'
 import { UiIcon } from './UiIcon'
+import { cn } from '@/helpers/cn'
 import { formatPercent } from '@/helpers/format'
 import { HINT_TOP } from '@/helpers/tooltip'
 
@@ -46,6 +47,10 @@ export type EmptyStateProps = {
    * The sentence and its step are said again to a reader of the page each time they change
    * (`role="status"`): for a wait that moves on by itself. Those alone — the bar's every tick read
    * out would drown them.
+   *
+   * Such a wait holds its place too: its lines keep one width and the bar its room, drawn or not,
+   * so a step of another length, or a count that comes and goes, moves nothing on the screen — it
+   * jumped by half a bar each time, a layout shift the page was measured by.
    */
   live?: boolean
 }
@@ -69,49 +74,72 @@ export function EmptyState({
   const { i18n } = useTranslation()
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-      <UiIcon path={icon} size={32} className="text-muted/40" />
-      <div
-        className="flex flex-col items-center gap-1"
-        {...(live && { role: 'status', 'aria-live': 'polite' })}
-      >
-        <p className="text-muted max-w-56 text-xs leading-relaxed">{message}</p>
-        {step && (
-          <p className="text-muted text-tiny max-w-64 leading-relaxed first-letter:uppercase">
-            {step}
+      <div className="relative flex flex-col items-center gap-3">
+        <UiIcon path={icon} size={32} className="text-muted/40" />
+        <div
+          className={cn('flex flex-col items-center gap-1', live && 'w-64 max-w-full')}
+          {...(live && { role: 'status', 'aria-live': 'polite' })}
+        >
+          <p className={cn('text-muted max-w-56 text-xs leading-relaxed', live && 'w-full')}>
+            {message}
           </p>
+          {step && (
+            <p
+              className={cn(
+                'text-muted text-tiny max-w-64 leading-relaxed first-letter:uppercase',
+                live && 'w-full',
+              )}
+            >
+              {step}
+            </p>
+          )}
+        </div>
+
+        {/* The figure under the bar rather than beside it: as it grows, nothing moves sideways.
+            A live wait holds the bar's room while nothing counts it: the same box, unseen. */}
+        {(progress !== undefined || live) && (
+          <div
+            className={cn(
+              'flex w-40 flex-col items-center gap-1.5',
+              progress === undefined && 'invisible',
+            )}
+            aria-hidden={progress === undefined || undefined}
+          >
+            <ProgressBar ratio={progress ?? 0} label={step ?? message} className="w-full" />
+            <span className="text-muted text-tiny tabular-nums">
+              {formatPercent(progress ?? 0, i18n.language)}
+            </span>
+          </div>
+        )}
+
+        {detail !== undefined && detail !== '' && (
+          <pre className="text-muted text-tiny m-0 max-w-72 break-words whitespace-pre-wrap">
+            {detail}
+          </pre>
+        )}
+
+        {(action || secondary) && (
+          <div
+            className={cn(
+              'flex flex-wrap items-center justify-center gap-2',
+              // A live wait's way out comes while it stands: hung under it, out of the flow,
+              // so the wait keeps its place as it comes.
+              live && 'absolute top-full left-1/2 mt-3 w-max -translate-x-1/2',
+            )}
+          >
+            {action && (
+              <Button {...HINT_TOP(action.hint)} onClick={action.onClick}>
+                {action.label}
+              </Button>
+            )}
+            {secondary && (
+              <Button {...HINT_TOP(secondary.hint)} onClick={secondary.onClick}>
+                {secondary.label}
+              </Button>
+            )}
+          </div>
         )}
       </div>
-
-      {/* The figure under the bar rather than beside it: as it grows, nothing moves sideways. */}
-      {progress !== undefined && (
-        <div className="flex w-40 flex-col items-center gap-1.5">
-          <ProgressBar ratio={progress} label={step ?? message} className="w-full" />
-          <span className="text-muted text-tiny tabular-nums">
-            {formatPercent(progress, i18n.language)}
-          </span>
-        </div>
-      )}
-
-      {detail !== undefined && detail !== '' && (
-        <pre className="text-muted text-tiny m-0 max-w-72 break-words whitespace-pre-wrap">
-          {detail}
-        </pre>
-      )}
-
-      {(action || secondary) && (
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          {action && (
-            <Button {...HINT_TOP(action.hint)} onClick={action.onClick}>
-              {action.label}
-            </Button>
-          )}
-          {secondary && (
-            <Button {...HINT_TOP(secondary.hint)} onClick={secondary.onClick}>
-              {secondary.label}
-            </Button>
-          )}
-        </div>
-      )}
     </div>
   )
 }

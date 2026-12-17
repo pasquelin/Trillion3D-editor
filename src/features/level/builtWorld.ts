@@ -35,6 +35,7 @@ import {
 } from '@/stores/project'
 import { isAtOrUnder } from '@shared/domain/folder'
 import { basename, joinPath, normalizePath, readText } from '@/vfs/types'
+import { sameValues } from '@/helpers/objects'
 
 /**
  * The open scene's built HLOD (`level.buildHlod`): the world its build left beside it, which
@@ -175,7 +176,7 @@ export function followBuiltWorld(): () => void {
 
   const tell = (built: BuiltWorld | null) => {
     const now = useBuiltWorld.getState().built
-    if (JSON.stringify(now) !== JSON.stringify(built)) useBuiltWorld.setState({ built })
+    if (!sameValues(now, built)) useBuiltWorld.setState({ built })
   }
   const compare = () => {
     const level = sceneNow()?.level ?? null

@@ -524,7 +524,6 @@
     "functionPins": "Đầu vào: {{inputs}} · Đầu ra: {{outputs}}",
     "pickFunction": "Hàm vật liệu cần gọi",
     "shadingModel": "Mô hình đổ bóng",
-    "shadingModelHint": "Cách ánh sáng chiếu lên từng điểm ảnh của vật liệu; “Từ đồ thị” cho phép đầu ra Mô hình đổ bóng của đồ thị tự chọn, từng điểm ảnh một",
     "shadingModels": {
       "defaultLit": "Mặc định",
       "unlit": "Không chiếu sáng",
@@ -541,7 +540,6 @@
       "fromMaterialExpression": "Từ đồ thị"
     },
     "blendableLocation": "Vị trí",
-    "blendableLocationHint": "Nơi vật liệu nhập vào hình ảnh: trước hoặc sau độ sâu trường ảnh, trên phần trong suốt sau đó, trên hình ảnh mà phản chiếu màn hình đọc, trước bloom, thay cho ánh xạ tông hoặc sau nó",
     "blendableLocations": {
       "sceneColorBeforeDof": "Trước độ sâu trường ảnh",
       "sceneColorAfterDof": "Sau độ sâu trường ảnh",
