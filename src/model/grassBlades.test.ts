@@ -1,7 +1,10 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Terrain, TerrainGrassOptions } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
-import { GRASS_BLADE_DEFAULTS, GRASS_MODEL_DENSITY_MOST } from '#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts'
+import {
+  GRASS_BLADE_DEFAULTS,
+  GRASS_MODEL_DENSITY_MOST,
+} from '#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts'
 import { isRecord } from '@shared/guards'
 import { bladesVariety, grassType, grassVariety } from '@/features/foliage/foliageDefaults'
 import { bladesOptions, createBladesField } from '@/runtime/bladesField'
