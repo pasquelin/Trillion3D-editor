@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Terrain, TerrainGrassOptions } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
-import { GRASS_BLADE_DEFAULTS } from '#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts'
+import { GRASS_BLADE_DEFAULTS, GRASS_MODEL_DENSITY_MOST } from '#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts'
 import { isRecord } from '@shared/guards'
 import { bladesVariety, grassType, grassVariety } from '@/features/foliage/foliageDefaults'
 import { bladesOptions, createBladesField } from '@/runtime/bladesField'
@@ -87,7 +87,7 @@ describe('a grass variety in a scene', () => {
     }
     const [read] = savedAndRead(old).foliage?.grass?.[0]?.varieties ?? []
     // The engine's most, as it would grow them; the range and shadows at its defaults.
-    expect(read).toEqual(grassVariety({ mesh: MESH, density: 1000 }))
+    expect(read).toEqual(grassVariety({ mesh: MESH, density: GRASS_MODEL_DENSITY_MOST }))
     expect(read).toMatchObject({ allowedDensityRange: [0, 1], castShadow: true })
   })
 
