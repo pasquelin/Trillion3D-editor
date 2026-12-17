@@ -8,9 +8,9 @@ const SERVED = import.meta.glob<string>('../public/*.{svg,png,ico}', {
   import: 'default',
 })
 
-/** The `href` of a page's `<link rel="icon">`, read in its text. */
-const iconOf = (page: string) =>
-  /<link\b[^>]*\brel=["'](?:shortcut )?icon["'][^>]*>/
+/** The `href` of a page's `<link rel="icon">` (or of another `rel`), read in its text. */
+const iconOf = (page: string, rel = '(?:shortcut )?icon') =>
+  new RegExp(String.raw`<link\b[^>]*\brel=["']${rel}["'][^>]*>`)
     .exec(page)?.[0]
     .match(/\bhref=["']([^"']*)["']/)?.[1]
 
@@ -25,6 +25,11 @@ describe('the tab icon', () => {
   it("is a file the editor serves, named by the editor's page", () => {
     expect(iconOf(editorPage), 'index.html names no <link rel="icon">').toBeDefined()
     expect(Object.keys(SERVED)).toContain(served)
+  })
+
+  // The same mark, drawn for a phone's home screen: iOS asks for a PNG, not the SVG.
+  it("has its home-screen image served too, named by the editor's page", () => {
+    expect(Object.keys(SERVED)).toContain(`../public${iconOf(editorPage, 'apple-touch-icon')}`)
   })
 
   // The Trillion3D mark, the one www.trillion3d.com shows: a cube's three faces on a navy tile, so
