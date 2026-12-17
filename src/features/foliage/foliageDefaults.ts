@@ -1,7 +1,9 @@
 import type { z } from 'zod'
-import { GRASS_MODEL_DEFAULTS as MODEL } from '#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts'
 import {
-  COPIES_DENSITY_MAX,
+  GRASS_MODEL_DEFAULTS as MODEL,
+  GRASS_MODEL_DENSITY_MOST,
+} from '#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts'
+import {
   FoliageInstanceSettings,
   FoliagePainting,
   FoliagePlacement,
@@ -176,8 +178,11 @@ export const DENSITY_STEP = 0.02
  * density is under 1 (`foliageTemplates.ts`), and a step of 1 rounded it away once typed.
  */
 export const DENSITY_RANGE = Object.freeze({ min: 0, max: 10_000, step: 0.1 })
-/** A grass variety of copies' density field: up to the engine's most (`COPIES_DENSITY_MAX`). */
-export const COPIES_DENSITY_RANGE = Object.freeze({ ...DENSITY_RANGE, max: COPIES_DENSITY_MAX })
+/** A grass variety of copies' density field: up to the engine's most (`terrain.grassModelDensityMost`). */
+export const COPIES_DENSITY_RANGE = Object.freeze({
+  ...DENSITY_RANGE,
+  max: GRASS_MODEL_DENSITY_MOST,
+})
 /** Single Instance mode places at the cursor with a 20 cm brush. */
 export const SINGLE_INSTANCE_RADIUS = 0.2
 /** `foliage.OffGroundThreshold`: 5 cm off the ground makes an instance invalid. */
