@@ -5,6 +5,7 @@ import { z } from 'zod'
 import {
   GRASS_BLADE_DEFAULTS,
   GRASS_MODEL_DEFAULTS,
+  GRASS_MODEL_DENSITY_MOST,
   GRASS_TRAMPLE_MOST_SECONDS,
 } from '#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts'
 import { CurvePoint } from './curve'
@@ -228,9 +229,6 @@ const SizeSpan = z
 /** A linear red, green and blue, each from 0 to 1. */
 const LinearColor = z.tuple([Unit, Unit, Unit])
 
-/** The most copies per 100 m² the engine grows (`terrain.grass`, a variety of copies). */
-export const COPIES_DENSITY_MAX = 1000
-
 /**
  * One mesh of a grass type: how dense it grows where its layer is
  * painted, how it is spread, sized and turned, and how far it shows. `kind` is `model`, which a
@@ -245,7 +243,7 @@ export const GrassModelVariety = z.object({
   density: z
     .number()
     .min(0)
-    .transform(density => Math.min(density, COPIES_DENSITY_MAX)),
+    .transform(density => Math.min(density, GRASS_MODEL_DENSITY_MOST)),
   /** A jittered grid rather than a random scatter. */
   useGrid: z.boolean(),
   /** How far a grid point may stray from its place, 0 to 1. */
