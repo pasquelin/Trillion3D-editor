@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { admitsCompile, admitsEditor, admitsHttp, corsHeaders, editorOrigins } from './access.ts'
 import { insidePath } from './compile.ts'
+import { noEditor } from './hub.ts'
 import { originFlags, readConfig } from './http.ts'
 import { CALL_TIMEOUT_MS } from '../src/mcp/protocol.ts'
 
@@ -42,6 +43,16 @@ describe('admitsEditor', () => {
     expect(editorOrigins('http://localhost:4173/, http://127.0.0.1:4173')).toContain(
       'http://localhost:4173',
     )
+  })
+
+  it('lets in the dev server where T3D_PORT moved it, and sends agents there', () => {
+    const config = readConfig({ T3D_PORT: '5300' }, null)
+    expect(config.editorOrigins).toEqual(['http://localhost:5300', 'http://127.0.0.1:5300'])
+    expect(config.editorUrl).toBe('http://localhost:5300')
+    expect(noEditor(config.editorUrl, config.editorIsDevServer)).toContain('pnpm dev')
+    expect(readConfig({ T3D_PORT: '70000' }, null).editorUrl).toBe('http://localhost:5199')
+    const local = readConfig({}, null, ['--origin', 'http://localhost:3000'])
+    expect(noEditor(local.editorUrl, local.editorIsDevServer)).not.toContain('pnpm dev')
   })
 
   it('lets in the site the editor is published on, and that site only', () => {

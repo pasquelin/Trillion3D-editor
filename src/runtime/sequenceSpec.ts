@@ -14,7 +14,7 @@ import type {
   SequenceView,
   StepSpec,
 } from 'trillion3d'
-import { toLinear, toSrgb } from '@shared/domain/color'
+import { linearToSrgb, srgbToLinear } from '#engine/packages/math/src/color/color.ts'
 import { defined } from '@shared/guards'
 import { clamp } from '@shared/numeric'
 import { SECOND, usToSeconds, type Us } from '@shared/domain/time'
@@ -220,9 +220,9 @@ function place(window: Window, start: Us, end: Us): { start: Us; end: Us } | nul
  * none, it reads 0 and takes nothing.
  */
 function heldColour(colourNow: () => Colour | null, picked: boolean): { color: Colour } {
-  const read = picked ? toSrgb : (value: number) => value
+  const read = picked ? linearToSrgb : (value: number) => value
   const held = picked
-    ? (value: number) => toLinear(clamp(value, 0, 1))
+    ? (value: number) => srgbToLinear(clamp(value, 0, 1))
     : (value: number) => Math.max(0, value)
   const channel = (key: 'r' | 'g' | 'b') => {
     const colour = colourNow()

@@ -7,6 +7,9 @@ import userEvent from '@/testing/userEvent-fixtures'
 import { clearLog, useLogStore, writeLog } from '@/stores/editor'
 import { ActivityStatus } from './ActivityStatus'
 
+/** The button's name ends with what it does, after the words its face shows. */
+const JOURNAL = /Afficher le journal$/
+
 /** Ported from AI Desktop Studio's `ActivityStatus.test.tsx`, on the editor's log store. */
 
 beforeEach(() => {
@@ -18,7 +21,7 @@ describe('the journal indicator', () => {
   it('offers the target the status line shares', () => {
     render(<ActivityStatus />)
 
-    expect(screen.getByRole('button', { name: 'Afficher le journal' })).toHaveClass(STATUS_BUTTON)
+    expect(screen.getByRole('button', { name: JOURNAL })).toHaveClass(STATUS_BUTTON)
   })
 
   /**
@@ -32,8 +35,8 @@ describe('the journal indicator', () => {
         <button type="button">Ailleurs</button>
       </>,
     )
-    await userEvent.click(screen.getByRole('button', { name: 'Afficher le journal' }))
-    const panel = screen.getByRole('button', { name: 'Afficher le journal' })
+    await userEvent.click(screen.getByRole('button', { name: JOURNAL }))
+    const panel = screen.getByRole('button', { name: JOURNAL })
     expect(panel).toHaveAttribute('aria-expanded', 'true')
 
     await userEvent.click(screen.getByRole('button', { name: 'Ailleurs' }))
@@ -43,7 +46,7 @@ describe('the journal indicator', () => {
 
   it('closes on Escape', async () => {
     render(<ActivityStatus />)
-    const button = screen.getByRole('button', { name: 'Afficher le journal' })
+    const button = screen.getByRole('button', { name: JOURNAL })
     await userEvent.click(button)
 
     await userEvent.keyboard('{Escape}')
@@ -60,12 +63,22 @@ describe('the journal indicator', () => {
     expect(screen.getByText('1 échec')).toHaveClass('text-danger')
   })
 
+  // The visible words open the button's name, so a voice command saying what it sees reaches it.
+  it('is named by its face first, then by what it does (WCAG 2.5.3)', () => {
+    writeLog('error', 'engine', 'WebGPU is not available')
+    render(<ActivityStatus />)
+
+    expect(
+      screen.getByRole('button', { name: /^1 échec.*Afficher le journal$/ }),
+    ).not.toHaveAttribute('aria-label')
+  })
+
   // Opening it IS reading it: the toasts have said their piece by the time one gets here.
   it('marks every failure read as it opens', async () => {
     writeLog('error', 'engine', 'WebGPU is not available')
     render(<ActivityStatus />)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Afficher le journal' }))
+    await userEvent.click(screen.getByRole('button', { name: JOURNAL }))
 
     expect(useLogStore.getState().unread).toEqual([])
   })

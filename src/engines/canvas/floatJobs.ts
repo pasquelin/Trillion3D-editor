@@ -1,4 +1,5 @@
-import { toSrgb } from '@shared/domain/color'
+import { linearToSrgb8 } from '#engine/packages/math/src/color/color.ts'
+import { saturate } from '#engine/packages/math/src/scalar/reals.ts'
 import {
   decodeFloatPicture,
   encodeFloatPicture,
@@ -29,10 +30,10 @@ export type FloatDone = { file: FloatFile } | { light: FloatImage } | { image: R
 export function bytesOfLight({ width, height, pixels }: FloatImage): RgbaImage {
   const bytes = new Uint8ClampedArray(width * height * 4)
   for (let at = 0; at < bytes.length; at += 4) {
-    const alpha = Math.min(Math.max(pixels[at + 3], 0), 1)
+    const alpha = saturate(pixels[at + 3])
     for (let channel = 0; channel < 3; channel += 1) {
       const colour = alpha > 0 ? pixels[at + channel] / alpha : 0
-      bytes[at + channel] = Math.round(toSrgb(Math.min(Math.max(colour, 0), 1)) * 255)
+      bytes[at + channel] = linearToSrgb8(saturate(colour))
     }
     bytes[at + 3] = Math.round(alpha * 255)
   }

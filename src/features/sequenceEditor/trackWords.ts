@@ -6,6 +6,7 @@ import {
   fieldHint,
   fieldLabel,
   fieldWords,
+  MATERIAL_WORDS,
   postWords,
   type FieldWords,
 } from '@/features/settings/fieldWords'
@@ -28,7 +29,7 @@ import { fieldKind, type KeyableField } from './keyableFields'
  */
 const WORDS = {
   object: fieldWords('objects.object'),
-  material: fieldWords('objects.material'),
+  material: MATERIAL_WORDS,
   light: fieldWords('objects.light'),
   camera: fieldWords('objects.camera'),
 } satisfies Record<Exclude<FieldTarget, 'post'>, FieldWords>

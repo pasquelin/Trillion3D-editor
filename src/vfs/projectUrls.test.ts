@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { endLivePicture, showLivePicture } from '@/stores/livePictures'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
-import { editorAssets, projectUrl, startProjectUrls } from './projectUrls'
+import { contentTypeOf, editorAssets, projectUrl, startProjectUrls } from './projectUrls'
 
 /**
  * Project files as URLs: what the engine reads a picture by, the URLs handed out, and what the page
@@ -102,5 +102,14 @@ describe('what the page answers its worker', () => {
 
     expect(said.map(message => message.status)).toEqual([200])
     expect(text(said[0]?.bytes)).toBe('wall of a')
+  })
+})
+
+describe('contentTypeOf', () => {
+  it('serves a project file by the same table the API reads, a video or a model included', () => {
+    expect(contentTypeOf('Films/Intro.MP4')).toBe('video/mp4')
+    expect(contentTypeOf('Models/Car.glb')).toBe('model/gltf-binary')
+    expect(contentTypeOf('Scripts/main.ts')).toBe('text/plain')
+    expect(contentTypeOf('Data/blob.xyz')).toBe('application/octet-stream')
   })
 })

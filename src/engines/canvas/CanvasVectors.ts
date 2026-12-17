@@ -17,24 +17,14 @@ import {
   type PenTarget,
 } from './penEdits'
 import { toDocument } from './viewport'
-import {
-  cachedContours,
-  hitPath,
-  nearestAlong,
-  refsBySubpath,
-  type AnchorRef,
-  type PathHit,
-} from './vectorPath'
+import { cachedContours, hitPath, nearestAlong, refsBySubpath, type AnchorRef } from './vectorPath'
+import { sameValues } from '@/helpers/objects'
 
 /** How far a press may stray, in screen pixels, and still be a click: the pen's corner. */
 const CLICK_SLOP = 2
 
 /** How long a piece of a curve the overlay draws, in screen pixels: smooth at any zoom. */
 const SCREEN_STEP = 2
-
-/** Whether two hits of a path take hold of the same thing. */
-const sameHit = (one: PathHit | null, other: PathHit | null): boolean =>
-  JSON.stringify(one) === JSON.stringify(other)
 
 /** What the pen edits (`PenAim`), and the key its open subpath and its selection are kept by. */
 type Edited = PenAim & { key: string }
@@ -307,7 +297,7 @@ export abstract class CanvasVectors extends CanvasFilters {
     const open = this.openOn(edited)
     const mark = penMark(subpaths, hit, open, keys)
     const lit = hit && hit.kind !== 'segment' ? hit : null
-    if (!sameHit(lit, this.penLit)) {
+    if (!sameValues(lit, this.penLit)) {
       this.penLit = lit
       this.overlay.invalidate()
     }

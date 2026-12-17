@@ -1285,6 +1285,14 @@
     "hidden": "d054d1"
    }
   },
+  "editorAbout": {
+   "title": "1848f8",
+   "what": "53e408",
+   "engine": "45eb0f",
+   "browser": "9bf61a",
+   "learn": "67634a",
+   "learnRest": "f44b5d"
+  },
   "intents": {
    "backdrop": "19d561",
    "backdropHint": "72a5ae",
@@ -17807,16 +17815,6 @@
     "uvOffsetU": "c3ec35",
     "uvOffsetV": "c46897",
     "uvRotation": "d86062",
-    "shininess": "c3a1b9",
-    "transmission": "d24280",
-    "ior": "c5cb13",
-    "thickness": "2b7088",
-    "clearcoat": "df2bc1",
-    "clearcoatRoughness": "83caa4",
-    "sheen": "65086f",
-    "sheenColor": "bc1f9a",
-    "sheenRoughness": "e8df2f",
-    "specularIntensity": "ae802f",
     "innerAngle": "62d4fa",
     "projection": "349aa7",
     "orthoHeight": "46e281",
@@ -17837,11 +17835,6 @@
     "specularIntensityMap": "694020",
     "shadingModel": "e1d540",
     "subsurfaceColor": "5d207c",
-    "subsurfaceOpacity": "409a5b",
-    "irisMask": "6163e6",
-    "irisDistance": "2fc095",
-    "wireframe": "62b3a1",
-    "flatShading": "25e354",
     "shape": "d1f2f6",
     "halfHeight": "e2dfbc",
     "label": "3b77ba",
@@ -19114,7 +19107,6 @@
    "functionPins": "bd4bd4",
    "pickFunction": "ef9751",
    "shadingModel": "b3e66f",
-   "shadingModelHint": "d64484",
    "shadingModels": {
     "defaultLit": "8b8b88",
     "unlit": "df93e1",
@@ -19131,7 +19123,6 @@
     "fromMaterialExpression": "2c89c4"
    },
    "blendableLocation": "c10fef",
-   "blendableLocationHint": "e743a1",
    "blendableLocations": {
     "sceneColorBeforeDof": "b79301",
     "sceneColorAfterDof": "8463b2",

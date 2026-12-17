@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { NEUTRAL_ADJUSTMENTS, type AdjustmentStack } from '@shared/domain/adjustments'
-import { toLinear, toSrgb } from '@shared/domain/color'
+import { linearToSrgb, srgbToLinear } from '#engine/packages/math/src/color/color.ts'
 import {
   encodeBytes,
   gradeForDisplay,
@@ -23,7 +23,7 @@ function graded(pixel: [number, number, number], patch: Partial<AdjustmentStack>
   return gradeLinear(image, stack(patch))
 }
 
-const byteFor = (linear: number) => Math.round(toSrgb(Math.min(1, Math.max(0, linear))) * 255)
+const byteFor = (linear: number) => Math.round(linearToSrgb(Math.min(1, Math.max(0, linear))) * 255)
 
 const close = (value: number, expected: number) => expect(value).toBeCloseTo(expected, 5)
 
@@ -115,7 +115,7 @@ describe('the bytes a canvas shows', () => {
   it('come out at the byte the transfer curve gives', () => {
     const image = { width: 1, height: 1, pixels: new Uint8ClampedArray([128, 128, 128, 255]) }
     const out = gradeForDisplay(image, stack({ exposure: 1 }))
-    const expected = byteFor(toLinear(128 / 255) * 2)
+    const expected = byteFor(srgbToLinear(128 / 255) * 2)
     expect(Math.abs(out[0] - expected)).toBeLessThanOrEqual(1)
     expect(out[3]).toBe(255)
   })
@@ -247,7 +247,7 @@ describe('reducing a panorama', () => {
     const width = 37
     const height = 23
     const bytes = Uint8ClampedArray.from({ length: width * height * 4 }, (_, at) => (at * 53) % 256)
-    const linear = Float32Array.from(bytes, byte => toLinear(byte / 255))
+    const linear = Float32Array.from(bytes, byte => srgbToLinear(byte / 255))
     expect(reduceLinear({ width, height, pixels: bytes }, 9)).toEqual(
       reduceLinear({ width, height, pixels: linear }, 9),
     )

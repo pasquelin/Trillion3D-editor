@@ -524,7 +524,6 @@
     "functionPins": "Entrées : {{inputs}} · Sorties : {{outputs}}",
     "pickFunction": "Fonction à appeler",
     "shadingModel": "Modèle d’éclairage",
-    "shadingModelHint": "Comment la lumière éclaire chaque pixel de la matière ; « Depuis le graphe » laisse la sortie Modèle d’éclairage du graphe le choisir, pixel par pixel",
     "shadingModels": {
       "defaultLit": "Par défaut",
       "unlit": "Non éclairé",
@@ -541,7 +540,6 @@
       "fromMaterialExpression": "Depuis le graphe"
     },
     "blendableLocation": "Emplacement",
-    "blendableLocationHint": "Où la matière rejoint l’image : avant ou après la profondeur de champ, sur la transparence après elle, sur l’image que lisent les reflets d’écran, avant le flou lumineux, à la place du mappage des tons ou après lui",
     "blendableLocations": {
       "sceneColorBeforeDof": "Avant la profondeur de champ",
       "sceneColorAfterDof": "Après la profondeur de champ",

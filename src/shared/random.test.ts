@@ -28,13 +28,26 @@ describe('the generator a world draws from', () => {
     expect(new Set(values).size).toBe(6)
     expect(createRandom(11).int(0)).toBe(0)
   })
+})
 
-  /** Four bytes carry it, which is what puts a world's luck in a save file or a network packet. */
-  it('hands its state back as one number', () => {
-    const random = createRandom(5)
-    random.next()
+/** The editor's own Mulberry32, as it was before the engine's took its place: the reference. */
+function drawnBefore(seed: number, count: number): number[] {
+  let state = seed >>> 0
+  return Array.from({ length: count }, () => {
+    state = (state + 0x6d2b79f5) >>> 0
+    let drawn = Math.imul(state ^ (state >>> 15), 1 | state)
+    drawn = (drawn + Math.imul(drawn ^ (drawn >>> 7), 61 | drawn)) ^ drawn
+    return ((drawn ^ (drawn >>> 14)) >>> 0) / 4294967296
+  })
+}
 
-    expect(Number.isInteger(random.state())).toBe(true)
-    expect(random.state()).not.toBe(createRandom(5).state())
+describe('the engine generator behind it', () => {
+  it('draws, for every seed, the numbers the editor drew before, to the bit', () => {
+    const seeds = [0, 1, 2, 42, 0x5bd1e995, 2 ** 31, 2 ** 32 - 1, 2 ** 32, -1, -(2 ** 31), 1.5]
+    seeds.push(NaN, Infinity, 2 ** 53, ...Array.from({ length: 2000 }, (_, at) => at * 2654435761))
+    const differing = seeds.filter(
+      seed => drawn(seed, 500).join() !== drawnBefore(seed, 500).join(),
+    )
+    expect(differing).toEqual([])
   })
 })

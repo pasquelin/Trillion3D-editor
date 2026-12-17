@@ -80,10 +80,13 @@ export type LocalOptions = {
   graceMs: number
   /** Where the editor is: the site it is published on, or the dev server. */
   editorUrl: string
+  /** Whether `editorUrl` is the dev server rather than a published site. */
+  editorIsDevServer: boolean
 }
 
 /** The bridge's own tools plus the editor's, run through the hub. */
-export function localBackend({ hub, status, log, graceMs, editorUrl }: LocalOptions): Backend {
+export function localBackend(options: LocalOptions): Backend {
+  const { hub, status, log, graceMs, editorUrl, editorIsDevServer } = options
   const waitForEditor = async () => {
     if (hub.status().connected) return
     // A page reloading (HMR, a refresh) is back within a second or two: worth one short wait.
@@ -113,7 +116,7 @@ export function localBackend({ hub, status, log, graceMs, editorUrl }: LocalOpti
       await waitForEditor()
       // Null only while no editor is connected.
       const action = hub.actionOf(name)
-      if (!action) return failure(noEditor(editorUrl))
+      if (!action) return failure(noEditor(editorUrl, editorIsDevServer))
       const started = Date.now()
       const result = await hub.call(action, args)
       log(`${action} ${result.ok ? 'ok' : `refused: ${result.error}`} (${Date.now() - started} ms)`)

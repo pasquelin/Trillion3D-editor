@@ -134,28 +134,12 @@ l'éditeur compris ; l'historique est dans git.
 - **À ajouter au moteur** : l'unité de chaque nombre d'une liste.
 - **Statut** : en cours.
 
-## Deux géométries sur les mêmes nombres
+## Le brouillard : la part de la lumière du ciel sans maximum publié
 
-- **Constat** : deux `Geometry` posées sur le même `Float32Array` partageaient leurs pages : en
-  lâcher une lâchait celles de l'autre, et la session du monde échouait (`PAGE_STREAM_FAILED …
-  HELD_PAGE_RELEASED`). Le moteur dit l'avoir corrigé par 406f40a31a (pages nommées par leur
-  contenu, dans l'épingle `2d50a600bb`), prouvé par ses tests, pas encore vu dans l'éditeur.
-- **En attendant** : `engineGeometry` (`src/runtime/geometryBlocks.ts`) donne à chaque géométrie sa
-  propre copie des nombres du bloc : N nœuds qui dessinent un même maillage en tiennent N copies.
-- **À faire dans l'éditeur** : retirer les copies, puis vérifier dans le viewport qu'aucune
-  session n'échoue en reconstruisant un modèle ouvert en scène.
-- **Statut** : à vérifier.
-
-## Le brouillard : quatre réglages que le schéma ne publie pas
-
-- **Constat** : `SceneHeightFog` a `secondLayer`, `cubemap`, `volumetric` et
-  `screenSpaceScattering`, mais `SKY_SCHEMA` les laisse de côté (`PublishedFog`,
-  `llm/atmosphereMeanings.ts`) : ni le panneau ni un agent ne les atteignent. La part de la lumière
-  du ciel dans le brouillard (`skyLightScattering.strength`, de 0 à 1) n'a pas de maximum publié.
-- **En attendant** : rien ne les règle ; les lignes qui attendent le volume du brouillard le disent
-  (`NO_VOLUME`, `src/features/details/skyRows.ts`).
-- **À ajouter au moteur** : ces quatre objets dans le schéma publié, comme `directional`, et le
-  maximum de `strength`.
+- **Constat** : la part de la lumière du ciel dans le brouillard (`skyLightScattering.strength`, de
+  0 à 1) n'a pas de maximum publié : le schéma ne donne que son minimum.
+- **En attendant** : le panneau la laisse monter sans borne haute.
+- **À ajouter au moteur** : le maximum de `strength` dans le schéma publié.
 - **Statut** : à demander.
 
 ## Le terrain du moteur : ce que l'éditeur ne peut pas encore faire

@@ -5,6 +5,7 @@ import {
   type UiScreen,
   type UiSize,
 } from '@shared/domain/ui'
+import { sameValues } from '@/helpers/objects'
 import { newUiElement } from '@shared/domain/uiDocument'
 import {
   childrenOf,
@@ -330,8 +331,7 @@ export function updateUiElement(id: string, key: string, next: UiElement): Comma
 
 /** What an element holds of its own, its subtree left out: what an edit can change. */
 const sameOwnFields = (one: UiElement, other: UiElement): boolean =>
-  JSON.stringify({ ...one, id: '', children: [] }) ===
-  JSON.stringify({ ...other, id: '', children: [] })
+  sameValues({ ...one, id: '', children: [] }, { ...other, id: '', children: [] })
 
 /**
  * A binding laid on an element's property, replacing the one already there — an element shows
@@ -366,8 +366,7 @@ function replaceBindings(
       return { ...state, document: { ...state.document, bindings: change(before) } }
     },
     revert: state => ({ ...state, document: { ...state.document, bindings: before } }),
-    refuses: state =>
-      JSON.stringify(change(state.document.bindings)) === JSON.stringify(state.document.bindings),
+    refuses: state => sameValues(change(state.document.bindings), state.document.bindings),
   }
 }
 
