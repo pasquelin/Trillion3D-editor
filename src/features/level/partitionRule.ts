@@ -13,6 +13,7 @@ import {
 } from '@/features/compile/hlodModel'
 import type { Actor, ActorOf, ComponentType, Level } from '@/model/level'
 import { useLevelStore } from '@/stores/level'
+import { sameValues } from '@/helpers/objects'
 
 /**
  * A scene's loading and HLOD, as a level holds them: its grids — the loading distances — in the
@@ -128,7 +129,5 @@ export function withRule(actor: Actor, rule: Options): Actor {
   // An edit that leaves the rule as it was hands it back: no actor of hundreds to compare.
   if (rule === actor.partition) return actor
   const kept = Object.keys(rule).length ? rule : undefined
-  return JSON.stringify(kept) === JSON.stringify(actor.partition)
-    ? actor
-    : { ...actor, partition: kept }
+  return sameValues(kept, actor.partition) ? actor : { ...actor, partition: kept }
 }

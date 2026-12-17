@@ -1,3 +1,4 @@
+import { useArrangement } from '@pasquelin/panels'
 import { DockviewReact, type DockviewReadyEvent, type IDockviewPanelProps } from 'dockview-react'
 import { lazy, useEffect, useRef, type ComponentType, type FC, type ReactNode } from 'react'
 import { AssetDropTarget } from '@/components/AssetDropTarget'
@@ -176,7 +177,8 @@ const onReady = (event: DockviewReadyEvent): void => setDocumentsApi(event.api)
 export function DocumentArea() {
   const path = useLevelStore(scenePathOf)
   const dock = useRef<HTMLDivElement>(null)
-  useDockWithSize(dock)
+  // Laid out again as the panels round it are declared or put away (`useDockWithSize`).
+  useDockWithSize(dock, useArrangement())
   useLoneTabGestures(dock)
   // The document edited is the front tab's: the scene's, a model's open as a scene, an avatar's.
   useEffect(followFrontTab, [])

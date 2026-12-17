@@ -1,5 +1,5 @@
 import type { PictureEncoding } from '@/helpers/pictureEncoding'
-import { uploadMimeTypeOf } from '@shared/domain/assetMime'
+import { mimeTypeOfExtension } from '@shared/domain/assetMime'
 import { PICTURE_MIMES } from '@shared/domain/pictureKind'
 import { basename, dirname, pathFrom } from '@/vfs/types'
 
@@ -36,7 +36,7 @@ export function normalMime(mime: string): string {
 
 /** The kind of picture a file of extension `extension` (`.png`) holds; null for another. */
 export function mimeOfExtension(extension: string): string | null {
-  const shared = uploadMimeTypeOf(extension)
+  const shared = mimeTypeOfExtension(extension)
   return shared?.startsWith('image/') ? shared : (COMPRESSED[extension.toLowerCase()] ?? null)
 }
 

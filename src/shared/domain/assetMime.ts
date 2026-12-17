@@ -1,7 +1,6 @@
 /**
- * What the API accepts, by extension — ported from AI Desktop Studio's `assetMime.ts`. Anything
- * absent is refused rather than guessed: the upload endpoint validates the content type
- * server-side, and a wrong one fails after the whole file has gone up.
+ * What the API accepts, by extension — ported from AI Desktop Studio's `assetMime.ts`. The project's
+ * URLs serve these too, and the project-only types below.
  */
 const MIME_BY_EXTENSION: Record<string, string> = {
   '.png': 'image/png',
@@ -28,6 +27,25 @@ const MIME_BY_EXTENSION: Record<string, string> = {
   '.ply': 'model/ply',
   '.dae': 'model/vnd.collada+xml',
   '.usdz': 'model/vnd.usdz+zip',
+}
+
+/**
+ * The project's own files, which the project's URLs serve but the API never takes. Anything absent
+ * from both tables is refused rather than guessed: the upload endpoint validates the content type
+ * server-side, and a wrong one fails after the whole file has gone up.
+ */
+const PROJECT_ONLY_MIME: Record<string, string> = {
+  '.json': 'application/json',
+  '.js': 'text/javascript',
+  '.ts': 'text/plain',
+  '.bin': 'application/octet-stream',
+  '.wasm': 'application/wasm',
+}
+
+/** The content type of a file of extension `extension` (`.png`, any case); null for another. */
+export const mimeTypeOfExtension = (extension: string): string | null => {
+  const lower = extension.toLowerCase()
+  return MIME_BY_EXTENSION[lower] ?? PROJECT_ONLY_MIME[lower] ?? null
 }
 
 /** The content type of a file about to go up, or `null` when the API does not take it. */

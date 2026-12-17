@@ -524,7 +524,6 @@
     "functionPins": "输入：{{inputs}} · 输出：{{outputs}}",
     "pickFunction": "要调用的函数",
     "shadingModel": "着色模型",
-    "shadingModelHint": "光线如何照亮材质的每个像素；选择“从图表”则由图表的“着色模型”输出逐像素决定。",
     "shadingModels": {
       "defaultLit": "默认光照",
       "unlit": "无光照",
@@ -541,7 +540,6 @@
       "fromMaterialExpression": "从图表"
     },
     "blendableLocation": "所在位置",
-    "blendableLocationHint": "材质加入图像的位置：景深之前或之后、景深之后的半透明之上、屏幕反射读取的图像上、泛光之前、代替色调映射或在其之后",
     "blendableLocations": {
       "sceneColorBeforeDof": "景深之前",
       "sceneColorAfterDof": "景深之后",

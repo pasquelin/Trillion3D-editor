@@ -128,5 +128,13 @@
       "network": "attente du réseau",
       "hidden": "attente de l’affichage de la page"
     }
+  },
+  "editorAbout": {
+    "title": "Trillion3D Editor : un éditeur de jeux 3D gratuit en ligne",
+    "what": "Un éditeur de jeux qui s’exécute dans votre navigateur web, sans rien à installer. Construisez des niveaux 3D, sculptez et peignez le terrain, placez des modèles, réglez les matériaux, les lumières et le ciel, ajoutez de la physique et des particules, écrivez des scripts, concevez l’interface du jeu et jouez-y sur-le-champ. Quand le jeu est prêt, exportez-le sous forme de page web que tout le monde peut ouvrir.",
+    "engine": "Il repose sur Trillion3D, un moteur 3D WebGPU conçu pour diffuser d’immenses mondes sur le web, et chaque réglage du moteur est accessible depuis ses panneaux. Chaque commande est aussi ouverte aux agents d’IA : un assistant peut ainsi créer un jeu avec vous ou à votre place.",
+    "browser": "Les projets restent dans votre navigateur. L’éditeur parle 15 langues et nécessite un navigateur compatible WebGPU.",
+    "learn": "Apprendre le moteur Trillion3D",
+    "learnRest": "{{link}} : leçons, une référence de l’API et des centaines d’exemples 3D en direct."
   }
 }

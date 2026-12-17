@@ -34,6 +34,8 @@ export type HubOptions = {
   cachePath: string | null
   /** Where an agent is told to open the editor; the dev server by default. */
   editorUrl?: string
+  /** Whether `editorUrl` is the dev server; true by default, with it. */
+  editorIsDevServer?: boolean
   log(line: string): void
   /** The model compiler's side of the wire (`compile.ts`); absent in tests. */
   compiler?: {
@@ -70,9 +72,9 @@ const HELLO_WITHIN_MS = 5000
 const PING_EVERY_MS = 20_000
 
 /** What a call answers with no page connected, pointing at where the editor is. */
-export const noEditor = (editorUrl: string = EDITOR_URL) =>
+export const noEditor = (editorUrl: string = EDITOR_URL, devServer = true) =>
   `No Trillion3D Editor page is connected to the bridge. Open ${editorUrl} in Chrome or Edge ` +
-  (editorUrl === EDITOR_URL
+  (devServer
     ? '(if it does not load, run `pnpm dev` in the Trillion3D-Editor folder first), '
     : '(on that site, turn on Help › Connect an AI › Connect Claude once), ') +
   'wait until its status bar shows the AI as connected, then call the tool again. ' +
@@ -275,7 +277,11 @@ export function createHub(options: HubOptions) {
   /** Runs one action in the editor. Never throws: no editor, a timeout, a refusal are results. */
   function call(action: string, input: unknown): Promise<WireResult> {
     const current = session
-    if (!current) return Promise.resolve({ ok: false, error: noEditor(options.editorUrl) })
+    if (!current)
+      return Promise.resolve({
+        ok: false,
+        error: noEditor(options.editorUrl, options.editorIsDevServer),
+      })
     const id = `c${nextId++}`
     return new Promise(resolve => {
       const timer = setTimeout(() => {

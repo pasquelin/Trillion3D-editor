@@ -8,6 +8,7 @@ import { isVector3 } from '@shared/domain/propertySpec'
 import type { NumericBounds } from '@shared/numeric'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { rowState } from '@/components/fieldDisabled'
+import { sameValues } from '@/helpers/objects'
 
 type ComponentFieldProps = {
   /** What the row SHOWS: the component's value, else what the type or the script declares. */
@@ -71,13 +72,13 @@ export function ComponentField({
 
 /**
  * The reset of a component value: back to what its type or its script declares, inert while it
- * stands there. Compared as JSON, a vector being a new array on every read.
+ * stands there. Compared by value, a vector being a new array on every read.
  */
 export function propReset(
   value: JsonValue,
   fallback: JsonValue | undefined,
   apply: (value: JsonValue) => void,
 ): (() => void) | undefined {
-  if (fallback === undefined || JSON.stringify(value) === JSON.stringify(fallback)) return undefined
+  if (fallback === undefined || sameValues(value, fallback)) return undefined
   return () => apply(fallback)
 }

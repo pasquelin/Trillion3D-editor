@@ -37,7 +37,8 @@ import {
 } from '@/features/level/partitionRule'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import type { Actor } from '@/model/level'
-import { sameFieldValue, useDetailsTargets } from './detailsTargets'
+import { useDetailsTargets } from './detailsTargets'
+import { sameValues } from '@/helpers/objects'
 import {
   ModeSwitch,
   StageRows,
@@ -80,7 +81,7 @@ function ActorPartitionFields({ actor }: { actor: Actor }) {
   )
   const own = actorSettingsOf(actor.partition, options)
   const differ = (read: (settings: ObjectSettings) => unknown) =>
-    settings.some(one => !sameFieldValue(read(one), read(own)))
+    settings.some(one => !sameValues(read(one), read(own)))
   const set = (patch: ObjectPatch) => act('level.setActorPartition', { ids, ...patch }, 'ui')
   const refused = partitionRefusalOf(actors)
   const refusal = refused && t(`details.partition.refused.${refused}`)

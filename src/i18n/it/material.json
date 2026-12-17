@@ -524,7 +524,6 @@
     "functionPins": "Input: {{inputs}} · Output: {{outputs}}",
     "pickFunction": "Funzione da chiamare",
     "shadingModel": "Modello di shading",
-    "shadingModelHint": "Il modo in cui la luce illumina ogni pixel del materiale; «Dal grafo» lascia che l’output Modello di shading del grafo lo scelga, pixel per pixel",
     "shadingModels": {
       "defaultLit": "Predefinito illuminato",
       "unlit": "Non illuminato",
@@ -541,7 +540,6 @@
       "fromMaterialExpression": "Dal grafo"
     },
     "blendableLocation": "Posizione",
-    "blendableLocationHint": "Dove il materiale si unisce all’immagine: prima o dopo la profondità di campo, sulla trasparenza dopo di essa, sull’immagine letta dai riflessi dello schermo, prima del bagliore, al posto della mappatura dei toni o dopo di essa",
     "blendableLocations": {
       "sceneColorBeforeDof": "Prima della profondità di campo",
       "sceneColorAfterDof": "Dopo la profondità di campo",

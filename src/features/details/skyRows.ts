@@ -33,8 +33,8 @@ type PartRows = {
 type Entries = readonly Readonly<Record<string, Held>>[]
 
 /**
- * What needs a fog's volume, which no row of the panel sets — the engine's schema does not publish
- * it (`ecarts-moteur.md`): a template alone gives one.
+ * What needs a fog's volume: left out until the fog has one, which its `volumetric` rows or a
+ * template give.
  */
 const NO_VOLUME: Entries = [{ 'sky.heightFog.volumetric': null }]
 

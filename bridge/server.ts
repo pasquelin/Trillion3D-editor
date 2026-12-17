@@ -23,7 +23,6 @@ import {
   statusUrl,
   type RunningBridge,
 } from './http.ts'
-import { EDITOR_URL } from '../src/mcp/protocol.ts'
 import { runStdio } from './stdio.ts'
 
 const stdio = process.argv.includes('--stdio')
@@ -65,7 +64,7 @@ function banner() {
   const lines = [
     `Trillion3D MCP bridge ${version}`,
     `  MCP (agents)     ${mcpUrl(config)}${config.token ? '   (Bearer token required: T3D_BRIDGE_TOKEN)' : ''}`,
-    `  editor page      ${config.editorUrl}${config.editorUrl === EDITOR_URL ? '  (pnpm dev)' : ''} connects to ws://127.0.0.1:${config.port}/editor`,
+    `  editor page      ${config.editorUrl}${config.editorIsDevServer ? '  (pnpm dev)' : ''} connects to ws://127.0.0.1:${config.port}/editor`,
     `  pages let in     ${config.editorOrigins.join(', ')}`,
     `  Claude Code      claude mcp add --transport http trillion3d ${mcpUrl(config)}`,
     `  status           ${statusUrl(config)}`,

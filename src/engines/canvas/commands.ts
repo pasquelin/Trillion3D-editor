@@ -1,4 +1,5 @@
 import type { BlendMode } from '@shared/domain/canvasBlend'
+import { sameValues } from '@/helpers/objects'
 import { blendCutsFloat, styleCutsFloat } from './floatRules'
 import type { EditGesture } from '@/core/gesture'
 import { commandId, fieldsId, replaceField, type Command } from '@/core/history'
@@ -682,7 +683,10 @@ const upserted = <T extends { id: string }>(list: readonly T[], entry: T): T[] =
 
 /** Whether `list` holds `entry` already, field for field: writing it again is no step. */
 const holds = <T extends { id: string }>(list: readonly T[], entry: T): boolean =>
-  JSON.stringify(list.find(one => one.id === entry.id)) === JSON.stringify(entry)
+  sameValues(
+    list.find(one => one.id === entry.id),
+    entry,
+  )
 
 /**
  * An entry of a picture's list written whole — a path, a slice —, made at the end of the list when

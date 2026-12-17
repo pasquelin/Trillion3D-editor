@@ -3,6 +3,7 @@ import type { MotionId } from '@shared/domain/shortcut'
 import type { ViewSide } from '@shared/domain/command'
 import { clampElevation, normalizeAzimuth, type SphericalAngles } from '@shared/domain/angles'
 import { clamp } from '@shared/numeric'
+import { decomposeMatrix4 } from '#engine/packages/math/src/matrix/matrix4Trs.ts'
 import {
   add,
   cross,
@@ -44,6 +45,11 @@ export const gazeOf = (q: Quat): V3 => rotate(v3(0, 0, -1), q)
 export const rightOf = (q: Quat): V3 => rotate(v3(1, 0, 0), q)
 export const upOf = (q: Quat): V3 => rotate(v3(0, 1, 0), q)
 
+/** `lookRotation`'s matrix (origin 0, last row 0 0 0 1), turn, and the position and scale it drops. */
+const BASIS = Float64Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+const TURN = new Float64Array(4)
+const SPOT = new Float64Array(3)
+
 /**
  * The orientation of a camera looking along `forward`, world up kept. Straight up or down the up
  * vector is undefined, and the screen's top then points to −Z, as a top view is read.
@@ -54,33 +60,18 @@ export function lookRotation(forward: V3): Quat {
   if (length(x) < 1e-9) x = cross(v3(0, 0, z.y > 0 ? 1 : -1), z)
   x = normalize(x)
   const y = cross(z, x)
-  // Rotation matrix columns x, y, z → quaternion (three.js `setFromRotationMatrix`).
-  const [m11, m12, m13, m21, m22, m23, m31, m32, m33] = [
-    x.x,
-    y.x,
-    z.x,
-    x.y,
-    y.y,
-    z.y,
-    x.z,
-    y.z,
-    z.z,
-  ]
-  const trace = m11 + m22 + m33
-  if (trace > 0) {
-    const s = 0.5 / Math.sqrt(trace + 1)
-    return { w: 0.25 / s, x: (m32 - m23) * s, y: (m13 - m31) * s, z: (m21 - m12) * s }
-  }
-  if (m11 > m22 && m11 > m33) {
-    const s = 2 * Math.sqrt(1 + m11 - m22 - m33)
-    return { w: (m32 - m23) / s, x: 0.25 * s, y: (m12 + m21) / s, z: (m13 + m31) / s }
-  }
-  if (m22 > m33) {
-    const s = 2 * Math.sqrt(1 + m22 - m11 - m33)
-    return { w: (m13 - m31) / s, x: (m12 + m21) / s, y: 0.25 * s, z: (m23 + m32) / s }
-  }
-  const s = 2 * Math.sqrt(1 + m33 - m11 - m22)
-  return { w: (m21 - m12) / s, x: (m13 + m31) / s, y: (m23 + m32) / s, z: 0.25 * s }
+  // The basis of columns x, y, z read as a turn by the engine.
+  BASIS[0] = x.x
+  BASIS[1] = x.y
+  BASIS[2] = x.z
+  BASIS[4] = y.x
+  BASIS[5] = y.y
+  BASIS[6] = y.z
+  BASIS[8] = z.x
+  BASIS[9] = z.y
+  BASIS[10] = z.z
+  decomposeMatrix4(BASIS, SPOT, TURN, SPOT)
+  return { x: TURN[0], y: TURN[1], z: TURN[2], w: TURN[3] }
 }
 
 // —— Gestures ————————————————————————————————————————————————————————————————————————————

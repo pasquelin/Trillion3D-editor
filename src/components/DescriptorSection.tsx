@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PropertySection } from '@/components/PropertySection'
+import { fieldHintWord, type FieldWords } from '@/features/settings/fieldWords'
 import type { FieldValue, PropertyField } from '@shared/domain/propertySpec'
 import { PropertyClipboard, SectionClipboard } from './PropertyClipboard'
 import { PropertyControl } from './PropertyControl'
@@ -21,6 +22,8 @@ export type DescriptorSectionProps = {
   labelPrefix?: string
   /** The bundle the explanations are read from, completed the same way. */
   hintPrefix?: string
+  /** Where an explanation `hintPrefix` holds none of is read next: the engine field's own words. */
+  engineWords?: FieldWords
   /** A button drawn at the end of one field's line. */
   actionFor?: (name: string) => ReactNode
   defaultOpen?: boolean
@@ -46,6 +49,7 @@ export function DescriptorSection({
   children,
   labelPrefix = 'inspector.fields.',
   hintPrefix = 'inspector.fieldHints.',
+  engineWords,
   actionFor,
   defaultOpen,
   onPatch,
@@ -67,7 +71,11 @@ export function DescriptorSection({
             // The name itself when no translation exists: a parameter under a raw key still says
             // more than one silently left out.
             label={t(`${labelPrefix}${field.words ?? field.name}`, field.name)}
-            hint={t(`${hintPrefix}${field.words ?? field.name}`, { defaultValue: '' }) || undefined}
+            hint={
+              t(`${hintPrefix}${field.words ?? field.name}`, { defaultValue: '' }) ||
+              (engineWords && fieldHintWord(t, field.words ?? field.name, engineWords)) ||
+              undefined
+            }
             blocked={field.blocked && t(field.blocked)}
             onChange={value => onChange(field.name, value)}
             onClear={onClear && (() => onClear(field.name))}

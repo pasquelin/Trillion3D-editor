@@ -6,6 +6,7 @@ import { applyLightBody, lightBody, type LightDescriptor } from './lightBodies'
 import type { Engine } from './loadEngine'
 import { markerTokens } from './markerPaint'
 import { aimLightMarker, holdMarkerSize } from './markerPose'
+import { sameValues } from '@/helpers/objects'
 
 /**
  * The bodies the lamps of the level are found by — ADS's `dressLight`, `syncLight` and
@@ -45,7 +46,7 @@ export function createLightMarkers(engine: Engine) {
           light.add(held.body)
           held.light = light
         }
-        if (JSON.stringify(held.look) !== JSON.stringify(look)) {
+        if (!sameValues(held.look, look)) {
           applyLightBody(engine, held.body, look)
           held.look = look
         }

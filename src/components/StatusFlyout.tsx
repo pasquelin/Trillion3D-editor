@@ -1,10 +1,12 @@
 import { useCallback, useState, type ReactNode } from 'react'
-import { TIP_TOP } from '@/helpers/tooltip'
+import { HINT_TOP } from '@/helpers/tooltip'
 import { Flyout } from './Flyout'
 import { STATUS_BUTTON } from './styles'
 
 export type StatusFlyoutProps = {
-  /** The tooltip's title. The face carries the visible words, so this names the button. */
+  /** Names the button after the face's visible words: read, never shown (WCAG 2.5.3 — an
+   *  `aria-label` would replace the words on screen, so the button would answer to a name nobody
+   *  sees). */
   label: string
   /** What pressing it does — a face that shows a count says nothing about that. */
   hint: string
@@ -30,7 +32,7 @@ export function StatusFlyout({ label, hint, face, panel, onOpen }: StatusFlyoutP
       <button
         ref={setAnchor}
         type="button"
-        {...TIP_TOP(label, false, hint)}
+        {...HINT_TOP(hint)}
         aria-expanded={open}
         onClick={() => {
           if (!open) onOpen?.()
@@ -39,6 +41,7 @@ export function StatusFlyout({ label, hint, face, panel, onOpen }: StatusFlyoutP
         className={STATUS_BUTTON}
       >
         {face}
+        <span className="sr-only">{label}</span>
       </button>
 
       {open && (

@@ -1,8 +1,6 @@
 import { create } from 'zustand'
 import { IDENTITY_VIEWPORT, sameViewport, type Viewport } from '@/engines/canvas/viewport'
-import type { Size } from '@/engines/core/geometry'
-
-const NO_HOST: Size = { width: 0, height: 0 }
+import { NO_HOST, sameSize, type Size } from '@/engines/core/geometry'
 
 /**
  * How each interface is being LOOKED at — pan and zoom, and how large the panel showing it is.
@@ -33,12 +31,11 @@ export const useGuiViews = create<GuiViewsState>()(set => ({
     ),
 
   setHost: (documentId, size) =>
-    set(state => {
-      const host = guiHostOf(state, documentId)
-      return host.width === size.width && host.height === size.height
+    set(state =>
+      sameSize(guiHostOf(state, documentId), size)
         ? state
-        : { hosts: { ...state.hosts, [documentId]: size } }
-    }),
+        : { hosts: { ...state.hosts, [documentId]: size } },
+    ),
 }))
 
 type Readable = Pick<GuiViewsState, 'viewports' | 'hosts'>

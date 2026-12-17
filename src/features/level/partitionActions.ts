@@ -43,6 +43,7 @@ import {
   withRule,
   type PartitionRefusal,
 } from './partitionRule'
+import { sameValues } from '@/helpers/objects'
 
 /**
  * A scene's loading and HLOD, as agents reach them: its grids — the loading distances — and its
@@ -87,7 +88,7 @@ function commitPartition(
 ): Level {
   const level = requireLevel()
   const same = sameActors(level, actors)
-  if (same && JSON.stringify(options) === JSON.stringify(partitionOf(level))) return level
+  if (same && sameValues(options, partitionOf(level))) return level
   const kept = same ? level.actors : [...actors]
   return within(() =>
     inOwnGesture(() =>

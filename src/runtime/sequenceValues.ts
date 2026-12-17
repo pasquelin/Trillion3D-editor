@@ -2,7 +2,8 @@ import type { Object3D } from 'trillion3d'
 import type { Actor } from '@/model/level'
 import { rigSettingOf } from '@/model/mounts'
 import type { FieldTarget, FieldType, TrackKind } from '@/model/sequence'
-import { channelsOfPacked, packedColour, toSrgb } from '@shared/domain/color'
+import { channelsOfPacked, packedColour } from '@shared/domain/color'
+import { linearToSrgb } from '#engine/packages/math/src/color/color.ts'
 import { withoutNulls } from '@shared/collections'
 import { snap } from '@shared/numeric'
 import { DEG, isTriple } from '@shared/vec3'
@@ -130,7 +131,7 @@ export function channelsOf(
 function srgbOf(value: unknown): readonly number[] | null {
   const packed = typeof value === 'string' ? packedColour(value) : null
   if (packed !== null) return channelsOfPacked(packed)
-  return linearOf(value)?.map(toSrgb) ?? null
+  return linearOf(value)?.map(linearToSrgb) ?? null
 }
 
 /** A colour's linear channels: an engine colour's own, or a triple's (the schema's defaults). */

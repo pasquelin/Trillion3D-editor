@@ -299,7 +299,7 @@ describe('a sky part’s row that means nothing in this state', () => {
     expect(drawn('skyLight', { sourceType: 'capturedScene' })).toContain('skyDistanceThreshold')
   })
 
-  it('stays out where only what no row sets would free it: a fog’s volume', () => {
+  it('stays out until the fog has a volume', () => {
     expect(drawn('sun', {}, { sun: {}, heightFog: {} })).not.toContain('fogScattering')
     expect(drawn('sun', {}, { sun: {}, heightFog: { volumetric: {} } })).toContain('fogScattering')
     expect(drawn('skyLight', {}, { skyLight: {}, heightFog: {} })).not.toContain(

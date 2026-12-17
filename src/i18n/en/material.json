@@ -524,7 +524,6 @@
     "functionPins": "Inputs: {{inputs}} · Outputs: {{outputs}}",
     "pickFunction": "Function to call",
     "shadingModel": "Shading model",
-    "shadingModelHint": "How light falls on each pixel of the material; “From the graph” lets the graph’s Shading Model output pick it, pixel by pixel",
     "shadingModels": {
       "defaultLit": "Default lit",
       "unlit": "Unlit",
@@ -541,7 +540,6 @@
       "fromMaterialExpression": "From the graph"
     },
     "blendableLocation": "Location",
-    "blendableLocationHint": "Where the material joins the image: before or after the depth of field, over the translucency after it, on the image the screen reflections read, before the bloom, in place of the tone mapping or after it",
     "blendableLocations": {
       "sceneColorBeforeDof": "Before depth of field",
       "sceneColorAfterDof": "After depth of field",
