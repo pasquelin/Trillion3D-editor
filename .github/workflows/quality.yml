@@ -20,9 +20,14 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # A cold compile of the model compiler (the pin moved, or its cache was evicted) takes most of
+    # it; a run that restores the one Deploy cached stays well under the old thirty minutes.
+    timeout-minutes: 60
     env:
       TRILLION3D_REPOSITORY: https://github.com/pasquelin/Trillion3D.git
+      # The wasi-sdk the model compiler is built with, as in Deploy: the same cache key.
+      WASI_SDK_VERSION: '34.0'
+      WASI_SDK_SHA256: b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4
     steps:
       - uses: actions/checkout@v7
       # pnpm BEFORE setup-node: `cache: pnpm` asks it where the store is, and it reads the version
@@ -43,9 +48,19 @@ jobs:
           commit=$(node -p "require('./package.json').trillion3d.commit")
           if gh api "repos/pasquelin/Trillion3D/commits/$commit" --silent; then
             echo "found=true" >> "$GITHUB_OUTPUT"
+            echo "commit=$commit" >> "$GITHUB_OUTPUT"
+            {
+              echo "ENGINE_SOURCES=$RUNNER_TEMP/engine"
+              echo "TRILLION3D_COMPILER_WASM=$RUNNER_TEMP/compiler/trillion3d-compiler.wasm"
+            } >> "$GITHUB_ENV"
           else
             echo "::warning::Engine commit $commit is not on GitHub yet: types and tests were not run."
           fi
+      # The model compiler the runtime publishes and the tests load, the one Deploy builds.
+      - if: steps.pin.outputs.found == 'true'
+        uses: ./.github/actions/compiler-wasm
+        with:
+          commit: ${{ steps.pin.outputs.commit }}
       - if: steps.pin.outputs.found == 'true'
         run: pnpm prepare:runtime
       - if: steps.pin.outputs.found == 'true'
