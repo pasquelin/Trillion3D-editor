@@ -371,7 +371,8 @@
         "localExposureHighlightThreshold": "Jarak, dalam stop di atas abu-abu menengah, di dalamnya lapisan dasar mempertahankan kontrasnya sendiri, mulai dari 0. 0 secara bawaan.",
         "localExposureShadowThreshold": "Jarak, dalam stop di bawah abu-abu menengah, di dalamnya lapisan dasar mempertahankan kontrasnya sendiri, mulai dari 0. 0 secara bawaan.",
         "localExposureHighlightThresholdStrength": "Kecepatan kontras sorotan mengambil alih setelah melampaui ambangnya, dari 0 sampai 1: pada 1, transisinya paling tegas. 1 secara bawaan.",
-        "localExposureShadowThresholdStrength": "Kecepatan kontras bayangan mengambil alih setelah melampaui ambangnya, dari 0 sampai 1: pada 1, transisinya paling tegas. 1 secara bawaan."
+        "localExposureShadowThresholdStrength": "Kecepatan kontras bayangan mengambil alih setelah melampaui ambangnya, dari 0 sampai 1: pada 1, transisinya paling tegas. 1 secara bawaan.",
+        "localExposure": "Apakah eksposur lokal dihitung; aktif secara default. Jika nonaktif, tidak ada satu pun passnya yang digambar, apa pun kontras dan kurvanya: gambar diselesaikan seperti dengan kontras netral."
       },
       "temporal": {
         "temporalResurrection": "Menyimpan gambar lama untuk mengembalikan detail sebuah piksel setelah disoklusi, saat sebuah area muncul kembali di balik objek. “Sesuai tingkat” mengikuti tingkat anti-aliasing temporal (sedang ke atas), “Aktif” atau “Dinonaktifkan” memaksanya apa pun tingkatnya; “Aktif” memakan byte untuk gambar yang disimpan. “Sesuai tingkat” secara bawaan.",
@@ -474,7 +475,8 @@
       "simpleLight": {
         "allowCheapLights": "Lampu sederhana yang diberikan aplikasi kepada gambar, seperti lampu partikel dan efek yang tidak dimuat adegan, diperhitungkan. Jika nonaktif, gambar tidak diterangi oleh satu pun dari lampu tersebut. Aktif secara bawaan.",
         "hairSimpleLights": "Membuat helai rambut diterangi oleh lampu sederhana; jika nonaktif, lampu tersebut tidak menerangi helai rambut. Aktif secara bawaan.",
-        "sampledSimpleLights": "Lampu sederhana mana yang diambil pencahayaan tersampel, di tempat tampilan diterangi dengannya: « 0 » tidak ada (lintasan klasik menerangi semuanya), « 1 » hanya yang masukannya mengizinkan pencahayaan tersampel, dan secara bawaan tidak ada masukan yang mengizinkannya, sehingga tidak ada yang diambil; « 2 » semuanya. « 1 » secara bawaan."
+        "sampledSimpleLights": "Lampu sederhana mana yang diambil pencahayaan tersampel, di tempat tampilan diterangi dengannya: « 0 » tidak ada (lintasan klasik menerangi semuanya), « 1 » hanya yang masukannya mengizinkan pencahayaan tersampel, dan secara bawaan tidak ada masukan yang mengizinkannya, sehingga tidak ada yang diambil; « 2 » semuanya. « 1 » secara bawaan.",
+        "directLights": "Apakah lampu scene, yaitu matahari dan lampu, serta lampu sederhana menyinari gambar; aktif secara default. Jika nonaktif, tidak ada daftar lampu, peta bayangan, maupun pass cahaya yang digambar: gambar hanya menyisakan cahaya langit, emisi, dan cahaya yang memantul darinya."
       },
       "bakedLightVolume": {
         "bakedLightVolume": "Membuat volume cahaya terpanggang adegan (cahaya tidak langsung yang sudah dihitung sebelumnya) dibaca pada suku statis kabut dan pencahayaan objek bergerak. Jika nonaktif, setiap pembacaan menghasilkan hitam, seperti adegan tanpa lightmap; tidak berpengaruh jika adegan tidak memilikinya. Aktif secara bawaan.",
@@ -1322,8 +1324,7 @@
         "surfaceAtlasFeedbackTileSize": "Sinar melaporkan satu halaman per ubin dengan ukuran sisi sebanyak piksel ini, dari 1 hingga 256, dibulatkan ke pangkat dua. Halaman yang lebih halus tidak dibuang untuk memberi tempat selama tidak ada sinar yang membacanya dalam jumlah frame sebanyak piksel sebuah ubin. Secara bawaan 16.",
         "surfaceAtlasFeedbackMinPageHits": "Jumlah laporan yang harus dilampaui halaman dalam satu frame agar diminta; makin tinggi, hanya halaman yang paling banyak dibaca yang diminta. Secara bawaan 1.",
         "surfaceAtlasFeedbackUniqueElements": "Jumlah maksimum halaman yang dilaporkan sinar dalam satu frame, dari 1 hingga 16384, dibulatkan ke pangkat dua; halaman yang berlebih tidak dilaporkan di frame itu. Secara bawaan 1024.",
-        "surfaceAtlasFeedbackResLevelBias": "Level yang ditambahkan ke level yang dituntut kerucut sinar saat ia melaporkan halaman yang lebih halus dari yang seharusnya dibaca: makin rendah, makin kasar halaman yang diminta; makin tinggi, makin halus. Secara bawaan -0,5.",
-        "surfaceAtlasFeedbackHiResLevelBias": "Level yang ditambahkan, sebagai pengganti bias sebelumnya, untuk sinar yang membaca halaman terhalus, yaitu sinar pantulan: dengan begitu yang dipantulkan kaca tetap mempertahankan bilah-bilah halusnya. Secara bawaan 1.",
+        "surfaceAtlasFeedbackHiResLevelBias": "Level yang ditambahkan ke level yang dituntut kerucut sinar saat ia melaporkan halaman yang lebih halus dari yang seharusnya dibaca, untuk sinar yang membaca halaman terhalus, yaitu sinar pantulan: dengan begitu yang dipantulkan kaca tetap mempertahankan bilah-bilah halusnya. Secara bawaan 1.",
         "surfaceAtlasDirectLightingUpdateFactor": "Rasio antara texel atlas dan texel yang diterangi langsung dalam satu frame, dari 1 hingga 1024: halaman yang paling lama tanpa cahaya diterangi lebih dulu. Makin tinggi, makin sedikit texel diterangi per frame; dibagi dengan kecepatan pencahayaan cache. Secara bawaan 32.",
         "surfaceAtlasRadiosityUpdateFactor": "Rasio antara texel atlas dan texel yang diberi cahaya tidak langsung dalam satu frame, dari 1 hingga 1024; dibagi dengan kecepatan pencahayaan cache. Makin tinggi, makin sedikit texel yang diperbarui per frame. Secara bawaan 64.",
         "surfaceAtlasLightingUpdateSpeed": "Pengali jumlah texel yang diterangi per frame, dari 0,5 hingga 16; faktor pembaruan pencahayaan dibagi dengannya. Makin tinggi, cache makin cepat diperbarui. Secara bawaan 1.",
@@ -1393,7 +1394,8 @@
         "surfaceAtlasCursorImprintLayer": "Lapisan jejak di bawah kursor yang ditampilkan pratinjau: “0” albedo, “1” normal, “2” emisi, “3” cahaya langsung, “4” cahaya tidak langsung. 3 secara bawaan.",
         "surfaceAtlasRadiosityVisualizeProbes": "Menggambar bola di setiap probe radiositas jejak, di atas gambar, untuk debugging; warnanya adalah cahaya yang diberikan harmonik probe itu menurut normal bola. Membutuhkan radiositas atlas permukaan. Nonaktif secara bawaan.",
         "surfaceAtlasRadiosityVisualizeProbeRadius": "Radius, dalam cm, bola yang digambar pada probe radiositas, untuk debugging; ini hanya berlaku jika tampilan probe diaktifkan. 10 cm secara bawaan.",
-        "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Juga menggambar dalam warna merah muda probe yang tidak berada di permukaan mana pun, saat tampilan probe radiositas aktif, untuk debugging. Nonaktif secara bawaan."
+        "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Juga menggambar dalam warna merah muda probe yang tidak berada di permukaan mana pun, saat tampilan probe radiositas aktif, untuk debugging. Nonaktif secara bawaan.",
+        "surfaceAtlasOn": "Apakah atlas permukaan dihitung; aktif secara default. Jika nonaktif, tidak ada bagiannya yang dibuat, ditangkap, atau disinari, dan memorinya dikembalikan: sinar pantulan dan refleksi yang mengenai permukaan tidak membaca cahaya apa pun darinya, dan atlas ditangkap lagi setelah diaktifkan kembali."
       },
       "volumetricFog": {
         "volumetricFogQuality": "Mengatur kehalusan kisi yang memuat kabut volumetrik: makin halus, volume dan berkas cahaya makin akurat, dengan perhitungan yang lebih berat. “Nonaktif” tidak menggambar volume dan membiarkan hanya kabut analitik; “Rendah”, “Tinggi” dan “Ultra” menambah kehalusan dan jumlah sampel pencahayaan. Secara bawaan “Tinggi”.",
@@ -2138,7 +2140,9 @@
       },
       "foliage": {
         "foliageDensityScale": "Bagian salinan model berinstans, yaitu yang mengikuti kepadatan, yang digambar: sebuah salinan digambar jika bilangan acak per instansnya tidak melebihi nilai ini. 1 mempertahankan semua salinan, 0 tidak ada satu pun; grup kualitas vegetasi menuliskannya (0 pada lancar, 0,4 pada seimbang, 0,8 pada halus).",
-        "grassDensityScale": "Skala kepadatan tempat rumput terrain tumbuh, dikalikan dengan skala setiap jenis rumput: 0 tidak menumbuhkan apa pun. Grup kualitas vegetasi menuliskannya bersama kepadatan vegetasi."
+        "grassDensityScale": "Skala kepadatan tempat rumput terrain tumbuh, dikalikan dengan skala setiap jenis rumput: 0 tidak menumbuhkan apa pun. Grup kualitas vegetasi menuliskannya bersama kepadatan vegetasi.",
+        "grassShadowDistanceScale": "Sejauh mana rumput memberi bayangan, sebagai kelipatan dari Jarak bayangan milik setiap varian helai: 1 mempertahankannya, 2 menggandakannya, 0 tidak memberi bayangan rumput. Di luar itu hanya tersisa bayangan kontak. Dari 0 sampai 4.",
+        "grassWindShadowLevelBias": "Pada berapa tingkat bayangan matahari bayangan rumput yang bergoyang tetap diam. Pada tingkat yang dekat dengan kamera, bayangan bergerak bersama angin; mulai dari ujung terjauh tingkat itu, sebanyak ini tingkat menggambarnya sekali untuk angin rata-rata dan menyimpannya, yang lebih murah. 0 menggerakkannya di mana pun goyangan terlihat, 8 menahan paling banyak tetap diam."
       },
       "marks": {
         "marksCapacity": "Jumlah simpul terbanyak yang disimpan jejak ban semua kendaraan bersama: melewatinya, yang tertua ditimpa setelah memudar di seperenam belas terakhir cincin. Nilai baru menghapus jejak.",
@@ -2160,6 +2164,13 @@
         "vehicleSoundsImpactFullSpeed": "Perubahan kecepatan, dalam m/s, yang diberikan sebuah kontak pada bodi kendaraan yang membuat benturannya terdengar dengan volume penuh, lebih pelan di bawahnya; 15,6 m/s adalah 56 km/jam pada uji tabrak frontal. Di atas 0.",
         "vehicleSoundsDistance": "Meter dari kendaraan yang setelahnya kendaraan itu tidak terdengar lagi; sampai di sana volumenya turun menurut hukum kebalikan jarak, 6 dB lebih pelan setiap kali jarak berlipat dua. Di atas 0.",
         "vehicleSoundsDoppler": "Seberapa kuat nada kendaraan mengikuti kecepatannya dan kecepatan kamera di sepanjang garis di antara keduanya (efek Doppler), 0 ke atas: 1 seperti di udara, 0 sama sekali tidak."
+      },
+      "wind": {
+        "windDirection": "Arah tujuan embusan angin, dalam derajat di atas tanah dari sumbu +X dunia berputar ke arah +Z: 0 berembus ke +X, 90 ke +Z.",
+        "windSpeed": "Kecepatan angin di antara embusan, dalam meter per detik, sekaligus kecepatan pusarannya hanyut searah angin; 0 berarti udara tenang.",
+        "windGustStrength": "Tambahan kecepatan angin dari satu embusan pada puncaknya: 1 menggandakannya, 0 tidak menghasilkan embusan.",
+        "windGustFrequency": "Rata-rata jumlah embusan per detik, paling banyak 10, masing-masing naik dan turun dengan halus; 0 tidak menghasilkan embusan.",
+        "windScale": "Ukuran pusaran angin dalam meter: bercak udara yang lebih kuat dan lebih lemah yang hanyut di atas tanah."
       }
     },
     "world": {
@@ -2372,6 +2383,7 @@
         "visibleInReflections": "Untuk objek yang digambar: menampilkannya dalam tangkapan kubus dan adegan yang ditangkap cahaya langit. Lampu tidak menggambar apa pun: pengaturan ini tidak mengubahnya.",
         "visibleInRayTracing": "Untuk objek yang digambar: membiarkan sinar yang ditelusuri melalui adegan mengenainya. Lampu tidak punya segitiga: pengaturan ini tidak mengubahnya.",
         "affectIndirectLighting": "Untuk objek yang digambar: memberinya tempat di atlas permukaan, tempat ia memantulkan cahayanya. Lampu tidak menggambar apa pun: pengaturan ini tidak mengubahnya.",
+        "grassUnder": "Lampu tidak punya permukaan untuk membersihkan rumput di bawahnya: pengaturan ini tidak mengubahnya.",
         "shadowBias": "Mendorong bayangan klasik menjauh dari benda yang memproyeksikannya, dari 0 sampai 4 (0,5 secara bawaan): makin tinggi, permukaan tidak lagi membayangi dirinya sendiri dalam bercak, tetapi bayangan terlepas dari pangkalnya. Hanya berlaku saat bayangan berhalaman dimatikan.",
         "shadowSlopeBias": "Dorongan yang sama, tetapi menurut kemiringan permukaan seperti yang dilihat cahaya, dari 0 sampai 4 (0,5 secara bawaan): memperbaiki bercak pada permukaan miring. Hanya berlaku saat bayangan berhalaman dimatikan.",
         "shadowSharpen": "Mempersempit penumbra bayangan klasik di sekitar titik tengahnya, dari 0 sampai 1: 1 membuatnya delapan kali lebih tajam. Hanya berlaku saat bayangan berhalaman dimatikan.",
@@ -2396,7 +2408,7 @@
         "worldPositionOffsetDisableDistance": "Jarak, dalam meter, antara kamera dan pusat objek; di luar jarak ini offset posisinya berhenti. 0 tidak pernah menghentikannya. Secara bawaan, mesin yang menentukan.",
         "worldPositionOffsetWritesVelocity": "Memberi tahu TAA dan motion blur bahwa offset posisi adalah perpindahan. Nonaktifkan agar sebuah deformasi tidak menciptakan motion blur. Aktif secara bawaan.",
         "shadowCacheInvalidation": "Mengatur cara bayangan objek disimpan dalam cache selama offset posisinya memindahkannya, dari pilihan “Statis”, “Otomatis”, “Selalu” dan “Kaku”. Secara bawaan, mesin yang menentukan.",
-        "mobility": "Memberi tahu mesin bahwa objek sering bergerak: Movable langsung menempatkan bayangannya di luar cache statis, sehingga menghindari penghitungan ulang saat gerakan pertamanya. Gambar tidak berubah, dan Static serta Stationary sama saja.",
+        "mobility": "Memberi tahu mesin bahwa objek sering bergerak: Bergerak langsung menempatkan bayangannya di luar cache statis, sehingga menghindari penghitungan ulang saat gerakan pertamanya. Bergerak juga mempertahankan rumput di bawah objek selama “Rumput di bawah” bernilai Otomatis. Statis dan Stasioner sama saja.",
         "firstPerson": "Menggambar objek sebagai elemen orang pertama, seperti tangan dan senjata pemain: ia tidak memproyeksikan bayangan dinamis sendiri, dan piksel-pikselnya membawa tanda bahwa bayangan menanganinya terpisah. Tidak kompatibel dengan tubuh pemain. Nonaktif secara bawaan.",
         "firstPersonWorldSpaceRepresentation": "Membuat objek direpresentasikan di dunia sebagai tubuh pemain: pemiliknya tidak melihatnya, dan ia memproyeksikan bayangannya ke clipmap bayangan orang pertama matahari, selain peta biasa. Tidak kompatibel dengan orang pertama. Nonaktif secara bawaan.",
         "castHiddenShadow": "Mempertahankan bayangan objek saat disembunyikan: objeknya tidak terlihat lagi, bayangannya tetap ada. Untuk objek tak terlihat yang bayangannya harus tetap tampil di layar.",
@@ -2417,6 +2429,7 @@
         "visibleInReflections": "Menampilkan objek dalam tangkapan adegan yang meneranginya: tangkapan kubus dan adegan yang ditangkap cahaya langit. Jika tidak dicentang, objek tidak lagi muncul di sana, tanpa biaya tambahan. Dicentang secara default.",
         "visibleInRayTracing": "Membiarkan sinar yang ditelusuri melalui segitiga adegan mengenai objek, seperti sinar pantulan cermin. Jika tidak dicentang, pantulan itu menembusnya. Dicentang secara default.",
         "affectIndirectLighting": "Memberi objek tempatnya di atlas permukaan: objek memantulkan cahayanya ke sekitarnya dan tampak dalam apa yang dibaca sinar dari adegan. Jika tidak dicentang, objek tidak lagi menerangi apa pun secara tidak langsung. Dicentang secara default.",
+        "grassUnder": "Apa yang dilakukan objek pada rumput di bawahnya. Otomatis membersihkan rumput jika objek tetap dan tidak tembus pandang, dan varian helai membersihkan di bawah objek. Bersihkan selalu membersihkannya, Pertahankan tidak pernah. Rumput hanya dibersihkan di tempat objek turun lebih rendah daripada ujung helai.",
         "maxDrawDistance": "Melewati jarak ini dari kamera, objek tidak lagi digambar, baik dalam bayangan maupun sinar, untuk meringankan gambar. Pada 0, tanpa batas.",
         "editorHelper": "Menandai objek editor, seperti badan lampu atau kamera: objek tidak memproyeksikan bayangan, tidak menerangi apa pun secara tidak langsung, dan tetap di luar pantulan serta sinar."
       },
@@ -3216,7 +3229,8 @@
           "localExposureHighlightThreshold": "Ambang sorotan",
           "localExposureShadowThreshold": "Ambang bayangan",
           "localExposureHighlightThresholdStrength": "Ketegasan ambang, sorotan",
-          "localExposureShadowThresholdStrength": "Ketegasan ambang, bayangan"
+          "localExposureShadowThresholdStrength": "Ketegasan ambang, bayangan",
+          "localExposure": "Eksposur lokal"
         },
         "temporal": {
           "temporalResurrection": "Kebangkitan temporal",
@@ -3319,7 +3333,8 @@
         "simpleLight": {
           "allowCheapLights": "Izinkan Lampu Sederhana",
           "hairSimpleLights": "Lampu Sederhana pada Rambut",
-          "sampledSimpleLights": "Lampu Sederhana Tersampel"
+          "sampledSimpleLights": "Lampu Sederhana Tersampel",
+          "directLights": "Lampu langsung"
         },
         "bakedLightVolume": {
           "bakedLightVolume": "Volume cahaya terpanggang",
@@ -4167,7 +4182,6 @@
           "surfaceAtlasFeedbackTileSize": "Ukuran ubin umpan balik",
           "surfaceAtlasFeedbackMinPageHits": "Pembacaan minimum per halaman",
           "surfaceAtlasFeedbackUniqueElements": "Halaman dilaporkan per frame",
-          "surfaceAtlasFeedbackResLevelBias": "Bias level umpan balik",
           "surfaceAtlasFeedbackHiResLevelBias": "Bias level pantulan",
           "surfaceAtlasDirectLightingUpdateFactor": "Faktor pencahayaan langsung",
           "surfaceAtlasRadiosityUpdateFactor": "Faktor radiositas",
@@ -4238,7 +4252,8 @@
           "surfaceAtlasCursorImprintLayer": "Lapisan pratinjau jejak",
           "surfaceAtlasRadiosityVisualizeProbes": "Tampilkan probe radiositas",
           "surfaceAtlasRadiosityVisualizeProbeRadius": "Radius bola probe",
-          "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Probe di luar permukaan, merah muda"
+          "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Probe di luar permukaan, merah muda",
+          "surfaceAtlasOn": "Atlas permukaan"
         },
         "volumetricFog": {
           "volumetricFogQuality": "Kualitas kabut volumetrik",
@@ -4983,7 +4998,9 @@
         },
         "foliage": {
           "foliageDensityScale": "Skala kepadatan vegetasi",
-          "grassDensityScale": "Skala kepadatan rumput"
+          "grassDensityScale": "Skala kepadatan rumput",
+          "grassShadowDistanceScale": "Skala jarak bayangan rumput",
+          "grassWindShadowLevelBias": "Tingkat bayangan rumput yang diam"
         },
         "marks": {
           "marksCapacity": "Kapasitas jejak",
@@ -5005,6 +5022,13 @@
           "vehicleSoundsImpactFullSpeed": "Benturan penuh (m/s)",
           "vehicleSoundsDistance": "Jarak dengar (m)",
           "vehicleSoundsDoppler": "Efek Doppler"
+        },
+        "wind": {
+          "windDirection": "Angin menuju (°)",
+          "windSpeed": "Kecepatan angin",
+          "windGustStrength": "Kekuatan embusan",
+          "windGustFrequency": "Frekuensi embusan",
+          "windScale": "Ukuran pusaran"
         }
       },
       "world": {
@@ -5217,6 +5241,7 @@
           "visibleInReflections": "Dalam pantulan yang ditangkap",
           "visibleInRayTracing": "Terkena sinar",
           "affectIndirectLighting": "Pencahayaan tidak langsung",
+          "grassUnder": "Rumput di bawah",
           "shadowBias": "Bias bayangan",
           "shadowSlopeBias": "Bias kemiringan",
           "shadowSharpen": "Ketajaman bayangan",
@@ -5262,6 +5287,7 @@
           "visibleInReflections": "Dalam pantulan yang ditangkap",
           "visibleInRayTracing": "Terkena sinar",
           "affectIndirectLighting": "Pencahayaan tidak langsung",
+          "grassUnder": "Rumput di bawah",
           "maxDrawDistance": "Jarak maks. (m)",
           "editorHelper": "Pembantu editor"
         },
@@ -7222,6 +7248,11 @@
             "stationary": "Stasioner",
             "movable": "Bergerak"
           },
+          "grassUnder": {
+            "auto": "Otomatis",
+            "clear": "Bersihkan",
+            "keep": "Pertahankan"
+          },
           "shadowCacheInvalidation": {
             "rigid": "Kaku"
           }
@@ -7231,6 +7262,11 @@
             "static": "Statis",
             "stationary": "Stasioner",
             "movable": "Bergerak"
+          },
+          "grassUnder": {
+            "auto": "Otomatis",
+            "clear": "Bersihkan",
+            "keep": "Pertahankan"
           },
           "intensityUnits": {
             "unitless": "Tanpa satuan",

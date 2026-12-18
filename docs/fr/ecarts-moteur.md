@@ -427,12 +427,21 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
 
 ## Feuillage
 
-- **Constat** : l'herbe d'une couche de poids pousse sur le processeur, au moteur
-  (`terrain.grass`) comme dans l'éditeur (`src/runtime/grassField.ts`), cellule par cellule.
+- **Constat** : l'herbe d'une couche de poids faite de copies d'un modèle pousse sur le
+  processeur, au moteur (`terrain.grass`) comme dans l'éditeur (`src/runtime/grassField.ts`),
+  cellule par cellule. Le moteur épinglé n'a pas d'herbe générée sur le GPU.
 - **En attendant** : `grassField.ts` fait pousser autour de l'œil quelques cellules par image
-  (`CELLS_A_FRAME`), les plus proches d'abord.
-- **À ajouter au moteur** : l'herbe générée sur le GPU d'après une couche de poids.
-- **Statut** : ouvert.
+  (`CELLS_A_FRAME`), les plus proches d'abord. L'éditeur porte déjà la variété de brins
+  (`GrassBladesVariety`, `kind: 'blades'`) : le mode Feuillage la crée et la règle, et
+  `src/runtime/bladesField.ts` la donne à `terrain.grass` sur chaque terrain dessiné et la change
+  en direct (`TerrainGrass.setVariety`), ses défauts lus dans ceux que le moteur publie
+  (`varietyDefaults.ts`), une couche « masque seul » (`TerrainLayer.mask`) la guide ; le vent
+  (`world.wind`) est dans les réglages du moteur. Rien ne pousse tant que le moteur épinglé n'a
+  pas les brins.
+- **À ajouter au moteur** : l'herbe générée sur le GPU d'après une couche de poids. En cours sur
+  la branche `1682-grass-blades` (moteur #1682) : la variété de brins de `terrain.grass`,
+  `setVariety`, ses défauts publiés, la couche masque et `world.wind` y sont ; l'entrée se ferme quand l'épingle porte la branche fusionnée.
+- **Statut** : en cours.
 
 ## Instances de matière et collections de paramètres
 

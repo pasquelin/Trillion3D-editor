@@ -29,7 +29,16 @@ import { inPlaceFields, materialRecipe } from './materialParams'
 import { placesItsMaps, placeUvs, uvPlacement, type UvPlacement } from './uvTiling'
 import { withoutNulls } from '@shared/collections'
 import { allWarned } from '@shared/promises'
-import { fieldsOutOfKind, iesFileOf, sourceFileOf, type EngineTarget } from '@/model/engineFields'
+import {
+  fieldsOutOfKind,
+  iesFileOf,
+  MODEL_OBJECT_FIELDS,
+  sourceFileOf,
+  type EngineTarget,
+} from '@/model/engineFields'
+import { isPlainRecord, writeOrNote } from '@shared/guards'
+import { cachedOn } from '@/engines/core/cachedOn'
+import { modelIn } from './actors'
 import { DEG } from '@shared/vec3'
 import { modelLoaded } from './modelLoadHook'
 import { hangBoom, holderOf, mountUnder, type Boom } from './mounts'
@@ -310,12 +319,15 @@ function writeLight(light: Light, actor: ActorOf<'light'>, fields: EngineValues 
 
 /**
  * Writes the actor's values and engine fields by name on its light — the values its type takes,
- * its fields over them — or its engine fields on its mesh. Says those refused (`warnRefused`),
- * with any its kind holds none of, which an older file may have left (`fieldsOutOfKind`).
+ * its fields over them —, its engine fields on its mesh, or a model's own on its model
+ * (`writeModelFields`). Says those refused (`warnRefused`), with any its kind holds none of, which
+ * an older file may have left (`fieldsOutOfKind`).
  */
 function writeOverrides(object: Object3D, actor: Actor): void {
-  const refused = fieldsOutOfKind(actor.kind, actor.engine).map(
-    ({ target, field }) => `${field}: a ${actor.kind} holds no engine ${target} fields`,
+  const refused = fieldsOutOfKind(actor.kind, actor.engine).map(({ target, field }) =>
+    actor.kind === 'model' && target === 'object'
+      ? `${field}: a model holds no engine object field of that name`
+      : `${field}: a ${actor.kind} holds no engine ${target} fields`,
   )
   // `as`: what `lightOf` built for this light actor.
   if (actor.kind === 'light')
@@ -323,7 +335,37 @@ function writeOverrides(object: Object3D, actor: Actor): void {
   // `as`: what `buildBody` built for this mesh actor.
   if (actor.kind === 'mesh')
     refused.push(...writeObjectFields(object as Mesh, actor.engine?.object))
+  if (actor.kind === 'model') {
+    // Kept for the model still on its way, which `loadModel` writes them on as it lands.
+    object.userData[MODEL_FIELDS] = actor.engine?.object
+    const model = modelIn(object)
+    if (model) refused.push(...writeModelFields(model, actor.engine?.object))
+  }
   warnRefused(object, actor.name, refused)
+}
+
+/** What each compiled model held of its own engine fields as it landed, before any write. */
+const landedFields = new WeakMap<Object3D, Record<string, unknown>>()
+
+/**
+ * Writes a compiled model's own engine fields (`MODEL_OBJECT_FIELDS`) on `model`, the root the
+ * engine reads them on (`undersideObjects.ts`), through its own checked members: each one left out
+ * at what the model held as it landed, so a field taken away needs no new model. Only a value that
+ * changed is written: the engine draws again what clears the grass at each write. What the engine
+ * refused.
+ */
+function writeModelFields(model: Object3D, fields: unknown): string[] {
+  const own = isPlainRecord(fields) ? fields : {}
+  const landed = cachedOn(landedFields, model, () =>
+    Object.fromEntries(MODEL_OBJECT_FIELDS.map(name => [name, Reflect.get(model, name)])),
+  )
+  const refused: string[] = []
+  for (const name of MODEL_OBJECT_FIELDS) {
+    const value = own[name] ?? landed[name]
+    if (Reflect.get(model, name) !== value)
+      writeOrNote(() => Reflect.set(model, name, value), name, refused)
+  }
+  return refused
 }
 
 /**
@@ -494,6 +536,8 @@ function particleMarker(engine: Engine): Object3D {
 
 /** A model actor's manifest path, kept on its group until the scene it joins loads it. */
 const MODEL_SOURCE = 't3dModelSource'
+/** A model actor's engine object fields, kept on its group for its model to land with. */
+const MODEL_FIELDS = 't3dModelFields'
 
 /**
  * Streams a compiled model into its actor's group, once the group is in a world's scene:
@@ -519,6 +563,9 @@ export async function loadModel(
       return
     }
     group.add(model)
+    // Its engine fields as the actor holds them now: an edit made while it streamed included.
+    const refused = writeModelFields(model, group.userData[MODEL_FIELDS])
+    if (refused.length) warnRefused(model, group.name, refused)
     modelLoaded(source, model, scene)
   } catch (error) {
     // Wanted no more — its view gone with its world, or its object left —: what failed of it is

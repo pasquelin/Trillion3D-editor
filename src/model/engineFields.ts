@@ -14,15 +14,48 @@ import type { Actor, ActorOf, JsonValue, LightType } from './level'
 export type EngineTarget = keyof NonNullable<Actor['engine']>
 
 /** The engine classes an actor of `kind` may hold fields of: a mesh's object, material, body and
- *  wheels (kept for when its physics makes it one), a light. */
+ *  wheels (kept for when its physics makes it one), a light, a compiled model's object
+ *  (`MODEL_OBJECT_FIELDS`). */
 export function targetsOfKind(kind: Actor['kind']): EngineTarget[] {
   if (kind === 'mesh') return ['object', 'material', 'physics', 'vehicle']
+  if (kind === 'model') return ['object']
   return kind === 'light' ? ['light'] : []
 }
 
 /**
- * The fields `engine` gives a value in a class an actor of `kind` holds none of, each with its
- * class: none where a class is taken away whole (null), as from what an older file left there.
+ * The object fields a compiled model takes, written on the model's root: what it does to the grass
+ * under it, read on the root (`undersideObjects.ts`, `lookModel` and `modeOf`), and whether it
+ * moves, which its meshes take where they hold no word of their own (`placedRows.ts`,
+ * `inherited`): a Movable one keeps the grass under it in Auto, its meshes' shadows in the dynamic
+ * cache (`castingMark.ts`, `MOVABLE_ROOT`) and leaves no marks (`offsetRow.ts`). The root passes
+ * its other switches down as well, but the editor offers these alone on a model for now.
+ */
+export const MODEL_OBJECT_FIELDS: readonly string[] = ['grassUnder', 'mobility']
+
+/**
+ * The engine's value of a model field when none is written (`offsetSwitches.ts` `DEFAULTS`):
+ * `auto` for the grass; no mobility at all, the root then the object it is — `movable` where a skin
+ * or a morph bends it, `static` otherwise (`castFlags.ts`) —, which a written `static` is not for a
+ * bent one.
+ */
+const MODEL_FIELD_DEFAULTS: Readonly<Record<string, unknown>> = { grassUnder: 'auto' }
+
+/** Whether `actor`'s object — a model's root or a mesh — says one of the fields a model takes
+ *  (`MODEL_OBJECT_FIELDS`) other than the engine does by itself: a word only its own root holds. */
+export const saysOwnSwitches = (actor: Pick<Actor, 'engine'>): boolean =>
+  MODEL_OBJECT_FIELDS.some(name => {
+    const value = actor.engine?.object?.[name]
+    return value !== undefined && value !== null && value !== MODEL_FIELD_DEFAULTS[name]
+  })
+
+/** Whether an actor of `kind` takes the field `field` of the class `target` it holds fields of. */
+export const takesField = (kind: Actor['kind'], target: string, field: string) =>
+  kind !== 'model' || target !== 'object' || MODEL_OBJECT_FIELDS.includes(field)
+
+/**
+ * The fields `engine` gives a value in a class an actor of `kind` holds none of, or that its class
+ * does not take for it (`MODEL_OBJECT_FIELDS`), each with its class: none where a class is taken
+ * away whole (null), as from what an older file left there.
  */
 export function fieldsOutOfKind(
   kind: Actor['kind'],
@@ -30,13 +63,13 @@ export function fieldsOutOfKind(
 ): { target: string; field: string }[] {
   if (!isPlainRecord(engine)) return []
   const taken = targetsOfKind(kind)
-  return Object.entries(engine).flatMap(([target, fields]) =>
-    isPlainRecord(fields) && !taken.some(one => one === target)
-      ? Object.keys(fields)
-          .filter(field => fields[field] !== null)
-          .map(field => ({ target, field }))
-      : [],
-  )
+  return Object.entries(engine).flatMap(([target, fields]) => {
+    if (!isPlainRecord(fields)) return []
+    const held = taken.some(one => one === target)
+    return Object.keys(fields)
+      .filter(field => fields[field] !== null && (!held || !takesField(kind, target, field)))
+      .map(field => ({ target, field }))
+  })
 }
 
 /**
@@ -194,7 +227,14 @@ export function engineFieldsRefused(
 ): string | null {
   const [first] = fieldsOutOfKind(actor.kind, engine)
   if (first) {
-    const taken = targetsOfKind(actor.kind).join(', ') || 'no'
+    const targets = targetsOfKind(actor.kind)
+    const taken = targets.join(', ') || 'no'
+    // A class it holds, of which it takes some fields only: a compiled model's object.
+    if (targets.some(one => one === first.target))
+      return (
+        `${actor.name} is a ${actor.kind}, whose engine ${first.target} fields are ` +
+        `${MODEL_OBJECT_FIELDS.join(', ')} alone, not ${first.field}`
+      )
     return (
       `${actor.name} is a ${actor.kind}, which takes ${taken} engine fields, ` +
       `not ${first.target}`

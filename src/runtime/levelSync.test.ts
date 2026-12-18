@@ -7,6 +7,7 @@ import type { Actor, ActorOf, Level } from '@/model/level'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { compiledModel, isTrial, testEngine as engine } from '@/testing/engine-fixtures'
 import { isMesh } from './meshes'
+import { modelIn } from './actors'
 import { framedWorld, NO_WORLD } from '@/testing/world-fixtures'
 import type { SyncOptions } from './levelSync'
 import { createLevelSync } from './levelSync'
@@ -939,3 +940,45 @@ describe('what hangs on a rig', () => {
     near(worldOf(sync.objectOf(lens.id)), [0.3, 2.5, 6])
   })
 })
+
+// `undersideObjects.ts:497`: the engine reads what a compiled model does to the grass on its root.
+describe('what a model does to the grass under it', () => {
+  it('is written on the model as it lands, then in place as it is edited and undone', async () => {
+    const { sync, land } = modelView()
+    const rock = { ...modelActor(CRATE), engine: { object: { grassUnder: 'keep' } } }
+    sync.sync(levelOf(rock))
+    const { model } = await land()
+    expect(model.grassUnder).toBe('keep')
+
+    sync.sync(levelOf({ ...rock, engine: { object: { grassUnder: 'clear' } } }))
+    expect(model.grassUnder).toBe('clear')
+    // Taken away, as an undo does: what the model held as it landed, on the same model, none
+    // loaded anew.
+    sync.sync(levelOf({ ...rock, engine: {} }))
+    await settle()
+    expect(modelOf(sync, rock.id)).toBe(model)
+    expect(model.grassUnder).toBe(engine.object.group().grassUnder)
+    expect(model.grassUnder).not.toBe('clear')
+  })
+
+  it('takes whether it moves the same way: as it lands, edited in place, undone', async () => {
+    const { sync, land } = modelView()
+    const rock = { ...modelActor(CRATE), engine: { object: { mobility: 'movable' } } }
+    sync.sync(levelOf(rock))
+    const { model } = await land()
+    expect(model.mobility).toBe('movable')
+
+    sync.sync(levelOf({ ...rock, engine: { object: { mobility: 'static' } } }))
+    expect(model.mobility).toBe('static')
+    sync.sync(levelOf({ ...rock, engine: {} }))
+    await settle()
+    expect(modelOf(sync, rock.id)).toBe(model)
+    expect(model.mobility).toBe(engine.object.group().mobility)
+  })
+})
+
+/** The compiled model hung under an actor's object. */
+const modelOf = (sync: ReturnType<typeof createLevelSync>, id: string) => {
+  const object = sync.objectOf(id)
+  return object && modelIn(object)
+}

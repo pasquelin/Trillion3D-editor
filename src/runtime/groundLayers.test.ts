@@ -214,4 +214,36 @@ describe('the ground as the engine’s layers', () => {
     const at = weightsAt(terrain('w.png'), paint, infos, 0, 5)
     expect(at[1]?.weight).toBeCloseTo(64 / 255, 5)
   })
+
+  it('takes a mask by its word alone: never drawn, never the ground, read as painted', () => {
+    // Its drawn fields kept in the scene, sent to nothing while it is a mask.
+    const mown = info('g', {
+      mask: true,
+      blend: 'height',
+      physicalMaterial: 'Grass',
+      minimumWeight: 0.1,
+      hardness: 1,
+    })
+    const infos = [info('r', { physicalMaterial: 'Gravel' }), mown]
+    for (const physics of [false, true])
+      expect(engineGround(terrain('w.png'), infos, physics).layers[1]).toEqual({
+        name: 'g',
+        mask: true,
+      })
+    // Out of the sum: red alone is drawn, 1 wherever it is; the mask keeps its painted weight.
+    const at = weightsAt(terrain('w.png'), paint, infos, 0, 5)
+    expect(at[0]?.weight).toBeCloseTo(1, 5)
+    expect(at[1]?.weight).toBeCloseTo(64 / 255, 5)
+    const read = groundWeightReader(
+      paint,
+      { width: 3, height: 1 },
+      engineGround(terrain('w.png'), infos, false).reading,
+    )
+    const out = new Float32Array(2)
+    read(2, 0, out)
+    expect([out[0], out[1]]).toEqual([1, 1])
+    // Painted all over the east, it still dominates nothing, and softens nothing.
+    expect(dominantLayer(terrain('w.png'), paint, infos, SAMPLES, 10, 5)?.channel).toBe('r')
+    expect(softnessReader(terrain('w.png'), paint, infos)(10, 5)).toBe(1)
+  })
 })

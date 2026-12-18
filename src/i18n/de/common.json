@@ -125,7 +125,8 @@
       "coverageBootstrap": "Erster Zuschnitt wird vorbereitet",
       "firstImagePrograms": "Shader des ersten Bilds werden kompiliert",
       "image": "Erstes Bild wird gezeichnet",
-      "network": "Warten auf das Netzwerk"
+      "network": "Warten auf das Netzwerk",
+      "hidden": "Warten auf die Anzeige der Seite"
     }
   },
   "editorAbout": {

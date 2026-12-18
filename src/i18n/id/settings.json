@@ -68,7 +68,8 @@
       "cubeCapture": "Tangkapan kubus",
       "skyQuality": "Kualitas langit",
       "marks": "Jejak ban",
-      "vehicleSounds": "Suara kendaraan"
+      "vehicleSounds": "Suara kendaraan",
+      "wind": "Angin"
     },
     "restoreDefault": "Pulihkan nilai bawaan",
     "restoreDefaultHint": "Mengembalikan nilai asli, yang dari sebelum perubahan apa pun",
@@ -524,7 +525,8 @@
       "open": "Buka Modul",
       "openHint": "Membuka jendela Modul, tempat setiap fitur utuh mesin diaktifkan atau dinonaktifkan untuk seluruh proyek.",
       "refusal": "Modul {{name}} dinonaktifkan di proyek ini: Edit › Modul… mengaktifkannya kembali.",
-      "skyRows": "Modul Langit dinonaktifkan di proyek ini: Edit › Modul… mengaktifkannya kembali."
+      "skyRows": "Modul Langit dinonaktifkan di proyek ini: Edit › Modul… mengaktifkannya kembali.",
+      "foliageRows": "Modul Vegetasi dinonaktifkan di proyek ini: model terkompilasi lalu tidak membersihkan rumput apa pun. Edit › Modul… mengaktifkannya kembali."
     },
     "uses": {
       "sequencePlayers_one": "{{count, number}} adegan dengan pemutar sekuens",

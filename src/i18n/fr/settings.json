@@ -68,7 +68,8 @@
       "cubeCapture": "Captures de réflexion",
       "skyQuality": "Qualité du ciel",
       "marks": "Traces de pneus",
-      "vehicleSounds": "Sons des véhicules"
+      "vehicleSounds": "Sons des véhicules",
+      "wind": "Vent"
     },
     "restoreDefault": "Restaurer la valeur par défaut",
     "restoreDefaultHint": "Remet la valeur d’origine, celle d’avant toute modification",
@@ -524,7 +525,8 @@
       "open": "Ouvrir Modules",
       "openHint": "Ouvre la fenêtre Modules, où chaque fonction entière du moteur s’active ou se désactive pour tout le projet.",
       "refusal": "Le module {{name}} est désactivé dans ce projet : Édition › Modules… le réactive.",
-      "skyRows": "Le module Ciel est désactivé dans ce projet : Édition › Modules… le réactive."
+      "skyRows": "Le module Ciel est désactivé dans ce projet : Édition › Modules… le réactive.",
+      "foliageRows": "Le module Feuillage est désactivé dans ce projet : un modèle compilé ne dégage alors aucune herbe. Édition › Modules… le réactive."
     },
     "uses": {
       "sequencePlayers_one": "{{count, number}} scène avec un lecteur de séquence",

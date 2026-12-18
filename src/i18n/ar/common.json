@@ -125,7 +125,8 @@
       "coverageBootstrap": "تحضير القطع الأول",
       "firstImagePrograms": "تجميع برامج الصورة الأولى",
       "image": "رسم الصورة الأولى",
-      "network": "انتظار الشبكة"
+      "network": "انتظار الشبكة",
+      "hidden": "بانتظار عرض الصفحة"
     }
   },
   "editorAbout": {

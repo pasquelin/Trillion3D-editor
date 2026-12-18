@@ -1,5 +1,6 @@
 import type { Material, Object3D, Terrain, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
+import type { GrassType } from '@/model/foliage'
 import { NO_INFOS, type LayerInfo } from '@/model/landscape'
 import type { ReliefLayer, TerrainEditLayer, WorldLayer } from '@/model/world'
 import {
@@ -24,6 +25,7 @@ import { enabledTerrains } from '@/shared/domain/world'
 import { messageOf } from '@shared/guards'
 import { clamp } from '@/shared/numeric'
 import type { AssetSource } from './build'
+import { createBladesField, type BladesTerrain } from './bladesField'
 import { blendChanged, dirtiedChunks, paintedWeights } from './reliefSurfaceEdits'
 import { changedRect, expandRect, grownTo, wholeRect, type SampleRect } from './terrainGeometry'
 import { engineGround, type EngineGround } from './groundLayers'
@@ -142,6 +144,24 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
     terrain.dispose()
   }
 
+  /** The grass's blades, grown by the engine on each terrain drawn (`bladesField.ts`). */
+  const blades = createBladesField(host)
+  let grass: readonly GrassType[] = []
+  /** Every blade drawn, whatever the quality: the Foliage mode painting them (`allDrawn`). */
+  let allDrawn = false
+  /** The blades over the terrains drawn now, each with the layers it was made with. */
+  const regrow = () => {
+    const drawn: BladesTerrain[] = []
+    for (const [id, view] of views)
+      if (view.terrain && view.drawn)
+        drawn.push({
+          id,
+          terrain: view.terrain,
+          layers: view.drawn.ground.layers.map(layer => layer.name),
+        })
+    blades.sync(drawn, grass, allDrawn)
+  }
+
   const drop = (id: string, view: TerrainView) => {
     view.serial++
     view.alive = false
@@ -152,6 +172,7 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
     view.tint?.texture.dispose()
     view.holder.destroy()
     views.delete(id)
+    regrow()
   }
 
   const viewOf = (layer: ReliefLayer): TerrainView => {
@@ -525,6 +546,8 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
     // Its weights are its own, written whole: the first layer alone, or the picture's.
     view.weights = undefined
     groundWeights.syncSafely(view)
+    // The blades grow on the terrain drawn now, the old one's ended with it.
+    regrow()
   }
 
   const patch = (
@@ -621,6 +644,25 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
 
   return {
     sync,
+    /**
+     * The level's grass types: their blades grown by the engine on each terrain drawn whose paint
+     * layers hold theirs, again where a type changed (`bladesField.ts`). The list is compared by
+     * identity: an edit replaces it.
+     */
+    grass(types: readonly GrassType[]) {
+      if (types === grass) return
+      grass = types
+      regrow()
+    },
+    /**
+     * Whether every blade is drawn at its variety's own density, none thinned by the quality: the
+     * editor's Foliage mode, as it draws every copy (`ALL_DRAWN`). Changed live, nothing regrown.
+     */
+    allDrawn(on: boolean) {
+      if (on === allDrawn) return
+      allDrawn = on
+      regrow()
+    },
     /** Every enabled terrain made: what the play mode waits for before it walks on them. */
     async ready(layers: readonly WorldLayer[], infos: readonly LayerInfo[]): Promise<void> {
       const paths = enabledTerrains(layers).map(layer => layer.heightmap.assetId)
@@ -713,6 +755,8 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
       if (view) groundWeights.release(view)
     },
     dispose() {
+      blades.dispose()
+      grass = []
       for (const [id, view] of [...views]) drop(id, view)
       group.destroy()
     },

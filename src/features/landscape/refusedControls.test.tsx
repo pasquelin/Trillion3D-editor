@@ -204,6 +204,46 @@ describe('a layer’s hardness', () => {
     expect(field('world.layerFriction')).not.toBeNull()
   })
 
+  it('draws a mask with its switch alone: none of a drawn layer’s rows', () => {
+    const level = emptyLevel('Scène')
+    useLevelStore.setState({
+      level: {
+        ...level,
+        world: { ...level.world, layers: [painted] },
+        landscape: {
+          splines: [],
+          splineEdits: [],
+          layerInfos: [
+            {
+              terrainId: 't1',
+              channel: 'r',
+              physicalMaterial: 'Grass',
+              hardness: 0,
+              minimumWeight: 0,
+              mask: true,
+              blend: 'weight',
+              friction: 0.7,
+              restitution: 0,
+              rubber: 1,
+              print: 0,
+            },
+          ],
+        },
+      } as typeof level, // the shape of `world` is the level's
+    })
+    useLandscapeStore.setState({ armedWorld: armed })
+    render(<WorldToolsGroundMaterials terrain={painted} />)
+    expect(field('world.layerMask')).not.toBeNull()
+    for (const row of [
+      'world.layerPhysicalMaterial',
+      'world.layerHardness',
+      'world.layerMinimumWeight',
+      'world.layerBlend',
+      'world.layerFriction',
+    ])
+      expect(field(row)).toBeNull()
+  })
+
   it('acts once it is ticked', () => {
     open([painted])
     useLandscapeStore.setState({ armedWorld: armed })

@@ -68,7 +68,8 @@
       "cubeCapture": "立方体捕获",
       "skyQuality": "天空质量",
       "marks": "胎痕",
-      "vehicleSounds": "车辆声音"
+      "vehicleSounds": "车辆声音",
+      "wind": "风"
     },
     "restoreDefault": "恢复默认值",
     "restoreDefaultHint": "放回原来的值，也就是任何修改之前的那一个",
@@ -524,7 +525,8 @@
       "open": "打开“模块”",
       "openHint": "打开“模块”窗口，在其中可以为整个项目启用或停用引擎的各项完整功能。",
       "refusal": "模块{{name}}在本项目中已停用：编辑 › 模块… 可重新启用。",
-      "skyRows": "模块“天空”在本项目中已停用：编辑 › 模块… 可重新启用。"
+      "skyRows": "模块“天空”在本项目中已停用：编辑 › 模块… 可重新启用。",
+      "foliageRows": "模块“植被”在本项目中已停用：此时编译后的模型不会清除任何草。编辑 › 模块… 可重新启用。"
     },
     "uses": {
       "sequencePlayers_one": "{{count, number}} 个带序列播放器的场景",

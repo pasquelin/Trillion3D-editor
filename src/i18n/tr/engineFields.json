@@ -371,7 +371,8 @@
         "localExposureHighlightThreshold": "Ortalama griden yukarı, temel katmanın kendi kontrastını koruduğu mesafe, kademe cinsinden; 0’dan başlar. Varsayılan olarak 0.",
         "localExposureShadowThreshold": "Ortalama grinin altında, temel katmanın kendi kontrastını koruduğu mesafe, kademe cinsinden; 0’dan başlar. Varsayılan olarak 0.",
         "localExposureHighlightThresholdStrength": "Yüksek ışık kontrastının eşiğini aştıktan sonra devraldığı hız, 0 ile 1 arasında: 1 iken geçiş en keskin olur. Varsayılan olarak 1.",
-        "localExposureShadowThresholdStrength": "Gölge kontrastının eşiğini aştıktan sonra devraldığı hız, 0 ile 1 arasında: 1 iken geçiş en keskin olur. Varsayılan olarak 1."
+        "localExposureShadowThresholdStrength": "Gölge kontrastının eşiğini aştıktan sonra devraldığı hız, 0 ile 1 arasında: 1 iken geçiş en keskin olur. Varsayılan olarak 1.",
+        "localExposure": "Yerel pozlamanın hesaplanıp hesaplanmayacağı; varsayılan olarak açık. Kapalıyken geçişlerinin hiçbiri çizilmez, kontrastlar ve eğriler ne olursa olsun: görüntü, nötr kontrastlarla olduğu gibi tamamlanır."
       },
       "temporal": {
         "temporalResurrection": "Bir alan bir nesnenin arkasından yeniden göründüğünde, bir pikselin ayrıntısını geri getirmek için eski kareleri tutar. “Sahneye göre” zamansal kenar yumuşatma düzeyini izler (orta ve üstü), “Açık” ya da “Kapalı” düzeyden bağımsız olarak zorlar; “Açık” tutulan kareler için bayt harcar. Varsayılan olarak “Sahneye göre”.",
@@ -474,7 +475,8 @@
       "simpleLight": {
         "allowCheapLights": "Uygulamanın bir karede kullandığı basit ışıklar, örneğin sahnede bulunmayan parçacık ve efekt ışıkları dikkate alınır. Devre dışıyken bir kare bunların hiçbiriyle aydınlatılmaz. Varsayılan olarak etkin.",
         "hairSimpleLights": "Saç tutamlarının basit ışıklarla aydınlanmasını sağlar; devre dışıyken bu ışıklar saç tutamlarını aydınlatmaz. Varsayılan olarak etkin.",
-        "sampledSimpleLights": "Örneklenmiş aydınlatmanın, bir görünümün onunla aydınlatıldığı yerde hangi basit ışıkları alacağı: “0” hiçbirini (klasik geçiş hepsini aydınlatır), “1” girdisi örneklenmiş aydınlatmaya izin verenleri; ama varsayılan olarak hiçbir girdi buna izin vermediğinden hiçbiri; “2” hepsini. Varsayılan: “1”."
+        "sampledSimpleLights": "Örneklenmiş aydınlatmanın, bir görünümün onunla aydınlatıldığı yerde hangi basit ışıkları alacağı: “0” hiçbirini (klasik geçiş hepsini aydınlatır), “1” girdisi örneklenmiş aydınlatmaya izin verenleri; ama varsayılan olarak hiçbir girdi buna izin vermediğinden hiçbiri; “2” hepsini. Varsayılan: “1”.",
+        "directLights": "Sahnenin ışıklarının (güneşler, lambalar) ve basit ışıkların görüntüyü aydınlatıp aydınlatmayacağı; varsayılan olarak açık. Kapalıyken ışık listesi, gölge haritası ve ışık geçişi çizilmez: görüntüde yalnızca gökyüzü ışığı, yayılan ışık ve onlardan sekerek gelen ışık kalır."
       },
       "bakedLightVolume": {
         "bakedLightVolume": "Sahnenin önceden hesaplanmış dolaylı ışığını (pişirilmiş ışık hacmini) sisin statik terimine ve hareketli nesnelerin aydınlatmasına okutur. Devre dışıyken her okuma siyah döner, ışık hacmi olmayan bir sahnedeki gibi; sahnede ışık hacmi yoksa etkisizdir. Varsayılan olarak etkin.",
@@ -1322,8 +1324,7 @@
         "surfaceAtlasFeedbackTileSize": "Işınlar, kenarı bu sayıda piksel olan her karo başına bir sayfa bildirir; 1 ile 256 arasında, bir iki kuvvetine yuvarlanır. Daha ince bir sayfa, hiçbir ışın onu bir karonun piksel sayısı kadar kare boyunca okumadıkça, yer açmak için çıkarılmaz. Varsayılan değeri 16.",
         "surfaceAtlasFeedbackMinPageHits": "Bir sayfanın talep edilmesi için bir karede aşması gereken bildirim sayısı; yüksek olduğunda yalnızca en çok okunan sayfalar talep edilir. Varsayılan değeri 1.",
         "surfaceAtlasFeedbackUniqueElements": "Işınların bir karede bildirdiği en fazla sayfa sayısı; 1 ile 16384 arasında, bir iki kuvvetine yuvarlanır. Bunun ötesindeki fazla sayfalar o karede bildirilmez. Varsayılan değeri 1024.",
-        "surfaceAtlasFeedbackResLevelBias": "Bir ışın, okumuş olacağı daha ince sayfayı bildirirken, ışının konisinin gerektirdiği seviyenin üzerine eklenen seviyeler: düşük olduğunda daha kaba sayfalar, yüksek olduğunda daha ince sayfalar ister. Varsayılan değeri -0,5.",
-        "surfaceAtlasFeedbackHiResLevelBias": "Önceki sapmanın yerine, en ince sayfaları okuyan bir ışın için, yani yansıyan bir ışın için eklenen seviyeler: bir camın yansıttığı şey, böylece ince çubuklarını korur. Varsayılan değeri 1.",
+        "surfaceAtlasFeedbackHiResLevelBias": "Bir ışın, okumuş olacağı daha ince sayfayı bildirirken, ışının konisinin gerektirdiği seviyenin üzerine eklenen seviyeler; en ince sayfaları okuyan ışın, yani yansıyan ışın için geçerlidir: bir camın yansıttığı şey, böylece ince çubuklarını korur. Varsayılan değeri 1.",
         "surfaceAtlasDirectLightingUpdateFactor": "Atlasın texelleri ile bir karenin doğrudan aydınlattığı texeller arasındaki oran; 1 ile 1024 arasında. En uzun süre ışıksız kalan sayfalar önce aydınlatılır. Yüksek olduğunda kare başına daha az texel aydınlatılır; atlasın aydınlatma hızına bölünür. Varsayılan değeri 32.",
         "surfaceAtlasRadiosityUpdateFactor": "Atlasın texelleri ile bir karenin dolaylı ışık verdiği texeller arasındaki oran; 1 ile 1024 arasında. Atlasın aydınlatma hızına bölünür. Yüksek olduğunda kare başına daha az texel güncellenir. Varsayılan değeri 64.",
         "surfaceAtlasLightingUpdateSpeed": "Kare başına aydınlatılan texel sayısının çarpanı; 0,5 ile 16 arasında. Aydınlatma güncelleme çarpanları buna bölünür. Yüksek olduğunda atlas daha hızlı güncellenir. Varsayılan değeri 1.",
@@ -1393,7 +1394,8 @@
         "surfaceAtlasCursorImprintLayer": "İmleç altındaki baskının, önizlemenin göstereceği katmanı: “0” albedo, “1” normal, “2” yayılım, “3” doğrudan ışık, “4” dolaylı ışık. Varsayılan değer 3.",
         "surfaceAtlasRadiosityVisualizeProbes": "Hata ayıklama için, yüzey atlası baskılarındaki her radyozite sondasına görüntünün üzerinde bir küre çizer; kürenin rengi, sondanın harmoniklerinin küre normaline göre verdiği ışıktır. Yüzey atlası radyozitesini gerektirir. Varsayılan olarak kapalıdır.",
         "surfaceAtlasRadiosityVisualizeProbeRadius": "Radyozite sondalarında çizilen kürelerin, santimetre cinsinden yarıçapı; hata ayıklama içindir ve yalnızca sonda gösterimi etkinse uygulanır. Varsayılan değer 10 cm.",
-        "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Radyozite sondalarının gösterimi etkinken, hiçbir yüzeyde bulunmayan sondaları da pembeyle çizer; hata ayıklama için. Varsayılan olarak kapalıdır."
+        "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Radyozite sondalarının gösterimi etkinken, hiçbir yüzeyde bulunmayan sondaları da pembeyle çizer; hata ayıklama için. Varsayılan olarak kapalıdır.",
+        "surfaceAtlasOn": "Yüzey atlasının hesaplanıp hesaplanmayacağı; varsayılan olarak açık. Kapalıyken ondan hiçbir şey oluşturulmaz, yakalanmaz ya da aydınlatılmaz ve belleği geri verilir: sekme ve yansımaların bir yüzeye çarpan ışınları oradan hiç ışık okumaz, atlas yeniden açıldığında yeniden yakalanır."
       },
       "volumetricFog": {
         "volumetricFogQuality": "Hacimsel sisi taşıyan ızgaranın ince ayarını belirler: daha ince olduğunda hacimler ve ışın demetleri daha kesin olur, ama hesap daha ağır olur. “Kapalı” hiçbir hacim çizmez ve yalnızca analitik sisi bırakır; “Düşük”, “Yüksek” ve “Ultra” ince ayarı ve aydınlatma örneklerini artırır. Varsayılan değeri “Yüksek”.",
@@ -2138,7 +2140,9 @@
       },
       "foliage": {
         "foliageDensityScale": "Örneklenmiş bir modelin yoğunluğu izleyen kopyalarından çizilenlerin payı: bir kopya, örnek başına rastgele sayısı bu değerin üstünde değilse çizilir. 1 hepsini tutar, 0 hiçbirini; bitki örtüsü kalite grubu bunu yazar (akıcıda 0, dengelide 0,4, ayrıntılıda 0,8).",
-        "grassDensityScale": "Arazinin çimeninin büyüdüğü yoğunluğun ölçeği, her çimen türünün kendi ölçeğiyle çarpılır: 0 hiç çimen büyütmez. Bitki örtüsü kalite grubu bunu bitki örtüsü yoğunluğuyla birlikte yazar."
+        "grassDensityScale": "Arazinin çimeninin büyüdüğü yoğunluğun ölçeği, her çimen türünün kendi ölçeğiyle çarpılır: 0 hiç çimen büyütmez. Bitki örtüsü kalite grubu bunu bitki örtüsü yoğunluğuyla birlikte yazar.",
+        "grassShadowDistanceScale": "Çimenin gölgesini ne kadar uzağa düşürdüğü, her çimen yaprağı çeşidinin kendi Gölge mesafesinin katı olarak: 1 onu korur, 2 ikiye katlar, 0 çimen gölgesi düşürmez. Ötesinde yalnızca temas gölgeleri kalır. 0 ile 4 arası.",
+        "grassWindShadowLevelBias": "Rüzgârla sallanan çimenin gölgesinin Güneş gölgesinin kaç seviyesinde sabit kaldığı. Kameraya yakın seviyelerde gölge rüzgârla birlikte hareket eder; bu seviyelerin uzak ucundan başlayarak bu kadar seviye onu ortalama rüzgâr için bir kez çizer ve saklar, bu da daha az maliyetlidir. 0 onu sallanmanın göründüğü her yerde oynatır, 8 en çoğunu sabit tutar."
       },
       "marks": {
         "marksCapacity": "Tüm araçların lastik izlerinin birlikte tuttuğu en fazla düğüm sayısı: bunun ötesinde en eskiler, halkanın son on altıda birinde solduktan sonra üzerine yazılır. Yeni bir değer izleri siler.",
@@ -2160,6 +2164,13 @@
         "vehicleSoundsImpactFullSpeed": "Bir temasın bir aracın gövdesine verdiği hız değişimi, m/s cinsinden; bu değerde çarpması tam ses düzeyinde duyulur, altında daha kısık; 15,6 m/s, önden çarpışma testindeki 56 km/sa hızdır. 0’dan büyük.",
         "vehicleSoundsDistance": "Bir araçtan, ötesinde artık duyulmadığı metre; oraya kadar ses düzeyi ters mesafe yasasına göre düşer, mesafe her ikiye katlandığında 6 dB azalır. 0’dan büyük.",
         "vehicleSoundsDoppler": "Araçların perdesinin, onlarla kamera arasındaki çizgi boyunca kendi hızlarını ve kameranın hızını ne kadar izlediği (Doppler etkisi), 0 ve üzeri: 1 havadaki gibi, 0 hiç."
+      },
+      "wind": {
+        "windDirection": "Rüzgârın estiği yön: zeminde, dünyanın +X ekseninden +Z’ye doğru dönerek derece cinsinden; 0 +X yönüne eser, 90 +Z yönüne.",
+        "windSpeed": "Rüzgârın hamleleri arasındaki hızı, saniyede metre cinsinden; girdaplarının kendi yönünde sürüklendiği hız da budur; 0 durgun havadır.",
+        "windGustStrength": "Bir hamlenin en güçlü anında rüzgâr hızına ekledikleri: 1 hızı ikiye katlar, 0 hiç hamle vermez.",
+        "windGustFrequency": "Saniyede ortalama kaç hamle, en çok 10; her biri yumuşakça yükselir ve söner; 0 hiç hamle vermez.",
+        "windScale": "Rüzgârın girdaplarının metre cinsinden boyutu: zeminin üzerinde sürüklenen daha güçlü ve daha zayıf hava bölgeleri."
       }
     },
     "world": {
@@ -2372,6 +2383,7 @@
         "visibleInReflections": "Çizilen bir nesne için: onu küp yakalamalarında ve gökyüzü ışığının yakaladığı sahnede gösterir. Bir ışık hiçbir şey çizmez: bu ayar onu değiştirmez.",
         "visibleInRayTracing": "Çizilen bir nesne için: sahne boyunca izlenen ışınların ona çarpmasına izin verir. Bir ışığın üçgeni yoktur: bu ayar onu değiştirmez.",
         "affectIndirectLighting": "Çizilen bir nesne için: ona yüzey atlasında ışığını yansıttığı bir yer verir. Bir ışık hiçbir şey çizmez: bu ayar onu değiştirmez.",
+        "grassUnder": "Işığın altındaki çimeni temizleyecek bir yüzeyi yoktur: bu ayar onu değiştirmez.",
         "shadowBias": "Klasik gölgeyi onu atan nesneden uzaklaştırır, 0 ile 4 arası (varsayılan 0,5): yükseldikçe bir yüzey kendi üzerine lekeler halinde gölge atmaz, ama gölge ayağından kalkar. Yalnızca sayfalı gölgeler kapalıyken etki eder.",
         "shadowSlopeBias": "Aynı itme, ama ışığın gördüğü yüzeyin eğimine göre, 0 ile 4 arası (varsayılan 0,5): teğet yüzeylerdeki lekeleri giderir. Yalnızca sayfalı gölgeler kapalıyken etki eder.",
         "shadowSharpen": "Klasik gölgenin yarı gölgesini ortasına doğru daraltır, 0 ile 1 arası: 1 onu sekiz kat keskinleştirir. Yalnızca sayfalı gölgeler kapalıyken etki eder.",
@@ -2396,7 +2408,7 @@
         "worldPositionOffsetDisableDistance": "Kamera ile nesnenin merkezi arasında metre cinsinden mesafe; bunu aşınca konum ofseti durur. 0 hiçbir zaman durdurmaz. Varsayılan olarak motor seçer.",
         "worldPositionOffsetWritesVelocity": "Zamansal kenar yumuşatma ve hareket bulanıklığına, konum ofsetinin bir hareket olduğunu bildirir. Bir deformasyonun hareket bulanıklığı yaratmaması için kapatılmalıdır. Varsayılan olarak açık.",
         "shadowCacheInvalidation": "Nesnenin gölgelerinin, konum ofseti onu hareket ettirirken nasıl önbellekte tutulacağını belirler: “Statik”, “Otomatik”, “Her zaman” ve “Katı” arasından seçilir. Varsayılan olarak motor seçer.",
-        "mobility": "Motora nesnenin sık hareket ettiğini bildirir: Hareketli, gölgesini baştan statik önbellekten çıkarır; böylece ilk hareketinde yeniden hesaplama olmaz. Görüntü değişmez; Statik ve Sabit aynıdır.",
+        "mobility": "Motora nesnenin sık hareket ettiğini bildirir: Hareketli, gölgesini baştan statik önbellekten çıkarır; böylece ilk hareketinde yeniden hesaplama olmaz. “Alttaki çimen” Otomatik iken Hareketli, nesnenin altındaki çimeni de korur. Statik ve Sabit aynıdır.",
         "firstPerson": "Nesneyi, oyuncunun elleri ya da silahı gibi birinci şahıs öğesi olarak çizer: kendi dinamik gölgesini atmaz ve pikselleri gölgelerin bunu ayrıca işlediğini belirten bir işaret taşır. Oyuncu gövdesiyle bağdaşmaz. Varsayılan olarak kapalı.",
         "firstPersonWorldSpaceRepresentation": "Nesneye, dünyada oyuncunun gövdesini temsil ettirir: sahibi bunu görmez ve güneşlerin birinci şahıs gölge klipmapinde, olağan haritalara ek olarak, gölgesini atar. Birinci şahısla bağdaşmaz. Varsayılan olarak kapalı.",
         "castHiddenShadow": "Nesne gizliyken gölgesini korur: nesne artık görünmez, gölgesi kalır. Görünmez ama gölgesi ekranda kalması gereken bir nesne için.",
@@ -2417,6 +2429,7 @@
         "visibleInReflections": "Nesneyi onu aydınlatan sahne yakalamalarında gösterir: küp yakalamaları ve gökyüzü ışığının yakaladığı sahne. İşaretsizken orada artık görünmez, ek maliyet olmadan. Varsayılan olarak işaretli.",
         "visibleInRayTracing": "Sahnenin üçgenleri boyunca izlenen ışınların nesneye çarpmasına izin verir, ayna yansımalarınınki gibi. İşaretsizken bu yansımalar içinden geçer. Varsayılan olarak işaretli.",
         "affectIndirectLighting": "Nesneye yüzey atlasında yerini verir: ışığını çevresine yansıtır ve ışınların sahneden okuduğu şeyde görünür. İşaretsizken artık hiçbir şeyi dolaylı olarak aydınlatmaz. Varsayılan olarak işaretli.",
+        "grassUnder": "Nesnenin altındaki çimene ne yaptığı. Otomatik, nesne sabit ve saydam değilse ve çimen yaprağı çeşidi nesnelerin altını temizliyorsa çimeni temizler. Temizle onu her zaman temizler, Koru asla. Çimen yalnızca nesnenin çimen yapraklarının uçlarından daha aşağıya indiği yerde temizlenir.",
         "maxDrawDistance": "Kameradan bu uzaklığın ötesinde nesne artık çizilmez, ne gölgelerde ne ışınlarda; görüntü hafifler. 0’da sınır yok.",
         "editorHelper": "Bir lambanın ya da kameranın gövdesi gibi editör nesnesini işaretler: gölge atmaz, dolaylı olarak hiçbir şeyi aydınlatmaz ve yansımaların ile ışınların dışında kalır."
       },
@@ -3216,7 +3229,8 @@
           "localExposureHighlightThreshold": "Yüksek ışık eşiği",
           "localExposureShadowThreshold": "Gölge eşiği",
           "localExposureHighlightThresholdStrength": "Yüksek ışık eşik sertliği",
-          "localExposureShadowThresholdStrength": "Gölge eşik sertliği"
+          "localExposureShadowThresholdStrength": "Gölge eşik sertliği",
+          "localExposure": "Yerel pozlama"
         },
         "temporal": {
           "temporalResurrection": "Zamansal diriltme",
@@ -3319,7 +3333,8 @@
         "simpleLight": {
           "allowCheapLights": "Basit ışıklara izin ver",
           "hairSimpleLights": "Saçta basit ışıklar",
-          "sampledSimpleLights": "Örneklenmiş basit ışıklar"
+          "sampledSimpleLights": "Örneklenmiş basit ışıklar",
+          "directLights": "Doğrudan ışıklar"
         },
         "bakedLightVolume": {
           "bakedLightVolume": "Pişirilmiş ışık hacmi okuması",
@@ -4167,7 +4182,6 @@
           "surfaceAtlasFeedbackTileSize": "Geri bildirim karo boyutu",
           "surfaceAtlasFeedbackMinPageHits": "Sayfa başına en düşük okuma",
           "surfaceAtlasFeedbackUniqueElements": "Kare başına bildirilen sayfalar",
-          "surfaceAtlasFeedbackResLevelBias": "Geri bildirim seviyesi sapması",
           "surfaceAtlasFeedbackHiResLevelBias": "Yansıyan ışın seviye sapması",
           "surfaceAtlasDirectLightingUpdateFactor": "Doğrudan aydınlatma çarpanı",
           "surfaceAtlasRadiosityUpdateFactor": "Radyosite çarpanı",
@@ -4238,7 +4252,8 @@
           "surfaceAtlasCursorImprintLayer": "Baskı önizleme katmanı",
           "surfaceAtlasRadiosityVisualizeProbes": "Radyozite sondalarını göster",
           "surfaceAtlasRadiosityVisualizeProbeRadius": "Sonda küresi yarıçapı",
-          "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Yüzey dışı sondalar pembe"
+          "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Yüzey dışı sondalar pembe",
+          "surfaceAtlasOn": "Yüzey atlası"
         },
         "volumetricFog": {
           "volumetricFogQuality": "Hacimsel sis kalitesi",
@@ -4983,7 +4998,9 @@
         },
         "foliage": {
           "foliageDensityScale": "Bitki örtüsü yoğunluk ölçeği",
-          "grassDensityScale": "Çimen yoğunluk ölçeği"
+          "grassDensityScale": "Çimen yoğunluk ölçeği",
+          "grassShadowDistanceScale": "Çimen gölge mesafesi ölçeği",
+          "grassWindShadowLevelBias": "Sabit çimen gölgesi seviyeleri"
         },
         "marks": {
           "marksCapacity": "İz kapasitesi",
@@ -5005,6 +5022,13 @@
           "vehicleSoundsImpactFullSpeed": "Tam çarpma (m/s)",
           "vehicleSoundsDistance": "Duyulma mesafesi (m)",
           "vehicleSoundsDoppler": "Doppler etkisi"
+        },
+        "wind": {
+          "windDirection": "Rüzgâr şuraya doğru (°)",
+          "windSpeed": "Rüzgâr hızı",
+          "windGustStrength": "Hamle gücü",
+          "windGustFrequency": "Hamle frekansı",
+          "windScale": "Girdap boyutu"
         }
       },
       "world": {
@@ -5217,6 +5241,7 @@
           "visibleInReflections": "Yakalanan yansımalarda",
           "visibleInRayTracing": "Işınlarca vurulur",
           "affectIndirectLighting": "Dolaylı aydınlatma",
+          "grassUnder": "Alttaki çimen",
           "shadowBias": "Gölge sapması",
           "shadowSlopeBias": "Eğim sapması",
           "shadowSharpen": "Gölge keskinliği",
@@ -5262,6 +5287,7 @@
           "visibleInReflections": "Yakalanan yansımalarda",
           "visibleInRayTracing": "Işınlarca vurulur",
           "affectIndirectLighting": "Dolaylı aydınlatma",
+          "grassUnder": "Alttaki çimen",
           "maxDrawDistance": "Maks. uzaklık (m)",
           "editorHelper": "Editör yardımcısı"
         },
@@ -7222,6 +7248,11 @@
             "stationary": "Sabit",
             "movable": "Hareketli"
           },
+          "grassUnder": {
+            "auto": "Otomatik",
+            "clear": "Temizle",
+            "keep": "Koru"
+          },
           "shadowCacheInvalidation": {
             "rigid": "Katı"
           }
@@ -7231,6 +7262,11 @@
             "static": "Statik",
             "stationary": "Sabit",
             "movable": "Hareketli"
+          },
+          "grassUnder": {
+            "auto": "Otomatik",
+            "clear": "Temizle",
+            "keep": "Koru"
           },
           "intensityUnits": {
             "unitless": "Birimsiz",

@@ -414,6 +414,7 @@
         "opaqueSurface": "Tidak berpengaruh pada permukaan transparan: kembalikan dulu opasitas ke 1 dan mode campur ke Normal.",
         "colorImage": "Tidak berpengaruh tanpa gambar: pilih dulu gambar di “Warna dasar”.",
         "hiddenActor": "Tidak berpengaruh selama objek terlihat: sembunyikan dulu, atau letakkan di bawah grup.",
+        "bladesGrass": "Tidak berpengaruh tanpa helai rumput: di panel Vegetasi, klik dulu “Tambah helai” pada jenis rumput yang aktif.",
         "lightPattern": "Pilih dulu “Gambar yang diproyeksikan”, tepat di atas.",
         "iesProfile": "Pilih dulu “Profil IES” untuk lampu ini: tanpa file, tidak ada kecerahan yang bisa dibaca. Baris ini menunggu file yang disebutkan, bukan pembacaannya: file yang tidak bisa dibaca membuatnya tidak berpengaruh.",
         "emissiveColor": "Hitam tidak memancarkan apa pun: pilih dulu warna lain di “Emisi”.",

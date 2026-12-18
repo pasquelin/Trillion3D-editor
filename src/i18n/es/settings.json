@@ -68,7 +68,8 @@
       "cubeCapture": "Capturas de cubo",
       "skyQuality": "Calidad del cielo",
       "marks": "Marcas de neumáticos",
-      "vehicleSounds": "Sonidos de vehículos"
+      "vehicleSounds": "Sonidos de vehículos",
+      "wind": "Viento"
     },
     "restoreDefault": "Restablecer el valor predeterminado",
     "restoreDefaultHint": "Vuelve a poner el valor original, el de antes de cualquier cambio",
@@ -524,7 +525,8 @@
       "open": "Abrir Módulos",
       "openHint": "Abre la ventana Módulos, donde cada función completa del motor se activa o se desactiva para todo el proyecto.",
       "refusal": "El módulo {{name}} está desactivado en este proyecto: Edición › Módulos… lo reactiva.",
-      "skyRows": "El módulo Cielo está desactivado en este proyecto: Edición › Módulos… lo reactiva."
+      "skyRows": "El módulo Cielo está desactivado en este proyecto: Edición › Módulos… lo reactiva.",
+      "foliageRows": "El módulo Follaje está desactivado en este proyecto: un modelo compilado no despeja entonces ninguna hierba. Edición › Módulos… lo reactiva."
     },
     "uses": {
       "sequencePlayers_one": "{{count, number}} escena con un reproductor de secuencias",

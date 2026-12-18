@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import type { EngineSchema } from '@/engine/engineSchema'
 import { TRANSLATIONS } from '@/i18n'
 import { i18n } from '@/i18n/i18n'
-import { lightActor, meshActor } from '@/model/factory'
+import { bladesVariety, grassType, grassVariety } from '@/features/foliage/foliageDefaults'
+import { createActor, lightActor, meshActor } from '@/model/factory'
+import { growsBlades, growsClearingBlades, type GrassType } from '@/model/foliage'
 import type { Actor, ActorOf, JsonValue, LightType, MaterialDesc } from '@/model/level'
 import { isRecord } from '@shared/guards'
 import schemaJson from '../../../public/engine/schema.json'
@@ -40,6 +42,14 @@ const waits = (actor: Actor, place: Place, field: string, facts?: ReturnType<typ
     .map(group => group.blocked?.[field])
     .find(Boolean)
 const light = (type: LightType) => lightActor(type, type)
+/** A scene's grass: one type, on, growing a variety of blades. */
+const meadow = (patch: Partial<GrassType> = {}): GrassType[] => [
+  grassType({ id: 'meadow', varieties: [bladesVariety()], ...patch }),
+]
+/** The facts of a scene whose grass is `grass`: blades growing that clear under objects, by default. */
+const grassFacts = (grass = meadow(), modules?: Record<string, boolean>) =>
+  worldFacts(schema, {}, false, modules, grass.some(growsBlades), grass.some(growsClearingBlades))
+const growing = grassFacts()
 
 describe('Details’ engine rows in their categories', () => {
   it('place or hide each field once', () => {
@@ -243,6 +253,78 @@ describe('a mesh’s engine rows, each only while it changes the image', () => {
   it('keep the shadow cache’s word out of Transform, in Rendering, while there is a shadow', () => {
     expect(names(box(), 'rendering')).toContain('mobility')
     expect(names(box({}, { castShadow: false }), 'rendering')).not.toContain('mobility')
+  })
+
+  it('let Mobility act on an object with no shadow while blades that clear under objects grow', () => {
+    // `undersideObjects.ts`: a Movable object keeps the grass under it in Auto, which only a
+    // variety that clears under objects reads (`bladesFrame.ts`, `sowVariety`).
+    const shadowless = box({}, { castShadow: false })
+    expect(acting(shadowless, 'rendering', growing)).toContain('mobility')
+    expect(names(shadowless, 'rendering')).not.toContain('mobility')
+    const keeping = grassFacts(meadow({ varieties: [bladesVariety({ clearUnderObjects: false })] }))
+    expect(keeping.bladesGrow).toBe(true)
+    expect(acting(shadowless, 'rendering', keeping)).not.toContain('mobility')
+    expect(acting(box(), 'rendering', keeping)).toContain('mobility')
+    expect(acting(shadowless, 'rendering', grassFacts(meadow(), { terrain: false }))).not.toContain(
+      'mobility',
+    )
+  })
+
+  it('keep what an object does to the grass under it in Rendering, for a mesh and no light', () => {
+    expect(acting(box(), 'rendering', growing)).toContain('grassUnder')
+    for (const place of [...CATEGORIES, 'light', 'shadows'] as const)
+      expect(drawn(light('spot'), place, growing)).not.toContain('grassUnder')
+  })
+
+  it('give a compiled model whether it moves and what it does to the grass, and no other row', () => {
+    const rock = createActor('model', { name: 'Rock' })
+    const places = [...CATEGORIES, 'shadows', 'light', 'physics'] as const
+    const own = ['mobility', 'grassUnder']
+    expect(places.flatMap(place => drawn(rock, place, growing))).toEqual(own)
+    expect(acting(rock, 'rendering', growing)).toEqual(own)
+    expect(unplacedFields(schema, rock, growing)).toEqual([])
+  })
+
+  it('leave a compiled model’s Mobility on, as its meshes take it for their shadows', () => {
+    // `placedRows.ts`, `inherited`: the root's mobility is its meshes' own, read for the shadow
+    // cache (`castingMark.ts`, `MOVABLE_ROOT`) and the marks (`offsetRow.ts`), grass or none.
+    const rock = createActor('model', { name: 'Rock' })
+    const mobility = (facts: ReturnType<typeof worldFacts>) =>
+      waits(rock, 'rendering', 'mobility', facts)
+    const keeping = meadow({ varieties: [bladesVariety({ clearUnderObjects: false })] })
+    expect(mobility(grassFacts([]))).toBeUndefined()
+    expect(mobility(grassFacts(keeping))).toBeUndefined()
+    expect(mobility(grassFacts(meadow(), { foliage: false }))).toBeUndefined()
+    expect(mobility(growing)).toBeUndefined()
+    // A mesh without a shadow still asks for its shadow first, as a model's mesh never can.
+    expect(
+      waits(box({}, { castShadow: false }), 'rendering', 'mobility', grassFacts(keeping)),
+    ).toEqual({ turn: 'on', names: [{ key: 'inspector.castShadow' }] })
+  })
+
+  it('grey what a compiled model does to the grass under it while the foliage module is off', () => {
+    // `undersideObjects.ts`, `lookModel`: a model clears nothing while its world's foliage is off.
+    const rock = createActor('model', { name: 'Rock' })
+    const off = grassFacts(meadow(), { foliage: false })
+    const need = { own: 'modules.off.foliageRows' }
+    expect(waits(rock, 'rendering', 'grassUnder', off)).toEqual(need)
+    expect(waits(rock, 'rendering', 'grassUnder', growing)).toBeUndefined()
+    // A mesh's triangles are read whatever the module says.
+    expect(waits(box(), 'rendering', 'grassUnder', off)).toBeUndefined()
+    i18n.addResourceBundle('fr', 'translation', TRANSLATIONS.fr, true, true)
+    expect(needSentence(i18n.t, need, schema)).toContain('Édition › Modules…')
+  })
+
+  it('grey what an object does to the grass under it while no blades of grass grow', () => {
+    const none = { say: 'bladesGrass' }
+    const off = grassFacts
+    expect(drawn(box(), 'rendering')).toContain('grassUnder')
+    expect(waits(box(), 'rendering', 'grassUnder')).toEqual(none)
+    expect(waits(box(), 'rendering', 'grassUnder', off(meadow({ enabled: false })))).toEqual(none)
+    const copies = meadow({ varieties: [grassVariety({ mesh: 'Models/Tuft/manifest.json' })] })
+    expect(waits(box(), 'rendering', 'grassUnder', off(copies))).toEqual(none)
+    expect(waits(box(), 'rendering', 'grassUnder', off(meadow(), { terrain: false }))).toEqual(none)
+    expect(waits(box(), 'rendering', 'grassUnder', growing)).toBeUndefined()
   })
 
   it('keep a shadow for a hidden actor only where one can be hidden', () => {

@@ -447,6 +447,8 @@
     "layerHardnessHint": "Cuánto resiste esta capa a la herramienta Erosión cuando está marcada su Dureza de capas: 0 se erosiona por completo, 1 nunca",
     "layerMinimumWeight": "Peso mínimo",
     "layerMinimumWeightHint": "El peso que esta capa debe alcanzar en un punto para contar allí como el suelo",
+    "layerMask": "Solo máscara",
+    "layerMaskHint": "Pinta una máscara que solo lee la hierba que la nombra: su capa, o la capa de altura de sus briznas; una franja segada, un camino. La capa nunca se dibuja ni cuenta como suelo: su mezcla, su material físico, su peso mínimo y su dureza se dejan de lado, guardados para cuando vuelva a dibujarse",
     "layerBlend": "Mezcla",
     "layerBlendHint": "Cómo mezcla el terreno esta capa: Peso la añade según su peso; Altura acentúa su peso frente a las demás para que la capa más pintada gane en las transiciones (todavía no se lee ninguna imagen de altura por capa); Alfa la coloca al final, sobre todas las demás capas, según su peso",
     "layerBlend_weight": "Peso",

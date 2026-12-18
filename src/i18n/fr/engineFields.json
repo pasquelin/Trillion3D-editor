@@ -371,7 +371,8 @@
         "localExposureHighlightThreshold": "Distance, en crans au-dessus du gris moyen, à l’intérieur de laquelle la couche de base garde son propre contraste, à partir de 0. 0 par défaut.",
         "localExposureShadowThreshold": "Distance, en crans sous le gris moyen, à l’intérieur de laquelle la couche de base garde son propre contraste, à partir de 0. 0 par défaut.",
         "localExposureHighlightThresholdStrength": "Vitesse à laquelle le contraste des hautes lumières prend le relais au-delà de son seuil, de 0 à 1 : à 1, la transition est la plus nette. 1 par défaut.",
-        "localExposureShadowThresholdStrength": "Vitesse à laquelle le contraste des ombres prend le relais au-delà de son seuil, de 0 à 1 : à 1, la transition est la plus nette. 1 par défaut."
+        "localExposureShadowThresholdStrength": "Vitesse à laquelle le contraste des ombres prend le relais au-delà de son seuil, de 0 à 1 : à 1, la transition est la plus nette. 1 par défaut.",
+        "localExposure": "Si l’exposition locale est calculée ; activée par défaut. Désactivée, aucune de ses passes n’est dessinée, quels que soient les contrastes et les courbes : l’image est finie comme avec des contrastes neutres."
       },
       "temporal": {
         "temporalResurrection": "Garde d’anciennes images pour restituer le détail d’un pixel après une désocclusion, quand une zone réapparaît derrière un objet. « Selon le niveau » suit le niveau d’anticrénelage temporel (moyen et plus), « Activé » ou « Désactivé » l’imposent quel que soit le niveau ; « Activé » coûte des octets pour les images gardées. « Selon le niveau » par défaut.",
@@ -474,7 +475,8 @@
       "simpleLight": {
         "allowCheapLights": "Les lumières simples que l’application remet à une image, comme les lumières de particules et d’effets que la scène ne contient pas, sont prises en compte. Désactivé, une image n’est éclairée par aucune d’elles. Activé par défaut.",
         "hairSimpleLights": "Fait éclairer les mèches de cheveux par les lumières simples ; désactivé, ces lumières n’éclairent pas les mèches. Activé par défaut.",
-        "sampledSimpleLights": "Quelles lumières simples l’éclairage échantillonné prend, là où une vue éclaire par lui : « 0 » aucune (le passage classique les éclaire toutes), « 1 » celles dont l’entrée autorise l’éclairage échantillonné, or aucune entrée ne l’autorise par défaut, donc aucune ; « 2 » toutes. « 1 » par défaut."
+        "sampledSimpleLights": "Quelles lumières simples l’éclairage échantillonné prend, là où une vue éclaire par lui : « 0 » aucune (le passage classique les éclaire toutes), « 1 » celles dont l’entrée autorise l’éclairage échantillonné, or aucune entrée ne l’autorise par défaut, donc aucune ; « 2 » toutes. « 1 » par défaut.",
+        "directLights": "Si les lumières de la scène — soleils, lampes — et les lumières simples éclairent l’image ; activé par défaut. Désactivé, aucune liste de lumières, aucune carte d’ombres ni passe de lumière n’est dessinée : l’image ne garde que la lumière du ciel, l’émission et la lumière qui en rebondit."
       },
       "bakedLightVolume": {
         "bakedLightVolume": "Fait lire la lumière indirecte précalculée de la scène (sa lightmap volumétrique) au terme statique du brouillard et à l’éclairage des objets mobiles. Désactivé, chaque lecture répond noir, comme pour une scène sans lightmap ; sans effet si la scène n’en a pas. Activé par défaut.",
@@ -1322,8 +1324,7 @@
         "surfaceAtlasFeedbackTileSize": "Les rayons signalent une page par tuile de ce nombre de pixels de côté, de 1 à 256, arrondi à une puissance de deux. Une page plus fine n’est pas évincée pour faire place tant qu’aucun rayon ne l’a lue pendant autant d’images qu’une tuile a de pixels. 16 par défaut.",
         "surfaceAtlasFeedbackMinPageHits": "Nombre de signalements qu’une page doit dépasser dans une image pour être demandée ; plus haut, seules les pages les plus lues sont demandées. 1 par défaut.",
         "surfaceAtlasFeedbackUniqueElements": "Nombre maximal de pages que les rayons signalent dans une image, de 1 à 16384, arrondi à une puissance de deux ; au-delà, les pages en trop ne sont pas signalées dans cette image. 1024 par défaut.",
-        "surfaceAtlasFeedbackResLevelBias": "Niveaux ajoutés à celui qu’exige le cône d’un rayon quand il signale la page plus fine qu’il aurait lue : plus bas, il demande des pages plus grossières ; plus haut, des pages plus fines. -0,5 par défaut.",
-        "surfaceAtlasFeedbackHiResLevelBias": "Niveaux ajoutés, à la place du biais précédent, pour un rayon qui lit les pages les plus fines, c’est-à-dire un rayon réfléchi : ce qu’une vitre reflète garde ainsi ses fines barres. 1 par défaut.",
+        "surfaceAtlasFeedbackHiResLevelBias": "Niveaux ajoutés à celui qu’exige le cône d’un rayon quand il signale la page plus fine qu’il aurait lue, pour un rayon qui lit les pages les plus fines, c’est-à-dire un rayon réfléchi : ce qu’une vitre reflète garde ainsi ses fines barres. 1 par défaut.",
         "surfaceAtlasDirectLightingUpdateFactor": "Rapport entre les texels de l’atlas et ceux qu’une image éclaire directement, de 1 à 1024 : les pages restées le plus longtemps sans lumière sont éclairées en premier. Plus haut, moins de texels sont éclairés par image ; divisé par la vitesse d’éclairage du cache. 32 par défaut.",
         "surfaceAtlasRadiosityUpdateFactor": "Rapport entre les texels de l’atlas et ceux auxquels une image donne de la lumière indirecte, de 1 à 1024 ; divisé par la vitesse d’éclairage du cache. Plus haut, moins de texels sont mis à jour par image. 64 par défaut.",
         "surfaceAtlasLightingUpdateSpeed": "Multiplicateur du nombre de texels éclairés par image, de 0,5 à 16 ; les facteurs de mise à jour de l’éclairage sont divisés par lui. Plus haut, le cache se met à jour plus vite. 1 par défaut.",
@@ -1393,7 +1394,8 @@
         "surfaceAtlasCursorImprintLayer": "Couche de l’empreinte sous le curseur que l’aperçu affiche : « 0 » l’albédo, « 1 » la normale, « 2 » l’émission, « 3 » la lumière directe, « 4 » la lumière indirecte. 3 par défaut.",
         "surfaceAtlasRadiosityVisualizeProbes": "Dessine une sphère à chaque sonde de radiosité des empreintes, par-dessus l’image, pour le débogage ; sa couleur est la lumière que donnent les harmoniques de la sonde selon la normale de la sphère. Demande la radiosité du cache de surface. Désactivé par défaut.",
         "surfaceAtlasRadiosityVisualizeProbeRadius": "Rayon, en cm, des sphères dessinées sur les sondes de radiosité, pour le débogage ; il ne s’applique que si l’affichage des sondes est activé. 10 cm par défaut.",
-        "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Dessine aussi en rose les sondes qui ne se trouvent sur aucune surface, lorsque l’affichage des sondes de radiosité est activé, pour le débogage. Désactivé par défaut."
+        "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Dessine aussi en rose les sondes qui ne se trouvent sur aucune surface, lorsque l’affichage des sondes de radiosité est activé, pour le débogage. Désactivé par défaut.",
+        "surfaceAtlasOn": "Si l’atlas des surfaces est calculé ; activé par défaut. Désactivé, rien de lui n’est créé, capturé ni éclairé et sa mémoire est rendue : les rayons du rebond et des réflexions qui touchent une surface n’y lisent aucune lumière, et l’atlas est capturé de nouveau quand il revient."
       },
       "volumetricFog": {
         "volumetricFogQuality": "Règle la finesse de la grille qui porte le brouillard volumétrique : plus fine, elle rend les volumes et les faisceaux plus précis, au prix d’un calcul plus lourd. « Désactivé » ne dessine aucun volume et laisse seul le brouillard analytique ; « Bas », « Élevé » et « Ultra » montent en finesse et en échantillons d’éclairage. « Élevé » par défaut.",
@@ -2138,7 +2140,9 @@
       },
       "foliage": {
         "foliageDensityScale": "La part des copies d’un modèle instancié, celles qui suivent la densité, qui sont dessinées : une copie l’est si son nombre aléatoire par instance n’est pas au-dessus de cette valeur. 1 les garde toutes, 0 n’en garde aucune ; le groupe de qualité du feuillage l’écrit (0 en fluide, 0,4 en équilibré, 0,8 en fin).",
-        "grassDensityScale": "L’échelle de densité à laquelle l’herbe du terrain pousse, multipliée par celle de chaque type d’herbe : 0 n’en fait pousser aucune. Le groupe de qualité du feuillage l’écrit avec la densité du feuillage."
+        "grassDensityScale": "L’échelle de densité à laquelle l’herbe du terrain pousse, multipliée par celle de chaque type d’herbe : 0 n’en fait pousser aucune. Le groupe de qualité du feuillage l’écrit avec la densité du feuillage.",
+        "grassShadowDistanceScale": "Jusqu’où l’herbe projette son ombre, en multiple de la distance d’ombre de chaque variété de brins : 1 la garde, 2 la double, 0 ne projette aucune ombre d’herbe. Au-delà, il ne reste que les ombres de contact. De 0 à 4.",
+        "grassWindShadowLevelBias": "Combien de niveaux de l’ombre du soleil gardent immobile l’ombre de l’herbe agitée. Sur les niveaux les plus proches de la caméra, elle bouge avec le vent ; à partir du bout le plus éloigné de ceux-ci, ce nombre de niveaux la dessinent une fois pour le vent moyen et la gardent, ce qui coûte moins. 0 la fait bouger partout où l’agitation se voit, 8 en garde le plus d’immobile."
       },
       "marks": {
         "marksCapacity": "Le nombre maximal de nœuds que gardent les traces de pneus, tous véhicules confondus : au-delà, les plus anciens sont réécrits, après s’être estompés sur le dernier seizième de l’anneau. Une nouvelle valeur efface les traces.",
@@ -2160,6 +2164,13 @@
         "vehicleSoundsImpactFullSpeed": "Le changement de vitesse, en m/s, qu’un contact donne à la caisse d’un véhicule à partir duquel son choc s’entend à plein volume, moins fort en dessous ; 15,6 m/s, ce sont les 56 km/h d’un essai de choc frontal. Au-dessus de 0.",
         "vehicleSoundsDistance": "Les mètres au-delà desquels un véhicule ne s’entend plus ; jusque-là, son volume baisse selon la loi de l’inverse de la distance, 6 dB de moins chaque fois que la distance double. Au-dessus de 0.",
         "vehicleSoundsDoppler": "À quel point la hauteur du son des véhicules suit leur vitesse et celle de la caméra, le long de la ligne qui les relie (l’effet Doppler), de 0 ou plus : 1 comme dans l’air, 0 pas du tout."
+      },
+      "wind": {
+        "windDirection": "La direction vers laquelle souffle le vent, en degrés sur le sol depuis l’axe +X du monde en tournant vers +Z : 0 souffle vers +X, 90 vers +Z.",
+        "windSpeed": "La vitesse du vent entre ses rafales, en mètres par seconde, et celle à laquelle ses tourbillons dérivent dans sa direction ; 0 est un air calme.",
+        "windGustStrength": "Ce qu’une rafale ajoute à la vitesse du vent à son plus fort : 1 la double, 0 ne donne aucune rafale.",
+        "windGustFrequency": "Combien de rafales par seconde en moyenne, 10 au plus, chacune montant et retombant en douceur ; 0 n’en donne aucune.",
+        "windScale": "La taille, en mètres, des tourbillons du vent : les zones d’air plus fort et plus faible qui dérivent sur le sol."
       }
     },
     "world": {
@@ -2372,6 +2383,7 @@
         "visibleInReflections": "Pour un objet dessiné : le montre dans les captures de reflets et la scène que capte la lumière du ciel. Une lumière ne dessine rien : ce réglage ne la change pas.",
         "visibleInRayTracing": "Pour un objet dessiné : laisse les rayons tracés dans la scène le rencontrer. Une lumière n’a pas de triangles : ce réglage ne la change pas.",
         "affectIndirectLighting": "Pour un objet dessiné : lui donne une place dans le cache de surfaces, d’où il renvoie sa lumière. Une lumière ne dessine rien : ce réglage ne la change pas.",
+        "grassUnder": "Une lumière n’a pas de surface qui dégage l’herbe dessous : ce réglage ne la change pas.",
         "shadowBias": "Écarte l’ombre classique de ce qui la projette, de 0 à 4 (0,5 par défaut) : plus haut, une surface ne s’ombre plus elle-même par taches, mais l’ombre se décolle de son pied. N’agit qu’avec les ombres virtuelles coupées.",
         "shadowSlopeBias": "Le même écart, mais selon la pente de la surface vue par la lumière, de 0 à 4 (0,5 par défaut) : corrige les taches sur les surfaces rasantes. N’agit qu’avec les ombres virtuelles coupées.",
         "shadowSharpen": "Resserre la pénombre de l’ombre classique autour de son milieu, de 0 à 1 : 1 la rend huit fois plus nette. N’agit qu’avec les ombres virtuelles coupées.",
@@ -2396,7 +2408,7 @@
         "worldPositionOffsetDisableDistance": "Distance, en mètres, entre la caméra et le centre de l’objet au-delà de laquelle son décalage de position cesse ; 0 ne l’arrête jamais. Par défaut, le moteur choisit.",
         "worldPositionOffsetWritesVelocity": "Indique à l’anticrénelage temporel et au flou de mouvement que le décalage de position est un déplacement. À désactiver pour qu’une déformation ne crée pas de flou de mouvement. Activé par défaut.",
         "shadowCacheInvalidation": "Règle la façon dont les ombres de l’objet sont gardées en cache pendant que son décalage de position le déplace, parmi « Statique », « Auto », « Toujours » et « Rigide ». Par défaut, le moteur choisit.",
-        "mobility": "Prévient le moteur qu’un objet bouge souvent : Mobile place d’emblée son ombre hors du cache statique, ce qui évite un recalcul à son premier déplacement. L’image ne change pas, et Statique et Stationnaire reviennent au même.",
+        "mobility": "Prévient le moteur qu’un objet bouge souvent : Mobile place d’emblée son ombre hors du cache statique, ce qui évite un recalcul à son premier déplacement. Mobile garde aussi l’herbe sous l’objet quand « Herbe dessous » est sur Auto. Statique et Stationnaire reviennent au même.",
         "firstPerson": "Dessine l’objet comme élément de première personne, tel que les mains et l’arme du joueur : il ne projette aucune ombre dynamique propre, et ses pixels portent la marque que les ombres traitent à part. Incompatible avec le corps du joueur. Désactivé par défaut.",
         "firstPersonWorldSpaceRepresentation": "Fait représenter à l’objet, dans le monde, le corps du joueur : son propriétaire ne le voit pas, et il projette son ombre dans le clipmap d’ombre de première personne des soleils, en plus des cartes habituelles. Incompatible avec la première personne. Désactivé par défaut.",
         "castHiddenShadow": "Garde l’ombre de l’objet quand il est masqué : on ne voit plus l’objet, son ombre reste. Pour un objet invisible dont l’ombre doit rester à l’écran.",
@@ -2417,6 +2429,7 @@
         "visibleInReflections": "Montre l’objet dans les captures de la scène qui l’éclairent : les captures de reflets et la scène que capte la lumière du ciel. Décoché, il n’y apparaît plus, sans rien coûter de plus. Coché par défaut.",
         "visibleInRayTracing": "Laisse les rayons tracés dans les triangles de la scène rencontrer l’objet, comme ceux des reflets miroir. Décoché, ces reflets le traversent. Coché par défaut.",
         "affectIndirectLighting": "Donne à l’objet sa place dans le cache de surfaces : il renvoie sa lumière sur ce qui l’entoure et se voit dans ce que les rayons lisent de la scène. Décoché, il n’éclaire plus rien indirectement. Coché par défaut.",
+        "grassUnder": "Ce que l’objet fait à l’herbe qui est dessous. Auto la dégage quand l’objet est fixe et non transparent, et que la variété de brins dégage sous les objets. Dégager la dégage toujours, Garder jamais. L’herbe n’est dégagée que là où l’objet descend plus bas que la pointe des brins.",
         "maxDrawDistance": "Au-delà de cette distance de la caméra, l’objet n’est plus dessiné, ni dans les ombres ni dans les rayons, pour alléger l’image. À 0, aucune limite.",
         "editorHelper": "Marque un objet de l’éditeur, comme le corps d’une lampe ou d’une caméra : il ne projette pas d’ombre, n’éclaire rien indirectement et reste hors des reflets et des rayons."
       },
@@ -3216,7 +3229,8 @@
           "localExposureHighlightThreshold": "Seuil des hautes lumières",
           "localExposureShadowThreshold": "Seuil des ombres",
           "localExposureHighlightThresholdStrength": "Fermeté du seuil, hautes lumières",
-          "localExposureShadowThresholdStrength": "Fermeté du seuil, ombres"
+          "localExposureShadowThresholdStrength": "Fermeté du seuil, ombres",
+          "localExposure": "Exposition locale"
         },
         "temporal": {
           "temporalResurrection": "Résurrection temporelle",
@@ -3319,7 +3333,8 @@
         "simpleLight": {
           "allowCheapLights": "Accepte les lumières simples",
           "hairSimpleLights": "Lumières simples sur les cheveux",
-          "sampledSimpleLights": "Lumières simples échantillonnées"
+          "sampledSimpleLights": "Lumières simples échantillonnées",
+          "directLights": "Lumières directes"
         },
         "bakedLightVolume": {
           "bakedLightVolume": "Lecture de la lightmap volumétrique",
@@ -4167,7 +4182,6 @@
           "surfaceAtlasFeedbackTileSize": "Taille des tuiles de retour",
           "surfaceAtlasFeedbackMinPageHits": "Lectures minimales par page",
           "surfaceAtlasFeedbackUniqueElements": "Pages signalées par image",
-          "surfaceAtlasFeedbackResLevelBias": "Biais de niveau de retour",
           "surfaceAtlasFeedbackHiResLevelBias": "Biais de niveau des réfléchis",
           "surfaceAtlasDirectLightingUpdateFactor": "Facteur d’éclairage direct",
           "surfaceAtlasRadiosityUpdateFactor": "Facteur de radiosité",
@@ -4238,7 +4252,8 @@
           "surfaceAtlasCursorImprintLayer": "Couche de l’aperçu d’empreinte",
           "surfaceAtlasRadiosityVisualizeProbes": "Afficher les sondes de radiosité",
           "surfaceAtlasRadiosityVisualizeProbeRadius": "Rayon des sphères de sondes",
-          "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Sondes hors surface, en rose"
+          "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Sondes hors surface, en rose",
+          "surfaceAtlasOn": "Atlas des surfaces"
         },
         "volumetricFog": {
           "volumetricFogQuality": "Qualité du brouillard volumétrique",
@@ -4983,7 +4998,9 @@
         },
         "foliage": {
           "foliageDensityScale": "Échelle de densité du feuillage",
-          "grassDensityScale": "Échelle de densité de l’herbe"
+          "grassDensityScale": "Échelle de densité de l’herbe",
+          "grassShadowDistanceScale": "Échelle de distance d’ombre de l’herbe",
+          "grassWindShadowLevelBias": "Niveaux d’ombre d’herbe immobiles"
         },
         "marks": {
           "marksCapacity": "Capacité des traces",
@@ -5005,6 +5022,13 @@
           "vehicleSoundsImpactFullSpeed": "Choc à plein volume (m/s)",
           "vehicleSoundsDistance": "Distance d’écoute (m)",
           "vehicleSoundsDoppler": "Effet Doppler"
+        },
+        "wind": {
+          "windDirection": "Direction du vent",
+          "windSpeed": "Vitesse du vent",
+          "windGustStrength": "Force des rafales",
+          "windGustFrequency": "Fréquence des rafales",
+          "windScale": "Taille des tourbillons"
         }
       },
       "world": {
@@ -5217,6 +5241,7 @@
           "visibleInReflections": "Dans les reflets captés",
           "visibleInRayTracing": "Touché par les rayons",
           "affectIndirectLighting": "Éclairage indirect",
+          "grassUnder": "Herbe dessous",
           "shadowBias": "Biais d’ombre",
           "shadowSlopeBias": "Biais de pente",
           "shadowSharpen": "Netteté d’ombre",
@@ -5262,6 +5287,7 @@
           "visibleInReflections": "Dans les reflets captés",
           "visibleInRayTracing": "Touché par les rayons",
           "affectIndirectLighting": "Éclairage indirect",
+          "grassUnder": "Herbe dessous",
           "maxDrawDistance": "Distance max (m)",
           "editorHelper": "Aide d’éditeur"
         },
@@ -7222,6 +7248,11 @@
             "stationary": "Stationnaire",
             "movable": "Mobile"
           },
+          "grassUnder": {
+            "auto": "Auto",
+            "clear": "Dégager",
+            "keep": "Garder"
+          },
           "shadowCacheInvalidation": {
             "rigid": "Rigide"
           }
@@ -7231,6 +7262,11 @@
             "static": "Statique",
             "stationary": "Stationnaire",
             "movable": "Mobile"
+          },
+          "grassUnder": {
+            "auto": "Auto",
+            "clear": "Dégager",
+            "keep": "Garder"
           },
           "intensityUnits": {
             "unitless": "Sans unité",

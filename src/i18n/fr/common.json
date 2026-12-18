@@ -125,7 +125,8 @@
       "coverageBootstrap": "préparation de la première découpe",
       "firstImagePrograms": "compilation des programmes de la première image",
       "image": "dessin de la première image",
-      "network": "attente du réseau"
+      "network": "attente du réseau",
+      "hidden": "attente de l’affichage de la page"
     }
   },
   "editorAbout": {

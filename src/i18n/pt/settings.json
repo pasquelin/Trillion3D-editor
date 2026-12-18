@@ -68,7 +68,8 @@
       "cubeCapture": "Capturas de cubo",
       "skyQuality": "Qualidade do céu",
       "marks": "Marcas de pneus",
-      "vehicleSounds": "Sons dos veículos"
+      "vehicleSounds": "Sons dos veículos",
+      "wind": "Vento"
     },
     "restoreDefault": "Restaurar o valor padrão",
     "restoreDefaultHint": "Devolve o valor original, o de antes de qualquer alteração",
@@ -524,7 +525,8 @@
       "open": "Abrir Módulos",
       "openHint": "Abre a janela Módulos, onde cada função inteira do motor é ativada ou desativada para todo o projeto.",
       "refusal": "O módulo {{name}} está desativado neste projeto: Editar › Módulos… o reativa.",
-      "skyRows": "O módulo Céu está desativado neste projeto: Editar › Módulos… o reativa."
+      "skyRows": "O módulo Céu está desativado neste projeto: Editar › Módulos… o reativa.",
+      "foliageRows": "O módulo Folhagem está desativado neste projeto: um modelo compilado não libera então nenhuma grama. Editar › Módulos… o reativa."
     },
     "uses": {
       "sequencePlayers_one": "{{count, number}} cena com um reprodutor de sequência",

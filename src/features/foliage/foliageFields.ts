@@ -73,3 +73,46 @@ export const FoliageRange = z.enum([
   'proceduralScale',
 ])
 export type FoliageRange = z.infer<typeof FoliageRange>
+
+/**
+ * The fields of a variety of blades drawn one row each, by the key their label
+ * (`foliage.blades.<key>`) and their tooltip (`foliage.blades.<key>Hint`) are found under: the
+ * engine's own fields (`GrassBladesVariety`), its height variation as two rows.
+ */
+export const BladesField = z.enum([
+  'density',
+  'tipTaper',
+  'bend',
+  'lean',
+  'twist',
+  'stiffness',
+  'trampleHold',
+  'trampleDuration',
+  'trampleDepth',
+  'clumping',
+  'heightVariationScale',
+  'heightVariationAmount',
+  'heightLayer',
+  'rootColor',
+  'tipColor',
+  'dryColor',
+  'dryness',
+  'drynessVariation',
+  'colorVariation',
+  'groundTint',
+  'roughness',
+  'transmission',
+  'opacity',
+  'castShadow',
+  'shadowDistance',
+  'clearUnderObjects',
+  'groundCover',
+  'nearCover',
+  'tuftCards',
+  'enableDensityScaling',
+])
+export type BladesField = z.infer<typeof BladesField>
+
+/** A variety of blades' ranges, two rows each: `foliage.blades.<key>Min`, `…Max` and `…Hint`. */
+export const BladesRange = z.enum(['height', 'width', 'cullDistance', 'allowedDensityRange'])
+export type BladesRange = z.infer<typeof BladesRange>

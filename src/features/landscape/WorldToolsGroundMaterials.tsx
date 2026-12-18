@@ -3,6 +3,7 @@ import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { TextField } from '@/components/TextField'
+import { ToggleField } from '@/components/ToggleField'
 import { rowState } from '@/components/fieldDisabled'
 import { act } from '@/core/actions/registry'
 import { useModuleOn } from '@/engine/openProjectModules'
@@ -133,9 +134,11 @@ export function WorldToolsGroundMaterials({ terrain }: { terrain: ReliefLayer })
 }
 
 /**
- * The active paint layer's Layer Info: the physical material a game reads underfoot, its hardness
- * for the Erosion tool, the least weight it needs to count as the ground, and what its material is
- * to the bodies and the tyres. Each change is `terrain.setLayerInfo`, one undo step.
+ * The active paint layer's Layer Info: whether it is a mask, painted only for the grass that names
+ * it; else the physical material a game reads underfoot, its hardness for the Erosion tool, the
+ * least weight it needs to count as the ground, how it blends, and what its material is to the
+ * bodies and the tyres — none of which a mask has, so its rows go. Each change is
+ * `terrain.setLayerInfo`, one undo step.
  */
 function LayerInfoFields({
   terrain,
@@ -164,8 +167,20 @@ function LayerInfoFields({
   const physicalWaits = held.physicalMaterial ? undefined : t('world.needPhysicalMaterial')
   const set = (patch: Record<string, unknown>) =>
     act('terrain.setLayerInfo', { id: terrain.id, channel, ...patch })
+  const mask = (
+    <ToggleField
+      label={t('world.layerMask')}
+      hint={HINT_LEFT(t('world.layerMaskHint'))}
+      value={held.mask}
+      onChange={value => set({ mask: value })}
+      onReset={held.mask ? () => set({ mask: DEFAULT_LAYER_INFO.mask }) : undefined}
+      scId="world.layerMask"
+    />
+  )
+  if (held.mask) return mask
   return (
     <>
+      {mask}
       <TextField
         label={t('world.layerPhysicalMaterial')}
         hint={HINT_LEFT(t('world.layerPhysicalMaterialHint'))}

@@ -125,7 +125,8 @@
       "coverageBootstrap": "preparing the first cut",
       "firstImagePrograms": "compiling the programs of the first image",
       "image": "drawing the first image",
-      "network": "waiting for the network"
+      "network": "waiting for the network",
+      "hidden": "waiting for the page to be shown"
     }
   },
   "editorAbout": {
