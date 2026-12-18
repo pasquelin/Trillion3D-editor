@@ -91,8 +91,15 @@ export function eachDiskPixel(
   }
 }
 
+/** How a layer takes part in the terrain's surface: one of the blends, or `mask`, a layer painted
+ *  only for what reads it (a grass's layer or height layer), never drawn (`LayerInfo.mask`). */
+export type LayerMix = LayerInfo['blend'] | 'mask'
+
 /** How each layer of a terrain blends, in channel order; a missing entry blends by weight. */
-type Blends = readonly (LayerInfo['blend'] | undefined)[]
+type Blends = readonly (LayerMix | undefined)[]
+
+/** Whether a layer stays out of the mix's sum: laid over it (`alpha`), or never drawn (`mask`). */
+const outOfSum = (mix: LayerMix | undefined) => mix === 'alpha' || mix === 'mask'
 
 /** Where world x falls on the picture along its width, in pixels, fractions kept. */
 const pixelX = (paint: GroundPaint, extent: PaintArea, x: number): number =>
@@ -135,13 +142,13 @@ function readBilinear(
 /**
  * `weights` as the engine's blend reads them: the layers that mix by weight or by height summed to
  * 1 — the first of them alone where nothing is painted —, an alpha layer (laid over the rest by
- * its own weight) left as painted.
+ * its own weight) and a mask (never drawn) left as painted.
  */
 function settleWeights(weights: Float32Array | number[], blends: Blends): void {
   let total = 0
   let first = -1
   for (let index = 0; index < weights.length; index++) {
-    if (blends[index] === 'alpha') continue
+    if (outOfSum(blends[index])) continue
     if (first < 0) first = index
     total += weights[index] ?? 0
   }
@@ -151,7 +158,7 @@ function settleWeights(weights: Float32Array | number[], blends: Blends): void {
     return
   }
   for (let index = 0; index < weights.length; index++)
-    if (blends[index] !== 'alpha') weights[index] = (weights[index] ?? 0) / total
+    if (!outOfSum(blends[index])) weights[index] = (weights[index] ?? 0) / total
 }
 
 /**
@@ -159,27 +166,29 @@ function settleWeights(weights: Float32Array | number[], blends: Blends): void {
  * ones the terrain holds, in place. A `height` layer weighs `clamp(2w - 0.5, 0.0001, 1)` (no
  * height picture is read: the engine's 0.5) and every weight and height layer is divided by their
  * sum; an alpha layer is laid over everything before it by its own weight, which takes that much
- * from each of them. Without a height layer the weights stand as they are.
+ * from each of them. Without a height layer the weights stand as they are. A mask takes no part
+ * and keeps its painted weight, which what names it reads.
  */
 function blendedWeights(weights: Float32Array | number[], blends: Blends): void {
   const heightBlended = blends.includes('height')
   if (heightBlended) {
     let sum = 0
     for (let index = 0; index < weights.length; index++) {
-      if (blends[index] === 'alpha') continue
+      if (outOfSum(blends[index])) continue
       const weight = weights[index] ?? 0
       const held = blends[index] === 'height' ? clamp(2 * weight - 0.5, 0.0001, 1) : weight
       weights[index] = held
       sum += held
     }
     for (let index = 0; index < weights.length; index++)
-      if (blends[index] !== 'alpha') weights[index] = (weights[index] ?? 0) / sum
+      if (!outOfSum(blends[index])) weights[index] = (weights[index] ?? 0) / sum
   }
   // Alpha layers last, in order: each lerps the rest toward itself.
   for (let layer = 0; layer < weights.length; layer++) {
     if (blends[layer] !== 'alpha') continue
     const over = weights[layer] ?? 0
-    for (let index = 0; index < layer; index++) weights[index] = (weights[index] ?? 0) * (1 - over)
+    for (let index = 0; index < layer; index++)
+      if (blends[index] !== 'mask') weights[index] = (weights[index] ?? 0) * (1 - over)
   }
 }
 
@@ -237,14 +246,14 @@ export function paintWeightAt(
 export type PaintLayers = {
   channels: GroundMaterialChannel[]
   offsets: number[]
-  blends: LayerInfo['blend'][]
+  blends: LayerMix[]
   /** The scratch every read of these layers writes its weights in: overwritten by the next. */
   out: number[]
 }
 
 /** `ordered` layers (channel order) prepared to be read (`PaintLayers`). */
 export function paintLayersOf(
-  ordered: readonly { channel: GroundMaterialChannel; blend: LayerInfo['blend'] }[],
+  ordered: readonly { channel: GroundMaterialChannel; blend: LayerMix }[],
 ): PaintLayers {
   return {
     channels: ordered.map(layer => layer.channel),

@@ -104,6 +104,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'sequenceEditor.key',
     'sequenceEditor.targets.material',
     'settings.compiler',
+    'settings.families.wind',
     'settings.language.system',
     'settings.projectName.title',
     'settings.theme.system',

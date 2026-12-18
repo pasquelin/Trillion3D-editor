@@ -371,7 +371,8 @@
         "localExposureHighlightThreshold": "Abstand in Stufen über dem mittleren Grau, innerhalb dessen die Basisschicht ihren eigenen Kontrast behält, ab 0. Standardmäßig 0.",
         "localExposureShadowThreshold": "Abstand in Stufen unter dem mittleren Grau, innerhalb dessen die Basisschicht ihren eigenen Kontrast behält, ab 0. Standardmäßig 0.",
         "localExposureHighlightThresholdStrength": "Geschwindigkeit, mit der der Kontrast der Lichter jenseits seines Schwellenwerts übernimmt, von 0 bis 1: Bei 1 ist der Übergang am schärfsten. Standardmäßig 1.",
-        "localExposureShadowThresholdStrength": "Geschwindigkeit, mit der der Kontrast der Schatten jenseits seines Schwellenwerts übernimmt, von 0 bis 1: Bei 1 ist der Übergang am schärfsten. Standardmäßig 1."
+        "localExposureShadowThresholdStrength": "Geschwindigkeit, mit der der Kontrast der Schatten jenseits seines Schwellenwerts übernimmt, von 0 bis 1: Bei 1 ist der Übergang am schärfsten. Standardmäßig 1.",
+        "localExposure": "Ob die lokale Belichtung berechnet wird; standardmäßig eingeschaltet. Ausgeschaltet wird keiner ihrer Durchläufe gezeichnet, unabhängig von Kontrasten und Kurven: Das Bild wird wie mit neutralen Kontrasten fertiggestellt."
       },
       "temporal": {
         "temporalResurrection": "Behält ältere Bilder, um das Detail eines Pixels nach einer Verdeckungsaufhebung wiederherzustellen, wenn eine Fläche hinter einem Objekt wieder erscheint. „Je nach Stufe“ folgt der Stufe des zeitlichen Anti-Aliasings (mittel und höher), „Aktiviert“ oder „Deaktiviert“ erzwingen sie unabhängig von der Stufe; „Aktiviert“ kostet Bytes für die gespeicherten Bilder. Standardmäßig „Je nach Stufe“.",
@@ -474,7 +475,8 @@
       "simpleLight": {
         "allowCheapLights": "Die einfachen Lichter, die die Anwendung einem Bild übergibt, etwa die Partikel- und Effektlichter, die die Szene nicht enthält, werden berücksichtigt. Deaktiviert wird ein Bild von keinem davon beleuchtet. Standardmäßig aktiviert.",
         "hairSimpleLights": "Lässt die Haarsträhnen von den einfachen Lichtern beleuchten; deaktiviert beleuchten diese Lichter die Strähnen nicht. Standardmäßig aktiviert.",
-        "sampledSimpleLights": "Welche einfachen Lichter die abgetastete Beleuchtung übernimmt, dort wo eine Ansicht durch sie beleuchtet wird: „0“ keine (der klassische Durchgang beleuchtet sie alle), „1“ diejenigen, deren Eingabe abgetastete Beleuchtung erlaubt, wobei aber standardmäßig keine Eingabe das erlaubt, also keines; „2“ alle. Standardmäßig „1“."
+        "sampledSimpleLights": "Welche einfachen Lichter die abgetastete Beleuchtung übernimmt, dort wo eine Ansicht durch sie beleuchtet wird: „0“ keine (der klassische Durchgang beleuchtet sie alle), „1“ diejenigen, deren Eingabe abgetastete Beleuchtung erlaubt, wobei aber standardmäßig keine Eingabe das erlaubt, also keines; „2“ alle. Standardmäßig „1“.",
+        "directLights": "Ob die Lichter der Szene — Sonnen, Lampen — und die einfachen Lichter das Bild beleuchten; standardmäßig eingeschaltet. Ausgeschaltet werden keine Lichterliste, keine Schattenkarte und kein Lichtdurchlauf gezeichnet: Das Bild behält nur das Himmelslicht, die Emission und das Licht, das davon abprallt."
       },
       "bakedLightVolume": {
         "bakedLightVolume": "Lässt das vorberechnete indirekte Licht der Szene (ihr vorberechnetes Lichtvolumen) in den statischen Anteil des Nebels und in die Beleuchtung beweglicher Objekte einlesen. Deaktiviert antwortet jede Lesung Schwarz, wie bei einer Szene ohne Lightmap; ohne Wirkung, wenn die Szene keine hat. Standardmäßig aktiviert.",
@@ -1322,8 +1324,7 @@
         "surfaceAtlasFeedbackTileSize": "Die Strahlen melden eine Seite pro Kachel dieser Seitenlänge in Pixeln, von 1 bis 256, auf eine Zweierpotenz gerundet. Eine feinere Seite wird nicht verdrängt, solange kein Strahl sie so viele Bilder gelesen hat, wie eine Kachel Pixel hat. Standardmäßig 16.",
         "surfaceAtlasFeedbackMinPageHits": "Anzahl Meldungen, die eine Seite in einem Bild überschreiten muss, um angefordert zu werden; je höher, desto mehr werden nur die am meisten gelesenen Seiten angefordert. Standardmäßig 1.",
         "surfaceAtlasFeedbackUniqueElements": "Höchstanzahl Seiten, die die Strahlen in einem Bild melden, von 1 bis 16384, auf eine Zweierpotenz gerundet; darüber werden die überzähligen Seiten in diesem Bild nicht gemeldet. Standardmäßig 1024.",
-        "surfaceAtlasFeedbackResLevelBias": "Zu der Stufe, die der Kegel eines Strahls verlangt, addierte Stufen, wenn er die feinere Seite meldet, die er sonst gelesen hätte: Je niedriger, desto gröbere Seiten verlangt er; je höher, desto feinere. Standardmäßig -0,5.",
-        "surfaceAtlasFeedbackHiResLevelBias": "Stufen, die anstelle des vorherigen Versatzes hinzugefügt werden, für einen Strahl, der die feinsten Seiten liest, also einen reflektierten Strahl: Was eine Scheibe spiegelt, behält so seine feinen Streben. Standardmäßig 1.",
+        "surfaceAtlasFeedbackHiResLevelBias": "Zu der Stufe, die der Kegel eines Strahls verlangt, addierte Stufen, wenn er die feinere Seite meldet, die er sonst gelesen hätte, für einen Strahl, der die feinsten Seiten liest, also einen reflektierten Strahl: Was eine Scheibe spiegelt, behält so seine feinen Streben. Standardmäßig 1.",
         "surfaceAtlasDirectLightingUpdateFactor": "Verhältnis von 1 bis 1024 zwischen den Texeln des Atlas und denen, die ein Bild direkt beleuchtet: Die Seiten, die am längsten ohne Licht geblieben sind, werden zuerst beleuchtet. Je höher, desto weniger Texel werden pro Bild beleuchtet; geteilt durch die Beleuchtungsgeschwindigkeit des Atlas. Standardmäßig 32.",
         "surfaceAtlasRadiosityUpdateFactor": "Verhältnis von 1 bis 1024 zwischen den Texeln des Atlas und denen, denen ein Bild indirektes Licht gibt; geteilt durch die Beleuchtungsgeschwindigkeit des Atlas. Je höher, desto weniger Texel werden pro Bild aktualisiert. Standardmäßig 64.",
         "surfaceAtlasLightingUpdateSpeed": "Multiplikator der Anzahl Texel, die pro Bild beleuchtet werden, von 0,5 bis 16; die Faktoren der Beleuchtungsaktualisierung werden durch ihn geteilt. Je höher, desto schneller aktualisiert sich der Cache. Standardmäßig 1.",
@@ -1393,7 +1394,8 @@
         "surfaceAtlasCursorImprintLayer": "Ebene des Abdrucks unter dem Cursor, die die Vorschau zeigt: „0“ das Albedo, „1“ die Normale, „2“ die Emission, „3“ das direkte Licht, „4“ das indirekte Licht. Standardmäßig 3.",
         "surfaceAtlasRadiosityVisualizeProbes": "Zeichnet zum Debuggen über das Bild eine Kugel auf jede Radiositätssonde der Abdrücke; ihre Farbe ist das Licht, das die Harmonischen der Sonde je nach Normale der Kugel ergeben. Setzt die Radiosität des Oberflächen-Atlas voraus. Standardmäßig deaktiviert.",
         "surfaceAtlasRadiosityVisualizeProbeRadius": "Radius in cm der Kugeln, die auf die Radiositätssonden gezeichnet werden, zum Debuggen; er gilt nur, wenn die Anzeige der Sonden aktiviert ist. Standardmäßig 10 cm.",
-        "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Zeichnet zum Debuggen auch in Rosa die Sonden, die auf keiner Oberfläche liegen, wenn die Anzeige der Radiositätssonden aktiviert ist. Standardmäßig deaktiviert."
+        "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Zeichnet zum Debuggen auch in Rosa die Sonden, die auf keiner Oberfläche liegen, wenn die Anzeige der Radiositätssonden aktiviert ist. Standardmäßig deaktiviert.",
+        "surfaceAtlasOn": "Ob der Oberflächenatlas berechnet wird; standardmäßig eingeschaltet. Ausgeschaltet wird nichts von ihm erzeugt, erfasst oder beleuchtet, und sein Speicher wird freigegeben: Die Strahlen des Abprallens und der Reflexionen, die eine Oberfläche treffen, lesen dort kein Licht, und der Atlas wird neu erfasst, sobald er wieder eingeschaltet ist."
       },
       "volumetricFog": {
         "volumetricFogQuality": "Legt die Feinheit des Gitters fest, das den volumetrischen Nebel trägt: feiner macht Volumen und Strahlen genauer, auf Kosten einer schwereren Berechnung. „Deaktiviert“ zeichnet kein Volumen und lässt nur den analytischen Nebel; „Niedrig“, „Hoch“ und „Ultra“ steigern Feinheit und Beleuchtungsabtastungen. Standardmäßig „Hoch“.",
@@ -2138,7 +2140,9 @@
       },
       "foliage": {
         "foliageDensityScale": "Der Anteil der Kopien eines instanziierten Modells, die der Dichte folgen und gezeichnet werden: Eine Kopie wird gezeichnet, wenn ihre Zufallszahl pro Instanz nicht über diesem Wert liegt. 1 behält alle, 0 keine; die Qualitätsgruppe des Blattwerks schreibt ihn (0 bei flüssig, 0,4 bei ausgewogen, 0,8 bei fein).",
-        "grassDensityScale": "Die Dichteskala, mit der das Gras des Geländes wächst, multipliziert mit der jeder Grasart: 0 lässt keines wachsen. Die Qualitätsgruppe des Blattwerks schreibt sie zusammen mit der Dichte des Blattwerks."
+        "grassDensityScale": "Die Dichteskala, mit der das Gras des Geländes wächst, multipliziert mit der jeder Grasart: 0 lässt keines wachsen. Die Qualitätsgruppe des Blattwerks schreibt sie zusammen mit der Dichte des Blattwerks.",
+        "grassShadowDistanceScale": "Wie weit das Gras seinen Schatten wirft, als Vielfaches der eigenen Schattendistanz jeder Halm-Variante: 1 behält sie, 2 verdoppelt sie, 0 wirft keinen Grasschatten. Darüber hinaus bleiben nur die Kontaktschatten. Von 0 bis 4.",
+        "grassWindShadowLevelBias": "Auf wie vielen Stufen des Sonnenschattens der Schatten des vom Wind bewegten Grases stillsteht. Auf den Stufen nahe der Kamera bewegt er sich mit dem Wind; ab dem fernen Ende dieser Stufen wird er auf so vielen Stufen einmal für den mittleren Wind gezeichnet und behalten, was weniger kostet. 0 bewegt ihn überall, wo das Schwanken zu sehen ist, 8 hält am meisten still."
       },
       "marks": {
         "marksCapacity": "Die größte Zahl an Knoten, die die Reifenspuren aller Fahrzeuge zusammen halten: Darüber werden die ältesten überschrieben, nachdem sie über das letzte Sechzehntel des Rings ausgeblendet wurden. Ein neuer Wert löscht die Spuren.",
@@ -2160,6 +2164,13 @@
         "vehicleSoundsImpactFullSpeed": "Die Geschwindigkeitsänderung in m/s, die ein Kontakt der Karosserie eines Fahrzeugs gibt, ab der sein Stoß in voller Lautstärke zu hören ist, darunter leiser; 15,6 m/s sind die 56 km/h eines frontalen Crashtests. Über 0.",
         "vehicleSoundsDistance": "Die Meter, ab denen ein Fahrzeug nicht mehr zu hören ist; bis dahin sinkt seine Lautstärke nach dem Gesetz des umgekehrten Abstands, 6 dB weniger bei jeder Verdopplung der Distanz. Über 0.",
         "vehicleSoundsDoppler": "Wie stark die Tonhöhe der Fahrzeuge ihrer Geschwindigkeit und der der Kamera entlang der Linie zwischen ihnen folgt (der Doppler-Effekt), ab 0: 1 wie in der Luft, 0 gar nicht."
+      },
+      "wind": {
+        "windDirection": "Die Richtung, in die der Wind weht, in Grad auf dem Boden von der +X-Achse der Welt in Richtung +Z gedreht: 0 weht nach +X, 90 nach +Z.",
+        "windSpeed": "Die Geschwindigkeit des Windes zwischen seinen Böen, in Metern pro Sekunde, und die, mit der seine Wirbel in seiner Richtung driften; 0 ist Windstille.",
+        "windGustStrength": "Was eine Böe auf ihrem Höhepunkt zur Windgeschwindigkeit hinzufügt: 1 verdoppelt sie, 0 ergibt keine Böe.",
+        "windGustFrequency": "Wie viele Böen pro Sekunde im Durchschnitt, höchstens 10, jede steigt und fällt sanft; 0 ergibt keine.",
+        "windScale": "Die Größe der Wirbel des Windes in Metern: die Zonen stärkerer und schwächerer Luft, die über den Boden driften."
       }
     },
     "world": {
@@ -2372,6 +2383,7 @@
         "visibleInReflections": "Für ein gezeichnetes Objekt: zeigt es in den Würfelaufnahmen und der Szene, die das Himmelslicht aufnimmt. Ein Licht zeichnet nichts: Diese Einstellung ändert es nicht.",
         "visibleInRayTracing": "Für ein gezeichnetes Objekt: lässt die durch die Szene verfolgten Strahlen es treffen. Ein Licht hat keine Dreiecke: Diese Einstellung ändert es nicht.",
         "affectIndirectLighting": "Für ein gezeichnetes Objekt: gibt ihm einen Platz im Oberflächen-Atlas, von dem aus es sein Licht zurückwirft. Ein Licht zeichnet nichts: Diese Einstellung ändert es nicht.",
+        "grassUnder": "Eine Lampe hat keine Fläche, unter der Gras freigeräumt werden könnte: Diese Einstellung ändert bei ihr nichts.",
         "shadowBias": "Rückt den klassischen Schatten von dem Objekt weg, das ihn wirft, von 0 bis 4 (standardmäßig 0,5): Je höher, desto beschattet sich eine Fläche nicht mehr selbst in Flecken, aber der Schatten löst sich von seinem Fuß. Wirkt nur, wenn die seitenweisen Schatten ausgeschaltet sind.",
         "shadowSlopeBias": "Derselbe Abstand, aber nach der Neigung der Fläche, so wie das Licht sie sieht, von 0 bis 4 (standardmäßig 0,5): Behebt Flecken auf streifend beleuchteten Flächen. Wirkt nur, wenn die seitenweisen Schatten ausgeschaltet sind.",
         "shadowSharpen": "Verengt den Halbschatten des klassischen Schattens um seine Mitte, von 0 bis 1: 1 macht ihn achtmal schärfer. Wirkt nur, wenn die seitenweisen Schatten ausgeschaltet sind.",
@@ -2396,7 +2408,7 @@
         "worldPositionOffsetDisableDistance": "Entfernung in Metern zwischen Kamera und Objektmitte, ab der sein Positionsversatz aufhört; 0 stoppt ihn nie. Standardmäßig wählt die Engine.",
         "worldPositionOffsetWritesVelocity": "Teilt der zeitlichen Kantenglättung (TAA) und der Bewegungsunschärfe mit, dass der Positionsversatz eine Bewegung ist. Auszuschalten, damit eine Verformung keine Bewegungsunschärfe erzeugt. Standardmäßig aktiviert.",
         "shadowCacheInvalidation": "Legt fest, wie die Schatten des Objekts zwischengespeichert bleiben, während sein Positionsversatz es bewegt; zur Wahl stehen „Statisch“, „Auto“, „Immer“ und „Starr“. Standardmäßig wählt die Engine.",
-        "mobility": "Teilt der Engine mit, dass ein Objekt sich oft bewegt: Beweglich hält seinen Schatten von Anfang an aus dem statischen Cache heraus, was eine Neuberechnung bei seiner ersten Bewegung erspart. Das Bild ändert sich nicht, und Statisch und Stationär bewirken dasselbe.",
+        "mobility": "Teilt der Engine mit, dass ein Objekt sich oft bewegt: Beweglich hält seinen Schatten von Anfang an aus dem statischen Cache heraus, was eine Neuberechnung bei seiner ersten Bewegung erspart. Beweglich lässt außerdem das Gras unter dem Objekt stehen, solange „Gras darunter“ auf Automatisch steht. Statisch und Stationär bewirken dasselbe.",
         "firstPerson": "Zeichnet das Objekt als Element der ersten Person, wie die Hände und die Waffe des Spielers: Es wirft keinen eigenen dynamischen Schatten, und seine Pixel tragen die Markierung, dass Schatten sie getrennt behandeln. Nicht vereinbar mit dem Körper des Spielers. Standardmäßig deaktiviert.",
         "firstPersonWorldSpaceRepresentation": "Lässt das Objekt im Weltraum den Körper des Spielers darstellen: Sein Besitzer sieht ihn nicht, und er wirft seinen Schatten in die verschachtelte Schattenkarte der ersten Person der Sonnen, zusätzlich zu den üblichen Karten. Nicht vereinbar mit der ersten Person. Standardmäßig deaktiviert.",
         "castHiddenShadow": "Behält den Schatten des Objekts, wenn es ausgeblendet ist: Das Objekt ist weg, sein Schatten bleibt. Für ein unsichtbares Objekt, dessen Schatten auf dem Bildschirm bleiben soll.",
@@ -2417,6 +2429,7 @@
         "visibleInReflections": "Zeigt das Objekt in den Szenenaufnahmen, die es beleuchten: den Würfelaufnahmen und der Szene, die das Himmelslicht aufnimmt. Abgewählt erscheint es dort nicht mehr, ohne Mehrkosten. Standardmäßig aktiviert.",
         "visibleInRayTracing": "Lässt die durch die Dreiecke der Szene verfolgten Strahlen das Objekt treffen, etwa die der Spiegelreflexionen. Abgewählt gehen diese Reflexionen durch es hindurch. Standardmäßig aktiviert.",
         "affectIndirectLighting": "Gibt dem Objekt seinen Platz im Oberflächen-Atlas: Es wirft sein Licht auf seine Umgebung und erscheint in dem, was die Strahlen von der Szene lesen. Abgewählt beleuchtet es nichts mehr indirekt. Standardmäßig aktiviert.",
+        "grassUnder": "Was das Objekt mit dem Gras darunter macht. Automatisch räumt das Gras frei, wenn das Objekt fest und nicht durchsichtig ist und die Halm-Variante unter Objekten freiräumt. Freiräumen räumt es immer frei, Behalten nie. Das Gras wird nur dort freigeräumt, wo das Objekt tiefer reicht als die Halmspitzen.",
         "maxDrawDistance": "Jenseits dieser Entfernung von der Kamera wird das Objekt nicht mehr gezeichnet, auch nicht in Schatten oder Strahlen, um das Bild zu entlasten. Bei 0 keine Grenze.",
         "editorHelper": "Kennzeichnet ein Objekt des Editors, wie den Körper einer Lampe oder einer Kamera: Es wirft keinen Schatten, beleuchtet nichts indirekt und bleibt aus Spiegelungen und Strahlen heraus."
       },
@@ -3216,7 +3229,8 @@
           "localExposureHighlightThreshold": "Schwellenwert der Lichter",
           "localExposureShadowThreshold": "Schwellenwert der Schatten",
           "localExposureHighlightThresholdStrength": "Härte des Schwellenwerts, Lichter",
-          "localExposureShadowThresholdStrength": "Härte des Schwellenwerts, Schatten"
+          "localExposureShadowThresholdStrength": "Härte des Schwellenwerts, Schatten",
+          "localExposure": "Lokale Belichtung"
         },
         "temporal": {
           "temporalResurrection": "Zeitliche Wiederherstellung",
@@ -3319,7 +3333,8 @@
         "simpleLight": {
           "allowCheapLights": "Einfache Lichter zulassen",
           "hairSimpleLights": "Einfache Lichter auf Haaren",
-          "sampledSimpleLights": "Abgetastete einfache Lichter"
+          "sampledSimpleLights": "Abgetastete einfache Lichter",
+          "directLights": "Direkte Lichter"
         },
         "bakedLightVolume": {
           "bakedLightVolume": "Lesen des vorberechneten Lichtvolumens",
@@ -4167,7 +4182,6 @@
           "surfaceAtlasFeedbackTileSize": "Größe der Rückmeldungskacheln",
           "surfaceAtlasFeedbackMinPageHits": "Mindestzugriffe pro Seite",
           "surfaceAtlasFeedbackUniqueElements": "Gemeldete Seiten pro Bild",
-          "surfaceAtlasFeedbackResLevelBias": "Stufenversatz der Rückmeldung",
           "surfaceAtlasFeedbackHiResLevelBias": "Stufenversatz für Reflexionen",
           "surfaceAtlasDirectLightingUpdateFactor": "Faktor der direkten Beleuchtung",
           "surfaceAtlasRadiosityUpdateFactor": "Radiosity-Faktor",
@@ -4238,7 +4252,8 @@
           "surfaceAtlasCursorImprintLayer": "Ebene der Abdruckvorschau",
           "surfaceAtlasRadiosityVisualizeProbes": "Radiositätssonden anzeigen",
           "surfaceAtlasRadiosityVisualizeProbeRadius": "Radius der Sondenkugeln",
-          "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Ungültige Sonden in Rosa"
+          "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Ungültige Sonden in Rosa",
+          "surfaceAtlasOn": "Oberflächenatlas"
         },
         "volumetricFog": {
           "volumetricFogQuality": "Qualität des volumetrischen Nebels",
@@ -4983,7 +4998,9 @@
         },
         "foliage": {
           "foliageDensityScale": "Dichteskala des Blattwerks",
-          "grassDensityScale": "Dichteskala des Grases"
+          "grassDensityScale": "Dichteskala des Grases",
+          "grassShadowDistanceScale": "Skala der Grasschatten-Distanz",
+          "grassWindShadowLevelBias": "Stillstehende Grasschatten-Stufen"
         },
         "marks": {
           "marksCapacity": "Spurenkapazität",
@@ -5005,6 +5022,13 @@
           "vehicleSoundsImpactFullSpeed": "Voller Stoß ab (m/s)",
           "vehicleSoundsDistance": "Hördistanz (m)",
           "vehicleSoundsDoppler": "Doppler-Effekt"
+        },
+        "wind": {
+          "windDirection": "Wind in Richtung (°)",
+          "windSpeed": "Windgeschwindigkeit",
+          "windGustStrength": "Böenstärke",
+          "windGustFrequency": "Böenfrequenz",
+          "windScale": "Wirbelgröße"
         }
       },
       "world": {
@@ -5217,6 +5241,7 @@
           "visibleInReflections": "In erfassten Reflexionen",
           "visibleInRayTracing": "Von Strahlen getroffen",
           "affectIndirectLighting": "Indirekte Beleuchtung",
+          "grassUnder": "Gras darunter",
           "shadowBias": "Schatten-Bias",
           "shadowSlopeBias": "Neigungs-Bias",
           "shadowSharpen": "Schattenschärfe",
@@ -5262,6 +5287,7 @@
           "visibleInReflections": "In erfassten Reflexionen",
           "visibleInRayTracing": "Von Strahlen getroffen",
           "affectIndirectLighting": "Indirekte Beleuchtung",
+          "grassUnder": "Gras darunter",
           "maxDrawDistance": "Max. Entfernung (m)",
           "editorHelper": "Editor-Hilfsobjekt"
         },
@@ -7222,6 +7248,11 @@
             "stationary": "Stationär",
             "movable": "Beweglich"
           },
+          "grassUnder": {
+            "auto": "Automatisch",
+            "clear": "Freiräumen",
+            "keep": "Behalten"
+          },
           "shadowCacheInvalidation": {
             "rigid": "Starr"
           }
@@ -7231,6 +7262,11 @@
             "static": "Statisch",
             "stationary": "Stationär",
             "movable": "Beweglich"
+          },
+          "grassUnder": {
+            "auto": "Automatisch",
+            "clear": "Freiräumen",
+            "keep": "Behalten"
           },
           "intensityUnits": {
             "unitless": "Ohne Einheit",

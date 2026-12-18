@@ -1,6 +1,12 @@
 import { z } from 'zod'
 import { needChange, needOn, type Need } from '@/features/details/fieldNeeds'
-import type { FoliageType, FoliageVolume, GrassType, GrassVariety } from '@/model/foliage'
+import type {
+  FoliageType,
+  FoliageVolume,
+  GrassBladesVariety,
+  GrassModelVariety,
+  GrassType,
+} from '@/model/foliage'
 import type { Level } from '@/model/level'
 import { layersOf } from '@/model/worldEdits'
 import { enabledTerrains } from '@/shared/domain/world'
@@ -238,12 +244,14 @@ export type VarietyRow =
   | 'alignToSurface'
   | 'useGrid'
   | 'placementJitter'
+  | 'allowedDensityRange'
+  | 'castShadow'
 
 /** A variety's row: `grownCell` grows nothing at density 0, and reads the jitter on a grid only. */
 export function varietyRowWaitsOn(
   grass: GrassType,
   painted: boolean,
-  variety: GrassVariety,
+  variety: GrassModelVariety,
   row: VarietyRow,
 ): FoliageWait | undefined {
   if (!grass.enabled) return own('showGrass')
@@ -253,5 +261,25 @@ export function varietyRowWaitsOn(
   if (row === 'placementJitter') return variety.useGrid ? undefined : on('useGrid')
   if (row === 'cullDistanceMin')
     return variety.cullDistance.max > 0 ? undefined : raise('cullDistanceMax')
+  return undefined
+}
+
+/**
+ * A variety of blades' row: the engine grows none at density 0 nor past an end cull distance of 0
+ * (`terrain.grass`), and casts no shadow past the shadow distance unless the blades cast one.
+ */
+export function bladesRowWaitsOn(
+  grass: GrassType,
+  painted: boolean,
+  variety: GrassBladesVariety,
+  row: 'density' | 'cullDistance' | 'shadowDistance' | 'other',
+): FoliageWait | undefined {
+  if (!grass.enabled) return own('showGrass')
+  if (!painted) return own('paintLayer')
+  if (row === 'density') return undefined
+  if (variety.density <= 0) return raise('blades.density')
+  if (row === 'cullDistance') return undefined
+  if (variety.endCullDistance <= 0) return raise('blades.cullDistanceMax')
+  if (row === 'shadowDistance' && !variety.castShadow) return on('blades.castShadow')
   return undefined
 }

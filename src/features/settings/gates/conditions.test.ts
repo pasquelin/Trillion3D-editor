@@ -44,6 +44,8 @@ const facts = (
   dynamicResolution: false,
   moduleOn: () => true,
   skyOffReason: undefined,
+  bladesGrow: false,
+  bladesClearUnderObjects: false,
   levelWritten: new Set(),
   ...more,
 })

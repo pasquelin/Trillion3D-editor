@@ -447,6 +447,8 @@
     "layerHardnessHint": "Quanto questo livello resiste allo strumento Erosione quando l’opzione «Durezza dei livelli» dell’Erosione è spuntata: 0 si erode del tutto, 1 mai",
     "layerMinimumWeight": "Peso minimo",
     "layerMinimumWeightHint": "Il peso che questo livello deve raggiungere in un punto per contarvi come suolo",
+    "layerMask": "Solo maschera",
+    "layerMaskHint": "Dipinge una maschera che legge solo l’erba che la nomina: il suo livello, o il livello di altezza dei suoi steli; una striscia falciata, un sentiero. Il livello non viene mai disegnato e non conta mai come terreno: la sua fusione, il suo materiale fisico, il suo peso minimo e la sua durezza sono messi da parte, conservati per quando sarà di nuovo disegnato",
     "layerBlend": "Fusione",
     "layerBlendHint": "Come il terreno miscela questo livello: Peso lo aggiunge secondo il suo peso; Altezza accentua il suo peso rispetto agli altri, così il livello più dipinto prevale nelle transizioni (nessuna immagine di altezza per livello viene ancora letta); Alpha lo posa per ultimo, sopra tutti gli altri livelli, secondo il suo peso",
     "layerBlend_weight": "Peso",

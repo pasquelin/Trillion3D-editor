@@ -8,6 +8,7 @@ import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { TERRAIN_ACTIONS } from './actions'
 import { LAYER_INFO_ACTIONS } from './layerInfoActions'
+import { parseLevel } from '@/model/level'
 import { stepped } from './brushKeys'
 import { flatTerrain, heightAt } from './landscape-fixtures'
 import { litTool, useLandscapeStore } from './landscapeStore'
@@ -468,6 +469,32 @@ describe('Flatten’s eyedropper, Detail Smooth and the Layer Infos', () => {
     expect(
       requireLevel().landscape?.layerInfos.find(info => info.channel === 'r')?.hardness,
     ).not.toBe(0.5)
+  })
+
+  it('makes a paint layer a mask, kept in the scene, which is never the ground underfoot', async () => {
+    const id = await flatTerrain()
+    await runAction('terrain.setGroundMaterials', {
+      id,
+      materials: [
+        { albedo: { assetId: 'Textures/grass.png' }, normal: null, channel: 'r' },
+        { albedo: { assetId: 'Textures/mown.png' }, normal: null, channel: 'g' },
+      ],
+    })
+    const set = await runAction('terrain.setLayerInfo', {
+      id,
+      channel: 'r',
+      mask: true,
+      physicalMaterial: 'Grass',
+    })
+    expect(set.ok && set.data).toMatchObject({ mask: true, physicalMaterial: 'Grass' })
+    // Nothing painted: the first layer drawn, the second, takes the ground.
+    const under = await runAction('terrain.surfaceAt', { x: 0, z: 0 })
+    expect(under.ok && under.data).toMatchObject({ surface: { layer: 'g' } })
+    // Saved and opened again, a mask still.
+    const read = parseLevel(JSON.parse(JSON.stringify(requireLevel())))
+    expect(read.ok && read.level.landscape?.layerInfos.find(one => one.channel === 'r')?.mask).toBe(
+      true,
+    )
   })
 
   it('erodes a hard paint layer less with erosionUseLayerHardness', async () => {

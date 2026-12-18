@@ -68,7 +68,8 @@
       "cubeCapture": "Chụp cube",
       "skyQuality": "Chất lượng bầu trời",
       "marks": "Vết lốp",
-      "vehicleSounds": "Âm thanh phương tiện"
+      "vehicleSounds": "Âm thanh phương tiện",
+      "wind": "Gió"
     },
     "restoreDefault": "Khôi phục giá trị mặc định",
     "restoreDefaultHint": "Trả lại giá trị ban đầu, giá trị trước mọi thay đổi",
@@ -524,7 +525,8 @@
       "open": "Mở Mô-đun",
       "openHint": "Mở cửa sổ Mô-đun, nơi từng chức năng trọn vẹn của engine được bật hoặc tắt cho toàn bộ dự án.",
       "refusal": "Mô-đun {{name}} đã bị tắt trong dự án này: Chỉnh sửa › Mô-đun… sẽ bật lại nó.",
-      "skyRows": "Mô-đun Bầu trời đã bị tắt trong dự án này: Chỉnh sửa › Mô-đun… sẽ bật lại nó."
+      "skyRows": "Mô-đun Bầu trời đã bị tắt trong dự án này: Chỉnh sửa › Mô-đun… sẽ bật lại nó.",
+      "foliageRows": "Mô-đun Thảm thực vật đã bị tắt trong dự án này: khi đó mô hình đã biên dịch không dọn sạch cỏ nào. Chỉnh sửa › Mô-đun… sẽ bật lại nó."
     },
     "uses": {
       "sequencePlayers_one": "{{count, number}} cảnh có trình phát chuỗi",

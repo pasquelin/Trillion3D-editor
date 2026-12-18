@@ -12,7 +12,8 @@ import { uvPlacement } from './uvTiling'
  */
 type DrawnChange = {
   /** Another object: another kind, light type, light pattern or model file, an editor marker's
-   *  shape, or an engine field of the object or the light given back to the engine. */
+   *  shape, or an engine field of the object or the light given back to the engine — but a
+   *  model's, written back at its default on the model it has (`writeModelFields`). */
   object: boolean
   /** A mesh's new geometry: its shape, sizes or where its maps go (`uvTiling.ts`). */
   geometry: boolean
@@ -99,7 +100,7 @@ export function drawnChange(before: Actor, after: Actor, editor: boolean): Drawn
   const object =
     before.kind !== after.kind ||
     was.object !== is.object ||
-    cleared(before.engine?.object, after.engine?.object) ||
+    (after.kind !== 'model' && cleared(before.engine?.object, after.engine?.object)) ||
     cleared(before.engine?.light, after.engine?.light)
   return {
     object,

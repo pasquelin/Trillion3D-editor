@@ -15,6 +15,7 @@ import {
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { ok } from '@/testing/actions-fixtures'
+import { GRASS_BLADE_DEFAULTS } from '#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts'
 import { FOLIAGE_ACTIONS } from './actions'
 import { FOLIAGE_BRUSH } from './foliageDefaults'
 import { beginInstanceDrag, poseInstanceDrag, selectionBounds } from './foliageOps'
@@ -466,3 +467,24 @@ describe('the palette row’s menu', () => {
 
 /** Lets the actions a menu row started finish. */
 const flush = () => new Promise(resolve => setTimeout(resolve, 0))
+
+describe('the grass action’s description', () => {
+  it('cites each default of a variety of blades as the engine holds it', () => {
+    const description = FOLIAGE_ACTIONS.find(
+      action => action.name === 'foliage.updateGrass',
+    )?.description
+    const blades = description?.slice(description.indexOf('kind "blades"')) ?? ''
+    const { blades: shape, ...variety } = GRASS_BLADE_DEFAULTS
+    const { heightVariation, ...fields } = shape
+    const defaults: Record<string, unknown> = { ...variety, ...fields, ...heightVariation }
+    // A field, its unit or range, then its default in brackets: `clumping (0.5)`, `scale m (25)`.
+    const cited = [...blades.matchAll(/([a-zA-Z]\w*)(?: m| 0–1)? \((\d+(?:\.\d+)?)(?: m)?[;):]/g)]
+    expect(cited.length).toBeGreaterThan(15)
+    for (const [, name, value] of cited)
+      expect([name, Number(value)]).toEqual([name, defaults[name ?? '']])
+    // The density and the two ranges, said their own way.
+    expect(blades).toContain(`(${GRASS_BLADE_DEFAULTS.density};`)
+    expect(blades).toContain(`height [min, max] m (${shape.height.join('–')})`)
+    expect(blades).toContain(`width [min, max] m at the root (${shape.width.join('–')})`)
+  })
+})

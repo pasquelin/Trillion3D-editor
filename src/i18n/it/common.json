@@ -125,7 +125,8 @@
       "coverageBootstrap": "preparazione del primo taglio",
       "firstImagePrograms": "compilazione degli shader della prima immagine",
       "image": "disegno della prima immagine",
-      "network": "attesa della rete"
+      "network": "attesa della rete",
+      "hidden": "attesa della visualizzazione della pagina"
     }
   },
   "editorAbout": {

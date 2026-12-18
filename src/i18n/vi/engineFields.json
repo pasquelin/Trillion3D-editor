@@ -371,7 +371,8 @@
         "localExposureHighlightThreshold": "Khoảng cách, tính bằng nấc trên xám trung bình, trong đó lớp nền giữ tương phản riêng của nó, từ 0 trở lên. Mặc định là 0.",
         "localExposureShadowThreshold": "Khoảng cách, tính bằng nấc dưới xám trung bình, trong đó lớp nền giữ tương phản riêng của nó, từ 0 trở lên. Mặc định là 0.",
         "localExposureHighlightThresholdStrength": "Tốc độ mà tương phản vùng sáng tiếp nối sau khi vượt ngưỡng, từ 0 đến 1: ở 1 thì chuyển tiếp rõ nhất. Mặc định là 1.",
-        "localExposureShadowThresholdStrength": "Tốc độ mà tương phản vùng tối tiếp nối sau khi vượt ngưỡng, từ 0 đến 1: ở 1 thì chuyển tiếp rõ nhất. Mặc định là 1."
+        "localExposureShadowThresholdStrength": "Tốc độ mà tương phản vùng tối tiếp nối sau khi vượt ngưỡng, từ 0 đến 1: ở 1 thì chuyển tiếp rõ nhất. Mặc định là 1.",
+        "localExposure": "Có tính độ phơi sáng cục bộ hay không; mặc định là bật. Khi tắt, không lượt vẽ nào của nó được thực hiện, bất kể độ tương phản và các đường cong: ảnh được hoàn thiện như với độ tương phản trung tính."
       },
       "temporal": {
         "temporalResurrection": "Giữ các ảnh cũ để khôi phục chi tiết của pixel sau khi giải che khuất, khi một vùng xuất hiện lại sau một đối tượng. “Theo mức” theo mức khử răng cưa theo thời gian (trung bình trở lên), “Bật” hoặc “Tắt” áp đặt bất kể mức; “Bật” tốn thêm byte cho các khung được giữ. Mặc định là “Theo mức”.",
@@ -474,7 +475,8 @@
       "simpleLight": {
         "allowCheapLights": "Các đèn đơn giản mà ứng dụng trao cho một khung hình, như đèn của hạt và hiệu ứng mà cảnh không chứa, được tính đến. Khi tắt, một khung hình không được chiếu sáng bởi đèn nào trong số đó. Bật mặc định.",
         "hairSimpleLights": "Khiến các lọn tóc được đèn đơn giản chiếu sáng; khi tắt, các đèn này không chiếu sáng lọn tóc. Bật mặc định.",
-        "sampledSimpleLights": "Những đèn đơn giản nào được chiếu sáng lấy mẫu lấy vào, ở nơi một khung nhìn được chiếu sáng bằng nó: “0” không có đèn nào (lượt cổ điển chiếu sáng tất cả), “1” những đèn mà đầu vào cho phép chiếu sáng lấy mẫu, mà mặc định không đầu vào nào cho phép, nên không có đèn nào; “2” tất cả. “1” mặc định."
+        "sampledSimpleLights": "Những đèn đơn giản nào được chiếu sáng lấy mẫu lấy vào, ở nơi một khung nhìn được chiếu sáng bằng nó: “0” không có đèn nào (lượt cổ điển chiếu sáng tất cả), “1” những đèn mà đầu vào cho phép chiếu sáng lấy mẫu, mà mặc định không đầu vào nào cho phép, nên không có đèn nào; “2” tất cả. “1” mặc định.",
+        "directLights": "Có cho các đèn của cảnh (mặt trời, đèn) và các đèn đơn giản chiếu sáng hình ảnh hay không; mặc định là bật. Khi tắt, không có danh sách đèn, bản đồ bóng hay lượt vẽ ánh sáng nào được thực hiện: hình ảnh chỉ còn ánh sáng bầu trời, phát sáng và ánh sáng nảy ra từ chúng."
       },
       "bakedLightVolume": {
         "bakedLightVolume": "Khiến ánh sáng gián tiếp đã tính trước của cảnh (thể tích ánh sáng đã bake của nó) được đọc tại thành phần tĩnh của sương mù và khi chiếu sáng các đối tượng động. Khi tắt, mỗi lần đọc cho ra màu đen, như với cảnh không có lightmap; không có tác dụng nếu cảnh không có lightmap. Bật mặc định.",
@@ -1322,8 +1324,7 @@
         "surfaceAtlasFeedbackTileSize": "Các tia báo cáo một trang cho mỗi khối có cạnh bằng số pixel này, từ 1 đến 256, làm tròn đến lũy thừa của hai. Một trang mịn hơn không bị loại để nhường chỗ chừng nào không tia nào đọc nó trong số khung hình bằng số pixel của một khối. Mặc định là 16.",
         "surfaceAtlasFeedbackMinPageHits": "Số lần báo cáo mà một trang phải vượt quá trong một khung hình để được yêu cầu; càng cao, chỉ những trang được đọc nhiều nhất mới được yêu cầu. Mặc định là 1.",
         "surfaceAtlasFeedbackUniqueElements": "Số trang tối đa mà các tia báo cáo trong một khung hình, từ 1 đến 16384, làm tròn đến lũy thừa của hai; vượt quá đó, các trang thừa không được báo cáo trong khung hình này. Mặc định là 1024.",
-        "surfaceAtlasFeedbackResLevelBias": "Số mức được thêm vào mức mà cone của một tia đòi hỏi, khi nó báo cáo trang mịn hơn mà lẽ ra nó đã đọc: càng thấp, nó yêu cầu các trang thô hơn; càng cao, các trang mịn hơn. Mặc định là -0,5.",
-        "surfaceAtlasFeedbackHiResLevelBias": "Số mức được thêm vào, thay cho độ lệch trước, với một tia đọc các trang mịn nhất, tức một tia phản xạ: nhờ vậy, những gì một tấm kính phản chiếu giữ được các thanh mảnh của nó. Mặc định là 1.",
+        "surfaceAtlasFeedbackHiResLevelBias": "Số mức được thêm vào mức mà cone của một tia đòi hỏi, khi nó báo cáo trang mịn hơn mà lẽ ra nó đã đọc, với một tia đọc các trang mịn nhất, tức một tia phản xạ: nhờ vậy, những gì một tấm kính phản chiếu giữ được các thanh mảnh của nó. Mặc định là 1.",
         "surfaceAtlasDirectLightingUpdateFactor": "Tỷ lệ giữa texel của atlas và texel mà một khung hình chiếu sáng trực tiếp, từ 1 đến 1024: các trang lâu nhất không có ánh sáng được chiếu sáng trước. Càng cao, càng ít texel được chiếu sáng mỗi khung hình; chia cho tốc độ chiếu sáng của atlas. Mặc định là 32.",
         "surfaceAtlasRadiosityUpdateFactor": "Tỷ lệ giữa texel của atlas và texel mà một khung hình mang lại ánh sáng gián tiếp, từ 1 đến 1024; chia cho tốc độ chiếu sáng của atlas. Càng cao, càng ít texel được cập nhật mỗi khung hình. Mặc định là 64.",
         "surfaceAtlasLightingUpdateSpeed": "Hệ số nhân số texel được chiếu sáng mỗi khung hình, từ 0,5 đến 16; các hệ số cập nhật chiếu sáng được chia cho nó. Càng cao, atlas cập nhật càng nhanh. Mặc định là 1.",
@@ -1393,7 +1394,8 @@
         "surfaceAtlasCursorImprintLayer": "Lớp của dấu in dưới con trỏ mà bản xem trước hiển thị: “0” albedo, “1” pháp tuyến, “2” phát xạ, “3” ánh sáng trực tiếp, “4” ánh sáng gián tiếp. Mặc định 3.",
         "surfaceAtlasRadiosityVisualizeProbes": "Vẽ một hình cầu tại mỗi đầu dò radiosity của dấu in, đè lên hình ảnh, để gỡ lỗi; màu của nó là ánh sáng mà các hệ số hài bậc cao của đầu dò cho theo pháp tuyến của hình cầu. Cần radiosity của atlas bề mặt. Tắt mặc định.",
         "surfaceAtlasRadiosityVisualizeProbeRadius": "Bán kính, tính bằng cm, của các hình cầu vẽ trên đầu dò radiosity, để gỡ lỗi; nó chỉ áp dụng khi hiển thị đầu dò đang bật. Mặc định 10 cm.",
-        "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Cũng vẽ bằng màu hồng các đầu dò không nằm trên bề mặt nào, khi hiển thị đầu dò radiosity đang bật, để gỡ lỗi. Tắt mặc định."
+        "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Cũng vẽ bằng màu hồng các đầu dò không nằm trên bề mặt nào, khi hiển thị đầu dò radiosity đang bật, để gỡ lỗi. Tắt mặc định.",
+        "surfaceAtlasOn": "Có tính atlas bề mặt hay không; mặc định là bật. Khi tắt, không có gì của nó được tạo, chụp hay chiếu sáng và bộ nhớ của nó được trả lại: các tia nảy và phản chiếu chạm vào một bề mặt không đọc được ánh sáng nào ở đó, và atlas được chụp lại khi bật trở lại."
       },
       "volumetricFog": {
         "volumetricFogQuality": "Chỉnh độ mịn của lưới mang sương mù thể tích: mịn hơn thì các khối và chùm sáng chính xác hơn, đổi lại tính toán nặng hơn. “Vô hiệu hóa” không vẽ khối nào và chỉ để lại sương mù giải tích; “Thấp”, “Cao” và “Cực cao” tăng dần độ mịn và số mẫu chiếu sáng. Mặc định là “Cao”.",
@@ -2138,7 +2140,9 @@
       },
       "foliage": {
         "foliageDensityScale": "Phần các bản sao của một mô hình được instance, những bản theo mật độ, được vẽ ra: một bản được vẽ nếu số ngẫu nhiên theo từng instance của nó không vượt quá giá trị này. 1 giữ lại tất cả, 0 không giữ bản nào; nhóm chất lượng thảm thực vật ghi giá trị này (0 ở mức mượt, 0,4 ở mức cân bằng, 0,8 ở mức mịn).",
-        "grassDensityScale": "Tỉ lệ mật độ mà cỏ của địa hình mọc theo, nhân với tỉ lệ của từng loại cỏ: 0 thì không mọc cỏ nào. Nhóm chất lượng thảm thực vật ghi giá trị này cùng với mật độ thảm thực vật."
+        "grassDensityScale": "Tỉ lệ mật độ mà cỏ của địa hình mọc theo, nhân với tỉ lệ của từng loại cỏ: 0 thì không mọc cỏ nào. Nhóm chất lượng thảm thực vật ghi giá trị này cùng với mật độ thảm thực vật.",
+        "grassShadowDistanceScale": "Cỏ đổ bóng xa tới đâu, tính theo bội số của Khoảng cách bóng riêng của từng biến thể ngọn cỏ: 1 giữ nguyên, 2 gấp đôi, 0 không đổ bóng cỏ. Xa hơn chỉ còn bóng tiếp xúc. Từ 0 đến 4.",
+        "grassWindShadowLevelBias": "Bóng của cỏ đung đưa đứng yên ở bao nhiêu cấp của bóng mặt trời. Ở các cấp gần camera, bóng di chuyển theo gió; từ đầu xa nhất của các cấp đó, chừng này cấp vẽ nó một lần cho gió trung bình rồi giữ lại, nên tốn ít hơn. 0 cho nó di chuyển ở mọi nơi thấy được độ đung đưa, 8 giữ đứng yên nhiều nhất."
       },
       "marks": {
         "marksCapacity": "Số nút tối đa mà vết lốp của mọi phương tiện cùng giữ: vượt quá đó, những nút cũ nhất bị ghi đè sau khi mờ dần trên một phần mười sáu cuối của vòng. Một giá trị mới sẽ xóa các vết.",
@@ -2160,6 +2164,13 @@
         "vehicleSoundsImpactFullSpeed": "Thay đổi tốc độ, tính bằng m/s, mà một tiếp xúc gây ra cho thân xe của phương tiện, tại đó tiếng va đập được nghe ở âm lượng tối đa, nhỏ hơn thì nhỏ tiếng hơn; 15,6 m/s là 56 km/h của một bài thử va chạm trực diện. Lớn hơn 0.",
         "vehicleSoundsDistance": "Số mét tính từ phương tiện mà quá đó nó không còn được nghe thấy; cho đến đó âm lượng giảm theo định luật nghịch đảo khoảng cách, giảm 6 dB mỗi lần khoảng cách tăng gấp đôi. Lớn hơn 0.",
         "vehicleSoundsDoppler": "Mức độ cao độ của các phương tiện theo tốc độ của chúng và của camera dọc theo đường nối giữa chúng (hiệu ứng Doppler), từ 0 trở lên: 1 như trong không khí, 0 hoàn toàn không."
+      },
+      "wind": {
+        "windDirection": "Hướng gió thổi tới, tính bằng độ trên mặt đất, từ trục +X của thế giới quay về phía +Z: 0 thổi về +X, 90 về +Z.",
+        "windSpeed": "Tốc độ gió giữa các cơn gió giật, tính bằng mét trên giây, cũng là tốc độ các xoáy của nó trôi theo hướng gió; 0 là không khí lặng.",
+        "windGustStrength": "Mức một cơn gió giật cộng thêm vào tốc độ gió ở lúc mạnh nhất: 1 nhân đôi, 0 không có gió giật.",
+        "windGustFrequency": "Trung bình bao nhiêu cơn gió giật mỗi giây, tối đa 10, mỗi cơn tăng rồi giảm êm; 0 là không có cơn nào.",
+        "windScale": "Kích thước, tính bằng mét, của các xoáy gió: những vùng không khí mạnh hơn và yếu hơn trôi trên mặt đất."
       }
     },
     "world": {
@@ -2372,6 +2383,7 @@
         "visibleInReflections": "Với một vật được vẽ: hiện nó trong ảnh chụp phản chiếu và cảnh mà ánh sáng bầu trời chụp. Đèn không vẽ gì: thiết lập này không thay đổi nó.",
         "visibleInRayTracing": "Với một vật được vẽ: cho các tia dò qua cảnh gặp nó. Đèn không có tam giác: thiết lập này không thay đổi nó.",
         "affectIndirectLighting": "Với một vật được vẽ: cho nó một chỗ trong atlas bề mặt, từ đó nó dội ánh sáng. Đèn không vẽ gì: thiết lập này không thay đổi nó.",
+        "grassUnder": "Đèn không có bề mặt để dọn cỏ ở dưới: cài đặt này không thay đổi gì ở nó.",
         "shadowBias": "Đẩy bóng cổ điển ra khỏi vật đổ bóng, từ 0 đến 4 (mặc định 0,5): càng cao, bề mặt không còn tự đổ bóng lên chính nó thành từng mảng, nhưng bóng sẽ tách khỏi chân vật. Chỉ có tác dụng khi tắt bóng phân trang.",
         "shadowSlopeBias": "Cùng độ đẩy đó, nhưng theo độ dốc của bề mặt như ánh sáng nhìn thấy, từ 0 đến 4 (mặc định 0,5): sửa các mảng trên bề mặt lướt sát. Chỉ có tác dụng khi tắt bóng phân trang.",
         "shadowSharpen": "Thu hẹp vùng nửa tối của bóng cổ điển quanh điểm giữa, từ 0 đến 1: 1 làm bóng sắc nét gấp tám lần. Chỉ có tác dụng khi tắt bóng phân trang.",
@@ -2396,7 +2408,7 @@
         "worldPositionOffsetDisableDistance": "Khoảng cách, tính bằng mét, giữa máy quay và tâm vật mà vượt quá đó độ dịch chuyển vị trí của nó dừng lại; 0 thì không bao giờ dừng. Mặc định do engine chọn.",
         "worldPositionOffsetWritesVelocity": "Cho khử răng cưa thời gian và làm mờ chuyển động biết rằng độ dịch chuyển vị trí là một chuyển động. Nên tắt để một biến dạng không tạo ra làm mờ chuyển động. Mặc định: bật.",
         "shadowCacheInvalidation": "Quy định cách bóng của vật được giữ trong bộ nhớ đệm khi độ dịch chuyển vị trí của nó làm nó di chuyển, chọn trong “Tĩnh”, “Tự động”, “Luôn luôn” và “Cứng”. Mặc định do engine chọn.",
-        "mobility": "Báo cho engine biết một vật thường xuyên di chuyển: Di động đặt bóng của nó ra khỏi bộ nhớ đệm tĩnh ngay từ đầu, tránh một lần tính lại ở lần di chuyển đầu tiên. Hình ảnh không đổi, và Tĩnh và Cố định là một.",
+        "mobility": "Báo cho engine biết một vật thường xuyên di chuyển: Di động đặt bóng của nó ra khỏi bộ nhớ đệm tĩnh ngay từ đầu, tránh một lần tính lại ở lần di chuyển đầu tiên. Di động cũng giữ cỏ bên dưới vật khi “Cỏ bên dưới” đặt ở Tự động. Tĩnh và Cố định là một.",
         "firstPerson": "Vẽ vật như một phần góc nhìn thứ nhất, như tay và vũ khí của người chơi: nó không tự đổ bóng động nào, và các pixel của nó mang dấu hiệu rằng bóng được xử lý riêng. Không tương thích với thân người chơi. Mặc định: tắt.",
         "firstPersonWorldSpaceRepresentation": "Cho vật được thể hiện trong thế giới như thân người chơi: chủ sở hữu của nó không thấy nó, và nó đổ bóng vào clipmap bóng góc nhìn thứ nhất của các mặt trời, ngoài các map thông thường. Không tương thích với góc nhìn thứ nhất. Mặc định: tắt.",
         "castHiddenShadow": "Giữ bóng của vật khi nó bị ẩn: vật không còn thấy, bóng vẫn còn. Dùng cho một vật vô hình mà bóng phải vẫn hiện trên màn hình.",
@@ -2417,6 +2429,7 @@
         "visibleInReflections": "Hiện vật trong các ảnh chụp cảnh chiếu sáng nó: ảnh chụp phản chiếu và cảnh mà ánh sáng bầu trời chụp. Bỏ chọn thì vật không còn xuất hiện ở đó, không tốn thêm gì. Mặc định được chọn.",
         "visibleInRayTracing": "Cho các tia được dò qua các tam giác của cảnh gặp vật, như tia của phản chiếu gương. Bỏ chọn thì các phản chiếu đó xuyên qua nó. Mặc định được chọn.",
         "affectIndirectLighting": "Cho vật chỗ của nó trong atlas bề mặt: nó dội ánh sáng lên xung quanh và hiện trong những gì các tia đọc từ cảnh. Bỏ chọn thì nó không còn chiếu sáng gián tiếp gì nữa. Mặc định được chọn.",
+        "grassUnder": "Vật làm gì với cỏ ở dưới nó. Tự động dọn cỏ khi vật cố định và không trong suốt, và biến thể ngọn cỏ dọn dưới các vật. Dọn sạch luôn dọn, Giữ không bao giờ. Cỏ chỉ bị dọn ở chỗ vật thấp hơn đầu ngọn cỏ.",
         "maxDrawDistance": "Quá khoảng cách này tính từ camera, vật không còn được vẽ, cả trong bóng lẫn trong tia, để nhẹ hình ảnh. Bằng 0 thì không giới hạn.",
         "editorHelper": "Đánh dấu một vật của trình chỉnh sửa, như thân đèn hay thân camera: vật không đổ bóng, không chiếu sáng gián tiếp và nằm ngoài phản xạ và tia sáng."
       },
@@ -3216,7 +3229,8 @@
           "localExposureHighlightThreshold": "Ngưỡng vùng sáng",
           "localExposureShadowThreshold": "Ngưỡng vùng tối",
           "localExposureHighlightThresholdStrength": "Độ dứt khoát của ngưỡng, vùng sáng",
-          "localExposureShadowThresholdStrength": "Độ dứt khoát của ngưỡng, vùng tối"
+          "localExposureShadowThresholdStrength": "Độ dứt khoát của ngưỡng, vùng tối",
+          "localExposure": "Phơi sáng cục bộ"
         },
         "temporal": {
           "temporalResurrection": "Hồi sinh theo thời gian",
@@ -3319,7 +3333,8 @@
         "simpleLight": {
           "allowCheapLights": "Nhận đèn đơn giản",
           "hairSimpleLights": "Đèn đơn giản trên tóc",
-          "sampledSimpleLights": "Đèn đơn giản lấy mẫu"
+          "sampledSimpleLights": "Đèn đơn giản lấy mẫu",
+          "directLights": "Đèn trực tiếp"
         },
         "bakedLightVolume": {
           "bakedLightVolume": "Đọc thể tích ánh sáng đã bake",
@@ -4167,7 +4182,6 @@
           "surfaceAtlasFeedbackTileSize": "Kích thước khối phản hồi",
           "surfaceAtlasFeedbackMinPageHits": "Số lần đọc tối thiểu mỗi trang",
           "surfaceAtlasFeedbackUniqueElements": "Số trang báo cáo mỗi khung hình",
-          "surfaceAtlasFeedbackResLevelBias": "Độ lệch mức phản hồi",
           "surfaceAtlasFeedbackHiResLevelBias": "Độ lệch mức của tia phản xạ",
           "surfaceAtlasDirectLightingUpdateFactor": "Hệ số chiếu sáng trực tiếp",
           "surfaceAtlasRadiosityUpdateFactor": "Hệ số radiosity",
@@ -4238,7 +4252,8 @@
           "surfaceAtlasCursorImprintLayer": "Lớp xem trước dấu in",
           "surfaceAtlasRadiosityVisualizeProbes": "Hiển thị đầu dò radiosity",
           "surfaceAtlasRadiosityVisualizeProbeRadius": "Bán kính khối cầu đầu dò",
-          "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Đầu dò ngoài bề mặt, màu hồng"
+          "surfaceAtlasRadiosityVisualizeProbesShowInvalid": "Đầu dò ngoài bề mặt, màu hồng",
+          "surfaceAtlasOn": "Atlas bề mặt"
         },
         "volumetricFog": {
           "volumetricFogQuality": "Chất lượng sương mù thể tích",
@@ -4983,7 +4998,9 @@
         },
         "foliage": {
           "foliageDensityScale": "Tỉ lệ mật độ thảm thực vật",
-          "grassDensityScale": "Tỉ lệ mật độ cỏ"
+          "grassDensityScale": "Tỉ lệ mật độ cỏ",
+          "grassShadowDistanceScale": "Tỉ lệ khoảng cách bóng của cỏ",
+          "grassWindShadowLevelBias": "Số cấp bóng cỏ đứng yên"
         },
         "marks": {
           "marksCapacity": "Dung lượng vết",
@@ -5005,6 +5022,13 @@
           "vehicleSoundsImpactFullSpeed": "Va đập tối đa (m/s)",
           "vehicleSoundsDistance": "Khoảng cách nghe (m)",
           "vehicleSoundsDoppler": "Hiệu ứng Doppler"
+        },
+        "wind": {
+          "windDirection": "Gió thổi tới (°)",
+          "windSpeed": "Tốc độ gió",
+          "windGustStrength": "Sức gió giật",
+          "windGustFrequency": "Tần số gió giật",
+          "windScale": "Kích thước xoáy"
         }
       },
       "world": {
@@ -5217,6 +5241,7 @@
           "visibleInReflections": "Trong phản chiếu được chụp",
           "visibleInRayTracing": "Bị tia chạm",
           "affectIndirectLighting": "Chiếu sáng gián tiếp",
+          "grassUnder": "Cỏ bên dưới",
           "shadowBias": "Độ lệch bóng",
           "shadowSlopeBias": "Độ lệch độ dốc",
           "shadowSharpen": "Độ sắc nét bóng",
@@ -5262,6 +5287,7 @@
           "visibleInReflections": "Trong phản chiếu được chụp",
           "visibleInRayTracing": "Bị tia chạm",
           "affectIndirectLighting": "Chiếu sáng gián tiếp",
+          "grassUnder": "Cỏ bên dưới",
           "maxDrawDistance": "Khoảng cách tối đa (m)",
           "editorHelper": "Trợ giúp biên tập"
         },
@@ -7222,6 +7248,11 @@
             "stationary": "Cố định",
             "movable": "Di động"
           },
+          "grassUnder": {
+            "auto": "Tự động",
+            "clear": "Dọn sạch",
+            "keep": "Giữ"
+          },
           "shadowCacheInvalidation": {
             "rigid": "Cứng"
           }
@@ -7231,6 +7262,11 @@
             "static": "Tĩnh",
             "stationary": "Cố định",
             "movable": "Di động"
+          },
+          "grassUnder": {
+            "auto": "Tự động",
+            "clear": "Dọn sạch",
+            "keep": "Giữ"
           },
           "intensityUnits": {
             "unitless": "Không đơn vị",

@@ -447,6 +447,8 @@
     "layerHardnessHint": "Quanto esta camada resiste à ferramenta Erosão quando a opção “Dureza das camadas” da Erosão está marcada: 0 erode totalmente, 1 nunca",
     "layerMinimumWeight": "Peso mínimo",
     "layerMinimumWeightHint": "O peso que esta camada deve atingir em um ponto para contar ali como o solo",
+    "layerMask": "Só máscara",
+    "layerMaskHint": "Pinta uma máscara que só a grama que a nomeia lê: sua camada, ou a camada de altura de suas lâminas; uma faixa aparada, um caminho. A camada nunca é desenhada e nunca conta como o chão: sua mesclagem, seu material físico, seu peso mínimo e sua dureza ficam de lado, guardados para quando ela voltar a ser desenhada",
     "layerBlend": "Mesclagem",
     "layerBlendHint": "Como o terreno mescla esta camada: Peso a adiciona conforme o seu peso; Altura acentua o seu peso contra as outras para que a camada mais pintada vença nas transições (nenhuma imagem de altura por camada é lida ainda); Alfa a põe por último, sobre todas as outras camadas, conforme o seu peso",
     "layerBlend_weight": "Peso",

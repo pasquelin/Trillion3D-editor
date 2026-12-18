@@ -90,8 +90,8 @@ function partsOf(entry: WorldActorEntry): ReturnType<typeof meshPartsOf> {
 
 /**
  * The built entries' actors that changed since: their place, their rule, their model, or a reason
- * to leave them out (hidden, made skinned or emptied, driven by the game, a model with no source)
- * that they have come to have. A mesh is compared by what it is made of (`meshKeyOf`) always; its
+ * to leave them out (hidden, made skinned or emptied, driven by the game, a model with no source or
+ * saying its own word of its root) that they have come to have. A mesh is compared by what it is made of (`meshKeyOf`) always; its
  * pose only where its maps lie by the world, which `placed` — which material files place theirs so
  * — says, and a mesh wearing a material file is taken as built there while `placed` is `null`, not
  * read yet: opening a scene must not flash such meshes as changed. Its material is read apart

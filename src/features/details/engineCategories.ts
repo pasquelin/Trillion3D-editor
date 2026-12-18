@@ -4,6 +4,7 @@ import { kept } from '@/helpers/format'
 import {
   LIGHT_FILE_FIELDS,
   iesFileOf,
+  takesField,
   takesIesProfile,
   targetsOfKind,
   type EngineTarget,
@@ -318,10 +319,24 @@ const lightingChosen: Condition = actor => {
   const mesh = meshOf(actor)
   return mesh !== null && !unlit(mesh) && kindOf(mesh.material) !== 'shadow'
 }
+/** `undersideObjects.ts`: what clears the grass under an object reads blades, and nothing else. */
+const BLADES: Requirement = {
+  holds: (_, world) => world.bladesGrow,
+  need: { say: 'bladesGrass' },
+}
+/** `undersideObjects.ts`, `lookModel`: a compiled model clears nothing while its world's foliage
+ *  module is off; a mesh's triangles are read all the same. */
+const MODEL_FOLIAGE: Requirement = {
+  holds: (actor, world) => actor.kind !== 'model' || world.moduleOn('foliage'),
+  need: { own: 'modules.off.foliageRows' },
+}
 const CASTING_MESH: Requirement = {
   holds: actor => actor.kind === 'mesh' && actor.castShadow,
   need: needOn('inspector.castShadow'),
 }
+/** `undersideObjects.ts`, `modeOf`: what an object's mobility changes of the grass, its `auto`, read
+ *  by the blades that clear under objects alone (`bladesFrame.ts`, `sowVariety`). */
+const CLEARING_BLADES: Condition = (_, world) => world.bladesClearUnderObjects
 /** `objectShadowFeed.ts:108`: an object's volume shadow, off in a default project. */
 const VOLUME_SHADOWS = [settingOff('shadowVirtualEnable'), settingOn('translucentObjectShadows')]
 /** `objectShadowFeed.ts:141`, `objectShadowDraw.ts`: what the material's volume shadow rows act on. */
@@ -796,13 +811,32 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
       fields: ['holdout'],
       needs: [settingOn('propagateAlpha'), settingOn('primitiveAlphaHoldout')],
     },
-    // `mobilityState.ts:102`: a shadow cache's word; a mesh without a shadow is in no cache.
-    { place: 'rendering', fields: ['mobility'], needs: [CASTING_MESH] },
+    // `mobilityState.ts:102`: a shadow cache's word, a mesh without a shadow in no cache; and
+    // `undersideObjects.ts:318`: a Movable object keeps the blades of grass under it in Auto, which
+    // only the blades that clear under objects read. A compiled model's root passes it to its
+    // meshes (`placedRows.ts`, `inherited`), which cast as compiled, out of the editor's reach: it
+    // acts on their shadows (`castingMark.ts`, `MOVABLE_ROOT`) and marks (`offsetRow.ts`) always.
+    {
+      place: 'rendering',
+      fields: ['mobility'],
+      needs: [
+        {
+          ...CASTING_MESH,
+          holds: (actor, world) =>
+            actor.kind !== 'mesh' ||
+            CASTING_MESH.holds(actor, world) ||
+            CLEARING_BLADES(actor, world),
+        },
+      ],
+    },
     // `offsetSwitches.ts:69`: who sees the object beyond the views.
     {
       place: 'rendering',
       fields: ['visibleInReflections', 'visibleInRayTracing', 'affectIndirectLighting'],
     },
+    // `object3d.ts`: what the object does to the grass under it, whatever the grass says; only
+    // blades are cleared (`undersideObjects.ts`), none while no grass grows them.
+    { place: 'rendering', fields: ['grassUnder'], needs: [BLADES, MODEL_FOLIAGE] },
     { place: 'performance', fields: ['maxDrawDistance'] },
   ],
   material: [
@@ -1200,6 +1234,8 @@ const HIDDEN: Record<EngineTarget, ReadonlySet<string>> = {
     'visibleInReflections',
     'visibleInRayTracing',
     'affectIndirectLighting',
+    // A light has no surface to clear the grass under.
+    'grassUnder',
     // A file is the actor's own field (the light's IES row), the one writer of the engine's id
     // of it; `iesBrightness` is the brightness the engine reads from that file, never typed.
     ...LIGHT_FILE_FIELDS,
@@ -1265,14 +1301,17 @@ const HIDDEN: Record<EngineTarget, ReadonlySet<string>> = {
 }
 
 /**
- * What `actor`'s object of `target` never draws: the fields the table hides, and on a vehicle what
- * its kind does not read, which the engine refuses on it — every field of a body that is none.
+ * What `actor`'s object of `target` never draws: the fields the table hides, on a vehicle what its
+ * kind does not read, which the engine refuses on it — every field of a body that is none —, and on
+ * a compiled model every field but its own.
  */
 function hiddenOf(schema: EngineSchema, actor: Actor, target: EngineTarget) {
   const table = HIDDEN[target]
-  if (target !== 'vehicle') return (name: string) => table.has(name)
+  // A compiled model's object takes its own few fields (`MODEL_OBJECT_FIELDS`), never a mesh's.
+  const hidden = (name: string) => table.has(name) || !takesField(actor.kind, target, name)
+  if (target !== 'vehicle') return hidden
   const ignored = schema.vehicleKinds[machineOf(actor)]?.ignored
-  return (name: string) => ignored === undefined || name in ignored || table.has(name)
+  return (name: string) => ignored === undefined || name in ignored || hidden(name)
 }
 
 /** The engine classes an actor has fields of now, which Details draws: a mesh's body only once its
@@ -1337,10 +1376,11 @@ export function placedFields(
     )
     const hidden = hiddenOf(schema, actor, target)
     const names = rules.flatMap(rule => rule.fields).filter(name => name in known && !hidden(name))
+    const drawn = new Set(names)
     const blocked = Object.fromEntries(
       rules.flatMap(rule => {
         const need = rule.needs?.find(one => !one.holds(actor, world))?.need
-        return need ? rule.fields.filter(name => name in known).map(name => [name, need]) : []
+        return need ? rule.fields.filter(name => drawn.has(name)).map(name => [name, need]) : []
       }),
     )
     return names.length

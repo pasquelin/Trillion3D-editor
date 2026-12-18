@@ -3,8 +3,15 @@ import { emptyLevel } from '@/model/factory'
 import type { FoliageType } from '@/model/foliage'
 import { addWorldLayer } from '@/model/worldEdits'
 import { reliefLayer } from '@/shared/domain/world'
-import { foliageType, foliageVolume, grassType, grassVariety } from './foliageDefaults'
 import {
+  bladesVariety,
+  foliageType,
+  foliageVolume,
+  grassType,
+  grassVariety,
+} from './foliageDefaults'
+import {
+  bladesRowWaitsOn,
   blockingRowWaitsOn,
   grassRowWaitsOn,
   holdsTerrainPaint,
@@ -286,5 +293,40 @@ describe('whether a level holds terrain paint', () => {
     expect(holdsTerrainPaint(painted(null))).toBe(false)
     expect(holdsTerrainPaint(painted({ assetId: 'w.png' }, false))).toBe(false)
     expect(holdsTerrainPaint(painted({ assetId: 'w.png' }))).toBe(true)
+  })
+})
+
+describe('what a variety of blades’ rows wait on', () => {
+  const blades = bladesVariety()
+  const grass = grassType({ id: 'g', varieties: [blades] })
+
+  it('lets a type of blades alone choose its layer and quality', () => {
+    expect(grassRowWaitsOn(grass, true)).toBeUndefined()
+  })
+
+  it('holds every row of a hidden grass, and with no paint to grow on', () => {
+    const hidden = grassType({ id: 'g', enabled: false })
+    expect(bladesRowWaitsOn(hidden, true, blades, 'density')).toEqual(own('showGrass'))
+    expect(bladesRowWaitsOn(grass, false, blades, 'density')).toEqual(own('paintLayer'))
+  })
+
+  it('holds its rows while it grows none, never its density', () => {
+    const none = bladesVariety({ density: 0 })
+    expect(bladesRowWaitsOn(grass, true, none, 'other')).toEqual(raise('blades.density'))
+    expect(bladesRowWaitsOn(grass, true, none, 'density')).toBeUndefined()
+  })
+
+  it('holds what it draws past an end of 0, never the distances', () => {
+    const near = bladesVariety({ endCullDistance: 0 })
+    expect(bladesRowWaitsOn(grass, true, near, 'other')).toEqual(raise('blades.cullDistanceMax'))
+    expect(bladesRowWaitsOn(grass, true, near, 'cullDistance')).toBeUndefined()
+  })
+
+  it('holds the shadow distance while the blades cast none', () => {
+    const unshaded = bladesVariety({ castShadow: false })
+    expect(bladesRowWaitsOn(grass, true, unshaded, 'shadowDistance')).toEqual(
+      on('blades.castShadow'),
+    )
+    expect(bladesRowWaitsOn(grass, true, blades, 'shadowDistance')).toBeUndefined()
   })
 })

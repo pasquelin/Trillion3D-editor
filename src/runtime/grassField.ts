@@ -1,4 +1,4 @@
-import type { GrassType, GrassVariety } from '@/model/foliage'
+import type { GrassModelVariety, GrassType } from '@/model/foliage'
 import { cellKey, createCellEdit, FOLIAGE_CELL } from '@/model/foliageInstances'
 import { infosOf } from '@/model/landscape'
 import type { Level } from '@/model/level'
@@ -14,9 +14,10 @@ import type { TerrainFiles } from './terrainFiles'
 /**
  * The landscape grass: grown again, cell by cell, around the eye, wherever a terrain's paint layer
  * is painted — kept nowhere, so painting the layer or sculpting the ground changes it at once. A
- * point of a variety's jittered grid is kept where the layer's weight beats a random draw from 0
- * to 1; the instance stands on the terrain, turned and sized as the variety says. Cells are grown
- * nearest first, a few a frame.
+ * point of a variety's jittered grid is kept where the layer's weight is within the variety's
+ * `allowedDensityRange` — above its first, up to its second, as the engine keeps a copy — and beats
+ * a random draw from 0 to 1; the instance stands on the terrain, turned and sized as the variety
+ * says. Cells are grown nearest first, a few a frame.
  */
 
 /** Cells grown a frame: a 32 m cell at 4 an m² is 4 000 points to read the ground for. */
@@ -29,7 +30,7 @@ const EYE_STEP = 8
 /** One cell of one variety: its instances where the layer is painted, from a seed of its own. */
 export function grownCell(
   grass: GrassType,
-  variety: GrassVariety,
+  variety: GrassModelVariety,
   varietyIndex: number,
   column: number,
   row: number,
@@ -55,10 +56,11 @@ export function grownCell(
     for (let at = 0; at < count; at++)
       points.push({ x: minX + random() * FOLIAGE_CELL, z: minZ + random() * FOLIAGE_CELL })
   }
+  const [least, most] = variety.allowedDensityRange
   for (const { x, z } of points) {
     const weight = ground.layerWeight(x, z, grass.layer)
     const draw = random()
-    if (weight === null || weight <= 0 || weight < draw) continue
+    if (weight === null || weight <= least || weight > most || weight < draw) continue
     const hit = ground.trace(x, z, { landscape: true, staticMesh: false })
     if (!hit) continue
     const yaw = variety.randomRotation ? random() * Math.PI * 2 : 0
@@ -123,7 +125,7 @@ export function createGrassField(
   let dirty = true
   let serial = 0
 
-  const wantedCells = (variety: GrassVariety, eye: { x: number; z: number }) => {
+  const wantedCells = (variety: GrassModelVariety, eye: { x: number; z: number }) => {
     const reach = variety.cullDistance.max > 0 ? variety.cullDistance.max : UNCULLED_REACH
     const out: { column: number; row: number; distance: number }[] = []
     for (const area of terrains) {
@@ -159,7 +161,10 @@ export function createGrassField(
       )
         return
       inputs = next
-      grass = (level.foliage?.grass ?? []).filter(one => one.enabled && one.varieties.length)
+      // The blades are the engine's to grow (`bladesField.ts`): a type of blades alone grows none here.
+      grass = (level.foliage?.grass ?? []).filter(
+        one => one.enabled && one.varieties.some(variety => variety.kind === 'model'),
+      )
       terrains = enabledTerrains(layersOf(level)).map(areaOf)
       grown = new Map()
       ground = null
@@ -192,6 +197,8 @@ export function createGrassField(
       const sets: DrawnSet[] = []
       for (const type of grass)
         type.varieties.forEach((variety, index) => {
+          // Its rank among every variety stays its seed, blades between or not.
+          if (variety.kind !== 'model') return
           const density = type.enableDensityScaling ? variety.density * scale : variety.density
           const grows = density === variety.density ? variety : { ...variety, density }
           const chunks: PackedReliefChunk[] = []
@@ -218,6 +225,7 @@ export function createGrassField(
             cullDistance: variety.cullDistance,
             instances: { chunks },
             densityScaling: type.enableDensityScaling ? 'grassDensityScale' : undefined,
+            castShadow: variety.castShadow,
           })
         })
       // Cells far behind go: a roaming eye would otherwise keep every cell it ever passed.

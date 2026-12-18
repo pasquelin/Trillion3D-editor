@@ -516,7 +516,7 @@ type GrassNode = { id: string; parentId: null; grass: GrassType }
 
 /**
  * The grass types of the terrains' paint layers: each grows on one layer, again around the eye;
- * a model dropped here makes one on the first layer.
+ * a model dropped here makes one on the first layer, and so does the button of blades.
  */
 function Grass() {
   const { t } = useTranslation()
@@ -566,6 +566,14 @@ function Grass() {
       >
         {t('foliage.dropGrass')}
       </AssetDropTarget>
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button
+          {...HINT_TOP(t('foliage.addBladesGrassHint'))}
+          onClick={() => act('foliage.addGrass', { layer: 'r', blades: true })}
+        >
+          {t('foliage.addBladesGrass')}
+        </Button>
+      </div>
     </PropertySection>
   )
 }

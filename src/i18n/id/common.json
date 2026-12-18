@@ -125,7 +125,8 @@
       "coverageBootstrap": "menyiapkan pemotongan pertama",
       "firstImagePrograms": "mengompilasi shader gambar pertama",
       "image": "menggambar gambar pertama",
-      "network": "menunggu jaringan"
+      "network": "menunggu jaringan",
+      "hidden": "menunggu halaman ditampilkan"
     }
   },
   "editorAbout": {

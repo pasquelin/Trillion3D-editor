@@ -447,6 +447,8 @@
     "layerHardnessHint": "Lớp này chống lại công cụ Xói mòn mạnh đến mức nào khi “Độ cứng của lớp” trong Xói mòn được đánh dấu: 0 bị xói mòn hoàn toàn, 1 không bao giờ",
     "layerMinimumWeight": "Trọng số tối thiểu",
     "layerMinimumWeightHint": "Trọng số mà lớp này phải đạt tại một điểm để được tính là mặt đất ở đó",
+    "layerMask": "Chỉ mặt nạ",
+    "layerMaskHint": "Vẽ một mặt nạ mà chỉ cỏ gọi tên nó mới đọc — lớp của cỏ, hoặc lớp chiều cao của các ngọn cỏ: một dải cỏ đã cắt, một lối đi. Lớp này không bao giờ được vẽ và không bao giờ được tính là mặt đất: chế độ trộn, vật liệu vật lý, trọng số tối thiểu và độ cứng của nó được để sang một bên, giữ lại cho lúc nó được vẽ lại",
     "layerBlend": "Trộn",
     "layerBlendHint": "Cách địa hình trộn lớp này: Trọng số cộng nó theo trọng số của nó; Độ cao làm sắc nét trọng số của nó so với các lớp khác để lớp được sơn nhiều nhất thắng ở các vùng chuyển tiếp (chưa đọc ảnh độ cao riêng của từng lớp); Alpha đặt nó lên trên mọi lớp khác, sau cùng, theo trọng số của nó",
     "layerBlend_weight": "Trọng số",

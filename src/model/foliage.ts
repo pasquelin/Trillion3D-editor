@@ -1,4 +1,13 @@
 import { z } from 'zod'
+// The engine's published defaults (`terrain.grassBladeDefaults`), read from their own light file:
+// a schema's defaults are known before the engine loads. Its types are the engine's declarations
+// (`tsconfig.json`), so the type check reads none of the engine's code behind it.
+import {
+  GRASS_BLADE_DEFAULTS,
+  GRASS_MODEL_DEFAULTS,
+  GRASS_MODEL_DENSITY_MOST,
+  GRASS_TRAMPLE_MOST_SECONDS,
+} from '#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts'
 import { CurvePoint } from './curve'
 import { GroundMaterialChannel, PackedReliefChunk, Size, XZ } from './world'
 
@@ -196,15 +205,45 @@ export const FoliageBlockingVolume = z.object({
 })
 export type FoliageBlockingVolume = z.infer<typeof FoliageBlockingVolume>
 
+/** The engine's frozen ranges and colours, copied into the tuples a scene holds. */
+export const pair = ([low, high]: readonly [number, number]): [number, number] => [low, high]
+const rgb = ([r, g, b]: readonly [number, number, number]): [number, number, number] => [r, g, b]
+
+/** The engine's defaults of a variety of blades (`terrain.grassBladeDefaults`). */
+const BLADE = GRASS_BLADE_DEFAULTS.blades
+
+/** A share from 0 to 1. */
+const Unit = z.number().min(0).max(1)
+/** Seconds from 0 to the most a wake in the grass lasts, the engine's bound. */
+const TrampleSeconds = z.number().min(0).max(GRASS_TRAMPLE_MOST_SECONDS)
+/** Metres, a finite number 0 or more. */
+const Metres = z.number().min(0)
+/** Two numbers, the first not above the second, as the engine's grass takes a range. */
+const Span = z
+  .tuple([z.number(), z.number()])
+  .refine(([low, high]) => low <= high, 'the first is not above the second')
+/** Two numbers 0 or more, the first not above the second: a size drawn within. */
+const SizeSpan = z
+  .tuple([Metres, Metres])
+  .refine(([low, high]) => low <= high, 'the first is not above the second')
+/** A linear red, green and blue, each from 0 to 1. */
+const LinearColor = z.tuple([Unit, Unit, Unit])
+
 /**
  * One mesh of a grass type: how dense it grows where its layer is
- * painted, how it is spread, sized and turned, and how far it shows.
+ * painted, how it is spread, sized and turned, and how far it shows. `kind` is `model`, which a
+ * scene written before the blades leaves out.
  */
-export const GrassVariety = z.object({
+export const GrassModelVariety = z.object({
+  kind: z.literal('model').default('model'),
   /** A compiled model's `manifest.json`. */
   mesh: z.string().min(1),
-  /** Instances per 10 m × 10 m where the layer is fully painted. */
-  density: z.number().min(0),
+  /** Instances per 10 m × 10 m where the layer is fully painted, up to the engine's most. An older
+   *  scene's above it is read at it, as the engine would grow it, rather than refused. */
+  density: z
+    .number()
+    .min(0)
+    .transform(density => Math.min(density, GRASS_MODEL_DENSITY_MOST)),
   /** A jittered grid rather than a random scatter. */
   useGrid: z.boolean(),
   /** How far a grid point may stray from its place, 0 to 1. */
@@ -217,7 +256,113 @@ export const GrassVariety = z.object({
   scaleZ: Interval,
   randomRotation: z.boolean(),
   alignToSurface: z.boolean(),
+  /** The layer weights a copy grows at: above the first, up to the second. */
+  allowedDensityRange: Span.default(() => pair(GRASS_MODEL_DEFAULTS.allowedDensityRange)),
+  /** Whether its copies cast shadows. */
+  castShadow: z.boolean().default(GRASS_MODEL_DEFAULTS.castShadow),
 })
+export type GrassModelVariety = z.infer<typeof GrassModelVariety>
+
+/**
+ * The blades the engine's GPU draws where the layer is painted (`terrain.grass`, a variety's
+ * `blades`): the engine's own fields, names and bounds (`grassBlades.test.ts` holds them to the
+ * engine's), its defaults read from the engine.
+ */
+export const GrassBlades = z.object({
+  /** The range a blade's height is drawn within, metres. */
+  height: SizeSpan.default(() => pair(BLADE.height)),
+  /** The range a blade's width at its root is drawn within, metres. */
+  width: SizeSpan.default(() => pair(BLADE.width)),
+  /** 0 a round tip to 1 a sharp point. */
+  tipTaper: Unit.default(BLADE.tipTaper),
+  /** How far a blade at rest bends over, 0 upright to 1 laid down. */
+  bend: Unit.default(BLADE.bend),
+  /** How far a blade at rest leans off upright from its root. */
+  lean: Unit.default(BLADE.lean),
+  /** How far a blade twists along its length. */
+  twist: Unit.default(BLADE.twist),
+  /** How hard a blade stands against the wind and what pushes it. */
+  stiffness: Unit.default(BLADE.stiffness),
+  /** Seconds a blade trodden down stays laid before it begins to stand back up. */
+  trampleHold: TrampleSeconds.default(BLADE.trampleHold),
+  /** Seconds after a step its wake is gone, the blades standing again; under the hold, read as
+   *  it. */
+  trampleDuration: TrampleSeconds.default(BLADE.trampleDuration),
+  /** How far a blade trodden down lies over, 0 upright to 1 flat on the ground. */
+  trampleDepth: Unit.default(BLADE.trampleDepth),
+  /** How much the blades gather in clumps sharing their height, facing and colour. */
+  clumping: Unit.default(BLADE.clumping),
+  /** Slow swells of the height over wide stretches: their size, metres above 0, and the share
+   *  taken. */
+  heightVariation: z
+    .object({ scale: z.number().positive(), amount: Unit })
+    .default(() => ({ ...BLADE.heightVariation })),
+  /** The paint layer whose weight multiplies the height: a mown strip, a path. None by default. */
+  heightLayer: GroundMaterialChannel.optional(),
+  rootColor: LinearColor.default(() => rgb(BLADE.rootColor)),
+  tipColor: LinearColor.default(() => rgb(BLADE.tipColor)),
+  /** The colour of a dry blade, straw. */
+  dryColor: LinearColor.default(() => rgb(BLADE.dryColor)),
+  dryness: Unit.default(BLADE.dryness),
+  drynessVariation: Unit.default(BLADE.drynessVariation),
+  colorVariation: Unit.default(BLADE.colorVariation),
+  /** How much of the ground's colour under a blade's root tints it. */
+  groundTint: Unit.default(BLADE.groundTint),
+  roughness: Unit.default(BLADE.roughness),
+  /** How much light passes through a blade to its other side. */
+  transmission: Unit.default(BLADE.transmission),
+  /** How much of the light behind a blade it stops. */
+  opacity: Unit.default(BLADE.opacity),
+  /** Metres from the eye past which the blades cast no shadow. */
+  shadowDistance: Metres.default(BLADE.shadowDistance),
+})
+export type GrassBlades = z.infer<typeof GrassBlades>
+
+/** The most blades per 100 m² the engine grows (`terrain.grass`). */
+export const BLADES_DENSITY_MAX = 500_000
+
+/**
+ * Blades the engine's GPU draws where the layer is painted, with no model: the engine's own
+ * variety of blades, field for field. Every field left out takes the engine's default.
+ */
+export const GrassBladesVariety = z
+  .object({
+    kind: z.literal('blades'),
+    blades: GrassBlades.prefault({}),
+    /** Blades per 100 m² where the layer weighs 1; the quality changes only this number. */
+    density: z.number().min(0).max(BLADES_DENSITY_MAX).default(GRASS_BLADE_DEFAULTS.density),
+    /** Metres from the eye where the blades begin to thin out: 60, or the end when only a nearer
+     *  end is given. One past the end is kept as written and read by the engine as the end, a
+     *  sharp cut there. */
+    startCullDistance: Metres.optional(),
+    /** Metres from the eye where the blades are gone, the fade's end; 0 draws none. */
+    endCullDistance: Metres.default(GRASS_BLADE_DEFAULTS.endCullDistance),
+    /** The layer weights a blade grows at: above the first, up to the second. */
+    allowedDensityRange: Span.default(() => pair(GRASS_BLADE_DEFAULTS.allowedDensityRange)),
+    castShadow: z.boolean().default(GRASS_BLADE_DEFAULTS.castShadow),
+    /** Whether the fixed, opaque objects standing over the blades clear them (an object's own
+     *  `grassUnder` overrides it). */
+    clearUnderObjects: z.boolean().default(GRASS_BLADE_DEFAULTS.clearUnderObjects),
+    /** How much of the canopy the ground under the blades shows, 0 to 1: at 1 it reads as the
+     *  bottom of the grass, at 0 as the terrain's own material between the blades. */
+    groundCover: Unit.default(GRASS_BLADE_DEFAULTS.groundCover),
+    /** How much of the ground the blades hide near the eye, 0 to 1; 0 adds none. */
+    nearCover: Unit.default(GRASS_BLADE_DEFAULTS.nearCover),
+    /** Whether the farthest blades are drawn as tuft cards, one for four; by hand alone. */
+    tuftCards: z.boolean().default(GRASS_BLADE_DEFAULTS.tuftCards),
+    /** Whether its density follows the quality; left out, its grass type's. */
+    enableDensityScaling: z.boolean().optional(),
+  })
+  .transform(({ startCullDistance, ...variety }) => ({
+    ...variety,
+    startCullDistance:
+      startCullDistance ??
+      Math.min(GRASS_BLADE_DEFAULTS.startCullDistance, variety.endCullDistance),
+  }))
+export type GrassBladesVariety = z.infer<typeof GrassBladesVariety>
+
+/** One variety of a grass type: copies of a compiled model, or blades the GPU draws. */
+export const GrassVariety = z.union([GrassBladesVariety, GrassModelVariety])
 export type GrassVariety = z.infer<typeof GrassVariety>
 
 /**
@@ -235,6 +380,18 @@ export const GrassType = z.object({
   enableDensityScaling: z.boolean().default(true),
 })
 export type GrassType = z.infer<typeof GrassType>
+
+/** Whether `type` is on with a variety of blades that `holds` says yes to. */
+const growsBladesThat = (type: GrassType, holds: (variety: GrassBladesVariety) => boolean) =>
+  type.enabled && type.varieties.some(variety => variety.kind === 'blades' && holds(variety))
+
+/** Whether `type` grows blades the engine draws (`bladesField.ts`): on, with a variety of them. */
+export const growsBlades = (type: GrassType): boolean => growsBladesThat(type, () => true)
+
+/** Whether `type` grows blades that clear under the fixed objects (`clearUnderObjects`): the ones
+ *  an object's `auto` and its mobility change (`undersideObjects.ts`). */
+export const growsClearingBlades = (type: GrassType): boolean =>
+  growsBladesThat(type, variety => variety.clearUnderObjects)
 
 /** What a level holds of foliage: its painted foliage types and its procedural volumes. */
 export const LevelFoliage = z.object({

@@ -125,7 +125,8 @@
       "coverageBootstrap": "chuẩn bị lần cắt đầu tiên",
       "firstImagePrograms": "biên dịch các shader của ảnh đầu tiên",
       "image": "vẽ ảnh đầu tiên",
-      "network": "chờ mạng"
+      "network": "chờ mạng",
+      "hidden": "chờ trang hiển thị"
     }
   },
   "editorAbout": {
