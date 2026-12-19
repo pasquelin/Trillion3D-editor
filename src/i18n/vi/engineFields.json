@@ -2537,7 +2537,9 @@
         "armRotationLagSpeed": "Tốc độ độ xoay của cánh tay đuổi kịp thứ nó theo, mỗi giây: càng cao thì càng bám sát. Mặc định 10.",
         "armLagSubstepping": "Tính độ trễ theo các bước nhỏ không dài hơn bước tối đa, để giữ nguyên dù tốc độ khung hình là bao nhiêu.",
         "armLagMaxTimeStep": "Bước nhỏ dài nhất của một độ trễ, tính bằng giây. Càng ngắn thì độ trễ càng ổn định, đổi lại tốn thêm chút tính toán.",
-        "armDrawLagMarkers": "Vẽ khi chơi trục xoay của cánh tay (xanh lá), nơi độ trễ giữ nó (vàng), và đường nối giữa hai điểm (đỏ khi khoảng cách tối đa đang giữ nó): để chỉnh độ trễ."
+        "armDrawLagMarkers": "Vẽ khi chơi trục xoay của cánh tay (xanh lá), nơi độ trễ giữ nó (vàng), và đường nối giữa hai điểm (đỏ khi khoảng cách tối đa đang giữ nó): để chỉnh độ trễ.",
+        "bodyFacing": "Hướng mà thân người quay theo. “Hướng mong muốn” theo bước đi được yêu cầu, xoay theo hướng nhìn, không bao giờ theo chuyển động trượt của thân. “Chuyển động” theo vận tốc ngang của thân, như quả bóng hoặc xe. “Nhìn” theo hướng nhìn. Không có yêu cầu thì thân giữ nguyên hướng. Mặc định là hướng mong muốn.",
+        "bodyTurnSpeed": "Tốc độ xoay nhanh nhất của thân, tính bằng radian mỗi giây. Mặc định 2π, tức một vòng mỗi giây. Giá trị 0 xoay ngay lập tức."
       },
       "vehicle": {
         "kind": "Máy mà body trở thành: ô tô (ba bánh trở lên), xe máy (hai bánh, tự giữ thăng bằng) hoặc xe bánh xích (hai bánh trở lên mỗi bên). Mỗi loại bắt đầu từ máy thực của riêng nó.",
@@ -5395,7 +5397,9 @@
           "armRotationLagSpeed": "Tốc độ trễ xoay (/giây)",
           "armLagSubstepping": "Chia nhỏ bước trễ",
           "armLagMaxTimeStep": "Bước trễ tối đa (s)",
-          "armDrawLagMarkers": "Vẽ điểm đánh dấu độ trễ"
+          "armDrawLagMarkers": "Vẽ điểm đánh dấu độ trễ",
+          "bodyFacing": "Hướng thân",
+          "bodyTurnSpeed": "Xoay thân (rad/s)"
         },
         "vehicle": {
           "kind": "Loại phương tiện",
@@ -7326,6 +7330,11 @@
             "prop": "Đạo cụ",
             "vehicle": "Phương tiện",
             "breakable": "Dễ vỡ"
+          },
+          "bodyFacing": {
+            "wish": "Hướng mong muốn",
+            "movement": "Chuyển động",
+            "look": "Nhìn"
           }
         },
         "streamingSource": {

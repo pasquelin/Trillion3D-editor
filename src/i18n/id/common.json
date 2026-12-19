@@ -104,8 +104,8 @@
     "project": "membuka kembali proyek terakhir",
     "showEditor": "Tampilkan editor",
     "showEditorHint": "Meninggalkan layar mulai menuju editor sekarang: yang masih dimuat terus berjalan.",
-    "heldStarting": "Available once the editor has loaded.",
-    "heldNoProject": "Open or create a project to use it: with no project, it has nothing to show.",
+    "heldStarting": "Tersedia setelah editor selesai dimuat.",
+    "heldNoProject": "Buka atau buat proyek untuk menggunakannya: tanpa proyek, tidak ada yang bisa ditampilkan.",
     "steps": {
       "device": "meminta GPU",
       "models": "memuat model",

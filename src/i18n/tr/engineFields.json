@@ -2537,7 +2537,9 @@
         "armRotationLagSpeed": "Kolun dönüşünün takip ettiği şeye saniyede ne kadar hızlı yetiştiği: yükseldikçe daha sıkı yapışır. Varsayılan 10.",
         "armLagSubstepping": "Gecikmeyi, en uzun adımı aşmayan küçük adımlarla hesaplar; böylece kare hızı ne olursa olsun aynı kalır.",
         "armLagMaxTimeStep": "Bir gecikme küçük adımının en uzun süresi, saniye cinsinden. Ne kadar kısaysa gecikme o kadar düzenli olur, ama biraz daha fazla hesap gerekir.",
-        "armDrawLagMarkers": "Oyun sırasında kolun pivotunu (yeşil), gecikmenin onu tuttuğu yeri (sarı) ve ikisi arasındaki çizgiyi (en büyük mesafe tutuyorsa kırmızı) çizer: gecikmeyi ayarlamak için."
+        "armDrawLagMarkers": "Oyun sırasında kolun pivotunu (yeşil), gecikmenin onu tuttuğu yeri (sarı) ve ikisi arasındaki çizgiyi (en büyük mesafe tutuyorsa kırmızı) çizer: gecikmeyi ayarlamak için.",
+        "bodyFacing": "Gövdenin hangi yöne döndüğü. “İstenen yön”, istenen yürüyüşü izler; bakışla döndürülür, gövdenin kaymasını asla izlemez. “Hareket”, yatay hızını izler; bir top veya araç gibi. “Bakış”, bakışı izler. İstek yoksa gövde yönünü korur. Varsayılan olarak istenen yön.",
+        "bodyTurnSpeed": "Gövdenin dönebildiği en yüksek hız, saniyede radyan olarak. Varsayılan 2π, yani saniyede bir tur. 0 değeri anında döndürür."
       },
       "vehicle": {
         "kind": "Gövdenin dönüşeceği makine: araba (üç veya daha çok tekerlek), motosiklet (iki tekerlek, kendi kendine dik durur) veya paletli araç (her yanda iki veya daha çok tekerlek). Her biri kendi gerçek makinesinden başlar.",
@@ -5395,7 +5397,9 @@
           "armRotationLagSpeed": "Dönüş gecikmesi hızı (/sn)",
           "armLagSubstepping": "Gecikme alt adımlaması",
           "armLagMaxTimeStep": "Maks. gecikme adımı (s)",
-          "armDrawLagMarkers": "Gecikme işaretçilerini çiz"
+          "armDrawLagMarkers": "Gecikme işaretçilerini çiz",
+          "bodyFacing": "Gövde yönü",
+          "bodyTurnSpeed": "Gövde dönüşü (rad/s)"
         },
         "vehicle": {
           "kind": "Araç türü",
@@ -7326,6 +7330,11 @@
             "prop": "Eşya",
             "vehicle": "Araç",
             "breakable": "Kırılabilir"
+          },
+          "bodyFacing": {
+            "wish": "İstenen yön",
+            "movement": "Hareket",
+            "look": "Bakış"
           }
         },
         "streamingSource": {

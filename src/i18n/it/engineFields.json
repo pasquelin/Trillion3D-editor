@@ -2537,7 +2537,9 @@
         "armRotationLagSpeed": "Quanto velocemente la rotazione del braccio raggiunge ciò che segue, al secondo: più è alto, più aderisce. Predefinito 10.",
         "armLagSubstepping": "Calcola il ritardo in piccoli passi non più lunghi del passo massimo, così da restare lo stesso qualunque sia la frequenza dei fotogrammi.",
         "armLagMaxTimeStep": "Il passo più lungo di un piccolo passo di ritardo, in secondi. Più è corto, più il ritardo è regolare, a fronte di un po’ più di calcolo.",
-        "armDrawLagMarkers": "Disegna durante il gioco il perno del braccio (verde), dove lo trattiene il ritardo (giallo), e la linea tra i due (rossa quando la distanza massima lo trattiene): per regolare il ritardo."
+        "armDrawLagMarkers": "Disegna durante il gioco il perno del braccio (verde), dove lo trattiene il ritardo (giallo), e la linea tra i due (rossa quando la distanza massima lo trattiene): per regolare il ritardo.",
+        "bodyFacing": "Verso cosa si orienta il corpo. «Direzione voluta» segue la camminata richiesta, ruotata dallo sguardo, mai lo scivolamento del corpo. «Movimento» segue la sua velocità orizzontale, come una palla o un veicolo. «Sguardo» segue lo sguardo. Senza richiesta, il corpo mantiene il suo orientamento. Direzione voluta per impostazione predefinita.",
+        "bodyTurnSpeed": "La velocità massima con cui il corpo ruota, in radianti al secondo. 2π per impostazione predefinita, cioè un giro al secondo. Con 0 ruota all’istante."
       },
       "vehicle": {
         "kind": "La macchina che diventa il corpo: un’auto (tre ruote o più), una moto (due, sta dritta da sola) o un veicolo cingolato (due ruote o più per lato). Ciascuna parte dalla propria macchina reale.",
@@ -5395,7 +5397,9 @@
           "armRotationLagSpeed": "Velocità del ritardo di rotazione (/s)",
           "armLagSubstepping": "Sottopassi del ritardo",
           "armLagMaxTimeStep": "Passo max. del ritardo (s)",
-          "armDrawLagMarkers": "Mostra i marcatori di ritardo"
+          "armDrawLagMarkers": "Mostra i marcatori di ritardo",
+          "bodyFacing": "Orientamento del corpo",
+          "bodyTurnSpeed": "Rotazione del corpo (rad/s)"
         },
         "vehicle": {
           "kind": "Tipo di veicolo",
@@ -7326,6 +7330,11 @@
             "prop": "Oggetto di scena",
             "vehicle": "Veicolo",
             "breakable": "Frangibile"
+          },
+          "bodyFacing": {
+            "wish": "Direzione voluta",
+            "movement": "Movimento",
+            "look": "Sguardo"
           }
         },
         "streamingSource": {

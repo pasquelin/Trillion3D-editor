@@ -104,8 +104,8 @@
     "project": "पिछला प्रोजेक्ट फिर से खुल रहा है",
     "showEditor": "एडिटर दिखाएँ",
     "showEditorHint": "अभी स्टार्ट स्क्रीन छोड़कर एडिटर पर ले जाता है: जो अभी लोड हो रहा है वह चलता रहता है।",
-    "heldStarting": "Available once the editor has loaded.",
-    "heldNoProject": "Open or create a project to use it: with no project, it has nothing to show.",
+    "heldStarting": "एडिटर लोड होने के बाद उपलब्ध।",
+    "heldNoProject": "इसका उपयोग करने के लिए कोई प्रोजेक्ट खोलें या बनाएँ: प्रोजेक्ट के बिना इसके पास दिखाने के लिए कुछ नहीं है।",
     "steps": {
       "device": "GPU का अनुरोध",
       "models": "मॉडल लोड हो रहे हैं",

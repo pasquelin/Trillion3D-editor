@@ -2537,7 +2537,9 @@
         "armRotationLagSpeed": "Wie schnell die Drehung des Arms dem, was sie verfolgt, pro Sekunde aufholt: je höher, desto enger haftet sie daran. Standard 10.",
         "armLagSubstepping": "Berechnet die Verzögerung in kleinen Schritten von höchstens der maximalen Schrittdauer, damit sie unabhängig von der Bildrate gleich bleibt.",
         "armLagMaxTimeStep": "Die längste Dauer eines kleinen Verzögerungsschritts in Sekunden. Je kürzer, desto gleichmäßiger die Verzögerung, bei etwas mehr Rechenaufwand.",
-        "armDrawLagMarkers": "Zeichnet während des Spiels den Drehpunkt des Arms (grün), dort, wo die Verzögerung ihn hält (gelb), und die Linie dazwischen (rot, wenn der maximale Abstand ihn hält): zum Einstellen der Verzögerung."
+        "armDrawLagMarkers": "Zeichnet während des Spiels den Drehpunkt des Arms (grün), dort, wo die Verzögerung ihn hält (gelb), und die Linie dazwischen (rot, wenn der maximale Abstand ihn hält): zum Einstellen der Verzögerung.",
+        "bodyFacing": "Wohin sich der Körper dreht. „Gewünschte Richtung“ folgt der angeforderten Gehbewegung, gedreht vom Blick, nie dem Rutschen des Körpers. „Bewegung“ folgt seiner horizontalen Geschwindigkeit, wie bei einem Ball oder einem Fahrzeug. „Blick“ folgt dem Blick. Ohne Anforderung behält der Körper seine Ausrichtung. Standardmäßig die gewünschte Richtung.",
+        "bodyTurnSpeed": "Die höchste Geschwindigkeit, mit der sich der Körper dreht, in Radiant pro Sekunde. Standardmäßig 2π, also eine Umdrehung pro Sekunde. Bei 0 dreht er sich sofort."
       },
       "vehicle": {
         "kind": "Die Maschine, die der Körper wird: ein Auto (drei Räder oder mehr), ein Motorrad (zwei, es hält sich selbst aufrecht) oder ein Kettenfahrzeug (zwei Räder oder mehr auf jeder Seite). Jede beginnt als ihre eigene echte Maschine.",
@@ -5395,7 +5397,9 @@
           "armRotationLagSpeed": "Geschwindigkeit der Drehverzögerung (/s)",
           "armLagSubstepping": "Unterschritte der Verzögerung",
           "armLagMaxTimeStep": "Max. Verzögerungsschritt (s)",
-          "armDrawLagMarkers": "Verzögerungsmarkierungen zeichnen"
+          "armDrawLagMarkers": "Verzögerungsmarkierungen zeichnen",
+          "bodyFacing": "Ausrichtung des Körpers",
+          "bodyTurnSpeed": "Körperdrehung (rad/s)"
         },
         "vehicle": {
           "kind": "Fahrzeugtyp",
@@ -7326,6 +7330,11 @@
             "prop": "Requisite",
             "vehicle": "Fahrzeug",
             "breakable": "Zerbrechlich"
+          },
+          "bodyFacing": {
+            "wish": "Gewünschte Richtung",
+            "movement": "Bewegung",
+            "look": "Blick"
           }
         },
         "streamingSource": {
