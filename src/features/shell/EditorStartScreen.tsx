@@ -121,7 +121,6 @@ export function EditorStartScreen() {
               icon={mdiFileOutline}
               message={t(reopening ? 'editorStart.reopening' : 'documents.noProjectBody')}
               offers
-              whileReopening={reopening}
             />
           </div>
         )}

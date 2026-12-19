@@ -492,9 +492,8 @@ export async function restoreLastProject(): Promise<void> {
     if (granted !== 'granted') return
   }
   // Slow to read, it may be passed by: the editor's way out, then a project opened or created.
-  const shown = useProjectStore.getState().record
   try {
-    await openRecord(last, undefined, () => useProjectStore.getState().record === shown)
+    await openRecord(last, undefined, () => useProjectStore.getState().record === null)
   } catch (error) {
     if (!(error instanceof OpenSuperseded)) throw error
   }
