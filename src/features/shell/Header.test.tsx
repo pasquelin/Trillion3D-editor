@@ -203,6 +203,7 @@ describe('the header’s right group', () => {
       waitMs: null,
       pace: null,
       heapBytes: null,
+      last: null,
     }
     useProjectStore.setState({ project: PROJECT, record: RECORD, known: true })
     useLevelStore.setState({

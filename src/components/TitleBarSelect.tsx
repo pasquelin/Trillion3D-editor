@@ -4,7 +4,7 @@ import { cn } from '@/helpers/cn'
 import { TIP_BOTTOM, withoutTip } from '@/helpers/tooltip'
 import { useHoverFlyout } from '@/hooks/useHoverFlyout'
 import { Flyout } from './Flyout'
-import { TITLE_BAR_TRIGGER } from './styles'
+import { TITLE_BAR_TRIGGER, TITLE_BAR_UNAVAILABLE } from './styles'
 import { UiIcon } from './UiIcon'
 
 export type TitleBarSelectProps = {
@@ -84,7 +84,8 @@ export function TitleBarSelect({
         className={cn(
           TITLE_BAR_TRIGGER,
           // Shrinks with a narrow window, its label cut short, rather than running over its neighbours.
-          'min-w-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:bg-transparent',
+          'min-w-0',
+          TITLE_BAR_UNAVAILABLE,
           width,
         )}
       >

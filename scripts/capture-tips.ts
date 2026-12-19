@@ -30,12 +30,23 @@ const QUALITY = 80
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
+/**
+ * The longest a question to Chrome may wait for its answer: `project.create` is awaited inside
+ * `Runtime.evaluate`, and the editor is given as long to get ready (`Editor.ready`, 600 × 500 ms).
+ */
+const ANSWER_WAIT = 300_000
+
+/** The longest Chrome's DevTools socket may take to open, Chrome being started already. */
+const OPEN_WAIT = 30_000
+
 type Answer = { id?: number; result?: unknown; error?: { message: string } }
 
 /** A page of Chrome, driven over the DevTools protocol. */
 class Page {
   private next = 0
   private readonly waiting = new Map<number, (answer: Answer) => void>()
+  /** Who waits for the next event of each method (`next`); a failure when Chrome is gone. */
+  private readonly listeners = new Map<string, ((failure?: Error) => void)[]>()
   readonly errors: string[] = []
   private readonly socket: WebSocket
 
@@ -44,14 +55,19 @@ class Page {
     // Chrome gone, nothing will answer: every question still open fails, rather than waiting.
     socket.addEventListener('close', () => {
       for (const settle of this.waiting.values()) settle({ error: { message: 'Chrome closed' } })
+      for (const settle of [...this.listeners.values()].flat()) settle(new Error('Chrome closed'))
     })
     socket.addEventListener('message', event => {
       const message: unknown = JSON.parse(String(event.data))
       if (typeof message !== 'object' || message === null) return
       // `as`: the protocol's answers and events, read field by field below.
       const answer = message as Answer & { method?: string; params?: Record<string, unknown> }
-      if (answer.id !== undefined) this.waiting.get(answer.id)?.(answer)
-      else if (answer.method === 'Runtime.exceptionThrown')
+      if (answer.id !== undefined) {
+        this.waiting.get(answer.id)?.(answer)
+        return
+      }
+      for (const settle of this.listeners.get(answer.method ?? '') ?? []) settle()
+      if (answer.method === 'Runtime.exceptionThrown')
         this.errors.push(JSON.stringify(answer.params).slice(0, 400))
       else if (answer.method === 'Inspector.targetCrashed') this.errors.push('the page crashed')
     })
@@ -61,12 +77,40 @@ class Page {
     const id = ++this.next
     return new Promise((resolve, reject) => {
       if (this.socket.readyState !== WebSocket.OPEN) return reject(new Error('Chrome closed'))
+      // A page that hangs (a frozen GPU) answers nothing: the question fails rather than wait.
+      const timer = setTimeout(() => {
+        this.waiting.delete(id)
+        reject(new Error(`${method}: no answer in ${ANSWER_WAIT / 1000} s`))
+      }, ANSWER_WAIT)
       this.waiting.set(id, answer => {
+        clearTimeout(timer)
         this.waiting.delete(id)
         if (answer.error) reject(new Error(`${method}: ${answer.error.message}`))
         else resolve(answer.result)
       })
       this.socket.send(JSON.stringify({ id, method, params }))
+    })
+  }
+
+  /**
+   * The next event `method` sends. Asked before the command that causes it, so the event cannot
+   * pass unseen; fails if Chrome closes or nothing comes in `ANSWER_WAIT`.
+   */
+  nextEvent(method: string): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const settle = (failure?: Error) => {
+        clearTimeout(timer)
+        const left = (this.listeners.get(method) ?? []).filter(other => other !== settle)
+        if (left.length > 0) this.listeners.set(method, left)
+        else this.listeners.delete(method)
+        if (failure) reject(failure)
+        else resolve()
+      }
+      const timer = setTimeout(
+        () => settle(new Error(`${method}: not sent in ${ANSWER_WAIT / 1000} s`)),
+        ANSWER_WAIT,
+      )
+      this.listeners.set(method, [...(this.listeners.get(method) ?? []), settle])
     })
   }
 
@@ -112,41 +156,70 @@ async function openChrome(): Promise<{ page: Page; close: () => Promise<void> }>
     said = `${said}${chunk.toString()}`.slice(-2000)
   })
   let closing = false
+  // A Chrome that cannot start (a wrong `CHROME` path) says so here, not as an uncaught event.
+  let failed: Error | undefined
+  chrome.on('error', error => {
+    failed = error
+  })
   chrome.on('exit', (code, signal) => {
     if (!closing) console.error(`Chrome ended by itself (${code ?? signal}): ${said.trim()}`)
   })
-  const portFile = join(profile, 'DevToolsActivePort')
-  for (let tries = 0; !existsSync(portFile); tries++) {
-    if (tries > 200) throw new Error(`Chrome did not start (${CHROME})`)
-    await sleep(100)
+  let socket: WebSocket | undefined
+  // The profile goes once Chrome has let go of it.
+  const close = async () => {
+    closing = true
+    socket?.close()
+    if (chrome.pid !== undefined && chrome.exitCode === null && chrome.signalCode === null) {
+      const ended = new Promise(resolve => chrome.once('exit', resolve))
+      chrome.kill()
+      await ended
+    }
+    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
   }
-  const port = readFileSync(portFile, 'utf8').split('\n')[0]
-  const targets: unknown = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()
-  const target = Array.isArray(targets) ? targets.find(entry => entry.type === 'page') : undefined
-  if (!target) throw new Error('Chrome opened no page')
-  const socket = new WebSocket(String(target.webSocketDebuggerUrl))
-  await new Promise(resolve => socket.addEventListener('open', resolve, { once: true }))
-  const page = new Page(socket)
-  await page.send('Runtime.enable')
-  await page.send('Page.enable')
-  await page.send('Emulation.setDeviceMetricsOverride', {
-    ...WINDOW,
-    deviceScaleFactor: 1,
-    mobile: false,
-  })
-  return {
-    page,
-    // The profile goes once Chrome has let go of it.
-    close: async () => {
-      closing = true
-      socket.close()
-      if (chrome.exitCode === null && chrome.signalCode === null) {
-        const ended = new Promise(resolve => chrome.once('exit', resolve))
-        chrome.kill()
-        await ended
+  try {
+    const portFile = join(profile, 'DevToolsActivePort')
+    for (let tries = 0; !existsSync(portFile); tries++) {
+      if (failed) throw failed
+      if (tries > 200) throw new Error(`Chrome did not start (${CHROME})`)
+      await sleep(100)
+    }
+    const port = readFileSync(portFile, 'utf8').split('\n')[0]
+    const targets: unknown = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()
+    const target = Array.isArray(targets) ? targets.find(entry => entry.type === 'page') : undefined
+    if (!target) throw new Error('Chrome opened no page')
+    const opening = new WebSocket(String(target.webSocketDebuggerUrl))
+    socket = opening
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(
+        () => reject(new Error(`The DevTools socket did not open in ${OPEN_WAIT / 1000} s`)),
+        OPEN_WAIT,
+      )
+      const settle = (failure?: Error) => {
+        clearTimeout(timer)
+        if (failure) reject(failure)
+        else resolve()
       }
-      rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
-    },
+      opening.addEventListener('open', () => settle(), { once: true })
+      opening.addEventListener('error', () => settle(new Error('The DevTools socket failed')), {
+        once: true,
+      })
+      opening.addEventListener('close', () => settle(new Error('The DevTools socket closed')), {
+        once: true,
+      })
+    })
+    const page = new Page(opening)
+    await page.send('Runtime.enable')
+    await page.send('Page.enable')
+    await page.send('Emulation.setDeviceMetricsOverride', {
+      ...WINDOW,
+      deviceScaleFactor: 1,
+      mobile: false,
+    })
+    return { page, close }
+  } catch (error) {
+    // Half started, Chrome and its profile go now: the caller has nothing to close them with.
+    await close()
+    throw error
   }
 }
 
@@ -191,16 +264,22 @@ class Editor {
     return actors.map(actor => actor.id)
   }
 
-  async centre(where: Where): Promise<[number, number]> {
-    const point = await this.page.evaluate(`(() => {
+  /** The element's box in the window: left, top, width, height. */
+  async box(where: Where): Promise<[number, number, number, number]> {
+    const box = await this.page.evaluate(`(() => {
       const element = ${where}
       if (!element) return null
-      const box = element.getBoundingClientRect()
-      return [box.x + box.width / 2, box.y + box.height / 2]
+      const { x, y, width, height } = element.getBoundingClientRect()
+      return [x, y, width, height]
     })()`)
-    if (!Array.isArray(point)) throw new Error(`Not on screen: ${where.replace(/\s+/g, ' ')}`)
-    // `as`: the pair the script above returns.
-    return point as [number, number]
+    if (!Array.isArray(box)) throw new Error(`Not on screen: ${where.replace(/\s+/g, ' ')}`)
+    // `as`: the four numbers the script above returns.
+    return box as [number, number, number, number]
+  }
+
+  async centre(where: Where): Promise<[number, number]> {
+    const [x, y, width, height] = await this.box(where)
+    return [x + width / 2, y + height / 2]
   }
 
   private mouse(type: string, [x, y]: [number, number], button = 'left') {
@@ -283,15 +362,7 @@ type Clip = [number, number, number]
  * least `least` wide — a small one is shown in its place, not blown up —, kept inside the window.
  */
 async function around(editor: Editor, where: Where, margin = 24, least = 880): Promise<Clip> {
-  const box = await editor.page.evaluate(`(() => {
-    const element = ${where}
-    if (!element) return null
-    const { x, y, width, height } = element.getBoundingClientRect()
-    return [x, y, width, height]
-  })()`)
-  if (!Array.isArray(box)) throw new Error(`Not on screen: ${where.replace(/\s+/g, ' ')}`)
-  // `as`: the four numbers the script above returns.
-  const [x, y, width, height] = box as [number, number, number, number]
+  const [x, y, width, height] = await editor.box(where)
   const wide = Math.min(
     WINDOW.width,
     Math.max(least, width + 2 * margin, ((height + 2 * margin) * 16) / 9),
@@ -655,13 +726,17 @@ async function main(): Promise<void> {
  * failed, if it did.
  */
 async function take(url: string, tip: string, shot: Shot): Promise<string | null> {
-  const { page, close } = await openChrome()
+  // Inside the `try`: a Chrome that fails to start is one more failure the tip is taken again for.
+  let chrome: Awaited<ReturnType<typeof openChrome>> | undefined
   try {
+    chrome = await openChrome()
+    const { page } = chrome
     const editor = new Editor(page)
     await page.send('Page.navigate', { url })
     await editor.ready()
     await page.evaluate(`localStorage.setItem('t3d-editor.language', 'en')`)
-    await page.send('Page.reload')
+    // The old page still holds `window.trillion3d`: `ready` waits for the new one's load.
+    await Promise.all([page.nextEvent('Page.loadEventFired'), page.send('Page.reload')])
     await editor.ready()
     await editor.project(shot.template, `Tip ${tip}`)
     await shot.prepare(editor)
@@ -673,9 +748,9 @@ async function take(url: string, tip: string, shot: Shot): Promise<string | null
     return null
   } catch (error) {
     const said = error instanceof Error ? error.message : String(error)
-    return [said, ...page.errors].join('\n  ')
+    return [said, ...(chrome?.page.errors ?? [])].join('\n  ')
   } finally {
-    await close()
+    await chrome?.close()
   }
 }
 

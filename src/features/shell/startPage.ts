@@ -1,4 +1,5 @@
 import { mdiCubeOutline, mdiFolderMultipleOutline, mdiTextBoxOutline } from '@mdi/js'
+import { escapeXml as escape } from '../../shared/domain/xmlText.ts'
 import { isSupportedLanguage } from '../../shared/i18n/languages.ts'
 import { START_TIPS, TIP_PICTURE, tipPicture } from './startTips.ts'
 
@@ -118,16 +119,6 @@ export type StartPageWords = {
   tips: Record<string, { title: string; body: string }>
 }
 
-const ESCAPES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-}
-
-const escape = (text: string): string => text.replace(/[&<>"']/g, mark => ESCAPES[mark] ?? mark)
-
 /**
  * The tips as the page shows them before the editor draws: every one in the page, in a row that
  * scrolls, the first in view. The script after the row brings a tip drawn at random to its head
@@ -165,7 +156,7 @@ function loadingMarkup(words: StartPageWords): string {
   return `<div class="${START_LOOK.loading}" data-start-loading><div class="${START_LOOK.layer}">
 <div class="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
 <div class="relative flex flex-col items-center gap-3">
-<svg viewBox="0 0 24 24" style="width:32px;height:32px" class="text-muted/40" aria-hidden="true"><path d="${mdiCubeOutline}" style="fill:currentColor"></path></svg>
+${glyph(mdiCubeOutline, 32, 'text-muted/40')}
 <div class="flex w-64 max-w-full flex-col items-center gap-1" role="status" aria-live="polite">
 <p class="text-muted w-full max-w-56 text-xs leading-relaxed">${escape(words.loading)}</p>
 <p class="text-muted text-tiny w-full max-w-64 leading-relaxed first-letter:uppercase">${escape(words.step)}</p>
@@ -179,9 +170,9 @@ function loadingMarkup(words: StartPageWords): string {
 </div></div>`
 }
 
-/** A glyph as `UiIcon` draws it, at `size` px. */
-const glyph = (path: string, size: number): string =>
-  `<svg viewBox="0 0 24 24" style="width:${size}px;height:${size}px" aria-hidden="true"><path d="${path}" style="fill:currentColor"></path></svg>`
+/** A glyph as `UiIcon` draws it, at `size` px, in the ink of `className` when it has one. */
+const glyph = (path: string, size: number, className?: string): string =>
+  `<svg viewBox="0 0 24 24" style="width:${size}px;height:${size}px"${className ? ` class="${className}"` : ''} aria-hidden="true"><path d="${path}" style="fill:currentColor"></path></svg>`
 
 /**
  * The editor's frame round the centre, greyed as while it loads: the header's line with the menu

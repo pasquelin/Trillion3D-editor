@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { VIEWPORT_READOUT } from '@/components/styles'
 import { ToolButton } from '@/components/ToolButton'
 import { cn } from '@/helpers/cn'
-import { formatDecimal } from '@/helpers/format'
+import { formatDecimal, rateDigits } from '@/helpers/format'
 import { TIP_TOP } from '@/helpers/tooltip'
 import { readWorld } from '@/engine/frameReadout'
 import { useEditorStore } from '@/stores/editor'
@@ -121,7 +121,7 @@ export function PlayDebug() {
                     report.fps === null
                       ? '—'
                       : formatDecimal(report.fps, i18n.language, {
-                          digits: report.fps < 10 ? 1 : 0,
+                          digits: rateDigits(report.fps),
                         }),
                   tick: report.tick,
                 })}

@@ -14,7 +14,7 @@ import { MenuHeading } from '@/components/MenuHeading'
 import { MenuRow } from '@/components/MenuRow'
 import { Separator } from '@/components/Separator'
 import { SubmenuRow } from '@/components/SubmenuRow'
-import { TITLE_BAR_GHOST } from '@/components/styles'
+import { TITLE_BAR_GHOST, TITLE_BAR_UNAVAILABLE } from '@/components/styles'
 import { KIND_INK } from '@/features/content/kindStyle'
 import { cn } from '@/helpers/cn'
 import { HINT_BOTTOM, HINT_RIGHT } from '@/helpers/tooltip'
@@ -115,7 +115,7 @@ export function MenuBar() {
             // the rail buttons' edge (`Header`), its button opening 4 px before the word.
             menu.id === 'app' ? 'text-text ps-1 text-base font-bold' : 'text-body ps-2.5',
             shown === index && 'bg-elevated text-text',
-            'aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:bg-transparent',
+            TITLE_BAR_UNAVAILABLE,
           )}
           onFocus={() => setCurrent(index)}
           onKeyDown={event => !starting && onTitleKey(event, index)}
