@@ -64,11 +64,11 @@ describe('a panel that needs a project and has none', () => {
    * the last project on launch, so a panel that took that first `null` for an answer offered to
    * create a project to someone who already had one — for as long as the reopening took.
    */
-  it('says nothing before the last project has been looked for', () => {
+  it('offers the two ways even before the reopening is known, as the start screen asks it then', () => {
     render(<NoProject icon={mdiCreationOutline} message="Ouvrez un projet pour générer." offers />)
 
-    expect(screen.queryByText('Ouvrez un projet pour générer.')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.getByText('Ouvrez un projet pour générer.')).toBeInTheDocument()
+    expect(screen.getAllByRole('button')).toHaveLength(2)
   })
 
   it('waits out loud rather than drawing nothing', () => {
