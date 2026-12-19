@@ -3,7 +3,12 @@ import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 import { renderStartPage, type StartPageWords } from '../src/features/shell/startPage.ts'
 import { START_TIPS } from '../src/features/shell/startTips.ts'
-import { LANGUAGES, pageLanguage, type Language } from '../src/shared/i18n/languages.ts'
+import {
+  DEFAULT_LANGUAGE,
+  LANGUAGES,
+  pageLanguage,
+  type Language,
+} from '../src/shared/i18n/languages.ts'
 
 /** Where the editor is published (README, "Deploy"): every page's address starts here. */
 export const EDITOR_URL = 'https://editor.trillion3d.com/'
@@ -36,12 +41,16 @@ type Bundle = Record<string, unknown>
 const isBundle = (value: unknown): value is Bundle =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-function word(bundle: Bundle, key: string): string {
-  const found = key
-    .split('.')
-    .reduce<unknown>((part, name) => (isBundle(part) ? part[name] : undefined), bundle)
-  if (typeof found !== 'string') throw new Error(`The bundle has no "${key}"`)
-  return found
+const lookUp = (bundle: Bundle, key: string): unknown =>
+  key.split('.').reduce<unknown>((part, name) => (isBundle(part) ? part[name] : undefined), bundle)
+
+/** A key from the first bundle that holds it: the language's own, then the editor's fallback. */
+function word(bundles: Bundle[], key: string): string {
+  for (const bundle of bundles) {
+    const found = lookUp(bundle, key)
+    if (typeof found === 'string') return found
+  }
+  throw new Error(`The bundle has no "${key}"`)
 }
 
 /** One section of a language's bundle (`src/i18n/<language>/<section>.json`). */
@@ -59,12 +68,24 @@ function bundleOf(root: string, language: Language, section: string): Bundle {
  */
 const START_MENUS = ['app', 'file', 'edit', 'window', 'tools', 'build', 'help']
 
+/**
+ * A section as the editor reads it: a key a built language lacks falls back to French
+ * (`fallbackLng` in `src/i18n/i18n.ts`). French and English are written by hand: a key missing
+ * there is an error.
+ */
+function sectionOf(root: string, language: Language, section: string): Bundle[] {
+  const own = bundleOf(root, language, section)
+  return language === DEFAULT_LANGUAGE || language === 'en'
+    ? [own]
+    : [own, bundleOf(root, DEFAULT_LANGUAGE, section)]
+}
+
 /** The start page's words in one language, from its bundles (`src/i18n/<language>/`). */
 export function readWords(root: string, language: Language): StartPageWords {
-  const parsed = bundleOf(root, language, 'common')
-  const menus = bundleOf(root, language, 'menus')
-  const panels = bundleOf(root, language, 'panels')
-  const about = (name: string) => word(parsed, `editorAbout.${name}`)
+  const common = sectionOf(root, language, 'common')
+  const menus = sectionOf(root, language, 'menus')
+  const panels = sectionOf(root, language, 'panels')
+  const about = (name: string) => word(common, `editorAbout.${name}`)
   return {
     about: {
       title: about('title'),
@@ -74,20 +95,20 @@ export function readWords(root: string, language: Language): StartPageWords {
       learn: about('learn'),
       learnRest: about('learnRest'),
     },
-    loading: word(parsed, 'editorStart.title'),
-    step: word(parsed, 'editorStart.engine'),
+    loading: word(common, 'editorStart.title'),
+    step: word(common, 'editorStart.engine'),
     frame: {
       menus: START_MENUS.map(menu => word(menus, `menus.${menu}`)),
       content: word(panels, 'panels.content'),
       log: word(panels, 'panels.log'),
-      noProject: word(parsed, 'common.noProject'),
+      noProject: word(common, 'common.noProject'),
     },
     tips: Object.fromEntries(
       START_TIPS.map(tip => [
         tip,
         {
-          title: word(parsed, `editorStart.tips.${tip}.title`),
-          body: word(parsed, `editorStart.tips.${tip}.body`),
+          title: word(common, `editorStart.tips.${tip}.title`),
+          body: word(common, `editorStart.tips.${tip}.body`),
         },
       ]),
     ),
@@ -102,7 +123,7 @@ function replaceOnce(html: string, pattern: RegExp, by: (...found: string[]) => 
   const matches = html.match(new RegExp(pattern.source, `${pattern.flags.replace('g', '')}g`))
   if (matches?.length !== 1)
     throw new Error(`index.html: ${pattern} is found ${matches?.length ?? 0} times, not once`)
-  return html.replace(pattern, (...found: string[]) => by(...found))
+  return html.replace(pattern, by)
 }
 
 /** Every page names the others in their own language, and the root as the one for everyone else. */
@@ -185,8 +206,9 @@ export function languagePages(): Plugin {
       handler(html, context) {
         // The build writes every language at once, from the page Vite finished (below).
         if (!context.server) return html
-        const language = pageLanguage(new URL(context.originalUrl ?? '/', EDITOR_URL).pathname)
-        return languagePage(html, language ?? 'en', readWords(root, language ?? 'en'))
+        const language =
+          pageLanguage(new URL(context.originalUrl ?? '/', EDITOR_URL).pathname) ?? 'en'
+        return languagePage(html, language, readWords(root, language))
       },
     },
     generateBundle: {
@@ -196,14 +218,11 @@ export function languagePages(): Plugin {
         if (index?.type !== 'asset' || typeof index.source !== 'string')
           throw new Error('The build wrote no index.html to translate')
         const html = index.source
-        index.source = languagePage(html, 'en', readWords(root, 'en'))
-        for (const { code } of LANGUAGES)
-          if (code !== 'en')
-            this.emitFile({
-              type: 'asset',
-              fileName: `${code}/index.html`,
-              source: languagePage(html, code, readWords(root, code)),
-            })
+        for (const { code } of LANGUAGES) {
+          const source = languagePage(html, code, readWords(root, code))
+          if (code === 'en') index.source = source
+          else this.emitFile({ type: 'asset', fileName: `${code}/index.html`, source })
+        }
       },
     },
   }
