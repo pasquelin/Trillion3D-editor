@@ -1283,6 +1283,96 @@
     "image": "1a1908",
     "network": "3fa73a",
     "hidden": "d054d1"
+   },
+   "tips": {
+    "playInEditor": {
+     "title": "22fc65",
+     "body": "e43f62"
+    },
+    "startFromTemplate": {
+     "title": "dc4548",
+     "body": "64ac21"
+    },
+    "moveRotateScale": {
+     "title": "e331a6",
+     "body": "2bddf1"
+    },
+    "frameSelection": {
+     "title": "d23530",
+     "body": "bc9d03"
+    },
+    "quadView": {
+     "title": "7dbb7d",
+     "body": "d22d3a"
+    },
+    "snapToFloor": {
+     "title": "f9b6c7",
+     "body": "f39b3e"
+    },
+    "isolateSelection": {
+     "title": "1a64ab",
+     "body": "8b695a"
+    },
+    "cameraBookmarks": {
+     "title": "1b8d26",
+     "body": "5b368b"
+    },
+    "duplicateAndGroup": {
+     "title": "bd2052",
+     "body": "b88455"
+    },
+    "sculptTerrain": {
+     "title": "40e1e9",
+     "body": "027e15"
+    },
+    "paintAndScatter": {
+     "title": "6314c5",
+     "body": "7502ec"
+    },
+    "addLights": {
+     "title": "53a9c9",
+     "body": "4519c6"
+    },
+    "skyDocument": {
+     "title": "80e4bb",
+     "body": "bde25a"
+    },
+    "renderQuality": {
+     "title": "656408",
+     "body": "773825"
+    },
+    "collisionPreset": {
+     "title": "d89702",
+     "body": "184f1c"
+    },
+    "triggerZone": {
+     "title": "0cddf5",
+     "body": "59a7c2"
+    },
+    "writeScripts": {
+     "title": "82cdc3",
+     "body": "5dbc3d"
+    },
+    "buildInterface": {
+     "title": "bb2083",
+     "body": "c5a8d2"
+    },
+    "animateSequence": {
+     "title": "ed3f1f",
+     "body": "ca5818"
+    },
+    "exportWebPage": {
+     "title": "2b760d",
+     "body": "9e8cae"
+    },
+    "connectAiAgent": {
+     "title": "ac8f18",
+     "body": "909ee6"
+    },
+    "undoHistory": {
+     "title": "cd7516",
+     "body": "95192c"
+    }
    }
   },
   "editorAbout": {

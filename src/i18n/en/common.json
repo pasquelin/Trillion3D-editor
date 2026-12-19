@@ -127,6 +127,96 @@
       "image": "drawing the first image",
       "network": "waiting for the network",
       "hidden": "waiting for the page to be shown"
+    },
+    "tips": {
+      "playInEditor": {
+        "title": "Test your game in one key",
+        "body": "Press ⌘/Ctrl+Enter, or Tools › Play, to run the game in the view. Shift+Esc stops it and gives the scene back untouched."
+      },
+      "startFromTemplate": {
+        "title": "Start from a project template",
+        "body": "In File › New project…, pick a template: Car, Aircraft, Photo studio or Architecture. The game already plays."
+      },
+      "moveRotateScale": {
+        "title": "Move, rotate and scale",
+        "body": "In the view, G moves, R rotates and S scales the selected actor. V goes back to selecting. M turns snapping on."
+      },
+      "frameSelection": {
+        "title": "Frame the selected actor",
+        "body": "Lost in the scene? Press F to frame the selection. Shift+Space enlarges the view to the whole screen."
+      },
+      "quadView": {
+        "title": "Four views at once",
+        "body": "Shift+Q splits the view in four: top, front, side and the current view. Handy to place an object with precision."
+      },
+      "snapToFloor": {
+        "title": "Drop an object on the ground",
+        "body": "Select an actor and press End: it falls straight down until it rests on the floor, the terrain or another object."
+      },
+      "isolateSelection": {
+        "title": "Isolate to focus",
+        "body": "Press / to keep only the selection on screen. A second press brings the scene back as it was. Nothing is changed."
+      },
+      "cameraBookmarks": {
+        "title": "Jump back to a viewpoint",
+        "body": "Set a camera bookmark with Ctrl+digit, then return to it with a single press of that digit. Each scene keeps ten bookmarks."
+      },
+      "duplicateAndGroup": {
+        "title": "Duplicate and group",
+        "body": "⌘/Ctrl+D duplicates the selected actors. ⌘/Ctrl+G puts them in a Group that you move in a single gesture."
+      },
+      "sculptTerrain": {
+        "title": "Sculpt a terrain",
+        "body": "Open Window › Landscape, add a Terrain, then choose Sculpt. The [ and ] keys change the brush size."
+      },
+      "paintAndScatter": {
+        "title": "Paint the ground, scatter objects",
+        "body": "In the Landscape panel, Paint ground colours the terrain with a material. Scatter spreads rocks and plants by slope."
+      },
+      "addLights": {
+        "title": "Light your scene",
+        "body": "The Actor › Lights menu adds a sun, a point light or a spot. Set their colour and intensity in Details."
+      },
+      "skyDocument": {
+        "title": "Create a realistic sky",
+        "body": "Choose File › New… › Sky. Set the sun’s elevation and azimuth, or generate a sky with AI, to change the time of day."
+      },
+      "renderQuality": {
+        "title": "Tune the render quality",
+        "body": "Open Window › Render Quality to pick a preset and adjust each quality group. Find your balance between beauty and speed."
+      },
+      "collisionPreset": {
+        "title": "Give objects physics",
+        "body": "In Details › Collision, the Physics object preset makes an actor fall and bounce. Invisible wall and Trigger zone are useful too."
+      },
+      "triggerZone": {
+        "title": "React when the player enters",
+        "body": "Place a Trigger with Actor › Gameplay: this invisible box tells your scripts when the player enters it. Also add a Player Start."
+      },
+      "writeScripts": {
+        "title": "Write game logic in TypeScript",
+        "body": "Create a script with File › New… › Script, then Tools › Check Scripts. Errors show up in the Problems panel."
+      },
+      "buildInterface": {
+        "title": "Design your game interface",
+        "body": "File › New… › Interface opens the interface editor: place menus, gauges and text for your game, like in a drawing tool."
+      },
+      "animateSequence": {
+        "title": "Animate a scene with a sequence",
+        "body": "Create a Sequence, open Window › Sequence Editor and add keys with S. The editor builds camera and object moves."
+      },
+      "exportWebPage": {
+        "title": "Publish your game on the web",
+        "body": "Build › Export Game (HTML/JS)… makes a web page that any WebGPU browser can play. Shortcut: Shift+⌘/Ctrl+E."
+      },
+      "connectAiAgent": {
+        "title": "Let an AI drive the editor",
+        "body": "Tools › Connect an AI (MCP)… shows how to link Claude Code or Cursor. The AI then builds scenes with the same actions as you."
+      },
+      "undoHistory": {
+        "title": "Go back without fear",
+        "body": "⌘/Ctrl+Z undoes. Window › Undo History lists every step of the scene: one click on a line takes you back to it."
+      }
     }
   },
   "editorAbout": {
