@@ -127,6 +127,96 @@
       "image": "vẽ ảnh đầu tiên",
       "network": "chờ mạng",
       "hidden": "chờ trang hiển thị"
+    },
+    "tips": {
+      "playInEditor": {
+        "title": "Thử game chỉ với một phím",
+        "body": "Nhấn ⌘/Ctrl+Nhập, hoặc chọn Công cụ › Chạy, để chạy game trong khung nhìn. Shift+Thoát dừng game và trả cảnh về như cũ."
+      },
+      "startFromTemplate": {
+        "title": "Bắt đầu từ mẫu dự án",
+        "body": "Trong Tệp › Dự án mới…, chọn một mẫu: Ô tô, Máy bay, Phòng chụp ảnh hoặc Kiến trúc. Game đã chạy được ngay."
+      },
+      "moveRotateScale": {
+        "title": "Di chuyển, xoay, đổi tỷ lệ",
+        "body": "Trong khung nhìn, G di chuyển actor đã chọn, R xoay và S đổi tỷ lệ. V quay lại chọn. M bật bắt dính."
+      },
+      "frameSelection": {
+        "title": "Căn khung actor đã chọn",
+        "body": "Lạc trong cảnh? Nhấn F để căn khung vùng chọn. Shift+Khoảng trắng phóng khung nhìn ra toàn màn hình."
+      },
+      "quadView": {
+        "title": "Bốn khung nhìn cùng lúc",
+        "body": "Shift+Q chia khung nhìn làm bốn: từ trên, từ trước, từ bên và khung nhìn hiện tại. Tiện để đặt vật thể chính xác."
+      },
+      "snapToFloor": {
+        "title": "Đặt vật thể xuống mặt đất",
+        "body": "Chọn một actor và nhấn Kết thúc: actor rơi thẳng xuống cho đến khi nằm trên sàn, địa hình hoặc vật thể khác."
+      },
+      "isolateSelection": {
+        "title": "Tách riêng để tập trung",
+        "body": "Nhấn / để chỉ giữ lại vùng chọn trên màn hình. Nhấn lần nữa sẽ trả cảnh về như cũ. Không có gì bị thay đổi."
+      },
+      "cameraBookmarks": {
+        "title": "Quay lại một góc nhìn",
+        "body": "Đặt dấu trang camera bằng Ctrl+chữ số, rồi quay lại bằng cách nhấn chữ số đó. Mỗi cảnh lưu mười dấu trang."
+      },
+      "duplicateAndGroup": {
+        "title": "Nhân bản và gom nhóm",
+        "body": "⌘/Ctrl+D nhân bản các actor đã chọn. ⌘/Ctrl+G gom chúng vào một Nhóm mà bạn di chuyển chỉ bằng một thao tác."
+      },
+      "sculptTerrain": {
+        "title": "Điêu khắc địa hình",
+        "body": "Mở Cửa sổ › Cảnh quan, thêm một Địa hình rồi chọn Điêu khắc. Phím [ và ] đổi cỡ cọ."
+      },
+      "paintAndScatter": {
+        "title": "Vẽ mặt đất, rải vật thể",
+        "body": "Trong bảng Cảnh quan, Vẽ mặt đất tô địa hình bằng một vật liệu. Vùng rải trải đá và cây theo độ dốc."
+      },
+      "addLights": {
+        "title": "Chiếu sáng cho cảnh",
+        "body": "Menu Actor › Ánh sáng thêm mặt trời, đèn điểm hoặc đèn rọi. Chỉnh màu và cường độ trong Chi tiết."
+      },
+      "skyDocument": {
+        "title": "Tạo bầu trời chân thực",
+        "body": "Chọn Tệp › Mới… › Bầu trời. Chỉnh độ cao và góc phương vị của mặt trời, hoặc tạo bầu trời bằng AI, để đổi giờ trong ngày."
+      },
+      "renderQuality": {
+        "title": "Chỉnh chất lượng kết xuất",
+        "body": "Mở Cửa sổ › Chất lượng kết xuất để chọn một cài đặt trước và chỉnh từng nhóm chất lượng. Hãy tìm điểm cân bằng giữa vẻ đẹp và tốc độ."
+      },
+      "collisionPreset": {
+        "title": "Thêm vật lý cho vật thể",
+        "body": "Trong Chi tiết › Va chạm, cài đặt trước Vật thể vật lý khiến actor rơi và nảy. Tường vô hình và Vùng kích hoạt cũng hữu ích."
+      },
+      "triggerZone": {
+        "title": "Phản ứng khi người chơi bước vào",
+        "body": "Đặt một Bộ kích hoạt qua Actor › Lối chơi: hộp vô hình này báo cho script của bạn khi người chơi bước vào. Hãy thêm cả Điểm xuất phát người chơi."
+      },
+      "writeScripts": {
+        "title": "Viết logic game bằng TypeScript",
+        "body": "Tạo script qua Tệp › Mới… › Script, rồi chọn Công cụ › Kiểm tra script. Lỗi hiện trong bảng Sự cố."
+      },
+      "buildInterface": {
+        "title": "Thiết kế giao diện cho game",
+        "body": "Tệp › Mới… › Giao diện mở trình chỉnh sửa giao diện: menu, thanh chỉ số và văn bản của game được đặt như trong phần mềm vẽ."
+      },
+      "animateSequence": {
+        "title": "Làm động cảnh bằng chuỗi",
+        "body": "Tạo một Chuỗi, mở Cửa sổ › Trình chỉnh sửa chuỗi và thêm khóa bằng S. Trình chỉnh sửa dựng chuyển động của camera và vật thể."
+      },
+      "exportWebPage": {
+        "title": "Xuất bản game lên web",
+        "body": "Xây dựng › Xuất game (HTML/JS)… tạo một trang web mà mọi trình duyệt có WebGPU đều chạy được. Phím tắt: Shift+⌘/Ctrl+E."
+      },
+      "connectAiAgent": {
+        "title": "Để AI điều khiển trình chỉnh sửa",
+        "body": "Công cụ › Kết nối một AI (MCP)… chỉ cách nối Claude Code hoặc Cursor. Khi đó AI dựng cảnh bằng chính những hành động bạn dùng."
+      },
+      "undoHistory": {
+        "title": "Hoàn tác không lo",
+        "body": "⌘/Ctrl+Z hoàn tác. Cửa sổ › Lịch sử hoàn tác liệt kê từng bước của cảnh: nhấp một dòng để quay lại bước đó."
+      }
     }
   },
   "editorAbout": {

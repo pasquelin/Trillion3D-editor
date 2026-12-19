@@ -127,6 +127,96 @@
       "image": "Erstes Bild wird gezeichnet",
       "network": "Warten auf das Netzwerk",
       "hidden": "Warten auf die Anzeige der Seite"
+    },
+    "tips": {
+      "playInEditor": {
+        "title": "Das Spiel mit einer Taste testen",
+        "body": "Drücke ⌘/Strg+Eingabe oder wähle Werkzeuge › Spielen, um das Spiel in der Ansicht zu starten. Umschalt+Esc beendet es und stellt die Szene unverändert wieder her."
+      },
+      "startFromTemplate": {
+        "title": "Mit einer Projektvorlage starten",
+        "body": "Wähle unter Datei › Neues Projekt… eine Vorlage: Auto, Flugzeug, Fotostudio oder Architektur. Das Spiel läuft schon."
+      },
+      "moveRotateScale": {
+        "title": "Verschieben, drehen, skalieren",
+        "body": "In der Ansicht verschiebt G den gewählten Akteur, R dreht ihn und S skaliert ihn. V wechselt zurück zur Auswahl. M schaltet das Einrasten ein."
+      },
+      "frameSelection": {
+        "title": "Den gewählten Akteur einrahmen",
+        "body": "In der Szene verloren? Drücke F, um die Auswahl einzurahmen. Umschalt+Leertaste vergrößert die Ansicht auf den ganzen Bildschirm."
+      },
+      "quadView": {
+        "title": "Vier Ansichten gleichzeitig",
+        "body": "Umschalt+Q teilt die Ansicht in vier: oben, vorn, seitlich und die aktuelle Ansicht. Praktisch, um ein Objekt genau zu platzieren."
+      },
+      "snapToFloor": {
+        "title": "Ein Objekt auf den Boden setzen",
+        "body": "Wähle einen Akteur und drücke Ende: Er fällt senkrecht nach unten, bis er auf dem Boden, dem Gelände oder einem anderen Objekt ruht."
+      },
+      "isolateSelection": {
+        "title": "Isolieren, um sich zu konzentrieren",
+        "body": "Drücke /, um nur die Auswahl auf dem Bildschirm zu behalten. Ein zweiter Druck stellt die Szene wieder her. Nichts wird verändert."
+      },
+      "cameraBookmarks": {
+        "title": "Zu einem Blickpunkt zurückkehren",
+        "body": "Setze ein Kamera-Lesezeichen mit Strg+Ziffer und kehre mit einem Druck auf diese Ziffer dorthin zurück. Jede Szene speichert zehn Lesezeichen."
+      },
+      "duplicateAndGroup": {
+        "title": "Duplizieren und gruppieren",
+        "body": "⌘/Strg+D dupliziert die gewählten Akteure. ⌘/Strg+G legt sie in eine Gruppe, die du mit einer einzigen Geste verschiebst."
+      },
+      "sculptTerrain": {
+        "title": "Ein Gelände modellieren",
+        "body": "Öffne Fenster › Landschaft, füge ein Gelände hinzu und wähle Modellieren. Mit den Tasten [ und ] änderst du die Pinselgröße."
+      },
+      "paintAndScatter": {
+        "title": "Den Boden malen, Objekte streuen",
+        "body": "Im Landschaft-Panel färbt Boden malen das Gelände mit einem Material. Streuung verteilt Felsen und Pflanzen je nach Hangneigung."
+      },
+      "addLights": {
+        "title": "Die Szene beleuchten",
+        "body": "Das Menü Akteur › Lichter fügt eine Sonne, ein Punktlicht oder einen Spot hinzu. Farbe und Stärke stellst du in Details ein."
+      },
+      "skyDocument": {
+        "title": "Einen realistischen Himmel erstellen",
+        "body": "Wähle Datei › Neu… › Himmel. Stelle Höhe und Azimut der Sonne ein oder erzeuge einen Himmel per KI, um die Tageszeit zu ändern."
+      },
+      "renderQuality": {
+        "title": "Die Renderqualität einstellen",
+        "body": "Öffne Fenster › Renderqualität, um eine Voreinstellung zu wählen und jede Qualitätsgruppe anzupassen. Finde dein Gleichgewicht zwischen Schönheit und Tempo."
+      },
+      "collisionPreset": {
+        "title": "Objekten Physik geben",
+        "body": "In Details › Kollision lässt die Voreinstellung Physikobjekt einen Akteur fallen und springen. Unsichtbare Wand und Auslösezone sind ebenfalls nützlich."
+      },
+      "triggerZone": {
+        "title": "Reagieren, wenn der Spieler eintritt",
+        "body": "Platziere mit Akteur › Spiel einen Auslöser: Diese unsichtbare Box meldet deinen Skripten, wenn der Spieler eintritt. Füge auch einen Spielerstart hinzu."
+      },
+      "writeScripts": {
+        "title": "Spiellogik in TypeScript schreiben",
+        "body": "Erstelle ein Skript mit Datei › Neu… › Skript und wähle dann Werkzeuge › Skripte prüfen. Fehler erscheinen im Panel Probleme."
+      },
+      "buildInterface": {
+        "title": "Die Spieloberfläche gestalten",
+        "body": "Datei › Neu… › Benutzeroberfläche öffnet den Oberflächeneditor: Menüs, Anzeigen und Texte setzt du wie in einem Zeichenprogramm."
+      },
+      "animateSequence": {
+        "title": "Eine Szene mit einer Sequenz animieren",
+        "body": "Erstelle eine Sequenz, öffne Fenster › Sequenz-Editor und setze Schlüssel mit S. Der Editor baut die Bewegungen von Kamera und Objekten."
+      },
+      "exportWebPage": {
+        "title": "Das Spiel im Web veröffentlichen",
+        "body": "Erstellen › Spiel exportieren (HTML/JS)… erzeugt eine Webseite, die jeder WebGPU-Browser abspielen kann. Tastenkürzel: Umschalt+⌘/Strg+E."
+      },
+      "connectAiAgent": {
+        "title": "Eine KI den Editor steuern lassen",
+        "body": "Werkzeuge › Eine KI verbinden (MCP)… zeigt, wie du Claude Code oder Cursor anbindest. Die KI baut dann Szenen mit denselben Aktionen wie du."
+      },
+      "undoHistory": {
+        "title": "Ohne Sorge zurückgehen",
+        "body": "⌘/Strg+Z macht rückgängig. Fenster › Rückgängig-Verlauf listet jeden Schritt der Szene auf: Ein Klick auf eine Zeile springt dorthin zurück."
+      }
     }
   },
   "editorAbout": {

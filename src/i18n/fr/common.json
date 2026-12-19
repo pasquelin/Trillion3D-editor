@@ -127,6 +127,96 @@
       "image": "dessin de la première image",
       "network": "attente du réseau",
       "hidden": "attente de l’affichage de la page"
+    },
+    "tips": {
+      "playInEditor": {
+        "title": "Tester le jeu en une touche",
+        "body": "Appuie sur ⌘/Ctrl+Entrée, ou sur Outils › Jouer, pour lancer le jeu dans la vue. Maj+Échap l’arrête et rend la scène intacte."
+      },
+      "startFromTemplate": {
+        "title": "Partir d’un modèle de projet",
+        "body": "Dans Fichier › Nouveau projet…, choisis un modèle : Voiture, Avion, Studio photo ou Architecture. Le jeu se joue déjà."
+      },
+      "moveRotateScale": {
+        "title": "Déplacer, pivoter, redimensionner",
+        "body": "Dans la vue, G déplace, R pivote et S redimensionne l’acteur choisi. V revient à la sélection. M active le magnétisme."
+      },
+      "frameSelection": {
+        "title": "Cadrer l’acteur choisi",
+        "body": "Perdu dans la scène ? Appuie sur F pour cadrer la sélection. Maj+Espace agrandit la vue à tout l’écran."
+      },
+      "quadView": {
+        "title": "Quatre vues en même temps",
+        "body": "Maj+Q partage la vue en quatre : dessus, face, profil et la vue en cours. Pratique pour placer un objet avec précision."
+      },
+      "snapToFloor": {
+        "title": "Poser un objet au sol",
+        "body": "Sélectionne un acteur et appuie sur Fin : il descend tout droit jusqu’à reposer sur le sol, le terrain ou un autre objet."
+      },
+      "isolateSelection": {
+        "title": "Isoler pour mieux travailler",
+        "body": "Appuie sur / pour ne garder à l’écran que la sélection. Une seconde pression rend la scène telle qu’elle était. Rien n’est modifié."
+      },
+      "cameraBookmarks": {
+        "title": "Retrouver un point de vue",
+        "body": "Place un signet de caméra avec Ctrl+chiffre, puis reviens-y d’une pression sur ce chiffre. Dix signets sont disponibles par scène."
+      },
+      "duplicateAndGroup": {
+        "title": "Dupliquer et grouper",
+        "body": "⌘/Ctrl+D duplique les acteurs choisis. ⌘/Ctrl+G les range dans un Groupe, que tu déplaces d’un seul geste."
+      },
+      "sculptTerrain": {
+        "title": "Sculpter un terrain",
+        "body": "Ouvre Fenêtre › Paysage, ajoute un Terrain, puis choisis Sculpter. Les touches [ et ] changent la taille du pinceau."
+      },
+      "paintAndScatter": {
+        "title": "Peindre le sol, semer des objets",
+        "body": "Dans le panneau Paysage, Peindre le sol colore le terrain avec une matière. Dispersion sème rochers et plantes selon la pente."
+      },
+      "addLights": {
+        "title": "Éclairer la scène",
+        "body": "Le menu Acteur › Lumières ajoute un soleil, une lampe ponctuelle ou un projecteur. Règle leur couleur et leur intensité dans Détails."
+      },
+      "skyDocument": {
+        "title": "Créer un ciel réaliste",
+        "body": "Choisis Fichier › Nouveau… › Ciel. Règle l’élévation et l’azimut du soleil, ou génère un ciel par IA, pour changer l’heure du jour."
+      },
+      "renderQuality": {
+        "title": "Régler la qualité du rendu",
+        "body": "Ouvre Fenêtre › Qualité du rendu pour choisir un préréglage et ajuster chaque groupe de qualité. Trouve ton équilibre entre beauté et vitesse."
+      },
+      "collisionPreset": {
+        "title": "Donner de la physique aux objets",
+        "body": "Dans Détails › Collision, le préréglage Objet physique fait tomber et rebondir un acteur. Mur invisible et Zone de déclenchement servent aussi."
+      },
+      "triggerZone": {
+        "title": "Réagir quand le joueur entre",
+        "body": "Place un Déclencheur avec Acteur › Jeu : cette boîte invisible prévient tes scripts quand le joueur y entre. Pose aussi un Départ du joueur."
+      },
+      "writeScripts": {
+        "title": "Écrire la logique en TypeScript",
+        "body": "Crée un script avec Fichier › Nouveau… › Script, puis Outils › Vérifier les scripts. Les erreurs s’affichent dans le panneau Problèmes."
+      },
+      "buildInterface": {
+        "title": "Dessiner l’interface du jeu",
+        "body": "Fichier › Nouveau… › Interface ouvre l’éditeur d’interface : menus, jauges et textes du jeu se posent comme dans un logiciel de dessin."
+      },
+      "animateSequence": {
+        "title": "Animer une scène avec une séquence",
+        "body": "Crée une Séquence, ouvre Fenêtre › Éditeur de séquences et pose des clés avec S. L’éditeur fabrique les mouvements de caméra et d’objets."
+      },
+      "exportWebPage": {
+        "title": "Publier ton jeu sur le web",
+        "body": "Construire › Exporter le jeu (HTML/JS)… crée une page web que tout navigateur WebGPU peut jouer. Raccourci : Maj+⌘/Ctrl+E."
+      },
+      "connectAiAgent": {
+        "title": "Laisser une IA piloter l’éditeur",
+        "body": "Outils › Connecter une IA (MCP)… explique comment relier Claude Code ou Cursor. L’IA construit alors des scènes avec les mêmes actions que toi."
+      },
+      "undoHistory": {
+        "title": "Revenir en arrière sans crainte",
+        "body": "⌘/Ctrl+Z annule. Fenêtre › Historique d’annulation liste chaque étape de la scène : un clic sur une ligne y retourne."
+      }
     }
   },
   "editorAbout": {
