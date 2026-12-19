@@ -1,4 +1,4 @@
-import { runAction } from '@/core/actions/registry'
+import { act } from '@/core/actions/registry'
 import { modelFolderOfManifest } from '@/model/compiledModel'
 import { watchStaleModels } from '@/runtime/modelLoadHook'
 import { writeLog } from '@/stores/editor'
@@ -19,9 +19,8 @@ export function startStaleModelRecompile(): () => void {
     const model = modelFolderOfManifest(manifest)
     if (asked.has(model)) return writeLog('error', 'compile', `${model}: ${messageOf(error)}`)
     asked.add(model)
-    void runAction('compile.rebuild', { model }, 'ui').then(rebuilt => {
-      if (!rebuilt.ok) writeLog('error', 'compile', `${model}: ${rebuilt.error}`)
-    })
+    // Asked as a person would: a refusal is said in the Output Log by the action itself.
+    act('compile.rebuild', { model })
   })
   return () => {
     stopStale()
