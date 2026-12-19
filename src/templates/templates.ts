@@ -181,6 +181,15 @@ const WALKER = {
 /** ADS's body, 1.80 m high and 0.30 m round: the avatar capsule's size. */
 const WALKER_BODY = { capsuleHeight: 1.8, capsuleRadius: 0.3 } satisfies CharacterFields
 
+/** Hero standing, feet to the top of its head: 2.15 m (the compiled model's bounds). */
+const HERO_HEIGHT = 2.15
+
+/**
+ * Hero's body: the capsule its whole height, feet to the top of its head. At ADS's 1.80 m the head
+ * stood 35 cm out of it, and what passed at its height went through it drawn, felt by nothing.
+ */
+const HERO_BODY = { ...WALKER_BODY, capsuleHeight: HERO_HEIGHT } satisfies CharacterFields
+
 /** The character templates' sky: the outdoor haze before a plain sky the colour of the haze. */
 const CHARACTER_WORLD: World = { ...PRESETS.outdoor, background: '#b6c6d8' }
 
@@ -209,7 +218,7 @@ function playerModule(name: string, seat: Placement): Actor[] {
     position: [0, 0, STAND_IN_Z],
     components: [script('player')],
   })
-  const capsule = group('Capsule', { position: [0, 0.9, 0], parentId: module.id })
+  const capsule = group('Capsule', { position: [0, HERO_HEIGHT / 2, 0], parentId: module.id })
   const arm = group('ArmCamera', { parentId: module.id })
   return [
     module,
@@ -218,7 +227,7 @@ function playerModule(name: string, seat: Placement): Actor[] {
     model(
       'Character',
       HERO_MANIFEST,
-      { position: [0, -0.9, 0], rotation: [0, 180, 0], parentId: capsule.id },
+      { position: [0, -HERO_HEIGHT / 2, 0], rotation: [0, 180, 0], parentId: capsule.id },
       {
         graph: CHARACTER_GRAPH,
         body: 'Capsule',
@@ -256,13 +265,13 @@ function madeOnce<T>(make: () => T): () => T {
 // eyes, its visor 1.52 m up, and 30 cm ahead, just before its face (28 cm from the head's centre).
 // Another model's eyes are another place: its camera actor is moved there.
 const firstPerson = madeOnce(() =>
-  asAvatar(playerModule('Player_FirstPerson', { position: [0, 1.52, -0.3] }), WALKER_BODY),
+  asAvatar(playerModule('Player_FirstPerson', { position: [0, 1.52, -0.3] }), HERO_BODY),
 )
 // The ArmCamera's defaults: the camera four metres back at 1.60, on an arm off the eye that trails
 // it by 0.08 s (`armOfSeat`) and keeps off the walls (the engine's default).
 const thirdPerson = madeOnce(() =>
   asAvatar(playerModule('Player_ThirdPerson', { position: [0, 1.6, 4] }), {
-    ...WALKER_BODY,
+    ...HERO_BODY,
     armLag: true,
     armLagSpeed: 1 / 0.08,
   }),

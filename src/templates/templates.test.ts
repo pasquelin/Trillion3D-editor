@@ -309,11 +309,14 @@ describe('the levels', () => {
     // The arm holds its numbers: the game mode says none of them.
     expect(mainOf('thirdPerson').settings.player.camera).toBeUndefined()
     expect(mainOf('thirdPerson').settings.player.character?.armLagSpeed).toBeUndefined()
+    // The capsule holds Hero whole, feet to the top of its head (2.15 m): its centre halfway up.
     const body = named(level, 'Capsule')
     expect(body.kind === 'bodyCapsule' && body.character).toEqual({
-      capsuleHeight: 1.8,
+      capsuleHeight: 2.15,
       capsuleRadius: 0.3,
     })
+    expect(body.transform.position).toEqual([0, 1.075, 0])
+    expect(named(level, 'Character').transform.position).toEqual([0, -1.075, 0])
   })
 
   it('stands the top-down camera in its avatar, on an arm turned down from the eye, above the walls', () => {
