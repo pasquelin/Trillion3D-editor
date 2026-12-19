@@ -81,16 +81,17 @@ describe('the editor’s start screen', () => {
     expect(title.compareDocumentPosition(step)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 
+  // Its loading words: the tips and what the editor is, beside them, name it as they may.
   it.each(['fr', 'en'])('never names the scene, in any state (%s)', async language => {
     await englishReady()
     const before = i18n.language
     await i18n.changeLanguage(language)
     try {
       wait('project')
-      const { container } = render(<EditorStartScreen />)
+      render(<EditorStartScreen />)
       for (const [on, step] of EVERY_WAIT) {
         act(() => wait(on, step))
-        expect(container.textContent).not.toMatch(/scène|scene/i)
+        expect(screen.getByRole('status').textContent).not.toMatch(/scène|scene/i)
       }
     } finally {
       await i18n.changeLanguage(before)
@@ -157,7 +158,8 @@ describe('the editor’s start screen', () => {
     expect(status.textContent).toBe(words)
     expect(status.contains(screen.getByRole('progressbar'))).toBe(false)
     act(() => useEditorStart.setState({ wayOut: true }))
-    expect(status.contains(screen.getByRole('button'))).toBe(false)
+    const wayOut = screen.getByRole('button', { name: i18n.t('editorStart.showEditor') })
+    expect(status.contains(wayOut)).toBe(false)
   })
 })
 

@@ -1,6 +1,289 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<!-- The editor's page in each of its 15 languages, each naming the others (scripts/language-pages.ts). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://editor.trillion3d.com/fr/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://editor.trillion3d.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://editor.trillion3d.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://editor.trillion3d.com/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://editor.trillion3d.com/es/" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://editor.trillion3d.com/hi/" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://editor.trillion3d.com/id/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://editor.trillion3d.com/it/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://editor.trillion3d.com/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://editor.trillion3d.com/ko/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://editor.trillion3d.com/pt/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://editor.trillion3d.com/ru/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://editor.trillion3d.com/tr/" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://editor.trillion3d.com/vi/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://editor.trillion3d.com/zh/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://editor.trillion3d.com/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://editor.trillion3d.com/" />
+  </url>
   <url>
     <loc>https://editor.trillion3d.com/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://editor.trillion3d.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://editor.trillion3d.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://editor.trillion3d.com/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://editor.trillion3d.com/es/" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://editor.trillion3d.com/hi/" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://editor.trillion3d.com/id/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://editor.trillion3d.com/it/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://editor.trillion3d.com/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://editor.trillion3d.com/ko/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://editor.trillion3d.com/pt/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://editor.trillion3d.com/ru/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://editor.trillion3d.com/tr/" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://editor.trillion3d.com/vi/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://editor.trillion3d.com/zh/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://editor.trillion3d.com/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://editor.trillion3d.com/" />
+  </url>
+  <url>
+    <loc>https://editor.trillion3d.com/de/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://editor.trillion3d.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://editor.trillion3d.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://editor.trillion3d.com/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://editor.trillion3d.com/es/" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://editor.trillion3d.com/hi/" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://editor.trillion3d.com/id/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://editor.trillion3d.com/it/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://editor.trillion3d.com/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://editor.trillion3d.com/ko/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://editor.trillion3d.com/pt/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://editor.trillion3d.com/ru/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://editor.trillion3d.com/tr/" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://editor.trillion3d.com/vi/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://editor.trillion3d.com/zh/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://editor.trillion3d.com/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://editor.trillion3d.com/" />
+  </url>
+  <url>
+    <loc>https://editor.trillion3d.com/es/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://editor.trillion3d.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://editor.trillion3d.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://editor.trillion3d.com/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://editor.trillion3d.com/es/" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://editor.trillion3d.com/hi/" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://editor.trillion3d.com/id/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://editor.trillion3d.com/it/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://editor.trillion3d.com/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://editor.trillion3d.com/ko/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://editor.trillion3d.com/pt/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://editor.trillion3d.com/ru/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://editor.trillion3d.com/tr/" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://editor.trillion3d.com/vi/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://editor.trillion3d.com/zh/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://editor.trillion3d.com/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://editor.trillion3d.com/" />
+  </url>
+  <url>
+    <loc>https://editor.trillion3d.com/hi/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://editor.trillion3d.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://editor.trillion3d.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://editor.trillion3d.com/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://editor.trillion3d.com/es/" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://editor.trillion3d.com/hi/" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://editor.trillion3d.com/id/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://editor.trillion3d.com/it/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://editor.trillion3d.com/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://editor.trillion3d.com/ko/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://editor.trillion3d.com/pt/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://editor.trillion3d.com/ru/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://editor.trillion3d.com/tr/" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://editor.trillion3d.com/vi/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://editor.trillion3d.com/zh/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://editor.trillion3d.com/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://editor.trillion3d.com/" />
+  </url>
+  <url>
+    <loc>https://editor.trillion3d.com/id/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://editor.trillion3d.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://editor.trillion3d.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://editor.trillion3d.com/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://editor.trillion3d.com/es/" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://editor.trillion3d.com/hi/" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://editor.trillion3d.com/id/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://editor.trillion3d.com/it/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://editor.trillion3d.com/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://editor.trillion3d.com/ko/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://editor.trillion3d.com/pt/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://editor.trillion3d.com/ru/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://editor.trillion3d.com/tr/" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://editor.trillion3d.com/vi/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://editor.trillion3d.com/zh/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://editor.trillion3d.com/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://editor.trillion3d.com/" />
+  </url>
+  <url>
+    <loc>https://editor.trillion3d.com/it/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://editor.trillion3d.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://editor.trillion3d.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://editor.trillion3d.com/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://editor.trillion3d.com/es/" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://editor.trillion3d.com/hi/" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://editor.trillion3d.com/id/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://editor.trillion3d.com/it/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://editor.trillion3d.com/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://editor.trillion3d.com/ko/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://editor.trillion3d.com/pt/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://editor.trillion3d.com/ru/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://editor.trillion3d.com/tr/" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://editor.trillion3d.com/vi/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://editor.trillion3d.com/zh/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://editor.trillion3d.com/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://editor.trillion3d.com/" />
+  </url>
+  <url>
+    <loc>https://editor.trillion3d.com/ja/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://editor.trillion3d.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://editor.trillion3d.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://editor.trillion3d.com/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://editor.trillion3d.com/es/" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://editor.trillion3d.com/hi/" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://editor.trillion3d.com/id/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://editor.trillion3d.com/it/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://editor.trillion3d.com/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://editor.trillion3d.com/ko/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://editor.trillion3d.com/pt/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://editor.trillion3d.com/ru/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://editor.trillion3d.com/tr/" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://editor.trillion3d.com/vi/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://editor.trillion3d.com/zh/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://editor.trillion3d.com/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://editor.trillion3d.com/" />
+  </url>
+  <url>
+    <loc>https://editor.trillion3d.com/ko/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://editor.trillion3d.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://editor.trillion3d.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://editor.trillion3d.com/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://editor.trillion3d.com/es/" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://editor.trillion3d.com/hi/" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://editor.trillion3d.com/id/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://editor.trillion3d.com/it/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://editor.trillion3d.com/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://editor.trillion3d.com/ko/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://editor.trillion3d.com/pt/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://editor.trillion3d.com/ru/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://editor.trillion3d.com/tr/" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://editor.trillion3d.com/vi/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://editor.trillion3d.com/zh/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://editor.trillion3d.com/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://editor.trillion3d.com/" />
+  </url>
+  <url>
+    <loc>https://editor.trillion3d.com/pt/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://editor.trillion3d.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://editor.trillion3d.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://editor.trillion3d.com/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://editor.trillion3d.com/es/" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://editor.trillion3d.com/hi/" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://editor.trillion3d.com/id/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://editor.trillion3d.com/it/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://editor.trillion3d.com/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://editor.trillion3d.com/ko/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://editor.trillion3d.com/pt/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://editor.trillion3d.com/ru/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://editor.trillion3d.com/tr/" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://editor.trillion3d.com/vi/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://editor.trillion3d.com/zh/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://editor.trillion3d.com/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://editor.trillion3d.com/" />
+  </url>
+  <url>
+    <loc>https://editor.trillion3d.com/ru/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://editor.trillion3d.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://editor.trillion3d.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://editor.trillion3d.com/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://editor.trillion3d.com/es/" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://editor.trillion3d.com/hi/" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://editor.trillion3d.com/id/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://editor.trillion3d.com/it/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://editor.trillion3d.com/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://editor.trillion3d.com/ko/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://editor.trillion3d.com/pt/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://editor.trillion3d.com/ru/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://editor.trillion3d.com/tr/" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://editor.trillion3d.com/vi/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://editor.trillion3d.com/zh/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://editor.trillion3d.com/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://editor.trillion3d.com/" />
+  </url>
+  <url>
+    <loc>https://editor.trillion3d.com/tr/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://editor.trillion3d.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://editor.trillion3d.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://editor.trillion3d.com/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://editor.trillion3d.com/es/" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://editor.trillion3d.com/hi/" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://editor.trillion3d.com/id/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://editor.trillion3d.com/it/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://editor.trillion3d.com/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://editor.trillion3d.com/ko/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://editor.trillion3d.com/pt/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://editor.trillion3d.com/ru/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://editor.trillion3d.com/tr/" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://editor.trillion3d.com/vi/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://editor.trillion3d.com/zh/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://editor.trillion3d.com/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://editor.trillion3d.com/" />
+  </url>
+  <url>
+    <loc>https://editor.trillion3d.com/vi/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://editor.trillion3d.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://editor.trillion3d.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://editor.trillion3d.com/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://editor.trillion3d.com/es/" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://editor.trillion3d.com/hi/" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://editor.trillion3d.com/id/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://editor.trillion3d.com/it/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://editor.trillion3d.com/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://editor.trillion3d.com/ko/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://editor.trillion3d.com/pt/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://editor.trillion3d.com/ru/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://editor.trillion3d.com/tr/" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://editor.trillion3d.com/vi/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://editor.trillion3d.com/zh/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://editor.trillion3d.com/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://editor.trillion3d.com/" />
+  </url>
+  <url>
+    <loc>https://editor.trillion3d.com/zh/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://editor.trillion3d.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://editor.trillion3d.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://editor.trillion3d.com/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://editor.trillion3d.com/es/" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://editor.trillion3d.com/hi/" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://editor.trillion3d.com/id/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://editor.trillion3d.com/it/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://editor.trillion3d.com/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://editor.trillion3d.com/ko/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://editor.trillion3d.com/pt/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://editor.trillion3d.com/ru/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://editor.trillion3d.com/tr/" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://editor.trillion3d.com/vi/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://editor.trillion3d.com/zh/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://editor.trillion3d.com/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://editor.trillion3d.com/" />
+  </url>
+  <url>
+    <loc>https://editor.trillion3d.com/ar/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://editor.trillion3d.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://editor.trillion3d.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://editor.trillion3d.com/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://editor.trillion3d.com/es/" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://editor.trillion3d.com/hi/" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://editor.trillion3d.com/id/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://editor.trillion3d.com/it/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://editor.trillion3d.com/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://editor.trillion3d.com/ko/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://editor.trillion3d.com/pt/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://editor.trillion3d.com/ru/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://editor.trillion3d.com/tr/" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://editor.trillion3d.com/vi/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://editor.trillion3d.com/zh/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://editor.trillion3d.com/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://editor.trillion3d.com/" />
   </url>
 </urlset>

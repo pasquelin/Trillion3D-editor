@@ -5,6 +5,7 @@ import {
   effectiveLanguage,
   LANGUAGE_PREFERENCES,
   LANGUAGES,
+  pageLanguage,
   type Language,
   type LanguagePreference,
 } from '@shared/i18n/languages'
@@ -55,10 +56,16 @@ function storedPreference(): LanguagePreference {
   return LANGUAGE_PREFERENCES.find(preference => preference === kept) ?? 'system'
 }
 
-/** The browser's languages in its own order, as the desktop studio reads the machine's. */
+/**
+ * The browser's languages in its own order, as the desktop studio reads the machine's — after the
+ * page's own, when the reader came by a language's page (`/fr/`): the editor opens in the language
+ * the reader chose to read it in. A language picked in the settings still wins.
+ */
 function browserLanguages(): readonly string[] {
   if (typeof navigator === 'undefined') return []
-  return navigator.languages.length > 0 ? navigator.languages : [navigator.language]
+  const browser = navigator.languages.length > 0 ? navigator.languages : [navigator.language]
+  const page = typeof location === 'undefined' ? null : pageLanguage(location.pathname)
+  return page ? [page, ...browser] : browser
 }
 
 /** No page in a node test: the bundles still load, the document is left alone. */

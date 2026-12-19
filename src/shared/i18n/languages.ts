@@ -70,6 +70,16 @@ export function isSupportedLanguage(value: string): value is Language {
   return LANGUAGES.some(language => language.code === value)
 }
 
+/**
+ * The language a page of the editor is written in, by its address: `/fr/` is the French page, and
+ * so on for each language but English, which is the root's. The root names none: it follows the
+ * reader.
+ */
+export function pageLanguage(pathname: string): Language | null {
+  const first = /^\/([a-z]{2})(?:\/|$)/.exec(pathname)?.[1]
+  return first !== undefined && first !== 'en' && isSupportedLanguage(first) ? first : null
+}
+
 /** BCP 47 tags (`fr-CA`, `en-GB`) name a language by their primary subtag alone. */
 function spokenLanguage(tag: string | undefined): Language | undefined {
   const primary = tag?.split('-')[0]?.toLowerCase()
