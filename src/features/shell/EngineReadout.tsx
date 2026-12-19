@@ -7,7 +7,7 @@ import { FIGURE_CELL, TONE_TEXT } from '@/components/styles'
 import { TitleBarSelect } from '@/components/TitleBarSelect'
 import { UiIcon } from '@/components/UiIcon'
 import { type ImagePace, useFrameReadout } from '@/engine/frameReadout'
-import { formatDecimal } from '@/helpers/format'
+import { formatDecimal, rateDigits } from '@/helpers/format'
 import { HINT_RIGHT } from '@/helpers/tooltip'
 import { useByteParts } from '@/hooks/useBytes'
 import { NO_BREAK_SPACE } from '@shared/i18n/typography'
@@ -92,8 +92,9 @@ function StatsRow({ entry, close }: { entry: MenuRowEntry; close: () => void }) 
  * keeps the width of its usual reading — three digits, « 99,9 », three digits — so nothing moves
  * as its digits change; a larger one widens it while it lasts. At rest — a world draws only when
  * something changed — « Au repos » in place of the two numbers, beside the memory where the page
- * tells it (not Firefox, Safari), its tooltip saying why and the last mean read. The tooltip says the rest of the second: its worst image, the CPU's time,
- * the graphics card's, and the wait left.
+ * tells it (not Firefox, Safari), its tooltip saying why and the last mean read. The tooltip
+ * says the rest of the second: its worst image, the CPU's time, the graphics card's, and the
+ * wait left.
  *
  * A title-bar select, as the project beside it: its menu reads the second's mean or its worst
  * image, and switches the engine's statistics, the row of Window › Show.
@@ -110,8 +111,7 @@ export function EngineReadout() {
   const stats = STATS_ROW && entryShown(STATS_ROW, panelState) ? STATS_ROW : null
   const decimal = (value: number, digits: number) =>
     formatDecimal(value, i18n.language, { digits, least: digits, grouped: false })
-  // A rate below ten to a tenth: 0,4 image a second reads as it is, never as 0 or 1.
-  const rateText = (value: number) => decimal(value, value < 9.95 ? 1 : 0)
+  const rateText = (value: number) => decimal(value, rateDigits(value))
   const msText = (value: number | null) =>
     value === null ? t('status.readoutUnmeasured') : `${decimal(value, 1)}${NO_BREAK_SPACE}ms`
   const memory = heapBytes === null ? null : sizeParts(heapBytes)

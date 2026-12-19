@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { START_LOOK } from './startPage'
 
 export type FooterProps = {
   /**
@@ -24,9 +25,10 @@ export function Footer({ start, left, right }: FooterProps) {
     // No top gutter, unlike the studio's: the panel chassis already leaves one under its cards,
     // and a second one set the line two gutters below them and one above the window's edge.
     // Cut at the window's edge on a narrow screen (`overflow-x-clip`, which leaves the controls'
-    // pull-back above and below it alone), rather than widening the page past the screen.
-    <footer className="text-muted text-tiny relative flex shrink-0 items-center gap-3 overflow-x-clip px-(--sc-rail-inset) pt-0 pb-(--sc-gutter)">
-      {start !== undefined && <span className="flex shrink-0 items-center gap-3">{start}</span>}
+    // pull-back above and below it alone), rather than widening the page past the screen. The
+    // classes are the served start page's own (`START_LOOK`): the one line gives way to the other.
+    <footer className={START_LOOK.footer}>
+      {start !== undefined && <span className={START_LOOK.footerStart}>{start}</span>}
       <span className="truncate">{left}</span>
       <span className="ml-auto flex shrink-0 items-center gap-3">{right}</span>
     </footer>

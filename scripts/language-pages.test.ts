@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs'
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { START_TIPS } from '../src/features/shell/startTips.ts'
@@ -139,6 +140,34 @@ describe('one page per language', () => {
     expect(page('en').document.querySelector('a.link')?.getAttribute('href')).toBe(
       'https://www.trillion3d.com/',
     )
+  })
+
+  it('lets the head’s early script, which cannot import the list, know every language', () => {
+    const codes = /var codes = '([^']*)'/.exec(INDEX)?.[1]?.split(' ') ?? []
+    expect(codes.sort()).toEqual(LANGUAGES.map(({ code }) => code).sort())
+  })
+
+  it('reads a key a built language lacks in French, as the editor does, and never for French', () => {
+    const root = mkdtempSync(join(tmpdir(), 'language-pages-'))
+    try {
+      for (const code of ['fr', 'de'])
+        cpSync(join(ROOT, 'src/i18n', code), join(root, 'src/i18n', code), { recursive: true })
+      const drop = (code: string) => {
+        const file = join(root, 'src/i18n', code, 'common.json')
+        // `as`: the bundle `common.json` holds, its `editorStart` an object of words.
+        const bundle = JSON.parse(readFileSync(file, 'utf8')) as {
+          editorStart: Record<string, unknown>
+        }
+        delete bundle.editorStart.engine
+        writeFileSync(file, JSON.stringify(bundle))
+      }
+      drop('de')
+      expect(readWords(root, 'de').step).toBe(readWords(ROOT, 'fr').step)
+      drop('fr')
+      expect(() => readWords(root, 'fr')).toThrow(/editorStart\.engine/)
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
   })
 
   it('refuses a page whose head has moved, rather than serve it half translated', () => {
