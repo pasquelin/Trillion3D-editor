@@ -8,10 +8,10 @@ import { ActivityStatus } from '@/features/log/ActivityStatus'
 import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { BridgeStatus } from './BridgeStatus'
-import { heldHintKey, useEditorHeld } from './editorHeld'
+import { useEditorHeld } from './editorHeld'
 import { Footer } from './Footer'
 import { JobsStatus } from './JobsStatus'
-import { panelSpec, type PanelId } from './panels'
+import { panelHeldHintKey, panelSpec, type PanelId } from './panels'
 import { TasksStatus } from './TasksStatus'
 
 /**
@@ -62,8 +62,9 @@ function DrawerButton({ panel }: { panel: PanelId }) {
   const { toggle, isShown } = usePanels<PanelId>()
   const shown = isShown(panel)
   const spec = panelSpec(panel)
-  // Greyed while the editor is held, as the rail's icons are: no panel opens then.
-  const heldKey = heldHintKey(useEditorHeld())
+  // Greyed while the editor is held, as the rail's icons are: no panel opens then — the Output
+  // Log aside, with no project, where why the last one did not reopen is said.
+  const heldKey = panelHeldHintKey(panel, useEditorHeld())
 
   return (
     <button

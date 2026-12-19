@@ -2,10 +2,31 @@
 import '@/testing/setup-fixtures'
 import { act, render, screen } from '@/testing/library-fixtures'
 import userEvent from '@/testing/userEvent-fixtures'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { i18n, i18nReady } from '@/i18n/i18n'
 import { useProjectStore } from '@/stores/project'
-import { useEditorStart } from './editorStart'
+import { useEditorStart, type StartWait } from './editorStart'
+import { panelSpec, type PanelId } from './panels'
 import { ShellPanelButton } from './ShellPanelButton'
+
+const LOADING: StartWait = { on: 'engine', step: null, completed: null, total: null }
+
+/** The rail icon of `panel`, named as the chassis names it: by the panel's title. */
+function railIcon(panel: PanelId, onClick: () => void): HTMLElement {
+  const label = i18n.t(panelSpec(panel).title)
+  render(<ShellPanelButton icon={null} label={label} active={false} onClick={onClick} />)
+  return screen.getByRole('button', { name: label })
+}
+
+const loadedWithNone = () =>
+  act(() => {
+    useProjectStore.setState({ known: true, project: null })
+    useEditorStart.setState({ waiting: null })
+  })
+
+beforeAll(async () => {
+  await i18nReady
+})
 
 afterEach(() => {
   useEditorStart.setState({ waiting: null })
@@ -14,17 +35,13 @@ afterEach(() => {
 
 describe('a rail icon', () => {
   it('is greyed and opens nothing while the editor loads, and with no project', async () => {
-    useEditorStart.setState({ waiting: { on: 'engine', step: null, completed: null, total: null } })
+    useEditorStart.setState({ waiting: LOADING })
     const onClick = vi.fn()
-    render(<ShellPanelButton icon={null} label="Journal" active={false} onClick={onClick} />)
-    const button = screen.getByRole('button', { name: 'Journal' })
+    const button = railIcon('content', onClick)
     expect(button).toHaveAttribute('aria-disabled', 'true')
     await userEvent.click(button)
 
-    act(() => {
-      useProjectStore.setState({ known: true, project: null })
-      useEditorStart.setState({ waiting: null })
-    })
+    loadedWithNone()
     expect(button).toHaveAttribute('aria-disabled', 'true')
     await userEvent.click(button)
     expect(onClick).not.toHaveBeenCalled()
@@ -35,4 +52,20 @@ describe('a rail icon', () => {
     await userEvent.click(button)
     expect(onClick).toHaveBeenCalledOnce()
   })
+
+  // Why the last project did not reopen is said in the Output Log.
+  it.each<PanelId>(['log', 'problems'])(
+    'of what the editor says (%s) is greyed while it loads only',
+    async panel => {
+      useEditorStart.setState({ waiting: LOADING })
+      const onClick = vi.fn()
+      const button = railIcon(panel, onClick)
+      expect(button).toHaveAttribute('aria-disabled', 'true')
+
+      loadedWithNone()
+      expect(button).not.toHaveAttribute('aria-disabled')
+      await userEvent.click(button)
+      expect(onClick).toHaveBeenCalledOnce()
+    },
+  )
 })
