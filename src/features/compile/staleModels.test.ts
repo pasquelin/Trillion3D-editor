@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { isStaleCache, loadModel } from '@/runtime/build'
 import { startStaleModelRecompile } from './staleModels'
 
-const { runAction, writeLog } = vi.hoisted(() => ({
-  runAction: vi.fn(),
+const { act, writeLog } = vi.hoisted(() => ({
+  act: vi.fn(),
   writeLog: vi.fn(),
 }))
-vi.mock('@/core/actions/registry', () => ({ runAction }))
+vi.mock('@/core/actions/registry', () => ({ act }))
 vi.mock('@/stores/editor', () => ({ writeLog }))
 
 const HERO = 'Models/Hero/native/full/manifest.json'
@@ -32,7 +32,7 @@ const loadFailing = (error: Error) =>
 describe('stale model caches', () => {
   let stop: () => void
   beforeEach(() => {
-    runAction.mockReset().mockResolvedValue({ ok: true, data: {} })
+    act.mockReset()
     writeLog.mockReset()
     stop = startStaleModelRecompile()
   })
@@ -47,10 +47,10 @@ describe('stale model caches', () => {
 
   it('compiles again a model whose cache an older compiler wrote, once', async () => {
     await loadFailing(refusal('STALE_CACHE'))
-    expect(runAction).toHaveBeenCalledWith('compile.rebuild', { model: 'Models/Hero' }, 'ui')
+    expect(act).toHaveBeenCalledWith('compile.rebuild', { model: 'Models/Hero' })
     // Refused again after its compile: said in the log, never compiled again in a loop.
     await loadFailing(refusal('STALE_CACHE'))
-    expect(runAction).toHaveBeenCalledTimes(1)
+    expect(act).toHaveBeenCalledTimes(1)
     expect(writeLog).toHaveBeenCalledWith(
       'error',
       'compile',
@@ -61,7 +61,7 @@ describe('stale model caches', () => {
   it('leaves any other failure to the console', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     await loadFailing(refusal('RESOURCE_HTTP_ERROR'))
-    expect(runAction).not.toHaveBeenCalled()
+    expect(act).not.toHaveBeenCalled()
     expect(warn).toHaveBeenCalledOnce()
     warn.mockRestore()
   })
