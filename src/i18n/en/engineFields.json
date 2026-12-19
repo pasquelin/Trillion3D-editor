@@ -2537,7 +2537,9 @@
         "armRotationLagSpeed": "How fast the arm’s turn catches up with what it follows, per second: the higher, the closer it sticks. 10 by default.",
         "armLagSubstepping": "Works the lag out in small steps no longer than the max step, so it stays the same whatever the frame rate.",
         "armLagMaxTimeStep": "The longest small step of a lag, in seconds. The shorter, the steadier the lag, for a little more work.",
-        "armDrawLagMarkers": "Draws during play the arm’s pivot (green), where its lag holds it (yellow) and the line between (red while the max distance holds it): to tune the lag."
+        "armDrawLagMarkers": "Draws during play the arm’s pivot (green), where its lag holds it (yellow) and the line between (red while the max distance holds it): to tune the lag.",
+        "bodyFacing": "What the body turns to face. “Wished direction” follows the walk asked, turned by the look, never the way the body slides. “Movement” follows its horizontal velocity, as a ball or a vehicle does. “Look” follows the look. Asked nothing, the body keeps its way. Wished direction by default.",
+        "bodyTurnSpeed": "The fastest the body turns, in radians per second. 2π by default, a turn a second. 0 turns at once."
       },
       "vehicle": {
         "kind": "The machine the body becomes: a car (three wheels or more), a motorcycle (two, it keeps itself upright) or a tracked vehicle (two wheels or more on each side). Each starts as its own real machine.",
@@ -5395,7 +5397,9 @@
           "armRotationLagSpeed": "Rotation lag speed (/s)",
           "armLagSubstepping": "Lag substepping",
           "armLagMaxTimeStep": "Max time step (s)",
-          "armDrawLagMarkers": "Draw lag markers"
+          "armDrawLagMarkers": "Draw lag markers",
+          "bodyFacing": "Body facing",
+          "bodyTurnSpeed": "Body turn speed (rad/s)"
         },
         "vehicle": {
           "kind": "Vehicle kind",
@@ -7326,6 +7330,11 @@
             "prop": "Prop",
             "vehicle": "Vehicle",
             "breakable": "Breakable"
+          },
+          "bodyFacing": {
+            "wish": "Wished direction",
+            "movement": "Movement",
+            "look": "Look"
           }
         },
         "streamingSource": {

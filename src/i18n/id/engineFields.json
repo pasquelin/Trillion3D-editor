@@ -2537,7 +2537,9 @@
         "armRotationLagSpeed": "Seberapa cepat putaran lengan menyusul apa yang diikutinya, per detik: makin tinggi, makin rapat ia menempel. Bawaan 10.",
         "armLagSubstepping": "Menghitung tundaan dalam langkah kecil yang tidak lebih panjang dari langkah maks., agar tetap sama pada laju bingkai apa pun.",
         "armLagMaxTimeStep": "Langkah kecil tundaan terpanjang, dalam detik. Makin pendek, makin stabil tundaannya, dengan sedikit tambahan kerja komputasi.",
-        "armDrawLagMarkers": "Menggambar selama permainan poros lengan (hijau), tempat tundaan menahannya (kuning), dan garis di antaranya (merah saat jarak maks. menahannya): untuk menyetel tundaan."
+        "armDrawLagMarkers": "Menggambar selama permainan poros lengan (hijau), tempat tundaan menahannya (kuning), dan garis di antaranya (merah saat jarak maks. menahannya): untuk menyetel tundaan.",
+        "bodyFacing": "Ke mana tubuh menghadap. “Arah yang diminta” mengikuti gerak jalan yang diminta, diputar oleh pandangan, bukan gelincir tubuh. “Gerak” mengikuti kecepatan horizontalnya, seperti bola atau kendaraan. “Pandangan” mengikuti pandangan. Tanpa permintaan, tubuh mempertahankan arahnya. Secara bawaan: arah yang diminta.",
+        "bodyTurnSpeed": "Kecepatan putar tubuh tertinggi, dalam radian per detik. Secara bawaan 2π, yaitu satu putaran per detik. Nilai 0 memutar seketika."
       },
       "vehicle": {
         "kind": "Mesin yang menjadi badan ini: mobil (tiga roda atau lebih), sepeda motor (dua roda, ia tetap tegak sendiri), atau kendaraan rantai (dua roda atau lebih di tiap sisi). Masing-masing mulai dari mesin nyatanya sendiri.",
@@ -5395,7 +5397,9 @@
           "armRotationLagSpeed": "Kecepatan tundaan rotasi (/dtk)",
           "armLagSubstepping": "Substepping tundaan",
           "armLagMaxTimeStep": "Langkah maks. tundaan (s)",
-          "armDrawLagMarkers": "Gambar penanda tundaan"
+          "armDrawLagMarkers": "Gambar penanda tundaan",
+          "bodyFacing": "Arah hadap tubuh",
+          "bodyTurnSpeed": "Putaran tubuh (rad/s)"
         },
         "vehicle": {
           "kind": "Jenis kendaraan",
@@ -7326,6 +7330,11 @@
             "prop": "Properti",
             "vehicle": "Kendaraan",
             "breakable": "Dapat pecah"
+          },
+          "bodyFacing": {
+            "wish": "Arah yang diminta",
+            "movement": "Gerak",
+            "look": "Pandangan"
           }
         },
         "streamingSource": {

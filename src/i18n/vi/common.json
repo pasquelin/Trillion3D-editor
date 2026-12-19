@@ -104,8 +104,8 @@
     "project": "đang mở lại dự án gần nhất",
     "showEditor": "Hiện trình chỉnh sửa",
     "showEditorHint": "Rời màn hình khởi động để vào trình chỉnh sửa ngay: những gì còn đang tải vẫn tiếp tục.",
-    "heldStarting": "Available once the editor has loaded.",
-    "heldNoProject": "Open or create a project to use it: with no project, it has nothing to show.",
+    "heldStarting": "Dùng được sau khi trình chỉnh sửa tải xong.",
+    "heldNoProject": "Hãy mở hoặc tạo một dự án để dùng nó: không có dự án thì nó không có gì để hiển thị.",
     "steps": {
       "device": "yêu cầu GPU",
       "models": "tải các mô hình",
