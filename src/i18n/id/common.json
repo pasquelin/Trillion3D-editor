@@ -109,6 +109,7 @@
     "showEditorHint": "Meninggalkan layar mulai menuju editor sekarang: yang masih dimuat terus berjalan.",
     "heldStarting": "Tersedia setelah editor selesai dimuat.",
     "heldNoProject": "Buka atau buat proyek untuk menggunakannya: tanpa proyek, tidak ada yang bisa ditampilkan.",
+    "reopening": "The last project has not reopened yet: it will show here once it is read. You can also open or create one.",
     "steps": {
       "device": "meminta GPU",
       "models": "memuat model",

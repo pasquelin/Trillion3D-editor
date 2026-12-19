@@ -1048,4 +1048,15 @@ describe('the editor’s start, as editor.state says it', () => {
     })
     expect(useEditorStart.getState().waiting).toBeNull()
   })
+
+  // Asked for alone, a panel the loading keeps off is refused: a success would say it is shown.
+  it('refuses editor.showPanel while it loads, saying when to ask again', async () => {
+    useEditorStart.setState({
+      waiting: { on: 'scene', step: null, completed: null, total: null },
+    })
+    expect(await asAgent('editor.showPanel', { panel: 'history' })).toMatchObject({
+      ok: false,
+      error: expect.stringMatching(/loading: editor\.state says when it is done/),
+    })
+  })
 })

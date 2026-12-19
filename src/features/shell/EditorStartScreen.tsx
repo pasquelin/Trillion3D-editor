@@ -7,6 +7,7 @@ import { TooltipHost } from '@/components/TooltipHost'
 import { act } from '@/core/actions/registry'
 import { cn } from '@/helpers/cn'
 import { useKnownProjects } from '@/project/useKnownProjects'
+import { useProjectStore } from '@/stores/project'
 import { EditorAbout } from './EditorAbout'
 import { useEditorHeld } from './editorHeld'
 import { START_STEPS, useEditorStart, type StartWait } from './editorStart'
@@ -42,7 +43,8 @@ const ratioOf = (wait: StartWait | null): number | undefined =>
  *   own empty state, and once it has stood a while, the way to show the editor at once
  *   (`editor.showNow`);
  * - loaded with no project, the two ways to one (`NoProject`), the projects this browser knows
- *   taking the tips' place, if there are any.
+ *   taking the tips' place, if there are any; shown at once while the last project still
+ *   reopens, the same, saying it will show once read.
  *
  * Free — a project open, or the editor shown at once —, it fades out over the editor, its last
  * words kept, and is gone; it comes back when the project closes. The focus is left where it is.
@@ -55,6 +57,8 @@ export function EditorStartScreen() {
   const progress = useEditorStart(state => ratioOf(state.waiting))
   const wayOut = useEditorStart(state => state.wayOut)
   const known = useKnownProjects().projects
+  // Shown at once while the last project still reopens (`shownEarly`): said beside the two ways.
+  const reopening = useProjectStore(state => !state.known)
   // Its last words, shown while it fades out: the step is gone the moment the wait ends.
   const said = useRef(step)
   const measured = useRef(progress)
@@ -113,7 +117,12 @@ export function EditorStartScreen() {
         )}
         {shows === 'noProject' && (
           <div className={cn(START_LOOK.layer, START_LOOK.fade, START_LOOK.fadeIn)}>
-            <NoProject icon={mdiFileOutline} message={t('documents.noProjectBody')} offers />
+            <NoProject
+              icon={mdiFileOutline}
+              message={t(reopening ? 'editorStart.reopening' : 'documents.noProjectBody')}
+              offers
+              whileReopening={reopening}
+            />
           </div>
         )}
       </EditorAbout>

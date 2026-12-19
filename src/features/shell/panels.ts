@@ -649,8 +649,10 @@ const DECLARED_WITHIN_MS = 2000
  * Settled once it is shown: a tab an agent has just brought forward declares its panels on the
  * shell's next render, and a panel shown before that would be shown nowhere.
  *
- * Nothing while the editor loads: no panel shows then, and the step that asked for one
- * (`history.jump`) is done all the same — an error would have an agent take it again.
+ * Nothing while the editor loads: no panel shows then, and the step that shows one on the side
+ * (`history.jump`, the details' and content's actions, a file read) is done all the same — an
+ * error would have an agent take it again. `editor.showPanel`, which asks for the panel alone,
+ * refuses first (`panelRefusal`).
  */
 export function revealPanel(id: PanelId): Promise<void> {
   const state = panelStateOf()
