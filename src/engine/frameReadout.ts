@@ -99,12 +99,17 @@ type Watched = {
   /** When the next image's time on screen began: the image shown before it, or the last frame of
    *  a still scene, which waited for nothing; null before any, and once the page was hidden. */
   since: number | null
-  /** The image the main view's last sample describes (`gpuPassMs.frame`), and its time, ms. */
+  /** The image the main view's last sample describes (`gpuPassMs.frame`), its time, ms, and the
+   *  display frame it landed at: a main view still past the window adds nothing beside a view. */
   sampled: number
   sampledMs: number
-  /** The same of each view drawn beside it, by its place among the world's views (`index`), with
+  sampledAt: number
+  /** The time of each view drawn beside it, by its place among the world's views (`index`), with
    *  the display frame a frame last listed it at: the engine lists only the views a frame drew. */
-  sampledViews: Map<number, { frame: number; ms: number; listedAt: number }>
+  sampledViews: Map<number, { ms: number; listedAt: number }>
+  /** The image each view's last sample describes, kept once the view is gone from `sampledViews`:
+   *  a view back with its old sample adds nothing until a new one lands. As many as views. */
+  viewImages: Map<number, number>
   /** The display frame the world's last frame began at, and the interval the loop last ran, ms
    *  (`createLoopPace`'s `interval`): what the next gap is judged a pause against. NaN before. */
   lastAt: number
@@ -192,7 +197,9 @@ export function watchFrames(
     since: null,
     sampled: Number.NaN,
     sampledMs: Number.NaN,
+    sampledAt: Number.NaN,
     sampledViews: new Map(),
+    viewImages: new Map(),
     lastAt: Number.NaN,
     loopMs: Number.NaN,
     rested: false,
@@ -262,7 +269,8 @@ export function watchFrames(
  * (`gpuPassMs.frame`), each view's apart. The device draws the views beside the main one in the
  * same frame, each at its own pace: the frame's time is the main view's last sample plus the last
  * of every view a frame listed within the window, as the engine's own report keeps a view
- * (`seriesViews`). A view no frame listed for that long is gone and adds nothing.
+ * (`seriesViews`). A view no frame listed for that long is gone and adds nothing, and so does a
+ * main sample that old.
  */
 function deviceSample(
   entry: Watched,
@@ -274,18 +282,26 @@ function deviceSample(
   if (image !== undefined && image !== entry.sampled && metrics.gpuFrameMs != null) {
     entry.sampled = image
     entry.sampledMs = metrics.gpuFrameMs
+    entry.sampledAt = at
     fresh = true
   }
   for (const view of metrics.views ?? []) {
     const last = entry.sampledViews.get(view.index)
     if (last) last.listedAt = at
     const frame = view.gpuPassMs?.frame
-    if (frame === undefined || frame === last?.frame || view.gpuFrameMs == null) continue
-    entry.sampledViews.set(view.index, { frame, ms: view.gpuFrameMs, listedAt: at })
+    if (
+      frame === undefined ||
+      frame === entry.viewImages.get(view.index) ||
+      view.gpuFrameMs == null
+    )
+      continue
+    entry.viewImages.set(view.index, frame)
+    entry.sampledViews.set(view.index, { ms: view.gpuFrameMs, listedAt: at })
     fresh = true
   }
   if (!fresh) return Number.NaN
-  let ms = Number.isNaN(entry.sampledMs) ? 0 : entry.sampledMs
+  // NaN before any sample: the comparison is false, and the main view adds nothing.
+  let ms = at - entry.sampledAt < WINDOW_MS ? entry.sampledMs : 0
   for (const [index, view] of entry.sampledViews) {
     if (at - view.listedAt >= WINDOW_MS) entry.sampledViews.delete(index)
     else ms += view.ms
