@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { engineSite, START_LOOK } from './startPage'
+import { StartScreenTips } from './StartScreenTips'
 
 /** Where the link goes in its sentence: a character no translation writes. */
 const LINK = '\u0000'
@@ -10,7 +11,7 @@ const LINK = '\u0000'
  * screen: the engine, the browser, and the way to learn the engine, on its site in the reader's
  * language. Said under the start screen too, as the page served before it says it.
  */
-export function AboutMore() {
+function AboutMore() {
   const { t, i18n } = useTranslation()
   // The sentence places the link, with its own language's colon (« Trillion3D : » in French).
   const [before, after = ''] = t('editorAbout.learnRest', { link: LINK }).split(LINK)
@@ -35,26 +36,22 @@ export function AboutMore() {
 }
 
 /**
- * What the editor is, said on its start screen with no project open: the page's heading and the
- * words a search engine shows of it, there for everyone to read — never text only a crawler sees.
- * Short enough to sit in the middle of the centre, under the content browser too: the heading and
- * what the editor does beside the ways to a project (`children`), the rest under a rule
- * (`AboutMore`).
+ * What the editor is, in the start screen's look (`START_LOOK`): its heading, a tip of the editor
+ * turning every few seconds (`StartScreenTips`), what it does, and the rest under a rule
+ * (`AboutMore`). `children` take the loading's place: the loading itself while the editor starts
+ * (`EditorStartScreen`), the ways to a project once it stands with none open (`DocumentsIdle`) —
+ * so the one screen gives way to the other with nothing moved but that place. The page's heading
+ * and the words a search engine shows, there for everyone to read.
  */
 export function EditorAbout({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   return (
-    <section className="flex w-full max-w-4xl flex-col items-center gap-3 px-4 py-2 text-center">
-      <div className="grid w-full items-center gap-x-10 gap-y-2 md:grid-cols-2">
-        <div className="flex flex-col gap-3 md:text-start">
-          <h1 className="text-base-content text-lg font-semibold text-balance">
-            {t('editorAbout.title')}
-          </h1>
-          <p className="text-muted text-sm leading-relaxed text-pretty">{t('editorAbout.what')}</p>
-        </div>
-        {children}
-      </div>
+    <div className={START_LOOK.layout}>
+      <h1 className={START_LOOK.headline}>{t('editorAbout.title')}</h1>
+      <StartScreenTips />
+      <div className={START_LOOK.loading}>{children}</div>
+      <p className={START_LOOK.what}>{t('editorAbout.what')}</p>
       <AboutMore />
-    </section>
+    </div>
   )
 }
