@@ -44,7 +44,11 @@ export function EditorStartScreen() {
   const wayOut = useEditorStart(state => state.wayOut)
   // Its last words, shown while it fades out: the step is gone the moment the wait ends.
   const said = useRef(step)
-  if (step) said.current = step
+  const measured = useRef(progress)
+  if (step) {
+    said.current = step
+    measured.current = progress
+  }
   const [faded, setFaded] = useState(false)
   useEffect(() => {
     if (step) return setFaded(false)
@@ -61,15 +65,15 @@ export function EditorStartScreen() {
     <div
       className={cn(
         'bg-panel fixed inset-0 z-50 motion-safe:transition-opacity motion-safe:duration-300',
-        !step && 'pointer-events-none opacity-0',
+        !step && 'opacity-0',
       )}
-      aria-hidden={!step || undefined}
+      inert={!step}
     >
       <EmptyState
         icon={mdiCubeOutline}
         message={t('editorStart.title')}
         step={said.current}
-        progress={progress}
+        progress={measured.current}
         live
         action={
           wayOut

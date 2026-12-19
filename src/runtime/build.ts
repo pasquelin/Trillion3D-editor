@@ -41,6 +41,7 @@ import { cachedOn } from '@/engines/core/cachedOn'
 import { modelIn } from './actors'
 import { DEG } from '@shared/vec3'
 import { modelLoaded, modelStale } from './modelLoadHook'
+import { PREVIOUS_FORMAT_VERSION } from '#engine/packages/sdk-core/src/contracts/base.ts'
 import { hangBoom, holderOf, mountUnder, type Boom } from './mounts'
 
 /**
@@ -535,12 +536,21 @@ function particleMarker(engine: Engine): Object3D {
 }
 
 /**
- * Whether `error` is the engine's refusal of a cache an older compiler wrote (`STALE_CACHE`),
- * which a compile again cures. Not `UNSUPPORTED_FORMAT`: it also names a cache NEWER than the
- * engine, written by a later editor, which a compile here would replace with an older one.
+ * Whether `error` is the engine's refusal of a cache an older compiler wrote, which a compile again
+ * cures: `STALE_CACHE`, or `UNSUPPORTED_FORMAT` for a format under the oldest the engine reads. Not
+ * one above: a cache NEWER than the engine, written by a later editor, which a compile here would
+ * replace with an older one.
  */
 export function isStaleCache(error: unknown): boolean {
-  return error instanceof Error && 'code' in error && error.code === 'STALE_CACHE'
+  if (!(error instanceof Error) || !('code' in error)) return false
+  if (error.code === 'STALE_CACHE') return true
+  if (error.code !== 'UNSUPPORTED_FORMAT' || !('details' in error)) return false
+  const { details } = error
+  return (
+    isPlainRecord(details) &&
+    typeof details.formatVersion === 'number' &&
+    details.formatVersion < PREVIOUS_FORMAT_VERSION
+  )
 }
 
 /** A model actor's manifest path, kept on its group until the scene it joins loads it. */
