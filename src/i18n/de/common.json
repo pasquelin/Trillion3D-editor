@@ -131,11 +131,11 @@
     "tips": {
       "playInEditor": {
         "title": "Das Spiel mit einer Taste testen",
-        "body": "Drücke ⌘/Strg+Eingabe oder wähle Werkzeuge › Spielen, um das Spiel in der Ansicht zu starten. Umschalt+Esc beendet es und stellt die Szene unverändert wieder her."
+        "body": "Drücken Sie ⌘/Strg+Eingabe oder wählen Sie Werkzeuge › Spielen, um das Spiel in der Ansicht zu starten. Umschalt+Esc beendet es und stellt die Szene unverändert wieder her."
       },
       "startFromTemplate": {
         "title": "Mit einer Projektvorlage starten",
-        "body": "Wähle unter Datei › Neues Projekt… eine Vorlage: Auto, Flugzeug, Fotostudio oder Architektur. Das Spiel läuft schon."
+        "body": "Wählen Sie unter Datei › Neues Projekt… eine Vorlage: Auto, Flugzeug, Fotostudio oder Architektur. Das Spiel läuft schon."
       },
       "moveRotateScale": {
         "title": "Verschieben, drehen, skalieren",
@@ -143,7 +143,7 @@
       },
       "frameSelection": {
         "title": "Den gewählten Akteur einrahmen",
-        "body": "In der Szene verloren? Drücke F, um die Auswahl einzurahmen. Umschalt+Leertaste vergrößert die Ansicht auf den ganzen Bildschirm."
+        "body": "In der Szene verloren? Drücken Sie F, um die Auswahl einzurahmen. Umschalt+Leertaste vergrößert die Ansicht auf den ganzen Bildschirm."
       },
       "quadView": {
         "title": "Vier Ansichten gleichzeitig",
@@ -151,23 +151,23 @@
       },
       "snapToFloor": {
         "title": "Ein Objekt auf den Boden setzen",
-        "body": "Wähle einen Akteur und drücke Ende: Er fällt senkrecht nach unten, bis er auf dem Boden, dem Gelände oder einem anderen Objekt ruht."
+        "body": "Wählen Sie einen Akteur und drücken Sie Ende: Er fällt senkrecht nach unten, bis er auf dem Boden, dem Gelände oder einem anderen Objekt ruht."
       },
       "isolateSelection": {
         "title": "Isolieren, um sich zu konzentrieren",
-        "body": "Drücke /, um nur die Auswahl auf dem Bildschirm zu behalten. Ein zweiter Druck stellt die Szene wieder her. Nichts wird verändert."
+        "body": "Drücken Sie /, um nur die Auswahl auf dem Bildschirm zu behalten. Ein zweiter Druck stellt die Szene wieder her. Nichts wird verändert."
       },
       "cameraBookmarks": {
         "title": "Zu einem Blickpunkt zurückkehren",
-        "body": "Setze ein Kamera-Lesezeichen mit Strg+Ziffer und kehre mit einem Druck auf diese Ziffer dorthin zurück. Jede Szene speichert zehn Lesezeichen."
+        "body": "Setzen Sie ein Kamera-Lesezeichen mit Strg+Ziffer und kehren Sie mit einem Druck auf diese Ziffer dorthin zurück. Jede Szene speichert zehn Lesezeichen."
       },
       "duplicateAndGroup": {
         "title": "Duplizieren und gruppieren",
-        "body": "⌘/Strg+D dupliziert die gewählten Akteure. ⌘/Strg+G legt sie in eine Gruppe, die du mit einer einzigen Geste verschiebst."
+        "body": "⌘/Strg+D dupliziert die gewählten Akteure. ⌘/Strg+G legt sie in eine Gruppe, die Sie mit einer einzigen Geste verschiebst."
       },
       "sculptTerrain": {
         "title": "Ein Gelände modellieren",
-        "body": "Öffne Fenster › Landschaft, füge ein Gelände hinzu und wähle Modellieren. Mit den Tasten [ und ] änderst du die Pinselgröße."
+        "body": "Öffnen Sie Fenster › Landschaft, fügen Sie ein Gelände hinzu und wählen Sie Modellieren. Mit den Tasten [ und ] ändern Sie die Pinselgröße."
       },
       "paintAndScatter": {
         "title": "Den Boden malen, Objekte streuen",
@@ -175,15 +175,15 @@
       },
       "addLights": {
         "title": "Die Szene beleuchten",
-        "body": "Das Menü Akteur › Lichter fügt eine Sonne, ein Punktlicht oder einen Spot hinzu. Farbe und Stärke stellst du in Details ein."
+        "body": "Das Menü Akteur › Lichter fügt eine Sonne, ein Punktlicht oder einen Spot hinzu. Farbe und Stärke stellen Sie in Details ein."
       },
       "skyDocument": {
         "title": "Einen realistischen Himmel erstellen",
-        "body": "Wähle Datei › Neu… › Himmel. Stelle Höhe und Azimut der Sonne ein oder erzeuge einen Himmel per KI, um die Tageszeit zu ändern."
+        "body": "Wählen Sie Datei › Neu… › Himmel. Stellen Sie Höhe und Azimut der Sonne ein oder erzeugen Sie einen Himmel per KI, um die Tageszeit zu ändern."
       },
       "renderQuality": {
         "title": "Die Renderqualität einstellen",
-        "body": "Öffne Fenster › Renderqualität, um eine Voreinstellung zu wählen und jede Qualitätsgruppe anzupassen. Finde dein Gleichgewicht zwischen Schönheit und Tempo."
+        "body": "Öffnen Sie Fenster › Renderqualität, um eine Voreinstellung zu wählen und jede Qualitätsgruppe anzupassen. Finden Sie Ihr Gleichgewicht zwischen Schönheit und Tempo."
       },
       "collisionPreset": {
         "title": "Objekten Physik geben",
@@ -191,11 +191,11 @@
       },
       "triggerZone": {
         "title": "Reagieren, wenn der Spieler eintritt",
-        "body": "Platziere mit Akteur › Spiel einen Auslöser: Diese unsichtbare Box meldet deinen Skripten, wenn der Spieler eintritt. Füge auch einen Spielerstart hinzu."
+        "body": "Platzieren Sie mit Akteur › Spiel einen Auslöser: Diese unsichtbare Box meldet Ihren Skripten, wenn der Spieler eintritt. Fügen Sie auch einen Spielerstart hinzu."
       },
       "writeScripts": {
         "title": "Spiellogik in TypeScript schreiben",
-        "body": "Erstelle ein Skript mit Datei › Neu… › Skript und wähle dann Werkzeuge › Skripte prüfen. Fehler erscheinen im Panel Probleme."
+        "body": "Erstellen Sie ein Skript mit Datei › Neu… › Skript und wählen Sie dann Werkzeuge › Skripte prüfen. Fehler erscheinen im Panel Probleme."
       },
       "buildInterface": {
         "title": "Die Spieloberfläche gestalten",
@@ -203,7 +203,7 @@
       },
       "animateSequence": {
         "title": "Eine Szene mit einer Sequenz animieren",
-        "body": "Erstelle eine Sequenz, öffne Fenster › Sequenz-Editor und setze Schlüssel mit S. Der Editor baut die Bewegungen von Kamera und Objekten."
+        "body": "Erstellen Sie eine Sequenz, öffnen Sie Fenster › Sequenz-Editor und setzen Sie Schlüssel mit S. Der Editor baut die Bewegungen von Kamera und Objekten."
       },
       "exportWebPage": {
         "title": "Das Spiel im Web veröffentlichen",
@@ -211,7 +211,7 @@
       },
       "connectAiAgent": {
         "title": "Eine KI den Editor steuern lassen",
-        "body": "Werkzeuge › Eine KI verbinden (MCP)… zeigt, wie du Claude Code oder Cursor anbindest. Die KI baut dann Szenen mit denselben Aktionen wie du."
+        "body": "Werkzeuge › Eine KI verbinden (MCP)… zeigt, wie Sie Claude Code oder Cursor anbinden. Die KI baut dann Szenen mit denselben Aktionen wie Sie."
       },
       "undoHistory": {
         "title": "Ohne Sorge zurückgehen",

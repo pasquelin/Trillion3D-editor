@@ -131,11 +131,11 @@
     "tips": {
       "playInEditor": {
         "title": "Tester le jeu en une touche",
-        "body": "Appuie sur ⌘/Ctrl+Entrée, ou sur Outils › Jouer, pour lancer le jeu dans la vue. Maj+Échap l’arrête et rend la scène intacte."
+        "body": "Appuyez sur ⌘/Ctrl+Entrée, ou sur Outils › Jouer, pour lancer le jeu dans la vue. Maj+Échap l’arrête et rend la scène intacte."
       },
       "startFromTemplate": {
         "title": "Partir d’un modèle de projet",
-        "body": "Dans Fichier › Nouveau projet…, choisis un modèle : Voiture, Avion, Studio photo ou Architecture. Le jeu se joue déjà."
+        "body": "Dans Fichier › Nouveau projet…, choisissez un modèle : Voiture, Avion, Studio photo ou Architecture. Le jeu se joue déjà."
       },
       "moveRotateScale": {
         "title": "Déplacer, pivoter, redimensionner",
@@ -143,7 +143,7 @@
       },
       "frameSelection": {
         "title": "Cadrer l’acteur choisi",
-        "body": "Perdu dans la scène ? Appuie sur F pour cadrer la sélection. Maj+Espace agrandit la vue à tout l’écran."
+        "body": "Perdu dans la scène ? Appuyez sur F pour cadrer la sélection. Maj+Espace agrandit la vue à tout l’écran."
       },
       "quadView": {
         "title": "Quatre vues en même temps",
@@ -151,23 +151,23 @@
       },
       "snapToFloor": {
         "title": "Poser un objet au sol",
-        "body": "Sélectionne un acteur et appuie sur Fin : il descend tout droit jusqu’à reposer sur le sol, le terrain ou un autre objet."
+        "body": "Sélectionnez un acteur et appuyez sur Fin : il descend tout droit jusqu’à reposer sur le sol, le terrain ou un autre objet."
       },
       "isolateSelection": {
         "title": "Isoler pour mieux travailler",
-        "body": "Appuie sur / pour ne garder à l’écran que la sélection. Une seconde pression rend la scène telle qu’elle était. Rien n’est modifié."
+        "body": "Appuyez sur / pour ne garder à l’écran que la sélection. Une seconde pression rend la scène telle qu’elle était. Rien n’est modifié."
       },
       "cameraBookmarks": {
         "title": "Retrouver un point de vue",
-        "body": "Place un signet de caméra avec Ctrl+chiffre, puis reviens-y d’une pression sur ce chiffre. Dix signets sont disponibles par scène."
+        "body": "Placez un signet de caméra avec Ctrl+chiffre, puis revenez-y d’une pression sur ce chiffre. Dix signets sont disponibles par scène."
       },
       "duplicateAndGroup": {
         "title": "Dupliquer et grouper",
-        "body": "⌘/Ctrl+D duplique les acteurs choisis. ⌘/Ctrl+G les range dans un Groupe, que tu déplaces d’un seul geste."
+        "body": "⌘/Ctrl+D duplique les acteurs choisis. ⌘/Ctrl+G les range dans un Groupe, que vous déplacez d’un seul geste."
       },
       "sculptTerrain": {
         "title": "Sculpter un terrain",
-        "body": "Ouvre Fenêtre › Paysage, ajoute un Terrain, puis choisis Sculpter. Les touches [ et ] changent la taille du pinceau."
+        "body": "Ouvrez Fenêtre › Paysage, ajoutez un Terrain, puis choisissez Sculpter. Les touches [ et ] changent la taille du pinceau."
       },
       "paintAndScatter": {
         "title": "Peindre le sol, semer des objets",
@@ -175,15 +175,15 @@
       },
       "addLights": {
         "title": "Éclairer la scène",
-        "body": "Le menu Acteur › Lumières ajoute un soleil, une lampe ponctuelle ou un projecteur. Règle leur couleur et leur intensité dans Détails."
+        "body": "Le menu Acteur › Lumières ajoute un soleil, une lampe ponctuelle ou un projecteur. Réglez leur couleur et leur intensité dans Détails."
       },
       "skyDocument": {
         "title": "Créer un ciel réaliste",
-        "body": "Choisis Fichier › Nouveau… › Ciel. Règle l’élévation et l’azimut du soleil, ou génère un ciel par IA, pour changer l’heure du jour."
+        "body": "Choisissez Fichier › Nouveau… › Ciel. Réglez l’élévation et l’azimut du soleil, ou générez un ciel par IA, pour changer l’heure du jour."
       },
       "renderQuality": {
         "title": "Régler la qualité du rendu",
-        "body": "Ouvre Fenêtre › Qualité du rendu pour choisir un préréglage et ajuster chaque groupe de qualité. Trouve ton équilibre entre beauté et vitesse."
+        "body": "Ouvrez Fenêtre › Qualité du rendu pour choisir un préréglage et ajuster chaque groupe de qualité. Trouvez votre équilibre entre beauté et vitesse."
       },
       "collisionPreset": {
         "title": "Donner de la physique aux objets",
@@ -191,11 +191,11 @@
       },
       "triggerZone": {
         "title": "Réagir quand le joueur entre",
-        "body": "Place un Déclencheur avec Acteur › Jeu : cette boîte invisible prévient tes scripts quand le joueur y entre. Pose aussi un Départ du joueur."
+        "body": "Placez un Déclencheur avec Acteur › Jeu : cette boîte invisible prévient vos scripts quand le joueur y entre. Posez aussi un Départ du joueur."
       },
       "writeScripts": {
         "title": "Écrire la logique en TypeScript",
-        "body": "Crée un script avec Fichier › Nouveau… › Script, puis Outils › Vérifier les scripts. Les erreurs s’affichent dans le panneau Problèmes."
+        "body": "Créez un script avec Fichier › Nouveau… › Script, puis Outils › Vérifier les scripts. Les erreurs s’affichent dans le panneau Problèmes."
       },
       "buildInterface": {
         "title": "Dessiner l’interface du jeu",
@@ -203,15 +203,15 @@
       },
       "animateSequence": {
         "title": "Animer une scène avec une séquence",
-        "body": "Crée une Séquence, ouvre Fenêtre › Éditeur de séquences et pose des clés avec S. L’éditeur fabrique les mouvements de caméra et d’objets."
+        "body": "Créez une Séquence, ouvrez Fenêtre › Éditeur de séquences et posez des clés avec S. L’éditeur fabrique les mouvements de caméra et d’objets."
       },
       "exportWebPage": {
-        "title": "Publier ton jeu sur le web",
+        "title": "Publier votre jeu sur le web",
         "body": "Construire › Exporter le jeu (HTML/JS)… crée une page web que tout navigateur WebGPU peut jouer. Raccourci : Maj+⌘/Ctrl+E."
       },
       "connectAiAgent": {
         "title": "Laisser une IA piloter l’éditeur",
-        "body": "Outils › Connecter une IA (MCP)… explique comment relier Claude Code ou Cursor. L’IA construit alors des scènes avec les mêmes actions que toi."
+        "body": "Outils › Connecter une IA (MCP)… explique comment relier Claude Code ou Cursor. L’IA construit alors des scènes avec les mêmes actions que vous."
       },
       "undoHistory": {
         "title": "Revenir en arrière sans crainte",
