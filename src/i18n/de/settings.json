@@ -69,7 +69,8 @@
       "skyQuality": "Himmelsqualität",
       "marks": "Reifenspuren",
       "vehicleSounds": "Fahrzeuggeräusche",
-      "wind": "Wind"
+      "wind": "Wind",
+      "loadingDisplay": "Ladeanzeige"
     },
     "restoreDefault": "Standardwert wiederherstellen",
     "restoreDefaultHint": "Stellt den ursprünglichen Wert wieder her, den Wert von vor jeder Änderung",

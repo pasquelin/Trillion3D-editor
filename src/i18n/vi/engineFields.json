@@ -2171,6 +2171,10 @@
         "windGustStrength": "Mức một cơn gió giật cộng thêm vào tốc độ gió ở lúc mạnh nhất: 1 nhân đôi, 0 không có gió giật.",
         "windGustFrequency": "Trung bình bao nhiêu cơn gió giật mỗi giây, tối đa 10, mỗi cơn tăng rồi giảm êm; 0 là không có cơn nào.",
         "windScale": "Kích thước, tính bằng mét, của các xoáy gió: những vùng không khí mạnh hơn và yếu hơn trôi trên mặt đất."
+      },
+      "loadingDisplay": {
+        "loadingVeil": "Hình ảnh đầu tiên chờ đến khi khung nhìn phía trước được tải: mỗi ô và mỗi lưới gần phía trước camera, hoặc một phiên bản đơn giản đủ gần để thay thế chúng. Khi tắt, mỗi hình ảnh hiện ngay khi được vẽ và thế giới được lấp đầy trên màn hình.",
+        "loadingMist": "Phần ở xa vẫn đang tải nằm trong lớp sương nhẹ, lớp sương lùi dần khi phần đó đến."
       }
     },
     "world": {
@@ -2297,6 +2301,7 @@
         "specularShare": "Độ mạnh của các điểm sáng bóng của đèn này. Ở 0, không có điểm sáng nào: hữu ích cho một đèn phụ mà bạn không muốn thấy trên bề mặt.",
         "inverseExposureBlend": "Ở 1, đèn trông mạnh như nhau trong cảnh tối hay sáng; ở 0, nó giữ độ mạnh thật và mờ đi khi độ phơi sáng giảm. Dùng cho một đèn trang trí phải luôn thấy được.",
         "maxDrawDistance": "Vượt quá khoảng cách này tính từ camera, đèn và bóng của nó biến mất ngay lập tức để nhẹ hình ảnh. Ở 0, không có giới hạn.",
+        "loadPriority": "Đèn không tải gì của riêng nó: cài đặt này không thay đổi nó.",
         "inverseSquared": "Khi bật, ánh sáng giảm như trong thực tế, rất nhanh gần đèn (nghịch đảo bình phương), và tắt ở Phạm vi. Khi tắt, chỉ Phạm vi và Số mũ suy giảm có ý nghĩa, còn Cường độ không còn đơn vị.",
         "angularRadius": "Bán kính biểu kiến của mặt trời, tính bằng độ: lớn hơn thì bóng mờ dần khi ra xa vật, điểm sáng loang rộng và đĩa lớn lên trên bầu trời. Khoảng 0,27° cho một mặt trời thật; với một bóng rất nét, 0,01°, vì 0 đưa về kích thước gốc.",
         "softAngle": "Mở rộng điểm sáng của mặt trời trên các bề mặt nhẵn mà không chiếu sáng thêm, như dưới một bầu trời mờ. Bóng không đổi.",
@@ -5032,6 +5037,10 @@
           "windGustStrength": "Sức gió giật",
           "windGustFrequency": "Tần số gió giật",
           "windScale": "Kích thước xoáy"
+        },
+        "loadingDisplay": {
+          "loadingVeil": "Chờ khung nhìn trước hình ảnh đầu tiên",
+          "loadingMist": "Sương mù ở xa khi đang tải"
         }
       },
       "world": {
@@ -5158,6 +5167,7 @@
           "specularShare": "Phần phản chiếu",
           "inverseExposureBlend": "Theo độ phơi sáng",
           "maxDrawDistance": "Khoảng cách vẽ tối đa (m)",
+          "loadPriority": "Mức ưu tiên tải",
           "inverseSquared": "Suy giảm thực tế",
           "angularRadius": "Kích thước mặt trời (°)",
           "softAngle": "Vệt sáng mềm (°)",
