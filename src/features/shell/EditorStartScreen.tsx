@@ -7,10 +7,9 @@ import { TooltipHost } from '@/components/TooltipHost'
 import { act } from '@/core/actions/registry'
 import { cn } from '@/helpers/cn'
 import { useProjectStore } from '@/stores/project'
-import { AboutMore } from './EditorAbout'
+import { EditorAbout } from './EditorAbout'
 import { START_STEPS, useEditorStart, type StartWait } from './editorStart'
 import { START_LOOK } from './startPage'
-import { StartScreenTips } from './StartScreenTips'
 
 /**
  * The step of the editor's loading under way, in the editor's words — the engine's own steps
@@ -75,30 +74,24 @@ export function EditorStartScreen() {
       )}
       inert={!step}
     >
-      <div className={START_LOOK.layout}>
-        <h1 className={START_LOOK.headline}>{t('editorAbout.title')}</h1>
-        <StartScreenTips />
-        <div className={START_LOOK.loading}>
-          <EmptyState
-            icon={mdiCubeOutline}
-            message={t('editorStart.title')}
-            step={said.current}
-            progress={measured.current}
-            live
-            action={
-              wayOut
-                ? {
-                    label: t('editorStart.showEditor'),
-                    hint: t('editorStart.showEditorHint'),
-                    onClick: () => act('editor.showNow'),
-                  }
-                : undefined
-            }
-          />
-        </div>
-        <p className={START_LOOK.what}>{t('editorAbout.what')}</p>
-        <AboutMore />
-      </div>
+      <EditorAbout>
+        <EmptyState
+          icon={mdiCubeOutline}
+          message={t('editorStart.title')}
+          step={said.current}
+          progress={measured.current}
+          live
+          action={
+            wayOut
+              ? {
+                  label: t('editorStart.showEditor'),
+                  hint: t('editorStart.showEditorHint'),
+                  onClick: () => act('editor.showNow'),
+                }
+              : undefined
+          }
+        />
+      </EditorAbout>
     </div>
   )
 }

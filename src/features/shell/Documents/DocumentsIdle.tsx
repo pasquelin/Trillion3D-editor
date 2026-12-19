@@ -45,15 +45,12 @@ export function DocumentsIdle({ group }: IWatermarkPanelProps) {
         </Suspense>
       </ErrorBoundary>
     )
-  // With no project, the start screen also says what the editor is: its heading and the words a
-  // search engine shows, read by everyone.
+  // With no project, the start screen's own page stays, the loading's place given to the ways to a
+  // project: what the editor is, its heading and the words a search engine shows, read by everyone.
   return (
-    <div className="flex size-full flex-col items-center justify-center-safe overflow-auto px-2">
+    <div className="size-full overflow-auto">
       <EditorAbout>
-        {/* Its own height, not the centre's: the ways to a project sit between the words. */}
-        <div>
-          <NoProject icon={mdiFileOutline} message={t('documents.noProjectBody')} offers />
-        </div>
+        <NoProject icon={mdiFileOutline} message={t('documents.noProjectBody')} offers />
       </EditorAbout>
     </div>
   )
