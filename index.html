@@ -126,12 +126,20 @@
     </style>
     <noscript>
       <style>
-        /* With no script, nothing loads: every tip is read one under the other, and the page
-           scrolls as any page does, down to the words that say what the editor needs. */
+        /* With no script, nothing loads: the editor's frame goes, every tip is read one under
+           the other, and the page scrolls as any page does, down to the words that say what the
+           editor needs. */
         [data-start-page] {
           position: static;
+          display: block;
         }
-        [data-start-page] > * {
+        [data-start-chrome] {
+          display: none;
+        }
+        [data-start-centre] {
+          overflow: visible;
+        }
+        [data-start-centre] > * {
           display: flex;
           flex-direction: column;
           max-width: 48rem;

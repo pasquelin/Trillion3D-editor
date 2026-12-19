@@ -180,7 +180,8 @@ describe('the header’s readout of the engine', () => {
     window200()
 
     // `TitleBarSelect`'s own trigger, no ceiling: the cells hold their own widths.
-    expect(trigger()?.className).toBe(TITLE_BAR_TRIGGER)
+    expect(trigger()).toHaveClass(...TITLE_BAR_TRIGGER.split(' '))
+    expect(trigger()?.className).not.toMatch(/max-w-/)
     expect(trigger()).toHaveClass('text-tiny text-muted')
     expect(trigger()?.getAttribute('aria-haspopup')).toBe('menu')
     expect(trigger()?.getAttribute('aria-expanded')).toBe('false')

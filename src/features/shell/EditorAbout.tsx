@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Projects } from '@/features/project/components/Project/Projects'
+import { cn } from '@/helpers/cn'
 import { engineSite, START_LOOK } from './startPage'
 import { StartScreenTips } from './StartScreenTips'
 
@@ -42,14 +44,35 @@ function AboutMore() {
  * (`EditorStartScreen`), the ways to a project once it stands with none open (`DocumentsIdle`) —
  * so the one screen gives way to the other with nothing moved but that place. The page's heading
  * and the words a search engine shows, there for everyone to read.
+ *
+ * `projects`: the projects this browser knows take the tips' place, at the card's size, the card
+ * fading out as they fade in (`START_LOOK.fade`) — the editor loaded with none open, and some to
+ * open. The editor's own list (`Projects`): a click opens one.
  */
-export function EditorAbout({ children }: { children: ReactNode }) {
+export function EditorAbout({
+  children,
+  projects = false,
+}: {
+  children: ReactNode
+  projects?: boolean
+}) {
   const { t } = useTranslation()
   return (
     <div className={START_LOOK.layout}>
       <h1 className={START_LOOK.headline}>{t('editorAbout.title')}</h1>
-      <StartScreenTips />
-      <div className={START_LOOK.loading}>{children}</div>
+      <div className={START_LOOK.cardPlace}>
+        <StartScreenTips faded={projects} />
+        {projects && (
+          <div
+            className={cn(START_LOOK.card, START_LOOK.projects, START_LOOK.fade, START_LOOK.fadeIn)}
+          >
+            <Projects />
+          </div>
+        )}
+      </div>
+      <div className={START_LOOK.loading} data-start-loading>
+        {children}
+      </div>
       <p className={START_LOOK.what}>{t('editorAbout.what')}</p>
       <AboutMore />
     </div>

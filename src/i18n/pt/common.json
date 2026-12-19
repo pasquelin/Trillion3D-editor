@@ -104,6 +104,8 @@
     "project": "reabrindo o último projeto",
     "showEditor": "Mostrar o editor",
     "showEditorHint": "Deixa a tela de inicialização para o editor agora: o que ainda carrega continua.",
+    "heldStarting": "Available once the editor has loaded.",
+    "heldNoProject": "Open or create a project to use it: with no project, it has nothing to show.",
     "steps": {
       "device": "solicitando a GPU",
       "models": "carregando os modelos",

@@ -40,16 +40,30 @@ function word(bundle: Bundle, key: string): string {
   const found = key
     .split('.')
     .reduce<unknown>((part, name) => (isBundle(part) ? part[name] : undefined), bundle)
-  if (typeof found !== 'string') throw new Error(`common.json has no "${key}"`)
+  if (typeof found !== 'string') throw new Error(`The bundle has no "${key}"`)
   return found
 }
 
-/** The start page's words in one language, from its bundle (`src/i18n/<language>/common.json`). */
-export function readWords(root: string, language: Language): StartPageWords {
+/** One section of a language's bundle (`src/i18n/<language>/<section>.json`). */
+function bundleOf(root: string, language: Language, section: string): Bundle {
   const parsed: unknown = JSON.parse(
-    readFileSync(resolve(root, 'src/i18n', language, 'common.json'), 'utf8'),
+    readFileSync(resolve(root, 'src/i18n', language, `${section}.json`), 'utf8'),
   )
-  if (!isBundle(parsed)) throw new Error(`src/i18n/${language}/common.json holds no object`)
+  if (!isBundle(parsed)) throw new Error(`src/i18n/${language}/${section}.json holds no object`)
+  return parsed
+}
+
+/**
+ * The menu bar's titles with no project open, as the editor shows them while it loads: the
+ * application's name, then File, Edit, Window, Tools, Build and Help (`shownMenus`).
+ */
+const START_MENUS = ['app', 'file', 'edit', 'window', 'tools', 'build', 'help']
+
+/** The start page's words in one language, from its bundles (`src/i18n/<language>/`). */
+export function readWords(root: string, language: Language): StartPageWords {
+  const parsed = bundleOf(root, language, 'common')
+  const menus = bundleOf(root, language, 'menus')
+  const panels = bundleOf(root, language, 'panels')
   const about = (name: string) => word(parsed, `editorAbout.${name}`)
   return {
     about: {
@@ -62,6 +76,12 @@ export function readWords(root: string, language: Language): StartPageWords {
     },
     loading: word(parsed, 'editorStart.title'),
     step: word(parsed, 'editorStart.engine'),
+    frame: {
+      menus: START_MENUS.map(menu => word(menus, `menus.${menu}`)),
+      content: word(panels, 'panels.content'),
+      log: word(panels, 'panels.log'),
+      noProject: word(parsed, 'common.noProject'),
+    },
     tips: Object.fromEntries(
       START_TIPS.map(tip => [
         tip,

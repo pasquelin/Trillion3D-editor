@@ -1,11 +1,8 @@
-import { mdiFileOutline } from '@mdi/js'
 import type { IWatermarkPanelProps } from 'dockview-react'
 import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { useProjectStore } from '@/stores/project'
-import { EditorAbout } from '../EditorAbout'
-import { NoProject } from '../NoProject'
 import { useSceneComing } from '../sceneComing'
 import { DocumentsMessage } from './DocumentsMessage'
 
@@ -19,8 +16,8 @@ const DocumentsLibrary = lazy(async () => ({
  * the first group — so it costs nothing while a document is worked on.
  *
  * In a project, the template library, the documents opened last a family at the head of its
- * column, so the first gesture takes up the work again or makes something; with no project at
- * all, the two ways to one.
+ * column, so the first gesture takes up the work again or makes something. With no project,
+ * nothing: the start page covers the centre then (`EditorStartScreen`), with the two ways to one.
  *
  * The library waits while a scene is on its way (`sceneComing`): the centre is about to be filled,
  * and the library would flash for that blink. It keeps the quiet « loading » the restore showed
@@ -35,23 +32,14 @@ export function DocumentsIdle({ group }: IWatermarkPanelProps) {
   // which `group` is the only way to tell apart. A split left empty is not a project missing.
   if (group !== undefined) return <DocumentsMessage message={t('documents.none')} />
   if (project && coming) return <DocumentsMessage message={t('collection.loading')} />
-  if (project)
-    return (
-      // A chunk that never arrives, or a row that fails, says so, rather than taking the window
-      // down with it.
-      <ErrorBoundary>
-        <Suspense fallback={null}>
-          <DocumentsLibrary />
-        </Suspense>
-      </ErrorBoundary>
-    )
-  // With no project, the start screen's own page stays, the loading's place given to the ways to a
-  // project: what the editor is, its heading and the words a search engine shows, read by everyone.
+  if (!project) return null
   return (
-    <div className="size-full overflow-auto">
-      <EditorAbout>
-        <NoProject icon={mdiFileOutline} message={t('documents.noProjectBody')} offers />
-      </EditorAbout>
-    </div>
+    // A chunk that never arrives, or a row that fails, says so, rather than taking the window
+    // down with it.
+    <ErrorBoundary>
+      <Suspense fallback={null}>
+        <DocumentsLibrary />
+      </Suspense>
+    </ErrorBoundary>
   )
 }

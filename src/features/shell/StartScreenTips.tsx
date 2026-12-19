@@ -35,8 +35,11 @@ const FARTHEST_SLIDE = 2
  *
  * Every tip stands in the page, in a row that scrolls: what is out of view is one swipe away,
  * not hidden text, and the row is the one the page served before the editor drew.
+ *
+ * `faded`: the card fades out in its place, out of reach and turning no more, while the known
+ * projects take it (`EditorAbout`); it keeps its size, so nothing round it moves.
  */
-export function StartScreenTips() {
+export function StartScreenTips({ faded = false }: { faded?: boolean }) {
   const { t } = useTranslation()
   const [order] = useState(() => tipOrder(firstTipShown))
   const [shown, setShown] = useState(0)
@@ -62,10 +65,10 @@ export function StartScreenTips() {
   }, [])
 
   useEffect(() => {
-    if (hovered || focused) return
+    if (hovered || focused || faded) return
     const next = setTimeout(() => go((shown + 1) % order.length, shown), TIP_MS)
     return () => clearTimeout(next)
-  }, [shown, hovered, focused, go, order.length])
+  }, [shown, hovered, focused, faded, go, order.length])
 
   // A swipe ends on a tip: it is the one shown from then on. A tip passed on the way says nothing,
   // until the row stops, wherever a swipe across a slide stopped it.
@@ -94,7 +97,14 @@ export function StartScreenTips() {
 
   return (
     <section
-      className={START_LOOK.card}
+      // Faded from its first frame — the page come back as a project closes, the projects known —
+      // it still fades out from in sight, as the projects fade in over it.
+      className={cn(
+        START_LOOK.card,
+        START_LOOK.fade,
+        faded && 'opacity-0 motion-safe:starting:opacity-100',
+      )}
+      inert={faded}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
