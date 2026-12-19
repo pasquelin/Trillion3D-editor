@@ -126,6 +126,19 @@ describe('the foliage settings, in the schema', () => {
   })
 })
 
+describe('the load priority, in the schema', () => {
+  it('lists what loads first, an object’s number on the one scale, and a source’s, 128 by default', () => {
+    const schema: EngineSchema = JSON.parse(schemaText)
+    expect(schema.objects.object.loadPriority).toEqual({ type: 'number' })
+    expect(schema.objects.streamingSource?.priority).toMatchObject({
+      type: 'integer',
+      minimum: 0,
+      maximum: 255,
+      default: 128,
+    })
+  })
+})
+
 describe('the engine’s modules, in the schema', () => {
   // `pnpm engine:schema` reads them off the engine's one table: its order, its sentences. The
   // table's first import transforms the engine's module sources, past 5 s on a loaded machine.

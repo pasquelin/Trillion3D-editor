@@ -8113,6 +8113,7 @@
      "affectIndirectLighting": "21b7aa",
      "grassUnder": "3eb1d5",
      "maxDrawDistance": "efda9a",
+     "loadPriority": "afc975",
      "editorHelper": "75afaf"
     },
     "body": {
@@ -10973,6 +10974,7 @@
       "affectIndirectLighting": "997d1c",
       "grassUnder": "c90e8d",
       "maxDrawDistance": "06b44b",
+      "loadPriority": "74f246",
       "editorHelper": "a63490"
      },
      "body": {

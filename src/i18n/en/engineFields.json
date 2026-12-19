@@ -2431,6 +2431,7 @@
         "affectIndirectLighting": "Gives the object its place in the surface atlas: it bounces its light onto what surrounds it and shows in what the rays read of the scene. Unchecked, it no longer lights anything indirectly. Checked by default.",
         "grassUnder": "What the object does to the grass under it. Auto clears the grass when the object is fixed and not see-through, and the blade variety clears under objects. Clear always clears it, Keep never does. Grass is cleared only where the object comes lower than the blade tips.",
         "maxDrawDistance": "Past this distance from the camera, the object is no longer drawn, nor in shadows or rays, to lighten the image. At 0, no limit.",
+        "loadPriority": "What loads first, from 0 (first) to 255 (last), 128 by default. At 0 (critical), the first image waits for the object wherever it stands. At 255 (deferred), nothing waits for it. The meshes under it follow its priority.",
         "editorHelper": "Marks an object of the editor, like a lamp’s or a camera’s body: it casts no shadow, lights nothing indirectly and stays out of reflections and rays."
       },
       "body": {
@@ -5291,6 +5292,7 @@
           "affectIndirectLighting": "Indirect lighting",
           "grassUnder": "Grass under",
           "maxDrawDistance": "Max distance (m)",
+          "loadPriority": "Load priority",
           "editorHelper": "Editor helper"
         },
         "body": {
