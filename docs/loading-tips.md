@@ -3,6 +3,11 @@
 Each tip below is drawn from `editorStart.tips.<id>` in `src/i18n/{fr,en}/common.json`.
 The `Shot:` line says what the screenshot for that tip shows. Take it in English, 16:9, with the default layout.
 
+The pictures are `public/tips/<id>.webp`, 800 × 450. `node scripts/capture-tips.ts` takes them all from
+the running editor (`--url` for a server other than :5199, `--only id,id` for some): each tip starts
+from a new project in a headless Chrome of its own, and `SHOTS` in that script holds each one's setup.
+Look at every picture after a run.
+
 ## playInEditor
 
 - Title (en): Test your game in one key
