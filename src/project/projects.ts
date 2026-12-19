@@ -283,16 +283,28 @@ async function settleRoles(fs: FileSystem, name: string): Promise<RoleFolders | 
   }
 }
 
-/** A reopening another open came before: the project someone opened meanwhile stays. */
-class OpenSuperseded extends Error {}
+/** An opening another one came after: the project opened later stays, the earlier one stops. */
+class OpenSuperseded extends Error {
+  constructor() {
+    super('Another project was opened or closed meanwhile: that one stays')
+  }
+}
+
+/** Counts the openings and closings: each opening holds its number, outdated once this moves on. */
+let openings = 0
 
 /** `reached`: its files, when the caller already reached them before settling the open project.
- *  `wanted`: asked before the project is shown; false gives way (`OpenSuperseded`). */
+ *  `wanted`: asked before the project is shown; false gives way (`OpenSuperseded`). An opening
+ *  begun later, or a closing, stops this one at its next step, before it changes anything more. */
 async function openRecord(
   record: ProjectRecord,
   reached?: FileSystem,
   wanted: () => boolean = () => true,
 ): Promise<Project> {
+  const mine = ++openings
+  const stillMine = (): void => {
+    if (mine !== openings) throw new OpenSuperseded()
+  }
   const store = reached ?? (await fileSystemOf(record))
   // On the store itself, wrapped after: an opening's moves are no edit of the project shown, and
   // counted, each file moved would have that project's panels read their listings again.
@@ -315,18 +327,35 @@ async function openRecord(
   // one `settleAvatars` laid is not in `settled`. Their own answer when even that fails.
   const roles =
     settled?.avatars !== undefined ? settled : await orElse(readRoles(store), settled ?? {})
+  stillMine()
   if (!wanted()) throw new OpenSuperseded()
   const opened = { ...record, name: project.name, opened: Date.now() }
   await fileRecord(opened)
+  stillMine()
+  if (!wanted()) throw new OpenSuperseded()
   closeLevelDocuments()
   releaseGeometry()
-  useProjectStore.setState({ record: opened, project, fs, roles, filesRevision: 0, opening: true })
+  // A project shown answers the reopening's question too: the start screen and the panels
+  // waiting on it (`known`) go on even when that reopening is stuck.
+  useProjectStore.setState({
+    record: opened,
+    project,
+    fs,
+    roles,
+    filesRevision: 0,
+    known: true,
+    opening: true,
+  })
   try {
     // Then the sequences that held how they play are played by Sequence Players of their scenes,
     // before a scene opens: on the project open, found in the listing its panels share.
     await settleSequencePlayers(fs, { id: opened.id, name: project.name })
+    stillMine()
     const scene = await editorStartOf(fs, project)
-    if (scene) await openLevelFile(scene)
+    stillMine()
+    // Asked once the scene is read: an opening begun meanwhile keeps its own project's scene.
+    if (scene) await openLevelFile(scene, () => Promise.resolve(mine === openings))
+    stillMine()
   } finally {
     // Another project opened meanwhile is still opening: its own ending says so.
     if (useProjectStore.getState().fs === fs) useProjectStore.setState({ opening: false })
@@ -345,6 +374,8 @@ async function editorStartOf(fs: FileSystem, project: Project): Promise<string |
 }
 
 export function closeProject(): void {
+  // An opening still on its way stops: the project closed stays closed.
+  openings += 1
   closeLevelDocuments()
   releaseGeometry()
   useProjectStore.setState({ record: null, project: null, fs: null, roles: {}, opening: false })

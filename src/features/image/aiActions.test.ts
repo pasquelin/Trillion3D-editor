@@ -30,6 +30,13 @@ import { IMAGE_MENU, refusalAt } from './imageMenus'
 import { ensurePicture } from './imageFiles'
 import { offeredInputs, refreshOffer, usePictureOffer } from './pictureOffer'
 
+/** The shell's way of showing a panel on the side, which skips quietly while the editor loads. */
+const shell = vi.hoisted(() => ({ revealPanel: vi.fn(async (_id: string) => undefined) }))
+vi.mock('@/features/shell/panels', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/features/shell/panels')>()),
+  revealPanel: shell.revealPanel,
+}))
+
 const WALL = 'Textures/Wall.png'
 const INPAINT = aiRoleId('image', 'inpaint')
 const UPSCALE = aiRoleId('retouch', 'upscale')
@@ -49,6 +56,8 @@ let asked: { name: string; input: unknown }[] = []
 let armFails = false
 /** What happens to the picture while the Generator is prepared: the person going on with it. */
 let whileArmed: () => Promise<unknown> = async () => undefined
+/** Whether the editor is loading: `editor.showPanel` refuses then. */
+let loading = false
 
 async function act(name: string, input: Record<string, unknown> = {}) {
   const result = await runAction(name, { path: WALL, ...input }, 'mcp')
@@ -103,6 +112,8 @@ beforeAll(() => {
         input: z.unknown(),
         risk: 'read',
         run: async input => {
+          // As the shell does while the editor loads: the panel asked for alone is refused.
+          if (name === 'editor.showPanel' && loading) throw new Error('No panel while loading')
           asked.push({ name, input })
           if (name.startsWith('generator.')) await whileArmed()
           if (name.startsWith('generator.') && armFails) throw new Error('The Generator is gone')
@@ -120,6 +131,8 @@ beforeEach(async () => {
   asked = []
   armFails = false
   whileArmed = async () => undefined
+  loading = false
+  shell.revealPanel.mockClear()
   keyed(true)
   useModels.setState({ selected: {}, preset: {}, preparations: 0 })
   usePictureOffer.setState({ offer: null })
@@ -203,9 +216,17 @@ describe('Regenerate', () => {
     expect(answer).toMatchObject({ model: null, image: offerFileOf('regenerate') })
     expect(asked).toEqual([
       { name: 'generator.aim', input: { family: 'image', operation: 'inpaint' } },
-      { name: 'editor.showPanel', input: { panel: 'generator' } },
     ])
+    expect(shell.revealPanel).toHaveBeenCalledWith('generator')
     expect(useModels.getState().selected).toEqual({})
+  })
+
+  // The Generator is shown on the side: while the editor loads, the edit is prepared all the same.
+  it('prepares while the editor loads, the Generator shown once it can be', async () => {
+    loading = true
+
+    expect(await act('image.prepareAiEdit', { edit: 'regenerate' })).toMatchObject({ model: null })
+    expect(asked.map(one => one.name)).toEqual(['generator.aim'])
   })
 
   // A job may not have uploaded the first one's files yet: none is written over.
@@ -253,7 +274,8 @@ describe('Extend', () => {
       greyAt(mask, 11, 4),
       greyAt(mask, 12, 4),
     ]).toEqual([255, 0, 0, 255])
-    expect(asked.map(one => one.name)).toEqual(['generator.aim', 'editor.showPanel'])
+    expect(asked.map(one => one.name)).toEqual(['generator.aim'])
+    expect(shell.revealPanel).toHaveBeenCalledWith('generator')
 
     await act('image.undo')
     expect(stack()).toMatchObject({ width: 8, height: 4 })
