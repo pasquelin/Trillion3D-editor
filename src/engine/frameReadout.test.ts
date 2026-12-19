@@ -267,6 +267,44 @@ describe('the readout of the frames', () => {
     expect(read().gpuMs).toBe(5)
   })
 
+  // The main view holds for two seconds, its old sample handed again; a view beside draws. The
+  // window holds only the view's time: the main view's sample is older than the second.
+  it('stops adding the main view’s sample once older than the window', () => {
+    const world = watching()
+    world.frame(20)
+    world.frame(20, { gpuFrameMs: 5, gpuPassMs: { frame: 1 } })
+    for (let image = 1; image <= 110; image++)
+      world.frame(20, {
+        frameVerdict: 'still',
+        gpuFrameMs: 5,
+        gpuPassMs: { frame: 1 },
+        views: [{ index: 0, frameVerdict: 'drawn', gpuFrameMs: 9, gpuPassMs: { frame: image } }],
+      })
+
+    expect(read().gpuMs).toBe(9)
+  })
+
+  // A view gone for a second comes back, the engine handing its old sample again: that sample is
+  // not new, and adds nothing until the view's next one lands.
+  it('adds nothing of a view back with its old sample', () => {
+    const world = watching()
+    const view: NonNullable<Metrics['views']>[number] = {
+      index: 0,
+      frameVerdict: 'drawn',
+      gpuFrameMs: 9,
+      gpuPassMs: { frame: 1 },
+    }
+    let image = 1
+    world.frame(20)
+    world.frame(20, { gpuFrameMs: 5, gpuPassMs: { frame: image }, views: [view] })
+    for (let at = 0; at < 60; at++)
+      world.frame(20, { gpuFrameMs: 5, gpuPassMs: { frame: (image += 1) } })
+    for (let at = 0; at < 55; at++)
+      world.frame(20, { gpuFrameMs: 5, gpuPassMs: { frame: (image += 1) }, views: [view] })
+
+    expect(read().gpuMs).toBe(5)
+  })
+
   // The loop sleeps on a still scene and wakes seconds later (the engine's pause: a gap past
   // `LATE_FRAMES` of its running intervals): the sleep is no image's time.
   it('gives no image the time the loop slept through a still scene', () => {
