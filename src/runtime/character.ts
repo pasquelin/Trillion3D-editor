@@ -435,13 +435,8 @@ function characterRig(
   const turnSpeed = (player.turnSpeed ?? 0) * DEG
   const face = (dt: number) => {
     if (turnSpeed <= 0) return
-    const { x: vx, z: vz } = controls.velocity
-    const heading =
-      mode === 'firstPerson'
-        ? lookOf(camera.quaternion).yaw
-        : Math.hypot(vx, vz) > 0.05
-          ? Math.atan2(-vx, -vz)
-          : facing
+    const yaw = lookOf(camera.quaternion).yaw
+    const heading = mode === 'firstPerson' ? yaw : headingOf(given, yaw, facing)
     const short = Math.atan2(Math.sin(heading - facing), Math.cos(heading - facing))
     const step = turnSpeed * dt
     facing += Math.max(-step, Math.min(step, short))
@@ -687,4 +682,25 @@ function viewRig(world: World, step: () => void): PlayerRig {
     readingOf: () => null,
     dispose: () => undefined,
   }
+}
+
+/** A wish shorter than this is no wish: the body keeps its way. */
+const STILL = 0.05
+
+/**
+ * The way a body seen from outside turns to (radians from −Z towards −X): the way it is asked to
+ * walk — the stick or a script's walk, turned by the head's `yaw` as the engine turns it
+ * (`readGivenInput`) —, never the way it goes: a person faces where they mean to go, whatever their
+ * speed, not a car nor a ball. Pushed into a wall, the engine slides it along: it keeps facing the
+ * wall, and a jump from there takes the ledge ahead. Asked nothing — carried, pushed, slid —, it
+ * keeps its way.
+ */
+export function headingOf(given: CharacterControlInput, yaw: number, facing: number): number {
+  const right = given.right ?? 0
+  const forward = given.forward ?? 0
+  const sin = Math.sin(yaw)
+  const cos = Math.cos(yaw)
+  const wishX = right * cos - forward * sin + (given.wishX ?? 0)
+  const wishZ = -right * sin - forward * cos + (given.wishZ ?? 0)
+  return Math.hypot(wishX, wishZ) > STILL ? Math.atan2(-wishX, -wishZ) : facing
 }
