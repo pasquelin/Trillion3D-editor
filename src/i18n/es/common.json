@@ -109,7 +109,7 @@
     "showEditorHint": "Deja la pantalla de inicio por el editor ahora mismo: lo que aún se carga continúa.",
     "heldStarting": "Disponible cuando el editor se haya cargado.",
     "heldNoProject": "Abra o cree un proyecto para usarlo: sin proyecto, no tiene nada que mostrar.",
-    "reopening": "The last project has not reopened yet: it will show here once it is read. You can also open or create one.",
+    "reopening": "El último proyecto aún no se ha reabierto: aparecerá aquí en cuanto se lea. También puede abrir o crear uno.",
     "steps": {
       "device": "solicitando la GPU",
       "models": "cargando los modelos",

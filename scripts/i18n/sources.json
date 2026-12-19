@@ -1,9 +1,5 @@
 {
- "pending": {
-  "all": [
-   "editorStart.reopening"
-  ]
- },
+ "pending": {},
  "stale": {},
  "sources": {
   "actions": {
