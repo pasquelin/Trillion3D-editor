@@ -41,16 +41,18 @@
     "readoutFps": "FPS",
     "readoutMs": "ms",
     "readoutRam": "RAM",
-    "readoutFpsHint": "FPS: gambar yang digambar mesin per detik.",
-    "readoutMsHint": "ms: waktu yang dibutuhkan untuk membuat satu gambar, dalam milidetik, rata-rata selama 0,2 detik; kedua angka menjadi oranye saat mendekati waktu yang diberikan mesin untuk setiap gambar yang ditampilkan, merah saat melampauinya.",
-    "readoutRamHint": "RAM: memori yang dipakai halaman, rata-rata selama 0,2 detik.",
+    "readoutFpsHint": "FPS: the new images put on the screen per second, over the last second.",
+    "readoutMsHint": "ms: the time each image stays on the screen, in milliseconds: 1000 divided by the FPS. Both numbers turn orange when an image’s work comes close to the time the engine gives it, red when the images come late.",
+    "readoutRamHint": "RAM: the memory the page takes up, averaged over the last quarter of a second.",
     "readoutIdleHint": "Mesin hanya menggambar saat ada yang berubah: saat diam, hanya memori yang tampil.",
     "readoutName": "Pengukuran mesin: {{reading}}",
     "readoutIdleName": "Pengukuran mesin, saat diam",
-    "readoutFrame": "FPS per gambar",
-    "readoutFrameHint": "FPS gambar terakhir yang digambar, yang mengikuti setiap kali tersendat.",
-    "readoutMean": "FPS rata-rata selama 0,2 detik",
-    "readoutMeanHint": "FPS rata-rata gambar yang digambar selama 0,2 detik, lebih tenang dibaca."
+    "readoutFrame": "Worst image over 1 s",
+    "readoutFrameHint": "The FPS and time of the image that stayed longest on the screen over the last second: the hitch the mean hides.",
+    "readoutMean": "Mean over 1 s",
+    "readoutMeanHint": "The mean FPS and time of the images shown over the last second.",
+    "readoutDetail": "Over the last second: worst image {{worst}}; processor, engine render {{cpu}}; graphics card {{gpu}}; the rest, waiting for the screen, the game’s step and the page’s work {{wait}}.",
+    "readoutUnmeasured": "not measured"
   },
   "help": {
     "about": {
