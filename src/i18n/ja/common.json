@@ -109,6 +109,7 @@
     "showEditorHint": "今すぐスタート画面を閉じてエディターに移ります。読み込み中のものは続行されます。",
     "heldStarting": "エディターの読み込みが終わると使えます。",
     "heldNoProject": "使うにはプロジェクトを開くか作成してください。プロジェクトがないと、表示するものがありません。",
+    "reopening": "The last project has not reopened yet: it will show here once it is read. You can also open or create one.",
     "steps": {
       "device": "GPUを要求中",
       "models": "モデルを読み込み中",

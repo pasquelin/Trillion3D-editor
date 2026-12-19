@@ -51,7 +51,7 @@ beforeAll(async () => {
 
 afterEach(() => {
   wait('engine')
-  useEditorStart.setState({ wayOut: false })
+  useEditorStart.setState({ wayOut: false, shownEarly: false })
   useProjectStore.setState({ known: false, project: null })
   known.rows = []
   useKnownRecords.setState({ records: null })
@@ -279,6 +279,16 @@ describe('the start page once the editor has loaded with no project', () => {
     expect(loading).toHaveAttribute('inert')
     expect(ways).not.toHaveClass('opacity-0')
     expect(ways?.querySelectorAll('button')).toHaveLength(2)
+    expect(screen.getByRole('button', { name: i18n.t('project.open') })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: i18n.t('project.create') })).toBeInTheDocument()
+  })
+
+  // The reopening stuck, the person showed the editor: never an empty centre.
+  it('shown before the last project’s reopening is known, says it and offers the two ways', () => {
+    wait('project')
+    render(<EditorStartScreen />)
+    act(() => useEditorStart.setState({ waiting: null, shownEarly: true }))
+    expect(screen.getByText(i18n.t('editorStart.reopening'), asWritten)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: i18n.t('project.open') })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: i18n.t('project.create') })).toBeInTheDocument()
   })

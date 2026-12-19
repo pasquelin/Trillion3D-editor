@@ -109,6 +109,7 @@
     "showEditorHint": "Leaves the start screen for the editor now: what still loads goes on.",
     "heldStarting": "Available once the editor has loaded.",
     "heldNoProject": "Open or create a project to use it: with no project, it has nothing to show.",
+    "reopening": "The last project has not reopened yet: it will show here once it is read. You can also open or create one.",
     "steps": {
       "device": "asking for the graphics device",
       "models": "loading the models",

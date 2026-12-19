@@ -109,6 +109,7 @@
     "showEditorHint": "Laisse l’écran de démarrage pour l’éditeur dès maintenant : ce qui se charge encore continue.",
     "heldStarting": "Disponible une fois l’éditeur chargé.",
     "heldNoProject": "Ouvrez ou créez un projet pour vous en servir : sans projet, il n’a rien à montrer.",
+    "reopening": "Le dernier projet n’est pas encore rouvert : il s’affichera ici dès qu’il sera lu. Vous pouvez aussi en ouvrir ou en créer un.",
     "steps": {
       "device": "demande de la carte graphique",
       "models": "chargement des modèles",

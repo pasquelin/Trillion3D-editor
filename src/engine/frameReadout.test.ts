@@ -226,7 +226,9 @@ describe('the readout of the frames', () => {
 
   // The quad layout, a sequence's tab: the device draws every view of the frame, each timed
   // apart. The main one's sample, its view holding, is handed again; a view's own lags its image
-  // by a few frames. Each counts once, by the image it describes: 5 + 6, 8 + 8 + 8, then 5.
+  // by a few frames. Each new sample writes the frame's whole device time, every view's last
+  // sample added: 5 + 6, then 5 + 8 + 8 + 8, then the main one's new 5 + 8 + 8 + 8, the two views
+  // the last frame did not draw still listed within the second. (11 + 29 + 29) / 3 = 23.
   it('counts each view’s device sample once, by its own image', () => {
     const world = watching()
     const beside = (image: number, times: number[]): Metrics['views'] =>
@@ -246,7 +248,23 @@ describe('the readout of the frames', () => {
     })
     world.frame(20, { gpuFrameMs: 5, gpuPassMs: { frame: 3 }, views: beside(2, [8]) })
 
-    expect(read().gpuMs).toBe(13.3)
+    expect(read().gpuMs).toBe(23)
+  })
+
+  // A view no frame listed for a second is gone: its last sample no longer adds. Two seconds on,
+  // the window holds only the main view's time.
+  it('stops adding the device time of a view gone', () => {
+    const world = watching()
+    world.frame(20)
+    world.frame(20, {
+      gpuFrameMs: 5,
+      gpuPassMs: { frame: 1 },
+      views: [{ index: 0, frameVerdict: 'drawn', gpuFrameMs: 9, gpuPassMs: { frame: 1 } }],
+    })
+    for (let image = 2; image <= 110; image++)
+      world.frame(20, { gpuFrameMs: 5, gpuPassMs: { frame: image } })
+
+    expect(read().gpuMs).toBe(5)
   })
 
   // The loop sleeps on a still scene and wakes seconds later (the engine's pause: a gap past
@@ -260,6 +278,21 @@ describe('the readout of the frames', () => {
 
     world.frame(20)
     expect(read()).toMatchObject({ fps: 50, ms: 20, worstMs: 20, pace: 'fits' })
+  })
+
+  // A paced loop: the still frame tells shown the last image drawn for its slot, then sleeps.
+  it('gives no image the sleep after a still frame that tells an image shown', () => {
+    const world = watching()
+    world.frame(20, { frameVerdict: 'drawnOwed' })
+    for (let image = 1; image <= 50; image++)
+      world.frame(20, { frameVerdict: 'drawnOwed', owedShown: image, owedShownCount: 1 })
+    world.frame(20, { frameVerdict: 'still', owedShown: 51, owedShownCount: 1 })
+    world.frame(5000)
+
+    expect(read()).toMatchObject({ fps: null, worstMs: null })
+    world.frame(20)
+    expect(read().worstMs).not.toBe(5000)
+    expect(read()).toMatchObject({ fps: 50, ms: 20, worstMs: 20 })
   })
 
   // A frame asked and not drawn ran no render of an image: its CPU time is no image's.

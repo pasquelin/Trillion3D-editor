@@ -82,6 +82,15 @@ export const PREPARATION_READ_MS = 100
  */
 export const WAY_OUT_AFTER_MS = 10_000
 
+/**
+ * How long the start screen stands before it offers the same while the last project's reopening is
+ * not known yet. That reopening reads the project list and a few files of the browser's storage:
+ * a few seconds even for a large project. Three times `WAY_OUT_AFTER_MS` leaves a slow one its
+ * time; past it, a read is stuck (a storage lock never let go), and the person is never left
+ * without a way: the editor then shows its start page (`shownEarly`).
+ */
+export const WAY_OUT_UNKNOWN_AFTER_MS = 3 * WAY_OUT_AFTER_MS
+
 type EditorStart = {
   engine: Preparation
   /** The step the engine's preparation is at while it runs, as its loading says it. */
@@ -93,8 +102,12 @@ type EditorStart = {
    * — a test — has no start screen.
    */
   waiting: StartWait | null
-  /** Whether the screen offers to show the editor at once: it has stood `WAY_OUT_AFTER_MS`. */
+  /** Whether the screen offers to show the editor at once: it has stood `WAY_OUT_AFTER_MS`, the
+   *  reopening known, or `WAY_OUT_UNKNOWN_AFTER_MS`. */
   wayOut: boolean
+  /** Whether the editor was shown at once before the last project's reopening was known: its
+   *  centre is then the start page (`editorHeld`) until a project opens. */
+  shownEarly: boolean
 }
 
 const waitOn = (on: StartWait['on']): StartWait => ({ on, ...NO_STEP })
@@ -107,6 +120,7 @@ export const useEditorStart = create<EditorStart>(() => ({
   engineStep: NO_STEP,
   waiting: null,
   wayOut: false,
+  shownEarly: false,
 }))
 
 /**
@@ -118,19 +132,20 @@ export function editorStarting(): (StartWait & { wayOut: boolean }) | null {
   return waiting && { ...waiting, wayOut }
 }
 
-/**
- * Whether the last project's reopening has found one or none. Before, the editor has neither a
- * project to show nor its start page (`editorHeld`): shown, its centre would stand empty.
- */
+/** Whether the last project's reopening has found one or none. */
 const reopeningKnown = (): boolean => useProjectStore.getState().known
 
 /**
  * Shows the editor at once, the start screen gone for good: what still loads goes on. Nothing to
- * do once it has started, nor before the last project's reopening is known (`reopeningKnown`).
+ * do once it has started, nor before the last project's reopening is known (`reopeningKnown`)
+ * while the way out is not offered: that reopening may still show the project. Offered past
+ * `WAY_OUT_UNKNOWN_AFTER_MS`, the editor shows its start page until a project opens.
  */
 export function showEditorNow(): void {
-  if (useEditorStart.getState().waiting !== null && reopeningKnown())
-    useEditorStart.setState({ waiting: null })
+  const { waiting, wayOut } = useEditorStart.getState()
+  if (waiting === null) return
+  if (reopeningKnown()) useEditorStart.setState({ waiting: null })
+  else if (wayOut) useEditorStart.setState({ waiting: null, shownEarly: true })
 }
 
 /** Whether the project's reopening has settled, a project or none. */
@@ -315,19 +330,26 @@ export function followEditorStart(): () => void {
     useEditorStart.setState({ waiting: null })
   }
 
-  useEditorStart.setState({ waiting: waitOn('project'), wayOut: false })
+  useEditorStart.setState({ waiting: waitOn('project'), wayOut: false, shownEarly: false })
   let stood = false
-  // Offered once the screen has stood a while and the reopening is known (`showEditorNow`).
+  let stuck = false
+  // Offered once the screen has stood a while and the reopening is known, or once it has stood
+  // long enough for that reopening to be stuck (`showEditorNow`).
   const offerWayOut = (): void => {
-    if (stood && reopeningKnown() && !useEditorStart.getState().wayOut)
+    if (((stood && reopeningKnown()) || stuck) && !useEditorStart.getState().wayOut)
       useEditorStart.setState({ wayOut: true })
   }
   const wayOut = setTimeout(() => {
     stood = true
     offerWayOut()
   }, WAY_OUT_AFTER_MS)
+  const stuckOut = setTimeout(() => {
+    stuck = true
+    offerWayOut()
+  }, WAY_OUT_UNKNOWN_AFTER_MS)
   const stops = [
     () => clearTimeout(wayOut),
+    () => clearTimeout(stuckOut),
     useProjectStore.subscribe(offerWayOut),
     useEditorStart.subscribe((state, previous) => {
       // Shown at once (`showEditorNow`): nothing more is followed.
