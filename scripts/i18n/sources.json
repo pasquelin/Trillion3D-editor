@@ -4,6 +4,9 @@
    "status.readoutFpsHint",
    "status.readoutMsHint",
    "status.readoutRamHint",
+   "status.readoutIdleHint",
+   "status.readoutRest",
+   "status.readoutLastHint",
    "status.readoutFrame",
    "status.readoutFrameHint",
    "status.readoutMean",
@@ -62,6 +65,23 @@
     "vi": "RAM: bộ nhớ mà trang chiếm, trung bình trong 0,2 giây.",
     "zh": "RAM：页面占用的内存，取 0.2 秒内的平均值。",
     "ar": "RAM: الذاكرة التي تشغلها الصفحة، في المتوسط خلال 0.2 ثانية."
+   }
+  },
+  "status.readoutIdleHint": {
+   "d1e426": {
+    "de": "Die Engine zeichnet nur, wenn sich etwas ändert: im Ruhezustand wird nur der Speicher angezeigt.",
+    "es": "El motor solo dibuja cuando algo cambia: en reposo, solo se muestra la memoria.",
+    "hi": "इंजन तभी बनाता है जब कुछ बदलता है: स्थिर रहने पर केवल मेमोरी दिखती है।",
+    "id": "Mesin hanya menggambar saat ada yang berubah: saat diam, hanya memori yang tampil.",
+    "it": "Il motore disegna solo quando qualcosa cambia: a riposo, si vede solo la memoria.",
+    "ja": "エンジンは何かが変わったときだけ描きます。静止中はメモリだけを表示します。",
+    "ko": "엔진은 무언가 바뀔 때만 그립니다. 정지 상태에서는 메모리만 표시됩니다.",
+    "pt": "O motor só desenha quando algo muda: em repouso, só a memória aparece.",
+    "ru": "Движок рисует только тогда, когда что-то меняется: в покое показывается только память.",
+    "tr": "Motor yalnızca bir şey değiştiğinde çizer: dururken yalnızca bellek görünür.",
+    "vi": "Engine chỉ vẽ khi có gì đó thay đổi: khi đứng yên, chỉ bộ nhớ được hiển thị.",
+    "zh": "引擎只在有变化时才绘制：静止时只显示内存。",
+    "ar": "لا يرسم المحرّك إلا حين يتغيّر شيء: في حالة السكون تظهر الذاكرة وحدها."
    }
   },
   "status.readoutFrame": {
@@ -1332,9 +1352,10 @@
    "readoutFpsHint": "c80543",
    "readoutMsHint": "bf92e7",
    "readoutRamHint": "187d21",
-   "readoutIdleHint": "d1e426",
+   "readoutIdleHint": "79cd3c",
+   "readoutRest": "f78128",
+   "readoutLastHint": "bb65bf",
    "readoutName": "bf60ee",
-   "readoutIdleName": "26a904",
    "readoutFrame": "e13d7c",
    "readoutFrameHint": "b91f30",
    "readoutMean": "9b305b",

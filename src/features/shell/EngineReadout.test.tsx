@@ -374,14 +374,29 @@ describe('the header’s readout of the engine', () => {
     expect(rate()).toBe('58')
   })
 
-  it('shows the memory alone at rest, with no divider', () => {
+  // Numbers that vanished read as a broken measure: the rest is said, and why.
+  it('says « Au repos » at rest in place of the rate and the time, beside the memory', () => {
     world()
     render(<EngineReadout />)
     nextRead()
 
-    expect(kinds()).toEqual(['cell'])
-    expect(texts()).toEqual([`RAM${NBSP}391${NBSP}Mio`])
-    expect(tipOf(trigger())).toMatch(/au repos/)
+    expect(kinds()).toEqual(['cell', '│', 'cell'])
+    expect(texts()).toEqual(['Au repos', `RAM${NBSP}391${NBSP}Mio`])
+    expect(tipOf(trigger())).toMatch(/rien ne bouge dans la scène/)
+    expect(tipOf(trigger())).not.toMatch(/Dernière mesure/)
+  })
+
+  it('says at rest the last mean read before it', () => {
+    const draw = world()
+    render(<EngineReadout />)
+    draw(1000 / 60, { cpu: 5 }, 1000 / 60, 61)
+    nextRead()
+    act(() => void vi.advanceTimersByTime(1000))
+
+    expect(texts()).toEqual(['Au repos', `RAM${NBSP}391${NBSP}Mio`])
+    expect(tipOf(trigger())).toContain(
+      `Dernière mesure avant le repos : 60${NBSP}FPS, 16,7${NBSP}ms.`.replaceAll(NBSP, ' '),
+    )
   })
 
   it('keeps its menu at rest, the memory alone in sight', () => {
@@ -396,8 +411,8 @@ describe('the header’s readout of the engine', () => {
       'Pire image sur 1 s',
     ])
     expect(screen.getByRole('menuitemcheckbox', { name: /Statistiques du moteur/ })).toBeTruthy()
-    expect(texts()).toEqual([`RAM${NBSP}391${NBSP}Mio`])
-    expect(trigger()).toHaveAccessibleName(`Mesures du moteur : RAM${NBSP}391${NBSP}Mio`)
+    expect(texts()).toEqual(['Au repos', `RAM${NBSP}391${NBSP}Mio`])
+    expect(trigger()).toHaveAccessibleName(`Mesures du moteur : Au repos, RAM${NBSP}391${NBSP}Mio`)
   })
 
   it('ticks its statistics row again while open, whoever switches them', () => {
@@ -492,13 +507,13 @@ describe('the header’s readout of the engine', () => {
     act(() => trigger()?.click())
     expect(screen.getByRole('menu')).toBeTruthy()
 
-    // No image in the last second, and no memory: nothing to read, the menu kept.
+    // No image in the last second, and no memory: the rest alone, the menu kept.
     act(() => void vi.advanceTimersByTime(1000))
     expect(screen.getByRole('menu')).toBeTruthy()
-    expect(texts()).toEqual([])
-    expect(trigger()).toHaveAccessibleName('Mesures du moteur, au repos')
+    expect(texts()).toEqual(['Au repos'])
+    expect(trigger()).toHaveAccessibleName('Mesures du moteur : Au repos')
     shut()
-    expect(tipOf(trigger())).toMatch(/au repos/)
+    expect(tipOf(trigger())).toMatch(/Au repos/)
   })
 
   it('says in its tooltip which reading it shows', () => {

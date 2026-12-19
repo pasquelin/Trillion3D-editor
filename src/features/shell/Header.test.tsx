@@ -137,6 +137,7 @@ describe('the header’s right group', () => {
         waitMs: 1.3,
         pace: 'fits' as const,
         heapBytes: 391 * MEBIBYTE,
+        last: null,
       },
     ],
     [
@@ -150,6 +151,7 @@ describe('the header’s right group', () => {
         waitMs: null,
         pace: null,
         heapBytes: 391 * MEBIBYTE,
+        last: null,
       },
     ],
   ])(
