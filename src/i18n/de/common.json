@@ -41,16 +41,19 @@
     "readoutFps": "FPS",
     "readoutMs": "ms",
     "readoutRam": "RAM",
-    "readoutFpsHint": "FPS: die Bilder, die die Engine pro Sekunde zeichnet.",
-    "readoutMsHint": "ms: die Zeit, die ein Bild bis zur Fertigstellung braucht, in Millisekunden, gemittelt über 0,2 Sekunden; beide Zahlen werden orange, sobald dieser Wert sich der Zeit nähert, die die Engine jedem angezeigten Bild lässt, und rot, sobald er sie überschreitet.",
-    "readoutRamHint": "RAM: der Speicher, den die Seite belegt, gemittelt über 0,2 Sekunden.",
-    "readoutIdleHint": "Die Engine zeichnet nur, wenn sich etwas ändert: im Ruhezustand wird nur der Speicher angezeigt.",
+    "readoutFpsHint": "FPS: die neuen Bilder, die pro Sekunde auf dem Bildschirm erscheinen, über die letzte Sekunde.",
+    "readoutMsHint": "ms: die Zeit, die jedes Bild auf dem Bildschirm bleibt, in Millisekunden: 1000 geteilt durch die FPS. Beide Zahlen werden orange, wenn die Arbeit eines Bildes sich der Zeit nähert, die die Engine dafür lässt, und rot, wenn die Bilder zu spät kommen.",
+    "readoutRamHint": "RAM: der Speicher, den die Seite belegt, gemittelt über das letzte Viertel einer Sekunde.",
+    "readoutIdleHint": "Ruhe: Nichts in der Szene bewegt sich, die Engine zeichnet also kein neues Bild, und es gibt keine Bilder pro Sekunde zu zählen. Das ist keine Störung: Die Zahlen kommen zurück, sobald sich etwas bewegt.",
+    "readoutRest": "Ruhe",
+    "readoutLastHint": "Letzte Messung vor der Ruhe: {{fps}} FPS, {{ms}} ms.",
     "readoutName": "Messwerte der Engine: {{reading}}",
-    "readoutIdleName": "Messwerte der Engine, im Ruhezustand",
-    "readoutFrame": "FPS pro Bild",
-    "readoutFrameHint": "Die FPS des zuletzt gezeichneten Bildes, die jedem Ruckler folgen.",
-    "readoutMean": "Mittlere FPS über 0,2 s",
-    "readoutMeanHint": "Die mittleren FPS der in 0,2 Sekunden gezeichneten Bilder, ruhiger zu lesen."
+    "readoutFrame": "Schlechtestes Bild in 1 s",
+    "readoutFrameHint": "Die FPS und die Zeit des Bildes, das in der letzten Sekunde am längsten auf dem Bildschirm blieb: der Ruckler, den der Mittelwert verbirgt.",
+    "readoutMean": "Mittelwert über 1 s",
+    "readoutMeanHint": "Die mittleren FPS und die mittlere Zeit der Bilder, die in der letzten Sekunde gezeigt wurden.",
+    "readoutDetail": "In der letzten Sekunde: schlechtestes Bild {{worst}}; Prozessor, Rendering der Engine {{cpu}}; Grafikkarte {{gpu}}; der Rest, Warten auf den Bildschirm, der Spielschritt und die Arbeit der Seite {{wait}}.",
+    "readoutUnmeasured": "nicht gemessen"
   },
   "help": {
     "about": {

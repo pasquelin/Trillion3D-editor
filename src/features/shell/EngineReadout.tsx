@@ -16,10 +16,9 @@ import { entryShown, menuRows, MENUS, type MenuRowEntry } from './menus'
 import { usePanelState } from './panels'
 
 /**
- * The frame's one tone, which tints its rate and its ms alike, by its work against the time the
- * engine gives each image (`ImagePace`): the title bar's own ink while it fits, the warning near
- * the end, the danger past it. The interval between two images is the rate itself, and says
- * nothing more.
+ * The images' one tone, which tints their rate and their time alike (`ImagePace`): the title bar's
+ * own ink while they keep to the time the engine gives each, the warning while their work comes
+ * near its end, the danger once they come late.
  */
 const PACE_TONE: Record<ImagePace, string | undefined> = {
   fits: undefined,
@@ -48,7 +47,7 @@ function Reading({ before, figure, unit, tone }: ReadingProps) {
     <>
       {before && `${before}${NO_BREAK_SPACE}`}
       <span className={tone}>{figure}</span>
-      {`${NO_BREAK_SPACE}${unit}`}
+      {unit && `${NO_BREAK_SPACE}${unit}`}
     </>
   )
 }
@@ -71,7 +70,7 @@ function Cell({ usual, ...reading }: ReadingProps & { usual: string }) {
 /**
  * Window › Show › Engine statistics, as the menu bar holds it: the readout's menu offers that very
  * row (`scene.stats`), its words, key, tick and refusal read from the one entry — offered where the
- * bar offers it (`entryShown`). Without its glyph: the two rates beside it have none, and a menu
+ * bar offers it (`entryShown`). Without its glyph: the two readings beside it have none, and a menu
  * has a glyph on every row or on none.
  */
 const STATS_ROW = MENUS.flatMap(menuRows).find(
@@ -87,32 +86,42 @@ function StatsRow({ entry, close }: { entry: MenuRowEntry; close: () => void }) 
 }
 
 /**
- * What the engine draws and the page holds, always in sight: « 120 FPS │ 7,0 ms │ RAM 391 Mio »,
- * three cells parted by the toolbars' divider. Each keeps the width of its usual reading — three
- * digits, « 99,9 », three digits — so nothing moves as its digits change; a larger one widens it
- * while it lasts. At rest — a world draws only when something changed — the memory alone, or
- * nothing where the page does not tell its memory (Firefox, Safari): the select stays in place
- * even then, since its menu may be open, and goes only when asked to.
+ * What the engine draws and the page holds, always in sight: « 120 FPS │ 8,3 ms │ RAM 391 Mio »,
+ * three cells parted by the toolbars' divider: the images shown a second and the time each stayed
+ * on screen, over the last second — the one 1000 over the other —, and the page's memory. Each
+ * keeps the width of its usual reading — three digits, « 99,9 », three digits — so nothing moves
+ * as its digits change; a larger one widens it while it lasts. At rest — a world draws only when
+ * something changed — « Au repos » in place of the two numbers, beside the memory where the page
+ * tells it (not Firefox, Safari), its tooltip saying why and the last mean read. The tooltip says the rest of the second: its worst image, the CPU's time,
+ * the graphics card's, and the wait left.
  *
- * A title-bar select, as the project beside it: its menu reads the rate per image or as the mean
- * of the last window, and switches the engine's statistics, the row of Window › Show.
+ * A title-bar select, as the project beside it: its menu reads the second's mean or its worst
+ * image, and switches the engine's statistics, the row of Window › Show.
  */
 export function EngineReadout() {
   const { t, i18n } = useTranslation()
   const sizeParts = useByteParts()
-  const { fps, meanFps, ms, pace, heapBytes } = useFrameReadout()
-  const [mean, setMean] = useState(false)
+  const { fps, ms, worstMs, cpuMs, gpuMs, waitMs, pace, heapBytes, last } = useFrameReadout()
+  const [worst, setWorst] = useState(false)
   const panelState = usePanelState()
-  const rate = mean ? meanFps : fps
-  const drawn = rate !== null && ms !== null
+  const time = worst ? worstMs : ms
+  const rate = worst ? (worstMs ? 1000 / worstMs : null) : fps
+  const drawn = rate !== null && time !== null
   const stats = STATS_ROW && entryShown(STATS_ROW, panelState) ? STATS_ROW : null
   const decimal = (value: number, digits: number) =>
     formatDecimal(value, i18n.language, { digits, least: digits, grouped: false })
+  // A rate below ten to a tenth: 0,4 image a second reads as it is, never as 0 or 1.
+  const rateText = (value: number) => decimal(value, value < 9.95 ? 1 : 0)
+  const msText = (value: number | null) =>
+    value === null ? t('status.readoutUnmeasured') : `${decimal(value, 1)}${NO_BREAK_SPACE}ms`
   const memory = heapBytes === null ? null : sizeParts(heapBytes)
   const tone = pace ? PACE_TONE[pace] : undefined
   const readings = {
-    rate: drawn ? { figure: decimal(rate, 0), unit: t('status.readoutFps'), tone } : null,
-    ms: drawn ? { figure: decimal(ms, 1), unit: t('status.readoutMs'), tone } : null,
+    // At rest a word in place of the two numbers: a scene that does not move draws no image, and
+    // numbers that vanished would read as a broken measure.
+    rest: drawn ? null : { figure: t('status.readoutRest'), unit: '' },
+    rate: drawn ? { figure: rateText(rate), unit: t('status.readoutFps'), tone } : null,
+    ms: drawn ? { figure: decimal(time, 1), unit: t('status.readoutMs'), tone } : null,
     ram: memory && { before: t('status.readoutRam'), figure: memory.figure, unit: memory.unit },
   }
   const figures = (
@@ -122,38 +131,49 @@ export function EngineReadout() {
           <Cell {...readings.rate} usual={decimal(100, 0)} />
           <Separator />
           <Cell {...readings.ms} usual={decimal(99.9, 1)} />
-          {readings.ram && <Separator />}
         </>
       )}
+      {readings.rest && <Cell {...readings.rest} usual={readings.rest.figure} />}
+      {readings.ram && <Separator />}
       {readings.ram && <Cell {...readings.ram} usual={decimal(100, 0)} />}
     </span>
   )
   const hint = [
     drawn && t('status.readoutFpsHint'),
-    // Which of the two rates is in sight, which the number alone does not say.
-    drawn && t(mean ? 'status.readoutMeanHint' : 'status.readoutFrameHint'),
+    // Which of the two readings is in sight, which the number alone does not say.
+    drawn && t(worst ? 'status.readoutFrameHint' : 'status.readoutMeanHint'),
     drawn && t('status.readoutMsHint'),
+    drawn &&
+      t('status.readoutDetail', {
+        worst: msText(worstMs),
+        cpu: msText(cpuMs),
+        gpu: msText(gpuMs),
+        wait: msText(waitMs),
+      }),
     memory && t('status.readoutRamHint'),
     !drawn && t('status.readoutIdleHint'),
+    !drawn &&
+      last &&
+      t('status.readoutLastHint', { fps: rateText(last.fps), ms: decimal(last.ms, 1) }),
   ]
-  /** The rate's two readings, one of them ticked. */
+  /** The two readings, one of them ticked. */
   const mode = (on: boolean, label: string, tip: string): MenuRowSpec => ({
     key: String(on),
     label,
-    checked: mean === on,
+    checked: worst === on,
     tick: 'one-of',
     tip: HINT_RIGHT(tip),
     onSelect: close => {
       close()
-      setMean(on)
+      setWorst(on)
     },
   })
   const modes = [
-    mode(false, t('status.readoutFrame'), t('status.readoutFrameHint')),
-    mode(true, t('status.readoutMean'), t('status.readoutMeanHint')),
+    mode(false, t('status.readoutMean'), t('status.readoutMeanHint')),
+    mode(true, t('status.readoutFrame'), t('status.readoutFrameHint')),
   ]
 
-  const spokenAll = [readings.rate, readings.ms, readings.ram]
+  const spokenAll = [readings.rest, readings.rate, readings.ms, readings.ram]
     .flatMap(one => (one ? [spoken(one)] : []))
     .join(', ')
 
@@ -162,9 +182,7 @@ export function EngineReadout() {
       leading={<UiIcon path={mdiSpeedometer} size={12} className="shrink-0" />}
       label={figures}
       // The name holds what the eye reads (WCAG 2.5.3): the readings themselves.
-      name={
-        spokenAll ? t('status.readoutName', { reading: spokenAll }) : t('status.readoutIdleName')
-      }
+      name={t('status.readoutName', { reading: spokenAll })}
       hint={hint.filter(Boolean).join(' ')}
       rowCount={modes.length + (stats ? 1 : 0)}
       rows={close => (
