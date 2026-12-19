@@ -325,27 +325,27 @@ function machines(parentId: string): Actor[] {
       'sphere',
       'Beacon',
       { radius: 0.3 },
-      {
+      driven({
         position: [3, 1.8, 6],
         parentId,
         components: [
           behaviour('Orbit', { target: 'Turnstile', radius: 3, speed: 60, height: 1.2 }),
           behaviour('LookAt', { target: PLAYED, turnSpeed: 180 }),
         ],
-      },
+      }),
     ),
     mesh(
       'sphere',
       'Drone',
       { radius: 0.35 },
-      {
+      driven({
         position: [3.5, 3, 13],
         parentId,
         components: [
           behaviour('Follow', { target: PLAYED, speed: 2.5, stopDistance: 3, acceleration: 4 }),
           behaviour('LookAt', { target: PLAYED, turnSpeed: 120 }),
         ],
-      },
+      }),
     ),
   ]
 }
