@@ -276,6 +276,12 @@ describe('a mesh’s engine rows, each only while it changes the image', () => {
       expect(drawn(light('spot'), place, growing)).not.toContain('grassUnder')
   })
 
+  it('keep what loads first in Performance, for a mesh and no light', () => {
+    expect(names(box(), 'performance')).toContain('loadPriority')
+    for (const place of [...CATEGORIES, 'light', 'shadows'] as const)
+      expect(drawn(light('spot'), place, growing)).not.toContain('loadPriority')
+  })
+
   it('give a compiled model whether it moves and what it does to the grass, and no other row', () => {
     const rock = createActor('model', { name: 'Rock' })
     const places = [...CATEGORIES, 'shadows', 'light', 'physics'] as const

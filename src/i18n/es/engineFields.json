@@ -2431,6 +2431,7 @@
         "affectIndirectLighting": "Da al objeto su lugar en el atlas de superficie: devuelve su luz a lo que lo rodea y aparece en lo que los rayos leen de la escena. Desmarcado, ya no ilumina nada de forma indirecta. Marcado por defecto.",
         "grassUnder": "Lo que hace el objeto con la hierba que tiene debajo. Auto la despeja cuando el objeto es fijo y no transparente, y la variedad de briznas despeja bajo los objetos. Despejar siempre la despeja, Mantener nunca. La hierba solo se despeja donde el objeto llega más abajo que las puntas de las briznas.",
         "maxDrawDistance": "Más allá de esta distancia de la cámara, el objeto ya no se dibuja, ni en las sombras ni en los rayos, para aligerar la imagen. En 0, sin límite.",
+        "loadPriority": "Lo que se carga primero, de 0 (primero) a 255 (último), 128 por defecto. En 0 (crítica), la primera imagen espera al objeto esté donde esté. En 255 (diferida), nada lo espera. Las mallas bajo él siguen su prioridad.",
         "editorHelper": "Marca un objeto del editor, como el cuerpo de una lámpara o de una cámara: no proyecta sombra, no ilumina nada de forma indirecta y queda fuera de los reflejos y de los rayos."
       },
       "body": {
@@ -5291,6 +5292,7 @@
           "affectIndirectLighting": "Iluminación indirecta",
           "grassUnder": "Hierba debajo",
           "maxDrawDistance": "Distancia máx. (m)",
+          "loadPriority": "Prioridad de carga",
           "editorHelper": "Ayuda del editor"
         },
         "body": {

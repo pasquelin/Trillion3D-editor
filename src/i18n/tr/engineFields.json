@@ -2431,6 +2431,7 @@
         "affectIndirectLighting": "Nesneye yüzey atlasında yerini verir: ışığını çevresine yansıtır ve ışınların sahneden okuduğu şeyde görünür. İşaretsizken artık hiçbir şeyi dolaylı olarak aydınlatmaz. Varsayılan olarak işaretli.",
         "grassUnder": "Nesnenin altındaki çimene ne yaptığı. Otomatik, nesne sabit ve saydam değilse ve çimen yaprağı çeşidi nesnelerin altını temizliyorsa çimeni temizler. Temizle onu her zaman temizler, Koru asla. Çimen yalnızca nesnenin çimen yapraklarının uçlarından daha aşağıya indiği yerde temizlenir.",
         "maxDrawDistance": "Kameradan bu uzaklığın ötesinde nesne artık çizilmez, ne gölgelerde ne ışınlarda; görüntü hafifler. 0’da sınır yok.",
+        "loadPriority": "Önce neyin yükleneceği, 0 (ilk) ile 255 (son) arasında, varsayılan 128. 0’da (kritik) ilk görüntü nesneyi nerede olursa olsun bekler. 255’te (ertelenmiş) hiçbir şey onu beklemez. Altındaki mesh’ler onun önceliğini izler.",
         "editorHelper": "Bir lambanın ya da kameranın gövdesi gibi editör nesnesini işaretler: gölge atmaz, dolaylı olarak hiçbir şeyi aydınlatmaz ve yansımaların ile ışınların dışında kalır."
       },
       "body": {
@@ -5291,6 +5292,7 @@
           "affectIndirectLighting": "Dolaylı aydınlatma",
           "grassUnder": "Alttaki çimen",
           "maxDrawDistance": "Maks. uzaklık (m)",
+          "loadPriority": "Yükleme önceliği",
           "editorHelper": "Editör yardımcısı"
         },
         "body": {

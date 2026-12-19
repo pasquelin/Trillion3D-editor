@@ -2431,6 +2431,7 @@
         "affectIndirectLighting": "Cho vật chỗ của nó trong atlas bề mặt: nó dội ánh sáng lên xung quanh và hiện trong những gì các tia đọc từ cảnh. Bỏ chọn thì nó không còn chiếu sáng gián tiếp gì nữa. Mặc định được chọn.",
         "grassUnder": "Vật làm gì với cỏ ở dưới nó. Tự động dọn cỏ khi vật cố định và không trong suốt, và biến thể ngọn cỏ dọn dưới các vật. Dọn sạch luôn dọn, Giữ không bao giờ. Cỏ chỉ bị dọn ở chỗ vật thấp hơn đầu ngọn cỏ.",
         "maxDrawDistance": "Quá khoảng cách này tính từ camera, vật không còn được vẽ, cả trong bóng lẫn trong tia, để nhẹ hình ảnh. Bằng 0 thì không giới hạn.",
+        "loadPriority": "Thứ được tải trước, từ 0 (đầu tiên) đến 255 (cuối cùng), mặc định 128. Ở 0 (tối quan trọng), hình ảnh đầu tiên chờ đối tượng dù nó ở đâu. Ở 255 (hoãn lại), không gì chờ nó. Các lưới bên dưới theo mức ưu tiên của nó.",
         "editorHelper": "Đánh dấu một vật của trình chỉnh sửa, như thân đèn hay thân camera: vật không đổ bóng, không chiếu sáng gián tiếp và nằm ngoài phản xạ và tia sáng."
       },
       "body": {
@@ -5291,6 +5292,7 @@
           "affectIndirectLighting": "Chiếu sáng gián tiếp",
           "grassUnder": "Cỏ bên dưới",
           "maxDrawDistance": "Khoảng cách tối đa (m)",
+          "loadPriority": "Mức ưu tiên tải",
           "editorHelper": "Trợ giúp biên tập"
         },
         "body": {
