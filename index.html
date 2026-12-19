@@ -85,6 +85,9 @@
         ]
       }
     </script>
+    <!-- The editor's stylesheet in the head, not imported by the scripts: the page waits for it, so
+         the start page written below is never seen unstyled, in development as once built. -->
+    <link rel="stylesheet" href="/src/styles/editor.css" />
     <style>
       /* The editor's ground (`--color-surface`) before its stylesheet arrives: in development it
          comes with the scripts, and the start page is never seen on white. */

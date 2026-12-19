@@ -1,7 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { i18nReady } from '@/i18n/i18n'
-import '@/styles/editor.css'
 import { registerAllActions } from '@/core/actions/catalog'
 import { holdPageZoom } from '@/helpers/pageZoom'
 import { onAction } from '@/core/actions/registry'
