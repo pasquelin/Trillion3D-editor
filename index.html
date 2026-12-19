@@ -87,14 +87,26 @@
     <style>
       /* What the editor is, shown until it draws (and to a reader with no JavaScript): inside #root,
          which the editor replaces with its start screen, where the same words stand. */
+      /* Centred in the screen like the start screen that follows it, on the same colour
+         (`--color-panel`), so the one gives way to the other without a jump. */
       .intro {
-        max-width: 40rem;
-        margin: 4rem auto;
-        padding: 0 1.5rem;
+        position: fixed;
+        inset: 0;
+        overflow: auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: safe center;
+        align-items: center;
+        padding: 1.5rem;
+        background: #191a1c;
         font:
           14px/1.6 system-ui,
           sans-serif;
         color: #e8eaed;
+      }
+      .intro > * {
+        width: 100%;
+        max-width: 40rem;
       }
       .intro h1 {
         font-size: 1.25rem;
