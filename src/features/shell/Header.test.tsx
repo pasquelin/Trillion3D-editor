@@ -126,8 +126,32 @@ afterEach(() => {
 
 describe('the header’s right group', () => {
   it.each([
-    ['drawn', { fps: 120, meanFps: 118, ms: 7, pace: 'fits' as const, heapBytes: 391 * MEBIBYTE }],
-    ['at rest', { fps: null, meanFps: null, ms: null, pace: null, heapBytes: 391 * MEBIBYTE }],
+    [
+      'drawn',
+      {
+        fps: 120,
+        ms: 8.3,
+        worstMs: 9.1,
+        cpuMs: 4,
+        gpuMs: 7,
+        waitMs: 1.3,
+        pace: 'fits' as const,
+        heapBytes: 391 * MEBIBYTE,
+      },
+    ],
+    [
+      'at rest',
+      {
+        fps: null,
+        ms: null,
+        worstMs: null,
+        cpuMs: null,
+        gpuMs: null,
+        waitMs: null,
+        pace: null,
+        heapBytes: 391 * MEBIBYTE,
+      },
+    ],
   ])(
     'draws every control from a shared title-bar part, the readout %s included',
     async (_, frame) => {
@@ -168,7 +192,16 @@ describe('the header’s right group', () => {
   )
 
   it('writes its words outside the controls in the title bar’s own looks, never by hand', async () => {
-    reading.current = { fps: null, meanFps: null, ms: null, pace: null, heapBytes: null }
+    reading.current = {
+      fps: null,
+      ms: null,
+      worstMs: null,
+      cpuMs: null,
+      gpuMs: null,
+      waitMs: null,
+      pace: null,
+      heapBytes: null,
+    }
     useProjectStore.setState({ project: PROJECT, record: RECORD, known: true })
     useLevelStore.setState({
       document: SCENE_DOCUMENT,

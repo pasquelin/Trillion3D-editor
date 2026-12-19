@@ -41,16 +41,18 @@
     "readoutFps": "FPS",
     "readoutMs": "ms",
     "readoutRam": "RAM",
-    "readoutFpsHint": "FPS: इंजन प्रति सेकंड जितनी छवियाँ बनाता है।",
-    "readoutMsHint": "ms: एक छवि बनने में लगने वाला समय, मिलीसेकंड में, 0.2 सेकंड का औसत; जब यह इंजन द्वारा हर दिखाई गई छवि को दिए गए समय के करीब पहुँचे तो दोनों संख्याएँ नारंगी, और उससे आगे जाए तो लाल हो जाती हैं।",
-    "readoutRamHint": "RAM: पेज जितनी मेमोरी लेता है, 0.2 सेकंड का औसत।",
+    "readoutFpsHint": "FPS: the new images put on the screen per second, over the last second.",
+    "readoutMsHint": "ms: the time each image stays on the screen, in milliseconds: 1000 divided by the FPS. Both numbers turn orange when an image’s work comes close to the time the engine gives it, red when the images come late.",
+    "readoutRamHint": "RAM: the memory the page takes up, averaged over the last quarter of a second.",
     "readoutIdleHint": "इंजन तभी बनाता है जब कुछ बदलता है: स्थिर रहने पर केवल मेमोरी दिखती है।",
     "readoutName": "इंजन की माप: {{reading}}",
     "readoutIdleName": "इंजन की माप, स्थिर अवस्था में",
-    "readoutFrame": "प्रति छवि FPS",
-    "readoutFrameHint": "आख़िरी बनी छवि का FPS, जो हर झटके के साथ बदलता है।",
-    "readoutMean": "0.2 सेकंड का औसत FPS",
-    "readoutMeanHint": "0.2 सेकंड में बनी छवियों का औसत FPS, जिसे पढ़ना अधिक आसान है।"
+    "readoutFrame": "Worst image over 1 s",
+    "readoutFrameHint": "The FPS and time of the image that stayed longest on the screen over the last second: the hitch the mean hides.",
+    "readoutMean": "Mean over 1 s",
+    "readoutMeanHint": "The mean FPS and time of the images shown over the last second.",
+    "readoutDetail": "Over the last second: worst image {{worst}}; processor, engine render {{cpu}}; graphics card {{gpu}}; the rest, waiting for the screen, the game’s step and the page’s work {{wait}}.",
+    "readoutUnmeasured": "not measured"
   },
   "help": {
     "about": {

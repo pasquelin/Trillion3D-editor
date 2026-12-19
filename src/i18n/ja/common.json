@@ -41,16 +41,18 @@
     "readoutFps": "FPS",
     "readoutMs": "ms",
     "readoutRam": "RAM",
-    "readoutFpsHint": "FPS：エンジンが1秒間に描く画像の数。",
-    "readoutMsHint": "ms：1枚の画像ができるまでの時間（ミリ秒、0.2秒間の平均）。エンジンが表示する画像1枚ごとに与える時間に近づくと両方の数字がオレンジ、超えると赤になります。",
-    "readoutRamHint": "RAM：ページが使っているメモリ（0.2秒間の平均）。",
+    "readoutFpsHint": "FPS: the new images put on the screen per second, over the last second.",
+    "readoutMsHint": "ms: the time each image stays on the screen, in milliseconds: 1000 divided by the FPS. Both numbers turn orange when an image’s work comes close to the time the engine gives it, red when the images come late.",
+    "readoutRamHint": "RAM: the memory the page takes up, averaged over the last quarter of a second.",
     "readoutIdleHint": "エンジンは何かが変わったときだけ描きます。静止中はメモリだけを表示します。",
     "readoutName": "エンジンの計測値：{{reading}}",
     "readoutIdleName": "エンジンの計測値（静止中）",
-    "readoutFrame": "画像ごとのFPS",
-    "readoutFrameHint": "最後に描いた画像のFPS。カクつきにすべて追従します。",
-    "readoutMean": "0.2秒間の平均FPS",
-    "readoutMeanHint": "0.2秒間に描いた画像の平均FPS。より落ち着いて読めます。"
+    "readoutFrame": "Worst image over 1 s",
+    "readoutFrameHint": "The FPS and time of the image that stayed longest on the screen over the last second: the hitch the mean hides.",
+    "readoutMean": "Mean over 1 s",
+    "readoutMeanHint": "The mean FPS and time of the images shown over the last second.",
+    "readoutDetail": "Over the last second: worst image {{worst}}; processor, engine render {{cpu}}; graphics card {{gpu}}; the rest, waiting for the screen, the game’s step and the page’s work {{wait}}.",
+    "readoutUnmeasured": "not measured"
   },
   "help": {
     "about": {
