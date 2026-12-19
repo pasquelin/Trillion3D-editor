@@ -7,7 +7,10 @@ import { TooltipHost } from '@/components/TooltipHost'
 import { act } from '@/core/actions/registry'
 import { cn } from '@/helpers/cn'
 import { useProjectStore } from '@/stores/project'
+import { AboutMore } from './EditorAbout'
 import { START_STEPS, useEditorStart, type StartWait } from './editorStart'
+import { START_LOOK } from './startPage'
+import { StartScreenTips } from './StartScreenTips'
 
 /**
  * The step of the editor's loading under way, in the editor's words — the engine's own steps
@@ -31,10 +34,12 @@ const ratioOf = (wait: StartWait | null): number | undefined =>
 /**
  * The editor's start screen, over the whole window from its first frame until everything it
  * starts with is ready (`followEditorStart`): the editor lays itself out under it, its view at its
- * real size, so nothing moves as it leaves. It says that the editor loads, project or none, and
- * under it the step under way (`startStep`), with the panels' own empty state, offers to show the
- * editor at once once it has stood a while (`editor.showNow`), and never comes back. The focus is
- * left where it is as it goes.
+ * real size, so nothing moves as it leaves. It takes the place of the page served before it, in
+ * its look (`START_LOOK`) and with its words: what the editor is, a tip of the editor turning
+ * every few seconds (`StartScreenTips`), and that the editor loads, project or none, with under it the
+ * step under way (`startStep`), in the panels' own empty state. It offers to show the editor at
+ * once once it has stood a while (`editor.showNow`), and never comes back. The focus is left where
+ * it is as it goes.
  */
 export function EditorStartScreen() {
   const { t } = useTranslation()
@@ -64,27 +69,36 @@ export function EditorStartScreen() {
     // fades out over the editor, already within reach through it.
     <div
       className={cn(
-        'bg-panel fixed inset-0 z-50 motion-safe:transition-opacity motion-safe:duration-300',
+        START_LOOK.screen,
+        'motion-safe:transition-opacity motion-safe:duration-300',
         !step && 'opacity-0',
       )}
       inert={!step}
     >
-      <EmptyState
-        icon={mdiCubeOutline}
-        message={t('editorStart.title')}
-        step={said.current}
-        progress={measured.current}
-        live
-        action={
-          wayOut
-            ? {
-                label: t('editorStart.showEditor'),
-                hint: t('editorStart.showEditorHint'),
-                onClick: () => act('editor.showNow'),
-              }
-            : undefined
-        }
-      />
+      <div className={START_LOOK.layout}>
+        <h1 className={START_LOOK.headline}>{t('editorAbout.title')}</h1>
+        <StartScreenTips />
+        <div className={START_LOOK.loading}>
+          <EmptyState
+            icon={mdiCubeOutline}
+            message={t('editorStart.title')}
+            step={said.current}
+            progress={measured.current}
+            live
+            action={
+              wayOut
+                ? {
+                    label: t('editorStart.showEditor'),
+                    hint: t('editorStart.showEditorHint'),
+                    onClick: () => act('editor.showNow'),
+                  }
+                : undefined
+            }
+          />
+        </div>
+        <p className={START_LOOK.what}>{t('editorAbout.what')}</p>
+        <AboutMore />
+      </div>
     </div>
   )
 }

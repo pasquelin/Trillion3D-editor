@@ -1,5 +1,6 @@
-# Trillion3D Editor: one public page, the editor itself. Its scripts, engine and models are
-# fetched by that page, so crawlers that render it may load them too.
+# Trillion3D Editor: the editor itself, one page per language (English at the root, /fr/, /de/…,
+# listed in the sitemap). Its scripts, engine and models are fetched by those pages, so crawlers
+# that render them may load them too.
 User-agent: *
 Allow: /
 

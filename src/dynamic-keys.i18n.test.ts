@@ -63,6 +63,7 @@ import {
 } from '@/features/landscape/sculptSettings'
 import { LOG_LEVELS, LOG_TOPICS } from '@/stores/editor'
 import { START_STEPS } from '@/features/shell/editorStart'
+import { START_TIPS } from '@/features/shell/startTips'
 import { CLOUD_IDS } from '@shared/domain/aiCloud'
 import { CLOUD_ASSET_TYPES } from '@shared/domain/cloudAsset'
 import { JOB_STATUSES } from '@shared/domain/job'
@@ -409,6 +410,8 @@ const COMPOSED_KEYS: readonly string[] = [
   ...Scope.options.flatMap(scope => [`quality.scope_${scope}`, `quality.scope_${scope}Hint`]),
   // The start screen: each step of the scene's loading the engine names.
   ...Array.from(START_STEPS, step => `editorStart.steps.${step}`),
+  // The start screen's tips: a title and two sentences each.
+  ...START_TIPS.flatMap(tip => [`editorStart.tips.${tip}.title`, `editorStart.tips.${tip}.body`]),
   // The Output Log's filters: one word per level and per topic.
   ...LOG_LEVELS.map(level => `activity.levels.${level}`),
   ...LOG_TOPICS.map(topic => `activity.topics.${topic}`),
