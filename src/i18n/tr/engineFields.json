@@ -2174,7 +2174,8 @@
       },
       "loadingDisplay": {
         "loadingVeil": "İlk görüntü, öndeki görünüm yüklenene kadar bekler: kameranın önünde yakındaki her hücre ve her mesh ya da onların yerini alacak kadar yakın basitleştirilmiş bir sürüm. Kapalıyken her görüntü çizilir çizilmez gösterilir ve dünya ekranda dolar.",
-        "loadingMist": "Hâlâ yüklenen uzak kısım hafif bir sis içinde kalır; sis, kısım geldikçe geri çekilir."
+        "loadingMist": "Hâlâ yüklenen uzak kısım hafif bir sis içinde kalır; sis, kısım geldikçe geri çekilir.",
+        "loadingDither": "İlk görüntüden sonra gelen bir nesne, bir anda belirmek yerine 0,2 saniye boyunca taramayla belirir. İlk görüntüde, yakalamalarda ve gölgelerde tarama yoktur. Süren bir varış yokken hiçbir piksel bu ayarın bedelini ödemez."
       }
     },
     "world": {
@@ -5040,7 +5041,8 @@
         },
         "loadingDisplay": {
           "loadingVeil": "İlk görüntüden önce görünümü bekle",
-          "loadingMist": "Yükleme sırasında uzakta sis"
+          "loadingMist": "Yükleme sırasında uzakta sis",
+          "loadingDither": "Taramayla belirme"
         }
       },
       "world": {

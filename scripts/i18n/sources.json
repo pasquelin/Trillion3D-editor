@@ -7856,7 +7856,8 @@
     },
     "loadingDisplay": {
      "loadingVeil": "09887a",
-     "loadingMist": "cb1630"
+     "loadingMist": "cb1630",
+     "loadingDither": "37d334"
     }
    },
    "world": {
@@ -10722,7 +10723,8 @@
      },
      "loadingDisplay": {
       "loadingVeil": "b4b00c",
-      "loadingMist": "9404bb"
+      "loadingMist": "9404bb",
+      "loadingDither": "a39ac0"
      }
     },
     "world": {

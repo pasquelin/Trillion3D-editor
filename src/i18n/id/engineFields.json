@@ -2174,7 +2174,8 @@
       },
       "loadingDisplay": {
         "loadingVeil": "Gambar pertama menunggu hingga tampilan di depan dimuat: setiap sel dan mesh di dekat depan kamera, atau versi sederhana yang cukup dekat untuk menggantikannya. Nonaktif, setiap gambar tampil segera setelah digambar, dan dunia terisi di layar.",
-        "loadingMist": "Bagian jauh yang masih dimuat tetap dalam kabut tipis yang mundur seiring kedatangannya."
+        "loadingMist": "Bagian jauh yang masih dimuat tetap dalam kabut tipis yang mundur seiring kedatangannya.",
+        "loadingDither": "Objek yang tiba setelah gambar pertama muncul dengan dither selama 0,2 detik, bukan sekaligus. Gambar pertama, tangkapan, dan bayangan tidak memiliki dither. Tanpa kedatangan yang berlangsung, tidak ada piksel yang menanggung pengaturan ini."
       }
     },
     "world": {
@@ -5040,7 +5041,8 @@
         },
         "loadingDisplay": {
           "loadingVeil": "Tunggu tampilan sebelum gambar pertama",
-          "loadingMist": "Kabut di kejauhan saat memuat"
+          "loadingMist": "Kabut di kejauhan saat memuat",
+          "loadingDither": "Muncul dengan dither"
         }
       },
       "world": {

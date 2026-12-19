@@ -2174,7 +2174,8 @@
       },
       "loadingDisplay": {
         "loadingVeil": "The first image waits until the view ahead is loaded: each cell and mesh ahead near the camera, or a simplified version close enough to replace it. Off, each image shows as soon as it is drawn, and the world fills in on screen.",
-        "loadingMist": "The distant part still loading stays in a light mist, which draws back as it arrives."
+        "loadingMist": "The distant part still loading stays in a light mist, which draws back as it arrives.",
+        "loadingDither": "An object that arrives after the first image appears in a dither for 0.2 seconds, instead of all at once. The first image, the captures and the shadows have no dither. With no arrival under way, no pixel pays for this setting."
       }
     },
     "world": {
@@ -5040,7 +5041,8 @@
         },
         "loadingDisplay": {
           "loadingVeil": "Wait for the view before the first image",
-          "loadingMist": "Mist over the distance while loading"
+          "loadingMist": "Mist over the distance while loading",
+          "loadingDither": "Dithered appearance"
         }
       },
       "world": {
