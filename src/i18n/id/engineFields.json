@@ -2171,6 +2171,10 @@
         "windGustStrength": "Tambahan kecepatan angin dari satu embusan pada puncaknya: 1 menggandakannya, 0 tidak menghasilkan embusan.",
         "windGustFrequency": "Rata-rata jumlah embusan per detik, paling banyak 10, masing-masing naik dan turun dengan halus; 0 tidak menghasilkan embusan.",
         "windScale": "Ukuran pusaran angin dalam meter: bercak udara yang lebih kuat dan lebih lemah yang hanyut di atas tanah."
+      },
+      "loadingDisplay": {
+        "loadingVeil": "Gambar pertama menunggu hingga tampilan di depan dimuat: setiap sel dan mesh di dekat depan kamera, atau versi sederhana yang cukup dekat untuk menggantikannya. Nonaktif, setiap gambar tampil segera setelah digambar, dan dunia terisi di layar.",
+        "loadingMist": "Bagian jauh yang masih dimuat tetap dalam kabut tipis yang mundur seiring kedatangannya."
       }
     },
     "world": {
@@ -2297,6 +2301,7 @@
         "specularShare": "Kekuatan sorotan mengilap dari lampu ini. Pada 0, tidak ada sorotan: berguna untuk lampu pengisi yang tidak ingin terlihat pada permukaan.",
         "inverseExposureBlend": "Pada 1, lampu tampak sama kuat di adegan gelap maupun terang; pada 0, ia mempertahankan kekuatan aslinya dan memudar saat eksposur turun. Untuk lampu dekoratif yang harus selalu terlihat.",
         "maxDrawDistance": "Di luar jarak ini dari kamera, lampu dan bayangannya langsung hilang, untuk meringankan gambar. Pada 0, tanpa batas.",
+        "loadPriority": "Cahaya tidak memuat apa pun miliknya sendiri: pengaturan ini tidak mengubahnya.",
         "inverseSquared": "Jika dicentang, cahaya menurun seperti di dunia nyata, sangat cepat di dekat lampu (kuadrat terbalik), dan padam di Jangkauan. Jika tidak dicentang, hanya Jangkauan dan Eksponen penurunan yang berlaku, dan Intensitas tidak lagi memiliki satuan.",
         "angularRadius": "Radius tampak matahari, dalam derajat: makin besar, bayangan makin kabur saat menjauh dari objek, sorotannya melebar, dan cakramnya membesar di langit. Sekitar 0,27° untuk matahari sungguhan; untuk bayangan yang sangat tajam, 0,01°, karena 0 kembali ke ukuran aslinya.",
         "softAngle": "Melebarkan sorotan matahari pada permukaan halus tanpa menerangi lebih banyak, seperti langit berawan tipis. Bayangannya tidak berubah.",
@@ -5032,6 +5037,10 @@
           "windGustStrength": "Kekuatan embusan",
           "windGustFrequency": "Frekuensi embusan",
           "windScale": "Ukuran pusaran"
+        },
+        "loadingDisplay": {
+          "loadingVeil": "Tunggu tampilan sebelum gambar pertama",
+          "loadingMist": "Kabut di kejauhan saat memuat"
         }
       },
       "world": {
@@ -5158,6 +5167,7 @@
           "specularShare": "Bagian Sorotan",
           "inverseExposureBlend": "Mengikuti Eksposur",
           "maxDrawDistance": "Jarak Maks. (m)",
+          "loadPriority": "Prioritas pemuatan",
           "inverseSquared": "Redaman Realistis",
           "angularRadius": "Ukuran Matahari (°)",
           "softAngle": "Sorotan Lembut (°)",
