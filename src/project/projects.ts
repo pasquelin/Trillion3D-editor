@@ -283,8 +283,16 @@ async function settleRoles(fs: FileSystem, name: string): Promise<RoleFolders | 
   }
 }
 
-/** `reached`: its files, when the caller already reached them before settling the open project. */
-async function openRecord(record: ProjectRecord, reached?: FileSystem): Promise<Project> {
+/** A reopening another open came before: the project someone opened meanwhile stays. */
+class OpenSuperseded extends Error {}
+
+/** `reached`: its files, when the caller already reached them before settling the open project.
+ *  `wanted`: asked before the project is shown; false gives way (`OpenSuperseded`). */
+async function openRecord(
+  record: ProjectRecord,
+  reached?: FileSystem,
+  wanted: () => boolean = () => true,
+): Promise<Project> {
   const store = reached ?? (await fileSystemOf(record))
   // On the store itself, wrapped after: an opening's moves are no edit of the project shown, and
   // counted, each file moved would have that project's panels read their listings again.
@@ -307,6 +315,7 @@ async function openRecord(record: ProjectRecord, reached?: FileSystem): Promise<
   // one `settleAvatars` laid is not in `settled`. Their own answer when even that fails.
   const roles =
     settled?.avatars !== undefined ? settled : await orElse(readRoles(store), settled ?? {})
+  if (!wanted()) throw new OpenSuperseded()
   const opened = { ...record, name: project.name, opened: Date.now() }
   await fileRecord(opened)
   closeLevelDocuments()
@@ -471,7 +480,7 @@ export async function freshOpfsProject(): Promise<{ id: string; fs: FileSystem }
  *  browser still grants its folder without asking. */
 export async function restoreLastProject(): Promise<void> {
   const [last] = (await listProjects()).sort((a, b) => b.opened - a.opened)
-  if (!last) return
+  if (!last || useProjectStore.getState().record) return
   if (last.storage === 'folder') {
     const granted = await (
       last.handle as
@@ -482,5 +491,11 @@ export async function restoreLastProject(): Promise<void> {
     )?.queryPermission?.({ mode: 'readwrite' }) // not in the DOM typings yet
     if (granted !== 'granted') return
   }
-  await openRecord(last)
+  // Slow to read, it may be passed by: the editor's way out, then a project opened or created.
+  const shown = useProjectStore.getState().record
+  try {
+    await openRecord(last, undefined, () => useProjectStore.getState().record === shown)
+  } catch (error) {
+    if (!(error instanceof OpenSuperseded)) throw error
+  }
 }
