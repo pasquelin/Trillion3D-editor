@@ -117,8 +117,10 @@ answer 200 with the headers below. The isolation headers it asks for are read fr
 | `Content-Type: application/wasm`                     | `.wasm`                          | The engine compiles its WebAssembly while it streams                                                               |
 
 The editor is one page with no routes (the state lives in the browser, the only address parameter
-is `?bridgePort=`): an unknown path answers 404, and `/@project/…` is answered by the service
-worker, never by the server.
+is `?bridgePort=`), written once per language: English at the root, `/fr/`, `/de/`… each a folder
+holding its `index.html` (`scripts/language-pages.ts`), which `try_files $uri $uri/` already serves.
+An unknown path answers 404, and `/@project/…` is answered by the service worker, never by the
+server.
 
 What the server holds, as for the site:
 
