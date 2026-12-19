@@ -104,6 +104,8 @@
     "project": "riapertura dell’ultimo progetto",
     "showEditor": "Mostra l’editor",
     "showEditorHint": "Lascia subito la schermata di avvio per l’editor: ciò che è ancora in caricamento continua.",
+    "heldStarting": "Available once the editor has loaded.",
+    "heldNoProject": "Open or create a project to use it: with no project, it has nothing to show.",
     "steps": {
       "device": "richiesta della GPU",
       "models": "caricamento dei modelli",

@@ -17,6 +17,7 @@ import { useProjectStore } from '@/stores/project'
 import { canPickFolder } from '@/vfs/handleFs'
 import { act } from '@/core/actions/registry'
 import { COMMANDS } from './commands'
+import { useEditorHeld } from './editorHeld'
 
 /**
  * Which project the editor has open, and the way into another one — ADS's title-bar select, for
@@ -40,6 +41,7 @@ export function ProjectSelect() {
   // A folder of the disk is the only project the list cannot hold, and only Chrome and Edge
   // open one: elsewhere the row would promise a picker that never comes.
   const opensFolders = canPickFolder()
+  const starting = useEditorHeld() === 'starting'
 
   // Nothing until the last project has been reopened or found missing, as the panels wait for
   // the same answer: drawn straight away, the chrome states « no project open » to everyone who
@@ -61,6 +63,7 @@ export function ProjectSelect() {
       // always has a menu — which is why it hands `TitleBarSelect` no `onAct`.
       rowCount={recent.length + (record ? 1 : 0) + (opensFolders ? 3 : 2)}
       width="max-w-52"
+      unavailable={starting ? t('editorStart.heldStarting') : undefined}
       // Read again at each opening: another tab of this browser may have made one since.
       onOpen={reload}
       rows={close => (

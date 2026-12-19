@@ -23,7 +23,9 @@ export function Footer({ start, left, right }: FooterProps) {
   return (
     // No top gutter, unlike the studio's: the panel chassis already leaves one under its cards,
     // and a second one set the line two gutters below them and one above the window's edge.
-    <footer className="text-muted text-tiny flex shrink-0 items-center gap-3 px-(--sc-rail-inset) pt-0 pb-(--sc-gutter)">
+    // Cut at the window's edge on a narrow screen (`overflow-x-clip`, which leaves the controls'
+    // pull-back above and below it alone), rather than widening the page past the screen.
+    <footer className="text-muted text-tiny relative flex shrink-0 items-center gap-3 overflow-x-clip px-(--sc-rail-inset) pt-0 pb-(--sc-gutter)">
       {start !== undefined && <span className="flex shrink-0 items-center gap-3">{start}</span>}
       <span className="truncate">{left}</span>
       <span className="ml-auto flex shrink-0 items-center gap-3">{right}</span>

@@ -8,6 +8,7 @@ import { ActivityStatus } from '@/features/log/ActivityStatus'
 import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { BridgeStatus } from './BridgeStatus'
+import { heldHintKey, useEditorHeld } from './editorHeld'
 import { Footer } from './Footer'
 import { JobsStatus } from './JobsStatus'
 import { panelSpec, type PanelId } from './panels'
@@ -23,6 +24,9 @@ export function StatusBar() {
   const path = useLevelStore(state => state.path)
   const actors = useLevelStore(state => state.level?.actors.length ?? 0)
   const selected = useLevelStore(state => state.selection.length)
+  const starting = useEditorHeld() === 'starting'
+  // The project's own words wait until the editor has loaded, as the header's do (`Header`).
+  const shown = starting ? null : record
 
   return (
     <Footer
@@ -33,18 +37,20 @@ export function StatusBar() {
         </>
       }
       left={
-        record
-          ? `${t(record.storage === 'opfs' ? 'project.inBrowser' : 'project.onDisk')} · ${path ?? t('common.noLevel')}`
+        shown
+          ? `${t(shown.storage === 'opfs' ? 'project.inBrowser' : 'project.onDisk')} · ${path ?? t('common.noLevel')}`
           : t('common.noProject')
       }
       right={
-        <>
-          {path && <span>{t('status.actors', { count: actors, selected })}</span>}
+        // Greyed and out of reach while the editor loads, as every control is: each opens a window
+        // or a panel of an editor not there yet.
+        <span className={cn('flex items-center gap-3', starting && 'opacity-40')} inert={starting}>
+          {shown && path && <span>{t('status.actors', { count: actors, selected })}</span>}
           <BridgeStatus />
           <JobsStatus />
           <TasksStatus />
           <ActivityStatus />
-        </>
+        </span>
       }
     />
   )
@@ -56,15 +62,22 @@ function DrawerButton({ panel }: { panel: PanelId }) {
   const { toggle, isShown } = usePanels<PanelId>()
   const shown = isShown(panel)
   const spec = panelSpec(panel)
+  // Greyed while the editor is held, as the rail's icons are: no panel opens then.
+  const heldKey = heldHintKey(useEditorHeld())
 
   return (
     <button
       type="button"
       aria-pressed={shown}
-      {...HINT_TOP(t(spec.hint))}
+      aria-disabled={heldKey !== null || undefined}
+      {...HINT_TOP(t(heldKey ?? spec.hint))}
       // The line never fills a button: the one in force only takes the text's ink.
-      className={cn(STATUS_BUTTON, shown && 'text-text')}
-      onClick={() => toggle(panel)}
+      className={cn(
+        STATUS_BUTTON,
+        shown && 'text-text',
+        'aria-disabled:hover:text-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-40',
+      )}
+      onClick={() => heldKey === null && toggle(panel)}
     >
       <UiIcon path={spec.icon} size={12} />
       {t(spec.title)}

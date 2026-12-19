@@ -17,7 +17,7 @@ import { SubmenuRow } from '@/components/SubmenuRow'
 import { TITLE_BAR_GHOST } from '@/components/styles'
 import { KIND_INK } from '@/features/content/kindStyle'
 import { cn } from '@/helpers/cn'
-import { HINT_RIGHT } from '@/helpers/tooltip'
+import { HINT_BOTTOM, HINT_RIGHT } from '@/helpers/tooltip'
 import { useCommandKey } from '@/hooks/useShortcutLabel'
 import { useSubmenus } from '@/hooks/useSubmenus'
 import { useEditorStore } from '@/stores/editor'
@@ -36,6 +36,7 @@ import {
 } from './menus'
 import { followAll, type Followed } from './frontVerbs'
 import { entryChecked, entryFollows, entryUnavailable, runEntry } from './menuRunner'
+import { useEditorHeld } from './editorHeld'
 import { usePanelState, type PanelId } from './panels'
 import { RecentDocumentsSubmenu } from './RecentDocumentsSubmenu'
 
@@ -43,7 +44,8 @@ import { RecentDocumentsSubmenu } from './RecentDocumentsSubmenu'
  * A macOS-style menu bar for a web page: the application's name in bold, then File, Edit…
  * Clicking a title opens its menu; while one is open, hovering another title switches to it.
  * The keyboard is the APG menubar's: one tab stop, ←/→ between titles (and between open menus),
- * ↓ to open, Escape back to the title.
+ * ↓ to open, Escape back to the title. While the editor loads (`editorHeld`), every title is
+ * greyed and opens nothing; its tooltip says why.
  */
 export function MenuBar() {
   const { t } = useTranslation()
@@ -54,6 +56,9 @@ export function MenuBar() {
   // The title the bar's one tab stop sits on.
   const [current, setCurrent] = useState(0)
   const titles = useRef<(HTMLButtonElement | null)[]>([])
+  const starting = useEditorHeld() === 'starting'
+  // No menu stands open while the editor loads.
+  const shown = starting ? null : open
 
   const focusTitle = (index: number) => titles.current[index]?.focus()
 
@@ -100,30 +105,31 @@ export function MenuBar() {
           }}
           tabIndex={index === current ? 0 : -1}
           aria-haspopup="menu"
-          aria-expanded={open === index}
+          aria-expanded={shown === index}
+          aria-disabled={starting || undefined}
+          {...(starting ? HINT_BOTTOM(t('editorStart.heldStarting')) : {})}
           className={cn(
             TITLE_BAR_GHOST,
             'h-(--sc-control) shrink-0 pe-2.5',
             // The application's name reads as the window's title, larger and bold. It starts on
             // the rail buttons' edge (`Header`), its button opening 4 px before the word.
             menu.id === 'app' ? 'text-text ps-1 text-base font-bold' : 'text-body ps-2.5',
-            open === index && 'bg-elevated text-text',
+            shown === index && 'bg-elevated text-text',
+            'aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:bg-transparent',
           )}
           onFocus={() => setCurrent(index)}
-          onKeyDown={event => onTitleKey(event, index)}
-          onClick={() => setOpen(shown => (shown === index ? null : index))}
-          onPointerEnter={() =>
-            setOpen(shown => (shown !== null && shown !== index ? index : shown))
-          }
+          onKeyDown={event => !starting && onTitleKey(event, index)}
+          onClick={() => !starting && setOpen(was => (was === index ? null : index))}
+          onPointerEnter={() => setOpen(was => (was !== null && was !== index ? index : was))}
         >
           {t(menu.label)}
         </button>
       ))}
-      {open !== null && menus[open] && (
+      {shown !== null && menus[shown] && (
         <OpenMenu
-          key={menus[open].id}
-          menu={menus[open]}
-          anchor={titles.current[open] ?? null}
+          key={menus[shown].id}
+          menu={menus[shown]}
+          anchor={titles.current[shown] ?? null}
           onKeyDown={onMenuKey}
           onClose={() => setOpen(null)}
         />
