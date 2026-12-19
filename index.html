@@ -6,6 +6,35 @@
 <html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // The language the editor will speak, chosen before anything is drawn: the one picked in the
+      // settings, else this page's, else the browser's (`effectiveLanguage`, `i18n.ts`). Another
+      // than this page's sends the reader to that language's page at once, so its words never
+      // change under the reader's eyes. A crawler brings no preference and stays.
+      ;(function () {
+        var codes = 'ar de en es fr hi id it ja ko pt ru tr vi zh'.split(' ')
+        var match = /^\/(?:([a-z]{2})\/?)?$/.exec(location.pathname)
+        if (!match || (match[1] && codes.indexOf(match[1]) < 0)) return
+        var page = match[1] && match[1] !== 'en' ? match[1] : null
+        var kept = null
+        try {
+          kept = localStorage.getItem('t3d-editor.language')
+        } catch (error) {}
+        var tags = [].concat(page ? [page] : [], navigator.languages || [navigator.language])
+        var wanted = codes.indexOf(kept) >= 0 ? kept : null
+        for (var i = 0; !wanted && i < tags.length; i++) {
+          var primary = String(tags[i] || '')
+            .split('-')[0]
+            .toLowerCase()
+          if (codes.indexOf(primary) >= 0) wanted = primary
+        }
+        wanted = wanted || 'en'
+        if (wanted === (page || 'en')) return
+        location.replace(
+          (wanted === 'en' ? '/' : '/' + wanted + '/') + location.search + location.hash,
+        )
+      })()
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Trillion3D Editor: free online 3D game editor (WebGPU)</title>
     <meta
