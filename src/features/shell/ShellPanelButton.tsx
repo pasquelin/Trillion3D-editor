@@ -30,8 +30,10 @@ export function ShellPanelButton({
 }: IconButtonProps) {
   const { t } = useTranslation()
   const held = useEditorHeld()
-  // The chassis names a rail icon's panel by its title alone.
-  const panel = PANELS_ONCE.find(id => t(panelSpec(id).title) === label)
+  // The chassis names a rail icon's panel by its title alone. Only the no-project hint reads it:
+  // the other states spare every rail icon a pass over every panel's title.
+  const panel =
+    held === 'noProject' ? PANELS_ONCE.find(id => t(panelSpec(id).title) === label) : undefined
   // A close button stays: nothing is open while the editor is held, and a panel open says so.
   const heldKey = acts === true ? null : panelHeldHintKey(panel, held)
 
