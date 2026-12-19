@@ -104,6 +104,8 @@
     "project": "son proje yeniden açılıyor",
     "showEditor": "Düzenleyiciyi göster",
     "showEditorHint": "Başlangıç ekranını şimdi bırakıp düzenleyiciye geçer: hâlâ yüklenenler devam eder.",
+    "heldStarting": "Available once the editor has loaded.",
+    "heldNoProject": "Open or create a project to use it: with no project, it has nothing to show.",
     "steps": {
       "device": "GPU isteniyor",
       "models": "modeller yükleniyor",

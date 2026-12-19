@@ -1,5 +1,10 @@
 {
- "pending": {},
+ "pending": {
+  "all": [
+   "editorStart.heldStarting",
+   "editorStart.heldNoProject"
+  ]
+ },
  "stale": {},
  "sources": {
   "actions": {
@@ -1260,6 +1265,8 @@
    "project": "f38eaf",
    "showEditor": "72a74b",
    "showEditorHint": "797203",
+   "heldStarting": "9723c9",
+   "heldNoProject": "a49b58",
    "steps": {
     "device": "c40bd2",
     "models": "393f9a",

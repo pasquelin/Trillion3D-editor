@@ -64,6 +64,32 @@ describe('one page per language', () => {
     },
   )
 
+  it('draws the editor’s frame round the page, the start page in its centre', () => {
+    const words = readWords(ROOT, 'fr')
+    const { document } = page('fr')
+    const centre = document.querySelector('[data-start-page] [data-start-centre]')
+    expect(centre?.querySelector('h1')?.textContent).toBe(words.about.title)
+    expect(centre?.querySelector('[data-tips]')).not.toBeNull()
+    expect(centre?.querySelector('[data-start-loading]')).not.toBeNull()
+    // The header's line with the menu bar's titles as the editor loads with them, the status line.
+    const chrome = [...document.querySelectorAll('[data-start-chrome]')]
+    expect(chrome.map(part => part.getAttribute('aria-hidden'))).toContain('true')
+    const titles = [...document.querySelectorAll('header[data-start-chrome] div > span')]
+    // The titles the editor's own bar shows with no project (`shownMenus`), in French.
+    expect(titles.map(title => title.textContent)).toEqual([
+      'Trillion3D',
+      'Fichier',
+      'Édition',
+      'Fenêtre',
+      'Outils',
+      'Construire',
+      'Aide',
+    ])
+    const footer = document.querySelector('footer[data-start-chrome]')?.textContent ?? ''
+    for (const word of [words.frame.content, words.frame.log, words.frame.noProject])
+      expect(footer).toContain(word)
+  })
+
   it.each(LANGUAGES.map(({ code }) => code))(
     'names the %s page’s own address, and every other language’s',
     code => {

@@ -104,6 +104,8 @@
     "project": "마지막 프로젝트를 다시 여는 중",
     "showEditor": "에디터 표시",
     "showEditorHint": "지금 시작 화면을 떠나 에디터로 이동합니다. 아직 로드 중인 항목은 계속 진행됩니다.",
+    "heldStarting": "Available once the editor has loaded.",
+    "heldNoProject": "Open or create a project to use it: with no project, it has nothing to show.",
     "steps": {
       "device": "GPU 요청 중",
       "models": "모델 불러오는 중",

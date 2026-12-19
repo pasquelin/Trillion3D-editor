@@ -105,6 +105,11 @@ Exposition, vignette et halo se règlent dans Détails, sans sélection (`PostSe
 
 ## Le reste de l'éditeur
 
+- **Cadre de l'éditeur (`editorHeld`) :** pendant le chargement, tout est grisé : titres des menus,
+  bouton +, sélecteur de projet, réglages, plein écran, icônes des rails, boutons de la barre d'état.
+  Sans projet, les icônes des rails et les deux tiroirs de la barre d'état restent grisés, et aucun
+  panneau ne s'ouvre (`panelRefusal`). Restent actifs : les menus, le bouton +, le sélecteur de
+  projet, les réglages, le plein écran et la barre d'état à droite. Chaque bulle dit quoi faire.
 - **Barre de magnétisme :** tout pendant le jeu ; magnétisme de surface hors Déplacer ; Orienter et
   Décalage sans magnétisme de surface ; grille, angle, échelle en Sélectionner ; vitesse et Naviguer
   en orthographique.

@@ -104,6 +104,8 @@
     "project": "reopening the last project",
     "showEditor": "Show the editor",
     "showEditorHint": "Leaves the start screen for the editor now: what still loads goes on.",
+    "heldStarting": "Available once the editor has loaded.",
+    "heldNoProject": "Open or create a project to use it: with no project, it has nothing to show.",
     "steps": {
       "device": "asking for the graphics device",
       "models": "loading the models",
