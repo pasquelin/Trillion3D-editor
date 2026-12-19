@@ -1287,11 +1287,11 @@
    "tips": {
     "playInEditor": {
      "title": "22fc65",
-     "body": "e43f62"
+     "body": "364b3d"
     },
     "startFromTemplate": {
      "title": "dc4548",
-     "body": "64ac21"
+     "body": "cd31c2"
     },
     "moveRotateScale": {
      "title": "e331a6",
@@ -1299,7 +1299,7 @@
     },
     "frameSelection": {
      "title": "d23530",
-     "body": "bc9d03"
+     "body": "877154"
     },
     "quadView": {
      "title": "7dbb7d",
@@ -1307,23 +1307,23 @@
     },
     "snapToFloor": {
      "title": "f9b6c7",
-     "body": "f39b3e"
+     "body": "69b589"
     },
     "isolateSelection": {
      "title": "1a64ab",
-     "body": "8b695a"
+     "body": "47ed00"
     },
     "cameraBookmarks": {
      "title": "1b8d26",
-     "body": "5b368b"
+     "body": "a42ec8"
     },
     "duplicateAndGroup": {
      "title": "bd2052",
-     "body": "b88455"
+     "body": "e23bac"
     },
     "sculptTerrain": {
      "title": "40e1e9",
-     "body": "027e15"
+     "body": "3d0a1d"
     },
     "paintAndScatter": {
      "title": "6314c5",
@@ -1331,15 +1331,15 @@
     },
     "addLights": {
      "title": "53a9c9",
-     "body": "4519c6"
+     "body": "a6bb10"
     },
     "skyDocument": {
      "title": "80e4bb",
-     "body": "bde25a"
+     "body": "1e0450"
     },
     "renderQuality": {
      "title": "656408",
-     "body": "773825"
+     "body": "60b2fe"
     },
     "collisionPreset": {
      "title": "d89702",
@@ -1347,11 +1347,11 @@
     },
     "triggerZone": {
      "title": "0cddf5",
-     "body": "59a7c2"
+     "body": "2b413f"
     },
     "writeScripts": {
      "title": "82cdc3",
-     "body": "5dbc3d"
+     "body": "00af22"
     },
     "buildInterface": {
      "title": "bb2083",
@@ -1359,15 +1359,15 @@
     },
     "animateSequence": {
      "title": "ed3f1f",
-     "body": "ca5818"
+     "body": "85288e"
     },
     "exportWebPage": {
-     "title": "2b760d",
+     "title": "52a94d",
      "body": "9e8cae"
     },
     "connectAiAgent": {
      "title": "ac8f18",
-     "body": "909ee6"
+     "body": "d2aaf6"
     },
     "undoHistory": {
      "title": "cd7516",
