@@ -20,7 +20,10 @@ export function startStaleModelRecompile(): () => void {
   /** The models asked: `true` while the asking has not answered, its job not yet listed. */
   const asked = new Map<string, boolean>()
   const said = new Set<string>()
+  // A project left: an asking of its own still under way answers into nothing.
+  let project = 0
   const stopProject = onProjectChange(() => {
+    project += 1
     asked.clear()
     said.clear()
   })
@@ -37,7 +40,10 @@ export function startStaleModelRecompile(): () => void {
     asked.set(model, true)
     // Asked as a person would, its refusal said in the Output Log by the action itself; outside
     // any gesture under way, which an undo would take back with the compile it never started.
-    void runAction('compile.rebuild', { model }, 'ui', null).finally(() => asked.set(model, false))
+    const of = project
+    void runAction('compile.rebuild', { model }, 'ui', null).finally(() => {
+      if (of === project) asked.set(model, false)
+    })
   })
   return () => {
     stopStale()

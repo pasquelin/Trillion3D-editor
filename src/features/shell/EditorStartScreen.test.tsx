@@ -137,10 +137,10 @@ describe('the editor’s start screen', () => {
     wait('project')
     const { container } = render(<EditorStartScreen />)
     act(() => useEditorStart.setState({ waiting: null }))
-    // Fading over the editor: its last words kept, hidden from a reader, the pointer let through.
+    // Fading over the editor: its last words kept, out of reach of the pointer, the focus, a reader.
     const fading = container.firstElementChild
-    expect(fading).toHaveAttribute('aria-hidden', 'true')
-    expect(fading).toHaveClass('opacity-0', 'pointer-events-none')
+    expect(fading).toHaveAttribute('inert')
+    expect(fading).toHaveClass('opacity-0')
     expect(fading?.textContent).toContain(i18n.t('editorStart.title'))
     await waitFor(() => expect(container.childElementCount).toBe(0))
   })

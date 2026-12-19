@@ -2,13 +2,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { isStaleCache, loadModel } from '@/runtime/build'
 import { startStaleModelRecompile } from './staleModels'
 
-const { runAction, writeLog, jobs } = vi.hoisted(() => ({
+const { runAction, writeLog, jobs, projects } = vi.hoisted(() => ({
   runAction: vi.fn(),
   writeLog: vi.fn(),
   jobs: { list: [] as { target: string; state: string }[] },
+  projects: { change: () => {} },
 }))
 vi.mock('@/core/actions/registry', () => ({ runAction }))
 vi.mock('@/stores/editor', () => ({ writeLog }))
+vi.mock('@/stores/project', () => ({
+  onProjectChange: (listener: () => void) => {
+    projects.change = listener
+    return () => {}
+  },
+}))
 vi.mock('./compileStore', () => ({
   useCompileStore: { getState: () => ({ jobs: jobs.list }) },
   newestCompileOf: (list: typeof jobs.list, take: (job: (typeof jobs.list)[number]) => boolean) =>
@@ -19,8 +26,11 @@ vi.mock('./compileStore', () => ({
 const HERO = 'Models/Hero/native/full/manifest.json'
 
 /** The engine's refusal of a cache, as `scene.load` throws it. */
-const refusal = (code: string) =>
-  Object.assign(new Error('Cache texture levels are version 12, this runtime reads 13'), { code })
+const refusal = (code: string, details: Record<string, unknown> = {}) =>
+  Object.assign(new Error('Cache texture levels are version 12, this runtime reads 13'), {
+    code,
+    details,
+  })
 
 /** A model actor's group naming `source`, ready to load. */
 const groupOf = (source: string) =>
@@ -53,7 +63,10 @@ describe('stale model caches', () => {
 
   it('knows the refusal a compile again cures, and no other', () => {
     expect(isStaleCache(refusal('STALE_CACHE'))).toBe(true)
-    // Also a cache newer than the engine: a compile here would put an older one in its place.
+    // A format under the oldest the engine reads is an older compiler's; one above, a later
+    // editor's, which a compile here would put an older cache in the place of.
+    expect(isStaleCache(refusal('UNSUPPORTED_FORMAT', { formatVersion: 10 }))).toBe(true)
+    expect(isStaleCache(refusal('UNSUPPORTED_FORMAT', { formatVersion: 15 }))).toBe(false)
     expect(isStaleCache(refusal('UNSUPPORTED_FORMAT'))).toBe(false)
     expect(isStaleCache(refusal('RESOURCE_HTTP_ERROR'))).toBe(false)
     expect(isStaleCache('STALE_CACHE')).toBe(false)
@@ -85,6 +98,18 @@ describe('stale model caches', () => {
       'compile',
       expect.stringContaining('Models/Hero'),
     )
+  })
+
+  it('compiles in the next project a model the last one was still asking for', async () => {
+    let answer = (_: unknown) => {}
+    runAction.mockReturnValueOnce(new Promise(resolve => (answer = resolve)))
+    await loadFailing(refusal('STALE_CACHE'))
+    projects.change()
+    answer({ ok: true, data: {} })
+    await new Promise(resolve => setTimeout(resolve, 0))
+    await loadFailing(refusal('STALE_CACHE'))
+    expect(runAction).toHaveBeenCalledTimes(2)
+    expect(writeLog).not.toHaveBeenCalled()
   })
 
   it('says it in the console where no editor follows: the exported game', async () => {

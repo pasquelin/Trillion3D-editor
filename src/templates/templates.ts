@@ -165,11 +165,13 @@ function settings(world: World, patch: Partial<LevelSettings> = {}): Partial<Lev
 
 /**
  * ADS's `WALKING` and `CharacterController` defaults, as the engine's character fields (radians
- * for an angle): feet on the ground, eyes at 1.70 m.
+ * for an angle): feet on the ground, eyes at 1.70 m. The jump is the engine's, 4.2 m/s, a 0.9 m
+ * apex: ADS's 2.8 m/s rose 0.40 m, under the playground's jump blocks (0.6 to 0.9 m), which a body
+ * against them could then never take.
  */
 const WALKER = {
   walkSpeed: 4,
-  jumpSpeed: 2.8,
+  jumpSpeed: 4.2,
   eyeHeight: 1.7,
   stepHeight: 0.5,
   maxSlope: radians(45),
