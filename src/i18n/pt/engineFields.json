@@ -2431,6 +2431,7 @@
         "affectIndirectLighting": "Dá ao objeto seu lugar no atlas de superfície: ele devolve sua luz ao que o cerca e aparece no que os raios leem da cena. Desmarcado, ele não ilumina mais nada indiretamente. Marcado por padrão.",
         "grassUnder": "O que o objeto faz com a grama que está embaixo dele. Automático a libera quando o objeto é fixo e não transparente, e a variedade de lâminas libera sob os objetos. Liberar sempre a libera, Manter nunca. A grama só é liberada onde o objeto desce mais do que as pontas das lâminas.",
         "maxDrawDistance": "Além dessa distância da câmera, o objeto não é mais desenhado, nem nas sombras nem nos raios, para aliviar a imagem. Em 0, sem limite.",
+        "loadPriority": "O que carrega primeiro, de 0 (primeiro) a 255 (último), 128 por padrão. Em 0 (crítica), a primeira imagem espera pelo objeto onde quer que esteja. Em 255 (adiada), nada espera por ele. As malhas abaixo dele seguem a sua prioridade.",
         "editorHelper": "Marca um objeto do editor, como o corpo de uma lâmpada ou de uma câmera: ele não projeta sombra, não ilumina nada indiretamente e fica fora dos reflexos e dos raios."
       },
       "body": {
@@ -5291,6 +5292,7 @@
           "affectIndirectLighting": "Iluminação indireta",
           "grassUnder": "Grama embaixo",
           "maxDrawDistance": "Distância máx. (m)",
+          "loadPriority": "Prioridade de carregamento",
           "editorHelper": "Ajuda do editor"
         },
         "body": {

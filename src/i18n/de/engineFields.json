@@ -2431,6 +2431,7 @@
         "affectIndirectLighting": "Gibt dem Objekt seinen Platz im Oberflächen-Atlas: Es wirft sein Licht auf seine Umgebung und erscheint in dem, was die Strahlen von der Szene lesen. Abgewählt beleuchtet es nichts mehr indirekt. Standardmäßig aktiviert.",
         "grassUnder": "Was das Objekt mit dem Gras darunter macht. Automatisch räumt das Gras frei, wenn das Objekt fest und nicht durchsichtig ist und die Halm-Variante unter Objekten freiräumt. Freiräumen räumt es immer frei, Behalten nie. Das Gras wird nur dort freigeräumt, wo das Objekt tiefer reicht als die Halmspitzen.",
         "maxDrawDistance": "Jenseits dieser Entfernung von der Kamera wird das Objekt nicht mehr gezeichnet, auch nicht in Schatten oder Strahlen, um das Bild zu entlasten. Bei 0 keine Grenze.",
+        "loadPriority": "Was zuerst geladen wird, von 0 (zuerst) bis 255 (zuletzt), standardmäßig 128. Bei 0 (kritisch) wartet das erste Bild auf das Objekt, wo immer es steht. Bei 255 (zurückgestellt) wartet nichts darauf. Die Meshes darunter folgen seiner Priorität.",
         "editorHelper": "Kennzeichnet ein Objekt des Editors, wie den Körper einer Lampe oder einer Kamera: Es wirft keinen Schatten, beleuchtet nichts indirekt und bleibt aus Spiegelungen und Strahlen heraus."
       },
       "body": {
@@ -5291,6 +5292,7 @@
           "affectIndirectLighting": "Indirekte Beleuchtung",
           "grassUnder": "Gras darunter",
           "maxDrawDistance": "Max. Entfernung (m)",
+          "loadPriority": "Ladepriorität",
           "editorHelper": "Editor-Hilfsobjekt"
         },
         "body": {
