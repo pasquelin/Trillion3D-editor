@@ -109,7 +109,7 @@
     "showEditorHint": "Rời màn hình khởi động để vào trình chỉnh sửa ngay: những gì còn đang tải vẫn tiếp tục.",
     "heldStarting": "Dùng được sau khi trình chỉnh sửa tải xong.",
     "heldNoProject": "Hãy mở hoặc tạo một dự án để dùng nó: không có dự án thì nó không có gì để hiển thị.",
-    "reopening": "The last project has not reopened yet: it will show here once it is read. You can also open or create one.",
+    "reopening": "Dự án gần nhất chưa được mở lại: dự án sẽ hiện ở đây ngay khi được đọc xong. Bạn cũng có thể mở hoặc tạo một dự án.",
     "steps": {
       "device": "yêu cầu GPU",
       "models": "tải các mô hình",

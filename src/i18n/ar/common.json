@@ -109,7 +109,7 @@
     "showEditorHint": "يترك شاشة البدء إلى المحرر الآن: ما زال قيد التحميل يتابع عمله.",
     "heldStarting": "متاح بعد تحميل المحرر.",
     "heldNoProject": "افتح مشروعًا أو أنشئ مشروعًا لاستخدامه: من دون مشروع، ليس لديه ما يعرضه.",
-    "reopening": "The last project has not reopened yet: it will show here once it is read. You can also open or create one.",
+    "reopening": "لم يُعاد فتح آخر مشروع بعد: سيظهر هنا بمجرد قراءته. يمكنك أيضًا فتح مشروع أو إنشاء مشروع.",
     "steps": {
       "device": "طلب GPU",
       "models": "تحميل النماذج",

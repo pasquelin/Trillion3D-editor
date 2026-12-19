@@ -109,7 +109,7 @@
     "showEditorHint": "Başlangıç ekranını şimdi bırakıp düzenleyiciye geçer: hâlâ yüklenenler devam eder.",
     "heldStarting": "Düzenleyici yüklendikten sonra kullanılabilir.",
     "heldNoProject": "Kullanmak için bir proje açın veya oluşturun: proje yoksa gösterecek bir şey yoktur.",
-    "reopening": "The last project has not reopened yet: it will show here once it is read. You can also open or create one.",
+    "reopening": "Son proje henüz yeniden açılmadı: okunur okunmaz burada görünecek. İsterseniz bir proje açabilir veya oluşturabilirsiniz.",
     "steps": {
       "device": "GPU isteniyor",
       "models": "modeller yükleniyor",
