@@ -41,16 +41,19 @@
     "readoutFps": "FPS",
     "readoutMs": "ms",
     "readoutRam": "RAM",
-    "readoutFpsHint": "FPS：引擎每秒绘制的图像数。",
-    "readoutMsHint": "ms：生成一幅图像所需的时间，单位毫秒，取 0.2 秒内的平均值；接近引擎留给每幅显示图像的时间时两个数字变为橙色，超过时变为红色。",
-    "readoutRamHint": "RAM：页面占用的内存，取 0.2 秒内的平均值。",
-    "readoutIdleHint": "引擎只在有变化时才绘制：静止时只显示内存。",
+    "readoutFpsHint": "FPS：过去一秒内，每秒显示在屏幕上的新画面数。",
+    "readoutMsHint": "ms：每个画面停留在屏幕上的时间，单位为毫秒：1000 除以 FPS。当一个画面的工作量接近引擎给它的时间时，两个数字变为橙色；画面来得太晚时变为红色。",
+    "readoutRamHint": "RAM：页面占用的内存，取最近四分之一秒的平均值。",
+    "readoutIdleHint": "静止：场景中没有任何东西在动，因此引擎不会绘制新画面，也就没有每秒画面数可统计。这不是故障：一旦有东西移动，数字就会恢复。",
+    "readoutRest": "静止",
+    "readoutLastHint": "静止前的最后一次测量：{{fps}} FPS，{{ms}} ms。",
     "readoutName": "引擎读数：{{reading}}",
-    "readoutIdleName": "引擎读数（静止）",
-    "readoutFrame": "每幅图像的 FPS",
-    "readoutFrameHint": "最后绘制的图像的 FPS，会跟随每一次卡顿。",
-    "readoutMean": "0.2 秒内的平均 FPS",
-    "readoutMeanHint": "0.2 秒内所绘制图像的平均 FPS，读起来更平稳。"
+    "readoutFrame": "1 秒内最差画面",
+    "readoutFrameHint": "过去一秒内在屏幕上停留最久的画面的 FPS 和时间：平均值所掩盖的卡顿。",
+    "readoutMean": "1 秒平均",
+    "readoutMeanHint": "过去一秒内所显示画面的平均 FPS 和时间。",
+    "readoutDetail": "过去一秒内：最差画面 {{worst}}；处理器，引擎渲染 {{cpu}}；显卡 {{gpu}}；其余，等待屏幕、游戏步进和页面工作 {{wait}}。",
+    "readoutUnmeasured": "未测量"
   },
   "help": {
     "about": {

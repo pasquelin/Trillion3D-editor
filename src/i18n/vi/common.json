@@ -41,16 +41,19 @@
     "readoutFps": "FPS",
     "readoutMs": "ms",
     "readoutRam": "RAM",
-    "readoutFpsHint": "FPS: số hình ảnh mà engine vẽ mỗi giây.",
-    "readoutMsHint": "ms: thời gian để tạo ra một hình ảnh, tính bằng mili giây, trung bình trong 0,2 giây; cả hai con số chuyển sang màu cam khi thời gian này gần chạm đến thời gian engine dành cho mỗi hình ảnh được hiển thị, và màu đỏ khi vượt quá.",
-    "readoutRamHint": "RAM: bộ nhớ mà trang chiếm, trung bình trong 0,2 giây.",
-    "readoutIdleHint": "Engine chỉ vẽ khi có gì đó thay đổi: khi đứng yên, chỉ bộ nhớ được hiển thị.",
+    "readoutFpsHint": "FPS: số khung hình mới hiển thị trên màn hình mỗi giây, trong giây vừa qua.",
+    "readoutMsHint": "ms: thời gian mỗi khung hình ở lại trên màn hình, tính bằng mili giây: 1000 chia cho FPS. Cả hai số chuyển sang màu cam khi công việc của một khung hình gần chạm thời gian engine dành cho nó, và sang màu đỏ khi các khung hình đến trễ.",
+    "readoutRamHint": "RAM: bộ nhớ mà trang chiếm, tính trung bình trong một phần tư giây vừa qua.",
+    "readoutIdleHint": "Nghỉ: không có gì di chuyển trong cảnh, nên engine không vẽ khung hình mới và không có khung hình mỗi giây để đếm. Đây không phải là sự cố: các số sẽ trở lại ngay khi có thứ gì đó di chuyển.",
+    "readoutRest": "Nghỉ",
+    "readoutLastHint": "Số đo cuối cùng trước khi nghỉ: {{fps}} FPS, {{ms}} ms.",
     "readoutName": "Số đo của engine: {{reading}}",
-    "readoutIdleName": "Số đo của engine, khi đứng yên",
-    "readoutFrame": "FPS theo từng hình ảnh",
-    "readoutFrameHint": "FPS của hình ảnh được vẽ gần nhất, theo sát từng cú giật.",
-    "readoutMean": "FPS trung bình trong 0,2 giây",
-    "readoutMeanHint": "FPS trung bình của các hình ảnh được vẽ trong 0,2 giây, dễ đọc hơn."
+    "readoutFrame": "Khung hình tệ nhất trong 1 giây",
+    "readoutFrameHint": "FPS và thời gian của khung hình ở lại trên màn hình lâu nhất trong giây vừa qua: cú giật mà giá trị trung bình che đi.",
+    "readoutMean": "Trung bình trong 1 giây",
+    "readoutMeanHint": "FPS và thời gian trung bình của các khung hình đã hiển thị trong giây vừa qua.",
+    "readoutDetail": "Trong giây vừa qua: khung hình tệ nhất {{worst}}; bộ xử lý, kết xuất của engine {{cpu}}; card đồ họa {{gpu}}; phần còn lại, chờ màn hình, bước của trò chơi và công việc của trang {{wait}}.",
+    "readoutUnmeasured": "chưa đo"
   },
   "help": {
     "about": {

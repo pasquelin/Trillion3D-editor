@@ -63,6 +63,7 @@ type Frame = {
   metrics: {
     cpuFrameMs: number
     gpuFrameMs: number | null
+    gpuPassMs: { frame: number } | null
     displayRefreshMs: number
     cadenceTicks: number
     frameHeld: boolean
@@ -79,9 +80,14 @@ const ENGINE = {
 /** An image's work: the engine's CPU time, and the device's when it is timed. */
 type Work = { cpu: number; gpu?: number | null }
 
-/** A world whose drawn images the test spaces and costs by hand. */
+/**
+ * A world whose images the test spaces and costs by hand: each frame begins `intervalMs` after
+ * the one before on the page's clock, which the fake timers move, the readout's reads with it.
+ * `rest` is a frame of a still scene, from which the next image's time on screen starts.
+ */
 function world() {
   let hook: ((frame: Frame) => void) | null = null
+  let image = 0
   // `as`: only `onFrame` of the world is read, and only `realDelta` and `metrics` of its frame.
   const fake = {
     onFrame(next: (frame: Frame) => void) {
@@ -91,21 +97,44 @@ function world() {
       }
     },
   } as unknown as Parameters<typeof watchFrames>[0]
-  stops.push(watchFrames(fake, ENGINE))
-  return (intervalMs: number, work: Work, refreshMs = 1000 / 120, times = 1, cadenceTicks = 1) => {
-    for (let at = 0; at < times; at++)
-      hook?.({
-        realDelta: intervalMs / 1000,
-        metrics: {
-          cpuFrameMs: work.cpu,
-          gpuFrameMs: work.gpu ?? null,
-          displayRefreshMs: refreshMs,
-          cadenceTicks,
-          frameHeld: false,
-          frameVerdict: 'drawn',
-        },
-      })
+  stops.push(watchFrames(fake, ENGINE, () => performance.now()))
+  const frame = (intervalMs: number, metrics: Partial<Frame['metrics']>) => {
+    act(() => void vi.advanceTimersByTime(intervalMs))
+    hook?.({
+      realDelta: intervalMs / 1000,
+      metrics: {
+        cpuFrameMs: 4,
+        gpuFrameMs: null,
+        gpuPassMs: null,
+        displayRefreshMs: 1000 / 60,
+        cadenceTicks: 1,
+        frameHeld: false,
+        frameVerdict: 'drawn',
+        ...metrics,
+      },
+    })
   }
+  const draw = (
+    intervalMs: number,
+    work: Work,
+    refreshMs = 1000 / 120,
+    times = 1,
+    cadenceTicks = 1,
+  ) => {
+    for (let at = 0; at < times; at++) {
+      const timed = work.gpu != null
+      frame(intervalMs, {
+        cpuFrameMs: work.cpu,
+        gpuFrameMs: work.gpu ?? null,
+        gpuPassMs: timed ? { frame: (image += 1) } : null,
+        displayRefreshMs: refreshMs,
+        cadenceTicks,
+      })
+    }
+  }
+  return Object.assign(draw, {
+    rest: () => frame(1000 / 60, { frameVerdict: 'still', frameHeld: true }),
+  })
 }
 
 const stops: (() => void)[] = []
@@ -130,8 +159,8 @@ function shut() {
   expect(screen.queryByRole('menu')).toBeNull()
 }
 
-/** One window of the readout goes by. */
-const window200 = () => act(() => void vi.advanceTimersByTime(200))
+/** The readout reads its last second again, a quarter of a second on. */
+const nextRead = () => act(() => void vi.advanceTimersByTime(250))
 
 const holdHeap = (bytes: number) =>
   Object.defineProperty(performance, 'memory', {
@@ -156,28 +185,28 @@ afterEach(() => {
 })
 
 describe('the header’s readout of the engine', () => {
-  it('reads « 120 FPS │ 7,0 ms │ RAM 391 Mio », three cells parted by the toolbars’ divider', () => {
+  it('reads « 120 FPS │ 8,3 ms │ RAM 391 Mio », three cells parted by the toolbars’ divider', () => {
     const draw = world()
     render(<EngineReadout />)
-    // The device's 7 ms over the CPU's 4: the image takes the longer of the two to make.
-    draw(1000 / 120, { cpu: 4, gpu: 7 }, 1000 / 120, 24)
-    window200()
+    // 24 images after the first, each 8,3 ms on screen: the work, 4 and 7 ms, is not the image's time.
+    draw(1000 / 120, { cpu: 4, gpu: 7 }, 1000 / 120, 25)
+    nextRead()
 
     expect(kinds()).toEqual(['cell', '│', 'cell', '│', 'cell'])
-    expect(texts()).toEqual([`120${NBSP}FPS`, `7,0${NBSP}ms`, `RAM${NBSP}391${NBSP}Mio`])
+    expect(texts()).toEqual([`120${NBSP}FPS`, `8,3${NBSP}ms`, `RAM${NBSP}391${NBSP}Mio`])
     expect(readout()?.textContent).not.toContain('·')
     const [fps, ms, ram] = readings()
     for (const cell of cells()) expect(cell).toHaveClass('tabular-nums')
     expect(figure(fps)?.textContent).toBe('120')
-    expect(figure(ms)?.textContent).toBe('7,0')
+    expect(figure(ms)?.textContent).toBe('8,3')
     expect(figure(ram)?.textContent).toBe('391')
   })
 
   it('is a title-bar select as the project is: its trigger, its glyph, its chevron, its menu', () => {
     const draw = world()
     render(<EngineReadout />)
-    draw(1000 / 120, { cpu: 4 }, 1000 / 120, 24)
-    window200()
+    draw(1000 / 120, { cpu: 4 }, 1000 / 120, 25)
+    nextRead()
 
     // `TitleBarSelect`'s own trigger, no ceiling: the cells hold their own widths.
     expect(trigger()).toHaveClass(...TITLE_BAR_TRIGGER.split(' '))
@@ -190,15 +219,15 @@ describe('the header’s readout of the engine', () => {
     expect(trigger()?.querySelector(':scope > .truncate')?.firstElementChild).toBe(readout())
     // Its name holds what the eye reads (WCAG 2.5.3).
     expect(trigger()).toHaveAccessibleName(
-      `Mesures du moteur : 120${NBSP}FPS, 4,0${NBSP}ms, RAM${NBSP}391${NBSP}Mio`,
+      `Mesures du moteur : 120${NBSP}FPS, 8,3${NBSP}ms, RAM${NBSP}391${NBSP}Mio`,
     )
   })
 
   it('writes each number and its units in the title bar’s one ink, the number alone a span', () => {
     const draw = world()
     render(<EngineReadout />)
-    draw(1000 / 120, { cpu: 4 }, 1000 / 120, 24)
-    window200()
+    draw(1000 / 120, { cpu: 4 }, 1000 / 120, 25)
+    nextRead()
 
     // The units are bare text: no tint of their own, nothing brighter than the bar.
     const parts = readings().map(reading =>
@@ -208,33 +237,37 @@ describe('the header’s readout of the engine', () => {
     )
     expect(parts).toEqual([
       [['120', BAR_INK], `${NBSP}FPS`],
-      [['4,0', BAR_INK], `${NBSP}ms`],
+      [['8,3', BAR_INK], `${NBSP}ms`],
       [`RAM${NBSP}`, ['391', BAR_INK], `${NBSP}Mio`],
     ])
     expect(readout()?.querySelector('.text-text')).toBeNull()
   })
 
-  it('reads the CPU’s time while the device is not timed, or while it is the longer', () => {
+  it('says in its tooltip the second’s worst image, the CPU’s time, the device’s and the wait', () => {
     const draw = world()
     render(<EngineReadout />)
-    draw(1000 / 60, { cpu: 6.2 }, 1000 / 60, 12)
-    window200()
-    expect(figure(readings()[1])?.textContent).toBe('6,2')
+    draw(1000 / 60, { cpu: 6.2, gpu: 9 }, 1000 / 60, 13)
+    nextRead()
+    // 16,7 ms on screen, of which the device's 9 ms: 7,7 ms left.
+    expect(tipOf(trigger())).toContain(
+      `pire image 16,7${NBSP}ms ; processeur, rendu du moteur 6,2${NBSP}ms ; carte graphique 9,0${NBSP}ms ; le reste, attente de l’écran, pas du jeu et travail de la page 7,7${NBSP}ms.`,
+    )
 
-    draw(1000 / 60, { cpu: 9, gpu: 3 }, 1000 / 60, 12)
-    window200()
-    expect(figure(readings()[1])?.textContent).toBe('9,0')
+    draw.rest()
+    draw(1000 / 60, { cpu: 6.2 }, 1000 / 60, 60)
+    nextRead()
+    expect(tipOf(trigger())).toContain('carte graphique sans mesure')
   })
 
   it('keeps each cell as wide as its usual reading, its spare room before it', () => {
     const draw = world()
     render(<EngineReadout />)
-    draw(1000 / 120, { cpu: 4 }, 1000 / 120, 24)
-    window200()
+    draw(1000 / 120, { cpu: 4 }, 1000 / 120, 25)
+    nextRead()
     const widths = () => cells().map(cell => [usual(cell)?.textContent, usual(cell)?.className])
     const three = widths()
-    draw(1000 / 90, { cpu: 4 }, 1000 / 120, 18)
-    window200()
+    draw(1000 / 90, { cpu: 4 }, 1000 / 120, 90)
+    nextRead()
 
     expect(figure(readings()[0])?.textContent).toBe('90')
     expect(widths()).toEqual(three)
@@ -257,55 +290,58 @@ describe('the header’s readout of the engine', () => {
     )
   })
 
-  it('writes a work past 99,9 ms whole in its cell, which widens for it', () => {
+  it('writes a time past 99,9 ms whole in its cell, which widens for it, and a rate to a tenth', () => {
     const draw = world()
     render(<EngineReadout />)
-    draw(250, { cpu: 30, gpu: 180.4 }, 1000 / 60, 2)
-    window200()
+    draw(250, { cpu: 30, gpu: 180.4 }, 1000 / 60, 4)
+    nextRead()
 
-    expect(texts()).toEqual([`4${NBSP}FPS`, `180,4${NBSP}ms`, `RAM${NBSP}391${NBSP}Mio`])
+    expect(texts()).toEqual([`4,0${NBSP}FPS`, `250,0${NBSP}ms`, `RAM${NBSP}391${NBSP}Mio`])
     expect(usual(cells()[1])?.textContent).toBe(`99,9${NBSP}ms`)
   })
 
-  it('tints the rate and the ms together by the work against the refresh, never the memory', () => {
+  it('tints the rate and the ms together by the images’ pace, never the memory', () => {
     const draw = world()
     render(<EngineReadout />)
     const tones = () => readings().map(one => figure(one)?.className)
-    // 60 Hz: an image has 16,7 ms; four fifths of it are 13,3 ms.
-    const at60 = (work: Work, intervalMs = 1000 / 60) => {
-      draw(intervalMs, work, 1000 / 60, 6)
-      window200()
+    // A second of images on a display refreshing every `refreshMs`, from a still frame.
+    const second = (work: Work, intervalMs: number, refreshMs = 1000 / 60, cadenceTicks = 1) => {
+      draw.rest()
+      draw(intervalMs, work, refreshMs, Math.ceil(1000 / intervalMs), cadenceTicks)
+      nextRead()
       return tones()
     }
 
-    expect(at60({ cpu: 13 })).toEqual([BAR_INK, BAR_INK, BAR_INK])
-    expect(at60({ cpu: 4, gpu: 13.4 })).toEqual([TONE_TEXT.warning, TONE_TEXT.warning, BAR_INK])
-    expect(at60({ cpu: 16.6 })).toEqual([TONE_TEXT.warning, TONE_TEXT.warning, BAR_INK])
-    expect(at60({ cpu: 4, gpu: 16.8 })).toEqual([TONE_TEXT.danger, TONE_TEXT.danger, BAR_INK])
-    // A late interval with light work tints nothing: the rate already says it.
-    expect(at60({ cpu: 4 }, 1000 / 30)).toEqual([BAR_INK, BAR_INK, BAR_INK])
-    // The same work on a 30 Hz display fits.
-    draw(1000 / 30, { cpu: 20 }, 1000 / 30, 6)
-    window200()
-    expect(tones()).toEqual([BAR_INK, BAR_INK, BAR_INK])
+    // 60 Hz: an image has 16,7 ms; four fifths of it are 13,3 ms.
+    expect(second({ cpu: 13 }, 1000 / 60)).toEqual([BAR_INK, BAR_INK, BAR_INK])
+    expect(second({ cpu: 4, gpu: 13.4 }, 1000 / 60)).toEqual([
+      TONE_TEXT.warning,
+      TONE_TEXT.warning,
+      BAR_INK,
+    ])
+    expect(second({ cpu: 16.6 }, 1000 / 60)).toEqual([
+      TONE_TEXT.warning,
+      TONE_TEXT.warning,
+      BAR_INK,
+    ])
+    // Images late, whatever their work: every second refresh missed.
+    expect(second({ cpu: 4 }, 1000 / 30)).toEqual([TONE_TEXT.danger, TONE_TEXT.danger, BAR_INK])
+    // The same images on a 30 Hz display keep to their time.
+    expect(second({ cpu: 20 }, 1000 / 30, 1000 / 30)).toEqual([BAR_INK, BAR_INK, BAR_INK])
     // A 120 Hz display paced at 60: each image has two refreshes, 10 ms fits.
-    draw(1000 / 60, { cpu: 10 }, 1000 / 120, 6, 2)
-    window200()
-    expect(tones()).toEqual([BAR_INK, BAR_INK, BAR_INK])
-    // 16,66 ms reads « 16,7 », past 16,67 once rounded: the tint reads the work itself.
-    expect(at60({ cpu: 16.66 })).toEqual([TONE_TEXT.warning, TONE_TEXT.warning, BAR_INK])
+    expect(second({ cpu: 10 }, 1000 / 60, 1000 / 120, 2)).toEqual([BAR_INK, BAR_INK, BAR_INK])
   })
 
-  it('reads the rate of the last image, and its menu reads the mean over the window, and back', () => {
+  it('reads the second’s mean, and its menu reads its worst image, and back', () => {
     const draw = world()
     render(<EngineReadout />)
-    draw(1000 / 60, { cpu: 5 }, 1000 / 60, 11)
+    draw(1000 / 60, { cpu: 5 }, 1000 / 60, 31)
     draw(1000 / 30, { cpu: 11 }, 1000 / 60)
-    window200()
+    nextRead()
     const rate = () => figure(readings()[0])?.textContent
     const ms = () => figure(readings()[1])?.textContent
     const hint = () => tipOf(trigger())
-    /** The two rows of the rate, as the open menu ticks them. */
+    /** The two rows of the readings, as the open menu ticks them. */
     const ticks = () => {
       act(() => trigger()?.click())
       const rows = screen
@@ -315,61 +351,75 @@ describe('the header’s readout of the engine', () => {
       return rows
     }
 
-    expect(rate()).toBe('30')
-    // The ms is the mean work whatever the rate reads: (11 × 5 + 11) / 12.
-    expect(ms()).toBe('5,5')
+    // 31 images in 533,3 ms: 30 of 16,7 ms and one of 33,3.
+    expect(rate()).toBe('58')
+    expect(ms()).toBe('17,2')
     expect(ticks()).toEqual([
-      ['FPS par image', 'true'],
-      ['FPS moyen sur 0,2 s', 'false'],
+      ['Moyenne sur 1 s', 'true'],
+      ['Pire image sur 1 s', 'false'],
     ])
-    expect(hint()).toMatch(/le temps que prend une image à se faire/)
+    expect(hint()).toMatch(/le temps que chaque image reste à l’écran/)
     // A click opens the menu; it switches nothing by itself.
     expect(trigger()?.hasAttribute('aria-pressed')).toBe(false)
 
-    choose('FPS moyen sur 0,2 s')
-    // Twelve images in 216,7 ms.
-    expect(rate()).toBe('55')
-    expect(ms()).toBe('5,5')
+    choose('Pire image sur 1 s')
+    expect(rate()).toBe('30')
+    expect(ms()).toBe('33,3')
     expect(screen.queryByRole('menu')).toBeNull()
     expect(ticks()).toEqual([
-      ['FPS par image', 'false'],
-      ['FPS moyen sur 0,2 s', 'true'],
+      ['Moyenne sur 1 s', 'false'],
+      ['Pire image sur 1 s', 'true'],
     ])
 
-    choose('FPS par image')
-    expect(rate()).toBe('30')
+    choose('Moyenne sur 1 s')
+    expect(rate()).toBe('58')
   })
 
-  it('shows the memory alone at rest, with no divider', () => {
+  // Numbers that vanished read as a broken measure: the rest is said, and why.
+  it('says « Au repos » at rest in place of the rate and the time, beside the memory', () => {
     world()
     render(<EngineReadout />)
-    window200()
+    nextRead()
 
-    expect(kinds()).toEqual(['cell'])
-    expect(texts()).toEqual([`RAM${NBSP}391${NBSP}Mio`])
-    expect(tipOf(trigger())).toMatch(/au repos/)
+    expect(kinds()).toEqual(['cell', '│', 'cell'])
+    expect(texts()).toEqual(['Au repos', `RAM${NBSP}391${NBSP}Mio`])
+    expect(tipOf(trigger())).toMatch(/rien ne bouge dans la scène/)
+    expect(tipOf(trigger())).not.toMatch(/Dernière mesure/)
+  })
+
+  it('says at rest the last mean read before it', () => {
+    const draw = world()
+    render(<EngineReadout />)
+    draw(1000 / 60, { cpu: 5 }, 1000 / 60, 61)
+    nextRead()
+    act(() => void vi.advanceTimersByTime(1000))
+
+    expect(texts()).toEqual(['Au repos', `RAM${NBSP}391${NBSP}Mio`])
+    expect(tipOf(trigger())).toContain(
+      `Dernière mesure avant le repos : 60${NBSP}FPS, 16,7${NBSP}ms.`.replaceAll(NBSP, ' '),
+    )
   })
 
   it('keeps its menu at rest, the memory alone in sight', () => {
     world()
     render(<EngineReadout />)
-    window200()
+    nextRead()
     act(() => trigger()?.click())
 
     expect(trigger()?.getAttribute('aria-expanded')).toBe('true')
     expect(screen.getAllByRole('menuitemradio').map(one => one.textContent)).toEqual([
-      'FPS par image',
-      'FPS moyen sur 0,2 s',
+      'Moyenne sur 1 s',
+      'Pire image sur 1 s',
     ])
     expect(screen.getByRole('menuitemcheckbox', { name: /Statistiques du moteur/ })).toBeTruthy()
-    expect(texts()).toEqual([`RAM${NBSP}391${NBSP}Mio`])
-    expect(trigger()).toHaveAccessibleName(`Mesures du moteur : RAM${NBSP}391${NBSP}Mio`)
+    expect(texts()).toEqual(['Au repos', `RAM${NBSP}391${NBSP}Mio`])
+    expect(trigger()).toHaveAccessibleName(`Mesures du moteur : Au repos, RAM${NBSP}391${NBSP}Mio`)
   })
 
   it('ticks its statistics row again while open, whoever switches them', () => {
     world()
     render(<EngineReadout />)
-    window200()
+    nextRead()
     act(() => trigger()?.click())
     const stats = () => screen.getByRole('menuitemcheckbox', { name: /Statistiques du moteur/ })
     expect(stats().getAttribute('aria-checked')).toBe('false')
@@ -384,7 +434,7 @@ describe('the header’s readout of the engine', () => {
   it('offers Window › Show › Engine statistics, the menu bar’s very row, after a divider', () => {
     world()
     render(<EngineReadout />)
-    window200()
+    nextRead()
 
     // Opening the menu switches nothing.
     act(() => trigger()?.click())
@@ -428,7 +478,7 @@ describe('the header’s readout of the engine', () => {
   it('offers its statistics row only where the menu bar offers it, its divider with it', () => {
     world()
     render(<EngineReadout />)
-    window200()
+    nextRead()
     // The project switches the stats module off: Window › Show has no Engine statistics.
     act(() => useProjectStore.setState({ project: parsedProject({ stats: false }), known: true }))
     act(() => trigger()?.click())
@@ -454,38 +504,38 @@ describe('the header’s readout of the engine', () => {
     const draw = world()
     render(<EngineReadout />)
     draw(1000 / 60, { cpu: 5 }, 1000 / 60, 12)
-    window200()
+    nextRead()
     act(() => trigger()?.click())
     expect(screen.getByRole('menu')).toBeTruthy()
 
-    // No image in the next window, and no memory: nothing to read, the menu kept.
-    window200()
+    // No image in the last second, and no memory: the rest alone, the menu kept.
+    act(() => void vi.advanceTimersByTime(1000))
     expect(screen.getByRole('menu')).toBeTruthy()
-    expect(texts()).toEqual([])
-    expect(trigger()).toHaveAccessibleName('Mesures du moteur, au repos')
+    expect(texts()).toEqual(['Au repos'])
+    expect(trigger()).toHaveAccessibleName('Mesures du moteur : Au repos')
     shut()
-    expect(tipOf(trigger())).toMatch(/au repos/)
+    expect(tipOf(trigger())).toMatch(/Au repos/)
   })
 
-  it('says in its tooltip which rate it reads', () => {
+  it('says in its tooltip which reading it shows', () => {
     const draw = world()
     render(<EngineReadout />)
     draw(1000 / 60, { cpu: 5 }, 1000 / 60, 12)
-    window200()
-    expect(tipOf(trigger())).toContain('Les FPS de la dernière image dessinée')
+    nextRead()
+    expect(tipOf(trigger())).toContain('Les FPS et le temps moyens des images montrées')
 
-    choose('FPS moyen sur 0,2 s')
-    expect(tipOf(trigger())).toContain('Les FPS moyens des images dessinées')
-    expect(tipOf(trigger())).not.toContain('Les FPS de la dernière image dessinée')
+    choose('Pire image sur 1 s')
+    expect(tipOf(trigger())).toContain('l’à-coup que la moyenne cache')
+    expect(tipOf(trigger())).not.toContain('Les FPS et le temps moyens des images montrées')
   })
 
   it('draws its three rows alike: no glyph on one alone', () => {
     world()
     render(<EngineReadout />)
-    window200()
+    nextRead()
     act(() => trigger()?.click())
-    // The two rows unticked, the mean and the statistics, side by side.
-    const mean = screen.getByRole('menuitemradio', { name: 'FPS moyen sur 0,2 s' })
+    // The two rows unticked, the worst image and the statistics, side by side.
+    const mean = screen.getByRole('menuitemradio', { name: 'Pire image sur 1 s' })
     const stats = screen.getByRole('menuitemcheckbox', { name: /Statistiques du moteur/ })
     expect(stats.querySelectorAll('svg')).toHaveLength(mean.querySelectorAll('svg').length)
   })

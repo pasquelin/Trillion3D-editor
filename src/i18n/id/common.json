@@ -41,16 +41,19 @@
     "readoutFps": "FPS",
     "readoutMs": "ms",
     "readoutRam": "RAM",
-    "readoutFpsHint": "FPS: gambar yang digambar mesin per detik.",
-    "readoutMsHint": "ms: waktu yang dibutuhkan untuk membuat satu gambar, dalam milidetik, rata-rata selama 0,2 detik; kedua angka menjadi oranye saat mendekati waktu yang diberikan mesin untuk setiap gambar yang ditampilkan, merah saat melampauinya.",
-    "readoutRamHint": "RAM: memori yang dipakai halaman, rata-rata selama 0,2 detik.",
-    "readoutIdleHint": "Mesin hanya menggambar saat ada yang berubah: saat diam, hanya memori yang tampil.",
+    "readoutFpsHint": "FPS: gambar baru yang ditampilkan di layar per detik, selama detik terakhir.",
+    "readoutMsHint": "ms: waktu setiap gambar bertahan di layar, dalam milidetik: 1000 dibagi FPS. Kedua angka berubah jingga saat kerja sebuah gambar mendekati waktu yang diberikan mesin, dan merah saat gambar terlambat.",
+    "readoutRamHint": "RAM: memori yang dipakai halaman, rata-rata selama seperempat detik terakhir.",
+    "readoutIdleHint": "Diam: tidak ada yang bergerak di adegan, sehingga mesin tidak menggambar gambar baru dan tidak ada gambar per detik untuk dihitung. Ini bukan kerusakan: angkanya kembali begitu ada yang bergerak.",
+    "readoutRest": "Diam",
+    "readoutLastHint": "Pengukuran terakhir sebelum diam: {{fps}} FPS, {{ms}} ms.",
     "readoutName": "Pengukuran mesin: {{reading}}",
-    "readoutIdleName": "Pengukuran mesin, saat diam",
-    "readoutFrame": "FPS per gambar",
-    "readoutFrameHint": "FPS gambar terakhir yang digambar, yang mengikuti setiap kali tersendat.",
-    "readoutMean": "FPS rata-rata selama 0,2 detik",
-    "readoutMeanHint": "FPS rata-rata gambar yang digambar selama 0,2 detik, lebih tenang dibaca."
+    "readoutFrame": "Gambar terburuk dalam 1 dtk",
+    "readoutFrameHint": "FPS dan waktu gambar yang paling lama bertahan di layar selama detik terakhir: tersendat yang disembunyikan oleh rata-rata.",
+    "readoutMean": "Rata-rata dalam 1 dtk",
+    "readoutMeanHint": "FPS dan waktu rata-rata gambar yang ditampilkan selama detik terakhir.",
+    "readoutDetail": "Selama detik terakhir: gambar terburuk {{worst}}; prosesor, render mesin {{cpu}}; kartu grafis {{gpu}}; sisanya, menunggu layar, langkah game, dan kerja halaman {{wait}}.",
+    "readoutUnmeasured": "tidak diukur"
   },
   "help": {
     "about": {
