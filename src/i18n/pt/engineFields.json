@@ -2537,7 +2537,9 @@
         "armRotationLagSpeed": "Quão rápido a rotação do braço alcança o que segue, por segundo: quanto maior, mais ele fica colado. Padrão 10.",
         "armLagSubstepping": "Calcula o atraso em pequenos passos de no máximo a duração do passo máx., para que seja o mesmo qualquer que seja a taxa de quadros.",
         "armLagMaxTimeStep": "A maior duração de um pequeno passo de atraso, em segundos. Quanto menor, mais regular é o atraso, ao custo de um pouco mais de cálculo.",
-        "armDrawLagMarkers": "Desenha durante o jogo o pivô do braço (verde), onde o atraso o segura (amarelo), e a linha entre os dois (vermelha quando a distância máxima o segura): para ajustar o atraso."
+        "armDrawLagMarkers": "Desenha durante o jogo o pivô do braço (verde), onde o atraso o segura (amarelo), e a linha entre os dois (vermelha quando a distância máxima o segura): para ajustar o atraso.",
+        "bodyFacing": "Para onde o corpo se vira. “Direção desejada” segue a caminhada pedida, girada pelo olhar, nunca o deslizamento do corpo. “Movimento” segue sua velocidade horizontal, como uma bola ou um veículo. “Olhar” segue o olhar. Sem pedido, o corpo mantém sua orientação. Direção desejada por padrão.",
+        "bodyTurnSpeed": "A velocidade máxima com que o corpo gira, em radianos por segundo. 2π por padrão, ou seja, uma volta por segundo. Com 0, gira de uma vez."
       },
       "vehicle": {
         "kind": "A máquina em que o corpo se torna: um carro (três rodas ou mais), uma moto (duas, ela se mantém em pé sozinha) ou um veículo de esteiras (duas rodas ou mais de cada lado). Cada um parte da sua própria máquina real.",
@@ -5395,7 +5397,9 @@
           "armRotationLagSpeed": "Velocidade do atraso de rotação (/s)",
           "armLagSubstepping": "Subpassos do atraso",
           "armLagMaxTimeStep": "Passo máx. do atraso (s)",
-          "armDrawLagMarkers": "Mostrar marcadores de atraso"
+          "armDrawLagMarkers": "Mostrar marcadores de atraso",
+          "bodyFacing": "Orientação do corpo",
+          "bodyTurnSpeed": "Giro do corpo (rad/s)"
         },
         "vehicle": {
           "kind": "Tipo de veículo",
@@ -7326,6 +7330,11 @@
             "prop": "Adereço",
             "vehicle": "Veículo",
             "breakable": "Quebrável"
+          },
+          "bodyFacing": {
+            "wish": "Direção desejada",
+            "movement": "Movimento",
+            "look": "Olhar"
           }
         },
         "streamingSource": {

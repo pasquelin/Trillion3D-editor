@@ -104,8 +104,8 @@
     "project": "正在重新打开上次的项目",
     "showEditor": "显示编辑器",
     "showEditorHint": "立即离开启动画面进入编辑器：仍在加载的内容会继续加载。",
-    "heldStarting": "Available once the editor has loaded.",
-    "heldNoProject": "Open or create a project to use it: with no project, it has nothing to show.",
+    "heldStarting": "编辑器加载完成后可用。",
+    "heldNoProject": "请打开或创建项目后使用：没有项目时，它没有可显示的内容。",
     "steps": {
       "device": "请求 GPU",
       "models": "加载模型",
