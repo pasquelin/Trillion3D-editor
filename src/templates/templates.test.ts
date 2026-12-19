@@ -270,14 +270,17 @@ describe('the levels', () => {
   })
 
   it('puts the mascot in the player module, an avatar spawned on the start, facing the walk', () => {
-    for (const id of ['firstPerson', 'thirdPerson']) {
+    for (const [id, name] of [
+      ['firstPerson', 'Player_FirstPerson'],
+      ['thirdPerson', 'Player_ThirdPerson'],
+    ]) {
       // The scene holds the start alone: a mark on the pad, its avatar a file of the project.
       const start = named(mainOf(id), 'PlayerStart')
       expect(start.kind).toBe('playerStart')
       expect(start.transform.position).toEqual([0, 0, 10])
       expect(mainOf(id).actors.some(actor => actor.parentId === start.id)).toBe(false)
       const level = playedOf(id)
-      const module = named(level, 'Player_Module')
+      const module = named(level, name)
       const capsule = named(level, 'Capsule')
       const hero = named(level, 'Character')
       expect(module.kind).toBe('group')
@@ -287,6 +290,13 @@ describe('the levels', () => {
       expect(hero.kind === 'model' && hero.animator?.body).toBe('Capsule')
       expect(hero.transform.rotation).toEqual([0, 180, 0])
     }
+  })
+
+  it('gives each view its own avatar file: one laid into a project keeps the files already there', () => {
+    const avatars = ['firstPerson', 'thirdPerson', 'topDown'].map(
+      id => mainOf(id).settings.player.avatar,
+    )
+    expect(new Set(avatars).size).toBe(avatars.length)
   })
 
   it('seats the third-person camera at its arm camera’s socket: 4 m back, 1.6 m up', () => {
