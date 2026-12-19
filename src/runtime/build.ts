@@ -534,13 +534,13 @@ function particleMarker(engine: Engine): Object3D {
   return markerGroup(engine, core, axis)
 }
 
-/** The engine's refusals of a cache an older compiler wrote, which a compile again cures. */
-const STALE_CODES = new Set(['STALE_CACHE', 'UNSUPPORTED_FORMAT'])
-
-/** Whether `error` is the engine's refusal of a cache an older compiler wrote. */
+/**
+ * Whether `error` is the engine's refusal of a cache an older compiler wrote (`STALE_CACHE`),
+ * which a compile again cures. Not `UNSUPPORTED_FORMAT`: it also names a cache NEWER than the
+ * engine, written by a later editor, which a compile here would replace with an older one.
+ */
 export function isStaleCache(error: unknown): boolean {
-  if (!(error instanceof Error) || !('code' in error)) return false
-  return typeof error.code === 'string' && STALE_CODES.has(error.code)
+  return error instanceof Error && 'code' in error && error.code === 'STALE_CACHE'
 }
 
 /** A model actor's manifest path, kept on its group until the scene it joins loads it. */
@@ -582,7 +582,7 @@ export async function loadModel(
     if (!wanted()) return
     // A cache an older compiler wrote is refused whole: the editor compiles it again, and the
     // manifest it writes loads the model anew.
-    if (isStaleCache(error)) return modelStale(source, error)
+    if (isStaleCache(error) && modelStale(source, error)) return
     console.warn(`[trillion3d-editor] model ${source} could not be loaded`, error)
   }
 }

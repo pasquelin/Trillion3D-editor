@@ -1,10 +1,11 @@
 import { mdiCubeOutline } from '@mdi/js'
 import type { TFunction } from 'i18next'
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/EmptyState'
 import { TooltipHost } from '@/components/TooltipHost'
 import { act } from '@/core/actions/registry'
+import { cn } from '@/helpers/cn'
 import { useProjectStore } from '@/stores/project'
 import { START_STEPS, useEditorStart, type StartWait } from './editorStart'
 
@@ -19,6 +20,9 @@ function startStep(t: TFunction, { on, step }: StartWait): string {
   if (step !== null && START_STEPS.has(step)) return t(`editorStart.steps.${step}`)
   return on === 'engine' ? t('editorStart.engine') : t('editorStart.steps.opening')
 }
+
+/** How long the screen takes to fade out over the editor once it is ready (its `duration-300`). */
+const FADE_MS = 300
 
 /** How far the engine's or the scene's step has gone, where the engine counts it. */
 const ratioOf = (wait: StartWait | null): number | undefined =>
@@ -38,17 +42,33 @@ export function EditorStartScreen() {
   const step = useEditorStart(state => state.waiting && startStep(t, state.waiting))
   const progress = useEditorStart(state => ratioOf(state.waiting))
   const wayOut = useEditorStart(state => state.wayOut)
-  if (!step) return null
+  // Its last words, shown while it fades out: the step is gone the moment the wait ends.
+  const said = useRef(step)
+  if (step) said.current = step
+  const [faded, setFaded] = useState(false)
+  useEffect(() => {
+    if (step) return setFaded(false)
+    const gone = setTimeout(() => setFaded(true), FADE_MS)
+    return () => clearTimeout(gone)
+  }, [step])
+  if ((!step && faded) || !said.current) return null
   return (
     // Above the modals (`z-40`); on the layer of the toasts and the tooltips (`z-50`), over the
     // editor's own and under the tooltip host that follows it (`WithStartScreen`), which explains
     // its way out; under the menus (`z-70`), which only a gesture on the editor opens — and the
-    // editor under it is inert (`UnderStartScreen`), so nothing else draws over it.
-    <div className="bg-panel fixed inset-0 z-50">
+    // editor under it is inert (`UnderStartScreen`), so nothing else draws over it. Leaving, it
+    // fades out over the editor, already within reach through it.
+    <div
+      className={cn(
+        'bg-panel fixed inset-0 z-50 motion-safe:transition-opacity motion-safe:duration-300',
+        !step && 'pointer-events-none opacity-0',
+      )}
+      aria-hidden={!step || undefined}
+    >
       <EmptyState
         icon={mdiCubeOutline}
         message={t('editorStart.title')}
-        step={step}
+        step={said.current}
         progress={progress}
         live
         action={

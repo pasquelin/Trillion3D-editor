@@ -133,11 +133,16 @@ describe('the editor’s start screen', () => {
     ).toHaveClass('absolute')
   })
 
-  it('leaves once the editor has started, and stays gone', () => {
+  it('fades out once the editor has started, out of reach as it fades, and stays gone', async () => {
     wait('project')
     const { container } = render(<EditorStartScreen />)
     act(() => useEditorStart.setState({ waiting: null }))
-    expect(container.childElementCount).toBe(0)
+    // Fading over the editor: its last words kept, hidden from a reader, the pointer let through.
+    const fading = container.firstElementChild
+    expect(fading).toHaveAttribute('aria-hidden', 'true')
+    expect(fading).toHaveClass('opacity-0', 'pointer-events-none')
+    expect(fading?.textContent).toContain(i18n.t('editorStart.title'))
+    await waitFor(() => expect(container.childElementCount).toBe(0))
   })
 
   it('says its sentence and its step alone to a reader of the page, as they change', () => {
@@ -192,7 +197,7 @@ describe('the way out of the start screen', () => {
     button.focus()
     await userEvent.keyboard('{Enter}')
     expect(useEditorStart.getState().waiting).toBeNull()
-    expect(container.childElementCount).toBe(0)
+    await waitFor(() => expect(container.childElementCount).toBe(0))
   })
 })
 

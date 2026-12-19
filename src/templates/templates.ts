@@ -198,10 +198,12 @@ function characterLevel(
 
 /**
  * ADS's player module, put down on the start pad: the body (Hero, the mascot), and the arm the
- * camera hangs from, seated where the arm will put it on the first frame of play.
+ * camera hangs from, seated where the arm will put it on the first frame of play. Each view names
+ * its own (`name`, its avatar file's): a scene laid into a project keeps the files already there,
+ * and a third-person scene took the first-person avatar of the same name, its camera in the head.
  */
-function playerModule(seat: Placement): Actor[] {
-  const module = playerStart('Player_Module', {
+function playerModule(name: string, seat: Placement): Actor[] {
+  const module = playerStart(name, {
     position: [0, 0, STAND_IN_Z],
     components: [script('player')],
   })
@@ -252,12 +254,12 @@ function madeOnce<T>(make: () => T): () => T {
 // eyes, its visor 1.52 m up, and 30 cm ahead, just before its face (28 cm from the head's centre).
 // Another model's eyes are another place: its camera actor is moved there.
 const firstPerson = madeOnce(() =>
-  asAvatar(playerModule({ position: [0, 1.52, -0.3] }), WALKER_BODY),
+  asAvatar(playerModule('Player_FirstPerson', { position: [0, 1.52, -0.3] }), WALKER_BODY),
 )
 // The ArmCamera's defaults: the camera four metres back at 1.60, on an arm off the eye that trails
 // it by 0.08 s (`armOfSeat`) and keeps off the walls (the engine's default).
 const thirdPerson = madeOnce(() =>
-  asAvatar(playerModule({ position: [0, 1.6, 4] }), {
+  asAvatar(playerModule('Player_ThirdPerson', { position: [0, 1.6, 4] }), {
     ...WALKER_BODY,
     armLag: true,
     armLagSpeed: 1 / 0.08,

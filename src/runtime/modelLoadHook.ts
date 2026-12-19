@@ -37,7 +37,10 @@ const stale = createMountedHost<(manifest: string, error: unknown) => void>()
 export const watchStaleModels = stale.hold
 
 /** The model at `manifest` (a project path) was compiled by an older compiler than the engine
- *  reads: its cache was refused whole (`STALE_CACHE`, `UNSUPPORTED_FORMAT`), `error` says how. */
-export function modelStale(manifest: string, error: unknown): void {
-  stale.get()?.(manifest, error)
+ *  reads: its cache was refused whole (`STALE_CACHE`), `error` says how. Answers whether an
+ *  editor follows it: the exported game, which compiles nothing, says it in the console. */
+export function modelStale(manifest: string, error: unknown): boolean {
+  const follower = stale.get()
+  follower?.(manifest, error)
+  return !!follower
 }
