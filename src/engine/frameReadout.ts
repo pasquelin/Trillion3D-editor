@@ -33,6 +33,9 @@ export type FrameReadout = {
   /** What the page holds in its JavaScript heap, mean since the last read, to the mebibyte; null
    *  where the browser does not say. */
   heapBytes: number | null
+  /** The last second's mean read before the scene came to rest, which the readout keeps to say at
+   *  rest; null before any image was shown. */
+  last: { fps: number; ms: number } | null
 }
 
 /** How the images keep to their time: the work well inside it, near its end, or images late. */
@@ -54,7 +57,7 @@ const READOUT_PERIOD_MS = 250
 const MEBIBYTE = 1024 * 1024
 
 /** The frames' figures while no image is shown. */
-const AT_REST: Omit<FrameReadout, 'heapBytes'> = {
+const AT_REST: FrameFigures = {
   fps: null,
   ms: null,
   worstMs: null,
@@ -64,7 +67,10 @@ const AT_REST: Omit<FrameReadout, 'heapBytes'> = {
   pace: null,
 }
 
-const NOTHING: FrameReadout = { ...AT_REST, heapBytes: null }
+const NOTHING: FrameReadout = { ...AT_REST, heapBytes: null, last: null }
+
+/** The frames' own figures, without the page's memory and the last mean kept. */
+type FrameFigures = Omit<FrameReadout, 'heapBytes' | 'last'>
 
 /** A row's columns: when its frame began (ms), the images it put on the canvas, the time since
  *  the image before (ms, NaN unknown), the engine's CPU time (NaN if it drew nothing), the
@@ -302,7 +308,7 @@ function figuresOf(entry: Watched, read: ReturnType<typeof windowOf>) {
  * make the image twice as fluid. Rounded as the readout writes them, so a figure that reads the
  * same is the same. `now` is the page's clock at the read, the window's end.
  */
-export function readFrames(now: number = performance.now()): Omit<FrameReadout, 'heapBytes'> {
+export function readFrames(now: number = performance.now()): FrameFigures {
   let busiest: { entry: Watched; read: ReturnType<typeof windowOf> } | null = null
   for (const entry of watched) {
     const read = windowOf(entry, now)
@@ -312,10 +318,7 @@ export function readFrames(now: number = performance.now()): Omit<FrameReadout, 
 }
 
 /** The last second's images of `world` alone, which `watchFrames` watches; at rest otherwise. */
-export function readWorld(
-  world: object,
-  now: number = performance.now(),
-): Omit<FrameReadout, 'heapBytes'> {
+export function readWorld(world: object, now: number = performance.now()): FrameFigures {
   const entry = byWorld.get(world)
   const read = entry && windowOf(entry, now)
   return entry && read && read.timed > 0 ? figuresOf(entry, read) : AT_REST
@@ -333,13 +336,17 @@ function readHeap(): number | null {
 
 /**
  * The readout, worked out every `READOUT_PERIOD_MS` over the last second for as long as something
- * shows it: a render at most four times a second, and none while its figures read the same.
+ * shows it: a render at most four times a second, and none while its figures read the same. At
+ * rest it keeps the last mean read, which the header says beside its rest.
  */
 export function useFrameReadout(): FrameReadout {
   const [readout, setReadout] = useState(NOTHING)
   useEffect(() => {
+    let last: FrameReadout['last'] = null
     const timer = setInterval(() => {
-      const next = { ...readFrames(), heapBytes: readHeap() }
+      const frames = readFrames()
+      if (frames.fps !== null && frames.ms !== null) last = { fps: frames.fps, ms: frames.ms }
+      const next = { ...frames, heapBytes: readHeap(), last }
       setReadout(held => (sameValues(Object.values(held), Object.values(next)) ? held : next))
     }, READOUT_PERIOD_MS)
     return () => clearInterval(timer)

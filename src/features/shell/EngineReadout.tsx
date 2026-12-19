@@ -47,7 +47,7 @@ function Reading({ before, figure, unit, tone }: ReadingProps) {
     <>
       {before && `${before}${NO_BREAK_SPACE}`}
       <span className={tone}>{figure}</span>
-      {`${NO_BREAK_SPACE}${unit}`}
+      {unit && `${NO_BREAK_SPACE}${unit}`}
     </>
   )
 }
@@ -91,9 +91,8 @@ function StatsRow({ entry, close }: { entry: MenuRowEntry; close: () => void }) 
  * on screen, over the last second — the one 1000 over the other —, and the page's memory. Each
  * keeps the width of its usual reading — three digits, « 99,9 », three digits — so nothing moves
  * as its digits change; a larger one widens it while it lasts. At rest — a world draws only when
- * something changed — the memory alone, or nothing where the page does not tell its memory
- * (Firefox, Safari): the select stays in place even then, since its menu may be open, and goes
- * only when asked to. The tooltip says the rest of the second: its worst image, the CPU's time,
+ * something changed — « Au repos » in place of the two numbers, beside the memory where the page
+ * tells it (not Firefox, Safari), its tooltip saying why and the last mean read. The tooltip says the rest of the second: its worst image, the CPU's time,
  * the graphics card's, and the wait left.
  *
  * A title-bar select, as the project beside it: its menu reads the second's mean or its worst
@@ -102,7 +101,7 @@ function StatsRow({ entry, close }: { entry: MenuRowEntry; close: () => void }) 
 export function EngineReadout() {
   const { t, i18n } = useTranslation()
   const sizeParts = useByteParts()
-  const { fps, ms, worstMs, cpuMs, gpuMs, waitMs, pace, heapBytes } = useFrameReadout()
+  const { fps, ms, worstMs, cpuMs, gpuMs, waitMs, pace, heapBytes, last } = useFrameReadout()
   const [worst, setWorst] = useState(false)
   const panelState = usePanelState()
   const time = worst ? worstMs : ms
@@ -118,6 +117,9 @@ export function EngineReadout() {
   const memory = heapBytes === null ? null : sizeParts(heapBytes)
   const tone = pace ? PACE_TONE[pace] : undefined
   const readings = {
+    // At rest a word in place of the two numbers: a scene that does not move draws no image, and
+    // numbers that vanished would read as a broken measure.
+    rest: drawn ? null : { figure: t('status.readoutRest'), unit: '' },
     rate: drawn ? { figure: rateText(rate), unit: t('status.readoutFps'), tone } : null,
     ms: drawn ? { figure: decimal(time, 1), unit: t('status.readoutMs'), tone } : null,
     ram: memory && { before: t('status.readoutRam'), figure: memory.figure, unit: memory.unit },
@@ -129,9 +131,10 @@ export function EngineReadout() {
           <Cell {...readings.rate} usual={decimal(100, 0)} />
           <Separator />
           <Cell {...readings.ms} usual={decimal(99.9, 1)} />
-          {readings.ram && <Separator />}
         </>
       )}
+      {readings.rest && <Cell {...readings.rest} usual={readings.rest.figure} />}
+      {readings.ram && <Separator />}
       {readings.ram && <Cell {...readings.ram} usual={decimal(100, 0)} />}
     </span>
   )
@@ -149,6 +152,9 @@ export function EngineReadout() {
       }),
     memory && t('status.readoutRamHint'),
     !drawn && t('status.readoutIdleHint'),
+    !drawn &&
+      last &&
+      t('status.readoutLastHint', { fps: rateText(last.fps), ms: decimal(last.ms, 1) }),
   ]
   /** The two readings, one of them ticked. */
   const mode = (on: boolean, label: string, tip: string): MenuRowSpec => ({
@@ -167,7 +173,7 @@ export function EngineReadout() {
     mode(true, t('status.readoutFrame'), t('status.readoutFrameHint')),
   ]
 
-  const spokenAll = [readings.rate, readings.ms, readings.ram]
+  const spokenAll = [readings.rest, readings.rate, readings.ms, readings.ram]
     .flatMap(one => (one ? [spoken(one)] : []))
     .join(', ')
 
@@ -176,9 +182,7 @@ export function EngineReadout() {
       leading={<UiIcon path={mdiSpeedometer} size={12} className="shrink-0" />}
       label={figures}
       // The name holds what the eye reads (WCAG 2.5.3): the readings themselves.
-      name={
-        spokenAll ? t('status.readoutName', { reading: spokenAll }) : t('status.readoutIdleName')
-      }
+      name={t('status.readoutName', { reading: spokenAll })}
       hint={hint.filter(Boolean).join(' ')}
       rowCount={modes.length + (stats ? 1 : 0)}
       rows={close => (
