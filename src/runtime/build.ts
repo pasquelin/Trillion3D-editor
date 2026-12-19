@@ -40,7 +40,7 @@ import { isPlainRecord, writeOrNote } from '@shared/guards'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { modelIn } from './actors'
 import { DEG } from '@shared/vec3'
-import { modelLoaded } from './modelLoadHook'
+import { modelLoaded, modelStale } from './modelLoadHook'
 import { hangBoom, holderOf, mountUnder, type Boom } from './mounts'
 
 /**
@@ -534,6 +534,15 @@ function particleMarker(engine: Engine): Object3D {
   return markerGroup(engine, core, axis)
 }
 
+/** The engine's refusals of a cache an older compiler wrote, which a compile again cures. */
+const STALE_CODES = new Set(['STALE_CACHE', 'UNSUPPORTED_FORMAT'])
+
+/** Whether `error` is the engine's refusal of a cache an older compiler wrote. */
+export function isStaleCache(error: unknown): boolean {
+  if (!(error instanceof Error) || !('code' in error)) return false
+  return typeof error.code === 'string' && STALE_CODES.has(error.code)
+}
+
 /** A model actor's manifest path, kept on its group until the scene it joins loads it. */
 const MODEL_SOURCE = 't3dModelSource'
 /** A model actor's engine object fields, kept on its group for its model to land with. */
@@ -570,7 +579,11 @@ export async function loadModel(
   } catch (error) {
     // Wanted no more — its view gone with its world, or its object left —: what failed of it is
     // no one's to read.
-    if (wanted()) console.warn(`[trillion3d-editor] model ${source} could not be loaded`, error)
+    if (!wanted()) return
+    // A cache an older compiler wrote is refused whole: the editor compiles it again, and the
+    // manifest it writes loads the model anew.
+    if (isStaleCache(error)) return modelStale(source, error)
+    console.warn(`[trillion3d-editor] model ${source} could not be loaded`, error)
   }
 }
 
