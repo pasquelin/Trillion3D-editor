@@ -74,7 +74,7 @@ type Frame = {
 /** The engine's verdicts the readout reads, as it names them. */
 const ENGINE = {
   SHOWN_FRAME_VERDICTS: new Set<FrameVerdict>(['drawn']),
-  HELD_EMPTY_VERDICTS: new Set<FrameVerdict>(),
+  HELD_FRAME_VERDICTS: new Set<FrameVerdict>(),
 }
 
 /** An image's work: the engine's CPU time, and the device's when it is timed. */

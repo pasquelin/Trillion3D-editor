@@ -26,14 +26,19 @@ type Metrics = {
   frameVerdict?: FrameVerdict
   owedShown?: number | null
   owedShownCount?: number | null
-  views?: { frameVerdict: FrameVerdict; gpuFrameMs?: number | null }[]
+  views?: {
+    index?: number
+    frameVerdict: FrameVerdict
+    gpuFrameMs?: number | null
+    gpuPassMs?: { frame: number } | null
+  }[]
 }
 
 /** The engine's verdicts, as it names them. */
 const HELD = new Set<FrameVerdict>(['still', 'heldOnAnswer', 'targetsAwaited', 'notDrawn'])
 const ENGINE = {
   SHOWN_FRAME_VERDICTS: new Set<FrameVerdict>(['drawn', 'swapped', 'noiseFinal']),
-  HELD_EMPTY_VERDICTS: new Set<FrameVerdict>(['heldOnAnswer', 'targetsAwaited']),
+  HELD_FRAME_VERDICTS: HELD,
 }
 
 /** The display's clock the worlds' frames begin on, ms, which the test moves by hand. */
@@ -51,8 +56,9 @@ function fakeWorld() {
   let lastMs = Number.NaN
   const frame = (afterMs: number, metrics: Partial<Metrics> = {}) => {
     display.ms += afterMs
-    const realDelta = (afterMs > 4 * lastMs ? lastMs : afterMs) / 1000
-    if (!(afterMs > 4 * lastMs)) lastMs = afterMs
+    const bounded = afterMs > 4 * lastMs
+    const realDelta = (bounded ? lastMs : afterMs) / 1000
+    if (!bounded) lastMs = afterMs
     const frameVerdict = metrics.frameVerdict ?? 'drawn'
     hook?.({
       realDelta,
@@ -66,7 +72,7 @@ function fakeWorld() {
     })
   }
   return {
-    // `as`: only `onFrame` of the world is read, and only `realDelta` and `metrics` of its frame.
+    // `as`: only `onFrame` of the world is read, and only `metrics` of its frame.
     world: {
       onFrame(next: typeof hook) {
         hook = next
@@ -207,19 +213,6 @@ describe('the readout of the frames', () => {
     expect(read()).toMatchObject({ gpuMs: 10, waitMs: 10 })
   })
 
-  // The quad layout: the device draws every view of the frame, each timed apart.
-  it('adds the device time of the views drawn beside the main one', () => {
-    const world = watching()
-    world.frame(20)
-    world.frame(20, {
-      gpuFrameMs: 5,
-      gpuPassMs: { frame: 1 },
-      views: [{ frameVerdict: 'drawn', gpuFrameMs: 6 }],
-    })
-
-    expect(read().gpuMs).toBe(11)
-  })
-
   // A sequence's tab's view of the scene, the quad layout's three other views: drawn while the
   // world's own view, which nothing moved, holds its image.
   it('counts the images of a view drawn beside the world’s own, which holds', () => {
@@ -229,6 +222,54 @@ describe('the readout of the frames', () => {
 
     world.frames(51, 20, { frameVerdict: 'still', views: [{ frameVerdict: 'still' }] })
     expect(read()).toEqual(AT_REST)
+  })
+
+  // The quad layout, a sequence's tab: the device draws every view of the frame, each timed
+  // apart. The main one's sample, its view holding, is handed again; a view's own lags its image
+  // by a few frames. Each counts once, by the image it describes: 5 + 6, 8 + 8 + 8, then 5.
+  it('counts each view’s device sample once, by its own image', () => {
+    const world = watching()
+    const beside = (image: number, times: number[]): Metrics['views'] =>
+      times.map((gpuFrameMs, index) => ({
+        index,
+        frameVerdict: 'drawn',
+        gpuFrameMs,
+        gpuPassMs: { frame: image },
+      }))
+    world.frame(20)
+    world.frame(20, { gpuFrameMs: 5, gpuPassMs: { frame: 1 }, views: beside(1, [6]) })
+    world.frames(2, 20, {
+      frameVerdict: 'still',
+      gpuFrameMs: 5,
+      gpuPassMs: { frame: 1 },
+      views: beside(2, [8, 8, 8]),
+    })
+    world.frame(20, { gpuFrameMs: 5, gpuPassMs: { frame: 3 }, views: beside(2, [8]) })
+
+    expect(read().gpuMs).toBe(13.3)
+  })
+
+  // The loop sleeps on a still scene and wakes seconds later (the engine's pause: a gap past
+  // `LATE_FRAMES` of its running intervals): the sleep is no image's time.
+  it('gives no image the time the loop slept through a still scene', () => {
+    const world = watching()
+    world.frames(51, 20)
+    world.frame(20, { frameVerdict: 'still' })
+    world.frame(5000)
+    expect(read()).toEqual(AT_REST)
+
+    world.frame(20)
+    expect(read()).toMatchObject({ fps: 50, ms: 20, worstMs: 20, pace: 'fits' })
+  })
+
+  // A frame asked and not drawn ran no render of an image: its CPU time is no image's.
+  it('reads the CPU time over the frames that drew an image alone', () => {
+    const world = watching()
+    world.frames(11, 20)
+    world.frames(10, 20, { frameVerdict: 'notDrawn', cpuFrameMs: 1 })
+    world.frame(20)
+
+    expect(read().cpuMs).toBe(4)
   })
 
   it('reads a rate below ten to a tenth, never as one', () => {
