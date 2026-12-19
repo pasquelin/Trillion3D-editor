@@ -77,6 +77,9 @@ function heldFiles(files: FileSystem) {
   return { held, reached, release }
 }
 
+/** A project the person opened while the last one was read. */
+const other: ProjectRecord = { id: 'other', name: 'Other', storage: 'opfs', created: 1, opened: 9 }
+
 /** The last project's record written again, as its opening does once it shows it. */
 const lastFiled = ['projects', expect.objectContaining({ id: last.id })]
 
@@ -96,13 +99,6 @@ describe('the reopening of the last project at start', () => {
 
     const restoring = restoreLastProject()
     await gated.reached
-    const other: ProjectRecord = {
-      id: 'other',
-      name: 'Other',
-      storage: 'opfs',
-      created: 1,
-      opened: 9,
-    }
     const otherFiles = memoryFileSystem({})
     useProjectStore.setState({ record: other, project: manifest('other', 'Other'), fs: otherFiles })
     gated.release()
@@ -134,13 +130,6 @@ describe('the reopening of the last project at start', () => {
   })
 
   it('leaves alone a project already open', async () => {
-    const other: ProjectRecord = {
-      id: 'other',
-      name: 'Other',
-      storage: 'opfs',
-      created: 1,
-      opened: 9,
-    }
     useProjectStore.setState({ record: other, project: manifest('other', 'Other') })
 
     await restoreLastProject()
