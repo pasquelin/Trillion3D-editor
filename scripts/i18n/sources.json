@@ -1197,16 +1197,19 @@
    "readoutFps": "b87b7e",
    "readoutMs": "8964cb",
    "readoutRam": "0764a8",
-   "readoutFpsHint": "414e37",
-   "readoutMsHint": "96f94a",
-   "readoutRamHint": "c7e689",
-   "readoutIdleHint": "d1e426",
+   "readoutFpsHint": "c80543",
+   "readoutMsHint": "bf92e7",
+   "readoutRamHint": "187d21",
+   "readoutIdleHint": "79cd3c",
+   "readoutRest": "f78128",
+   "readoutLastHint": "bb65bf",
    "readoutName": "bf60ee",
-   "readoutIdleName": "26a904",
-   "readoutFrame": "5a910e",
-   "readoutFrameHint": "1700a1",
-   "readoutMean": "5e6129",
-   "readoutMeanHint": "794d57"
+   "readoutFrame": "e13d7c",
+   "readoutFrameHint": "b91f30",
+   "readoutMean": "9b305b",
+   "readoutMeanHint": "409028",
+   "readoutDetail": "fabb42",
+   "readoutUnmeasured": "232d12"
   },
   "help": {
    "about": {

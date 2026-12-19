@@ -41,16 +41,19 @@
     "readoutFps": "FPS",
     "readoutMs": "ms",
     "readoutRam": "RAM",
-    "readoutFpsHint": "FPS: le immagini che il motore disegna al secondo.",
-    "readoutMsHint": "ms: il tempo che serve per fare un’immagine, in millisecondi, in media su 0,2 secondi; i due numeri diventano arancioni quando si avvicina al tempo che il motore lascia a ogni immagine mostrata, rossi quando lo supera.",
-    "readoutRamHint": "RAM: la memoria occupata dalla pagina, in media su 0,2 secondi.",
-    "readoutIdleHint": "Il motore disegna solo quando qualcosa cambia: a riposo, si vede solo la memoria.",
+    "readoutFpsHint": "FPS: le immagini nuove mostrate sullo schermo al secondo, nell’ultimo secondo.",
+    "readoutMsHint": "ms: il tempo in cui ogni immagine resta sullo schermo, in millisecondi: 1000 diviso per gli FPS. Entrambi i numeri diventano arancioni quando il lavoro di un’immagine si avvicina al tempo che il motore le concede, e rossi quando le immagini arrivano in ritardo.",
+    "readoutRamHint": "RAM: la memoria occupata dalla pagina, in media nell’ultimo quarto di secondo.",
+    "readoutIdleHint": "A riposo: nella scena nulla si muove, quindi il motore non disegna nessuna immagine nuova e non ci sono immagini al secondo da contare. Non è un guasto: i numeri tornano appena qualcosa si muove.",
+    "readoutRest": "A riposo",
+    "readoutLastHint": "Ultima misura prima del riposo: {{fps}} FPS, {{ms}} ms.",
     "readoutName": "Misure del motore: {{reading}}",
-    "readoutIdleName": "Misure del motore, a riposo",
-    "readoutFrame": "FPS per immagine",
-    "readoutFrameHint": "I FPS dell’ultima immagine disegnata, che seguono ogni scatto.",
-    "readoutMean": "FPS medio su 0,2 s",
-    "readoutMeanHint": "I FPS medi delle immagini disegnate in 0,2 secondi, più calmi da leggere."
+    "readoutFrame": "Immagine peggiore in 1 s",
+    "readoutFrameHint": "Gli FPS e il tempo dell’immagine rimasta più a lungo sullo schermo nell’ultimo secondo: lo scatto che la media nasconde.",
+    "readoutMean": "Media in 1 s",
+    "readoutMeanHint": "Gli FPS e il tempo medi delle immagini mostrate nell’ultimo secondo.",
+    "readoutDetail": "Nell’ultimo secondo: immagine peggiore {{worst}}; processore, rendering del motore {{cpu}}; scheda grafica {{gpu}}; il resto, attesa dello schermo, passo del gioco e lavoro della pagina {{wait}}.",
+    "readoutUnmeasured": "non misurato"
   },
   "help": {
     "about": {

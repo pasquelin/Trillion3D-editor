@@ -41,16 +41,19 @@
     "readoutFps": "FPS",
     "readoutMs": "ms",
     "readoutRam": "RAM",
-    "readoutFpsHint": "FPS: motorun saniyede çizdiği görüntüler.",
-    "readoutMsHint": "ms: bir görüntünün hazırlanması için geçen süre, milisaniye cinsinden, 0,2 saniyelik ortalama; motorun gösterilen her görüntüye bıraktığı süreye yaklaştığında iki sayı da turuncu, aştığında kırmızı olur.",
-    "readoutRamHint": "RAM: sayfanın kapladığı bellek, 0,2 saniyelik ortalama.",
-    "readoutIdleHint": "Motor yalnızca bir şey değiştiğinde çizer: dururken yalnızca bellek görünür.",
+    "readoutFpsHint": "FPS: son saniye boyunca, saniyede ekrana gelen yeni görüntüler.",
+    "readoutMsHint": "ms: her görüntünün ekranda kaldığı süre, milisaniye olarak: 1000 bölü FPS. Bir görüntünün işi, motorun ona ayırdığı süreye yaklaştığında iki sayı da turuncu, görüntüler geç geldiğinde kırmızı olur.",
+    "readoutRamHint": "RAM: sayfanın kapladığı bellek, son çeyrek saniyenin ortalaması olarak.",
+    "readoutIdleHint": "Boşta: sahnede hiçbir şey hareket etmiyor, bu yüzden motor yeni görüntü çizmiyor ve sayılacak saniyedeki görüntü yok. Bu bir arıza değil: bir şey hareket eder etmez sayılar geri gelir.",
+    "readoutRest": "Boşta",
+    "readoutLastHint": "Boşta olmadan önceki son ölçüm: {{fps}} FPS, {{ms}} ms.",
     "readoutName": "Motor ölçümleri: {{reading}}",
-    "readoutIdleName": "Motor ölçümleri, dururken",
-    "readoutFrame": "Görüntü başına FPS",
-    "readoutFrameHint": "Çizilen son görüntünün FPS değeri; her takılmayı izler.",
-    "readoutMean": "0,2 saniyelik ortalama FPS",
-    "readoutMeanHint": "0,2 saniyede çizilen görüntülerin ortalama FPS değeri; okumak daha rahattır."
+    "readoutFrame": "1 sn içindeki en kötü görüntü",
+    "readoutFrameHint": "Son saniye boyunca ekranda en uzun kalan görüntünün FPS değeri ve süresi: ortalamanın gizlediği takılma.",
+    "readoutMean": "1 sn ortalaması",
+    "readoutMeanHint": "Son saniye boyunca gösterilen görüntülerin ortalama FPS değeri ve süresi.",
+    "readoutDetail": "Son saniyede: en kötü görüntü {{worst}}; işlemci, motorun render işi {{cpu}}; ekran kartı {{gpu}}; kalanı, ekranı bekleme, oyunun adımı ve sayfanın işi {{wait}}.",
+    "readoutUnmeasured": "ölçülmedi"
   },
   "help": {
     "about": {
