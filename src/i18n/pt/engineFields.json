@@ -2174,7 +2174,8 @@
       },
       "loadingDisplay": {
         "loadingVeil": "A primeira imagem espera até que a vista à frente esteja carregada: cada célula e cada malha perto à frente da câmara, ou uma versão simplificada próxima o bastante para as substituir. Desativado, cada imagem aparece assim que é desenhada e o mundo preenche-se no ecrã.",
-        "loadingMist": "A parte distante ainda a carregar fica numa névoa leve que recua à medida que chega."
+        "loadingMist": "A parte distante ainda a carregar fica numa névoa leve que recua à medida que chega.",
+        "loadingDither": "Um objeto que chega após a primeira imagem aparece em trama durante 0,2 segundos, em vez de aparecer de uma vez. A primeira imagem, as capturas e as sombras não têm trama. Sem chegadas em curso, nenhum píxel paga esta definição."
       }
     },
     "world": {
@@ -5040,7 +5041,8 @@
         },
         "loadingDisplay": {
           "loadingVeil": "Esperar a vista antes da primeira imagem",
-          "loadingMist": "Névoa sobre o distante durante o carregamento"
+          "loadingMist": "Névoa sobre o distante durante o carregamento",
+          "loadingDither": "Aparição em trama"
         }
       },
       "world": {

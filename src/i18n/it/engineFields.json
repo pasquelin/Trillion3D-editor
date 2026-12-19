@@ -2174,7 +2174,8 @@
       },
       "loadingDisplay": {
         "loadingVeil": "La prima immagine attende che la vista davanti sia caricata: ogni cella e ogni mesh vicina davanti alla camera, o una versione semplificata abbastanza vicina da sostituirle. Disattivato, ogni immagine appare appena disegnata e il mondo si completa sullo schermo.",
-        "loadingMist": "La parte lontana ancora in caricamento resta in una leggera foschia che arretra man mano che arriva."
+        "loadingMist": "La parte lontana ancora in caricamento resta in una leggera foschia che arretra man mano che arriva.",
+        "loadingDither": "Un oggetto che arriva dopo la prima immagine compare a retino per 0,2 secondi, invece di comparire di colpo. La prima immagine, le catture e le ombre non hanno retino. Senza arrivi in corso, nessun pixel paga questa impostazione."
       }
     },
     "world": {
@@ -5040,7 +5041,8 @@
         },
         "loadingDisplay": {
           "loadingVeil": "Attendere la vista prima della prima immagine",
-          "loadingMist": "Foschia sul lontano durante il caricamento"
+          "loadingMist": "Foschia sul lontano durante il caricamento",
+          "loadingDither": "Comparsa a retino"
         }
       },
       "world": {

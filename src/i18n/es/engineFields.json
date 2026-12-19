@@ -2174,7 +2174,8 @@
       },
       "loadingDisplay": {
         "loadingVeil": "La primera imagen espera a que la vista de delante esté cargada: cada celda y cada malla cerca delante de la cámara, o una versión simplificada lo bastante cercana para sustituirlas. Desactivado, cada imagen se muestra en cuanto se dibuja y el mundo se completa en pantalla.",
-        "loadingMist": "La parte lejana que aún se carga queda en una bruma ligera que retrocede a medida que llega."
+        "loadingMist": "La parte lejana que aún se carga queda en una bruma ligera que retrocede a medida que llega.",
+        "loadingDither": "Un objeto que llega después de la primera imagen aparece en trama durante 0,2 segundos, en lugar de aparecer de golpe. La primera imagen, las capturas y las sombras no tienen trama. Sin llegadas en curso, ningún píxel paga este ajuste."
       }
     },
     "world": {
@@ -5040,7 +5041,8 @@
         },
         "loadingDisplay": {
           "loadingVeil": "Esperar la vista antes de la primera imagen",
-          "loadingMist": "Bruma sobre lo lejano durante la carga"
+          "loadingMist": "Bruma sobre lo lejano durante la carga",
+          "loadingDither": "Aparición en trama"
         }
       },
       "world": {
