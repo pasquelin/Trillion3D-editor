@@ -1,5 +1,9 @@
 {
- "pending": {},
+ "pending": {
+  "all": [
+   "editorStart.reopening"
+  ]
+ },
  "stale": {},
  "sources": {
   "actions": {
@@ -1265,6 +1269,7 @@
    "showEditorHint": "797203",
    "heldStarting": "9723c9",
    "heldNoProject": "a49b58",
+   "reopening": "2aca8d",
    "steps": {
     "device": "c40bd2",
     "models": "393f9a",

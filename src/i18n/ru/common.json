@@ -109,6 +109,7 @@
     "showEditorHint": "Сразу переходит с экрана запуска в редактор: то, что ещё загружается, продолжает загружаться.",
     "heldStarting": "Доступно после загрузки редактора.",
     "heldNoProject": "Откройте или создайте проект, чтобы им пользоваться: без проекта ему нечего показывать.",
+    "reopening": "The last project has not reopened yet: it will show here once it is read. You can also open or create one.",
     "steps": {
       "device": "запрос GPU",
       "models": "загрузка моделей",

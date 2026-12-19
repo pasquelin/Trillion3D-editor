@@ -8,17 +8,18 @@ import { useEditorStart } from './editorStart'
  * the help). Held either way, its panels are closed and its centre is the start page
  * (`EditorStartScreen`): the one state gives way to the other with nothing moved.
  *
- * Before the start is followed — a test — and before the reopening has settled once the person
- * showed the editor at once, nothing is held: the editor as it is.
+ * Before the start is followed — a test — nothing is held: the editor as it is. Shown at once
+ * before the last project's reopening was known (`shownEarly`), the editor has no project yet: it
+ * holds as with none, its start page in the centre, until that reopening or the person opens one.
  */
 export type EditorHeld = 'starting' | 'noProject' | null
 
-type HeldFacts = { waiting: unknown; project: unknown; known: boolean }
+type HeldFacts = { waiting: unknown; project: unknown; known: boolean; shownEarly: boolean }
 
 /** `EditorHeld` from what it is read off. */
-export const heldOf = ({ waiting, project, known }: HeldFacts): EditorHeld => {
+export const heldOf = ({ waiting, project, known, shownEarly }: HeldFacts): EditorHeld => {
   if (waiting !== null) return 'starting'
-  return known && project === null ? 'noProject' : null
+  return (known || shownEarly) && project === null ? 'noProject' : null
 }
 
 /** Why the editor holds its work back now. */
@@ -27,14 +28,17 @@ export const editorHeld = (): EditorHeld =>
     waiting: useEditorStart.getState().waiting,
     project: useProjectStore.getState().project,
     known: useProjectStore.getState().known,
+    shownEarly: useEditorStart.getState().shownEarly,
   })
 
 /** `editorHeld`, followed. */
 export function useEditorHeld(): EditorHeld {
   const waiting = useEditorStart(state => state.waiting !== null)
-  const free = useProjectStore(state => !state.known || state.project !== null)
+  const shownEarly = useEditorStart(state => state.shownEarly)
+  const known = useProjectStore(state => state.known)
+  const none = useProjectStore(state => state.project === null)
   if (waiting) return 'starting'
-  return free ? null : 'noProject'
+  return (known || shownEarly) && none ? 'noProject' : null
 }
 
 /** Follows `editorHeld` in both stores it reads; returns what stops following. */

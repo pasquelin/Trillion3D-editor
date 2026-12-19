@@ -13,6 +13,11 @@ export type NoProjectProps = {
    * only why it is empty — a second pair of the same buttons asks the same question twice.
    */
   offers?: boolean
+  /**
+   * Draws before the reopening is known all the same: the editor was shown at once while it still
+   * reopens (`shownEarly`), and `message` says so.
+   */
+  whileReopening?: boolean
 }
 
 /**
@@ -24,9 +29,14 @@ export type NoProjectProps = {
  * panel that took the initial `null` for an answer offers to create a project to someone who
  * already has one, for as long as the reopening takes.
  */
-export function NoProject({ icon, message, offers = false }: NoProjectProps) {
+export function NoProject({
+  icon,
+  message,
+  offers = false,
+  whileReopening = false,
+}: NoProjectProps) {
   const { t } = useTranslation()
-  const known = useProject(state => state.known)
+  const known = useProject(state => state.known) || whileReopening
 
   return (
     <EmptyState

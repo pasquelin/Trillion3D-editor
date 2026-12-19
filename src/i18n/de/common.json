@@ -109,6 +109,7 @@
     "showEditorHint": "Verlässt den Startbildschirm jetzt für den Editor: Was noch lädt, läuft weiter.",
     "heldStarting": "Verfügbar, sobald der Editor geladen ist.",
     "heldNoProject": "Öffnen oder erstellen Sie ein Projekt, um es zu nutzen: Ohne Projekt gibt es nichts anzuzeigen.",
+    "reopening": "The last project has not reopened yet: it will show here once it is read. You can also open or create one.",
     "steps": {
       "device": "GPU wird angefragt",
       "models": "Modelle werden geladen",

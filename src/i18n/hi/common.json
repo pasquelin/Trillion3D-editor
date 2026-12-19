@@ -109,6 +109,7 @@
     "showEditorHint": "अभी स्टार्ट स्क्रीन छोड़कर एडिटर पर ले जाता है: जो अभी लोड हो रहा है वह चलता रहता है।",
     "heldStarting": "एडिटर लोड होने के बाद उपलब्ध।",
     "heldNoProject": "इसका उपयोग करने के लिए कोई प्रोजेक्ट खोलें या बनाएँ: प्रोजेक्ट के बिना इसके पास दिखाने के लिए कुछ नहीं है।",
+    "reopening": "The last project has not reopened yet: it will show here once it is read. You can also open or create one.",
     "steps": {
       "device": "GPU का अनुरोध",
       "models": "मॉडल लोड हो रहे हैं",
