@@ -119,11 +119,18 @@ export function editorStarting(): (StartWait & { wayOut: boolean }) | null {
 }
 
 /**
+ * Whether the last project's reopening has found one or none. Before, the editor has neither a
+ * project to show nor its start page (`editorHeld`): shown, its centre would stand empty.
+ */
+const reopeningKnown = (): boolean => useProjectStore.getState().known
+
+/**
  * Shows the editor at once, the start screen gone for good: what still loads goes on. Nothing to
- * do once it has started.
+ * do once it has started, nor before the last project's reopening is known (`reopeningKnown`).
  */
 export function showEditorNow(): void {
-  if (useEditorStart.getState().waiting !== null) useEditorStart.setState({ waiting: null })
+  if (useEditorStart.getState().waiting !== null && reopeningKnown())
+    useEditorStart.setState({ waiting: null })
 }
 
 /** Whether the project's reopening has settled, a project or none. */
@@ -309,9 +316,19 @@ export function followEditorStart(): () => void {
   }
 
   useEditorStart.setState({ waiting: waitOn('project'), wayOut: false })
-  const wayOut = setTimeout(() => useEditorStart.setState({ wayOut: true }), WAY_OUT_AFTER_MS)
+  let stood = false
+  // Offered once the screen has stood a while and the reopening is known (`showEditorNow`).
+  const offerWayOut = (): void => {
+    if (stood && reopeningKnown() && !useEditorStart.getState().wayOut)
+      useEditorStart.setState({ wayOut: true })
+  }
+  const wayOut = setTimeout(() => {
+    stood = true
+    offerWayOut()
+  }, WAY_OUT_AFTER_MS)
   const stops = [
     () => clearTimeout(wayOut),
+    useProjectStore.subscribe(offerWayOut),
     useEditorStart.subscribe((state, previous) => {
       // Shown at once (`showEditorNow`): nothing more is followed.
       if (state.waiting === null) stop()
