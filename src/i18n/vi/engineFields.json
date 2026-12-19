@@ -2174,7 +2174,8 @@
       },
       "loadingDisplay": {
         "loadingVeil": "Hình ảnh đầu tiên chờ đến khi khung nhìn phía trước được tải: mỗi ô và mỗi lưới gần phía trước camera, hoặc một phiên bản đơn giản đủ gần để thay thế chúng. Khi tắt, mỗi hình ảnh hiện ngay khi được vẽ và thế giới được lấp đầy trên màn hình.",
-        "loadingMist": "Phần ở xa vẫn đang tải nằm trong lớp sương nhẹ, lớp sương lùi dần khi phần đó đến."
+        "loadingMist": "Phần ở xa vẫn đang tải nằm trong lớp sương nhẹ, lớp sương lùi dần khi phần đó đến.",
+        "loadingDither": "Một đối tượng đến sau hình ảnh đầu tiên xuất hiện dạng chấm trong 0,2 giây, thay vì xuất hiện ngay một lúc. Hình ảnh đầu tiên, các ảnh chụp và bóng không có dạng chấm. Khi không có gì đang đến, không pixel nào chịu chi phí của cài đặt này."
       }
     },
     "world": {
@@ -5040,7 +5041,8 @@
         },
         "loadingDisplay": {
           "loadingVeil": "Chờ khung nhìn trước hình ảnh đầu tiên",
-          "loadingMist": "Sương mù ở xa khi đang tải"
+          "loadingMist": "Sương mù ở xa khi đang tải",
+          "loadingDither": "Xuất hiện dạng chấm"
         }
       },
       "world": {
