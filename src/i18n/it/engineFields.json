@@ -2171,6 +2171,10 @@
         "windGustStrength": "Ciò che una raffica aggiunge alla velocità del vento al suo massimo: 1 la raddoppia, 0 non dà alcuna raffica.",
         "windGustFrequency": "Quante raffiche al secondo in media, al massimo 10, ciascuna che sale e scende dolcemente; 0 non ne dà alcuna.",
         "windScale": "La dimensione, in metri, dei vortici del vento: le zone di aria più forte e più debole che derivano sul terreno."
+      },
+      "loadingDisplay": {
+        "loadingVeil": "La prima immagine attende che la vista davanti sia caricata: ogni cella e ogni mesh vicina davanti alla camera, o una versione semplificata abbastanza vicina da sostituirle. Disattivato, ogni immagine appare appena disegnata e il mondo si completa sullo schermo.",
+        "loadingMist": "La parte lontana ancora in caricamento resta in una leggera foschia che arretra man mano che arriva."
       }
     },
     "world": {
@@ -2297,6 +2301,7 @@
         "specularShare": "La forza dei riflessi lucidi di questa luce. A 0, nessun riflesso: utile per una luce di riempimento che non si vuole vedere sulle superfici.",
         "inverseExposureBlend": "A 1, la lampada appare forte in una scena scura come in una chiara; a 0, mantiene la sua forza reale e svanisce quando l’esposizione scende. Per una luce decorativa che deve restare sempre visibile.",
         "maxDrawDistance": "Oltre questa distanza dalla camera, la luce e la sua ombra spariscono di colpo, per alleggerire l’immagine. A 0, nessun limite.",
+        "loadPriority": "Una luce non carica nulla di proprio: questa impostazione non la cambia.",
         "inverseSquared": "Se selezionata, la luce cala come nella realtà, molto in fretta vicino alla lampada (quadrato inverso), e si spegne alla Portata. Se deselezionata, contano solo la Portata e l’Esponente di caduta, e l’Intensità non ha più unità.",
         "angularRadius": "Il raggio apparente del sole, in gradi: più è grande, più l’ombra si sfuma allontanandosi dall’oggetto, il riflesso si allarga e il disco cresce nel cielo. Circa 0,27° per un sole reale; per un’ombra molto netta, 0,01°, perché 0 riporta alla dimensione originale.",
         "softAngle": "Allarga il riflesso del sole sulle superfici lisce senza illuminare di più, come sotto un cielo velato. L’ombra non cambia.",
@@ -5032,6 +5037,10 @@
           "windGustStrength": "Forza delle raffiche",
           "windGustFrequency": "Frequenza delle raffiche",
           "windScale": "Dimensione dei vortici"
+        },
+        "loadingDisplay": {
+          "loadingVeil": "Attendere la vista prima della prima immagine",
+          "loadingMist": "Foschia sul lontano durante il caricamento"
         }
       },
       "world": {
@@ -5158,6 +5167,7 @@
           "specularShare": "Quota di riflesso",
           "inverseExposureBlend": "Segue l’esposizione",
           "maxDrawDistance": "Distanza max (m)",
+          "loadPriority": "Priorità di caricamento",
           "inverseSquared": "Caduta realistica",
           "angularRadius": "Dimensione del sole (°)",
           "softAngle": "Riflesso morbido (°)",

@@ -2171,6 +2171,10 @@
         "windGustStrength": "Lo que una ráfaga añade a la velocidad del viento en su punto máximo: 1 la duplica, 0 no da ninguna ráfaga.",
         "windGustFrequency": "Cuántas ráfagas por segundo de media, 10 como máximo, cada una subiendo y bajando suavemente; 0 no da ninguna.",
         "windScale": "El tamaño, en metros, de los remolinos del viento: las zonas de aire más fuerte y más débil que derivan sobre el suelo."
+      },
+      "loadingDisplay": {
+        "loadingVeil": "La primera imagen espera a que la vista de delante esté cargada: cada celda y cada malla cerca delante de la cámara, o una versión simplificada lo bastante cercana para sustituirlas. Desactivado, cada imagen se muestra en cuanto se dibuja y el mundo se completa en pantalla.",
+        "loadingMist": "La parte lejana que aún se carga queda en una bruma ligera que retrocede a medida que llega."
       }
     },
     "world": {
@@ -2297,6 +2301,7 @@
         "specularShare": "La fuerza de los reflejos brillantes de esta luz. En 0, ningún reflejo: útil para una luz de relleno que no se quiere ver en las superficies.",
         "inverseExposureBlend": "En 1, la lámpara parece igual de fuerte en una escena oscura que en una clara; en 0, conserva su fuerza real y se desvanece cuando baja la exposición. Para una luz decorativa que siempre debe verse.",
         "maxDrawDistance": "Más allá de esta distancia a la cámara, la luz y su sombra desaparecen de golpe, para aligerar la imagen. En 0, sin límite.",
+        "loadPriority": "Una luz no carga nada propio: este ajuste no la cambia.",
         "inverseSquared": "Marcada, la luz cae como en la realidad, muy rápido cerca de la lámpara (cuadrado inverso), y se apaga en el Alcance. Desmarcada, solo cuentan el Alcance y el Exponente de caída, y la Intensidad ya no tiene unidad.",
         "angularRadius": "El radio aparente del sol, en grados: cuanto mayor, más se difumina la sombra al alejarse del objeto, más se ensancha el reflejo y más grande se ve el disco en el cielo. Hacia 0,27° para un sol real; para una sombra muy nítida, 0,01°, ya que 0 vuelve al tamaño original.",
         "softAngle": "Ensancha el reflejo del sol en las superficies lisas sin iluminar más, como un cielo velado. La sombra no cambia.",
@@ -5032,6 +5037,10 @@
           "windGustStrength": "Fuerza de las ráfagas",
           "windGustFrequency": "Frecuencia de las ráfagas",
           "windScale": "Tamaño de los remolinos"
+        },
+        "loadingDisplay": {
+          "loadingVeil": "Esperar la vista antes de la primera imagen",
+          "loadingMist": "Bruma sobre lo lejano durante la carga"
         }
       },
       "world": {
@@ -5158,6 +5167,7 @@
           "specularShare": "Parte de reflejo",
           "inverseExposureBlend": "Sigue la exposición",
           "maxDrawDistance": "Distancia máx. (m)",
+          "loadPriority": "Prioridad de carga",
           "inverseSquared": "Caída realista",
           "angularRadius": "Tamaño del sol (°)",
           "softAngle": "Reflejo suave (°)",

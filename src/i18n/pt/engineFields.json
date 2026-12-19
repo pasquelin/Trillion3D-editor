@@ -2171,6 +2171,10 @@
         "windGustStrength": "O que uma rajada acrescenta à velocidade do vento em seu ponto máximo: 1 a dobra, 0 não dá nenhuma rajada.",
         "windGustFrequency": "Quantas rajadas por segundo em média, no máximo 10, cada uma subindo e descendo suavemente; 0 não dá nenhuma.",
         "windScale": "O tamanho, em metros, dos turbilhões do vento: as zonas de ar mais forte e mais fraco que derivam sobre o chão."
+      },
+      "loadingDisplay": {
+        "loadingVeil": "A primeira imagem espera até que a vista à frente esteja carregada: cada célula e cada malha perto à frente da câmara, ou uma versão simplificada próxima o bastante para as substituir. Desativado, cada imagem aparece assim que é desenhada e o mundo preenche-se no ecrã.",
+        "loadingMist": "A parte distante ainda a carregar fica numa névoa leve que recua à medida que chega."
       }
     },
     "world": {
@@ -2297,6 +2301,7 @@
         "specularShare": "A força dos reflexos brilhantes desta luz. Em 0, nenhum reflexo: útil para uma luz de preenchimento que não se quer ver nas superfícies.",
         "inverseExposureBlend": "Em 1, a lâmpada parece tão forte numa cena escura quanto numa clara; em 0, mantém sua força real e se apaga quando a exposição cai. Para uma luz decorativa que deve sempre aparecer.",
         "maxDrawDistance": "Além desta distância da câmera, a luz e a sua sombra desaparecem de uma vez, para aliviar a imagem. Em 0, nenhum limite.",
+        "loadPriority": "Uma luz não carrega nada próprio: esta definição não a altera.",
         "inverseSquared": "Marcada, a luz diminui como na realidade, depressa perto da lâmpada (quadrado inverso), e se apaga no Alcance. Desmarcada, só contam o Alcance e o Expoente de queda, e a Intensidade não tem mais unidade.",
         "angularRadius": "O raio aparente do sol, em graus: quanto maior, mais a sombra se borra ao se afastar do objeto, o reflexo se alarga e o disco cresce no céu. Cerca de 0,27° para um sol real; para uma sombra muito nítida, 0,01°, pois 0 volta ao tamanho original.",
         "softAngle": "Alarga o reflexo do sol sobre as superfícies lisas sem iluminar mais, como sob um céu velado. A sombra não muda.",
@@ -5032,6 +5037,10 @@
           "windGustStrength": "Força das rajadas",
           "windGustFrequency": "Frequência das rajadas",
           "windScale": "Tamanho dos turbilhões"
+        },
+        "loadingDisplay": {
+          "loadingVeil": "Esperar a vista antes da primeira imagem",
+          "loadingMist": "Névoa sobre o distante durante o carregamento"
         }
       },
       "world": {
@@ -5158,6 +5167,7 @@
           "specularShare": "Parcela de reflexo",
           "inverseExposureBlend": "Segue a exposição",
           "maxDrawDistance": "Distância máx. (m)",
+          "loadPriority": "Prioridade de carregamento",
           "inverseSquared": "Queda realista",
           "angularRadius": "Tamanho do sol (°)",
           "softAngle": "Reflexo suave (°)",

@@ -2171,6 +2171,10 @@
         "windGustStrength": "Ce qu’une rafale ajoute à la vitesse du vent à son plus fort : 1 la double, 0 ne donne aucune rafale.",
         "windGustFrequency": "Combien de rafales par seconde en moyenne, 10 au plus, chacune montant et retombant en douceur ; 0 n’en donne aucune.",
         "windScale": "La taille, en mètres, des tourbillons du vent : les zones d’air plus fort et plus faible qui dérivent sur le sol."
+      },
+      "loadingDisplay": {
+        "loadingVeil": "La première image attend que la vue devant soit chargée : chaque cellule et chaque maillage proches devant la caméra, ou une version simplifiée assez proche pour les remplacer. Désactivé, chaque image s’affiche dès qu’elle est dessinée, et le monde se remplit à l’écran.",
+        "loadingMist": "La partie lointaine encore en chargement reste dans une brume légère qui recule à mesure qu’elle arrive."
       }
     },
     "world": {
@@ -2297,6 +2301,7 @@
         "specularShare": "La force des reflets brillants de cette lumière. À 0, aucun reflet : utile pour une lumière d’appoint qu’on ne veut pas voir dans les surfaces.",
         "inverseExposureBlend": "À 1, la lampe paraît aussi forte dans une scène sombre que claire ; à 0, elle garde sa force réelle et s’efface quand l’exposition baisse. Pour une lumière décorative qui doit toujours se voir.",
         "maxDrawDistance": "Au-delà de cette distance à la caméra, la lumière et son ombre disparaissent d’un coup, pour alléger l’image. À 0, pas de limite.",
+        "loadPriority": "Une lumière ne charge rien qui lui soit propre : ce réglage ne la change pas.",
         "inverseSquared": "Cochée, la lumière baisse comme dans la réalité, très vite près de la lampe (carré inverse), et s’éteint à la Portée. Décochée, seuls la Portée et l’Exposant de chute comptent, et l’Intensité n’a plus d’unité.",
         "angularRadius": "Le rayon apparent du soleil, en degrés : plus grand, l’ombre devient floue en s’éloignant de l’objet, le reflet s’élargit et le disque grossit dans le ciel. Vers 0,27° pour un soleil réel ; pour une ombre très nette, 0,01°, car 0 reprend la taille d’origine.",
         "softAngle": "Élargit le reflet du soleil sur les surfaces lisses sans éclairer davantage, comme un ciel voilé. L’ombre ne change pas.",
@@ -5032,6 +5037,10 @@
           "windGustStrength": "Force des rafales",
           "windGustFrequency": "Fréquence des rafales",
           "windScale": "Taille des tourbillons"
+        },
+        "loadingDisplay": {
+          "loadingVeil": "Attendre la vue avant la première image",
+          "loadingMist": "Brume sur le lointain pendant le chargement"
         }
       },
       "world": {
@@ -5158,6 +5167,7 @@
           "specularShare": "Part de reflet",
           "inverseExposureBlend": "Suit l’exposition",
           "maxDrawDistance": "Distance max (m)",
+          "loadPriority": "Priorité de chargement",
           "inverseSquared": "Chute réaliste",
           "angularRadius": "Taille soleil (°)",
           "softAngle": "Reflet doux (°)",
