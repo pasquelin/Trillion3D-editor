@@ -41,16 +41,18 @@
     "readoutFps": "FPS",
     "readoutMs": "ms",
     "readoutRam": "RAM",
-    "readoutFpsHint": "FPS：引擎每秒绘制的图像数。",
-    "readoutMsHint": "ms：生成一幅图像所需的时间，单位毫秒，取 0.2 秒内的平均值；接近引擎留给每幅显示图像的时间时两个数字变为橙色，超过时变为红色。",
-    "readoutRamHint": "RAM：页面占用的内存，取 0.2 秒内的平均值。",
+    "readoutFpsHint": "FPS: the new images put on the screen per second, over the last second.",
+    "readoutMsHint": "ms: the time each image stays on the screen, in milliseconds: 1000 divided by the FPS. Both numbers turn orange when an image’s work comes close to the time the engine gives it, red when the images come late.",
+    "readoutRamHint": "RAM: the memory the page takes up, averaged over the last quarter of a second.",
     "readoutIdleHint": "引擎只在有变化时才绘制：静止时只显示内存。",
     "readoutName": "引擎读数：{{reading}}",
     "readoutIdleName": "引擎读数（静止）",
-    "readoutFrame": "每幅图像的 FPS",
-    "readoutFrameHint": "最后绘制的图像的 FPS，会跟随每一次卡顿。",
-    "readoutMean": "0.2 秒内的平均 FPS",
-    "readoutMeanHint": "0.2 秒内所绘制图像的平均 FPS，读起来更平稳。"
+    "readoutFrame": "Worst image over 1 s",
+    "readoutFrameHint": "The FPS and time of the image that stayed longest on the screen over the last second: the hitch the mean hides.",
+    "readoutMean": "Mean over 1 s",
+    "readoutMeanHint": "The mean FPS and time of the images shown over the last second.",
+    "readoutDetail": "Over the last second: worst image {{worst}}; processor, engine render {{cpu}}; graphics card {{gpu}}; the rest, waiting for the screen, the game’s step and the page’s work {{wait}}.",
+    "readoutUnmeasured": "not measured"
   },
   "help": {
     "about": {

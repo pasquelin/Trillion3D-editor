@@ -41,16 +41,18 @@
     "readoutFps": "FPS",
     "readoutMs": "ms",
     "readoutRam": "RAM",
-    "readoutFpsHint": "FPS: số hình ảnh mà engine vẽ mỗi giây.",
-    "readoutMsHint": "ms: thời gian để tạo ra một hình ảnh, tính bằng mili giây, trung bình trong 0,2 giây; cả hai con số chuyển sang màu cam khi thời gian này gần chạm đến thời gian engine dành cho mỗi hình ảnh được hiển thị, và màu đỏ khi vượt quá.",
-    "readoutRamHint": "RAM: bộ nhớ mà trang chiếm, trung bình trong 0,2 giây.",
+    "readoutFpsHint": "FPS: the new images put on the screen per second, over the last second.",
+    "readoutMsHint": "ms: the time each image stays on the screen, in milliseconds: 1000 divided by the FPS. Both numbers turn orange when an image’s work comes close to the time the engine gives it, red when the images come late.",
+    "readoutRamHint": "RAM: the memory the page takes up, averaged over the last quarter of a second.",
     "readoutIdleHint": "Engine chỉ vẽ khi có gì đó thay đổi: khi đứng yên, chỉ bộ nhớ được hiển thị.",
     "readoutName": "Số đo của engine: {{reading}}",
     "readoutIdleName": "Số đo của engine, khi đứng yên",
-    "readoutFrame": "FPS theo từng hình ảnh",
-    "readoutFrameHint": "FPS của hình ảnh được vẽ gần nhất, theo sát từng cú giật.",
-    "readoutMean": "FPS trung bình trong 0,2 giây",
-    "readoutMeanHint": "FPS trung bình của các hình ảnh được vẽ trong 0,2 giây, dễ đọc hơn."
+    "readoutFrame": "Worst image over 1 s",
+    "readoutFrameHint": "The FPS and time of the image that stayed longest on the screen over the last second: the hitch the mean hides.",
+    "readoutMean": "Mean over 1 s",
+    "readoutMeanHint": "The mean FPS and time of the images shown over the last second.",
+    "readoutDetail": "Over the last second: worst image {{worst}}; processor, engine render {{cpu}}; graphics card {{gpu}}; the rest, waiting for the screen, the game’s step and the page’s work {{wait}}.",
+    "readoutUnmeasured": "not measured"
   },
   "help": {
     "about": {

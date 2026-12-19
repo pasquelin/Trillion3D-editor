@@ -41,16 +41,18 @@
     "readoutFps": "FPS",
     "readoutMs": "ms",
     "readoutRam": "RAM",
-    "readoutFpsHint": "FPS: сколько кадров движок рисует в секунду.",
-    "readoutMsHint": "ms: время, за которое делается один кадр, в миллисекундах, в среднем за 0,2 секунды; оба числа становятся оранжевыми, когда оно приближается ко времени, которое движок оставляет каждому показанному кадру, и красными, когда превышает его.",
-    "readoutRamHint": "RAM: память, которую занимает страница, в среднем за 0,2 секунды.",
+    "readoutFpsHint": "FPS: the new images put on the screen per second, over the last second.",
+    "readoutMsHint": "ms: the time each image stays on the screen, in milliseconds: 1000 divided by the FPS. Both numbers turn orange when an image’s work comes close to the time the engine gives it, red when the images come late.",
+    "readoutRamHint": "RAM: the memory the page takes up, averaged over the last quarter of a second.",
     "readoutIdleHint": "Движок рисует только тогда, когда что-то меняется: в покое показывается только память.",
     "readoutName": "Показатели движка: {{reading}}",
     "readoutIdleName": "Показатели движка, в покое",
-    "readoutFrame": "FPS по кадрам",
-    "readoutFrameHint": "FPS последнего нарисованного кадра, который отслеживает каждый рывок.",
-    "readoutMean": "Средний FPS за 0,2 с",
-    "readoutMeanHint": "Средний FPS кадров, нарисованных за 0,2 секунды: его спокойнее читать."
+    "readoutFrame": "Worst image over 1 s",
+    "readoutFrameHint": "The FPS and time of the image that stayed longest on the screen over the last second: the hitch the mean hides.",
+    "readoutMean": "Mean over 1 s",
+    "readoutMeanHint": "The mean FPS and time of the images shown over the last second.",
+    "readoutDetail": "Over the last second: worst image {{worst}}; processor, engine render {{cpu}}; graphics card {{gpu}}; the rest, waiting for the screen, the game’s step and the page’s work {{wait}}.",
+    "readoutUnmeasured": "not measured"
   },
   "help": {
     "about": {

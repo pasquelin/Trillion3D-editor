@@ -41,16 +41,18 @@
     "readoutFps": "FPS",
     "readoutMs": "ms",
     "readoutRam": "RAM",
-    "readoutFpsHint": "FPS: the images the engine draws per second.",
-    "readoutMsHint": "ms: the time an image takes to make, in milliseconds, averaged over 0.2 seconds; both numbers turn orange when it comes close to the time the engine gives each shown image, red when it goes past it.",
-    "readoutRamHint": "RAM: the memory the page takes up, averaged over 0.2 seconds.",
+    "readoutFpsHint": "FPS: the new images put on the screen per second, over the last second.",
+    "readoutMsHint": "ms: the time each image stays on the screen, in milliseconds: 1000 divided by the FPS. Both numbers turn orange when an image’s work comes close to the time the engine gives it, red when the images come late.",
+    "readoutRamHint": "RAM: the memory the page takes up, averaged over the last quarter of a second.",
     "readoutIdleHint": "The engine draws only when something changes: at rest, only the memory shows.",
     "readoutName": "Engine readout: {{reading}}",
     "readoutIdleName": "Engine readout, at rest",
-    "readoutFrame": "FPS per image",
-    "readoutFrameHint": "The FPS of the last image drawn, which follows every hitch.",
-    "readoutMean": "Mean FPS over 0.2 s",
-    "readoutMeanHint": "The mean FPS of the images drawn over 0.2 seconds, steadier to read."
+    "readoutFrame": "Worst image over 1 s",
+    "readoutFrameHint": "The FPS and time of the image that stayed longest on the screen over the last second: the hitch the mean hides.",
+    "readoutMean": "Mean over 1 s",
+    "readoutMeanHint": "The mean FPS and time of the images shown over the last second.",
+    "readoutDetail": "Over the last second: worst image {{worst}}; processor, engine render {{cpu}}; graphics card {{gpu}}; the rest, waiting for the screen, the game’s step and the page’s work {{wait}}.",
+    "readoutUnmeasured": "not measured"
   },
   "help": {
     "about": {

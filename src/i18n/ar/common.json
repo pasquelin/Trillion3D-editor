@@ -41,16 +41,18 @@
     "readoutFps": "FPS",
     "readoutMs": "ms",
     "readoutRam": "RAM",
-    "readoutFpsHint": "FPS: الصور التي يرسمها المحرك في الثانية.",
-    "readoutMsHint": "ms: الوقت الذي تستغرقه صورة واحدة لتُصنع، بالملّي ثانية، في المتوسط خلال 0.2 ثانية؛ يصير الرقمان برتقاليين حين يقترب هذا الوقت مما يتركه المحرّك لكل صورة معروضة، وأحمرين حين يتجاوزه.",
-    "readoutRamHint": "RAM: الذاكرة التي تشغلها الصفحة، في المتوسط خلال 0.2 ثانية.",
+    "readoutFpsHint": "FPS: the new images put on the screen per second, over the last second.",
+    "readoutMsHint": "ms: the time each image stays on the screen, in milliseconds: 1000 divided by the FPS. Both numbers turn orange when an image’s work comes close to the time the engine gives it, red when the images come late.",
+    "readoutRamHint": "RAM: the memory the page takes up, averaged over the last quarter of a second.",
     "readoutIdleHint": "لا يرسم المحرّك إلا حين يتغيّر شيء: في حالة السكون تظهر الذاكرة وحدها.",
     "readoutName": "قياسات المحرك: {{reading}}",
     "readoutIdleName": "قياسات المحرك، في حالة السكون",
-    "readoutFrame": "FPS لكل صورة",
-    "readoutFrameHint": "FPS الصورة الأخيرة التي رُسمت، وهو يتبع كل تعثّر.",
-    "readoutMean": "متوسط FPS خلال 0.2 ثانية",
-    "readoutMeanHint": "متوسط FPS للصور التي رُسمت خلال 0.2 ثانية، وهو أهدأ في القراءة."
+    "readoutFrame": "Worst image over 1 s",
+    "readoutFrameHint": "The FPS and time of the image that stayed longest on the screen over the last second: the hitch the mean hides.",
+    "readoutMean": "Mean over 1 s",
+    "readoutMeanHint": "The mean FPS and time of the images shown over the last second.",
+    "readoutDetail": "Over the last second: worst image {{worst}}; processor, engine render {{cpu}}; graphics card {{gpu}}; the rest, waiting for the screen, the game’s step and the page’s work {{wait}}.",
+    "readoutUnmeasured": "not measured"
   },
   "help": {
     "about": {

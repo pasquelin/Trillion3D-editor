@@ -41,16 +41,18 @@
     "readoutFps": "FPS",
     "readoutMs": "ms",
     "readoutRam": "RAM",
-    "readoutFpsHint": "FPS: die Bilder, die die Engine pro Sekunde zeichnet.",
-    "readoutMsHint": "ms: die Zeit, die ein Bild bis zur Fertigstellung braucht, in Millisekunden, gemittelt über 0,2 Sekunden; beide Zahlen werden orange, sobald dieser Wert sich der Zeit nähert, die die Engine jedem angezeigten Bild lässt, und rot, sobald er sie überschreitet.",
-    "readoutRamHint": "RAM: der Speicher, den die Seite belegt, gemittelt über 0,2 Sekunden.",
+    "readoutFpsHint": "FPS: the new images put on the screen per second, over the last second.",
+    "readoutMsHint": "ms: the time each image stays on the screen, in milliseconds: 1000 divided by the FPS. Both numbers turn orange when an image’s work comes close to the time the engine gives it, red when the images come late.",
+    "readoutRamHint": "RAM: the memory the page takes up, averaged over the last quarter of a second.",
     "readoutIdleHint": "Die Engine zeichnet nur, wenn sich etwas ändert: im Ruhezustand wird nur der Speicher angezeigt.",
     "readoutName": "Messwerte der Engine: {{reading}}",
     "readoutIdleName": "Messwerte der Engine, im Ruhezustand",
-    "readoutFrame": "FPS pro Bild",
-    "readoutFrameHint": "Die FPS des zuletzt gezeichneten Bildes, die jedem Ruckler folgen.",
-    "readoutMean": "Mittlere FPS über 0,2 s",
-    "readoutMeanHint": "Die mittleren FPS der in 0,2 Sekunden gezeichneten Bilder, ruhiger zu lesen."
+    "readoutFrame": "Worst image over 1 s",
+    "readoutFrameHint": "The FPS and time of the image that stayed longest on the screen over the last second: the hitch the mean hides.",
+    "readoutMean": "Mean over 1 s",
+    "readoutMeanHint": "The mean FPS and time of the images shown over the last second.",
+    "readoutDetail": "Over the last second: worst image {{worst}}; processor, engine render {{cpu}}; graphics card {{gpu}}; the rest, waiting for the screen, the game’s step and the page’s work {{wait}}.",
+    "readoutUnmeasured": "not measured"
   },
   "help": {
     "about": {
