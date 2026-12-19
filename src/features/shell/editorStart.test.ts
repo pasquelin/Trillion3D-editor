@@ -427,6 +427,20 @@ describe('the way out of the start screen', () => {
     expect(started()).toBe(false)
   })
 
+  // Shown before, the editor had neither a project to show nor its start page: an empty centre.
+  it('waits for the last project’s reopening to be known, however long the screen stood', () => {
+    stop()
+    stop = followEditorStart()
+    vi.advanceTimersByTime(WAY_OUT_AFTER_MS * 3)
+    expect(editorStarting()).toMatchObject({ on: 'project', wayOut: false })
+    showEditorNow()
+    expect(started()).toBe(false)
+    useProjectStore.setState({ known: true, opening: true })
+    expect(editorStarting()?.wayOut).toBe(true)
+    showEditorNow()
+    expect(started()).toBe(true)
+  })
+
   it('shows the editor at once, for good, what loads going on under the view', () => {
     prepared()
     sceneInFront()

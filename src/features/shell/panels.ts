@@ -54,7 +54,13 @@ import {
   useSequenceTabSeen,
   type DocumentKind,
 } from './documents'
-import { editorHeld, followEditorHeld, useEditorHeld } from './editorHeld'
+import {
+  editorHeld,
+  followEditorHeld,
+  heldHintKey,
+  useEditorHeld,
+  type EditorHeld,
+} from './editorHeld'
 import { followSceneComing, sceneComing, useSceneComing } from './sceneComing'
 
 /** The tool panels round the centre, the level editor's layout in the studio's chassis. */
@@ -416,10 +422,11 @@ export type PanelState = {
   /** The open project's modules switched off (`projectModules.ts`); absent, every one on. */
   modules?: ProjectModules
   /**
-   * Whether the editor holds its work back, loading or with no project (`editorHeld`): read as no
-   * tab in front, every panel closed (`HELD_VIEW`) and none shown on demand (`panelRefusal`).
+   * Why the editor holds its work back, loading or with no project (`editorHeld`): read as no tab
+   * in front, every panel closed (`HELD_VIEW`, `NO_PROJECT_VIEW`) and none shown on demand
+   * (`panelRefusal`) — what the editor says aside, with no project (`NO_PROJECT_PANELS`).
    */
-  held?: boolean
+  held?: EditorHeld
 }
 
 type MaterialType = PanelState['materialType']
@@ -430,7 +437,7 @@ function panelStateFrom(
   typeOf: (path: string) => MaterialType,
   sequence: boolean,
   modules: ProjectModules,
-  held: boolean,
+  held: EditorHeld,
 ): PanelState {
   const front = documentIdParts(frontId)
   const path = front?.kind === 'material' ? front.path : null
@@ -460,9 +467,9 @@ const frontOf = (id: string | null, coming: boolean, held: boolean): string | nu
 
 /** The tab in front, as the panels read it — ADS's `toolStateOf`. */
 export const panelStateOf = (): PanelState => {
-  const held = editorHeld() !== null
+  const held = editorHeld()
   return panelStateFrom(
-    frontOf(useFrontDocument.getState().id, sceneComing(), held),
+    frontOf(useFrontDocument.getState().id, sceneComing(), held !== null),
     materialTypeOf,
     sequenceTabSeen(),
     projectModules(),
@@ -472,11 +479,11 @@ export const panelStateOf = (): PanelState => {
 
 /** `panelStateOf`, followed: each tab brought forward keeps its own. */
 export function usePanelState(): PanelState {
-  const held = useEditorHeld() !== null
+  const held = useEditorHeld()
   const front = frontOf(
     useFrontDocument(state => state.id),
     useSceneComing(),
-    held,
+    held !== null,
   )
   const parts = documentIdParts(front)
   const path = parts?.kind === 'material' ? parts.path : null
@@ -551,7 +558,8 @@ export const PANELS_ONCE: readonly PanelId[] = firstOfEach(PANEL_PLACEMENTS).map
  * when one of its placements is offered.
  */
 export function panelRefusal(id: PanelId, state: PanelState = panelStateOf()): string | null {
-  if (state.held) return HELD_REFUSAL
+  if (state.held === 'starting') return STARTING_REFUSAL
+  if (state.held && !NO_PROJECT_PANELS.includes(id)) return NO_PROJECT_REFUSAL
   const placements = PANEL_PLACEMENTS.filter(spec => spec.id === id)
   if (placements.some(spec => offered(spec, state))) return null
   const off = placements.find(spec => meets(spec.requires, state))?.module
@@ -560,9 +568,27 @@ export function panelRefusal(id: PanelId, state: PanelState = panelStateOf()): s
   return `The ${id} panel is offered while ${[...new Set(words)].join(' or ')} is the tab in front: editor.showDocument brings it forward`
 }
 
-/** Why no panel is shown while the editor is held (`editorHeld`), as an agent asking is told. */
-const HELD_REFUSAL =
-  'No panel opens while the editor is loading or no project is open: project.create or project.open first'
+/**
+ * What opens with no project: what the editor says. Why the last project did not reopen is written
+ * in the Output Log (`main.tsx`), and must be read there.
+ */
+const NO_PROJECT_PANELS: readonly PanelId[] = ['log', 'problems']
+
+/** Why no panel is shown while the editor loads, as an agent asking is told. */
+const STARTING_REFUSAL =
+  'No panel opens while the editor is loading: editor.state says when it is done'
+
+/** Why a panel is not shown with no project (`editorHeld`), as an agent asking is told. */
+const NO_PROJECT_REFUSAL = `Only ${NO_PROJECT_PANELS.join(' and ')} open while no project is open: project.create or project.open first`
+
+/**
+ * The i18n key of what the control that opens `id` says while the editor holds it back, or null
+ * when it opens: `heldHintKey`, what the editor says aside with no project (`NO_PROJECT_PANELS`).
+ */
+export const panelHeldHintKey = (id: PanelId | undefined, held: EditorHeld): string | null =>
+  held === 'noProject' && id !== undefined && NO_PROJECT_PANELS.includes(id)
+    ? null
+    : heldHintKey(held)
 
 /**
  * What a panel waits for, as an agent asking for it is told. Written here rather than read from the
@@ -622,9 +648,14 @@ const DECLARED_WITHIN_MS = 2000
  * Shows a panel; refused, with what it waits for, while the tab in front does not offer it.
  * Settled once it is shown: a tab an agent has just brought forward declares its panels on the
  * shell's next render, and a panel shown before that would be shown nowhere.
+ *
+ * Nothing while the editor loads: no panel shows then, and the step that asked for one
+ * (`history.jump`) is done all the same — an error would have an agent take it again.
  */
 export function revealPanel(id: PanelId): Promise<void> {
-  const refusal = panelRefusal(id)
+  const state = panelStateOf()
+  if (state.held === 'starting') return Promise.resolve()
+  const refusal = panelRefusal(id, state)
   if (refusal) throw new Error(refusal)
   if (enterModeOf(id)) return Promise.resolve()
   if (isDeclared(panelsStore.getState(), id)) {
@@ -802,11 +833,17 @@ const IMAGE_OPEN: OpenByZone<PanelId> = {
 export const MAXIMIZED_VIEW = 'maximized'
 
 /**
- * The editor held, loading or with no project (`editorHeld`): every panel closed, since none has
- * anything to show, the centre given to the start page. A view of its own, so the project's
- * arrangement is left as it was saved and comes back with the project.
+ * The editor loading (`editorHeld`): every panel closed, since none has anything to show, the
+ * centre given to the start page. A view of its own, so the project's arrangement is left as it
+ * was saved and comes back with the project.
  */
 const HELD_VIEW = 'held'
+
+/**
+ * The editor loaded with no project: `HELD_VIEW`'s like, but what the editor says opens in it
+ * (`NO_PROJECT_PANELS`). Apart from it, so a panel opened here is not shown while the next one loads.
+ */
+const NO_PROJECT_VIEW = 'noProject'
 
 /** The halves each view opens on, a first visit or a Reset Layout: the chassis' `defaultOpen`. */
 const OPEN_BY_VIEW: Readonly<Record<string, OpenByZone<PanelId>>> = {
@@ -821,6 +858,7 @@ const OPEN_BY_VIEW: Readonly<Record<string, OpenByZone<PanelId>>> = {
   image: IMAGE_OPEN,
   [MAXIMIZED_VIEW]: {},
   [HELD_VIEW]: {},
+  [NO_PROJECT_VIEW]: {},
 }
 
 /** One entry per view, by the view's name. */
@@ -917,6 +955,7 @@ export function enterView(view: string): void {
  */
 const DOCUMENT_VIEWS: readonly string[] = [
   HELD_VIEW,
+  NO_PROJECT_VIEW,
   DEFAULT_VIEW,
   START_VIEW,
   MATERIAL_VIEW,
@@ -928,7 +967,8 @@ const DOCUMENT_VIEWS: readonly string[] = [
 ]
 
 function documentView({ documentKind: kind, held }: PanelState): string {
-  if (held) return HELD_VIEW
+  if (held === 'starting') return HELD_VIEW
+  if (held === 'noProject') return NO_PROJECT_VIEW
   if (kind === null) return START_VIEW
   if (kind === 'material') return MATERIAL_VIEW
   if (kind === 'particleSystem') return PARTICLE_VIEW
@@ -943,7 +983,8 @@ export const enterDocumentView = (): void => enterView(documentView(panelStateOf
 
 /**
  * Follows the tab in front into its arrangement, unless a view stands over them all; the editor
- * held, into `HELD_VIEW` whatever stands (a maximised viewport has nothing to show then).
+ * held, into `HELD_VIEW` or `NO_PROJECT_VIEW` whatever stands (a maximised viewport has nothing to
+ * show then).
  */
 export function followDocuments(): () => void {
   const follow = () => {

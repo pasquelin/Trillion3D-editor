@@ -81,7 +81,9 @@ export function EditorStartScreen() {
         !held && 'opacity-0',
       )}
       inert={!held}
-      data-start-cover
+      // The frame's least size waits while it covers the centre (`editor.css`); fading, the panels
+      // are back under it, and docks laid out at a phone's width would be saved at it.
+      data-start-cover={held ? '' : undefined}
     >
       <EditorAbout projects={shows === 'noProject' && (known?.length ?? 0) > 0}>
         {/* The loading and the ways to a project trade places in a fade, in one place of one size:

@@ -1015,7 +1015,10 @@ describe('the open tabs, as editor.state lists them', () => {
 })
 
 describe('the editor’s start, as editor.state says it', () => {
-  afterEach(() => useEditorStart.setState({ waiting: null, wayOut: false }))
+  afterEach(() => {
+    useEditorStart.setState({ waiting: null, wayOut: false })
+    useProjectStore.setState({ known: false })
+  })
 
   it('says what it waits for while it starts, and null once it has started', async () => {
     useEditorStart.setState({
@@ -1030,6 +1033,8 @@ describe('the editor’s start, as editor.state says it', () => {
   })
 
   it('says when the way out is offered, and editor.showNow takes it', async () => {
+    // Offered once the last project's reopening is known (`followEditorStart`).
+    useProjectStore.setState({ known: true })
     useEditorStart.setState({
       waiting: { on: 'scene', step: 'network', completed: null, total: null },
       wayOut: true,

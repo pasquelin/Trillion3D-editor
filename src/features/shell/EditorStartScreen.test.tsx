@@ -159,12 +159,15 @@ describe('the editor’s start screen', () => {
   it('fades out once the editor has started, out of reach as it fades, and stays gone', async () => {
     wait('project')
     const { container } = render(<EditorStartScreen />)
+    expect(container.firstElementChild).toHaveAttribute('data-start-cover')
     act(() => useEditorStart.setState({ waiting: null }))
     // Fading over the editor: its last words kept, out of reach of the pointer, the focus, a reader.
     const fading = container.firstElementChild
     expect(fading).toHaveAttribute('inert')
     expect(fading).toHaveClass('opacity-0')
     expect(fading?.textContent).toContain(i18n.t('editorStart.title'))
+    // The panels are back under it: the frame lays out at its own least size, not a phone's.
+    expect(fading).not.toHaveAttribute('data-start-cover')
     await waitFor(() => expect(container.childElementCount).toBe(0))
   })
 
@@ -214,6 +217,9 @@ describe('the way out of the start screen', () => {
   })
 
   it('once offered, shows the editor for good, from the keyboard', async () => {
+    // Offered once the last project's reopening is known (`followEditorStart`). `as`: only
+    // whether a project is open is read here, not what it holds.
+    useProjectStore.setState({ known: true, project: { name: 'Summer' } as never })
     wait('scene', 'models', [1, 9])
     const { container } = render(<EditorStartScreen />)
     act(() => useEditorStart.setState({ wayOut: true }))

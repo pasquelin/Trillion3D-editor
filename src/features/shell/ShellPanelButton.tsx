@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import type { IconButtonProps } from '@pasquelin/panels'
 import { ToolButton } from '@/components/ToolButton'
 import { TIP_BOTTOM, TIP_RIGHT } from '@/helpers/tooltip'
-import { heldHintKey, useEditorHeld } from './editorHeld'
+import { useEditorHeld } from './editorHeld'
+import { PANELS_ONCE, panelHeldHintKey, panelSpec } from './panels'
 
 /**
  * The button the chassis draws — a rail icon, or a panel's close — in the studio's own language.
@@ -13,7 +14,8 @@ import { heldHintKey, useEditorHeld } from './editorHeld'
  * toggles a panel and tips to its right, a close button acts and tips below.
  *
  * A rail icon is greyed while the editor is held, loading or with no project (`editorHeld`): no
- * panel has anything to show then, and its tooltip says what to do first.
+ * panel has anything to show then, and its tooltip says what to do first. With no project, what
+ * the editor says stays within reach (`panelHeldHintKey`).
  */
 export function ShellPanelButton({
   icon,
@@ -28,8 +30,10 @@ export function ShellPanelButton({
 }: IconButtonProps) {
   const { t } = useTranslation()
   const held = useEditorHeld()
+  // The chassis names a rail icon's panel by its title alone.
+  const panel = PANELS_ONCE.find(id => t(panelSpec(id).title) === label)
   // A close button stays: nothing is open while the editor is held, and a panel open says so.
-  const heldKey = acts === true ? null : heldHintKey(held)
+  const heldKey = acts === true ? null : panelHeldHintKey(panel, held)
 
   return (
     <ToolButton

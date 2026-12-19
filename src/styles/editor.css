@@ -89,8 +89,9 @@ body {
  * fit. A browser cannot refuse to shrink, so the page holds the floor itself, and only below it
  * does the page scroll: squeezed instead, the docks would be saved at a size the window forced.
  * Not under the page `index.html` serves before the editor mounts (`data-start-page`), nor while
- * the editor's centre is that page (`data-start-cover`, loading or with no project): every panel is
- * closed then, nothing docked to save, and the page follows the screen down to a phone's.
+ * the editor's centre is that page (`data-start-cover`, loading or with no project, not as it
+ * fades out): every panel is closed then — with no project, the Output Log's band aside, saved in
+ * a view of its own (`NO_PROJECT_VIEW`) —, and the page follows the screen down to a phone's.
  */
 #root:not(:has(> [data-start-page], [data-start-cover])) {
   min-width: 1280px;

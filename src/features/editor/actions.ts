@@ -243,7 +243,7 @@ export const EDITOR_ACTIONS: ActionDef[] = [
     name: 'editor.showNow',
     title: 'editorStart.showEditor',
     description:
-      'Shows the editor at once while it starts (editor.state starting not null), as its start screen’s "Show the editor" does once it has stood a while (starting.wayOut): the start screen leaves for good, and what still loads goes on. Nothing to do once the editor has started. Returns starting, null from then on.',
+      'Shows the editor at once while it starts (editor.state starting not null), as its start screen’s "Show the editor" does once it has stood a while (starting.wayOut): the start screen leaves for good, and what still loads goes on. Nothing to do once the editor has started, nor before the last project’s reopening is known (no project shown yet: starting stays not null, wayOut false). Returns starting, null from then on.',
     input: z.object({}),
     risk: 'read',
     run: () => {
