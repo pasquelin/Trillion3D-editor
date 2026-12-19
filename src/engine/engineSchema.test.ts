@@ -130,11 +130,33 @@ describe('the load priority, in the schema', () => {
   it('lists what loads first, an object’s number on the one scale, and a source’s, 128 by default', () => {
     const schema: EngineSchema = JSON.parse(schemaText)
     expect(schema.objects.object.loadPriority).toEqual({ type: 'number' })
-    expect(schema.objects.streamingSource?.priority).toMatchObject({
-      type: 'integer',
-      minimum: 0,
-      maximum: 255,
+    expect(schema.objects.streamingSource?.priority).toEqual({
+      anyOf: [
+        { type: 'integer', minimum: 0, maximum: 255 },
+        { type: 'string', enum: ['critical', 'high', 'normal', 'low', 'deferred'] },
+      ],
       default: 128,
+    })
+  })
+
+  it('takes a word of the scale or a number in its range, and refuses the rest in its own words', () => {
+    const schema: EngineSchema = JSON.parse(schemaText)
+    const priority = schema.objects.streamingSource!.priority!
+    expect(valueRefusal(priority, 'critical')).toBeNull()
+    expect(valueRefusal(priority, 64)).toBeNull()
+    expect(valueRefusal(priority, 900)?.code).toBe('max')
+    expect(valueRefusal(priority, 'urgent')?.code).toBe('choice')
+  })
+})
+
+describe('the loading display, in the schema', () => {
+  it('lists whether the first image waits for the view and whether a mist hides the far world', () => {
+    const schema: EngineSchema = JSON.parse(schemaText)
+    const family = schema.families.find(({ name }) => name === 'loadingDisplay')
+    expect(family?.member).toBe('loadingDisplay')
+    expect(family?.fields).toEqual({
+      loadingVeil: { type: 'boolean', default: true },
+      loadingMist: { type: 'boolean', default: true },
     })
   })
 })

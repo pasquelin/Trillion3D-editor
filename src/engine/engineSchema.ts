@@ -409,6 +409,17 @@ export function refusalSentence(
   return code === 'other' ? text : t(REFUSALS[code].key, { bound })
 }
 
+/** Whether `value` is of the kind `schema` holds, whatever its bounds or names: a number for a
+ *  number, a word for a word. */
+const kindHolds = (schema: FieldSchema, value: unknown) =>
+  schema.type === 'number' || schema.type === 'integer'
+    ? typeof value === 'number'
+    : schema.type === 'string' || schema.enum
+      ? typeof value === 'string'
+      : schema.type === 'boolean'
+        ? typeof value === 'boolean'
+        : false
+
 /**
  * Whether `value` is one the field takes; the refusal when it is not. A null is the field's
  * default, taken back — but not in a list (`inList`), where there is none to go back to, unless it
@@ -417,6 +428,14 @@ export function refusalSentence(
 export function valueRefusal(schema: FieldSchema, value: unknown, inList = false): Refusal | null {
   const other = (text: string): Refusal => ({ code: 'other', text })
   if (value === null) return inList && schema.none !== true ? other('must not be null') : null
+  // A field of several kinds (a load priority: a number or a word) takes what one of them takes;
+  // refused, it says why in the words of the kind the value has.
+  if (schema.anyOf) {
+    const refusals = schema.anyOf.map(one => valueRefusal(one, value, inList))
+    if (refusals.some(refusal => refusal === null)) return null
+    const own = schema.anyOf.findIndex(one => kindHolds(one, value))
+    return refusals[own < 0 ? 0 : own] ?? null
+  }
   if (schema.enum)
     return schema.enum.includes(value) ? null : refused('choice', schema.enum.join(', '))
   if (schema.type === 'boolean') return typeof value === 'boolean' ? null : refused('boolean')
