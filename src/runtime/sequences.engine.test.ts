@@ -40,6 +40,8 @@ type EngineParts = {
 
 let parts: EngineParts | null = null
 
+// The engine's own modules, transformed from source: a few seconds alone, past the default 10 s
+// of a hook when the whole suite loads the machine: given their own time, never a timeout.
 beforeAll(async () => {
   const base = '../../.engine/packages/sdk-core/src/world'
   const load = (path: string): Promise<Record<string, unknown> | null> =>
@@ -62,7 +64,7 @@ beforeAll(async () => {
     Vector3: vector.Vector3,
     Quaternion: quaternion.Quaternion,
   } as EngineParts
-})
+}, 60_000)
 
 /** An engine object as the cut cameras touch it: a pose read, a pose written. */
 const fakeObject = (): Object3D =>
