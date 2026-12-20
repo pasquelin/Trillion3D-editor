@@ -67,6 +67,8 @@ function keyed(
 /** The engine's own sequence player, read from the engine checkout (the tests skip without it). */
 let played: ((spec: SequenceSpec) => EngineSequence) | null = null
 
+// The engine's own modules, transformed from source: a few seconds alone, past the default 10 s
+// of a hook when the whole suite loads the machine: given their own time, never a timeout.
 beforeAll(async () => {
   const base = '../../.engine/packages/sdk-core/src/world'
   const load = (path: string): Promise<Record<string, unknown> | null> =>
@@ -82,7 +84,7 @@ beforeAll(async () => {
     Object3D: new () => Object3D
   }
   played = spec => createSequence(new Root(), spec)
-})
+}, 60_000)
 
 /** `sequence` made on the engine for `actor` standing at the origin, and its cut camera. */
 async function playedOn(sequence: Sequence, actor: ActorOf<'camera'>, completion: Completion) {

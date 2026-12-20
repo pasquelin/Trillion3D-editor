@@ -77,6 +77,8 @@ type EngineParts = {
 
 let parts: EngineParts | null = null
 
+// The engine's own modules, transformed from source: a few seconds alone, past the default 10 s
+// of a hook when the whole suite loads the machine: given their own time, never a timeout.
 beforeAll(async () => {
   // Loaded by Node itself, its types stripped, as the engine's own tests run: the physics module
   // refuses a page whose word layout digest differs from its own (`layoutDigest.ts`), a digest of
@@ -120,7 +122,7 @@ beforeAll(async () => {
     },
     step: options.PHYSICS_STEP,
   } as EngineParts
-})
+}, 60_000)
 
 const PROJECT = Project.parse({
   format: 't3d-project',
