@@ -12,6 +12,7 @@ import {
 import { sameSize, type Size } from '@/engines/core/geometry'
 import { cropKeeping } from '@/engines/canvas/commandsSurfaces'
 import { openDocument } from '@/features/shell/documents'
+import { revealPanel } from '@/features/shell/panels'
 import { i18n } from '@/i18n/i18n'
 import { useAccounts } from '@/stores/accounts'
 import { canvasEntryOf, canvasPathOf } from '@/stores/canvases'
@@ -96,7 +97,8 @@ async function armGenerator(role: AiRoleId, source: ActionSource) {
     return { model: modelId, armed: await runPart('generator.prepare', prepare, source) }
   }
   await runPart('generator.aim', { family, operation }, source)
-  await runPart('editor.showPanel', { panel: 'generator' }, source)
+  // Shown on the side: nothing while the editor loads, where `editor.showPanel` would refuse.
+  await revealPanel('generator')
   return {
     model: null,
     note: `No model is chosen for ${role} yet: the Generator shows its files among its sources and waits for one — models.search { family: "${family}", operation: "${operation}" }, then models.select; generator.readArmedGeneration then reads the form`,

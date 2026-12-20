@@ -41,16 +41,19 @@
     "readoutFps": "FPS",
     "readoutMs": "ms",
     "readoutRam": "RAM",
-    "readoutFpsHint": "FPS: gambar yang digambar mesin per detik.",
-    "readoutMsHint": "ms: waktu yang dibutuhkan untuk membuat satu gambar, dalam milidetik, rata-rata selama 0,2 detik; kedua angka menjadi oranye saat mendekati waktu yang diberikan mesin untuk setiap gambar yang ditampilkan, merah saat melampauinya.",
-    "readoutRamHint": "RAM: memori yang dipakai halaman, rata-rata selama 0,2 detik.",
-    "readoutIdleHint": "Mesin hanya menggambar saat ada yang berubah: saat diam, hanya memori yang tampil.",
+    "readoutFpsHint": "FPS: gambar baru yang ditampilkan di layar per detik, selama detik terakhir.",
+    "readoutMsHint": "ms: waktu setiap gambar bertahan di layar, dalam milidetik: 1000 dibagi FPS. Kedua angka berubah jingga saat kerja sebuah gambar mendekati waktu yang diberikan mesin, dan merah saat gambar terlambat.",
+    "readoutRamHint": "RAM: memori yang dipakai halaman, rata-rata selama seperempat detik terakhir.",
+    "readoutIdleHint": "Diam: tidak ada yang bergerak di adegan, sehingga mesin tidak menggambar gambar baru dan tidak ada gambar per detik untuk dihitung. Ini bukan kerusakan: angkanya kembali begitu ada yang bergerak.",
+    "readoutRest": "Diam",
+    "readoutLastHint": "Pengukuran terakhir sebelum diam: {{fps}} FPS, {{ms}} ms.",
     "readoutName": "Pengukuran mesin: {{reading}}",
-    "readoutIdleName": "Pengukuran mesin, saat diam",
-    "readoutFrame": "FPS per gambar",
-    "readoutFrameHint": "FPS gambar terakhir yang digambar, yang mengikuti setiap kali tersendat.",
-    "readoutMean": "FPS rata-rata selama 0,2 detik",
-    "readoutMeanHint": "FPS rata-rata gambar yang digambar selama 0,2 detik, lebih tenang dibaca."
+    "readoutFrame": "Gambar terburuk dalam 1 dtk",
+    "readoutFrameHint": "FPS dan waktu gambar yang paling lama bertahan di layar selama detik terakhir: tersendat yang disembunyikan oleh rata-rata.",
+    "readoutMean": "Rata-rata dalam 1 dtk",
+    "readoutMeanHint": "FPS dan waktu rata-rata gambar yang ditampilkan selama detik terakhir.",
+    "readoutDetail": "Selama detik terakhir: gambar terburuk {{worst}}; prosesor, render mesin {{cpu}}; kartu grafis {{gpu}}; sisanya, menunggu layar, langkah game, dan kerja halaman {{wait}}.",
+    "readoutUnmeasured": "tidak diukur"
   },
   "help": {
     "about": {
@@ -104,6 +107,9 @@
     "project": "membuka kembali proyek terakhir",
     "showEditor": "Tampilkan editor",
     "showEditorHint": "Meninggalkan layar mulai menuju editor sekarang: yang masih dimuat terus berjalan.",
+    "heldStarting": "Tersedia setelah editor selesai dimuat.",
+    "heldNoProject": "Buka atau buat proyek untuk menggunakannya: tanpa proyek, tidak ada yang bisa ditampilkan.",
+    "reopening": "Proyek terakhir belum dibuka kembali: proyek itu akan tampil di sini setelah selesai dibaca. Anda juga dapat membuka atau membuat proyek.",
     "steps": {
       "device": "meminta GPU",
       "models": "memuat model",
@@ -127,6 +133,96 @@
       "image": "menggambar gambar pertama",
       "network": "menunggu jaringan",
       "hidden": "menunggu halaman ditampilkan"
+    },
+    "tips": {
+      "playInEditor": {
+        "title": "Uji game dengan satu tombol",
+        "body": "Tekan ⌘/Ctrl+Masuk, atau pilih Alat › Mainkan, untuk menjalankan game di tampilan. Shift+Esc menghentikannya dan mengembalikan scene seperti semula."
+      },
+      "startFromTemplate": {
+        "title": "Mulai dari templat proyek",
+        "body": "Di File › Proyek baru…, pilih templat: Mobil, Pesawat, Studio foto atau Arsitektur. Game-nya sudah bisa dimainkan."
+      },
+      "moveRotateScale": {
+        "title": "Pindahkan, putar, ubah skala",
+        "body": "Di tampilan, G memindahkan aktor yang dipilih, R memutarnya dan S mengubah skalanya. V kembali ke pemilihan. M mengaktifkan magnet."
+      },
+      "frameSelection": {
+        "title": "Bingkai aktor yang dipilih",
+        "body": "Tersesat di scene? Tekan F untuk membingkai pilihan. Shift+Spasi memperbesar tampilan ke seluruh layar."
+      },
+      "quadView": {
+        "title": "Empat pandangan sekaligus",
+        "body": "Shift+Q membagi tampilan menjadi empat: atas, depan, samping, dan tampilan saat ini. Berguna untuk menempatkan objek dengan tepat."
+      },
+      "snapToFloor": {
+        "title": "Letakkan objek di tanah",
+        "body": "Pilih aktor lalu tekan Akhir: aktor turun lurus sampai bertumpu di lantai, terrain atau objek lain."
+      },
+      "isolateSelection": {
+        "title": "Isolasi agar fokus",
+        "body": "Tekan / untuk menyisakan pilihan saja di layar. Tekan sekali lagi untuk mengembalikan scene seperti semula. Tidak ada yang berubah."
+      },
+      "cameraBookmarks": {
+        "title": "Kembali ke sudut pandang",
+        "body": "Pasang bookmark kamera dengan Ctrl+angka, lalu kembali dengan menekan angka itu. Setiap scene menyimpan sepuluh bookmark."
+      },
+      "duplicateAndGroup": {
+        "title": "Duplikat dan kelompokkan",
+        "body": "⌘/Ctrl+D menduplikat aktor yang dipilih. ⌘/Ctrl+G memasukkannya ke dalam Grup yang bisa dipindahkan dengan satu gerakan."
+      },
+      "sculptTerrain": {
+        "title": "Pahat sebuah terrain",
+        "body": "Buka Jendela › Lanskap, tambahkan Terrain, lalu pilih Sculpt. Tombol [ dan ] mengubah ukuran kuas."
+      },
+      "paintAndScatter": {
+        "title": "Cat tanah, sebar objek",
+        "body": "Di panel Lanskap, Cat tanah mewarnai terrain dengan material. Scatter menyebar batu dan tanaman sesuai kemiringan."
+      },
+      "addLights": {
+        "title": "Terangi scene Anda",
+        "body": "Menu Aktor › Lampu menambahkan matahari, lampu titik atau proyektor. Atur warna dan intensitasnya di Detail."
+      },
+      "skyDocument": {
+        "title": "Buat langit yang realistis",
+        "body": "Pilih File › Baru… › Langit. Atur elevasi dan azimut matahari, atau hasilkan langit dengan AI, untuk mengubah waktu hari."
+      },
+      "renderQuality": {
+        "title": "Atur kualitas render",
+        "body": "Buka Jendela › Kualitas render untuk memilih preset dan menyesuaikan setiap grup kualitas. Temukan keseimbangan antara keindahan dan kecepatan."
+      },
+      "collisionPreset": {
+        "title": "Beri objek fisika",
+        "body": "Di Detail › Tabrakan, preset Objek fisika membuat aktor jatuh dan memantul. Dinding tak terlihat dan Zona pemicu juga berguna."
+      },
+      "triggerZone": {
+        "title": "Bereaksi saat pemain masuk",
+        "body": "Pasang Pemicu lewat Aktor › Game: kotak tak terlihat ini memberi tahu skrip Anda saat pemain masuk. Tambahkan juga Titik awal pemain."
+      },
+      "writeScripts": {
+        "title": "Tulis logika game dengan TypeScript",
+        "body": "Buat skrip lewat File › Baru… › Skrip, lalu pilih Alat › Periksa skrip. Kesalahan muncul di panel Masalah."
+      },
+      "buildInterface": {
+        "title": "Rancang antarmuka game Anda",
+        "body": "File › Baru… › Antarmuka membuka editor antarmuka: menu, indikator dan teks game ditata seperti di program menggambar."
+      },
+      "animateSequence": {
+        "title": "Animasikan scene dengan sekuens",
+        "body": "Buat Sekuens, buka Jendela › Editor Sekuens, lalu tambahkan keyframe dengan S. Editor membangun gerakan kamera dan objek."
+      },
+      "exportWebPage": {
+        "title": "Terbitkan game Anda di web",
+        "body": "Bangun › Ekspor game (HTML/JS)… membuat halaman web yang bisa dimainkan di peramban WebGPU mana pun. Pintasan: Shift+⌘/Ctrl+E."
+      },
+      "connectAiAgent": {
+        "title": "Biarkan AI mengendalikan editor",
+        "body": "Alat › Hubungkan AI (MCP)… menjelaskan cara menghubungkan Claude Code atau Cursor. AI lalu membangun scene dengan aksi yang sama seperti Anda."
+      },
+      "undoHistory": {
+        "title": "Mundur tanpa takut",
+        "body": "⌘/Ctrl+Z membatalkan. Jendela › Riwayat urung mendaftar setiap langkah scene: satu klik pada sebuah baris membawa Anda kembali."
+      }
     }
   },
   "editorAbout": {

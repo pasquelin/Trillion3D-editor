@@ -3,6 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { configDefaults, defineConfig } from 'vitest/config'
 import { freshPlayer } from './scripts/fresh-player.ts'
+import { languagePages } from './scripts/language-pages.ts'
 import { EDITOR_PORT, portNumber } from './src/mcp/protocol.ts'
 
 /**
@@ -19,7 +20,7 @@ const ISOLATION = {
 const EDITOR_SERVER_PORT = portNumber(process.env.T3D_PORT, EDITOR_PORT)
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), freshPlayer()],
+  plugins: [react(), tailwindcss(), freshPlayer(), languagePages()],
   resolve: {
     alias: {
       '@shared': fileURLToPath(new URL('./src/shared', import.meta.url)),

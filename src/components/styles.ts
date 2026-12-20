@@ -358,3 +358,10 @@ export const MEDIA_ROW_HEIGHT = 48
  */
 
 export * from './panelStyles'
+
+/**
+ * A title-bar control that cannot be used now (`aria-disabled`, so its tooltip still says why):
+ * greyed, and lit by no hover. Worn by this select and by the menu bar's titles (`MenuBar`).
+ */
+export const TITLE_BAR_UNAVAILABLE =
+  'aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:bg-transparent'

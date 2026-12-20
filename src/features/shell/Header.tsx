@@ -17,6 +17,7 @@ import {
 } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { COMMANDS } from './commands'
+import { useEditorHeld } from './editorHeld'
 import { EngineReadout } from './EngineReadout'
 import { MenuBar } from './MenuBar'
 import { ProjectSelect } from './ProjectSelect'
@@ -29,11 +30,16 @@ import { ProjectSelect } from './ProjectSelect'
  */
 export function Header() {
   const { t } = useTranslation()
-  const open = useProjectStore(state => state.project !== null)
+  const project = useProjectStore(state => state.project !== null)
   // The scene's, edited or waiting behind a model open as a scene.
   const levelName = useLevelStore(state => documentIn(state, SCENE_DOCUMENT)?.level?.name)
   const levelPath = useLevelStore(scenePathOf)
   const dirty = useLevelStore(state => isDocumentDirty(state, SCENE_DOCUMENT))
+  // Greyed while the editor loads, as every control is; with no project, the settings stay.
+  const starting = useEditorHeld() === 'starting'
+  // The project's own readings wait until the editor has loaded: the line it loads with is the one
+  // it shows with no project, so nothing on it moves as the one gives way to the other.
+  const open = project && !starting
 
   return (
     // Centred on the band the eye sees: the panels start a gutter below the line, so the line
@@ -69,7 +75,8 @@ export function Header() {
         <ToolButton
           icon={mdiCog}
           label={t('settings.title')}
-          description={t('commands.appSettings.help')}
+          description={t(starting ? 'editorStart.heldStarting' : 'commands.appSettings.help')}
+          disabled={starting}
           tooltip={TIP_LEFT}
           variant="bar"
           className="ms-2"
@@ -77,7 +84,7 @@ export function Header() {
         />
       </div>
       <span className="grid w-(--sc-rail) shrink-0 place-items-center">
-        <FullscreenButton />
+        <FullscreenButton starting={starting} />
       </span>
     </header>
   )
@@ -91,7 +98,7 @@ type LockingNavigator = Navigator & { keyboard?: { lock?: (keys: string[]) => Pr
  * key there (deselect, close a menu, leave a tool), so where the browser allows it the key is
  * locked: Chrome then asks for a long press of Escape to leave.
  */
-function FullscreenButton() {
+function FullscreenButton({ starting }: { starting: boolean }) {
   const { t } = useTranslation()
   const [full, setFull] = useState(() => document.fullscreenElement !== null)
   useEffect(() => {
@@ -116,7 +123,12 @@ function FullscreenButton() {
     <ToolButton
       icon={full ? mdiFullscreenExit : mdiFullscreen}
       label={t(full ? 'common.exitFullscreen' : 'common.fullscreen')}
-      description={t(full ? 'common.exitFullscreenHint' : 'common.fullscreenHint')}
+      description={
+        starting
+          ? t('editorStart.heldStarting')
+          : t(full ? 'common.exitFullscreenHint' : 'common.fullscreenHint')
+      }
+      disabled={starting}
       tooltip={TIP_LEFT}
       variant="bar"
       iconSize={22}

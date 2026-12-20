@@ -34,7 +34,8 @@ type ProjectState = {
   /** Bumped on every file change the editor makes: the Content Browser re-reads on it. */
   filesRevision: number
   /**
-   * False until the last project has been reopened or found missing (`restoreLastProject`): until
+   * False until the last project has been reopened or found missing (`restoreLastProject`), or
+   * another project opened (`openRecord`, while that reopening is stuck): until
    * then `project: null` means « not asked yet », and a panel taking it for an answer would offer
    * to create a project to someone who already has one.
    */

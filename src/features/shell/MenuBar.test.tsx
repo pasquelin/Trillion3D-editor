@@ -28,6 +28,7 @@ import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { COMMANDS } from './commands'
 import { documentId, useFrontDocument } from './documents'
+import { useEditorStart } from './editorStart'
 import { setMaximized } from './maximize'
 import { MenuBar } from './MenuBar'
 import { noteRecentDocument } from './recentDocuments'
@@ -75,6 +76,24 @@ async function openNewFile() {
 beforeEach(() => {
   vi.clearAllMocks()
   useProjectStore.setState({ project: PROJECT })
+})
+
+describe('the bar while the editor loads', () => {
+  afterEach(() => useEditorStart.setState({ waiting: null }))
+
+  it('greys every title, opens none, and says why', async () => {
+    useEditorStart.setState({ waiting: { on: 'engine', step: null, completed: null, total: null } })
+    renderBar()
+    const titles = screen.getAllByRole('menuitem')
+    for (const title of titles) expect(title).toHaveAttribute('aria-disabled', 'true')
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Fichier' }))
+    expect(screen.queryByRole('menu')).toBeNull()
+    // Loaded, the same titles open their menus.
+    act(() => useEditorStart.setState({ waiting: null }))
+    expect(screen.getByRole('menuitem', { name: 'Fichier' })).not.toHaveAttribute('aria-disabled')
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Fichier' }))
+    expect(screen.getByRole('menu')).toBeInTheDocument()
+  })
 })
 
 describe('Window over a material', () => {

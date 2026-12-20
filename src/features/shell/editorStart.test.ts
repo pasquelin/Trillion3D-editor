@@ -19,7 +19,9 @@ import {
   showEditorNow,
   useEditorStart,
   WAY_OUT_AFTER_MS,
+  WAY_OUT_UNKNOWN_AFTER_MS,
 } from './editorStart'
+import { editorHeld } from './editorHeld'
 
 const open = vi.hoisted(() => ({ ids: [] as string[] }))
 vi.mock('./documents', async importOriginal => ({
@@ -105,6 +107,7 @@ beforeEach(() => {
     engine: 'preparing',
     engineStep: { step: null, completed: null, total: null },
     waiting: { on: 'engine', step: null, completed: null, total: null },
+    shownEarly: false,
   })
   stop = followEditorStart()
 })
@@ -425,6 +428,37 @@ describe('the way out of the start screen', () => {
     expect(editorStarting()).toMatchObject({ on: 'scene', step: 'models', wayOut: true })
     vi.advanceTimersByTime(10 * 60_000)
     expect(started()).toBe(false)
+  })
+
+  // The reopening known, the editor shows the project or the start page at once.
+  it('waits for the last project’s reopening to be known, while it is not stuck', () => {
+    stop()
+    stop = followEditorStart()
+    vi.advanceTimersByTime(WAY_OUT_AFTER_MS * 2)
+    expect(editorStarting()).toMatchObject({ on: 'project', wayOut: false })
+    showEditorNow()
+    expect(started()).toBe(false)
+    useProjectStore.setState({ known: true, opening: true })
+    expect(editorStarting()?.wayOut).toBe(true)
+    showEditorNow()
+    expect(started()).toBe(true)
+  })
+
+  // A read of the browser's storage that never answers: the person is never left without a way.
+  it('offers the way out of a reopening stuck past its own wait, onto the start page', () => {
+    stop()
+    stop = followEditorStart()
+    vi.advanceTimersByTime(WAY_OUT_UNKNOWN_AFTER_MS - 1)
+    expect(editorStarting()).toMatchObject({ on: 'project', wayOut: false })
+    vi.advanceTimersByTime(1)
+    expect(editorStarting()).toMatchObject({ on: 'project', wayOut: true })
+    showEditorNow()
+    expect(started()).toBe(true)
+    // The centre is the start page, its ways to a project, never an empty centre.
+    expect(editorHeld()).toBe('noProject')
+    // The reopening lands at last: its project shows.
+    settle(PROJECT)
+    expect(editorHeld()).toBeNull()
   })
 
   it('shows the editor at once, for good, what loads going on under the view', () => {

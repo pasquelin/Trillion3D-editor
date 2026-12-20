@@ -4,64 +4,127 @@ import type { Engine } from './loadEngine'
 import { sameValues } from '@/helpers/objects'
 import { useEditorStore } from '@/stores/editor'
 
-/** What the header reads of the engine and of the page, over the last window. */
+/**
+ * What the header reads of the engine and of the page, over the last second (`WINDOW_MS`). Every
+ * time is read on the display's own clock — the timestamp of the display frame each image went on
+ * the canvas at, as the engine reads it (`document.timeline`) —, never on the world's step, which
+ * the engine bounds after a long gap and so hides a hitch.
+ */
 export type FrameReadout = {
-  /** The last image's rate: a second over the interval it took, whole; null while none is drawn
-   *  (a world draws only when something changed). */
+  /** New images put on the canvas a second: the images of the window over the time they stayed on
+   *  screen; to a tenth below ten, whole above. Null while none was shown: a world draws only when
+   *  something changed. */
   fps: number | null
-  /** Images a second over the window, whole: a second over the mean of their intervals. */
-  meanFps: number | null
-  /** The time an image takes to make, ms to a tenth, over the window; null at rest. The larger of
-   *  the engine's main-thread time (`cpuFrameMs`), mean over the images, and the device's
-   *  (`gpuFrameMs`, while the engine times the device: its automatic render scale does), mean over
-   *  the images it sampled, since the page is often bound by the device. */
+  /** The time an image stayed on screen, ms to a tenth, mean over the same images: 1000 / `fps`. */
   ms: number | null
-  /** That work against the time the engine gives each shown image (`ImagePace`); null at rest. */
+  /** The longest of them, ms to a tenth: the hitch a mean hides. */
+  worstMs: number | null
+  /** The engine's main-thread time to draw an image (`cpuFrameMs`: its render, not the game's step
+   *  nor the page's other work), mean over the frames that drew, ms to a tenth. */
+  cpuMs: number | null
+  /** The device's time of an image (`gpuFrameMs`, and the views drawn beside it, each view's last
+   *  sample added), mean over the frames a new sample landed at, ms to a tenth; null while nothing
+   *  times it. */
+  gpuMs: number | null
+  /** What an image's time leaves past the busier of the two: the wait for the display's refresh,
+   *  the game's step, the page's other work; ms to a tenth. */
+  waitMs: number | null
+  /** How the images keep to the time the engine gives each (`ImagePace`); null at rest. */
   pace: ImagePace | null
-  /** What the page holds in its JavaScript heap, mean over the window, to the mebibyte; null
+  /** What the page holds in its JavaScript heap, mean since the last read, to the mebibyte; null
    *  where the browser does not say. */
   heapBytes: number | null
+  /** The last second's mean read before the scene came to rest, which the readout keeps to say at
+   *  rest; null before any image was shown. */
+  last: { fps: number; ms: number } | null
 }
 
-/** How an image keeps to its time: well inside it, near its end, past it. */
+/** How the images keep to their time: the work well inside it, near its end, or images late. */
 export type ImagePace = 'fits' | 'near' | 'late'
 
 /** The share of an image's time its work may take before little of it is left. */
 const NEAR_BUDGET = 0.8
 
-/** The window the figures are read over, and the readout refreshed at: five times a second. */
-const READOUT_WINDOW_MS = 200
+/** How far past its time the mean image may stay on screen before the images read late: a slot
+ *  missed now and then, not the display's jitter. */
+const LATE_BUDGET = 1.05
+
+/** The window every figure is read over: the last second. */
+export const WINDOW_MS = 1000
+
+/** How often the readout reads its window: four times a second. */
+const READOUT_PERIOD_MS = 250
 
 const MEBIBYTE = 1024 * 1024
 
-/** The frames' figures while no image is drawn. */
-const AT_REST: Omit<FrameReadout, 'heapBytes'> = {
+/** The frames' figures while no image is shown. */
+const AT_REST: FrameFigures = {
   fps: null,
-  meanFps: null,
   ms: null,
+  worstMs: null,
+  cpuMs: null,
+  gpuMs: null,
+  waitMs: null,
   pace: null,
 }
 
-const NOTHING: FrameReadout = { ...AT_REST, heapBytes: null }
+const NOTHING: FrameReadout = { ...AT_REST, heapBytes: null, last: null }
 
-/** A world's drawn images since the last read. */
+/** The frames' own figures, without the page's memory and the last mean kept. */
+type FrameFigures = Omit<FrameReadout, 'heapBytes' | 'last'>
+
+/** A row's columns: when its frame began (ms), the images it put on the canvas, the time since
+ *  the image before (ms, NaN unknown), the engine's CPU time (NaN if it drew nothing), the
+ *  device's time (NaN without a new sample). */
+const AT = 0,
+  IMAGES = 1,
+  INTERVAL = 2,
+  CPU = 3,
+  GPU = 4,
+  COLUMNS = 5
+
+/** How many of the loop's running intervals a gap may span and still be a frame of a running
+ *  loop, as the engine judges its own (`LATE_FRAMES`, `frame/loopPace.ts`): past it, a pause. */
+const LATE_FRAMES = 4
+
+/** The rows a world keeps: more than a second of frames at 1000 Hz. */
+const ROWS = 1024
+
+/** A world's frames, one row each, in a ring: written in place, nothing made a frame. */
 type Watched = {
-  frames: number
-  intervalMs: number
-  lastIntervalMs: number
-  cpuMs: number
-  /** The device's time over the images it sampled, and those images. */
-  gpuMs: number
-  gpuImages: number
+  rows: Float64Array
+  /** The row written next, and the rows written, `ROWS` at most. */
+  next: number
+  count: number
+  /** When the next image's time on screen began: the image shown before it, or the last frame of
+   *  a still scene, which waited for nothing; null before any, and once the page was hidden. */
+  since: number | null
+  /** The image the main view's last sample describes (`gpuPassMs.frame`), its time, ms, and the
+   *  display frame it landed at: a main view still past the window adds nothing beside a view. */
+  sampled: number
+  sampledMs: number
+  sampledAt: number
+  /** The time of each view drawn beside it, by its place among the world's views (`index`), with
+   *  the display frame a frame last listed it at: the engine lists only the views a frame drew. */
+  sampledViews: Map<number, { ms: number; listedAt: number }>
+  /** The image each view's last sample describes, kept once the view is gone from `sampledViews`:
+   *  a view back with its old sample adds nothing until a new one lands. As many as views. */
+  viewImages: Map<number, number>
+  /** The display frame the world's last frame began at, and the interval the loop last ran, ms
+   *  (`createLoopPace`'s `interval`): what the next gap is judged a pause against. NaN before. */
+  lastAt: number
+  loopMs: number
+  /** Whether the last frame was a still scene's, after which the loop sleeps. */
+  rested: boolean
   /** The time the engine gives each shown image: the display's refresh, times the refreshes its
    *  pace holds them apart (`cadenceTicks`). Null until it measured the refresh. */
   budgetMs: number | null
-  /** Seconds of the frames held empty since the last image: the next one waited for them too. */
-  owed: number
 }
 const watched = new Set<Watched>()
+/** Each watched world's frames, for a reader of that world alone (`readWorld`). */
+const byWorld = new WeakMap<object, Watched>()
 
-/** The heap's samples since the last read: one per image drawn, one per read. */
+/** The heap's samples since the last read: one per image shown, one per read. */
 const heap = { bytes: 0, samples: 0 }
 
 const sampleHeap = () => {
@@ -71,6 +134,13 @@ const sampleHeap = () => {
   if (bytes === undefined) return
   heap.bytes += bytes
   heap.samples += 1
+}
+
+/** The display frame under way, ms: its timestamp, which the browser's document timeline holds
+ *  for the whole frame and the engine reads its frames by; the page's clock where it has none. */
+export function displayFrameMs(): number {
+  const time = globalThis.document?.timeline?.currentTime
+  return typeof time === 'number' ? time : performance.now()
 }
 
 /** The engine's own panel of statistics on `world`, or none. */
@@ -103,117 +173,221 @@ export function followEngineStats(world: Pick<World, 'modules' | 'invalidate'>) 
 }
 
 /**
- * Counts a world's frames that drew an image for the readout — in its own view, or in a view drawn
- * beside it (`world.addView`: a sequence's tab's view of the scene, the quad layout's three
- * others), which draws while the world's own holds —, with the interval each took and its
- * work; the returned function stops it, with the world. `engine` names the verdicts
- * of a view whose image is shown, and of one held empty on what the device still owes.
+ * Counts a world's images for the readout — its own view's, those drawn for a later slot when the
+ * frame of their present tells them shown (`owedShown`), or a view's drawn beside it
+ * (`world.addView`: a sequence's tab's view of the scene, the quad layout's three others), which
+ * draws while the world's own holds —, with the time each stayed on screen and its work; the
+ * returned function stops it, with the world. `engine` names the verdicts of an image shown, and
+ * of a frame that drew none; `clock` reads the display frame's time.
+ *
+ * An image's time on screen runs from the image before it, through every frame that showed none
+ * — held empty on the device, drawn unseen while a scene loads, drawn for a later slot —, but a
+ * still scene waited for nothing: its frames move the start to their own, and the loop it slept
+ * through is no image's time. A hidden page shows nothing: its gap is no image's.
  */
 export function watchFrames(
   world: Pick<World, 'onFrame'>,
-  engine: Pick<Engine, 'SHOWN_FRAME_VERDICTS' | 'HELD_EMPTY_VERDICTS'>,
+  engine: Pick<Engine, 'SHOWN_FRAME_VERDICTS' | 'HELD_FRAME_VERDICTS'>,
+  clock: () => number = displayFrameMs,
 ): () => void {
   const entry: Watched = {
-    frames: 0,
-    intervalMs: 0,
-    lastIntervalMs: 0,
-    cpuMs: 0,
-    gpuMs: 0,
-    gpuImages: 0,
+    rows: new Float64Array(ROWS * COLUMNS),
+    next: 0,
+    count: 0,
+    since: null,
+    sampled: Number.NaN,
+    sampledMs: Number.NaN,
+    sampledAt: Number.NaN,
+    sampledViews: new Map(),
+    viewImages: new Map(),
+    lastAt: Number.NaN,
+    loopMs: Number.NaN,
+    rested: false,
     budgetMs: null,
-    owed: 0,
   }
   watched.add(entry)
+  byWorld.set(world, entry)
   const shown = engine.SHOWN_FRAME_VERDICTS
-  const empty = engine.HELD_EMPTY_VERDICTS
-  const stop = world.onFrame(({ metrics, realDelta }) => {
+  const held = engine.HELD_FRAME_VERDICTS
+  const stop = world.onFrame(({ metrics }) => {
+    const at = clock()
+    // The engine's one pause rule (`createLoopPace`): a gap past `LATE_FRAMES` running intervals.
+    // Only after a still scene's frame, which the loop sleeps on: the image before stayed while
+    // nothing was asked, no image's time. After a frame that drew, the same gap is a hitch.
+    const gap = at - entry.lastAt
+    const paused = gap > LATE_FRAMES * entry.loopMs
+    if (gap > 0) entry.loopMs = paused ? LATE_FRAMES * entry.loopMs : gap
+    entry.lastAt = at
+    if (paused && entry.rested) entry.since = null
     if (metrics.displayRefreshMs)
       entry.budgetMs = metrics.displayRefreshMs * (metrics.cadenceTicks ?? 1)
     const verdict = metrics.frameVerdict
-    // An image counts once on the canvas: a held frame shows the last one again, and one drawn
-    // unseen (`withheld`, a scene loading) leaves it there. One held empty — a compile, a buffer
-    // the device still owes — delays the next image, which takes its time; a still one is a scene
-    // at rest, and no slow image.
-    if (
-      !(verdict && shown.has(verdict)) &&
-      !metrics.views?.some(view => shown.has(view.frameVerdict))
-    ) {
-      entry.owed = verdict && empty.has(verdict) ? entry.owed + realDelta : 0
-      return
-    }
-    // The engine's real interval, one running interval after a pause of its loop: a still scene
-    // slept through is no slow image. None on the world's first frame.
-    if (!(realDelta > 0)) return
-    entry.frames += 1
-    entry.lastIntervalMs = (entry.owed + realDelta) * 1000
-    entry.owed = 0
-    entry.intervalMs += entry.lastIntervalMs
-    entry.cpuMs += metrics.cpuFrameMs
-    // With its timer closed (`Infinity`: the automatic scale off and no reader), the engine still
-    // hands the device's last sample, however old: not this image's (`ecarts-moteur.md`).
-    // The device draws the views beside the main one in the same frame, each timed apart; an
-    // image none of them was sampled for is left out, not counted as free.
-    if (metrics.gpuTimer?.sampleEveryFrames !== Infinity) {
-      let deviceMs: number | null = metrics.gpuFrameMs ?? null
-      for (const view of metrics.views ?? [])
-        if (shown.has(view.frameVerdict) && view.gpuFrameMs !== null)
-          deviceMs = (deviceMs ?? 0) + view.gpuFrameMs
-      if (deviceMs !== null) {
-        entry.gpuMs += deviceMs
-        entry.gpuImages += 1
-      }
-    }
-    sampleHeap()
+    const own = verdict && shown.has(verdict) ? 1 : 0
+    // Images drawn for their slot that went on since the frame before, two where a refresh no
+    // frame was drawn at put one on.
+    const owed = metrics.owedShown == null ? 0 : Math.max(1, metrics.owedShownCount ?? 1)
+    const beside = metrics.views?.some(view => shown.has(view.frameVerdict)) ?? false
+    // A second frame in one display frame puts no other image on the screen.
+    const images = entry.since !== null && at <= entry.since ? 0 : own + owed || (beside ? 1 : 0)
+    const interval = images > 0 && entry.since !== null ? at - entry.since : Number.NaN
+    // A still frame may still tell an image drawn for its slot shown: the loop sleeps after it all
+    // the same.
+    entry.rested = verdict === 'still' && !beside
+    if (images > 0 || entry.rested) entry.since = at
+    // The engine's render ran: an image drawn, shown or not; none on a frame that drew no image
+    // (`HELD_FRAME_VERDICTS`: still, held empty, asked and not drawn).
+    const drew = (verdict != null && !held.has(verdict)) || beside
+    const gpu = deviceSample(entry, metrics, at)
+    if (images === 0 && !drew && Number.isNaN(gpu)) return
+    const row = entry.next * COLUMNS
+    entry.rows[row + AT] = at
+    entry.rows[row + IMAGES] = images
+    entry.rows[row + INTERVAL] = interval
+    entry.rows[row + CPU] = drew ? metrics.cpuFrameMs : Number.NaN
+    entry.rows[row + GPU] = gpu
+    entry.next = (entry.next + 1) % ROWS
+    entry.count = Math.min(ROWS, entry.count + 1)
+    if (images > 0) sampleHeap()
   })
+  // A hidden page's frames stop: the first image after shows no image's time.
+  const hidden = () => {
+    if (document.visibilityState === 'hidden') entry.since = null
+  }
+  globalThis.document?.addEventListener('visibilitychange', hidden)
   return () => {
     stop()
+    globalThis.document?.removeEventListener('visibilitychange', hidden)
     watched.delete(entry)
-  }
-}
-
-const tenth = (value: number) => Math.round(value * 10) / 10
-
-/** Images a second over `intervalMs`, whole: one at least, as an image is on the canvas. */
-const perSecond = (images: number, intervalMs: number) =>
-  Math.max(1, Math.round((1000 * images) / intervalMs))
-
-/** The work against the image's time, unrounded: a figure at its threshold reads as it is. */
-function paceOf(workMs: number, budgetMs: number | null): ImagePace {
-  if (budgetMs === null || workMs < budgetMs * NEAR_BUDGET) return 'fits'
-  return workMs <= budgetMs ? 'near' : 'late'
-}
-
-/** A world's figures over the window: its work the longer of the CPU's mean and the device's. */
-function readOf(entry: Watched): Omit<FrameReadout, 'heapBytes'> {
-  const work = Math.max(
-    entry.cpuMs / entry.frames,
-    entry.gpuImages > 0 ? entry.gpuMs / entry.gpuImages : 0,
-  )
-  return {
-    fps: perSecond(1, entry.lastIntervalMs),
-    meanFps: perSecond(entry.frames, entry.intervalMs),
-    ms: tenth(work),
-    pace: paceOf(work, entry.budgetMs),
+    if (byWorld.get(world) === entry) byWorld.delete(world)
   }
 }
 
 /**
- * The images drawn since the last read, the busiest world's, since two worlds drawing side by
- * side do not make the image twice as fluid. Rounded as the readout writes them, so a figure that
- * reads the same is the same.
+ * The device's time of a frame, ms, written when a new sample lands, NaN otherwise. The engine
+ * hands each view's last sample on every frame until the next lands, a few images later, and keeps
+ * it while its timer is closed: a sample is new once, by the image it describes
+ * (`gpuPassMs.frame`), each view's apart. The device draws the views beside the main one in the
+ * same frame, each at its own pace: the frame's time is the main view's last sample plus the last
+ * of every view a frame listed within the window, as the engine's own report keeps a view
+ * (`seriesViews`). A view no frame listed for that long is gone and adds nothing, and so does a
+ * main sample that old.
  */
-export function readFrames(): Omit<FrameReadout, 'heapBytes'> {
-  let busiest: Watched | null = null
-  for (const entry of watched) if (entry.frames > (busiest?.frames ?? 0)) busiest = entry
-  const read = busiest && readOf(busiest)
-  for (const entry of watched) {
-    entry.frames = 0
-    entry.intervalMs = 0
-    entry.cpuMs = 0
-    entry.gpuMs = 0
-    entry.gpuImages = 0
+function deviceSample(
+  entry: Watched,
+  metrics: Parameters<Parameters<World['onFrame']>[0]>[0]['metrics'],
+  at: number,
+): number {
+  let fresh = false
+  const image = metrics.gpuPassMs?.frame
+  if (image !== undefined && image !== entry.sampled && metrics.gpuFrameMs != null) {
+    entry.sampled = image
+    entry.sampledMs = metrics.gpuFrameMs
+    entry.sampledAt = at
+    fresh = true
   }
-  return read ?? AT_REST
+  for (const view of metrics.views ?? []) {
+    const last = entry.sampledViews.get(view.index)
+    if (last) last.listedAt = at
+    const frame = view.gpuPassMs?.frame
+    if (
+      frame === undefined ||
+      frame === entry.viewImages.get(view.index) ||
+      view.gpuFrameMs == null
+    )
+      continue
+    entry.viewImages.set(view.index, frame)
+    entry.sampledViews.set(view.index, { ms: view.gpuFrameMs, listedAt: at })
+    fresh = true
+  }
+  if (!fresh) return Number.NaN
+  // NaN before any sample: the comparison is false, and the main view adds nothing.
+  let ms = at - entry.sampledAt < WINDOW_MS ? entry.sampledMs : 0
+  for (const [index, view] of entry.sampledViews) {
+    if (at - view.listedAt >= WINDOW_MS) entry.sampledViews.delete(index)
+    else ms += view.ms
+  }
+  return ms
+}
+
+const tenth = (value: number) => Math.round(value * 10) / 10
+
+/** Images a second, to a tenth below ten, whole above: 0,4 reads as it is, never as 0 or 1. */
+const rateFigure = (rate: number) => (rate < 10 ? tenth(rate) : Math.round(rate))
+
+/** A world's window: its images on screen over the last second, the time they took, the longest,
+ *  and the CPU's and device's mean times. */
+function windowOf(entry: Watched, now: number) {
+  const { rows } = entry
+  const read = { images: 0, timed: 0, spanMs: 0, worstMs: 0, cpuMs: 0, cpus: 0, gpuMs: 0, gpus: 0 }
+  for (let k = 1; k <= entry.count; k++) {
+    const row = ((entry.next - k + ROWS) % ROWS) * COLUMNS
+    if (rows[row + AT] <= now - WINDOW_MS) break
+    const images = rows[row + IMAGES],
+      interval = rows[row + INTERVAL]
+    read.images += images
+    // Images put on at one frame share its time, one after the other.
+    if (images > 0 && interval > 0) {
+      read.timed += images
+      read.spanMs += interval
+      read.worstMs = Math.max(read.worstMs, interval / images)
+    }
+    if (!Number.isNaN(rows[row + CPU])) {
+      read.cpuMs += rows[row + CPU]
+      read.cpus += 1
+    }
+    if (!Number.isNaN(rows[row + GPU])) {
+      read.gpuMs += rows[row + GPU]
+      read.gpus += 1
+    }
+  }
+  return read
+}
+
+/** The pace of images `ms` apart whose work takes `workMs`, against the time the engine gives
+ *  each, unrounded: a figure at its threshold reads as it is. */
+function paceOf(ms: number, workMs: number, budgetMs: number | null): ImagePace {
+  if (budgetMs === null) return 'fits'
+  if (ms > budgetMs * LATE_BUDGET) return 'late'
+  return workMs >= budgetMs * NEAR_BUDGET ? 'near' : 'fits'
+}
+
+/** A world's figures over its window, rounded as the readout writes them. */
+function figuresOf(entry: Watched, read: ReturnType<typeof windowOf>) {
+  const ms = read.spanMs / read.timed
+  const cpuMs = read.cpus > 0 ? read.cpuMs / read.cpus : null
+  const gpuMs = read.gpus > 0 ? read.gpuMs / read.gpus : null
+  const workMs = Math.max(cpuMs ?? 0, gpuMs ?? 0)
+  return {
+    fps: rateFigure(1000 / ms),
+    ms: tenth(ms),
+    worstMs: tenth(read.worstMs),
+    cpuMs: cpuMs === null ? null : tenth(cpuMs),
+    gpuMs: gpuMs === null ? null : tenth(gpuMs),
+    waitMs: tenth(Math.max(0, ms - workMs)),
+    pace: paceOf(ms, workMs, entry.budgetMs),
+  }
+}
+
+/**
+ * The last second's images, the busiest world's, since two worlds drawing side by side do not
+ * make the image twice as fluid. Rounded as the readout writes them, so a figure that reads the
+ * same is the same. `now` is the page's clock at the read, the window's end.
+ */
+export function readFrames(now: number = performance.now()): FrameFigures {
+  let busiest: { entry: Watched; read: ReturnType<typeof windowOf> } | null = null
+  for (const entry of watched) {
+    const read = windowOf(entry, now)
+    if (read.timed > (busiest?.read.timed ?? 0)) busiest = { entry, read }
+  }
+  return busiest ? figuresOf(busiest.entry, busiest.read) : AT_REST
+}
+
+/** The last second's images of `world` alone, which `watchFrames` watches; at rest otherwise. */
+export function readWorld(world: object, now: number = performance.now()): FrameFigures {
+  const entry = byWorld.get(world)
+  if (!entry) return AT_REST
+  const read = windowOf(entry, now)
+  return read.timed > 0 ? figuresOf(entry, read) : AT_REST
 }
 
 /** The heap's mean since the last read, to the mebibyte; null where the browser does not say. */
@@ -227,16 +401,20 @@ function readHeap(): number | null {
 }
 
 /**
- * The readout, worked out every `READOUT_WINDOW_MS` for as long as something shows it: a render
- * at most five times a second, and none while its figures read the same (a still scene).
+ * The readout, worked out every `READOUT_PERIOD_MS` over the last second for as long as something
+ * shows it: a render at most four times a second, and none while its figures read the same. At
+ * rest it keeps the last mean read, which the header says beside its rest.
  */
 export function useFrameReadout(): FrameReadout {
   const [readout, setReadout] = useState(NOTHING)
   useEffect(() => {
+    let last: FrameReadout['last'] = null
     const timer = setInterval(() => {
-      const next = { ...readFrames(), heapBytes: readHeap() }
+      const frames = readFrames()
+      if (frames.fps !== null && frames.ms !== null) last = { fps: frames.fps, ms: frames.ms }
+      const next = { ...frames, heapBytes: readHeap(), last }
       setReadout(held => (sameValues(Object.values(held), Object.values(next)) ? held : next))
-    }, READOUT_WINDOW_MS)
+    }, READOUT_PERIOD_MS)
     return () => clearInterval(timer)
   }, [])
   return readout

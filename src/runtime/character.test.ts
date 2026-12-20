@@ -3,7 +3,14 @@ import type { World } from 'trillion3d'
 import type { Actor, Vec3 } from '@/model/level'
 import { Project } from '@/model/project'
 import { testEngine } from '@/testing/engine-fixtures'
-import { armOfSeat, beforeTheEyes, createPlayerRig, seatedEye, type RigControls } from './character'
+import {
+  armOfSeat,
+  beforeTheEyes,
+  createPlayerRig,
+  headingOf,
+  seatedEye,
+  type RigControls,
+} from './character'
 import { createActor, emptyLevel } from '@/model/factory'
 import { worldTransformOf } from '@/model/playerGround'
 import { playedLevel } from './gameSettings'
@@ -768,5 +775,19 @@ describe("the game's camera, a camera actor's", () => {
     expect(world.camera).toBe(own)
     expect(world.camera.fov).toBe(70)
     rig.dispose()
+  })
+})
+
+describe('the way a body seen from outside turns to', () => {
+  it('faces the way it is asked to walk, turned by the head', () => {
+    expect(headingOf({ forward: 1 }, 0, 1)).toBeCloseTo(0)
+    expect(headingOf({ forward: 1 }, Math.PI / 2, 0)).toBeCloseTo(Math.PI / 2)
+    expect(headingOf({ right: 1 }, 0, 0)).toBeCloseTo(-Math.PI / 2)
+    expect(Math.abs(headingOf({ wishZ: 1 }, 0, 0))).toBeCloseTo(Math.PI)
+  })
+
+  it('never turns by the way it goes: asked nothing — slid, carried, pushed —, it keeps its way', () => {
+    expect(headingOf({}, 0, 0.7)).toBe(0.7)
+    expect(headingOf({ forward: 0.01 }, 0, 0.7)).toBe(0.7)
   })
 })

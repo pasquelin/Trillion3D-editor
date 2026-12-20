@@ -257,9 +257,12 @@ function retarget(hero: Glb, clip: Glb): { times: number[]; tracks: Track[] } {
     }
     for (const track of tracks) track.values.push(...(locals.get(track.node) ?? [0, 0, 0, 1]))
     const moved = positionOf(clipNow.matrix[hips.from] ?? [])
+    // Never above the hips' rest: a clip bends the legs, the controller lifts the body. The jump
+    // clip rose 0.78 m of its own on the body's jump, and the feet drawn stood that much over the
+    // capsule the physics holds — over a bar the capsule still met.
     const world: Vec = [
       heroHipRest[0] + (moved[0] - clipHipRest[0]) * scale,
-      heroHipRest[1] + (moved[1] - clipHipRest[1]) * scale,
+      heroHipRest[1] + Math.min(0, (moved[1] - clipHipRest[1]) * scale),
       heroHipRest[2] + (moved[2] - clipHipRest[2]) * scale,
     ]
     hipTrack.values.push(...transformPoint(toHipParent, world))

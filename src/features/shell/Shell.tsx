@@ -13,6 +13,8 @@ import { useEditorStore } from '@/stores/editor'
 import { AssetPicker } from './AssetPicker/AssetPicker'
 import { Dialogs } from './Dialogs'
 import { DocumentArea } from './DocumentArea'
+import { useEditorHeld } from './editorHeld'
+import { EditorStartScreen } from './EditorStartScreen'
 import { Header } from './Header'
 import { hasActions, panelDefinition } from './panelComponents'
 import {
@@ -67,6 +69,8 @@ export function Shell() {
   useEffect(followSequenceEditor, [])
   const mode = useEditorStore(state => state.mode)
   const panelState = usePanelState()
+  // The start page covers the documents while the editor is held: they are out of reach under it.
+  const held = useEditorHeld() !== null
   // Each view opens on its own halves, a Reset Layout included (`openOfView`).
   const view = useSyncExternalStore(panelsStore.subscribe, () => panelsStore.getState().view)
   // Written inline, a new object every render invalidated every zone's memoisation.
@@ -115,11 +119,17 @@ export function Shell() {
         <Panels.Center>
           {/* The centre takes the accent OFF the rail: an icon left lit while the reader is back
               in the document says a column has the focus when the canvas does. It is the page's
-              main landmark: the document being worked on. */}
-          <main className="size-full" onPointerDownCapture={dropFocus}>
-            <ErrorBoundary>
-              <DocumentArea />
-            </ErrorBoundary>
+              main landmark: the document being worked on — or, the editor held, the start page
+              over it (`EditorStartScreen`). */}
+          <main className="relative size-full" onPointerDownCapture={dropFocus}>
+            {/* Its own stacking context: what the documents raise (a group's message) stays
+                under the start page drawn after it. */}
+            <div className="isolate size-full" inert={held}>
+              <ErrorBoundary>
+                <DocumentArea />
+              </ErrorBoundary>
+            </div>
+            <EditorStartScreen />
           </main>
         </Panels.Center>
 

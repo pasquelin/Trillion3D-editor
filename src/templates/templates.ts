@@ -165,11 +165,13 @@ function settings(world: World, patch: Partial<LevelSettings> = {}): Partial<Lev
 
 /**
  * ADS's `WALKING` and `CharacterController` defaults, as the engine's character fields (radians
- * for an angle): feet on the ground, eyes at 1.70 m.
+ * for an angle): feet on the ground, eyes at 1.70 m. The jump is the engine's, 4.2 m/s, a 0.9 m
+ * apex: ADS's 2.8 m/s rose 0.40 m, under the playground's jump blocks (0.6 to 0.9 m), which a body
+ * against them could then never take.
  */
 const WALKER = {
   walkSpeed: 4,
-  jumpSpeed: 2.8,
+  jumpSpeed: 4.2,
   eyeHeight: 1.7,
   stepHeight: 0.5,
   maxSlope: radians(45),
@@ -178,6 +180,15 @@ const WALKER = {
 
 /** ADS's body, 1.80 m high and 0.30 m round: the avatar capsule's size. */
 const WALKER_BODY = { capsuleHeight: 1.8, capsuleRadius: 0.3 } satisfies CharacterFields
+
+/** Hero standing, feet to the top of its head: 2.15 m (the compiled model's bounds). */
+const HERO_HEIGHT = 2.15
+
+/**
+ * Hero's body: the capsule its whole height, feet to the top of its head. At ADS's 1.80 m the head
+ * stood 35 cm out of it, and what passed at its height went through it drawn, felt by nothing.
+ */
+const HERO_BODY = { ...WALKER_BODY, capsuleHeight: HERO_HEIGHT } satisfies CharacterFields
 
 /** The character templates' sky: the outdoor haze before a plain sky the colour of the haze. */
 const CHARACTER_WORLD: World = { ...PRESETS.outdoor, background: '#b6c6d8' }
@@ -198,14 +209,16 @@ function characterLevel(
 
 /**
  * ADS's player module, put down on the start pad: the body (Hero, the mascot), and the arm the
- * camera hangs from, seated where the arm will put it on the first frame of play.
+ * camera hangs from, seated where the arm will put it on the first frame of play. Each view names
+ * its own (`name`, its avatar file's): a scene laid into a project keeps the files already there,
+ * and a third-person scene took the first-person avatar of the same name, its camera in the head.
  */
-function playerModule(seat: Placement): Actor[] {
-  const module = playerStart('Player_Module', {
+function playerModule(name: string, seat: Placement): Actor[] {
+  const module = playerStart(name, {
     position: [0, 0, STAND_IN_Z],
     components: [script('player')],
   })
-  const capsule = group('Capsule', { position: [0, 0.9, 0], parentId: module.id })
+  const capsule = group('Capsule', { position: [0, HERO_HEIGHT / 2, 0], parentId: module.id })
   const arm = group('ArmCamera', { parentId: module.id })
   return [
     module,
@@ -214,7 +227,7 @@ function playerModule(seat: Placement): Actor[] {
     model(
       'Character',
       HERO_MANIFEST,
-      { position: [0, -0.9, 0], rotation: [0, 180, 0], parentId: capsule.id },
+      { position: [0, -HERO_HEIGHT / 2, 0], rotation: [0, 180, 0], parentId: capsule.id },
       {
         graph: CHARACTER_GRAPH,
         body: 'Capsule',
@@ -252,13 +265,13 @@ function madeOnce<T>(make: () => T): () => T {
 // eyes, its visor 1.52 m up, and 30 cm ahead, just before its face (28 cm from the head's centre).
 // Another model's eyes are another place: its camera actor is moved there.
 const firstPerson = madeOnce(() =>
-  asAvatar(playerModule({ position: [0, 1.52, -0.3] }), WALKER_BODY),
+  asAvatar(playerModule('Player_FirstPerson', { position: [0, 1.52, -0.3] }), HERO_BODY),
 )
 // The ArmCamera's defaults: the camera four metres back at 1.60, on an arm off the eye that trails
 // it by 0.08 s (`armOfSeat`) and keeps off the walls (the engine's default).
 const thirdPerson = madeOnce(() =>
-  asAvatar(playerModule({ position: [0, 1.6, 4] }), {
-    ...WALKER_BODY,
+  asAvatar(playerModule('Player_ThirdPerson', { position: [0, 1.6, 4] }), {
+    ...HERO_BODY,
     armLag: true,
     armLagSpeed: 1 / 0.08,
   }),

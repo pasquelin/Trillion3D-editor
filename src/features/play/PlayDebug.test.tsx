@@ -35,6 +35,12 @@ vi.mock('./play', () => ({
   }),
 }))
 
+/** The header's own reading of the game's world over the last second (`readWorld`). */
+const reading = vi.hoisted(() => ({ gpuMs: 1.3 as number | null }))
+vi.mock('@/engine/frameReadout', () => ({
+  readWorld: () => ({ fps: 60, ms: 16.7, worstMs: 18, cpuMs: 2.5, gpuMs: reading.gpuMs }),
+}))
+
 const METRICS = {
   cpuFrameMs: 2.5,
   gpuFrameMs: 1.25,
@@ -42,7 +48,7 @@ const METRICS = {
   totalSubmittedTriangles: 120,
 }
 
-/** Two frames a second apart, sixty drawn between them: what the drawer reads as 60 i/s. */
+/** Two frames a second apart: the drawer reads them, and the header's reading of the second. */
 function playOneSecond(): void {
   const now = vi.spyOn(performance, 'now')
   now.mockReturnValue(1000)
@@ -71,6 +77,7 @@ const wheel = (own: Partial<WheelState>): WheelState => ({
 
 beforeEach(() => {
   engine.wheels = []
+  reading.gpuMs = 1.3
   useEditorStore.setState({ faults: [] })
   vi.spyOn(performance, 'now').mockReturnValue(0)
 })
@@ -90,13 +97,14 @@ describe('what a running game says about itself', () => {
     playOneSecond()
 
     expect(container.textContent).toMatch(/60 i\/s · pas 72/)
-    expect(container.textContent).toMatch(/CPU 2,5 ms · rendu 1,25 ms/)
+    expect(container.textContent).toMatch(/CPU 2,5 ms · rendu 1,3 ms/)
     expect(container.textContent).toMatch(/4 appels de dessin · 120 triangles/)
   })
 
   it('says a frame the engine did not count as uncounted, never as zero', () => {
     const { container } = render(<PlayDebug />)
     fireEvent.click(debug())
+    reading.gpuMs = null
     vi.spyOn(performance, 'now').mockReturnValue(1000)
     act(() => engine.hook?.({ frame: 1, metrics: { cpuFrameMs: 2, drawCalls: null } }))
 

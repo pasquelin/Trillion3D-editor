@@ -2537,7 +2537,9 @@
         "armRotationLagSpeed": "手臂转动每秒赶上其跟随对象的速度：数值越高，贴得越紧。默认 10。",
         "armLagSubstepping": "将延迟分解为不超过最大步长的小步计算，使其不受帧率影响，保持一致。",
         "armLagMaxTimeStep": "延迟小步的最长时长（秒）。越短，延迟越稳定，但计算量稍大。",
-        "armDrawLagMarkers": "在游戏中绘制手臂的枢轴（绿色）、延迟将其固定的位置（黄色），以及两者之间的连线（最大距离固定它时为红色）：用于调整延迟。"
+        "armDrawLagMarkers": "在游戏中绘制手臂的枢轴（绿色）、延迟将其固定的位置（黄色），以及两者之间的连线（最大距离固定它时为红色）：用于调整延迟。",
+        "bodyFacing": "身体朝向的依据。“期望方向”跟随所要求的行走，并随视线转动，绝不跟随身体的滑动。“移动”跟随其水平速度，如同球或载具。“视线”跟随视线。没有要求时，身体保持原有朝向。默认为期望方向。",
+        "bodyTurnSpeed": "身体转向的最大速度，单位为弧度每秒。默认为 2π，即每秒一圈。设为 0 则立即转向。"
       },
       "vehicle": {
         "kind": "刚体变成的机械：汽车（三个或更多车轮）、摩托车（两个，可自行保持直立）或履带车辆（每侧两个或更多车轮）。每种都从引擎自己的真实机械开始。",
@@ -5395,7 +5397,9 @@
           "armRotationLagSpeed": "旋转延迟速度（/s）",
           "armLagSubstepping": "延迟子步进",
           "armLagMaxTimeStep": "延迟最大步长（s）",
-          "armDrawLagMarkers": "绘制延迟标记"
+          "armDrawLagMarkers": "绘制延迟标记",
+          "bodyFacing": "身体朝向",
+          "bodyTurnSpeed": "身体转向（rad/s）"
         },
         "vehicle": {
           "kind": "车辆类型",
@@ -7326,6 +7330,11 @@
             "prop": "道具",
             "vehicle": "载具",
             "breakable": "可破坏物"
+          },
+          "bodyFacing": {
+            "wish": "期望方向",
+            "movement": "移动",
+            "look": "视线"
           }
         },
         "streamingSource": {

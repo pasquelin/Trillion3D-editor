@@ -4,6 +4,7 @@ import {
   effectiveLanguage,
   LANGUAGE_PREFERENCES,
   LANGUAGES,
+  pageLanguage,
   preferredLanguage,
   resolveLanguage,
   RTL_LANGUAGES,
@@ -142,5 +143,24 @@ describe('the direction a language reads in', () => {
 
   it('reads Arabic from the right', () => {
     expect(RTL_LANGUAGES).toContain('ar')
+  })
+})
+
+describe('the language of a page', () => {
+  it('reads the folder of a language’s page, with or without its last slash', () => {
+    expect(pageLanguage('/fr/')).toBe('fr')
+    expect(pageLanguage('/ja')).toBe('ja')
+    expect(pageLanguage('/ar/index.html')).toBe('ar')
+  })
+
+  it('names none at the root, which follows the reader, nor for English, which is the root', () => {
+    expect(pageLanguage('/')).toBeNull()
+    expect(pageLanguage('/en/')).toBeNull()
+  })
+
+  it('names none for a folder that is no language of the editor', () => {
+    expect(pageLanguage('/xx/')).toBeNull()
+    expect(pageLanguage('/assets/index.js')).toBeNull()
+    expect(pageLanguage('/@project/p1/Models/Box.glb')).toBeNull()
   })
 })

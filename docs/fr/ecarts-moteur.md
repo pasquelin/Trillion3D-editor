@@ -90,7 +90,7 @@ l'éditeur compris ; l'historique est dans git.
 - **En attendant** : `src/runtime/animation/motionGlb.ts` lit et écrit les fichiers de mouvement,
   `retarget.ts` recible dans la page et `modelClips.ts` en fait un `Clip` du moteur.
 - **À ajouter au moteur** : compiler un fichier d'animation seul ; `animation.retarget(clip, from,
-  to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les squelettes qui ne
+to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les squelettes qui ne
   se ressemblent pas ; choisir un os de `helper.skeleton` dans une vue.
 - **Statut** : en partie fait.
 
@@ -930,7 +930,7 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
      repos, et la caméra remise sur son bras avant l'image ;
   6. tant qu'une caméra de plan est à l'antenne (`world.camera` n'est plus celle du jeu), le rig
      ne fait plus avancer le contrôleur (`character.ts`, `viewed` : `world.controls.autoUpdate =
-     false`, ni `update` dans `move` ou `follow`) ; la vue que la partie prête aux séquences
+false`, ni `update` dans `move` ou `follow`) ; la vue que la partie prête aux séquences
      (`session.ts`, `view`) le lui dit à chaque caméra posée. Le corps reste où il était, les
      commandes ne le mènent plus, et au retour de la caméra du jeu le contrôleur y réécrit la pose
      d'avant le plan : rien ne saute. Son animation le lit au repos, au sol (`readingOf`) : le
@@ -1195,11 +1195,13 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
   (`frame/loop/hold.ts`) : quand l'échelle de rendu automatique est coupée et que personne ne lit le
   temps du GPU, le minuteur se ferme (`gpuTimer.sampleEveryFrames` à `Infinity`) et chaque image
   dessinée ensuite porte le dernier échantillon, si vieux soit-il.
-- **En attendant** : la lecture du bandeau (`src/engine/frameReadout.ts`) ne prend pas le temps du
-  GPU d'une image dont le minuteur est fermé ; son « ms » est alors le temps CPU seul.
+- **En attendant** : la lecture du bandeau (`src/engine/frameReadout.ts`) compte chaque échantillon
+  une seule fois, par l'image qu'il décrit (`gpuPassMs.frame`) : un échantillon ancien ne revient
+  plus à chaque image.
 - **À ajouter au moteur** : `gpuFrameMs` (et les temps qui vont avec) remis à `null` quand le
   minuteur se ferme, comme sur une image tenue.
-- **Statut** : ouvert.
+- **Statut** : corrigé dans le moteur, branche `1598-fps-audit` (pas encore fusionnée) ; la règle
+  « une fois par échantillon » reste juste après le déplacement de l'épingle.
 
 ## L'étape de la préparation du moteur, que personne n'entend
 

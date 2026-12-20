@@ -2537,7 +2537,9 @@
         "armRotationLagSpeed": "Con qué rapidez el giro del brazo alcanza lo que sigue, por segundo: cuanto más alto, más se pega. Predeterminado: 10.",
         "armLagSubstepping": "Calcula el retardo en pequeños pasos de no más que la duración del paso máximo, para que sea el mismo con cualquier tasa de imágenes.",
         "armLagMaxTimeStep": "La duración más larga de un pequeño paso de retardo, en segundos. Cuanto más corto, más regular es el retardo, a cambio de un poco más de cálculo.",
-        "armDrawLagMarkers": "Dibuja durante el juego el pivote del brazo (verde), donde lo sujeta el retardo (amarillo), y la línea entre ambos (roja cuando la distancia máxima lo sujeta): para ajustar el retardo."
+        "armDrawLagMarkers": "Dibuja durante el juego el pivote del brazo (verde), donde lo sujeta el retardo (amarillo), y la línea entre ambos (roja cuando la distancia máxima lo sujeta): para ajustar el retardo.",
+        "bodyFacing": "Hacia dónde se orienta el cuerpo. «Dirección deseada» sigue la marcha pedida, girada por la mirada, nunca el deslizamiento del cuerpo. «Movimiento» sigue su velocidad horizontal, como una pelota o un vehículo. «Mirada» sigue la mirada. Sin petición, el cuerpo conserva su orientación. Dirección deseada por defecto.",
+        "bodyTurnSpeed": "La velocidad máxima a la que gira el cuerpo, en radianes por segundo. 2π por defecto, es decir, una vuelta por segundo. Con 0 gira de golpe."
       },
       "vehicle": {
         "kind": "La máquina en que se convierte el cuerpo: un coche (tres ruedas o más), una moto (dos, se mantiene derecha sola) o un vehículo de orugas (dos ruedas o más a cada lado). Cada uno parte de su propia máquina real.",
@@ -5395,7 +5397,9 @@
           "armRotationLagSpeed": "Velocidad del retardo de rotación (/s)",
           "armLagSubstepping": "Subpasos del retardo",
           "armLagMaxTimeStep": "Paso máx. del retardo (s)",
-          "armDrawLagMarkers": "Mostrar marcadores de retardo"
+          "armDrawLagMarkers": "Mostrar marcadores de retardo",
+          "bodyFacing": "Orientación del cuerpo",
+          "bodyTurnSpeed": "Giro del cuerpo (rad/s)"
         },
         "vehicle": {
           "kind": "Tipo de vehículo",
@@ -7326,6 +7330,11 @@
             "prop": "Accesorio",
             "vehicle": "Vehículo",
             "breakable": "Rompible"
+          },
+          "bodyFacing": {
+            "wish": "Dirección deseada",
+            "movement": "Movimiento",
+            "look": "Mirada"
           }
         },
         "streamingSource": {

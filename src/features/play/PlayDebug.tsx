@@ -6,17 +6,21 @@ import { useTranslation } from 'react-i18next'
 import { VIEWPORT_READOUT } from '@/components/styles'
 import { ToolButton } from '@/components/ToolButton'
 import { cn } from '@/helpers/cn'
-import { formatDecimal } from '@/helpers/format'
+import { formatDecimal, rateDigits } from '@/helpers/format'
 import { TIP_TOP } from '@/helpers/tooltip'
+import { readWorld } from '@/engine/frameReadout'
 import { useEditorStore } from '@/stores/editor'
 import { runningGame } from './play'
 
 /** What the drawer reads off the engine's frames: the studio's `RuntimeReport`, as far as a frame says. */
 type PlayReport = {
-  fps: number
+  /** The images shown a second over the last second, as the header reads them (`readWorld`);
+   *  `null` while none was shown. */
+  fps: number | null
   tick: number
-  cpuMs: number
-  /** `null` where the engine did not time the GPU this frame — said as a dash, never as zero. */
+  /** The engine's CPU and GPU times over the same second; `null` unmeasured — said as a dash,
+   *  never as zero. */
+  cpuMs: number | null
   renderMs: number | null
   drawCalls: number | null
   triangles: number | null
@@ -29,8 +33,8 @@ const PUBLISH_MS = 250
 
 /**
  * The running game's frames, sampled while `listening` — the drawer closed costs nothing. The
- * rate is counted over the window between two readings, not off one interval: a single frame's
- * gap is the noisiest number a game has.
+ * rate and the times are the header's own reading of the game's world over the last second
+ * (`readWorld`): images shown on the canvas, not frames of the loop, a held one included.
  */
 function usePlayReport(listening: boolean): PlayReport | null {
   const [report, setReport] = useState<PlayReport | null>(null)
@@ -40,18 +44,16 @@ function usePlayReport(listening: boolean): PlayReport | null {
     const world = game?.world
     if (!listening || !game || !world) return
     let since = performance.now()
-    let firstFrame: number | null = null
 
     return world.onFrame(({ frame, metrics }) => {
-      firstFrame ??= frame
       const now = performance.now()
       if (now - since < PUBLISH_MS) return
-      const frames = frame - firstFrame
+      const read = readWorld(world, now)
       setReport({
-        fps: (frames * 1000) / (now - since),
+        fps: read.fps,
         tick: frame,
-        cpuMs: metrics.cpuFrameMs,
-        renderMs: metrics.gpuFrameMs ?? null,
+        cpuMs: read.cpuMs,
+        renderMs: read.gpuMs,
         drawCalls: metrics.drawCalls,
         triangles:
           metrics.totalSubmittedTriangles ??
@@ -60,7 +62,6 @@ function usePlayReport(listening: boolean): PlayReport | null {
         wheels: game.wheels(),
       })
       since = now
-      firstFrame = frame
     })
   }, [listening])
 
@@ -116,7 +117,12 @@ export function PlayDebug() {
             <>
               <div>
                 {t('game.play.readout', {
-                  fps: formatDecimal(report.fps, i18n.language, { digits: 0 }),
+                  fps:
+                    report.fps === null
+                      ? '—'
+                      : formatDecimal(report.fps, i18n.language, {
+                          digits: rateDigits(report.fps),
+                        }),
                   tick: report.tick,
                 })}
               </div>

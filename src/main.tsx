@@ -1,7 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { i18nReady } from '@/i18n/i18n'
-import '@/styles/editor.css'
 import { registerAllActions } from '@/core/actions/catalog'
 import { holdPageZoom } from '@/helpers/pageZoom'
 import { onAction } from '@/core/actions/registry'
@@ -17,6 +16,7 @@ import { startLivePictures } from '@/features/image/livePublisher'
 import { startDocumentKinds } from '@/features/document/documentKinds'
 import { startFoliageAssetSync } from '@/features/foliage/foliageAssetSync'
 import { startModelPreparing } from '@/features/compile/prepareModels'
+import { startStaleModelRecompile } from '@/features/compile/staleModels'
 import { buildHlodOnSave } from '@/features/level/buildHlodOnSave'
 import { guardUnsavedWork } from '@/features/shell/Document/unsavedDocuments'
 import { startDocumentsMemory } from '@/features/shell/documentsMemory'
@@ -32,6 +32,7 @@ startDocumentKinds()
 startDocumentsMemory()
 startFoliageAssetSync()
 startModelPreparing()
+startStaleModelRecompile()
 buildHlodOnSave()
 guardUnsavedWork(window)
 holdPageZoom(window)
