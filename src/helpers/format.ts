@@ -312,3 +312,7 @@ export function byteParts(
 export function parseDecimal(text: string): number {
   return Number(text.replace(',', '.'))
 }
+
+/** The digits a rate of images is said with: a tenth below ten, so 0,4 image a second never
+ *  reads as 0 or 1; 9.95 and up round to a whole 10, never to « 10,0 ». */
+export const rateDigits = (fps: number) => (fps < 9.95 ? 1 : 0)

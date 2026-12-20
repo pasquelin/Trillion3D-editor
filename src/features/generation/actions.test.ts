@@ -1,9 +1,8 @@
-import { z } from 'zod'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { aiRoleId } from '@shared/domain/aiRole'
 import type { Job } from '@shared/domain/job'
 import type { ModelPage, ModelSummary } from '@shared/domain/model'
-import { actionNamed, defineAction, registerActions, runAction } from '@/core/actions/registry'
+import { actionNamed, registerActions, runAction } from '@/core/actions/registry'
 import { selectEntries, useContentStore } from '@/features/content/contentStore'
 import { useGeneration } from '@/stores/generation'
 import { useJobs } from '@/stores/jobs'
@@ -28,6 +27,8 @@ const chassis = vi.hoisted(() => {
   const listeners = new Set<() => void>()
   return {
     shown: true,
+    /** What keeps the panel off — the editor loading, a tab that does not offer it —, null when none. */
+    refusal: null as string | null, // `as`: the hoisted object's field holds a refusal later
     listeners,
     panelsStore: {
       getState: () => ({}),
@@ -41,6 +42,8 @@ const chassis = vi.hoisted(() => {
 
 vi.mock('@/features/shell/panels', () => ({
   isShownIn: () => chassis.shown,
+  panelRefusal: () => chassis.refusal,
+  revealPanel: () => Promise.resolve(),
   panelsStore: chassis.panelsStore,
 }))
 
@@ -50,23 +53,13 @@ const IMG23D = aiRoleId('3d', 'img23d')
 beforeAll(() => {
   if (actionNamed('generator.prepare')) return
   registerActions(GENERATION_ACTIONS)
-  // The shell's own, which reveals the panel: here it is shown already.
-  registerActions([
-    defineAction({
-      name: 'editor.showPanel',
-      title: 'actions.editor.showPanel',
-      description: 'Shows a panel.',
-      input: z.object({ panel: z.string() }),
-      risk: 'read',
-      run: () => undefined,
-    }),
-  ])
 })
 
 let release = (): void => undefined
 
 beforeEach(() => {
   chassis.shown = true
+  chassis.refusal = null
   service.describeModel.mockClear()
   useProjectStore.setState({ fs: memoryFileSystem({}) })
   useGeneration.setState({ family: 'image', forcedCapability: null })
@@ -273,6 +266,15 @@ describe('generator.prepare', () => {
     service.describeModel.mockRejectedValueOnce(new Error('missing'))
 
     expect(await prepare()).toEqual({ ok: false, error: 'missing' })
+    expect(useGeneration.getState().family).toBe('image')
+    expect(useModels.getState().preset).toEqual({})
+  })
+
+  // No form fills while the editor loads: refused then, the Generator left as it was.
+  it('is refused while the editor loads, before anything moves', async () => {
+    chassis.refusal = 'No panel opens while the editor is loading'
+
+    expect(await prepare()).toEqual({ ok: false, error: chassis.refusal })
     expect(useGeneration.getState().family).toBe('image')
     expect(useModels.getState().preset).toEqual({})
   })

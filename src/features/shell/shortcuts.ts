@@ -14,7 +14,7 @@ import { currentOverrides } from '@/stores/bindings'
 import { useEditorStore } from '@/stores/editor'
 import { useEditorStart } from './editorStart'
 
-/** Whether the editor is still starting, unseen under its start screen (`UnderStartScreen`). */
+/** Whether the editor is still starting: its controls greyed, its centre the start page. */
 const editorStarting = (): boolean => useEditorStart.getState().waiting !== null
 
 /**

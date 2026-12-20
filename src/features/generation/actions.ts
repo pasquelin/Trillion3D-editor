@@ -10,8 +10,8 @@ import {
 } from '@shared/domain/model'
 import { CLOUD_IDS } from '@shared/domain/aiCloud'
 import { waitUntil } from '@shared/promises'
-import { defineAction, runPart } from '@/core/actions/registry'
-import { isShownIn, panelsStore } from '@/features/shell/panels'
+import { defineAction } from '@/core/actions/registry'
+import { isShownIn, panelRefusal, panelsStore, revealPanel } from '@/features/shell/panels'
 import { noProject, useProjectStore } from '@/stores/project'
 import { failureAnswer, throwPageRefusal } from '@/services/failureMessage'
 import { generation } from '@/services/generation'
@@ -292,7 +292,7 @@ export const GENERATION_ACTIONS = [
     name: 'generator.prepare',
     title: 'actions.generator.prepare',
     description:
-      "Fills the Generator's form with a model and its parameters (a field not named keeps what it holds): points the panel at the family and operation (the family's first by default), shows it, and answers once the form is filled, with what generator.readArmedGeneration reads. Refused at once when no API key serves the model or the API knows no such model. Nothing is sent: cost.estimate prices it, generator.submit runs it.",
+      "Fills the Generator's form with a model and its parameters (a field not named keeps what it holds): points the panel at the family and operation (the family's first by default), shows it, and answers once the form is filled, with what generator.readArmedGeneration reads. Refused at once when no API key serves the model or the API knows no such model, and while the editor loads or the tab in front does not offer the Generator (editor.state says when it is done). Nothing is sent: cost.estimate prices it, generator.submit runs it.",
     input: z.object({
       family: Family,
       modelId: z.string().min(1),
@@ -301,15 +301,19 @@ export const GENERATION_ACTIONS = [
     }),
     risk: 'read',
     unavailable: noProject,
-    run: async ({ family, modelId, operation, parameters }, source) => {
+    run: async ({ family, modelId, operation, parameters }) => {
       const role = roleOf(family, operation)
+      // Before anything changes: the form fills only in a panel shown, and none is while the
+      // editor loads or while the tab in front does not offer it.
+      const refusal = panelRefusal('generator')
+      if (refusal) throw new Error(refusal)
       // The real reason at once — no key holds the model's cloud, the API knows no such model —
       // where the panel would show a blocker and never fill. Cached: the panel's own read of the
       // model answers from it.
       await generation.provider.describeModel(modelId)
       aim(family, role)
       useModels.getState().prepare(role, modelId, parameters)
-      await runPart('editor.showPanel', { panel: 'generator' }, source)
+      await revealPanel('generator')
       // Answered once the panel has read the model and filled its form, so a submit right after
       // sends what was prepared — never an empty form still loading.
       return await armedWith(role, modelId)

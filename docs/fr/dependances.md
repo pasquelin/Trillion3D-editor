@@ -105,6 +105,15 @@ Exposition, vignette et halo se règlent dans Détails, sans sélection (`PostSe
 
 ## Le reste de l'éditeur
 
+- **Cadre de l'éditeur (`editorHeld`) :** pendant le chargement, tout est grisé : titres des menus,
+  bouton +, sélecteur de projet, réglages, plein écran, icônes des rails, boutons de la barre d'état.
+  Pendant le chargement, aucun panneau ne s'ouvre (`panelRefusal`). Sans projet, aucun panneau ne
+  s'ouvre, sauf le Journal de sortie et les Problèmes : le Journal de sortie dit pourquoi le dernier
+  projet ne s'est pas rouvert. Les autres icônes des rails et le tiroir Navigateur de contenu
+  restent grisés. Restent actifs : les menus, le bouton +, le sélecteur de projet, les réglages, le
+  plein écran, le Journal de sortie (icône et tiroir), les Problèmes (icône) et la barre d'état à
+  droite. Chaque bulle dit quoi faire. « Afficher l'éditeur » n'apparaît qu'une fois la réouverture du
+  dernier projet finie.
 - **Barre de magnétisme :** tout pendant le jeu ; magnétisme de surface hors Déplacer ; Orienter et
   Décalage sans magnétisme de surface ; grille, angle, échelle en Sélectionner ; vitesse et Naviguer
   en orthographique.

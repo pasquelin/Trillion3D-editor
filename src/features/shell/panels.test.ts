@@ -8,11 +8,13 @@ import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { COMMANDS } from './commands'
 import { DOCUMENT_KINDS, documentId, useFrontDocument } from './documents'
+import { useEditorStart } from './editorStart'
 import {
   DEFAULT_OPEN,
   followDocuments,
   followModes,
   followSequenceEditor,
+  panelHeldHintKey,
   panelRefusal,
   panelsOffered,
   panelStateOf,
@@ -46,7 +48,9 @@ beforeAll(() => registerActions(EDITOR_ACTIONS))
 beforeEach(() => {
   useEditorStore.setState({ mode: 'select' })
   // A project settled with nothing on its way: a tab-less centre is the start screen.
-  useProjectStore.setState({ known: true, opening: false })
+  // `as`: only whether a project is open is read here, not what it holds.
+  useProjectStore.setState({ known: true, opening: false, project: { name: 'Test' } as Project })
+  useEditorStart.setState({ waiting: null })
   useFrontDocument.setState({ id: 'level' })
   panelsStore.setState({ views: {}, view: 'default' })
   panelsStore.getState().reset()
@@ -183,15 +187,12 @@ describe('the start screen', () => {
   })
 
   it('is entered once the closed scene is let go, its tab gone first', () => {
-    // Only the name is read here: the panels ask whether a project is open, not what it holds.
-    useProjectStore.setState({ project: { name: 'Test' } as Project })
     useLevelStore.setState({ path: 'Scenes/Main.scene.json' })
     useFrontDocument.setState({ id: null })
     expect(panelsStore.getState().view).toBe('default')
 
     useLevelStore.setState({ path: null })
     expect(panelsStore.getState().view).toBe('startScreen')
-    useProjectStore.setState({ project: null })
   })
 
   it('is not entered while a scene is on its way, as during a reload', () => {
@@ -204,6 +205,75 @@ describe('the start screen', () => {
     // The opening settles with no scene to show: then the centre is the start screen.
     useProjectStore.setState({ opening: false })
     expect(panelsStore.getState().view).toBe('startScreen')
+  })
+})
+
+// Loading, or loaded with no project: nothing to show in any panel, the centre the start page.
+describe('the editor held', () => {
+  it('closes every panel while it loads, and gives the project its own back as they were', () => {
+    panelsStore.getState().show('library')
+    useEditorStart.setState({
+      waiting: { on: 'project', step: null, completed: null, total: null },
+    })
+    expect(panelsStore.getState().view).toBe('held')
+    for (const zone of ZONES)
+      expect(Object.values(shownIn(panelsStore.getState(), zone)).filter(Boolean)).toEqual([])
+    // The project's arrangement, untouched under it.
+    expect(panelsStore.getState().views.default?.bottomLeft?.primary).toBe('library')
+
+    useEditorStart.setState({ waiting: null })
+    expect(panelsStore.getState().view).toBe('default')
+    expect(isShown('library')).toBe(true)
+    expect(isShown('outliner')).toBe(true)
+  })
+
+  it('keeps every panel closed with no project, the rail as while it loads', () => {
+    useEditorStart.setState({
+      waiting: { on: 'engine', step: null, completed: null, total: null },
+    })
+    const loading = offered(panelStateOf())
+    useProjectStore.setState({ project: null })
+    useEditorStart.setState({ waiting: null })
+    expect(panelsStore.getState().view).toBe('noProject')
+    expect(offered(panelStateOf())).toEqual(loading)
+    for (const zone of ZONES)
+      expect(Object.values(shownIn(panelsStore.getState(), zone)).filter(Boolean)).toEqual([])
+  })
+
+  it('refuses every panel with no project but what the editor says, saying what to do first', async () => {
+    useProjectStore.setState({ project: null })
+    expect(panelRefusal('content')).toMatch(/project\.create or project\.open/)
+    expect(() => revealPanel('content')).toThrow(/no project is open/)
+    expect(isShown('content')).toBe(false)
+    // Why the last project did not reopen is said in the Output Log: it stays within reach.
+    expect(panelRefusal('log')).toBeNull()
+    expect(panelRefusal('problems')).toBeNull()
+    declareMode()
+    await revealPanel('log')
+    expect(isShown('log')).toBe(true)
+    expect(panelHeldHintKey('log', 'noProject')).toBeNull()
+    expect(panelHeldHintKey('content', 'noProject')).toBe('editorStart.heldNoProject')
+  })
+
+  it('refuses every panel while it loads, and shows none it opened with no project', () => {
+    useProjectStore.setState({ project: null })
+    declareMode()
+    panelsStore.getState().show('log')
+    useEditorStart.setState({
+      waiting: { on: 'engine', step: null, completed: null, total: null },
+    })
+    expect(panelRefusal('log')).toMatch(/loading/)
+    expect(panelHeldHintKey('log', 'starting')).toBe('editorStart.heldStarting')
+    expect(isShown('log')).toBe(false)
+  })
+
+  // An agent's step that also shows a panel (`history.jump`) is done: the loading is no failure.
+  it('shows no panel asked for while it loads, a project open, and says no failure', async () => {
+    useEditorStart.setState({
+      waiting: { on: 'scene', step: null, completed: null, total: null },
+    })
+    await expect(revealPanel('history')).resolves.toBeUndefined()
+    expect(isShown('history')).toBe(false)
   })
 })
 

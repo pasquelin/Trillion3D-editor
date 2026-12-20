@@ -83,11 +83,11 @@ beforeEach(() => {
 })
 
 describe('the empty centre', () => {
-  it('offers the two ways to a project when there is none', () => {
-    render(<DocumentsIdle {...watermark()} />)
+  it('leaves the centre to the start page when there is no project, drawing nothing under it', () => {
+    const { container } = render(<DocumentsIdle {...watermark()} />)
 
-    expect(screen.getByRole('button', { name: 'Ouvrir un projet' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Créer un projet' })).toBeInTheDocument()
+    // The start page over the centre offers the two ways to one (`EditorStartScreen`).
+    expect(container.childElementCount).toBe(0)
   })
 
   it('opens the library on the scenes inside a project, the default one picked', async () => {

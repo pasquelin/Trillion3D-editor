@@ -41,16 +41,19 @@
     "readoutFps": "FPS",
     "readoutMs": "ms",
     "readoutRam": "RAM",
-    "readoutFpsHint": "FPS: motorun saniyede çizdiği görüntüler.",
-    "readoutMsHint": "ms: bir görüntünün hazırlanması için geçen süre, milisaniye cinsinden, 0,2 saniyelik ortalama; motorun gösterilen her görüntüye bıraktığı süreye yaklaştığında iki sayı da turuncu, aştığında kırmızı olur.",
-    "readoutRamHint": "RAM: sayfanın kapladığı bellek, 0,2 saniyelik ortalama.",
-    "readoutIdleHint": "Motor yalnızca bir şey değiştiğinde çizer: dururken yalnızca bellek görünür.",
+    "readoutFpsHint": "FPS: son saniye boyunca, saniyede ekrana gelen yeni görüntüler.",
+    "readoutMsHint": "ms: her görüntünün ekranda kaldığı süre, milisaniye olarak: 1000 bölü FPS. Bir görüntünün işi, motorun ona ayırdığı süreye yaklaştığında iki sayı da turuncu, görüntüler geç geldiğinde kırmızı olur.",
+    "readoutRamHint": "RAM: sayfanın kapladığı bellek, son çeyrek saniyenin ortalaması olarak.",
+    "readoutIdleHint": "Boşta: sahnede hiçbir şey hareket etmiyor, bu yüzden motor yeni görüntü çizmiyor ve sayılacak saniyedeki görüntü yok. Bu bir arıza değil: bir şey hareket eder etmez sayılar geri gelir.",
+    "readoutRest": "Boşta",
+    "readoutLastHint": "Boşta olmadan önceki son ölçüm: {{fps}} FPS, {{ms}} ms.",
     "readoutName": "Motor ölçümleri: {{reading}}",
-    "readoutIdleName": "Motor ölçümleri, dururken",
-    "readoutFrame": "Görüntü başına FPS",
-    "readoutFrameHint": "Çizilen son görüntünün FPS değeri; her takılmayı izler.",
-    "readoutMean": "0,2 saniyelik ortalama FPS",
-    "readoutMeanHint": "0,2 saniyede çizilen görüntülerin ortalama FPS değeri; okumak daha rahattır."
+    "readoutFrame": "1 sn içindeki en kötü görüntü",
+    "readoutFrameHint": "Son saniye boyunca ekranda en uzun kalan görüntünün FPS değeri ve süresi: ortalamanın gizlediği takılma.",
+    "readoutMean": "1 sn ortalaması",
+    "readoutMeanHint": "Son saniye boyunca gösterilen görüntülerin ortalama FPS değeri ve süresi.",
+    "readoutDetail": "Son saniyede: en kötü görüntü {{worst}}; işlemci, motorun render işi {{cpu}}; ekran kartı {{gpu}}; kalanı, ekranı bekleme, oyunun adımı ve sayfanın işi {{wait}}.",
+    "readoutUnmeasured": "ölçülmedi"
   },
   "help": {
     "about": {
@@ -104,6 +107,9 @@
     "project": "son proje yeniden açılıyor",
     "showEditor": "Düzenleyiciyi göster",
     "showEditorHint": "Başlangıç ekranını şimdi bırakıp düzenleyiciye geçer: hâlâ yüklenenler devam eder.",
+    "heldStarting": "Düzenleyici yüklendikten sonra kullanılabilir.",
+    "heldNoProject": "Kullanmak için bir proje açın veya oluşturun: proje yoksa gösterecek bir şey yoktur.",
+    "reopening": "Son proje henüz yeniden açılmadı: okunur okunmaz burada görünecek. İsterseniz bir proje açabilir veya oluşturabilirsiniz.",
     "steps": {
       "device": "GPU isteniyor",
       "models": "modeller yükleniyor",
@@ -127,6 +133,96 @@
       "image": "ilk görüntü çiziliyor",
       "network": "ağ bekleniyor",
       "hidden": "sayfanın gösterilmesi bekleniyor"
+    },
+    "tips": {
+      "playInEditor": {
+        "title": "Oyunu tek tuşla deneyin",
+        "body": "Oyunu görünümde başlatmak için ⌘/Ctrl+Enter tuşlarına basın veya Araçlar › Oynat seçeneğini kullanın. Shift+Esc oyunu durdurur ve sahneyi olduğu gibi geri verir."
+      },
+      "startFromTemplate": {
+        "title": "Proje şablonuyla başlayın",
+        "body": "Dosya › Yeni proje… menüsünde bir şablon seçin: Araba, Uçak, Fotoğraf stüdyosu veya Mimari. Oyun hemen çalışır."
+      },
+      "moveRotateScale": {
+        "title": "Taşıyın, döndürün, ölçekleyin",
+        "body": "Görünümde G seçili aktörü taşır, R döndürür, S ölçekler. V seçime geri döner. M yakalamayı açar."
+      },
+      "frameSelection": {
+        "title": "Seçili aktörü çerçeveleyin",
+        "body": "Sahnede kayboldunuz mu? Seçimi çerçevelemek için F tuşuna basın. Shift+Boşluk görünümü tüm ekrana büyütür."
+      },
+      "quadView": {
+        "title": "Aynı anda dört görünüm",
+        "body": "Shift+Q görünümü dörde böler: üst, ön, yan ve geçerli görünüm. Bir nesneyi hassas yerleştirmek için kullanışlıdır."
+      },
+      "snapToFloor": {
+        "title": "Nesneyi yere oturtun",
+        "body": "Bir aktör seçip End tuşuna basın: aktör dümdüz aşağı iner ve zemine, araziye ya da başka bir nesneye oturur."
+      },
+      "isolateSelection": {
+        "title": "Odaklanmak için yalıtın",
+        "body": "Ekranda yalnızca seçimi bırakmak için / tuşuna basın. İkinci basış sahneyi eski haline getirir. Hiçbir şey değişmez."
+      },
+      "cameraBookmarks": {
+        "title": "Bir bakış noktasına dönün",
+        "body": "Ctrl+rakam ile kamera yer imi ekleyin, sonra o rakama basarak oraya dönün. Her sahne on yer imi saklar."
+      },
+      "duplicateAndGroup": {
+        "title": "Çoğaltın ve gruplayın",
+        "body": "⌘/Ctrl+D seçili aktörleri çoğaltır. ⌘/Ctrl+G onları tek hareketle taşıyabileceğiniz bir Grup içine koyar."
+      },
+      "sculptTerrain": {
+        "title": "Araziyi oyarak şekillendirin",
+        "body": "Pencere › Peyzaj panelini açın, bir Arazi ekleyin ve Oymak seçeneğini seçin. [ ve ] tuşları fırça boyutunu değiştirir."
+      },
+      "paintAndScatter": {
+        "title": "Zemini boyayın, nesneleri dağıtın",
+        "body": "Peyzaj panelinde Toprağı boyar, araziyi bir malzemeyle renklendirir. Dağılım, kayaları ve bitkileri eğime göre serper."
+      },
+      "addLights": {
+        "title": "Sahneyi aydınlatın",
+        "body": "Aktör › Işıklar menüsü bir güneş, nokta ışık veya spot ekler. Renklerini ve şiddetlerini Ayrıntılar bölümünde ayarlayın."
+      },
+      "skyDocument": {
+        "title": "Gerçekçi bir gökyüzü oluşturun",
+        "body": "Dosya › Yeni… › Gökyüzü seçeneğini seçin. Günün saatini değiştirmek için güneşin yüksekliğini ve yönünü ayarlayın ya da yapay zekâyla gökyüzü üretin."
+      },
+      "renderQuality": {
+        "title": "Render kalitesini ayarlayın",
+        "body": "Bir ön ayar seçmek ve her kalite grubunu düzenlemek için Pencere › Render kalitesi panelini açın. Güzellik ile hız arasındaki dengeyi bulun."
+      },
+      "collisionPreset": {
+        "title": "Nesnelere fizik verin",
+        "body": "Ayrıntılar › Çarpışma bölümünde Fizik nesnesi ön ayarı aktörü düşürür ve zıplatır. Görünmez duvar ve Tetikleyici bölgesi de işe yarar."
+      },
+      "triggerZone": {
+        "title": "Oyuncu girince tepki verin",
+        "body": "Aktör › Oynanış menüsünden bir Tetikleyici yerleştirin: bu görünmez kutu, oyuncu içeri girince betiklerinize haber verir. Bir Oyuncu başlangıcı da ekleyin."
+      },
+      "writeScripts": {
+        "title": "Oyun mantığını TypeScript ile yazın",
+        "body": "Dosya › Yeni… › Betik ile bir betik oluşturun, sonra Araçlar › Betikleri denetle seçeneğini kullanın. Hatalar Sorunlar panelinde görünür."
+      },
+      "buildInterface": {
+        "title": "Oyununuzun arayüzünü tasarlayın",
+        "body": "Dosya › Yeni… › Arayüz, arayüz düzenleyicisini açar: oyunun menüleri, göstergeleri ve metinleri bir çizim programındaki gibi yerleştirilir."
+      },
+      "animateSequence": {
+        "title": "Sekansla sahneyi canlandırın",
+        "body": "Bir Sekans oluşturun, Pencere › Sekans Düzenleyicisi panelini açın ve S ile anahtarlar ekleyin. Düzenleyici kamera ve nesne hareketlerini oluşturur."
+      },
+      "exportWebPage": {
+        "title": "Oyununuzu web’de yayımlayın",
+        "body": "Derleme › Oyunu dışa aktar (HTML/JS)… komutu, WebGPU destekli her tarayıcının oynatabileceği bir web sayfası üretir. Kısayol: Shift+⌘/Ctrl+E."
+      },
+      "connectAiAgent": {
+        "title": "Düzenleyiciyi yapay zekâya bırakın",
+        "body": "Araçlar › Yapay zekâ bağla (MCP)… komutu, Claude Code veya Cursor’ın nasıl bağlanacağını anlatır. Yapay zekâ sahneleri sizinle aynı eylemlerle kurar."
+      },
+      "undoHistory": {
+        "title": "Korkmadan geri alın",
+        "body": "⌘/Ctrl+Z geri alır. Pencere › Geri alma geçmişi sahnenin her adımını listeler: bir satıra tıklamak sizi o adıma döndürür."
+      }
     }
   },
   "editorAbout": {

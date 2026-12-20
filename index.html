@@ -1,10 +1,40 @@
 <!doctype html>
-<!-- English until `i18n.ts` sets the reader's language: it is what a crawler, which brings no
-     language preference, is served. Every word below is the editor's public page, read by search
-     engines and link previews before any script runs. -->
+<!-- The root page, in English: what a crawler, which brings no language preference, is served; the
+     editor then speaks the reader's language (`i18n.ts`). The build writes the same page in every
+     other language, `/fr/`, `/de/`… (`scripts/language-pages.ts`). Every word below is the
+     editor's public page, read by search engines and link previews before any script runs. -->
 <html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // The language the editor will speak, chosen before anything is drawn: the one picked in the
+      // settings, else this page's, else the browser's (`effectiveLanguage`, `i18n.ts`). Another
+      // than this page's sends the reader to that language's page at once, so its words never
+      // change under the reader's eyes. A crawler brings no preference and stays.
+      ;(function () {
+        var codes = 'ar de en es fr hi id it ja ko pt ru tr vi zh'.split(' ')
+        var match = /^\/(?:([a-z]{2})\/?)?$/.exec(location.pathname)
+        if (!match || (match[1] && codes.indexOf(match[1]) < 0)) return
+        var page = match[1] && match[1] !== 'en' ? match[1] : null
+        var kept = null
+        try {
+          kept = localStorage.getItem('t3d-editor.language')
+        } catch (error) {}
+        var tags = [].concat(page ? [page] : [], navigator.languages || [navigator.language])
+        var wanted = codes.indexOf(kept) >= 0 ? kept : null
+        for (var i = 0; !wanted && i < tags.length; i++) {
+          var primary = String(tags[i] || '')
+            .split('-')[0]
+            .toLowerCase()
+          if (codes.indexOf(primary) >= 0) wanted = primary
+        }
+        wanted = wanted || 'en'
+        if (wanted === (page || 'en')) return
+        location.replace(
+          (wanted === 'en' ? '/' : '/' + wanted + '/') + location.search + location.hash,
+        )
+      })()
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Trillion3D Editor: free online 3D game editor (WebGPU)</title>
     <meta
@@ -84,53 +114,53 @@
         ]
       }
     </script>
+    <!-- The editor's stylesheet in the head, not imported by the scripts: the page waits for it, so
+         the start page written below is never seen unstyled, in development as once built. -->
+    <link rel="stylesheet" href="/src/styles/editor.css" />
     <style>
-      /* What the editor is, shown until it draws (and to a reader with no JavaScript): inside #root,
-         which the editor replaces with its start screen, where the same words stand. */
-      .intro {
-        max-width: 40rem;
-        margin: 4rem auto;
-        padding: 0 1.5rem;
-        font:
-          14px/1.6 system-ui,
-          sans-serif;
-        color: #e8eaed;
-      }
-      .intro h1 {
-        font-size: 1.25rem;
-      }
-      .intro a {
-        color: #9ad8a4;
-      }
+      /* The editor's ground (`--color-surface`) before its stylesheet arrives: in development it
+         comes with the scripts, and the start page is never seen on white. */
       body {
         background: #202124;
       }
     </style>
+    <noscript>
+      <style>
+        /* With no script, nothing loads: the editor's frame goes, every tip is read one under
+           the other, and the page scrolls as any page does, down to the words that say what the
+           editor needs. */
+        [data-start-page] {
+          position: static;
+          display: block;
+        }
+        [data-start-chrome] {
+          display: none;
+        }
+        [data-start-centre] {
+          overflow: visible;
+        }
+        [data-start-centre] > * {
+          display: flex;
+          flex-direction: column;
+          max-width: 48rem;
+        }
+        [data-tips] {
+          flex-direction: column;
+          overflow: visible;
+        }
+        [data-tip-dots],
+        [data-start-loading] {
+          display: none;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <div id="root">
-      <section class="intro" lang="en">
-        <h1>Trillion3D Editor: a free online 3D game editor</h1>
-        <p>
-          Trillion3D Editor is a game editor that runs in your web browser, with nothing to install.
-          Build 3D levels, sculpt and paint terrain, place models, set up materials, lights and the
-          sky, add physics and particles, write scripts, design the game's interface and play it on
-          the spot. When the game is ready, export it as a web page anyone can open.
-        </p>
-        <p>
-          It runs on Trillion3D, a WebGPU 3D engine made to stream huge worlds on the web, and every
-          setting of the engine can be reached from its panels. Every command is also open to AI
-          agents, so an assistant can build a game with you or for you.
-        </p>
-        <p>
-          Projects stay in your browser. The editor speaks 15 languages and needs a browser with
-          WebGPU.
-        </p>
-        <p>
-          <a href="https://www.trillion3d.com/">Learn the Trillion3D engine</a>: lessons, an API
-          reference and hundreds of live 3D examples.
-        </p>
-      </section>
+      <!-- What the editor is and every tip, in the page's language, shown until it draws and to a
+           reader with no script: written here by the build, one page per language
+           (`scripts/language-pages.ts`), in the start screen's look (`startPage.ts`). -->
+      <!--start-page-->
     </div>
     <noscript>
       <p>Trillion3D Editor needs JavaScript and a browser with WebGPU.</p>

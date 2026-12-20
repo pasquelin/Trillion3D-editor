@@ -41,16 +41,19 @@
     "readoutFps": "FPS",
     "readoutMs": "ms",
     "readoutRam": "RAM",
-    "readoutFpsHint": "FPS: as imagens que o motor desenha por segundo.",
-    "readoutMsHint": "ms: o tempo que uma imagem leva para ser feita, em milissegundos, em média ao longo de 0,2 segundo; os dois números ficam laranja quando ele se aproxima do tempo que o motor deixa para cada imagem exibida e vermelhos quando o ultrapassa.",
-    "readoutRamHint": "RAM: a memória que a página ocupa, em média ao longo de 0,2 segundo.",
-    "readoutIdleHint": "O motor só desenha quando algo muda: em repouso, só a memória aparece.",
+    "readoutFpsHint": "FPS: as imagens novas mostradas na tela por segundo, ao longo do último segundo.",
+    "readoutMsHint": "ms: o tempo que cada imagem permanece na tela, em milissegundos: 1000 dividido pelos FPS. Os dois números ficam laranja quando o trabalho de uma imagem se aproxima do tempo que o motor lhe dá, e vermelhos quando as imagens chegam atrasadas.",
+    "readoutRamHint": "RAM: a memória que a página ocupa, em média no último quarto de segundo.",
+    "readoutIdleHint": "Em repouso: nada se move na cena, então o motor não desenha nenhuma imagem nova e não há imagens por segundo para contar. Não é uma falha: os números voltam assim que algo se move.",
+    "readoutRest": "Em repouso",
+    "readoutLastHint": "Última medição antes do repouso: {{fps}} FPS, {{ms}} ms.",
     "readoutName": "Medições do motor: {{reading}}",
-    "readoutIdleName": "Medições do motor, em repouso",
-    "readoutFrame": "FPS por imagem",
-    "readoutFrameHint": "Os FPS da última imagem desenhada, que acompanham cada engasgo.",
-    "readoutMean": "FPS médio em 0,2 s",
-    "readoutMeanHint": "Os FPS médios das imagens desenhadas em 0,2 segundo, mais calmos de ler."
+    "readoutFrame": "Pior imagem em 1 s",
+    "readoutFrameHint": "Os FPS e o tempo da imagem que ficou mais tempo na tela durante o último segundo: o engasgo que a média esconde.",
+    "readoutMean": "Média em 1 s",
+    "readoutMeanHint": "Os FPS e o tempo médios das imagens mostradas durante o último segundo.",
+    "readoutDetail": "No último segundo: pior imagem {{worst}}; processador, renderização do motor {{cpu}}; placa de vídeo {{gpu}}; o resto, espera da tela, passo do jogo e trabalho da página {{wait}}.",
+    "readoutUnmeasured": "sem medição"
   },
   "help": {
     "about": {
@@ -104,6 +107,9 @@
     "project": "reabrindo o último projeto",
     "showEditor": "Mostrar o editor",
     "showEditorHint": "Deixa a tela de inicialização para o editor agora: o que ainda carrega continua.",
+    "heldStarting": "Disponível quando o editor estiver carregado.",
+    "heldNoProject": "Abra ou crie um projeto para usá-lo: sem projeto, ele não tem nada a mostrar.",
+    "reopening": "O último projeto ainda não foi reaberto: ele aparecerá aqui assim que for lido. Você também pode abrir ou criar um.",
     "steps": {
       "device": "solicitando a GPU",
       "models": "carregando os modelos",
@@ -127,6 +133,96 @@
       "image": "desenhando a primeira imagem",
       "network": "aguardando a rede",
       "hidden": "aguardando a exibição da página"
+    },
+    "tips": {
+      "playInEditor": {
+        "title": "Testar o jogo com uma tecla",
+        "body": "Pressione ⌘/Ctrl+Enter, ou escolha Ferramentas › Reproduzir, para executar o jogo na vista. Shift+Esc o interrompe e devolve a cena intacta."
+      },
+      "startFromTemplate": {
+        "title": "Começar com um modelo de projeto",
+        "body": "Em Arquivo › Novo projeto…, escolha um modelo: Carro, Avião, Estúdio fotográfico ou Arquitetura. O jogo já funciona."
+      },
+      "moveRotateScale": {
+        "title": "Mover, girar e dimensionar",
+        "body": "Na vista, G move o ator escolhido, R o gira e S o redimensiona. V volta à seleção. M ativa o magnetismo."
+      },
+      "frameSelection": {
+        "title": "Enquadrar o ator escolhido",
+        "body": "Perdido na cena? Pressione F para enquadrar a seleção. Shift+Espaço amplia a vista para a tela inteira."
+      },
+      "quadView": {
+        "title": "Quatro vistas ao mesmo tempo",
+        "body": "Shift+Q divide a vista em quatro: de cima, de frente, de lado e a vista atual. Útil para posicionar um objeto com precisão."
+      },
+      "snapToFloor": {
+        "title": "Apoiar um objeto no chão",
+        "body": "Escolha um ator e pressione End: ele desce na vertical até repousar no chão, no terreno ou em outro objeto."
+      },
+      "isolateSelection": {
+        "title": "Isolar para se concentrar",
+        "body": "Pressione / para deixar na tela só a seleção. Um segundo toque devolve a cena como estava. Nada é modificado."
+      },
+      "cameraBookmarks": {
+        "title": "Voltar a um ponto de vista",
+        "body": "Defina um marcador de câmera com Ctrl+dígito e volte a ele pressionando esse dígito. Cada cena guarda dez marcadores."
+      },
+      "duplicateAndGroup": {
+        "title": "Duplicar e agrupar",
+        "body": "⌘/Ctrl+D duplica os atores escolhidos. ⌘/Ctrl+G os reúne em um Grupo que você move com um só gesto."
+      },
+      "sculptTerrain": {
+        "title": "Esculpir um terreno",
+        "body": "Abra Janela › Paisagem, adicione um Terreno e escolha Esculpir. As teclas [ e ] mudam o tamanho do pincel."
+      },
+      "paintAndScatter": {
+        "title": "Pintar o solo, espalhar objetos",
+        "body": "No painel Paisagem, Pintar o solo colore o terreno com um material. Dispersão espalha rochas e plantas conforme a inclinação."
+      },
+      "addLights": {
+        "title": "Iluminar a cena",
+        "body": "O menu Ator › Luzes adiciona um sol, uma luz pontual ou um holofote. Ajuste cor e intensidade em Detalhes."
+      },
+      "skyDocument": {
+        "title": "Criar um céu realista",
+        "body": "Escolha Arquivo › Novo… › Céu. Ajuste a elevação e o azimute do sol, ou gere um céu com IA, para mudar a hora do dia."
+      },
+      "renderQuality": {
+        "title": "Ajustar a qualidade da renderização",
+        "body": "Abra Janela › Qualidade da renderização para escolher uma predefinição e ajustar cada grupo de qualidade. Encontre seu equilíbrio entre beleza e velocidade."
+      },
+      "collisionPreset": {
+        "title": "Dar física aos objetos",
+        "body": "Em Detalhes › Colisão, a predefinição Objeto físico faz um ator cair e quicar. Parede invisível e Zona de gatilho também são úteis."
+      },
+      "triggerZone": {
+        "title": "Reagir quando o jogador entra",
+        "body": "Coloque um Gatilho com Ator › Jogo: essa caixa invisível avisa seus scripts quando o jogador entra. Adicione também um Início do jogador."
+      },
+      "writeScripts": {
+        "title": "Escrever a lógica em TypeScript",
+        "body": "Crie um script com Arquivo › Novo… › Script e depois Ferramentas › Verificar os scripts. Os erros aparecem no painel Problemas."
+      },
+      "buildInterface": {
+        "title": "Desenhar a interface do jogo",
+        "body": "Arquivo › Novo… › Interface abre o editor de interface: menus, indicadores e textos do jogo são posicionados como em um programa de desenho."
+      },
+      "animateSequence": {
+        "title": "Animar uma cena com uma sequência",
+        "body": "Crie uma Sequência, abra Janela › Editor de sequência e adicione chaves com S. O editor constrói os movimentos de câmera e de objetos."
+      },
+      "exportWebPage": {
+        "title": "Publicar o jogo na web",
+        "body": "Compilar › Exportar o jogo (HTML/JS)… cria uma página web que qualquer navegador com WebGPU pode executar. Atalho: Shift+⌘/Ctrl+E."
+      },
+      "connectAiAgent": {
+        "title": "Deixar uma IA conduzir o editor",
+        "body": "Ferramentas › Conectar uma IA (MCP)… explica como ligar o Claude Code ou o Cursor. A IA constrói então cenas com as mesmas ações que você."
+      },
+      "undoHistory": {
+        "title": "Voltar atrás sem medo",
+        "body": "⌘/Ctrl+Z desfaz. Janela › Histórico de desfazer lista cada passo da cena: um clique em uma linha leva você de volta a ele."
+      }
     }
   },
   "editorAbout": {

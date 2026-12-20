@@ -32,7 +32,7 @@ import { RECENT_DOCUMENTS, recentDocumentsIn } from '@/features/shell/recentDocu
 import { projectModules } from '@/engine/openProjectModules'
 import { moduleOfMode, modesOf } from '@/features/viewport/documentModes'
 import { keepToModelMode } from '@/features/viewport/frontDocument'
-import { PANEL_IDS, panelsByTab, revealPanel } from '@/features/shell/panels'
+import { PANEL_IDS, panelRefusal, panelsByTab, revealPanel } from '@/features/shell/panels'
 import {
   DocumentKind,
   documentIdParts,
@@ -243,7 +243,7 @@ export const EDITOR_ACTIONS: ActionDef[] = [
     name: 'editor.showNow',
     title: 'editorStart.showEditor',
     description:
-      'Shows the editor at once while it starts (editor.state starting not null), as its start screen’s "Show the editor" does once it has stood a while (starting.wayOut): the start screen leaves for good, and what still loads goes on. Nothing to do once the editor has started. Returns starting, null from then on.',
+      'Shows the editor at once while it starts (editor.state starting not null), as its start screen’s "Show the editor" does once it has stood a while (starting.wayOut): the start screen leaves for good, and what still loads goes on. Nothing to do once the editor has started, nor before the last project’s reopening is known while wayOut is false (starting stays not null). A reopening still unknown once the screen has stood long (wayOut true, starting.on project) is taken as stuck: the editor shows its start page, with project.open and project.create, until a project opens. Returns starting, null from then on.',
     input: z.object({}),
     risk: 'read',
     run: () => {
@@ -289,10 +289,16 @@ export const EDITOR_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'editor.showPanel',
     title: 'actions.editor.showPanel',
-    description: `Shows a panel of the editor: ${PANEL_IDS.join(', ')}. A mode's own panel (landscape) switches to that mode first. Each tab in front keeps the panels it uses: ${panelsByTab()}; a panel the tab in front does not use is refused (editor.showDocument brings another tab forward). Answers once the panel is shown.`,
+    description: `Shows a panel of the editor: ${PANEL_IDS.join(', ')}. A mode's own panel (landscape) switches to that mode first. Each tab in front keeps the panels it uses: ${panelsByTab()}; a panel the tab in front does not use is refused (editor.showDocument brings another tab forward), and so is every panel while the editor is loading (editor.state says when it is done). Answers once the panel is shown.`,
     input: z.object({ panel: z.enum(PANEL_IDS) }),
     risk: 'read',
-    run: ({ panel }) => revealPanel(panel),
+    run: ({ panel }) => {
+      // `revealPanel` skips quietly while the editor loads, for the actions that show a panel on
+      // the side; asked for alone, a panel not shown is a refusal.
+      const refusal = panelRefusal(panel)
+      if (refusal) throw new Error(refusal)
+      return revealPanel(panel)
+    },
   }),
   defineAction({
     name: 'editor.showDocument',

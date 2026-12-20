@@ -40,7 +40,8 @@ import { isPlainRecord, writeOrNote } from '@shared/guards'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { modelIn } from './actors'
 import { DEG } from '@shared/vec3'
-import { modelLoaded } from './modelLoadHook'
+import { modelLoaded, modelStale } from './modelLoadHook'
+import { PREVIOUS_FORMAT_VERSION } from '#engine/packages/sdk-core/src/contracts/base.ts'
 import { hangBoom, holderOf, mountUnder, type Boom } from './mounts'
 
 /**
@@ -534,6 +535,24 @@ function particleMarker(engine: Engine): Object3D {
   return markerGroup(engine, core, axis)
 }
 
+/**
+ * Whether `error` is the engine's refusal of a cache an older compiler wrote, which a compile again
+ * cures: `STALE_CACHE`, or `UNSUPPORTED_FORMAT` for a format under the oldest the engine reads. Not
+ * one above: a cache NEWER than the engine, written by a later editor, which a compile here would
+ * replace with an older one.
+ */
+export function isStaleCache(error: unknown): boolean {
+  if (!(error instanceof Error) || !('code' in error)) return false
+  if (error.code === 'STALE_CACHE') return true
+  if (error.code !== 'UNSUPPORTED_FORMAT' || !('details' in error)) return false
+  const { details } = error
+  return (
+    isPlainRecord(details) &&
+    typeof details.formatVersion === 'number' &&
+    details.formatVersion < PREVIOUS_FORMAT_VERSION
+  )
+}
+
 /** A model actor's manifest path, kept on its group until the scene it joins loads it. */
 const MODEL_SOURCE = 't3dModelSource'
 /** A model actor's engine object fields, kept on its group for its model to land with. */
@@ -570,7 +589,11 @@ export async function loadModel(
   } catch (error) {
     // Wanted no more — its view gone with its world, or its object left —: what failed of it is
     // no one's to read.
-    if (wanted()) console.warn(`[trillion3d-editor] model ${source} could not be loaded`, error)
+    if (!wanted()) return
+    // A cache an older compiler wrote is refused whole: the editor compiles it again, and the
+    // manifest it writes loads the model anew.
+    if (isStaleCache(error) && modelStale(source, error)) return
+    console.warn(`[trillion3d-editor] model ${source} could not be loaded`, error)
   }
 }
 

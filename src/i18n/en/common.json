@@ -41,16 +41,19 @@
     "readoutFps": "FPS",
     "readoutMs": "ms",
     "readoutRam": "RAM",
-    "readoutFpsHint": "FPS: the images the engine draws per second.",
-    "readoutMsHint": "ms: the time an image takes to make, in milliseconds, averaged over 0.2 seconds; both numbers turn orange when it comes close to the time the engine gives each shown image, red when it goes past it.",
-    "readoutRamHint": "RAM: the memory the page takes up, averaged over 0.2 seconds.",
-    "readoutIdleHint": "The engine draws only when something changes: at rest, only the memory shows.",
+    "readoutFpsHint": "FPS: the new images put on the screen per second, over the last second.",
+    "readoutMsHint": "ms: the time each image stays on the screen, in milliseconds: 1000 divided by the FPS. Both numbers turn orange when an image’s work comes close to the time the engine gives it, red when the images come late.",
+    "readoutRamHint": "RAM: the memory the page takes up, averaged over the last quarter of a second.",
+    "readoutIdleHint": "At rest: nothing moves in the scene, so the engine draws no new image and there are no images per second to count. Nothing is broken: the numbers come back as soon as something moves.",
+    "readoutRest": "At rest",
+    "readoutLastHint": "Last measure before the rest: {{fps}} FPS, {{ms}} ms.",
     "readoutName": "Engine readout: {{reading}}",
-    "readoutIdleName": "Engine readout, at rest",
-    "readoutFrame": "FPS per image",
-    "readoutFrameHint": "The FPS of the last image drawn, which follows every hitch.",
-    "readoutMean": "Mean FPS over 0.2 s",
-    "readoutMeanHint": "The mean FPS of the images drawn over 0.2 seconds, steadier to read."
+    "readoutFrame": "Worst image over 1 s",
+    "readoutFrameHint": "The FPS and time of the image that stayed longest on the screen over the last second: the hitch the mean hides.",
+    "readoutMean": "Mean over 1 s",
+    "readoutMeanHint": "The mean FPS and time of the images shown over the last second.",
+    "readoutDetail": "Over the last second: worst image {{worst}}; processor, engine render {{cpu}}; graphics card {{gpu}}; the rest, waiting for the screen, the game’s step and the page’s work {{wait}}.",
+    "readoutUnmeasured": "not measured"
   },
   "help": {
     "about": {
@@ -104,6 +107,9 @@
     "project": "reopening the last project",
     "showEditor": "Show the editor",
     "showEditorHint": "Leaves the start screen for the editor now: what still loads goes on.",
+    "heldStarting": "Available once the editor has loaded.",
+    "heldNoProject": "Open or create a project to use it: with no project, it has nothing to show.",
+    "reopening": "The last project has not reopened yet: it will show here once it is read. You can also open or create one.",
     "steps": {
       "device": "asking for the graphics device",
       "models": "loading the models",
@@ -127,6 +133,96 @@
       "image": "drawing the first image",
       "network": "waiting for the network",
       "hidden": "waiting for the page to be shown"
+    },
+    "tips": {
+      "playInEditor": {
+        "title": "Test your game in one key",
+        "body": "Press ⌘/Ctrl+Enter, or Tools › Play, to run the game in the view. Shift+Esc stops it and gives the scene back untouched."
+      },
+      "startFromTemplate": {
+        "title": "Start from a project template",
+        "body": "In File › New project…, pick a template: Car, Aircraft, Photo studio or Architecture. The game already plays."
+      },
+      "moveRotateScale": {
+        "title": "Move, rotate and scale",
+        "body": "In the view, G moves, R rotates and S scales the selected actor. V goes back to selecting. M turns snapping on."
+      },
+      "frameSelection": {
+        "title": "Frame the selected actor",
+        "body": "Lost in the scene? Press F to frame the selection. Shift+Space enlarges the view to the whole screen."
+      },
+      "quadView": {
+        "title": "Four views at once",
+        "body": "Shift+Q splits the view in four: top, front, side and the current view. Handy to place an object with precision."
+      },
+      "snapToFloor": {
+        "title": "Drop an object on the ground",
+        "body": "Select an actor and press End: it falls straight down until it rests on the floor, the terrain or another object."
+      },
+      "isolateSelection": {
+        "title": "Isolate to focus",
+        "body": "Press / to keep only the selection on screen. A second press brings the scene back as it was. Nothing is changed."
+      },
+      "cameraBookmarks": {
+        "title": "Jump back to a viewpoint",
+        "body": "Set a camera bookmark with Ctrl+digit, then return to it with a single press of that digit. Each scene keeps ten bookmarks."
+      },
+      "duplicateAndGroup": {
+        "title": "Duplicate and group",
+        "body": "⌘/Ctrl+D duplicates the selected actors. ⌘/Ctrl+G puts them in a Group that you move in a single gesture."
+      },
+      "sculptTerrain": {
+        "title": "Sculpt a terrain",
+        "body": "Open Window › Landscape, add a Terrain, then choose Sculpt. The [ and ] keys change the brush size."
+      },
+      "paintAndScatter": {
+        "title": "Paint the ground, scatter objects",
+        "body": "In the Landscape panel, Paint ground colours the terrain with a material. Scatter spreads rocks and plants by slope."
+      },
+      "addLights": {
+        "title": "Light your scene",
+        "body": "The Actor › Lights menu adds a sun, a point light or a spot. Set their colour and intensity in Details."
+      },
+      "skyDocument": {
+        "title": "Create a realistic sky",
+        "body": "Choose File › New… › Sky. Set the sun’s elevation and azimuth, or generate a sky with AI, to change the time of day."
+      },
+      "renderQuality": {
+        "title": "Tune the render quality",
+        "body": "Open Window › Render Quality to pick a preset and adjust each quality group. Find your balance between beauty and speed."
+      },
+      "collisionPreset": {
+        "title": "Give objects physics",
+        "body": "In Details › Collision, the Physics object preset makes an actor fall and bounce. Invisible wall and Trigger zone are useful too."
+      },
+      "triggerZone": {
+        "title": "React when the player enters",
+        "body": "Place a Trigger with Actor › Gameplay: this invisible box tells your scripts when the player enters it. Also add a Player Start."
+      },
+      "writeScripts": {
+        "title": "Write game logic in TypeScript",
+        "body": "Create a script with File › New… › Script, then Tools › Check Scripts. Errors show up in the Problems panel."
+      },
+      "buildInterface": {
+        "title": "Design your game interface",
+        "body": "File › New… › Interface opens the interface editor: place menus, gauges and text for your game, like in a drawing tool."
+      },
+      "animateSequence": {
+        "title": "Animate a scene with a sequence",
+        "body": "Create a Sequence, open Window › Sequence Editor and add keys with S. The editor builds camera and object moves."
+      },
+      "exportWebPage": {
+        "title": "Publish your game on the web",
+        "body": "Build › Export Game (HTML/JS)… makes a web page that any WebGPU browser can play. Shortcut: Shift+⌘/Ctrl+E."
+      },
+      "connectAiAgent": {
+        "title": "Let an AI drive the editor",
+        "body": "Tools › Connect an AI (MCP)… shows how to link Claude Code or Cursor. The AI then builds scenes with the same actions as you."
+      },
+      "undoHistory": {
+        "title": "Go back without fear",
+        "body": "⌘/Ctrl+Z undoes. Window › Undo History lists every step of the scene: one click on a line takes you back to it."
+      }
     }
   },
   "editorAbout": {

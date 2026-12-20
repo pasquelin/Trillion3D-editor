@@ -10,7 +10,9 @@ export type NoProjectProps = {
   message: string
   /**
    * Offers the two ways to a project: the centre's start screen alone. A panel beside it says
-   * only why it is empty — a second pair of the same buttons asks the same question twice.
+   * only why it is empty — a second pair of the same buttons asks the same question twice. The
+   * start screen draws it only once `editorHeld` says there is no project, the reopening stuck
+   * included (`shownEarly`, said in `message`): it draws then, known or not.
    */
   offers?: boolean
 }
@@ -26,7 +28,7 @@ export type NoProjectProps = {
  */
 export function NoProject({ icon, message, offers = false }: NoProjectProps) {
   const { t } = useTranslation()
-  const known = useProject(state => state.known)
+  const known = useProject(state => state.known) || offers
 
   return (
     <EmptyState

@@ -1197,16 +1197,19 @@
    "readoutFps": "b87b7e",
    "readoutMs": "8964cb",
    "readoutRam": "0764a8",
-   "readoutFpsHint": "414e37",
-   "readoutMsHint": "96f94a",
-   "readoutRamHint": "c7e689",
-   "readoutIdleHint": "d1e426",
+   "readoutFpsHint": "c80543",
+   "readoutMsHint": "bf92e7",
+   "readoutRamHint": "187d21",
+   "readoutIdleHint": "79cd3c",
+   "readoutRest": "f78128",
+   "readoutLastHint": "bb65bf",
    "readoutName": "bf60ee",
-   "readoutIdleName": "26a904",
-   "readoutFrame": "5a910e",
-   "readoutFrameHint": "1700a1",
-   "readoutMean": "5e6129",
-   "readoutMeanHint": "794d57"
+   "readoutFrame": "e13d7c",
+   "readoutFrameHint": "b91f30",
+   "readoutMean": "9b305b",
+   "readoutMeanHint": "409028",
+   "readoutDetail": "fabb42",
+   "readoutUnmeasured": "232d12"
   },
   "help": {
    "about": {
@@ -1260,6 +1263,9 @@
    "project": "f38eaf",
    "showEditor": "72a74b",
    "showEditorHint": "797203",
+   "heldStarting": "9723c9",
+   "heldNoProject": "a49b58",
+   "reopening": "2aca8d",
    "steps": {
     "device": "c40bd2",
     "models": "393f9a",
@@ -1283,6 +1289,96 @@
     "image": "1a1908",
     "network": "3fa73a",
     "hidden": "d054d1"
+   },
+   "tips": {
+    "playInEditor": {
+     "title": "22fc65",
+     "body": "364b3d"
+    },
+    "startFromTemplate": {
+     "title": "dc4548",
+     "body": "cd31c2"
+    },
+    "moveRotateScale": {
+     "title": "e331a6",
+     "body": "2bddf1"
+    },
+    "frameSelection": {
+     "title": "d23530",
+     "body": "877154"
+    },
+    "quadView": {
+     "title": "7dbb7d",
+     "body": "d22d3a"
+    },
+    "snapToFloor": {
+     "title": "f9b6c7",
+     "body": "69b589"
+    },
+    "isolateSelection": {
+     "title": "1a64ab",
+     "body": "47ed00"
+    },
+    "cameraBookmarks": {
+     "title": "1b8d26",
+     "body": "a42ec8"
+    },
+    "duplicateAndGroup": {
+     "title": "bd2052",
+     "body": "e23bac"
+    },
+    "sculptTerrain": {
+     "title": "40e1e9",
+     "body": "3d0a1d"
+    },
+    "paintAndScatter": {
+     "title": "6314c5",
+     "body": "7502ec"
+    },
+    "addLights": {
+     "title": "53a9c9",
+     "body": "a6bb10"
+    },
+    "skyDocument": {
+     "title": "80e4bb",
+     "body": "1e0450"
+    },
+    "renderQuality": {
+     "title": "656408",
+     "body": "60b2fe"
+    },
+    "collisionPreset": {
+     "title": "d89702",
+     "body": "184f1c"
+    },
+    "triggerZone": {
+     "title": "0cddf5",
+     "body": "2b413f"
+    },
+    "writeScripts": {
+     "title": "82cdc3",
+     "body": "00af22"
+    },
+    "buildInterface": {
+     "title": "bb2083",
+     "body": "c5a8d2"
+    },
+    "animateSequence": {
+     "title": "ed3f1f",
+     "body": "85288e"
+    },
+    "exportWebPage": {
+     "title": "52a94d",
+     "body": "9e8cae"
+    },
+    "connectAiAgent": {
+     "title": "ac8f18",
+     "body": "d2aaf6"
+    },
+    "undoHistory": {
+     "title": "cd7516",
+     "body": "95192c"
+    }
    }
   },
   "editorAbout": {
@@ -8123,7 +8219,9 @@
      "armRotationLagSpeed": "0bca11",
      "armLagSubstepping": "3dca64",
      "armLagMaxTimeStep": "09689a",
-     "armDrawLagMarkers": "6d82fd"
+     "armDrawLagMarkers": "6d82fd",
+     "bodyFacing": "5169d2",
+     "bodyTurnSpeed": "4305aa"
     },
     "vehicle": {
      "kind": "7be9e2",
@@ -10981,7 +11079,9 @@
       "armRotationLagSpeed": "f16a78",
       "armLagSubstepping": "7e6086",
       "armLagMaxTimeStep": "bd4c59",
-      "armDrawLagMarkers": "7f7372"
+      "armDrawLagMarkers": "7f7372",
+      "bodyFacing": "9baac8",
+      "bodyTurnSpeed": "162168"
      },
      "vehicle": {
       "kind": "e7a9bb",
@@ -12912,6 +13012,11 @@
        "prop": "3e70b8",
        "vehicle": "0b0df0",
        "breakable": "a0cf2a"
+      },
+      "bodyFacing": {
+       "wish": "ab20f0",
+       "movement": "c792f7",
+       "look": "e3635a"
       }
      },
      "streamingSource": {

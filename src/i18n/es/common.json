@@ -41,16 +41,19 @@
     "readoutFps": "FPS",
     "readoutMs": "ms",
     "readoutRam": "RAM",
-    "readoutFpsHint": "FPS: las imágenes que el motor dibuja por segundo.",
-    "readoutMsHint": "ms: el tiempo que tarda en hacerse una imagen, en milisegundos, de media en 0,2 segundos; los dos números se ponen en naranja cuando se acerca al tiempo que el motor deja a cada imagen mostrada y en rojo cuando lo supera.",
-    "readoutRamHint": "RAM: la memoria que ocupa la página, de media en 0,2 segundos.",
-    "readoutIdleHint": "El motor solo dibuja cuando algo cambia: en reposo, solo se muestra la memoria.",
+    "readoutFpsHint": "FPS: las imágenes nuevas que se muestran en pantalla por segundo, durante el último segundo.",
+    "readoutMsHint": "ms: el tiempo que cada imagen permanece en pantalla, en milisegundos: 1000 dividido entre los FPS. Ambos números se vuelven naranjas cuando el trabajo de una imagen se acerca al tiempo que el motor le concede, y rojos cuando las imágenes llegan tarde.",
+    "readoutRamHint": "RAM: la memoria que ocupa la página, en promedio durante el último cuarto de segundo.",
+    "readoutIdleHint": "En reposo: nada se mueve en la escena, así que el motor no dibuja ninguna imagen nueva y no hay imágenes por segundo que contar. No es una avería: los números vuelven en cuanto algo se mueve.",
+    "readoutRest": "En reposo",
+    "readoutLastHint": "Última medición antes del reposo: {{fps}} FPS, {{ms}} ms.",
     "readoutName": "Mediciones del motor: {{reading}}",
-    "readoutIdleName": "Mediciones del motor, en reposo",
-    "readoutFrame": "FPS por imagen",
-    "readoutFrameHint": "Los FPS de la última imagen dibujada, que siguen cada tirón.",
-    "readoutMean": "FPS medio en 0,2 s",
-    "readoutMeanHint": "Los FPS medios de las imágenes dibujadas en 0,2 segundos, más tranquilos de leer."
+    "readoutFrame": "Peor imagen en 1 s",
+    "readoutFrameHint": "Los FPS y el tiempo de la imagen que permaneció más tiempo en pantalla durante el último segundo: el tirón que oculta la media.",
+    "readoutMean": "Media en 1 s",
+    "readoutMeanHint": "Los FPS y el tiempo medios de las imágenes mostradas durante el último segundo.",
+    "readoutDetail": "Durante el último segundo: peor imagen {{worst}}; procesador, renderizado del motor {{cpu}}; tarjeta gráfica {{gpu}}; el resto, espera de la pantalla, paso del juego y trabajo de la página {{wait}}.",
+    "readoutUnmeasured": "sin medición"
   },
   "help": {
     "about": {
@@ -104,6 +107,9 @@
     "project": "reabriendo el último proyecto",
     "showEditor": "Mostrar el editor",
     "showEditorHint": "Deja la pantalla de inicio por el editor ahora mismo: lo que aún se carga continúa.",
+    "heldStarting": "Disponible cuando el editor se haya cargado.",
+    "heldNoProject": "Abra o cree un proyecto para usarlo: sin proyecto, no tiene nada que mostrar.",
+    "reopening": "El último proyecto aún no se ha reabierto: aparecerá aquí en cuanto se lea. También puede abrir o crear uno.",
     "steps": {
       "device": "solicitando la GPU",
       "models": "cargando los modelos",
@@ -127,6 +133,96 @@
       "image": "dibujando la primera imagen",
       "network": "esperando la red",
       "hidden": "esperando a que se muestre la página"
+    },
+    "tips": {
+      "playInEditor": {
+        "title": "Probar el juego con una tecla",
+        "body": "Pulsa ⌘/Ctrl+Intro, o elige Herramientas › Jugar, para ejecutar el juego en la vista. Mayús+Esc lo detiene y devuelve la escena intacta."
+      },
+      "startFromTemplate": {
+        "title": "Empezar con una plantilla de proyecto",
+        "body": "En Archivo › Nuevo proyecto…, elige una plantilla: Coche, Avión, Estudio fotográfico o Arquitectura. El juego ya funciona."
+      },
+      "moveRotateScale": {
+        "title": "Mover, rotar y escalar",
+        "body": "En la vista, G mueve el actor elegido, R lo rota y S lo escala. V vuelve a la selección. M activa el magnetismo."
+      },
+      "frameSelection": {
+        "title": "Encuadrar el actor elegido",
+        "body": "¿Perdido en la escena? Pulsa F para encuadrar la selección. Mayús+Espacio agranda la vista a toda la pantalla."
+      },
+      "quadView": {
+        "title": "Cuatro vistas a la vez",
+        "body": "Mayús+Q divide la vista en cuatro: planta, frente, perfil y la vista actual. Útil para colocar un objeto con precisión."
+      },
+      "snapToFloor": {
+        "title": "Posar un objeto en el suelo",
+        "body": "Elige un actor y pulsa Fin: baja en vertical hasta apoyarse en el suelo, el terreno u otro objeto."
+      },
+      "isolateSelection": {
+        "title": "Aislar para concentrarse",
+        "body": "Pulsa / para dejar en pantalla solo la selección. Una segunda pulsación devuelve la escena como estaba. No se modifica nada."
+      },
+      "cameraBookmarks": {
+        "title": "Volver a un punto de vista",
+        "body": "Coloca un marcador de cámara con Ctrl+dígito y vuelve a él pulsando ese dígito. Cada escena guarda diez marcadores."
+      },
+      "duplicateAndGroup": {
+        "title": "Duplicar y agrupar",
+        "body": "⌘/Ctrl+D duplica los actores elegidos. ⌘/Ctrl+G los reúne en un Grupo que mueves de un solo gesto."
+      },
+      "sculptTerrain": {
+        "title": "Esculpir un terreno",
+        "body": "Abre Ventana › Paisaje, añade un Terreno y elige Esculpir. Las teclas [ y ] cambian el tamaño del pincel."
+      },
+      "paintAndScatter": {
+        "title": "Pintar el suelo, esparcir objetos",
+        "body": "En el panel Paisaje, Pintar el suelo colorea el terreno con un material. Dispersión reparte rocas y plantas según la pendiente."
+      },
+      "addLights": {
+        "title": "Iluminar la escena",
+        "body": "El menú Actor › Luces añade un sol, una luz puntual o un foco. Ajusta su color e intensidad en Detalles."
+      },
+      "skyDocument": {
+        "title": "Crear un cielo realista",
+        "body": "Elige Archivo › Nuevo… › Cielo. Ajusta la elevación y el acimut del sol, o genera un cielo con IA, para cambiar la hora del día."
+      },
+      "renderQuality": {
+        "title": "Ajustar la calidad de renderizado",
+        "body": "Abre Ventana › Calidad de renderizado para elegir un preajuste y ajustar cada grupo de calidad. Encuentra tu equilibrio entre belleza y velocidad."
+      },
+      "collisionPreset": {
+        "title": "Dar física a los objetos",
+        "body": "En Detalles › Colisión, el preajuste Objeto físico hace que un actor caiga y rebote. Muro invisible y Zona de activación también sirven."
+      },
+      "triggerZone": {
+        "title": "Reaccionar cuando el jugador entra",
+        "body": "Coloca un Activador con Actor › Jugabilidad: esta caja invisible avisa a tus scripts cuando el jugador entra. Añade también un Inicio del jugador."
+      },
+      "writeScripts": {
+        "title": "Escribir la lógica en TypeScript",
+        "body": "Crea un script con Archivo › Nuevo… › Script y luego Herramientas › Verificar los scripts. Los errores aparecen en el panel Problemas."
+      },
+      "buildInterface": {
+        "title": "Diseñar la interfaz del juego",
+        "body": "Archivo › Nuevo… › Interfaz abre el editor de interfaz: menús, indicadores y textos del juego se colocan como en un programa de dibujo."
+      },
+      "animateSequence": {
+        "title": "Animar una escena con una secuencia",
+        "body": "Crea una Secuencia, abre Ventana › Editor de secuencias y coloca claves con S. El editor construye los movimientos de cámara y de objetos."
+      },
+      "exportWebPage": {
+        "title": "Publicar tu juego en la web",
+        "body": "Construir › Exportar el juego (HTML/JS)… crea una página web que cualquier navegador con WebGPU puede ejecutar. Atajo: Mayús+⌘/Ctrl+E."
+      },
+      "connectAiAgent": {
+        "title": "Dejar que una IA maneje el editor",
+        "body": "Herramientas › Conectar una IA (MCP)… explica cómo enlazar Claude Code o Cursor. La IA construye entonces escenas con las mismas acciones que tú."
+      },
+      "undoHistory": {
+        "title": "Deshacer sin miedo",
+        "body": "⌘/Ctrl+Z deshace. Ventana › Historial de deshacer enumera cada paso de la escena: un clic en una línea te lleva de vuelta."
+      }
     }
   },
   "editorAbout": {
