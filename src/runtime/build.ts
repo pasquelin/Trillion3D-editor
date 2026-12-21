@@ -43,11 +43,11 @@ import { modelIn } from './actors'
 import { DEG } from '@shared/vec3'
 import { modelLoaded, modelStale } from './modelLoadHook'
 import { PREVIOUS_FORMAT_VERSION } from '#engine/packages/sdk-core/src/contracts/base.ts'
+import { type LoadPriority } from '#engine/packages/sdk-core/src/contracts/loadPriority.ts'
 import {
-  LOAD_PRIORITY,
-  LOAD_PRIORITY_RANGE,
-  type LoadPriority,
-} from '#engine/packages/sdk-core/src/contracts/loadPriority.ts'
+  prioritySetting,
+  settingFits,
+} from '#engine/packages/sdk-core/src/contracts/settingRules.ts'
 import { hangBoom, holderOf, mountUnder, type Boom } from './mounts'
 
 /**
@@ -578,18 +578,18 @@ export type ModelScene = {
   load(url: string, options?: Pick<LoadOptions, 'priority'>): Promise<LoadedModel>
 }
 
+/** The engine's own rule of a load priority (`prioritySetting`), which its load refuses whole off. */
+const LOAD_PRIORITY_RULE = prioritySetting('loadPriority')
+
 /**
- * A level's load priority as the load takes it: a word of the engine's scale, or a whole number
- * from 0 to 255. Any other value is left out of the load, which the engine would refuse whole and
- * leave the model unloaded; `writeModelFields` then refuses the field alone, as for any field.
+ * A level's load priority as the load takes it: what the engine's rule fits (`settingFits`), a word
+ * of its scale or a whole number from 0 to 255. Any other value is left out of the load, which the
+ * engine would refuse whole and leave the model unloaded; `writeModelFields` then refuses the field
+ * alone, as for any field.
  */
-const loadPriorityOf = (value: unknown): LoadPriority | undefined =>
-  (typeof value === 'string' && Object.hasOwn(LOAD_PRIORITY, value)) ||
-  (Number.isInteger(value) &&
-    (value as number) >= LOAD_PRIORITY_RANGE[0] &&
-    (value as number) <= LOAD_PRIORITY_RANGE[1])
-    ? (value as LoadPriority)
-    : undefined
+const loadPriorityTaken = (value: unknown): LoadPriority | undefined =>
+  // The rule fits only a word of the scale or a whole number on it: a `LoadPriority`.
+  settingFits(LOAD_PRIORITY_RULE, value) ? (value as LoadPriority) : undefined
 
 /**
  * Streams a compiled model into its actor's group, once the group is in a world's scene:
@@ -608,7 +608,7 @@ export async function loadModel(
   if (typeof source !== 'string' || !source || !wanted()) return
   try {
     const fields = group.userData[MODEL_FIELDS]
-    const priority = loadPriorityOf(isPlainRecord(fields) ? fields.loadPriority : undefined)
+    const priority = loadPriorityTaken(isPlainRecord(fields) ? fields.loadPriority : undefined)
     const url = await assets.url(source)
     const model = await scene.load(url, priority === undefined ? undefined : { priority })
     // The view went, or the object left, while the model streamed: `scene.load` hung it at the
