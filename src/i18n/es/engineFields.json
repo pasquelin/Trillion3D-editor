@@ -2175,7 +2175,8 @@
       "loadingDisplay": {
         "loadingVeil": "La primera imagen espera a que la vista de delante esté cargada: cada celda y cada malla cerca delante de la cámara, o una versión simplificada lo bastante cercana para sustituirlas. Desactivado, cada imagen se muestra en cuanto se dibuja y el mundo se completa en pantalla.",
         "loadingMist": "La parte lejana que aún se carga queda en una bruma ligera que retrocede a medida que llega.",
-        "loadingDither": "Un objeto que llega después de la primera imagen aparece en trama durante 0,2 segundos, en lugar de aparecer de golpe. La primera imagen, las capturas y las sombras no tienen trama. Sin llegadas en curso, ningún píxel paga este ajuste."
+        "loadingDither": "Un objeto que llega después de la primera imagen aparece en trama durante 0,2 segundos, en lugar de aparecer de golpe. La primera imagen, las capturas y las sombras no tienen trama. Sin llegadas en curso, ningún píxel paga este ajuste.",
+        "loadingRangeStore": "Los rangos de bytes que lee el mundo se quedan en el almacenamiento del navegador mientras su servidor los marque como vigentes. La siguiente visita los lee de allí, sin ninguna petición. El almacenamiento tiene un límite, y los rangos más antiguos salen primero. Desactivado, no se guarda nada."
       }
     },
     "world": {
@@ -5042,7 +5043,8 @@
         "loadingDisplay": {
           "loadingVeil": "Esperar la vista antes de la primera imagen",
           "loadingMist": "Bruma sobre lo lejano durante la carga",
-          "loadingDither": "Aparición en trama"
+          "loadingDither": "Aparición en trama",
+          "loadingRangeStore": "Guardar los rangos leídos para la siguiente visita"
         }
       },
       "world": {

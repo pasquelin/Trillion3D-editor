@@ -2175,7 +2175,8 @@
       "loadingDisplay": {
         "loadingVeil": "Gambar pertama menunggu hingga tampilan di depan dimuat: setiap sel dan mesh di dekat depan kamera, atau versi sederhana yang cukup dekat untuk menggantikannya. Nonaktif, setiap gambar tampil segera setelah digambar, dan dunia terisi di layar.",
         "loadingMist": "Bagian jauh yang masih dimuat tetap dalam kabut tipis yang mundur seiring kedatangannya.",
-        "loadingDither": "Objek yang tiba setelah gambar pertama muncul dengan dither selama 0,2 detik, bukan sekaligus. Gambar pertama, tangkapan, dan bayangan tidak memiliki dither. Tanpa kedatangan yang berlangsung, tidak ada piksel yang menanggung pengaturan ini."
+        "loadingDither": "Objek yang tiba setelah gambar pertama muncul dengan dither selama 0,2 detik, bukan sekaligus. Gambar pertama, tangkapan, dan bayangan tidak memiliki dither. Tanpa kedatangan yang berlangsung, tidak ada piksel yang menanggung pengaturan ini.",
+        "loadingRangeStore": "Rentang byte yang dibaca dunia tetap ada di penyimpanan browser selama servernya menandainya masih baru. Kunjungan berikutnya membacanya dari sana, tanpa permintaan. Penyimpanan punya batas, dan rentang tertua dihapus lebih dulu. Jika nonaktif, tidak ada yang disimpan."
       }
     },
     "world": {
@@ -5042,7 +5043,8 @@
         "loadingDisplay": {
           "loadingVeil": "Tunggu tampilan sebelum gambar pertama",
           "loadingMist": "Kabut di kejauhan saat memuat",
-          "loadingDither": "Muncul dengan dither"
+          "loadingDither": "Muncul dengan dither",
+          "loadingRangeStore": "Simpan rentang yang dibaca untuk kunjungan berikutnya"
         }
       },
       "world": {
