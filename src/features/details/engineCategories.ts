@@ -837,9 +837,9 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
     // `object3d.ts`: what the object does to the grass under it, whatever the grass says; only
     // blades are cleared (`undersideObjects.ts`), none while no grass grows them.
     { place: 'rendering', fields: ['grassUnder'], needs: [BLADES, MODEL_FOLIAGE] },
-    { place: 'performance', fields: ['maxDrawDistance'] },
-    // `offsetSwitches.ts`: what loads first, on the engine's one scale (`LOAD_PRIORITY`).
-    { place: 'performance', fields: ['loadPriority'] },
+    // `offsetSwitches.ts`: `loadPriority` is what loads first, on the engine's one scale
+    // (`LOAD_PRIORITY`).
+    { place: 'performance', fields: ['maxDrawDistance', 'loadPriority'] },
   ],
   material: [
     // `plan.ts:41`: a transmissive surface takes no other blending; the frame would refuse it.
