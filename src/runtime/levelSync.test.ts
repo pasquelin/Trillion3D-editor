@@ -450,7 +450,13 @@ function modelView() {
   const root = engine.object.group()
   scene.add(root)
   const asked: ((model: LoadedModel) => void)[] = []
-  const models = { load: () => new Promise<LoadedModel>(resolve => asked.push(resolve)) }
+  const options: unknown[] = []
+  const models = {
+    load: (_url: string, given?: unknown) => {
+      options.push(given)
+      return new Promise<LoadedModel>(resolve => asked.push(resolve))
+    },
+  }
   const sync = createLevelSync(engine, models, root, NO_ASSETS, { editor: true, world: NO_WORLD })
   const land = async () => {
     await settle()
@@ -460,7 +466,7 @@ function modelView() {
     await settle()
     return one
   }
-  return { scene, sync, land }
+  return { scene, sync, land, options }
 }
 
 describe('a model whose object leaves the scene for good', () => {
@@ -997,6 +1003,16 @@ describe('what a model does to the grass under it', () => {
     expect(modelOf(sync, rock.id)).toBe(model)
     expect(written()).toBeNull()
     expect(warned).not.toHaveBeenCalled()
+  })
+
+  // Written only once it lands, a `critical` model would stream at the 128 of none.
+  it('asks its load priority of the load itself, and none where it holds none', async () => {
+    const { sync, options } = modelView()
+    const rock = { ...modelActor(CRATE), engine: { object: { loadPriority: 'critical' } } }
+    const crate = modelActor(BOX)
+    sync.sync(levelOf(rock, crate))
+    await settle()
+    expect(options).toEqual([{ priority: 'critical' }, undefined])
   })
 })
 
