@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import type { FieldSchema } from '@/engine/engineSchema'
-import { mixedKeys } from '@/features/details/detailsTargets'
 import {
   controlOf,
   fromShown,
@@ -209,13 +208,14 @@ describe('a field with alternatives', () => {
       },
       mobility: { type: 'string', enum: ['static', 'movable'] },
     }
-    const mixed = (...records: Record<string, unknown>[]) =>
-      mixedKeys(records.map(values => markedValues(fields, values)))
 
-    expect(mixed({ loadPriority: 'high' }, { loadPriority: 64 }).size).toBe(0)
-    expect([...mixed({ loadPriority: 'high' }, { loadPriority: 'low' })]).toEqual(['loadPriority'])
-    expect([...mixed({ loadPriority: 'high' }, {})]).toEqual(['loadPriority'])
-    expect([...mixed({ mobility: 'static' }, { mobility: 'movable' })]).toEqual(['mobility'])
+    expect(markedValues(fields, { loadPriority: 'high' })).toEqual({ loadPriority: 64 })
+    expect(markedValues(fields, { loadPriority: 64 })).toEqual({ loadPriority: 64 })
+    expect(markedValues(fields, { loadPriority: 'urgent' })).toEqual({ loadPriority: 'urgent' })
+    expect(markedValues(fields, { mobility: 'static', other: 1 })).toEqual({
+      mobility: 'static',
+      other: 1,
+    })
   })
 })
 

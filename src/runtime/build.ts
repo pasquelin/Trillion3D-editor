@@ -592,10 +592,13 @@ export async function loadModel(
     const fields = group.userData[MODEL_FIELDS]
     const priority = isPlainRecord(fields) ? fields.loadPriority : undefined
     const url = await assets.url(source)
-    const model = await (typeof priority === 'string' || typeof priority === 'number'
-      ? // The level's word or number, which the engine checks by name as `loadPriority` itself.
-        scene.load(url, { priority: priority as LoadOptions['priority'] })
-      : scene.load(url))
+    const model = await scene.load(
+      url,
+      typeof priority === 'string' || typeof priority === 'number'
+        ? // The level's word or number, which the engine checks by name as `loadPriority` itself.
+          { priority: priority as LoadOptions['priority'] }
+        : undefined,
+    )
     // The view went, or the object left, while the model streamed: `scene.load` hung it at the
     // scene's root, where it would stay. A world disposed meanwhile is asked nothing for it: the
     // engine lets a disposed world off the models destroyed in it.

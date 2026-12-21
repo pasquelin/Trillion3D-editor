@@ -174,7 +174,8 @@ export const markedValues = (
   Object.fromEntries(
     Object.entries(values).map(([name, value]) => {
       const schema = fields[name]
-      return [name, schema ? marked(simpleOf(schema), value) : value]
+      // Only a word stands for a number: the schema is narrowed for no other value.
+      return [name, schema && typeof value === 'string' ? marked(simpleOf(schema), value) : value]
     }),
   )
 
