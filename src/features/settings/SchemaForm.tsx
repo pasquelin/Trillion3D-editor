@@ -633,6 +633,7 @@ function SchemaField({
             actions={actions}
             onReset={reset}
             bounds={{ min: control.min, max: control.max }}
+            whole={schema.type === 'integer'}
             // None written, the parent's value holds (`inherited`): said where the number goes,
             // unless the objects edited together disagree (« Multiple Values »).
             placeholder={schema.inherited && !mixed ? t('details.inherited') : undefined}
@@ -711,6 +712,7 @@ function UnsetNumber({
   actions,
   onReset,
   bounds,
+  whole,
   placeholder,
   onChange,
 }: {
@@ -723,13 +725,16 @@ function UnsetNumber({
   actions?: ReactNode
   onReset?: () => void
   bounds: { min?: number; max?: number }
+  /** A count (`integer`): what is typed is taken whole, as the slider's notch of 1 gives it. */
+  whole: boolean
   /** What the empty field reads: where its value comes from while none is written. */
   placeholder?: string
   onChange: (value: number) => void
 }) {
   const [draft, setDraft] = useState('')
   const commit = () => {
-    const value = parseDecimal(draft)
+    const typed = parseDecimal(draft)
+    const value = whole ? Math.round(typed) : typed
     if (draft.trim() && Number.isFinite(value) && withinBounds(value, bounds)) onChange(value)
     setDraft('')
   }
