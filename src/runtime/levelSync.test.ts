@@ -1017,13 +1017,16 @@ describe('what a model does to the grass under it', () => {
 
   // The engine refuses a load asked off its scale whole: the model would never show.
   it('loads a model whose load priority is off the scale, without it', async () => {
-    const { sync, options } = modelView()
+    const { sync, options, land } = modelView()
     const rock = { ...modelActor(CRATE), engine: { object: { loadPriority: 300 } } }
     const pebble = { ...modelActor(BOX), engine: { object: { loadPriority: 'urgent' } } }
     sync.sync(levelOf(rock, pebble))
     await settle()
     expect(options).toEqual([undefined, undefined])
-    expect(modelOf(sync, rock.id)).toBeDefined()
+    const first = await land()
+    const second = await land()
+    expect(modelOf(sync, rock.id)).toBe(first.model)
+    expect(modelOf(sync, pebble.id)).toBe(second.model)
   })
 })
 
