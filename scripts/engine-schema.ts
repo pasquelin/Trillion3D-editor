@@ -264,6 +264,26 @@ const withRegistryDescription = (schema: Schema, registry: Schema | undefined): 
     ? schema
     : { ...schema, description: registry.description }
 
+/**
+ * `declared`, each field the engine's own table (`OBJECT_DEFAULTS_SCHEMA.fields`) gives several
+ * kinds (`anyOf`) taken whole from it: a declaration reads its getter's alone — an object's
+ * `loadPriority` a number, where it takes a word of the scale too, whole, 0 to 255, or none.
+ */
+function withEngineKinds(
+  declared: Record<string, Schema>,
+  table: Record<string, Schema> = {},
+): Record<string, Schema> {
+  return Object.fromEntries(
+    Object.entries(declared).map(([name, schema]): [string, Schema] => {
+      const engine = table[name]
+      if (!engine?.anyOf) return [name, schema]
+      const { type: _getter, ...said } = schema
+      const { description, ...kinds } = engine
+      return [name, { ...said, ...kinds, description: said.description || description || '' }]
+    }),
+  )
+}
+
 /** A field's kind, when it is one a form can draw; a colour is a readonly `Color` set in place;
  *  with `lists`, a list of numbers too (`listSchemaOf`). */
 function schemaOf(
@@ -712,8 +732,14 @@ async function main() {
     },
     objects: {
       material: fields(FILES.material, 'Material'),
-      light: fields(FILES.light, 'Light'),
-      object: fields(FILES.mesh, 'Mesh'),
+      light: withEngineKinds(
+        fields(FILES.light, 'Light'),
+        tables.OBJECT_DEFAULTS_SCHEMA.fields.Light,
+      ),
+      object: withEngineKinds(
+        fields(FILES.mesh, 'Mesh'),
+        tables.OBJECT_DEFAULTS_SCHEMA.fields.Mesh,
+      ),
       body: {
         ...fields(FILES.body, 'PhysicsBodyOptions'),
         // What the declarations read above leave out, the engine's own schema of each: a body's

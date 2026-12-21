@@ -127,9 +127,18 @@ describe('the foliage settings, in the schema', () => {
 })
 
 describe('the load priority, in the schema', () => {
-  it('lists what loads first, an object’s number on the one scale, and a source’s, 128 by default', () => {
+  it('lists what loads first, an object’s and a light’s word or whole number on the one scale or none, and a source’s, 128 by default', () => {
     const schema: EngineSchema = JSON.parse(schemaText)
-    expect(schema.objects.object.loadPriority).toEqual({ type: 'number' })
+    // An object's and a light's are the engine's own shape: a word of the scale or a whole number
+    // in its range, or none, which follows the parent.
+    for (const fields of [schema.objects.object, schema.objects.light])
+      expect(fields.loadPriority).toEqual({
+        anyOf: [
+          { type: 'integer', minimum: 0, maximum: 255 },
+          { type: 'string', enum: ['critical', 'high', 'normal', 'low', 'deferred'] },
+        ],
+        nullable: true,
+      })
     expect(schema.objects.streamingSource?.priority).toEqual({
       anyOf: [
         { type: 'integer', minimum: 0, maximum: 255 },
@@ -146,6 +155,12 @@ describe('the load priority, in the schema', () => {
     expect(valueRefusal(priority, 64)).toBeNull()
     expect(valueRefusal(priority, 900)?.code).toBe('max')
     expect(valueRefusal(priority, 'urgent')?.code).toBe('choice')
+    const own = schema.objects.object.loadPriority!
+    expect(valueRefusal(own, 'high')).toBeNull()
+    expect(valueRefusal(own, 0)).toBeNull()
+    expect(valueRefusal(own, 300)?.code).toBe('max')
+    expect(valueRefusal(own, 12.5)?.code).toBe('whole')
+    expect(valueRefusal(own, -1)?.code).toBe('min')
   })
 })
 
