@@ -393,6 +393,7 @@
     "multipleKinds_other": "{{count, number}} ممثل من أنواع مختلفة: لا تُعرض إلا خصائصهم المشتركة",
     "multipleValues": "قيم متعددة",
     "unset": "بلا",
+    "inherited": "موروث من العنصر الأب",
     "multipleValuesShort": "—",
     "needs": {
       "on": "فعّل {{names}} أولًا.",
