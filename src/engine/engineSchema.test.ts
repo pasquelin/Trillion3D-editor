@@ -260,6 +260,15 @@ describe('a value checked against its field', () => {
     expect(checkValue(shape, [1])).toBe('must be a record')
   })
 
+  // A record or a list refused said the first alternative's words: « must be true or false ».
+  it('refuses a value of several kinds in the words of the kind it has, a record’s or a list’s', () => {
+    const either: FieldSchema = { anyOf: [{ type: 'boolean' }, shape] }
+    expect(checkValue(either, { foo: 1 })).toBe('foo is not one of its fields: radius, axis')
+    expect(checkValue(either, 'yes')).toBe('must be true or false')
+    const flagOrList: FieldSchema = { anyOf: [{ type: 'boolean' }, shapes] }
+    expect(checkValue(flagOrList, [{}, {}, {}])).toBe('must hold at most 2 items')
+  })
+
   // Read off the prototype, a name every object has found a function there, which took any value.
   it('refuses a name every object has, which no record of fields names', () => {
     expect(checkValue(shape, { constructor: 1 })).toBe(
