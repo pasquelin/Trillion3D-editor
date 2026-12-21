@@ -40,6 +40,7 @@ const OPENING: WorldLoading = {
   total: null,
   waiting: true,
   opening: true,
+  progress: 0,
   fault: null,
 }
 

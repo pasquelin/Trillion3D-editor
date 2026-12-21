@@ -158,5 +158,6 @@ const EMPTY: WorldLoading = {
   total: null,
   waiting: false,
   opening: false,
+  progress: 1,
   fault: null,
 }
