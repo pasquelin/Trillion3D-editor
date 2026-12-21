@@ -150,7 +150,7 @@ describe('the load priority, in the schema', () => {
 })
 
 describe('the loading display, in the schema', () => {
-  it('lists whether the first image waits for the view, a mist hides the far world and an arrival dithers in', () => {
+  it('lists whether the first image waits for the view, a mist hides the far world, an arrival dithers in and the read ranges are kept for the next visit', () => {
     const schema: EngineSchema = JSON.parse(schemaText)
     const family = schema.families.find(({ name }) => name === 'loadingDisplay')
     expect(family?.member).toBe('loadingDisplay')
@@ -158,6 +158,7 @@ describe('the loading display, in the schema', () => {
       loadingVeil: { type: 'boolean', default: true },
       loadingMist: { type: 'boolean', default: true },
       loadingDither: { type: 'boolean', default: true },
+      loadingRangeStore: { type: 'boolean', default: true },
     })
   })
 })

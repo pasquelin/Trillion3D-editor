@@ -2175,7 +2175,8 @@
       "loadingDisplay": {
         "loadingVeil": "Das erste Bild wartet, bis die Ansicht vorne geladen ist: jede Zelle und jedes Mesh nahe vor der Kamera oder eine vereinfachte Version, die nah genug ist, um sie zu ersetzen. Aus, wird jedes Bild gezeigt, sobald es gezeichnet ist, und die Welt füllt sich auf dem Bildschirm.",
         "loadingMist": "Der ferne Teil, der noch lädt, bleibt in leichtem Dunst, der zurückweicht, während er ankommt.",
-        "loadingDither": "Ein Objekt, das nach dem ersten Bild ankommt, erscheint 0,2 Sekunden lang in einem Raster statt auf einmal. Das erste Bild, die Aufnahmen und die Schatten haben kein Raster. Ohne laufende Ankunft zahlt kein Pixel für diese Einstellung."
+        "loadingDither": "Ein Objekt, das nach dem ersten Bild ankommt, erscheint 0,2 Sekunden lang in einem Raster statt auf einmal. Das erste Bild, die Aufnahmen und die Schatten haben kein Raster. Ohne laufende Ankunft zahlt kein Pixel für diese Einstellung.",
+        "loadingRangeStore": "Die Bytebereiche, die die Welt liest, bleiben im Speicher des Browsers, solange ihr Server sie als aktuell kennzeichnet. Der nächste Besuch liest sie von dort, ohne Anfrage. Der Speicher ist begrenzt, und die ältesten Bereiche gehen zuerst. Aus, wird nichts behalten."
       }
     },
     "world": {
@@ -5042,7 +5043,8 @@
         "loadingDisplay": {
           "loadingVeil": "Vor dem ersten Bild auf die Ansicht warten",
           "loadingMist": "Dunst über der Ferne beim Laden",
-          "loadingDither": "Erscheinen im Raster"
+          "loadingDither": "Erscheinen im Raster",
+          "loadingRangeStore": "Gelesene Bereiche für den nächsten Besuch behalten"
         }
       },
       "world": {
