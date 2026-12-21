@@ -272,19 +272,19 @@ describe('a mesh’s engine rows, each only while it changes the image', () => {
 
   it('keep what an object does to the grass under it in Rendering, for a mesh and no light', () => {
     expect(acting(box(), 'rendering', growing)).toContain('grassUnder')
-    for (const place of [...CATEGORIES, 'light', 'shadows'] as const)
+    for (const place of [...CATEGORIES, 'light', 'shadows'] satisfies Place[])
       expect(drawn(light('spot'), place, growing)).not.toContain('grassUnder')
   })
 
   it('keep what loads first in Performance, for a mesh and no light', () => {
     expect(names(box(), 'performance')).toContain('loadPriority')
-    for (const place of [...CATEGORIES, 'light', 'shadows'] as const)
+    for (const place of [...CATEGORIES, 'light', 'shadows'] satisfies Place[])
       expect(drawn(light('spot'), place, growing)).not.toContain('loadPriority')
   })
 
   it('give a compiled model whether it moves, what it does to the grass and what loads first, and no other row', () => {
     const rock = createActor('model', { name: 'Rock' })
-    const places = [...CATEGORIES, 'shadows', 'light', 'physics'] as const
+    const places: Place[] = [...CATEGORIES, 'shadows', 'light', 'physics']
     const own = ['mobility', 'grassUnder']
     expect(places.flatMap(place => drawn(rock, place, growing))).toEqual([...own, 'loadPriority'])
     expect(acting(rock, 'rendering', growing)).toEqual(own)
