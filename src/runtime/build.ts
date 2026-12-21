@@ -43,6 +43,11 @@ import { modelIn } from './actors'
 import { DEG } from '@shared/vec3'
 import { modelLoaded, modelStale } from './modelLoadHook'
 import { PREVIOUS_FORMAT_VERSION } from '#engine/packages/sdk-core/src/contracts/base.ts'
+import {
+  LOAD_PRIORITY,
+  LOAD_PRIORITY_RANGE,
+  type LoadPriority,
+} from '#engine/packages/sdk-core/src/contracts/loadPriority.ts'
 import { hangBoom, holderOf, mountUnder, type Boom } from './mounts'
 
 /**
@@ -574,6 +579,19 @@ export type ModelScene = {
 }
 
 /**
+ * A level's load priority as the load takes it: a word of the engine's scale, or a whole number
+ * from 0 to 255. Any other value is left out of the load, which the engine would refuse whole and
+ * leave the model unloaded; `writeModelFields` then refuses the field alone, as for any field.
+ */
+const loadPriorityOf = (value: unknown): LoadPriority | undefined =>
+  (typeof value === 'string' && Object.hasOwn(LOAD_PRIORITY, value)) ||
+  (Number.isInteger(value) &&
+    (value as number) >= LOAD_PRIORITY_RANGE[0] &&
+    (value as number) <= LOAD_PRIORITY_RANGE[1])
+    ? (value as LoadPriority)
+    : undefined
+
+/**
  * Streams a compiled model into its actor's group, once the group is in a world's scene:
  * `scene.load` belongs to the world, which `buildActor` does not know. A light's files are read
  * first by the same call, so what waits on it (a swap, a capture) waits on them. Its load
@@ -590,15 +608,9 @@ export async function loadModel(
   if (typeof source !== 'string' || !source || !wanted()) return
   try {
     const fields = group.userData[MODEL_FIELDS]
-    const priority = isPlainRecord(fields) ? fields.loadPriority : undefined
+    const priority = loadPriorityOf(isPlainRecord(fields) ? fields.loadPriority : undefined)
     const url = await assets.url(source)
-    const model = await scene.load(
-      url,
-      typeof priority === 'string' || typeof priority === 'number'
-        ? // The level's word or number, which the engine checks by name as `loadPriority` itself.
-          { priority: priority as LoadOptions['priority'] }
-        : undefined,
-    )
+    const model = await scene.load(url, priority === undefined ? undefined : { priority })
     // The view went, or the object left, while the model streamed: `scene.load` hung it at the
     // scene's root, where it would stay. A world disposed meanwhile is asked nothing for it: the
     // engine lets a disposed world off the models destroyed in it.
