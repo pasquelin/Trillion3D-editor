@@ -350,20 +350,28 @@ const landedFields = new WeakMap<Object3D, Record<string, unknown>>()
 
 /**
  * Writes a compiled model's own engine fields (`MODEL_OBJECT_FIELDS`) on `model`, the root the
- * engine reads them on (`undersideObjects.ts`), through its own checked members: each one left out
- * at what the model held as it landed, so a field taken away needs no new model. Only a value that
- * changed is written: the engine draws again what clears the grass at each write. What the engine
- * refused.
+ * engine reads them on (`undersideObjects.ts`, `loadPriorityOf`), through its own checked members:
+ * each one left out at what the model held as it landed, so a field taken away needs no new model
+ * — its load priority at none, which follows its parent: the 128 it reads back with none written
+ * would hold as its own. Only a value that changed is written: the engine draws again what clears
+ * the grass at each write. What the engine refused.
  */
 function writeModelFields(model: Object3D, fields: unknown): string[] {
   const own = isPlainRecord(fields) ? fields : {}
   const landed = cachedOn(landedFields, model, () =>
-    Object.fromEntries(MODEL_OBJECT_FIELDS.map(name => [name, Reflect.get(model, name)])),
+    Object.fromEntries(
+      MODEL_OBJECT_FIELDS.map(name => [
+        name,
+        name === 'loadPriority' ? null : Reflect.get(model, name),
+      ]),
+    ),
   )
   const refused: string[] = []
   for (const name of MODEL_OBJECT_FIELDS) {
     const value = own[name] ?? landed[name]
-    if (Reflect.get(model, name) !== value)
+    // A priority reads back its number, never the word or the none written: written each time,
+    // which the engine passes over where it holds it already (`assignRule`).
+    if (name === 'loadPriority' || Reflect.get(model, name) !== value)
       writeOrNote(() => Reflect.set(model, name, value), name, refused)
   }
   return refused

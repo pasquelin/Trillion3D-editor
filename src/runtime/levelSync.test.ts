@@ -975,6 +975,29 @@ describe('what a model does to the grass under it', () => {
     expect(modelOf(sync, rock.id)).toBe(model)
     expect(model.mobility).toBe(engine.object.group().mobility)
   })
+
+  // `loadPriorityOf`: its meshes load by its root's priority where they hold none of their own.
+  // What the editor writes on the root is read, the engine turning a word into its number.
+  it('takes its load priority on its root as it lands, then in place, and none once taken away', async () => {
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const set = vi.spyOn(Reflect, 'set')
+    const { sync, land } = modelView()
+    const rock = { ...modelActor(CRATE), engine: { object: { loadPriority: 'high' } } }
+    sync.sync(levelOf(rock))
+    const { model } = await land()
+    const written = () =>
+      set.mock.calls.filter(([on, key]) => on === model && key === 'loadPriority').at(-1)?.[2]
+    expect(written()).toBe('high')
+
+    sync.sync(levelOf({ ...rock, engine: { object: { loadPriority: 200 } } }))
+    expect(written()).toBe(200)
+    // Taken away: none written, which follows its parent, never a number of its own.
+    sync.sync(levelOf({ ...rock, engine: {} }))
+    await settle()
+    expect(modelOf(sync, rock.id)).toBe(model)
+    expect(written()).toBeNull()
+    expect(warned).not.toHaveBeenCalled()
+  })
 })
 
 /** The compiled model hung under an actor's object. */
