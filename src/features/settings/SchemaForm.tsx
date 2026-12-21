@@ -631,6 +631,8 @@ function SchemaField({
             scId={scId}
             actions={actions}
             bounds={{ min: control.min, max: control.max }}
+            // None written, the parent's value holds (`inherited`): said where the number goes.
+            placeholder={schema.inherited ? t('details.inherited') : undefined}
             onChange={onChange}
           />
         )
@@ -704,6 +706,7 @@ function UnsetNumber({
   disabled,
   actions,
   bounds,
+  placeholder,
   onChange,
 }: {
   label: string
@@ -712,6 +715,8 @@ function UnsetNumber({
   disabled: boolean
   actions?: ReactNode
   bounds: { min?: number; max?: number }
+  /** What the empty field reads: where its value comes from while none is written. */
+  placeholder?: string
   onChange: (value: number) => void
 }) {
   const [draft, setDraft] = useState('')
@@ -728,6 +733,7 @@ function UnsetNumber({
       scId={scId}
       disabled={disabled}
       actions={actions}
+      placeholder={placeholder}
       onChange={setDraft}
       onGestureEnd={commit}
     />

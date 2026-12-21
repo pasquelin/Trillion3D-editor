@@ -387,6 +387,7 @@
     "multipleKinds_other": "{{count, number}}개 액터 선택됨 (종류가 서로 다름): 공통된 속성만 표시됩니다",
     "multipleValues": "여러 값",
     "unset": "없음",
+    "inherited": "부모에서 상속됨",
     "multipleValuesShort": "—",
     "needs": {
       "on": "{{names}}부터 활성화하세요.",

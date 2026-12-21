@@ -387,6 +387,7 @@
     "multipleKinds_other": "{{count, number}} actor thuộc các loại khác nhau: chỉ hiện các thuộc tính chung của chúng",
     "multipleValues": "Nhiều giá trị",
     "unset": "Không",
+    "inherited": "Kế thừa từ đối tượng cha",
     "multipleValuesShort": "—",
     "needs": {
       "on": "Hãy bật {{names}} trước.",

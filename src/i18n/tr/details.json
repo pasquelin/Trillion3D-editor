@@ -387,6 +387,7 @@
     "multipleKinds_other": "{{count, number}} farklı türde aktör: yalnızca ortak özellikleri gösterilir",
     "multipleValues": "Birden çok değer",
     "unset": "Yok",
+    "inherited": "Üst öğeden devralınır",
     "multipleValuesShort": "—",
     "needs": {
       "on": "Önce {{names}} açın.",

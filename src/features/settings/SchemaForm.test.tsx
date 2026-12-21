@@ -141,6 +141,28 @@ describe('an engine form’s choices', () => {
 
     expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('64')
   })
+
+  // `loadPriorityOf`: none written, the object loads by its parent's, not by the root's 128.
+  it('say that a value left unwritten follows the parent’s', () => {
+    const priority: FieldSchema = {
+      anyOf: [{ type: 'integer', minimum: 0, maximum: 255 }],
+      inherited: true,
+    }
+    render(
+      <SchemaForm
+        fields={{ priority }}
+        values={{}}
+        onChange={onChange}
+        scId="t"
+        words={fieldWords('objects.Mesh')}
+      />,
+    )
+
+    expect(screen.getByRole('textbox').getAttribute('placeholder')).toBe(
+      i18n.t('details.inherited'),
+    )
+    expect(i18n.t('details.inherited')).not.toBe('details.inherited')
+  })
 })
 
 describe('an engine form’s numbers', () => {
