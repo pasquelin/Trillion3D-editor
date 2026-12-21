@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { FieldSchema } from '@/engine/engineSchema'
-import { controlOf, fromShown, shownField, simpleOf, type ControlRules } from './schemaControl'
+import { mixedKeys } from '@/features/details/detailsTargets'
+import {
+  controlOf,
+  fromShown,
+  markedValues,
+  shownField,
+  simpleOf,
+  type ControlRules,
+} from './schemaControl'
 
 // The rules each form draws by, as `SchemaForm` and `SettingSchemaList` hold them.
 const ROW: ControlRules = { mostNotches: 1000, colourAsList: true }
@@ -190,6 +198,24 @@ describe('a field with alternatives', () => {
     expect(shownField(simple, 'critical').value).toBe(0)
     expect(shownField(simple, 12).value).toBe(12)
     expect(shownField(simple, 'urgent').value).toBe('urgent')
+  })
+
+  // A selection's rows compare what they show: `high` and 64 are the same priority.
+  it('compares a selection by the numbers its words stand for', () => {
+    const fields: Record<string, FieldSchema> = {
+      loadPriority: {
+        anyOf: [{ type: 'integer' }, { type: 'string', enum: ['high', 'low'] }],
+        marks: { high: 64, low: 192 },
+      },
+      mobility: { type: 'string', enum: ['static', 'movable'] },
+    }
+    const mixed = (...records: Record<string, unknown>[]) =>
+      mixedKeys(records.map(values => markedValues(fields, values)))
+
+    expect(mixed({ loadPriority: 'high' }, { loadPriority: 64 }).size).toBe(0)
+    expect([...mixed({ loadPriority: 'high' }, { loadPriority: 'low' })]).toEqual(['loadPriority'])
+    expect([...mixed({ loadPriority: 'high' }, {})]).toEqual(['loadPriority'])
+    expect([...mixed({ mobility: 'static' }, { mobility: 'movable' })]).toEqual(['mobility'])
   })
 })
 

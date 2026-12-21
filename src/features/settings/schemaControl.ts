@@ -163,6 +163,21 @@ const marked = (schema: FieldSchema, value: unknown): unknown =>
     ? schema.marks[value]
     : value
 
+/**
+ * `values` as their rows show them, each word of a scale (`marks`) as its number: what a selection
+ * is compared by, so `high` on one object and 64 on another are one value, not several.
+ */
+export const markedValues = (
+  fields: Record<string, FieldSchema>,
+  values: Record<string, unknown>,
+): Record<string, unknown> =>
+  Object.fromEntries(
+    Object.entries(values).map(([name, value]) => {
+      const schema = fields[name]
+      return [name, schema ? marked(simpleOf(schema), value) : value]
+    }),
+  )
+
 /** The units of an angle, or of a turn's speed, a form shows and takes in degrees. */
 const RADIANS: ReadonlySet<string | undefined> = new Set(['radians', 'radiansPerSecond'])
 
