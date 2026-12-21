@@ -20,7 +20,7 @@ import { parseDecimal } from '@/helpers/format'
 import { isPlainRecord } from '@shared/guards'
 import { hexToLinear } from '@shared/color'
 import { colourFromLinearRgb } from '@shared/domain/color'
-import { withinBounds } from '@shared/numeric'
+import { bound, withinBounds, type NumericBounds } from '@shared/numeric'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { TIP_BOTTOM, TIP_LEFT } from '@/helpers/tooltip'
 import { fieldSearchText } from './fieldSearch'
@@ -626,17 +626,15 @@ function SchemaField({
       if (typeof current !== 'number')
         return (
           <UnsetNumber
-            label={label}
-            {...state}
-            scId={scId}
-            mixed={mixed}
-            actions={actions}
-            onReset={reset}
-            bounds={{ min: control.min, max: control.max }}
-            whole={schema.type === 'integer'}
-            // None written, the parent's value holds (`inherited`): said where the number goes,
-            // unless the objects edited together disagree (« Multiple Values »).
-            placeholder={schema.inherited && !mixed ? t('details.inherited') : undefined}
+            {...row}
+            // A count is typed to its notch, as `NumberField` takes it (`exactTyping` off).
+            bounds={{
+              min: control.min,
+              max: control.max,
+              step: schema.type === 'integer' ? control.step : undefined,
+            }}
+            // None written, the parent's value holds (`inherited`): said where the number goes.
+            placeholder={schema.inherited ? t('details.inherited') : undefined}
             onChange={onChange}
           />
         )
@@ -712,7 +710,6 @@ function UnsetNumber({
   actions,
   onReset,
   bounds,
-  whole,
   placeholder,
   onChange,
 }: {
@@ -724,17 +721,15 @@ function UnsetNumber({
   mixed?: boolean
   actions?: ReactNode
   onReset?: () => void
-  bounds: { min?: number; max?: number }
-  /** A count (`integer`): what is typed is taken whole, as the slider's notch of 1 gives it. */
-  whole: boolean
+  /** Its ends, and the notch a count is typed to. */
+  bounds: NumericBounds
   /** What the empty field reads: where its value comes from while none is written. */
   placeholder?: string
   onChange: (value: number) => void
 }) {
   const [draft, setDraft] = useState('')
   const commit = () => {
-    const typed = parseDecimal(draft)
-    const value = whole ? Math.round(typed) : typed
+    const value = bound(parseDecimal(draft), { step: bounds.step })
     if (draft.trim() && Number.isFinite(value) && withinBounds(value, bounds)) onChange(value)
     setDraft('')
   }
