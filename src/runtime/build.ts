@@ -1,4 +1,4 @@
-import type { Light, LoadedModel, Material, Mesh, Object3D, Texture } from 'trillion3d'
+import type { Light, LoadedModel, LoadOptions, Material, Mesh, Object3D, Texture } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { EngineValues } from '@/engine/engineSettings'
 import type { Actor, ActorOf, Transform, Vec3 } from '@/model/level'
@@ -567,13 +567,19 @@ const MODEL_SOURCE = 't3dModelSource'
 /** A model actor's engine object fields, kept on its group for its model to land with. */
 const MODEL_FIELDS = 't3dModelFields'
 
+/** What loads a compiled model: a world's scene, its load priority asked with it. */
+export type ModelScene = {
+  load(url: string, options?: Pick<LoadOptions, 'priority'>): Promise<LoadedModel>
+}
+
 /**
  * Streams a compiled model into its actor's group, once the group is in a world's scene:
  * `scene.load` belongs to the world, which `buildActor` does not know. A light's files are read
- * first by the same call, so what waits on it (a swap, a capture) waits on them.
+ * first by the same call, so what waits on it (a swap, a capture) waits on them. Its load
+ * priority goes with the load: written after it lands, a `critical` model would load at 128.
  */
 export async function loadModel(
-  scene: { load(url: string): Promise<LoadedModel> },
+  scene: ModelScene,
   group: Object3D,
   assets: AssetSource,
   wanted: () => boolean = () => true,
@@ -582,7 +588,13 @@ export async function loadModel(
   const source = group.userData[MODEL_SOURCE]
   if (typeof source !== 'string' || !source || !wanted()) return
   try {
-    const model = await scene.load(await assets.url(source))
+    const fields = group.userData[MODEL_FIELDS]
+    const priority = isPlainRecord(fields) ? fields.loadPriority : undefined
+    const url = await assets.url(source)
+    const model = await (typeof priority === 'string' || typeof priority === 'number'
+      ? // The level's word or number, which the engine checks by name as `loadPriority` itself.
+        scene.load(url, { priority: priority as LoadOptions['priority'] })
+      : scene.load(url))
     // The view went, or the object left, while the model streamed: `scene.load` hung it at the
     // scene's root, where it would stay. A world disposed meanwhile is asked nothing for it: the
     // engine lets a disposed world off the models destroyed in it.
