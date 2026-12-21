@@ -2438,7 +2438,7 @@
         "affectIndirectLighting": "Memberi objek tempatnya di atlas permukaan: objek memantulkan cahayanya ke sekitarnya dan tampak dalam apa yang dibaca sinar dari adegan. Jika tidak dicentang, objek tidak lagi menerangi apa pun secara tidak langsung. Dicentang secara default.",
         "grassUnder": "Apa yang dilakukan objek pada rumput di bawahnya. Otomatis membersihkan rumput jika objek tetap dan tidak tembus pandang, dan varian helai membersihkan di bawah objek. Bersihkan selalu membersihkannya, Pertahankan tidak pernah. Rumput hanya dibersihkan di tempat objek turun lebih rendah daripada ujung helai.",
         "maxDrawDistance": "Melewati jarak ini dari kamera, objek tidak lagi digambar, baik dalam bayangan maupun sinar, untuk meringankan gambar. Pada 0, tanpa batas.",
-        "loadPriority": "Apa yang dimuat lebih dulu, dari 0 (pertama) hingga 255 (terakhir), bawaan 128. Pada 0 (kritis), gambar pertama menunggu objek di mana pun ia berada. Pada 255 (ditunda), tidak ada yang menunggunya. Mesh di bawahnya mengikuti prioritasnya.",
+        "loadPriority": "Apa yang dimuat lebih dulu, dari 0 (pertama) hingga 255 (terakhir). Pada 0 (kritis), gambar pertama menunggu objek di mana pun ia berada. Pada 255 (ditunda), tidak ada yang menunggunya. Tanpa nilai yang diatur, objek mengikuti induknya, 128 di akar. Mesh di bawahnya mengikuti prioritasnya.",
         "editorHelper": "Menandai objek editor, seperti badan lampu atau kamera: objek tidak memproyeksikan bayangan, tidak menerangi apa pun secara tidak langsung, dan tetap di luar pantulan serta sinar."
       },
       "body": {

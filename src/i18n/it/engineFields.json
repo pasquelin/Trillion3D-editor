@@ -2438,7 +2438,7 @@
         "affectIndirectLighting": "Dà all’oggetto il suo posto nell’atlante delle superfici: rimanda la sua luce su ciò che lo circonda e compare in ciò che i raggi leggono della scena. Deselezionato, non illumina più nulla indirettamente. Selezionato per impostazione predefinita.",
         "grassUnder": "Cosa fa l’oggetto all’erba che ha sotto. Auto la libera quando l’oggetto è fisso e non trasparente, e la varietà di steli libera sotto gli oggetti. Libera la libera sempre, Mantieni mai. L’erba è liberata solo dove l’oggetto scende più in basso delle punte degli steli.",
         "maxDrawDistance": "Oltre questa distanza dalla telecamera, l’oggetto non viene più disegnato, né nelle ombre né nei raggi, per alleggerire l’immagine. A 0, nessun limite.",
-        "loadPriority": "Ciò che si carica per primo, da 0 (per primo) a 255 (per ultimo), 128 per impostazione predefinita. A 0 (critica), la prima immagine attende l’oggetto ovunque si trovi. A 255 (differita), nulla lo attende. Le mesh sotto di esso seguono la sua priorità.",
+        "loadPriority": "Ciò che si carica per primo, da 0 (per primo) a 255 (per ultimo). A 0 (critico), la prima immagine attende l’oggetto ovunque si trovi. A 255 (differito), nulla lo attende. Senza un valore impostato, l’oggetto segue il suo genitore, 128 alla radice. Le mesh sotto di esso seguono la sua priorità.",
         "editorHelper": "Contrassegna un oggetto dell’editor, come il corpo di una lampada o di una camera: non proietta ombre, non illumina nulla in modo indiretto e resta fuori da riflessi e raggi."
       },
       "body": {

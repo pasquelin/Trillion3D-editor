@@ -2438,7 +2438,7 @@
         "affectIndirectLighting": "Donne à l’objet sa place dans le cache de surfaces : il renvoie sa lumière sur ce qui l’entoure et se voit dans ce que les rayons lisent de la scène. Décoché, il n’éclaire plus rien indirectement. Coché par défaut.",
         "grassUnder": "Ce que l’objet fait à l’herbe qui est dessous. Auto la dégage quand l’objet est fixe et non transparent, et que la variété de brins dégage sous les objets. Dégager la dégage toujours, Garder jamais. L’herbe n’est dégagée que là où l’objet descend plus bas que la pointe des brins.",
         "maxDrawDistance": "Au-delà de cette distance de la caméra, l’objet n’est plus dessiné, ni dans les ombres ni dans les rayons, pour alléger l’image. À 0, aucune limite.",
-        "loadPriority": "Ce qui se charge d’abord, de 0 (en premier) à 255 (en dernier), 128 par défaut. À 0 (critique), la première image attend l’objet où qu’il soit. À 255 (différé), rien ne l’attend. Les maillages sous lui suivent sa priorité.",
+        "loadPriority": "Ce qui se charge d’abord, de 0 (en premier) à 255 (en dernier). À 0 (critique), la première image attend l’objet où qu’il soit. À 255 (différé), rien ne l’attend. Sans valeur choisie, l’objet suit son parent, 128 à la racine. Les maillages sous lui suivent sa priorité.",
         "editorHelper": "Marque un objet de l’éditeur, comme le corps d’une lampe ou d’une caméra : il ne projette pas d’ombre, n’éclaire rien indirectement et reste hors des reflets et des rayons."
       },
       "body": {
