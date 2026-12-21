@@ -235,6 +235,18 @@ describe('an engine form’s numbers', () => {
     expect(changed).toHaveBeenLastCalledWith('amount', 0.75)
   })
 
+  // A count the engine refuses at 12.5: typed whole, as the slider's notch of 1 gives it.
+  it('take a whole number typed in a count that holds none yet', () => {
+    const changed = vi.fn()
+    draw({ type: 'integer', minimum: 0, maximum: 255 }, changed)
+
+    const field = screen.getByRole('textbox')
+    act(() => field.focus())
+    fireEvent.change(field, { target: { value: '12.5' } })
+    act(() => field.blur())
+    expect(changed).toHaveBeenLastCalledWith('amount', 13)
+  })
+
   it('wait for a first value, even with both ends known, where the engine holds none', () => {
     draw({ type: 'number', minimum: 0, maximum: 1 })
 
