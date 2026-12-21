@@ -163,6 +163,30 @@ describe('an engine form’s choices', () => {
     )
     expect(i18n.t('details.inherited')).not.toBe('details.inherited')
   })
+
+  // Two objects, one with none written and one at `high`: the row says they disagree.
+  it('say « Multiple Values », not that the value follows the parent’s, for a mixed selection', () => {
+    const priority: FieldSchema = {
+      anyOf: [{ type: 'integer', minimum: 0, maximum: 255 }],
+      inherited: true,
+    }
+    render(
+      <SchemaForm
+        fields={{ priority }}
+        values={{}}
+        mixed={new Set(['priority'])}
+        onChange={onChange}
+        scId="t"
+        words={fieldWords('objects.Mesh')}
+      />,
+    )
+
+    const field = screen.getByRole('textbox')
+    expect(field.getAttribute('placeholder')).toBe(i18n.t('details.multipleValues'))
+    // What is typed shows until the field is left, the selection still mixed meanwhile.
+    fireEvent.change(field, { target: { value: '12' } })
+    expect(field).toHaveProperty('value', '12')
+  })
 })
 
 describe('an engine form’s numbers', () => {

@@ -629,10 +629,13 @@ function SchemaField({
             label={label}
             {...state}
             scId={scId}
+            mixed={mixed}
             actions={actions}
+            onReset={reset}
             bounds={{ min: control.min, max: control.max }}
-            // None written, the parent's value holds (`inherited`): said where the number goes.
-            placeholder={schema.inherited ? t('details.inherited') : undefined}
+            // None written, the parent's value holds (`inherited`): said where the number goes,
+            // unless the objects edited together disagree (« Multiple Values »).
+            placeholder={schema.inherited && !mixed ? t('details.inherited') : undefined}
             onChange={onChange}
           />
         )
@@ -704,7 +707,9 @@ function UnsetNumber({
   hint,
   scId,
   disabled,
+  mixed,
   actions,
+  onReset,
   bounds,
   placeholder,
   onChange,
@@ -713,7 +718,10 @@ function UnsetNumber({
   hint?: Record<string, string>
   scId: string
   disabled: boolean
+  /** « Multiple Values »: the objects edited together disagree here. */
+  mixed?: boolean
   actions?: ReactNode
+  onReset?: () => void
   bounds: { min?: number; max?: number }
   /** What the empty field reads: where its value comes from while none is written. */
   placeholder?: string
@@ -732,7 +740,10 @@ function UnsetNumber({
       hint={hint}
       scId={scId}
       disabled={disabled}
+      // A draft held shows: it is sent only once the field is left, the selection mixed till then.
+      mixed={mixed && !draft}
       actions={actions}
+      onReset={onReset}
       placeholder={placeholder}
       onChange={setDraft}
       onGestureEnd={commit}
