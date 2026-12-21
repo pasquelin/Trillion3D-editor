@@ -282,12 +282,13 @@ describe('a mesh’s engine rows, each only while it changes the image', () => {
       expect(drawn(light('spot'), place, growing)).not.toContain('loadPriority')
   })
 
-  it('give a compiled model whether it moves and what it does to the grass, and no other row', () => {
+  it('give a compiled model whether it moves, what it does to the grass and what loads first, and no other row', () => {
     const rock = createActor('model', { name: 'Rock' })
     const places = [...CATEGORIES, 'shadows', 'light', 'physics'] as const
     const own = ['mobility', 'grassUnder']
-    expect(places.flatMap(place => drawn(rock, place, growing))).toEqual(own)
+    expect(places.flatMap(place => drawn(rock, place, growing))).toEqual([...own, 'loadPriority'])
     expect(acting(rock, 'rendering', growing)).toEqual(own)
+    expect(acting(rock, 'performance', growing)).toEqual(['loadPriority'])
     expect(unplacedFields(schema, rock, growing)).toEqual([])
   })
 
