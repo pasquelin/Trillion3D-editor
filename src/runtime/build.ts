@@ -43,7 +43,7 @@ import { modelIn } from './actors'
 import { DEG } from '@shared/vec3'
 import { modelLoaded, modelStale } from './modelLoadHook'
 import { PREVIOUS_FORMAT_VERSION } from '#engine/packages/sdk-core/src/contracts/base.ts'
-import { type LoadPriority } from '#engine/packages/sdk-core/src/contracts/loadPriority.ts'
+import type { LoadPriority } from '#engine/packages/sdk-core/src/contracts/loadPriority.ts'
 import {
   prioritySetting,
   settingFits,
@@ -578,7 +578,7 @@ export type ModelScene = {
   load(url: string, options?: Pick<LoadOptions, 'priority'>): Promise<LoadedModel>
 }
 
-/** The engine's own rule of a load priority (`prioritySetting`), which its load refuses whole off. */
+/** The engine's rule of a priority (`prioritySetting`): off it, the engine refuses the load. */
 const LOAD_PRIORITY_RULE = prioritySetting('loadPriority')
 
 /**
@@ -588,7 +588,7 @@ const LOAD_PRIORITY_RULE = prioritySetting('loadPriority')
  * alone, as for any field.
  */
 const loadPriorityTaken = (value: unknown): LoadPriority | undefined =>
-  // The rule fits only a word of the scale or a whole number on it: a `LoadPriority`.
+  // `settingFits` fits only a word of the scale or a whole number on it: a `LoadPriority`.
   settingFits(LOAD_PRIORITY_RULE, value) ? (value as LoadPriority) : undefined
 
 /**
