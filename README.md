@@ -172,6 +172,13 @@ What the server holds, as for the site:
       }
       default_type application/octet-stream;
 
+      # One address a page: `/index.html` and `/fr/index.html` are the pages `/` and `/fr/` serve,
+      # sent there for good, so a search engine indexes each page once. Read from `$request_uri`,
+      # the address asked: `index` sends `/` to `/index.html` inside nginx, which never loops here.
+      if ($request_uri ~ ^([^?]*/)index\.html(\?.*)?$) {
+          return 301 $1$2;
+      }
+
       # Vite's hashed files are kept a year — not on an error (no `always` on that header): a
       # missing file must not be remembered as missing.
       location /assets/ {
