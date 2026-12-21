@@ -31,6 +31,7 @@ import { withoutNulls } from '@shared/collections'
 import { allWarned } from '@shared/promises'
 import {
   fieldsOutOfKind,
+  FROM_PARENT_FIELDS,
   iesFileOf,
   MODEL_OBJECT_FIELDS,
   sourceFileOf,
@@ -362,16 +363,16 @@ function writeModelFields(model: Object3D, fields: unknown): string[] {
     Object.fromEntries(
       MODEL_OBJECT_FIELDS.map(name => [
         name,
-        name === 'loadPriority' ? null : Reflect.get(model, name),
+        FROM_PARENT_FIELDS.has(name) ? null : Reflect.get(model, name),
       ]),
     ),
   )
   const refused: string[] = []
   for (const name of MODEL_OBJECT_FIELDS) {
     const value = own[name] ?? landed[name]
-    // A priority reads back its number, never the word or the none written: written each time,
-    // which the engine passes over where it holds it already (`assignRule`).
-    if (name === 'loadPriority' || Reflect.get(model, name) !== value)
+    // A field from the parent reads back a number, never the word or the none written: written
+    // each time, which the engine passes over where it holds it already (`assignRule`).
+    if (FROM_PARENT_FIELDS.has(name) || Reflect.get(model, name) !== value)
       writeOrNote(() => Reflect.set(model, name, value), name, refused)
   }
   return refused
