@@ -414,8 +414,8 @@ export function refusalSentence(
   return code === 'other' ? text : t(REFUSALS[code].key, { bound })
 }
 
-/** Whether `value` is of the kind `schema` holds, whatever its bounds or names: a number for a
- *  number, a word for a word. */
+/** Whether `value` is of the kind `schema` holds, whatever its bounds, names, items or fields: a
+ *  number for a number, a word for a word, a list for a list, a record for a record. */
 const kindHolds = (schema: FieldSchema, value: unknown) =>
   schema.type === 'number' || schema.type === 'integer'
     ? typeof value === 'number'
@@ -423,7 +423,11 @@ const kindHolds = (schema: FieldSchema, value: unknown) =>
       ? typeof value === 'string'
       : schema.type === 'boolean'
         ? typeof value === 'boolean'
-        : false
+        : schema.type === 'array'
+          ? Array.isArray(value)
+          : schema.type === 'object' || schema.properties
+            ? isPlainRecord(value)
+            : false
 
 /**
  * Whether `value` is one the field takes; the refusal when it is not. A null is the field's
@@ -439,7 +443,7 @@ export function valueRefusal(schema: FieldSchema, value: unknown, inList = false
     const refusals = schema.anyOf.map(one => valueRefusal(one, value, inList))
     if (refusals.some(refusal => refusal === null)) return null
     const own = schema.anyOf.findIndex(one => kindHolds(one, value))
-    return refusals[own < 0 ? 0 : own] ?? null
+    return refusals[own < 0 ? 0 : own]
   }
   if (schema.enum)
     return schema.enum.includes(value) ? null : refused('choice', schema.enum.join(', '))
