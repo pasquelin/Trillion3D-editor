@@ -7857,7 +7857,8 @@
     "loadingDisplay": {
      "loadingVeil": "09887a",
      "loadingMist": "cb1630",
-     "loadingDither": "37d334"
+     "loadingDither": "37d334",
+     "loadingRangeStore": "c8438f"
     }
    },
    "world": {
@@ -10724,7 +10725,8 @@
      "loadingDisplay": {
       "loadingVeil": "b4b00c",
       "loadingMist": "9404bb",
-      "loadingDither": "a39ac0"
+      "loadingDither": "a39ac0",
+      "loadingRangeStore": "1b40e0"
      }
     },
     "world": {

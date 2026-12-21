@@ -2175,7 +2175,8 @@
       "loadingDisplay": {
         "loadingVeil": "La première image attend que la vue devant soit chargée : chaque cellule et chaque maillage proches devant la caméra, ou une version simplifiée assez proche pour les remplacer. Désactivé, chaque image s’affiche dès qu’elle est dessinée, et le monde se remplit à l’écran.",
         "loadingMist": "La partie lointaine encore en chargement reste dans une brume légère qui recule à mesure qu’elle arrive.",
-        "loadingDither": "Un objet qui arrive après la première image apparaît en trame pendant 0,2 seconde, au lieu d’apparaître d’un coup. La première image, les captures et les ombres n’ont pas de trame. Sans arrivée en cours, aucun pixel ne paie ce réglage."
+        "loadingDither": "Un objet qui arrive après la première image apparaît en trame pendant 0,2 seconde, au lieu d’apparaître d’un coup. La première image, les captures et les ombres n’ont pas de trame. Sans arrivée en cours, aucun pixel ne paie ce réglage.",
+        "loadingRangeStore": "Les plages d’octets que le monde lit restent dans le stockage du navigateur tant que leur serveur les dit à jour. La visite suivante les lit de là, sans requête. Le stockage a une limite, et les plages les plus anciennes partent d’abord. Désactivé, rien n’est gardé."
       }
     },
     "world": {
@@ -5042,7 +5043,8 @@
         "loadingDisplay": {
           "loadingVeil": "Attendre la vue avant la première image",
           "loadingMist": "Brume sur le lointain pendant le chargement",
-          "loadingDither": "Apparition en trame"
+          "loadingDither": "Apparition en trame",
+          "loadingRangeStore": "Garder les plages lues pour la visite suivante"
         }
       },
       "world": {
