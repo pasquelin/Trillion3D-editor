@@ -35,6 +35,13 @@ export function targetsOfKind(kind: Actor['kind']): EngineTarget[] {
 export const MODEL_OBJECT_FIELDS: readonly string[] = ['grassUnder', 'mobility', 'loadPriority']
 
 /**
+ * The object fields that, none written, take their parent's value (`offsetSwitches.ts`,
+ * `loadPriorityOf`): the engine's default is the root's alone, and its getter reads that number
+ * back with none written. The engine's tables say it in words only.
+ */
+export const FROM_PARENT_FIELDS: ReadonlySet<string> = new Set(['loadPriority'])
+
+/**
  * The engine's value of a model field when none is written (`offsetSwitches.ts` `DEFAULTS`):
  * `auto` for the grass; no mobility at all, the root then the object it is — `movable` where a skin
  * or a morph bends it, `static` otherwise (`castFlags.ts`) —, which a written `static` is not for a

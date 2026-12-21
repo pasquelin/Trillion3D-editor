@@ -29,7 +29,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import ts from 'typescript'
-import { fieldsWhere } from '../src/shared/collections.ts'
+import { fieldsWhere, sameMembers } from '../src/shared/collections.ts'
 import { isPlainRecord } from '../src/shared/guards.ts'
 import { ENGINE, ENGINE_TYPES, ROOT } from './engine.ts'
 
@@ -279,8 +279,8 @@ function withEngineKinds(
       const engine = table[name]
       if (!engine?.anyOf) return [name, schema]
       const { type: _getter, ...said } = schema
-      const { description, ...kinds } = engine
-      return [name, { ...said, ...kinds, description: said.description || description || '' }]
+      const { description: _words, ...kinds } = engine
+      return [name, withRegistryDescription({ ...said, ...kinds }, engine)]
     }),
   )
 }
@@ -603,13 +603,9 @@ const isText = (key: string, value: unknown): boolean =>
  */
 function withScaleMarks(value: unknown, marks: Record<string, number>): unknown {
   if (!isPlainRecord(value) || !Array.isArray(value.anyOf)) return value
-  const words = Object.keys(marks)
+  const words = new Set(Object.keys(marks))
   const scale = value.anyOf.some(
-    one =>
-      isPlainRecord(one) &&
-      Array.isArray(one.enum) &&
-      one.enum.length === words.length &&
-      words.every(word => one.enum.includes(word)),
+    one => isPlainRecord(one) && Array.isArray(one.enum) && sameMembers(new Set(one.enum), words),
   )
   return scale ? { ...value, marks } : value
 }
