@@ -52,6 +52,11 @@ export type FieldSchema = {
   none?: boolean
   properties?: Record<string, FieldSchema>
   anyOf?: FieldSchema[]
+  /**
+   * The number each word of a scale stands for, beside its `anyOf` of a number or one of those words
+   * (a load priority: `high` 64, from the engine's `LOAD_PRIORITY`): a form shows a word as its number.
+   */
+  marks?: Record<string, number>
   items?: FieldSchema
   minItems?: number
   maxItems?: number

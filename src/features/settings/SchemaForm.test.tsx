@@ -123,6 +123,24 @@ describe('an engine form’s choices', () => {
     fireEvent.change(screen.getByRole('combobox'), { target: { value: '2' } })
     expect(picked).toHaveBeenCalledWith('strokes', 2)
   })
+
+  // A load priority held as a word (`high`) read « unset » where the engine loads by its mark.
+  it('show a word of the load priority’s scale as the number it stands for, never unset', () => {
+    // The generated file, read as the editor fetches it.
+    const { streamingSource } = (schemaJson as unknown as EngineSchema).objects
+    const priority = streamingSource?.priority ?? {}
+    render(
+      <SchemaForm
+        fields={{ priority }}
+        values={{ priority: 'high' }}
+        onChange={onChange}
+        scId="t"
+        words={fieldWords('objects.streamingSource')}
+      />,
+    )
+
+    expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('64')
+  })
 })
 
 describe('an engine form’s numbers', () => {

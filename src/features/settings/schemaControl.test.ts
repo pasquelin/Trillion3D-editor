@@ -175,6 +175,22 @@ describe('a field with alternatives', () => {
       default: 'high',
     })
   })
+
+  it('shows a word of a scale (`marks`) as the number it stands for, any other value as it is', () => {
+    const priority: FieldSchema = {
+      anyOf: [
+        { type: 'integer', minimum: 0, maximum: 255 },
+        { type: 'string', enum: ['critical', 'high'] },
+      ],
+      marks: { critical: 0, high: 64 },
+    }
+    const simple = simpleOf(priority)
+
+    expect(shownField(simple, 'high').value).toBe(64)
+    expect(shownField(simple, 'critical').value).toBe(0)
+    expect(shownField(simple, 12).value).toBe(12)
+    expect(shownField(simple, 'urgent').value).toBe('urgent')
+  })
 })
 
 describe('a field the engine counts in a unit', () => {

@@ -127,25 +127,25 @@ describe('the foliage settings, in the schema', () => {
 })
 
 describe('the load priority, in the schema', () => {
-  it('lists what loads first, an object’s and a light’s word or whole number on the one scale or none, and a source’s, 128 by default', () => {
+  it('lists what loads first, an object’s and a light’s word or whole number on the one scale or none, and a source’s, 128 by default, each word with its mark', async () => {
+    const { LOAD_PRIORITY } =
+      await import('#engine/packages/sdk-core/src/contracts/loadPriority.ts')
     const schema: EngineSchema = JSON.parse(schemaText)
-    // An object's and a light's are the engine's own shape: a word of the scale or a whole number
-    // in its range, or none, which follows the parent.
-    for (const fields of [schema.objects.object, schema.objects.light])
-      expect(fields.loadPriority).toEqual({
-        anyOf: [
-          { type: 'integer', minimum: 0, maximum: 255 },
-          { type: 'string', enum: ['critical', 'high', 'normal', 'low', 'deferred'] },
-        ],
-        nullable: true,
-      })
-    expect(schema.objects.streamingSource?.priority).toEqual({
+    const scale = {
       anyOf: [
         { type: 'integer', minimum: 0, maximum: 255 },
         { type: 'string', enum: ['critical', 'high', 'normal', 'low', 'deferred'] },
       ],
-      default: 128,
-    })
+      marks: { ...LOAD_PRIORITY },
+    }
+    // An object's and a light's are the engine's own shape: a word of the scale or a whole number
+    // in its range, or none, which follows the parent.
+    for (const fields of [schema.objects.object, schema.objects.light])
+      expect(fields.loadPriority).toEqual({ ...scale, nullable: true })
+    expect(schema.objects.streamingSource?.priority).toEqual({ ...scale, default: 128 })
+    expect(
+      familyOf(schema, 'worldStreamingPriority')?.fields.worldStreamingPriority?.marks,
+    ).toEqual(LOAD_PRIORITY)
   })
 
   it('takes a word of the scale or a number in its range, and refuses the rest in its own words', () => {

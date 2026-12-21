@@ -68,6 +68,7 @@ export { VEHICLE_UNREAD_OPTIONS } from '${ENGINE}/packages/sdk-core/src/physics/
 export { VEHICLE_LIST_LIMITS } from '${ENGINE}/packages/sdk-core/src/physics/vehicle/vehicleListLimits.ts'
 export { ENGINE_MODULES } from '${ENGINE}/packages/sdk-core/src/modules/table.ts'
 export { MODULE_SETTING_FAMILIES } from '${ENGINE}/packages/sdk-core/src/modules/settingFamilies.ts'
+export { LOAD_PRIORITY } from '${ENGINE}/packages/sdk-core/src/contracts/loadPriority.ts'
 `
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json }
@@ -596,6 +597,24 @@ const isText = (key: string, value: unknown): boolean =>
   key === 'description' && typeof value === 'string'
 
 /**
+ * `value` with the number each word of the load priority's scale stands for (`LOAD_PRIORITY`,
+ * `marks`) where it is a field of a number or one of those words: a form shows a word held as its
+ * number, where it would read it unset. Any other value as it is.
+ */
+function withScaleMarks(value: unknown, marks: Record<string, number>): unknown {
+  if (!isPlainRecord(value) || !Array.isArray(value.anyOf)) return value
+  const words = Object.keys(marks)
+  const scale = value.anyOf.some(
+    one =>
+      isPlainRecord(one) &&
+      Array.isArray(one.enum) &&
+      one.enum.length === words.length &&
+      words.every(word => one.enum.includes(word)),
+  )
+  return scale ? { ...value, marks } : value
+}
+
+/**
  * Every non-empty sentence of `value`, by where it stood (`families/3/fields/bloomIntensity`):
  * what the editor sets back with the forms that fall back on it (`loadEngineDescriptions`).
  */
@@ -796,7 +815,9 @@ async function main() {
   const named = { ...schema, descriptions: `${DESCRIPTIONS}?v=${version}` }
   await writeFile(
     OUT,
-    JSON.stringify(named, (key, value: unknown) => (isText(key, value) ? undefined : value)),
+    JSON.stringify(named, (key, value: unknown) =>
+      isText(key, value) ? undefined : withScaleMarks(value, tables.LOAD_PRIORITY),
+    ),
   )
   await writeFile(resolve(OUT, '..', DESCRIPTIONS), words)
   const count = familyList.reduce((sum, f) => sum + Object.keys(f.fields).length, 0)
