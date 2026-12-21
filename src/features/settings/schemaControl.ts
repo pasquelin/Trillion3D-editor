@@ -138,7 +138,8 @@ function rgbOf(value: unknown): readonly number[] {
   return r === undefined || g === undefined || b === undefined ? WHITE : [r, g, b]
 }
 
-/** The first plainly drawable alternative of an `anyOf`, or the schema itself. */
+/** The first plainly drawable alternative of an `anyOf`, with the field's own words, default,
+ *  unit, scale (`marks`) and parent (`inherited`); or the schema itself. */
 export function simpleOf(schema: FieldSchema): FieldSchema {
   if (!schema.anyOf) return schema
   const plain = schema.anyOf.find(
@@ -152,6 +153,7 @@ export function simpleOf(schema: FieldSchema): FieldSchema {
     default: schema.default ?? plain.default,
     ...(unit && { unit }),
     ...(schema.marks && { marks: schema.marks }),
+    ...(schema.inherited && { inherited: true }),
   }
 }
 

@@ -387,6 +387,7 @@
     "multipleKinds_other": "{{count, number}} ऐक्टर अलग-अलग प्रकार के: सिर्फ़ उनकी साझा प्रॉपर्टी दिखाई जाती हैं",
     "multipleValues": "कई मान",
     "unset": "कोई नहीं",
+    "inherited": "पैरेंट से प्राप्त",
     "multipleValuesShort": "—",
     "needs": {
       "on": "पहले {{names}} चालू करें।",

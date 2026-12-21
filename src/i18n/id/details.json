@@ -387,6 +387,7 @@
     "multipleKinds_other": "{{count, number}} aktor dari jenis berbeda: hanya properti yang mereka miliki bersama yang ditampilkan",
     "multipleValues": "Beberapa nilai",
     "unset": "Tidak ada",
+    "inherited": "Diwarisi dari induk",
     "multipleValuesShort": "—",
     "needs": {
       "on": "Aktifkan dulu {{names}}.",

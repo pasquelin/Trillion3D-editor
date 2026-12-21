@@ -45,6 +45,11 @@ export type FieldSchema = {
   /** An object's field the engine may leave unset, working its value out itself (`UNSET_FIELDS`). */
   nullable?: boolean
   /**
+   * Left unwritten, the field takes its parent's value, not a default of its own (a load priority,
+   * `loadPriorityOf`: 128 is the root's alone): a row says so where it holds none (`engineDefaults`).
+   */
+  inherited?: boolean
+  /**
    * `null` is a value of the field's own, the engine's « none », apart from its default, as its
    * declaration says (`pnpm engine:schema`): a vehicle's `limitedSlip`, an open differential, 1.4
    * by default. A form offers it beside the number; written whole, it is kept.

@@ -389,6 +389,7 @@
     "multipleKinds_other": "{{count, number}} акторов разных типов: показаны только их общие свойства",
     "multipleValues": "Несколько значений",
     "unset": "Нет",
+    "inherited": "Наследуется от родителя",
     "multipleValuesShort": "—",
     "needs": {
       "on": "Сначала включите: {{names}}.",
