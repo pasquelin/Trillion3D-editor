@@ -354,8 +354,9 @@ const landedFields = new WeakMap<Object3D, Record<string, unknown>>()
  * engine reads them on (`undersideObjects.ts`, `loadPriorityOf`), through its own checked members:
  * each one left out at what the model held as it landed, so a field taken away needs no new model
  * — its load priority at none, which follows its parent: the 128 it reads back with none written
- * would hold as its own. Only a value that changed is written: the engine draws again what clears
- * the grass at each write. What the engine refused.
+ * would hold as its own. Its other fields are written only where their value changed: the engine
+ * draws again what clears the grass at each write. A field from the parent is written at each
+ * call, since it reads back a number, never the word or the none written. What the engine refused.
  */
 function writeModelFields(model: Object3D, fields: unknown): string[] {
   const own = isPlainRecord(fields) ? fields : {}
