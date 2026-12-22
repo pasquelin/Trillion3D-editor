@@ -2478,7 +2478,8 @@
           "contactEvents": "Contact events (enter, leave) reported in one step: an enter past it is dropped and counted. 4,096 by default.",
           "threads": "Threads that step the simulation, the worker’s included. Above 1 the page must be cross-origin isolated (shared memory), and never more than the machine’s cores minus the page’s own. 8 by default.",
           "softVertices": "Vertices of every soft body at once (cloths, ropes, volumes). Each is solved every step: the step grows with them. A soft body past it is refused. 16,384 by default."
-        }
+        },
+        "gpuDebris": "Simulates and draws on the graphics card the decorative bodies that can behave the same there: a box, a sphere or a capsule the game does not touch. The others stay simulated by the processor. Read once, as the world is made. Off by default."
       },
       "character": {
         "groundFriction": "How fast, per second, the body takes the wanted direction on the ground, and how much speed it loses once no key is held. 8 by default: higher turns and stops it more sharply.",
@@ -5346,7 +5347,8 @@
             "contactEvents": "Contact events",
             "threads": "Threads",
             "softVertices": "Soft body vertices"
-          }
+          },
+          "gpuDebris": "Debris on the graphics card"
         },
         "character": {
           "groundFriction": "Ground friction",

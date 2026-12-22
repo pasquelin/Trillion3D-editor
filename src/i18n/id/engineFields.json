@@ -2478,7 +2478,8 @@
           "contactEvents": "Peristiwa kontak (masuk, keluar) yang dilaporkan dalam satu langkah: masuk di atas batas dibuang dan dihitung. Bawaan 4.096.",
           "threads": "Thread yang menggerakkan simulasi, termasuk milik worker. Di atas 1, halaman harus terisolasi lintas-asal (memori bersama), dan tidak pernah lebih dari inti mesin dikurangi inti yang dipakai halaman. Bawaan 8.",
           "softVertices": "Titik sudut dari semua badan lunak sekaligus (kain, tali, volume). Setiap titik diselesaikan di tiap langkah: langkah bertambah seiring jumlahnya. Badan lunak di atas batas ditolak. Bawaan 16.384."
-        }
+        },
+        "gpuDebris": "Menyimulasikan dan menggambar di kartu grafis benda dekoratif yang dapat berperilaku sama di sana: kotak, bola, atau kapsul yang tidak disentuh permainan. Yang lain tetap disimulasikan prosesor. Dibaca sekali saja, saat dunia dibuat. Mati secara bawaan."
       },
       "character": {
         "groundFriction": "Seberapa cepat, per detik, badan mengambil arah yang diinginkan di tanah, dan berapa kecepatan yang hilang saat tidak ada tombol yang ditahan. Standarnya 8: makin tinggi, badan berbelok dan berhenti lebih tajam.",
@@ -5346,7 +5347,8 @@
             "contactEvents": "Peristiwa kontak",
             "threads": "Utas komputasi",
             "softVertices": "Titik sudut badan lunak"
-          }
+          },
+          "gpuDebris": "Puing di kartu grafis"
         },
         "character": {
           "groundFriction": "Gesekan di tanah",

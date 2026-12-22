@@ -2478,7 +2478,8 @@
           "contactEvents": "Eventos de contacto (entrada, salida) notificados en un paso: una entrada por encima se descarta y se cuenta. 4.096 por defecto.",
           "threads": "Hilos que hacen avanzar la simulación, incluido el del worker. Por encima de 1, la página debe estar aislada entre orígenes (memoria compartida), y nunca más que los núcleos de la máquina menos los de la propia página. 8 por defecto.",
           "softVertices": "Vértices de todos los cuerpos blandos a la vez (telas, cuerdas, volúmenes). Cada uno se resuelve en cada paso: el paso crece con ellos. Un cuerpo blando por encima se rechaza. 16.384 por defecto."
-        }
+        },
+        "gpuDebris": "Simula y dibuja en la tarjeta gráfica los cuerpos decorativos que pueden comportarse igual allí: una caja, una esfera o una cápsula que el juego no toca. Los demás siguen simulados por el procesador. Se lee una sola vez, al crear el mundo. Desactivado de forma predeterminada."
       },
       "character": {
         "groundFriction": "Qué tan rápido, por segundo, el cuerpo toma la dirección deseada en el suelo, y cuánta velocidad pierde cuando ya no se mantiene ninguna tecla pulsada. 8 por defecto: un valor mayor lo hace girar y frenar más en seco.",
@@ -5346,7 +5347,8 @@
             "contactEvents": "Eventos de contacto",
             "threads": "Hilos de cálculo",
             "softVertices": "Vértices de los cuerpos blandos"
-          }
+          },
+          "gpuDebris": "Escombros en la tarjeta gráfica"
         },
         "character": {
           "groundFriction": "Fricción en el suelo",

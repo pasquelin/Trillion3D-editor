@@ -264,6 +264,15 @@ describe('applyEngineSettings', () => {
     ])
   })
 
+  it('refuses a field read once as the world is made only where it differs from what made it', () => {
+    const { world } = recordingWorld()
+    const debris = (gpuDebris: boolean) => ({ physics: { gpuDebris } })
+    const refused = ["physics.gpuDebris: not a live field of the world's physics"]
+    expect(noteEngineSettings(world, debris(true))).toEqual([])
+    expect(applyEngineSettings(world, PHYSICS_SCHEMA, debris(true), GAME)).toEqual([])
+    expect(applyEngineSettings(world, PHYSICS_SCHEMA, debris(false), GAME)).toEqual(refused)
+  })
+
   it("tells the editor's world no physics: it simulates nothing", () => {
     const { world, calls } = recordingWorld()
     expect(

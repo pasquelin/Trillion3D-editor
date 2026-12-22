@@ -2478,7 +2478,8 @@
           "contactEvents": "Eventos de contato (entrada, saída) reportados em um passo: uma entrada acima disso é descartada e contada. 4.096 por padrão.",
           "threads": "Threads que avançam a simulação, incluindo a do worker. Acima de 1, a página precisa ser isolada entre origens (memória compartilhada), e nunca mais que os núcleos da máquina menos os da própria página. 8 por padrão.",
           "softVertices": "Vértices de todos os corpos moles ao mesmo tempo (tecidos, cordas, volumes). Cada um é resolvido a cada passo: o passo cresce com eles. Um corpo mole acima disso é recusado. 16.384 por padrão."
-        }
+        },
+        "gpuDebris": "Simula e desenha na placa gráfica os corpos decorativos que nela se podem comportar da mesma forma: uma caixa, uma esfera ou uma cápsula em que o jogo não toca. Os outros continuam simulados pelo processador. Lê-se uma só vez, ao criar o mundo. Desativado por predefinição."
       },
       "character": {
         "groundFriction": "Quão rápido, por segundo, o corpo assume a direção desejada no chão, e quanta velocidade perde quando nenhuma tecla está mais pressionada. 8 por padrão: um valor maior faz girar e parar com mais brusquidão.",
@@ -5346,7 +5347,8 @@
             "contactEvents": "Eventos de contato",
             "threads": "Threads de cálculo",
             "softVertices": "Vértices dos corpos moles"
-          }
+          },
+          "gpuDebris": "Detritos na placa gráfica"
         },
         "character": {
           "groundFriction": "Atrito no chão",
