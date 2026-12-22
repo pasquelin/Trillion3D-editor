@@ -1,6 +1,7 @@
 name: Quality
 
-# The gates of every pull request to develop or main, and of every push to them, a merge included: the
+# The gates of every pull request to develop or main, and of every push to them (of two
+# merges waiting on a run, the last one, which holds the other): the
 # format of the sources, then the types, the engine's joined-object gate and every test file, each
 # isolated, against the pinned engine.
 on:
@@ -51,7 +52,7 @@ jobs:
         run: |
           commit=$(node -p "require('./package.json').trillion3d.commit")
           if ! gh api "repos/pasquelin/Trillion3D/commits/$commit" --silent; then
-            echo "::error::Engine commit $commit is not on GitHub: push it, then run this again."
+            echo "::error::Engine commit $commit was not found on GitHub: push it, or run this again if GitHub did not answer."
             exit 1
           fi
           echo "commit=$commit" >> "$GITHUB_OUTPUT"

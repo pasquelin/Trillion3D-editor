@@ -10,9 +10,9 @@ import base from './vite.config.ts'
  */
 const ROOT = fileURLToPath(new URL('.', import.meta.url))
 
-const domFiles = globSync('{src,scripts,bridge}/**/*.test.{ts,tsx}', { cwd: ROOT })
-  .filter(path => /@vitest-environment\s+jsdom/.test(readFileSync(`${ROOT}${path}`, 'utf8')))
-  .sort()
+const domFiles = globSync('{src,scripts,bridge}/**/*.test.{ts,tsx}', { cwd: ROOT }).filter(path =>
+  /@vitest-environment\s+jsdom/.test(readFileSync(`${ROOT}${path}`, 'utf8')),
+)
 
 export default defineConfig({
   ...base,
