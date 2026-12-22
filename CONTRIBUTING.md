@@ -30,6 +30,16 @@ change has to respect, and how it comes in.
 - One test per changed behaviour, and a check in the real page for what a test cannot prove: look,
   layout, engine rendering.
 
+## Tests
+
+- While you work, run the test files you touched, or `pnpm test:changed`: the files your change since
+  `develop` reaches through its imports.
+- `pnpm test:fast` runs every file sooner: the files without a DOM share their workers.
+- The CI runs the full suite, each file isolated, on every pull request and at every merge into
+  `develop`. That run decides whether `develop` is green.
+- `pnpm test:changed` does not see a file a test reads from the disk without importing it, nor the
+  contents of `.engine/` and `public/engine/`, which git ignores.
+
 ## Contribution workflow
 
 The path of a change through GitHub. A session on the author's machine lands its work on local
