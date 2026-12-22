@@ -43,33 +43,27 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
-      # The pin can be ahead of what the engine has pushed: with nothing to build against, the job
-      # says so instead of failing on every pull request.
+      # An engine commit that GitHub does not hold leaves nothing to test against: the run is red, for
+      # a green one stands for every test.
       - id: pin
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           commit=$(node -p "require('./package.json').trillion3d.commit")
-          if gh api "repos/pasquelin/Trillion3D/commits/$commit" --silent; then
-            echo "found=true" >> "$GITHUB_OUTPUT"
-            echo "commit=$commit" >> "$GITHUB_OUTPUT"
-            {
-              echo "ENGINE_SOURCES=$RUNNER_TEMP/engine"
-              echo "TRILLION3D_COMPILER_WASM=$RUNNER_TEMP/compiler/trillion3d-compiler.wasm"
-            } >> "$GITHUB_ENV"
-          else
-            echo "::warning::Engine commit $commit is not on GitHub yet: types and tests were not run."
+          if ! gh api "repos/pasquelin/Trillion3D/commits/$commit" --silent; then
+            echo "::error::Engine commit $commit is not on GitHub: push it, then run this again."
+            exit 1
           fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          {
+            echo "ENGINE_SOURCES=$RUNNER_TEMP/engine"
+            echo "TRILLION3D_COMPILER_WASM=$RUNNER_TEMP/compiler/trillion3d-compiler.wasm"
+          } >> "$GITHUB_ENV"
       # The model compiler the runtime publishes and the tests load, the one Deploy builds.
-      - if: steps.pin.outputs.found == 'true'
-        uses: ./.github/actions/compiler-wasm
+      - uses: ./.github/actions/compiler-wasm
         with:
           commit: ${{ steps.pin.outputs.commit }}
-      - if: steps.pin.outputs.found == 'true'
-        run: pnpm prepare:runtime
-      - if: steps.pin.outputs.found == 'true'
-        run: pnpm typecheck
-      - if: steps.pin.outputs.found == 'true'
-        run: pnpm check:joined
-      - if: steps.pin.outputs.found == 'true'
-        run: pnpm test
+      - run: pnpm prepare:runtime
+      - run: pnpm typecheck
+      - run: pnpm check:joined
+      - run: pnpm test
