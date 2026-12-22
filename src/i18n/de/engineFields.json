@@ -2478,7 +2478,8 @@
           "contactEvents": "Kontaktereignisse (Eintritt, Austritt), die in einem Schritt gemeldet werden: Ein Eintritt darüber hinaus geht verloren und wird gezählt. Standardmäßig 4.096.",
           "threads": "Threads, die die Simulation vorantreiben, der des Workers eingeschlossen. Über 1 muss die Seite cross-origin isoliert sein (gemeinsamer Speicher), und es dürfen niemals mehr sein als die Kerne des Rechners minus die der Seite selbst. Standardmäßig 8.",
           "softVertices": "Scheitelpunkte aller weichen Körper gleichzeitig (Stoffe, Seile, Volumen). Jeder wird bei jedem Schritt gelöst, der Schritt wächst also mit ihnen. Ein weicher Körper darüber hinaus wird abgelehnt. Standardmäßig 16.384."
-        }
+        },
+        "gpuDebris": "Simuliert und zeichnet dekorative Körper auf der Grafikkarte, wenn sie sich dort gleich verhalten: ein Quader, eine Kugel oder eine Kapsel, die das Spiel nicht anfasst. Die übrigen simuliert weiterhin der Prozessor. Wird nur einmal gelesen, beim Erstellen der Welt. Standardmäßig aus."
       },
       "character": {
         "groundFriction": "Wie schnell der Körper am Boden pro Sekunde die gewünschte Richtung einnimmt und wie viel Tempo er verliert, sobald keine Taste mehr gedrückt wird. Standard 8: Ein höherer Wert dreht und stoppt ihn schärfer.",
@@ -5346,7 +5347,8 @@
             "contactEvents": "Kontaktereignisse",
             "threads": "Rechenthreads",
             "softVertices": "Scheitelpunkte der weichen Körper"
-          }
+          },
+          "gpuDebris": "Trümmer auf der Grafikkarte"
         },
         "character": {
           "groundFriction": "Reibung am Boden",

@@ -2478,7 +2478,8 @@
           "contactEvents": "Évènements de contact (entrée, sortie) rapportés en un pas : une entrée au-delà est perdue et comptée. 4 096 par défaut.",
           "threads": "Fils qui font avancer la simulation, celui du worker compris. Au-dessus de 1, la page doit être isolée (mémoire partagée), et jamais plus que les cœurs de la machine moins ceux de la page. 8 par défaut.",
           "softVertices": "Sommets de tous les corps mous à la fois (tissus, cordes, volumes). Chacun est résolu à chaque pas : le pas grandit avec eux. Un corps mou au-delà est refusé. 16 384 par défaut."
-        }
+        },
+        "gpuDebris": "Simule et dessine sur la carte graphique les corps décoratifs qui peuvent y garder le même comportement : une boîte, une sphère ou une capsule que le jeu ne touche pas. Les autres restent simulés par le processeur. Se lit une seule fois, à la création du monde. Désactivé par défaut."
       },
       "character": {
         "groundFriction": "À quelle vitesse, par seconde, le corps prend la direction voulue au sol, et combien de vitesse il perd quand plus aucune touche n’est tenue. 8 par défaut : plus haut, il tourne et s’arrête plus sec.",
@@ -5346,7 +5347,8 @@
             "contactEvents": "Évènements de contact",
             "threads": "Fils",
             "softVertices": "Sommets des corps mous"
-          }
+          },
+          "gpuDebris": "Débris sur la carte graphique"
         },
         "character": {
           "groundFriction": "Frottement au sol",
