@@ -1,6 +1,15 @@
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { describe, expect, it } from 'vitest'
-import { compilerCandidates, hashedInputs, implementationHash } from './engine-compiler.ts'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it, onTestFinished } from 'vitest'
+import {
+  compilerCandidates,
+  hashedInputs,
+  implementationHash,
+  joltCommit,
+} from './engine-compiler.ts'
 
 const text = (value: string) => new TextEncoder().encode(value)
 
@@ -37,5 +46,18 @@ describe('compilerCandidates', () => {
     expect(found).toHaveLength(2)
     expect(found[1]).toBe('/repo/packages/sdk-browser/src/compiler/trillion3d-compiler.wasm')
     expect(compilerCandidates(undefined, 'https://example.com/engine.git')).toHaveLength(1)
+  })
+})
+
+describe('joltCommit', () => {
+  it('is the one the physics library records when its sources are not fetched', () => {
+    const library = mkdtempSync(join(tmpdir(), 'physics-library-'))
+    onTestFinished(() => rmSync(library, { recursive: true }))
+    const git = (...args: string[]) => execFileSync('git', ['-C', library, ...args])
+    const recorded = '6a985659a781c5a196b8f34a8394b2ccf6a9e1cc'
+    git('init', '--quiet')
+    git('update-index', '--add', '--cacheinfo', `160000,${recorded},JoltPhysics`)
+    git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '--quiet', '-m', 'library')
+    expect(joltCommit(library)).toBe(recorded)
   })
 })
