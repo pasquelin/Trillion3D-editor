@@ -32,6 +32,8 @@
     "bridge:package": "node scripts/build-bridge-package.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
     "test": "vitest run",
+    "test:fast": "vitest run --config vitest.config.shared.ts",
+    "test:changed": "vitest run --config vitest.config.shared.ts --changed develop",
     "test:watch": "vitest",
     "format": "prettier --write --cache \"{src,scripts,bridge}/**/*.{ts,tsx,css}\"",
     "format:check": "prettier --check --cache \"{src,scripts,bridge}/**/*.{ts,tsx,css}\"",
