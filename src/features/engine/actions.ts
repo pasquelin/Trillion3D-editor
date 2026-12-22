@@ -439,7 +439,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
     name: 'engine.setPhysicsWorld',
     title: 'actions.engine.setPhysicsWorld',
     description:
-      "Sets the physics world options a game plays with, for the project or the open level over it (fields of engine.schema objects=physicsWorld: simulationRange, step, restitutionThreshold, and budget, a struct of named numbers; each checked against its bounds). null removes one. Gravity is not one of them: it is the level's World Settings (World Settings › Gravity, AI Desktop Studio's scene gravity), set with level.updateSettings { gravity } in m/s² downward; a gravity given here is refused, gravity: null takes away one stored before.",
+      "Sets the physics world options a game plays with, for the project or the open level over it (fields of engine.schema objects=physicsWorld: simulationRange, step, restitutionThreshold, gpuDebris, read only as a game starts, and budget, a struct of named numbers; each checked against its bounds). null removes one. Gravity is not one of them: it is the level's World Settings (World Settings › Gravity, AI Desktop Studio's scene gravity), set with level.updateSettings { gravity } in m/s² downward; a gravity given here is refused, gravity: null takes away one stored before.",
     input: z.object({ scope: Scope.default('project'), values: Values }),
     risk: 'edit',
     unavailable: noProject,
