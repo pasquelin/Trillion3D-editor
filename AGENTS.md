@@ -61,7 +61,7 @@ server and `vite build` rebuild it from the sources whenever its stamp is stale
 ## Protocol
 
 What stands is written here; an order the author gives in a session holds for that mission and
-wins over this file. He judges what he sees in the editor, and decides the missions, a push, a
+wins over this file. He judges what he sees in the editor, and decides the missions and a
 release. Every technical choice is the lead session's alone: take the best, say it in one line, go
 on.
 
@@ -88,18 +88,20 @@ already described) and every word a person reads, wording and translations
 a sort). Never the lead's top model (`fable`), so never a fork, which takes the lead's plan for
 its own: a reviewer is a fresh agent told to review only.
 
-1. A lot that is clean (rule 7) is committed and merged onto local `develop` at once, its tree and
-   branch removed. Nothing is pushed, opened as a pull request or released without the author's
-   word. Commits carry no trailer, co-author, tool name or forced identity.
+1. A lot that is written is committed, its branch pushed and opened as a draft pull request to
+   `develop` without asking; the lead goes on with other work while GitHub tests it. Reviewed
+   (rule 7) and its CI green, never before, it is merged onto `develop`, its tree and branch
+   removed. A release and `main` wait for the author's word. Commits carry no
+   trailer, co-author, tool name or forced identity.
 2. Kill only your own processes, by PID; never `pkill`, `killall` or a pattern.
 3. `window.trillion3d.runAction(name, input)` drives the editor like an agent does. Projects live
    in the browser (OPFS + IndexedDB) and are shared between tabs: never delete one you did not
    create.
 4. **Tests and checks are few.** Reading the code finds a cause; a run only confirms a change
-   already built. While a lot is written, its own test files are the only tests run. The gate runs
-   once per lot, on the head that merges:
-   `pnpm typecheck && pnpm check:joined && pnpm test --maxWorkers=4 && pnpm format:check`
-   (`pnpm validate`, with the cap). What passed is not run again unless its code changed. What a
+   already built. While a lot is written, its own test files are the only tests run. **The gate is
+   the CI of the pull request**, which runs the whole of `pnpm validate`: the full suite is not run
+   here to prove a lot. A red is read in the CI's log, reproduced here by its one test file, cured
+   and pushed again. What passed is not run again unless its code changed. What a
    test cannot prove (look, layout, engine rendering) is checked in the real app, once, by the
    lead, when the lot is ready.
 5. Keep the request's scope; note follow-ups instead of widening it. A defect is no follow-up: one
@@ -109,7 +111,7 @@ its own: a reviewer is a fresh agent told to review only.
 7. **Before a lot merges**, on its whole diff: the `simplify` skill, then the `code-review` skill,
    by agents that wrote none of it. Every defect a round finds is fixed; the rounds repeat while
    one finds a serious defect (a crash, lost data, a visibly wrong result), then stop. Keep lots
-   small: a big lot's review never comes back empty. Then the gate (rule 4) and the merge (rule
+   small: a big lot's review never comes back empty. Then the green CI (rule 4) and the merge (rule
    1); the new lines are translated in one round, on `develop`, once the lots are in.
 
 A rule keeps its number: other files may cite it. Before you stop, nothing of yours is left: trees,
