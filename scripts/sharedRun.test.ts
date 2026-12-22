@@ -7,6 +7,12 @@ import sharedConfig from '../vitest.config.shared.ts'
 const read = (path: string) =>
   readFileSync(fileURLToPath(new URL(`../${path}`, import.meta.url)), 'utf8')
 
+it('runs the CI at a pull request to `develop` and at a merge into it', () => {
+  const workflow = read('.github/workflows/quality.yml')
+  expect(workflow.match(/^ {4}branches: \[develop, main\]$/gm)).toHaveLength(2)
+  expect(workflow).toContain("cancel-in-progress: ${{ github.ref != 'refs/heads/develop' }}")
+})
+
 it('leaves the CI every file, each isolated', () => {
   // `as`: the file is this repository's own `package.json`.
   const { scripts } = JSON.parse(read('package.json')) as { scripts: Record<string, string> }
