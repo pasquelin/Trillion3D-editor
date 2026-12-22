@@ -51,6 +51,9 @@ The first visit runs a GPU benchmark: the canvas stays blank for a few seconds.
 | `pnpm dev:fast`                                 | Vite only, when the runtime is already prepared                             |
 | `pnpm bridge` / `pnpm mcp`                      | The MCP bridge on 127.0.0.1:5198 (HTTP) / over stdio                        |
 | `pnpm validate`                                 | Types, the engine objects' gate (`check:joined`), tests and format          |
+| `pnpm test`                                     | Every test file, each in a worker of its own, as the CI runs them           |
+| `pnpm test:fast`                                | The same tests, sooner: the files without a DOM share their workers         |
+| `pnpm test:changed`                             | Of those, the files a change since `develop` reaches                        |
 | `pnpm engine:schema`                            | Regenerates `public/engine/schema.json` from the engine tables              |
 | `pnpm i18n:assemble`                            | Builds the 13 translated languages from French and English                  |
 | `pnpm i18n:round` / `i18n:check` / `i18n:apply` | Translates the lines that changed: the parts, the checker, the merge back   |
