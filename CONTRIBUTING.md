@@ -33,9 +33,9 @@ change has to respect, and how it comes in.
 ## Tests
 
 - While you work, run the test files you touched, or `pnpm test:changed`: the files your change since
-  `develop` reaches through its imports.
+  `origin/develop` reaches through its imports.
 - `pnpm test:fast` runs every file sooner: the files without a DOM share their workers.
-- The CI runs the full suite, each file isolated, on every pull request and at every merge into
+- The CI runs the full suite, each file isolated, on every pull request and at the merges into
   `develop`. That run decides whether `develop` is green.
 - `pnpm test:changed` does not see a file a test reads from the disk without importing it, nor the
   contents of `.engine/` and `public/engine/`, which git ignores.
@@ -47,6 +47,7 @@ The path of a change through GitHub.
 1. Open an issue from the template, or name the one the change closes.
 2. Run the tests of what you changed (`pnpm test:changed`). The CI of the pull request runs every
    gate: types, the engine objects' gate (`check:joined`), tests and format.
-3. Before pushing, run a simplification pass and a code review, and say in the pull request what they
+3. Open the pull request as a draft, from the template: what changed, the proof, and what is not
+   proven. Its CI tests it meanwhile.
+4. Before it leaves its draft, run a simplification pass and a code review, and say in it what they
    found.
-4. Open the pull request from the template: what changed, the proof, and what is not proven.
