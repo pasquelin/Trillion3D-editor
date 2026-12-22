@@ -34,7 +34,8 @@ export const COMPILER_FILES = new Set([
 ])
 
 const CRATE = 'packages/asset-compiler-rust'
-const JOLT = 'packages/physics-jolt-wasm/JoltPhysics'
+const PHYSICS = 'packages/physics-jolt-wasm'
+const JOLT = 'JoltPhysics'
 const IN_CHECKOUT = `packages/sdk-browser/src/compiler/${COMPILER_MODULE}`
 const OPT_OUT = 'none'
 
@@ -94,13 +95,14 @@ function checkoutFile(path: string): Uint8Array {
   return existsSync(disk) ? readFileSync(disk) : git('show', `HEAD:${repositoryPath}`)
 }
 
-/** The physics engine's commit as the build reads it: its checked-out submodule, else the one the
- *  checkout's commit records (a sparse checkout has no submodule). */
-function joltCommit(): string {
-  const submodule = resolve(ENGINE, JOLT)
-  if (existsSync(resolve(submodule, 'Jolt/Jolt.h')))
-    return execFileSync('git', ['-C', submodule, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
-  return git('rev-parse', `HEAD:${JOLT}`).toString().trim()
+/** The physics engine's commit as the build reads it: its checked-out sources, else the one the
+ *  physics library at `library` records (the editor fetches the library without them). */
+export function joltCommit(library = resolve(ENGINE, PHYSICS)): string {
+  const read = (folder: string, revision: string) =>
+    execFileSync('git', ['-C', folder, 'rev-parse', revision], { encoding: 'utf8' }).trim()
+  const sources = resolve(library, JOLT)
+  if (existsSync(resolve(sources, 'Jolt/Jolt.h'))) return read(sources, 'HEAD')
+  return read(library, `HEAD:${JOLT}`)
 }
 
 const engineModule = (path: string) =>
