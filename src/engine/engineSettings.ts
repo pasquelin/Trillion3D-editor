@@ -124,13 +124,16 @@ const lastWritten = new WeakMap<World, EngineSettings>()
 /** The settings `world` holds, as `applyEngineSettings` last wrote them or `noteEngineSettings` noted them. */
 export const writtenOn = (world: World): EngineSettings | undefined => lastWritten.get(world)
 
+/** The physics options each world was made with (`noteEngineSettings`), for those it reads once. */
+const madeWith = new WeakMap<World, EngineValues>()
+
 /** The preset a world follows when it is told none (`WorldQualityOptions.preset`). */
 const ENGINE_PRESET = 'auto'
 
 /**
  * The world physics options `createWorld` takes (`WorldPhysicsOptions`): a world made with them
  * opens its physics sized and stepped right. A live world takes them too, `step` as its member
- * `fixedStep` (`LIVE_MEMBER`), but `gpuDebris`, read once; a budget that differs opens the physics
+ * `fixedStep` (`LIVE_MEMBER`), but those of `READ_ONCE`; a budget that differs opens the physics
  * again, the world carried.
  */
 export const CREATION_PHYSICS: ReadonlySet<string> = new Set([
@@ -140,6 +143,9 @@ export const CREATION_PHYSICS: ReadonlySet<string> = new Set([
   'gpuDebris',
 ])
 
+/** The physics options a world reads only as it is made: no write moves them after. */
+const READ_ONCE: ReadonlySet<string> = new Set(['gpuDebris'])
+
 /** A physics option under another name on the live world. */
 const LIVE_MEMBER: Readonly<Record<string, string>> = { step: 'fixedStep' }
 
@@ -147,17 +153,16 @@ const liveMemberOf = (field: string): string => LIVE_MEMBER[field] ?? field
 
 /**
  * The physics fields of `settings` the world reads live, and those it has no live member for —
- * refused, as an unknown value is, unless the world was made with that very value (`made`). The
- * level's gravity is the game's own to write.
+ * refused, as an unknown value is. The level's gravity is the game's own to write, and the options
+ * read once are the world's making (`staleOnce`).
  */
-function physicsOf(world: World, settings: EngineSettings, made?: EngineSettings) {
+function physicsOf(world: World, settings: EngineSettings) {
   const live: EngineValues = {}
   const foreign: string[] = []
   for (const [field, value] of Object.entries(settings.physics ?? {})) {
-    if (field === 'gravity') continue
+    if (field === 'gravity' || READ_ONCE.has(field)) continue
     if (world.physics !== undefined && liveMemberOf(field) in world.physics) live[field] = value
-    else if (!CREATION_PHYSICS.has(field) || made?.physics?.[field] !== value)
-      foreign.push(`physics.${field}: not a live field of the world's physics`)
+    else foreign.push(`physics.${field}: not a live field of the world's physics`)
   }
   return { live, foreign }
 }
@@ -178,10 +183,17 @@ function leftOut<T>(
 /**
  * A world made by `createWorld` with `settings`, noted as if `applyEngineSettings` had written
  * them — the next call puts back to the engine's own what they set and its own leave out — and
- * given the live physics fields `createWorld` takes none of. Answers the fields it refused.
+ * given the live physics fields `createWorld` takes none of. `made`: the physics options
+ * `createWorld` was given, none where the project switched the module off. Answers the fields it
+ * refused.
  */
-export function noteEngineSettings(world: World, settings: EngineSettings): string[] {
-  const { live, foreign } = physicsOf(world, settings, settings)
+export function noteEngineSettings(
+  world: World,
+  settings: EngineSettings,
+  made: object | boolean = settings.physics ?? {},
+): string[] {
+  madeWith.set(world, typeof made === 'object' ? { ...made } : {})
+  const { live, foreign } = physicsOf(world, settings)
   const refused = [...foreign]
   writePhysics(world, Object.entries(live), refused)
   lastWritten.set(world, settings)
@@ -191,6 +203,16 @@ export function noteEngineSettings(world: World, settings: EngineSettings): stri
 /** A physics field's engine default, as the schema gives it (its declaration's). */
 function physicsDefault(schema: SettingsSchema, field: string): JsonValue | undefined {
   return schema.objects.physicsWorld[field]?.default as JsonValue | undefined // the schema's JSON
+}
+
+/** The options read once that `settings` want otherwise than `world` was made, absent meaning default. */
+function staleOnce(world: World, schema: SettingsSchema, settings: EngineSettings): string[] {
+  const made = madeWith.get(world)
+  return [...READ_ONCE].flatMap(field => {
+    const byDefault = physicsDefault(schema, field)
+    if ((settings.physics?.[field] ?? byDefault) === (made?.[field] ?? byDefault)) return []
+    return [`physics.${field}: read once, as the world is made; start the game again to change it`]
+  })
 }
 
 type Writable = Record<string, unknown>
@@ -209,8 +231,8 @@ export function applyEngineSettings(
 ): string[] {
   const quality = settings.quality
   const before = lastWritten.get(world) ?? {}
-  const physics = withPhysics ? physicsOf(world, settings, before) : { live: {}, foreign: [] }
-  const refused = [...physics.foreign]
+  const physics = withPhysics ? physicsOf(world, settings) : { live: {}, foreign: [] }
+  const refused = [...physics.foreign, ...(withPhysics ? staleOnce(world, schema, settings) : [])]
   // A group the last write set on a level of its own and this one leaves out goes back to the preset.
   const groups = [
     ...Object.entries(quality?.groups ?? {}),
