@@ -387,6 +387,7 @@
     "multipleKinds_other": "已选择 {{count, number}} 个不同种类的 Actor：仅显示它们共有的属性",
     "multipleValues": "多个值",
     "unset": "无",
+    "inherited": "继承自父级",
     "multipleValuesShort": "—",
     "needs": {
       "on": "请先启用{{names}}。",

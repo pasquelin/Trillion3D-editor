@@ -2171,6 +2171,12 @@
         "windGustStrength": "How much a gust adds to the wind’s speed at its height: 1 doubles it, 0 gives no gust.",
         "windGustFrequency": "Gusts a second on average, at most 10, each rising and falling smoothly; 0 gives none.",
         "windScale": "The size, in metres, of the wind’s swirls: the patches of stronger and weaker air that drift over the ground."
+      },
+      "loadingDisplay": {
+        "loadingVeil": "The first image waits until the view ahead is loaded: each cell and mesh ahead near the camera, or a simplified version close enough to replace it. Off, each image shows as soon as it is drawn, and the world fills in on screen.",
+        "loadingMist": "The distant part still loading stays in a light mist, which draws back as it arrives.",
+        "loadingDither": "An object that arrives after the first image appears in a dither for 0.2 seconds, instead of all at once. The first image, the captures and the shadows have no dither. With no arrival under way, no pixel pays for this setting.",
+        "loadingRangeStore": "The byte ranges the world reads stay in the browser’s storage while their server marks them fresh. The next visit reads them from there, with no request. The storage is bounded, and the oldest ranges go first. Off, nothing is kept."
       }
     },
     "world": {
@@ -2297,6 +2303,7 @@
         "specularShare": "How strong this light’s glossy highlights are. At 0, no highlight: handy for a fill light you don’t want to see on surfaces.",
         "inverseExposureBlend": "At 1, the lamp looks as strong in a dark scene as in a bright one; at 0, it keeps its real strength and fades when the exposure drops. For a decorative light that must always show.",
         "maxDrawDistance": "Past this distance from the camera, the light and its shadow vanish at once, to lighten the image. At 0, no limit.",
+        "loadPriority": "A light loads nothing of its own: this setting does not change it.",
         "inverseSquared": "Ticked, the light drops as in reality, fast near the lamp, and ends at the Range. Unticked, only Range and Falloff exponent count, and Intensity has no unit any more.",
         "angularRadius": "The sun’s apparent radius, in degrees: larger, the shadow blurs away from the object, the highlight widens and the disk grows in the sky. About 0.27° for a real sun; for a very sharp shadow, 0.01°, as 0 goes back to the original size.",
         "softAngle": "Widens the sun’s highlight on smooth surfaces without lighting more, as under a veiled sky. The shadow does not change.",
@@ -2431,6 +2438,7 @@
         "affectIndirectLighting": "Gives the object its place in the surface atlas: it bounces its light onto what surrounds it and shows in what the rays read of the scene. Unchecked, it no longer lights anything indirectly. Checked by default.",
         "grassUnder": "What the object does to the grass under it. Auto clears the grass when the object is fixed and not see-through, and the blade variety clears under objects. Clear always clears it, Keep never does. Grass is cleared only where the object comes lower than the blade tips.",
         "maxDrawDistance": "Past this distance from the camera, the object is no longer drawn, nor in shadows or rays, to lighten the image. At 0, no limit.",
+        "loadPriority": "What loads first, from 0 (first) to 255 (last). At 0 (critical), the first image waits for the object wherever it stands. At 255 (deferred), nothing waits for it. With no value set, the object follows its parent, 128 at the root. The meshes under it follow its priority.",
         "editorHelper": "Marks an object of the editor, like a lamp’s or a camera’s body: it casts no shadow, lights nothing indirectly and stays out of reflections and rays."
       },
       "body": {
@@ -2470,7 +2478,8 @@
           "contactEvents": "Contact events (enter, leave) reported in one step: an enter past it is dropped and counted. 4,096 by default.",
           "threads": "Threads that step the simulation, the worker’s included. Above 1 the page must be cross-origin isolated (shared memory), and never more than the machine’s cores minus the page’s own. 8 by default.",
           "softVertices": "Vertices of every soft body at once (cloths, ropes, volumes). Each is solved every step: the step grows with them. A soft body past it is refused. 16,384 by default."
-        }
+        },
+        "gpuDebris": "Simulates and draws on the graphics card the decorative bodies that can behave the same there: a box, a sphere or a capsule the game does not touch. The others stay simulated by the processor. Read once, as the world is made. Off by default."
       },
       "character": {
         "groundFriction": "How fast, per second, the body takes the wanted direction on the ground, and how much speed it loses once no key is held. 8 by default: higher turns and stops it more sharply.",
@@ -5031,6 +5040,12 @@
           "windGustStrength": "Gust strength",
           "windGustFrequency": "Gust frequency",
           "windScale": "Swirl size"
+        },
+        "loadingDisplay": {
+          "loadingVeil": "Wait for the view before the first image",
+          "loadingMist": "Mist over the distance while loading",
+          "loadingDither": "Dithered appearance",
+          "loadingRangeStore": "Keep read ranges for the next visit"
         }
       },
       "world": {
@@ -5157,6 +5172,7 @@
           "specularShare": "Highlight share",
           "inverseExposureBlend": "Exposure follow",
           "maxDrawDistance": "Max distance (m)",
+          "loadPriority": "Load priority",
           "inverseSquared": "Inverse square",
           "angularRadius": "Sun size (°)",
           "softAngle": "Soft highlight (°)",
@@ -5291,6 +5307,7 @@
           "affectIndirectLighting": "Indirect lighting",
           "grassUnder": "Grass under",
           "maxDrawDistance": "Max distance (m)",
+          "loadPriority": "Load priority",
           "editorHelper": "Editor helper"
         },
         "body": {
@@ -5330,7 +5347,8 @@
             "contactEvents": "Contact events",
             "threads": "Threads",
             "softVertices": "Soft body vertices"
-          }
+          },
+          "gpuDebris": "Debris on the graphics card"
         },
         "character": {
           "groundFriction": "Ground friction",

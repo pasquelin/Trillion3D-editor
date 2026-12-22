@@ -2171,6 +2171,12 @@
         "windGustStrength": "Was eine Böe auf ihrem Höhepunkt zur Windgeschwindigkeit hinzufügt: 1 verdoppelt sie, 0 ergibt keine Böe.",
         "windGustFrequency": "Wie viele Böen pro Sekunde im Durchschnitt, höchstens 10, jede steigt und fällt sanft; 0 ergibt keine.",
         "windScale": "Die Größe der Wirbel des Windes in Metern: die Zonen stärkerer und schwächerer Luft, die über den Boden driften."
+      },
+      "loadingDisplay": {
+        "loadingVeil": "Das erste Bild wartet, bis die Ansicht vorne geladen ist: jede Zelle und jedes Mesh nahe vor der Kamera oder eine vereinfachte Version, die nah genug ist, um sie zu ersetzen. Aus, wird jedes Bild gezeigt, sobald es gezeichnet ist, und die Welt füllt sich auf dem Bildschirm.",
+        "loadingMist": "Der ferne Teil, der noch lädt, bleibt in leichtem Dunst, der zurückweicht, während er ankommt.",
+        "loadingDither": "Ein Objekt, das nach dem ersten Bild ankommt, erscheint 0,2 Sekunden lang in einem Raster statt auf einmal. Das erste Bild, die Aufnahmen und die Schatten haben kein Raster. Ohne laufende Ankunft zahlt kein Pixel für diese Einstellung.",
+        "loadingRangeStore": "Die Bytebereiche, die die Welt liest, bleiben im Speicher des Browsers, solange ihr Server sie als aktuell kennzeichnet. Der nächste Besuch liest sie von dort, ohne Anfrage. Der Speicher ist begrenzt, und die ältesten Bereiche gehen zuerst. Aus, wird nichts behalten."
       }
     },
     "world": {
@@ -2297,6 +2303,7 @@
         "specularShare": "Die Stärke der glänzenden Reflexe dieses Lichts. Bei 0 kein Reflex: nützlich für ein Aufhelllicht, das man auf den Flächen nicht sehen will.",
         "inverseExposureBlend": "Bei 1 wirkt die Lampe in einer dunklen Szene so stark wie in einer hellen; bei 0 behält sie ihre tatsächliche Stärke und tritt zurück, wenn die Belichtung sinkt. Für ein dekoratives Licht, das immer sichtbar sein soll.",
         "maxDrawDistance": "Jenseits dieser Entfernung zur Kamera verschwinden das Licht und sein Schatten auf einmal, um das Bild zu entlasten. Bei 0 keine Grenze.",
+        "loadPriority": "Ein Licht lädt nichts Eigenes: Diese Einstellung ändert es nicht.",
         "inverseSquared": "Angehakt nimmt das Licht wie in der Realität ab, sehr schnell nahe der Lampe (umgekehrtes Quadrat), und erlischt an der Reichweite. Ausgehakt zählen nur die Reichweite und der Abfallsexponent, und die Intensität hat keine Einheit mehr.",
         "angularRadius": "Der scheinbare Radius der Sonne, in Grad: Ist er größer, wird der Schatten mit wachsendem Abstand vom Objekt weicher, der Reflex breiter und die Scheibe am Himmel größer. Für eine echte Sonne etwa 0,27°; für einen sehr scharfen Schatten 0,01°, denn 0 stellt die ursprüngliche Größe wieder her.",
         "softAngle": "Verbreitert den Reflex der Sonne auf glatten Flächen, ohne heller zu beleuchten, wie unter einem bedeckten Himmel. Der Schatten ändert sich nicht.",
@@ -2431,6 +2438,7 @@
         "affectIndirectLighting": "Gibt dem Objekt seinen Platz im Oberflächen-Atlas: Es wirft sein Licht auf seine Umgebung und erscheint in dem, was die Strahlen von der Szene lesen. Abgewählt beleuchtet es nichts mehr indirekt. Standardmäßig aktiviert.",
         "grassUnder": "Was das Objekt mit dem Gras darunter macht. Automatisch räumt das Gras frei, wenn das Objekt fest und nicht durchsichtig ist und die Halm-Variante unter Objekten freiräumt. Freiräumen räumt es immer frei, Behalten nie. Das Gras wird nur dort freigeräumt, wo das Objekt tiefer reicht als die Halmspitzen.",
         "maxDrawDistance": "Jenseits dieser Entfernung von der Kamera wird das Objekt nicht mehr gezeichnet, auch nicht in Schatten oder Strahlen, um das Bild zu entlasten. Bei 0 keine Grenze.",
+        "loadPriority": "Was zuerst lädt, von 0 (zuerst) bis 255 (zuletzt). Bei 0 (kritisch) wartet das erste Bild auf das Objekt, wo es auch steht. Bei 255 (zurückgestellt) wartet nichts darauf. Ohne gesetzten Wert folgt das Objekt seinem Elternobjekt, 128 an der Wurzel. Die Meshes darunter folgen seiner Priorität.",
         "editorHelper": "Kennzeichnet ein Objekt des Editors, wie den Körper einer Lampe oder einer Kamera: Es wirft keinen Schatten, beleuchtet nichts indirekt und bleibt aus Spiegelungen und Strahlen heraus."
       },
       "body": {
@@ -2470,7 +2478,8 @@
           "contactEvents": "Kontaktereignisse (Eintritt, Austritt), die in einem Schritt gemeldet werden: Ein Eintritt darüber hinaus geht verloren und wird gezählt. Standardmäßig 4.096.",
           "threads": "Threads, die die Simulation vorantreiben, der des Workers eingeschlossen. Über 1 muss die Seite cross-origin isoliert sein (gemeinsamer Speicher), und es dürfen niemals mehr sein als die Kerne des Rechners minus die der Seite selbst. Standardmäßig 8.",
           "softVertices": "Scheitelpunkte aller weichen Körper gleichzeitig (Stoffe, Seile, Volumen). Jeder wird bei jedem Schritt gelöst, der Schritt wächst also mit ihnen. Ein weicher Körper darüber hinaus wird abgelehnt. Standardmäßig 16.384."
-        }
+        },
+        "gpuDebris": "Simuliert und zeichnet dekorative Körper auf der Grafikkarte, wenn sie sich dort gleich verhalten: ein Quader, eine Kugel oder eine Kapsel, die das Spiel nicht anfasst. Die übrigen simuliert weiterhin der Prozessor. Wird nur einmal gelesen, beim Erstellen der Welt. Standardmäßig aus."
       },
       "character": {
         "groundFriction": "Wie schnell der Körper am Boden pro Sekunde die gewünschte Richtung einnimmt und wie viel Tempo er verliert, sobald keine Taste mehr gedrückt wird. Standard 8: Ein höherer Wert dreht und stoppt ihn schärfer.",
@@ -5031,6 +5040,12 @@
           "windGustStrength": "Böenstärke",
           "windGustFrequency": "Böenfrequenz",
           "windScale": "Wirbelgröße"
+        },
+        "loadingDisplay": {
+          "loadingVeil": "Vor dem ersten Bild auf die Ansicht warten",
+          "loadingMist": "Dunst über der Ferne beim Laden",
+          "loadingDither": "Erscheinen im Raster",
+          "loadingRangeStore": "Gelesene Bereiche für den nächsten Besuch behalten"
         }
       },
       "world": {
@@ -5157,6 +5172,7 @@
           "specularShare": "Glanzanteil",
           "inverseExposureBlend": "Folgt der Belichtung",
           "maxDrawDistance": "Max. Distanz (m)",
+          "loadPriority": "Ladepriorität",
           "inverseSquared": "Realistischer Abfall",
           "angularRadius": "Sonnengröße (°)",
           "softAngle": "Weicher Glanz (°)",
@@ -5291,6 +5307,7 @@
           "affectIndirectLighting": "Indirekte Beleuchtung",
           "grassUnder": "Gras darunter",
           "maxDrawDistance": "Max. Entfernung (m)",
+          "loadPriority": "Ladepriorität",
           "editorHelper": "Editor-Hilfsobjekt"
         },
         "body": {
@@ -5330,7 +5347,8 @@
             "contactEvents": "Kontaktereignisse",
             "threads": "Rechenthreads",
             "softVertices": "Scheitelpunkte der weichen Körper"
-          }
+          },
+          "gpuDebris": "Trümmer auf der Grafikkarte"
         },
         "character": {
           "groundFriction": "Reibung am Boden",

@@ -69,7 +69,8 @@
       "skyQuality": "Sky quality",
       "marks": "Tyre marks",
       "vehicleSounds": "Vehicle sounds",
-      "wind": "Wind"
+      "wind": "Wind",
+      "loadingDisplay": "Loading display"
     },
     "restoreDefault": "Restore the default value",
     "restoreDefaultHint": "Puts back the original value, the one from before any change",

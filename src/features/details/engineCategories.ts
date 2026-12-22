@@ -837,7 +837,9 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
     // `object3d.ts`: what the object does to the grass under it, whatever the grass says; only
     // blades are cleared (`undersideObjects.ts`), none while no grass grows them.
     { place: 'rendering', fields: ['grassUnder'], needs: [BLADES, MODEL_FOLIAGE] },
-    { place: 'performance', fields: ['maxDrawDistance'] },
+    // `offsetSwitches.ts`: `loadPriority` is what loads first, on the engine's one scale
+    // (`LOAD_PRIORITY`).
+    { place: 'performance', fields: ['maxDrawDistance', 'loadPriority'] },
   ],
   material: [
     // `plan.ts:41`: a transmissive surface takes no other blending; the frame would refuse it.
@@ -1236,6 +1238,8 @@ const HIDDEN: Record<EngineTarget, ReadonlySet<string>> = {
     'affectIndirectLighting',
     // A light has no surface to clear the grass under.
     'grassUnder',
+    // A light loads nothing of its own that a load priority would rank.
+    'loadPriority',
     // A file is the actor's own field (the light's IES row), the one writer of the engine's id
     // of it; `iesBrightness` is the brightness the engine reads from that file, never typed.
     ...LIGHT_FILE_FIELDS,

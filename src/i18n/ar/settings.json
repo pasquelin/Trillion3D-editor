@@ -69,7 +69,8 @@
       "skyQuality": "جودة السماء",
       "marks": "آثار الإطارات",
       "vehicleSounds": "أصوات المركبات",
-      "wind": "الريح"
+      "wind": "الريح",
+      "loadingDisplay": "عرض التحميل"
     },
     "restoreDefault": "استعادة القيمة الافتراضية",
     "restoreDefaultHint": "يعيد القيمة الأصلية، تلك التي كانت قبل أي تغيير",

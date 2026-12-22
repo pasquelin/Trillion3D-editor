@@ -387,6 +387,7 @@
     "multipleKinds_other": "{{count, number}} Akteure verschiedener Art: nur ihre gemeinsamen Eigenschaften werden angezeigt",
     "multipleValues": "Mehrere Werte",
     "unset": "Keine",
+    "inherited": "Vom übergeordneten Objekt geerbt",
     "multipleValuesShort": "—",
     "needs": {
       "on": "Aktivieren Sie zuerst {{names}}.",

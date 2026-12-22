@@ -1,4 +1,4 @@
-import type { Geometry, LoadedModel, Material, Mesh, Object3D } from 'trillion3d'
+import type { Geometry, Material, Mesh, Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { parentsFirst } from '@/model/hierarchy'
 import type { Actor, ActorOf, Level } from '@/model/level'
@@ -20,6 +20,7 @@ import {
   wearActorFile,
   type AssetSource,
   type BuildOptions,
+  type ModelScene,
 } from './build'
 import { freeAfterFrame, isDisposed, type FrameWorld } from './afterFrame'
 import { lightPlaced, lightReady } from './lightFiles'
@@ -124,7 +125,7 @@ function carryRig(from: Object3D, to: Object3D): void {
  */
 export function createLevelSync(
   engine: Engine,
-  scene: { load(url: string): Promise<LoadedModel> },
+  scene: ModelScene,
   root: Object3D,
   assets: AssetSource,
   options: SyncOptions,

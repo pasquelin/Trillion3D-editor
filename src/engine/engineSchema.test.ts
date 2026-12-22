@@ -126,6 +126,58 @@ describe('the foliage settings, in the schema', () => {
   })
 })
 
+describe('the load priority, in the schema', () => {
+  it('lists what loads first, an object’s and a light’s word or whole number on the one scale or none, and a source’s, 128 by default, each word with its mark', async () => {
+    const { LOAD_PRIORITY } =
+      await import('#engine/packages/sdk-core/src/contracts/loadPriority.ts')
+    const schema: EngineSchema = JSON.parse(schemaText)
+    const scale = {
+      anyOf: [
+        { type: 'integer', minimum: 0, maximum: 255 },
+        { type: 'string', enum: ['critical', 'high', 'normal', 'low', 'deferred'] },
+      ],
+      marks: { ...LOAD_PRIORITY },
+    }
+    // An object's and a light's are the engine's own shape: a word of the scale or a whole number
+    // in its range, or none, which follows the parent.
+    for (const fields of [schema.objects.object, schema.objects.light])
+      expect(fields.loadPriority).toEqual({ ...scale, nullable: true })
+    expect(schema.objects.streamingSource?.priority).toEqual({ ...scale, default: 128 })
+    expect(
+      familyOf(schema, 'worldStreamingPriority')?.fields.worldStreamingPriority?.marks,
+    ).toEqual(LOAD_PRIORITY)
+  })
+
+  it('takes a word of the scale or a number in its range, and refuses the rest in its own words', () => {
+    const schema: EngineSchema = JSON.parse(schemaText)
+    const priority = schema.objects.streamingSource!.priority!
+    expect(valueRefusal(priority, 'critical')).toBeNull()
+    expect(valueRefusal(priority, 64)).toBeNull()
+    expect(valueRefusal(priority, 900)?.code).toBe('max')
+    expect(valueRefusal(priority, 'urgent')?.code).toBe('choice')
+    const own = schema.objects.object.loadPriority!
+    expect(valueRefusal(own, 'high')).toBeNull()
+    expect(valueRefusal(own, 0)).toBeNull()
+    expect(valueRefusal(own, 300)?.code).toBe('max')
+    expect(valueRefusal(own, 12.5)?.code).toBe('whole')
+    expect(valueRefusal(own, -1)?.code).toBe('min')
+  })
+})
+
+describe('the loading display, in the schema', () => {
+  it('lists whether the first image waits for the view, a mist hides the far world, an arrival dithers in and the read ranges are kept for the next visit', () => {
+    const schema: EngineSchema = JSON.parse(schemaText)
+    const family = schema.families.find(({ name }) => name === 'loadingDisplay')
+    expect(family?.member).toBe('loadingDisplay')
+    expect(family?.fields).toEqual({
+      loadingVeil: { type: 'boolean', default: true },
+      loadingMist: { type: 'boolean', default: true },
+      loadingDither: { type: 'boolean', default: true },
+      loadingRangeStore: { type: 'boolean', default: true },
+    })
+  })
+})
+
 describe('the engine’s modules, in the schema', () => {
   // `pnpm engine:schema` reads them off the engine's one table: its order, its sentences. The
   // table's first import transforms the engine's module sources, past 5 s on a loaded machine.
@@ -206,6 +258,15 @@ describe('a value checked against its field', () => {
     )
     expect(checkValue({ type: 'object' }, { anything: 1 })).toBeNull()
     expect(checkValue(shape, [1])).toBe('must be a record')
+  })
+
+  // A record or a list refused said the first alternative's words: « must be true or false ».
+  it('refuses a value of several kinds in the words of the kind it has, a record’s or a list’s', () => {
+    const either: FieldSchema = { anyOf: [{ type: 'boolean' }, shape] }
+    expect(checkValue(either, { foo: 1 })).toBe('foo is not one of its fields: radius, axis')
+    expect(checkValue(either, 'yes')).toBe('must be true or false')
+    const flagOrList: FieldSchema = { anyOf: [{ type: 'boolean' }, shapes] }
+    expect(checkValue(flagOrList, [{}, {}, {}])).toBe('must hold at most 2 items')
   })
 
   // Read off the prototype, a name every object has found a function there, which took any value.

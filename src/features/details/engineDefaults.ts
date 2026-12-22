@@ -1,7 +1,7 @@
 import { cachedOn } from '@/engines/core/cachedOn'
 import { kept } from '@/helpers/format'
 import type { EngineSchema, FieldSchema, ObjectDefaults } from '@/engine/engineSchema'
-import type { EngineTarget } from '@/model/engineFields'
+import { FROM_PARENT_FIELDS, type EngineTarget } from '@/model/engineFields'
 import type { Actor } from '@/model/level'
 import { machineOf } from '@/model/machine'
 import { lightParameters } from '@/runtime/lightParams'
@@ -109,7 +109,14 @@ function defaultsOf(table: ObjectDefaults, type: string, kind: string | null) {
   )
 }
 
-/** `fields` with what the actor's object holds where the schema's field gives no default. */
+/** No defaults: what the actor's object holds is the engine's alone to say. */
+const NO_DEFAULTS: Readonly<Record<string, unknown>> = {}
+
+/**
+ * `fields` with what the actor's object holds where the schema's field gives no default; a field
+ * taken from the parent (`FROM_PARENT_FIELDS`) with none, marked as such (`inherited`): the
+ * table's default is the root's alone, which a row would show for every object.
+ */
 export function withEngineDefaults(
   schema: EngineSchema,
   actor: Actor,
@@ -118,22 +125,29 @@ export function withEngineDefaults(
 ): Record<string, FieldSchema> {
   const made = madeAs(schema, actor, target)
   const table = schema.objectDefaults
-  if (!made || !table) return fields
-  const defaults = defaultsOf(table, made.type, made.kind)
+  const defaults = made && table ? defaultsOf(table, made.type, made.kind) : NO_DEFAULTS
+  const values = made?.values ?? NO_DEFAULTS
   // A vehicle's « none » (`null`: worked out by the engine) is a default of its own.
   const shown = (name: string, field: FieldSchema) =>
-    field.default ?? (name in made.values ? made.values[name] : defaults[name])
+    field.default ?? (name in values ? values[name] : defaults[name])
+  const fresh = (name: string, field: FieldSchema): FieldSchema => {
+    if (FROM_PARENT_FIELDS.has(name)) return field.inherited ? field : { ...field, inherited: true }
+    const value = shown(name, field)
+    return value === field.default ? field : { ...field, default: value }
+  }
   // A memoised form fed a new object redraws whole: the last answer while nothing it shows moved.
   const last = lastFor.get(fields) ?? fields
-  const same = Object.entries(fields).every(
-    ([name, field]) => last[name]?.default === shown(name, field),
+  const same = Object.entries(fields).every(([name, field]) =>
+    FROM_PARENT_FIELDS.has(name)
+      ? last[name]?.inherited === true
+      : last[name]?.default === shown(name, field),
   )
   if (same) return last
   const next = Object.fromEntries(
-    Object.entries(fields).map(([name, field]): [string, FieldSchema] => {
-      const value = shown(name, field)
-      return [name, value === field.default ? field : { ...field, default: value }]
-    }),
+    Object.entries(fields).map(([name, field]): [string, FieldSchema] => [
+      name,
+      fresh(name, field),
+    ]),
   )
   lastFor.set(fields, next)
   return next

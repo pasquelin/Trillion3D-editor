@@ -69,7 +69,8 @@
       "skyQuality": "天空质量",
       "marks": "胎痕",
       "vehicleSounds": "车辆声音",
-      "wind": "风"
+      "wind": "风",
+      "loadingDisplay": "加载显示"
     },
     "restoreDefault": "恢复默认值",
     "restoreDefaultHint": "放回原来的值，也就是任何修改之前的那一个",

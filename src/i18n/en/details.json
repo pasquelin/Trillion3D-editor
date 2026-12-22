@@ -385,6 +385,7 @@
     "multipleKinds_other": "{{count, number}} actors of different kinds: only the properties they share are shown",
     "multipleValues": "Multiple Values",
     "unset": "None",
+    "inherited": "Inherited from the parent",
     "multipleValuesShort": "—",
     "needs": {
       "on": "Turn on {{names}} first.",

@@ -20,7 +20,7 @@ import { parseDecimal } from '@/helpers/format'
 import { isPlainRecord } from '@shared/guards'
 import { hexToLinear } from '@shared/color'
 import { colourFromLinearRgb } from '@shared/domain/color'
-import { withinBounds } from '@shared/numeric'
+import { bound, withinBounds, type NumericBounds } from '@shared/numeric'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { TIP_BOTTOM, TIP_LEFT } from '@/helpers/tooltip'
 import { fieldSearchText } from './fieldSearch'
@@ -626,11 +626,15 @@ function SchemaField({
       if (typeof current !== 'number')
         return (
           <UnsetNumber
-            label={label}
-            {...state}
-            scId={scId}
-            actions={actions}
-            bounds={{ min: control.min, max: control.max }}
+            {...row}
+            // A count is typed to its notch, as `NumberField` takes it (`exactTyping` off).
+            bounds={{
+              min: control.min,
+              max: control.max,
+              step: schema.type === 'integer' ? control.step : undefined,
+            }}
+            // None written, the parent's value holds (`inherited`): said where the number goes.
+            placeholder={schema.inherited ? t('details.inherited') : undefined}
             onChange={onChange}
           />
         )
@@ -702,21 +706,30 @@ function UnsetNumber({
   hint,
   scId,
   disabled,
+  mixed,
   actions,
+  onReset,
   bounds,
+  placeholder,
   onChange,
 }: {
   label: string
   hint?: Record<string, string>
   scId: string
   disabled: boolean
+  /** « Multiple Values »: the objects edited together disagree here. */
+  mixed?: boolean
   actions?: ReactNode
-  bounds: { min?: number; max?: number }
+  onReset?: () => void
+  /** Its ends, and the notch a count is typed to. */
+  bounds: NumericBounds
+  /** What the empty field reads: where its value comes from while none is written. */
+  placeholder?: string
   onChange: (value: number) => void
 }) {
   const [draft, setDraft] = useState('')
   const commit = () => {
-    const value = parseDecimal(draft)
+    const value = bound(parseDecimal(draft), { step: bounds.step })
     if (draft.trim() && Number.isFinite(value) && withinBounds(value, bounds)) onChange(value)
     setDraft('')
   }
@@ -727,7 +740,11 @@ function UnsetNumber({
       hint={hint}
       scId={scId}
       disabled={disabled}
+      // A draft held shows: it is sent only once the field is left, the selection mixed till then.
+      mixed={mixed && !draft}
       actions={actions}
+      onReset={onReset}
+      placeholder={placeholder}
       onChange={setDraft}
       onGestureEnd={commit}
     />

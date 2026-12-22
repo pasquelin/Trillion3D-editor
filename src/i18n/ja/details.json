@@ -387,6 +387,7 @@
     "multipleKinds_other": "{{count, number}}個の種類の異なるアクター：共通のプロパティだけを表示します",
     "multipleValues": "複数の値",
     "unset": "なし",
+    "inherited": "親から継承",
     "multipleValuesShort": "—",
     "needs": {
       "on": "先に{{names}}を有効にしてください。",

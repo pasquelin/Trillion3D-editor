@@ -10,7 +10,7 @@ import { FieldTarget } from '@/model/sequence'
 import { fieldKeys } from '@/features/sequenceEditor/components/FieldKeyButton'
 import { fieldWords } from '@/features/settings/fieldWords'
 import { clipboardFieldOf, SchemaForm } from '@/features/settings/SchemaForm'
-import { fromShown, NONE, simpleOf } from '@/features/settings/schemaControl'
+import { fromShown, markedValues, NONE, simpleOf } from '@/features/settings/schemaControl'
 import { foldForSearch } from '@shared/text'
 import {
   CATEGORIES,
@@ -79,9 +79,10 @@ function TargetRows({
   const { t } = useTranslation()
   const schema = useEngineSchema()
   // Held across renders: `SchemaForm` is memoised, and a new set each time would redraw it whole.
+  // Compared as the rows show them: `high` on one and 64 on another are one value.
   const mixed = useMemo(
-    () => mixedKeys(actors.map(one => one.engine?.[target] ?? NO_VALUES)),
-    [actors, target],
+    () => mixedKeys(actors.map(one => markedValues(fields, one.engine?.[target] ?? NO_VALUES))),
+    [actors, target, fields],
   )
   const said = useMemo(
     () =>

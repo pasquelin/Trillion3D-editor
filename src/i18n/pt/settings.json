@@ -69,7 +69,8 @@
       "skyQuality": "Qualidade do céu",
       "marks": "Marcas de pneus",
       "vehicleSounds": "Sons dos veículos",
-      "wind": "Vento"
+      "wind": "Vento",
+      "loadingDisplay": "Exibição do carregamento"
     },
     "restoreDefault": "Restaurar o valor padrão",
     "restoreDefaultHint": "Devolve o valor original, o de antes de qualquer alteração",

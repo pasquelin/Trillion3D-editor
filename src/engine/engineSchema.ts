@@ -45,6 +45,11 @@ export type FieldSchema = {
   /** An object's field the engine may leave unset, working its value out itself (`UNSET_FIELDS`). */
   nullable?: boolean
   /**
+   * Left unwritten, the field takes its parent's value, not a default of its own (a load priority,
+   * `loadPriorityOf`: 128 is the root's alone): a row says so where it holds none (`engineDefaults`).
+   */
+  inherited?: boolean
+  /**
    * `null` is a value of the field's own, the engine's « none », apart from its default, as its
    * declaration says (`pnpm engine:schema`): a vehicle's `limitedSlip`, an open differential, 1.4
    * by default. A form offers it beside the number; written whole, it is kept.
@@ -52,6 +57,11 @@ export type FieldSchema = {
   none?: boolean
   properties?: Record<string, FieldSchema>
   anyOf?: FieldSchema[]
+  /**
+   * The number each word of a scale stands for, beside its `anyOf` of a number or one of those words
+   * (a load priority: `high` 64, from the engine's `LOAD_PRIORITY`): a form shows a word as its number.
+   */
+  marks?: Record<string, number>
   items?: FieldSchema
   minItems?: number
   maxItems?: number
@@ -409,6 +419,21 @@ export function refusalSentence(
   return code === 'other' ? text : t(REFUSALS[code].key, { bound })
 }
 
+/** Whether `value` is of the kind `schema` holds, whatever its bounds, names, items or fields: a
+ *  number for a number, a word for a word, a list for a list, a record for a record. */
+const kindHolds = (schema: FieldSchema, value: unknown) =>
+  schema.type === 'number' || schema.type === 'integer'
+    ? typeof value === 'number'
+    : schema.type === 'string' || schema.enum
+      ? typeof value === 'string'
+      : schema.type === 'boolean'
+        ? typeof value === 'boolean'
+        : schema.type === 'array'
+          ? Array.isArray(value)
+          : schema.type === 'object' || schema.properties
+            ? isPlainRecord(value)
+            : false
+
 /**
  * Whether `value` is one the field takes; the refusal when it is not. A null is the field's
  * default, taken back — but not in a list (`inList`), where there is none to go back to, unless it
@@ -417,6 +442,14 @@ export function refusalSentence(
 export function valueRefusal(schema: FieldSchema, value: unknown, inList = false): Refusal | null {
   const other = (text: string): Refusal => ({ code: 'other', text })
   if (value === null) return inList && schema.none !== true ? other('must not be null') : null
+  // A field of several kinds (a load priority: a number or a word) takes what one of them takes;
+  // refused, it says why in the words of the kind the value has.
+  if (schema.anyOf) {
+    const refusals = schema.anyOf.map(one => valueRefusal(one, value, inList))
+    if (refusals.some(refusal => refusal === null)) return null
+    const own = schema.anyOf.findIndex(one => kindHolds(one, value))
+    return refusals[own < 0 ? 0 : own]
+  }
   if (schema.enum)
     return schema.enum.includes(value) ? null : refused('choice', schema.enum.join(', '))
   if (schema.type === 'boolean') return typeof value === 'boolean' ? null : refused('boolean')

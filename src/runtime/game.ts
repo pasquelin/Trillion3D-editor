@@ -124,7 +124,7 @@ export function createGame(options: GameOptions): RunningGame {
   const viewAsMade = keptView(world)
   // What the world was made with, so a scene changed to puts back what it leaves out (`settle`);
   // the live physics fields `createWorld` takes none of are written there.
-  for (const refused of noteEngineSettings(world, setup.engine))
+  for (const refused of noteEngineSettings(world, setup.engine, setup.world.physics ?? {}))
     log('warning', `Engine physics setting refused: ${refused}`)
   const input = createInput(canvas.ownerDocument, canvas, text => log('warning', text))
   // Before the HUD, so a message stays over a menu.

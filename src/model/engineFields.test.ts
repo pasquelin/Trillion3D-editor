@@ -101,18 +101,21 @@ describe('the shape of a mesh body', () => {
 describe('the engine fields of a compiled model', () => {
   const rock = createActor('model', { name: 'Rock' })
 
-  it('are what it does to the grass under it and whether it moves, alone', () => {
+  it('are what it does to the grass under it, whether it moves and its load priority, alone', () => {
     expect(targetsOfKind('model')).toEqual(['object'])
     expect(fieldsOutOfKind('model', { object: { grassUnder: 'keep' } })).toEqual([])
     expect(engineFieldsRefused(rock, { object: { grassUnder: 'clear' } })).toBeNull()
     // `modeOf`: a Movable model keeps the grass under it in Auto, a rock a script moves.
     expect(fieldsOutOfKind('model', { object: { mobility: 'movable' } })).toEqual([])
     expect(engineFieldsRefused(rock, { object: { mobility: 'movable' } })).toBeNull()
+    // `loadPriorityOf`: its meshes load by its root's priority, a big model first.
+    expect(fieldsOutOfKind('model', { object: { loadPriority: 'high' } })).toEqual([])
+    expect(engineFieldsRefused(rock, { object: { loadPriority: 'high' } })).toBeNull()
     expect(fieldsOutOfKind('model', { object: { holdout: true } })).toEqual([
       { target: 'object', field: 'holdout' },
     ])
     expect(engineFieldsRefused(rock, { object: { holdout: true } })).toContain(
-      'grassUnder, mobility alone',
+      'grassUnder, mobility, loadPriority alone',
     )
     expect(engineFieldsRefused(rock, { material: { side: 'double' } })).toContain('not material')
   })

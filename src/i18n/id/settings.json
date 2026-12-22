@@ -69,7 +69,8 @@
       "skyQuality": "Kualitas langit",
       "marks": "Jejak ban",
       "vehicleSounds": "Suara kendaraan",
-      "wind": "Angin"
+      "wind": "Angin",
+      "loadingDisplay": "Tampilan pemuatan"
     },
     "restoreDefault": "Pulihkan nilai bawaan",
     "restoreDefaultHint": "Mengembalikan nilai asli, yang dari sebelum perubahan apa pun",
