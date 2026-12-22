@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["scripts/**/*.ts", "bridge/**/*.ts", "vite.config.ts"]
+  "include": ["scripts/**/*.ts", "bridge/**/*.ts", "vite.config.ts", "vitest.config.shared.ts"]
 }

@@ -1,18 +1,23 @@
 name: Quality
 
-# The gates of every pull request to main: the format of the sources, then the types, the engine's
-# joined-object gate and the tests against the pinned engine.
+# The gates of every pull request to develop or main, and of every push to them (of two
+# merges waiting on a run, the last one, which holds the other): the
+# format of the sources, then the types, the engine's joined-object gate and every test file, each
+# isolated, against the pinned engine.
 on:
   pull_request:
-    branches: [main]
+    branches: [develop, main]
     types: [opened, synchronize, reopened]
   push:
-    branches: [main]
+    branches: [develop, main]
   workflow_dispatch:
 
+# One group per event and ref, so a push run and a pull request's never cancel each other. A new run
+# supersedes the older one of its group, except on `develop`: a run under way there finishes, since
+# it is the record that the branch is green.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/develop' }}
 
 permissions:
   contents: read
@@ -39,33 +44,27 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
-      # The pin can be ahead of what the engine has pushed: with nothing to build against, the job
-      # says so instead of failing on every pull request.
+      # An engine commit that GitHub does not hold leaves nothing to test against: the run is red, for
+      # a green one stands for every test.
       - id: pin
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           commit=$(node -p "require('./package.json').trillion3d.commit")
-          if gh api "repos/pasquelin/Trillion3D/commits/$commit" --silent; then
-            echo "found=true" >> "$GITHUB_OUTPUT"
-            echo "commit=$commit" >> "$GITHUB_OUTPUT"
-            {
-              echo "ENGINE_SOURCES=$RUNNER_TEMP/engine"
-              echo "TRILLION3D_COMPILER_WASM=$RUNNER_TEMP/compiler/trillion3d-compiler.wasm"
-            } >> "$GITHUB_ENV"
-          else
-            echo "::warning::Engine commit $commit is not on GitHub yet: types and tests were not run."
+          if ! gh api "repos/pasquelin/Trillion3D/commits/$commit" --silent; then
+            echo "::error::Engine commit $commit was not found on GitHub: push it, or run this again if GitHub did not answer."
+            exit 1
           fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          {
+            echo "ENGINE_SOURCES=$RUNNER_TEMP/engine"
+            echo "TRILLION3D_COMPILER_WASM=$RUNNER_TEMP/compiler/trillion3d-compiler.wasm"
+          } >> "$GITHUB_ENV"
       # The model compiler the runtime publishes and the tests load, the one Deploy builds.
-      - if: steps.pin.outputs.found == 'true'
-        uses: ./.github/actions/compiler-wasm
+      - uses: ./.github/actions/compiler-wasm
         with:
           commit: ${{ steps.pin.outputs.commit }}
-      - if: steps.pin.outputs.found == 'true'
-        run: pnpm prepare:runtime
-      - if: steps.pin.outputs.found == 'true'
-        run: pnpm typecheck
-      - if: steps.pin.outputs.found == 'true'
-        run: pnpm check:joined
-      - if: steps.pin.outputs.found == 'true'
-        run: pnpm test
+      - run: pnpm prepare:runtime
+      - run: pnpm typecheck
+      - run: pnpm check:joined
+      - run: pnpm test
