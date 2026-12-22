@@ -8161,7 +8161,8 @@
       "contactEvents": "87f595",
       "threads": "82c186",
       "softVertices": "ef1042"
-     }
+     },
+     "gpuDebris": "754681"
     },
     "character": {
      "groundFriction": "a1008f",
@@ -11029,7 +11030,8 @@
        "contactEvents": "b17208",
        "threads": "3f076d",
        "softVertices": "1530bd"
-      }
+      },
+      "gpuDebris": "fcb5ed"
      },
      "character": {
       "groundFriction": "b8f330",
