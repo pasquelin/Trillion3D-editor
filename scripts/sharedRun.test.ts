@@ -16,7 +16,7 @@ it('runs the CI at a pull request to `develop` and at a merge into it', () => {
 it('leaves the CI every file, each isolated', () => {
   // `as`: the file is this repository's own `package.json`.
   const { scripts } = JSON.parse(read('package.json')) as { scripts: Record<string, string> }
-  expect(read('.github/workflows/quality.yml')).toMatch(/^\s+run: pnpm test$/m)
+  expect(read('.github/workflows/quality.yml')).toMatch(/^\s+- run: pnpm test$/m)
   expect(scripts.test).toBe('vitest run')
   expect(isolatedConfig.test).not.toHaveProperty('isolate')
   expect(isolatedConfig.test).not.toHaveProperty('projects')

@@ -91,7 +91,8 @@ its own: a reviewer is a fresh agent told to review only.
 1. A lot that is written is committed, its branch pushed and opened as a draft pull request to
    `develop` without asking; the lead goes on with other work while GitHub tests it. Reviewed
    (rule 7) and its CI green, never before, it is merged onto `develop`, its tree and branch
-   removed. A release and `main` wait for the author's word. Commits carry no trailer, co-author, tool name or forced identity.
+   removed. A release and `main` wait for the author's word. Commits carry no
+   trailer, co-author, tool name or forced identity.
 2. Kill only your own processes, by PID; never `pkill`, `killall` or a pattern.
 3. `window.trillion3d.runAction(name, input)` drives the editor like an agent does. Projects live
    in the browser (OPFS + IndexedDB) and are shared between tabs: never delete one you did not
