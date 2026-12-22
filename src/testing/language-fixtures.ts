@@ -6,6 +6,6 @@
  * `language` only where that list is empty; both are set so the navigator never answers two.
  */
 if (typeof document === 'undefined') {
-  Object.defineProperty(navigator, 'language', { value: 'fr-FR' })
-  Object.defineProperty(navigator, 'languages', { value: ['fr-FR'] })
+  Object.defineProperty(navigator, 'language', { value: 'fr-FR', configurable: true })
+  Object.defineProperty(navigator, 'languages', { value: ['fr-FR'], configurable: true })
 }
