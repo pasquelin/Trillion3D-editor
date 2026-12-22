@@ -2478,7 +2478,8 @@
           "contactEvents": "Sự kiện tiếp xúc (vào, ra) được báo cáo trong một bước: một sự kiện vào vượt quá sẽ bị bỏ và được đếm. Mặc định: 4.096.",
           "threads": "Luồng làm mô phỏng tiến lên, kể cả luồng của worker. Trên 1, trang phải được cách ly theo nguồn gốc chéo (bộ nhớ dùng chung), và không bao giờ nhiều hơn số lõi của máy trừ đi số lõi của chính trang. Mặc định: 8.",
           "softVertices": "Đỉnh của mọi vật thể mềm cùng lúc (vải, dây, khối). Mỗi đỉnh được giải ở mỗi bước: bước tăng theo chúng. Vật thể mềm vượt quá sẽ bị từ chối. Mặc định: 16.384."
-        }
+        },
+        "gpuDebris": "Mô phỏng và vẽ trên card đồ họa các vật thể trang trí có thể hoạt động y như vậy ở đó: hộp, khối cầu hoặc viên nang mà trò chơi không chạm tới. Các vật thể khác vẫn do bộ xử lý mô phỏng. Chỉ đọc một lần, khi tạo thế giới. Mặc định tắt."
       },
       "character": {
         "groundFriction": "Tốc độ (mỗi giây) mà cơ thể xoay về hướng mong muốn trên mặt đất, và lượng tốc độ nó mất khi không còn phím nào được giữ. Mặc định là 8: giá trị càng cao thì quay và dừng càng dứt khoát.",
@@ -5346,7 +5347,8 @@
             "contactEvents": "Sự kiện tiếp xúc",
             "threads": "Luồng",
             "softVertices": "Đỉnh vật thể mềm"
-          }
+          },
+          "gpuDebris": "Mảnh vỡ trên card đồ họa"
         },
         "character": {
           "groundFriction": "Ma sát mặt đất",

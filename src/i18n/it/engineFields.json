@@ -2478,7 +2478,8 @@
           "contactEvents": "Eventi di contatto (ingresso, uscita) segnalati in un passo: un ingresso oltre il limite viene scartato e conteggiato. 4.096 per impostazione predefinita.",
           "threads": "Thread che fanno avanzare la simulazione, incluso quello del worker. Sopra 1, la pagina deve essere isolata tra origini (memoria condivisa), e mai più dei core della macchina meno quelli della pagina stessa. 8 per impostazione predefinita.",
           "softVertices": "Vertici di tutti i corpi morbidi alla volta (tessuti, corde, volumi). Ognuno è risolto a ogni passo: il passo cresce con loro. Un corpo morbido oltre il limite viene rifiutato. 16.384 per impostazione predefinita."
-        }
+        },
+        "gpuDebris": "Simula e disegna sulla scheda grafica i corpi decorativi che lì possono comportarsi allo stesso modo: una scatola, una sfera o una capsula che il gioco non tocca. Gli altri restano simulati dal processore. Si legge una sola volta, alla creazione del mondo. Disattivato per impostazione predefinita."
       },
       "character": {
         "groundFriction": "Quanto rapidamente, al secondo, il corpo assume la direzione voluta a terra, e quanta velocità perde quando non è più tenuto premuto alcun tasto. 8 di default: un valore più alto lo fa girare e fermare più bruscamente.",
@@ -5346,7 +5347,8 @@
             "contactEvents": "Eventi di contatto",
             "threads": "Thread di calcolo",
             "softVertices": "Vertici dei corpi morbidi"
-          }
+          },
+          "gpuDebris": "Detriti sulla scheda grafica"
         },
         "character": {
           "groundFriction": "Attrito a terra",

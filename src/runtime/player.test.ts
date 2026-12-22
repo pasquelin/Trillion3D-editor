@@ -59,7 +59,7 @@ const PROJECT = Project.parse({
   engine: {
     values: { colorSaturationMaster: 0, exposureBias: 2 },
     quality: { preset: 'medium', groups: { shadows: 'low' }, resolution: { mode: 'native' } },
-    physics: { step: 1 / 120, timeScale: 0.5 },
+    physics: { step: 1 / 120, gpuDebris: true, timeScale: 0.5 },
   },
   audio: { groups: { music: { volume: 0.25 } } },
   compiler: { simplify: true },
@@ -121,7 +121,7 @@ describe('the exported player', () => {
       colorSaturationMaster: 0,
       exposureBias: 3,
       quality: { preset: 'medium', groups: { shadows: 'low' } },
-      physics: { step: 1 / 120 },
+      physics: { step: 1 / 120, gpuDebris: true },
     })
     // The live ones are written on the world as it is made (`noteEngineSettings`).
     expect(settings.engine.physics).toMatchObject({ timeScale: 0.5 })
