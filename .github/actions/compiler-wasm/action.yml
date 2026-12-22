@@ -24,7 +24,7 @@ runs:
     # A whole checkout, outside the editor's folder: `.engine` holds only the folders the editor
     # reads, without the cargo configuration (its C and C++ flags), the scripts or the physics
     # submodule the compiler's build needs (`build.rs` of `asset-compiler-rust`).
-    - name: Check out the pinned engine with its physics submodule
+    - name: Check out the pinned engine with its physics submodules
       if: steps.compiler.outputs.cache-hit != 'true'
       env:
         COMMIT: ${{ inputs.commit }}
@@ -35,7 +35,7 @@ runs:
         git remote add origin "$TRILLION3D_REPOSITORY"
         git fetch --quiet --depth 1 origin "$COMMIT"
         git checkout --quiet --detach FETCH_HEAD
-        git submodule update --quiet --init --depth 1
+        git submodule update --quiet --init --recursive --depth 1
     # The engine's own toolchain (stable, as its workflows), with the threads' WebAssembly target.
     - if: steps.compiler.outputs.cache-hit != 'true'
       uses: dtolnay/rust-toolchain@stable
