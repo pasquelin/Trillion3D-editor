@@ -69,7 +69,8 @@
       "skyQuality": "Gökyüzü kalitesi",
       "marks": "Lastik izleri",
       "vehicleSounds": "Araç sesleri",
-      "wind": "Rüzgâr"
+      "wind": "Rüzgâr",
+      "loadingDisplay": "Yükleme görünümü"
     },
     "restoreDefault": "Varsayılan değeri geri yükle",
     "restoreDefaultHint": "Özgün değeri, herhangi bir değişiklikten öncekini geri koyar",

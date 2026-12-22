@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { FieldSchema } from '@/engine/engineSchema'
-import { controlOf, fromShown, shownField, simpleOf, type ControlRules } from './schemaControl'
+import {
+  controlOf,
+  fromShown,
+  markedValues,
+  shownField,
+  simpleOf,
+  type ControlRules,
+} from './schemaControl'
 
 // The rules each form draws by, as `SchemaForm` and `SettingSchemaList` hold them.
 const ROW: ControlRules = { mostNotches: 1000, colourAsList: true }
@@ -173,6 +180,41 @@ describe('a field with alternatives', () => {
       enum: ['low', 'high'],
       description: 'Le tout.',
       default: 'high',
+    })
+  })
+
+  it('shows a word of a scale (`marks`) as the number it stands for, any other value as it is', () => {
+    const priority: FieldSchema = {
+      anyOf: [
+        { type: 'integer', minimum: 0, maximum: 255 },
+        { type: 'string', enum: ['critical', 'high'] },
+      ],
+      marks: { critical: 0, high: 64 },
+    }
+    const simple = simpleOf(priority)
+
+    expect(shownField(simple, 'high').value).toBe(64)
+    expect(shownField(simple, 'critical').value).toBe(0)
+    expect(shownField(simple, 12).value).toBe(12)
+    expect(shownField(simple, 'urgent').value).toBe('urgent')
+  })
+
+  // A selection's rows compare what they show: `high` and 64 are the same priority.
+  it('compares a selection by the numbers its words stand for', () => {
+    const fields: Record<string, FieldSchema> = {
+      loadPriority: {
+        anyOf: [{ type: 'integer' }, { type: 'string', enum: ['high', 'low'] }],
+        marks: { high: 64, low: 192 },
+      },
+      mobility: { type: 'string', enum: ['static', 'movable'] },
+    }
+
+    expect(markedValues(fields, { loadPriority: 'high' })).toEqual({ loadPriority: 64 })
+    expect(markedValues(fields, { loadPriority: 64 })).toEqual({ loadPriority: 64 })
+    expect(markedValues(fields, { loadPriority: 'urgent' })).toEqual({ loadPriority: 'urgent' })
+    expect(markedValues(fields, { mobility: 'static', other: 1 })).toEqual({
+      mobility: 'static',
+      other: 1,
     })
   })
 })

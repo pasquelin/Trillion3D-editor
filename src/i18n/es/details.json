@@ -387,6 +387,7 @@
     "multipleKinds_other": "{{count, number}} actores de tipos distintos: solo se muestran las propiedades que comparten",
     "multipleValues": "Valores múltiples",
     "unset": "Ninguna",
+    "inherited": "Heredado del padre",
     "multipleValuesShort": "—",
     "needs": {
       "on": "Activa primero {{names}}.",

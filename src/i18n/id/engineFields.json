@@ -2171,6 +2171,12 @@
         "windGustStrength": "Tambahan kecepatan angin dari satu embusan pada puncaknya: 1 menggandakannya, 0 tidak menghasilkan embusan.",
         "windGustFrequency": "Rata-rata jumlah embusan per detik, paling banyak 10, masing-masing naik dan turun dengan halus; 0 tidak menghasilkan embusan.",
         "windScale": "Ukuran pusaran angin dalam meter: bercak udara yang lebih kuat dan lebih lemah yang hanyut di atas tanah."
+      },
+      "loadingDisplay": {
+        "loadingVeil": "Gambar pertama menunggu hingga tampilan di depan dimuat: setiap sel dan mesh di dekat depan kamera, atau versi sederhana yang cukup dekat untuk menggantikannya. Nonaktif, setiap gambar tampil segera setelah digambar, dan dunia terisi di layar.",
+        "loadingMist": "Bagian jauh yang masih dimuat tetap dalam kabut tipis yang mundur seiring kedatangannya.",
+        "loadingDither": "Objek yang tiba setelah gambar pertama muncul dengan dither selama 0,2 detik, bukan sekaligus. Gambar pertama, tangkapan, dan bayangan tidak memiliki dither. Tanpa kedatangan yang berlangsung, tidak ada piksel yang menanggung pengaturan ini.",
+        "loadingRangeStore": "Rentang byte yang dibaca dunia tetap ada di penyimpanan browser selama servernya menandainya masih baru. Kunjungan berikutnya membacanya dari sana, tanpa permintaan. Penyimpanan punya batas, dan rentang tertua dihapus lebih dulu. Jika nonaktif, tidak ada yang disimpan."
       }
     },
     "world": {
@@ -2297,6 +2303,7 @@
         "specularShare": "Kekuatan sorotan mengilap dari lampu ini. Pada 0, tidak ada sorotan: berguna untuk lampu pengisi yang tidak ingin terlihat pada permukaan.",
         "inverseExposureBlend": "Pada 1, lampu tampak sama kuat di adegan gelap maupun terang; pada 0, ia mempertahankan kekuatan aslinya dan memudar saat eksposur turun. Untuk lampu dekoratif yang harus selalu terlihat.",
         "maxDrawDistance": "Di luar jarak ini dari kamera, lampu dan bayangannya langsung hilang, untuk meringankan gambar. Pada 0, tanpa batas.",
+        "loadPriority": "Cahaya tidak memuat apa pun miliknya sendiri: pengaturan ini tidak mengubahnya.",
         "inverseSquared": "Jika dicentang, cahaya menurun seperti di dunia nyata, sangat cepat di dekat lampu (kuadrat terbalik), dan padam di Jangkauan. Jika tidak dicentang, hanya Jangkauan dan Eksponen penurunan yang berlaku, dan Intensitas tidak lagi memiliki satuan.",
         "angularRadius": "Radius tampak matahari, dalam derajat: makin besar, bayangan makin kabur saat menjauh dari objek, sorotannya melebar, dan cakramnya membesar di langit. Sekitar 0,27° untuk matahari sungguhan; untuk bayangan yang sangat tajam, 0,01°, karena 0 kembali ke ukuran aslinya.",
         "softAngle": "Melebarkan sorotan matahari pada permukaan halus tanpa menerangi lebih banyak, seperti langit berawan tipis. Bayangannya tidak berubah.",
@@ -2431,6 +2438,7 @@
         "affectIndirectLighting": "Memberi objek tempatnya di atlas permukaan: objek memantulkan cahayanya ke sekitarnya dan tampak dalam apa yang dibaca sinar dari adegan. Jika tidak dicentang, objek tidak lagi menerangi apa pun secara tidak langsung. Dicentang secara default.",
         "grassUnder": "Apa yang dilakukan objek pada rumput di bawahnya. Otomatis membersihkan rumput jika objek tetap dan tidak tembus pandang, dan varian helai membersihkan di bawah objek. Bersihkan selalu membersihkannya, Pertahankan tidak pernah. Rumput hanya dibersihkan di tempat objek turun lebih rendah daripada ujung helai.",
         "maxDrawDistance": "Melewati jarak ini dari kamera, objek tidak lagi digambar, baik dalam bayangan maupun sinar, untuk meringankan gambar. Pada 0, tanpa batas.",
+        "loadPriority": "Apa yang dimuat lebih dulu, dari 0 (pertama) hingga 255 (terakhir). Pada 0 (kritis), gambar pertama menunggu objek di mana pun ia berada. Pada 255 (ditunda), tidak ada yang menunggunya. Tanpa nilai yang diatur, objek mengikuti induknya, 128 di akar. Mesh di bawahnya mengikuti prioritasnya.",
         "editorHelper": "Menandai objek editor, seperti badan lampu atau kamera: objek tidak memproyeksikan bayangan, tidak menerangi apa pun secara tidak langsung, dan tetap di luar pantulan serta sinar."
       },
       "body": {
@@ -2470,7 +2478,8 @@
           "contactEvents": "Peristiwa kontak (masuk, keluar) yang dilaporkan dalam satu langkah: masuk di atas batas dibuang dan dihitung. Bawaan 4.096.",
           "threads": "Thread yang menggerakkan simulasi, termasuk milik worker. Di atas 1, halaman harus terisolasi lintas-asal (memori bersama), dan tidak pernah lebih dari inti mesin dikurangi inti yang dipakai halaman. Bawaan 8.",
           "softVertices": "Titik sudut dari semua badan lunak sekaligus (kain, tali, volume). Setiap titik diselesaikan di tiap langkah: langkah bertambah seiring jumlahnya. Badan lunak di atas batas ditolak. Bawaan 16.384."
-        }
+        },
+        "gpuDebris": "Menyimulasikan dan menggambar di kartu grafis benda dekoratif yang dapat berperilaku sama di sana: kotak, bola, atau kapsul yang tidak disentuh permainan. Yang lain tetap disimulasikan prosesor. Dibaca sekali saja, saat dunia dibuat. Mati secara bawaan."
       },
       "character": {
         "groundFriction": "Seberapa cepat, per detik, badan mengambil arah yang diinginkan di tanah, dan berapa kecepatan yang hilang saat tidak ada tombol yang ditahan. Standarnya 8: makin tinggi, badan berbelok dan berhenti lebih tajam.",
@@ -5031,6 +5040,12 @@
           "windGustStrength": "Kekuatan embusan",
           "windGustFrequency": "Frekuensi embusan",
           "windScale": "Ukuran pusaran"
+        },
+        "loadingDisplay": {
+          "loadingVeil": "Tunggu tampilan sebelum gambar pertama",
+          "loadingMist": "Kabut di kejauhan saat memuat",
+          "loadingDither": "Muncul dengan dither",
+          "loadingRangeStore": "Simpan rentang yang dibaca untuk kunjungan berikutnya"
         }
       },
       "world": {
@@ -5157,6 +5172,7 @@
           "specularShare": "Bagian Sorotan",
           "inverseExposureBlend": "Mengikuti Eksposur",
           "maxDrawDistance": "Jarak Maks. (m)",
+          "loadPriority": "Prioritas pemuatan",
           "inverseSquared": "Redaman Realistis",
           "angularRadius": "Ukuran Matahari (°)",
           "softAngle": "Sorotan Lembut (°)",
@@ -5291,6 +5307,7 @@
           "affectIndirectLighting": "Pencahayaan tidak langsung",
           "grassUnder": "Rumput di bawah",
           "maxDrawDistance": "Jarak maks. (m)",
+          "loadPriority": "Prioritas pemuatan",
           "editorHelper": "Pembantu editor"
         },
         "body": {
@@ -5330,7 +5347,8 @@
             "contactEvents": "Peristiwa kontak",
             "threads": "Utas komputasi",
             "softVertices": "Titik sudut badan lunak"
-          }
+          },
+          "gpuDebris": "Puing di kartu grafis"
         },
         "character": {
           "groundFriction": "Gesekan di tanah",

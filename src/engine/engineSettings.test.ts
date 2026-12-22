@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import shipped from '../../public/engine/schema.json'
 import { SettingsSchema, type EngineSchema } from './engineSchema'
 import { applyEngineSettings, noteEngineSettings } from './engineSettings'
+import type { EngineSettings } from '@/model/level'
 
 const SCHEMA = {
   families: [],
@@ -204,6 +205,7 @@ describe('applyEngineSettings', () => {
         simulationRange: { type: 'number', default: null },
         step: { type: 'number', default: 1 / 60 },
         budget: { type: 'object', default: { bodies: 16384, threads: 8 } },
+        gpuDebris: { type: 'boolean', default: false },
       },
     },
   } as unknown as EngineSchema // only the physics world's defaults are read
@@ -262,6 +264,30 @@ describe('applyEngineSettings', () => {
     expect(applyEngineSettings(world, PHYSICS_SCHEMA, { physics: { drag: 2 } }, GAME)).toEqual([
       "physics.drag: not a live field of the world's physics",
     ])
+  })
+
+  it('refuses a field read once as the world is made only where it differs from what made it', () => {
+    const on = { physics: { gpuDebris: true } }
+    const off = { physics: { gpuDebris: false } }
+    const refused = [
+      'physics.gpuDebris: read once, as the world is made; start the game again to change it',
+    ]
+    const answers = (made: Parameters<typeof noteEngineSettings>, scenes: EngineSettings[]) => {
+      expect(noteEngineSettings(...made)).toEqual([])
+      return scenes.map(scene => applyEngineSettings(made[0], PHYSICS_SCHEMA, scene, GAME))
+    }
+
+    // The value the world was made with decides, never the last one written.
+    expect(answers([recordingWorld().world, on], [on, off, off, on, {}])).toEqual([
+      [],
+      refused,
+      refused,
+      [],
+      refused,
+    ])
+    expect(answers([recordingWorld().world, {}], [off, {}, on])).toEqual([[], [], refused])
+    // Made without its physics, the project's module off: the option never reached the world.
+    expect(answers([recordingWorld().world, on, {}], [on, off])).toEqual([refused, []])
   })
 
   it("tells the editor's world no physics: it simulates nothing", () => {
