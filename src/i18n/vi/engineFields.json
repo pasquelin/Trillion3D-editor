@@ -2171,6 +2171,12 @@
         "windGustStrength": "Mức một cơn gió giật cộng thêm vào tốc độ gió ở lúc mạnh nhất: 1 nhân đôi, 0 không có gió giật.",
         "windGustFrequency": "Trung bình bao nhiêu cơn gió giật mỗi giây, tối đa 10, mỗi cơn tăng rồi giảm êm; 0 là không có cơn nào.",
         "windScale": "Kích thước, tính bằng mét, của các xoáy gió: những vùng không khí mạnh hơn và yếu hơn trôi trên mặt đất."
+      },
+      "loadingDisplay": {
+        "loadingVeil": "Hình ảnh đầu tiên chờ đến khi khung nhìn phía trước được tải: mỗi ô và mỗi lưới gần phía trước camera, hoặc một phiên bản đơn giản đủ gần để thay thế chúng. Khi tắt, mỗi hình ảnh hiện ngay khi được vẽ và thế giới được lấp đầy trên màn hình.",
+        "loadingMist": "Phần ở xa vẫn đang tải nằm trong lớp sương nhẹ, lớp sương lùi dần khi phần đó đến.",
+        "loadingDither": "Một đối tượng đến sau hình ảnh đầu tiên xuất hiện dạng chấm trong 0,2 giây, thay vì xuất hiện ngay một lúc. Hình ảnh đầu tiên, các ảnh chụp và bóng không có dạng chấm. Khi không có gì đang đến, không pixel nào chịu chi phí của cài đặt này.",
+        "loadingRangeStore": "Các dải byte mà thế giới đọc được giữ trong bộ nhớ của trình duyệt khi máy chủ còn đánh dấu chúng là mới. Lần truy cập sau đọc chúng từ đó, không cần yêu cầu. Bộ nhớ có giới hạn, và các dải cũ nhất bị xóa trước. Khi tắt, không có gì được giữ lại."
       }
     },
     "world": {
@@ -2297,6 +2303,7 @@
         "specularShare": "Độ mạnh của các điểm sáng bóng của đèn này. Ở 0, không có điểm sáng nào: hữu ích cho một đèn phụ mà bạn không muốn thấy trên bề mặt.",
         "inverseExposureBlend": "Ở 1, đèn trông mạnh như nhau trong cảnh tối hay sáng; ở 0, nó giữ độ mạnh thật và mờ đi khi độ phơi sáng giảm. Dùng cho một đèn trang trí phải luôn thấy được.",
         "maxDrawDistance": "Vượt quá khoảng cách này tính từ camera, đèn và bóng của nó biến mất ngay lập tức để nhẹ hình ảnh. Ở 0, không có giới hạn.",
+        "loadPriority": "Đèn không tải gì của riêng nó: cài đặt này không thay đổi nó.",
         "inverseSquared": "Khi bật, ánh sáng giảm như trong thực tế, rất nhanh gần đèn (nghịch đảo bình phương), và tắt ở Phạm vi. Khi tắt, chỉ Phạm vi và Số mũ suy giảm có ý nghĩa, còn Cường độ không còn đơn vị.",
         "angularRadius": "Bán kính biểu kiến của mặt trời, tính bằng độ: lớn hơn thì bóng mờ dần khi ra xa vật, điểm sáng loang rộng và đĩa lớn lên trên bầu trời. Khoảng 0,27° cho một mặt trời thật; với một bóng rất nét, 0,01°, vì 0 đưa về kích thước gốc.",
         "softAngle": "Mở rộng điểm sáng của mặt trời trên các bề mặt nhẵn mà không chiếu sáng thêm, như dưới một bầu trời mờ. Bóng không đổi.",
@@ -2431,6 +2438,7 @@
         "affectIndirectLighting": "Cho vật chỗ của nó trong atlas bề mặt: nó dội ánh sáng lên xung quanh và hiện trong những gì các tia đọc từ cảnh. Bỏ chọn thì nó không còn chiếu sáng gián tiếp gì nữa. Mặc định được chọn.",
         "grassUnder": "Vật làm gì với cỏ ở dưới nó. Tự động dọn cỏ khi vật cố định và không trong suốt, và biến thể ngọn cỏ dọn dưới các vật. Dọn sạch luôn dọn, Giữ không bao giờ. Cỏ chỉ bị dọn ở chỗ vật thấp hơn đầu ngọn cỏ.",
         "maxDrawDistance": "Quá khoảng cách này tính từ camera, vật không còn được vẽ, cả trong bóng lẫn trong tia, để nhẹ hình ảnh. Bằng 0 thì không giới hạn.",
+        "loadPriority": "Thứ được tải trước, từ 0 (đầu tiên) đến 255 (cuối cùng). Ở 0 (quan trọng), hình ảnh đầu tiên chờ đối tượng dù nó ở đâu. Ở 255 (hoãn lại), không gì chờ nó. Khi không đặt giá trị, đối tượng theo đối tượng cha, 128 ở gốc. Các lưới bên dưới theo mức ưu tiên của nó.",
         "editorHelper": "Đánh dấu một vật của trình chỉnh sửa, như thân đèn hay thân camera: vật không đổ bóng, không chiếu sáng gián tiếp và nằm ngoài phản xạ và tia sáng."
       },
       "body": {
@@ -2470,7 +2478,8 @@
           "contactEvents": "Sự kiện tiếp xúc (vào, ra) được báo cáo trong một bước: một sự kiện vào vượt quá sẽ bị bỏ và được đếm. Mặc định: 4.096.",
           "threads": "Luồng làm mô phỏng tiến lên, kể cả luồng của worker. Trên 1, trang phải được cách ly theo nguồn gốc chéo (bộ nhớ dùng chung), và không bao giờ nhiều hơn số lõi của máy trừ đi số lõi của chính trang. Mặc định: 8.",
           "softVertices": "Đỉnh của mọi vật thể mềm cùng lúc (vải, dây, khối). Mỗi đỉnh được giải ở mỗi bước: bước tăng theo chúng. Vật thể mềm vượt quá sẽ bị từ chối. Mặc định: 16.384."
-        }
+        },
+        "gpuDebris": "Mô phỏng và vẽ trên card đồ họa các vật thể trang trí có thể hoạt động y như vậy ở đó: hộp, khối cầu hoặc viên nang mà trò chơi không chạm tới. Các vật thể khác vẫn do bộ xử lý mô phỏng. Chỉ đọc một lần, khi tạo thế giới. Mặc định tắt."
       },
       "character": {
         "groundFriction": "Tốc độ (mỗi giây) mà cơ thể xoay về hướng mong muốn trên mặt đất, và lượng tốc độ nó mất khi không còn phím nào được giữ. Mặc định là 8: giá trị càng cao thì quay và dừng càng dứt khoát.",
@@ -5031,6 +5040,12 @@
           "windGustStrength": "Sức gió giật",
           "windGustFrequency": "Tần số gió giật",
           "windScale": "Kích thước xoáy"
+        },
+        "loadingDisplay": {
+          "loadingVeil": "Chờ khung nhìn trước hình ảnh đầu tiên",
+          "loadingMist": "Sương mù ở xa khi đang tải",
+          "loadingDither": "Xuất hiện dạng chấm",
+          "loadingRangeStore": "Giữ các dải đã đọc cho lần truy cập sau"
         }
       },
       "world": {
@@ -5157,6 +5172,7 @@
           "specularShare": "Phần phản chiếu",
           "inverseExposureBlend": "Theo độ phơi sáng",
           "maxDrawDistance": "Khoảng cách vẽ tối đa (m)",
+          "loadPriority": "Mức ưu tiên tải",
           "inverseSquared": "Suy giảm thực tế",
           "angularRadius": "Kích thước mặt trời (°)",
           "softAngle": "Vệt sáng mềm (°)",
@@ -5291,6 +5307,7 @@
           "affectIndirectLighting": "Chiếu sáng gián tiếp",
           "grassUnder": "Cỏ bên dưới",
           "maxDrawDistance": "Khoảng cách tối đa (m)",
+          "loadPriority": "Mức ưu tiên tải",
           "editorHelper": "Trợ giúp biên tập"
         },
         "body": {
@@ -5330,7 +5347,8 @@
             "contactEvents": "Sự kiện tiếp xúc",
             "threads": "Luồng",
             "softVertices": "Đỉnh vật thể mềm"
-          }
+          },
+          "gpuDebris": "Mảnh vỡ trên card đồ họa"
         },
         "character": {
           "groundFriction": "Ma sát mặt đất",

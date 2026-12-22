@@ -29,7 +29,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import ts from 'typescript'
-import { fieldsWhere } from '../src/shared/collections.ts'
+import { fieldsWhere, sameMembers } from '../src/shared/collections.ts'
 import { isPlainRecord } from '../src/shared/guards.ts'
 import { ENGINE, ENGINE_TYPES, ROOT } from './engine.ts'
 
@@ -68,6 +68,7 @@ export { VEHICLE_UNREAD_OPTIONS } from '${ENGINE}/packages/sdk-core/src/physics/
 export { VEHICLE_LIST_LIMITS } from '${ENGINE}/packages/sdk-core/src/physics/vehicle/vehicleListLimits.ts'
 export { ENGINE_MODULES } from '${ENGINE}/packages/sdk-core/src/modules/table.ts'
 export { MODULE_SETTING_FAMILIES } from '${ENGINE}/packages/sdk-core/src/modules/settingFamilies.ts'
+export { LOAD_PRIORITY } from '${ENGINE}/packages/sdk-core/src/contracts/loadPriority.ts'
 `
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json }
@@ -263,6 +264,26 @@ const withRegistryDescription = (schema: Schema, registry: Schema | undefined): 
   schema.description || !registry?.description
     ? schema
     : { ...schema, description: registry.description }
+
+/**
+ * `declared`, each field the engine's own table (`OBJECT_DEFAULTS_SCHEMA.fields`) gives several
+ * kinds (`anyOf`) taken whole from it: a declaration reads its getter's alone — an object's
+ * `loadPriority` a number, where it takes a word of the scale too, whole, 0 to 255, or none.
+ */
+function withEngineKinds(
+  declared: Record<string, Schema>,
+  table: Record<string, Schema> = {},
+): Record<string, Schema> {
+  return Object.fromEntries(
+    Object.entries(declared).map(([name, schema]): [string, Schema] => {
+      const engine = table[name]
+      if (!engine?.anyOf) return [name, schema]
+      const { type: _getter, ...said } = schema
+      const { description: _words, ...kinds } = engine
+      return [name, withRegistryDescription({ ...said, ...kinds }, engine)]
+    }),
+  )
+}
 
 /** A field's kind, when it is one a form can draw; a colour is a readonly `Color` set in place;
  *  with `lists`, a list of numbers too (`listSchemaOf`). */
@@ -576,6 +597,20 @@ const isText = (key: string, value: unknown): boolean =>
   key === 'description' && typeof value === 'string'
 
 /**
+ * `value` with the number each word of the load priority's scale stands for (`LOAD_PRIORITY`,
+ * `marks`) where it is a field of a number or one of those words: a form shows a word held as its
+ * number, where it would read it unset. Any other value as it is.
+ */
+function withScaleMarks(value: unknown, marks: Record<string, number>): unknown {
+  if (!isPlainRecord(value) || !Array.isArray(value.anyOf)) return value
+  const words = new Set(Object.keys(marks))
+  const scale = value.anyOf.some(
+    one => isPlainRecord(one) && Array.isArray(one.enum) && sameMembers(new Set(one.enum), words),
+  )
+  return scale ? { ...value, marks } : value
+}
+
+/**
  * Every non-empty sentence of `value`, by where it stood (`families/3/fields/bloomIntensity`):
  * what the editor sets back with the forms that fall back on it (`loadEngineDescriptions`).
  */
@@ -712,8 +747,14 @@ async function main() {
     },
     objects: {
       material: fields(FILES.material, 'Material'),
-      light: fields(FILES.light, 'Light'),
-      object: fields(FILES.mesh, 'Mesh'),
+      light: withEngineKinds(
+        fields(FILES.light, 'Light'),
+        tables.OBJECT_DEFAULTS_SCHEMA.fields.Light,
+      ),
+      object: withEngineKinds(
+        fields(FILES.mesh, 'Mesh'),
+        tables.OBJECT_DEFAULTS_SCHEMA.fields.Mesh,
+      ),
       body: {
         ...fields(FILES.body, 'PhysicsBodyOptions'),
         // What the declarations read above leave out, the engine's own schema of each: a body's
@@ -770,7 +811,9 @@ async function main() {
   const named = { ...schema, descriptions: `${DESCRIPTIONS}?v=${version}` }
   await writeFile(
     OUT,
-    JSON.stringify(named, (key, value: unknown) => (isText(key, value) ? undefined : value)),
+    JSON.stringify(named, (key, value: unknown) =>
+      isText(key, value) ? undefined : withScaleMarks(value, tables.LOAD_PRIORITY),
+    ),
   )
   await writeFile(resolve(OUT, '..', DESCRIPTIONS), words)
   const count = familyList.reduce((sum, f) => sum + Object.keys(f.fields).length, 0)

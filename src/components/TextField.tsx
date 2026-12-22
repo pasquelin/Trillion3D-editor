@@ -24,6 +24,8 @@ export type TextFieldProps = GestureProps &
     actions?: ReactNode
     /** « Multiple Values »: the actors edited together disagree here. */
     mixed?: boolean
+    /** What the empty field reads, « Multiple Values » aside: where a value unset comes from. */
+    placeholder?: string
     /** `password` masks what is typed: an API secret. */
     type?: 'text' | 'password'
     /** The caret lands here when the field appears: a rename just asked for. */
@@ -52,6 +54,7 @@ export function TextField({
   onGestureStart,
   onGestureEnd,
   mixed,
+  placeholder,
   type = 'text',
   autoFocus,
   disabled,
@@ -80,7 +83,7 @@ export function TextField({
         autoFocus={autoFocus}
         data-sc={scId && fieldHandle(scId)}
         value={mixed ? '' : value}
-        placeholder={mixed ? t('details.multipleValues') : undefined}
+        placeholder={mixed ? t('details.multipleValues') : placeholder}
         onChange={event => {
           if (!disabled) onChange(event.target.value)
         }}

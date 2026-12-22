@@ -2303,6 +2303,7 @@
    "multipleKinds_other": "40bd22",
    "multipleValues": "854f44",
    "unset": "4c7e35",
+   "inherited": "077a35",
    "multipleValuesShort": "e66da5",
    "needs": {
     "on": "c7b383",
@@ -7853,6 +7854,12 @@
      "windGustStrength": "b68fe3",
      "windGustFrequency": "cef800",
      "windScale": "427a00"
+    },
+    "loadingDisplay": {
+     "loadingVeil": "09887a",
+     "loadingMist": "cb1630",
+     "loadingDither": "37d334",
+     "loadingRangeStore": "c8438f"
     }
    },
    "world": {
@@ -7979,6 +7986,7 @@
      "specularShare": "863ad7",
      "inverseExposureBlend": "3c6468",
      "maxDrawDistance": "08da19",
+     "loadPriority": "7cc987",
      "inverseSquared": "53315a",
      "angularRadius": "3330da",
      "softAngle": "78377a",
@@ -8113,6 +8121,7 @@
      "affectIndirectLighting": "21b7aa",
      "grassUnder": "3eb1d5",
      "maxDrawDistance": "efda9a",
+     "loadPriority": "778926",
      "editorHelper": "75afaf"
     },
     "body": {
@@ -8152,7 +8161,8 @@
       "contactEvents": "87f595",
       "threads": "82c186",
       "softVertices": "ef1042"
-     }
+     },
+     "gpuDebris": "754681"
     },
     "character": {
      "groundFriction": "a1008f",
@@ -10713,6 +10723,12 @@
       "windGustStrength": "a62579",
       "windGustFrequency": "daa25e",
       "windScale": "0ce0ac"
+     },
+     "loadingDisplay": {
+      "loadingVeil": "b4b00c",
+      "loadingMist": "9404bb",
+      "loadingDither": "a39ac0",
+      "loadingRangeStore": "1b40e0"
      }
     },
     "world": {
@@ -10839,6 +10855,7 @@
       "specularShare": "698299",
       "inverseExposureBlend": "18032a",
       "maxDrawDistance": "06b44b",
+      "loadPriority": "74f246",
       "inverseSquared": "1caa69",
       "angularRadius": "c975c3",
       "softAngle": "2fe654",
@@ -10973,6 +10990,7 @@
       "affectIndirectLighting": "997d1c",
       "grassUnder": "c90e8d",
       "maxDrawDistance": "06b44b",
+      "loadPriority": "74f246",
       "editorHelper": "a63490"
      },
      "body": {
@@ -11012,7 +11030,8 @@
        "contactEvents": "b17208",
        "threads": "3f076d",
        "softVertices": "1530bd"
-      }
+      },
+      "gpuDebris": "fcb5ed"
      },
      "character": {
       "groundFriction": "b8f330",
@@ -21053,7 +21072,8 @@
     "skyQuality": "658be5",
     "marks": "1e781e",
     "vehicleSounds": "94fdfb",
-    "wind": "330a6f"
+    "wind": "330a6f",
+    "loadingDisplay": "e75da9"
    },
    "restoreDefault": "052296",
    "restoreDefaultHint": "961948",

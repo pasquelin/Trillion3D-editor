@@ -2171,6 +2171,12 @@
         "windGustStrength": "Bir hamlenin en güçlü anında rüzgâr hızına ekledikleri: 1 hızı ikiye katlar, 0 hiç hamle vermez.",
         "windGustFrequency": "Saniyede ortalama kaç hamle, en çok 10; her biri yumuşakça yükselir ve söner; 0 hiç hamle vermez.",
         "windScale": "Rüzgârın girdaplarının metre cinsinden boyutu: zeminin üzerinde sürüklenen daha güçlü ve daha zayıf hava bölgeleri."
+      },
+      "loadingDisplay": {
+        "loadingVeil": "İlk görüntü, öndeki görünüm yüklenene kadar bekler: kameranın önünde yakındaki her hücre ve her mesh ya da onların yerini alacak kadar yakın basitleştirilmiş bir sürüm. Kapalıyken her görüntü çizilir çizilmez gösterilir ve dünya ekranda dolar.",
+        "loadingMist": "Hâlâ yüklenen uzak kısım hafif bir sis içinde kalır; sis, kısım geldikçe geri çekilir.",
+        "loadingDither": "İlk görüntüden sonra gelen bir nesne, bir anda belirmek yerine 0,2 saniye boyunca taramayla belirir. İlk görüntüde, yakalamalarda ve gölgelerde tarama yoktur. Süren bir varış yokken hiçbir piksel bu ayarın bedelini ödemez.",
+        "loadingRangeStore": "Dünyanın okuduğu bayt aralıkları, sunucuları onları güncel olarak işaretlediği sürece tarayıcının depolamasında kalır. Sonraki ziyaret onları istek göndermeden oradan okur. Depolamanın bir sınırı vardır ve en eski aralıklar önce silinir. Kapalıyken hiçbir şey saklanmaz."
       }
     },
     "world": {
@@ -2297,6 +2303,7 @@
         "specularShare": "Bu ışığın parlak yansımalarının ne kadar güçlü olduğu. 0’da yansıma yoktur: yüzeylerde görülmesini istemediğiniz bir dolgu ışığı için kullanışlıdır.",
         "inverseExposureBlend": "1’de lamba karanlık bir sahnede de aydınlık bir sahnedeki kadar güçlü görünür; 0’da gerçek gücünü korur ve pozlama düştüğünde söner. Her zaman görünmesi gereken dekoratif bir ışık için.",
         "maxDrawDistance": "Kameradan bu mesafenin ötesinde ışık ve gölgesi bir anda kaybolur; görüntüyü hafifletmek için. 0 ise sınır olmadığı anlamına gelir.",
+        "loadPriority": "Bir ışık kendine ait hiçbir şey yüklemez: bu ayar onu değiştirmez.",
         "inverseSquared": "İşaretliyse ışık gerçekteki gibi düşer: lambanın yakınında hızla (ters kare) ve Menzilde söner. İşaretsizse yalnızca Menzil ve Düşüş üssü sayılır ve Şiddetin artık birimi yoktur.",
         "angularRadius": "Güneşin görünen yarıçapı, derece cinsinden: büyüdükçe gölge objeden uzaklaştıkça bulanıklaşır, parlama genişler ve gökyüzündeki disk büyür. Gerçek bir güneş için yaklaşık 0,27°; çok keskin bir gölge için 0,01°, çünkü 0 orijinal boyuta döner.",
         "softAngle": "Pürüzsüz yüzeylerdeki güneş parlamasını, daha fazla aydınlatmadan genişletir; örtülü bir gökyüzü altındaki gibi. Gölge değişmez.",
@@ -2431,6 +2438,7 @@
         "affectIndirectLighting": "Nesneye yüzey atlasında yerini verir: ışığını çevresine yansıtır ve ışınların sahneden okuduğu şeyde görünür. İşaretsizken artık hiçbir şeyi dolaylı olarak aydınlatmaz. Varsayılan olarak işaretli.",
         "grassUnder": "Nesnenin altındaki çimene ne yaptığı. Otomatik, nesne sabit ve saydam değilse ve çimen yaprağı çeşidi nesnelerin altını temizliyorsa çimeni temizler. Temizle onu her zaman temizler, Koru asla. Çimen yalnızca nesnenin çimen yapraklarının uçlarından daha aşağıya indiği yerde temizlenir.",
         "maxDrawDistance": "Kameradan bu uzaklığın ötesinde nesne artık çizilmez, ne gölgelerde ne ışınlarda; görüntü hafifler. 0’da sınır yok.",
+        "loadPriority": "İlk ne yüklenir, 0’dan (ilk) 255’e (son) kadar. 0’da (kritik), ilk görüntü nesneyi nerede olursa olsun bekler. 255’te (ertelenmiş), hiçbir şey onu beklemez. Değer seçilmezse nesne üst öğesini izler, kökte 128. Altındaki mesh’ler onun önceliğini izler.",
         "editorHelper": "Bir lambanın ya da kameranın gövdesi gibi editör nesnesini işaretler: gölge atmaz, dolaylı olarak hiçbir şeyi aydınlatmaz ve yansımaların ile ışınların dışında kalır."
       },
       "body": {
@@ -2470,7 +2478,8 @@
           "contactEvents": "Bir adımda bildirilen temas olayları (giriş, çıkış): bu sayının üstündeki bir giriş düşürülür ve sayılır. Varsayılan 4.096.",
           "threads": "Simülasyonu ilerleten iş parçacıkları, worker’ınki dahil. 1’in üstünde sayfa çapraz kökenli yalıtılmış olmalıdır (paylaşılan bellek) ve iş parçacığı sayısı asla makinenin çekirdek sayısından sayfanın kendi çekirdekleri düşüldükten sonra kalandan fazla olmamalıdır. Varsayılan 8.",
           "softVertices": "Aynı anda tüm yumuşak gövdelerin köşe noktaları (kumaşlar, halatlar, hacimler). Her biri her adımda çözülür: adım onlarla birlikte büyür. Bu sayının üstündeki yumuşak gövde reddedilir. Varsayılan 16.384."
-        }
+        },
+        "gpuDebris": "Orada aynı şekilde davranabilen dekoratif cisimleri ekran kartında simüle eder ve çizer: oyunun dokunmadığı bir kutu, küre veya kapsül. Diğerlerini işlemci simüle etmeye devam eder. Yalnızca bir kez, dünya oluşturulurken okunur. Varsayılan olarak kapalıdır."
       },
       "character": {
         "groundFriction": "Gövdenin zeminde istenen yönü saniyede ne kadar hızla aldığı ve hiçbir tuşa basılmadığında ne kadar hız kaybettiği. Varsayılan 8: yüksek değer daha çabuk dönmesini ve daha keskin durmasını sağlar.",
@@ -5031,6 +5040,12 @@
           "windGustStrength": "Hamle gücü",
           "windGustFrequency": "Hamle frekansı",
           "windScale": "Girdap boyutu"
+        },
+        "loadingDisplay": {
+          "loadingVeil": "İlk görüntüden önce görünümü bekle",
+          "loadingMist": "Yükleme sırasında uzakta sis",
+          "loadingDither": "Taramayla belirme",
+          "loadingRangeStore": "Okunan aralıkları sonraki ziyaret için sakla"
         }
       },
       "world": {
@@ -5157,6 +5172,7 @@
           "specularShare": "Yansıma payı",
           "inverseExposureBlend": "Pozlamayı izler",
           "maxDrawDistance": "Azami mesafe (m)",
+          "loadPriority": "Yükleme önceliği",
           "inverseSquared": "Gerçekçi düşüş",
           "angularRadius": "Güneş boyutu (°)",
           "softAngle": "Yumuşak parıltı (°)",
@@ -5291,6 +5307,7 @@
           "affectIndirectLighting": "Dolaylı aydınlatma",
           "grassUnder": "Alttaki çimen",
           "maxDrawDistance": "Maks. uzaklık (m)",
+          "loadPriority": "Yükleme önceliği",
           "editorHelper": "Editör yardımcısı"
         },
         "body": {
@@ -5330,7 +5347,8 @@
             "contactEvents": "Temas olayları",
             "threads": "İş parçacıkları",
             "softVertices": "Yumuşak gövdelerin köşe noktaları"
-          }
+          },
+          "gpuDebris": "Ekran kartında döküntüler"
         },
         "character": {
           "groundFriction": "Zemin sürtünmesi",

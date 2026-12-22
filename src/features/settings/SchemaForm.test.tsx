@@ -123,6 +123,70 @@ describe('an engine form’s choices', () => {
     fireEvent.change(screen.getByRole('combobox'), { target: { value: '2' } })
     expect(picked).toHaveBeenCalledWith('strokes', 2)
   })
+
+  // A load priority held as a word (`high`) read « unset » where the engine loads by its mark.
+  it('show a word of the load priority’s scale as the number it stands for, never unset', () => {
+    // The generated file, read as the editor fetches it.
+    const { streamingSource } = (schemaJson as unknown as EngineSchema).objects
+    const priority = streamingSource?.priority ?? {}
+    render(
+      <SchemaForm
+        fields={{ priority }}
+        values={{ priority: 'high' }}
+        onChange={onChange}
+        scId="t"
+        words={fieldWords('objects.streamingSource')}
+      />,
+    )
+
+    expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('64')
+  })
+
+  // `loadPriorityOf`: none written, the object loads by its parent's, not by the root's 128.
+  it('say that a value left unwritten follows the parent’s', () => {
+    const priority: FieldSchema = {
+      anyOf: [{ type: 'integer', minimum: 0, maximum: 255 }],
+      inherited: true,
+    }
+    render(
+      <SchemaForm
+        fields={{ priority }}
+        values={{}}
+        onChange={onChange}
+        scId="t"
+        words={fieldWords('objects.Mesh')}
+      />,
+    )
+
+    expect(screen.getByRole('textbox').getAttribute('placeholder')).toBe(
+      i18n.t('details.inherited'),
+    )
+    expect(i18n.t('details.inherited')).not.toBe('details.inherited')
+  })
+
+  // Two objects, one with none written and one at `high`: the row says they disagree.
+  it('say « Multiple Values », not that the value follows the parent’s, for a mixed selection', () => {
+    const priority: FieldSchema = {
+      anyOf: [{ type: 'integer', minimum: 0, maximum: 255 }],
+      inherited: true,
+    }
+    render(
+      <SchemaForm
+        fields={{ priority }}
+        values={{}}
+        mixed={new Set(['priority'])}
+        onChange={onChange}
+        scId="t"
+        words={fieldWords('objects.Mesh')}
+      />,
+    )
+
+    const field = screen.getByRole('textbox')
+    expect(field.getAttribute('placeholder')).toBe(i18n.t('details.multipleValues'))
+    // What is typed shows until the field is left, the selection still mixed meanwhile.
+    fireEvent.change(field, { target: { value: '12' } })
+    expect(field).toHaveProperty('value', '12')
+  })
 })
 
 describe('an engine form’s numbers', () => {
@@ -169,6 +233,18 @@ describe('an engine form’s numbers', () => {
     fireEvent.keyDown(at, { key: 'ArrowRight' })
     fireEvent.keyUp(at, { key: 'ArrowRight' })
     expect(changed).toHaveBeenLastCalledWith('amount', 0.75)
+  })
+
+  // A count the engine refuses at 12.5: typed whole, as the slider's notch of 1 gives it.
+  it('take a whole number typed in a count that holds none yet', () => {
+    const changed = vi.fn()
+    draw({ type: 'integer', minimum: 0, maximum: 255 }, changed)
+
+    const field = screen.getByRole('textbox')
+    act(() => field.focus())
+    fireEvent.change(field, { target: { value: '12.5' } })
+    act(() => field.blur())
+    expect(changed).toHaveBeenLastCalledWith('amount', 13)
   })
 
   it('wait for a first value, even with both ends known, where the engine holds none', () => {

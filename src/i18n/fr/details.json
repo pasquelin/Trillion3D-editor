@@ -385,6 +385,7 @@
     "multipleKinds_other": "{{count, number}} acteurs de genres différents : seules leurs propriétés communes sont montrées",
     "multipleValues": "Valeurs multiples",
     "unset": "Aucune",
+    "inherited": "Hérité du parent",
     "multipleValuesShort": "—",
     "needs": {
       "on": "Activez d’abord {{names}}.",
