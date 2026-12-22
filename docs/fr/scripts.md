@@ -225,7 +225,9 @@ gardée d'une partie à l'autre ; l'action `play.clearSave` l'efface.
 Les réglages du moteur d'une scène (Paramètres du projet › Moteur, au-dessus des siens) passent
 au monde en changeant de scène, ceux de la physique compris : le pas (`step`) et le seuil de
 rebond (`restitutionThreshold`) au pas suivant, un budget différent en rouvrant la physique, les
-corps gardés où ils étaient.
+corps gardés où ils étaient. Une exception : les débris sur la carte graphique (`gpuDebris`), que
+le monde lit une seule fois, à sa création. Une scène qui les veut autrement laisse un
+avertissement dans le journal du jeu.
 
 ## Les interfaces (GUI)
 

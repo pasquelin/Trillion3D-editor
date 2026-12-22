@@ -5348,7 +5348,7 @@
             "threads": "Hilos de cálculo",
             "softVertices": "Vértices de los cuerpos blandos"
           },
-          "gpuDebris": "Escombros en la tarjeta gráfica"
+          "gpuDebris": "Restos en la tarjeta gráfica"
         },
         "character": {
           "groundFriction": "Fricción en el suelo",
