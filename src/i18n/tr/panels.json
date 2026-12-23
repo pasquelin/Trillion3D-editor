@@ -61,6 +61,7 @@
       "particleEffect": "Bulunduğu yerde bir parçacık sistemini oynatır: sistemi Ayrıntılar’dan seçin",
       "ambientSound": "Bulunduğu yerde bir sesi oynatır; uzaklaştıkça giderek kısılır: sesi Ayrıntılar’dan seçin",
       "audioVolume": "İçindeki kameraya yankılanma veren ve duvarlarının öbür tarafındaki sesleri boğan bir kutu",
+      "fogSphere": "A ball of fog placed in the scene, seen in the game too: its scale gives its size, its settings are in Details",
       "sequencePlayer": "Sahnede bir level sequence oynatır: başlangıçta, bir tetikleyiciye girişte, bir olayda veya bir betikle; sekansı Ayrıntılar’dan seçin"
     },
     "noLevel": "Aktör yerleştirmek için bir sahne açın."

@@ -264,7 +264,7 @@ le moteur publié avec eux, et `modules.set` refuse un nom que le moteur n'a pas
   `machines`, `ragdolls`, `ragdollAssets`, `characters` ; le ciel : `skies`, `hungSkies`, `skyFiles` ;
   les particules : `effects`, `particleSystems` ; le paysage : `landscapes`, `scatters`, `grass` ;
   l'animation : `sequencePlayers`, `sequences`, `animatedModels`, `animationGraphs`, `motions`,
-  `filmCameras` ; l'audio : `ambientSounds`, `audioVolumes`, `soundFiles` ; les effets d'image :
+  `filmCameras` ; l'audio : `ambientSounds`, `audioVolumes`, `soundFiles` ; le brouillard : `fogSpheres` ; les effets d'image :
   `bloomScenes`, `focusScenes`, `focusCameras` ; le feuillage : `plantedScenes`, `unplantedScenes`, `foliageTypes`).
 - `modules.set {name, enabled, withDependents?, acknowledgeUse?, saveFirst?, discardUnsaved?}`
   (risque `files`). Allumer rallume aussi les modules qu’il demande. Éteindre est refusé, avec la

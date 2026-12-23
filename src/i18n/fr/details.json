@@ -17,6 +17,7 @@
       "particleEffect": "Effet de particules",
       "ambientSound": "Son ambiant",
       "audioVolume": "Volume audio",
+      "fogSphere": "Sphère de brouillard",
       "sequencePlayer": "Lecteur de séquence"
     },
     "shapes": {
@@ -621,6 +622,39 @@
         "armYaw": "De combien le bras tourne autour du socle, comme un acteur tourne autour de Y : positif vers la gauche, 0 droit devant le socle (−Z). Une séquence l’anime par sa piste Lacet du bras pour un balayage",
         "lockMountPitch": "Activé, la monture s’incline avec le bras et pointe la caméra dans son sens ; désactivé, elle reste à l’horizontale",
         "lockMountYaw": "Activé, la monture tourne avec le bras et oriente la caméra dans son sens ; désactivé, elle regarde toujours droit devant le socle"
+      }
+    },
+    "fogSphere": {
+      "title": "Sphère de brouillard",
+      "description": "Un brouillard rond, dense au centre et nul au bord. Son rayon est de 5 mètres, multiplié par la plus grande échelle de l’acteur.",
+      "fields": {
+        "radialDensity": "Densité au centre",
+        "heightDensity": "Densité en hauteur",
+        "heightFalloff": "Amincissement en hauteur",
+        "heightOffset": "Hauteur de la couche",
+        "albedo": "Couleur du brouillard",
+        "scatteringDistribution": "Diffusion vers l’avant",
+        "emissive": "Lumière propre",
+        "emissiveIntensity": "Force de la lumière propre",
+        "startDistance": "Distance de départ (m)",
+        "sortPriority": "Priorité d’affichage"
+      },
+      "fieldHints": {
+        "radialDensity": "L’épaisseur du brouillard au centre, par mètre ; elle baisse jusqu’à zéro au bord de la sphère. À 0, aucun brouillard ne se voit",
+        "heightDensity": "L’épaisseur du brouillard à la hauteur de la couche, par mètre. Elle se multiplie avec la densité au centre : à 0, aucun brouillard ne se voit",
+        "heightFalloff": "La vitesse à laquelle le brouillard s’amincit en montant : une petite valeur remplit la sphère, une grande garde une couche mince",
+        "heightOffset": "La hauteur où la couche est à sa pleine densité, en rayons de la sphère : 0 au centre, -1 tout en bas, 1 tout en haut",
+        "albedo": "La teinte que le brouillard donne à la lumière qu’il renvoie : le blanc la garde telle quelle, le noir l’absorbe",
+        "scatteringDistribution": "À 0, le brouillard renvoie la lumière de tous les côtés ; vers 1, il la laisse filer droit et une lampe vue à travers porte un halo",
+        "emissive": "La couleur de la lumière que le brouillard donne lui-même, même dans le noir ; en noir, il n’en donne aucune",
+        "emissiveIntensity": "Multiplie la lumière propre : 2 la rend deux fois plus vive",
+        "startDistance": "Le brouillard ne se voit pas plus près de la caméra que cette distance. Le réglage du moteur « fogSphereStartDistance », 10 mètres au départ, s’impose quand il est plus grand",
+        "sortPriority": "Quand deux sphères se recouvrent, la plus basse priorité passe derrière l’autre, quelle que soit la distance"
+      },
+      "needs": {
+        "radial": "Mettez d’abord la densité au centre au-dessus de 0.",
+        "height": "Mettez d’abord la densité en hauteur au-dessus de 0.",
+        "emissive": "Choisissez d’abord une lumière propre autre que le noir."
       }
     },
     "bodyCapsule": {

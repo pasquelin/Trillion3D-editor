@@ -117,6 +117,10 @@ export const MODULE_USAGE: Readonly<Record<string, Usage>> = {
     { use: 'audioVolumes', count: counted(levels, actor => actor.kind === 'audioVolume') },
     { use: 'soundFiles', count: filesOf(files, 'audio') },
   ],
+  // Without it no fog sphere is drawn, in the scenes nor in the game: the actors stay.
+  fog: ({ levels }) => [
+    { use: 'fogSpheres', count: counted(levels, actor => actor.kind === 'fogSphere') },
+  ],
   // Without them no effect plays, in the scenes nor in the game: the actors and files stay.
   particles: ({ levels, files }) => [
     { use: 'effects', count: counted(levels, actor => actor.kind === 'particleEffect') },

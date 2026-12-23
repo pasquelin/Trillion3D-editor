@@ -1,5 +1,36 @@
 {
- "pending": {},
+ "pending": {
+  "all": [
+   "details.kinds.fogSphere",
+   "details.fogSphere.title",
+   "details.fogSphere.description",
+   "details.fogSphere.fields.radialDensity",
+   "details.fogSphere.fields.heightDensity",
+   "details.fogSphere.fields.heightFalloff",
+   "details.fogSphere.fields.heightOffset",
+   "details.fogSphere.fields.albedo",
+   "details.fogSphere.fields.scatteringDistribution",
+   "details.fogSphere.fields.emissive",
+   "details.fogSphere.fields.emissiveIntensity",
+   "details.fogSphere.fields.startDistance",
+   "details.fogSphere.fields.sortPriority",
+   "details.fogSphere.fieldHints.radialDensity",
+   "details.fogSphere.fieldHints.heightDensity",
+   "details.fogSphere.fieldHints.heightFalloff",
+   "details.fogSphere.fieldHints.heightOffset",
+   "details.fogSphere.fieldHints.albedo",
+   "details.fogSphere.fieldHints.scatteringDistribution",
+   "details.fogSphere.fieldHints.emissive",
+   "details.fogSphere.fieldHints.emissiveIntensity",
+   "details.fogSphere.fieldHints.startDistance",
+   "details.fogSphere.fieldHints.sortPriority",
+   "details.fogSphere.needs.radial",
+   "details.fogSphere.needs.height",
+   "details.fogSphere.needs.emissive",
+   "place.descriptions.fogSphere",
+   "modules.uses.fogSpheres_*"
+  ]
+ },
  "stale": {},
  "sources": {
   "actions": {
@@ -1933,6 +1964,7 @@
     "particleEffect": "dcb152",
     "ambientSound": "aab5ba",
     "audioVolume": "049ae8",
+    "fogSphere": "6dd212",
     "sequencePlayer": "07d5f4"
    },
    "shapes": {
@@ -2537,6 +2569,39 @@
      "armYaw": "8655c1",
      "lockMountPitch": "5ed1ee",
      "lockMountYaw": "c3c5a4"
+    }
+   },
+   "fogSphere": {
+    "title": "6dd212",
+    "description": "41fe1a",
+    "fields": {
+     "radialDensity": "16544b",
+     "heightDensity": "7250db",
+     "heightFalloff": "6019d6",
+     "heightOffset": "ab8d23",
+     "albedo": "5fd5d5",
+     "scatteringDistribution": "4dbc57",
+     "emissive": "be3eea",
+     "emissiveIntensity": "2ec536",
+     "startDistance": "7efafa",
+     "sortPriority": "22788e"
+    },
+    "fieldHints": {
+     "radialDensity": "90dc97",
+     "heightDensity": "af15c4",
+     "heightFalloff": "5b4eb4",
+     "heightOffset": "d7edb5",
+     "albedo": "0d8d34",
+     "scatteringDistribution": "313993",
+     "emissive": "cdff88",
+     "emissiveIntensity": "cbab3b",
+     "startDistance": "208e20",
+     "sortPriority": "1e1e35"
+    },
+    "needs": {
+     "radial": "268300",
+     "height": "9a35f2",
+     "emissive": "56c3fb"
     }
    },
    "bodyCapsule": {
@@ -19519,6 +19584,7 @@
     "particleEffect": "8fad50",
     "ambientSound": "931f10",
     "audioVolume": "70afe1",
+    "fogSphere": "105594",
     "sequencePlayer": "6cc360"
    },
    "noLevel": "e8e0a0"
@@ -21557,6 +21623,9 @@
     "audioVolumes_one": "ff808a",
     "audioVolumes_many": "ff808a",
     "audioVolumes_other": "ff808a",
+    "fogSpheres_one": "31f10e",
+    "fogSpheres_many": "31f10e",
+    "fogSpheres_other": "31f10e",
     "soundFiles_one": "9cf3a1",
     "soundFiles_many": "9cf3a1",
     "soundFiles_other": "9cf3a1",
