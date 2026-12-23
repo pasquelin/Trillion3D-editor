@@ -64,6 +64,8 @@
       "fogSphere": "Uma bola de névoa colocada na cena, vista também no jogo: a escala define o tamanho, as configurações estão em Detalhes",
       "planarReflection": "Um espelho exato para um piso plano, um tanque ou um vidro, visível também no jogo: coloque-o sobre a superfície, as configurações dele estão em Detalhes",
       "cubeCapture": "Os reflexos de um cômodo, visíveis também no jogo: ajuste a caixa às paredes, as configurações e o botão Capturar estão em Detalhes",
+      "water": "Uma água clara onde os objetos flutuam: coloque-a acima de um chão e depois escolha um riacho, um lago ou um mar em Detalhes",
+      "waterExclusion": "Uma caixa onde nenhuma água é desenhada, para manter seco o interior de um barco: prenda-a ao casco",
       "sequencePlayer": "Reproduz uma sequência de nível na cena: ao iniciar, ao entrar em um gatilho, em um evento ou por um script; escolha a sequência em Detalhes"
     },
     "noLevel": "Abra uma cena para posicionar atores nela."

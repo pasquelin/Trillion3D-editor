@@ -20,6 +20,8 @@
       "fogSphere": "Esfera de niebla",
       "planarReflection": "Reflexión plana",
       "cubeCapture": "Captura de reflexión",
+      "water": "Agua",
+      "waterExclusion": "Volumen sin agua",
       "sequencePlayer": "Reproductor de secuencias"
     },
     "shapes": {
@@ -758,6 +760,140 @@
       "capture": "Capturar",
       "captureHint": "Captura la habitación de nuevo ahora, tras un cambio que los reflejos aún no muestran. Los antiguos siguen en pantalla hasta que los nuevos estén listos",
       "nothing": "No se ha capturado ningún reflejo. Muestre la captura y sus padres, salga del aislamiento y suba su brillo por encima de 0."
+    },
+    "water": {
+      "sections": {
+        "main": {
+          "title": "Agua",
+          "description": "La altura del actor es la de la superficie."
+        },
+        "drawing": {
+          "title": "Luz y rizos de todas las aguas",
+          "description": "Estos ajustes valen para todas las aguas de la escena."
+        },
+        "waves": {
+          "title": "Olas",
+          "description": "Sostienen los objetos que flotan."
+        },
+        "floating": {
+          "title": "Flotación",
+          "description": "Un objeto con física dinámica flota si es más ligero que el agua. Fuera de la superficie dibujada, los objetos también flotan a esta altura."
+        },
+        "camera": {
+          "title": "Bajo el agua",
+          "description": "Lo que ve una cámara que pasa bajo la superficie."
+        },
+        "advanced": {
+          "title": "Avanzado",
+          "description": "Para afinar el aspecto, o para hacer barro."
+        },
+        "drawingDetails": {
+          "title": "Detalle de la luz y los rizos",
+          "description": "Estos ajustes valen para todas las aguas de la escena."
+        },
+        "quality": {
+          "title": "Calidad y coste del agua",
+          "description": "Estos ajustes valen para todas las aguas de la escena. Su información emergente indica cuáles cuestan tiempo de imagen."
+        }
+      },
+      "preset": "Aspecto",
+      "presetOwn": "Personalizado",
+      "presetHint": "Escribe el tinte, la claridad, las olas y la corriente de esta agua. Si la escena tiene otras aguas, sus dibujos de luz y sus rizos no cambian",
+      "presets": {
+        "stream": "Arroyo",
+        "lake": "Lago",
+        "sea": "Mar",
+        "murky": "Agua turbia"
+      },
+      "size": "Tamaño (m)",
+      "sizeHint": "La anchura sigue el eje X del actor y la longitud su eje Z. Una ola más de 64 veces más corta que el lado más largo de las aguas a la misma altura no se dibuja ni sostiene nada. Un agua que llena la pantalla cuesta más tiempo de imagen",
+      "fields": {
+        "tint": "Tinte",
+        "visibility": "Claridad (m)",
+        "cloudiness": "Velo en el agua",
+        "roughness": "Desenfoque de los reflejos",
+        "waveHeight": "Altura de las olas (m)",
+        "waveLength": "Separación entre las olas (m)",
+        "waveDirection": "Dirección de las olas (°)",
+        "waveSteepness": "Agudeza de las olas",
+        "density": "Densidad (kg/m³)",
+        "linearDrag": "Freno del movimiento",
+        "angularDrag": "Freno de la rotación",
+        "current": "Corriente (m/s)",
+        "yield": "Barro: resistencia (Pa)",
+        "suction": "Barro: succión (Pa)",
+        "underwater": "Imagen bajo el agua",
+        "depth": "Distancia hasta el fondo (m)",
+        "overlapPriority": "Agua elegida primero",
+        "waveSpread": "Dispersión de las olas",
+        "wavePhase": "Adelanto de las olas (°)",
+        "reflectivity": "Fuerza de los reflejos",
+        "refractionIndex": "Desviación de la luz",
+        "forwardScattering": "Sentido de la luz en el agua",
+        "behindColor": "Color visto a través",
+        "cover": "Capa opaca",
+        "coverColor": "Color de la capa"
+      },
+      "fieldHints": {
+        "tint": "El color que toma un fondo blanco visto a través del agua. Un tinte pálido da un agua clara",
+        "visibility": "La distancia a la que el agua toma todo su tinte: auméntala para ver más lejos dentro del agua",
+        "cloudiness": "La luz que el agua devuelve antes del fondo, como con el barro: en 0 el agua es cristalina",
+        "roughness": "En 0, los reflejos son nítidos como en un espejo; más arriba, se vuelven borrosos",
+        "waveHeight": "De la superficie en reposo a la cresta más alta. En 0, el agua es plana y cuesta menos tiempo de imagen",
+        "waveLength": "La distancia entre dos crestas de la ola más grande. Las olas cortas en un agua grande cuestan tiempo de imagen",
+        "waveDirection": "El sentido en que van las olas: 0 sigue el eje X del mundo, 90 el eje Z",
+        "waveSteepness": "En 0, las olas son redondas; en 1, sus crestas son puntiagudas",
+        "density": "1000 para agua dulce, 1025 para agua de mar. Cuanto más alta, mejor flotan los objetos",
+        "linearDrag": "Cuánto frena el agua un objeto que avanza o que se hunde",
+        "angularDrag": "Cuánto frena el agua un objeto que gira",
+        "current": "Arrastra los objetos que flotan, según los ejes del mundo",
+        "yield": "El empuje que soporta el barro antes de que un objeto se hunda: 0 para agua, de 2000 a 5000 para un barro blando",
+        "suction": "La fuerza que retiene un objeto que sale del barro: 0 para agua, de 5000 a 10000 para un barro",
+        "underwater": "Tiñe y enturbia la imagen cuando la cámara pasa bajo la superficie. Cuesta tiempo de imagen solo bajo el agua",
+        "depth": "La distancia hasta el fondo, para la imagen bajo el agua. Si está vacío, el motor busca el suelo bajo la superficie",
+        "overlapPriority": "Una sola agua sostiene las olas y los objetos: la que tiene el número más alto. Una cámara dentro de dos aguas sigue la misma regla",
+        "waveSpread": "En 0, todas las olas van en el mismo sentido; en 1, se cruzan como en el mar",
+        "wavePhase": "Desplaza el inicio de las olas: 360 es una vuelta completa",
+        "reflectivity": "La luz que la superficie devuelve vista de frente: 0,25 para el agua",
+        "refractionIndex": "Cuánto deforma el agua lo que se ve a través de ella: 1 no deforma nada, 1,33 es agua",
+        "forwardScattering": "A dónde va la luz que devuelve el velo: hacia delante por encima de 0, hacia atrás por debajo",
+        "behindColor": "Multiplica el color de lo que se ve a través del agua: el blanco no cambia nada",
+        "cover": "Oculta el agua bajo una capa, como espuma o algas: en 1 solo se ve la capa",
+        "coverColor": "El color de la espuma o de las algas"
+      },
+      "needs": {
+        "height": "Da primero una altura a las olas.",
+        "first": "Otra agua sostiene las olas y los objetos: solo una por escena. Aumenta «Agua elegida primero» (Olas) para elegir esta.",
+        "underwater": "Activa primero la imagen bajo el agua.",
+        "sun": "Enciende primero el sol del cielo con sus sombras, o coloca una luz direccional que proyecte sombras: ese sol dibuja estos dibujos.",
+        "shown": "Esta agua está oculta: muéstrala, junto con los grupos que la contienen.",
+        "cover": "Da primero a la capa opaca un valor mayor que 0.",
+        "longer": "Las olas son demasiado cortas para el tamaño de las aguas a esta altura. Aumenta «Separación entre las olas (m)» (Olas) o reduce la mayor de estas aguas."
+      }
+    },
+    "waterExclusion": {
+      "title": "Volumen sin agua",
+      "description": "No se dibuja agua dentro de esta caja. Sus lados siguen la escala del actor, en metros.",
+      "fields": {
+        "mode": "Aguas cortadas"
+      },
+      "fieldHints": {
+        "mode": "Elige si la lista de abajo nombra las aguas que se conservan o las que se cortan"
+      },
+      "modes": {
+        "allExceptListed": "Todas salvo la lista",
+        "onlyListed": "Solo la lista"
+      },
+      "waters": "Lista de aguas",
+      "watersDescription": "Las aguas que la opción de arriba conserva o corta.",
+      "watersDiffer": "Estos volúmenes tienen listas diferentes.",
+      "waterGone": "Agua ausente de la escena",
+      "waterRowHint": "Esta agua sigue la opción elegida arriba",
+      "remove": "Quitar {{name}}",
+      "removeHint": "El agua permanece en la escena, solo sale de esta lista",
+      "add": "Añadir un agua",
+      "choose": "Elegir…",
+      "addHint": "Las aguas ya colocadas en la escena"
     },
     "bodyCapsule": {
       "categories": {

@@ -20,6 +20,8 @@
       "fogSphere": "Sfera di nebbia",
       "planarReflection": "Riflessione planare",
       "cubeCapture": "Cattura di riflessione",
+      "water": "Acqua",
+      "waterExclusion": "Volume senza acqua",
       "sequencePlayer": "Lettore di sequenze"
     },
     "shapes": {
@@ -758,6 +760,140 @@
       "capture": "Cattura",
       "captureHint": "Cattura di nuovo la stanza adesso, dopo una modifica che i riflessi non mostrano ancora. Quelli vecchi restano sullo schermo finché i nuovi non sono pronti",
       "nothing": "Nessun riflesso catturato. Mostra la cattura e i suoi genitori, esci dall’isolamento e porta la sua luminosità sopra 0."
+    },
+    "water": {
+      "sections": {
+        "main": {
+          "title": "Acqua",
+          "description": "L’altezza dell’attore è quella della superficie."
+        },
+        "drawing": {
+          "title": "Luce e increspature di tutte le acque",
+          "description": "Queste impostazioni valgono per tutte le acque della scena."
+        },
+        "waves": {
+          "title": "Onde",
+          "description": "Sorreggono gli oggetti che galleggiano."
+        },
+        "floating": {
+          "title": "Galleggiamento",
+          "description": "Un oggetto con fisica dinamica galleggia se è più leggero dell’acqua. Fuori dalla superficie disegnata, gli oggetti galleggiano anche a questa altezza."
+        },
+        "camera": {
+          "title": "Sott’acqua",
+          "description": "Ciò che vede una telecamera che scende sotto la superficie."
+        },
+        "advanced": {
+          "title": "Avanzato",
+          "description": "Per rifinire l’aspetto, o per fare del fango."
+        },
+        "drawingDetails": {
+          "title": "Dettaglio della luce e delle increspature",
+          "description": "Queste impostazioni valgono per tutte le acque della scena."
+        },
+        "quality": {
+          "title": "Qualità e costo dell’acqua",
+          "description": "Queste impostazioni valgono per tutte le acque della scena. Il loro suggerimento dice quali costano tempo di fotogramma."
+        }
+      },
+      "preset": "Aspetto",
+      "presetOwn": "Personalizzato",
+      "presetHint": "Scrive la tinta, la limpidezza, le onde e la corrente di quest’acqua. Se la scena ha altre acque, i loro motivi di luce e le loro increspature non cambiano",
+      "presets": {
+        "stream": "Ruscello",
+        "lake": "Lago",
+        "sea": "Mare",
+        "murky": "Acqua torbida"
+      },
+      "size": "Dimensione (m)",
+      "sizeHint": "La larghezza segue l’asse X dell’attore, la lunghezza il suo asse Z. Un’onda oltre 64 volte più corta del lato più lungo di tutte le acque alla stessa altezza non viene disegnata e non sorregge nulla. Un’acqua che riempie lo schermo costa più tempo di fotogramma",
+      "fields": {
+        "tint": "Tinta",
+        "visibility": "Limpidezza (m)",
+        "cloudiness": "Velo nell’acqua",
+        "roughness": "Sfocatura dei riflessi",
+        "waveHeight": "Altezza delle onde (m)",
+        "waveLength": "Distanza tra le onde (m)",
+        "waveDirection": "Direzione delle onde (°)",
+        "waveSteepness": "Appuntimento delle onde",
+        "density": "Densità (kg/m³)",
+        "linearDrag": "Freno del movimento",
+        "angularDrag": "Freno della rotazione",
+        "current": "Corrente (m/s)",
+        "yield": "Fango: resistenza (Pa)",
+        "suction": "Fango: risucchio (Pa)",
+        "underwater": "Immagine sott’acqua",
+        "depth": "Distanza fino al fondo (m)",
+        "overlapPriority": "Acqua scelta per prima",
+        "waveSpread": "Dispersione delle onde",
+        "wavePhase": "Anticipo delle onde (°)",
+        "reflectivity": "Forza dei riflessi",
+        "refractionIndex": "Deviazione della luce",
+        "forwardScattering": "Verso della luce nell’acqua",
+        "behindColor": "Colore visto in trasparenza",
+        "cover": "Strato opaco",
+        "coverColor": "Colore dello strato"
+      },
+      "fieldHints": {
+        "tint": "Il colore che prende un fondo bianco visto attraverso l’acqua. Una tinta pallida dà un’acqua chiara",
+        "visibility": "La distanza a cui l’acqua prende tutta la sua tinta: aumentala per vedere più lontano nell’acqua",
+        "cloudiness": "La luce che l’acqua rimanda prima del fondo, come con il fango: a 0 l’acqua è limpida",
+        "roughness": "A 0 i riflessi sono nitidi come in uno specchio; più in alto diventano sfocati",
+        "waveHeight": "Dalla superficie a riposo alla cresta più alta. A 0 l’acqua è piatta e costa meno tempo di fotogramma",
+        "waveLength": "La distanza tra due creste dell’onda più grande. Onde corte su un’acqua grande costano tempo di fotogramma",
+        "waveDirection": "La direzione in cui vanno le onde: 0 segue l’asse X del mondo, 90 l’asse Z",
+        "waveSteepness": "A 0 le onde sono arrotondate; a 1 le loro creste sono appuntite",
+        "density": "1000 per l’acqua dolce, 1025 per l’acqua di mare. Più è alta, meglio galleggiano gli oggetti",
+        "linearDrag": "Quanto l’acqua rallenta un oggetto che avanza o che affonda",
+        "angularDrag": "Quanto l’acqua rallenta un oggetto che ruota",
+        "current": "Trascina gli oggetti che galleggiano, secondo gli assi del mondo",
+        "yield": "La spinta che il fango sopporta prima che un oggetto affondi: 0 per l’acqua, da 2000 a 5000 per un fango molle",
+        "suction": "La forza che trattiene un oggetto che esce dal fango: 0 per l’acqua, da 5000 a 10000 per un fango",
+        "underwater": "Tinge e intorbida l’immagine quando la telecamera scende sotto la superficie. Costa tempo di fotogramma solo sott’acqua",
+        "depth": "La distanza fino al fondo, per l’immagine sott’acqua. Se è vuoto, il motore cerca il terreno sotto la superficie",
+        "overlapPriority": "Una sola acqua sorregge le onde e gli oggetti: quella con il numero più alto. Una telecamera in due acque segue la stessa regola",
+        "waveSpread": "A 0 tutte le onde vanno nella stessa direzione; a 1 si incrociano come in mare",
+        "wavePhase": "Sposta la partenza delle onde: 360 è un giro completo",
+        "reflectivity": "La luce che la superficie rimanda vista di fronte: 0,25 per l’acqua",
+        "refractionIndex": "Quanto l’acqua deforma ciò che si vede attraverso: 1 non deforma nulla, 1,33 è acqua",
+        "forwardScattering": "Dove va la luce che il velo rimanda: in avanti sopra 0, all’indietro sotto",
+        "behindColor": "Moltiplica il colore di ciò che si vede attraverso l’acqua: il bianco non cambia nulla",
+        "cover": "Nasconde l’acqua sotto uno strato, come schiuma o alghe: a 1 si vede solo lo strato",
+        "coverColor": "Il colore della schiuma o delle alghe"
+      },
+      "needs": {
+        "height": "Dai prima un’altezza alle onde.",
+        "first": "Un’altra acqua sorregge le onde e gli oggetti: una sola per scena. Aumenta «Acqua scelta per prima» (Onde) per scegliere questa.",
+        "underwater": "Attiva prima l’immagine sott’acqua.",
+        "sun": "Accendi prima il sole del cielo con le sue ombre, oppure posiziona una luce direzionale che proietti ombre: quel sole disegna questi motivi.",
+        "shown": "Quest’acqua è nascosta: mostrala, insieme ai gruppi che la contengono.",
+        "cover": "Dai prima allo strato opaco un valore superiore a 0.",
+        "longer": "Le onde sono troppo corte per la dimensione delle acque a questa altezza. Aumenta «Distanza tra le onde (m)» (Onde) o riduci la più grande di queste acque."
+      }
+    },
+    "waterExclusion": {
+      "title": "Volume senza acqua",
+      "description": "Dentro questa scatola non viene disegnata acqua. I suoi lati seguono la scala dell’attore, in metri.",
+      "fields": {
+        "mode": "Acque tagliate"
+      },
+      "fieldHints": {
+        "mode": "Sceglie se l’elenco sotto nomina le acque da tenere o le acque da tagliare"
+      },
+      "modes": {
+        "allExceptListed": "Tutte tranne l’elenco",
+        "onlyListed": "Solo l’elenco"
+      },
+      "waters": "Elenco delle acque",
+      "watersDescription": "Le acque che la scelta sopra tiene o taglia.",
+      "watersDiffer": "Questi volumi hanno elenchi diversi.",
+      "waterGone": "Acqua assente dalla scena",
+      "waterRowHint": "Quest’acqua segue la scelta fatta sopra",
+      "remove": "Rimuovi {{name}}",
+      "removeHint": "L’acqua resta nella scena, esce solo da questo elenco",
+      "add": "Aggiungi un’acqua",
+      "choose": "Scegli…",
+      "addHint": "Le acque già posizionate nella scena"
     },
     "bodyCapsule": {
       "categories": {

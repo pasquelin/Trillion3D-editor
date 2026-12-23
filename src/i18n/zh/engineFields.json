@@ -691,7 +691,7 @@
         "shadowDynamicDeallocationMode": "说明阴影质量为 0 时，保留的阴影集合如何处理。“0”和“2”保留页池及其数组，并清空缓存，使阴影恢复时页面被重绘；“1”释放页池和数组，恢复时重新创建。“0”仅在采用多光源光照模式时才会释放，而本引擎不具备该模式。默认为“0”。",
         "shadowCacheInvalidateUseHzb": "决定修改过的放置只使其边界未被遮挡的阴影页面失效：其边界会逐页对照上一帧的深度金字塔进行测试，被完全遮挡的页面保留其缓存。需要启用阴影遮挡剔除；否则，边界所触及的每个页面都会失效。默认启用。",
         "shadowDeferredInvalidationBudget": "设置一帧内在延迟失效（见“LOD 变化时失效”）中最多处理多少个阴影页面。超出该预算的页面保留标记，并在后续帧中失效。-1 表示处理所有页面；0 表示不处理任何页面。默认 -1，即处理所有页面。",
-        "shadowInvalidateOnLodDelta": "决定当一个簇因为没有加载更精细的 LOD 而被绘制在比视图所需更粗的 LOD 上时，其所在的阴影页面是否失效；当该簇又以所需的 LOD 绘制时，这些页面会重绘。这是唯一的流式传输通道：禁用时，簇的进入或离开，或颜色瓦片的到达，都不会使任何页面失效。默认禁用。",
+        "shadowInvalidateOnLodDelta": "决定当一个簇因为没有加载更精细的 LOD 而被绘制在比视图所需更粗的 LOD 上时，其所在的阴影页面是否失效；当该簇又以所需的 LOD 绘制时，这些页面会重绘。这是唯一的流式传输通道：禁用时，簇的进入或离开，或颜色瓦片的到达，都不会使任何页面失效。默认启用。",
         "shadowCacheFramesStaticThreshold": "被移动的放置物，其阴影要被重新放入静态缓存之前，必须连续多少帧既不移动也不失效，缓存位于静态物体所绘制的层中。默认 100。",
         "shadowCacheMaxPageAgeSinceLastRequest": "阴影页面在没有任何像素再请求它之后，仍会在页池中保留的帧数，之后才会被清空。值越高，页面可用的时间越长，但占用页池的内存也越多。默认 1000。",
         "shadowCacheMaxLightAgeSinceLastRequest": "不再被看到的光源，其阴影贴图在被放弃之前保留的帧数。值越高保留越久，但占用的内存也越多。默认 10。",
@@ -1537,7 +1537,6 @@
         "thinWaterTiledSceneColorCopy": "水折射所用的场景副本只在包含水体的分块上制作。关闭时，该副本制作于整个视图。默认开启。",
         "thinWaterWaveOps": "包含水体的分块借助子组操作列出，前提是设备支持它们。这是技术选项：设备不支持时无效。默认开启。",
         "thinWaterDepthPrepass": "水的深度先于其着色被绘制，分块以及折射遮罩由此得出。关闭时，深度不会在着色之前绘制。默认开启。",
-        "thinWaterOptimizedClear": "仅在视图范围内清除水的深度，而不是整个目标，从而减少每帧的工作量。关闭时，整个目标都会被清除。默认开启。",
         "thinWaterUnderwaterFogWhenCameraIsAboveWater": "相机位于水面之上时，也将高度雾应用于透过水面所见的场景，并使用其后方物体的深度。这可避免在浓雾中进出水体时出现瑕疵，但从远处观看水面时会产生瑕疵。默认关闭。",
         "thinWaterUnderwaterTest": "每帧，相机都会与水体体积进行测试，以判断其是否位于水中。只有带水下后处理的体积会被计入，不计入水域排除体积在相机所在位置移除的部分。关闭时，相机永远不被视为在水中。默认开启。",
         "thinWaterUnderwaterTraceDistance": "单位为米，从 0 起算：扫描长度，即从相机向上移动相同距离的球体，用于查找附近的水体。该球体会因波浪而膨胀，扫描本身并不接触波浪。默认为 1 米。",
@@ -1555,7 +1554,13 @@
         "thinWaterRefractionFresnelCulling": "取值 0 到 1：超过此菲涅耳反射率则跳过折射；0 表示不设阈值。默认为 0。",
         "thinWaterRefractionFresnelCullingFadeRange": "从 0 起算：在反射率阈值之前，折射逐渐淡出所经过的菲涅耳反射率范围。默认为 0.2。",
         "thinWaterRefractionDepthCulling": "单位为水中米数，从 0 起算：低于此深度则跳过折射；0 表示不设深度阈值。默认为 0 米。",
-        "thinWaterRefractionDepthCullingFadeRange": "单位为米，从 0 起算：折射在深度阈值之前逐渐淡出所经过的深度范围。默认为 1 米。"
+        "thinWaterRefractionDepthCullingFadeRange": "单位为米，从 0 起算：折射在深度阈值之前逐渐淡出所经过的深度范围。默认为 1 米。",
+        "thinWaterCaustics": "波浪和涟漪会聚拢和分散照到水底的阳光：明亮的光纹随之在水底移动。水底的平均亮度不变。需要投射阴影的太阳，以及由物理水体承载的水。默认禁用。",
+        "thinWaterCausticsDepth": "以水深米数计，从 0 起：光纹完全消失的深度；0 表示不绘制。默认 12 m。",
+        "thinWaterRipples": "细小的涟漪在物理水体承载的水面上滑动，无论有无波浪。它们使反射和透过水看到的内容弯曲，水底光纹也随之变化。它们不会移动任何漂浮对象。默认禁用。",
+        "thinWaterRipplesStrength": "细小涟漪的平均坡度，从 0（平滑水面）到 1；0.2 相当于较强的微风。默认 0.1。",
+        "thinWaterRipplesScale": "单位为米，从 0.1 到 1000：细小涟漪图案的宽度。最长的涟漪为其六分之一。默认 5 m。",
+        "thinWaterRipplesSpeed": "单位为米每秒，从 0 起：细小涟漪滑动的速度；0 使其静止。默认 0.25 m/s。"
       },
       "hairStrands": {
         "hairStrands": "绘制并为发丝投影阴影，即场景可以携带的曲线。关闭时，包含发丝的场景会像任何对象一样加载它们，而不绘制任何东西。默认关闭。",
@@ -4492,7 +4497,6 @@
           "thinWaterTiledSceneColorCopy": "分块场景颜色复制",
           "thinWaterWaveOps": "子组操作",
           "thinWaterDepthPrepass": "深度预通道",
-          "thinWaterOptimizedClear": "优化清除",
           "thinWaterUnderwaterFogWhenCameraIsAboveWater": "水面上方的水下雾",
           "thinWaterUnderwaterTest": "检测相机是否在水中",
           "thinWaterUnderwaterTraceDistance": "水体扫描距离",
@@ -4510,7 +4514,13 @@
           "thinWaterRefractionFresnelCulling": "菲涅耳反射率阈值",
           "thinWaterRefractionFresnelCullingFadeRange": "菲涅耳阈值渐隐",
           "thinWaterRefractionDepthCulling": "水深阈值",
-          "thinWaterRefractionDepthCullingFadeRange": "水深阈值渐隐"
+          "thinWaterRefractionDepthCullingFadeRange": "水深阈值渐隐",
+          "thinWaterCaustics": "水底光纹",
+          "thinWaterCausticsDepth": "光纹深度",
+          "thinWaterRipples": "细小涟漪",
+          "thinWaterRipplesStrength": "细小涟漪强度",
+          "thinWaterRipplesScale": "细小涟漪大小",
+          "thinWaterRipplesSpeed": "细小涟漪速度"
         },
         "hairStrands": {
           "hairStrands": "绘制发丝",
@@ -8744,7 +8754,11 @@
         "densityVolumesIndirectionGridOn": "请先启用“间接寻址网格”（渲染 › 特效）。",
         "densityVolumesCLODOn": "请先启用“连续 LOD”（渲染 › 特效）。",
         "lightingCacheOn": "请先在“光照缓存”中选择 1 或 2（渲染 › 特效）。",
-        "fogInscatteringNot0": "请先在“雾内散射”中选择 1 或 2（渲染 › 特效）。"
+        "fogInscatteringNot0": "请先在“雾内散射”中选择 1 或 2（渲染 › 特效）。",
+        "thinWaterCausticsOn": "请先开启“水底光纹”（渲染 › 特效）。",
+        "sampledSunsOff": "当“包含平行光”（渲染 › 阴影）开启时，采样光照给出的阳光不带这些光纹。",
+        "thinWaterRipplesOn": "请先开启“细小涟漪”（渲染 › 特效）。",
+        "thinWaterRipplesStrengthAbove0": "请先将“细小涟漪强度”设为大于 0（渲染 › 特效）。"
       }
     },
     "ragdoll": {
@@ -10192,6 +10206,10 @@
     "cameraPost": {
       "vignette": "压暗画面边缘，将视线拉回中央。0 则不做任何压暗。",
       "sharpness": "在抗锯齿之后突出画面细节。0 则保持原样。"
+    },
+    "frameCost": {
+      "costs": "开启后会消耗帧时间。",
+      "saves": "它能节省帧时间。"
     }
   }
 }

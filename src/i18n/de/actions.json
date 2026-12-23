@@ -717,6 +717,9 @@
     },
     "camera": {
       "setPostProcess": "Nachbearbeitung der Kamera einstellen"
+    },
+    "water": {
+      "applyPreset": "Dem Wasser ein Aussehen geben"
     }
   }
 }

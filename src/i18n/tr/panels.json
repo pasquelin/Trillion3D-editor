@@ -64,6 +64,8 @@
       "fogSphere": "Sahneye yerleştirilen, oyunda da görünen bir sis topu: ölçeği boyutunu belirler, ayarları Ayrıntılar panelindedir",
       "planarReflection": "Düz bir zemin, havuz ya da cam için birebir bir ayna, oyunda da görünür: yüzeye yerleştirin, ayarları Ayrıntılar’dadır",
       "cubeCapture": "Bir odanın yansımaları, oyunda da görünür: kutusunu duvarlara oturtun, ayarları ve Yakala düğmesi Ayrıntılar’dadır",
+      "water": "İçinde nesnelerin yüzdüğü berrak bir su: bir zeminin üzerine yerleştirin, sonra Ayrıntılar’da bir dere, göl ya da deniz seçin",
+      "waterExclusion": "Bir teknenin içini kuru tutmak için suyun çizilmediği bir kutu: onu tekne gövdesine bağlayın",
       "sequencePlayer": "Sahnede bir level sequence oynatır: başlangıçta, bir tetikleyiciye girişte, bir olayda veya bir betikle; sekansı Ayrıntılar’dan seçin"
     },
     "noLevel": "Aktör yerleştirmek için bir sahne açın."
