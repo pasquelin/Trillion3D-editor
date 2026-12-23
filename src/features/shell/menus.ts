@@ -527,6 +527,29 @@ export const MENUS: MenuDef[] = [
         ],
       },
       IMAGE_EXPORT_MENU,
+      {
+        type: 'submenu',
+        // Gone while the project switches the engine's glTF writer off.
+        module: 'gltfExport',
+        label: 'menus.items.exportScene',
+        icon: mdiExport,
+        entries: [
+          {
+            type: 'action',
+            label: 'menus.items.exportSceneGlb',
+            action: 'export.scene',
+            input: { format: 'glb' },
+            help: 'menus.hints.exportSceneGlb',
+          },
+          {
+            type: 'action',
+            label: 'menus.items.exportSceneGltf',
+            action: 'export.scene',
+            input: { format: 'gltf' },
+            help: 'menus.hints.exportSceneGltf',
+          },
+        ],
+      },
       sep,
       // Beside the project's own rows, in a short menu: at the foot of Edit it went unseen.
       {

@@ -8,6 +8,28 @@
     "compileFailed": "Jeu non exporté : la dernière compilation de {{model}} a échoué ({{reason}}), et le jeu livrerait un modèle qui ne correspond plus à sa source. Recompilez-le, puis exportez.",
     "compileCancelled": "Jeu non exporté : la dernière compilation de {{model}} a été arrêtée, et le jeu livrerait un modèle qui ne correspond plus à sa source. Recompilez-le, puis exportez.",
     "behindHlod": "Jeu non exporté : la compilation de {{models}} attend son tour derrière le HLOD de {{scene}}, qui peut calculer une demi-heure — la page compile une chose à la fois. Attendez qu’il finisse, ou arrêtez-le dans la fenêtre Compilation des modèles, puis exportez.",
+    "scene": {
+      "title": "Exporter la scène en glTF ?",
+      "body": "Le format glTF ne garde pas tout de cette scène.",
+      "confirm": "Exporter",
+      "done": "Scène exportée : {{file}}",
+      "more": "{{names}} et {{more, number}} de plus",
+      "losses": {
+        "model": "Modèles compilés, écrits comme des repères vides — partagez leur fichier source : {{names}}.",
+        "actor-kind": "Acteurs que glTF ne connaît pas, écrits comme des repères vides : {{names}}.",
+        "behaviour": "Physique et composants laissés de côté : {{names}}.",
+        "light-files": "Lumières écrites sans leur motif, leur profil ou leur image : {{names}}.",
+        "light-kind": "Lumières que glTF ne connaît pas, laissées de côté : {{names}}.",
+        "material-file": "Fichiers de matière lus en partie ou pas du tout : {{names}}.",
+        "material-replaced": "Matières remplacées par la matière simple la plus proche, sans leur graphe : {{names}}.",
+        "material-changed": "Matières écrites avec un réglage ou une texture en moins : {{names}}.",
+        "picture": "Images absentes ou illisibles, laissées de côté : {{names}}.",
+        "landscape": "Le paysage n’est pas écrit.",
+        "foliage": "Le feuillage n’est pas écrit.",
+        "surroundings": "Le ciel, l’arrière-plan et les réglages de l’image ne sont pas écrits.",
+        "other": "Autres pertes signalées par le moteur : {{names}}."
+      }
+    },
     "unsaved": {
       "title": "Enregistrer avant d’exporter ?",
       "body": "L’export prend les fichiers tels qu’ils sont enregistrés. Ces documents ont des modifications non enregistrées : {{files}}",

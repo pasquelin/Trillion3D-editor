@@ -209,7 +209,8 @@
     },
     "export": {
       "game": "Oyunu dışa aktar (web)",
-      "gameToFolder": "Oyunu bir klasöre dışa aktar"
+      "gameToFolder": "Oyunu bir klasöre dışa aktar",
+      "scene": "Export the scene (glTF)"
     },
     "compile": {
       "model": "Model derle",

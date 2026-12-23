@@ -209,7 +209,8 @@
     },
     "export": {
       "game": "导出游戏（网页）",
-      "gameToFolder": "将游戏导出到文件夹"
+      "gameToFolder": "将游戏导出到文件夹",
+      "scene": "Export the scene (glTF)"
     },
     "compile": {
       "model": "编译模型",

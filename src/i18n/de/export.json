@@ -8,6 +8,28 @@
     "compileFailed": "Spiel nicht exportiert: Die Kompilierung von {{model}} ist fehlgeschlagen ({{reason}}), und das Spiel würde ein Modell ausliefern, das nicht mehr zu seiner Quelle passt. Kompilieren Sie es erneut und exportieren Sie dann.",
     "compileCancelled": "Spiel nicht exportiert: Die Kompilierung von {{model}} wurde abgebrochen, und das Spiel würde ein Modell ausliefern, das nicht mehr zu seiner Quelle passt. Kompilieren Sie es erneut und exportieren Sie dann.",
     "behindHlod": "Spiel nicht exportiert: Die Kompilierung von {{models}} wartet hinter dem HLOD von {{scene}} auf ihren Platz, das bis zu einer halben Stunde rechnen kann, denn die Seite kompiliert jeweils nur eines. Warten Sie, bis es fertig ist, oder stoppen Sie es im Fenster „Kompilierung der Modelle“, und exportieren Sie dann.",
+    "scene": {
+      "title": "Export the scene as glTF?",
+      "body": "The glTF format does not keep everything of this scene.",
+      "confirm": "Export",
+      "done": "Scene exported: {{file}}",
+      "more": "{{names}} and {{more, number}} more",
+      "losses": {
+        "model": "Compiled models, written as empty nodes — share their source file: {{names}}.",
+        "actor-kind": "Actors glTF does not know, written as empty nodes: {{names}}.",
+        "behaviour": "Physics and components left out: {{names}}.",
+        "light-files": "Lights written without their pattern, profile or picture: {{names}}.",
+        "light-kind": "Lights glTF does not know, left out: {{names}}.",
+        "material-file": "Material files read in part or not at all: {{names}}.",
+        "material-replaced": "Materials replaced by the closest simple one, without their graph: {{names}}.",
+        "material-changed": "Materials written with a setting or a texture missing: {{names}}.",
+        "picture": "Pictures missing or unreadable, left out: {{names}}.",
+        "landscape": "The landscape is not written.",
+        "foliage": "The foliage is not written.",
+        "surroundings": "The sky, the background and the image settings are not written.",
+        "other": "Other losses the engine reports: {{names}}."
+      }
+    },
     "unsaved": {
       "title": "Vor dem Exportieren speichern?",
       "body": "Der Export übernimmt die Dateien so, wie sie gespeichert sind. Diese Dokumente haben ungespeicherte Änderungen: {{files}}",

@@ -209,7 +209,8 @@
     },
     "export": {
       "game": "게임 내보내기 (웹)",
-      "gameToFolder": "폴더로 게임 내보내기"
+      "gameToFolder": "폴더로 게임 내보내기",
+      "scene": "Export the scene (glTF)"
     },
     "compile": {
       "model": "모델 컴파일",

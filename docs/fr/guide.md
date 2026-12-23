@@ -1567,6 +1567,13 @@ n'est attendu que pendant qu'il écrit ses fichiers : tant qu'il calcule (parfoi
 jeu prend le dernier HLOD fini de la scène, et le journal le dit ; ce HLOD n'écrit rien tant que le
 jeu se construit. Un modèle qui attend son tour derrière un HLOD en calcul annule l'export :
 attendez la fin du HLOD, ou arrêtez-le dans la fenêtre Compilation des modèles.
+**Fichier › Exporter la scène** écrit la scène ouverte en glTF, un format que les autres logiciels
+3D lisent. Le `.glb` est un seul fichier. Le `.gltf` est un texte lisible, livré dans un zip avec ses
+données (`.bin`). Le fichier garde les acteurs, leurs parents, les formes, les matières, les images,
+les lumières et les caméras. Le format ne garde pas tout : une fenêtre dit d'abord ce qui sera perdu,
+et le Journal de sortie le garde. Un modèle compilé devient un repère vide : partagez son fichier
+source. Le paysage, le feuillage, le ciel, la physique et les sons ne sont pas écrits.
+
 **Fichier › Exporter le projet** produit une archive `.zip` du projet, réimportable.
 **Fichier › Importer un projet (.zip)**, ou un zip de projet déposé dans le Content Browser, demande
 où il va quand un projet est ouvert : **Nouveau projet** en fait un projet à part, ouvert à la

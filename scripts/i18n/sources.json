@@ -1,6 +1,7 @@
 {
  "pending": {
   "all": [
+   "actions.export.scene",
    "details.kinds.fogSphere",
    "details.fogSphere.title",
    "details.fogSphere.description",
@@ -27,6 +28,29 @@
    "details.fogSphere.needs.radial",
    "details.fogSphere.needs.height",
    "details.fogSphere.needs.emissive",
+   "export.scene.title",
+   "export.scene.body",
+   "export.scene.confirm",
+   "export.scene.done",
+   "export.scene.more",
+   "export.scene.losses.model",
+   "export.scene.losses.actor-kind",
+   "export.scene.losses.behaviour",
+   "export.scene.losses.light-files",
+   "export.scene.losses.light-kind",
+   "export.scene.losses.material-file",
+   "export.scene.losses.material-replaced",
+   "export.scene.losses.material-changed",
+   "export.scene.losses.picture",
+   "export.scene.losses.landscape",
+   "export.scene.losses.foliage",
+   "export.scene.losses.surroundings",
+   "export.scene.losses.other",
+   "menus.items.exportScene",
+   "menus.items.exportSceneGlb",
+   "menus.items.exportSceneGltf",
+   "menus.hints.exportSceneGlb",
+   "menus.hints.exportSceneGltf",
    "place.descriptions.fogSphere",
    "modules.uses.fogSpheres_*"
   ]
@@ -243,7 +267,8 @@
    },
    "export": {
     "game": "6e27ba",
-    "gameToFolder": "1dd062"
+    "gameToFolder": "1dd062",
+    "scene": "4f15ea"
    },
    "compile": {
     "model": "92b2a2",
@@ -15803,6 +15828,28 @@
    "compileFailed": "9ec020",
    "compileCancelled": "b0d24c",
    "behindHlod": "b77c91",
+   "scene": {
+    "title": "ade399",
+    "body": "df6532",
+    "confirm": "3bb132",
+    "done": "855ab2",
+    "more": "7187fe",
+    "losses": {
+     "model": "691bfd",
+     "actor-kind": "284b35",
+     "behaviour": "2bec41",
+     "light-files": "204e6d",
+     "light-kind": "1ef041",
+     "material-file": "f95fe7",
+     "material-replaced": "c204b5",
+     "material-changed": "f86a00",
+     "picture": "d053d0",
+     "landscape": "0bbdd2",
+     "foliage": "29c221",
+     "surroundings": "8ef836",
+     "other": "d4ddd9"
+    }
+   },
    "unsaved": {
     "title": "7333f0",
     "body": "20dcb4",
@@ -19386,6 +19433,9 @@
     "noRecentDocuments": "820ac6",
     "importProject": "fcd619",
     "exportProject": "33d066",
+    "exportScene": "fe9ebc",
+    "exportSceneGlb": "ee8d9b",
+    "exportSceneGltf": "cf10f2",
     "closeProject": "835bae",
     "save": "d07667",
     "saveAs": "8123a1",
@@ -19450,6 +19500,8 @@
     "mcpSetup": "981d2b",
     "listActions": "5e8559",
     "exportGameToFolder": "45a9f6",
+    "exportSceneGlb": "bffe9c",
+    "exportSceneGltf": "21a37d",
     "learn": "8911ca",
     "apiReference": "2742fb",
     "examples": "877c46",
