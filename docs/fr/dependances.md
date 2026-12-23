@@ -43,7 +43,13 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
 - **Profondeur de champ de la scène :** les lamelles attendent une ouverture plus grande que
   l'ouverture maximale ; la distance du flou de profondeur, son rayon ; la progression et la zone
   sans tourbillon, le tourbillon ; l'arrondi de la zone, sa largeur et sa hauteur ; le rayon du
-  fût, sa longueur ou un volet du pare-soleil (`lensWaits`, `lensFields.ts`).
+  fût, sa longueur ou un volet du pare-soleil. La qualité « Profondeur de champ » éteinte, par sa
+  valeur ou par un préréglage, grise tout, mise au point et ouverture comprises (`lensWaits`,
+  `lensFields.ts`). Une caméra à objectif de cinéma qui fait le point remplace, tant qu'elle est à
+  l'antenne, la mise au point, l'ouverture, l'ouverture maximale, les lamelles, la largeur du
+  capteur, le facteur anamorphique et l'échelle des proportions (`HANDED`, `runtime/post.ts`) : une
+  note le dit et rien n'est grisé, ces valeurs servant dès qu'elle quitte l'antenne. Sans le module
+  de l'animation, aucune caméra n'a cet objectif : pas de note (`LensRows.tsx`).
 - **Cartes de texture (maillage et fichier de matière) :** métal à 0, rugosité à 0, émission noire ou de force 0,
   vernis à 0, duvet à 0 ou effacé par le verre et le vernis, reflet sans valeur. Une carte multiplie
   sa valeur : à 0 elle n'a rien à peindre (`materialWaitsOn`).

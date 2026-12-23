@@ -521,7 +521,8 @@
       "focusDistance": "Jarak fokus",
       "focusDistanceHint": "Jarak dalam meter tempat gambar tampak tajam.",
       "aperture": "Apertur",
-      "apertureHint": "Bukaan lensa dalam angka f, dari 1 hingga 32: makin besar, makin banyak bagian adegan yang tetap tajam."
+      "apertureHint": "Bukaan lensa dalam angka f, dari 1 hingga 32: makin besar, makin banyak bagian adegan yang tetap tajam.",
+      "filmCameraNote": "A camera with a cinema lens that focuses puts its own settings in place of these while it is on air, in play or in a sequence: focus, aperture, widest aperture, blades, sensor width, squeeze and proportions."
     },
     "partition": {
       "title": "HLOD",

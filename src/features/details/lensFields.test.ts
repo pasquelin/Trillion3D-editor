@@ -5,6 +5,9 @@ import { lensFields, lensWaits } from './lensFields'
 
 const schema: EngineSchema = JSON.parse(schemaText)
 
+const waitsOf = (values: Record<string, unknown>, quality = 'on') =>
+  lensWaits(schema, values, name => (name === 'depthOfFieldQuality' ? quality : undefined))
+
 describe('the lens of the scene’s depth of field', () => {
   it('draws every field the engine’s pass takes but the ones with a row of their own', () => {
     const pass = schema.objectDefaults?.fields?.DepthOfField ?? {}
@@ -21,7 +24,7 @@ describe('the lens of the scene’s depth of field', () => {
   })
 
   it('greys on a fresh pass what the swirl, the depth blur and the barrel read', () => {
-    expect(Object.keys(lensWaits(schema, {})).sort()).toEqual([
+    expect(Object.keys(waitsOf({})).sort()).toEqual([
       'barrelRadius',
       'blurByDepthAmount',
       'petzvalExclusionBox',
@@ -31,7 +34,7 @@ describe('the lens of the scene’s depth of field', () => {
   })
 
   it('frees each field once what it waits on is set', () => {
-    const waits = lensWaits(schema, {
+    const waits = waitsOf({
       depthBlurRadius: 2,
       petzvalBokeh: -1,
       petzvalExclusionBox: [0.4, 0.4],
@@ -41,7 +44,7 @@ describe('the lens of the scene’s depth of field', () => {
   })
 
   it('greys the blades while the lens is at its widest, the rounding while the area is flat', () => {
-    const waits = lensWaits(schema, {
+    const waits = waitsOf({
       aperture: 1.2,
       petzvalBokeh: 1,
       petzvalExclusionBox: [0.4, 0],
@@ -52,6 +55,14 @@ describe('the lens of the scene’s depth of field', () => {
   })
 
   it('frees the barrel’s radius under a matte box with a flag', () => {
-    expect(lensWaits(schema, { matteBox: [{ length: 2 }] })).not.toHaveProperty('barrelRadius')
+    expect(waitsOf({ matteBox: [{ length: 2 }] })).not.toHaveProperty('barrelRadius')
+  })
+
+  it('greys every field, the focus and the aperture included, without its quality', () => {
+    const waits = waitsOf({ petzvalBokeh: 1 }, 'off')
+    expect(Object.keys(waits).sort()).toEqual(
+      ['focusDistance', 'aperture', ...Object.keys(lensFields(schema))].sort(),
+    )
+    expect(new Set(Object.values(waits))).toEqual(new Set(['engineFields.gates.image.dofOn']))
   })
 })

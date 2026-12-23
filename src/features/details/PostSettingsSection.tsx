@@ -12,6 +12,7 @@ import { ToneMapping, type JsonValue, type PostSettings } from '@/model/level'
 import { useLevelStore } from '@/stores/level'
 import { ChoiceRow, NumberRow, ToggleRow } from '@/components/rows'
 import { BloomRows } from './BloomRows'
+import { FOCUS_DEFAULTS } from './lensFields'
 import { LensRows } from './LensRows'
 import { MotionBlurRows } from './MotionBlurRows'
 
@@ -23,28 +24,18 @@ const DEFAULTS = {
   exposure: 1,
   vignette: 0.4,
   sharpness: 0,
-  focusDistance: 10,
-  aperture: 4,
 } as const
 
 /** No bloom, motion blur or depth of field: one object, their rows being memoised over it. */
 const NO_OPTIONS: Record<string, JsonValue> = {}
 
-const numberOf = (
-  options: Record<string, JsonValue> | undefined,
-  key: string,
-  fallback: number,
-) => {
-  const value = options?.[key]
-  return typeof value === 'number' ? value : fallback
-}
-
 /**
  * The scene's picture, in the scene's Details: the level's `settings.post` as AI Desktop Studio's
  * post-processing section lays it out, one section per effect with its parameters. Each change is
  * `level.updateSettings`, one undo step per gesture. The post-process materials are the next
- * section (`PostMaterialsSection`). The bloom, the motion blur and the depth of field are the effects module's
- * (`moduleOfPost`): not shown while the project switches it off, what the scene holds of them kept.
+ * section (`PostMaterialsSection`). The bloom, the motion blur and the depth of field are the
+ * effects module's (`moduleOfPost`): not shown while the project switches it off, what the scene
+ * holds of them kept.
  */
 export function PostSettingsSection() {
   const { t } = useTranslation()
@@ -52,12 +43,6 @@ export function PostSettingsSection() {
   const current: PostSettings = post ?? {}
   const write = (patch: Partial<PostSettings>) =>
     act('level.updateSettings', { post: { ...current, ...patch } }, 'ui')
-  // A number of the depth of field's options: read with its default, written beside the others.
-  const num = (key: string, fallback: number) => ({
-    value: numberOf(current.depthOfField, key, fallback),
-    fallback,
-    onChange: (value: number) => write({ depthOfField: { ...current.depthOfField, [key]: value } }),
-  })
 
   const auto = current.exposure === undefined || current.exposure === 'auto'
   const lensOn = current.depthOfField !== undefined
@@ -182,36 +167,9 @@ export function PostSettingsSection() {
             value={lensOn}
             hint={t('details.post.enabledHint')}
             scId="world.post.depthOfField"
-            onChange={on =>
-              write({
-                depthOfField: on
-                  ? { focusDistance: DEFAULTS.focusDistance, aperture: DEFAULTS.aperture }
-                  : undefined,
-              })
-            }
+            onChange={on => write({ depthOfField: on ? { ...FOCUS_DEFAULTS } : undefined })}
           />
-          {lensOn && (
-            <>
-              <NumberRow
-                label={t('details.post.focusDistance')}
-                {...num('focusDistance', DEFAULTS.focusDistance)}
-                min={0.01}
-                step={0.5}
-                hint={t('details.post.focusDistanceHint')}
-                scId="world.post.dofFocus"
-              />
-              <NumberRow
-                label={t('details.post.aperture')}
-                {...num('aperture', DEFAULTS.aperture)}
-                min={1}
-                max={32}
-                step={0.1}
-                hint={t('details.post.apertureHint')}
-                scId="world.post.dofAperture"
-              />
-              <LensRows values={lens} onChange={writeLens} />
-            </>
-          )}
+          {lensOn && <LensRows inForce={inForce} values={lens} onChange={writeLens} />}
         </PropertySection>
       )}
     </>

@@ -1,5 +1,6 @@
 import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
 import { isRecord } from '@shared/guards'
+import type { SettingInForce } from '@/features/settings/gates/useSettingInForce'
 import { passFields, passValue } from './passFields'
 
 /** The engine's effect pass the scene's depth of field sets (`effect.depthOfField`). */
@@ -10,6 +11,9 @@ const PASS = 'DepthOfField'
  * the pass is there or not (`settings.post.depthOfField`), which its switch would say twice.
  */
 const DRAWN_APART: ReadonlySet<string> = new Set(['enabled', 'focusDistance', 'aperture'])
+
+/** What the depth of field starts on when the scene adds it, and what a row's reset puts back. */
+export const FOCUS_DEFAULTS = { focusDistance: 10, aperture: 4 }
 
 /** The notch of the fields whose range says nothing of the scale they are set at. */
 const STEPS: Readonly<Record<string, number>> = {
@@ -30,6 +34,7 @@ export const lensFields = (schema: EngineSchema): Record<string, FieldSchema> =>
 
 /** What to turn on first, by lens field that waits: said by the row's tooltip. */
 const NEEDS = {
+  quality: 'engineFields.gates.image.dofOn',
   stoppedDown: 'details.post.needs.lensStoppedDown',
   depthBlur: 'details.post.needs.depthBlur',
   swirl: 'details.post.needs.swirl',
@@ -43,13 +48,23 @@ const hasFlag = (box: unknown): boolean =>
 
 /**
  * The lens fields that change nothing as `values` stand — what the scene sets, over what a fresh
- * pass holds —, each with the key of what to turn on first. Paths are under the engine's
+ * pass holds —, each with the key of what to turn on first; every one,
+ * the focus and the aperture included, while the quality in force draws none. Paths are under the engine's
  * `modules/effects/depthOfField/`.
  */
 export function lensWaits(
   schema: EngineSchema,
   values: Readonly<Record<string, unknown>>,
+  inForce: SettingInForce,
 ): Record<string, string> {
+  // `modules/effects/world/kindSwitches.ts`: `off: (values) => values.depthOfFieldQuality === 'off'`.
+  if (inForce('depthOfFieldQuality') === 'off')
+    return Object.fromEntries(
+      ['focusDistance', 'aperture', ...Object.keys(lensFields(schema))].map(name => [
+        name,
+        NEEDS.quality,
+      ]),
+    )
   const held = (name: string) => passValue(schema, PASS, values, name)
   const number = (name: string) => Number(held(name))
   const waits: Record<string, string> = {}

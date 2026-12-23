@@ -22,6 +22,7 @@
    "details.post.bloomKernelHint",
    "details.post.motionBlur",
    "details.post.motionBlurHint",
+   "details.post.filmCameraNote",
    "engineFields.objects.depthOfField.minAperture",
    "engineFields.objects.depthOfField.bladeCount",
    "engineFields.objects.depthOfField.sensorWidth",
@@ -2610,7 +2611,8 @@
     "focusDistance": "35ba15",
     "focusDistanceHint": "7728fb",
     "aperture": "b33980",
-    "apertureHint": "0e251e"
+    "apertureHint": "0e251e",
+    "filmCameraNote": "c30915"
    },
    "partition": {
     "title": "5d818d",

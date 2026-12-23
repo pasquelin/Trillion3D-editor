@@ -521,7 +521,8 @@
       "focusDistance": "Distance de mise au point",
       "focusDistanceHint": "Distance, en mètres, à laquelle l’image est nette.",
       "aperture": "Ouverture",
-      "apertureHint": "Ouverture de l’objectif en nombre f, de 1 à 32 : plus elle est grande, plus la scène reste nette."
+      "apertureHint": "Ouverture de l’objectif en nombre f, de 1 à 32 : plus elle est grande, plus la scène reste nette.",
+      "filmCameraNote": "Une caméra à objectif de cinéma qui fait le point met ses propres réglages à la place de ceux-ci tant qu’elle est à l’antenne, en jeu ou dans une séquence : mise au point, ouverture, ouverture maximale, lamelles, largeur du capteur, facteur anamorphique et proportions."
     },
     "partition": {
       "title": "HLOD",

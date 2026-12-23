@@ -527,7 +527,8 @@
       "focusDistance": "مسافة البؤرة",
       "focusDistanceHint": "المسافة، بالأمتار، التي تكون عندها الصورة واضحة.",
       "aperture": "فتحة",
-      "apertureHint": "فتحة العدسة بحسب رقم f، من 1 إلى 32: كلما كبرت، بقي أكبر قدر من المشهد واضحًا."
+      "apertureHint": "فتحة العدسة بحسب رقم f، من 1 إلى 32: كلما كبرت، بقي أكبر قدر من المشهد واضحًا.",
+      "filmCameraNote": "A camera with a cinema lens that focuses puts its own settings in place of these while it is on air, in play or in a sequence: focus, aperture, widest aperture, blades, sensor width, squeeze and proportions."
     },
     "partition": {
       "title": "HLOD",
