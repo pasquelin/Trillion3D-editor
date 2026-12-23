@@ -3,7 +3,7 @@ import type { Bloom, FilmCamera, DepthOfField, EffectPass, MotionBlur, World } f
 import type { Engine } from '@/engine/loadEngine'
 import type { PostSettings } from '@/model/level'
 import { messageOf, writeOrNote } from '@shared/guards'
-import { readBloomKernel, type BloomKernel } from './bloomKernel'
+import { readBloomKernel, type BloomKernel, type HearKernel } from './bloomKernel'
 import type { AssetSource } from './build'
 import { wearBlendable, type WornBlendable } from './materialFiles'
 import { warnRefused, writePassFields } from './objectFields'
@@ -45,7 +45,8 @@ const isBloom = (pass: EffectPass): pass is Bloom => pass.kind === 'bloom'
 
 const isMotionBlur = (pass: EffectPass): pass is MotionBlur => pass.kind === 'motionBlur'
 
-/** A bloom kernel's picture by its project path, `image` null while it is read. */
+/** A bloom kernel's picture by its project path, `image` null until it is read, or where it cannot
+ *  be. Written again, it keeps the image it had until the new one is in. */
 type KernelPicture = { path: string; image: BloomKernel | null }
 
 /** The pass's fields a film camera writes over the level's as it is handed it: its focus, its
@@ -68,7 +69,13 @@ function giveBack(pass: EffectPass, who: string, rest: Record<string, unknown>):
   warnRefused(pass, who, writePassFields(pass, rest).refused)
 }
 
-export function createPost(engine: Engine, world: World, assets?: AssetSource): LivePost {
+/** `onKernel` hears each reading of the bloom's kernel: a picture that cannot be read is its to say. */
+export function createPost(
+  engine: Engine,
+  world: World,
+  assets?: AssetSource,
+  onKernel?: HearKernel,
+): LivePost {
   /** The post-process material files joined to the image, in the post's order. */
   let blended: { path: string; worn: WornBlendable }[] = []
   const rest = {
@@ -84,10 +91,12 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
   let blurRest: Record<string, unknown> = {}
   /** The level's bloom as its post names it. */
   let levelBloom: Record<string, unknown> | undefined
-  /** The kernel's picture the post names; null without one. */
+  /** The kernel's picture the post's convolution draws with; null without one, or without it. */
   let kernel: KernelPicture | null = null
   /** The kernel this post put on the pass: a script's own is left as it is. */
   let kernelWorn: BloomKernel | null = null
+  /** Whether the level's convolution waits for its kernel, the Gaussian blurs drawing until then. */
+  let methodWaits = false
   let lens: DepthOfField | null = null
   /** The same for the depth of field pass, kept from one post to the next: a new pass on every
    *  step of a slider would pop the blur out while it is made. */
@@ -120,33 +129,64 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
   /** The bloom as the level says, over the pass as it was before it. Returns what it refused. */
   const writeBloom = (): string[] => {
     takeBackBloom()
+    methodWaits = false
     const glow = bloom()
     if (!glow || !levelBloom) return []
     if (kernel?.image) wearKernel(glow, kernel.image)
-    // A convolution whose kernel is still being read starts once it is: the engine refuses it
-    // without one, and the Gaussian blurs draw until then.
+    // The engine refuses a convolution without a kernel: it is asked for only once there is one.
     const { method, ...others } = levelBloom
-    const waiting = method === 'convolution' && kernel?.image === null
-    const wrote = writePassFields(glow, waiting ? others : levelBloom)
+    methodWaits = method === 'convolution' && !glow.convolution.kernel
+    const wrote = writePassFields(glow, methodWaits ? others : levelBloom)
     bloomRest = wrote.before
     return wrote.refused.map(reason => `bloom.${reason}`)
   }
 
-  /** Reads the kernel's picture at `path`, the bloom written again once it lands. */
-  const readKernel = (path: string, from: AssetSource) => {
-    const reading: KernelPicture = { path, image: null }
+  /**
+   * The kernel read put on the bloom, and the method that waited for it: nothing else, a script may
+   * have set the rest since. A kernel of the script's own stays.
+   */
+  const landKernel = (image: BloomKernel) => {
+    const glow = bloom()
+    const worn = glow?.convolution.kernel
+    if (!glow || (worn && worn !== kernelWorn)) return
+    wearKernel(glow, image)
+    if (!methodWaits) return
+    methodWaits = false
+    const wrote = writePassFields(glow, { method: 'convolution' })
+    bloomRest = { ...wrote.before, ...bloomRest }
+    warnRefused(glow, 'post.bloom', wrote.refused)
+  }
+
+  /** The kernel taken off the bloom, its picture not readable any more: the Gaussian blurs draw. */
+  const dropKernel = () => {
+    const glow = bloom()
+    if (!glow || !kernelWorn || glow.convolution.kernel !== kernelWorn) return
+    methodWaits = glow.method === 'convolution'
+    // Before the kernel: the engine keeps the one a convolution draws with.
+    if (methodWaits) glow.method = 'gaussian'
+    wearKernel(glow, null)
+  }
+
+  /** Reads the kernel's picture at `path`, drawn with once it lands; `held`, the image it had, is
+   *  drawn with until then. */
+  const readKernel = (path: string, from: AssetSource, held: BloomKernel | null = null) => {
+    const reading: KernelPicture = { path, image: held }
     kernel = reading
+    if (!held) onKernel?.(path, 'reading')
     readBloomKernel(path, from).then(
       image => {
-        // Another picture, or none, was named since.
+        // Another picture, or none, was named since: here, and where the reading fails.
         if (kernel !== reading) return
         reading.image = image
-        const refused = writeBloom()
-        const glow = bloom()
-        if (glow) warnRefused(glow, 'post', refused)
+        landKernel(image)
+        onKernel?.(path, 'read')
       },
-      (error: unknown) =>
-        console.warn(`[trillion3d-editor] ${path} spreads no glow: ${messageOf(error)}`),
+      (error: unknown) => {
+        if (kernel !== reading) return
+        reading.image = null
+        dropKernel()
+        onKernel?.(path, 'failed', messageOf(error))
+      },
     )
   }
 
@@ -244,8 +284,10 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
       if (vignette !== undefined) set('vignette', () => (world.vignette = vignette))
       if (sharpness !== undefined) set('sharpness', () => (world.sharpness = sharpness))
       levelBloom = post?.bloom
-      if (!post?.bloomKernel) kernel = null
-      else if (assets && kernel?.path !== post.bloomKernel) readKernel(post.bloomKernel, assets)
+      // Read for a convolution alone: the Gaussian blurs draw with none.
+      const picture = levelBloom?.method === 'convolution' ? post?.bloomKernel : undefined
+      if (!picture) kernel = null
+      else if (assets && kernel?.path !== picture) readKernel(picture, assets)
       refused.push(...writeBloom())
       refused.push(...writeMotionBlur(post?.motionBlur))
       levelLens = depthOfField
@@ -265,7 +307,7 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
       hand(needLens())
     },
     pictureChanged(path) {
-      if (assets && kernel?.path === path) readKernel(path, assets)
+      if (assets && kernel?.path === path) readKernel(path, assets, kernel.image)
     },
     handle: {
       get exposure() {
