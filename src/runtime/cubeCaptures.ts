@@ -82,6 +82,34 @@ function boxCage(engine: Engine): Object3D {
   return asMarker(engine.helper.box(box, CAPTURE_INK))
 }
 
+/** `vector` written where it changes alone: a marker written is a scene that moved. */
+function lay(vector: Object3D['position'], x: number, y: number, z: number): void {
+  if (vector.x !== x || vector.y !== y || vector.z !== z) vector.set(x, y, z)
+}
+
+/**
+ * `offset`, metres along the world's axes, in the space of a node whose world matrix is `m`: by the
+ * inverse of its three axes, which a parent stretched unevenly leaves at no right angle.
+ */
+function intoNode(m: ArrayLike<number>, offset: Readonly<Vec3>): Vec3 {
+  const axis = (at: number): Vec3 => [m[at] ?? 0, m[at + 1] ?? 0, m[at + 2] ?? 0]
+  const cross = (a: Vec3, b: Vec3): Vec3 => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ]
+  const dot = (a: Readonly<Vec3>, b: Readonly<Vec3>) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+  const [x, y, z] = [axis(0), axis(4), axis(8)]
+  const volume = dot(x, cross(y, z))
+  // Flattened by a scale of 0, it has no inverse: the mark stays at the centre.
+  if (volume === 0) return [0, 0, 0]
+  return [
+    dot(cross(y, z), offset) / volume,
+    dot(cross(z, x), offset) / volume,
+    dot(cross(x, y), offset) / volume,
+  ]
+}
+
 /**
  * Lays a capture's marks as the engine reads it: its sphere's radius and its point's distance are
  * metres of the world, which its node's scale does not stretch, and the point is moved along the
@@ -92,21 +120,15 @@ function placeMarks(object: Object3D): void {
   if (!held) return
   const { settings } = object as CaptureNode // `marks` holds `cubeCaptureBody`'s nodes alone
   const m = object.updateWorldMatrix(true, false).matrixWorld.elements
-  const [ox, oy, oz] = settings.captureOffset ?? CUBE_CAPTURE_DEFAULTS.captureOffset
-  /** One of the node's axes: what undoes its scale, and how far along it the offset goes. */
-  const axis = (at: 0 | 4 | 8): [undo: number, along: number] => {
-    const [x, y, z] = [m[at], m[at + 1] ?? 0, m[at + 2] ?? 0]
-    const squared = x * x + y * y + z * z
-    return squared > 0 ? [1 / Math.sqrt(squared), (x * ox + y * oy + z * oz) / squared] : [1, 0]
-  }
-  const [ux, ax] = axis(0)
-  const [uy, ay] = axis(4)
-  const [uz, az] = axis(8)
-  held.point.scale.set(ux, uy, uz)
-  held.point.position.set(ax, ay, az)
+  const { captureOffset, influenceRadius } = CUBE_CAPTURE_DEFAULTS
+  lay(held.point.position, ...intoNode(m, settings.captureOffset ?? captureOffset))
+  /** What undoes the node's scale along one of its axes. */
+  const undo = (at: 0 | 4 | 8) => 1 / (Math.hypot(m[at], m[at + 1] ?? 0, m[at + 2] ?? 0) || 1)
+  const [x, y, z] = [undo(0), undo(4), undo(8)]
+  lay(held.point.scale, x, y, z)
   if (settings.shape === 'box') return
-  const radius = settings.influenceRadius ?? CUBE_CAPTURE_DEFAULTS.influenceRadius
-  held.volume.scale.set(ux * radius, uy * radius, uz * radius)
+  const radius = settings.influenceRadius ?? influenceRadius
+  lay(held.volume.scale, x * radius, y * radius, z * radius)
 }
 
 /** Lays the marks of a view's cube captures before each of its frames. */

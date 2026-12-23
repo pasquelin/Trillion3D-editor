@@ -158,12 +158,16 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
   2. une image de référence refuse une vue où un miroir se voit (`referenceStand.ts`) ;
   3. seule la vue principale lit les miroirs : les trois autres vues, et l'onglet d'une séquence,
      ne les montrent pas ;
-  4. le miroir laisse de côté des objets de la scène (`hidden`), jamais un objet d'un monde construit.
+  4. le miroir laisse de côté des objets de la scène (`hidden`), jamais un objet d'un monde construit ;
+  5. le miroir ne lit ni `visibleInReflections` ni `editorHelper` : il montre les repères de l'éditeur
+     (cadres, cages, corps des lumières), que les captures laissent de côté.
 - **En attendant** : `src/model/planarReflection.ts` lit les valeurs et les bornes dans la copie du
-  moteur, par `resolvePlanarReflection`. Rien n'est recopié. Le reste n'a pas de contournement.
+  moteur, par `resolvePlanarReflection`. Rien n'est recopié. `createMirrorMarks`
+  (`src/runtime/planarReflections.ts`) ajoute les repères à la liste `hidden` de chaque miroir avant
+  chaque image. Le reste n'a pas de contournement.
 - **À ajouter au moteur** : une famille `planarReflection` dans `objects` du schéma publié ; les
   miroirs dans une image de référence et dans toutes les vues ; les objets d'un monde construit
-  dans `hidden`.
+  dans `hidden` ; `editorHelper` lu par le miroir comme par les captures.
 - **Statut** : à demander.
 
 ## La capture de réflexion : aucun ordre de capture sur `World`
