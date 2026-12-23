@@ -124,7 +124,7 @@
       "icons": "Ícones",
       "iconsHint": "Os corpos que o editor desenha para o que o jogo nunca mostra: luzes, câmeras, inícios do jogador, sons, efeitos, articulações",
       "volumes": "Volumes",
-      "volumesHint": "The boxes of the triggers and the audio volumes, the circles of the fog spheres, the frames of the mirrors",
+      "volumesHint": "The boxes of the triggers and the audio volumes, the circles of the fog spheres, the frames of the mirrors, the volumes of the cube captures",
       "bounds": "Caixas delimitadoras",
       "boundsHint": "Uma caixa em torno de cada malha e de cada modelo exibidos: o espaço que realmente ocupam",
       "fog": "Névoa",

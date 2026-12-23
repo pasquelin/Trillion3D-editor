@@ -7,6 +7,7 @@ import { isIesPath, LIGHT_FILE_FIELDS } from './engineFields'
 import { FOG_SPHERE_RANGES } from './fogSphere'
 import { LevelFoliage } from './foliage'
 import { LevelLandscape } from './landscape'
+import { CUBE_CAPTURE_RANGES as CAPTURE } from './cubeCapture'
 import type { HeldRange } from './heldRanges'
 import { upgradedCamera, upgradedLevel } from './levelUpgrade'
 import { PLANAR_REFLECTION_RANGES as MIRROR } from './planarReflection'
@@ -1038,6 +1039,33 @@ const PlanarReflectionActor = ActorBase.extend({
     ),
 })
 
+export const CubeCaptureShape = z.enum(['box', 'sphere'])
+
+/**
+ * A Cube Capture: what a room looks like from its middle, taken in the scene, which the surfaces in
+ * its reach read as their reflection where the screen holds none (the engine's
+ * `object.cubeCapture`). A box is the actor's scale, a half size of 1 metre each way at 1; a sphere
+ * has a radius of its own, which no scale stretches.
+ */
+const CubeCaptureActor = ActorBase.extend({
+  kind: z.literal('cubeCapture'),
+  shape: CubeCaptureShape.describe(
+    'What it reaches over: "box" a room, its half sizes in metres the actor\'s scale; "sphere" an open place, influenceRadius round it',
+  ),
+  influenceRadius: held(
+    CAPTURE.influenceRadius,
+    'Metres, a sphere alone: how far it reaches, whatever the scale; 30 by default',
+  ),
+  boxTransitionDistance: held(
+    CAPTURE.boxTransitionDistance,
+    'Metres, a box alone: how far inside its faces its reflections fade out; 1 by default',
+  ),
+  brightness: held(CAPTURE.brightness, "Multiplies the capture's light; 1 by default, 0 none"),
+  captureOffset: Vec3.optional().describe(
+    "Metres from the actor to the point the room is captured from, along the world's axes: out of a piece of furniture that stands in its middle; [0, 0, 0] by default",
+  ),
+})
+
 /** When a sequence player starts its sequence. */
 const SequencePlayerStart = z.enum(['start', 'trigger', 'event', 'script'])
 export const SEQUENCE_PLAYER_STARTS = SequencePlayerStart.options
@@ -1177,6 +1205,7 @@ const ActorUnion = z.discriminatedUnion('kind', [
   AudioVolumeActor,
   FogSphereActor,
   PlanarReflectionActor,
+  CubeCaptureActor,
   SequencePlayerActor,
 ])
 

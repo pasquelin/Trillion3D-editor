@@ -238,6 +238,14 @@ export function createActor(
     // A Planar Reflection: lying flat, facing up, as a floor or a pool reads it.
     case 'planarReflection':
       return { ...base(options.name ?? 'Planar Reflection'), kind, transform: IDENTITY }
+    // A Cube Capture: a room of 10 × 6 × 10 metres standing on the floor, as an Audio Volume's.
+    case 'cubeCapture':
+      return {
+        ...base(options.name ?? 'Cube Capture'),
+        kind,
+        transform: { position: [0, 3, 0], rotation: [0, 0, 0], scale: [5, 3, 5] },
+        shape: 'box',
+      }
     // A Sequence Player: no sequence yet, a metre up where its mark is seen.
     case 'sequencePlayer':
       return { ...base(options.name ?? 'Sequence Player'), kind, transform: at([0, 1, 0]) }

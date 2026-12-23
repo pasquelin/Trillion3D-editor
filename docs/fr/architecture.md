@@ -166,7 +166,7 @@ quatre-là ne s'éteignent pas depuis l'éditeur et leurs surfaces restent offer
   mouvement du dossier des animations) et `filmCameras` (les caméras à objectif de cinéma) ; pour
   l'audio, `ambientSounds`, `audioVolumes` et `soundFiles` (les sons d'une séquence ne sont pas
   comptés : le décompte ne lit aucun fichier de séquence) ; pour le brouillard, `fogSpheres` ; pour
-  les réflexions planes, `mirrors` ; pour
+  les réflexions planes, `mirrors` ; pour les captures de réflexion, `cubeCaptures` ; pour
   les effets d'image, `bloomScenes`, `blurScenes` et `focusScenes` (les scènes qui règlent un halo,
   un flou de mouvement, une profondeur de champ) et `focusCameras` (les
   caméras qui font le point) ; pour le feuillage, `plantedScenes` (les scènes avec au moins une
@@ -344,7 +344,7 @@ gardées)` écrit alors le mot de l'éditeur comme un module allumé dont les au
     est à l'animation, la palette du Feuillage à `FOLIAGE_MODE` ;
   - les sortes d'acteur, les champs d'acteur et les modes du joueur (`src/model/kindModules.ts` :
     `moduleOfKind`, `moduleOfField`, `modulesOfNew`, `modulesOfEdit`, `moduleOfPlayerMode`) : le Son
-    ambiant et le Volume audio sont de l'audio, la Sphère de brouillard du brouillard (`fog`), la Réflexion plane du module de ce nom (`planarReflections`), le Lecteur de séquence de l'animation, dont sont
+    ambiant et le Volume audio sont de l'audio, la Sphère de brouillard du brouillard (`fog`), la Réflexion plane du module de ce nom (`planarReflections`), la Capture de réflexion du sien (`cubeCaptures`), le Lecteur de séquence de l'animation, dont sont
     aussi les champs `animation` et `animator` d'un modèle et ceux d'une caméra qui lisent sa caméra
     de cinéma (`cine`, `focusActor`, `focusOffset`, `focusSmoothing`, `focusPlane`,
     `focusPlaneColor`). Une caméra, un rail et une grue restent à tout le monde : seuls leur

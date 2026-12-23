@@ -69,6 +69,7 @@
     "viewport": {
       "screenshot": "Bildschirmfoto des Viewports",
       "referenceImage": "Referenzbild",
+      "captureReflections": "Capture the reflections",
       "frame": "Einrahmen",
       "setCamera": "Kamera platzieren",
       "getCamera": "Kamera lesen",

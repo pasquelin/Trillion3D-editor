@@ -218,7 +218,7 @@ Légende : **P** = présent, **Pa** = partiel, **A** = absent.
 
 **API du moteur publiées seulement sur « explorer », à rendre publiques sur `World` (travail moteur) :**
 
-- `addCubeCapture` (`addPlanarReflection` est publiée : `object.planarReflection`, acteur « Réflexion plane ») ;
+- `recaptureCubeCaptures` (`addCubeCapture` et `addPlanarReflection` sont publiées : `object.cubeCapture`, `object.planarReflection`, un acteur chacune) ;
 - `addFogVolume`, `addFogSphere`, `addDensityVolume` ;
 - `setSimpleLights`, `setRectLightTexture` ;
 - `physics.overlap`.

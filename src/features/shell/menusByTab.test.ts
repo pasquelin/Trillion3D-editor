@@ -151,7 +151,7 @@ describe('the menu rows of the particles', () => {
   it('leaves no Effects heading over nothing in the Place menu', () => {
     const EFFECTS_OFF: PanelState = {
       ...LEVEL,
-      modules: { particles: false, fog: false, planarReflections: false },
+      modules: { particles: false, fog: false, planarReflections: false, cubeCaptures: false },
     }
     const labels = shownMenus(EFFECTS_OFF).flatMap(menu =>
       menu.entries.flatMap(entry => ('label' in entry && entry.label ? [entry.label] : [])),

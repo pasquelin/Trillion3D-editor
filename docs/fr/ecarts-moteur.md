@@ -166,6 +166,19 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
   dans `hidden`.
 - **Statut** : à demander.
 
+## La capture de réflexion : aucun ordre de capture sur `World`
+
+- **Constat** (lu dans le code du moteur à `4f0390a98c`, non mesuré) : `recaptureCubeCaptures` existe
+  sur la session de l'explorateur, jamais sur un `World`. Le schéma ne publie ni les champs, ni les
+  valeurs, ni les bornes de `object.cubeCapture`. Rien ne dit quand une capture est finie.
+- **En attendant** : le bouton « Capturer » déplace le point de capture d'un millionième de mètre
+  (`recapture`, `src/runtime/cubeCaptures.ts`). Le moteur capture alors de nouveau, et montre
+  l'ancienne image jusqu'à la fin. `src/model/cubeCapture.ts` lit les valeurs et les bornes dans la
+  copie du moteur, par `resolveCubeCapture`.
+- **À ajouter au moteur** : `world.recaptureCubeCaptures(ids?)`, avec une promesse tenue quand les
+  images sont prêtes ; une famille `cubeCapture` dans `objects` du schéma publié.
+- **Statut** : à demander.
+
 ## L'export glTF d'une scène : ce que le moteur ne peut pas écrire
 
 - **Constat** : `scene.exportGlb` écrit un modèle compilé comme un nœud vide. Ses triangles sont dans

@@ -19,6 +19,7 @@
       "audioVolume": "Volume audio",
       "fogSphere": "Sphère de brouillard",
       "planarReflection": "Réflexion plane",
+      "cubeCapture": "Capture de réflexion",
       "sequencePlayer": "Lecteur de séquence"
     },
     "shapes": {
@@ -723,6 +724,39 @@
       "hideHint": "Ajoute un acteur à la liste : le plan de l’eau où le miroir est posé, ou un mur qui gêne",
       "showAgain": "Montrer de nouveau {{name}} dans le miroir",
       "showAgainHint": "Retire l’acteur de la liste : le miroir le dessine de nouveau"
+    },
+    "cubeCapture": {
+      "title": "Capture de réflexion",
+      "description": "Les reflets d’une pièce, capturés depuis son milieu. Ajustez la boîte aux murs avec la poignée d’échelle : les surfaces brillantes et rugueuses à l’intérieur les lisent. Le moteur capture la pièce tout seul quand la scène change.",
+      "shapes": {
+        "box": "Boîte",
+        "sphere": "Sphère"
+      },
+      "fields": {
+        "shape": "Forme",
+        "influenceRadius": "Rayon (m)",
+        "boxTransitionDistance": "Fondu aux faces (m)",
+        "brightness": "Luminosité",
+        "captureOffset": "Décalage du point de capture (m)"
+      },
+      "fieldHints": {
+        "shape": "Une boîte épouse une pièce et suit l’échelle de l’acteur. Une sphère convient à un lieu ouvert, avec son propre rayon",
+        "influenceRadius": "La distance autour de l’acteur où les surfaces lisent ces reflets. L’échelle ne la change pas",
+        "boxTransitionDistance": "Les reflets s’effacent sur cette distance à l’intérieur des faces : montez-la pour cacher la jonction entre deux pièces",
+        "brightness": "Multiplie la lumière de ces reflets : 1 garde celle de la pièce, 0 éteint la capture",
+        "captureOffset": "Déplace le point d’où la pièce est capturée, selon les axes du monde : sortez-le d’un meuble placé au milieu"
+      },
+      "needs": {
+        "sphere": "Choisissez d’abord la sphère : une boîte prend sa taille dans l’échelle de l’acteur.",
+        "box": "Choisissez d’abord la boîte : une sphère n’a pas de faces.",
+        "brightness": "Mettez d’abord la luminosité au-dessus de 0.",
+        "captures": "Allumez d’abord « Captures de réflexion » dans les réglages du moteur.",
+        "visible": "Montrez d’abord l’acteur : une capture cachée ne tient aucune image.",
+        "scene": "Capturez depuis la scène : une séquence montre sa propre copie de cet acteur."
+      },
+      "captureRow": "Reflets",
+      "capture": "Capturer",
+      "captureHint": "Capture la pièce de nouveau, après un changement que les reflets ne montrent pas encore. Les anciens restent à l’écran jusqu’à ce que les nouveaux soient prêts"
     },
     "bodyCapsule": {
       "categories": {

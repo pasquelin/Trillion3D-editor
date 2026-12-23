@@ -39,6 +39,9 @@
       ],
       "#engine/packages/sdk-core/src/scene/planarReflection/contracts.ts": [
         "./.engine-types/sdk-core/src/scene/planarReflection/contracts.d.ts"
+      ],
+      "#engine/packages/sdk-core/src/scene/cubeCapture/contracts.ts": [
+        "./.engine-types/sdk-core/src/scene/cubeCapture/contracts.d.ts"
       ]
     }
   },

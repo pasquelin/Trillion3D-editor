@@ -1,7 +1,9 @@
 {
  "pending": {
   "all": [
+   "actions.viewport.captureReflections",
    "details.kinds.planarReflection",
+   "details.kinds.cubeCapture",
    "details.planarReflection.title",
    "details.planarReflection.description",
    "details.planarReflection.fields.screenPercentage",
@@ -33,9 +35,34 @@
    "details.planarReflection.hideHint",
    "details.planarReflection.showAgain",
    "details.planarReflection.showAgainHint",
+   "details.cubeCapture.title",
+   "details.cubeCapture.description",
+   "details.cubeCapture.shapes.box",
+   "details.cubeCapture.shapes.sphere",
+   "details.cubeCapture.fields.shape",
+   "details.cubeCapture.fields.influenceRadius",
+   "details.cubeCapture.fields.boxTransitionDistance",
+   "details.cubeCapture.fields.brightness",
+   "details.cubeCapture.fields.captureOffset",
+   "details.cubeCapture.fieldHints.shape",
+   "details.cubeCapture.fieldHints.influenceRadius",
+   "details.cubeCapture.fieldHints.boxTransitionDistance",
+   "details.cubeCapture.fieldHints.brightness",
+   "details.cubeCapture.fieldHints.captureOffset",
+   "details.cubeCapture.needs.sphere",
+   "details.cubeCapture.needs.box",
+   "details.cubeCapture.needs.brightness",
+   "details.cubeCapture.needs.captures",
+   "details.cubeCapture.needs.visible",
+   "details.cubeCapture.needs.scene",
+   "details.cubeCapture.captureRow",
+   "details.cubeCapture.capture",
+   "details.cubeCapture.captureHint",
    "menus.showFlags.volumesHint",
    "place.descriptions.planarReflection",
-   "modules.uses.mirrors_*"
+   "place.descriptions.cubeCapture",
+   "modules.uses.mirrors_*",
+   "modules.uses.cubeCaptures_*"
   ]
  },
  "stale": {
@@ -128,6 +155,7 @@
    "viewport": {
     "screenshot": "ec3374",
     "referenceImage": "c49191",
+    "captureReflections": "dee992",
     "frame": "36fdf5",
     "setCamera": "a987b0",
     "getCamera": "b56e97",
@@ -1993,6 +2021,7 @@
     "audioVolume": "049ae8",
     "fogSphere": "6dd212",
     "planarReflection": "5ac172",
+    "cubeCapture": "972c7b",
     "sequencePlayer": "07d5f4"
    },
    "shapes": {
@@ -2697,6 +2726,39 @@
     "hideHint": "7714c1",
     "showAgain": "f28ef9",
     "showAgainHint": "a55b26"
+   },
+   "cubeCapture": {
+    "title": "972c7b",
+    "description": "04bbf4",
+    "shapes": {
+     "box": "db14e2",
+     "sphere": "073a01"
+    },
+    "fields": {
+     "shape": "e151ef",
+     "influenceRadius": "de5b54",
+     "boxTransitionDistance": "63bfa8",
+     "brightness": "3f140a",
+     "captureOffset": "cefe28"
+    },
+    "fieldHints": {
+     "shape": "e1b1a1",
+     "influenceRadius": "d77dde",
+     "boxTransitionDistance": "0ccf33",
+     "brightness": "d6b379",
+     "captureOffset": "0fca82"
+    },
+    "needs": {
+     "sphere": "79ca99",
+     "box": "87fa6b",
+     "brightness": "d50828",
+     "captures": "1a707e",
+     "visible": "fe6cc5",
+     "scene": "1ffc33"
+    },
+    "captureRow": "333ccc",
+    "capture": "98fbd7",
+    "captureHint": "86b6b2"
    },
    "bodyCapsule": {
     "categories": {
@@ -19803,7 +19865,7 @@
     "icons": "3523d1",
     "iconsHint": "0f7306",
     "volumes": "17d055",
-    "volumesHint": "65f792",
+    "volumesHint": "2d2461",
     "bounds": "d1e36e",
     "boundsHint": "6a42a9",
     "fog": "0f6f75",
@@ -19896,6 +19958,7 @@
     "audioVolume": "70afe1",
     "fogSphere": "105594",
     "planarReflection": "4dc5f4",
+    "cubeCapture": "2ed147",
     "sequencePlayer": "6cc360"
    },
    "noLevel": "e8e0a0"
@@ -21940,6 +22003,9 @@
     "mirrors_one": "210169",
     "mirrors_many": "210169",
     "mirrors_other": "210169",
+    "cubeCaptures_one": "92f083",
+    "cubeCaptures_many": "92f083",
+    "cubeCaptures_other": "92f083",
     "soundFiles_one": "9cf3a1",
     "soundFiles_many": "9cf3a1",
     "soundFiles_other": "9cf3a1",

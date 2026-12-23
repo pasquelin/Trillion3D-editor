@@ -136,6 +136,10 @@ export const MODULE_USAGE: Readonly<Record<string, Usage>> = {
   planarReflections: ({ levels }) => [
     { use: 'mirrors', count: counted(levels, actor => actor.kind === 'planarReflection') },
   ],
+  // Without it no room is captured: its surfaces read the sky's reflection, the actors stay.
+  cubeCaptures: ({ levels }) => [
+    { use: 'cubeCaptures', count: counted(levels, actor => actor.kind === 'cubeCapture') },
+  ],
   // Without them no effect plays, in the scenes nor in the game: the actors and files stay.
   particles: ({ levels, files }) => [
     { use: 'effects', count: counted(levels, actor => actor.kind === 'particleEffect') },

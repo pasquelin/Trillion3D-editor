@@ -1,12 +1,12 @@
 import type { Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
-import { asMarker } from '@/engine/markerPaint'
 import type { ActorOf } from '@/model/level'
 import {
   PLANAR_REFLECTION_DEFAULTS,
   PLANAR_REFLECTION_REACH,
   type PlanarReflectionField,
 } from '@/model/planarReflection'
+import { lineMarker } from './markerAids'
 
 type MirrorActor = ActorOf<'planarReflection'>
 type MirrorNode = ReturnType<Engine['object']['planarReflection']>
@@ -60,11 +60,5 @@ function mirrorFrame(engine: Engine): Object3D {
     [0, BARB],
     [0, -BARB],
   ].flatMap(([x = 0, z = 0]) => [0, ARROW, 0, x, ARROW - BARB, z])
-  const geometry = engine.geometry.createBuffer({
-    position: new engine.BufferAttribute(
-      new Float32Array([...edges, 0, 0, 0, 0, ARROW, 0, ...barbs]),
-      3,
-    ),
-  })
-  return asMarker(engine.object.lineSegments(geometry, engine.material.line({ color: MIRROR_INK })))
+  return lineMarker(engine, [...edges, 0, 0, 0, 0, ARROW, 0, ...barbs], MIRROR_INK)
 }

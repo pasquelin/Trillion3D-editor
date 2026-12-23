@@ -63,6 +63,7 @@
       "audioVolume": "A box that gives a reverb to the camera inside and muffles the sounds on the other side of its walls",
       "fogSphere": "A ball of fog placed in the scene, seen in the game too: its scale gives its size, its settings are in Details",
       "planarReflection": "An exact mirror for a flat floor, a pool or a window, seen in the game too: lay it on the surface, its settings are in Details",
+      "cubeCapture": "The reflections of a room, seen in the game too: fit its box to the walls, its settings and the Capture button are in Details",
       "sequencePlayer": "Plays a Level Sequence in the scene: as it starts, as the player enters a trigger, on an event or from a script; choose the sequence in Details"
     },
     "noLevel": "Open a scene to place actors in it."
