@@ -119,6 +119,7 @@ describe('Place Actors on a Level Sequence’s own stage', () => {
       /^Déclencheur/,
       /^Contrainte/,
       /^Volume audio/,
+      /^Réflexion plane/,
       /^Lecteur de séquence/,
     ]
 

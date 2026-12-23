@@ -132,6 +132,10 @@ export const MODULE_USAGE: Readonly<Record<string, Usage>> = {
   fog: ({ levels }) => [
     { use: 'fogSpheres', count: counted(levels, actor => actor.kind === 'fogSphere') },
   ],
+  // Without it no mirror draws its image: the surfaces read the other reflections, the actors stay.
+  planarReflections: ({ levels }) => [
+    { use: 'mirrors', count: counted(levels, actor => actor.kind === 'planarReflection') },
+  ],
   // Without them no effect plays, in the scenes nor in the game: the actors and files stay.
   particles: ({ levels, files }) => [
     { use: 'effects', count: counted(levels, actor => actor.kind === 'particleEffect') },

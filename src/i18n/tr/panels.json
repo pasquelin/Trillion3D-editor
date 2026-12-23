@@ -62,6 +62,7 @@
       "ambientSound": "Bulunduğu yerde bir sesi oynatır; uzaklaştıkça giderek kısılır: sesi Ayrıntılar’dan seçin",
       "audioVolume": "İçindeki kameraya yankılanma veren ve duvarlarının öbür tarafındaki sesleri boğan bir kutu",
       "fogSphere": "Sahneye yerleştirilen, oyunda da görünen bir sis topu: ölçeği boyutunu belirler, ayarları Ayrıntılar panelindedir",
+      "planarReflection": "An exact mirror for a flat floor, a pool or a window, seen in the game too: lay it on the surface, its settings are in Details",
       "sequencePlayer": "Sahnede bir level sequence oynatır: başlangıçta, bir tetikleyiciye girişte, bir olayda veya bir betikle; sekansı Ayrıntılar’dan seçin"
     },
     "noLevel": "Aktör yerleştirmek için bir sahne açın."

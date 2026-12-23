@@ -62,6 +62,7 @@
       "ambientSound": "配置した場所で音声を再生し、遠ざかるほど小さくなります。詳細で音声を選択します。",
       "audioVolume": "内部のカメラにリバーブを与え、壁の向こう側の音をくぐもらせるボックス。",
       "fogSphere": "シーンに置くフォグの球で、ゲーム内でも表示されます。スケールで大きさが決まり、設定は「詳細」にあります",
+      "planarReflection": "An exact mirror for a flat floor, a pool or a window, seen in the game too: lay it on the surface, its settings are in Details",
       "sequencePlayer": "シーンでレベル シーケンスを再生します。開始時、プレイヤーがトリガーに入った時、イベント時、またはスクリプトから。シーケンスは詳細で選びます"
     },
     "noLevel": "アクターを配置するには、シーンを開いてください。"

@@ -827,6 +827,7 @@ export const MENUS: MenuDef[] = [
         help: 'place.descriptions.particleEffect',
       },
       placingKind('fogSphere'),
+      placingKind('planarReflection'),
       { type: 'heading', label: 'menus.items.audio' },
       {
         type: 'action',

@@ -124,7 +124,7 @@
       "icons": "Icons",
       "iconsHint": "The bodies the editor draws for what the game never shows: lamps, cameras, player starts, sounds, effects, joints",
       "volumes": "Volumes",
-      "volumesHint": "The boxes of the triggers and the audio volumes, the circles of the fog spheres",
+      "volumesHint": "The boxes of the triggers and the audio volumes, the circles of the fog spheres, the frames of the mirrors",
       "bounds": "Bounds",
       "boundsHint": "A box around every shown mesh and model: the room each one really takes",
       "fog": "Fog",

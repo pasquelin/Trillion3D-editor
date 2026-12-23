@@ -62,6 +62,7 @@
       "ambientSound": "Riproduce un suono dove si trova, sempre più debole allontanandosi: scegli il suono in Dettagli",
       "audioVolume": "Una scatola che dà un riverbero alla camera al suo interno e attutisce i suoni dall’altro lato delle sue pareti",
       "fogSphere": "Una palla di nebbia posata nella scena, visibile anche nel gioco: la scala ne determina la dimensione, le impostazioni sono in Dettagli",
+      "planarReflection": "An exact mirror for a flat floor, a pool or a window, seen in the game too: lay it on the surface, its settings are in Details",
       "sequencePlayer": "Riproduce una Level Sequence nella scena: all’avvio, quando il giocatore entra in un attivatore, su un evento o da uno script; scegli la sequenza in Dettagli"
     },
     "noLevel": "Apri una scena per posizionarvi degli attori."

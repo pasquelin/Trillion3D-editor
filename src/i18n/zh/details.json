@@ -18,6 +18,7 @@
       "ambientSound": "环境声音",
       "audioVolume": "音频体积",
       "fogSphere": "雾球",
+      "planarReflection": "Planar Reflection",
       "sequencePlayer": "序列播放器"
     },
     "shapes": {
@@ -683,6 +684,45 @@
         "height": "请先将高度密度调到 0 以上。",
         "emissive": "请先选择黑色以外的自发光颜色。"
       }
+    },
+    "planarReflection": {
+      "title": "Planar Reflection",
+      "description": "An exact mirror for a flat floor, a pool or a window. Lay its frame on the surface: the arrow shows the side that reflects. It reaches 20 metres each way, times its scale. The scene is drawn a second time for it.",
+      "fields": {
+        "screenPercentage": "Image Size (%)",
+        "normalDistortionStrength": "Relief Distortion (m)",
+        "prefilterRoughness": "Blur",
+        "prefilterRoughnessDistance": "Full Blur Distance (m)",
+        "extraFov": "Extra Field of View (°)",
+        "distanceFromPlaneFadeoutStart": "Fade Start Height (m)",
+        "distanceFromPlaneFadeoutEnd": "Fade End Height (m)",
+        "angleFromPlaneFadeStart": "Fade Start Angle (°)",
+        "angleFromPlaneFadeEnd": "Fade End Angle (°)"
+      },
+      "fieldHints": {
+        "screenPercentage": "The size of the reflected image, against the view’s: 100 gives the sharpest reflection and costs the most, 25 the fastest",
+        "normalDistortionStrength": "How much the relief of the surface bends the image: raise it for ripples on water, set 0 for a still mirror",
+        "prefilterRoughness": "Softens the image to hide its lower resolution; at 0, it stays raw. A strong blur costs more",
+        "prefilterRoughnessDistance": "How far behind the mirror a thing is seen at the full blur; nearer things stay sharper",
+        "extraFov": "Draws the image wider than the view. Raise it if the edges of the screen lose the reflection on a surface with a strong relief",
+        "distanceFromPlaneFadeoutStart": "A surface this far from the plane starts to lose the reflection",
+        "distanceFromPlaneFadeoutEnd": "A surface farther from the plane than this has none of the reflection: raise it for a floor that is not quite flat",
+        "angleFromPlaneFadeStart": "A surface that leans more than this from the plane starts to lose the reflection",
+        "angleFromPlaneFadeEnd": "A surface that leans more than this from the plane has none of the reflection"
+      },
+      "needs": {
+        "blur": "Raise the blur above 0 first."
+      },
+      "hidden": "Hidden in the Mirror",
+      "hiddenDescription": "What the mirror leaves out of its image. The scene still shows it.",
+      "hiddenRowHint": "The mirror does not draw this actor, nor what hangs under it; the scene still shows both",
+      "hiddenGone": "Actor no longer in the scene",
+      "hiddenDiffer": "These mirrors hide different actors: select one alone to edit its list.",
+      "hide": "Hide an Actor",
+      "hideChoose": "Choose an actor",
+      "hideHint": "Adds an actor to the list: the plane of the water the mirror lies on, or a wall that stands in the way",
+      "showAgain": "Show {{name}} in the mirror again",
+      "showAgainHint": "Takes the actor off the list: the mirror draws it again"
     },
     "bodyCapsule": {
       "categories": {

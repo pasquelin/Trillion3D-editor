@@ -124,7 +124,7 @@
       "icons": "아이콘",
       "iconsHint": "게임에서는 보이지 않는 것을 에디터가 그려 주는 아이콘: 조명, 카메라, 플레이어 시작 지점, 사운드, 이펙트, 조인트",
       "volumes": "볼륨",
-      "volumesHint": "트리거와 오디오 볼륨의 박스, 안개 구체의 원",
+      "volumesHint": "The boxes of the triggers and the audio volumes, the circles of the fog spheres, the frames of the mirrors",
       "bounds": "경계 상자",
       "boundsHint": "표시되는 모든 메시와 모델을 감싸는 박스: 각각이 실제로 차지하는 공간",
       "fog": "안개",

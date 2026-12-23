@@ -812,7 +812,8 @@ describe('an actor the sequence carries, in Details', () => {
   it('refuses what only a scene holds, saying so', async () => {
     const path = await made({ scene: null })
 
-    const kinds = ['playerStart', 'trigger', 'group', 'constraint', 'audioVolume', 'sequencePlayer']
+    const kinds = ['playerStart', 'trigger', 'group', 'constraint', 'audioVolume']
+    kinds.push('planarReflection', 'sequencePlayer')
     for (const kind of kinds)
       expect(await errorOf('levelSequence.spawn', { path, kind })).toContain(
         `A ${kind} is a scene's own`,
