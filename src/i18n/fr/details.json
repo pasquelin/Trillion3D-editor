@@ -806,7 +806,7 @@
         "murky": "Eau trouble"
       },
       "size": "Taille (m)",
-      "sizeHint": "La largeur suit l’axe X de l’acteur, la longueur son axe Z. Une eau qui remplit l’écran coûte plus de temps d’image",
+      "sizeHint": "La largeur suit l’axe X de l’acteur, la longueur son axe Z. Une vague dont la longueur est plus de 64 fois plus petite que le grand côté de l’eau n’est pas dessinée et ne porte rien. Une eau qui remplit l’écran coûte plus de temps d’image",
       "fields": {
         "tint": "Teinte",
         "visibility": "Clarté (m)",
@@ -865,7 +865,7 @@
         "height": "Donnez d’abord une hauteur aux vagues.",
         "first": "Une autre eau porte les vagues et les objets : une seule par scène. Montez « Eau choisie d’abord » (Vagues) pour choisir celle-ci.",
         "underwater": "Activez d’abord l’image sous l’eau.",
-        "sun": "Placez d’abord une lumière directionnelle qui projette des ombres : elle dessine ces motifs.",
+        "sun": "Allumez d’abord le soleil du ciel avec ses ombres, ou placez une lumière directionnelle qui projette des ombres : ce soleil dessine ces motifs.",
         "shown": "Cette eau est cachée : affichez-la, avec les groupes qui la contiennent.",
         "cover": "Donnez d’abord une couche opaque au-dessus de 0."
       }

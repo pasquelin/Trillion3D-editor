@@ -875,6 +875,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
         rig.step(dt)
         // After the scripts and the rig: a bound actor and the cut camera are the sequence's.
         cinematics.step(dt)
+        // What the scripts and the sequence made of the waters, before the bodies float in them.
+        sync.followWaters()
         animators.step(dt, object => rig.readingOf(object))
         ragdolls.step()
         rig.posed?.()

@@ -4,6 +4,7 @@ import { createActor, emptyLevel } from './factory'
 import { parseLevel, type Actor } from './level'
 import {
   floatingWater,
+  heldWaves,
   newWaterDrawing,
   presetOf,
   surfaceCuts,
@@ -14,6 +15,7 @@ import {
   wavesOf,
   type WaterActor,
 } from './water'
+import { WATER_RANGES } from './waterRanges'
 
 function water(fields: Partial<WaterActor> = {}): WaterActor {
   const actor = createActor('water')
@@ -55,9 +57,32 @@ describe('a Water', () => {
   })
 
   it('is cut fine enough for its waves, within a limit', () => {
-    expect(surfaceCuts({ ...WATER_DEFAULTS, waveHeight: 0 })).toEqual([1, 1])
-    expect(surfaceCuts({ ...WATER_DEFAULTS, width: 5000, length: 1 })).toEqual([256, 7])
+    const waves = wavesOf(WATER_DEFAULTS)
+    expect(surfaceCuts([], 20, 20)).toEqual([1, 1])
+    expect(surfaceCuts(waves, 5000, 1)).toEqual([256, 7])
   })
+
+  it('has no wave its surface has fewer than four quads for', () => {
+    const waves = wavesOf(WATER_DEFAULTS)
+    expect(heldWaves(waves, 20)).toEqual(waves)
+    // Waves of 3, 1.86 and 1.23 metres; 256 quads along 100 metres, then along 200.
+    expect(heldWaves(waves, 100)).toEqual(waves.slice(0, 2))
+    expect(heldWaves(waves, 200)).toEqual([])
+    for (const side of [20, 100, 190])
+      for (const { wavelength } of heldWaves(waves, side)) {
+        const [quads] = surfaceCuts(heldWaves(waves, side), side, side)
+        expect((wavelength * quads) / side).toBeGreaterThanOrEqual(4)
+      }
+  })
+})
+
+it('is refused by the scene past the ranges its rows stop at', () => {
+  const reads = (field: string, value: number) =>
+    parseLevel({ ...emptyLevel('Lake'), actors: [{ ...water(), [field]: value }] }).ok
+  for (const [field, { min, max }] of Object.entries(WATER_RANGES)) {
+    expect([field, reads(field, min), reads(field, max)]).toEqual([field, true, true])
+    expect([field, reads(field, min - 1), reads(field, max + 1)]).toEqual([field, false, false])
+  }
 })
 
 describe('the water the bodies float in', () => {
