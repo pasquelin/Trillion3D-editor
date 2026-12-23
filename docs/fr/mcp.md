@@ -345,6 +345,14 @@ une étape d’annulation), `terrain.setMask`, `terrain.addEdit`, `terrain.setGr
 `terrain.setLayers` (la liste entière, comme `world.setLayers` d’ADS). `editor.setMode {mode:
 'landscape'}` et `terrain.setBrush` préparent le pinceau pour une personne.
 
+## Export d'une scène en glTF
+
+`export_scene { format?: "glb" | "gltf", folder?, download? }` écrit la scène ouverte, modifications
+non enregistrées comprises. `folder` l'écrit dans un dossier du projet et ne remplace aucun fichier.
+`download: false` la construit seulement. La réponse donne `files`, `written` et `losses` : chaque
+perte a sa raison (`reason`), le nom de l'acteur (`actor`) et le champ (`field`). Dites ces pertes à la
+personne. Le module `gltfExport` éteint refuse l'action.
+
 ## Export web
 
 `export_game` construit un zip jouable dans tout navigateur WebGPU : `index.html`, le moteur (moins

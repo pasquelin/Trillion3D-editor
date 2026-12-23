@@ -8,6 +8,28 @@
     "compileFailed": "Jogo não exportado: a última compilação de {{model}} falhou ({{reason}}), e o jogo entregaria um modelo que não corresponde mais à sua fonte. Compile-o novamente e depois exporte.",
     "compileCancelled": "Jogo não exportado: a última compilação de {{model}} foi interrompida, e o jogo entregaria um modelo que não corresponde mais à sua fonte. Compile-o novamente e depois exporte.",
     "behindHlod": "Jogo não exportado: a compilação de {{models}} aguarda sua vez atrás do HLOD de {{scene}}, que pode calcular por meia hora — a página compila uma coisa de cada vez. Aguarde que ele termine ou interrompa-o na janela Compilação dos modelos, e depois exporte.",
+    "scene": {
+      "title": "Export the scene as glTF?",
+      "body": "The glTF format does not keep everything of this scene.",
+      "confirm": "Export",
+      "done": "Scene exported: {{file}}",
+      "more": "{{names}} and {{more, number}} more",
+      "losses": {
+        "model": "Compiled models, written as empty nodes — share their source file: {{names}}.",
+        "actor-kind": "Actors glTF does not know, written as empty nodes: {{names}}.",
+        "behaviour": "Physics and components left out: {{names}}.",
+        "light-files": "Lights written without their pattern, profile or picture: {{names}}.",
+        "light-kind": "Lights glTF does not know, left out: {{names}}.",
+        "material-file": "Material files read in part or not at all: {{names}}.",
+        "material-replaced": "Materials replaced by the closest simple one, without their graph: {{names}}.",
+        "material-changed": "Materials written with a setting or a texture missing: {{names}}.",
+        "picture": "Pictures missing or unreadable, left out: {{names}}.",
+        "landscape": "The landscape is not written.",
+        "foliage": "The foliage is not written.",
+        "surroundings": "The sky, the background and the image settings are not written.",
+        "other": "Other losses the engine reports: {{names}}."
+      }
+    },
     "unsaved": {
       "title": "Salvar antes de exportar?",
       "body": "A exportação usa os arquivos como estão salvos. Estes documentos têm alterações não salvas: {{files}}",
