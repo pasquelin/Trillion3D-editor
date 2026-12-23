@@ -4,12 +4,16 @@ import { DescriptorSection } from '@/components/DescriptorSection'
 import { PropertyRow } from '@/components/PropertyRow'
 import { act } from '@/core/actions/registry'
 import { useSettingInForce } from '@/features/settings/gates/useSettingInForce'
+import { captureWait, isDark, type CaptureWait } from '@/features/viewport/captureWait'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import {
   CUBE_CAPTURE_DEFAULTS,
   CUBE_CAPTURE_RANGES,
   type CubeCaptureField,
 } from '@/model/cubeCapture'
+import { actorsById } from '@/model/hierarchy'
+import { useEditorStore } from '@/stores/editor'
+import { useLevelStore } from '@/stores/level'
 import { CubeCaptureShape, type ActorOf } from '@/model/level'
 import type { FieldValue, PropertyField, PropertySpec } from '@shared/domain/propertySpec'
 import { sharedFields, useKindPeers, usePatch, useSpawned } from './detailsTargets'
@@ -34,17 +38,26 @@ const SPECS: Record<CubeCaptureField, PropertySpec> = {
 // In the order they are read: `SPECS`' own keys.
 const FIELDS = Object.keys(SPECS) as CubeCaptureField[]
 
-/** What a capture of no brightness waits on, by its key: it lights nothing. */
-const waitsOnLight = (actor: Capture): string | undefined =>
-  (actor.brightness ?? CUBE_CAPTURE_DEFAULTS.brightness) === 0
-    ? 'details.cubeCapture.needs.brightness'
-    : undefined
+/** What the Capture button says to do first, by what the capture waits on. */
+const WAIT_WORDS: Record<CaptureWait, string> = {
+  dark: 'details.cubeCapture.needs.brightness',
+  hidden: 'details.cubeCapture.needs.visible',
+}
+
+/** What `captures` wait on where none of them can be captured: the first one's reason. */
+function useCaptureWait(captures: readonly Capture[]): CaptureWait | null {
+  const isolation = useEditorStore(state => state.isolation)
+  return useLevelStore(state => {
+    const actors = actorsById(state.level ?? { actors: [] })
+    const waits = captures.map(one => captureWait(one, actors, isolation))
+    return waits.includes(null) ? null : (waits[0] ?? null)
+  })
+}
 
 /** What a field waits on, by its key: the radius is a sphere's alone, the transition a box's, and a
  *  capture of no brightness lights nothing, so only the brightness changes the picture. */
 function waitsOn(name: CubeCaptureField, actor: Capture): string | undefined {
-  const dark = name === 'brightness' ? undefined : waitsOnLight(actor)
-  if (dark) return dark
+  if (name !== 'brightness' && isDark(actor)) return WAIT_WORDS.dark
   if (name === 'influenceRadius' && actor.shape !== 'sphere')
     return 'details.cubeCapture.needs.sphere'
   if (name === 'boxTransitionDistance' && actor.shape !== 'box')
@@ -81,10 +94,9 @@ export function CubeCaptureSection({ actor }: { actor: Capture }) {
   const ids = [actor, ...peers].map(one => one.id)
   const fields = sharedFields(actor, peers, one => cubeCaptureFields(one, off))
   const spawned = useSpawned(actor)
+  const wait = useCaptureWait([actor, ...peers])
   const waits =
-    off ??
-    (spawned ? 'details.cubeCapture.needs.scene' : waitsOnLight(actor)) ??
-    (actor.visible ? undefined : 'details.cubeCapture.needs.visible')
+    off ?? (spawned ? 'details.cubeCapture.needs.scene' : wait ? WAIT_WORDS[wait] : undefined)
   return (
     <DescriptorSection
       title={t('details.cubeCapture.title')}

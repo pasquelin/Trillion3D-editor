@@ -1,11 +1,18 @@
 import { z } from 'zod'
-import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
+import {
+  defineAction,
+  editContext,
+  RefusalForPerson,
+  type ActionDef,
+} from '@/core/actions/registry'
 import { hideIn, isolating, NOTHING_ISOLATED } from '@/engines/scene/isolation'
 import { currentViewport, requireViewport, viewportUnavailable } from '@/engine/viewportRegistry'
 import { setTransforms } from '@/model/edits'
-import { actorById, topmost } from '@/model/hierarchy'
+import { actorById, actorsById, topmost } from '@/model/hierarchy'
 import { NO_HLOD_VIEW, useEditorStore } from '@/stores/editor'
 import { actorsAsked, editLevel, noLevel, requireLevel, useLevelStore } from '@/stores/level'
+import { i18n } from '@/i18n/i18n'
+import { captureWait } from './captureWait'
 import { isolationFor, isolationReport, toggledIsolation } from './levelIsolation'
 import { SHOW_FLAG_MODULES, SHOW_FLAGS, ShowFlagsInput } from './showFlags'
 import { kindSnap } from './snapping'
@@ -300,7 +307,7 @@ export const VIEW_ACTIONS: ActionDef[] = [
     name: 'viewport.captureReflections',
     title: 'actions.viewport.captureReflections',
     description:
-      'Captures the reflections of the scene\'s Cube Captures again (ids, default every one of the scene), as the Capture button of Details does. The engine captures them on its own when the scene opens and changes: this asks for it at once. The scene document is not changed. The old reflections stay on screen until the new ones are whole, a few frames later. Returns { captured, hidden }: a capture that is hidden, or under a hidden parent, is not captured. Refused while the setting cubeCaptures is off (engine.setSettings { "values": { "cubeCaptures": true } }).',
+      'Captures the reflections of the scene\'s Cube Captures again (ids, default every one of the scene), as the Capture button of Details does. The engine captures them on its own when the scene opens and changes: this asks for it at once. The scene document is not changed. The old reflections stay on screen until the new ones are whole, a few frames later. Returns { captured, skipped: [{ id, why }] }: why is "hidden" (it, or a parent, is hidden in the scene or from the view: viewport.showAll) or "dark" (its brightness is 0). Refused when all are skipped, and while the setting cubeCaptures is off (engine.setSettings { "values": { "cubeCaptures": true } }).',
     input: z.object({ ids: z.array(z.string()).min(1).optional() }),
     risk: 'read',
     module: 'cubeCaptures',
@@ -330,8 +337,26 @@ export const VIEW_ACTIONS: ActionDef[] = [
         throw new Error(
           'The engine setting cubeCaptures is off: nothing is captured. Turn it on with engine.setSettings { "values": { "cubeCaptures": true } }',
         )
-      const captured = (await requireViewport()).captureReflections(asked)
-      return { captured, hidden: asked.filter(id => !captured.includes(id)) }
+      const view = await requireViewport()
+      const actors = actorsById(level)
+      const { isolation } = useEditorStore.getState()
+      const waits = new Map(
+        asked.map(id => {
+          const actor = actors.get(id)
+          return [id, actor?.kind === 'cubeCapture' && captureWait(actor, actors, isolation)]
+        }),
+      )
+      const captured = view.captureReflections(asked.filter(id => !waits.get(id)))
+      // One the scene shows and the view did not capture is hidden there: a sequence's track.
+      const skipped = asked.flatMap(id =>
+        captured.includes(id) ? [] : [{ id, why: waits.get(id) || 'hidden' }],
+      )
+      if (captured.length === 0)
+        throw new RefusalForPerson(
+          `Nothing was captured: ${skipped.map(({ id, why }) => `${id} is ${why}`).join(', ')}. Show it, its parents too (level.updateActor, viewport.showAll), and give it a brightness above 0`,
+          [i18n.t('details.cubeCapture.nothing')],
+        )
+      return { captured, skipped }
     },
   }),
 ]

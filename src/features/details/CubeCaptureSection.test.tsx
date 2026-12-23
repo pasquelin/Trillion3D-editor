@@ -4,17 +4,20 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { registerActions, runAction } from '@/core/actions/registry'
 import type { Viewport } from '@/engine/viewport'
 import { setViewportStatus } from '@/engine/viewportRegistry'
+import { hideIn, NOTHING_ISOLATED } from '@/engines/scene/isolation'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
 import { VIEW_ACTIONS } from '@/features/viewport/viewActions'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
 import { parseLevel, type Actor, type ActorOf, type JsonValue } from '@/model/level'
+import { useEditorStore } from '@/stores/editor'
 import { closeLevel, openLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
-import { fireEvent, render, screen, waitFor } from '@/testing/library-fixtures'
+import { act, fireEvent, render, screen, waitFor } from '@/testing/library-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { projectOfModules } from '@/testing/project-fixtures'
 import { cubeCaptureFields, CubeCaptureSection } from './CubeCaptureSection'
+import { DetailsTargetsContext } from './detailsTargets'
 
 function capture(fields: Partial<ActorOf<'cubeCapture'>> = {}): ActorOf<'cubeCapture'> {
   const actor = createActor('cubeCapture')
@@ -50,6 +53,7 @@ beforeAll(async () => {
 beforeEach(() => useProjectStore.setState({ fs: memoryFileSystem(), project: null }))
 
 afterEach(() => {
+  useEditorStore.setState({ isolation: NOTHING_ISOLATED })
   setViewportStatus('closed')
   closeLevel()
 })
@@ -87,6 +91,34 @@ describe('the Capture button', () => {
     expect(button().getAttribute('aria-disabled')).toBe('true')
   })
 
+  it('waits on a parent that shows, and on what the view itself hides', async () => {
+    const house = (visible: boolean): Actor => ({ ...createActor('group'), id: 'house', visible })
+    const room = capture({ parentId: 'house' })
+    const waits = () => button().getAttribute('aria-disabled')
+    open([house(false), room])
+    render(<CubeCaptureSection actor={room} />)
+    expect(waits()).toBe('true')
+
+    act(() => open([house(true), room]))
+    expect(waits()).toBeNull()
+
+    act(() => useEditorStore.setState({ isolation: hideIn(NOTHING_ISOLATED, ['house']) }))
+    expect(waits()).toBe('true')
+  })
+
+  it('captures what it can of several, though the first one is hidden', () => {
+    const [hidden, shown] = [capture({ visible: false }), capture({ id: 'den' })]
+    open([hidden, shown])
+    render(
+      <DetailsTargetsContext.Provider
+        value={{ ids: ['room', 'den'], actors: [hidden, shown], sameKind: true }}
+      >
+        <CubeCaptureSection actor={hidden} />
+      </DetailsTargetsContext.Provider>,
+    )
+    expect(button().getAttribute('aria-disabled')).toBeNull()
+  })
+
   it('waits on the engine’s own switch', async () => {
     open([capture()], { cubeCaptures: false })
     render(<CubeCaptureSection actor={capture()} />)
@@ -95,15 +127,32 @@ describe('the Capture button', () => {
 })
 
 describe('viewport.captureReflections', () => {
-  it('captures every capture of the scene, and says which are hidden', async () => {
+  it('captures every capture of the scene, and says which it left and why', async () => {
     viewIn(['den'])
-    open([capture(), capture({ id: 'den' })])
+    open([capture(), capture({ id: 'den' }), capture({ id: 'dark', brightness: 0 })])
     const before = useLevelStore.getState().level
     expect(await runAction('viewport.captureReflections', {}, 'mcp')).toEqual({
       ok: true,
-      data: { captured: ['room'], hidden: ['den'] },
+      data: {
+        captured: ['room'],
+        skipped: [
+          { id: 'den', why: 'hidden' },
+          { id: 'dark', why: 'dark' },
+        ],
+      },
     })
     expect(useLevelStore.getState().level).toBe(before)
+  })
+
+  it('tells the person when nothing was captured', async () => {
+    viewIn()
+    open([capture({ visible: false })])
+    const answer = await runAction('viewport.captureReflections', { ids: ['room'] }, 'ui')
+    expect(answer).toMatchObject({
+      ok: false,
+      error: expect.stringMatching(/room is hidden/),
+      toPerson: [expect.stringMatching(/Aucun reflet capturé/)],
+    })
   })
 
   it('refuses, with the reason, what captures nothing', async () => {
