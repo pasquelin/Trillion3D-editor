@@ -203,10 +203,16 @@ describe('the show flag of the post-process', () => {
   it('takes the bloom and the motion blur off the image, and puts them back in their order', () => {
     scene = createViewport(testEngine, canvasInPage(), NO_ASSETS, EVENTS)
     const level = emptyLevel('Main')
-    scene.sync({
-      ...level,
-      settings: { ...level.settings, post: { motionBlur: { amount: 0 }, bloom: { intensity: 2 } } },
-    }, [])
+    scene.sync(
+      {
+        ...level,
+        settings: {
+          ...level.settings,
+          post: { motionBlur: { amount: 0 }, bloom: { intensity: 2 } },
+        },
+      },
+      [],
+    )
     const kinds = () => scene?.world.effects.passes.map(pass => pass.kind)
     const blur = () => scene?.world.effects.passes.find(pass => pass.kind === 'motionBlur')
     const whole = kinds()
