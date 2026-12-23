@@ -2,20 +2,24 @@
 import '@/testing/setup-fixtures'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
+import { CLIPBOARD_ACTIONS } from '@/features/level/clipboardActions'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
 import { WATER_ACTIONS } from '@/features/water/actions'
+import fieldWords from '@/i18n/fr/engineFields.json'
+import { i18n } from '@/i18n/i18n'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { Actor, JsonValue } from '@/model/level'
 import { presetOf, WATER_PRESETS, type WaterActor } from '@/model/water'
-import { closeLevel, openLevel, undoLevel, useLevelStore } from '@/stores/level'
+import { closeLevel, editLevel, openLevel, undoLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
-import { render, screen } from '@/testing/library-fixtures'
+import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { projectOfModules } from '@/testing/project-fixtures'
 import {
   waterCameraFields,
   waterFloatingFields,
+  waterMainFields,
   WaterSections,
   waterWaveFields,
 } from './WaterSection'
@@ -37,7 +41,8 @@ const waters = () =>
 
 beforeAll(async () => {
   await serveEngineSchema()
-  registerActions([...LEVEL_ACTIONS, ...WATER_ACTIONS])
+  i18n.addResourceBundle('fr', 'translation', fieldWords, true, true)
+  registerActions([...LEVEL_ACTIONS, ...CLIPBOARD_ACTIONS, ...WATER_ACTIONS])
 })
 beforeEach(() => useProjectStore.setState({ fs: memoryFileSystem(), project: null }))
 afterEach(() => closeLevel())
@@ -71,6 +76,13 @@ describe('water.applyPreset', () => {
     expect(waters().map(presetOf)).toEqual(['lake'])
   })
 
+  it('leaves the shared light and ripples alone while another water is not asked', async () => {
+    open([water(), water({ id: 'pool' })], { thinWaterRipplesStrength: 0.3 })
+    await runAction('water.applyPreset', { ids: ['pool'], preset: 'sea' })
+    expect(waters().map(presetOf)).toEqual(['lake', 'sea'])
+    expect(values()).toEqual({ thinWaterRipplesStrength: 0.3 })
+  })
+
   it('refuses what is no water', async () => {
     open([{ ...createActor('group'), id: 'house' }])
     const result = await runAction('water.applyPreset', { ids: ['house'], preset: 'sea' })
@@ -83,18 +95,19 @@ describe('the rows of a Water', () => {
     rows.flatMap(row => (row.blocked ? [row.name] : []))
 
   it('grey the shape of waves that have no height', () => {
-    expect(waiting(waterWaveFields(water({ waveHeight: 0 }), true))).toEqual([
+    expect(waiting(waterWaveFields(water({ waveHeight: 0 }), null, false))).toEqual([
       'waveLength',
       'waveDirection',
       'waveSteepness',
     ])
-    expect(waiting(waterWaveFields(water(), true))).toEqual([])
-    expect(waiting(waterWaveFields(water(), false))).toHaveLength(4)
+    expect(waiting(waterWaveFields(water(), null, false))).toEqual([])
+    expect(waiting(waterMainFields(water({ waveHeight: 0 }), null))).toEqual([])
   })
 
-  it('grey the floating of a water no body floats in, and the depth nothing reads', () => {
-    expect(waiting(waterFloatingFields(water(), true))).toEqual([])
-    expect(waiting(waterFloatingFields(water(), false))).toHaveLength(6)
+  it('grey what a water that carries nothing cannot change, but for its rank', () => {
+    expect(waiting(waterMainFields(water(), 'other'))).toEqual(['waveHeight'])
+    expect(waiting(waterWaveFields(water(), 'other', true))).toHaveLength(3)
+    expect(waiting(waterFloatingFields(water(), 'hidden'))).toHaveLength(4)
     expect(waiting(waterCameraFields(water({ underwater: false })))).toEqual(['depth'])
   })
 
@@ -106,11 +119,128 @@ describe('the rows of a Water', () => {
     expect(screen.getByText('Vagues')).toBeTruthy()
   })
 
-  it('draw in every section, the light patterns waiting on a sun', async () => {
-    open([water()], { thinWaterCaustics: true, thinWaterRipples: true })
+  it('are seven at first, the rest folded', async () => {
+    open([water(), sun()])
     render(<WaterSections actor={water()} />)
-    expect(await screen.findByText('Lumière et rides')).toBeTruthy()
-    expect(screen.getByText('Flottaison')).toBeTruthy()
-    expect(await screen.findByText('Motifs de lumière', { exact: false })).toBeTruthy()
+    await screen.findByText('Petites rides')
+    const rows = [...document.querySelectorAll('[data-sc^="field:water."]')].map(one =>
+      one.getAttribute('data-sc')?.replace(/\.[xz]$/, ''),
+    )
+    expect([...new Set(rows)]).toEqual([
+      'field:water.preset',
+      'field:water.main.size',
+      'field:water.main.tint',
+      'field:water.main.visibility',
+      'field:water.main.waveHeight',
+      'field:water.drawing.thinWaterCaustics',
+      'field:water.drawing.thinWaterRipples',
+    ])
+    for (const fold of ['Vagues', 'Flottaison', 'Sous l’eau', 'Avancé'])
+      expect(screen.getByText(fold)).toBeTruthy()
+  })
+
+  it('show the rank only where there are two waters', async () => {
+    const ranked = () => document.querySelector('[data-sc$=".overlapPriority"]') !== null
+    open([water()])
+    await panel(water())
+    expect(ranked()).toBe(false)
+    act(() => open([water(), water({ id: 'pool' })]))
+    expect(ranked()).toBe(true)
+  })
+})
+
+/** The panel of `actor`, the scene's, every fold open. */
+async function panel(actor: WaterActor) {
+  render(<WaterSections actor={actor} />)
+  await screen.findByText('Motifs de lumière au fond')
+  for (const fold of document.querySelectorAll('button[aria-expanded="false"]'))
+    fireEvent.click(fold)
+}
+/** The control of the row `name`, whichever section draws it. */
+function control(name: string): Element {
+  const found = document.querySelector(`[data-sc^="field:water."][data-sc$=".${name}"]`)
+  if (!found) throw new Error(`no row ${name}`)
+  return found
+}
+/** A row is greyed on its control, or on the box around a slider. */
+const greyed = (name: string) => control(name).closest('[aria-disabled="true"]') !== null
+const tips = () =>
+  [...document.querySelectorAll('[data-tooltip-content]')]
+    .map(one => one.getAttribute('data-tooltip-content'))
+    .join('\n')
+
+const sun = (fields: Partial<Actor> = {}): Actor => {
+  const light = createActor('light', { light: 'directional' })
+  return { ...light, id: 'sun', ...fields } as Actor // a light with a light's own fields
+}
+
+describe('what a row of a Water waits on', () => {
+  it('is the water itself when it is hidden, and no other water', async () => {
+    const lake = water({ visible: false })
+    open([lake])
+    await panel(lake)
+    expect(greyed('waveHeight')).toBe(true)
+    expect(tips()).toContain('Cette eau est cachée')
+    expect(tips()).not.toContain('Une autre eau')
+  })
+
+  it('is the other water when it carries the waves', async () => {
+    const pool = water({ id: 'pool' })
+    open([water(), pool])
+    await panel(pool)
+    expect(greyed('waveHeight')).toBe(true)
+    expect(tips()).toContain('Une autre eau')
+  })
+
+  it('is a sun that shows, its parents with it', async () => {
+    const house = (visible: boolean): Actor => ({ ...createActor('group'), id: 'house', visible })
+    open([water(), house(false), sun({ parentId: 'house' })])
+    await panel(water())
+    expect(greyed('thinWaterCaustics')).toBe(true)
+    act(() => open([water(), house(true), sun({ parentId: 'house' })]))
+    expect(greyed('thinWaterCaustics')).toBe(false)
+  })
+
+  it('is a strength above 0 for the ripples, as in the settings window', async () => {
+    open([water(), sun()], { thinWaterRipples: true, thinWaterRipplesStrength: 0 })
+    await panel(water())
+    expect(['Strength', 'Scale', 'Speed'].map(one => greyed(`thinWaterRipples${one}`))).toEqual([
+      false,
+      true,
+      true,
+    ])
+  })
+})
+
+it('says of the waves nothing that hangs on the game', async () => {
+  open([water()])
+  await panel(water())
+  expect(document.body.textContent).not.toMatch(/pendant le jeu|immobile/)
+})
+
+describe('the first water of a scene, however it comes', () => {
+  const lit = { thinWaterCaustics: true, thinWaterRipples: true }
+
+  it('is lit when pasted, in one undo step', async () => {
+    open([water()])
+    await runAction('level.copy', { ids: ['lake'] })
+    open([])
+    await runAction('level.paste', {})
+    expect(values()).toMatchObject(lit)
+    undoLevel()
+    expect(waters()).toHaveLength(0)
+    expect(values()?.thinWaterCaustics).toBeUndefined()
+  })
+
+  it('is lit by any edit that brings it', () => {
+    open([])
+    editLevel('import', level => ({ ...level, actors: [water()] }))
+    expect(values()).toMatchObject(lit)
+  })
+
+  it('leaves alone a scene that holds one', () => {
+    open([water()])
+    editLevel('more', level => ({ ...level, actors: [...level.actors, water({ id: 'pool' })] }))
+    expect(values()).toBeUndefined()
   })
 })

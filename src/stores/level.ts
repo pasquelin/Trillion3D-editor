@@ -10,12 +10,13 @@ import {
 import { inEditGesture, nameEditGesture, newEditGesture } from '@/core/gesture'
 import { createKeyedHistory } from '@/core/historySteps'
 import { cachedOn } from '@/engines/core/cachedOn'
+import { litForWater } from '@/engine/waterDrawing'
 import { i18n } from '@/i18n/i18n'
 import { withAxisLock, type AxisLock } from '@/model/axisLocks'
 import { actorsById } from '@/model/hierarchy'
 import type { Actor, ActorKind, ActorOf, Level } from '@/model/level'
 import { resetLooking, writeLog } from '@/stores/editor'
-import { noProject } from '@/stores/project'
+import { noProject, useProjectStore } from '@/stores/project'
 
 /** One level document: its file, its level, its undo history and its selection. */
 type DocumentState = {
@@ -99,7 +100,8 @@ function levelEdit(id: string, change: (level: Level) => Level): Command<Level> 
     id,
     apply: level => {
       before = level
-      return change(level)
+      // The one door of every edit: whatever brings the scene its first water.
+      return litForWater(level, change(level), useProjectStore.getState().project)
     },
     revert: level => before ?? level,
   }
