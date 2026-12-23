@@ -56,6 +56,7 @@ import { moduleOn } from './projectModules'
 import { poseTriple } from './poseTriple'
 import { currentTerrainView } from './terrainViewRegistry'
 import { accentInk, createGuideSet, GUIDE_COLOR, pathSegments, ringSegments } from './viewAids'
+import { workFor } from '@/runtime/worldWork'
 
 /**
  * The Foliage mode in the viewport: the level's foliage drawn (`foliageSurface.ts`), and the
@@ -113,6 +114,7 @@ export function createFoliageView(
   const density = () => (useEditorStore.getState().mode === 'foliage' ? ALL_DRAWN : world.foliage)
   const surface = createFoliageSurface(root, {
     engine,
+    world,
     scene,
     assets: editorAssets,
     eye: eyeOf,
@@ -125,11 +127,22 @@ export function createFoliageView(
     () => world.invalidate(),
     () => density().grassDensityScale,
   )
+  /** Ends the wait for the grass near the eye, grown over several frames (`worldSettled`). */
+  let grassGrown: (() => void) | null = null
+  const followGrowth = (growing: boolean) => {
+    if (growing) {
+      grassGrown ??= workFor(world)
+      world.invalidate()
+      return
+    }
+    grassGrown?.()
+    grassGrown = null
+  }
   const stopFrames = world.onFrame(() => {
     const sets = grass.update(eyeOf())
     if (sets) surface.draw('grass', sets)
     surface.frame()
-    if (grass.growing()) world.invalidate()
+    followGrowth(grass.growing())
   })
   const gizmo = createFoliageGizmo(engine, world)
   // ADS's scatter layers are drawn by the same cells as the foliage.
@@ -470,6 +483,7 @@ export function createFoliageView(
     sync(level: Level) {
       // The grass also follows the terrains' paint and relief, which no foliage edit changes.
       grass.sync(level)
+      followGrowth(grass.growing())
       world.invalidate()
       if (level.foliage === shown?.foliage) return
       shown = level
@@ -490,6 +504,7 @@ export function createFoliageView(
       stopSelection()
       stopMode()
       stopFrames()
+      followGrowth(false)
       ringGuide.dispose()
       marks?.remove()
       outlineSerial += 1

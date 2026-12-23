@@ -28,6 +28,7 @@ function fakeView(reference: object | null = { samples: 64 }) {
     setLens: vi.fn(),
     setProjection: vi.fn(),
     idle: async () => undefined,
+    settled: async () => undefined,
     screenshot: vi.fn(async () => new Blob(['png'])),
     dispose: vi.fn(),
   }
@@ -84,6 +85,29 @@ describe('takeReference', () => {
     refuse(new Error('WORLD_DISPOSED'))
     await expect(shot).rejects.toThrow('WORLD_DISPOSED')
     expect(view.dispose).toHaveBeenCalledTimes(1)
+  })
+
+  it('waits for the whole level, and stops while it waits', async () => {
+    const view = fakeView()
+    view.settled = () => new Promise(() => {})
+    const stop = new AbortController()
+    const onStep = vi.fn()
+    const shot = takeReference(SHOT, NO_ASSETS, EVENTS, { signal: stop.signal, onStep })
+    await vi.waitFor(() => expect(onStep).toHaveBeenCalledWith(1, 3))
+    await new Promise(resolve => setTimeout(resolve, 5))
+    expect(view.screenshot).not.toHaveBeenCalled()
+    stop.abort()
+    await expect(shot).rejects.toThrow('aborted')
+    expect(view.dispose).toHaveBeenCalledTimes(1)
+  })
+
+  it('takes its canvas out of the page even when its world fails to go', async () => {
+    const view = fakeView()
+    view.dispose.mockImplementation(() => {
+      throw new Error('WORLD_STUCK')
+    })
+    await expect(takeReference(SHOT, NO_ASSETS, EVENTS, {})).rejects.toThrow('WORLD_STUCK')
+    expect(document.querySelector('canvas')).toBeNull()
   })
 
   it('refuses a world the engine opened without the mode: its picture would be an ordinary one', async () => {

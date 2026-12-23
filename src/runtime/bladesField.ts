@@ -9,6 +9,7 @@ import type {
 import type { Engine } from '@/engine/loadEngine'
 import type { GrassBladesVariety, GrassType } from '@/model/foliage'
 import { messageOf } from '@shared/guards'
+import { underWay } from './worldWork'
 
 /**
  * The grass's blades, the engine's to grow and draw (`terrain.grass`, a variety of `blades`): no
@@ -149,7 +150,7 @@ export function createBladesField(host: BladesFieldHost) {
       applied: options,
       wanted: options,
     }
-    host.engine.terrain.grass(host.world, terrain, options).then(
+    const landing = host.engine.terrain.grass(host.world, terrain, options).then(
       node => {
         // Let go while it grew: what landed goes at once.
         if (held.gone) return node.dispose()
@@ -172,6 +173,7 @@ export function createBladesField(host: BladesFieldHost) {
         host.warn(`grass ${options.name ?? options.layer}: ${messageOf(error)}`)
       },
     )
+    underWay(host.world, landing)
     return held
   }
 

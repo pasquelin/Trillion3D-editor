@@ -29,7 +29,7 @@ export type ReferenceShot = {
   factor: number
 }
 
-/** What the engine tells of a capture's way: its world open, its models in, its picture taken. */
+/** What the engine tells of a capture's way: its world open, its level whole, its picture taken. */
 const STEPS = 3
 
 /** Draws `shot` and answers its PNG. Stopped by `watch.signal`: its world goes at once. */
@@ -58,10 +58,24 @@ export async function takeReference(
     })
     close = () => {
       close = () => {}
-      view.dispose()
-      host.remove()
+      try {
+        view.dispose()
+      } finally {
+        host.remove()
+      }
     }
-    signal?.addEventListener('abort', () => close(), { once: true })
+    // A world let go may leave what it awaited unsettled: the stop ends the wait itself.
+    const stopped = new Promise<never>((_, reject) =>
+      signal?.addEventListener(
+        'abort',
+        () => {
+          reject(signal.reason)
+          close()
+        },
+        { once: true },
+      ),
+    )
+    stopped.catch(() => {})
     if (shot.studio) view.lightAsStudio()
     view.sync(level, [])
     view.placeCamera(shot.look.position, shot.look.target)
@@ -75,7 +89,7 @@ export async function takeReference(
     if (!view.world.reference)
       throw new Error('The engine opened no reference mode: a setting of the project is refused')
     onStep?.(1, STEPS)
-    await view.idle()
+    await Promise.race([view.settled(), stopped])
     signal?.throwIfAborted()
     onStep?.(2, STEPS)
     const picture = await view.screenshot(width, height)
