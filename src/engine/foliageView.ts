@@ -54,8 +54,8 @@ import { framingSideOf, groundDistance, pictureAspect } from './navigationMath'
 import { projectModules } from './openProjectModules'
 import { moduleOn } from './projectModules'
 import { poseTriple } from './poseTriple'
-import { currentTerrainView } from './terrainViewRegistry'
 import { accentInk, createGuideSet, GUIDE_COLOR, pathSegments, ringSegments } from './viewAids'
+import type { WorldLayersSync } from '@/runtime/terrainSync'
 import { workFor } from '@/runtime/worldWork'
 
 /**
@@ -103,6 +103,10 @@ export function createFoliageView(
   scene: { load(url: string): Promise<Object3D> },
   /** The world ray through a point of the canvas, as the view under it draws it (`quad.rayAt`). */
   viewRay: (x: number, y: number) => ReturnType<Engine['canvasRay']>,
+  /** The terrains and scatters of the same world. */
+  layers: WorldLayersSync,
+  /** Whether the foliage's actions reach this view: not a world drawn aside, for one image. */
+  reached: boolean,
 ) {
   // The editor camera, as the viewport took it: the panes of the quad layout have their own.
   const main = world.camera
@@ -146,9 +150,7 @@ export function createFoliageView(
   })
   const gizmo = createFoliageGizmo(engine, world)
   // ADS's scatter layers are drawn by the same cells as the foliage.
-  const stopScatter = currentTerrainView()?.layers.scatter.onPlaced(sets =>
-    surface.draw('scatter', sets),
-  )
+  const stopScatter = layers.scatter.onPlaced(sets => surface.draw('scatter', sets))
   /** Frames the selected instances: the camera keeps its heading and backs off to hold the box. */
   const frameSelection = (): boolean => {
     const level = useLevelStore.getState().level
@@ -171,7 +173,9 @@ export function createFoliageView(
     })
     return true
   }
-  const letViewGo = holdFoliageView({ stats: () => surface.stats(), frameSelection })
+  const letViewGo = reached
+    ? holdFoliageView({ stats: () => surface.stats(), frameSelection })
+    : null
 
   /** I held: a click of Paint places one instance. */
   let singleHeld = false
@@ -213,7 +217,7 @@ export function createFoliageView(
    * met by walking the ray down onto the height a vertical trace finds under it.
    */
   const pointAt = (ray: Ray): { x: number; y: number; z: number; actorId?: string } | null => {
-    const terrain = currentTerrainView()?.layers.terrain.rayHit(ray.origin, ray.direction)
+    const terrain = layers.terrain.rayHit(ray.origin, ray.direction)
     const level = useLevelStore.getState().level
     const meshes = level ? collidersOf(level) : []
     const translucent = useFoliageStore.getState().filters.translucent
@@ -511,8 +515,8 @@ export function createFoliageView(
       for (const outline of outlines) outline.remove()
       surface.dispose()
       gizmo.dispose()
-      stopScatter?.()
-      letViewGo()
+      stopScatter()
+      letViewGo?.()
     },
   }
 }

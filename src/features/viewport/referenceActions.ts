@@ -19,7 +19,7 @@ import { requireLevel, SCENE_DOCUMENT, useLevelStore } from '@/stores/level'
 import { PAINTED_SKIES } from '@/stores/livePictures'
 import {
   aimAtProject,
-  onProjectChange,
+  onOpenProjectChange,
   openGameMode,
   useProjectStore,
   writableWhileOpen,
@@ -129,8 +129,9 @@ export const REFERENCE_ACTIONS: ActionDef[] = [
         return { path, ...size, samples, samplesPerPixel: samples * samples }
       })
       useReferenceTask.setState({ taskId: task.id })
-      // Its files gone, nothing could be saved: minutes of drawing for no one.
-      const unwatch = onProjectChange(() => useTasks.getState().cancelTask(task.id))
+      // Another project open, or none, the picture has nowhere to go; the same one opened again
+      // still takes it.
+      const unwatch = onOpenProjectChange(() => useTasks.getState().cancelTask(task.id))
       const answer = task.done
         .then(
           saved => {
