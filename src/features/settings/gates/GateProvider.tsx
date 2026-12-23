@@ -32,7 +32,7 @@ export function GateProvider({ children }: { children: ReactNode }) {
   const staged = useSettingsDraft(state => state.staged)
   const { state: live } = useLiveQuality()
   const hardwareGroups = live?.hardware?.groups ?? null
-  const kernelUnread = useKernelReading(settings?.post?.bloomKernel) === 'failed'
+  const kernel = useKernelReading(settings?.post?.bloomKernel)
   const lines = useGateLines()
   const surfaceSnapArmed = useEditorStore(state => state.snapping && state.snaps.surface)
   const sessionFlySpeed = useEditorStore(state => state.flySpeed !== null)
@@ -48,7 +48,7 @@ export function GateProvider({ children }: { children: ReactNode }) {
               level: settings ? { settings, actors: lamps } : null,
               content,
               staged,
-              kernelUnread,
+              kernel,
               hardwareGroups,
               lines,
               editor: { surfaceSnapArmed, sessionFlySpeed, hasSelection },
@@ -62,7 +62,7 @@ export function GateProvider({ children }: { children: ReactNode }) {
       lamps,
       content,
       staged,
-      kernelUnread,
+      kernel,
       hardwareGroups,
       lines,
       surfaceSnapArmed,
