@@ -209,7 +209,8 @@
     },
     "export": {
       "game": "Exportar o jogo (web)",
-      "gameToFolder": "Exportar o jogo para uma pasta"
+      "gameToFolder": "Exportar o jogo para uma pasta",
+      "scene": "Export the scene (glTF)"
     },
     "compile": {
       "model": "Compilar um modelo",

@@ -336,6 +336,14 @@ one undo step), `terrain.setMask`, `terrain.addEdit`, `terrain.setGroundMaterial
 `terrain.setLayers` (the whole list, like ADS's `world.setLayers`). `editor.setMode {mode:
 'landscape'}` and `terrain.setBrush` arm the brush for a person.
 
+## Exporting a scene as glTF
+
+`export_scene { format?: "glb" | "gltf", folder?, download? }` writes the open scene, unsaved edits
+included. `folder` writes it into a project folder and replaces no file. `download: false` only builds
+it. The answer gives `files`, `written` and `losses`: each loss has its reason (`reason`), the actor's
+name (`actor`) and the field (`field`). Tell the person these losses. The `gltfExport` module switched
+off refuses the action.
+
 ## Web export
 
 `export_game` builds a zip that plays in any WebGPU browser: `index.html`, the engine (less the

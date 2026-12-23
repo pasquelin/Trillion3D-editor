@@ -591,6 +591,12 @@ const COMPOSED_KEYS: readonly string[] = [
   'details.kinds.particleEffect',
   'place.descriptions.particleEffect',
   'place.categories.effects',
+  // What a scene written as glTF loses, a line per family (`sceneActions.ts`).
+  ...[
+    ...['model', 'actor-kind', 'behaviour', 'light-files', 'light-kind', 'material-file'],
+    ...['material-replaced', 'material-changed', 'picture', 'landscape', 'foliage'],
+    ...['surroundings', 'other'],
+  ].map(family => `export.scene.losses.${family}`),
   // The Fog Sphere: its rows and what greys them.
   'details.kinds.fogSphere',
   'place.descriptions.fogSphere',

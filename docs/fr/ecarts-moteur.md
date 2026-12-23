@@ -151,6 +151,17 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
 - **À ajouter au moteur** : une famille `fogSphere` dans `objects` du schéma publié.
 - **Statut** : à demander.
 
+## L'export glTF d'une scène : ce que le moteur ne peut pas écrire
+
+- **Constat** : `scene.exportGlb` écrit un modèle compilé comme un nœud vide. Ses triangles sont dans
+  la mémoire de la carte graphique, sans copie lisible.
+- **Constat** : le moteur ne signale pas dans `skipped` une sphère de brouillard, le ciel ou le fond.
+- **En attendant** : `sceneGltf.ts` écrit la scène construite à part et ajoute ses propres pertes à
+  celles du moteur (`ownLosses`).
+- **À ajouter au moteur** : la lecture des triangles d'un modèle compilé pour l'export, et une raison
+  dans `skipped` pour chaque objet que glTF ne connaît pas.
+- **Statut** : à demander.
+
 ## Le terrain du moteur : ce que l'éditeur ne peut pas encore faire
 
 - **Constat** (lu dans le code du moteur à `2d50a600bb`, par sa session, non mesuré) :

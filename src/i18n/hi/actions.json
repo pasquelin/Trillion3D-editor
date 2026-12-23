@@ -209,7 +209,8 @@
     },
     "export": {
       "game": "गेम एक्सपोर्ट करें (वेब)",
-      "gameToFolder": "गेम को फ़ोल्डर में एक्सपोर्ट करें"
+      "gameToFolder": "गेम को फ़ोल्डर में एक्सपोर्ट करें",
+      "scene": "Export the scene (glTF)"
     },
     "compile": {
       "model": "मॉडल कंपाइल करें",
