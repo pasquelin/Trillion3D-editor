@@ -48,9 +48,10 @@ type Usage = (project: ProjectContents) => ModuleUse[]
 const holding = (levels: readonly Level[], kind: WorldLayer['kind']): number =>
   levels.filter(level => layersOf(level).some(layer => layer.kind === kind)).length
 
-/** How many of the scenes set the picture's effect `name` (`settings.post`). */
-const setting = (levels: readonly Level[], name: keyof PostSettings): number =>
-  levels.filter(level => level.settings.post?.[name] !== undefined).length
+/** How many of the scenes set one of `names`, what they say of an effect of the picture
+ *  (`settings.post`). */
+const setting = (levels: readonly Level[], ...names: (keyof PostSettings)[]): number =>
+  levels.filter(level => names.some(name => level.settings.post?.[name] !== undefined)).length
 
 /** How many of the actors of every scene `test` takes. */
 const counted = (levels: readonly Level[], test: (actor: Actor) => boolean): number =>
@@ -135,7 +136,7 @@ export const MODULE_USAGE: Readonly<Record<string, Usage>> = {
   // Without it the picture has no bloom, no depth of field, no motion blur: the scenes' settings
   // and the cameras' focus stay.
   effects: ({ levels }) => [
-    { use: 'bloomScenes', count: setting(levels, 'bloom') },
+    { use: 'bloomScenes', count: setting(levels, 'bloom', 'bloomKernel') },
     { use: 'blurScenes', count: setting(levels, 'motionBlur') },
     { use: 'focusScenes', count: setting(levels, 'depthOfField') },
     { use: 'focusCameras', count: counted(levels, focuses) },
