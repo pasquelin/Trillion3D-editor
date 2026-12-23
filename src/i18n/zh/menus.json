@@ -124,7 +124,7 @@
       "icons": "图标",
       "iconsHint": "编辑器为游戏中不可见的内容绘制的图标：灯光、摄像机、玩家出生点、声音、特效、关节",
       "volumes": "体积",
-      "volumesHint": "The boxes of the triggers and the audio volumes, the circles of the fog spheres, the frames of the mirrors, the volumes of the cube captures",
+      "volumesHint": "触发器和音频体积的框，雾球的圆圈，镜面的边框，反射捕获的体积",
       "bounds": "包围盒",
       "boundsHint": "为每个显示的网格和模型绘制一个包围盒：它们实际占据的空间",
       "fog": "雾",

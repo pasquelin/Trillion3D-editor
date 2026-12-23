@@ -18,8 +18,8 @@
       "ambientSound": "アンビエント サウンド",
       "audioVolume": "オーディオ ボリューム",
       "fogSphere": "フォグスフィア",
-      "planarReflection": "Planar Reflection",
-      "cubeCapture": "Cube Capture",
+      "planarReflection": "平面反射",
+      "cubeCapture": "反射キャプチャ",
       "sequencePlayer": "シーケンスプレイヤー"
     },
     "shapes": {
@@ -687,77 +687,77 @@
       }
     },
     "planarReflection": {
-      "title": "Planar Reflection",
-      "description": "An exact mirror for a flat floor, a pool or a window. Lay its frame on the surface: the arrow shows the side that reflects. It reaches 20 metres each way, times its scale. The scene is drawn a second time for it.",
+      "title": "平面反射",
+      "description": "平らな床、水たまり、窓ガラス向けの正確な鏡です。枠を面の上に置いてください。矢印が反射する側を示します。各方向に 20 m まで届き、スケールが掛けられます。この鏡のためにシーンがもう一度描画されます。",
       "fields": {
-        "screenPercentage": "Image Size (%)",
-        "normalDistortionStrength": "Relief Distortion (m)",
-        "prefilterRoughness": "Blur",
-        "prefilterRoughnessDistance": "Full Blur Distance (m)",
-        "extraFov": "Extra Field of View (°)",
-        "distanceFromPlaneFadeoutStart": "Fade Start Height (m)",
-        "distanceFromPlaneFadeoutEnd": "Fade End Height (m)",
-        "angleFromPlaneFadeStart": "Fade Start Angle (°)",
-        "angleFromPlaneFadeEnd": "Fade End Angle (°)"
+        "screenPercentage": "画像サイズ (%)",
+        "normalDistortionStrength": "起伏による歪み (m)",
+        "prefilterRoughness": "ぼかし",
+        "prefilterRoughnessDistance": "完全なぼかしの距離 (m)",
+        "extraFov": "追加の視野角 (°)",
+        "distanceFromPlaneFadeoutStart": "フェード開始の高さ (m)",
+        "distanceFromPlaneFadeoutEnd": "フェード終了の高さ (m)",
+        "angleFromPlaneFadeStart": "フェード開始角度 (°)",
+        "angleFromPlaneFadeEnd": "フェード終了角度 (°)"
       },
       "fieldHints": {
-        "screenPercentage": "The size of the reflected image, against the view’s: 100 gives the sharpest reflection and costs the most, 25 the fastest",
-        "normalDistortionStrength": "How much the relief of the surface bends the image: raise it for ripples on water, set 0 for a still mirror",
-        "prefilterRoughness": "Softens the image to hide its lower resolution; at 0, it stays raw. A strong blur costs more",
-        "prefilterRoughnessDistance": "How far behind the mirror a thing is seen at the full blur; nearer things stay sharper",
-        "extraFov": "Draws the image wider than the view. Raise it if the edges of the screen lose the reflection on a surface with a strong relief",
-        "distanceFromPlaneFadeoutStart": "A surface this far from the plane starts to lose the reflection",
-        "distanceFromPlaneFadeoutEnd": "A surface farther from the plane than this has none of the reflection: raise it for a floor that is not quite flat",
-        "angleFromPlaneFadeStart": "A surface that leans more than this from the plane starts to lose the reflection",
-        "angleFromPlaneFadeEnd": "A surface that leans more than this from the plane has none of the reflection"
+        "screenPercentage": "ビューに対する反射画像のサイズです。100 は最も鮮明で最も負荷が高く、25 は最も高速です",
+        "normalDistortionStrength": "面の起伏が画像を歪める強さです。水面の波紋には大きくし、静かな鏡には 0 にします",
+        "prefilterRoughness": "低い解像度を目立たなくするために画像を和らげます。0 では未加工のままです。強いぼかしは負荷が高くなります",
+        "prefilterRoughnessDistance": "鏡の奥のどの距離で物が完全なぼかしになるかです。より近い物は鮮明なままです",
+        "extraFov": "画像をビューより広く描画します。起伏の強い面で画面の端の反射が欠ける場合は大きくしてください",
+        "distanceFromPlaneFadeoutStart": "平面からこの距離にある面は反射が失われ始めます",
+        "distanceFromPlaneFadeoutEnd": "平面からこれより離れた面には反射がありません。完全に平らでない床では大きくしてください",
+        "angleFromPlaneFadeStart": "平面に対してこの角度より傾いた面は反射が失われ始めます",
+        "angleFromPlaneFadeEnd": "平面に対してこの角度より傾いた面には反射がありません"
       },
       "needs": {
-        "blur": "Raise the blur above 0 first."
+        "blur": "先にぼかしを 0 より大きくしてください。"
       },
-      "hidden": "Hidden in the Mirror",
-      "hiddenDescription": "What the mirror leaves out of its image. The scene still shows it. A polished surface may still reflect the actor through the traced reflections, under the mirror.",
-      "hiddenRowHint": "The mirror does not draw this actor, nor what hangs under it; the scene still shows both",
-      "hiddenGone": "Actor no longer in the scene",
-      "hiddenDiffer": "These mirrors hide different actors: select one alone to edit its list.",
-      "hide": "Hide an Actor",
-      "hideChoose": "Choose an actor",
-      "hideHint": "Adds an actor to the list: the plane of the water the mirror lies on, or a wall that stands in the way",
-      "showAgain": "Show {{name}} in the mirror again",
-      "showAgainHint": "Takes the actor off the list: the mirror draws it again"
+      "hidden": "鏡で非表示",
+      "hiddenDescription": "鏡の画像に含めないものです。シーンには表示されたままです。磨かれた面では、鏡の下で、計算による反射を通じてアクターが映る場合があります。",
+      "hiddenRowHint": "鏡はこのアクターと、その下にぶら下がるものを描画しません。シーンには両方とも表示されます",
+      "hiddenGone": "アクターはシーンにありません",
+      "hiddenDiffer": "これらの鏡は異なるアクターを非表示にしています。リストを編集するには 1 つだけ選択してください。",
+      "hide": "アクターを非表示",
+      "hideChoose": "アクターを選択",
+      "hideHint": "リストにアクターを追加します。鏡を置いた水面や、邪魔になる壁などです",
+      "showAgain": "{{name}} を鏡に再表示",
+      "showAgainHint": "アクターをリストから外します。鏡は再び描画します"
     },
     "cubeCapture": {
-      "title": "Cube Capture",
-      "description": "The reflections of a room, captured from its middle. Fit the box to the walls with the scale handle: the shiny and rough surfaces inside read them. The engine captures the room by itself when the scene changes.",
+      "title": "反射キャプチャ",
+      "description": "部屋の中央からキャプチャした反射です。スケールのハンドルでボックスを壁に合わせてください。内側の光沢のある面と粗い面がこれを読み取ります。シーンが変わるとエンジンが自動で部屋をキャプチャします。",
       "shapes": {
-        "box": "Box",
-        "sphere": "Sphere"
+        "box": "ボックス",
+        "sphere": "球"
       },
       "fields": {
-        "shape": "Shape",
-        "influenceRadius": "Radius (m)",
-        "boxTransitionDistance": "Fade at the Faces (m)",
-        "brightness": "Brightness",
-        "captureOffset": "Capture Point Offset (m)"
+        "shape": "形状",
+        "influenceRadius": "半径 (m)",
+        "boxTransitionDistance": "面でのフェード (m)",
+        "brightness": "明るさ",
+        "captureOffset": "キャプチャ点のオフセット (m)"
       },
       "fieldHints": {
-        "shape": "A box fits a room and follows the scale of the actor. A sphere suits an open place, with a radius of its own",
-        "influenceRadius": "How far round the actor the surfaces read these reflections. The scale does not change it",
-        "boxTransitionDistance": "The reflections fade out over this distance inside the faces: raise it to hide the seam between two rooms",
-        "brightness": "Multiplies the light of these reflections: 1 keeps the light of the room, 0 turns the capture off",
-        "captureOffset": "Moves the point the room is captured from, along the axes of the world: take it out of a piece of furniture that stands in the middle"
+        "shape": "ボックスは部屋に合い、アクターのスケールに従います。球は開けた場所に適し、独自の半径を持ちます",
+        "influenceRadius": "アクターの周囲でこの反射を面が読み取る距離です。スケールでは変わりません",
+        "boxTransitionDistance": "反射は面の内側でこの距離にわたって消えていきます。2 つの部屋の継ぎ目を隠すには大きくしてください",
+        "brightness": "この反射の光を乗算します。1 は部屋の光のまま、0 はキャプチャをオフにします",
+        "captureOffset": "部屋をキャプチャする点をワールドの軸に沿って移動します。中央の家具の中から外に出してください"
       },
       "needs": {
-        "sphere": "Choose the sphere first: a box takes its size from the scale of the actor.",
-        "box": "Choose the box first: a sphere has no faces.",
-        "brightness": "Raise the brightness above 0 first.",
-        "captures": "Turn on « Cube Captures » in the engine settings first.",
-        "visible": "Show the actor first, its parents too: one that is hidden, or left out of an isolation, holds no image.",
-        "scene": "Capture from the scene: a sequence shows its own copy of this actor."
+        "sphere": "先に球を選んでください。ボックスのサイズはアクターのスケールで決まります。",
+        "box": "先にボックスを選んでください。球には面がありません。",
+        "brightness": "先に明るさを 0 より大きくしてください。",
+        "captures": "先にエンジン設定で「キューブキャプチャ」をオンにしてください。",
+        "visible": "先にアクターとその親を表示してください。非表示のアクターや分離表示の対象外のアクターは画像を持ちません。",
+        "scene": "シーンからキャプチャしてください。シーケンスはこのアクターの独自のコピーを表示します。"
       },
-      "captureRow": "Reflections",
-      "capture": "Capture",
-      "captureHint": "Captures the room again now, after a change the reflections do not show yet. The old ones stay on screen until the new ones are ready",
-      "nothing": "No reflection captured. Show the capture and its parents, leave the isolation, and raise its brightness above 0."
+      "captureRow": "反射",
+      "capture": "キャプチャ",
+      "captureHint": "反射にまだ現れていない変更のあとに、部屋を今すぐキャプチャし直します。新しい反射の準備ができるまで古い反射が画面に残ります",
+      "nothing": "反射がキャプチャされていません。キャプチャとその親を表示し、分離表示を終了して、明るさを 0 より大きくしてください。"
     },
     "bodyCapsule": {
       "categories": {

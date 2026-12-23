@@ -18,8 +18,8 @@
       "ambientSound": "परिवेश ध्वनि",
       "audioVolume": "ऑडियो वॉल्यूम",
       "fogSphere": "कोहरे का गोला",
-      "planarReflection": "Planar Reflection",
-      "cubeCapture": "Cube Capture",
+      "planarReflection": "समतल रिफ़्लेक्शन",
+      "cubeCapture": "रिफ़्लेक्शन कैप्चर",
       "sequencePlayer": "सीक्वेंस प्लेयर"
     },
     "shapes": {
@@ -687,77 +687,77 @@
       }
     },
     "planarReflection": {
-      "title": "Planar Reflection",
-      "description": "An exact mirror for a flat floor, a pool or a window. Lay its frame on the surface: the arrow shows the side that reflects. It reaches 20 metres each way, times its scale. The scene is drawn a second time for it.",
+      "title": "समतल रिफ़्लेक्शन",
+      "description": "समतल फ़र्श, तालाब या काँच के लिए सटीक मिरर। इसका फ़्रेम सतह पर रखें: तीर प्रतिबिंब दिखाने वाली तरफ़ बताता है। यह हर दिशा में 20 मीटर तक पहुँचता है, इसके स्केल से गुणा होकर। इसके लिए सीन दूसरी बार बनाया जाता है।",
       "fields": {
-        "screenPercentage": "Image Size (%)",
-        "normalDistortionStrength": "Relief Distortion (m)",
-        "prefilterRoughness": "Blur",
-        "prefilterRoughnessDistance": "Full Blur Distance (m)",
-        "extraFov": "Extra Field of View (°)",
-        "distanceFromPlaneFadeoutStart": "Fade Start Height (m)",
-        "distanceFromPlaneFadeoutEnd": "Fade End Height (m)",
-        "angleFromPlaneFadeStart": "Fade Start Angle (°)",
-        "angleFromPlaneFadeEnd": "Fade End Angle (°)"
+        "screenPercentage": "इमेज का आकार (%)",
+        "normalDistortionStrength": "उभार से विकृति (m)",
+        "prefilterRoughness": "ब्लर",
+        "prefilterRoughnessDistance": "पूरे ब्लर की दूरी (m)",
+        "extraFov": "अतिरिक्त दृश्य क्षेत्र (°)",
+        "distanceFromPlaneFadeoutStart": "फ़ेड शुरू होने की ऊँचाई (m)",
+        "distanceFromPlaneFadeoutEnd": "फ़ेड खत्म होने की ऊँचाई (m)",
+        "angleFromPlaneFadeStart": "फ़ेड शुरू होने का कोण (°)",
+        "angleFromPlaneFadeEnd": "फ़ेड खत्म होने का कोण (°)"
       },
       "fieldHints": {
-        "screenPercentage": "The size of the reflected image, against the view’s: 100 gives the sharpest reflection and costs the most, 25 the fastest",
-        "normalDistortionStrength": "How much the relief of the surface bends the image: raise it for ripples on water, set 0 for a still mirror",
-        "prefilterRoughness": "Softens the image to hide its lower resolution; at 0, it stays raw. A strong blur costs more",
-        "prefilterRoughnessDistance": "How far behind the mirror a thing is seen at the full blur; nearer things stay sharper",
-        "extraFov": "Draws the image wider than the view. Raise it if the edges of the screen lose the reflection on a surface with a strong relief",
-        "distanceFromPlaneFadeoutStart": "A surface this far from the plane starts to lose the reflection",
-        "distanceFromPlaneFadeoutEnd": "A surface farther from the plane than this has none of the reflection: raise it for a floor that is not quite flat",
-        "angleFromPlaneFadeStart": "A surface that leans more than this from the plane starts to lose the reflection",
-        "angleFromPlaneFadeEnd": "A surface that leans more than this from the plane has none of the reflection"
+        "screenPercentage": "व्यू के मुकाबले प्रतिबिंबित इमेज का आकार: 100 सबसे साफ़ रिफ़्लेक्शन देता है और सबसे महँगा है, 25 सबसे तेज़",
+        "normalDistortionStrength": "सतह का उभार इमेज को कितना मोड़ता है: पानी की लहरों के लिए बढ़ाएँ, स्थिर मिरर के लिए 0 रखें",
+        "prefilterRoughness": "कम रिज़ॉल्यूशन छिपाने के लिए इमेज को नरम करता है; 0 पर वह कच्ची रहती है। तेज़ ब्लर महँगा होता है",
+        "prefilterRoughnessDistance": "मिरर के पीछे कितनी दूर की चीज़ पूरे ब्लर में दिखती है; पास की चीज़ें ज़्यादा साफ़ रहती हैं",
+        "extraFov": "इमेज को व्यू से चौड़ा बनाता है। अगर तेज़ उभार वाली सतह पर स्क्रीन के किनारों का रिफ़्लेक्शन गायब हो, तो इसे बढ़ाएँ",
+        "distanceFromPlaneFadeoutStart": "प्लेन से इतनी दूर की सतह रिफ़्लेक्शन खोने लगती है",
+        "distanceFromPlaneFadeoutEnd": "प्लेन से इससे ज़्यादा दूर की सतह पर कोई रिफ़्लेक्शन नहीं रहता: पूरी तरह समतल न होने वाले फ़र्श के लिए इसे बढ़ाएँ",
+        "angleFromPlaneFadeStart": "प्लेन से इस कोण से ज़्यादा झुकी सतह रिफ़्लेक्शन खोने लगती है",
+        "angleFromPlaneFadeEnd": "प्लेन से इस कोण से ज़्यादा झुकी सतह पर कोई रिफ़्लेक्शन नहीं रहता"
       },
       "needs": {
-        "blur": "Raise the blur above 0 first."
+        "blur": "पहले ब्लर को 0 से ऊपर बढ़ाएँ।"
       },
-      "hidden": "Hidden in the Mirror",
-      "hiddenDescription": "What the mirror leaves out of its image. The scene still shows it. A polished surface may still reflect the actor through the traced reflections, under the mirror.",
-      "hiddenRowHint": "The mirror does not draw this actor, nor what hangs under it; the scene still shows both",
-      "hiddenGone": "Actor no longer in the scene",
-      "hiddenDiffer": "These mirrors hide different actors: select one alone to edit its list.",
-      "hide": "Hide an Actor",
-      "hideChoose": "Choose an actor",
-      "hideHint": "Adds an actor to the list: the plane of the water the mirror lies on, or a wall that stands in the way",
-      "showAgain": "Show {{name}} in the mirror again",
-      "showAgainHint": "Takes the actor off the list: the mirror draws it again"
+      "hidden": "मिरर में छिपे",
+      "hiddenDescription": "जिसे मिरर अपनी इमेज से बाहर रखता है। सीन उसे फिर भी दिखाता है। पॉलिश की हुई सतह मिरर के नीचे गणना किए गए रिफ़्लेक्शन के ज़रिए अब भी ऐक्टर को दिखा सकती है।",
+      "hiddenRowHint": "मिरर इस ऐक्टर को और इसके नीचे जुड़ी चीज़ों को नहीं बनाता; सीन फिर भी दोनों दिखाता है",
+      "hiddenGone": "ऐक्टर अब सीन में नहीं है",
+      "hiddenDiffer": "ये मिरर अलग-अलग ऐक्टर छिपाते हैं: किसी एक की सूची बदलने के लिए सिर्फ़ उसे चुनें।",
+      "hide": "ऐक्टर छिपाएँ",
+      "hideChoose": "ऐक्टर चुनें",
+      "hideHint": "सूची में ऐक्टर जोड़ता है: पानी की वह सतह जिस पर मिरर रखा है, या रास्ते में आती दीवार",
+      "showAgain": "{{name}} को मिरर में फिर दिखाएँ",
+      "showAgainHint": "ऐक्टर को सूची से हटाता है: मिरर उसे फिर बनाता है"
     },
     "cubeCapture": {
-      "title": "Cube Capture",
-      "description": "The reflections of a room, captured from its middle. Fit the box to the walls with the scale handle: the shiny and rough surfaces inside read them. The engine captures the room by itself when the scene changes.",
+      "title": "रिफ़्लेक्शन कैप्चर",
+      "description": "कमरे के रिफ़्लेक्शन, उसके बीच से कैप्चर किए गए। स्केल हैंडल से बॉक्स को दीवारों पर फ़िट करें: अंदर की चमकदार और खुरदरी सतहें इन्हें पढ़ती हैं। सीन बदलने पर इंजन कमरे को खुद कैप्चर करता है।",
       "shapes": {
-        "box": "Box",
-        "sphere": "Sphere"
+        "box": "बॉक्स",
+        "sphere": "गोला"
       },
       "fields": {
-        "shape": "Shape",
-        "influenceRadius": "Radius (m)",
-        "boxTransitionDistance": "Fade at the Faces (m)",
-        "brightness": "Brightness",
-        "captureOffset": "Capture Point Offset (m)"
+        "shape": "आकृति",
+        "influenceRadius": "त्रिज्या (m)",
+        "boxTransitionDistance": "फलकों पर फ़ेड (m)",
+        "brightness": "ब्राइटनेस",
+        "captureOffset": "कैप्चर बिंदु का ऑफ़सेट (m)"
       },
       "fieldHints": {
-        "shape": "A box fits a room and follows the scale of the actor. A sphere suits an open place, with a radius of its own",
-        "influenceRadius": "How far round the actor the surfaces read these reflections. The scale does not change it",
-        "boxTransitionDistance": "The reflections fade out over this distance inside the faces: raise it to hide the seam between two rooms",
-        "brightness": "Multiplies the light of these reflections: 1 keeps the light of the room, 0 turns the capture off",
-        "captureOffset": "Moves the point the room is captured from, along the axes of the world: take it out of a piece of furniture that stands in the middle"
+        "shape": "बॉक्स कमरे के अनुरूप होता है और ऐक्टर के स्केल के साथ बदलता है। गोला खुली जगह के लिए सही है और इसकी अपनी त्रिज्या होती है",
+        "influenceRadius": "ऐक्टर के चारों ओर कितनी दूर तक सतहें ये रिफ़्लेक्शन पढ़ती हैं। स्केल इसे नहीं बदलता",
+        "boxTransitionDistance": "रिफ़्लेक्शन फलकों के अंदर इस दूरी में धीरे-धीरे मिटते हैं: दो कमरों का जोड़ छिपाने के लिए इसे बढ़ाएँ",
+        "brightness": "इन रिफ़्लेक्शन की रोशनी को गुणा करता है: 1 कमरे की रोशनी रखता है, 0 कैप्चर बंद करता है",
+        "captureOffset": "कमरा जिस बिंदु से कैप्चर होता है उसे वर्ल्ड के अक्षों पर खिसकाता है: बीच में रखे फ़र्नीचर से उसे बाहर निकालें"
       },
       "needs": {
-        "sphere": "Choose the sphere first: a box takes its size from the scale of the actor.",
-        "box": "Choose the box first: a sphere has no faces.",
-        "brightness": "Raise the brightness above 0 first.",
-        "captures": "Turn on « Cube Captures » in the engine settings first.",
-        "visible": "Show the actor first, its parents too: one that is hidden, or left out of an isolation, holds no image.",
-        "scene": "Capture from the scene: a sequence shows its own copy of this actor."
+        "sphere": "पहले गोला चुनें: बॉक्स अपना आकार ऐक्टर के स्केल से लेता है।",
+        "box": "पहले बॉक्स चुनें: गोले में फलक नहीं होते।",
+        "brightness": "पहले ब्राइटनेस को 0 से ऊपर बढ़ाएँ।",
+        "captures": "पहले इंजन सेटिंग में “क्यूब कैप्चर” चालू करें।",
+        "visible": "पहले ऐक्टर और उसके पैरेंट को दिखाएँ: छिपा हुआ या आइसोलेशन से बाहर रखा ऐक्टर कोई इमेज नहीं रखता।",
+        "scene": "सीन से कैप्चर करें: सीक्वेंस इस ऐक्टर की अपनी कॉपी दिखाता है।"
       },
-      "captureRow": "Reflections",
-      "capture": "Capture",
-      "captureHint": "Captures the room again now, after a change the reflections do not show yet. The old ones stay on screen until the new ones are ready",
-      "nothing": "No reflection captured. Show the capture and its parents, leave the isolation, and raise its brightness above 0."
+      "captureRow": "रिफ़्लेक्शन",
+      "capture": "कैप्चर करें",
+      "captureHint": "ऐसे बदलाव के बाद कमरे को अभी फिर कैप्चर करता है जो रिफ़्लेक्शन में अभी नहीं दिखता। नए तैयार होने तक पुराने स्क्रीन पर रहते हैं",
+      "nothing": "कोई रिफ़्लेक्शन कैप्चर नहीं हुआ। कैप्चर और उसके पैरेंट दिखाएँ, आइसोलेशन से बाहर आएँ और उसकी ब्राइटनेस 0 से ऊपर बढ़ाएँ।"
     },
     "bodyCapsule": {
       "categories": {

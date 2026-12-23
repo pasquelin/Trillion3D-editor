@@ -62,8 +62,8 @@
       "ambientSound": "제자리에서 사운드를 재생하며, 멀어질수록 점점 작아집니다. 디테일에서 사운드를 고르세요.",
       "audioVolume": "안에 있는 카메라에 리버브를 주고, 벽 너머의 사운드를 먹먹하게 만드는 상자.",
       "fogSphere": "씬에 놓는 안개 덩어리로 게임에서도 보입니다. 스케일이 크기를 정하며 설정은 디테일에 있습니다",
-      "planarReflection": "An exact mirror for a flat floor, a pool or a window, seen in the game too: lay it on the surface, its settings are in Details",
-      "cubeCapture": "The reflections of a room, seen in the game too: fit its box to the walls, its settings and the Capture button are in Details",
+      "planarReflection": "평평한 바닥, 수조, 유리창을 위한 정확한 거울로 게임에서도 보입니다. 표면에 놓으세요. 설정은 디테일에 있습니다",
+      "cubeCapture": "방의 반사로 게임에서도 보입니다. 박스를 벽에 맞추세요. 설정과 캡처 버튼은 디테일에 있습니다",
       "sequencePlayer": "씬에서 레벨 시퀀스를 재생합니다. 시작 시, 트리거 진입 시, 이벤트 발생 시 또는 스크립트로 재생하며, 시퀀스는 디테일에서 선택합니다"
     },
     "noLevel": "액터를 배치하려면 씬을 여세요."

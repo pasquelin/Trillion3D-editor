@@ -124,7 +124,7 @@
       "icons": "アイコン",
       "iconsHint": "ゲームでは表示されないものについて、エディターが描く目印：ライト、カメラ、プレイヤースタート、サウンド、エフェクト、ジョイント。",
       "volumes": "ボリューム",
-      "volumesHint": "The boxes of the triggers and the audio volumes, the circles of the fog spheres, the frames of the mirrors, the volumes of the cube captures",
+      "volumesHint": "トリガーとオーディオ ボリュームのボックス、フォグスフィアの円、鏡の枠、反射キャプチャのボリューム",
       "bounds": "バウンディングボックス",
       "boundsHint": "表示されている各メッシュとモデルを囲むボックス。実際に占有している領域を示します。",
       "fog": "フォグ",

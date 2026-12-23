@@ -69,7 +69,7 @@
     "viewport": {
       "screenshot": "Görünüm alanını yakala",
       "referenceImage": "Referans görüntü",
-      "captureReflections": "Capture the reflections",
+      "captureReflections": "Yansımaları yakala",
       "frame": "Çerçevele",
       "setCamera": "Kamerayı yerleştir",
       "getCamera": "Kamerayı oku",

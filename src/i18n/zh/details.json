@@ -18,8 +18,8 @@
       "ambientSound": "环境声音",
       "audioVolume": "音频体积",
       "fogSphere": "雾球",
-      "planarReflection": "Planar Reflection",
-      "cubeCapture": "Cube Capture",
+      "planarReflection": "平面反射",
+      "cubeCapture": "反射捕获",
       "sequencePlayer": "序列播放器"
     },
     "shapes": {
@@ -687,77 +687,77 @@
       }
     },
     "planarReflection": {
-      "title": "Planar Reflection",
-      "description": "An exact mirror for a flat floor, a pool or a window. Lay its frame on the surface: the arrow shows the side that reflects. It reaches 20 metres each way, times its scale. The scene is drawn a second time for it.",
+      "title": "平面反射",
+      "description": "用于平坦地面、水池或窗玻璃的精确镜面。将其边框贴在表面上：箭头指示反射的一面。它向每个方向延伸 20 米，再乘以其缩放。场景会为它额外绘制一次。",
       "fields": {
-        "screenPercentage": "Image Size (%)",
-        "normalDistortionStrength": "Relief Distortion (m)",
-        "prefilterRoughness": "Blur",
-        "prefilterRoughnessDistance": "Full Blur Distance (m)",
-        "extraFov": "Extra Field of View (°)",
-        "distanceFromPlaneFadeoutStart": "Fade Start Height (m)",
-        "distanceFromPlaneFadeoutEnd": "Fade End Height (m)",
-        "angleFromPlaneFadeStart": "Fade Start Angle (°)",
-        "angleFromPlaneFadeEnd": "Fade End Angle (°)"
+        "screenPercentage": "图像大小 (%)",
+        "normalDistortionStrength": "起伏扭曲 (m)",
+        "prefilterRoughness": "模糊",
+        "prefilterRoughnessDistance": "完全模糊距离 (m)",
+        "extraFov": "额外视野 (°)",
+        "distanceFromPlaneFadeoutStart": "淡出起始高度 (m)",
+        "distanceFromPlaneFadeoutEnd": "淡出结束高度 (m)",
+        "angleFromPlaneFadeStart": "淡出起始角度 (°)",
+        "angleFromPlaneFadeEnd": "淡出结束角度 (°)"
       },
       "fieldHints": {
-        "screenPercentage": "The size of the reflected image, against the view’s: 100 gives the sharpest reflection and costs the most, 25 the fastest",
-        "normalDistortionStrength": "How much the relief of the surface bends the image: raise it for ripples on water, set 0 for a still mirror",
-        "prefilterRoughness": "Softens the image to hide its lower resolution; at 0, it stays raw. A strong blur costs more",
-        "prefilterRoughnessDistance": "How far behind the mirror a thing is seen at the full blur; nearer things stay sharper",
-        "extraFov": "Draws the image wider than the view. Raise it if the edges of the screen lose the reflection on a surface with a strong relief",
-        "distanceFromPlaneFadeoutStart": "A surface this far from the plane starts to lose the reflection",
-        "distanceFromPlaneFadeoutEnd": "A surface farther from the plane than this has none of the reflection: raise it for a floor that is not quite flat",
-        "angleFromPlaneFadeStart": "A surface that leans more than this from the plane starts to lose the reflection",
-        "angleFromPlaneFadeEnd": "A surface that leans more than this from the plane has none of the reflection"
+        "screenPercentage": "反射图像相对于视图的大小：100 反射最清晰但开销最大，25 最快",
+        "normalDistortionStrength": "表面起伏扭曲图像的强度：调高可呈现水面涟漪，设为 0 得到静止镜面",
+        "prefilterRoughness": "柔化图像以掩盖较低的分辨率；为 0 时保持原样。强模糊开销更大",
+        "prefilterRoughnessDistance": "镜面后方多远处的物体以完全模糊呈现；更近的物体更清晰",
+        "extraFov": "让图像绘制得比视图更宽。如果起伏较大的表面在屏幕边缘丢失反射，请调高",
+        "distanceFromPlaneFadeoutStart": "距离平面这么远的表面开始失去反射",
+        "distanceFromPlaneFadeoutEnd": "距离平面超过此值的表面没有反射：对不完全平坦的地面请调高",
+        "angleFromPlaneFadeStart": "相对平面倾斜超过此角度的表面开始失去反射",
+        "angleFromPlaneFadeEnd": "相对平面倾斜超过此角度的表面没有反射"
       },
       "needs": {
-        "blur": "Raise the blur above 0 first."
+        "blur": "请先将模糊调到 0 以上。"
       },
-      "hidden": "Hidden in the Mirror",
-      "hiddenDescription": "What the mirror leaves out of its image. The scene still shows it. A polished surface may still reflect the actor through the traced reflections, under the mirror.",
-      "hiddenRowHint": "The mirror does not draw this actor, nor what hangs under it; the scene still shows both",
-      "hiddenGone": "Actor no longer in the scene",
-      "hiddenDiffer": "These mirrors hide different actors: select one alone to edit its list.",
-      "hide": "Hide an Actor",
-      "hideChoose": "Choose an actor",
-      "hideHint": "Adds an actor to the list: the plane of the water the mirror lies on, or a wall that stands in the way",
-      "showAgain": "Show {{name}} in the mirror again",
-      "showAgainHint": "Takes the actor off the list: the mirror draws it again"
+      "hidden": "在镜中隐藏",
+      "hiddenDescription": "镜面不纳入其图像的内容。场景仍会显示它们。抛光表面仍可能在镜面下方通过计算出的反射映出该 Actor。",
+      "hiddenRowHint": "镜面不绘制此 Actor 及其子项；场景仍显示两者",
+      "hiddenGone": "Actor 已不在场景中",
+      "hiddenDiffer": "这些镜面隐藏的 Actor 不同：请只选择一个以编辑其列表。",
+      "hide": "隐藏 Actor",
+      "hideChoose": "选择 Actor",
+      "hideHint": "将一个 Actor 添加到列表：镜面所在的水面，或挡在中间的墙",
+      "showAgain": "在镜中重新显示 {{name}}",
+      "showAgainHint": "将 Actor 从列表移除：镜面重新绘制它"
     },
     "cubeCapture": {
-      "title": "Cube Capture",
-      "description": "The reflections of a room, captured from its middle. Fit the box to the walls with the scale handle: the shiny and rough surfaces inside read them. The engine captures the room by itself when the scene changes.",
+      "title": "反射捕获",
+      "description": "从房间中央捕获的反射。用缩放手柄让盒体贴合墙壁：内部的光亮和粗糙表面会读取它们。场景变化时引擎会自行捕获房间。",
       "shapes": {
-        "box": "Box",
-        "sphere": "Sphere"
+        "box": "盒体",
+        "sphere": "球体"
       },
       "fields": {
-        "shape": "Shape",
-        "influenceRadius": "Radius (m)",
-        "boxTransitionDistance": "Fade at the Faces (m)",
-        "brightness": "Brightness",
-        "captureOffset": "Capture Point Offset (m)"
+        "shape": "形状",
+        "influenceRadius": "半径 (m)",
+        "boxTransitionDistance": "面上淡出 (m)",
+        "brightness": "亮度",
+        "captureOffset": "捕获点偏移 (m)"
       },
       "fieldHints": {
-        "shape": "A box fits a room and follows the scale of the actor. A sphere suits an open place, with a radius of its own",
-        "influenceRadius": "How far round the actor the surfaces read these reflections. The scale does not change it",
-        "boxTransitionDistance": "The reflections fade out over this distance inside the faces: raise it to hide the seam between two rooms",
-        "brightness": "Multiplies the light of these reflections: 1 keeps the light of the room, 0 turns the capture off",
-        "captureOffset": "Moves the point the room is captured from, along the axes of the world: take it out of a piece of furniture that stands in the middle"
+        "shape": "盒体贴合房间并随 Actor 缩放。球体适合开阔场所，有自己的半径",
+        "influenceRadius": "Actor 周围多远内的表面读取这些反射。缩放不会改变它",
+        "boxTransitionDistance": "反射在各面内侧的这段距离内淡出：调高可隐藏两个房间之间的接缝",
+        "brightness": "乘以这些反射的光照：1 保持房间原有光照，0 关闭捕获",
+        "captureOffset": "沿世界坐标轴移动捕获房间的位置点：将它移出位于中央的家具"
       },
       "needs": {
-        "sphere": "Choose the sphere first: a box takes its size from the scale of the actor.",
-        "box": "Choose the box first: a sphere has no faces.",
-        "brightness": "Raise the brightness above 0 first.",
-        "captures": "Turn on « Cube Captures » in the engine settings first.",
-        "visible": "Show the actor first, its parents too: one that is hidden, or left out of an isolation, holds no image.",
-        "scene": "Capture from the scene: a sequence shows its own copy of this actor."
+        "sphere": "请先选择球体：盒体的大小取自 Actor 的缩放。",
+        "box": "请先选择盒体：球体没有面。",
+        "brightness": "请先将亮度调到 0 以上。",
+        "captures": "请先在引擎设置中开启“立方体捕获”。",
+        "visible": "请先显示该 Actor 及其父级：隐藏或未包含在隔离中的 Actor 不保存任何图像。",
+        "scene": "请从场景中捕获：序列显示它自己的此 Actor 副本。"
       },
-      "captureRow": "Reflections",
-      "capture": "Capture",
-      "captureHint": "Captures the room again now, after a change the reflections do not show yet. The old ones stay on screen until the new ones are ready",
-      "nothing": "No reflection captured. Show the capture and its parents, leave the isolation, and raise its brightness above 0."
+      "captureRow": "反射",
+      "capture": "捕获",
+      "captureHint": "在反射尚未体现某项更改后立即重新捕获房间。新反射就绪前，旧反射仍留在屏幕上",
+      "nothing": "未捕获到任何反射。请显示该捕获及其父级，退出隔离，并将其亮度调到 0 以上。"
     },
     "bodyCapsule": {
       "categories": {

@@ -18,8 +18,8 @@
       "ambientSound": "Фоновый звук",
       "audioVolume": "Аудиообъём",
       "fogSphere": "Сфера тумана",
-      "planarReflection": "Planar Reflection",
-      "cubeCapture": "Cube Capture",
+      "planarReflection": "Плоское отражение",
+      "cubeCapture": "Захват отражений",
       "sequencePlayer": "Проигрыватель последовательности"
     },
     "shapes": {
@@ -691,77 +691,77 @@
       }
     },
     "planarReflection": {
-      "title": "Planar Reflection",
-      "description": "An exact mirror for a flat floor, a pool or a window. Lay its frame on the surface: the arrow shows the side that reflects. It reaches 20 metres each way, times its scale. The scene is drawn a second time for it.",
+      "title": "Плоское отражение",
+      "description": "Точное зеркало для ровного пола, бассейна или стекла. Положите его рамку на поверхность: стрелка показывает отражающую сторону. Оно простирается на 20 метров в каждую сторону с учётом его масштаба. Для него сцена отрисовывается второй раз.",
       "fields": {
-        "screenPercentage": "Image Size (%)",
-        "normalDistortionStrength": "Relief Distortion (m)",
-        "prefilterRoughness": "Blur",
-        "prefilterRoughnessDistance": "Full Blur Distance (m)",
-        "extraFov": "Extra Field of View (°)",
-        "distanceFromPlaneFadeoutStart": "Fade Start Height (m)",
-        "distanceFromPlaneFadeoutEnd": "Fade End Height (m)",
-        "angleFromPlaneFadeStart": "Fade Start Angle (°)",
-        "angleFromPlaneFadeEnd": "Fade End Angle (°)"
+        "screenPercentage": "Размер изображения (%)",
+        "normalDistortionStrength": "Искажение рельефом (м)",
+        "prefilterRoughness": "Размытие",
+        "prefilterRoughnessDistance": "Расстояние полного размытия (м)",
+        "extraFov": "Дополнительное поле зрения (°)",
+        "distanceFromPlaneFadeoutStart": "Высота начала затухания (м)",
+        "distanceFromPlaneFadeoutEnd": "Высота конца затухания (м)",
+        "angleFromPlaneFadeStart": "Угол начала затухания (°)",
+        "angleFromPlaneFadeEnd": "Угол конца затухания (°)"
       },
       "fieldHints": {
-        "screenPercentage": "The size of the reflected image, against the view’s: 100 gives the sharpest reflection and costs the most, 25 the fastest",
-        "normalDistortionStrength": "How much the relief of the surface bends the image: raise it for ripples on water, set 0 for a still mirror",
-        "prefilterRoughness": "Softens the image to hide its lower resolution; at 0, it stays raw. A strong blur costs more",
-        "prefilterRoughnessDistance": "How far behind the mirror a thing is seen at the full blur; nearer things stay sharper",
-        "extraFov": "Draws the image wider than the view. Raise it if the edges of the screen lose the reflection on a surface with a strong relief",
-        "distanceFromPlaneFadeoutStart": "A surface this far from the plane starts to lose the reflection",
-        "distanceFromPlaneFadeoutEnd": "A surface farther from the plane than this has none of the reflection: raise it for a floor that is not quite flat",
-        "angleFromPlaneFadeStart": "A surface that leans more than this from the plane starts to lose the reflection",
-        "angleFromPlaneFadeEnd": "A surface that leans more than this from the plane has none of the reflection"
+        "screenPercentage": "Размер отражённого изображения относительно размера вида: 100 даёт самое чёткое отражение и стоит дороже всего, 25 — самое быстрое",
+        "normalDistortionStrength": "Насколько сильно рельеф поверхности искажает изображение: увеличьте для ряби на воде, задайте 0 для неподвижного зеркала",
+        "prefilterRoughness": "Смягчает изображение, чтобы скрыть его пониженное разрешение; при 0 оно остаётся необработанным. Сильное размытие стоит дороже",
+        "prefilterRoughnessDistance": "На каком расстоянии за зеркалом объект виден с полным размытием; более близкое остаётся чётче",
+        "extraFov": "Отрисовывает изображение шире вида. Увеличьте, если на краях экрана пропадает отражение на поверхности с сильным рельефом",
+        "distanceFromPlaneFadeoutStart": "Поверхность на таком расстоянии от плоскости начинает терять отражение",
+        "distanceFromPlaneFadeoutEnd": "У поверхности, удалённой от плоскости дальше этого расстояния, отражения нет: увеличьте для не совсем ровного пола",
+        "angleFromPlaneFadeStart": "Поверхность, наклонённая к плоскости сильнее этого угла, начинает терять отражение",
+        "angleFromPlaneFadeEnd": "У поверхности, наклонённой к плоскости сильнее этого угла, отражения нет"
       },
       "needs": {
-        "blur": "Raise the blur above 0 first."
+        "blur": "Сначала поднимите размытие выше 0."
       },
-      "hidden": "Hidden in the Mirror",
-      "hiddenDescription": "What the mirror leaves out of its image. The scene still shows it. A polished surface may still reflect the actor through the traced reflections, under the mirror.",
-      "hiddenRowHint": "The mirror does not draw this actor, nor what hangs under it; the scene still shows both",
-      "hiddenGone": "Actor no longer in the scene",
-      "hiddenDiffer": "These mirrors hide different actors: select one alone to edit its list.",
-      "hide": "Hide an Actor",
-      "hideChoose": "Choose an actor",
-      "hideHint": "Adds an actor to the list: the plane of the water the mirror lies on, or a wall that stands in the way",
-      "showAgain": "Show {{name}} in the mirror again",
-      "showAgainHint": "Takes the actor off the list: the mirror draws it again"
+      "hidden": "Скрыто в зеркале",
+      "hiddenDescription": "То, что зеркало не включает в своё изображение. Сцена по-прежнему это показывает. Полированная поверхность всё ещё может отражать актора под зеркалом через рассчитываемые отражения.",
+      "hiddenRowHint": "Зеркало не отрисовывает этого актора и всё, что к нему прикреплено; сцена по-прежнему показывает и то и другое",
+      "hiddenGone": "Актора больше нет в сцене",
+      "hiddenDiffer": "Эти зеркала скрывают разных акторов: выделите только одно, чтобы изменить его список.",
+      "hide": "Скрыть актора",
+      "hideChoose": "Выбрать актора",
+      "hideHint": "Добавляет актора в список: водную гладь, на которой лежит зеркало, или мешающую стену",
+      "showAgain": "Снова показать {{name}} в зеркале",
+      "showAgainHint": "Убирает актора из списка: зеркало снова его отрисовывает"
     },
     "cubeCapture": {
-      "title": "Cube Capture",
-      "description": "The reflections of a room, captured from its middle. Fit the box to the walls with the scale handle: the shiny and rough surfaces inside read them. The engine captures the room by itself when the scene changes.",
+      "title": "Захват отражений",
+      "description": "Отражения помещения, захваченные из его центра. Подгоните куб по стенам с помощью ручки масштаба: блестящие и шероховатые поверхности внутри используют их. Движок сам захватывает помещение, когда сцена меняется.",
       "shapes": {
-        "box": "Box",
-        "sphere": "Sphere"
+        "box": "Куб",
+        "sphere": "Сфера"
       },
       "fields": {
-        "shape": "Shape",
-        "influenceRadius": "Radius (m)",
-        "boxTransitionDistance": "Fade at the Faces (m)",
-        "brightness": "Brightness",
-        "captureOffset": "Capture Point Offset (m)"
+        "shape": "Форма",
+        "influenceRadius": "Радиус (м)",
+        "boxTransitionDistance": "Затухание у граней (м)",
+        "brightness": "Яркость",
+        "captureOffset": "Смещение точки захвата (м)"
       },
       "fieldHints": {
-        "shape": "A box fits a room and follows the scale of the actor. A sphere suits an open place, with a radius of its own",
-        "influenceRadius": "How far round the actor the surfaces read these reflections. The scale does not change it",
-        "boxTransitionDistance": "The reflections fade out over this distance inside the faces: raise it to hide the seam between two rooms",
-        "brightness": "Multiplies the light of these reflections: 1 keeps the light of the room, 0 turns the capture off",
-        "captureOffset": "Moves the point the room is captured from, along the axes of the world: take it out of a piece of furniture that stands in the middle"
+        "shape": "Куб повторяет форму комнаты и следует масштабу актора. Сфера подходит для открытого места и имеет собственный радиус",
+        "influenceRadius": "На каком расстоянии вокруг актора поверхности используют эти отражения. Масштаб его не меняет",
+        "boxTransitionDistance": "Отражения затухают на этом расстоянии внутри граней: увеличьте, чтобы скрыть стык между двумя помещениями",
+        "brightness": "Умножает свет этих отражений: 1 сохраняет свет помещения, 0 выключает захват",
+        "captureOffset": "Перемещает точку захвата помещения вдоль осей мира: выведите её из мебели, стоящей посередине"
       },
       "needs": {
-        "sphere": "Choose the sphere first: a box takes its size from the scale of the actor.",
-        "box": "Choose the box first: a sphere has no faces.",
-        "brightness": "Raise the brightness above 0 first.",
-        "captures": "Turn on « Cube Captures » in the engine settings first.",
-        "visible": "Show the actor first, its parents too: one that is hidden, or left out of an isolation, holds no image.",
-        "scene": "Capture from the scene: a sequence shows its own copy of this actor."
+        "sphere": "Сначала выберите сферу: размер куба задаётся масштабом актора.",
+        "box": "Сначала выберите куб: у сферы нет граней.",
+        "brightness": "Сначала поднимите яркость выше 0.",
+        "captures": "Сначала включите «Кубический захват» в настройках движка.",
+        "visible": "Сначала покажите актора и его родителей: скрытый или не входящий в изоляцию, он не содержит изображения.",
+        "scene": "Захватывайте из сцены: секвенция показывает собственную копию этого актора."
       },
-      "captureRow": "Reflections",
-      "capture": "Capture",
-      "captureHint": "Captures the room again now, after a change the reflections do not show yet. The old ones stay on screen until the new ones are ready",
-      "nothing": "No reflection captured. Show the capture and its parents, leave the isolation, and raise its brightness above 0."
+      "captureRow": "Отражения",
+      "capture": "Захватить",
+      "captureHint": "Заново захватывает помещение сейчас после изменения, которое отражения ещё не показывают. Старые остаются на экране, пока не будут готовы новые",
+      "nothing": "Отражения не захвачены. Покажите захват и его родителей, выйдите из изоляции и поднимите его яркость выше 0."
     },
     "bodyCapsule": {
       "categories": {
