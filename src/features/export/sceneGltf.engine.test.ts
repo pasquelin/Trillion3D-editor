@@ -4,14 +4,14 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { createActor, emptyLevel, lightActor, meshActor } from '@/model/factory'
 import type { Actor, Level } from '@/model/level'
-import { newMaterial } from '@/model/materialAsset'
+import { newMaterial, type BlendMode } from '@/model/materialAsset'
 import { quatOf } from '@/model/transforms'
 import { heldBuffer, jsonRecords, openGltf } from '@/runtime/gltfContainer'
 import { closeLevel, openLevel } from '@/stores/level'
-import { useProjectStore } from '@/stores/project'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { testEngine as engine } from '@/testing/engine-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { openInStore } from '@/testing/project-fixtures'
 import { lossLines, SCENE_EXPORT_ACTIONS } from './sceneActions'
 import { sceneAsGltf, type SceneLoss } from './sceneGltf'
 
@@ -22,6 +22,18 @@ vi.mock('@/features/shell/dialogStore', async original => ({
   ...(await original<typeof import('@/features/shell/dialogStore')>()),
   askConfirm,
 }))
+
+const disposed = vi.hoisted((): unknown[] => [])
+vi.mock('@/runtime/textureShelf', async original => {
+  const actual = await original<typeof import('@/runtime/textureShelf')>()
+  return {
+    ...actual,
+    disposeMaterial: (material: Parameters<typeof actual.disposeMaterial>[0]) => {
+      disposed.push(material)
+      actual.disposeMaterial(material)
+    },
+  }
+})
 
 const placed = (actor: Actor, fields: Partial<Actor>): Actor => ({ ...actor, ...fields }) as Actor // the same actor, its name, its parent or its place changed
 
@@ -86,7 +98,7 @@ beforeAll(() => {
 
 afterEach(() => {
   closeLevel()
-  useProjectStore.setState({ project: null })
+  openInStore(null)
   askConfirm.mockClear()
 })
 
@@ -153,6 +165,110 @@ describe('a scene written as glTF', () => {
     expect(reasons(losses, 'Floor')).toEqual(['picture'])
   })
 
+  it('says the pictures of the material left on a mesh whose file cannot be read', async () => {
+    const wall = placed(meshActor('box', 'Wall'), { id: 'wall' })
+    if (wall.kind === 'mesh') {
+      wall.materialFile = 'Materials/Gone.mtlx'
+      wall.material = { ...wall.material, map: 'Images/gone.png' }
+    }
+    const gone = { ...NO_ASSETS, url: () => Promise.reject(new Error('no such file')) }
+    const { losses } = await exported({ ...emptyLevel('Main'), actors: [wall] }, 'glb', gone)
+    expect(reasons(losses, 'Wall')).toEqual(['material-file', 'picture'])
+  })
+
+  it('gives a camera the shape it keeps, or a wide one, in both projections', async () => {
+    const eye = (id: string, fields: object) =>
+      placed(createActor('camera', { name: id }), { id, ...fields })
+    const { files } = await exported({
+      ...emptyLevel('Main'),
+      actors: [
+        eye('free', {}),
+        eye('kept', { constrainAspectRatio: true, aspectRatio: 2 }),
+        eye('flat', { projection: 'orthographic', orthoHeight: 9 }),
+      ],
+    })
+    const { file, nodes, at } = readBack(files.get('Main.glb') ?? new Uint8Array())
+    const camera = (id: string) =>
+      jsonRecords(file.json.cameras)[nodes[at(id).children?.[0] ?? -1]?.camera ?? -1]
+    expect(camera('free')).toMatchObject({ perspective: { aspectRatio: 16 / 9 } })
+    expect(camera('kept')).toMatchObject({ perspective: { aspectRatio: 2 } })
+    expect(camera('flat')).toMatchObject({ orthographic: { xmag: 8, ymag: 4.5 } })
+  })
+
+  it('says the settings glTF has no word for: edges, facets, shadows, a camera’s look', async () => {
+    const wall = placed(meshActor('box', 'Wall'), { id: 'wall' })
+    if (wall.kind === 'mesh') {
+      wall.material = { ...wall.material, wireframe: true, flatShading: true }
+      wall.castShadow = false
+    }
+    const eye = placed(createActor('camera', { name: 'Eye' }), {
+      id: 'eye',
+      ...{ cine: { focusMethod: 'manual' }, postProcess: { vignetteIntensity: 1 } },
+    })
+    const { losses } = await exported({ ...emptyLevel('Main'), actors: [wall, eye] })
+    const of = (actor: string) =>
+      losses.filter(loss => loss.actor === actor).map(({ reason, field }) => [reason, field])
+    expect(of('Wall')).toEqual([
+      ['shadow', 'castShadow'],
+      ['material-switch', 'wireframe'],
+      ['material-switch', 'flatShading'],
+    ])
+    expect(of('Eye')).toEqual([
+      ['camera-look', 'focus'],
+      ['camera-look', 'postProcess'],
+    ])
+  })
+
+  it('says the scattered props, on a terrain or not', async () => {
+    const level: Level = {
+      ...emptyLevel('Main'),
+      // `as`: what the export reads of a scatter layer, its kind and its switch.
+      world: { layers: [{ id: 's', kind: 'scatter', enabled: true }] } as unknown as Level['world'],
+    }
+    const { losses } = await exported(level)
+    expect(losses).toContainEqual({ reason: 'scatter' })
+    expect(losses).not.toContainEqual({ reason: 'landscape' })
+  })
+
+  it('builds a shared material file once, names each of its wearers, and lets it go', async () => {
+    const actors = ['One', 'Two'].map(name => {
+      const actor = placed(meshActor('box', name), { id: name })
+      if (actor.kind === 'mesh') actor.materialFile = 'Materials/Shared.mtlx'
+      return actor
+    })
+    const made = newMaterial()
+    const shared = { ...made, surface: { ...made.surface, wireframe: true } }
+    disposed.length = 0
+    const { files, losses } = await exported({ ...emptyLevel('Main'), actors }, 'glb', {
+      ...NO_ASSETS,
+      read: async () => shared,
+    })
+    expect(disposed).toHaveLength(1)
+    expect(['One', 'Two'].map(name => reasons(losses, name))).toEqual([
+      ['material-switch'],
+      ['material-switch'],
+    ])
+    const { file } = readBack(files.get('Main.glb') ?? new Uint8Array())
+    expect(jsonRecords(file.json.materials)).toHaveLength(1)
+  })
+
+  it('names every actor of a material the engine writes otherwise', async () => {
+    const actors = ['One', 'Two'].map(name => {
+      const actor = placed(meshActor('box', name), { id: name })
+      if (actor.kind === 'mesh') actor.materialFile = 'Materials/Shared.mtlx'
+      return actor
+    })
+    const made = newMaterial()
+    const blendMode: BlendMode = 'additive'
+    const shared = { ...made, properties: { ...made.properties, blendMode } }
+    const { losses } = await exported({ ...emptyLevel('Main'), actors }, 'glb', {
+      ...NO_ASSETS,
+      read: async () => shared,
+    })
+    expect(reasons(losses, 'One')).toEqual(['material-blending'])
+    expect(reasons(losses, 'Two')).toEqual(['material-blending'])
+  })
+
   it('wears the material file an actor names', async () => {
     const wall = placed(meshActor('box', 'Wall'), { id: 'wall' })
     if (wall.kind === 'mesh') wall.materialFile = 'Materials/Green.mtlx'
@@ -185,7 +301,7 @@ describe('a scene written as glTF', () => {
 describe('export.scene', () => {
   it('writes into a project folder, replaces no file, and answers the losses', async () => {
     const fs = memoryFileSystem()
-    useProjectStore.setState({ fs })
+    openInStore(fs)
     openLevel('Scenes/Main.scene.json', village())
     const first = await runAction('export.scene', { folder: 'Exports' }, 'mcp')
     expect(first).toMatchObject({ ok: true, data: { written: ['Exports/My village.glb'] } })
@@ -197,9 +313,22 @@ describe('export.scene', () => {
     expect(askConfirm).not.toHaveBeenCalled()
   })
 
+  it('writes nothing once another project is open', async () => {
+    const [mine, other] = [memoryFileSystem(), memoryFileSystem()]
+    openInStore(mine, 'a')
+    openLevel('Scenes/Main.scene.json', village())
+    askConfirm.mockImplementationOnce(async () => {
+      openInStore(other, 'b')
+      return true
+    })
+    const said = await runAction('export.scene', { folder: '' }, 'ui')
+    expect(said).toMatchObject({ ok: false, error: expect.stringContaining('project') })
+    expect(await other.stat('My village.glb')).toBeNull()
+  })
+
   it('shows a person the losses first, and writes nothing once refused', async () => {
     const fs = memoryFileSystem()
-    useProjectStore.setState({ fs })
+    openInStore(fs)
     openLevel('Scenes/Main.scene.json', village())
     askConfirm.mockResolvedValueOnce(false)
     const said = await runAction('export.scene', { folder: '' }, 'ui')

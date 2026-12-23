@@ -595,7 +595,7 @@ const COMPOSED_KEYS: readonly string[] = [
   ...[
     ...['model', 'actor-kind', 'behaviour', 'light-files', 'light-kind', 'material-file'],
     ...['material-replaced', 'material-changed', 'picture', 'landscape', 'foliage'],
-    ...['surroundings', 'other'],
+    ...['shadow', 'camera-look', 'scatter', 'surroundings', 'other'],
   ].map(family => `export.scene.losses.${family}`),
   // The Fog Sphere: its rows and what greys them.
   'details.kinds.fogSphere',

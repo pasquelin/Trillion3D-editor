@@ -1575,7 +1575,8 @@ attendez la fin du HLOD, ou arrêtez-le dans la fenêtre Compilation des modèle
 données (`.bin`). Le fichier garde les acteurs, leurs parents, les formes, les matières, les images,
 les lumières et les caméras. Le format ne garde pas tout : une fenêtre dit d'abord ce qui sera perdu,
 et le Journal de sortie le garde. Un modèle compilé devient un repère vide : partagez son fichier
-source. Le paysage, le feuillage, le ciel, la physique et les sons ne sont pas écrits.
+source. Le paysage, les objets dispersés, le feuillage, le ciel, la physique et les sons ne sont pas
+écrits. Une caméra perd sa mise au point et ses effets.
 
 **Fichier › Exporter le projet** produit une archive `.zip` du projet, réimportable.
 **Fichier › Importer un projet (.zip)**, ou un zip de projet déposé dans le Content Browser, demande
