@@ -20,6 +20,16 @@ export type WaterSettings = {
   waveLength: number
   waveDirection: number
   waveSteepness: number
+  /** How far the smaller waves stray from the largest: 0 all run its way, 1 a natural sea. */
+  waveSpread: number
+  /** Degrees the waves are ahead by at the start. */
+  wavePhase: number
+  reflectivity: number
+  refractionIndex: number
+  forwardScattering: number
+  behindColor: string
+  cover: number
+  coverColor: string
   density: number
   linearDrag: number
   angularDrag: number
@@ -75,6 +85,16 @@ export const WATER_DEFAULTS: WaterSettings = {
   ...LAKE,
   underwater: true,
   waveDirection: 20,
+  waveSpread: 1,
+  wavePhase: 0,
+  // The engine's specular of water: a reflectance of 2 %, with the index of clear water.
+  reflectivity: 0.25,
+  refractionIndex: 1.33,
+  // Mostly forward, as in clear water.
+  forwardScattering: 0.2,
+  behindColor: '#ffffff',
+  cover: 0,
+  coverColor: '#ffffff',
   density: 1000,
   linearDrag: 0.5,
   angularDrag: 0.05,
@@ -205,18 +225,18 @@ const SEA_STATE = [
   { length: 0.41, height: 0.2, stray: -47 },
 ]
 
-/** The waves the actor's four fields ask: none where they have no height. */
+/** The waves the actor's fields ask: none where they have no height. */
 export function wavesOf(water: WaterSettings): Wave[] {
   if (water.waveHeight === 0) return []
   return SEA_STATE.map(({ length, height, stray }, rank) => {
-    const heading = (water.waveDirection + stray) * DEG
+    const heading = (water.waveDirection + stray * water.waveSpread) * DEG
     return {
       direction: [Math.cos(heading), Math.sin(heading)],
       wavelength: water.waveLength * length,
       amplitude: water.waveHeight * height,
       steepness: water.waveSteepness,
       // Apart from the start, so that no crest of all three stands at the world's middle.
-      phase: rank * 2.1,
+      phase: rank * 2.1 + water.wavePhase * DEG,
     }
   })
 }

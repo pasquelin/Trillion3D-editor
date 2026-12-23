@@ -1,4 +1,5 @@
 import type { Object3D, World } from 'trillion3d'
+import { hexToLinear } from '@shared/color'
 import type { Engine } from '@/engine/loadEngine'
 import { boxEdges } from '@/engine/viewAids'
 import type { Actor, ActorOf } from '@/model/level'
@@ -23,10 +24,12 @@ type WaterSpec = NonNullable<World['physics']['water']>
 const ABSORPTION = 'Absorption'
 const SCATTERING = 'Scattering'
 const ROUGHNESS = 'Roughness'
-/** The engine's specular of a surface of water: a reflectance of 2 %, an index of 1.33. */
-const WATER_SPECULAR = 0.25
-/** How far the light a water throws back goes on ahead: mostly forward, as in clear water. */
-const FORWARD = 0.2
+const REFLECTIVITY = 'Reflectivity'
+const REFRACTION = 'Refraction'
+const FORWARD = 'Forward scattering'
+const BEHIND = 'Behind colour'
+const COVER = 'Cover'
+const COVER_COLOUR = 'Cover colour'
 
 /** The graph each water's material wears, and the shape its surface was cut to. */
 const worn = new WeakMap<Object3D, { graph: Graph; cut: string }>()
@@ -42,10 +45,12 @@ const surface = (engine: Engine, water: WaterSettings) =>
 /** A graph wired to the engine's water outputs: its material is drawn as thin water. */
 function waterGraph(engine: Engine): Graph {
   const g = engine.material.graph('surface')
-  g.output('baseColor', g.constant(0, 0, 0))
-  g.output('opacity', g.constant(0))
-  g.output('specular', g.constant(WATER_SPECULAR))
-  g.output('phaseG', g.constant(FORWARD))
+  g.output('baseColor', g.vectorParameter(COVER_COLOUR, [1, 1, 1]))
+  g.output('opacity', g.scalarParameter(COVER, 0))
+  g.output('specular', g.scalarParameter(REFLECTIVITY, 0))
+  g.output('refraction', g.scalarParameter(REFRACTION, 1))
+  g.output('phaseG', g.scalarParameter(FORWARD, 0))
+  g.output('colorScaleBehindWater', g.vectorParameter(BEHIND, [1, 1, 1]))
   g.output('roughness', g.scalarParameter(ROUGHNESS, 0))
   g.output('absorptionCoefficients', g.vectorParameter(ABSORPTION, [0, 0, 0]))
   g.output('scatteringCoefficients', g.vectorParameter(SCATTERING, [0, 0, 0]))
@@ -57,6 +62,12 @@ function writeLook(mesh: WaterMesh, graph: Graph, water: WaterSettings): void {
   graph.set(ABSORPTION, absorption)
   graph.set(SCATTERING, scattering)
   graph.set(ROUGHNESS, water.roughness)
+  graph.set(REFLECTIVITY, water.reflectivity)
+  graph.set(REFRACTION, water.refractionIndex)
+  graph.set(FORWARD, water.forwardScattering)
+  graph.set(BEHIND, hexToLinear(water.behindColor))
+  graph.set(COVER, water.cover)
+  graph.set(COVER_COLOUR, hexToLinear(water.coverColor))
   mesh.waterBody = {
     underwaterPostProcess: water.underwater,
     overlapPriority: water.overlapPriority,

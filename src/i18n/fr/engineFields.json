@@ -10205,6 +10205,10 @@
     "cameraPost": {
       "vignette": "Assombrit les bords de l’image et ramène l’œil au centre : 0 n’assombrit rien.",
       "sharpness": "Renforce les détails de l’image après l’anticrénelage : 0 la laisse telle quelle."
+    },
+    "frameCost": {
+      "costs": "Activé, il coûte du temps d’image.",
+      "saves": "Il fait gagner du temps d’image."
     }
   }
 }

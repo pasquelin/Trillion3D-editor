@@ -790,6 +790,10 @@
         "drawingDetails": {
           "title": "Détail de la lumière et des rides",
           "description": "Ces réglages valent pour toutes les eaux de la scène."
+        },
+        "quality": {
+          "title": "Qualité et coût de l’eau",
+          "description": "Ces réglages valent pour toutes les eaux de la scène. Leur bulle dit lesquels coûtent du temps d’image."
         }
       },
       "preset": "Aspect",
@@ -802,7 +806,7 @@
         "murky": "Eau trouble"
       },
       "size": "Taille (m)",
-      "sizeHint": "La largeur suit l’axe X de l’acteur, la longueur son axe Z",
+      "sizeHint": "La largeur suit l’axe X de l’acteur, la longueur son axe Z. Une eau qui remplit l’écran coûte plus de temps d’image",
       "fields": {
         "tint": "Teinte",
         "visibility": "Clarté (m)",
@@ -820,15 +824,23 @@
         "suction": "Boue : succion (Pa)",
         "underwater": "Image sous l’eau",
         "depth": "Distance jusqu’au fond (m)",
-        "overlapPriority": "Eau choisie d’abord"
+        "overlapPriority": "Eau choisie d’abord",
+        "waveSpread": "Dispersion des vagues",
+        "wavePhase": "Avance des vagues (°)",
+        "reflectivity": "Force des reflets",
+        "refractionIndex": "Déviation de la lumière",
+        "forwardScattering": "Sens de la lumière dans l’eau",
+        "behindColor": "Couleur vue à travers",
+        "cover": "Couche opaque",
+        "coverColor": "Couleur de la couche"
       },
       "fieldHints": {
         "tint": "La couleur que prend un fond blanc vu à travers l’eau. Une teinte pâle donne une eau claire",
         "visibility": "La distance où l’eau prend toute sa teinte : montez-la pour voir plus loin dans l’eau",
         "cloudiness": "La lumière que l’eau renvoie avant le fond, comme avec de la boue : à 0, l’eau est limpide",
         "roughness": "À 0, les reflets sont nets comme dans un miroir ; plus haut, ils deviennent flous",
-        "waveHeight": "De la surface au repos à la plus haute crête. À 0, l’eau est plate",
-        "waveLength": "La distance entre deux crêtes de la plus grande vague ; les autres sont plus courtes",
+        "waveHeight": "De la surface au repos à la plus haute crête. À 0, l’eau est plate et coûte moins de temps d’image",
+        "waveLength": "La distance entre deux crêtes de la plus grande vague. Des vagues courtes sur une grande eau coûtent du temps d’image",
         "waveDirection": "Le sens où vont les vagues : 0 suit l’axe X du monde, 90 l’axe Z",
         "waveSteepness": "À 0, les vagues sont rondes ; à 1, leurs crêtes sont pointues",
         "density": "1000 pour l’eau douce, 1025 pour l’eau de mer. Plus elle est haute, plus les objets flottent",
@@ -837,16 +849,25 @@
         "current": "Emporte les objets qui flottent, selon les axes du monde",
         "yield": "La poussée que la boue supporte avant qu’un objet s’enfonce : 0 pour de l’eau, 2000 à 5000 pour une boue molle",
         "suction": "La force qui retient un objet qui sort de la boue : 0 pour de l’eau, 5000 à 10000 pour une boue",
-        "underwater": "Teinte et trouble l’image quand la caméra passe sous la surface",
+        "underwater": "Teinte et trouble l’image quand la caméra passe sous la surface. Cela coûte du temps d’image sous l’eau seulement",
         "depth": "La distance jusqu’au fond, pour l’image sous l’eau. Vide, le moteur cherche le sol sous la surface",
-        "overlapPriority": "Une seule eau porte les vagues et les objets : celle qui a le plus grand nombre. Une caméra dans deux eaux suit la même règle"
+        "overlapPriority": "Une seule eau porte les vagues et les objets : celle qui a le plus grand nombre. Une caméra dans deux eaux suit la même règle",
+        "waveSpread": "À 0, toutes les vagues vont dans le même sens ; à 1, elles se croisent comme en mer",
+        "wavePhase": "Décale le départ des vagues : 360 fait un tour complet",
+        "reflectivity": "La lumière que la surface renvoie vue de face : 0,25 pour de l’eau",
+        "refractionIndex": "Combien l’eau déforme ce qu’on voit à travers : 1 ne déforme rien, 1,33 est de l’eau",
+        "forwardScattering": "Où va la lumière que le voile renvoie : vers l’avant au-dessus de 0, vers l’arrière au-dessous",
+        "behindColor": "Multiplie la couleur de ce qu’on voit à travers l’eau : le blanc ne change rien",
+        "cover": "Cache l’eau sous une couche, comme de la mousse ou des algues : à 1, on ne voit que la couche",
+        "coverColor": "La couleur de la mousse ou des algues"
       },
       "needs": {
         "height": "Donnez d’abord une hauteur aux vagues.",
         "first": "Une autre eau porte les vagues et les objets : une seule par scène. Montez « Eau choisie d’abord » (Vagues) pour choisir celle-ci.",
         "underwater": "Activez d’abord l’image sous l’eau.",
         "sun": "Placez d’abord une lumière directionnelle qui projette des ombres : elle dessine ces motifs.",
-        "shown": "Cette eau est cachée : affichez-la, avec les groupes qui la contiennent."
+        "shown": "Cette eau est cachée : affichez-la, avec les groupes qui la contiennent.",
+        "cover": "Donnez d’abord une couche opaque au-dessus de 0."
       }
     },
     "waterExclusion": {

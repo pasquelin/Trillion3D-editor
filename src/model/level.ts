@@ -1121,6 +1121,37 @@ const WaterActor = ActorBase.extend({
     .optional()
     .describe('Degrees from the world X toward the world Z the waves run to; 20 by default'),
   waveSteepness: share.describe('0 round waves, 1 the sharpest crests; 0.3 by default'),
+  waveSpread: share.describe(
+    'How far the smaller waves stray from the direction: 0 all run the same way, 1 a natural sea; 1 by default',
+  ),
+  wavePhase: z
+    .number()
+    .optional()
+    .describe('Degrees the waves are ahead by at the start; 0 by default'),
+  reflectivity: share.describe(
+    'How much light the surface mirrors when seen straight on; 0.25, water, by default',
+  ),
+  refractionIndex: z
+    .number()
+    .min(1)
+    .max(3)
+    .optional()
+    .describe('How much the water bends what is seen through it: 1 not at all; 1.33 by default'),
+  forwardScattering: z
+    .number()
+    .min(-0.95)
+    .max(0.95)
+    .optional()
+    .describe(
+      'Where the light its cloudiness throws back goes: 0 every way, up to 0.95 onward, down to -0.95 back; 0.2 by default',
+    ),
+  behindColor: Color.optional().describe(
+    'A colour what is seen through the water is multiplied by; "#ffffff", none, by default',
+  ),
+  cover: share.describe(
+    'How much an opaque layer hides the water, as foam or algae: 0 none, by default, 1 the layer alone',
+  ),
+  coverColor: Color.optional().describe('The colour of that layer; "#ffffff" by default'),
   density: aboveZero.describe(
     'kg/m³: a body lighter than it floats; 1000, fresh water, by default, 1025 sea water',
   ),
