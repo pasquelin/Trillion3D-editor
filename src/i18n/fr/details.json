@@ -479,6 +479,7 @@
         "lensBladesDrawn": "Choisissez d’abord une qualité plus haute, ou activez « Bokeh du rassemblement » (Rendu › Effets d’image) : la qualité en vigueur dessine des taches rondes.",
         "lensSwirlDrawn": "Choisissez d’abord une qualité plus haute, ou activez « Défocus léger de recombinaison » (Rendu › Effets d’image) : la qualité en vigueur ne dessine pas le tourbillon.",
         "lensBarrelDrawn": "Choisissez d’abord une qualité plus haute, ou donnez à « Diffusion de l’arrière-plan » l’occlusion (Rendu › Effets d’image) : la qualité en vigueur ne dessine pas l’ombre du fût.",
+        "lensBarrelShare": "Montez d’abord « Part maximale diffusée » au-dessus de 0 (Rendu › Effets d’image) : rien n’est diffusé sinon, et le fût ne se voit que là.",
         "bloomIntensity": "Montez d’abord « Intensité » du halo au-dessus de 0.",
         "bloomGaussian": "Choisissez d’abord la méthode « Gaussienne » : la convolution ne lit pas ce réglage.",
         "bloomGaussianIntensity": "Montez d’abord « Intensité des flous gaussiens » au-dessus de 0.",

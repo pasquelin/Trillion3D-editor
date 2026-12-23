@@ -485,6 +485,7 @@
         "lensBladesDrawn": "Choose a higher quality first, or turn on “Depth of Field Gather Bokeh” (Rendering › Image Effects): the quality in effect draws round spots.",
         "lensSwirlDrawn": "Choose a higher quality first, or turn on “Depth of Field Recombine” (Rendering › Image Effects): the quality in effect draws no swirl.",
         "lensBarrelDrawn": "Choose a higher quality first, or give “Depth of Field Background Scatter” the occlusion (Rendering › Image Effects): the quality in effect draws no shade of the barrel.",
+        "lensBarrelShare": "Raise “Depth of Field Scatter Max Ratio” above 0 first (Rendering › Image Effects): nothing is scattered otherwise, and the barrel shows only there.",
         "bloomIntensity": "Raise the bloom’s “Intensity” above 0 first.",
         "bloomGaussian": "Choose the “Gaussian” method first: the convolution does not read this setting.",
         "bloomGaussianIntensity": "Raise “Gaussian Blur Intensity” above 0 first.",

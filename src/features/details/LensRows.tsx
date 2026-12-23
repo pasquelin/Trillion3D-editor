@@ -49,6 +49,8 @@ export function LensRows({ inForce, values, onChange }: LensRowsProps) {
       <NumberRow
         label={t('details.post.focusDistance')}
         {...num('focusDistance')}
+        // Above the engine's 0, which draws no blur at all and says nothing of it.
+        min={0.01}
         step={0.5}
         hint={t('details.post.focusDistanceHint')}
         scId="world.post.dofFocus"

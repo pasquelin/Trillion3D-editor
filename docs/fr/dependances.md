@@ -52,7 +52,7 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
   « balanced » et « fine » (`drawnBy`). Sans aucun des trois réglages « Bokeh » en action, les
   lamelles et l'ouverture maximale sont grisées. Avec l'accumulateur bas, sans recombinaison ni
   diffusion par occlusion, le tourbillon est grisé. Le fût attend une diffusion à cette même
-  qualité. Une caméra à objectif de cinéma qui fait le point remplace, tant qu'elle est à
+  qualité, et une part maximale diffusée au-dessus de 0. Une caméra à objectif de cinéma qui fait le point remplace, tant qu'elle est à
   l'antenne, la mise au point, l'ouverture, l'ouverture maximale, les lamelles, la largeur du
   capteur, le facteur anamorphique et l'échelle des proportions (`HANDED`, `runtime/post.ts`) : une
   note le dit et rien n'est grisé, ces valeurs servant dès qu'elle quitte l'antenne. Sans le module

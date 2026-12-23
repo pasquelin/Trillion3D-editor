@@ -8,7 +8,11 @@ import { focusFields, lensFields, lensWaits } from './lensFields'
 const schema: EngineSchema = JSON.parse(schemaText)
 
 /** The waits with the engine's settings as a preset and `set` leave them in force. */
-function waitsOf(values: Record<string, unknown>, set: Record<string, string> = {}, preset = '') {
+function waitsOf(
+  values: Record<string, unknown>,
+  set: Record<string, string | number> = {},
+  preset = '',
+) {
   const { settings } = emptyLevel('Main')
   const engine = { values: set, quality: preset ? { preset } : {} }
   const facts = settingFacts(schema, {
@@ -95,6 +99,12 @@ describe('the lens of the scene’s depth of field', () => {
       barrelRadius: need('lensBarrelDrawn'),
       barrelLength: need('lensBarrelDrawn'),
     })
+  })
+
+  it('names the share scattered where it is 0, not a scatter already on', () => {
+    const waits = waitsOf(FULL, { depthOfFieldScatterMaxRatio: 0 })
+    expect(waits.barrelLength).toBe('details.post.needs.lensBarrelShare')
+    expect(waits.barrelRadius).toBe('details.post.needs.lensBarrelShare')
   })
 
   it('greys nothing at the qualities that draw the whole lens', () => {
