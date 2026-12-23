@@ -1,4 +1,4 @@
-import type { Terrain } from 'trillion3d'
+import type { Terrain, World } from 'trillion3d'
 import type { ReliefLayer } from '@/model/world'
 import type { GroundPaint, PixelRect } from '@/shared/domain/groundPaint'
 import type { HeightmapSamples } from '@/shared/domain/heightmap'
@@ -8,6 +8,7 @@ import { groundWeightReader, type EngineGround } from './groundLayers'
 import type { TerrainFiles } from './terrainFiles'
 import { grownTo, wholeRect, type SampleRect } from './terrainGeometry'
 import { engineGrid, weightsOver, type EngineTerrainGrid } from './terrainGrid'
+import { underWay } from './worldWork'
 
 /**
  * The weights of a terrain's paint layers written into the engine's terrain
@@ -96,6 +97,7 @@ export type WeightsView = {
 }
 
 type WeightsHost = {
+  world: World
   files: TerrainFiles
   onChange(): void
   warn(text: string): void
@@ -174,6 +176,7 @@ export function createTerrainWeights<V extends WeightsView>(
         if (view.weightsLoading?.until === until) view.weightsLoading = null
       })
     view.weightsLoading = { path, until }
+    underWay(host.world, until)
   }
 
   /**

@@ -35,6 +35,8 @@ function drawing() {
 }
 
 let fs = memoryFileSystem()
+/** The view's size, as each test sets it. */
+let shape = { width: 1000, height: 500 }
 /** The pictures written, the folder's own role marker left out. */
 const pictures = async () =>
   (await fs.list('Images').catch(() => []))
@@ -46,13 +48,14 @@ beforeAll(() => {
 })
 
 beforeEach(() => {
+  shape = { width: 1000, height: 500 }
   fs = memoryFileSystem()
   openInStore(fs)
   useProjectStore.setState({ roles: { image: 'Images' } })
   openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
   const view = {
     onRenderSize: () => () => undefined,
-    size: () => ({ width: 1000, height: 500 }),
+    size: () => shape,
     cameraPose: () => ({ position: [0, 1, 5], target: [0, 0, 0] }),
     lens: () => ({ fov: 50, near: 0.1 }),
   }
@@ -110,10 +113,34 @@ describe('the reference image', () => {
       data: {
         width: 600,
         height: 300,
-        samples: 4,
+        samples: 2,
+        samplesPerPixel: 4,
         path: expect.stringMatching(/^Images\/.*\.png$/),
       },
     })
+  })
+
+  it('keeps the view’s shape when a side reaches a bound', async () => {
+    shape = { width: 9000, height: 1000 }
+    takeReference.mockRejectedValue(new Error('not drawn'))
+    const sizeOf = async (asked: object) => {
+      await runAction('viewport.referenceImage', asked, 'mcp')
+      const { width, height } = takeReference.mock.lastCall?.[0] ?? {}
+      return [width, height]
+    }
+    expect(await sizeOf({})).toEqual([4096, 455])
+    expect(await sizeOf({ height: 1000 })).toEqual([4096, 455])
+    shape = { width: 200, height: 40 }
+    expect(await sizeOf({})).toEqual([320, 64])
+  })
+
+  it('stops when another project opens', async () => {
+    const shot = drawing()
+    const answer = runAction('viewport.referenceImage', {}, 'mcp')
+    await waitFor(() => expect(takeReference).toHaveBeenCalled())
+    openInStore(memoryFileSystem(), 'other')
+    expect(shot.watch().signal?.aborted).toBe(true)
+    expect(await answer).toMatchObject({ ok: true, data: { cancelled: true } })
   })
 
   it('gives an agent the engine’s own refusal', async () => {

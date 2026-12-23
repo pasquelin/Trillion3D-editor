@@ -14,6 +14,7 @@ import { noteModelBox } from '@/model/foliageBounds'
 import { isLoadedModel } from './actors'
 import type { AssetSource } from './build'
 import { modelLoaded } from './modelLoadHook'
+import { underWay } from './worldWork'
 
 /**
  * The level's foliage as engine objects: each instance a placement of its type's compiled model
@@ -42,6 +43,8 @@ const CELLS_AT_ONCE = 2
 
 type FoliageHost = {
   engine: Engine
+  /** The world that waits for the cells near the eye to be built (`worldSettled`). */
+  world?: World
   scene: { load(url: string): Promise<Object3D> }
   assets: AssetSource
   /** Where the eye is now, or null before the first frame. */
@@ -246,10 +249,11 @@ export function createFoliageSurface(root: Object3D, host: FoliageHost) {
       const next = pending.shift()
       if (!next || !stale(next.cell) || !held.has(next.entry.type.id)) continue
       building += 1
-      void build(next.entry, next.cell).finally(() => {
+      const built = build(next.entry, next.cell).finally(() => {
         building -= 1
         pump()
       })
+      underWay(host.world, built)
     }
   }
 
