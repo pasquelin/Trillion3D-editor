@@ -82,11 +82,15 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
   grise tout. Un acteur montré par une séquence grise le bouton. Un acteur caché
   aussi : par lui-même, par un parent, ou par la vue. Avec plusieurs captures choisies, le bouton
   reste actif si une seule est possible (`captureWait.ts`, `CubeCaptureSection.tsx`).
-- **Eau :** une hauteur à 0 grise les autres lignes des vagues. Les vagues et la flottaison sont
-  grisées si une autre eau de la scène les porte. Sans le module de physique, la
-  flottaison n'est pas montrée. L'image sous l'eau éteinte grise la profondeur. Les
-  motifs de lumière attendent une lumière directionnelle qui projette des ombres. Leurs réglages et
-  ceux des rides attendent leur interrupteur (`WaterSection.tsx`).
+- **Eau :** une hauteur à 0 grise les autres lignes des vagues. Les vagues et la flottaison sont grisées
+  si l'eau est cachée, elle ou un parent, ou si une autre eau les porte : la bulle dit laquelle des deux
+  raisons (`waterWait`). « Eau choisie d'abord » se montre avec deux eaux ou plus. Sans le module de
+  physique, la flottaison et la boue ne sont pas montrées. L'image sous l'eau éteinte grise la distance
+  jusqu'au fond. Les motifs de lumière attendent une lumière directionnelle affichée qui projette des
+  ombres. Les autres attentes viennent des tables de la fenêtre des réglages (`useSettingWaits`,
+  `WaterSection.tsx`).
+- **Volume sans eau :** le choix et la liste se montrent avec deux eaux ou plus, ou si un choix est déjà
+  fait (`WaterExclusionSection.tsx`).
 - **Composants :** actif éteint, aller-retour, réglages de script sans fichier.
 - **Séquence :** transition, pentes, fondus, boucle, sous-piste, caméra, visée (ce qui attend sa
   cible : « Regarder », « Suivre », « Mise au point sur ») ; « Jouée par le joueur » sur un acteur

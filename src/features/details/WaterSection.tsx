@@ -1,26 +1,32 @@
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useShallow } from 'zustand/react/shallow'
 import { DescriptorSection } from '@/components/DescriptorSection'
 import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
+import { VectorField } from '@/components/VectorField'
 import { act } from '@/core/actions/registry'
+import { EDIT_GESTURE } from '@/core/gesture'
 import { familyOf, type FieldSchema } from '@/engine/engineSchema'
 import { useModuleOn } from '@/engine/openProjectModules'
 import { fieldWords } from '@/features/settings/fieldWords'
-import { useSettingInForce } from '@/features/settings/gates/useSettingInForce'
+import { useSettingWaits } from '@/features/settings/gates/useSettingInForce'
 import { SchemaForm } from '@/features/settings/SchemaForm'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
-import type { Actor } from '@/model/level'
+import { actorsById, showsWithParents } from '@/model/hierarchy'
+import type { Level } from '@/model/level'
 import {
-  floatingWater,
   presetOf,
   WATER_DEFAULTS,
   WATER_PRESET_NAMES,
   waterSettings,
+  watersIn,
+  waterWait,
   type WaterActor,
   type WaterDrawing,
   type WaterSettings,
+  type WaterWait,
 } from '@/model/water'
 import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
@@ -34,32 +40,38 @@ const share: PropertySpec = { control: 'slider', min: 0, max: 1, step: 0.01 }
 const metres = (min: number, step: number): PropertySpec => ({ control: 'number', min, step })
 
 /** The fields of each section, in the order they are read; null for a switch. */
-const LOOK: Specs = {
-  width: metres(0.1, 1),
-  length: metres(0.1, 1),
+const MAIN: Specs = {
   tint: { control: 'color' },
   visibility: metres(0.05, 0.5),
-  cloudiness: share,
-  roughness: share,
+  waveHeight: metres(0, 0.01),
 }
 const WAVES: Specs = {
-  waveHeight: metres(0, 0.01),
   waveLength: metres(0.2, 0.5),
   waveDirection: { control: 'number', step: 5 },
   waveSteepness: share,
+}
+/** Beside the waves: it chooses the water that carries them. */
+const PRIORITY: Specs = {
+  overlapPriority: { control: 'number', min: -1000, max: 1000, step: 1 },
 }
 const FLOATING: Specs = {
   density: metres(1, 25),
   linearDrag: metres(0, 0.05),
   angularDrag: metres(0, 0.01),
   current: { control: 'vector3', step: 0.1 },
-  yield: metres(0, 100),
-  suction: metres(0, 100),
 }
 const CAMERA: Specs = {
   underwater: null,
   depth: metres(0.1, 0.5),
-  overlapPriority: { control: 'number', min: -1000, max: 1000, step: 1 },
+}
+const ADVANCED: Specs = {
+  cloudiness: share,
+  roughness: share,
+}
+/** What a mud does to a body, no water does. */
+const MUD: Specs = {
+  yield: metres(0, 100),
+  suction: metres(0, 100),
 }
 
 /** Where a scrub of a depth never set starts, in metres. */
@@ -88,34 +100,58 @@ function waterFields(
   })
 }
 
-const waterLookFields = (actor: WaterActor) => waterFields(actor, LOOK)
+/** What a water that carries neither waves nor bodies says of it. */
+const CARRY_WORDS: Record<WaterWait, string> = {
+  hidden: 'details.water.needs.shown',
+  other: 'details.water.needs.first',
+}
+const carryWord = (wait: WaterWait | null) => (wait ? CARRY_WORDS[wait] : undefined)
 
-/** `floats`: whether the scene's bodies float in this one, whose waves are the only ones drawn. With
- *  no height there is no wave to shape. */
-export const waterWaveFields = (actor: WaterActor, floats: boolean) =>
-  waterFields(actor, WAVES, (name, water) => {
-    if (!floats) return 'details.water.needs.first'
-    return name !== 'waveHeight' && water.waveHeight === 0
-      ? 'details.water.needs.height'
-      : undefined
-  })
+/** Only the height of the waves waits on something: the water that carries them. */
+export const waterMainFields = (actor: WaterActor, wait: WaterWait | null) =>
+  waterFields(actor, MAIN, name => (name === 'waveHeight' ? carryWord(wait) : undefined))
 
-/** `floats`, as for the waves. */
-export const waterFloatingFields = (actor: WaterActor, floats: boolean) =>
-  waterFields(actor, FLOATING, () => (floats ? undefined : 'details.water.needs.first'))
+/** With no height there is no wave to shape. `several`: whether the scene holds other waters. */
+export const waterWaveFields = (actor: WaterActor, wait: WaterWait | null, several: boolean) => [
+  ...waterFields(
+    actor,
+    WAVES,
+    (_, water) =>
+      carryWord(wait) ?? (water.waveHeight === 0 ? 'details.water.needs.height' : undefined),
+  ),
+  ...(several ? waterFields(actor, PRIORITY) : []),
+]
+
+export const waterFloatingFields = (actor: WaterActor, wait: WaterWait | null) =>
+  waterFields(actor, FLOATING, () => carryWord(wait))
 
 export const waterCameraFields = (actor: WaterActor) =>
   waterFields(actor, CAMERA, (name, water) =>
     name === 'depth' && !water.underwater ? 'details.water.needs.underwater' : undefined,
   )
 
-/** The Water in the Details panel: its look, its waves, what light does under it, what floats. */
+/** `physics`: whether the project has any body for a mud to hold. */
+const waterAdvancedFields = (actor: WaterActor, wait: WaterWait | null, physics: boolean) => [
+  ...waterFields(actor, ADVANCED),
+  ...(physics ? waterFields(actor, MUD, () => carryWord(wait)) : []),
+]
+
+/**
+ * The Water in the Details panel: what a first water needs, seven rows at most, then the rest in
+ * folds that start closed.
+ */
 export function WaterSections({ actor }: { actor: WaterActor }) {
   const { t } = useTranslation()
   const patch = usePatch(actor)
-  // Nothing floats, nor does the water move, without the physics.
+  // Nothing floats without the physics.
   const physics = useModuleOn('physics')
-  const floating = useLevelStore(state => (state.level ? floatingWater(state.level)?.id : null))
+  const several = useLevelStore(state => state.level !== null && watersIn(state.level) > 1)
+  const ids = [actor, ...useKindPeers(actor)].map(one => one.id)
+  const waits = useLevelStore(
+    useShallow(state => ids.map(id => (state.level ? waterWait(state.level, id) : null))),
+  )
+  const waitOf = (one: WaterActor) => waits[ids.indexOf(one.id)] ?? null
+  const drawing = useWaterDrawing()
   const section = (name: string, fields: PropertyField[]) => ({
     title: t(`details.water.sections.${name}.title`),
     description: t(`details.water.sections.${name}.description`),
@@ -126,83 +162,129 @@ export function WaterSections({ actor }: { actor: WaterActor }) {
     onChange: (field: string, value: unknown) => patch({ [field]: value }),
     onPatch: patch,
   })
-  const look = useCommonFields(actor, waterLookFields)
-  const waves = useCommonFields(actor, one => waterWaveFields(one, one.id === floating))
-  const floats = useCommonFields(actor, one => waterFloatingFields(one, one.id === floating))
+  const main = useCommonFields(actor, one => waterMainFields(one, waitOf(one)))
+  const waves = useCommonFields(actor, one => waterWaveFields(one, waitOf(one), several))
+  const floats = useCommonFields(actor, one => waterFloatingFields(one, waitOf(one)))
   const camera = useCommonFields(actor, waterCameraFields)
+  const advanced = useCommonFields(actor, one => waterAdvancedFields(one, waitOf(one), physics))
   return (
     <>
-      <PresetSection actor={actor} />
-      <DescriptorSection {...section('look', look)} />
-      <DescriptorSection {...section('waves', waves)} />
-      <DrawingSection />
-      {physics && <DescriptorSection {...section('floating', floats)} />}
+      <DescriptorSection
+        {...section('main', main)}
+        before={
+          <>
+            <PresetField actor={actor} ids={ids} />
+            <SizeField actor={actor} />
+          </>
+        }
+      />
+      <DrawingSection name="drawing" shown={SWITCHES} drawing={drawing} />
+      <DescriptorSection {...section('waves', waves)} defaultOpen={false} />
+      {physics && <DescriptorSection {...section('floating', floats)} defaultOpen={false} />}
       <DescriptorSection
         {...section('camera', camera)}
+        defaultOpen={false}
         onClear={field => patch({ [field]: undefined })}
       />
+      <DescriptorSection {...section('advanced', advanced)} defaultOpen={false}>
+        <DrawingSection name="drawingDetails" shown={DETAILS} drawing={drawing} />
+      </DescriptorSection>
     </>
   )
 }
 
 /** The ready looks: the one the water has is read off its fields, never stored. */
-function PresetSection({ actor }: { actor: WaterActor }) {
+function PresetField({ actor, ids }: { actor: WaterActor; ids: string[] }) {
   const { t } = useTranslation()
-  const ids = [actor, ...useKindPeers(actor)].map(one => one.id)
   const differ = useDiffer(actor)(presetOf)
   return (
-    <PropertySection
-      title={t('details.water.sections.preset.title')}
-      description={t('details.water.sections.preset.description')}
+    <SelectField
+      label={t('details.water.preset')}
+      value={differ ? null : presetOf(actor)}
+      unnamedLabel={t('details.water.presetOwn')}
+      options={WATER_PRESET_NAMES.map(name => ({
+        value: name,
+        label: t(`details.water.presets.${name}`),
+      }))}
+      hint={HINT_LEFT(t('details.water.presetHint'))}
       scId="water.preset"
-    >
-      <SelectField
-        label={t('details.water.preset')}
-        value={differ ? null : presetOf(actor)}
-        unnamedLabel={t('details.water.presetOwn')}
-        options={WATER_PRESET_NAMES.map(name => ({
-          value: name,
-          label: t(`details.water.presets.${name}`),
-        }))}
-        hint={HINT_LEFT(t('details.water.presetHint'))}
-        scId="water.preset"
-        onChange={preset => act('water.applyPreset', { ids, preset }, 'ui')}
-      />
-    </PropertySection>
+      onChange={preset => act('water.applyPreset', { ids, preset }, 'ui')}
+    />
   )
 }
 
-/** The engine's settings shown here, each with the switch it waits on. */
-const DRAWING: Record<keyof WaterDrawing, 'thinWaterCaustics' | 'thinWaterRipples' | null> = {
-  thinWaterCaustics: null,
-  thinWaterCausticsDepth: 'thinWaterCaustics',
-  thinWaterRipples: null,
-  thinWaterRipplesStrength: 'thinWaterRipples',
-  thinWaterRipplesScale: 'thinWaterRipples',
-  thinWaterRipplesSpeed: 'thinWaterRipples',
+/** The two sides of the surface on one line, along the actor's own X and Z. */
+function SizeField({ actor }: { actor: WaterActor }) {
+  const { t } = useTranslation()
+  const patch = usePatch(actor)
+  const differ = useDiffer(actor)
+  const { width, length } = waterSettings(actor)
+  const mixedAxes = [
+    ...(differ(one => waterSettings(one).width) ? ['x' as const] : []),
+    ...(differ(one => waterSettings(one).length) ? ['z' as const] : []),
+  ]
+  return (
+    <VectorField<{ x: number; z: number }>
+      {...EDIT_GESTURE}
+      label={t('details.water.size')}
+      value={{ x: width, z: length }}
+      min={0.1}
+      step={1}
+      mixedAxes={mixedAxes}
+      defaults={{ x: WATER_DEFAULTS.width, z: WATER_DEFAULTS.length }}
+      hint={HINT_LEFT(t('details.water.sizeHint'))}
+      scId="water.main.size"
+      onChange={(next, axis) =>
+        patch({
+          ...(axis !== 'z' && { width: next.x }),
+          ...(axis !== 'x' && { length: next.z }),
+        })
+      }
+    />
+  )
 }
-const SWITCH_NEEDS = {
-  thinWaterCaustics: 'details.water.needs.caustics',
-  thinWaterRipples: 'details.water.needs.ripples',
-}
+
+/** The engine's settings every water of the scene shares: their switches, then what they set. */
+const SWITCHES = ['thinWaterCaustics', 'thinWaterRipples'] satisfies (keyof WaterDrawing)[]
+const DETAILS = [
+  'thinWaterCausticsDepth',
+  'thinWaterRipplesStrength',
+  'thinWaterRipplesScale',
+  'thinWaterRipplesSpeed',
+] satisfies (keyof WaterDrawing)[]
+const DRAWING = [...SWITCHES, ...DETAILS]
 const NOTHING: Readonly<Record<string, unknown>> = {}
 
-/** A sun whose shadows the engine draws the light patterns with. */
-const isCastingSun = (one: Actor) =>
-  one.kind === 'light' && one.light === 'directional' && one.visible && one.castShadow
+/** Whether the scene shows a sun whose shadows the engine draws the light patterns with. */
+function hasCastingSun(level: Level): boolean {
+  const byId = actorsById(level)
+  return level.actors.some(
+    one =>
+      one.kind === 'light' &&
+      one.light === 'directional' &&
+      one.castShadow &&
+      showsWithParents(one, byId),
+  )
+}
 
-/** The light patterns on the floor and the small ripples: the scene's, so every water's of it. */
-function DrawingSection() {
+type Drawing = {
+  fields: Record<string, FieldSchema>
+  values: Readonly<Record<string, unknown>>
+  blocked: Readonly<Record<string, string>>
+}
+
+/** The scene's light patterns and small ripples: their rows, what it holds, what each waits on. */
+function useWaterDrawing(): Drawing {
   const { t } = useTranslation()
   const schema = useEngineSchema()
-  const inForce = useSettingInForce()
+  const waits = useSettingWaits(DRAWING)
   const own = useLevelStore(state => state.level?.settings.engine?.values) ?? NOTHING
   const project = useProjectStore(state => state.project?.engine?.values) ?? NOTHING
-  const sun = useLevelStore(state => state.level?.actors.some(isCastingSun) ?? false)
+  const sun = useLevelStore(state => state.level !== null && hasCastingSun(state.level))
   const fields = useMemo(() => {
     const family = schema && familyOf(schema, 'thinWaterCaustics')
     const shown: Record<string, FieldSchema> = {}
-    for (const name of Object.keys(DRAWING)) {
+    for (const name of DRAWING) {
       const field = family?.fields[name]
       // What a row goes back to is the project's value, where it has one.
       if (field) shown[name] = name in project ? { ...field, default: project[name] } : field
@@ -210,27 +292,45 @@ function DrawingSection() {
     return shown
   }, [schema, project])
   const blocked = useMemo(() => {
-    const waits: Record<string, string> = {}
-    for (const [name, needs] of Object.entries(DRAWING))
-      if (needs && inForce?.(needs) !== true) waits[name] = t(SWITCH_NEEDS[needs])
-    if (!sun) waits.thinWaterCaustics = waits.thinWaterCausticsDepth = t('details.water.needs.sun')
-    return waits
-  }, [inForce, sun, t])
+    const said = Object.fromEntries(Object.entries(waits).map(([name, key]) => [name, t(key)]))
+    // The settings window cannot say it: no table of it reads the scene's lights.
+    const needsSun = sun ? undefined : t('details.water.needs.sun')
+    return needsSun === undefined
+      ? said
+      : { ...said, thinWaterCaustics: needsSun, thinWaterCausticsDepth: needsSun }
+  }, [waits, sun, t])
+  return { fields, values: own, blocked }
+}
+
+type DrawingSectionProps = {
+  name: 'drawing' | 'drawingDetails'
+  shown: readonly string[]
+  drawing: Drawing
+}
+
+/** Some of the scene's settings of its waters, under a title saying they are every water's. */
+function DrawingSection({ name, shown, drawing }: DrawingSectionProps) {
+  const { t } = useTranslation()
+  const { fields: all, values, blocked } = drawing
+  const fields = useMemo(
+    () => Object.fromEntries(shown.flatMap(one => (all[one] ? [[one, all[one]]] : []))),
+    [all, shown],
+  )
   const write = useCallback(
-    (name: string, value: unknown) =>
-      act('engine.setSettings', { scope: 'level', values: { [name]: value } }, 'ui'),
+    (field: string, value: unknown) =>
+      act('engine.setSettings', { scope: 'level', values: { [field]: value } }, 'ui'),
     [],
   )
   return (
     <PropertySection
-      title={t('details.water.sections.drawing.title')}
-      description={t('details.water.sections.drawing.description')}
-      scId="water.drawing"
+      title={t(`details.water.sections.${name}.title`)}
+      description={t(`details.water.sections.${name}.description`)}
+      scId={`water.${name}`}
     >
       <SchemaForm
         fields={fields}
-        values={own}
-        scId="water.drawing"
+        values={values}
+        scId={`water.${name}`}
         words={fieldWords('families.thinWater')}
         blocked={blocked}
         onChange={write}

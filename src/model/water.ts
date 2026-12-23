@@ -1,8 +1,8 @@
 import { sameValues } from '@/helpers/objects'
 import { hexToLinear } from '@shared/color'
 import { DEG } from '@shared/vec3'
-import { actorsById } from './hierarchy'
-import type { Actor, ActorOf, Level, Vec3 } from './level'
+import { actorsById, showsWithParents } from './hierarchy'
+import type { ActorOf, Level, Vec3 } from './level'
 
 /** What a Water actor of the scene may set: every field absent keeps the value below. */
 export type WaterSettings = {
@@ -235,16 +235,6 @@ export function surfaceCuts(water: WaterSettings): [number, number] {
   return [cuts(water.width), cuts(water.length)]
 }
 
-/** Whether `actor` and every parent above it show. */
-function shows(actor: Actor, byId: ReadonlyMap<string, Actor>): boolean {
-  let at: Actor | undefined = actor
-  while (at) {
-    if (!at.visible) return false
-    at = at.parentId === null ? undefined : byId.get(at.parentId)
-  }
-  return true
-}
-
 /**
  * The water the bodies float in. The engine's physics holds one for the whole world
  * (`docs/fr/ecarts-moteur.md`): of the waters that show, the highest `overlapPriority`, the first
@@ -257,9 +247,24 @@ export function floatingWater({ actors }: Pick<Level, 'actors'>): WaterActor | n
   const rank = (water: WaterActor) => waterSettings(water).overlapPriority
   let best: WaterActor | null = null
   for (const water of waters)
-    if (shows(water, byId) && (!best || rank(water) > rank(best))) best = water
+    if (showsWithParents(water, byId) && (!best || rank(water) > rank(best))) best = water
   return best
 }
+
+/** Why a water carries neither waves nor bodies: it is hidden, or another water does. */
+export type WaterWait = 'hidden' | 'other'
+
+/** What the water `id` of the scene waits on to carry the waves and the bodies, null when it does. */
+export function waterWait(level: Pick<Level, 'actors'>, id: string): WaterWait | null {
+  const byId = actorsById(level)
+  const water = byId.get(id)
+  if (!water || floatingWater(level)?.id === id) return null
+  return showsWithParents(water, byId) ? 'other' : 'hidden'
+}
+
+/** How many waters the scene holds, shown or not. */
+export const watersIn = ({ actors }: Pick<Level, 'actors'>): number =>
+  actors.filter(actor => actor.kind === 'water').length
 
 /** The settings that light a new water's floor and ruffle its surface, those `held` already says —
  *  the scene's or the project's — left out. */

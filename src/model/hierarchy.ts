@@ -19,6 +19,20 @@ export function actorsById(level: Pick<Level, 'actors'>): ReadonlyMap<string, Ac
   })
 }
 
+/** Whether `actor` and every parent above it show: by their own word, or by what `shown` says. */
+export function showsWithParents(
+  actor: Actor,
+  byId: ReadonlyMap<string, Actor>,
+  shown: (one: Actor) => boolean = one => one.visible,
+): boolean {
+  let at: Actor | undefined = actor
+  while (at) {
+    if (!shown(at)) return false
+    at = at.parentId === null ? undefined : byId.get(at.parentId)
+  }
+  return true
+}
+
 export const childrenOf = (level: Level, parentId: string | null): Actor[] =>
   level.actors.filter(actor => actor.parentId === parentId)
 
