@@ -27,6 +27,7 @@ import { isSceneOnly } from '@/model/sequence'
 import { kindOf, kindReads, slotsOf } from '@/runtime/materialParams'
 import { editsModel, editsModelFile, useLevelStore } from '@/stores/level'
 import type { FieldValue, PropertyField, PropertySpec } from '@shared/domain/propertySpec'
+import { FogSphereSection } from './FogSphereSection'
 import { entersPartition } from '@/features/level/partitionRule'
 import { ActorPartitionSection } from './ActorPartitionSection'
 import { ChangeSceneSection } from './ChangeSceneSection'
@@ -179,6 +180,8 @@ function KindDrawingSections({ actor, spawned }: { actor: Actor; spawned: boolea
       return <AmbientSoundSection actor={actor} />
     case 'audioVolume':
       return <AudioVolumeSection actor={actor} />
+    case 'fogSphere':
+      return <FogSphereSection actor={actor} />
     case 'sequencePlayer':
       return <SequencePlayerSections actor={actor} />
     default:

@@ -2705,6 +2705,40 @@
         "bladeCount": "光圈的叶片数量：它们决定虚化光斑的形状，叶片少时为多边形，叶片多时近似圆盘。",
         "cropAspectRatio": "传感器画面被裁切成的宽高比：2,39 即宽银幕格式。为 0 时不裁切。",
         "focusMethod": "当相机作为游戏或序列的视图时，它为景深提供什么：“无”沿用场景自身的设置；“手动”在给定距离处对焦；“跟踪 Actor”无论 Actor 走到哪里都保持其清晰；“已禁用”则关闭景深。"
+      },
+      "depthOfField": {
+        "minAperture": "镜头的最小光圈值（f 值）。超过该值时，虚化光斑呈叶片形状；等于或低于该值时为圆形。设为 0 时叶片保持直边。",
+        "bladeCount": "光圈的叶片数量，4 到 16：它们决定虚化光斑的形状，叶片少时为多边形，叶片多时近似圆形。",
+        "sensorWidth": "传感器宽度（毫米）：在相同视角下，传感器越宽，虚化越强。",
+        "squeezeFactor": "变形镜头的变形系数：1 时虚化光斑保持圆形，数值越高拉伸越明显。",
+        "aspectRatioScalar": "引擎用画面比例推算传感器高度，此值是该比例的倍数：1 保持原样。",
+        "blurByDepthAmount": "深度模糊达到其半径一半时的距离（公里）：数值越小，远景越早变模糊。",
+        "depthBlurRadius": "无论对焦在何处，都随距离增大的模糊，类似薄雾。以 1920 宽图像的像素计；0 表示不添加。",
+        "petzvalBokeh": "Petzval 镜头的强度，它会围绕画面中心拉伸虚化光斑。正负号改变拉伸方向；0 不拉伸。",
+        "petzvalFalloff": "漩涡从中心向边缘增强的速度：数值越高，越集中在边缘附近。",
+        "petzvalExclusionBox": "画面中央不受漩涡影响的矩形：其宽度和高度以画面比例表示，0 到 1。",
+        "petzvalExclusionRadius": "该矩形四角的圆润程度：0 保持直角，1 圆角最大。",
+        "barrelRadius": "镜筒半径（厘米）：越窄，边缘附近的虚化光斑被切得越多，呈猫眼状。",
+        "barrelLength": "镜筒长度（厘米）：越长，边缘附近的虚化光斑被切得越多。0 表示没有镜筒。"
+      },
+      "bloom": {
+        "method": "泛光的生成方式。“高斯”将六层圆形模糊叠加，开销最低。“卷积”按卷积核图像扩散每个光源，可产生星芒和光条；开销更高，并且需要该图像。",
+        "gaussianIntensity": "在“强度”之上仅对高斯方法的泛光做倍乘：0 将其关闭。",
+        "convolutionFields": {
+          "intensity": "卷积将图像中多少光线转移到泛光中：图像相应变暗。0 关闭卷积。",
+          "scatterDispersion": "卷积核向其中心以外扩散的光的倍数：越高，进入泛光的光越多；0 不扩散。",
+          "size": "卷积核宽度相对图像宽度的比例，0 到 1：越大，泛光扩散越远，开销也越高。超过 1 时按 1 计。",
+          "preFilterMin": "亮度超过此值的点在扩散前会被增强：这样灯或太阳会产生泛光，而被照亮的墙面不会。",
+          "preFilterMax": "增强后的点能达到的最高亮度。低于“增强阈值”时，任何点都不会被增强。",
+          "preFilterMult": "超过阈值部分亮度的倍数：越高，明亮光源的泛光越强。",
+          "bufferScale": "计算前在图像四周添加的边带，以图像宽度的比例表示：太窄时，在一侧被截断的泛光会从另一侧出现；越宽开销越高。"
+        }
+      },
+      "motionBlur": {
+        "amount": "拖影长度相对一帧内移动路径的比例，0 到 1：越高，运动物体的拖影越长。0 关闭运动模糊。",
+        "max": "任何拖影都不会超过的长度，以图像宽度的百分比表示：用于限制极快的运动。0 关闭运动模糊。",
+        "motionBlurTargetFrameRate": "模糊按游戏以该帧率运行来计算：在快或慢的机器上长度一致。0 跟随实际帧率。",
+        "cameraMotion": "相机转动或前进时，场景也会模糊。取消勾选后，只有移动的物体留下拖影。"
       }
     },
     "compiler": {
@@ -2726,7 +2760,59 @@
       "objectSettings": "各物体的设置：先为所有物体设定通用设置，再为由某个模式指定的物体设定规则。每项设置以第一个确定它的来源为准：第一条匹配该物体的规则、场景设置、其节点在源文件中的元数据，最后才是默认值。以 JSON 输入。默认由引擎决定。",
       "lightmapBake": "为编译后的场景生成烘焙光体积：间接光以球谐函数块的形式存储，由路径追踪计算。禁用后不烘焙任何内容；物体也可以修改其中的某些设置。默认由引擎决定。",
       "hairEndingPoint": "为每条毛发曲线（Alembic 或 USD）增加一个控制点，位于其末段端点之外，长度为末段的十分之一，使三角带保留该末段。禁用后不添加任何点。默认启用。",
-      "hairGroups": "发丝组的设置，以 JSON 输入，并以其编号指定。两个选项：光栅化稳定性，可避免该组出现锯齿，但可能使其显得更粗；光照漫射，让短发像其下方的表面（例如皮肤）那样接收光线。默认每组遵循项目设置。"
+      "hairGroups": "发丝组的设置，以 JSON 输入，并以其编号指定。两个选项：光栅化稳定性，可避免该组出现锯齿，但可能使其显得更粗；光照漫射，让短发像其下方的表面（例如皮肤）那样接收光线。默认每组遵循项目设置。",
+      "meshBuildFields": {
+        "storedTangents": "开启时，模型文件保留决定纹理凹凸方向的切线；关闭时（默认），画面根据三角形重新计算切线。",
+        "keptTriangles": "最精细级别可保留的源三角形比例，0 到 1；低于 1 时移除最细微的细节（默认 1）。",
+        "trimmedError": "最精细级别必须达到的误差，以网格体尺寸的百分比表示；大于 0 时，比它更细的细节会被移除（默认 0）。",
+        "dropNearCollapsed": "开启时，两个角相距不足 200 纳米的三角形在构建前被移除；关闭时（默认），仅在两角重合时移除。",
+        "alwaysResidentKib": "无论视角如何都常驻内存的网格体部分：最粗糙的级别，以 32 KiB 的页为单位。0（默认）保留一页，即最少量。",
+        "recomputeNormals": "开启时（默认），每个点的朝向由三角形重新生成，丢弃文件中的数据；关闭时保留文件中的数据。由骨骼驱动的网格体始终保留自身数据。",
+        "recomputeTangents": "开启时（默认），重新生成存储的切线；关闭时，如果法线也保留，则保留文件中的切线。仅在存储切线时读取。",
+        "useMikkTSpace": "开启时（默认），重新生成的切线采用大多数建模软件烘焙凹凸时使用的方法；关闭时，每个点累加其所属三角形的切线。",
+        "computeWeightedNormals": "开启时，在重新生成的法线中大三角形的权重高于小三角形，使平面保持平整；关闭时（默认），权重相同。",
+        "skinnedWeldPosition": "用于骨骼驱动的网格体：间距（米）小于此值的两个角合并为一个点（默认 0.0000002）。",
+        "skinnedWeldNormal": "用于骨骼驱动的网格体：两个角的朝向相差多少以内仍可焊接（默认 0.00002）。数值越高，锐边越柔和。",
+        "skinnedWeldTexture": "用于骨骼驱动的网格体：两个角的纹理坐标相差多少以内仍可焊接（默认 0.0009765625）。",
+        "voxelRays": "用于转换为体素的网格体：为读取表面而穿过每个体素投射的射线数，最多 1024（默认 64）；0 或 1 投射一条。越多：体素越准确，但构建越久。",
+        "voxelLevel": "从哪个细节级别起全部使用体素。0（默认）：仅在体素比三角形更精细处。",
+        "voxelBackUp": "每条射线从后退多少个体素边长处发出；在该段内命中的表面既不算命中也不算未命中（默认 0）。使用轴对齐射线时忽略。",
+        "voxelSeparable": "开启时，体素的射线只沿其三条轴发出；关闭时（默认），向所有方向发出。",
+        "voxelNdf": "开启时（默认），每个体素记录命中表面朝向的离散程度，朝向分歧时其光照更哑光；关闭时只保留平均朝向。",
+        "voxelOpacity": "开启时，射线命中的每个体素都保留，其覆盖率不分给相邻体素；关闭时（默认），被移除体素的覆盖率会转给相邻体素。",
+        "allowMeshAssemblies": "开启时，glTF 文件描述为部件组装的网格体按此方式构建，每个部件无论重复多少次都只存储一次；关闭时（默认），只绘制其自身的三角形。",
+        "distanceField": "开启时（默认），构建到表面距离的体积图：天空遮蔽、软件光线追踪和太阳远距离阴影会读取它。关闭时，网格体不参与这些计算。",
+        "distanceFieldScale": "此网格体距离场精细度的倍数：大于 1 时能更好地保留薄的部分并占用更多内存；0 不构建（默认 1）。",
+        "distanceFieldTwoSided": "开启时，距离场将每个三角形视为双面可见，适用于植被或开放表面。双面材质始终如此。默认关闭。",
+        "distanceFieldDensity": "距离场在网格体每厘米上划分的单元数（默认 0.2）：越高越准确，也越重。修改它会重新构建所有距离场。",
+        "distanceFieldMaxResolution": "距离场沿单一轴向的最大单元数（默认 256）；距离场精细度为 1 或更小的网格体只能达到其一半。",
+        "maxMeshImprints": "为覆盖网格体而保留的捕获数量，0 到 32（默认 12）：间接光照从中读取其表面。越多：覆盖越好，但捕获和照明耗时越长。",
+        "meshImprintMinDensity": "印记中的表面至少要填满其框的比例，0 到 1，才会保留该印记（默认 0.2）。越低，覆盖的小表面越多。",
+        "meshImprintNormalThreshold": "表面需要多正对印记才算属于它：1 为完全正对，0 为即使侧对（默认 0.25）。",
+        "displacementMaps": "编译时刻入网格体三角形的高度图像。需要“目标误差”大于 0 且网格体只有一种材质；会变形的网格体保持原样。",
+        "displacementUvChannel": "读取高度图所用的纹理坐标集，0 到 7（默认 0）。",
+        "displacementEdgeSplit": "边上新增点的共享方式：两侧共用一个点（纹理或材质接缝处除外），或处处每侧各一个。",
+        "positionPrecision": "存储点所用栅格的精细度：每增加一个单位，间距减半，0 代表 1 厘米。留空时跟随网格体的细节。",
+        "normalPrecision": "点朝向每轴的位数，1 到 15（默认 8）：越高，抛光表面的反射越平滑，文件也越大。",
+        "tangentPrecision": "存储切线角度的位数，0 到 12（默认 7）。仅在存储切线时读取。",
+        "objects": "针对模型中部分对象的单独构建设置，按列表顺序读取。"
+      },
+      "objectSettingsFields": {
+        "spatiallyLoaded": "开启时（默认），当视角接近对象所在单元时加载并绘制；关闭时，随场景一起加载并始终绘制。",
+        "skinnedInstance": "开启时，由骨骼驱动的对象播放显卡预先计算好的动作，全部处于同一姿势，适用于人群；关闭时（默认），由页面逐个驱动动画。",
+        "drawDistance": "对象在距视角的哪个距离范围内绘制，更近或更远时消失。关闭时（默认），任何距离都绘制。",
+        "farField": "开启时，对象参与第一遍粗略深度绘制，用于跳过被它遮挡的内容：适用于山体等大型远景。默认关闭。",
+        "hlodInclude": "开启时（默认），对象可进入从远处替换对象组的代理；关闭时，无论规则如何要求都不进入任何代理。",
+        "hlodInstance": "开启时，对象在每个代理中保留自己的网格体，与合并的内容并存；关闭时（默认），与其他对象一样处理。",
+        "runtimeGrid": "对象所跟随的加载栅格名称（取自模型中的栅格）；留空或未知时使用第一个。附加到其他对象上的对象跟随最顶层对象的栅格。",
+        "objects": "针对模型中部分对象的单独加载与显示设置，按列表顺序读取。"
+      },
+      "hlodFields": {
+        "levels": "简单模式：级数，1 到 256，含对象本身（默认 4）。每一级合并更多内容，并在更远处显示；1 仅保留对象。",
+        "layers": "专家模式：层列表，每层有各自构建代理的方式以及在更远处接替它的层。",
+        "assign": "哪些对象归入哪个层：第一条匹配对象的规则生效。",
+        "default": "没有任何规则指定的对象所在的层。简单模式下，填 none 则不进入代理，留空则放在第一级；专家模式下，留空则没有代理。"
+      }
     },
     "compilerGrid": {
       "name": "此加载距离的名称，对象通过它来选择；不区分大小写，且不得包含冒号或句点。只有第一个可以不命名：此时它称为 MainPartition。",
@@ -5574,6 +5660,40 @@
           "bladeCount": "光圈叶片",
           "cropAspectRatio": "裁切 (宽/高)",
           "focusMethod": "对焦方式"
+        },
+        "depthOfField": {
+          "minAperture": "最大光圈（f/）",
+          "bladeCount": "光圈叶片",
+          "sensorWidth": "传感器宽度（mm）",
+          "squeezeFactor": "变形系数（×）",
+          "aspectRatioScalar": "画幅比例缩放（×）",
+          "blurByDepthAmount": "深度模糊距离（km）",
+          "depthBlurRadius": "深度模糊半径（px）",
+          "petzvalBokeh": "模糊漩涡",
+          "petzvalFalloff": "漩涡渐变",
+          "petzvalExclusionBox": "无漩涡区域",
+          "petzvalExclusionRadius": "无漩涡区域圆角",
+          "barrelRadius": "镜筒半径（cm）",
+          "barrelLength": "镜筒长度（cm）"
+        },
+        "bloom": {
+          "method": "方法",
+          "gaussianIntensity": "高斯模糊强度",
+          "convolutionFields": {
+            "intensity": "卷积强度",
+            "scatterDispersion": "扩散",
+            "size": "卷积核大小（占图像比例）",
+            "preFilterMin": "增强阈值",
+            "preFilterMax": "增强上限",
+            "preFilterMult": "增强力度（×）",
+            "bufferScale": "图像四周边距"
+          }
+        },
+        "motionBlur": {
+          "amount": "数量",
+          "max": "最长拖影（%）",
+          "motionBlurTargetFrameRate": "参考帧率（fps）",
+          "cameraMotion": "相机运动模糊"
         }
       },
       "compiler": {
@@ -5595,7 +5715,59 @@
         "objectSettings": "物体设置",
         "lightmapBake": "光照贴图烘焙",
         "hairEndingPoint": "发丝末端点",
-        "hairGroups": "发丝组"
+        "hairGroups": "发丝组",
+        "meshBuildFields": {
+          "storedTangents": "存储切线",
+          "keptTriangles": "保留的三角形比例",
+          "trimmedError": "目标误差（%）",
+          "dropNearCollapsed": "移除塌缩三角形",
+          "alwaysResidentKib": "常驻内存（KiB）",
+          "recomputeNormals": "重新计算法线",
+          "recomputeTangents": "重新计算切线",
+          "useMikkTSpace": "MikkTSpace 切线",
+          "computeWeightedNormals": "加权法线",
+          "skinnedWeldPosition": "动画点焊接距离（m）",
+          "skinnedWeldNormal": "焊接法线差值",
+          "skinnedWeldTexture": "焊接纹理差值",
+          "voxelRays": "每个体素的射线数",
+          "voxelLevel": "体素级别",
+          "voxelBackUp": "射线后退量（体素）",
+          "voxelSeparable": "轴对齐射线",
+          "voxelNdf": "体素粗糙度",
+          "voxelOpacity": "保留覆盖率",
+          "allowMeshAssemblies": "构建网格体组装",
+          "distanceField": "距离场",
+          "distanceFieldScale": "距离场精细度（×）",
+          "distanceFieldTwoSided": "双面距离场",
+          "distanceFieldDensity": "距离场密度（每厘米体素数）",
+          "distanceFieldMaxResolution": "距离场最大分辨率",
+          "maxMeshImprints": "最大印记数",
+          "meshImprintMinDensity": "印记最小填充率",
+          "meshImprintNormalThreshold": "印记最小朝向度",
+          "displacementMaps": "高度图",
+          "displacementUvChannel": "高度图坐标",
+          "displacementEdgeSplit": "高度图边缘",
+          "positionPrecision": "位置精度",
+          "normalPrecision": "法线精度（位）",
+          "tangentPrecision": "切线精度（位）",
+          "objects": "按对象规则"
+        },
+        "objectSettingsFields": {
+          "spatiallyLoaded": "按区域加载",
+          "skinnedInstance": "GPU 共享动画",
+          "drawDistance": "显示距离",
+          "farField": "远景对象",
+          "hlodInclude": "纳入 HLOD",
+          "hlodInstance": "在 HLOD 中保持原样",
+          "runtimeGrid": "加载栅格",
+          "objects": "按对象规则"
+        },
+        "hlodFields": {
+          "levels": "级数",
+          "layers": "层",
+          "assign": "分配规则",
+          "default": "默认层"
+        }
       },
       "compilerGrid": {
         "name": "名称",
@@ -7376,6 +7548,12 @@
             "tracking": "跟踪 Actor",
             "disable": "已禁用"
           }
+        },
+        "bloom": {
+          "method": {
+            "gaussian": "高斯",
+            "convolution": "卷积"
+          }
         }
       },
       "sky": {
@@ -8052,6 +8230,14 @@
             "3": "细节强度"
           }
         }
+      },
+      "objects": {
+        "depthOfField": {
+          "petzvalExclusionBox": {
+            "0": "无漩涡宽度",
+            "1": "无漩涡高度"
+          }
+        }
       }
     },
     "gates": {
@@ -8124,8 +8310,8 @@
         "whiteBalanceMoved": "请先调整“白点色温”或“白点色调”（渲染 › 图像效果）。",
         "levelBloomZero": "无效果：本关卡的泛光强度为 0。请在细节面板中调高：未选中任何对象 › 泛光 › 强度。",
         "bloomQualityOn": "请先开启“泛光质量”（渲染 › 图像效果）。",
-        "levelBloomConvolution": "无效果：这些设置用于本关卡的卷积泛光方法。",
-        "levelBloomGaussian": "对本关卡的卷积泛光无效。",
+        "levelBloomConvolution": "无效果：这些设置用于场景的卷积泛光，且需在其卷积核图像读取完成后。",
+        "levelBloomGaussian": "场景泛光通过卷积计算时无效果。",
         "gaussianBlurNeeded": "请先开启“泛光质量”（渲染 › 图像效果），或开启局部曝光（渲染 › 视距）。",
         "motionBlurOn": "请先开启“运动模糊质量”（渲染 › 图像效果）。",
         "blurAmountReset": "请先将“强制运动模糊强度”恢复为 -1（渲染 › 图像效果）。",

@@ -147,6 +147,13 @@ Good first calls are `editor_state`, `editor_listActions` and `project_templates
 their work with `viewport_screenshot`, which returns a picture. A refused action answers as a tool
 error with its reason, in English. Every action an agent runs is written to the editor's Output Log.
 
+`viewport_referenceImage { width?, height?, samples? }` draws the reference image of the view and
+saves it as a PNG in the image folder. Each pixel is the mean of `samples`² whole frames (`samples` is
+8 by default); the answer gives that total in `samplesPerPixel`. One side asked alone keeps the view's
+shape. The drawing waits for the whole level to load. It takes up to several minutes. A long one
+answers `{ taskId }`: `task_wait` follows it, `task_cancelLocalTask` stops it. Opening a
+project, even the same one, stops it too.
+
 If no editor page is connected, the agent still sees the full tool list (the bridge keeps the last
 one it saw in `bridge/.cache/`), and each call answers with how to open the editor. A page that is
 reloading is waited for for up to 5 seconds.
@@ -257,8 +264,8 @@ with them, and `modules.set` refuses a name the engine does not have.
   `characters`; the sky: `skies`, `hungSkies`, `skyFiles`; the particles: `effects`,
   `particleSystems`; the terrain: `landscapes`, `scatters`, `grass`; the animation:
   `sequencePlayers`, `sequences`, `animatedModels`, `animationGraphs`, `motions`, `filmCameras`;
-  the audio: `ambientSounds`, `audioVolumes`, `soundFiles`; the image effects: `bloomScenes`,
-  `focusScenes`, `focusCameras`; the foliage: `plantedScenes`, `unplantedScenes`, `foliageTypes`).
+  the audio: `ambientSounds`, `audioVolumes`, `soundFiles`; the fog: `fogSpheres`; the image effects:
+  `bloomScenes`, `blurScenes`, `focusScenes`, `focusCameras`; the foliage: `plantedScenes`, `unplantedScenes`, `foliageTypes`).
 - `modules.set {name, enabled, withDependents?, acknowledgeUse?, saveFirst?, discardUnsaved?}`
   (risk `files`). Switching on also switches on the modules it requires. Switching off is refused,
   with the reason, while modules still on require it (unless `withDependents: true`, which switches
@@ -287,7 +294,7 @@ true`). The open tabs of its documents (a ragdoll asset, a sky, a particle syste
   - the audio refuses every `sound.*` and `audio.*` action and the Sequence editor's audio-lane actions
     (sound clips); `game.sound` and `game.playSound` can still be called and do nothing;
   - the image effects refuse `level.updateSettings` when its `post` changes or takes away the bloom
-    (`bloom`) or the depth of field (`depthOfField`) — the exposure, the curve, the vignette, the
+    (`bloom`, `bloomKernel`), the motion blur (`motionBlur`) or the depth of field (`depthOfField`) — the exposure, the curve, the vignette, the
     sharpening and the materials are not concerned —, and a camera's depth-of-field fields, which
     also need the animation;
   - the foliage refuses the Foliage mode's actions, the grass apart (the terrain's); `foliage.list`
@@ -335,6 +342,14 @@ one undo step), `terrain.setMask`, `terrain.addEdit`, `terrain.setGroundMaterial
 `paintScatterMask` / `deriveScatterMask`, `terrain.heightAt {x, z}`, `terrain.list`,
 `terrain.setLayers` (the whole list, like ADS's `world.setLayers`). `editor.setMode {mode:
 'landscape'}` and `terrain.setBrush` arm the brush for a person.
+
+## Exporting a scene as glTF
+
+`export_scene { format?: "glb" | "gltf", folder?, download? }` writes the open scene, unsaved edits
+included. `folder` writes it into a project folder and replaces no file. `download: false` only builds
+it. The answer gives `files`, `written` and `losses`: each loss has its reason (`reason`), the actor's
+name (`actor`) and the field (`field`). Tell the person these losses. The `gltfExport` module switched
+off refuses the action.
 
 ## Web export
 

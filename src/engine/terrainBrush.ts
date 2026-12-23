@@ -29,7 +29,7 @@ import { createPasteGizmo } from './pasteGizmo'
 import { createSizeDrag } from './terrainBrushGestures'
 import { createTerrainGuides, groundHeightOf } from './terrainBrushGuides'
 import { createSplineEditing, nearestWithin, pickReach } from './terrainSplineEdit'
-import { setCurrentTerrainView } from './terrainViewRegistry'
+import { holdTerrainView } from './terrainViewRegistry'
 import { accentInk, createGuideSet, GUIDE_COLOR, ringSegments } from './viewAids'
 
 /**
@@ -79,6 +79,8 @@ export function createTerrainView(
   scene: { load(url: string): Promise<Object3D> },
   /** The world ray through a point of the canvas, as the view under it draws it (`quad.rayAt`). */
   viewRay: (x: number, y: number) => ReturnType<Engine['canvasRay']>,
+  /** The document whose landscape actions reach this view; null for a world drawn aside. */
+  document: string | null,
 ) {
   const layers: WorldLayersSync = createWorldLayersSync(root, {
     engine,
@@ -92,7 +94,7 @@ export function createTerrainView(
     warn: text => writeLog('warning', 'terrain', text),
     region: (terrainId, width, height) => regionReader(terrainId, width, height),
   })
-  setCurrentTerrainView({ layers })
+  const letViewGo = document === null ? null : holdTerrainView(document, { layers })
   // The Foliage mode draws every blade, as every copy (`foliageView.ts`, `ALL_DRAWN`).
   const allDrawn = (mode: string) => layers.terrain.allDrawn(mode === 'foliage')
   allDrawn(useEditorStore.getState().mode)
@@ -412,6 +414,7 @@ export function createTerrainView(
   canvas.addEventListener('pointerleave', clearRings)
 
   return {
+    layers,
     sync(level: Level) {
       layers.sync(level)
     },
@@ -432,7 +435,7 @@ export function createTerrainView(
       stopMode()
       sizeDrag.dispose()
       clearRings()
-      setCurrentTerrainView(null)
+      letViewGo?.()
       pasteGizmo.dispose()
       flattenPreview.dispose()
       guides.dispose()

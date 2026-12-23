@@ -12,7 +12,7 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
 | Parties du ciel     | `src/model/skyDrawn.ts`, lignes dans `src/features/details/skyRows.ts`   |
 | Champs de Détails   | `src/features/details/engineCategories.ts`, phrases dans `fieldNeeds.ts` |
 | Champs partagés     | `src/components/fieldDisabled.ts`                                        |
-| Bras de caméra        | `src/features/details/AvatarPartSections.tsx` (`WAITS`)                    |
+| Bras de caméra      | `src/features/details/AvatarPartSections.tsx` (`WAITS`)                  |
 | Broches de matière  | `src/features/material/outputWait.ts`                                    |
 | Barre de magnétisme | `src/components/GreyedGroup.tsx`, gris dans `snap/snapBarWaits.ts`       |
 
@@ -30,6 +30,33 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
   attendent une méthode de mise au point, la distance la méthode manuelle, l'acteur suivi, son
   point et la transition le suivi (`cineWaits`, `CameraLensSections`). Une caméra orthographique
   n'a ni objectif ni mise au point : les deux sections sont cachées.
+- **Halo de la scène :** la méthode « Gaussienne » grise le noyau et la convolution ; la méthode
+  « Convolution », une fois son noyau donné, grise les flous gaussiens, leur seuil et leur rayon.
+  Sans noyau, le moteur refuse la convolution : ses réglages attendent l'image, et les flous
+  gaussiens restent actifs. Une image illisible compte comme absente : l'infobulle et le journal le
+  disent. Pendant la lecture, rien n'est grisé. L'état lu vient de la vue (`stores/bloomKernels.ts`),
+  et la fenêtre des réglages lit la même méthode (`settingFacts.ts`). La force du renfort attend un
+  plafond au-dessus du seuil. Une « Intensité » à 0 ou « Qualité du bloom » éteinte grise le reste
+  (`bloomWaits`, `bloomFields.ts`). La qualité lue est celle en vigueur, préréglage compris
+  (`useSettingInForce`).
+- **Flou de mouvement de la scène :** « Qualité du flou de mouvement » éteinte grise tout. Une
+  valeur imposée dans les Réglages (0 ou plus) grise celle qu'elle remplace : force, traînée,
+  fréquence. L'échelle à 0 grise la force ; une force à 0 grise le reste ; une traînée à 0, la
+  fréquence et le mouvement de la caméra (`motionBlurWaits`, `motionBlurFields.ts`).
+- **Profondeur de champ de la scène :** les lamelles attendent une ouverture plus grande que
+  l'ouverture maximale ; la distance du flou de profondeur, son rayon ; la progression et la zone
+  sans tourbillon, le tourbillon ; l'arrondi de la zone, sa largeur et sa hauteur ; le rayon du
+  fût, sa longueur ou un volet du pare-soleil. La qualité « Profondeur de champ » éteinte, par sa
+  valeur ou par un préréglage, grise tout, mise au point et ouverture comprises (`lensWaits`,
+  `lensFields.ts`). Une qualité peut aussi ne pas dessiner une partie de l'objectif, comme
+  « balanced » et « fine » (`drawnBy`). Sans aucun des trois réglages « Bokeh » en action, les
+  lamelles et l'ouverture maximale sont grisées. Avec l'accumulateur bas, sans recombinaison ni
+  diffusion par occlusion, le tourbillon est grisé. Le fût attend une diffusion à cette même
+  qualité, et une part maximale diffusée au-dessus de 0. Une caméra à objectif de cinéma qui fait le point remplace, tant qu'elle est à
+  l'antenne, la mise au point, l'ouverture, l'ouverture maximale, les lamelles, la largeur du
+  capteur, le facteur anamorphique et l'échelle des proportions (`HANDED`, `runtime/post.ts`) : une
+  note le dit et rien n'est grisé, ces valeurs servant dès qu'elle quitte l'antenne. Sans le module
+  de l'animation, aucune caméra n'a cet objectif : pas de note (`LensRows.tsx`).
 - **Cartes de texture (maillage et fichier de matière) :** métal à 0, rugosité à 0, émission noire ou de force 0,
   vernis à 0, duvet à 0 ou effacé par le verre et le vernis, reflet sans valeur. Une carte multiplie
   sa valeur : à 0 elle n'a rien à peindre (`materialWaitsOn`).
@@ -46,6 +73,9 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
 - **Chargement et HLOD d’un acteur :** « Garder tel quel » attend « Dans le HLOD » ; un objet d’un modèle sans HLOD a ces deux lignes grisées ; le chargement par zones coupé (`partitionGrid: false`) grise « Chargement » et, en Simple, « Visible jusqu’à » ; un acteur que la construction laisse à part (modèle animé, script ou composant, physique dynamique ou cinématique, source de chargement) a toute la section grisée, avec la raison (`partitionRefusal`).
 - **Chargement et HLOD de la scène (Simple) :** les étapes sont grisées quand le chargement par zones est coupé ou sous le découpage « Hachage spatial » ; « À l’infini » attend que la chaîne de couches soit lue ; « Aperçu » reste grisé tant que le moteur ne cuit pas une scène.
 - **Son :** sans fichier ; air ; transition ; cône ; volume audio ; réverbération.
+- **Sphère de brouillard :** une densité à 0 grise les autres lignes, car les deux se multiplient ; la
+  densité à 0 reste active. La force de la lumière propre attend une couleur autre que le noir
+  (`FogSphereSection.tsx`).
 - **Composants :** actif éteint, aller-retour, réglages de script sans fichier.
 - **Séquence :** transition, pentes, fondus, boucle, sous-piste, caméra, visée (ce qui attend sa
   cible : « Regarder », « Suivre », « Mise au point sur ») ; « Jouée par le joueur » sur un acteur
@@ -75,20 +105,20 @@ Ligne du projet que la scène ouverte règle elle-même : elle reste modifiable 
 autres scènes) ; sa phrase dit que le changement n'a pas d'effet sur la scène ouverte, à changer dans
 « Cette scène seulement » (`settings.gates.levelOverrides`).
 
-| Famille                        | Grisés / affichés |
-| ------------------------------ | ----------------- |
-| `hairStrands`                  | 107 / 108         |
-| `sampledLights`                | 88 / 91           |
-| `shadows`                      | 87 / 219          |
-| `pathTracing`                  | 65 / 66           |
-| `indirectLight`                | 56 / 194          |
-| `skyQuality`                   | 56 / 93           |
-| `ambientOcclusion`             | 47 / 47           |
+| Famille                  | Grisés / affichés |
+| ------------------------ | ----------------- |
+| `hairStrands`            | 107 / 108         |
+| `sampledLights`          | 88 / 91           |
+| `shadows`                | 87 / 219          |
+| `pathTracing`            | 65 / 66           |
+| `indirectLight`          | 56 / 194          |
+| `skyQuality`             | 56 / 93           |
+| `ambientOcclusion`       | 47 / 47           |
 | `densityVolumeRendering` | 46 / 79           |
-| `reflections`                  | 31 / 94           |
-| `screenSpaceTracing`           | 25 / 27           |
-| `exposure`                     | 23 / 30           |
-| `film`                         | 21 / 32           |
+| `reflections`            | 31 / 94           |
+| `screenSpaceTracing`     | 25 / 27           |
+| `exposure`               | 23 / 30           |
+| `film`                   | 21 / 32           |
 
 Hors moteur : Audio (3), Vue 3D (6), Debug (1).
 

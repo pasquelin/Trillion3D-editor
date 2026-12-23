@@ -4,6 +4,16 @@
     "calibrating": "Kunjungan pertama: mesin mengukur GPU (beberapa detik, sekali saja)",
     "noWebgpu": "Mesin tidak dapat menggambar dengan WebGPU di browser ini. Buka editor di Chrome, Edge, atau Safari versi terbaru.",
     "failed": "Mesin tidak dapat dimulai di tampilan ini: Output Log menjelaskan alasannya.",
+    "reference": {
+      "start": "Buat gambar referensi",
+      "startHint": "Menggambar tampilan dengan sangat lambat tanpa jalan pintas perhitungan, lalu menyimpannya di gambar proyek: di situ sebuah pengaturan render dibandingkan",
+      "stop": "Hentikan gambar referensi",
+      "stopHint": "Menghentikan penggambaran yang berjalan; tidak ada yang disimpan",
+      "task": "Gambar referensi: {{name}}",
+      "file": "referensi",
+      "saved": "Gambar referensi disimpan: {{path}}",
+      "failed": "Gambar referensi {{name}} tidak digambar"
+    },
     "mode": "Mode editor: apa yang dikerjakan kolom alat dan panel pada tab yang ada di depan",
     "editorModes": {
       "select": "Mode seleksi",

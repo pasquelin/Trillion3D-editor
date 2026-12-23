@@ -8,6 +8,31 @@
     "compileFailed": "Chưa xuất game: lần biên dịch gần nhất của {{model}} đã thất bại ({{reason}}), và game sẽ giao một mô hình không còn khớp với nguồn của nó. Hãy biên dịch lại, rồi xuất.",
     "compileCancelled": "Chưa xuất game: lần biên dịch gần nhất của {{model}} đã bị dừng, và game sẽ giao một mô hình không còn khớp với nguồn của nó. Hãy biên dịch lại, rồi xuất.",
     "behindHlod": "Chưa xuất game: việc biên dịch {{models}} đang chờ đến lượt sau HLOD của {{scene}}, và HLOD này có thể tính tới nửa giờ — trang chỉ biên dịch một việc tại một thời điểm. Hãy đợi nó kết thúc, hoặc dừng nó trong cửa sổ Biên dịch mô hình, rồi xuất.",
+    "scene": {
+      "title": "Xuất cảnh ra glTF?",
+      "body": "Định dạng glTF không giữ được mọi thứ của cảnh này.",
+      "confirm": "Xuất",
+      "done": "Đã xuất cảnh: {{file}}",
+      "more": "{{names}} và {{more, number}} mục nữa",
+      "losses": {
+        "model": "Mô hình đã biên dịch được ghi thành nút rỗng — hãy chia sẻ tệp nguồn của chúng: {{names}}.",
+        "actor-kind": "Actor mà glTF không biết được ghi thành nút rỗng: {{names}}.",
+        "behaviour": "Vật lý và thành phần bị bỏ qua: {{names}}.",
+        "light-files": "Đèn được ghi mà không có hoa văn, hồ sơ hoặc ảnh của chúng: {{names}}.",
+        "shadow": "Bóng đã tắt, phần mềm khác có thể bật lại: {{names}}.",
+        "camera-look": "Camera được ghi mà không có lấy nét, lề khung hình hoặc hiệu ứng hình ảnh: {{names}}.",
+        "light-kind": "Đèn mà glTF không biết bị bỏ qua: {{names}}.",
+        "material-file": "Tệp vật liệu chỉ được đọc một phần hoặc không đọc được: {{names}}.",
+        "material-replaced": "Vật liệu được thay bằng vật liệu đơn giản gần nhất, không kèm đồ thị: {{names}}.",
+        "material-changed": "Vật liệu được ghi nhưng thiếu một thiết lập hoặc texture: {{names}}.",
+        "picture": "Hình ảnh bị thiếu hoặc không đọc được bị bỏ qua: {{names}}.",
+        "landscape": "Cảnh quan không được ghi.",
+        "scatter": "Các vật thể rải không được ghi.",
+        "foliage": "Thảm thực vật không được ghi.",
+        "surroundings": "Bầu trời, nền và thiết lập hình ảnh không được ghi.",
+        "other": "Các mất mát khác do engine báo: {{names}}."
+      }
+    },
     "unsaved": {
       "title": "Lưu trước khi xuất?",
       "body": "Việc xuất lấy các tệp đúng như đã lưu. Các tài liệu này có thay đổi chưa được lưu: {{files}}",

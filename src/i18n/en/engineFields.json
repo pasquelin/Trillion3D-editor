@@ -2705,6 +2705,40 @@
         "bladeCount": "How many blades the diaphragm has: they shape the blurred spots of light, a polygon with few blades, nearly a disc with many.",
         "cropAspectRatio": "The width over height the sensor’s picture is cropped to: 2.39 gives the scope format. At 0, no crop.",
         "focusMethod": "What the camera gives the depth of field while it is the view of the game or of a sequence: « None » leaves the level’s; « Manual » focuses at the distance given; « Tracking » keeps an actor sharp wherever it goes; « Off » turns the depth of field off."
+      },
+      "depthOfField": {
+        "minAperture": "The lens’s lowest f-number. Past it, the blurred spots take the blades’ shape; at this aperture or below, they are round. 0 keeps the blades straight.",
+        "bladeCount": "How many blades the diaphragm has, 4 to 16: they shape the blurred spots of light, a polygon with few blades, nearly a disc with many.",
+        "sensorWidth": "The sensor’s width in millimetres: at the same field of view, a wider sensor blurs more.",
+        "squeezeFactor": "An anamorphic lens’s squeeze: 1 keeps the blurred spots round, higher stretches them.",
+        "aspectRatioScalar": "Multiplies the image’s proportions the engine takes the sensor’s height from: 1 keeps them as they are.",
+        "blurByDepthAmount": "The distance, in kilometres, at which the depth blur reaches half its radius: the smaller, the sooner the far world blurs.",
+        "depthBlurRadius": "A blur that grows with distance whatever the focus, like haze. Counted in pixels of an image 1920 wide; 0 adds none.",
+        "petzvalBokeh": "The strength of a Petzval lens, which stretches the blurred spots around the centre of the image. The sign changes the way they stretch; 0 stretches none.",
+        "petzvalFalloff": "How fast the swirl grows from the centre to the edges: higher, it gathers near the edges.",
+        "petzvalExclusionBox": "The rectangle in the middle of the image the swirl leaves alone: its width and height, as shares of the image, 0 to 1.",
+        "petzvalExclusionRadius": "How round the corners of that rectangle are: 0 keeps them square, 1 rounds them the most.",
+        "barrelRadius": "The radius of the lens’s tube, in centimetres: the narrower, the more it cuts the blurred spots near the edges, like a cat’s eye.",
+        "barrelLength": "The length of the lens’s tube, in centimetres: the longer, the more the blurred spots are cut near the edges. 0 has no tube."
+      },
+      "bloom": {
+        "method": "How the glow is made. “Gaussian” sums six round blurs, at the least cost. “Convolution” spreads every light by a kernel picture, for stars and streaks; it costs more and needs that picture.",
+        "gaussianIntensity": "Multiplies the glow of the Gaussian method alone, on top of “Intensity”: 0 turns it off.",
+        "convolutionFields": {
+          "intensity": "How much of the image’s light the convolution moves into the glow: the image darkens by as much. 0 turns the convolution off.",
+          "scatterDispersion": "Multiplies the light the kernel spreads outside its centre: higher, more light goes into the glow; 0 spreads none.",
+          "size": "The kernel’s width against the image’s, from 0 to 1: larger, the glow spreads further and costs more. Past 1, the value counts as 1.",
+          "preFilterMin": "The brightness past which a point is boosted before it is spread: a lamp or the sun then throws a glow, a lit wall does not.",
+          "preFilterMax": "The highest brightness a boosted point can reach. Below “Boost Threshold”, no point is boosted.",
+          "preFilterMult": "Multiplies the brightness above the threshold: higher, bright lights throw a stronger glow.",
+          "bufferScale": "The strip added around the image before the calculation, as a share of its width: too narrow, a glow cut by one edge comes back at the other; wider, it costs more."
+        }
+      },
+      "motionBlur": {
+        "amount": "How long the streaks are against the path covered during one frame, from 0 to 1: higher, what moves leaves a longer streak. 0 turns the blur off.",
+        "max": "The length no streak goes past, in percent of the image’s width: it holds back very fast moves. 0 turns the blur off.",
+        "motionBlurTargetFrameRate": "The blur is worked out as if the game ran at this rate: it keeps one length on a fast or a slow machine. 0 follows the actual rate.",
+        "cameraMotion": "A camera that turns or moves blurs the scenery too. Unticked, only the objects that move leave a streak."
       }
     },
     "compiler": {
@@ -2726,7 +2760,59 @@
       "objectSettings": "Each object’s settings: the settings for every object, and objects, rules setting them for the objects a match names. For each setting of an object the first that names it wins: the first rule matching it, the scene’s setting, its node’s own glTF extras under the setting’s name, the default.",
       "lightmapBake": "Whether the compiled scene gets a baked light volume — its indirect light baked in bricks, a sparse grid of spherical harmonics samples, by path tracing — and how it is baked: true the default settings, false or none no bake, or an object naming the settings it changes. The sky light is shone only where `skyLight` names one (no captured sky reaches a compile job).",
       "hairEndingPoint": "Whether each curve of a hair groom (an Alembic curves object, a USD BasisCurves) is given one control point more at its end, a tenth of its last segment past its last point, so that the strip of triangles drawn from the points keeps the last segment of the curve; false gives none (default true).",
-      "hairGroups": "Settings for the groups of a hair groom, an object whose keys are group numbers (the whole numbers the curves of a scene are cut into groups by) and whose values are objects of two booleans: stableRasterization (the group does not alias, and may look thicker) and scatterSceneLighting (short hair takes the light of the surface under it, as skin does). A setting left out follows the project setting (hairStableRasterization, hairScatterSceneLighting), as does a group not named."
+      "hairGroups": "Settings for the groups of a hair groom, an object whose keys are group numbers (the whole numbers the curves of a scene are cut into groups by) and whose values are objects of two booleans: stableRasterization (the group does not alias, and may look thicker) and scatterSceneLighting (short hair takes the light of the surface under it, as skin does). A setting left out follows the project setting (hairStableRasterization, hairScatterSceneLighting), as does a group not named.",
+      "meshBuildFields": {
+        "storedTangents": "On, the model’s files keep the tangents, which orient the textures’ relief; off (the default), the image works them out from the triangles.",
+        "keptTriangles": "The share, from 0 to 1, of the source’s triangles the finest level may keep; below 1, the finest detail is removed (1 by default).",
+        "trimmedError": "The error the finest level must reach, in percent of the mesh’s size; above 0, detail finer than that is removed (0 by default).",
+        "dropNearCollapsed": "On, a triangle with two corners within 200 nanometres of each other is removed before the build; off (the default), only when they are one point.",
+        "alwaysResidentKib": "How much of the mesh stays in memory whatever the view: its coarsest levels, in pages of 32 KiB. 0 (the default) keeps one page, the least.",
+        "recomputeNormals": "On (the default), the direction each point faces is rebuilt from the triangles and the file’s is dropped; off, the file’s is kept. A mesh moved by a skeleton always keeps its own.",
+        "recomputeTangents": "On (the default), the stored tangents are rebuilt; off, the file’s are kept when its normals are kept too. Read only when tangents are stored.",
+        "useMikkTSpace": "On (the default), rebuilt tangents follow the method most modelling tools bake their relief with; off, each point sums those of its triangles.",
+        "computeWeightedNormals": "On, large triangles count for more than small ones in the rebuilt normals, which keeps flat faces flat; off (the default), all count alike.",
+        "skinnedWeldPosition": "For a mesh moved by a skeleton: the gap, in metres, under which two corners become one point (0.0000002 by default).",
+        "skinnedWeldNormal": "For a mesh moved by a skeleton: how far the directions of two corners may differ and still be welded (0.00002 by default). Higher, sharp edges soften.",
+        "skinnedWeldTexture": "For a mesh moved by a skeleton: how far the texture coordinates of two corners may differ and still be welded (0.0009765625 by default).",
+        "voxelRays": "For a mesh turned into voxels: how many rays are cast through each voxel to read the surface, up to 1024 (64 by default); 0 or 1 casts one. More: truer voxels, but a longer build.",
+        "voxelLevel": "From which level of detail everything is voxels. 0 (the default): only where voxels are finer than the triangles.",
+        "voxelBackUp": "How many voxel sides back each ray starts; a surface hit within that stretch counts neither as a hit nor as a miss (0 by default). Ignored with axis-aligned rays.",
+        "voxelSeparable": "On, a voxel’s rays follow its three axes alone; off (the default), they go in every direction.",
+        "voxelNdf": "On (the default), each voxel remembers how far the directions of the surfaces hit spread, and its lighting turns more matte when they diverge; off, it keeps their mean direction alone.",
+        "voxelOpacity": "On, every voxel a ray hit is kept, its coverage not handed to its neighbours; off (the default), a removed voxel’s coverage goes to its neighbours.",
+        "allowMeshAssemblies": "On, a mesh its glTF file describes as an assembly of parts is built that way, each part stored once however often it repeats; off (the default), only its own triangles are drawn.",
+        "distanceField": "On (the default), a volume map of the distance to the surface is built: the sky’s occlusion, the software ray tracing and the sun’s far shadow read it. Off, the mesh does not count in them.",
+        "distanceFieldScale": "Multiplies how fine this mesh’s field is: above 1, it keeps thin parts better and takes more memory; 0 builds none (1 by default).",
+        "distanceFieldTwoSided": "On, the field treats every triangle as seen from both sides, useful for foliage or an open surface. Double-sided materials always are. Off by default.",
+        "distanceFieldDensity": "How many cells the field counts per centimetre of mesh (0.2 by default): higher, it is truer and heavier. Changing it rebuilds every field.",
+        "distanceFieldMaxResolution": "The most cells the field has along one axis (256 by default); a mesh of scale 1 or less reaches half of it.",
+        "maxMeshImprints": "How many captures are kept to cover the mesh, from 0 to 32 (12 by default): indirect lighting reads its surfaces from them. More: better covered, but longer to capture and to light.",
+        "meshImprintMinDensity": "The share, from 0 to 1, of its frame an imprint’s surfaces must fill for it to be kept (0.2 by default). Lower, more small surfaces are covered.",
+        "meshImprintNormalThreshold": "How squarely a surface must face an imprint to belong to it: 1, fully facing; 0, even edge-on (0.25 by default).",
+        "displacementMaps": "The height pictures carved into the mesh’s triangles as it compiles. Needs “Target Error” above 0 and a mesh of one material; a mesh that deforms is left as it is.",
+        "displacementUvChannel": "The set of texture coordinates, from 0 to 7, the height maps are read at (0 by default).",
+        "displacementEdgeSplit": "How the points added on an edge are shared: one for both sides, except at a texture or material seam, or one a side everywhere.",
+        "positionPrecision": "How fine the grid is that points are stored on: each unit more halves it, 0 being one centimetre. Empty, it follows the mesh’s detail.",
+        "normalPrecision": "The bits an axis of the points’ directions, from 1 to 15 (8 by default): higher, smoother reflections on polished surfaces, and heavier files.",
+        "tangentPrecision": "The bits of the stored tangents’ angle, from 0 to 12 (7 by default). Read only when tangents are stored.",
+        "objects": "Build settings of their own for some of the model’s objects, read in the list’s order."
+      },
+      "objectSettingsFields": {
+        "spatiallyLoaded": "On (the default), the object loads and draws as the view nears its cell; off, it loads with the scene and is always drawn.",
+        "skinnedInstance": "On, objects moved by a skeleton play a motion worked out ahead on the graphics card, all in one pose, for a crowd; off (the default), the page animates each of them.",
+        "drawDistance": "Between which distances from the view the object is drawn, nearer or farther it goes. Off (the default), it is drawn at any distance.",
+        "farField": "On, the object enters the first coarse depth draw, which serves to skip what it hides: for large far scenery, such as a mountain. Off by default.",
+        "hlodInclude": "On (the default), the object may enter the stand-ins that replace groups of objects from afar; off, it enters none, whatever a rule asks.",
+        "hlodInstance": "On, the object keeps its own mesh in every stand-in, beside what is merged there; off (the default), it is treated like the others.",
+        "runtimeGrid": "The name of the loading grid the object follows, among the model’s; empty or unknown, the first. An object attached to another follows that of the topmost one.",
+        "objects": "Loading and drawing settings of their own for some of the model’s objects, read in the list’s order."
+      },
+      "hlodFields": {
+        "levels": "Simple form: how many levels, from 1 to 256, the objects themselves included (4 by default). Each level merges more and shows from farther; 1 keeps the objects alone.",
+        "layers": "Expert form: the list of layers, each with its way of building the stand-ins and the layer that follows it farther away.",
+        "assign": "Which objects go in which layer: the first rule that fits an object wins.",
+        "default": "The layer of an object no rule names. In the simple form, the word none leaves it out of the stand-ins and empty puts it at the first level; in the expert form, empty leaves it without a stand-in."
+      }
     },
     "compilerGrid": {
       "name": "The name objects pick this loading distance by; case does not matter, and it holds no colon or full stop. Only the first one may stay unnamed: it is then called MainPartition.",
@@ -5574,6 +5660,40 @@
           "bladeCount": "Diaphragm blades",
           "cropAspectRatio": "Crop aspect ratio",
           "focusMethod": "Focus method"
+        },
+        "depthOfField": {
+          "minAperture": "Widest aperture (f-stop)",
+          "bladeCount": "Diaphragm blades",
+          "sensorWidth": "Sensor width (mm)",
+          "squeezeFactor": "Squeeze factor (×)",
+          "aspectRatioScalar": "Aspect ratio scale (×)",
+          "blurByDepthAmount": "Depth blur distance (km)",
+          "depthBlurRadius": "Depth blur radius (px)",
+          "petzvalBokeh": "Blur swirl",
+          "petzvalFalloff": "Swirl falloff",
+          "petzvalExclusionBox": "Swirl-free area",
+          "petzvalExclusionRadius": "Swirl-free area rounding",
+          "barrelRadius": "Barrel radius (cm)",
+          "barrelLength": "Barrel length (cm)"
+        },
+        "bloom": {
+          "method": "Method",
+          "gaussianIntensity": "Gaussian Blur Intensity",
+          "convolutionFields": {
+            "intensity": "Convolution Intensity",
+            "scatterDispersion": "Scatter Dispersion",
+            "size": "Kernel Size (share of the image)",
+            "preFilterMin": "Boost Threshold",
+            "preFilterMax": "Boost Ceiling",
+            "preFilterMult": "Boost Strength (×)",
+            "bufferScale": "Margin Around the Image"
+          }
+        },
+        "motionBlur": {
+          "amount": "Amount",
+          "max": "Longest Streak (%)",
+          "motionBlurTargetFrameRate": "Reference Frame Rate (fps)",
+          "cameraMotion": "Camera Motion Blur"
         }
       },
       "compiler": {
@@ -5595,7 +5715,59 @@
         "objectSettings": "Object Settings",
         "lightmapBake": "Lightmap Bake",
         "hairEndingPoint": "Hair Ending Point",
-        "hairGroups": "Hair Groups"
+        "hairGroups": "Hair Groups",
+        "meshBuildFields": {
+          "storedTangents": "Store Tangents",
+          "keptTriangles": "Share of Triangles Kept",
+          "trimmedError": "Target Error (%)",
+          "dropNearCollapsed": "Remove Collapsed Triangles",
+          "alwaysResidentKib": "Always in Memory (KiB)",
+          "recomputeNormals": "Recompute Normals",
+          "recomputeTangents": "Recompute Tangents",
+          "useMikkTSpace": "MikkTSpace Tangents",
+          "computeWeightedNormals": "Weighted Normals",
+          "skinnedWeldPosition": "Skinned Weld Distance (m)",
+          "skinnedWeldNormal": "Skinned Weld Normal Gap",
+          "skinnedWeldTexture": "Skinned Weld Texture Gap",
+          "voxelRays": "Rays per Voxel",
+          "voxelLevel": "Voxel Level",
+          "voxelBackUp": "Ray Back-Up (voxels)",
+          "voxelSeparable": "Axis-Aligned Rays",
+          "voxelNdf": "Voxel Normal Spread",
+          "voxelOpacity": "Keep Coverage",
+          "allowMeshAssemblies": "Build Mesh Assemblies",
+          "distanceField": "Distance Field",
+          "distanceFieldScale": "Distance Field Scale (×)",
+          "distanceFieldTwoSided": "Two-Sided Distance Field",
+          "distanceFieldDensity": "Field Density (voxels per cm)",
+          "distanceFieldMaxResolution": "Maximum Field Resolution",
+          "maxMeshImprints": "Maximum Mesh Imprints",
+          "meshImprintMinDensity": "Minimum Imprint Coverage",
+          "meshImprintNormalThreshold": "Minimum Imprint Facing",
+          "displacementMaps": "Height Maps",
+          "displacementUvChannel": "Height Map Coordinates",
+          "displacementEdgeSplit": "Height Map Edges",
+          "positionPrecision": "Position Precision",
+          "normalPrecision": "Normal Precision (bits)",
+          "tangentPrecision": "Tangent Precision (bits)",
+          "objects": "Rules by Object"
+        },
+        "objectSettingsFields": {
+          "spatiallyLoaded": "Spatially Loaded",
+          "skinnedInstance": "Shared GPU Animation",
+          "drawDistance": "Draw Distances",
+          "farField": "Far Field",
+          "hlodInclude": "Included in HLOD",
+          "hlodInstance": "Kept as It Is in HLOD",
+          "runtimeGrid": "Loading Grid",
+          "objects": "Rules by Object"
+        },
+        "hlodFields": {
+          "levels": "Levels",
+          "layers": "Layers",
+          "assign": "Assignment Rules",
+          "default": "Default Layer"
+        }
       },
       "compilerGrid": {
         "name": "Name",
@@ -7376,6 +7548,12 @@
             "tracking": "Tracking",
             "disable": "Off"
           }
+        },
+        "bloom": {
+          "method": {
+            "gaussian": "Gaussian",
+            "convolution": "Convolution"
+          }
         }
       },
       "sky": {
@@ -8052,6 +8230,14 @@
             "3": "Detail strength"
           }
         }
+      },
+      "objects": {
+        "depthOfField": {
+          "petzvalExclusionBox": {
+            "0": "Swirl-free width",
+            "1": "Swirl-free height"
+          }
+        }
       }
     },
     "gates": {
@@ -8124,8 +8310,8 @@
         "whiteBalanceMoved": "Set “White Temperature” or “White Tint” first (Rendering › Image Effects).",
         "levelBloomZero": "No effect: this level’s bloom intensity is 0. Raise it in Details, with nothing selected › Bloom › Intensity.",
         "bloomQualityOn": "Turn on “Bloom Quality” first (Rendering › Image Effects).",
-        "levelBloomConvolution": "No effect: these settings are for the level’s convolution bloom method.",
-        "levelBloomGaussian": "No effect with the level’s convolution bloom.",
+        "levelBloomConvolution": "No effect: these settings are for the scene’s bloom by convolution, once its kernel picture is read.",
+        "levelBloomGaussian": "No effect when the scene’s bloom is made by convolution.",
         "gaussianBlurNeeded": "Turn on “Bloom Quality” first (Rendering › Image Effects) or local exposure (Rendering › View Distance).",
         "motionBlurOn": "Turn on “Motion Blur Quality” first (Rendering › Image Effects).",
         "blurAmountReset": "Put “Motion Blur Amount Override” back to -1 first (Rendering › Image Effects).",

@@ -10,6 +10,7 @@ import { useEditorStore } from '@/stores/editor'
 import { runViewportMode, runViewportTool } from './runViewportTool'
 import { ViewportEngineViews } from './ViewportEngineViews'
 import { ViewportLandscapeMenus } from './ViewportLandscapeMenus'
+import { ViewportReference } from './ViewportReference'
 import { useViewportTools } from './useViewportTools'
 import { armedTool } from './viewportToolFacts'
 
@@ -63,6 +64,7 @@ export function ViewportToolbar({ quad }: { quad: boolean }) {
         <>
           {mode === 'landscape' && <ViewportLandscapeMenus />}
           <ViewportEngineViews />
+          <ViewportReference />
         </>
       }
     />

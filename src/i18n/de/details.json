@@ -17,6 +17,7 @@
       "particleEffect": "Partikeleffekt",
       "ambientSound": "Umgebungston",
       "audioVolume": "Audio-Volumen",
+      "fogSphere": "Nebelkugel",
       "sequencePlayer": "Sequenzabspieler"
     },
     "shapes": {
@@ -470,7 +471,29 @@
       "exposure": "Belichtung",
       "exposureHint": "Multipliziert das empfangene Licht: 1 lässt es unverändert, 2 verdoppelt es. Der Wert wirkt nur, wenn die automatische Belichtung deaktiviert ist.",
       "needs": {
-        "exposureFixed": "Deaktivieren Sie zuerst „Automatische Belichtung“."
+        "exposureFixed": "Deaktivieren Sie zuerst „Automatische Belichtung“.",
+        "lensStoppedDown": "Geben Sie zuerst „Blendenöffnung“ eine größere Zahl als „Größte Blendenöffnung“: Sonst sind die Flecken rund.",
+        "depthBlur": "Erhöhen Sie zuerst „Radius der Tiefenunschärfe“ über 0.",
+        "swirl": "Geben Sie zuerst „Wirbel der Unschärfe“ einen anderen Wert als 0.",
+        "swirlBox": "Geben Sie zuerst dem wirbelfreien Bereich eine Breite und eine Höhe.",
+        "barrel": "Erhöhen Sie zuerst „Tubuslänge“ über 0.",
+        "lensBladesDrawn": "Wählen Sie zuerst eine höhere Qualität oder aktivieren Sie „Bokeh der Sammelstufe“ (Rendern › Bildeffekte): Die wirksame Qualität zeichnet runde Flecken.",
+        "lensSwirlDrawn": "Wählen Sie zuerst eine höhere Qualität oder aktivieren Sie „Leichte Unschärfe der Rekombination“ (Rendern › Bildeffekte): Die wirksame Qualität zeichnet den Wirbel nicht.",
+        "lensBarrelDrawn": "Die wirksame Qualität zeichnet den Schatten des Tubus nicht. Wählen Sie eine höhere Qualität oder den Wert „Okklusion“ für „Streuung des Hintergrunds“ (Rendern › Bildeffekte).",
+        "lensBarrelShare": "Erhöhen Sie zuerst „Max. gestreuter Anteil“ über 0 (Rendern › Bildeffekte): Sonst wird nichts gestreut, und nur dort ist der Tubus zu sehen.",
+        "bloomIntensity": "Erhöhen Sie zuerst die „Intensität“ des Lichthofs über 0.",
+        "bloomGaussian": "Wählen Sie zuerst die Methode „Gaußsch“: Die Faltung liest diese Einstellung nicht.",
+        "bloomGaussianIntensity": "Erhöhen Sie zuerst „Intensität der Gauß-Unschärfen“ über 0.",
+        "bloomConvolution": "Wählen Sie zuerst die Methode „Faltung“.",
+        "bloomKernel": "Geben Sie zuerst „Faltungskern“ ein Bild: Ohne dieses bleibt der Lichthof gaußsch.",
+        "bloomKernelUnread": "Wählen Sie zuerst ein anderes Bild für „Faltungskern“: Dieses kann nicht gelesen werden, und der Lichthof bleibt gaußsch. Das Protokoll nennt den Grund.",
+        "bloomSpread": "Erhöhen Sie zuerst „Intensität der Faltung“ und „Streuung“ über 0.",
+        "bloomBoost": "Geben Sie zuerst „Obergrenze der Verstärkung“ eine größere Zahl als „Schwellwert der Verstärkung“.",
+        "blurMaxReset": "Setzen Sie zuerst „Erzwungene maximale Spurlänge“ auf -1 zurück (Rendern › Bildeffekte).",
+        "blurFrameRateReset": "Setzen Sie zuerst „Erzwungene Zielbildrate“ auf -1 zurück (Rendern › Bildeffekte).",
+        "blurScale": "Erhöhen Sie zuerst „Skalierung der Unschärfestärke“ über 0 (Rendern › Bildeffekte).",
+        "blurAmount": "Erhöhen Sie zuerst die „Stärke“ der Bewegungsunschärfe über 0.",
+        "blurMax": "Erhöhen Sie zuerst „Längste Spur“ über 0."
       },
       "toneMapping": "Anzeigekurve",
       "toneMappingHint": "Bringt das Licht der Szene auf die Farben eines Bildschirms. „Filmisch“ mildert die Lichter wie ein Film; „Keine“ schneidet sie hart ab.",
@@ -493,6 +516,10 @@
       "thresholdHint": "Helligkeit, oberhalb derer ein Punkt leuchtet; -1 lässt alle Punkte leuchten, im Verhältnis zu ihrem Licht.",
       "radius": "Radius",
       "radiusHint": "Multipliziert die Größe jeder der sechs Stufen des Bloom: Je höher, desto weiter breitet er sich aus.",
+      "bloomKernel": "Faltungskern",
+      "bloomKernelHint": "Das quadratische Bild davon, wie sich ein Lichtpunkt ausbreitet, in der Mitte am hellsten: ein Stern, ein Streifen. Eine .hdr- oder .exr-Datei hält die Mitte weit heller als den Rest.",
+      "motionBlur": "Bewegungsunschärfe",
+      "motionBlurHint": "Zieht in die Länge, was sich schnell bewegt, wie der offene Verschluss einer Kamera",
       "depthOfField": "Schärfentiefe",
       "depthOfFieldHint": "Stellt auf eine Entfernung scharf und lässt den Rest verschwimmen",
       "enabled": "Aktiv",
@@ -500,7 +527,8 @@
       "focusDistance": "Fokusentfernung",
       "focusDistanceHint": "Entfernung in Metern, in der das Bild scharf ist.",
       "aperture": "Blendenöffnung",
-      "apertureHint": "Blendenöffnung des Objektivs als f-Zahl, von 1 bis 32: Je größer die Zahl, desto mehr der Szene bleibt scharf."
+      "apertureHint": "Blendenöffnung des Objektivs als f-Zahl, von 1 bis 32: Je größer die Zahl, desto mehr der Szene bleibt scharf.",
+      "filmCameraNote": "Eine Kamera mit fokussierendem Kinoobjektiv setzt ihre eigenen Einstellungen an die Stelle dieser, solange sie auf Sendung ist, im Spiel oder in einer Sequenz: Fokus, Blendenöffnung, größte Blendenöffnung, Lamellen, Sensorbreite, anamorphotischer Faktor und Seitenverhältnis."
     },
     "partition": {
       "title": "HLOD",
@@ -621,6 +649,39 @@
         "armYaw": "Wie stark sich der Arm um den Sockel dreht, wie sich ein Akteur um Y dreht: positiv nach links, 0 geradeaus vor den Sockel (−Z). Eine Sequenz animiert sie über ihre Spur Armdrehung für einen Schwenk",
         "lockMountPitch": "Aktiviert, neigt sich die Halterung mit dem Arm und richtet die Kamera in dessen Richtung aus; deaktiviert, bleibt sie waagerecht",
         "lockMountYaw": "Aktiviert, dreht sich die Halterung mit dem Arm und richtet die Kamera in dessen Richtung aus; deaktiviert, blickt sie immer geradeaus vor den Sockel"
+      }
+    },
+    "fogSphere": {
+      "title": "Nebelkugel",
+      "description": "Ein runder Nebel, in der Mitte dicht und am Rand verschwunden. Sein Radius beträgt 5 Meter, multipliziert mit der größten Skalierung des Akteurs.",
+      "fields": {
+        "radialDensity": "Dichte in der Mitte",
+        "heightDensity": "Dichte nach Höhe",
+        "heightFalloff": "Ausdünnung nach oben",
+        "heightOffset": "Höhe der Schicht",
+        "albedo": "Nebelfarbe",
+        "scatteringDistribution": "Vorwärtsstreuung",
+        "emissive": "Eigenes Licht",
+        "emissiveIntensity": "Stärke des eigenen Lichts",
+        "startDistance": "Startentfernung (m)",
+        "sortPriority": "Anzeigepriorität"
+      },
+      "fieldHints": {
+        "radialDensity": "Wie dicht der Nebel in der Mitte ist, pro Meter; bis zum Rand der Kugel sinkt er auf null. Bei 0 ist kein Nebel zu sehen",
+        "heightDensity": "Wie dicht der Nebel auf der Höhe seiner Schicht ist, pro Meter. Dieser Wert wird mit der Dichte in der Mitte multipliziert: Bei 0 ist kein Nebel zu sehen",
+        "heightFalloff": "Wie schnell der Nebel nach oben dünner wird: Ein kleiner Wert füllt die Kugel, ein großer ergibt eine dünne Schicht",
+        "heightOffset": "Die Höhe, in der die Schicht ihre volle Dichte hat, in Kugelradien: 0 in der Mitte, -1 ganz unten, 1 ganz oben",
+        "albedo": "Die Tönung, die der Nebel dem zurückgeworfenen Licht gibt: Weiß lässt es unverändert, Schwarz schluckt es",
+        "scatteringDistribution": "Bei 0 wirft der Nebel Licht in alle Richtungen gleich zurück; gegen 1 lässt er es geradeaus weiterlaufen, und eine durch ihn gesehene Lampe trägt einen Hof",
+        "emissive": "Die Farbe des Lichts, das der Nebel selbst abgibt, auch im Dunkeln; bei Schwarz gibt er keines ab",
+        "emissiveIntensity": "Multipliziert das eigene Licht: 2 macht es doppelt so hell",
+        "startDistance": "Näher an der Kamera als diese Entfernung ist der Nebel nicht zu sehen. Die Engine-Einstellung „fogSphereStartDistance“, anfangs 10 Meter, gilt, wenn sie größer ist",
+        "sortPriority": "Wo sich zwei Kugeln überlappen, wird die niedrigere Priorität hinter der anderen gezeichnet, unabhängig von der Entfernung"
+      },
+      "needs": {
+        "radial": "Erhöhen Sie zuerst die Dichte in der Mitte über 0.",
+        "height": "Erhöhen Sie zuerst die Dichte nach Höhe über 0.",
+        "emissive": "Wählen Sie zuerst ein anderes eigenes Licht als Schwarz."
       }
     },
     "bodyCapsule": {

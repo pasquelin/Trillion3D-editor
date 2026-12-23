@@ -17,6 +17,7 @@
       "particleEffect": "Efek partikel",
       "ambientSound": "Suara ambien",
       "audioVolume": "Volume audio",
+      "fogSphere": "Bola kabut",
       "sequencePlayer": "Pemutar sekuens"
     },
     "shapes": {
@@ -470,7 +471,29 @@
       "exposure": "Eksposur",
       "exposureHint": "Mengalikan cahaya yang diterima: 1 membiarkannya apa adanya, 2 menggandakannya. Ini hanya berpengaruh saat eksposur otomatis tidak dicentang.",
       "needs": {
-        "exposureFixed": "Hapus dulu centang “Eksposur otomatis”."
+        "exposureFixed": "Hapus dulu centang “Eksposur otomatis”.",
+        "lensStoppedDown": "Beri dulu “Apertur” angka yang lebih besar daripada “Apertur maksimum”: jika tidak, bintiknya bulat.",
+        "depthBlur": "Naikkan dulu “Radius blur kedalaman” di atas 0.",
+        "swirl": "Beri dulu “Pusaran blur” nilai selain 0.",
+        "swirlBox": "Beri dulu lebar dan tinggi pada zona tanpa pusaran.",
+        "barrel": "Naikkan dulu “Panjang tabung lensa” di atas 0.",
+        "lensBladesDrawn": "Pilih dulu kualitas yang lebih tinggi, atau aktifkan “Bokeh pengumpulan” (Perenderan › Efek gambar): kualitas yang berlaku menggambar bintik bulat.",
+        "lensSwirlDrawn": "Pilih dulu kualitas yang lebih tinggi, atau aktifkan “Defocus ringan rekombinasi” (Perenderan › Efek gambar): kualitas yang berlaku tidak menggambar pusaran.",
+        "lensBarrelDrawn": "Kualitas yang berlaku tidak menggambar bayangan tabung lensa. Pilih kualitas yang lebih tinggi, atau nilai “Oklusi” untuk “Hamburan latar belakang” (Perenderan › Efek gambar).",
+        "lensBarrelShare": "Naikkan dulu “Proporsi maksimum hamburan” di atas 0 (Perenderan › Efek gambar): jika tidak, tidak ada yang dihamburkan, dan tabung lensa hanya terlihat di situ.",
+        "bloomIntensity": "Naikkan dulu “Intensitas” halo di atas 0.",
+        "bloomGaussian": "Pilih dulu metode “Gauss”: konvolusi tidak membaca pengaturan ini.",
+        "bloomGaussianIntensity": "Naikkan dulu “Intensitas blur Gauss” di atas 0.",
+        "bloomConvolution": "Pilih dulu metode “Konvolusi”.",
+        "bloomKernel": "Beri dulu “Inti” sebuah gambar: tanpa gambar, halo tetap Gauss.",
+        "bloomKernelUnread": "Pilih dulu gambar lain untuk “Inti”: gambar ini tidak dapat dibaca, dan halo tetap Gauss. Log menjelaskan alasannya.",
+        "bloomSpread": "Naikkan dulu “Intensitas konvolusi” dan “Sebaran” di atas 0.",
+        "bloomBoost": "Beri dulu “Batas atas penguatan” angka yang lebih besar daripada “Ambang penguatan”.",
+        "blurMaxReset": "Kembalikan dulu “Jejak maksimum yang ditimpa” ke -1 (Perenderan › Efek gambar).",
+        "blurFrameRateReset": "Kembalikan dulu “Kecepatan target yang ditimpa” ke -1 (Perenderan › Efek gambar).",
+        "blurScale": "Naikkan dulu “Skala intensitas blur gerak” di atas 0 (Perenderan › Efek gambar).",
+        "blurAmount": "Naikkan dulu “Kekuatan” blur gerak di atas 0.",
+        "blurMax": "Naikkan dulu “Jejak terpanjang” di atas 0."
       },
       "toneMapping": "Kurva tampilan",
       "toneMappingHint": "Membawa cahaya adegan ke warna layar. “Filmis” melembutkan sorotan seperti film; “Tidak ada” memotongnya tajam.",
@@ -493,6 +516,10 @@
       "thresholdHint": "Kecerahan yang harus dilampaui agar sebuah titik bersinar; -1 membuat semua titik bersinar, sebanding dengan cahayanya.",
       "radius": "Radius",
       "radiusHint": "Mengalikan ukuran masing-masing dari enam tingkat halo: makin tinggi, halo makin jauh menyebar.",
+      "bloomKernel": "Inti",
+      "bloomKernelHint": "Gambar persegi tentang cara sebuah titik cahaya menyebar, dengan pusat paling terang: bintang, garis cahaya. File .hdr atau .exr mempertahankan pusat yang jauh lebih terang daripada bagian lain.",
+      "motionBlur": "Blur gerak",
+      "motionBlurHint": "Meregangkan benda yang bergerak cepat, seperti rana kamera yang terbuka",
       "depthOfField": "Kedalaman Bidang",
       "depthOfFieldHint": "Fokus pada satu jarak dan biarkan sisanya memudar",
       "enabled": "Aktif",
@@ -500,7 +527,8 @@
       "focusDistance": "Jarak fokus",
       "focusDistanceHint": "Jarak dalam meter tempat gambar tampak tajam.",
       "aperture": "Apertur",
-      "apertureHint": "Bukaan lensa dalam angka f, dari 1 hingga 32: makin besar, makin banyak bagian adegan yang tetap tajam."
+      "apertureHint": "Bukaan lensa dalam angka f, dari 1 hingga 32: makin besar, makin banyak bagian adegan yang tetap tajam.",
+      "filmCameraNote": "Kamera berlensa sinema yang mengatur fokus memakai pengaturannya sendiri sebagai ganti pengaturan ini selama kamera itu aktif, di game atau di sekuens: fokus, apertur, apertur maksimum, bilah diafragma, lebar sensor, faktor anamorfik, dan proporsi."
     },
     "partition": {
       "title": "HLOD",
@@ -621,6 +649,39 @@
         "armYaw": "Seberapa jauh lengan berputar mengelilingi alas, seperti aktor yang berputar pada sumbu Y: positif ke kiri, 0 lurus ke depan alas (−Z). Sekuens menganimasikannya lewat trek Yaw lengan untuk gerakan menyapu",
         "lockMountPitch": "Aktif, dudukan miring mengikuti lengan dan mengarahkan kamera ke arah yang sama; nonaktif, dudukan tetap mendatar",
         "lockMountYaw": "Aktif, dudukan berputar mengikuti lengan dan mengarahkan kamera ke arah yang sama; nonaktif, dudukan selalu menghadap lurus ke depan alas"
+      }
+    },
+    "fogSphere": {
+      "title": "Bola kabut",
+      "description": "Kabut bulat, pekat di pusat dan hilang di tepi. Radiusnya 5 meter, dikalikan skala terbesar aktor.",
+      "fields": {
+        "radialDensity": "Kepadatan di pusat",
+        "heightDensity": "Kepadatan ketinggian",
+        "heightFalloff": "Penipisan menurut ketinggian",
+        "heightOffset": "Ketinggian lapisan",
+        "albedo": "Warna kabut",
+        "scatteringDistribution": "Hamburan ke depan",
+        "emissive": "Cahaya sendiri",
+        "emissiveIntensity": "Kekuatan cahaya sendiri",
+        "startDistance": "Jarak awal (m)",
+        "sortPriority": "Prioritas gambar"
+      },
+      "fieldHints": {
+        "radialDensity": "Ketebalan kabut di pusat, per meter; ketebalannya turun hingga nol di tepi bola. Pada 0, tidak ada kabut yang terlihat",
+        "heightDensity": "Ketebalan kabut pada ketinggian lapisan, per meter. Nilai ini dikalikan dengan kepadatan di pusat: pada 0, tidak ada kabut yang terlihat",
+        "heightFalloff": "Kecepatan kabut menipis saat naik: nilai kecil mengisi bola, nilai besar menyisakan lapisan tipis",
+        "heightOffset": "Ketinggian tempat lapisan mencapai kepadatan penuh, dalam satuan radius bola: 0 di pusat, -1 paling bawah, 1 paling atas",
+        "albedo": "Rona yang diberikan kabut pada cahaya yang dipantulkannya: putih membiarkannya apa adanya, hitam menyerapnya",
+        "scatteringDistribution": "Pada 0, kabut memantulkan cahaya ke segala arah; mendekati 1, kabut membiarkannya lurus terus, dan lampu yang dilihat menembusnya memiliki halo",
+        "emissive": "Warna cahaya yang dipancarkan kabut itu sendiri, bahkan dalam gelap; dengan warna hitam, kabut tidak memancarkan apa pun",
+        "emissiveIntensity": "Mengalikan cahaya sendiri: 2 membuatnya dua kali lebih terang",
+        "startDistance": "Kabut tidak terlihat pada jarak yang lebih dekat ke kamera daripada jarak ini. Pengaturan mesin “fogSphereStartDistance”, 10 meter pada awalnya, berlaku jika nilainya lebih besar",
+        "sortPriority": "Saat dua bola tumpang tindih, bola dengan prioritas lebih rendah berada di belakang yang lain, berapa pun jaraknya"
+      },
+      "needs": {
+        "radial": "Naikkan dulu kepadatan di pusat di atas 0.",
+        "height": "Naikkan dulu kepadatan ketinggian di atas 0.",
+        "emissive": "Pilih dulu cahaya sendiri selain hitam."
       }
     },
     "bodyCapsule": {

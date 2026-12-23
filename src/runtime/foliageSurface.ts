@@ -14,6 +14,7 @@ import { noteModelBox } from '@/model/foliageBounds'
 import { isLoadedModel } from './actors'
 import type { AssetSource } from './build'
 import { modelLoaded } from './modelLoadHook'
+import { underWay } from './worldWork'
 
 /**
  * The level's foliage as engine objects: each instance a placement of its type's compiled model
@@ -42,6 +43,8 @@ const CELLS_AT_ONCE = 2
 
 type FoliageHost = {
   engine: Engine
+  /** The world that waits for the cells near the eye to be built (`worldSettled`). */
+  world?: World
   scene: { load(url: string): Promise<Object3D> }
   assets: AssetSource
   /** Where the eye is now, or null before the first frame. */
@@ -194,35 +197,28 @@ export function createFoliageSurface(root: Object3D, host: FoliageHost) {
     const wanted = Math.min(count, cell.drawn)
     const missing = Math.max(0, wanted - cell.models.length)
     if (missing) {
-      try {
-        const url = await entry.url
-        const made = await Promise.all(Array.from({ length: missing }, () => host.scene.load(url)))
-        if (cell.serial !== mine) {
-          release(made)
-          return
-        }
-        for (const model of made) cell.group.add(model)
-        if (!casts(entry.type))
-          for (const model of made)
-            model.traverse(node => {
-              node.castShadow = false
-            })
-        cell.models.push(...made)
-        const [first] = made
-        if (first && isLoadedModel(first)) {
-          // One copy a cell is enough for its record to show a picture painted live.
-          modelLoaded(entry.type.mesh, first, host.scene)
-          const { min, max } = first.bounds
-          noteModelBox(entry.type.mesh, {
-            min: { x: min.x, y: min.y, z: min.z },
-            max: { x: max.x, y: max.y, z: max.z },
-          })
-        }
-      } catch (error) {
-        host.warn(
-          `foliage ${entry.type.name}: ${entry.type.mesh} could not be placed (${String(error)})`,
-        )
+      const url = await entry.url
+      const made = await Promise.all(Array.from({ length: missing }, () => host.scene.load(url)))
+      if (cell.serial !== mine) {
+        release(made)
         return
+      }
+      for (const model of made) cell.group.add(model)
+      if (!casts(entry.type))
+        for (const model of made)
+          model.traverse(node => {
+            node.castShadow = false
+          })
+      cell.models.push(...made)
+      const [first] = made
+      if (first && isLoadedModel(first)) {
+        // One copy a cell is enough for its record to show a picture painted live.
+        modelLoaded(entry.type.mesh, first, host.scene)
+        const { min, max } = first.bounds
+        noteModelBox(entry.type.mesh, {
+          min: { x: min.x, y: min.y, z: min.z },
+          max: { x: max.x, y: max.y, z: max.z },
+        })
       }
     }
     release(cell.models.splice(count))
@@ -246,10 +242,16 @@ export function createFoliageSurface(root: Object3D, host: FoliageHost) {
       const next = pending.shift()
       if (!next || !stale(next.cell) || !held.has(next.entry.type.id)) continue
       building += 1
-      void build(next.entry, next.cell).finally(() => {
-        building -= 1
-        pump()
-      })
+      const { type } = next.entry
+      const built = build(next.entry, next.cell)
+        .catch((error: unknown) =>
+          host.warn(`foliage ${type.name}: ${type.mesh} could not be placed (${String(error)})`),
+        )
+        .finally(() => {
+          building -= 1
+          pump()
+        })
+      underWay(host.world, built)
     }
   }
 

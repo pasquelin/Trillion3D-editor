@@ -6,6 +6,7 @@ import type { JsonValue, Level, SkyPartName } from '@/model/level'
 import type { Project } from '@/model/project'
 import { skyAsDrawn } from '@/model/skyDrawn'
 import { fieldsOf, partsOf } from '@/model/skyParts'
+import type { KernelReading } from '@/runtime/bloomKernel'
 import type { StagedSetting } from '@/stores/settingsDraft'
 import { isPlainRecord } from '@shared/guards'
 import type { EditorFact } from './conditions'
@@ -26,7 +27,8 @@ export type SettingFacts = WorldFacts & {
   /** A compiler default of the project, by a dotted path. */
   compiler: (path: string) => unknown
   physics: (name: string) => unknown
-  /** A value of the level's post-process, by a dotted path. */
+  /** A value of the level's post-process, by a dotted path; `bloom.method`, the one drawn,
+   *  null while its kernel is read. */
   post: (path: string) => unknown
   /** Whether the scene holds a content some settings need (`sceneContent.ts`). */
   scene: (fact: SceneContentFact) => boolean
@@ -51,6 +53,8 @@ export type FactSources = {
   content?: SceneContent
   /** The window's buffer: a row wakes when its master is staged, not once it is applied. */
   staged: Readonly<Record<string, StagedSetting>>
+  /** Where the reading of the bloom's kernel is (`stores/bloomKernels.ts`), null without one. */
+  kernel?: KernelReading | null
   /** The levels the hardware benchmark gave, `null` until one is known. */
   hardwareGroups: Readonly<Record<string, string>> | null
   lines: Readonly<Record<string, unknown>>
@@ -74,6 +78,16 @@ const POST_DEFAULTS: Readonly<Record<string, unknown>> = {
   vignette: 0.4,
   'bloom.method': 'gaussian',
   'bloom.intensity': 0.675,
+}
+
+/**
+ * The method a convolution's bloom draws by: the engine refuses it without its kernel, and the
+ * Gaussian blurs draw (`bloomOptions.ts`, `refuseKernelless`). Null while the kernel is read: one
+ * method draws, the other is about to, and neither's settings are without effect.
+ */
+function convolutionDrawn(kernel: KernelReading | null | undefined): string | null {
+  if (kernel === 'reading') return null
+  return kernel === 'read' ? 'convolution' : 'gaussian'
 }
 
 /** What a lamp's field is unset: `cloudShadow.ts`, `flag`, `CLOUD_SHADOW_LIGHT_RULES`. */
@@ -285,7 +299,12 @@ export function settingFacts(schema: EngineSchema, sources: FactSources): Settin
           : lamps,
     compiler: path => atPath(compilerValues, path) ?? defaultAt(schema.compiler.properties, path),
     physics: name => merged.physics?.[name] ?? schema.objects.physicsWorld[name]?.default,
-    post: path => atPath(sources.level?.settings.post, path) ?? POST_DEFAULTS[path],
+    post: path => {
+      const value = atPath(sources.level?.settings.post, path) ?? POST_DEFAULTS[path]
+      return path === 'bloom.method' && value === 'convolution'
+        ? convolutionDrawn(sources.kernel)
+        : value
+    },
     scene: fact => (sources.content ?? NO_CONTENT)[fact],
     dynamicResolution: merged.quality?.resolution?.dynamic === true,
     line: path => sources.lines[path],

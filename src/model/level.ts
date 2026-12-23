@@ -4,6 +4,7 @@ import { withoutKey } from '@shared/collections'
 import { defined } from '@shared/guards'
 import { engineFields } from '@shared/legacyNames'
 import { isIesPath, LIGHT_FILE_FIELDS } from './engineFields'
+import { FOG_SPHERE_RANGES } from './fogSphere'
 import { LevelFoliage } from './foliage'
 import { LevelLandscape } from './landscape'
 import { upgradedCamera, upgradedLevel } from './levelUpgrade'
@@ -905,6 +906,77 @@ const AudioVolumeActor = ActorBase.extend({
   ),
 })
 
+/**
+ * A Fog Sphere: a ball of fog placed in the scene (the engine's `object.fogSphere`), seen in the
+ * editor and in the game. Its radius is five metres times its largest scale; its fog also thins out
+ * with height, along its own up.
+ */
+const FogSphereActor = ActorBase.extend({
+  kind: z.literal('fogSphere'),
+  radialDensity: z
+    .number()
+    .min(0)
+    .optional()
+    .describe(
+      "How thick the fog is at the sphere's centre, per metre, thinning out to nothing at its surface; 1 by default, 0 shows no fog at all",
+    ),
+  heightDensity: z
+    .number()
+    .min(0)
+    .optional()
+    .describe(
+      'How thick the fog layered by height is at heightOffset, per metre; 1 by default, 0 shows no fog at all: the two densities multiply',
+    ),
+  heightFalloff: z
+    .number()
+    .min(FOG_SPHERE_RANGES.heightFalloff.min)
+    .optional()
+    .describe(
+      'How fast the fog thins out going up: a small value fills the sphere, a large one keeps a thin layer; 1000 by default',
+    ),
+  heightOffset: z
+    .number()
+    .optional()
+    .describe(
+      'The height the layer stands at, in radii of the sphere: 0 its centre (the default), -1 its bottom, 1 its top',
+    ),
+  scatteringDistribution: z
+    .number()
+    .min(FOG_SPHERE_RANGES.scatteringDistribution.min)
+    .max(FOG_SPHERE_RANGES.scatteringDistribution.max)
+    .optional()
+    .describe(
+      'Where the fog sends the light: 0 every way alike, toward 0.999 straight on, a halo round a light seen through it; 0.2 by default',
+    ),
+  albedo: Color.optional().describe(
+    'The colour the fog gives the light it scatters; white by default',
+  ),
+  emissive: Color.optional().describe(
+    'The colour of the light the fog gives off by itself; black by default, none',
+  ),
+  emissiveIntensity: z
+    .number()
+    .min(0)
+    .optional()
+    .describe('How strong that light is: it multiplies emissive; 1 by default'),
+  startDistance: z
+    .number()
+    .min(0)
+    .optional()
+    .describe(
+      'Metres from the eye before which the fog does not show; 0 by default. The engine setting fogSphereStartDistance (10 by default) holds every sphere above its own value',
+    ),
+  sortPriority: z
+    .number()
+    .int()
+    .min(FOG_SPHERE_RANGES.sortPriority.min)
+    .max(FOG_SPHERE_RANGES.sortPriority.max)
+    .optional()
+    .describe(
+      'Where fog spheres overlap: a lower one is drawn behind a higher one, whatever their distance; 0 by default',
+    ),
+})
+
 /** When a sequence player starts its sequence. */
 const SequencePlayerStart = z.enum(['start', 'trigger', 'event', 'script'])
 export const SEQUENCE_PLAYER_STARTS = SequencePlayerStart.options
@@ -1042,6 +1114,7 @@ const ActorUnion = z.discriminatedUnion('kind', [
   ParticleEffectActor,
   AmbientSoundActor,
   AudioVolumeActor,
+  FogSphereActor,
   SequencePlayerActor,
 ])
 
@@ -1189,6 +1262,13 @@ export const PostSettings = z.object({
   sharpness: z.number().min(0).max(10).optional(),
   /** The options of `effect.bloom` (`intensity`, `threshold`, `sizeScale`…), on the world's bloom pass. */
   bloom: engineFields(z.record(z.string(), JsonValue)).optional(),
+  /**
+   * The picture of how a point of light spreads, by project path: the kernel the bloom's
+   * `convolution` method draws with (`effect.bloom`'s `convolution.kernel`), which needs one.
+   */
+  bloomKernel: z.string().min(1).optional(),
+  /** The options of `effect.motionBlur` (`amount`, `max`…), on the world's motion blur pass. */
+  motionBlur: engineFields(z.record(z.string(), JsonValue)).optional(),
   /** The options of `effect.depthOfField` (`focusDistance` in metres, `aperture` f-stop…), added as a pass. */
   depthOfField: engineFields(z.record(z.string(), JsonValue)).optional(),
   /** The post-process materials: material files (`.mtlx`) joined to the image. */
@@ -1250,7 +1330,7 @@ export const LevelSettings = z.object({
   killZ: z.number(),
   /** This level's engine settings, over the project's. */
   engine: EngineSettings.optional(),
-  /** Exposure, display curve, vignette, bloom and depth of field of this level. */
+  /** Exposure, display curve, vignette, bloom, motion blur and depth of field of this level. */
   post: PostSettings.optional(),
   /**
    * The interfaces (`.ui.json` project paths) shown over the game when it starts, bottom first.

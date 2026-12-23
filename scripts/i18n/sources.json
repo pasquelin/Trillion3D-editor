@@ -71,6 +71,7 @@
    },
    "viewport": {
     "screenshot": "ec3374",
+    "referenceImage": "c49191",
     "frame": "36fdf5",
     "setCamera": "a987b0",
     "getCamera": "b56e97",
@@ -212,7 +213,8 @@
    },
    "export": {
     "game": "6e27ba",
-    "gameToFolder": "1dd062"
+    "gameToFolder": "1dd062",
+    "scene": "4f15ea"
    },
    "compile": {
     "model": "92b2a2",
@@ -1933,6 +1935,7 @@
     "particleEffect": "dcb152",
     "ambientSound": "aab5ba",
     "audioVolume": "049ae8",
+    "fogSphere": "6dd212",
     "sequencePlayer": "07d5f4"
    },
    "shapes": {
@@ -2386,7 +2389,29 @@
     "exposure": "6a7494",
     "exposureHint": "d45c5f",
     "needs": {
-     "exposureFixed": "f77883"
+     "exposureFixed": "f77883",
+     "lensStoppedDown": "03a2e1",
+     "depthBlur": "ac853c",
+     "swirl": "71ecd3",
+     "swirlBox": "c0a00f",
+     "barrel": "becb34",
+     "lensBladesDrawn": "bf09cb",
+     "lensSwirlDrawn": "6c7e54",
+     "lensBarrelDrawn": "c15a47",
+     "lensBarrelShare": "4a1c40",
+     "bloomIntensity": "58d9f5",
+     "bloomGaussian": "3fa910",
+     "bloomGaussianIntensity": "296b2d",
+     "bloomConvolution": "a540f2",
+     "bloomKernel": "b4d65e",
+     "bloomKernelUnread": "eea69f",
+     "bloomSpread": "2f0401",
+     "bloomBoost": "f562af",
+     "blurMaxReset": "e83ba3",
+     "blurFrameRateReset": "e30b1c",
+     "blurScale": "18cea4",
+     "blurAmount": "117487",
+     "blurMax": "c05a47"
     },
     "toneMapping": "d11c88",
     "toneMappingHint": "fbe22b",
@@ -2409,6 +2434,10 @@
     "thresholdHint": "8d04a3",
     "radius": "decf70",
     "radiusHint": "aa24a5",
+    "bloomKernel": "e54b3c",
+    "bloomKernelHint": "25c67a",
+    "motionBlur": "d26aba",
+    "motionBlurHint": "627e44",
     "depthOfField": "171820",
     "depthOfFieldHint": "6dac90",
     "enabled": "6247a0",
@@ -2416,7 +2445,8 @@
     "focusDistance": "35ba15",
     "focusDistanceHint": "7728fb",
     "aperture": "b33980",
-    "apertureHint": "0e251e"
+    "apertureHint": "0e251e",
+    "filmCameraNote": "c30915"
    },
    "partition": {
     "title": "5d818d",
@@ -2537,6 +2567,39 @@
      "armYaw": "8655c1",
      "lockMountPitch": "5ed1ee",
      "lockMountYaw": "c3c5a4"
+    }
+   },
+   "fogSphere": {
+    "title": "6dd212",
+    "description": "41fe1a",
+    "fields": {
+     "radialDensity": "16544b",
+     "heightDensity": "7250db",
+     "heightFalloff": "6019d6",
+     "heightOffset": "ab8d23",
+     "albedo": "5fd5d5",
+     "scatteringDistribution": "4dbc57",
+     "emissive": "be3eea",
+     "emissiveIntensity": "2ec536",
+     "startDistance": "7efafa",
+     "sortPriority": "22788e"
+    },
+    "fieldHints": {
+     "radialDensity": "90dc97",
+     "heightDensity": "af15c4",
+     "heightFalloff": "5b4eb4",
+     "heightOffset": "d7edb5",
+     "albedo": "0d8d34",
+     "scatteringDistribution": "313993",
+     "emissive": "cdff88",
+     "emissiveIntensity": "cbab3b",
+     "startDistance": "208e20",
+     "sortPriority": "1e1e35"
+    },
+    "needs": {
+     "radial": "268300",
+     "height": "9a35f2",
+     "emissive": "56c3fb"
     }
    },
    "bodyCapsule": {
@@ -8388,6 +8451,40 @@
      "bladeCount": "78381b",
      "cropAspectRatio": "c5278f",
      "focusMethod": "07c89f"
+    },
+    "depthOfField": {
+     "minAperture": "8b32a8",
+     "bladeCount": "ea02c2",
+     "sensorWidth": "f9c4a0",
+     "squeezeFactor": "c146cb",
+     "aspectRatioScalar": "276030",
+     "blurByDepthAmount": "9e3c1c",
+     "depthBlurRadius": "1ea7cf",
+     "petzvalBokeh": "b5a958",
+     "petzvalFalloff": "6a8766",
+     "petzvalExclusionBox": "366bbd",
+     "petzvalExclusionRadius": "1290b6",
+     "barrelRadius": "429b51",
+     "barrelLength": "288e35"
+    },
+    "bloom": {
+     "method": "0256ca",
+     "gaussianIntensity": "ab55ff",
+     "convolutionFields": {
+      "intensity": "9a1fe2",
+      "scatterDispersion": "c2dfd8",
+      "size": "b0ceeb",
+      "preFilterMin": "44d2d1",
+      "preFilterMax": "7796d5",
+      "preFilterMult": "348a7c",
+      "bufferScale": "434a87"
+     }
+    },
+    "motionBlur": {
+     "amount": "296dff",
+     "max": "a65f16",
+     "motionBlurTargetFrameRate": "e6b3ac",
+     "cameraMotion": "fc7c3a"
     }
    },
    "compiler": {
@@ -8409,7 +8506,59 @@
     "objectSettings": "6c61e5",
     "lightmapBake": "6f5917",
     "hairEndingPoint": "79c810",
-    "hairGroups": "1ecf1c"
+    "hairGroups": "1ecf1c",
+    "meshBuildFields": {
+     "storedTangents": "4b3a7b",
+     "keptTriangles": "76aed7",
+     "trimmedError": "01cc5e",
+     "dropNearCollapsed": "6ce493",
+     "alwaysResidentKib": "0ddd32",
+     "recomputeNormals": "d09916",
+     "recomputeTangents": "02ac4d",
+     "useMikkTSpace": "107d38",
+     "computeWeightedNormals": "35ef9f",
+     "skinnedWeldPosition": "f3af51",
+     "skinnedWeldNormal": "815017",
+     "skinnedWeldTexture": "48921c",
+     "voxelRays": "5ca307",
+     "voxelLevel": "568c3e",
+     "voxelBackUp": "7e1a45",
+     "voxelSeparable": "9f2347",
+     "voxelNdf": "6861f6",
+     "voxelOpacity": "0b8be7",
+     "allowMeshAssemblies": "65578d",
+     "distanceField": "ffe5fc",
+     "distanceFieldScale": "d696c3",
+     "distanceFieldTwoSided": "a0e6d3",
+     "distanceFieldDensity": "ac71ef",
+     "distanceFieldMaxResolution": "031e8f",
+     "maxMeshImprints": "d97c74",
+     "meshImprintMinDensity": "278fd1",
+     "meshImprintNormalThreshold": "138449",
+     "displacementMaps": "62a895",
+     "displacementUvChannel": "72480f",
+     "displacementEdgeSplit": "185122",
+     "positionPrecision": "8f73dc",
+     "normalPrecision": "d65106",
+     "tangentPrecision": "21385c",
+     "objects": "9f94f7"
+    },
+    "objectSettingsFields": {
+     "spatiallyLoaded": "a9ee90",
+     "skinnedInstance": "fbe1ad",
+     "drawDistance": "08ae19",
+     "farField": "845c21",
+     "hlodInclude": "25af5e",
+     "hlodInstance": "5bb5ee",
+     "runtimeGrid": "3af5a2",
+     "objects": "c10ec3"
+    },
+    "hlodFields": {
+     "levels": "2818c6",
+     "layers": "847d8a",
+     "assign": "ca269b",
+     "default": "dc1f78"
+    }
    },
    "compilerGrid": {
     "name": "69ca15",
@@ -11257,6 +11406,40 @@
       "bladeCount": "c477d4",
       "cropAspectRatio": "019753",
       "focusMethod": "bc9721"
+     },
+     "depthOfField": {
+      "minAperture": "c8318e",
+      "bladeCount": "c477d4",
+      "sensorWidth": "1dadd0",
+      "squeezeFactor": "58af47",
+      "aspectRatioScalar": "6170ac",
+      "blurByDepthAmount": "4258b9",
+      "depthBlurRadius": "93cc94",
+      "petzvalBokeh": "aca029",
+      "petzvalFalloff": "d676de",
+      "petzvalExclusionBox": "d66c6a",
+      "petzvalExclusionRadius": "b1d9cb",
+      "barrelRadius": "a49190",
+      "barrelLength": "3677e3"
+     },
+     "bloom": {
+      "method": "847ff6",
+      "gaussianIntensity": "1fb0bf",
+      "convolutionFields": {
+       "intensity": "d21647",
+       "scatterDispersion": "ba0988",
+       "size": "90dbbd",
+       "preFilterMin": "0fe37e",
+       "preFilterMax": "e4cbd3",
+       "preFilterMult": "a6a321",
+       "bufferScale": "ff0737"
+      }
+     },
+     "motionBlur": {
+      "amount": "92511b",
+      "max": "70d27d",
+      "motionBlurTargetFrameRate": "7a9c55",
+      "cameraMotion": "f49cd6"
      }
     },
     "compiler": {
@@ -11278,7 +11461,59 @@
      "objectSettings": "1a2fd3",
      "lightmapBake": "252a3b",
      "hairEndingPoint": "a82916",
-     "hairGroups": "bbed22"
+     "hairGroups": "bbed22",
+     "meshBuildFields": {
+      "storedTangents": "040620",
+      "keptTriangles": "fe4623",
+      "trimmedError": "92dbfd",
+      "dropNearCollapsed": "36135e",
+      "alwaysResidentKib": "922cda",
+      "recomputeNormals": "da40f0",
+      "recomputeTangents": "dbba89",
+      "useMikkTSpace": "432faa",
+      "computeWeightedNormals": "547646",
+      "skinnedWeldPosition": "02495b",
+      "skinnedWeldNormal": "20dda4",
+      "skinnedWeldTexture": "ced262",
+      "voxelRays": "297655",
+      "voxelLevel": "07b6e4",
+      "voxelBackUp": "62a36f",
+      "voxelSeparable": "96f2d0",
+      "voxelNdf": "a6f567",
+      "voxelOpacity": "a3baf2",
+      "allowMeshAssemblies": "3edb5f",
+      "distanceField": "1cedf3",
+      "distanceFieldScale": "c836e5",
+      "distanceFieldTwoSided": "f318ab",
+      "distanceFieldDensity": "574f4c",
+      "distanceFieldMaxResolution": "34c55d",
+      "maxMeshImprints": "76ac29",
+      "meshImprintMinDensity": "08d7ff",
+      "meshImprintNormalThreshold": "cf5fb8",
+      "displacementMaps": "18596d",
+      "displacementUvChannel": "7dc703",
+      "displacementEdgeSplit": "3b12a9",
+      "positionPrecision": "e44e62",
+      "normalPrecision": "2bbf6a",
+      "tangentPrecision": "ab7d34",
+      "objects": "651791"
+     },
+     "objectSettingsFields": {
+      "spatiallyLoaded": "4f4d9b",
+      "skinnedInstance": "6bad1d",
+      "drawDistance": "8cf955",
+      "farField": "e36d2b",
+      "hlodInclude": "04b25e",
+      "hlodInstance": "75ef33",
+      "runtimeGrid": "232537",
+      "objects": "651791"
+     },
+     "hlodFields": {
+      "levels": "1ec12a",
+      "layers": "2d6c0c",
+      "assign": "107cad",
+      "default": "5911da"
+     }
     },
     "compilerGrid": {
      "name": "eb2c90",
@@ -13059,6 +13294,12 @@
        "tracking": "d88fca",
        "disable": "705105"
       }
+     },
+     "bloom": {
+      "method": {
+       "gaussian": "5e8400",
+       "convolution": "3d84b6"
+      }
      }
     },
     "sky": {
@@ -13735,6 +13976,14 @@
        "3": "5c93cb"
       }
      }
+    },
+    "objects": {
+     "depthOfField": {
+      "petzvalExclusionBox": {
+       "0": "ee5735",
+       "1": "6787c7"
+      }
+     }
     }
    },
    "gates": {
@@ -13807,8 +14056,8 @@
      "whiteBalanceMoved": "9a6099",
      "levelBloomZero": "f73b37",
      "bloomQualityOn": "ff4212",
-     "levelBloomConvolution": "295e1a",
-     "levelBloomGaussian": "e326a1",
+     "levelBloomConvolution": "931568",
+     "levelBloomGaussian": "d7ad43",
      "gaussianBlurNeeded": "28d50c",
      "motionBlurOn": "4104b5",
      "blurAmountReset": "0b7636",
@@ -15738,6 +15987,31 @@
    "compileFailed": "9ec020",
    "compileCancelled": "b0d24c",
    "behindHlod": "b77c91",
+   "scene": {
+    "title": "ade399",
+    "body": "df6532",
+    "confirm": "3bb132",
+    "done": "855ab2",
+    "more": "7187fe",
+    "losses": {
+     "model": "691bfd",
+     "actor-kind": "284b35",
+     "behaviour": "2bec41",
+     "light-files": "204e6d",
+     "shadow": "df685b",
+     "camera-look": "d5c5b3",
+     "light-kind": "1ef041",
+     "material-file": "f95fe7",
+     "material-replaced": "c204b5",
+     "material-changed": "f86a00",
+     "picture": "d053d0",
+     "landscape": "0bbdd2",
+     "scatter": "1b4f15",
+     "foliage": "29c221",
+     "surroundings": "8ef836",
+     "other": "d4ddd9"
+    }
+   },
    "unsaved": {
     "title": "7333f0",
     "body": "20dcb4",
@@ -19321,6 +19595,9 @@
     "noRecentDocuments": "820ac6",
     "importProject": "fcd619",
     "exportProject": "33d066",
+    "exportScene": "fe9ebc",
+    "exportSceneGlb": "ee8d9b",
+    "exportSceneGltf": "cf10f2",
     "closeProject": "835bae",
     "save": "d07667",
     "saveAs": "8123a1",
@@ -19385,6 +19662,8 @@
     "mcpSetup": "981d2b",
     "listActions": "5e8559",
     "exportGameToFolder": "45a9f6",
+    "exportSceneGlb": "bffe9c",
+    "exportSceneGltf": "21a37d",
     "learn": "8911ca",
     "apiReference": "2742fb",
     "examples": "877c46",
@@ -19428,7 +19707,7 @@
     "icons": "3523d1",
     "iconsHint": "0f7306",
     "volumes": "17d055",
-    "volumesHint": "0f930f",
+    "volumesHint": "cfd6c9",
     "bounds": "d1e36e",
     "boundsHint": "6a42a9",
     "fog": "0f6f75",
@@ -19519,6 +19798,7 @@
     "particleEffect": "8fad50",
     "ambientSound": "931f10",
     "audioVolume": "70afe1",
+    "fogSphere": "105594",
     "sequencePlayer": "6cc360"
    },
    "noLevel": "e8e0a0"
@@ -21557,6 +21837,9 @@
     "audioVolumes_one": "ff808a",
     "audioVolumes_many": "ff808a",
     "audioVolumes_other": "ff808a",
+    "fogSpheres_one": "31f10e",
+    "fogSpheres_many": "31f10e",
+    "fogSpheres_other": "31f10e",
     "soundFiles_one": "9cf3a1",
     "soundFiles_many": "9cf3a1",
     "soundFiles_other": "9cf3a1",
@@ -21596,6 +21879,9 @@
     "bloomScenes_one": "eb2513",
     "bloomScenes_many": "eb2513",
     "bloomScenes_other": "eb2513",
+    "blurScenes_one": "6a0e63",
+    "blurScenes_many": "6a0e63",
+    "blurScenes_other": "6a0e63",
     "focusScenes_one": "e5de1f",
     "focusScenes_many": "e5de1f",
     "focusScenes_other": "e5de1f",
@@ -22700,6 +22986,16 @@
    "calibrating": "8a2a3a",
    "noWebgpu": "2914bb",
    "failed": "8a014d",
+   "reference": {
+    "start": "0d7f39",
+    "startHint": "9d902d",
+    "stop": "0baeca",
+    "stopHint": "4fa49d",
+    "task": "389051",
+    "file": "8ed399",
+    "saved": "24a566",
+    "failed": "fc83c2"
+   },
    "mode": "08bc3b",
    "editorModes": {
     "select": "12411e",
