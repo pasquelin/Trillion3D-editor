@@ -691,7 +691,7 @@
         "shadowDynamicDeallocationMode": "Ce que fait une image à qualité d’ombre 0 de l’ensemble d’ombres conservé. « 0 » et « 2 » gardent la réserve et ses tableaux, en vidant le cache pour que les pages soient redessinées au retour des ombres ; « 1 » libère la réserve et les tableaux, refaits au retour. « 0 » ne libère qu’avec un mode d’éclairage à nombreuses lumières, que ce moteur n’a pas. « 0 » par défaut.",
         "shadowCacheInvalidateUseHzb": "Décide si un placement modifié n’invalide que les pages d’ombre qu’il ne masque pas : ses limites sont testées page par page contre la pyramide de profondeur de l’image précédente, et une page entièrement masquée garde son cache. Nécessite l’élimination par occlusion des ombres ; sans elle, chaque page touchée par ses limites est invalidée. Activé par défaut.",
         "shadowDeferredInvalidationBudget": "Nombre maximal de pages d’ombre qu’une image traite parmi les invalidations différées (voir « Invalidation au changement de niveau »). Au-delà de ce budget, les pages gardent leur marque et sont invalidées dans les images suivantes. -1 traite toutes les pages ; 0 n’en traite aucune. -1 par défaut, soit toutes les pages.",
-        "shadowInvalidateOnLodDelta": "Décide si les pages d’ombre où un cluster est dessiné sont invalidées quand il l’est à un niveau plus grossier que celui que demande la vue, faute de niveau plus fin chargé ; elles sont redessinées quand il l’est. C’est le seul canal de streaming : désactivé, l’entrée ou la sortie d’un cluster, ou l’arrivée d’une tuile de couleur, n’invalide aucune page. Désactivé par défaut.",
+        "shadowInvalidateOnLodDelta": "Décide si les pages d’ombre où un cluster est dessiné sont invalidées quand il l’est à un niveau plus grossier que celui que demande la vue, faute de niveau plus fin chargé ; elles sont redessinées quand il l’est. C’est le seul canal de streaming : désactivé, l’entrée ou la sortie d’un cluster, ou l’arrivée d’une tuile de couleur, n’invalide aucune page. Activé par défaut.",
         "shadowCacheFramesStaticThreshold": "Nombre d’images qu’un placement déplacé doit passer sans bouger ni être invalidé avant que ses ombres ne soient remises en cache statique, dans la couche où un objet immobile est dessiné. 100 par défaut.",
         "shadowCacheMaxPageAgeSinceLastRequest": "Nombre d’images pendant lesquelles une page d’ombre, qu’aucun pixel ne demande plus, reste dans la réserve avant d’être vidée. Une valeur plus haute garde les pages disponibles plus longtemps, au prix de la mémoire de la réserve. 1000 par défaut.",
         "shadowCacheMaxLightAgeSinceLastRequest": "Nombre d’images pendant lesquelles une lumière qui n’est plus vue garde ses cartes d’ombre avant qu’elles ne soient abandonnées. Une valeur plus haute les garde plus longtemps, au prix de la mémoire. 10 par défaut.",
@@ -1537,7 +1537,6 @@
         "thinWaterTiledSceneColorCopy": "La copie de la scène que l’eau réfracte n’est faite que sur les tuiles qui contiennent de l’eau. Désactivée, cette copie se fait sur toute la vue. Activé par défaut.",
         "thinWaterWaveOps": "Les tuiles qui contiennent de l’eau sont listées à l’aide d’opérations de sous-groupes, lorsque le périphérique les accorde. Option technique : sans effet si le périphérique ne les accorde pas. Activé par défaut.",
         "thinWaterDepthPrepass": "La profondeur de l’eau est dessinée en premier, avant son ombrage, et les tuiles comme le masque de réfraction en sont tirés. Désactivée, la profondeur n’est pas dessinée avant l’ombrage. Activé par défaut.",
-        "thinWaterOptimizedClear": "Efface la profondeur de l’eau seulement sur la vue, et non sur toute la cible, ce qui réduit le travail à chaque image. Désactivé, la cible entière est effacée. Activé par défaut.",
         "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Quand la caméra est au-dessus de l’eau, applique aussi le brouillard de hauteur à la scène vue à travers l’eau, à la profondeur de ce qui se trouve derrière. Évite des artefacts en entrant et en sortant de l’eau dans un brouillard fort, mais en crée quand l’eau est vue de loin. Désactivé par défaut.",
         "thinWaterUnderwaterTest": "Chaque image, la caméra est testée contre les volumes d’eau pour savoir si elle s’y trouve. Seuls les volumes dotés d’un post-process sous l’eau sont pris en compte, et non ceux qu’un volume d’exclusion d’eau retire là où se tient la caméra. Désactivé, la caméra n’est jamais considérée dans l’eau. Activé par défaut.",
         "thinWaterUnderwaterTraceDistance": "En mètres, à partir de 0 : longueur du balayage, une sphère déplacée depuis la caméra vers le haut sur la même distance, pour trouver les volumes d’eau proches. Elle est gonflée pour tenir compte des vagues, que le balayage ne touche pas. 1 m par défaut.",
@@ -1555,7 +1554,13 @@
         "thinWaterRefractionFresnelCulling": "De 0 à 1 : réflectance de Fresnel au-delà de laquelle la réfraction est sautée ; 0 ne met aucun seuil. 0 par défaut.",
         "thinWaterRefractionFresnelCullingFadeRange": "À partir de 0 : plage de réflectance de Fresnel sur laquelle la réfraction s’estompe avant le seuil de réflectance. 0,2 par défaut.",
         "thinWaterRefractionDepthCulling": "En mètres d’eau, à partir de 0 : profondeur sous laquelle la réfraction est sautée ; 0 ne met aucun seuil de profondeur. 0 m par défaut.",
-        "thinWaterRefractionDepthCullingFadeRange": "En mètres, à partir de 0 : plage de profondeur sur laquelle la réfraction s’estompe avant le seuil de profondeur. 1 m par défaut."
+        "thinWaterRefractionDepthCullingFadeRange": "En mètres, à partir de 0 : plage de profondeur sur laquelle la réfraction s’estompe avant le seuil de profondeur. 1 m par défaut.",
+        "thinWaterCaustics": "Les vagues et les rides rassemblent et écartent la lumière du soleil sur le fond de l’eau : des motifs clairs y bougent avec elles. La lumière moyenne du fond ne change pas. Il faut un soleil qui projette des ombres, et une eau portée par l’eau de la physique. Désactivé par défaut.",
+        "thinWaterCausticsDepth": "En mètres d’eau, à partir de 0 : profondeur à laquelle les motifs de lumière ont disparu ; 0 n’en dessine aucun. 12 m par défaut.",
+        "thinWaterRipples": "De petites rides glissent sur l’eau portée par l’eau de la physique, avec ou sans vagues. Elles plient les reflets et ce qui se voit à travers l’eau, et les motifs de lumière du fond les suivent. Elles ne déplacent aucun objet qui flotte. Désactivé par défaut.",
+        "thinWaterRipplesStrength": "Pente moyenne des petites rides, de 0 (eau lisse) à 1 ; 0,2 correspond à une bonne brise. 0,1 par défaut.",
+        "thinWaterRipplesScale": "En mètres, de 0,1 à 1000 : largeur du motif des petites rides. La plus longue ride en fait un sixième. 5 m par défaut.",
+        "thinWaterRipplesSpeed": "En mètres par seconde, à partir de 0 : vitesse à laquelle les petites rides glissent ; 0 les tient immobiles. 0,25 m/s par défaut."
       },
       "hairStrands": {
         "hairStrands": "Dessine et ombre les mèches de cheveux, c’est-à-dire les courbes qu’une scène peut porter. Désactivé, une scène qui en contient les charge comme n’importe quel objet, sans rien en dessiner. Désactivé par défaut.",
@@ -4492,7 +4497,6 @@
           "thinWaterTiledSceneColorCopy": "Copie de scène par tuiles",
           "thinWaterWaveOps": "Opérations de sous-groupe",
           "thinWaterDepthPrepass": "Passe de profondeur préalable",
-          "thinWaterOptimizedClear": "Effacement optimisé",
           "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Brouillard vu à travers l’eau",
           "thinWaterUnderwaterTest": "Détecte si la caméra est dans l’eau",
           "thinWaterUnderwaterTraceDistance": "Distance de balayage de l’eau",
@@ -4510,7 +4514,13 @@
           "thinWaterRefractionFresnelCulling": "Seuil de réflectance de Fresnel",
           "thinWaterRefractionFresnelCullingFadeRange": "Fondu du seuil de Fresnel",
           "thinWaterRefractionDepthCulling": "Seuil de profondeur de l’eau",
-          "thinWaterRefractionDepthCullingFadeRange": "Fondu du seuil de profondeur"
+          "thinWaterRefractionDepthCullingFadeRange": "Fondu du seuil de profondeur",
+          "thinWaterCaustics": "Motifs de lumière au fond",
+          "thinWaterCausticsDepth": "Profondeur des motifs de lumière",
+          "thinWaterRipples": "Petites rides",
+          "thinWaterRipplesStrength": "Force des petites rides",
+          "thinWaterRipplesScale": "Taille des petites rides",
+          "thinWaterRipplesSpeed": "Vitesse des petites rides"
         },
         "hairStrands": {
           "hairStrands": "Dessine les mèches",
@@ -8744,7 +8754,10 @@
         "densityVolumesIndirectionGridOn": "Activez d’abord « Grille d’indirection » (Rendu › Effets).",
         "densityVolumesCLODOn": "Activez d’abord « Niveau de détail continu » (Rendu › Effets).",
         "lightingCacheOn": "Choisissez d’abord 1 ou 2 dans « Cache d’éclairage » (Rendu › Effets).",
-        "fogInscatteringNot0": "Choisissez d’abord 1 ou 2 dans « Diffusion dans le brouillard » (Rendu › Effets)."
+        "fogInscatteringNot0": "Choisissez d’abord 1 ou 2 dans « Diffusion dans le brouillard » (Rendu › Effets).",
+        "thinWaterCausticsOn": "Activez d’abord « Motifs de lumière au fond » (Rendu › Effets).",
+        "thinWaterRipplesOn": "Activez d’abord « Petites rides » (Rendu › Effets).",
+        "thinWaterRipplesStrengthAbove0": "Réglez d’abord « Force des petites rides » au-dessus de 0 (Rendu › Effets)."
       }
     },
     "ragdoll": {
