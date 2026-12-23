@@ -7,6 +7,7 @@ import type { SettingInForce } from '@/features/settings/gates/useSettingInForce
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { moduleOfField } from '@/model/kindModules'
 import { FOCUS_DEFAULTS, lensFields, lensWaits } from './lensFields'
+import { passNumber } from './passFields'
 import { PassForm } from './PassForm'
 
 /** The scene's depth of field, `settings.post.depthOfField`, and its writer. */
@@ -20,9 +21,9 @@ type LensRowsProps = {
 /**
  * The lens of the scene's depth of field: its focus and its aperture, then its diaphragm, its film,
  * the blur that grows with distance, the swirl and the barrel, each drawn from the engine's schema
- * (`lensFields`) and handed back with the others the scene holds. A film camera
- * on air writes its own lens over some of them (`HANDED`, `runtime/post.ts`), which a note says while
- * the project keeps the module of that lens: they act again as it leaves.
+ * (`lensFields`) and handed back with the others the scene holds. A film camera on air writes its
+ * own lens over some of them (`HANDED`, `runtime/post.ts`), which a note says while the project
+ * keeps the module of that lens: they act again as it leaves.
  */
 export function LensRows({ inForce, values, onChange }: LensRowsProps) {
   const { t } = useTranslation()
@@ -34,13 +35,10 @@ export function LensRows({ inForce, values, onChange }: LensRowsProps) {
     [schema, inForce, values],
   )
   const num = (name: keyof typeof FOCUS_DEFAULTS) => {
-    const held = values[name]
     const need = waits[name]
     return {
-      value: typeof held === 'number' ? held : FOCUS_DEFAULTS[name],
-      fallback: FOCUS_DEFAULTS[name],
+      ...passNumber(values, name, FOCUS_DEFAULTS[name], onChange),
       blocked: need && t(need),
-      onChange: (value: number) => onChange({ ...values, [name]: value }),
     }
   }
   return (

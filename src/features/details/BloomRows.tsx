@@ -7,6 +7,7 @@ import { NumberRow } from '@/components/rows'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { isRecord } from '@shared/guards'
 import { bloomForms, bloomWaits, type BloomWaits } from './bloomFields'
+import { passNumber } from './passFields'
 import { PassForm } from './PassForm'
 import { PictureField } from './PictureField'
 
@@ -51,15 +52,10 @@ export function BloomRows({ inForce, values, onChange, kernel, onKernel }: Bloom
     const need = waits.pass[name]
     return need && t(need)
   }
-  const num = (name: keyof typeof DEFAULTS) => {
-    const held = values[name]
-    return {
-      value: typeof held === 'number' ? held : DEFAULTS[name],
-      fallback: DEFAULTS[name],
-      blocked: needOf(name),
-      onChange: (value: number) => onChange({ ...values, [name]: value }),
-    }
-  }
+  const num = (name: keyof typeof DEFAULTS) => ({
+    ...passNumber(values, name, DEFAULTS[name], onChange),
+    blocked: needOf(name),
+  })
   return (
     <>
       <PassForm

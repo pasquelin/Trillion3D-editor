@@ -10,12 +10,13 @@ import { warnRefused, writePassFields } from './objectFields'
 
 /**
  * A level's `settings.post` on a world — its exposure, display curve, vignette and sharpening,
- * the world's bloom pass's options and its kernel's picture, its motion blur pass's, a depth of field pass, and the post-process material files
- * joined to the image (with an asset source to read them) — in the game AND in the editor's
- * viewport, so what is seen while editing is what is played. Written again on each change, over
- * the world as it was before any: what an earlier post set and the new one does not goes back. A
- * material file the new post still names is kept as it is joined, built once (a slider moved
- * elsewhere neither compiles it again nor takes it out of the image while it would).
+ * the world's bloom pass's options and its kernel's picture, its motion blur pass's, a depth of
+ * field pass, and the post-process material files joined to the image (with an asset source to read
+ * them) — in the game AND in the editor's viewport, so what is seen while editing is what is
+ * played. Written again on each change, over the world as it was before any: what an earlier post
+ * set and the new one does not goes back. A material file the new post still names is kept as it is
+ * joined, built once (a slider moved elsewhere neither compiles it again nor takes it out of the
+ * image while it would).
  *
  * The depth of field pass has one owner, this post: the film camera on air that focuses is handed
  * it (`focusBy`, `cameraFocus.ts`), and its lens takes the pass over the level's — the engine
@@ -43,6 +44,9 @@ type LivePost = {
 const isBloom = (pass: EffectPass): pass is Bloom => pass.kind === 'bloom'
 
 const isMotionBlur = (pass: EffectPass): pass is MotionBlur => pass.kind === 'motionBlur'
+
+/** A bloom kernel's picture by its project path, `image` null while it is read. */
+type KernelPicture = { path: string; image: BloomKernel | null }
 
 /** The pass's fields a film camera writes over the level's as it is handed it: its focus, its
  *  lens and its film (`FilmCamera.depthOfField`). */
@@ -80,8 +84,10 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
   let blurRest: Record<string, unknown> = {}
   /** The level's bloom as its post names it. */
   let levelBloom: Record<string, unknown> | undefined
-  /** The kernel's picture the post names, `image` null while it is read; none without one. */
-  let kernel: { path: string; image: BloomKernel | null } | null = null
+  /** The kernel's picture the post names; null without one. */
+  let kernel: KernelPicture | null = null
+  /** The kernel this post put on the pass: a script's own is left as it is. */
+  let kernelWorn: BloomKernel | null = null
   let lens: DepthOfField | null = null
   /** The same for the depth of field pass, kept from one post to the next: a new pass on every
    *  step of a slider would pop the blur out while it is made. */
@@ -95,8 +101,6 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
   let handed: FilmCamera | null = null
   let handedRest: Record<string, unknown> = {}
 
-  /** The kernel this post put on the pass: a script's own is left as it is. */
-  let kernelWorn: BloomKernel | null = null
   const wearKernel = (glow: Bloom, image: BloomKernel | null) => {
     kernelWorn = image
     writeOrNote(() => (glow.convolution = { kernel: image }), 'kernel', [])
@@ -122,7 +126,7 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
     // A convolution whose kernel is still being read starts once it is: the engine refuses it
     // without one, and the Gaussian blurs draw until then.
     const { method, ...others } = levelBloom
-    const waiting = method === 'convolution' && kernel !== null && !kernel.image
+    const waiting = method === 'convolution' && kernel?.image === null
     const wrote = writePassFields(glow, waiting ? others : levelBloom)
     bloomRest = wrote.before
     return wrote.refused.map(reason => `bloom.${reason}`)
@@ -130,13 +134,13 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
 
   /** Reads the kernel's picture at `path`, the bloom written again once it lands. */
   const readKernel = (path: string, from: AssetSource) => {
-    const asked: { path: string; image: BloomKernel | null } = { path, image: null }
-    kernel = asked
+    const reading: KernelPicture = { path, image: null }
+    kernel = reading
     readBloomKernel(path, from).then(
       image => {
         // Another picture, or none, was named since.
-        if (kernel !== asked) return
-        asked.image = image
+        if (kernel !== reading) return
+        reading.image = image
         const refused = writeBloom()
         const glow = bloom()
         if (glow) warnRefused(glow, 'post', refused)
@@ -146,11 +150,10 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
     )
   }
 
-  const motionBlur = () => world.effects.passes.find(isMotionBlur) ?? null
   /** The motion blur as `options` say, over the pass as it was before the level's. Returns what it
    *  refused. */
   const writeMotionBlur = (options: Record<string, unknown> = {}): string[] => {
-    const blur = motionBlur()
+    const blur = world.effects.passes.find(isMotionBlur)
     if (blur) giveBack(blur, 'post.motionBlur', blurRest)
     const wrote = blur && writePassFields(blur, options)
     blurRest = wrote?.before ?? {}
@@ -162,7 +165,6 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
     world.toneMapping = rest.toneMapping
     world.vignette = rest.vignette
     world.sharpness = rest.sharpness
-    takeBackBloom()
   }
 
   /** The pass taken from the camera that drives it, what it wrote given back. */
@@ -296,6 +298,7 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
       kernel = null
       levelBloom = undefined
       reset()
+      writeBloom()
       writeMotionBlur()
       levelLens = undefined
       asked = null

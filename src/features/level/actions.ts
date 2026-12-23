@@ -571,7 +571,8 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     risk: 'edit',
     unavailable: noLevel,
     // Each setting of a module's (`moduleOfSetting`: the gravity, the sky's), the effects of the
-    // picture it changes (`modulesOfPost`: a bloom, a motion blur, a depth of field), and a machine played.
+    // picture it changes (`modulesOfPost`: a bloom, a motion blur, a depth of field), and a machine
+    // played.
     module: ({ player, post, ...patch }) => [
       ...Object.keys(patch).map(moduleOfSetting),
       ...(post === undefined
