@@ -63,6 +63,7 @@
       "audioVolume": "Uma caixa que dá uma reverberação à câmera dentro dela e abafa os sons do outro lado de suas paredes",
       "fogSphere": "Uma bola de névoa colocada na cena, vista também no jogo: a escala define o tamanho, as configurações estão em Detalhes",
       "planarReflection": "An exact mirror for a flat floor, a pool or a window, seen in the game too: lay it on the surface, its settings are in Details",
+      "cubeCapture": "The reflections of a room, seen in the game too: fit its box to the walls, its settings and the Capture button are in Details",
       "sequencePlayer": "Reproduz uma sequência de nível na cena: ao iniciar, ao entrar em um gatilho, em um evento ou por um script; escolha a sequência em Detalhes"
     },
     "noLevel": "Abra uma cena para posicionar atores nela."

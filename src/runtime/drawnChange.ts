@@ -42,6 +42,9 @@ function objectKey(actor: Actor, editor: boolean): unknown[] {
       return [actor.source]
     case 'trigger':
       return editor ? [actor.shape, actor.extent, actor.radius, actor.halfHeight] : []
+    // A box's lines or a sphere's circles.
+    case 'cubeCapture':
+      return editor ? [actor.shape] : []
     case 'audioVolume':
       return editor ? [actor.extent] : []
     case 'armCamera':

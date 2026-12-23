@@ -63,6 +63,7 @@
       "audioVolume": "Một khối mang âm vang cho camera ở bên trong, và làm nghẹt các âm thanh ở phía bên kia tường",
       "fogSphere": "Một khối sương đặt trong cảnh, cũng thấy được trong trò chơi: tỉ lệ quyết định kích thước, thiết lập nằm trong Chi tiết",
       "planarReflection": "An exact mirror for a flat floor, a pool or a window, seen in the game too: lay it on the surface, its settings are in Details",
+      "cubeCapture": "The reflections of a room, seen in the game too: fit its box to the walls, its settings and the Capture button are in Details",
       "sequencePlayer": "Phát một level sequence trong cảnh: khi khởi động, khi bước vào một bộ kích hoạt, khi có một sự kiện hoặc bằng một script; chọn chuỗi trong Chi tiết"
     },
     "noLevel": "Mở một cảnh để đặt actor vào đó."

@@ -29,6 +29,7 @@ import { drawnChange } from './drawnChange'
 import { drawsFile } from './fileUse'
 import { keepMaterialFileOn, unwearMaterialFile } from './materialFiles'
 import { holderOf, placeMount, rigTarget, rigValueOf } from './mounts'
+import { writeCubeCapture } from './cubeCaptures'
 import { writeFogSphere } from './fogSpheres'
 import { leaveForGood } from './objectGone'
 import { hideInMirror, writePlanarReflection } from './planarReflections'
@@ -376,6 +377,7 @@ export function createLevelSync(
     applyValues(object, to, entry.own)
     if (to.kind === 'fogSphere') writeFogSphere(engine, object, to)
     if (to.kind === 'planarReflection') writePlanarReflection(object, to)
+    if (to.kind === 'cubeCapture') writeCubeCapture(object, to)
     // Last: writing the object's fields may have set `onlyOwnerSee` the actor's own way.
     cover(to, object)
   }

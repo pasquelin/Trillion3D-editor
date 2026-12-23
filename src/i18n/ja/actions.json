@@ -69,6 +69,7 @@
     "viewport": {
       "screenshot": "ビューポートのキャプチャ",
       "referenceImage": "参照画像",
+      "captureReflections": "Capture the reflections",
       "frame": "フレーム",
       "setCamera": "カメラを配置",
       "getCamera": "カメラを読む",

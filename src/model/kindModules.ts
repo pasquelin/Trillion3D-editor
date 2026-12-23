@@ -25,6 +25,7 @@ const KIND_MODULES: Partial<Record<ActorKind, string>> = {
   fogSphere: 'fog',
   // A Planar Reflection is a mirror the module of that name draws.
   planarReflection: 'planarReflections',
+  cubeCapture: 'cubeCaptures',
   // A Sequence Player plays a Level Sequence, the engine's `animation.sequence`: the animation's.
   // A camera, a camera rail and a crane are not: a camera draws and a rig holds it, still, without
   // the module; only their lens and their keys are its.

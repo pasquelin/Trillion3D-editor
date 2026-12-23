@@ -77,6 +77,10 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
   densité à 0 reste active. La force de la lumière propre attend une couleur autre que le noir
   (`FogSphereSection.tsx`).
 - **Réflexion plane :** un flou à 0 grise la distance du flou entier (`PlanarReflectionSection.tsx`).
+- **Capture de réflexion :** la boîte grise le rayon, la sphère grise le fondu aux faces. Une
+  luminosité à 0 grise les autres lignes et le bouton « Capturer ». Le réglage `cubeCaptures` éteint
+  grise tout. Un acteur caché, ou montré par une séquence, grise le bouton
+  (`CubeCaptureSection.tsx`).
 - **Composants :** actif éteint, aller-retour, réglages de script sans fichier.
 - **Séquence :** transition, pentes, fondus, boucle, sous-piste, caméra, visée (ce qui attend sa
   cible : « Regarder », « Suivre », « Mise au point sur ») ; « Jouée par le joueur » sur un acteur

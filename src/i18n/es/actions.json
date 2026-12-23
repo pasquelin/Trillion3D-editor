@@ -69,6 +69,7 @@
     "viewport": {
       "screenshot": "Captura del visor",
       "referenceImage": "Imagen de referencia",
+      "captureReflections": "Capture the reflections",
       "frame": "Encuadrar",
       "setCamera": "Colocar la cámara",
       "getCamera": "Leer la cámara",

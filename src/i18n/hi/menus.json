@@ -124,7 +124,7 @@
       "icons": "आइकन",
       "iconsHint": "एडिटर गेम में न दिखने वाली चीज़ों के लिए जो आकृतियां बनाता है: लैंप, कैमरा, खिलाड़ी के आरंभ बिंदु, ध्वनि, इफ़ेक्ट, जॉइंट",
       "volumes": "वॉल्यूम",
-      "volumesHint": "The boxes of the triggers and the audio volumes, the circles of the fog spheres, the frames of the mirrors",
+      "volumesHint": "The boxes of the triggers and the audio volumes, the circles of the fog spheres, the frames of the mirrors, the volumes of the cube captures",
       "bounds": "बाउंडिंग बॉक्स",
       "boundsHint": "दिखाए गए हर मेश और हर मॉडल के चारों ओर एक बॉक्स: जितनी जगह वह सच में घेरता है",
       "fog": "कोहरा",
