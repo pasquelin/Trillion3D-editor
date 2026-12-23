@@ -14,8 +14,9 @@ export type FogSphereSettings = {
   sortPriority: number
 }
 
-/** The engine's own values (`SceneFogSphere`), which its schema does not publish: `fogSphere.test.ts`
- *  holds them to what the engine resolves. Its emissive light is a colour here, times a strength. */
+/** The engine's own values (`SceneFogSphere`), which its schema does not publish:
+ *  `fogSpheres.engine.test.ts` holds them to what the engine resolves. Its emissive light
+ *  is a colour here, times a strength. */
 export const FOG_SPHERE_DEFAULTS: FogSphereSettings = {
   radialDensity: 1,
   heightDensity: 1,

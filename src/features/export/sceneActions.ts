@@ -10,44 +10,35 @@ import { i18n } from '@/i18n/i18n'
 import { writeLog } from '@/stores/editor'
 import { noScene, requireLevel } from '@/stores/level'
 import { projectFs } from '@/stores/project'
-import { editorAssets } from '@/vfs/projectUrls'
-import type { SceneGltf, SceneLoss } from './sceneGltf'
+import { contentTypeOf, editorAssets } from '@/vfs/projectUrls'
+import type { OwnReason, SceneGltf, SceneLoss } from './sceneGltf'
 
 /** The open scene as a glTF file another tool reads. */
 
-/** The families a person reads the engine's reasons under: one line each, never its code. */
-const MATERIAL_CHANGED: ReadonlySet<string> = new Set([
-  'material-map',
-  'material-side',
-  'material-blending',
-  'metal-rough-split',
-  'normal-scale',
-  'texture-transform',
-  'uv-set',
-])
-const MATERIAL_REPLACED: ReadonlySet<string> = new Set([
-  'material-kind',
-  'material-domain',
-  'material-graph',
-])
-const SAID: ReadonlySet<string> = new Set([
-  'model',
-  'actor-kind',
-  'behaviour',
-  'light-files',
-  'light-kind',
-  'material-file',
-  'landscape',
-  'foliage',
-  'surroundings',
-])
-
-function familyOf({ reason }: SceneLoss): string {
-  if (MATERIAL_CHANGED.has(reason)) return 'material-changed'
-  if (MATERIAL_REPLACED.has(reason)) return 'material-replaced'
-  if (reason === 'texture-image' || reason === 'picture') return 'picture'
-  return SAID.has(reason) ? reason : 'other'
-}
+/** The families a person reads the reasons under: one line each, never the engine's code. */
+const FAMILIES: Readonly<Partial<Record<string, string>>> = {
+  model: 'model',
+  'actor-kind': 'actor-kind',
+  behaviour: 'behaviour',
+  'light-files': 'light-files',
+  'light-kind': 'light-kind',
+  'material-file': 'material-file',
+  'material-kind': 'material-replaced',
+  'material-domain': 'material-replaced',
+  'material-graph': 'material-replaced',
+  'material-map': 'material-changed',
+  'material-side': 'material-changed',
+  'material-blending': 'material-changed',
+  'metal-rough-split': 'material-changed',
+  'normal-scale': 'material-changed',
+  'texture-transform': 'material-changed',
+  'uv-set': 'material-changed',
+  picture: 'picture',
+  'texture-image': 'picture',
+  landscape: 'landscape',
+  foliage: 'foliage',
+  surroundings: 'surroundings',
+} satisfies Record<OwnReason, string> & Record<string, string>
 
 /** How many names a line gives before it counts the rest. */
 const NAMES_SHOWN = 6
@@ -64,7 +55,7 @@ function namesOf(losses: readonly SceneLoss[], field: boolean): string {
 export function lossLines(losses: readonly SceneLoss[]): string[] {
   const families = new Map<string, SceneLoss[]>()
   for (const loss of losses) {
-    const family = familyOf(loss)
+    const family = FAMILIES[loss.reason] ?? 'other'
     families.set(family, [...(families.get(family) ?? []), loss])
   }
   return [...families].map(([family, held]) =>
@@ -93,7 +84,7 @@ async function download(files: SceneGltf['files']): Promise<string> {
   if (!first) throw new Error('The export wrote no file')
   const [name, bytes] = first
   if (files.size === 1) {
-    downloadBytes(bytes, name, name.endsWith('.glb') ? 'model/gltf-binary' : 'model/gltf+json')
+    downloadBytes(bytes, name, contentTypeOf(name))
     return name
   }
   const zip = name.replace(/\.gltf$/, '-gltf.zip')
