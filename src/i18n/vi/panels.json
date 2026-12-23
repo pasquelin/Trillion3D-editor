@@ -61,6 +61,7 @@
       "particleEffect": "Phát một hệ thống hạt ngay tại chỗ nó đứng: chọn hệ thống trong Chi tiết",
       "ambientSound": "Phát một âm thanh ngay tại chỗ nó đứng, càng ra xa càng nhỏ dần: chọn âm thanh trong Chi tiết",
       "audioVolume": "Một khối mang âm vang cho camera ở bên trong, và làm nghẹt các âm thanh ở phía bên kia tường",
+      "fogSphere": "A ball of fog placed in the scene, seen in the game too: its scale gives its size, its settings are in Details",
       "sequencePlayer": "Phát một level sequence trong cảnh: khi khởi động, khi bước vào một bộ kích hoạt, khi có một sự kiện hoặc bằng một script; chọn chuỗi trong Chi tiết"
     },
     "noLevel": "Mở một cảnh để đặt actor vào đó."

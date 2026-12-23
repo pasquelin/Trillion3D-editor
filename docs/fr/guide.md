@@ -317,6 +317,12 @@ explosion, impact) se relance dans l'aperçu ; dans le jeu, `game.spawnEffect` l
   qui ne change rien à l'image dans l'état présent se grise, et sa bulle dit quoi faire d'abord : une
   ouverture à 180° grise la direction. Un module ou un émetteur éteint cache ses réglages. Une
   modification se voit tout de suite, dans l'aperçu comme dans le viewport.
+- **Placer des acteurs › Effets visuels** ou **› Volumes** (ou **Acteur › Sphère de brouillard**)
+  pose une **Sphère de brouillard**. Trois cercles montrent sa taille dans la vue. Son rayon est de
+  5 mètres, multiplié par la plus grande échelle de l'acteur. **Détails** règle ses densités, sa
+  couche, sa couleur, sa lumière propre et sa priorité. Le jeu la dessine aussi, sans les cercles.
+  Le moteur cache le brouillard à moins de 10 mètres de la caméra : le réglage
+  `fogSphereStartDistance` change cette distance.
 - **Placer des acteurs › Effets visuels** (ou **Acteur › Effet de particules**, ou un
   `.particles.json` glissé dans le viewport) pose un acteur qui joue un système ; **Détails** choisit
   le système, le démarrage automatique et les valeurs des paramètres pour cet acteur.

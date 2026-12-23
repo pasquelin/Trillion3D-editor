@@ -21,6 +21,13 @@ describe('what Place Actors offers of a module the project switched off', () => 
     expect(keys({ particles: false })).toEqual(all.filter(key => key !== 'particleEffect'))
   })
 
+  it('leaves out the Fog Sphere while the fog is off, and nothing else', () => {
+    const all = keys(undefined)
+
+    expect(all).toContain('fogSphere')
+    expect(keys({ fog: false })).toEqual(all.filter(key => key !== 'fogSphere'))
+  })
+
   // A camera, its rail and its crane draw and hold still without the module: they stay.
   it('leaves out the Sequence Player while the animation is off, and nothing else', () => {
     const all = keys(undefined)

@@ -25,6 +25,7 @@ import { createStandIns } from '@/runtime/standIns'
 import { createPost } from '@/runtime/post'
 import { createCameraFocus } from '@/runtime/cameraFocus'
 import { createFocusPlanes } from '@/runtime/focusPlane'
+import { createFogCages } from '@/runtime/fogSpheres'
 import type { PaintedSkies } from '@/runtime/sky/hungPanorama'
 import { createLevelSky } from '@/runtime/sky/levelSky'
 import { readableSkyState } from '@/runtime/sky/skyDress'
@@ -389,6 +390,8 @@ export function createViewport(
   // tab previews it (`lendFocus`), the one a view looks through where its focus has eased to.
   const focusPlanes = createFocusPlanes(engine, root, levelSync.objectOf, world, focus.focused)
   world.beforeFrame(() => focusPlanes.place())
+  const fogCages = createFogCages(levelSync.objectOf)
+  world.beforeFrame(() => fogCages.place())
 
   let gizmoMode: GizmoMode = 'translate'
   let gizmoSpace: GizmoSpace = 'world'
@@ -1397,6 +1400,7 @@ export function createViewport(
     levelSync.sync(built)
     lightMarkers.dress(level, levelSync.objectOf)
     focusPlanes.sync(built)
+    fogCages.sync(built)
     shown = level.actors
       .filter(actor => actor.visible)
       // A group and a bone stand at their origin: their box would be their children's.
