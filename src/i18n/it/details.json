@@ -470,7 +470,12 @@
       "exposure": "Esposizione",
       "exposureHint": "Moltiplica la luce ricevuta: 1 la lascia così com’è, 2 la raddoppia. Vale solo quando l’esposizione automatica è deselezionata.",
       "needs": {
-        "exposureFixed": "Deseleziona prima «Esposizione automatica»."
+        "exposureFixed": "Deseleziona prima «Esposizione automatica».",
+        "lensStoppedDown": "First give “Aperture” a number above “Widest aperture”: the spots are round otherwise.",
+        "depthBlur": "Raise “Depth blur radius” above 0 first.",
+        "swirl": "Give “Blur swirl” a value other than 0 first.",
+        "swirlBox": "Give the swirl-free area a width and a height first.",
+        "barrel": "Raise “Barrel length” above 0 first."
       },
       "toneMapping": "Curva di visualizzazione",
       "toneMappingHint": "Riporta la luce della scena ai colori di uno schermo. «Filmica» ammorbidisce le alte luci come una pellicola; «Nessuna» le taglia di netto.",

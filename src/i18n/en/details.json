@@ -470,7 +470,12 @@
       "exposure": "Exposure",
       "exposureHint": "Multiplies the light received: 1 leaves it as it is, 2 doubles it. It counts only while auto exposure is unticked.",
       "needs": {
-        "exposureFixed": "Untick “Auto exposure” first."
+        "exposureFixed": "Untick “Auto exposure” first.",
+        "lensStoppedDown": "First give “Aperture” a number above “Widest aperture”: the spots are round otherwise.",
+        "depthBlur": "Raise “Depth blur radius” above 0 first.",
+        "swirl": "Give “Blur swirl” a value other than 0 first.",
+        "swirlBox": "Give the swirl-free area a width and a height first.",
+        "barrel": "Raise “Barrel length” above 0 first."
       },
       "toneMapping": "Display curve",
       "toneMappingHint": "Brings the scene’s light down to a screen’s colours. “Filmic” softens highlights like film; “None” cuts them off.",

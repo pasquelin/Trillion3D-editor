@@ -470,7 +470,12 @@
       "exposure": "Exposição",
       "exposureHint": "Multiplica a luz recebida: 1 a deixa como está, 2 a clareia o dobro. Ela só conta quando a exposição automática está desmarcada.",
       "needs": {
-        "exposureFixed": "Desmarque primeiro “Exposição automática”."
+        "exposureFixed": "Desmarque primeiro “Exposição automática”.",
+        "lensStoppedDown": "First give “Aperture” a number above “Widest aperture”: the spots are round otherwise.",
+        "depthBlur": "Raise “Depth blur radius” above 0 first.",
+        "swirl": "Give “Blur swirl” a value other than 0 first.",
+        "swirlBox": "Give the swirl-free area a width and a height first.",
+        "barrel": "Raise “Barrel length” above 0 first."
       },
       "toneMapping": "Curva de exibição",
       "toneMappingHint": "Traz a luz da cena para as cores de uma tela. “Fílmico” suaviza os realces como uma película; “Nenhuma” os corta de vez.",

@@ -470,7 +470,12 @@
       "exposure": "Pozlama",
       "exposureHint": "Aldığı ışığı çarpar: 1 onu olduğu gibi bırakır, 2 onu iki katına çıkarır. Yalnızca otomatik pozlama işareti kaldırılmışken geçerlidir.",
       "needs": {
-        "exposureFixed": "Önce “Otomatik pozlama” işaretini kaldırın."
+        "exposureFixed": "Önce “Otomatik pozlama” işaretini kaldırın.",
+        "lensStoppedDown": "First give “Aperture” a number above “Widest aperture”: the spots are round otherwise.",
+        "depthBlur": "Raise “Depth blur radius” above 0 first.",
+        "swirl": "Give “Blur swirl” a value other than 0 first.",
+        "swirlBox": "Give the swirl-free area a width and a height first.",
+        "barrel": "Raise “Barrel length” above 0 first."
       },
       "toneMapping": "Görüntüleme eğrisi",
       "toneMappingHint": "Sahnenin ışığını bir ekranın renklerine indirir. “Filmik” yüksek ışıkları film gibi yumuşatır; “Yok” onları keskin biçimde keser.",

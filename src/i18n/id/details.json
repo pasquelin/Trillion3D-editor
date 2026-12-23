@@ -470,7 +470,12 @@
       "exposure": "Eksposur",
       "exposureHint": "Mengalikan cahaya yang diterima: 1 membiarkannya apa adanya, 2 menggandakannya. Ini hanya berpengaruh saat eksposur otomatis tidak dicentang.",
       "needs": {
-        "exposureFixed": "Hapus dulu centang “Eksposur otomatis”."
+        "exposureFixed": "Hapus dulu centang “Eksposur otomatis”.",
+        "lensStoppedDown": "First give “Aperture” a number above “Widest aperture”: the spots are round otherwise.",
+        "depthBlur": "Raise “Depth blur radius” above 0 first.",
+        "swirl": "Give “Blur swirl” a value other than 0 first.",
+        "swirlBox": "Give the swirl-free area a width and a height first.",
+        "barrel": "Raise “Barrel length” above 0 first."
       },
       "toneMapping": "Kurva tampilan",
       "toneMappingHint": "Membawa cahaya adegan ke warna layar. “Filmis” melembutkan sorotan seperti film; “Tidak ada” memotongnya tajam.",

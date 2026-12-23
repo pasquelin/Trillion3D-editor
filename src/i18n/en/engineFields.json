@@ -2705,6 +2705,21 @@
         "bladeCount": "How many blades the diaphragm has: they shape the blurred spots of light, a polygon with few blades, nearly a disc with many.",
         "cropAspectRatio": "The width over height the sensor’s picture is cropped to: 2.39 gives the scope format. At 0, no crop.",
         "focusMethod": "What the camera gives the depth of field while it is the view of the game or of a sequence: « None » leaves the level’s; « Manual » focuses at the distance given; « Tracking » keeps an actor sharp wherever it goes; « Off » turns the depth of field off."
+      },
+      "depthOfField": {
+        "minAperture": "The lens’s lowest f-number. Past it, the blurred spots take the blades’ shape; at this aperture or below, they are round. 0 keeps the blades straight.",
+        "bladeCount": "How many blades the diaphragm has, 4 to 16: they shape the blurred spots of light, a polygon with few blades, nearly a disc with many.",
+        "sensorWidth": "The sensor’s width in millimetres: at the same field of view, a wider sensor blurs more.",
+        "squeezeFactor": "An anamorphic lens’s squeeze: 1 keeps the blurred spots round, higher stretches them.",
+        "aspectRatioScalar": "Multiplies the image’s proportions the engine takes the sensor’s height from: 1 keeps them as they are.",
+        "blurByDepthAmount": "The distance, in kilometres, at which the depth blur reaches half its radius: the smaller, the sooner the far world blurs.",
+        "depthBlurRadius": "A blur that grows with distance whatever the focus, like haze. Counted in pixels of an image 1920 wide; 0 adds none.",
+        "petzvalBokeh": "The strength of a Petzval lens, which stretches the blurred spots around the centre of the image. The sign changes the way they stretch; 0 stretches none.",
+        "petzvalFalloff": "How fast the swirl grows from the centre to the edges: higher, it gathers near the edges.",
+        "petzvalExclusionBox": "The rectangle in the middle of the image the swirl leaves alone: its width and height, as shares of the image, 0 to 1.",
+        "petzvalExclusionRadius": "How round the corners of that rectangle are: 0 keeps them square, 1 rounds them the most.",
+        "barrelRadius": "The radius of the lens’s tube, in centimetres: the narrower, the more it cuts the blurred spots near the edges, like a cat’s eye.",
+        "barrelLength": "The length of the lens’s tube, in centimetres: the longer, the more the blurred spots are cut near the edges. 0 has no tube."
       }
     },
     "compiler": {
@@ -5574,6 +5589,21 @@
           "bladeCount": "Diaphragm blades",
           "cropAspectRatio": "Crop aspect ratio",
           "focusMethod": "Focus method"
+        },
+        "depthOfField": {
+          "minAperture": "Widest aperture (f-stop)",
+          "bladeCount": "Diaphragm blades",
+          "sensorWidth": "Sensor width (mm)",
+          "squeezeFactor": "Squeeze factor (×)",
+          "aspectRatioScalar": "Aspect ratio scale (×)",
+          "blurByDepthAmount": "Depth blur distance (km)",
+          "depthBlurRadius": "Depth blur radius (px)",
+          "petzvalBokeh": "Blur swirl",
+          "petzvalFalloff": "Swirl falloff",
+          "petzvalExclusionBox": "Swirl-free area",
+          "petzvalExclusionRadius": "Swirl-free area rounding",
+          "barrelRadius": "Barrel radius (cm)",
+          "barrelLength": "Barrel length (cm)"
         }
       },
       "compiler": {
@@ -8050,6 +8080,14 @@
             "1": "Green channel",
             "2": "Blue channel",
             "3": "Detail strength"
+          }
+        }
+      },
+      "objects": {
+        "depthOfField": {
+          "petzvalExclusionBox": {
+            "0": "Swirl-free width",
+            "1": "Swirl-free height"
           }
         }
       }

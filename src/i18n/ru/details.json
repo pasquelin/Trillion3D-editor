@@ -472,7 +472,12 @@
       "exposure": "Экспозиция",
       "exposureHint": "Умножает получаемый свет: 1 оставляет его без изменений, 2 удваивает его. Учитывается только при снятом флажке «Автоматическая экспозиция».",
       "needs": {
-        "exposureFixed": "Сначала снимите флажок «Автоматическая экспозиция»."
+        "exposureFixed": "Сначала снимите флажок «Автоматическая экспозиция».",
+        "lensStoppedDown": "First give “Aperture” a number above “Widest aperture”: the spots are round otherwise.",
+        "depthBlur": "Raise “Depth blur radius” above 0 first.",
+        "swirl": "Give “Blur swirl” a value other than 0 first.",
+        "swirlBox": "Give the swirl-free area a width and a height first.",
+        "barrel": "Raise “Barrel length” above 0 first."
       },
       "toneMapping": "Кривая отображения",
       "toneMappingHint": "Приводит освещение сцены к цветам экрана. «Киношная» смягчает светлые участки, как плёнка; «Нет» обрезает их начисто.",

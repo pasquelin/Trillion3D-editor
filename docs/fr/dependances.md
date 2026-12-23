@@ -30,6 +30,10 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
   attendent une méthode de mise au point, la distance la méthode manuelle, l'acteur suivi, son
   point et la transition le suivi (`cineWaits`, `CameraLensSections`). Une caméra orthographique
   n'a ni objectif ni mise au point : les deux sections sont cachées.
+- **Profondeur de champ de la scène :** les lamelles attendent une ouverture plus grande que
+  l'ouverture maximale ; la distance du flou de profondeur, son rayon ; la progression et la zone
+  sans tourbillon, le tourbillon ; l'arrondi de la zone, sa largeur et sa hauteur ; le rayon du
+  fût, sa longueur ou un volet du pare-soleil (`lensWaits`, `lensFields.ts`).
 - **Cartes de texture (maillage et fichier de matière) :** métal à 0, rugosité à 0, émission noire ou de force 0,
   vernis à 0, duvet à 0 ou effacé par le verre et le vernis, reflet sans valeur. Une carte multiplie
   sa valeur : à 0 elle n'a rien à peindre (`materialWaitsOn`).
