@@ -691,7 +691,7 @@
         "shadowDynamicDeallocationMode": "Apa yang dilakukan bingkai dengan kualitas bayangan 0 terhadap set bayangan yang disimpan. “0” dan “2” menyimpan cadangan beserta tabelnya, sambil mengosongkan cache agar halaman digambar ulang saat bayangan kembali; “1” membebaskan cadangan dan tabelnya, yang dibuat ulang saat kembali. “0” hanya membebaskan dengan mode pencahayaan banyak lampu, yang tidak dimiliki mesin ini. Bawaan “0”.",
         "shadowCacheInvalidateUseHzb": "Menentukan apakah penempatan yang diubah hanya menginvalidasi halaman bayangan yang tidak ia halangi: batasnya diuji halaman demi halaman terhadap piramida kedalaman bingkai sebelumnya, dan halaman yang sepenuhnya terhalang mempertahankan cachenya. Membutuhkan eliminasi oklusi bayangan; tanpanya, setiap halaman yang tersentuh batasnya diinvalidasi. Bawaan: aktif.",
         "shadowDeferredInvalidationBudget": "Jumlah maksimal halaman bayangan yang diproses satu bingkai dari invalidasi tertunda (lihat “Invalidasi saat perubahan LOD”). Di atas anggaran ini, halaman tetap menyimpan tandanya dan diinvalidasi di bingkai berikutnya. -1 memproses semua halaman; 0 tidak memproses satu pun. Bawaan -1, yaitu semua halaman.",
-        "shadowInvalidateOnLodDelta": "Menentukan apakah halaman bayangan tempat sebuah klaster digambar diinvalidasi saat klaster itu digambar pada LOD yang lebih kasar daripada yang diminta tampilan, karena tidak ada LOD yang lebih halus yang dimuat; halaman itu digambar ulang saat klaster digambar pada level yang tepat. Ini satu-satunya kanal streaming: jika nonaktif, masuk atau keluarnya klaster, atau kedatangan ubin warna, tidak menginvalidasi halaman mana pun. Bawaan: nonaktif.",
+        "shadowInvalidateOnLodDelta": "Menentukan apakah halaman bayangan tempat sebuah klaster digambar diinvalidasi saat klaster itu digambar pada LOD yang lebih kasar daripada yang diminta tampilan, karena tidak ada LOD yang lebih halus yang dimuat; halaman itu digambar ulang saat klaster digambar pada level yang tepat. Ini satu-satunya kanal streaming: jika nonaktif, masuk atau keluarnya klaster, atau kedatangan ubin warna, tidak menginvalidasi halaman mana pun. Bawaan: aktif.",
         "shadowCacheFramesStaticThreshold": "Jumlah bingkai yang harus dilalui penempatan yang dipindah tanpa bergerak atau diinvalidasi sebelum bayangannya kembali di-cache sebagai statis, di lapisan tempat objek diam digambar. Bawaan 100.",
         "shadowCacheMaxPageAgeSinceLastRequest": "Jumlah bingkai selama halaman bayangan yang tidak lagi diminta piksel mana pun tetap berada di cadangan sebelum dikosongkan. Nilai lebih tinggi membuat halaman tersedia lebih lama, dengan biaya memori cadangan. Bawaan 1000.",
         "shadowCacheMaxLightAgeSinceLastRequest": "Jumlah bingkai selama lampu yang tidak lagi terlihat mempertahankan peta bayangannya sebelum dibuang. Nilai lebih tinggi menyimpannya lebih lama, dengan biaya memori. Bawaan 10.",
@@ -1537,7 +1537,6 @@
         "thinWaterTiledSceneColorCopy": "Salinan adegan yang dibiaskan air hanya dibuat pada ubin yang berisi air. Saat nonaktif, salinan ini dibuat pada seluruh pandangan. Aktif secara bawaan.",
         "thinWaterWaveOps": "Ubin yang berisi air didaftar memakai operasi subgrup, bila perangkat mendukungnya. Opsi teknis: tidak berpengaruh jika perangkat tidak mendukungnya. Aktif secara bawaan.",
         "thinWaterDepthPrepass": "Kedalaman air digambar lebih dahulu, sebelum shading-nya, dan ubin serta masker refraksi diturunkan darinya. Saat nonaktif, kedalaman tidak digambar sebelum shading. Aktif secara bawaan.",
-        "thinWaterOptimizedClear": "Menghapus kedalaman air hanya pada pandangan, bukan pada seluruh target, sehingga mengurangi kerja tiap frame. Saat nonaktif, seluruh target dihapus. Aktif secara bawaan.",
         "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Saat kamera berada di atas air, juga menerapkan kabut ketinggian pada adegan yang terlihat melalui air, pada kedalaman apa yang ada di belakangnya. Menghindari artefak saat masuk dan keluar air dalam kabut tebal, tetapi menimbulkannya saat air dilihat dari jauh. Nonaktif secara bawaan.",
         "thinWaterUnderwaterTest": "Tiap frame, kamera diuji terhadap volume air untuk mengetahui apakah ia berada di dalamnya. Hanya volume yang memiliki post-process bawah air yang diperhitungkan, bukan volume yang dikecualikan oleh volume pengecualian air di tempat kamera berdiri. Saat nonaktif, kamera tidak pernah dianggap di dalam air. Aktif secara bawaan.",
         "thinWaterUnderwaterTraceDistance": "Dalam meter, mulai dari 0: panjang sapuan, yaitu sebuah bola yang digeser dari kamera ke atas sejauh itu, untuk menemukan volume air terdekat. Bola ini dibesarkan untuk memperhitungkan gelombang, yang tidak tersapu. 1 m secara bawaan.",
@@ -1555,7 +1554,13 @@
         "thinWaterRefractionFresnelCulling": "Dari 0 hingga 1: reflektansi Fresnel di atas mana refraksi dilewati; 0 tidak memberi ambang. 0 secara bawaan.",
         "thinWaterRefractionFresnelCullingFadeRange": "Mulai dari 0: rentang reflektansi Fresnel tempat refraksi memudar sebelum ambang reflektansi. 0,2 secara bawaan.",
         "thinWaterRefractionDepthCulling": "Dalam meter air, mulai dari 0: kedalaman di bawah mana refraksi dilewati; 0 tidak memberi ambang kedalaman. 0 m secara bawaan.",
-        "thinWaterRefractionDepthCullingFadeRange": "Dalam meter, mulai dari 0: rentang kedalaman tempat refraksi memudar sebelum ambang kedalaman. 1 m secara bawaan."
+        "thinWaterRefractionDepthCullingFadeRange": "Dalam meter, mulai dari 0: rentang kedalaman tempat refraksi memudar sebelum ambang kedalaman. 1 m secara bawaan.",
+        "thinWaterCaustics": "Ombak dan riak mengumpulkan dan menyebarkan cahaya matahari di dasar air: pola terang bergerak di sana bersamanya. Cahaya rata-rata dasar tidak berubah. Perlu matahari yang menghasilkan bayangan, dan air yang ditopang air fisika. Bawaan: nonaktif.",
+        "thinWaterCausticsDepth": "Dalam meter air, mulai dari 0: kedalaman tempat pola cahaya telah hilang; 0 tidak menggambar apa pun. Bawaan 12 m.",
+        "thinWaterRipples": "Riak kecil meluncur di atas air yang ditopang air fisika, dengan atau tanpa ombak. Riak membengkokkan pantulan dan apa yang terlihat lewat air, dan pola cahaya di dasar mengikutinya. Riak tidak menggerakkan objek yang mengapung. Bawaan: nonaktif.",
+        "thinWaterRipplesStrength": "Kemiringan rata-rata riak kecil, dari 0 (air halus) sampai 1; 0,2 setara angin sepoi yang kuat. Bawaan 0,1.",
+        "thinWaterRipplesScale": "Dalam meter, dari 0,1 sampai 1000: lebar pola riak kecil. Riak terpanjang seperenamnya. Bawaan 5 m.",
+        "thinWaterRipplesSpeed": "Dalam meter per detik, mulai dari 0: kecepatan riak kecil meluncur; 0 membuatnya diam. Bawaan 0,25 m/s."
       },
       "hairStrands": {
         "hairStrands": "Menggambar dan membayangi helai rambut, yaitu kurva yang dapat dibawa sebuah adegan. Saat nonaktif, adegan yang memuatnya memuat helai itu seperti objek lain tanpa menggambar apa pun. Nonaktif secara bawaan.",
@@ -4492,7 +4497,6 @@
           "thinWaterTiledSceneColorCopy": "Salin warna adegan per ubin",
           "thinWaterWaveOps": "Operasi subgrup",
           "thinWaterDepthPrepass": "Pass kedalaman awal",
-          "thinWaterOptimizedClear": "Pembersihan teroptimasi",
           "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Kabut terlihat lewat air",
           "thinWaterUnderwaterTest": "Deteksi kamera di dalam air",
           "thinWaterUnderwaterTraceDistance": "Jarak sapuan air",
@@ -4510,7 +4514,13 @@
           "thinWaterRefractionFresnelCulling": "Ambang Fresnel refraksi",
           "thinWaterRefractionFresnelCullingFadeRange": "Pudaran ambang Fresnel",
           "thinWaterRefractionDepthCulling": "Ambang kedalaman air",
-          "thinWaterRefractionDepthCullingFadeRange": "Pudaran ambang kedalaman"
+          "thinWaterRefractionDepthCullingFadeRange": "Pudaran ambang kedalaman",
+          "thinWaterCaustics": "Pola cahaya di dasar",
+          "thinWaterCausticsDepth": "Kedalaman pola cahaya",
+          "thinWaterRipples": "Riak kecil",
+          "thinWaterRipplesStrength": "Kekuatan riak kecil",
+          "thinWaterRipplesScale": "Ukuran riak kecil",
+          "thinWaterRipplesSpeed": "Kecepatan riak kecil"
         },
         "hairStrands": {
           "hairStrands": "Gambar helai rambut",
@@ -8744,7 +8754,11 @@
         "densityVolumesIndirectionGridOn": "Aktifkan dulu “Grid indireksi” (Perenderan › Efek).",
         "densityVolumesCLODOn": "Aktifkan dulu “Level detail kontinu” (Perenderan › Efek).",
         "lightingCacheOn": "Pilih dulu 1 atau 2 di “Cache pencahayaan volume” (Perenderan › Efek).",
-        "fogInscatteringNot0": "Pilih dulu 1 atau 2 di “Hamburan dalam kabut” (Perenderan › Efek)."
+        "fogInscatteringNot0": "Pilih dulu 1 atau 2 di “Hamburan dalam kabut” (Perenderan › Efek).",
+        "thinWaterCausticsOn": "Aktifkan dulu “Pola cahaya di dasar” (Perenderan › Efek).",
+        "sampledSunsOff": "Selama “Sertakan lampu direksional” (Perenderan › Bayangan) aktif, pencahayaan sampel memberi cahaya matahari tanpa pola ini.",
+        "thinWaterRipplesOn": "Aktifkan dulu “Riak kecil” (Perenderan › Efek).",
+        "thinWaterRipplesStrengthAbove0": "Atur dulu “Kekuatan riak kecil” di atas 0 (Perenderan › Efek)."
       }
     },
     "ragdoll": {
@@ -10192,6 +10206,10 @@
     "cameraPost": {
       "vignette": "Menggelapkan tepi gambar dan membawa mata kembali ke tengah: 0 tidak menggelapkan apa pun.",
       "sharpness": "Memunculkan detail gambar setelah anti-aliasing: 0 membiarkannya apa adanya."
+    },
+    "frameCost": {
+      "costs": "Jika aktif, memakan waktu bingkai.",
+      "saves": "Menghemat waktu bingkai."
     }
   }
 }

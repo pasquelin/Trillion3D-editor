@@ -691,7 +691,7 @@
         "shadowDynamicDeallocationMode": "Gölge kalitesi 0 iken bir karenin, tutulan gölge kümesiyle ne yaptığı. “0” ve “2” havuzu ve dizilerini tutar, önbelleği ise gölgeler geri döndüğünde sayfaların yeniden çizilmesi için boşaltır; “1” havuzu ve dizileri serbest bırakır, geri dönüşte yeniden oluşturulur. “0” yalnızca çok sayıda ışığa sahip bir aydınlatma modunda serbest bırakır; bu motorda böyle bir mod yoktur. Varsayılan değer: “0”.",
         "shadowCacheInvalidateUseHzb": "Değiştirilmiş bir yerleşimin yalnızca örtmediği gölge sayfalarını geçersiz kılıp kılmayacağını belirler: sınırları, önceki karenin derinlik piramidine karşı sayfa sayfa sınanır ve tamamen örtülen bir sayfa önbelleğini korur. Gölgelerin örtme ile elenmesini gerektirir; bu olmadan, sınırları değen her sayfa geçersiz kılınır. Varsayılan olarak etkin.",
         "shadowDeferredInvalidationBudget": "Bir karenin ertelenmiş geçersiz kılmalar arasında işleyebileceği en fazla gölge sayfası sayısı (bkz. “LOD seviyesi değişiminde geçersiz kılma”). Bu bütçenin ötesinde sayfalar işaretlerini korur ve sonraki karelerde geçersiz kılınır. -1 tüm sayfaları işler; 0 hiçbirini işlemez. Varsayılan değer -1, yani tüm sayfalar.",
-        "shadowInvalidateOnLodDelta": "Bir kümenin çizildiği gölge sayfalarının, görünümün istediğinden daha kaba bir seviyede çizildiğinde (daha ince seviye yüklü değilken) geçersiz kılınıp kılınmayacağını belirler; küme yeniden çizildiğinde bu sayfalar da yeniden çizilir. Akış için tek kanaldır: devre dışıyken bir kümenin girişi ya da çıkışı veya bir renk karosunun gelişi hiçbir sayfayı geçersiz kılmaz. Varsayılan olarak devre dışı.",
+        "shadowInvalidateOnLodDelta": "Bir kümenin çizildiği gölge sayfalarının, görünümün istediğinden daha kaba bir seviyede çizildiğinde (daha ince seviye yüklü değilken) geçersiz kılınıp kılınmayacağını belirler; küme yeniden çizildiğinde bu sayfalar da yeniden çizilir. Akış için tek kanaldır: devre dışıyken bir kümenin girişi ya da çıkışı veya bir renk karosunun gelişi hiçbir sayfayı geçersiz kılmaz. Varsayılan olarak etkin.",
         "shadowCacheFramesStaticThreshold": "Taşınmış bir yerleşimin gölgelerinin, hareketsiz bir nesnenin çizildiği katmanda statik önbelleğe alınmadan önce hareket etmeden ve geçersiz kılınmadan geçmesi gereken kare sayısı. Varsayılan değer: 100.",
         "shadowCacheMaxPageAgeSinceLastRequest": "Artık hiçbir piksel tarafından istenmeyen bir gölge sayfasının, boşaltılmadan önce havuzda kaldığı kare sayısı. Daha yüksek bir değer sayfaları daha uzun süre kullanılabilir tutar, ama havuzun belleği pahasına. Varsayılan değer: 1000.",
         "shadowCacheMaxLightAgeSinceLastRequest": "Artık görülmeyen bir ışığın gölge haritalarını, bunlar terk edilmeden önce tuttuğu kare sayısı. Daha yüksek bir değer onları daha uzun tutar, bellek pahasına. Varsayılan değer: 10.",
@@ -1537,7 +1537,6 @@
         "thinWaterTiledSceneColorCopy": "Suyun kırdığı sahnenin kopyası yalnızca su içeren karolar üzerinde yapılır. Kapalıyken bu kopya tüm görünüm üzerinde yapılır. Varsayılan olarak etkin.",
         "thinWaterWaveOps": "Su içeren karolar, aygıt izin verdiğinde alt grup işlemleriyle listelenir. Teknik bir seçenek: aygıt bunlara izin vermezse etkisi yoktur. Varsayılan olarak etkin.",
         "thinWaterDepthPrepass": "Suyun derinliği, gölgelendirmeden önce ilk olarak çizilir; karolar ve kırılma maskesi de bundan türetilir. Kapalıyken derinlik gölgelendirmeden önce çizilmez. Varsayılan olarak etkin.",
-        "thinWaterOptimizedClear": "Suyun derinliğini yalnızca görünüm üzerinde temizler, tüm hedef üzerinde değil; bu da her karedeki işi azaltır. Kapalıyken tüm hedef temizlenir. Varsayılan olarak etkin.",
         "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Kamera suyun üzerindeyken, suyun içinden görülen sahneye de yükseklik sisini uygular; sis, arkada kalanların derinliğinde hesaplanır. Güçlü sisteyken suya girip çıkarken yapaylıkları önler, ama su uzaktan görüldüğünde yapaylık yaratır. Varsayılan olarak kapalı.",
         "thinWaterUnderwaterTest": "Her karede kamera, orada olup olmadığını görmek için su hacimlerine karşı test edilir. Yalnızca su altı son işlemi olan hacimler dikkate alınır; kameranın bulunduğu yerde bir su dışlama hacminin kaldırdıkları alınmaz. Kapalıyken kamera hiçbir zaman suda sayılmaz. Varsayılan olarak etkin.",
         "thinWaterUnderwaterTraceDistance": "Metre cinsinden, 0’dan başlar: taramanın uzunluğu; kameradan yukarı doğru aynı mesafe kadar kaydırılmış bir küre, yakındaki su hacimlerini bulmak için kullanılır. Dalgalar için şişirilir; tarama onlara dokunmaz. Varsayılan olarak 1 m.",
@@ -1555,7 +1554,13 @@
         "thinWaterRefractionFresnelCulling": "0 ile 1 arasında: kırılmanın atlandığı Fresnel yansıtma oranı; 0 hiçbir eşik koymaz. Varsayılan olarak 0.",
         "thinWaterRefractionFresnelCullingFadeRange": "0’dan başlar: yansıtma eşiğinden önce kırılmanın söndüğü Fresnel yansıtma oranı aralığı. Varsayılan olarak 0,2.",
         "thinWaterRefractionDepthCulling": "Metre su cinsinden, 0’dan başlar: kırılmanın atlandığı su altı derinliği; 0 hiçbir derinlik eşiği koymaz. Varsayılan olarak 0 m.",
-        "thinWaterRefractionDepthCullingFadeRange": "Metre cinsinden, 0’dan başlar: kırılmanın derinlik eşiğinden önce söndüğü derinlik aralığı. Varsayılan olarak 1 m."
+        "thinWaterRefractionDepthCullingFadeRange": "Metre cinsinden, 0’dan başlar: kırılmanın derinlik eşiğinden önce söndüğü derinlik aralığı. Varsayılan olarak 1 m.",
+        "thinWaterCaustics": "Dalgalar ve kırışıklıklar güneş ışığını suyun dibinde toplar ve dağıtır: parlak desenler orada onlarla birlikte hareket eder. Dibin ortalama ışığı değişmez. Gölge düşüren bir güneş ve fizik suyunun taşıdığı bir su gerekir. Varsayılan olarak devre dışı.",
+        "thinWaterCausticsDepth": "Su metresi cinsinden, 0’dan başlayarak: ışık desenlerinin kaybolduğu derinlik; 0 hiç desen çizmez. Varsayılan 12 m.",
+        "thinWaterRipples": "Küçük kırışıklıklar, dalgalı ya da dalgasız, fizik suyunun taşıdığı suyun üzerinde kayar. Yansımaları ve suyun içinden görüneni büker, dipteki ışık desenleri de onları izler. Yüzen hiçbir nesneyi hareket ettirmez. Varsayılan olarak devre dışı.",
+        "thinWaterRipplesStrength": "Küçük kırışıklıkların ortalama eğimi, 0 (pürüzsüz su) ile 1 arası; 0,2 iyi bir meltemdir. Varsayılan 0,1.",
+        "thinWaterRipplesScale": "Metre cinsinden, 0,1 ile 1000 arası: küçük kırışıklık deseninin genişliği. En uzun kırışıklık bunun altıda biridir. Varsayılan 5 m.",
+        "thinWaterRipplesSpeed": "Saniyede metre cinsinden, 0’dan başlayarak: küçük kırışıklıkların kayma hızı; 0 onları sabit tutar. Varsayılan 0,25 m/s."
       },
       "hairStrands": {
         "hairStrands": "Saç tellerini, yani bir sahnenin taşıyabileceği eğrileri çizer ve gölgelendirir. Kapalıyken, bunları içeren bir sahne onları herhangi bir nesne gibi yükler, ama hiçbir şey çizmez. Varsayılan olarak kapalı.",
@@ -4492,7 +4497,6 @@
           "thinWaterTiledSceneColorCopy": "Karolu sahne rengi kopyası",
           "thinWaterWaveOps": "Alt grup işlemleri",
           "thinWaterDepthPrepass": "Ön derinlik geçişi",
-          "thinWaterOptimizedClear": "Eniyileştirilmiş temizleme",
           "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Sudan görülen sis",
           "thinWaterUnderwaterTest": "Kamera suda mı algıla",
           "thinWaterUnderwaterTraceDistance": "Su tarama mesafesi",
@@ -4510,7 +4514,13 @@
           "thinWaterRefractionFresnelCulling": "Fresnel yansıtma eşiği",
           "thinWaterRefractionFresnelCullingFadeRange": "Fresnel eşiği solması",
           "thinWaterRefractionDepthCulling": "Su derinliği eşiği",
-          "thinWaterRefractionDepthCullingFadeRange": "Derinlik eşiği solması"
+          "thinWaterRefractionDepthCullingFadeRange": "Derinlik eşiği solması",
+          "thinWaterCaustics": "Dipteki ışık desenleri",
+          "thinWaterCausticsDepth": "Işık desenlerinin derinliği",
+          "thinWaterRipples": "Küçük kırışıklıklar",
+          "thinWaterRipplesStrength": "Küçük kırışıklıkların gücü",
+          "thinWaterRipplesScale": "Küçük kırışıklıkların boyutu",
+          "thinWaterRipplesSpeed": "Küçük kırışıklıkların hızı"
         },
         "hairStrands": {
           "hairStrands": "Saç tellerini çiz",
@@ -8744,7 +8754,11 @@
         "densityVolumesIndirectionGridOn": "Önce “Dolaylı ızgara” seçeneğini açın (Render › Efektler).",
         "densityVolumesCLODOn": "Önce “Sürekli detay seviyesi” seçeneğini açın (Render › Efektler).",
         "lightingCacheOn": "Önce “Aydınlatma önbelleği” alanında 1 ya da 2 seçin (Render › Efektler).",
-        "fogInscatteringNot0": "Önce “Sis içinde saçılım” alanında 1 ya da 2 seçin (Render › Efektler)."
+        "fogInscatteringNot0": "Önce “Sis içinde saçılım” alanında 1 ya da 2 seçin (Render › Efektler).",
+        "thinWaterCausticsOn": "Önce “Dipteki ışık desenleri” seçeneğini etkinleştirin (Render › Efektler).",
+        "sampledSunsOff": "“Yönlü ışıkları dahil et” (Render › Gölgeler) açık olduğu sürece, örneklemeli aydınlatma güneş ışığını bu desenler olmadan verir.",
+        "thinWaterRipplesOn": "Önce “Küçük kırışıklıklar” seçeneğini etkinleştirin (Render › Efektler).",
+        "thinWaterRipplesStrengthAbove0": "Önce “Küçük kırışıklıkların gücü” değerini 0’ın üstüne ayarlayın (Render › Efektler)."
       }
     },
     "ragdoll": {
@@ -10192,6 +10206,10 @@
     "cameraPost": {
       "vignette": "Görüntünün kenarlarını karartır ve gözü merkeze geri getirir: 0 hiçbir şeyi karartmaz.",
       "sharpness": "Kenar yumuşatmadan sonra görüntünün ayrıntısını ortaya çıkarır: 0 onu olduğu gibi bırakır."
+    },
+    "frameCost": {
+      "costs": "Etkinken kare süresine mal olur.",
+      "saves": "Kare süresinden tasarruf sağlar."
     }
   }
 }

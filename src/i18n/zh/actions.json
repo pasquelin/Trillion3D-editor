@@ -717,6 +717,9 @@
     },
     "camera": {
       "setPostProcess": "设置相机后期处理"
+    },
+    "water": {
+      "applyPreset": "为水赋予外观"
     }
   }
 }
