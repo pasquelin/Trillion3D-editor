@@ -68,6 +68,7 @@
     },
     "viewport": {
       "screenshot": "Chụp khung nhìn",
+      "referenceImage": "Reference image",
       "frame": "Căn khung",
       "setCamera": "Đặt camera",
       "getCamera": "Đọc camera",

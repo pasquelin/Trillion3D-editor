@@ -68,6 +68,7 @@
     },
     "viewport": {
       "screenshot": "Снимок вьюпорта",
+      "referenceImage": "Reference image",
       "frame": "Кадрировать",
       "setCamera": "Поставить камеру",
       "getCamera": "Прочитать камеру",
