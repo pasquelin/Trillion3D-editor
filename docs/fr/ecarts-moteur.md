@@ -142,6 +142,15 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
 - **À ajouter au moteur** : le maximum de `strength` dans le schéma publié.
 - **Statut** : à demander.
 
+## La sphère de brouillard : ni valeurs ni bornes publiées
+
+- **Constat** : les champs de `object.fogSphere` n'ont ni valeur par défaut ni borne dans le schéma
+  du moteur. Ses constantes (`FOG_SPHERE_DEFAULTS`) ne sont pas exportées non plus.
+- **En attendant** : `src/model/fogSphere.ts` les recopie. `fogSpheres.engine.test.ts` les compare à
+  ce que le moteur résout, et échoue si l'une change.
+- **À ajouter au moteur** : une famille `fogSphere` dans `objects` du schéma publié.
+- **Statut** : à demander.
+
 ## Le terrain du moteur : ce que l'éditeur ne peut pas encore faire
 
 - **Constat** (lu dans le code du moteur à `2d50a600bb`, par sa session, non mesuré) :

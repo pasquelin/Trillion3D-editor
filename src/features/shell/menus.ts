@@ -803,6 +803,7 @@ export const MENUS: MenuDef[] = [
         icon: mdiCreation,
         help: 'place.descriptions.particleEffect',
       },
+      placingKind('fogSphere'),
       { type: 'heading', label: 'menus.items.audio' },
       {
         type: 'action',

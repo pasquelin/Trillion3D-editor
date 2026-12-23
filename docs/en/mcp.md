@@ -257,7 +257,7 @@ with them, and `modules.set` refuses a name the engine does not have.
   `characters`; the sky: `skies`, `hungSkies`, `skyFiles`; the particles: `effects`,
   `particleSystems`; the terrain: `landscapes`, `scatters`, `grass`; the animation:
   `sequencePlayers`, `sequences`, `animatedModels`, `animationGraphs`, `motions`, `filmCameras`;
-  the audio: `ambientSounds`, `audioVolumes`, `soundFiles`; the image effects: `bloomScenes`,
+  the audio: `ambientSounds`, `audioVolumes`, `soundFiles`; the fog: `fogSpheres`; the image effects: `bloomScenes`,
   `focusScenes`, `focusCameras`; the foliage: `plantedScenes`, `unplantedScenes`, `foliageTypes`).
 - `modules.set {name, enabled, withDependents?, acknowledgeUse?, saveFirst?, discardUnsaved?}`
   (risk `files`). Switching on also switches on the modules it requires. Switching off is refused,

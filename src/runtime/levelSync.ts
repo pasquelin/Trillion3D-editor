@@ -28,6 +28,7 @@ import { drawnChange } from './drawnChange'
 import { drawsFile } from './fileUse'
 import { keepMaterialFileOn, unwearMaterialFile } from './materialFiles'
 import { holderOf, placeMount, rigTarget, rigValueOf } from './mounts'
+import { writeFogSphere } from './fogSpheres'
 import { leaveForGood } from './objectGone'
 import { uvPlacement, type UvPlacement } from './uvTiling'
 
@@ -361,6 +362,7 @@ export function createLevelSync(
       }
     }
     applyValues(object, to, entry.own)
+    if (to.kind === 'fogSphere') writeFogSphere(engine, object, to)
     // Last: writing the object's fields may have set `onlyOwnerSee` the actor's own way.
     cover(to, object)
   }

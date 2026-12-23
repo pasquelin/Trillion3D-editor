@@ -60,4 +60,4 @@ export const DEFAULT_SHOW_FLAGS: ShowFlags = {
 }
 
 /** Actor kinds whose marker is a VOLUME rather than an icon: the box is all they are seen by. */
-export const VOLUME_KINDS: ReadonlySet<string> = new Set(['trigger', 'audioVolume'])
+export const VOLUME_KINDS: ReadonlySet<string> = new Set(['trigger', 'audioVolume', 'fogSphere'])
