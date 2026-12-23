@@ -30,6 +30,12 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
   attendent une méthode de mise au point, la distance la méthode manuelle, l'acteur suivi, son
   point et la transition le suivi (`cineWaits`, `CameraLensSections`). Une caméra orthographique
   n'a ni objectif ni mise au point : les deux sections sont cachées.
+- **Halo de la scène :** la méthode « Gaussienne » grise le noyau et la convolution ; la méthode
+  « Convolution », une fois son noyau donné, grise les flous gaussiens, leur seuil et leur rayon.
+  Sans noyau, le moteur refuse la convolution : ses réglages attendent l'image, et les flous
+  gaussiens restent actifs. La force du renfort attend un plafond au-dessus du seuil. Une
+  « Intensité » à 0 ou « Qualité du bloom » éteinte grise le reste (`bloomWaits`,
+  `bloomFields.ts`). La qualité lue est celle en vigueur, préréglage compris (`useSettingInForce`).
 - **Profondeur de champ de la scène :** les lamelles attendent une ouverture plus grande que
   l'ouverture maximale ; la distance du flou de profondeur, son rayon ; la progression et la zone
   sans tourbillon, le tourbillon ; l'arrondi de la zone, sa largeur et sa hauteur ; le rayon du

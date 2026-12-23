@@ -17,7 +17,8 @@
  *   `VEHICLE_LIST_LIMITS`, a « none » of its own marked `none`), with `vehicleKinds`: each kind's
  *   own machine (`VEHICLE_SPECS`) and the options it never reads (`VEHICLE_UNREAD_OPTIONS`);
  * - `objectDefaults`: what a fresh object of each type holds, and the film camera's lens and focus
- *   (`FILM_CAMERA_SCHEMA`, under `fields.FilmCamera`);
+ *   (`FILM_CAMERA_SCHEMA`, under `fields.FilmCamera`), and the bloom's convolution
+ *   (`BLOOM_SCHEMA`, under `fields.Bloom.convolution`);
  * - `modules`: every module of the engine (`ENGINE_MODULES`), in its table's order — its name, its
  *   one-sentence summary, the modules it requires, its parts and whether it runs by default.
  *
@@ -53,6 +54,7 @@ export { QUALITY_GROUPS } from '${ENGINE}/packages/sdk-core/src/runtime/renderSe
 export { ruleSchema } from '${ENGINE}/packages/sdk-core/src/llm/schemaParts.ts'
 export { SKY_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/skySchema.ts'
 export { OBJECT_DEFAULTS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/objectDefaultsSchema.ts'
+export { BLOOM_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/bloomSchema.ts'
 export { RAGDOLL_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/ragdollSchema.ts'
 export { STRUCTURED_FIELDS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/structuredFieldsSchema.ts'
 export { CAMERA_POST_PROCESS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/cameraPostProcessSchema.ts'
@@ -717,10 +719,18 @@ async function main() {
     })),
     // What a fresh object of each type and kind holds, from the engine's own factories; beside
     // them, the film camera's lens fields and focus method (`camera.cine`), its own table's
-    // defaults, bounds and units, which no factory of the core makes.
+    // defaults, bounds and units, which no factory of the core makes; and the bloom's convolution,
+    // an object of settings the pass's own table leaves out.
     objectDefaults: {
       ...tables.OBJECT_DEFAULTS_SCHEMA,
-      fields: { ...tables.OBJECT_DEFAULTS_SCHEMA.fields, FilmCamera: tables.FILM_CAMERA_SCHEMA },
+      fields: {
+        ...tables.OBJECT_DEFAULTS_SCHEMA.fields,
+        Bloom: {
+          ...tables.OBJECT_DEFAULTS_SCHEMA.fields.Bloom,
+          convolution: tables.BLOOM_SCHEMA.convolution,
+        },
+        FilmCamera: tables.FILM_CAMERA_SCHEMA,
+      },
     },
     ragdoll: tables.RAGDOLL_SCHEMA,
     // A camera's own post-process (`Camera.postProcessSettings`): each field, its family, its blend.

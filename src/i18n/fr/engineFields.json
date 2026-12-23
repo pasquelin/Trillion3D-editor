@@ -2720,6 +2720,19 @@
         "petzvalExclusionRadius": "L’arrondi des coins de ce rectangle : 0 garde des angles droits, 1 les arrondit au plus.",
         "barrelRadius": "Le rayon du tube de l’objectif, en centimètres : plus il est étroit, plus il coupe les taches floues près des bords, en œil de chat.",
         "barrelLength": "La longueur du tube de l’objectif, en centimètres : plus il est long, plus les taches floues sont coupées près des bords. 0 n’a pas de tube."
+      },
+      "bloom": {
+        "method": "Comment naît le halo. « Gaussienne » additionne six flous ronds, au moindre coût. « Convolution » étale chaque lumière selon l’image d’un noyau, pour des étoiles et des traînées ; elle coûte plus cher et demande cette image.",
+        "gaussianIntensity": "Multiplie le halo de la méthode gaussienne seule, en plus de « Intensité » : 0 l’éteint.",
+        "convolutionFields": {
+          "intensity": "Part de la lumière de l’image que la convolution déplace dans le halo : l’image s’assombrit d’autant. 0 éteint la convolution.",
+          "scatterDispersion": "Multiplie la lumière que le noyau répand hors de son centre : plus haut, davantage de lumière passe dans le halo ; 0 ne répand rien.",
+          "size": "Largeur du noyau par rapport à celle de l’image, de 0 à 1 : plus grand, le halo s’étale plus loin et coûte plus cher. Au-delà de 1, la valeur compte pour 1.",
+          "preFilterMin": "Luminosité au-delà de laquelle un point est renforcé avant d’être étalé : une lampe ou le soleil jette alors un halo, un mur éclairé non.",
+          "preFilterMax": "Luminosité la plus haute qu’un point renforcé peut atteindre. En dessous de « Seuil du renfort », aucun point n’est renforcé.",
+          "preFilterMult": "Multiplie la part de luminosité qui dépasse le seuil : plus haut, les lumières vives jettent un halo plus fort.",
+          "bufferScale": "Bande ajoutée autour de l’image avant le calcul, en part de sa largeur : trop étroite, un halo coupé par un bord revient par l’autre ; plus large, elle coûte plus cher."
+        }
       }
     },
     "compiler": {
@@ -5604,6 +5617,19 @@
           "petzvalExclusionRadius": "Arrondi de la zone sans tourbillon",
           "barrelRadius": "Rayon du fût (cm)",
           "barrelLength": "Longueur du fût (cm)"
+        },
+        "bloom": {
+          "method": "Méthode",
+          "gaussianIntensity": "Intensité des flous gaussiens",
+          "convolutionFields": {
+            "intensity": "Intensité de la convolution",
+            "scatterDispersion": "Dispersion",
+            "size": "Taille du noyau (part de l’image)",
+            "preFilterMin": "Seuil du renfort",
+            "preFilterMax": "Plafond du renfort",
+            "preFilterMult": "Force du renfort (×)",
+            "bufferScale": "Marge autour de l’image"
+          }
         }
       },
       "compiler": {
@@ -7405,6 +7431,12 @@
             "manual": "Manuelle",
             "tracking": "Suivi d’un acteur",
             "disable": "Désactivée"
+          }
+        },
+        "bloom": {
+          "method": {
+            "gaussian": "Gaussienne",
+            "convolution": "Convolution"
           }
         }
       },

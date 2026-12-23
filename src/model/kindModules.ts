@@ -67,6 +67,7 @@ const SETTING_MODULES: Readonly<Record<string, string>> = {
  */
 const POST_MODULES: Readonly<Record<string, string>> = {
   bloom: 'effects',
+  bloomKernel: 'effects',
   depthOfField: 'effects',
 }
 
