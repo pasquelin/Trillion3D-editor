@@ -7,7 +7,7 @@ import { QuietNote } from '@/components/QuietNote'
 import { SelectField } from '@/components/SelectField'
 import { ToolButton } from '@/components/ToolButton'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
-import type { Actor, ActorOf } from '@/model/level'
+import type { Actor, ActorKind, ActorOf } from '@/model/level'
 import {
   PLANAR_REFLECTION_DEFAULTS,
   PLANAR_REFLECTION_RANGES,
@@ -82,7 +82,7 @@ export function PlanarReflectionSections({ actor }: { actor: Mirror }) {
 }
 
 /** The kinds a mirror draws something of: the only ones worth leaving out of it. */
-const DRAWN: ReadonlySet<string> = new Set(['mesh', 'model', 'group'])
+const DRAWN: ReadonlySet<ActorKind> = new Set<ActorKind>(['mesh', 'model', 'group'])
 const isDrawn = (one: Actor) => DRAWN.has(one.kind)
 
 /** The actors the mirror leaves out of its image: each on a line with its cross, one more chosen
