@@ -15,6 +15,7 @@ import { NEED_KEYS } from '@/features/details/fieldNeeds'
 import { CHARACTER_NEED_KEYS } from '@/features/character/characterNeeds'
 import { FIELD_WORDS, JOINT_MOTORS, SENSOR_CHOICES } from '@/features/details/propertyFields'
 import { SKY_GROUPS } from '@/features/details/skyRows'
+import { FOG_SPHERE_DEFAULTS } from '@/model/fogSphere'
 import {
   CAMERA_PROJECTIONS,
   LIGHTS,
@@ -590,6 +591,19 @@ const COMPOSED_KEYS: readonly string[] = [
   'details.kinds.particleEffect',
   'place.descriptions.particleEffect',
   'place.categories.effects',
+  // What a scene written as glTF loses, a line per family (`sceneActions.ts`).
+  ...[
+    ...['model', 'actor-kind', 'behaviour', 'light-files', 'light-kind', 'material-file'],
+    ...['material-replaced', 'material-changed', 'picture', 'landscape', 'foliage'],
+    ...['shadow', 'camera-look', 'scatter', 'surroundings', 'other'],
+  ].map(family => `export.scene.losses.${family}`),
+  // The Fog Sphere: its rows and what greys them.
+  'details.kinds.fogSphere',
+  'place.descriptions.fogSphere',
+  ...Object.keys(FOG_SPHERE_DEFAULTS).flatMap(field => [
+    `details.fogSphere.fields.${field}`,
+    `details.fogSphere.fieldHints.${field}`,
+  ]),
   // The Sequence Player: placed among the cinematic actors, its starts, its ends and its rows.
   'details.kinds.sequencePlayer',
   'place.descriptions.sequencePlayer',

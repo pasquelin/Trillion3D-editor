@@ -19,6 +19,7 @@ import {
 } from './skyDress'
 import type { SkyCube } from './skyLight'
 import { createSkyWrites, withBackdrop } from './skyBackdrop'
+import { underWay } from '../worldWork'
 
 /**
  * How wide a level's picture hangs. Twice what the sky's viewer works at: a game looks at a quarter
@@ -168,7 +169,10 @@ export function createLevelSky(engine: Engine, world: World, host: LevelSkyHost)
         }
       }
       if (read === reads) await wear(next, read)
-    })()
+    })().catch((error: unknown) => {
+      if (read === reads) warn(`The sky ${path ?? ''} cannot be shown: ${messageOf(error)}`)
+    })
+    underWay(world, reading)
   }
 
   // What hangs reads its own file again (`createHungPanorama`); this reads what names it, taken

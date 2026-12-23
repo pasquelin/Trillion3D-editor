@@ -12,6 +12,7 @@ import { handleFileSystem } from '@/vfs/handleFs'
 import { COMPILE_ACTIONS } from '@/features/compile/actions'
 import type { GameBuild } from './buildGame'
 import { buildAfterCompiles } from './compilesBeforeExport'
+import { SCENE_EXPORT_ACTIONS } from './sceneActions'
 import { settleUnsavedBeforeExport, UnsavedAnswer } from './unsaved'
 
 /** The open project as a game anyone can play in a browser, with no editor around it. */
@@ -118,5 +119,9 @@ const GAME_ACTIONS: ActionDef[] = [
   }),
 ]
 
-/** The Build family: the web export, and model compiling (`features/compile`). */
-export const EXPORT_ACTIONS: ActionDef[] = [...GAME_ACTIONS, ...COMPILE_ACTIONS]
+/** The Build family: the web export, the scene as glTF, and model compiling (`features/compile`). */
+export const EXPORT_ACTIONS: ActionDef[] = [
+  ...GAME_ACTIONS,
+  ...SCENE_EXPORT_ACTIONS,
+  ...COMPILE_ACTIONS,
+]

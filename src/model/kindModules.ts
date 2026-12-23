@@ -21,6 +21,8 @@ const KIND_MODULES: Partial<Record<ActorKind, string>> = {
   // sounds are heard through: the audio's alone. No field of another kind is the audio's.
   ambientSound: 'audio',
   audioVolume: 'audio',
+  // A Fog Sphere is drawn by the fog's passes alone.
+  fogSphere: 'fog',
   // A Sequence Player plays a Level Sequence, the engine's `animation.sequence`: the animation's.
   // A camera, a camera rail and a crane are not: a camera draws and a rig holds it, still, without
   // the module; only their lens and their keys are its.

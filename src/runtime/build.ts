@@ -48,6 +48,7 @@ import {
   prioritySetting,
   settingFits,
 } from '#engine/packages/sdk-core/src/contracts/settingRules.ts'
+import { fogSphereBody } from './fogSpheres'
 import { hangBoom, holderOf, mountUnder, type Boom } from './mounts'
 
 /**
@@ -157,10 +158,16 @@ export const poseOf = (object: Object3D): ArrayLike<number> =>
   object.updateWorldMatrix(true, false).matrixWorld.elements
 
 /**
- * The slots each mesh's own material reads its pictures into (`meshMaterial`), while it is held:
- * gone once it is let go (`letGoOwnMaterial`), a picture landing after that freed as it lands.
+ * The slots each mesh's own material reads its pictures into (`meshMaterial`) and when all are
+ * read, while it is held: gone once it is let go (`letGoOwnMaterial`), a picture landing after
+ * that freed as it lands.
  */
-const ownSlots = new WeakMap<Material, readonly string[]>()
+const ownMaps = new WeakMap<Material, { slots: readonly string[]; loaded: Promise<unknown> }>()
+
+/** Resolves once every picture of a mesh's own material is read or given up. */
+export async function ownMapsRead(material: Material): Promise<void> {
+  await ownMaps.get(material)?.loaded
+}
 
 /**
  * A mesh actor's own material at once, of its kind (`materialParams.ts`), with its engine fields
@@ -183,11 +190,10 @@ export function meshMaterial(
     ...checked.refused,
     ...applyMaterialFields(material, actor.engine?.material, parameters),
   ])
-  const slots = maps.map(([slot]) => slot)
-  ownSlots.set(material, slots)
   const loaded = Promise.all(
     maps.map(([slot, path]) => attachMap(engine, material, slot, path, assets)),
   )
+  ownMaps.set(material, { slots: maps.map(([slot]) => slot), loaded })
   return { material, loaded }
 }
 
@@ -199,10 +205,10 @@ const isEngineTexture = (value: unknown): value is Texture =>
  * (`attachMap`), and freeing the material leaves them held. Once: a second call frees nothing.
  */
 export function letGoOwnMaterial(material: Material): void {
-  const slots = ownSlots.get(material)
-  if (!slots) return
-  ownSlots.delete(material)
-  for (const slot of slots) {
+  const own = ownMaps.get(material)
+  if (!own) return
+  ownMaps.delete(material)
+  for (const slot of own.slots) {
     const texture: unknown = material[slot]
     if (isEngineTexture(texture)) texture.dispose()
   }
@@ -220,7 +226,7 @@ async function attachMap(
   const map = await readAsset('texture', path, assets, url => engine.loader.texture(url))
   if (!map) return
   // Its material let go while it was read: nothing else would free it.
-  if (!ownSlots.has(material)) return map.dispose()
+  if (!ownMaps.has(material)) return map.dispose()
   material[slot] = map
 }
 
@@ -500,6 +506,9 @@ function buildBody(
       // Yellow, an audio volume's colour in the editor.
       return markerGroup(engine, engine.helper.box(box, '#ffff00'))
     }
+    // Drawn by the engine in the editor and in a game alike.
+    case 'fogSphere':
+      return fogSphereBody(engine, actor, options.editor)
     // Plays, never seen: its sequence writes the scene's actors (`runtime/sequences.ts`).
     case 'sequencePlayer':
       return options.editor ? clapperMarker(engine) : engine.object.group()

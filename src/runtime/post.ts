@@ -275,7 +275,7 @@ export function createPost(
           if (!kept)
             return {
               path,
-              worn: wearBlendable(engine, world.effects.blendables, path, weight, assets),
+              worn: wearBlendable(engine, world.effects.blendables, path, weight, assets, world),
             }
           kept.worn.weigh(weight)
           return kept

@@ -17,6 +17,7 @@
       "particleEffect": "Efek partikel",
       "ambientSound": "Suara ambien",
       "audioVolume": "Volume audio",
+      "fogSphere": "Fog Sphere",
       "sequencePlayer": "Pemutar sekuens"
     },
     "shapes": {
@@ -648,6 +649,39 @@
         "armYaw": "Seberapa jauh lengan berputar mengelilingi alas, seperti aktor yang berputar pada sumbu Y: positif ke kiri, 0 lurus ke depan alas (−Z). Sekuens menganimasikannya lewat trek Yaw lengan untuk gerakan menyapu",
         "lockMountPitch": "Aktif, dudukan miring mengikuti lengan dan mengarahkan kamera ke arah yang sama; nonaktif, dudukan tetap mendatar",
         "lockMountYaw": "Aktif, dudukan berputar mengikuti lengan dan mengarahkan kamera ke arah yang sama; nonaktif, dudukan selalu menghadap lurus ke depan alas"
+      }
+    },
+    "fogSphere": {
+      "title": "Fog Sphere",
+      "description": "A round fog, thick at its centre and gone at its edge. Its radius is 5 metres times the largest scale of the actor.",
+      "fields": {
+        "radialDensity": "Density at Centre",
+        "heightDensity": "Density by Height",
+        "heightFalloff": "Height Falloff",
+        "heightOffset": "Layer Height",
+        "albedo": "Fog Colour",
+        "scatteringDistribution": "Forward Scattering",
+        "emissive": "Own Light",
+        "emissiveIntensity": "Own Light Strength",
+        "startDistance": "Start Distance (m)",
+        "sortPriority": "Sort Priority"
+      },
+      "fieldHints": {
+        "radialDensity": "How thick the fog is at the centre, per metre; it falls to nothing at the edge of the sphere. At 0, no fog shows at all",
+        "heightDensity": "How thick the fog is at the height of its layer, per metre. It multiplies with the density at the centre: at 0, no fog shows at all",
+        "heightFalloff": "How fast the fog thins out going up: a small value fills the sphere, a large one keeps a thin layer",
+        "heightOffset": "The height where the layer is at its full density, in radii of the sphere: 0 at the centre, -1 at the very bottom, 1 at the very top",
+        "albedo": "The tint the fog gives the light it sends back: white keeps it as it is, black absorbs it",
+        "scatteringDistribution": "At 0, the fog sends light every way alike; toward 1, it lets it run straight on, and a lamp seen through it wears a halo",
+        "emissive": "The colour of the light the fog gives off itself, even in the dark; in black, it gives none",
+        "emissiveIntensity": "Multiplies its own light: 2 makes it twice as bright",
+        "startDistance": "The fog does not show closer to the camera than this. The engine setting “fogSphereStartDistance”, 10 metres at first, wins where it is larger",
+        "sortPriority": "Where two spheres overlap, the lower priority is drawn behind the other, whatever the distance"
+      },
+      "needs": {
+        "radial": "Raise the density at the centre above 0 first.",
+        "height": "Raise the density by height above 0 first.",
+        "emissive": "Choose an own light other than black first."
       }
     },
     "bodyCapsule": {

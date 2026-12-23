@@ -68,6 +68,7 @@
     },
     "viewport": {
       "screenshot": "Chụp khung nhìn",
+      "referenceImage": "Reference image",
       "frame": "Căn khung",
       "setCamera": "Đặt camera",
       "getCamera": "Đọc camera",
@@ -209,7 +210,8 @@
     },
     "export": {
       "game": "Xuất game (web)",
-      "gameToFolder": "Xuất game vào một thư mục"
+      "gameToFolder": "Xuất game vào một thư mục",
+      "scene": "Export the scene (glTF)"
     },
     "compile": {
       "model": "Biên dịch một mô hình",
