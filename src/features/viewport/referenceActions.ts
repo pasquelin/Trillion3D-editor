@@ -19,7 +19,7 @@ import { requireLevel, SCENE_DOCUMENT, useLevelStore } from '@/stores/level'
 import { PAINTED_SKIES } from '@/stores/livePictures'
 import {
   aimAtProject,
-  onOpenProjectChange,
+  onProjectChange,
   openGameMode,
   useProjectStore,
   writableWhileOpen,
@@ -80,7 +80,7 @@ export const REFERENCE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'viewport.referenceImage',
     title: 'actions.viewport.referenceImage',
-    description: `Draws the reference image of the view in front and saves it as a PNG in the project's image folder: each pixel the mean of samples² whole frames (samples 8: 64), the engine's approximations off (render scale 1, no temporal antialiasing, shadows at full detail). Slow, up to several minutes: what a rendering setting is compared with. It shows the level as it opens, seen from the view's camera at its lens: particles and animations at their start, no grid, handle nor selection. width, height: ${SHORTEST} to ${LONGEST}, the view's own by default; one alone keeps the view's shape, the size scaled whole where a side would pass the bounds. Refused by the engine, with its reason, when the view never settles, the shadows' memory runs short or a planar mirror is in view. Answers { path, width, height, samples, samplesPerPixel (samples²) }, or { taskId } when it lasts past ${CALL_WAIT_SECONDS} s: task.wait follows it, task.cancelLocalTask, or another project opened, stops it. One at a time.`,
+    description: `Draws the reference image of the view in front and saves it as a PNG in the project's image folder: each pixel the mean of samples² whole frames (samples 8: 64), the engine's approximations off (render scale 1, no temporal antialiasing, shadows at full detail). Slow, up to several minutes: what a rendering setting is compared with. It shows the level as it opens, seen from the view's camera at its lens: particles and animations at their start, no grid, handle nor selection. width, height: ${SHORTEST} to ${LONGEST}, the view's own by default; one alone keeps the view's shape, the size scaled whole where a side would pass the bounds. Refused by the engine, with its reason, when the view never settles, the shadows' memory runs short or a planar mirror is in view. Answers { path, width, height, samples, samplesPerPixel (samples²) }, or { taskId } when it lasts past ${CALL_WAIT_SECONDS} s: task.wait follows it, task.cancelLocalTask, or a project opened (the same one again included), stops it. One at a time.`,
     input: z.object({
       width: SIDE.optional(),
       height: SIDE.optional(),
@@ -129,9 +129,9 @@ export const REFERENCE_ACTIONS: ActionDef[] = [
         return { path, ...size, samples, samplesPerPixel: samples * samples }
       })
       useReferenceTask.setState({ taskId: task.id })
-      // Another project open, or none, the picture has nowhere to go; the same one opened again
-      // still takes it.
-      const unwatch = onOpenProjectChange(() => useTasks.getState().cancelTask(task.id))
+      // A project opened, the same one again included, lets go of the materials every world wears:
+      // the picture would miss them.
+      const unwatch = onProjectChange(() => useTasks.getState().cancelTask(task.id))
       const answer = task.done
         .then(
           saved => {
