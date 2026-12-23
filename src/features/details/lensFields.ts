@@ -108,6 +108,9 @@ export function lensWaits(
   const held = (name: string) => passValue(schema, PASS, values, name)
   const number = (name: string) => Number(held(name))
   const waits: Record<string, string> = {}
+  const grey = (names: readonly string[], need: string) => {
+    for (const name of names) waits[name] = need
+  }
   // `bokehModel.ts`: `if (aperture <= widest) return { ...CIRCLE, squeeze }`.
   if (number('aperture') <= number('minAperture')) waits.bladeCount = NEEDS.stoppedDown
   // `cocModel.ts`: `blur = (1 - 2 ** (-depth * model.depthBlurExponent)) * model.depthBlurRadius`.
@@ -117,14 +120,11 @@ export function lensWaits(
   if (!Array.isArray(box) || box.some(side => Number(side) <= 0))
     waits.petzvalExclusionRadius = NEEDS.swirlBox
   // `dofGatherKernelWgsl.ts` and `dofScatterWgsl.ts`: `view.petzval.x!=0.0`.
-  if (number('petzvalBokeh') === 0) for (const name of SWIRL) waits[name] = NEEDS.swirl
+  if (number('petzvalBokeh') === 0) grey(SWIRL, NEEDS.swirl)
   // `dofParams.ts`: `coc.barrelLength > 0 || matte ? coc.barrelLength : -1`, no barrel at -1.
   if (number('barrelLength') <= 0 && !hasFlag(values.matteBox)) waits.barrelRadius = NEEDS.barrel
   // The outermost cause: no pass in force draws it.
   const drawn = drawnBy(inForce)
-  const grey = (names: readonly string[], need: string) => {
-    for (const name of names) waits[name] = need
-  }
   if (!drawn.blades) grey(['minAperture', 'bladeCount'], NEEDS.bladesDrawn)
   if (!drawn.swirl) grey(['petzvalBokeh', ...SWIRL], NEEDS.swirlDrawn)
   if (!drawn.barrel) grey(['barrelRadius', 'barrelLength'], NEEDS.barrelDrawn)
