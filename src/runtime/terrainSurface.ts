@@ -421,6 +421,7 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
           fail(view, layer, grid, error, ground)
         },
       )
+      .catch((error: unknown) => host.warn(`terrain ${layer.name}: ${messageOf(error)}`))
     view.making = { promise, grid, ground }
     underWay(host.world, promise)
   }

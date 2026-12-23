@@ -172,6 +172,7 @@ export function createTerrainWeights<V extends WeightsView>(
           host.warn(`terrain ${layer.name}: ${path} could not be read (${String(error)})`)
         },
       )
+      .catch((error: unknown) => host.warn(`terrain ${layer.name}: ${String(error)}`))
       .finally(() => {
         if (view.weightsLoading?.until === until) view.weightsLoading = null
       })

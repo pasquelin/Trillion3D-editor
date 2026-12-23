@@ -169,7 +169,9 @@ export function createLevelSky(engine: Engine, world: World, host: LevelSkyHost)
         }
       }
       if (read === reads) await wear(next, read)
-    })()
+    })().catch((error: unknown) => {
+      if (read === reads) warn(`The sky ${path ?? ''} cannot be shown: ${messageOf(error)}`)
+    })
     underWay(world, reading)
   }
 

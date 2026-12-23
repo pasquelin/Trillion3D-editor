@@ -150,29 +150,34 @@ export function createBladesField(host: BladesFieldHost) {
       applied: options,
       wanted: options,
     }
-    const landing = host.engine.terrain.grass(host.world, terrain, options).then(
-      node => {
-        // Let go while it grew: what landed goes at once.
-        if (held.gone) return node.dispose()
-        held.node = node
-        // Changed while it grew: brought to the latest.
-        bring(held)
-        host.onChange()
-      },
-      error => {
-        if (held.gone) return
-        const refused = JSON.stringify(options)
-        // Mended while it grew: the options last asked for grown at once, each refusal a sync's.
-        if (JSON.stringify(held.wanted) !== refused) {
-          letGo(held)
-          grown.set(pair, grow(pair, terrain, held.wanted))
-        } else {
-          // Refused: grown again by the next sync that asks for other options, the field mended.
-          held.refused = refused
-        }
-        host.warn(`grass ${options.name ?? options.layer}: ${messageOf(error)}`)
-      },
-    )
+    const landing = host.engine.terrain
+      .grass(host.world, terrain, options)
+      .then(
+        node => {
+          // Let go while it grew: what landed goes at once.
+          if (held.gone) return node.dispose()
+          held.node = node
+          // Changed while it grew: brought to the latest.
+          bring(held)
+          host.onChange()
+        },
+        error => {
+          if (held.gone) return
+          const refused = JSON.stringify(options)
+          // Mended while it grew: the options last asked for grown at once, each refusal a sync's.
+          if (JSON.stringify(held.wanted) !== refused) {
+            letGo(held)
+            grown.set(pair, grow(pair, terrain, held.wanted))
+          } else {
+            // Refused: grown again by the next sync that asks for other options, the field mended.
+            held.refused = refused
+          }
+          host.warn(`grass ${options.name ?? options.layer}: ${messageOf(error)}`)
+        },
+      )
+      .catch((error: unknown) =>
+        host.warn(`grass ${options.name ?? options.layer}: ${messageOf(error)}`),
+      )
     underWay(host.world, landing)
     return held
   }

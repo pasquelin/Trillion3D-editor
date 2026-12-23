@@ -693,7 +693,10 @@ function startWearing(
   }
   wearers.add(wearer)
   if (object) byObject.set(object, wearer)
-  const built = rebuild(wearer)
+  // Read and built, but its object would not take it: said here, no one awaits it.
+  const built = rebuild(wearer).catch((error: unknown) =>
+    console.warn(`[trillion3d-editor] material ${path} could not be worn: ${messageOf(error)}`),
+  )
   underWay(world, built)
   return { letGo: () => drop(wearer), built }
 }
