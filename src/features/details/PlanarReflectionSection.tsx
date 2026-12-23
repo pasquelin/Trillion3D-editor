@@ -15,6 +15,7 @@ import {
 } from '@/model/planarReflection'
 import type { PropertyField, PropertySpec } from '@shared/domain/propertySpec'
 import { useActorChoices } from './actorChoices'
+import { useCarriedNames } from './carriedNames'
 import { useCommonFields, useDiffer, usePatch } from './detailsTargets'
 
 type Mirror = ActorOf<'planarReflection'>
@@ -97,8 +98,10 @@ function HiddenActorsSection({ actor }: { actor: Mirror }) {
   const named = useActorChoices(anyActor)
   const hidden = actor.hiddenActors ?? []
   const write = (next: string[]) => patch({ hiddenActors: next.length ? next : undefined })
+  const nameIn = new Map(named.map(({ value, label }) => [value, label]))
+  const carried = useCarriedNames(hidden.filter(id => !nameIn.has(id)))
   const nameOf = (id: string) =>
-    named.find(choice => choice.value === id)?.label ?? t('details.planarReflection.hiddenGone')
+    nameIn.get(id) ?? carried.get(id) ?? t('details.planarReflection.hiddenGone')
   return (
     <PropertySection
       title={t('details.planarReflection.hidden')}

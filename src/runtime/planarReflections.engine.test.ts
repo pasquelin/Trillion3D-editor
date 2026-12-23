@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { resolvePlanarReflection } from '#engine/packages/sdk-core/src/scene/planarReflection/contracts.ts'
 import { markersIn } from '@/engine/markerPaint'
+import { carry } from '@/engine/pivot'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
 import { Actor, type ActorOf } from '@/model/level'
 import { PLANAR_REFLECTION_DEFAULTS, PLANAR_REFLECTION_RANGES } from '@/model/planarReflection'
@@ -108,7 +109,7 @@ describe('a Planar Reflection', () => {
     const { root, draw, sync, node } = shown(true)
     const actors = [mirror({ hiddenActors: ['water'] }), box('water')]
     draw(...actors)
-    const marks = createMirrorMarks(sync.objectOf, () => markersIn(root))
+    const marks = createMirrorMarks(sync.objectOf, root)
     marks.sync({ ...emptyLevel('Mirror'), actors })
     marks.place()
     const water = sync.objectOf('water')
@@ -122,5 +123,41 @@ describe('a Planar Reflection', () => {
 
     draw(mirror(), box('water'))
     expect(node().settings.hidden).toEqual(markersIn(root))
+  })
+
+  it('keeps the marks of what a drag carries out of its image, nothing written anew', () => {
+    const { root, draw, sync, node } = shown(true)
+    const scene = engine.object.group()
+    const pivot = engine.object.group()
+    scene.add(root, pivot)
+    const actors = [mirror(), ...['a', 'b'].map(id => ({ ...createActor('trigger'), id }))]
+    draw(...actors)
+    const marks = createMirrorMarks(sync.objectOf, scene)
+    marks.sync({ ...emptyLevel('Mirror'), actors })
+    marks.place()
+    const { settings } = node()
+    expect(settings.hidden).toHaveLength(3)
+
+    const carried = ['a', 'b'].flatMap(id => sync.objectOf(id) ?? [])
+    carry(pivot, carried, scene)
+    expect(carried.every(one => one.parent === pivot)).toBe(true)
+    marks.place()
+    expect(node().settings).toBe(settings)
+
+    for (const one of carried) root.attach(one)
+    marks.place()
+    expect(node().settings).toBe(settings)
+  })
+
+  it('hides what a sequence carries of the actors it names, while it stands', () => {
+    const { draw, node, sync } = shown(false)
+    draw(mirror({ hiddenActors: ['carried'] }))
+    const [one, other] = [engine.object.group(), engine.object.group()]
+    const removeOne = sync.standFor('carried', one)
+    sync.standFor('carried', other)
+    sync.standFor('stranger', engine.object.group())
+    expect(node().settings.hidden).toEqual([one, other])
+    removeOne()
+    expect(node().settings.hidden).toEqual([other])
   })
 })

@@ -1175,6 +1175,27 @@ describe('what a sequence spawned', () => {
     expect(held.scene.children).not.toContain(late.model)
   })
 
+  it('is hidden by a mirror that names it, for as long as it stands', async () => {
+    const held = world()
+    const mirror = createActor('planarReflection')
+    if (mirror.kind !== 'planarReflection') throw new Error('not a mirror')
+    const crate = box()
+    await started(held.world, { ...mirror, hiddenActors: [crate.id] })
+    const hidden = () => {
+      const found: (readonly Object3D[])[] = []
+      held.scene.traverse(node => {
+        // `as`: read where a node holds a mirror's settings alone.
+        const { settings } = node as { settings?: { hidden?: readonly Object3D[] } }
+        if (settings?.hidden) found.push(settings.hidden)
+      })
+      return found.flat()
+    }
+    const carried = run.state.sequences?.spawn?.(crate, null)
+    expect(carried && hidden()).toEqual([carried?.object])
+    carried?.remove()
+    expect(hidden()).toEqual([])
+  })
+
   // A part that refused to let it go — its ragdoll already let go — skipped the others and the
   // stand-in itself: hung in the scene with its model and the material file it wore.
   it('is taken away though a part of it refuses to let go, the refusal said after', async () => {
