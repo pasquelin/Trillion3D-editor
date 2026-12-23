@@ -18,6 +18,7 @@
       "ambientSound": "Son ambiant",
       "audioVolume": "Volume audio",
       "fogSphere": "Sphère de brouillard",
+      "planarReflection": "Réflexion plane",
       "sequencePlayer": "Lecteur de séquence"
     },
     "shapes": {
@@ -683,6 +684,45 @@
         "height": "Mettez d’abord la densité en hauteur au-dessus de 0.",
         "emissive": "Choisissez d’abord une lumière propre autre que le noir."
       }
+    },
+    "planarReflection": {
+      "title": "Réflexion plane",
+      "description": "Un miroir exact pour un sol plat, un bassin ou une vitre. Posez son cadre sur la surface : la flèche montre le côté qui reflète. Il porte à 20 mètres de chaque côté, multipliés par son échelle. La scène est dessinée une deuxième fois pour lui.",
+      "fields": {
+        "screenPercentage": "Taille de l’image (%)",
+        "normalDistortionStrength": "Déformation par le relief (m)",
+        "prefilterRoughness": "Flou",
+        "prefilterRoughnessDistance": "Distance du flou entier (m)",
+        "extraFov": "Champ de vision ajouté (°)",
+        "distanceFromPlaneFadeoutStart": "Hauteur de début du fondu (m)",
+        "distanceFromPlaneFadeoutEnd": "Hauteur de fin du fondu (m)",
+        "angleFromPlaneFadeStart": "Angle de début du fondu (°)",
+        "angleFromPlaneFadeEnd": "Angle de fin du fondu (°)"
+      },
+      "fieldHints": {
+        "screenPercentage": "La taille de l’image reflétée, par rapport à celle de la vue : 100 donne le reflet le plus net et coûte le plus, 25 le plus rapide",
+        "normalDistortionStrength": "La force avec laquelle le relief de la surface tord l’image : montez-la pour des rides sur l’eau, mettez 0 pour un miroir immobile",
+        "prefilterRoughness": "Adoucit l’image pour cacher sa résolution plus basse ; à 0, elle reste brute. Un flou fort coûte plus cher",
+        "prefilterRoughnessDistance": "La distance derrière le miroir où un objet se voit avec le flou entier ; ce qui est plus près reste plus net",
+        "extraFov": "Dessine l’image plus large que la vue. Montez-le si les bords de l’écran perdent le reflet sur une surface au relief fort",
+        "distanceFromPlaneFadeoutStart": "Une surface à cette distance du plan commence à perdre le reflet",
+        "distanceFromPlaneFadeoutEnd": "Une surface plus loin du plan que cette distance n’a plus de reflet : montez-la pour un sol pas tout à fait plat",
+        "angleFromPlaneFadeStart": "Une surface plus penchée que cet angle par rapport au plan commence à perdre le reflet",
+        "angleFromPlaneFadeEnd": "Une surface plus penchée que cet angle par rapport au plan n’a plus de reflet"
+      },
+      "needs": {
+        "blur": "Mettez d’abord le flou au-dessus de 0."
+      },
+      "hidden": "Cachés du miroir",
+      "hiddenDescription": "Ce que le miroir laisse hors de son image. La scène le montre toujours.",
+      "hiddenRowHint": "Le miroir ne dessine pas cet acteur, ni ce qui est rangé dessous ; la scène montre toujours les deux",
+      "hiddenGone": "Acteur absent de la scène",
+      "hiddenDiffer": "Ces miroirs cachent des acteurs différents : sélectionnez-en un seul pour changer sa liste.",
+      "hide": "Cacher un acteur",
+      "hideChoose": "Choisir un acteur",
+      "hideHint": "Ajoute un acteur à la liste : le plan de l’eau où le miroir est posé, ou un mur qui gêne",
+      "showAgain": "Montrer de nouveau {{name}} dans le miroir",
+      "showAgainHint": "Retire l’acteur de la liste : le miroir le dessine de nouveau"
     },
     "bodyCapsule": {
       "categories": {

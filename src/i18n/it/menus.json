@@ -124,7 +124,7 @@
       "icons": "Icone",
       "iconsHint": "I corpi che l’editor disegna per ciò che non si vede nel gioco: lampade, camere, partenze del giocatore, suoni, effetti, giunti",
       "volumes": "Volumi",
-      "volumesHint": "I riquadri degli attivatori e dei volumi audio, i cerchi delle sfere di nebbia",
+      "volumesHint": "The boxes of the triggers and the audio volumes, the circles of the fog spheres, the frames of the mirrors",
       "bounds": "Riquadri di delimitazione",
       "boundsHint": "Un riquadro intorno a ogni mesh e a ogni modello mostrato: lo spazio che ciascuno occupa davvero",
       "fog": "Nebbia",

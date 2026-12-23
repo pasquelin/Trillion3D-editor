@@ -1,6 +1,62 @@
 {
- "pending": {},
- "stale": {},
+ "pending": {
+  "all": [
+   "details.kinds.planarReflection",
+   "details.planarReflection.title",
+   "details.planarReflection.description",
+   "details.planarReflection.fields.screenPercentage",
+   "details.planarReflection.fields.normalDistortionStrength",
+   "details.planarReflection.fields.prefilterRoughness",
+   "details.planarReflection.fields.prefilterRoughnessDistance",
+   "details.planarReflection.fields.extraFov",
+   "details.planarReflection.fields.distanceFromPlaneFadeoutStart",
+   "details.planarReflection.fields.distanceFromPlaneFadeoutEnd",
+   "details.planarReflection.fields.angleFromPlaneFadeStart",
+   "details.planarReflection.fields.angleFromPlaneFadeEnd",
+   "details.planarReflection.fieldHints.screenPercentage",
+   "details.planarReflection.fieldHints.normalDistortionStrength",
+   "details.planarReflection.fieldHints.prefilterRoughness",
+   "details.planarReflection.fieldHints.prefilterRoughnessDistance",
+   "details.planarReflection.fieldHints.extraFov",
+   "details.planarReflection.fieldHints.distanceFromPlaneFadeoutStart",
+   "details.planarReflection.fieldHints.distanceFromPlaneFadeoutEnd",
+   "details.planarReflection.fieldHints.angleFromPlaneFadeStart",
+   "details.planarReflection.fieldHints.angleFromPlaneFadeEnd",
+   "details.planarReflection.needs.blur",
+   "details.planarReflection.hidden",
+   "details.planarReflection.hiddenDescription",
+   "details.planarReflection.hiddenRowHint",
+   "details.planarReflection.hiddenGone",
+   "details.planarReflection.hiddenDiffer",
+   "details.planarReflection.hide",
+   "details.planarReflection.hideChoose",
+   "details.planarReflection.hideHint",
+   "details.planarReflection.showAgain",
+   "details.planarReflection.showAgainHint",
+   "menus.showFlags.volumesHint",
+   "place.descriptions.planarReflection",
+   "modules.uses.mirrors_*"
+  ]
+ },
+ "stale": {
+  "menus.showFlags.volumesHint": {
+   "cfd6c9": {
+    "de": "Die Kästen der Auslöser und der Audio-Volumen, die Kreise der Nebelkugeln",
+    "es": "Las cajas de los activadores y de los volúmenes de audio, los círculos de las esferas de niebla",
+    "hi": "ट्रिगर और ऑडियो वॉल्यूम के बॉक्स, कोहरे के गोलों के घेरे",
+    "id": "Kotak pemicu dan volume audio, lingkaran bola kabut",
+    "it": "I riquadri degli attivatori e dei volumi audio, i cerchi delle sfere di nebbia",
+    "ja": "トリガーとオーディオ ボリュームのボックス、フォグスフィアの円",
+    "ko": "트리거와 오디오 볼륨의 박스, 안개 구체의 원",
+    "pt": "As caixas dos gatilhos e dos volumes de áudio, os círculos das esferas de névoa",
+    "ru": "Рамки триггеров и аудиообъёмов, круги сфер тумана",
+    "tr": "Tetikleyicilerin ve ses hacimlerinin kutuları, sis kürelerinin daireleri",
+    "vi": "Các hộp của bộ kích hoạt và của khối âm thanh, các vòng tròn của khối cầu sương mù",
+    "zh": "触发器和音频体积的框，以及雾球的圆圈",
+    "ar": "صناديق مناطق التفعيل والأحجام الصوتية، ودوائر كرات الضباب"
+   }
+  }
+ },
  "sources": {
   "actions": {
    "level": {
@@ -1936,6 +1992,7 @@
     "ambientSound": "aab5ba",
     "audioVolume": "049ae8",
     "fogSphere": "6dd212",
+    "planarReflection": "5ac172",
     "sequencePlayer": "07d5f4"
    },
    "shapes": {
@@ -2601,6 +2658,45 @@
      "height": "9a35f2",
      "emissive": "56c3fb"
     }
+   },
+   "planarReflection": {
+    "title": "5ac172",
+    "description": "e42934",
+    "fields": {
+     "screenPercentage": "e3d0da",
+     "normalDistortionStrength": "a9ab0c",
+     "prefilterRoughness": "d13c9e",
+     "prefilterRoughnessDistance": "23373e",
+     "extraFov": "5d9f62",
+     "distanceFromPlaneFadeoutStart": "d8f9cb",
+     "distanceFromPlaneFadeoutEnd": "91f18b",
+     "angleFromPlaneFadeStart": "c59327",
+     "angleFromPlaneFadeEnd": "3036e9"
+    },
+    "fieldHints": {
+     "screenPercentage": "103379",
+     "normalDistortionStrength": "1714dd",
+     "prefilterRoughness": "530613",
+     "prefilterRoughnessDistance": "6c123b",
+     "extraFov": "e13d6c",
+     "distanceFromPlaneFadeoutStart": "562eb9",
+     "distanceFromPlaneFadeoutEnd": "ff621e",
+     "angleFromPlaneFadeStart": "c0198b",
+     "angleFromPlaneFadeEnd": "9d7394"
+    },
+    "needs": {
+     "blur": "11bf49"
+    },
+    "hidden": "1b5909",
+    "hiddenDescription": "32e64c",
+    "hiddenRowHint": "6be189",
+    "hiddenGone": "3449a1",
+    "hiddenDiffer": "e9a3a0",
+    "hide": "fc9555",
+    "hideChoose": "28f623",
+    "hideHint": "7714c1",
+    "showAgain": "f28ef9",
+    "showAgainHint": "a55b26"
    },
    "bodyCapsule": {
     "categories": {
@@ -19707,7 +19803,7 @@
     "icons": "3523d1",
     "iconsHint": "0f7306",
     "volumes": "17d055",
-    "volumesHint": "cfd6c9",
+    "volumesHint": "65f792",
     "bounds": "d1e36e",
     "boundsHint": "6a42a9",
     "fog": "0f6f75",
@@ -19799,6 +19895,7 @@
     "ambientSound": "931f10",
     "audioVolume": "70afe1",
     "fogSphere": "105594",
+    "planarReflection": "4dc5f4",
     "sequencePlayer": "6cc360"
    },
    "noLevel": "e8e0a0"
@@ -21840,6 +21937,9 @@
     "fogSpheres_one": "31f10e",
     "fogSpheres_many": "31f10e",
     "fogSpheres_other": "31f10e",
+    "mirrors_one": "210169",
+    "mirrors_many": "210169",
+    "mirrors_other": "210169",
     "soundFiles_one": "9cf3a1",
     "soundFiles_many": "9cf3a1",
     "soundFiles_other": "9cf3a1",

@@ -124,7 +124,7 @@
       "icons": "Simgeler",
       "iconsHint": "Oyunda hiç görünmeyen şeyler için editörün çizdiği gövdeler: lambalar, kameralar, oyuncu başlangıçları, sesler, efektler, eklemler.",
       "volumes": "Hacimler",
-      "volumesHint": "Tetikleyicilerin ve ses hacimlerinin kutuları, sis kürelerinin daireleri",
+      "volumesHint": "The boxes of the triggers and the audio volumes, the circles of the fog spheres, the frames of the mirrors",
       "bounds": "Sınır kutuları",
       "boundsHint": "Gösterilen her mesh ve modelin etrafında bir kutu: her birinin gerçekten kapladığı yer.",
       "fog": "Sis",

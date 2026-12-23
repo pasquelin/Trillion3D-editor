@@ -204,8 +204,8 @@ export function reparent(level: Level, ids: readonly string[], parentId: string 
 
 /**
  * `actors` as new ones: fresh ids for every actor and component, the parents, a joint's two
- * bodies and a Sequence Player's trigger and stand-ins following the copies — so two copies are
- * two separate sets, each joint holding its own pair. An actor named but left out of `actors` is
+ * bodies, a Sequence Player's trigger and stand-ins and what a mirror leaves out following the
+ * copies — so two copies are two separate sets, each joint holding its own pair. An actor named but left out of `actors` is
  * kept. Answers each original's copy id too.
  */
 export function freshCopies(actors: readonly Actor[]): {
@@ -233,6 +233,11 @@ export function freshCopies(actors: readonly Actor[]): {
             Object.entries(copy.bindings).map(([binding, id]) => [binding, renamed(id)]),
           ),
         }),
+      }
+    if (copy.kind === 'planarReflection')
+      return {
+        ...copy,
+        ...(copy.hiddenActors && { hiddenActors: copy.hiddenActors.map(renamed) }),
       }
     if (copy.kind !== 'constraint') return copy
     return {
