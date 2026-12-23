@@ -354,6 +354,7 @@ export function createViewport(
   const stopFiles = events.watchFiles((path, exact) => {
     levelSync.fileChanged(path, exact)
     for (const view of worldViews) view.fileChanged?.(path)
+    post.pictureChanged(path)
     world.invalidate()
   })
   // The player's capsule and the arm its camera hangs on, as ADS draws them while editing.

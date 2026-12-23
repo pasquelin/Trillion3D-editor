@@ -2720,6 +2720,19 @@
         "petzvalExclusionRadius": "How round the corners of that rectangle are: 0 keeps them square, 1 rounds them the most.",
         "barrelRadius": "The radius of the lens’s tube, in centimetres: the narrower, the more it cuts the blurred spots near the edges, like a cat’s eye.",
         "barrelLength": "The length of the lens’s tube, in centimetres: the longer, the more the blurred spots are cut near the edges. 0 has no tube."
+      },
+      "bloom": {
+        "method": "How the glow is made. “Gaussian” sums six round blurs, at the least cost. “Convolution” spreads every light by a kernel picture, for stars and streaks; it costs more and needs that picture.",
+        "gaussianIntensity": "Multiplies the glow of the Gaussian method alone, on top of “Intensity”: 0 turns it off.",
+        "convolutionFields": {
+          "intensity": "How much of the image’s light the convolution moves into the glow: the image darkens by as much. 0 turns the convolution off.",
+          "scatterDispersion": "Multiplies the light the kernel spreads outside its centre: higher, more light goes into the glow; 0 spreads none.",
+          "size": "The kernel’s width against the image’s, from 0 to 1: larger, the glow spreads further and costs more. Past 1, the value counts as 1.",
+          "preFilterMin": "The brightness past which a point is boosted before it is spread: a lamp or the sun then throws a glow, a lit wall does not.",
+          "preFilterMax": "The highest brightness a boosted point can reach. Below “Boost Threshold”, no point is boosted.",
+          "preFilterMult": "Multiplies the brightness above the threshold: higher, bright lights throw a stronger glow.",
+          "bufferScale": "The strip added around the image before the calculation, as a share of its width: too narrow, a glow cut by one edge comes back at the other; wider, it costs more."
+        }
       }
     },
     "compiler": {
@@ -5604,6 +5617,19 @@
           "petzvalExclusionRadius": "Swirl-free area rounding",
           "barrelRadius": "Barrel radius (cm)",
           "barrelLength": "Barrel length (cm)"
+        },
+        "bloom": {
+          "method": "Method",
+          "gaussianIntensity": "Gaussian Blur Intensity",
+          "convolutionFields": {
+            "intensity": "Convolution Intensity",
+            "scatterDispersion": "Scatter Dispersion",
+            "size": "Kernel Size (share of the image)",
+            "preFilterMin": "Boost Threshold",
+            "preFilterMax": "Boost Ceiling",
+            "preFilterMult": "Boost Strength (×)",
+            "bufferScale": "Margin Around the Image"
+          }
         }
       },
       "compiler": {
@@ -7405,6 +7431,12 @@
             "manual": "Manual",
             "tracking": "Tracking",
             "disable": "Off"
+          }
+        },
+        "bloom": {
+          "method": {
+            "gaussian": "Gaussian",
+            "convolution": "Convolution"
           }
         }
       },

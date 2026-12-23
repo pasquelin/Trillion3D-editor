@@ -5,6 +5,7 @@ import { testEngine } from '@/testing/engine-fixtures'
 import type { AssetSource } from './build'
 import { forgetMaterials, onMaterialBuilt } from './materialFiles'
 import { createPost } from './post'
+import { encodeRgbe } from '@shared/domain/rgbe'
 
 /** What the editor hands for a material it holds; none, and a read fails as a missing file. */
 let held: ((path: string) => Promise<unknown>) | null = null
@@ -51,8 +52,21 @@ function counting() {
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 20))
 
+/** Pictures the page fetches, by the project path their URL ends on. */
+function serving(pictures: Record<string, Uint8Array<ArrayBuffer>>) {
+  vi.stubGlobal('fetch', async (url: string) => {
+    const found = pictures[url.replace('memory:', '')]
+    return found ? new Response(found) : new Response(null, { status: 404 })
+  })
+}
+
+/** A picture of range `size` across, of one grey. */
+const pictureOf = (size: number, grey: number) =>
+  new Uint8Array(encodeRgbe(new Float32Array(size * size * 4).fill(grey), size, size))
+
 afterEach(() => {
   holding(null)
+  vi.unstubAllGlobals()
   forgetMaterials()
 })
 
@@ -185,5 +199,67 @@ describe('the fields a post writes on a pass', () => {
     const scripted = glow.convolution.size
     post.apply({})
     expect(glow.convolution).toMatchObject({ intensity: before, size: scripted })
+  })
+})
+
+describe('a bloom made by a convolution', () => {
+  const STAR = 'Images/Star.hdr'
+  const glowing = () => {
+    const { world } = image()
+    const glow = testEngine.effect.bloom()
+    world.effects.add(glow)
+    return { glow, post: createPost(testEngine, world, assets) }
+  }
+
+  // The engine refuses the method without its kernel: it waits for the picture, no refusal said.
+  it('starts once its kernel is read, its settings with it', async () => {
+    serving({ [STAR]: pictureOf(8, 2) })
+    const { glow, post } = glowing()
+    const bloom = { method: 'convolution', convolution: { size: 0.5 } }
+
+    expect(post.apply({ bloom, bloomKernel: STAR })).toEqual([])
+    expect(glow.method).toBe('gaussian')
+    await expect.poll(() => glow.method).toBe('convolution')
+    expect(glow.convolution).toMatchObject({ size: 0.5, kernel: { width: 8, height: 8 } })
+    expect(glow.convolution.kernel?.pixels[0]).toBeCloseTo(2, 1)
+  })
+
+  it('keeps the kernel read while a slider moves, and gives the pass back as it was', async () => {
+    serving({ [STAR]: pictureOf(8, 2) })
+    const { glow, post } = glowing()
+    post.apply({ bloom: { method: 'convolution' }, bloomKernel: STAR })
+    await expect.poll(() => glow.method).toBe('convolution')
+    const read = glow.convolution.kernel
+
+    post.apply({ bloom: { method: 'convolution', intensity: 2 }, bloomKernel: STAR })
+    expect(glow.convolution.kernel).toBe(read)
+    expect(glow.method).toBe('convolution')
+    post.undo()
+    expect(glow.method).toBe('gaussian')
+    expect(glow.convolution.kernel).toBeUndefined()
+  })
+
+  it('reads a picture written again, and lands none the scene no longer names', async () => {
+    serving({ [STAR]: pictureOf(8, 2) })
+    const { glow, post } = glowing()
+    post.apply({ bloom: { method: 'convolution' }, bloomKernel: STAR })
+    await expect.poll(() => glow.method).toBe('convolution')
+
+    serving({ [STAR]: pictureOf(4, 2) })
+    post.pictureChanged(STAR)
+    await expect.poll(() => glow.convolution.kernel?.width).toBe(4)
+    post.pictureChanged(STAR)
+    post.apply({})
+    await settle()
+    expect(glow.convolution.kernel).toBeUndefined()
+  })
+
+  it('says the method is refused where the scene names no kernel', () => {
+    const { glow, post } = glowing()
+
+    expect(post.apply({ bloom: { method: 'convolution' } })).toEqual([
+      expect.stringMatching(/^bloom\.method: /),
+    ])
+    expect(glow.method).toBe('gaussian')
   })
 })

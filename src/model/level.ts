@@ -1189,6 +1189,11 @@ export const PostSettings = z.object({
   sharpness: z.number().min(0).max(10).optional(),
   /** The options of `effect.bloom` (`intensity`, `threshold`, `sizeScale`…), on the world's bloom pass. */
   bloom: engineFields(z.record(z.string(), JsonValue)).optional(),
+  /**
+   * The picture of how a point of light spreads, by project path: the kernel the bloom's
+   * `convolution` method draws with (`effect.bloom`'s `convolution.kernel`), which needs one.
+   */
+  bloomKernel: z.string().min(1).optional(),
   /** The options of `effect.depthOfField` (`focusDistance` in metres, `aperture` f-stop…), added as a pass. */
   depthOfField: engineFields(z.record(z.string(), JsonValue)).optional(),
   /** The post-process materials: material files (`.mtlx`) joined to the image. */

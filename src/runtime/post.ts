@@ -2,14 +2,15 @@ import type { Post } from '@game'
 import type { Bloom, FilmCamera, DepthOfField, EffectPass, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { PostSettings } from '@/model/level'
-import { writeOrNote } from '@shared/guards'
+import { messageOf, writeOrNote } from '@shared/guards'
+import { readBloomKernel, type BloomKernel } from './bloomKernel'
 import type { AssetSource } from './build'
 import { wearBlendable, type WornBlendable } from './materialFiles'
 import { warnRefused, writePassFields } from './objectFields'
 
 /**
  * A level's `settings.post` on a world — its exposure, display curve, vignette and sharpening,
- * the world's bloom pass's options, a depth of field pass, and the post-process material files
+ * the world's bloom pass's options and its kernel's picture, a depth of field pass, and the post-process material files
  * joined to the image (with an asset source to read them) — in the game AND in the editor's
  * viewport, so what is seen while editing is what is played. Written again on each change, over
  * the world as it was before any: what an earlier post set and the new one does not goes back. A
@@ -31,6 +32,8 @@ type LivePost = {
    * that focuses over a level that has none, and taken away with it.
    */
   focusBy(camera: FilmCamera | null): void
+  /** The picture at `path` was written: the bloom's kernel read from it is read again. */
+  pictureChanged(path: string): void
   /** The scripts' `game.post`. */
   readonly handle: Post
   /** The world back as it was, the depth of field pass and the material files taken away. */
@@ -71,6 +74,10 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
   const bloom = () => world.effects.passes.find(isBloom) ?? null
   /** The bloom fields a post wrote, each with the value it had before. */
   let bloomRest: Record<string, unknown> = {}
+  /** The level's bloom as its post names it. */
+  let levelBloom: Record<string, unknown> | undefined
+  /** The kernel's picture the post names, `image` null while it is read; none without one. */
+  let kernel: { path: string; image: BloomKernel | null } | null = null
   let lens: DepthOfField | null = null
   /** The same for the depth of field pass, kept from one post to the next: a new pass on every
    *  step of a slider would pop the blur out while it is made. */
@@ -84,14 +91,63 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
   let handed: FilmCamera | null = null
   let handedRest: Record<string, unknown> = {}
 
+  /** The kernel this post put on the pass: a script's own is left as it is. */
+  let kernelWorn: BloomKernel | null = null
+  const wearKernel = (glow: Bloom, image: BloomKernel | null) => {
+    kernelWorn = image
+    writeOrNote(() => (glow.convolution = { kernel: image }), 'kernel', [])
+  }
+
+  /** The bloom's fields and its kernel given back, as the pass was before the level's bloom. */
+  const takeBackBloom = () => {
+    const glow = bloom()
+    if (glow) {
+      giveBack(glow, 'post.bloom', bloomRest)
+      // After the method: the engine keeps the kernel a convolution draws with.
+      if (kernelWorn && glow.convolution.kernel === kernelWorn) wearKernel(glow, null)
+    }
+    bloomRest = {}
+  }
+
+  /** The bloom as the level says, over the pass as it was before it. Returns what it refused. */
+  const writeBloom = (): string[] => {
+    takeBackBloom()
+    const glow = bloom()
+    if (!glow || !levelBloom) return []
+    if (kernel?.image) wearKernel(glow, kernel.image)
+    // A convolution whose kernel is still being read starts once it is: the engine refuses it
+    // without one, and the Gaussian blurs draw until then.
+    const { method, ...others } = levelBloom
+    const waiting = method === 'convolution' && kernel !== null && !kernel.image
+    const wrote = writePassFields(glow, waiting ? others : levelBloom)
+    bloomRest = wrote.before
+    return wrote.refused.map(reason => `bloom.${reason}`)
+  }
+
+  /** Reads the kernel's picture at `path`, the bloom written again once it lands. */
+  const readKernel = (path: string, from: AssetSource) => {
+    const asked: { path: string; image: BloomKernel | null } = { path, image: null }
+    kernel = asked
+    readBloomKernel(path, from).then(
+      image => {
+        // Another picture, or none, was named since.
+        if (kernel !== asked) return
+        asked.image = image
+        const refused = writeBloom()
+        const glow = bloom()
+        if (glow) warnRefused(glow, 'post', refused)
+      },
+      (error: unknown) =>
+        console.warn(`[trillion3d-editor] ${path} spreads no glow: ${messageOf(error)}`),
+    )
+  }
+
   const reset = () => {
     world.exposure = rest.exposure
     world.toneMapping = rest.toneMapping
     world.vignette = rest.vignette
     world.sharpness = rest.sharpness
-    const glow = bloom()
-    if (glow) giveBack(glow, 'post.bloom', bloomRest)
-    bloomRest = {}
+    takeBackBloom()
   }
 
   /** The pass taken from the camera that drives it, what it wrote given back. */
@@ -170,12 +226,10 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
       if (toneMapping !== undefined) set('toneMapping', () => (world.toneMapping = toneMapping))
       if (vignette !== undefined) set('vignette', () => (world.vignette = vignette))
       if (sharpness !== undefined) set('sharpness', () => (world.sharpness = sharpness))
-      const glow = bloom()
-      if (glow && post?.bloom) {
-        const wrote = writePassFields(glow, post.bloom)
-        bloomRest = wrote.before
-        refused.push(...wrote.refused.map(reason => `bloom.${reason}`))
-      }
+      levelBloom = post?.bloom
+      if (!post?.bloomKernel) kernel = null
+      else if (assets && kernel?.path !== post.bloomKernel) readKernel(post.bloomKernel, assets)
+      refused.push(...writeBloom())
       levelLens = depthOfField
       refused.push(...writeLens())
       blend(post?.materials ?? [])
@@ -191,6 +245,9 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
       // camera's writes are given back.
       takeBack()
       hand(needLens())
+    },
+    pictureChanged(path) {
+      if (assets && kernel?.path === path) readKernel(path, assets)
     },
     handle: {
       get exposure() {
@@ -220,6 +277,8 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
       },
     },
     undo() {
+      kernel = null
+      levelBloom = undefined
       reset()
       levelLens = undefined
       asked = null

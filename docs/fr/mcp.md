@@ -296,7 +296,7 @@ true`). Les onglets ouverts de ses documents (une ressource physique, un ciel, u
   - l’audio refuse tous les `sound.*` et `audio.*` et les actions de la rangée audio de l'éditeur de séquences
     (clips de son) ; `game.sound` et `game.playSound` restent appelables et ne font rien ;
   - les effets d’image refusent `level.updateSettings` quand son `post` change ou retire le halo
-    (`bloom`) ou la profondeur de champ (`depthOfField`) — l’exposition, la courbe, la vignette, la
+    (`bloom`, `bloomKernel`) ou la profondeur de champ (`depthOfField`) — l’exposition, la courbe, la vignette, la
     netteté et les matières ne sont pas concernées —, et les champs de profondeur de champ d’une
     caméra, qui demandent aussi l’animation ;
   - le feuillage refuse les actions du mode Feuillage, sauf l’herbe (au paysage) ; `foliage.list`
