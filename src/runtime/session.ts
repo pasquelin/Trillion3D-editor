@@ -750,6 +750,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
         carried.set(object, node)
         node.restand()
         const drops = [
+          sync.standFor(actor.id, object),
           () => {
             carried.delete(object)
             above?.below.delete(node)

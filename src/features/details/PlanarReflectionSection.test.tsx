@@ -4,7 +4,10 @@ import { fireEvent, render, scElement, screen, waitFor } from '@/testing/library
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
-import { createActor, emptyLevel, meshActor } from '@/model/factory'
+import { createActor, emptyLevel, meshActor, newId } from '@/model/factory'
+import { emptySequence } from '@/model/sequence'
+import { bindActors, spawnActors } from '@/model/sequenceEdits'
+import { sequenceDocuments } from '@/features/sequenceEditor/sequenceDocuments'
 import { parseLevel, type Actor, type ActorOf } from '@/model/level'
 import { closeLevel, openLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
@@ -70,6 +73,21 @@ describe('what a mirror hides', () => {
     const list = scElement('planarReflection.hidden.add')
     const offered = [...(list?.querySelectorAll('option') ?? [])].map(option => option.value)
     expect(offered).not.toContain('lamp')
+  })
+
+  it('names an actor a sequence carries, open or in its file', async () => {
+    const carrying = (actor: Actor) =>
+      spawnActors(bindActors(emptySequence('custom', null), [actor], newId), [actor])
+    const file = JSON.stringify(carrying(box('crate', 'Caisse')))
+    useProjectStore.setState({ fs: memoryFileSystem({ 'Closed.seq.json': file }) })
+    sequenceDocuments.hold('Open.seq.json', carrying(box('door', 'Porte')))
+    open(mirror({ hiddenActors: ['door', 'crate'] }))
+    render(<Shown />)
+    expect(screen.getByRole('button', { name: /Montrer de nouveau Porte/ })).toBeTruthy()
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Montrer de nouveau Caisse/ })).toBeTruthy(),
+    )
+    sequenceDocuments.forget('Open.seq.json')
   })
 
   it('still shows an actor gone from the scene, for its cross to take it off', async () => {

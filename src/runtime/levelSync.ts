@@ -136,6 +136,8 @@ export function createLevelSync(
   options: SyncOptions,
 ) {
   const entries = new Map<string, Entry>()
+  /** What stands for the actors a playing sequence carries, one by each player of it (`standFor`). */
+  const carried = new Map<string, Set<Object3D>>()
   /** Actors a gesture is moving: their object leads, the document follows. */
   const held = new Set<string>()
   /** Models still loading, and new objects on their way: what a capture waits for. */
@@ -436,15 +438,31 @@ export function createLevelSync(
     }
   }
 
-  /** What each mirror leaves out of its image, as the objects that stand for those actors now: one
-   *  gone from the scene is left out of the list. */
+  /** What each mirror leaves out of its image, as the objects that stand for those actors now, in the
+   *  scene or carried by a sequence: one that stands nowhere is left out of the list. */
   const hideInMirrors = () => {
     for (const { actor, object } of entries.values())
       if (actor.kind === 'planarReflection')
         hideInMirror(
           object,
-          (actor.hiddenActors ?? []).flatMap(id => entries.get(id)?.object ?? []),
+          (actor.hiddenActors ?? []).flatMap(id => {
+            const placed = entries.get(id)
+            return [...(placed ? [placed.object] : []), ...(carried.get(id) ?? [])]
+          }),
         )
+  }
+
+  /** `object` stands for the actor `id` a sequence carries, no scene holding it: a mirror that names
+   *  the actor hides it, until what this answers is called. */
+  const standFor = (id: string, object: Object3D): (() => void) => {
+    const standing = carried.get(id) ?? new Set()
+    carried.set(id, standing.add(object))
+    hideInMirrors()
+    return () => {
+      standing.delete(object)
+      if (standing.size === 0) carried.delete(id)
+      hideInMirrors()
+    }
   }
 
   const sync = (level: Level) => {
@@ -497,6 +515,7 @@ export function createLevelSync(
 
   return {
     sync,
+    standFor,
     objectOf: (id: string) => entries.get(id)?.object ?? null,
     actorOf: (id: string) => entries.get(id)?.actor ?? null,
     entries: () => entries.values(),
