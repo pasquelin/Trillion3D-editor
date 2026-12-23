@@ -5759,7 +5759,7 @@
           "farField": "Far Field",
           "hlodInclude": "Included in HLOD",
           "hlodInstance": "Kept as It Is in HLOD",
-          "runtimeGrid": "Loading Distance",
+          "runtimeGrid": "Loading Grid",
           "objects": "Rules by Object"
         },
         "hlodFields": {
@@ -8310,8 +8310,8 @@
         "whiteBalanceMoved": "Set “White Temperature” or “White Tint” first (Rendering › Image Effects).",
         "levelBloomZero": "No effect: this level’s bloom intensity is 0. Raise it in Details, with nothing selected › Bloom › Intensity.",
         "bloomQualityOn": "Turn on “Bloom Quality” first (Rendering › Image Effects).",
-        "levelBloomConvolution": "No effect: these settings are for the level’s convolution bloom method, once its kernel picture is read.",
-        "levelBloomGaussian": "No effect with the level’s convolution bloom.",
+        "levelBloomConvolution": "No effect: these settings are for the scene’s bloom by convolution, once its kernel picture is read.",
+        "levelBloomGaussian": "No effect when the scene’s bloom is made by convolution.",
         "gaussianBlurNeeded": "Turn on “Bloom Quality” first (Rendering › Image Effects) or local exposure (Rendering › View Distance).",
         "motionBlurOn": "Turn on “Motion Blur Quality” first (Rendering › Image Effects).",
         "blurAmountReset": "Put “Motion Blur Amount Override” back to -1 first (Rendering › Image Effects).",

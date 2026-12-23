@@ -479,7 +479,7 @@
         "barrel": "Önce “Tüp uzunluğu” değerini 0’ın üzerine çıkarın.",
         "lensBladesDrawn": "Önce daha yüksek bir kalite seçin veya “Toplama bokehi” seçeneğini açın (Render › Görüntü efektleri): geçerli kalite lekeleri yuvarlak çizer.",
         "lensSwirlDrawn": "Önce daha yüksek bir kalite seçin veya “Yeniden birleştirmede hafif odak dışılık” seçeneğini açın (Render › Görüntü efektleri): geçerli kalite girdap çizmez.",
-        "lensBarrelDrawn": "Önce daha yüksek bir kalite seçin veya “Arka plan saçılması” ayarına oklüzyonu verin (Render › Görüntü efektleri): geçerli kalite tüpün gölgesini çizmez.",
+        "lensBarrelDrawn": "Geçerli kalite tüpün gölgesini çizmez. Daha yüksek bir kalite seçin veya “Arka plan saçılması” için “Oklüzyon” değerini seçin (Render › Görüntü efektleri).",
         "lensBarrelShare": "Önce “Azami saçılan oran” değerini 0’ın üzerine çıkarın (Render › Görüntü efektleri): aksi hâlde hiçbir şey saçılmaz ve tüp yalnızca orada görünür.",
         "bloomIntensity": "Önce ışık taşmasının “Yoğunluk” değerini 0’ın üzerine çıkarın.",
         "bloomGaussian": "Önce “Gauss” yöntemini seçin: evrişim bu ayarı okumaz.",

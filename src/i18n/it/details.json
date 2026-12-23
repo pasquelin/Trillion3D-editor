@@ -479,7 +479,7 @@
         "barrel": "Porta prima «Lunghezza del barilotto» sopra 0.",
         "lensBladesDrawn": "Scegli prima una qualità più alta, o attiva «Bokeh della raccolta» (Rendering › Effetti d’immagine): la qualità in vigore disegna macchie rotonde.",
         "lensSwirlDrawn": "Scegli prima una qualità più alta, o attiva «Sfocatura leggera di ricombinazione» (Rendering › Effetti d’immagine): la qualità in vigore non disegna il vortice.",
-        "lensBarrelDrawn": "Scegli prima una qualità più alta, o dai a «Diffusione dello sfondo» l’occlusione (Rendering › Effetti d’immagine): la qualità in vigore non disegna l’ombra del barilotto.",
+        "lensBarrelDrawn": "La qualità in vigore non disegna l’ombra del barilotto. Scegli una qualità più alta, o il valore «Occlusione» per «Diffusione dello sfondo» (Rendering › Effetti d’immagine).",
         "lensBarrelShare": "Porta prima «Quota massima diffusa» sopra 0 (Rendering › Effetti d’immagine): altrimenti non viene diffuso nulla, e il barilotto si vede solo lì.",
         "bloomIntensity": "Porta prima l’«Intensità» del bagliore sopra 0.",
         "bloomGaussian": "Scegli prima il metodo «Gaussiana»: la convoluzione non legge questa impostazione.",

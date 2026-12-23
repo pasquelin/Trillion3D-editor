@@ -479,7 +479,7 @@
         "barrel": "Naikkan dulu “Panjang tabung lensa” di atas 0.",
         "lensBladesDrawn": "Pilih dulu kualitas yang lebih tinggi, atau aktifkan “Bokeh pengumpulan” (Perenderan › Efek gambar): kualitas yang berlaku menggambar bintik bulat.",
         "lensSwirlDrawn": "Pilih dulu kualitas yang lebih tinggi, atau aktifkan “Defocus ringan rekombinasi” (Perenderan › Efek gambar): kualitas yang berlaku tidak menggambar pusaran.",
-        "lensBarrelDrawn": "Pilih dulu kualitas yang lebih tinggi, atau beri “Hamburan latar belakang” oklusi (Perenderan › Efek gambar): kualitas yang berlaku tidak menggambar bayangan tabung lensa.",
+        "lensBarrelDrawn": "Kualitas yang berlaku tidak menggambar bayangan tabung lensa. Pilih kualitas yang lebih tinggi, atau nilai “Oklusi” untuk “Hamburan latar belakang” (Perenderan › Efek gambar).",
         "lensBarrelShare": "Naikkan dulu “Proporsi maksimum hamburan” di atas 0 (Perenderan › Efek gambar): jika tidak, tidak ada yang dihamburkan, dan tabung lensa hanya terlihat di situ.",
         "bloomIntensity": "Naikkan dulu “Intensitas” halo di atas 0.",
         "bloomGaussian": "Pilih dulu metode “Gauss”: konvolusi tidak membaca pengaturan ini.",

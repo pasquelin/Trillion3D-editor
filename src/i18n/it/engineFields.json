@@ -5759,7 +5759,7 @@
           "farField": "Oggetto lontano",
           "hlodInclude": "Nell’HLOD",
           "hlodInstance": "Mantieni com’è nell’HLOD",
-          "runtimeGrid": "Distanza di caricamento",
+          "runtimeGrid": "Griglia di caricamento",
           "objects": "Regole per oggetto"
         },
         "hlodFields": {
@@ -8310,8 +8310,8 @@
         "whiteBalanceMoved": "Imposta prima «Temperatura dei bianchi» o «Tinta dei bianchi» (Rendering › Effetti d’immagine).",
         "levelBloomZero": "Nessun effetto: l’intensità del bagliore di questa scena vale 0. Alzala in Dettagli, senza selezione › Bagliore › Intensità.",
         "bloomQualityOn": "Attiva prima «Qualità del bloom» (Rendering › Effetti d’immagine).",
-        "levelBloomConvolution": "Senza effetto: queste impostazioni servono al metodo di convoluzione del bagliore della scena, una volta letta l’immagine del suo nucleo.",
-        "levelBloomGaussian": "Senza effetto con il bloom per convoluzione del livello.",
+        "levelBloomConvolution": "Senza effetto: queste impostazioni servono al bagliore per convoluzione della scena, una volta letta l’immagine del suo nucleo.",
+        "levelBloomGaussian": "Senza effetto quando il bagliore della scena è calcolato per convoluzione.",
         "gaussianBlurNeeded": "Attiva prima «Qualità del bloom» (Rendering › Effetti d’immagine) o l’esposizione locale (Rendering › Distanza di visualizzazione).",
         "motionBlurOn": "Attiva prima «Qualità della sfocatura del movimento» (Rendering › Effetti d’immagine).",
         "blurAmountReset": "Riporta prima «Intensità forzata della sfocatura» a -1 (Rendering › Effetti d’immagine).",
