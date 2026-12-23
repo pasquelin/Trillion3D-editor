@@ -84,13 +84,14 @@ export async function takeReference(
     if ((await readyOrFault(view.world).outcome) === 'fault')
       throw new Error('The world of the reference image could not open (the Output Log says why)')
     signal?.throwIfAborted()
-    // Settings the engine refused open a world without them (`openEditorWorld`): its picture
-    // would be an ordinary one.
-    if (!view.world.reference)
-      throw new Error('The engine opened no reference mode: a setting of the project is refused')
     onStep?.(1, STEPS)
     await Promise.race([view.settled(), stopped])
     signal?.throwIfAborted()
+    // Settings the engine refused open a world without them (`openEditorWorld`): its picture
+    // would be an ordinary one. The world is ready before its session opens, and says its mode
+    // from that session on: it is asked once the level is whole.
+    if (!view.world.reference)
+      throw new Error('The engine opened no reference mode: a setting of the project is refused')
     onStep?.(2, STEPS)
     const picture = await view.screenshot(width, height)
     signal?.throwIfAborted()

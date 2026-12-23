@@ -110,6 +110,15 @@ describe('takeReference', () => {
     expect(document.querySelector('canvas')).toBeNull()
   })
 
+  it('asks for the mode once the level is whole: a world is ready before it says it', async () => {
+    const view = fakeView(null)
+    view.settled = async () => {
+      view.world.reference = { samples: 16 }
+      return undefined
+    }
+    await expect(takeReference(SHOT, NO_ASSETS, EVENTS, {})).resolves.toBeInstanceOf(Blob)
+  })
+
   it('refuses a world the engine opened without the mode: its picture would be an ordinary one', async () => {
     const view = fakeView(null)
     await expect(takeReference(SHOT, NO_ASSETS, EVENTS, {})).rejects.toThrow('no reference mode')
