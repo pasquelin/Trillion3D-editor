@@ -18,6 +18,8 @@
       "ambientSound": "Sonido ambiente",
       "audioVolume": "Volumen de audio",
       "fogSphere": "Esfera de niebla",
+      "planarReflection": "Reflexión plana",
+      "cubeCapture": "Captura de reflexión",
       "sequencePlayer": "Reproductor de secuencias"
     },
     "shapes": {
@@ -683,6 +685,79 @@
         "height": "Primero sube la densidad en altura por encima de 0.",
         "emissive": "Primero elige una luz propia distinta del negro."
       }
+    },
+    "planarReflection": {
+      "title": "Reflexión plana",
+      "description": "Un espejo exacto para un suelo plano, un estanque o un cristal. Coloque su marco sobre la superficie: la flecha muestra el lado que refleja. Alcanza 20 metros a cada lado, multiplicados por su escala. La escena se dibuja una segunda vez para él.",
+      "fields": {
+        "screenPercentage": "Tamaño de la imagen (%)",
+        "normalDistortionStrength": "Deformación por el relieve (m)",
+        "prefilterRoughness": "Desenfoque",
+        "prefilterRoughnessDistance": "Distancia del desenfoque completo (m)",
+        "extraFov": "Campo de visión adicional (°)",
+        "distanceFromPlaneFadeoutStart": "Altura de inicio del fundido (m)",
+        "distanceFromPlaneFadeoutEnd": "Altura de fin del fundido (m)",
+        "angleFromPlaneFadeStart": "Ángulo de inicio del fundido (°)",
+        "angleFromPlaneFadeEnd": "Ángulo de fin del fundido (°)"
+      },
+      "fieldHints": {
+        "screenPercentage": "El tamaño de la imagen reflejada respecto al de la vista: 100 da el reflejo más nítido y es el más costoso, 25 el más rápido",
+        "normalDistortionStrength": "La fuerza con la que el relieve de la superficie deforma la imagen: súbala para ondas en el agua, ponga 0 para un espejo inmóvil",
+        "prefilterRoughness": "Suaviza la imagen para ocultar su menor resolución; en 0, queda sin tratar. Un desenfoque fuerte es más costoso",
+        "prefilterRoughnessDistance": "La distancia detrás del espejo a la que un objeto se ve con el desenfoque completo; lo más cercano queda más nítido",
+        "extraFov": "Dibuja la imagen más ancha que la vista. Súbalo si los bordes de la pantalla pierden el reflejo en una superficie con mucho relieve",
+        "distanceFromPlaneFadeoutStart": "Una superficie a esta distancia del plano empieza a perder el reflejo",
+        "distanceFromPlaneFadeoutEnd": "Una superficie más alejada del plano que esta distancia ya no tiene reflejo: súbala para un suelo no del todo plano",
+        "angleFromPlaneFadeStart": "Una superficie más inclinada que este ángulo respecto al plano empieza a perder el reflejo",
+        "angleFromPlaneFadeEnd": "Una superficie más inclinada que este ángulo respecto al plano ya no tiene reflejo"
+      },
+      "needs": {
+        "blur": "Primero suba el desenfoque por encima de 0."
+      },
+      "hidden": "Ocultos en el espejo",
+      "hiddenDescription": "Lo que el espejo deja fuera de su imagen. La escena lo sigue mostrando. Una superficie pulida aún puede reflejar el actor mediante los reflejos calculados, bajo el espejo.",
+      "hiddenRowHint": "El espejo no dibuja este actor ni lo que cuelga de él; la escena sigue mostrando ambos",
+      "hiddenGone": "El actor ya no está en la escena",
+      "hiddenDiffer": "Estos espejos ocultan actores distintos: seleccione solo uno para cambiar su lista.",
+      "hide": "Ocultar un actor",
+      "hideChoose": "Elegir un actor",
+      "hideHint": "Añade un actor a la lista: el plano de agua sobre el que está el espejo, o una pared que estorba",
+      "showAgain": "Mostrar de nuevo {{name}} en el espejo",
+      "showAgainHint": "Quita el actor de la lista: el espejo lo vuelve a dibujar"
+    },
+    "cubeCapture": {
+      "title": "Captura de reflexión",
+      "description": "Los reflejos de una habitación, capturados desde su centro. Ajuste la caja a las paredes con el controlador de escala: las superficies brillantes y rugosas del interior los leen. El motor captura la habitación por sí solo cuando la escena cambia.",
+      "shapes": {
+        "box": "Caja",
+        "sphere": "Esfera"
+      },
+      "fields": {
+        "shape": "Forma",
+        "influenceRadius": "Radio (m)",
+        "boxTransitionDistance": "Fundido en las caras (m)",
+        "brightness": "Brillo",
+        "captureOffset": "Desplazamiento del punto de captura (m)"
+      },
+      "fieldHints": {
+        "shape": "Una caja se adapta a una habitación y sigue la escala del actor. Una esfera conviene a un lugar abierto, con un radio propio",
+        "influenceRadius": "La distancia alrededor del actor a la que las superficies leen estos reflejos. La escala no la cambia",
+        "boxTransitionDistance": "Los reflejos se desvanecen en esta distancia por dentro de las caras: súbala para ocultar la unión entre dos habitaciones",
+        "brightness": "Multiplica la luz de estos reflejos: 1 conserva la de la habitación, 0 apaga la captura",
+        "captureOffset": "Mueve el punto desde el que se captura la habitación, según los ejes del mundo: sáquelo de un mueble situado en el centro"
+      },
+      "needs": {
+        "sphere": "Primero elija la esfera: una caja toma su tamaño de la escala del actor.",
+        "box": "Primero elija la caja: una esfera no tiene caras.",
+        "brightness": "Primero suba el brillo por encima de 0.",
+        "captures": "Primero active «Capturas de cubo» en los ajustes del motor.",
+        "visible": "Primero muestre el actor y sus padres: oculto, o fuera de un aislamiento, no contiene ninguna imagen.",
+        "scene": "Capture desde la escena: una secuencia muestra su propia copia de este actor."
+      },
+      "captureRow": "Reflejos",
+      "capture": "Capturar",
+      "captureHint": "Captura la habitación de nuevo ahora, tras un cambio que los reflejos aún no muestran. Los antiguos siguen en pantalla hasta que los nuevos estén listos",
+      "nothing": "No se ha capturado ningún reflejo. Muestre la captura y sus padres, salga del aislamiento y suba su brillo por encima de 0."
     },
     "bodyCapsule": {
       "categories": {

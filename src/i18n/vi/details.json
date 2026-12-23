@@ -18,6 +18,8 @@
       "ambientSound": "Âm thanh môi trường",
       "audioVolume": "Khối âm thanh",
       "fogSphere": "Khối cầu sương mù",
+      "planarReflection": "Phản chiếu phẳng",
+      "cubeCapture": "Ảnh chụp phản chiếu",
       "sequencePlayer": "Trình phát chuỗi"
     },
     "shapes": {
@@ -683,6 +685,79 @@
         "height": "Hãy tăng mật độ theo độ cao lên trên 0 trước.",
         "emissive": "Hãy chọn ánh sáng tự phát khác màu đen trước."
       }
+    },
+    "planarReflection": {
+      "title": "Phản chiếu phẳng",
+      "description": "Một tấm gương chính xác cho sàn phẳng, hồ nước hoặc cửa kính. Đặt khung của nó lên bề mặt: mũi tên chỉ phía phản chiếu. Nó vươn 20 mét về mỗi phía, nhân với tỉ lệ của nó. Cảnh được vẽ thêm một lần nữa cho nó.",
+      "fields": {
+        "screenPercentage": "Kích thước ảnh (%)",
+        "normalDistortionStrength": "Biến dạng theo độ nổi (m)",
+        "prefilterRoughness": "Mờ",
+        "prefilterRoughnessDistance": "Khoảng cách mờ hoàn toàn (m)",
+        "extraFov": "Trường nhìn bổ sung (°)",
+        "distanceFromPlaneFadeoutStart": "Độ cao bắt đầu mờ dần (m)",
+        "distanceFromPlaneFadeoutEnd": "Độ cao kết thúc mờ dần (m)",
+        "angleFromPlaneFadeStart": "Góc bắt đầu mờ dần (°)",
+        "angleFromPlaneFadeEnd": "Góc kết thúc mờ dần (°)"
+      },
+      "fieldHints": {
+        "screenPercentage": "Kích thước ảnh phản chiếu so với khung nhìn: 100 cho phản chiếu sắc nét nhất và tốn nhất, 25 nhanh nhất",
+        "normalDistortionStrength": "Độ nổi của bề mặt làm cong ảnh mạnh đến đâu: tăng lên để có gợn sóng trên nước, đặt 0 cho gương phẳng lặng",
+        "prefilterRoughness": "Làm mềm ảnh để che độ phân giải thấp hơn; ở 0, ảnh giữ nguyên thô. Làm mờ mạnh tốn hơn",
+        "prefilterRoughnessDistance": "Vật ở xa phía sau gương đến mức nào thì được thấy với độ mờ hoàn toàn; vật gần hơn vẫn sắc nét hơn",
+        "extraFov": "Vẽ ảnh rộng hơn khung nhìn. Tăng lên nếu mép màn hình mất phản chiếu trên bề mặt có độ nổi mạnh",
+        "distanceFromPlaneFadeoutStart": "Bề mặt cách mặt phẳng xa chừng này bắt đầu mất phản chiếu",
+        "distanceFromPlaneFadeoutEnd": "Bề mặt cách mặt phẳng xa hơn mức này không còn phản chiếu: tăng lên cho sàn không hoàn toàn phẳng",
+        "angleFromPlaneFadeStart": "Bề mặt nghiêng so với mặt phẳng hơn góc này bắt đầu mất phản chiếu",
+        "angleFromPlaneFadeEnd": "Bề mặt nghiêng so với mặt phẳng hơn góc này không còn phản chiếu"
+      },
+      "needs": {
+        "blur": "Trước tiên, hãy tăng độ mờ lên trên 0."
+      },
+      "hidden": "Ẩn trong gương",
+      "hiddenDescription": "Những gì gương không đưa vào ảnh của nó. Cảnh vẫn hiển thị chúng. Bề mặt bóng vẫn có thể phản chiếu actor qua các phản chiếu được tính toán, bên dưới gương.",
+      "hiddenRowHint": "Gương không vẽ actor này, cũng như những gì gắn dưới nó; cảnh vẫn hiển thị cả hai",
+      "hiddenGone": "Actor không còn trong cảnh",
+      "hiddenDiffer": "Các gương này ẩn những actor khác nhau: chỉ chọn một gương để sửa danh sách của nó.",
+      "hide": "Ẩn một actor",
+      "hideChoose": "Chọn một actor",
+      "hideHint": "Thêm một actor vào danh sách: mặt nước mà gương đặt trên đó, hoặc một bức tường cản đường",
+      "showAgain": "Hiện lại {{name}} trong gương",
+      "showAgainHint": "Xóa actor khỏi danh sách: gương vẽ lại nó"
+    },
+    "cubeCapture": {
+      "title": "Ảnh chụp phản chiếu",
+      "description": "Phản chiếu của một căn phòng, chụp từ giữa phòng. Chỉnh hộp khít với tường bằng tay cầm tỉ lệ: các bề mặt bóng và nhám bên trong đọc chúng. Engine tự chụp căn phòng khi cảnh thay đổi.",
+      "shapes": {
+        "box": "Hộp",
+        "sphere": "Hình cầu"
+      },
+      "fields": {
+        "shape": "Hình dạng",
+        "influenceRadius": "Bán kính (m)",
+        "boxTransitionDistance": "Mờ dần ở các mặt (m)",
+        "brightness": "Độ sáng",
+        "captureOffset": "Độ lệch điểm chụp (m)"
+      },
+      "fieldHints": {
+        "shape": "Hộp khớp với căn phòng và theo tỉ lệ của actor. Hình cầu hợp với nơi thoáng, có bán kính riêng",
+        "influenceRadius": "Các bề mặt đọc những phản chiếu này trong phạm vi bao xa quanh actor. Tỉ lệ không làm thay đổi giá trị này",
+        "boxTransitionDistance": "Phản chiếu mờ dần trong khoảng cách này bên trong các mặt: tăng lên để che đường nối giữa hai phòng",
+        "brightness": "Nhân ánh sáng của các phản chiếu này: 1 giữ ánh sáng của phòng, 0 tắt ảnh chụp",
+        "captureOffset": "Di chuyển điểm chụp căn phòng theo các trục thế giới: đưa nó ra khỏi món đồ nội thất đứng ở giữa"
+      },
+      "needs": {
+        "sphere": "Trước tiên, hãy chọn hình cầu: hộp lấy kích thước từ tỉ lệ của actor.",
+        "box": "Trước tiên, hãy chọn hộp: hình cầu không có mặt.",
+        "brightness": "Trước tiên, hãy tăng độ sáng lên trên 0.",
+        "captures": "Trước tiên, hãy bật “Chụp cube” trong cài đặt engine.",
+        "visible": "Trước tiên, hãy hiện actor và cả các actor cha: bị ẩn hoặc nằm ngoài vùng cô lập thì nó không giữ ảnh nào.",
+        "scene": "Hãy chụp từ cảnh: chuỗi hiển thị bản sao riêng của actor này."
+      },
+      "captureRow": "Phản chiếu",
+      "capture": "Chụp",
+      "captureHint": "Chụp lại căn phòng ngay bây giờ, sau một thay đổi mà phản chiếu chưa thể hiện. Ảnh cũ vẫn trên màn hình cho đến khi ảnh mới sẵn sàng",
+      "nothing": "Chưa chụp được phản chiếu nào. Hãy hiện ảnh chụp và các actor cha, thoát chế độ cô lập và tăng độ sáng của nó lên trên 0."
     },
     "bodyCapsule": {
       "categories": {

@@ -18,6 +18,8 @@
       "ambientSound": "Ortam sesi",
       "audioVolume": "Ses hacmi",
       "fogSphere": "Sis küresi",
+      "planarReflection": "Düzlemsel yansıma",
+      "cubeCapture": "Yansıma yakalama",
       "sequencePlayer": "Sekans oynatıcı"
     },
     "shapes": {
@@ -683,6 +685,79 @@
         "height": "Önce yüksekliğe göre yoğunluğu 0’ın üzerine çıkarın.",
         "emissive": "Önce siyahtan farklı bir öz ışık seçin."
       }
+    },
+    "planarReflection": {
+      "title": "Düzlemsel yansıma",
+      "description": "Düz bir zemin, havuz ya da cam için birebir bir ayna. Çerçevesini yüzeye yerleştirin: ok yansıtan tarafı gösterir. Ölçeğiyle çarpılmak üzere her yöne 20 metre uzanır. Sahne onun için ikinci kez çizilir.",
+      "fields": {
+        "screenPercentage": "Görüntü boyutu (%)",
+        "normalDistortionStrength": "Kabartmayla bozulma (m)",
+        "prefilterRoughness": "Bulanıklık",
+        "prefilterRoughnessDistance": "Tam bulanıklık mesafesi (m)",
+        "extraFov": "Ek görüş alanı (°)",
+        "distanceFromPlaneFadeoutStart": "Solma başlangıç yüksekliği (m)",
+        "distanceFromPlaneFadeoutEnd": "Solma bitiş yüksekliği (m)",
+        "angleFromPlaneFadeStart": "Solma başlangıç açısı (°)",
+        "angleFromPlaneFadeEnd": "Solma bitiş açısı (°)"
+      },
+      "fieldHints": {
+        "screenPercentage": "Görünüme göre yansıyan görüntünün boyutu: 100 en keskin yansımayı verir ve en pahalısıdır, 25 en hızlısıdır",
+        "normalDistortionStrength": "Yüzeyin kabartmasının görüntüyü ne kadar büktüğü: sudaki dalgacıklar için artırın, durgun bir ayna için 0 yapın",
+        "prefilterRoughness": "Düşük çözünürlüğü gizlemek için görüntüyü yumuşatır; 0 değerinde ham kalır. Güçlü bulanıklık daha pahalıdır",
+        "prefilterRoughnessDistance": "Bir nesnenin aynanın ne kadar arkasında tam bulanıklıkla görüldüğü; daha yakın olanlar daha keskin kalır",
+        "extraFov": "Görüntüyü görünümden daha geniş çizer. Güçlü kabartmalı bir yüzeyde ekran kenarları yansımayı yitiriyorsa artırın",
+        "distanceFromPlaneFadeoutStart": "Düzlemden bu kadar uzaktaki bir yüzey yansımayı yitirmeye başlar",
+        "distanceFromPlaneFadeoutEnd": "Düzlemden bundan daha uzaktaki bir yüzeyde yansıma kalmaz: tam düz olmayan bir zemin için artırın",
+        "angleFromPlaneFadeStart": "Düzleme göre bu açıdan daha eğik bir yüzey yansımayı yitirmeye başlar",
+        "angleFromPlaneFadeEnd": "Düzleme göre bu açıdan daha eğik bir yüzeyde yansıma kalmaz"
+      },
+      "needs": {
+        "blur": "Önce bulanıklığı 0’ın üzerine çıkarın."
+      },
+      "hidden": "Aynada gizlenenler",
+      "hiddenDescription": "Aynanın görüntüsünün dışında bıraktıkları. Sahne bunları göstermeye devam eder. Cilalı bir yüzey, aynanın altında, hesaplanan yansımalar yoluyla aktörü hâlâ yansıtabilir.",
+      "hiddenRowHint": "Ayna bu aktörü ve altına bağlı olanları çizmez; sahne ikisini de göstermeye devam eder",
+      "hiddenGone": "Aktör artık sahnede yok",
+      "hiddenDiffer": "Bu aynalar farklı aktörleri gizliyor: listesini değiştirmek için yalnızca birini seçin.",
+      "hide": "Aktör gizle",
+      "hideChoose": "Aktör seçin",
+      "hideHint": "Listeye bir aktör ekler: aynanın üzerinde durduğu su düzlemi ya da araya giren bir duvar",
+      "showAgain": "{{name}} aynada yeniden gösterilsin",
+      "showAgainHint": "Aktörü listeden çıkarır: ayna onu yeniden çizer"
+    },
+    "cubeCapture": {
+      "title": "Yansıma yakalama",
+      "description": "Bir odanın ortasından yakalanan yansımaları. Kutuyu ölçek tutamacıyla duvarlara oturtun: içindeki parlak ve pürüzlü yüzeyler bunları okur. Sahne değiştiğinde motor odayı kendiliğinden yakalar.",
+      "shapes": {
+        "box": "Kutu",
+        "sphere": "Küre"
+      },
+      "fields": {
+        "shape": "Şekil",
+        "influenceRadius": "Yarıçap (m)",
+        "boxTransitionDistance": "Yüzlerde solma (m)",
+        "brightness": "Parlaklık",
+        "captureOffset": "Yakalama noktası ofseti (m)"
+      },
+      "fieldHints": {
+        "shape": "Kutu bir odaya uyar ve aktörün ölçeğini izler. Küre, kendi yarıçapıyla açık bir yere uygundur",
+        "influenceRadius": "Aktörün çevresinde yüzeylerin bu yansımaları ne kadar uzağa kadar okuduğu. Ölçek bunu değiştirmez",
+        "boxTransitionDistance": "Yansımalar yüzlerin içinde bu mesafe boyunca solar: iki oda arasındaki birleşimi gizlemek için artırın",
+        "brightness": "Bu yansımaların ışığını çarpar: 1 odanın ışığını korur, 0 yakalamayı kapatır",
+        "captureOffset": "Odanın yakalandığı noktayı dünya eksenleri boyunca taşır: onu ortada duran bir mobilyanın içinden çıkarın"
+      },
+      "needs": {
+        "sphere": "Önce küreyi seçin: kutu boyutunu aktörün ölçeğinden alır.",
+        "box": "Önce kutuyu seçin: kürenin yüzü yoktur.",
+        "brightness": "Önce parlaklığı 0’ın üzerine çıkarın.",
+        "captures": "Önce motor ayarlarında “Küp yakalamaları” seçeneğini açın.",
+        "visible": "Önce aktörü ve üst öğelerini gösterin: gizli ya da yalıtımın dışında kalan aktör görüntü tutmaz.",
+        "scene": "Sahneden yakalayın: sekans bu aktörün kendi kopyasını gösterir."
+      },
+      "captureRow": "Yansımalar",
+      "capture": "Yakala",
+      "captureHint": "Yansımaların henüz göstermediği bir değişiklikten sonra odayı şimdi yeniden yakalar. Yenileri hazır olana kadar eskiler ekranda kalır",
+      "nothing": "Hiç yansıma yakalanmadı. Yakalamayı ve üst öğelerini gösterin, yalıtımdan çıkın ve parlaklığını 0’ın üzerine çıkarın."
     },
     "bodyCapsule": {
       "categories": {

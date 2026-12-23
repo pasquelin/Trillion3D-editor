@@ -62,6 +62,8 @@
       "ambientSound": "Memainkan suara di tempat ia berdiri, makin pelan saat menjauh: pilih suara di Detail",
       "audioVolume": "Kotak yang memberi gaung pada kamera di dalamnya dan meredam suara di sisi lain dindingnya",
       "fogSphere": "Bola kabut yang diletakkan di adegan, juga terlihat di game: skalanya menentukan ukurannya, pengaturannya ada di Detail",
+      "planarReflection": "Cermin yang tepat untuk lantai datar, kolam, atau kaca, terlihat juga di dalam game: letakkan pada permukaan, pengaturannya ada di Detail",
+      "cubeCapture": "Pantulan sebuah ruangan, terlihat juga di dalam game: sesuaikan kotaknya ke dinding, pengaturannya dan tombol Tangkap ada di Detail",
       "sequencePlayer": "Memutar sebuah Level Sequence di adegan: saat dimulai, saat pemain masuk ke sebuah pemicu, pada sebuah acara atau dari sebuah skrip; pilih sekuensnya di Detail"
     },
     "noLevel": "Buka adegan untuk menempatkan aktor di dalamnya."

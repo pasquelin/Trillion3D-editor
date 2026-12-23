@@ -1,10 +1,13 @@
 import type { Mesh, Object3D } from 'trillion3d'
 import { describe, expect, it, vi } from 'vitest'
+import { isUnder } from '@/runtime/actors'
 import { isMesh } from '@/runtime/meshes'
+import { holderOf } from '@/runtime/mounts'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { testEngine as engine } from '@/testing/engine-fixtures'
 import { NO_WORLD } from '@/testing/world-fixtures'
 import { createActor } from '@/model/factory'
+import type { ActorKind } from '@/model/level'
 import { buildActor } from '@/runtime/build'
 import { lightBody } from './lightBodies'
 import { lit, MARKER_NAME, markerOutlines, markersIn, solid } from './markerPaint'
@@ -106,6 +109,25 @@ describe('lit', () => {
   })
 })
 
+/** The kinds the editor draws a marker for. */
+const MARKED: ActorKind[] = [
+  'camera',
+  'trigger',
+  'playerStart',
+  'armCamera',
+  'cameraRail',
+  'cameraCrane',
+  'bodyCapsule',
+  'constraint',
+  'particleEffect',
+  'ambientSound',
+  'audioVolume',
+  'fogSphere',
+  'planarReflection',
+  'cubeCapture',
+  'sequencePlayer',
+]
+
 /** The editor's own: which nodes a drop and a click pass by. */
 describe('markers in a level', () => {
   const built = (kind: 'camera' | 'trigger' | 'playerStart') => {
@@ -151,6 +173,29 @@ describe('markers in a level', () => {
 
     expect(markersIn(root).length).toBeGreaterThan(0)
     expect(traverse).not.toHaveBeenCalled()
+  })
+
+  // What hides a marker hides all under it. Read with the markers' own name on the actor: its name
+  // must not be what tells its object from its marks.
+  it('leaves what hangs on an actor out of its marker', () => {
+    for (const kind of MARKED) {
+      const actor = createActor(kind, { name: MARKER_NAME })
+      const object = buildActor(engine, actor, NO_ASSETS, EDITING)
+      const hung = engine.object.group()
+      holderOf(object).add(hung)
+      const above = markersIn(object).filter(marker => isUnder(hung, marker))
+      expect(above, kind).toEqual([])
+    }
+  })
+
+  // The engine's captures, traced rays and shadows draw a marker as any object, unless told so.
+  it('keeps every part of every marker out of what lights the scene', () => {
+    for (const kind of MARKED) {
+      const marked = markersIn(buildActor(engine, createActor(kind), NO_ASSETS, EDITING))
+      expect(marked, kind).not.toEqual([])
+      for (const marker of marked)
+        marker.traverse(part => expect(part.editorHelper, kind).toBe(true))
+    }
   })
 
   it('answers what a walk finds as actors come, go and are built again', () => {

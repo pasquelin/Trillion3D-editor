@@ -62,6 +62,8 @@
       "ambientSound": "Phát một âm thanh ngay tại chỗ nó đứng, càng ra xa càng nhỏ dần: chọn âm thanh trong Chi tiết",
       "audioVolume": "Một khối mang âm vang cho camera ở bên trong, và làm nghẹt các âm thanh ở phía bên kia tường",
       "fogSphere": "Một khối sương đặt trong cảnh, cũng thấy được trong trò chơi: tỉ lệ quyết định kích thước, thiết lập nằm trong Chi tiết",
+      "planarReflection": "Một tấm gương chính xác cho sàn phẳng, hồ nước hoặc cửa kính, thấy được cả trong game: đặt nó lên bề mặt, cài đặt của nó nằm trong Chi tiết",
+      "cubeCapture": "Phản chiếu của một căn phòng, thấy được cả trong game: chỉnh hộp khít với tường, cài đặt và nút Chụp nằm trong Chi tiết",
       "sequencePlayer": "Phát một level sequence trong cảnh: khi khởi động, khi bước vào một bộ kích hoạt, khi có một sự kiện hoặc bằng một script; chọn chuỗi trong Chi tiết"
     },
     "noLevel": "Mở một cảnh để đặt actor vào đó."

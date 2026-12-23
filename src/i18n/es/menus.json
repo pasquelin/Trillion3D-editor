@@ -124,7 +124,7 @@
       "icons": "Iconos",
       "iconsHint": "Las figuras que dibuja el editor para lo que el juego nunca muestra: lámparas, cámaras, inicios del jugador, sonidos, efectos, articulaciones",
       "volumes": "Volúmenes",
-      "volumesHint": "Las cajas de los activadores y de los volúmenes de audio, los círculos de las esferas de niebla",
+      "volumesHint": "Las cajas de los activadores y de los volúmenes de audio, los círculos de las esferas de niebla, los marcos de los espejos, los volúmenes de las capturas de reflexión",
       "bounds": "Cajas delimitadoras",
       "boundsHint": "Una caja alrededor de cada malla y cada modelo mostrados: el espacio que realmente ocupa cada uno",
       "fog": "Niebla",

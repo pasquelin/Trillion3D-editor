@@ -119,16 +119,18 @@ describe('Place Actors on a Level Sequence’s own stage', () => {
       /^Déclencheur/,
       /^Contrainte/,
       /^Volume audio/,
+      /^Réflexion plane/,
       /^Lecteur de séquence/,
     ]
 
     for (const name of SCENE_ONLY) expect(named(name)).toEqual([])
     expect(named(/^Caméra/).length).toBeGreaterThan(0)
     const category = document.querySelector('select')
-    // The one volume a sequence can bring itself.
+    // The volumes a sequence can bring itself.
     if (category) fireEvent.change(category, { target: { value: 'volumes' } })
     expect(rows().map(row => row.textContent)).toEqual([
       expect.stringMatching(/^Sphère de brouillard/),
+      expect.stringMatching(/^Capture de réflexion/),
     ])
     if (category) fireEvent.change(category, { target: { value: 'recent' } })
     expect(rows().map(row => row.textContent)).toEqual([expect.stringMatching(/^Cube/)])

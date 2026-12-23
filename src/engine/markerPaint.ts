@@ -21,8 +21,20 @@ const made = new Set<WeakRef<Object3D>>()
 /** A camera's body is named twice, by its factory and by the actor it stands for: listed once. */
 const known = new WeakSet<Object3D>()
 
-/** Names `node` a marker, where `markersIn` finds it. */
+/**
+ * A marker is a working aid, never the scene's content: the engine's helper word (`editorHelper`)
+ * takes it and its parts out of the shadows, the indirect light, the captures, the traced rays and
+ * the distance fields, where its meshes would stand by default.
+ */
+export function shadowless(marker: Object3D): Object3D {
+  marker.editorHelper = true
+  return marker
+}
+
+/** Names `node` a marker, where `markersIn` finds it, and takes what it holds out of the lighting
+ *  (`shadowless`): a body filled once it is named says `shadowless` again when it is whole. */
 export function asMarker<T extends Object3D>(node: T): T {
+  shadowless(node)
   node.name = MARKER_NAME
   if (!known.has(node)) made.add(new WeakRef(node))
   known.add(node)
@@ -136,16 +148,6 @@ function dimmed(engine: Engine, colour: string, amount: number): Color {
  */
 export function lit(engine: Engine, colour: string): Color {
   return relit(engine, colour, lightness => Math.max(lightness, 0.62))
-}
-
-/**
- * A marker is a working aid, never the scene's content: the engine's helper word (`editorHelper`)
- * takes it and its parts out of the shadows, the indirect light, the captures, the traced rays and
- * the distance fields, where its meshes would stand by default.
- */
-export function shadowless(marker: Object3D): Object3D {
-  marker.editorHelper = true
-  return marker
 }
 
 /** The frame's two studio tokens, as ADS reads them for every marker (`markerColor`/`Edge`). */

@@ -120,7 +120,7 @@ const INSTEAD: Record<string, string> = {
   R6: "a field on its own row (PropertyRow; a button beside it in the field's actions)",
   layout: 'nothing: the row gives the field its room',
   button:
-    "nothing yet: no shared row takes a button as its control (PropertyRow's actions act on its value, never stand for it). ActionField is to come (audit §7, lot L4a): add this place to the file's NOT_YET entry and name it under lot L4a in docs/fr/audit-formulaires.md §9, never a way around it",
+    'ActionField (@/components/ActionField): its label, what the button says, its hint and why it waits',
   caption: "the field's own label",
 }
 
@@ -885,7 +885,7 @@ describe('the verdict of a list', () => {
       '<PropertyRow><Button /></PropertyRow>',
     ]
     expect(instead(flyout)).toMatch(/^FLYOUT_FORM .*longest name.*lot L6.*NOT_YET/)
-    expect(instead(button)).toMatch(/^nothing yet.*ActionField.*lot L4a.*NOT_YET/)
+    expect(instead(button)).toMatch(/^ActionField \(@\/components\/ActionField\)/)
   })
 
   it('C8 prints a list Prettier keeps: empty, or a long path on three lines', () => {

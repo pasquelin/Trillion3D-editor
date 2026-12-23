@@ -69,6 +69,7 @@
     "viewport": {
       "screenshot": "Снимок вьюпорта",
       "referenceImage": "Эталонное изображение",
+      "captureReflections": "Захватить отражения",
       "frame": "Кадрировать",
       "setCamera": "Поставить камеру",
       "getCamera": "Прочитать камеру",

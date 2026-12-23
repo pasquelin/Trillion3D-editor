@@ -326,6 +326,16 @@ explosion, impact) se relance dans l'aperçu ; dans le jeu, `game.spawnEffect` l
   couche, sa couleur, sa lumière propre et sa priorité. Le jeu la dessine aussi, sans les cercles.
   Le moteur cache le brouillard à moins de 10 mètres de la caméra : le réglage
   `fogSphereStartDistance` change cette distance.
+- **Placer des acteurs › Effets visuels** (ou **Acteur › Réflexion plane**) pose une **Réflexion
+  plane**, un miroir exact. Posez son cadre sur un sol, un bassin ou une vitre. La flèche montre le
+  côté qui reflète. Le miroir porte à 20 mètres de chaque côté, multipliés par l'échelle. Le matériau
+  de la surface doit être lisse. **Détails** règle la taille de l'image, son flou et son fondu.
+  **Cachés du miroir** liste les acteurs que le miroir ne dessine pas, comme le plan de l'eau.
+- **Placer des acteurs › Effets visuels** ou **› Volumes** (ou **Acteur › Capture de réflexion**)
+  pose une **Capture de réflexion**. Elle donne aux surfaces d'une pièce les reflets de cette pièce.
+  Ajustez sa boîte aux murs avec l'échelle, ou choisissez une sphère et son rayon. Un petit repère
+  montre le point de capture. Le moteur capture la pièce tout seul quand la scène change. Le bouton
+  **Capturer** la capture de nouveau, tout de suite. Un agent lance `viewport.captureReflections`.
 - **Placer des acteurs › Effets visuels** (ou **Acteur › Effet de particules**, ou un
   `.particles.json` glissé dans le viewport) pose un acteur qui joue un système ; **Détails** choisit
   le système, le démarrage automatique et les valeurs des paramètres pour cet acteur.

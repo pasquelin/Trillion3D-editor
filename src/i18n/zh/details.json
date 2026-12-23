@@ -18,6 +18,8 @@
       "ambientSound": "环境声音",
       "audioVolume": "音频体积",
       "fogSphere": "雾球",
+      "planarReflection": "平面反射",
+      "cubeCapture": "反射捕获",
       "sequencePlayer": "序列播放器"
     },
     "shapes": {
@@ -683,6 +685,79 @@
         "height": "请先将高度密度调到 0 以上。",
         "emissive": "请先选择黑色以外的自发光颜色。"
       }
+    },
+    "planarReflection": {
+      "title": "平面反射",
+      "description": "用于平坦地面、水池或窗玻璃的精确镜面。将其边框贴在表面上：箭头指示反射的一面。它向每个方向延伸 20 米，再乘以其缩放。场景会为它额外绘制一次。",
+      "fields": {
+        "screenPercentage": "图像大小 (%)",
+        "normalDistortionStrength": "起伏扭曲 (m)",
+        "prefilterRoughness": "模糊",
+        "prefilterRoughnessDistance": "完全模糊距离 (m)",
+        "extraFov": "额外视野 (°)",
+        "distanceFromPlaneFadeoutStart": "淡出起始高度 (m)",
+        "distanceFromPlaneFadeoutEnd": "淡出结束高度 (m)",
+        "angleFromPlaneFadeStart": "淡出起始角度 (°)",
+        "angleFromPlaneFadeEnd": "淡出结束角度 (°)"
+      },
+      "fieldHints": {
+        "screenPercentage": "反射图像相对于视图的大小：100 反射最清晰但开销最大，25 最快",
+        "normalDistortionStrength": "表面起伏扭曲图像的强度：调高可呈现水面涟漪，设为 0 得到静止镜面",
+        "prefilterRoughness": "柔化图像以掩盖较低的分辨率；为 0 时保持原样。强模糊开销更大",
+        "prefilterRoughnessDistance": "镜面后方多远处的物体以完全模糊呈现；更近的物体更清晰",
+        "extraFov": "让图像绘制得比视图更宽。如果起伏较大的表面在屏幕边缘丢失反射，请调高",
+        "distanceFromPlaneFadeoutStart": "距离平面这么远的表面开始失去反射",
+        "distanceFromPlaneFadeoutEnd": "距离平面超过此值的表面没有反射：对不完全平坦的地面请调高",
+        "angleFromPlaneFadeStart": "相对平面倾斜超过此角度的表面开始失去反射",
+        "angleFromPlaneFadeEnd": "相对平面倾斜超过此角度的表面没有反射"
+      },
+      "needs": {
+        "blur": "请先将模糊调到 0 以上。"
+      },
+      "hidden": "在镜中隐藏",
+      "hiddenDescription": "镜面不纳入其图像的内容。场景仍会显示它们。抛光表面仍可能在镜面下方通过计算出的反射映出该 Actor。",
+      "hiddenRowHint": "镜面不绘制此 Actor 及其子项；场景仍显示两者",
+      "hiddenGone": "Actor 已不在场景中",
+      "hiddenDiffer": "这些镜面隐藏的 Actor 不同：请只选择一个以编辑其列表。",
+      "hide": "隐藏 Actor",
+      "hideChoose": "选择 Actor",
+      "hideHint": "将一个 Actor 添加到列表：镜面所在的水面，或挡在中间的墙",
+      "showAgain": "在镜中重新显示 {{name}}",
+      "showAgainHint": "将 Actor 从列表移除：镜面重新绘制它"
+    },
+    "cubeCapture": {
+      "title": "反射捕获",
+      "description": "从房间中央捕获的反射。用缩放手柄让盒体贴合墙壁：内部的光亮和粗糙表面会读取它们。场景变化时引擎会自行捕获房间。",
+      "shapes": {
+        "box": "盒体",
+        "sphere": "球体"
+      },
+      "fields": {
+        "shape": "形状",
+        "influenceRadius": "半径 (m)",
+        "boxTransitionDistance": "面上淡出 (m)",
+        "brightness": "亮度",
+        "captureOffset": "捕获点偏移 (m)"
+      },
+      "fieldHints": {
+        "shape": "盒体贴合房间并随 Actor 缩放。球体适合开阔场所，有自己的半径",
+        "influenceRadius": "Actor 周围多远内的表面读取这些反射。缩放不会改变它",
+        "boxTransitionDistance": "反射在各面内侧的这段距离内淡出：调高可隐藏两个房间之间的接缝",
+        "brightness": "乘以这些反射的光照：1 保持房间原有光照，0 关闭捕获",
+        "captureOffset": "沿世界坐标轴移动捕获房间的位置点：将它移出位于中央的家具"
+      },
+      "needs": {
+        "sphere": "请先选择球体：盒体的大小取自 Actor 的缩放。",
+        "box": "请先选择盒体：球体没有面。",
+        "brightness": "请先将亮度调到 0 以上。",
+        "captures": "请先在引擎设置中开启“立方体捕获”。",
+        "visible": "请先显示该 Actor 及其父级：隐藏或未包含在隔离中的 Actor 不保存任何图像。",
+        "scene": "请从场景中捕获：序列显示它自己的此 Actor 副本。"
+      },
+      "captureRow": "反射",
+      "capture": "捕获",
+      "captureHint": "在反射尚未体现某项更改后立即重新捕获房间。新反射就绪前，旧反射仍留在屏幕上",
+      "nothing": "未捕获到任何反射。请显示该捕获及其父级，退出隔离，并将其亮度调到 0 以上。"
     },
     "bodyCapsule": {
       "categories": {

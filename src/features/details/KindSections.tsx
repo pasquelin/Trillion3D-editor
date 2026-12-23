@@ -48,6 +48,8 @@ import { CameraPostSection } from '@/features/camera/components/CameraPostSectio
 import { AmbientSoundSection, AudioVolumeSection } from './AmbientSoundSection'
 import { SequencePlayerSections } from './SequencePlayerSection'
 import { PictureField } from './PictureField'
+import { CubeCaptureSection } from './CubeCaptureSection'
+import { PlanarReflectionSections } from './PlanarReflectionSection'
 import { TexturesSection } from './TexturesSection'
 import {
   cameraFields,
@@ -182,6 +184,10 @@ function KindDrawingSections({ actor, spawned }: { actor: Actor; spawned: boolea
       return <AudioVolumeSection actor={actor} />
     case 'fogSphere':
       return <FogSphereSection actor={actor} />
+    case 'planarReflection':
+      return <PlanarReflectionSections actor={actor} />
+    case 'cubeCapture':
+      return <CubeCaptureSection actor={actor} />
     case 'sequencePlayer':
       return <SequencePlayerSections actor={actor} />
     default:

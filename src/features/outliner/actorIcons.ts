@@ -15,6 +15,8 @@ import {
   mdiLightbulbOn,
   mdiLightbulbOutline,
   mdiLinkVariant,
+  mdiMirrorRectangle,
+  mdiPanoramaSphereOutline,
   mdiMovieOpenPlayOutline,
   mdiPill,
   mdiShapeOutline,
@@ -78,6 +80,8 @@ export const KIND_ICONS: Record<ActorKind, string> = {
   ambientSound: mdiSpeaker,
   audioVolume: mdiSurroundSound,
   fogSphere: mdiWeatherFog,
+  planarReflection: mdiMirrorRectangle,
+  cubeCapture: mdiPanoramaSphereOutline,
   sequencePlayer: mdiMovieOpenPlayOutline,
 }
 
@@ -108,6 +112,8 @@ export const KIND_TINTS: Record<ActorKind, { ink: string; tile: string }> = {
   ambientSound: { ink: 'text-domain-audio', tile: 'bg-domain-audio/15' },
   audioVolume: { ink: 'text-domain-audio', tile: 'bg-domain-audio/15' },
   fogSphere: { ink: 'text-domain-effects', tile: 'bg-domain-effects/15' },
+  planarReflection: { ink: 'text-domain-effects', tile: 'bg-domain-effects/15' },
+  cubeCapture: { ink: 'text-domain-effects', tile: 'bg-domain-effects/15' },
   // What it plays wears its hue: a Level Sequence's.
   sequencePlayer: { ink: 'text-domain-sequences', tile: 'bg-domain-sequences/15' },
 }
