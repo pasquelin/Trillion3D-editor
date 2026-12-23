@@ -138,10 +138,10 @@ export function createLevelSync(
   const held = new Set<string>()
   /** Models still loading, and new objects on their way: what a capture waits for. */
   const loading = new Set<Promise<unknown>>()
-  const track = (work: Promise<unknown>) => {
+  const track = (name: string, work: Promise<unknown>) => {
     const tracked = work
       .catch((error: unknown) =>
-        console.warn('[trillion3d-editor] an actor could not be drawn', error),
+        console.warn(`[trillion3d-editor] actor ${name} could not be drawn`, error),
       )
       .finally(() => loading.delete(tracked))
     loading.add(tracked)
@@ -277,7 +277,7 @@ export function createLevelSync(
     }
     entries.set(actor.id, entry)
     if (entry.own) underWay(options.world, ownMapsRead(entry.own))
-    track(loaded(object, actor))
+    track(actor.name, loaded(object, actor))
     return entry
   }
 
@@ -323,12 +323,13 @@ export function createLevelSync(
     const own = ownOf(object)
     const load = loaded(object, actor)
     if (!options.editor) {
-      track(load)
+      track(actor.name, load)
       return replace(entry, object, own, actor)
     }
     entry.building = true
     const turn = ++entry.turn
     track(
+      actor.name,
       load.then(() => {
         // Never in the scene — the view went, a newer one overtook it (a picture painted twice), or
         // its actor left —: its own files go at once.

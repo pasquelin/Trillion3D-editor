@@ -693,7 +693,8 @@ function startWearing(
   }
   wearers.add(wearer)
   if (object) byObject.set(object, wearer)
-  // Read and built, but its object would not take it: said here, no one awaits it.
+  // Read and built, but its object would not take it: said here, where every caller
+  // hears it end (`wearBlendable`, `wearLightPattern`).
   const built = rebuild(wearer).catch((error: unknown) =>
     console.warn(`[trillion3d-editor] material ${path} could not be worn: ${messageOf(error)}`),
   )
