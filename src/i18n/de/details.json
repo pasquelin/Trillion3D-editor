@@ -19,6 +19,7 @@
       "audioVolume": "Audio-Volumen",
       "fogSphere": "Nebelkugel",
       "planarReflection": "Planar Reflection",
+      "cubeCapture": "Cube Capture",
       "sequencePlayer": "Sequenzabspieler"
     },
     "shapes": {
@@ -723,6 +724,39 @@
       "hideHint": "Adds an actor to the list: the plane of the water the mirror lies on, or a wall that stands in the way",
       "showAgain": "Show {{name}} in the mirror again",
       "showAgainHint": "Takes the actor off the list: the mirror draws it again"
+    },
+    "cubeCapture": {
+      "title": "Cube Capture",
+      "description": "The reflections of a room, captured from its middle. Fit the box to the walls with the scale handle: the shiny and rough surfaces inside read them. The engine captures the room by itself when the scene changes.",
+      "shapes": {
+        "box": "Box",
+        "sphere": "Sphere"
+      },
+      "fields": {
+        "shape": "Shape",
+        "influenceRadius": "Radius (m)",
+        "boxTransitionDistance": "Fade at the Faces (m)",
+        "brightness": "Brightness",
+        "captureOffset": "Capture Point Offset (m)"
+      },
+      "fieldHints": {
+        "shape": "A box fits a room and follows the scale of the actor. A sphere suits an open place, with a radius of its own",
+        "influenceRadius": "How far round the actor the surfaces read these reflections. The scale does not change it",
+        "boxTransitionDistance": "The reflections fade out over this distance inside the faces: raise it to hide the seam between two rooms",
+        "brightness": "Multiplies the light of these reflections: 1 keeps the light of the room, 0 turns the capture off",
+        "captureOffset": "Moves the point the room is captured from, along the axes of the world: take it out of a piece of furniture that stands in the middle"
+      },
+      "needs": {
+        "sphere": "Choose the sphere first: a box takes its size from the scale of the actor.",
+        "box": "Choose the box first: a sphere has no faces.",
+        "brightness": "Raise the brightness above 0 first.",
+        "captures": "Turn on « Cube Captures » in the engine settings first.",
+        "visible": "Show the actor first: a hidden capture holds no image.",
+        "scene": "Capture from the scene: a sequence shows its own copy of this actor."
+      },
+      "captureRow": "Reflections",
+      "capture": "Capture",
+      "captureHint": "Captures the room again now, after a change the reflections do not show yet. The old ones stay on screen until the new ones are ready"
     },
     "bodyCapsule": {
       "categories": {

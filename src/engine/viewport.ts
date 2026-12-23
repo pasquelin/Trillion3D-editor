@@ -26,6 +26,7 @@ import { kernelFailure } from '@/runtime/bloomKernel'
 import { createPost } from '@/runtime/post'
 import { createCameraFocus } from '@/runtime/cameraFocus'
 import { createFocusPlanes } from '@/runtime/focusPlane'
+import { createCaptureMarks, recapture } from '@/runtime/cubeCaptures'
 import { createFogCages } from '@/runtime/fogSpheres'
 import type { PaintedSkies } from '@/runtime/sky/hungPanorama'
 import { createLevelSky } from '@/runtime/sky/levelSky'
@@ -404,6 +405,8 @@ export function createViewport(
   world.beforeFrame(() => focusPlanes.place())
   const fogCages = createFogCages(levelSync.objectOf, standIns.standing)
   world.beforeFrame(() => fogCages.place())
+  const captureMarks = createCaptureMarks(levelSync.objectOf, standIns.standing)
+  world.beforeFrame(() => captureMarks.place())
 
   let gizmoMode: GizmoMode = 'translate'
   let gizmoSpace: GizmoSpace = 'world'
@@ -1413,6 +1416,7 @@ export function createViewport(
     lightMarkers.dress(level, levelSync.objectOf)
     focusPlanes.sync(built)
     fogCages.sync(built)
+    captureMarks.sync(built)
     shown = level.actors
       .filter(actor => actor.visible)
       // A group and a bone stand at their origin: their box would be their children's.
@@ -1613,6 +1617,18 @@ export function createViewport(
      */
     heldByHandles: (object: Object3D): boolean => carriedNow.has(object),
     drawnInView,
+    /** Has the engine capture these Cube Captures again; those it did, which one hidden is not of. */
+    captureReflections(ids: readonly string[]): string[] {
+      const captured = ids.filter(id => {
+        const actor = levelSync.actorOf(id)
+        const object = levelSync.objectOf(id)
+        if (actor?.kind !== 'cubeCapture' || !object || !drawnInView(object)) return false
+        recapture(object, actor)
+        return true
+      })
+      if (captured.length > 0) world.invalidate()
+      return captured
+    },
     /** The group the document's actors hang under: a model's tree, which its motions play on. */
     root,
     /** The level document it shows. */

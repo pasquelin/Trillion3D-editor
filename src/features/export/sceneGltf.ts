@@ -72,6 +72,7 @@ const NOT_IN_GLTF: ReadonlySet<ActorKind> = new Set<ActorKind>([
   'audioVolume',
   'fogSphere',
   'planarReflection',
+  'cubeCapture',
   'sequencePlayer',
   'armCamera',
   'cameraRail',

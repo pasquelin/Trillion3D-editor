@@ -828,6 +828,7 @@ export const MENUS: MenuDef[] = [
       },
       placingKind('fogSphere'),
       placingKind('planarReflection'),
+      placingKind('cubeCapture'),
       { type: 'heading', label: 'menus.items.audio' },
       {
         type: 'action',

@@ -18,7 +18,7 @@ export const ShowFlagsInput = z.object({
     .boolean()
     .optional()
     .describe(
-      'Volumes: the boxes of the trigger and audio volume actors, the circles of the fog spheres and the frames of the mirrors',
+      'Volumes: the boxes of the trigger and audio volume actors, the circles of the fog spheres, the frames of the mirrors and the volumes of the cube captures',
     ),
   bounds: z
     .boolean()
@@ -67,4 +67,5 @@ export const VOLUME_KINDS: ReadonlySet<string> = new Set([
   'audioVolume',
   'fogSphere',
   'planarReflection',
+  'cubeCapture',
 ])

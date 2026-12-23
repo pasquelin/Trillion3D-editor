@@ -10,6 +10,9 @@ import { isolationFor, isolationReport, toggledIsolation } from './levelIsolatio
 import { SHOW_FLAG_MODULES, SHOW_FLAGS, ShowFlagsInput } from './showFlags'
 import { kindSnap } from './snapping'
 import { LENS_FOV, LENS_NEAR } from './viewLens'
+import { loadEngineSchema } from '@/engine/engineSchema'
+import { settingFacts } from '@/features/settings/gates/settingFacts'
+import { useProjectStore } from '@/stores/project'
 import { SURFACE_OFFSET } from '@shared/domain/settings'
 import { useSettings } from '@/stores/appearance'
 import { isMaximized, setMaximized } from '@/features/shell/maximize'
@@ -291,6 +294,46 @@ export const VIEW_ACTIONS: ActionDef[] = [
       if (moves.size > 0)
         editLevel(`floor:${[...moves.keys()].join(',')}`, level => setTransforms(level, moves))
       return Object.fromEntries(moves)
+    },
+  }),
+  defineAction({
+    name: 'viewport.captureReflections',
+    title: 'actions.viewport.captureReflections',
+    description:
+      'Captures the reflections of the scene\'s Cube Captures again (ids, default every one of the scene), as the Capture button of Details does. The engine captures them on its own when the scene opens and changes: this asks for it at once. The scene document is not changed. The old reflections stay on screen until the new ones are whole, a few frames later. Returns { captured, hidden }: a capture that is hidden, or under a hidden parent, is not captured. Refused while the setting cubeCaptures is off (engine.setSettings { "values": { "cubeCaptures": true } }).',
+    input: z.object({ ids: z.array(z.string()).min(1).optional() }),
+    risk: 'read',
+    module: 'cubeCaptures',
+    unavailable: noViewportEdit,
+    run: async ({ ids }) => {
+      const level = requireLevel()
+      const captures = new Set(
+        level.actors.filter(actor => actor.kind === 'cubeCapture').map(actor => actor.id),
+      )
+      const asked = ids ? actorsAsked(ids, 'capture') : [...captures]
+      const other = asked.find(id => !captures.has(id))
+      if (other)
+        throw new Error(
+          `${other} is not a Cube Capture. level.find { kind: "cubeCapture" } lists them.`,
+        )
+      if (asked.length === 0)
+        throw new Error(
+          'The scene has no Cube Capture: place one with level.addActor { kind: "cubeCapture" }',
+        )
+      const { setting } = settingFacts(await loadEngineSchema(), {
+        project: useProjectStore.getState().project,
+        level,
+        staged: {},
+        hardwareGroups: null,
+        lines: {},
+        editor: {},
+      })
+      if (setting('cubeCaptures') === false)
+        throw new Error(
+          'The engine setting cubeCaptures is off: nothing is captured. Turn it on with engine.setSettings { "values": { "cubeCaptures": true } }',
+        )
+      const captured = (await requireViewport()).captureReflections(asked)
+      return { captured, hidden: asked.filter(id => !captured.includes(id)) }
     },
   }),
 ]
