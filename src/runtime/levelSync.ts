@@ -471,7 +471,7 @@ export function createLevelSync(
   /** The physics' water, the waves that carry the waters drawn, and what each exclusion cuts. */
   const waterLink = createWaterLink(engine, root, options.world)
   const objectOf = (id: string) => entries.get(id)?.object ?? null
-  const linkWaters = () => waterLink.link(entries.values(), objectOf)
+  const linkWaters = () => waterLink.link(entries.values(), objectOf, held.size > 0)
 
   const sync = (level: Level) => {
     if (stopped) return
@@ -532,7 +532,7 @@ export function createLevelSync(
     entries: () => entries.values(),
     hold(id: string, holding: boolean) {
       if (holding) held.add(id)
-      else held.delete(id)
+      else if (held.delete(id) && held.size === 0) linkWaters()
     },
     /** The document caught up with a gesture: its numbers are the object's now. */
     settled(id: string) {

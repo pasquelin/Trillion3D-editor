@@ -3,6 +3,7 @@ import { hexToLinear } from '@shared/color'
 import { DEG } from '@shared/vec3'
 import { actorsById, showsWithParents } from './hierarchy'
 import type { ActorOf, Level, Vec3 } from './level'
+import { worldTransformOf } from './playerGround'
 
 /** What a Water actor of the scene may set: every field absent keeps the value below. */
 export type WaterSettings = {
@@ -295,14 +296,37 @@ export function floatingWater(level: Pick<Level, 'actors'>): WaterActor | null {
   )
 }
 
-/** Why a water carries neither waves nor bodies: it is hidden, or another water does. */
-export type WaterWait = 'hidden' | 'other'
+/** Why a water has no wave: it is hidden, another water carries them, or it is too large for any of
+ *  its own (`heldWaves`) — the bodies float in it all the same. */
+export type WaterWait = 'hidden' | 'other' | 'large'
+
+/** Two heights the waves cannot tell apart, in metres. */
+export const SAME_LEVEL = 1e-3
+
+/** Whether the waves asked of `floating` are all too short for the waters at its height. */
+function wavesTooShort(level: Pick<Level, 'actors'>, floating: WaterActor): boolean {
+  const waves = wavesOf(waterSettings(floating))
+  if (waves.length === 0) return false
+  const byId = actorsById(level)
+  const height = worldTransformOf(level, floating).position[1]
+  let longest = 0
+  for (const actor of level.actors) {
+    if (actor.kind !== 'water' || !showsWithParents(actor, byId)) continue
+    const { position, scale } = worldTransformOf(level, actor)
+    if (Math.abs(position[1] - height) >= SAME_LEVEL) continue
+    const { width, length } = waterSettings(actor)
+    longest = Math.max(longest, Math.abs(width * scale[0]), Math.abs(length * scale[2]))
+  }
+  return heldWaves(waves, longest).length === 0
+}
 
 /** What the water `id` of the scene waits on to carry the waves and the bodies, null when it does. */
 export function waterWait(level: Pick<Level, 'actors'>, id: string): WaterWait | null {
   const byId = actorsById(level)
   const water = byId.get(id)
-  if (!water || floatingWater(level)?.id === id) return null
+  if (!water) return null
+  const floating = floatingWater(level)
+  if (floating?.id === id) return wavesTooShort(level, floating) ? 'large' : null
   return showsWithParents(water, byId) ? 'other' : 'hidden'
 }
 
