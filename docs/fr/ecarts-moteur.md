@@ -530,7 +530,7 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
   `material.dispose` passerait par le proxy du matériau et serait copié par `clone()`.
 - **En attendant** : `src/runtime/textureShelf.ts` compte les porteurs de chaque texture ; les
   chemins de l'éditeur libèrent par `disposeMaterial`, sauf le matériau propre d'un maillage, que
-  `letGoOwnMaterial` (`src/runtime/build.ts`, ses images retenues dans `ownSlots`) libère avec ses
+  `letGoOwnMaterial` (`src/runtime/build.ts`, ses images retenues dans `ownMaps`) libère avec ses
   images après l'image de relève ; un `FinalizationRegistry` ne rattrape qu'à la collecte du
   matériau ce qu'un chemin aurait oublié.
 - **À ajouter au moteur** : un événement `dispose` (ou un crochet) sur `Material`, et la libération

@@ -8,7 +8,7 @@ import { sceneBuilt } from '@/model/sceneBuilt'
 import { layersOf } from '@/model/worldEdits'
 import { instanceCount } from '@/model/foliageInstances'
 import type { FrameWorld } from '@/runtime/afterFrame'
-import { actorIdOf, meshGeometry, meshMaterial, poseOf, type AssetSource } from '@/runtime/build'
+import { actorIdOf, meshGeometry, ownMapsRead, poseOf, type AssetSource } from '@/runtime/build'
 import { applyLens, lensOf } from '@/runtime/lens'
 import { createLevelSync } from '@/runtime/levelSync'
 import { materialRecipe } from '@/runtime/materialParams'
@@ -122,18 +122,12 @@ async function wearFile(
   }
 }
 
-/** Dresses `mesh` in its own material with its pictures in, each one not read said. */
-async function wearOwn(
-  engine: Engine,
-  mesh: Mesh,
-  actor: ActorOf<'mesh'>,
-  assets: AssetSource,
-): Promise<SceneLoss[]> {
+/** Waits for the pictures of the material `mesh` was built with, each one not read said. */
+async function ownPictures(mesh: Mesh, actor: ActorOf<'mesh'>): Promise<SceneLoss[]> {
   const { maps } = materialRecipe(actor.material, actor.shape === 'plane', actor.engine?.material)
-  if (maps.length === 0) return []
-  const { material, loaded } = meshMaterial(engine, actor, assets)
-  await loaded
-  mesh.material = material
+  const [material] = [mesh.material].flat()
+  if (maps.length === 0 || !material) return []
+  await ownMapsRead(material)
   return maps
     .filter(([slot]) => !material[slot])
     .map(([, path]) => ({ reason: 'picture', actor: actor.name, field: path }))
@@ -199,7 +193,7 @@ export async function sceneAsGltf(
         if (actor.kind !== 'mesh' || !isMesh(object)) return []
         return actor.materialFile
           ? wearFile(engine, object, actor, actor.materialFile, assets)
-          : wearOwn(engine, object, actor, assets)
+          : ownPictures(object, actor)
       }),
     )
     await sync.lightsReady()
