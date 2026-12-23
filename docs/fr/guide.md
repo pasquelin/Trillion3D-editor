@@ -1110,12 +1110,12 @@ concernent ci-dessous décrivent ce qui se passera alors.
   d'abord la question : les sons ambiants, les volumes audio, les fichiers son.
 - **Les effets d'image éteints** : plus de halo lumineux, de profondeur de champ ni de flou de
   mouvement, dans la vue, en jeu et dans le jeu exporté. Dans la vue d'édition seulement, le contour
-  de la sélection reste. Les sections Halo lumineux et Profondeur de champ de Détails de la scène,
+  de la sélection reste. Les sections Halo lumineux, Flou de mouvement et Profondeur de champ de Détails de la scène,
   et les champs de profondeur de champ d'une caméra (mise au point, ouverture, plan de mise au
   point), disparaissent, et les pistes de profondeur de champ d'une caméra ne s'ajoutent plus au
   Éditeur de séquences. La profondeur de champ d'une caméra suit deux modules : il faut les effets d'image et
   l'animation allumés pour la voir. Éteindre les effets pose d'abord la question : les scènes avec
-  un halo ou une profondeur de champ réglés, les caméras qui font le point. Les réglages
+  un halo, un flou de mouvement ou une profondeur de champ réglés, les caméras qui font le point. Les réglages
   enregistrés reviennent avec le module.
 
 ## Mode de jeu et scènes

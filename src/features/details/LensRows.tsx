@@ -1,13 +1,7 @@
-import { useCallback, useMemo } from 'react'
-import { useTranslation } from 'react-i18next'
-import { fieldWords } from '@/features/settings/fieldWords'
-import { SchemaForm } from '@/features/settings/SchemaForm'
-import { withRowValue } from '@/features/settings/schemaControl'
+import { useMemo } from 'react'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
-import { useLatest } from '@/hooks/useLatest'
 import { lensFields, lensWaits } from './lensFields'
-
-const LENS_WORDS = fieldWords('objects.depthOfField')
+import { PassForm } from './PassForm'
 
 /** The scene's depth of field, `settings.post.depthOfField`, and its writer. */
 type LensRowsProps = {
@@ -21,33 +15,17 @@ type LensRowsProps = {
  * (`lensFields`) and handed back with the others the scene holds.
  */
 export function LensRows({ values, onChange }: LensRowsProps) {
-  const { t } = useTranslation()
   const schema = useEngineSchema()
   const fields = useMemo(() => (schema ? lensFields(schema) : {}), [schema])
-  const blocked = useMemo(
-    () =>
-      schema
-        ? Object.fromEntries(
-            Object.entries(lensWaits(schema, values)).map(([name, need]) => [name, t(need)]),
-          )
-        : undefined,
-    [schema, values, t],
-  )
-  // The writer keeps its identity for the memoised form, the values read when called.
-  const latest = useLatest({ values, onChange })
-  const write = useCallback(
-    (name: string, value: unknown) =>
-      latest.current.onChange(withRowValue(latest.current.values, name, value)),
-    [latest],
-  )
+  const waits = useMemo(() => (schema ? lensWaits(schema, values) : {}), [schema, values])
   return (
-    <SchemaForm
+    <PassForm
       fields={fields}
       values={values}
+      waits={waits}
       scId="world.post.dof"
-      words={LENS_WORDS}
-      blocked={blocked}
-      onChange={write}
+      scope="objects.depthOfField"
+      onChange={onChange}
     />
   )
 }

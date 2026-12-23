@@ -1,5 +1,5 @@
 import type { Post } from '@game'
-import type { Bloom, FilmCamera, DepthOfField, EffectPass, World } from 'trillion3d'
+import type { Bloom, FilmCamera, DepthOfField, EffectPass, MotionBlur, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { PostSettings } from '@/model/level'
 import { messageOf, writeOrNote } from '@shared/guards'
@@ -10,7 +10,7 @@ import { warnRefused, writePassFields } from './objectFields'
 
 /**
  * A level's `settings.post` on a world — its exposure, display curve, vignette and sharpening,
- * the world's bloom pass's options and its kernel's picture, a depth of field pass, and the post-process material files
+ * the world's bloom pass's options and its kernel's picture, its motion blur pass's, a depth of field pass, and the post-process material files
  * joined to the image (with an asset source to read them) — in the game AND in the editor's
  * viewport, so what is seen while editing is what is played. Written again on each change, over
  * the world as it was before any: what an earlier post set and the new one does not goes back. A
@@ -41,6 +41,8 @@ type LivePost = {
 }
 
 const isBloom = (pass: EffectPass): pass is Bloom => pass.kind === 'bloom'
+
+const isMotionBlur = (pass: EffectPass): pass is MotionBlur => pass.kind === 'motionBlur'
 
 /** The pass's fields a film camera writes over the level's as it is handed it: its focus, its
  *  lens and its film (`FilmCamera.depthOfField`). */
@@ -74,6 +76,8 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
   const bloom = () => world.effects.passes.find(isBloom) ?? null
   /** The bloom fields a post wrote, each with the value it had before. */
   let bloomRest: Record<string, unknown> = {}
+  /** The same for the world's motion blur. */
+  let blurRest: Record<string, unknown> = {}
   /** The level's bloom as its post names it. */
   let levelBloom: Record<string, unknown> | undefined
   /** The kernel's picture the post names, `image` null while it is read; none without one. */
@@ -140,6 +144,17 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
       (error: unknown) =>
         console.warn(`[trillion3d-editor] ${path} spreads no glow: ${messageOf(error)}`),
     )
+  }
+
+  const motionBlur = () => world.effects.passes.find(isMotionBlur) ?? null
+  /** The motion blur as `options` say, over the pass as it was before the level's. Returns what it
+   *  refused. */
+  const writeMotionBlur = (options: Record<string, unknown> = {}): string[] => {
+    const blur = motionBlur()
+    if (blur) giveBack(blur, 'post.motionBlur', blurRest)
+    const wrote = blur && writePassFields(blur, options)
+    blurRest = wrote?.before ?? {}
+    return wrote?.refused.map(reason => `motionBlur.${reason}`) ?? []
   }
 
   const reset = () => {
@@ -230,6 +245,7 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
       if (!post?.bloomKernel) kernel = null
       else if (assets && kernel?.path !== post.bloomKernel) readKernel(post.bloomKernel, assets)
       refused.push(...writeBloom())
+      refused.push(...writeMotionBlur(post?.motionBlur))
       levelLens = depthOfField
       refused.push(...writeLens())
       blend(post?.materials ?? [])
@@ -280,6 +296,7 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
       kernel = null
       levelBloom = undefined
       reset()
+      writeMotionBlur()
       levelLens = undefined
       asked = null
       askedMethod = ''

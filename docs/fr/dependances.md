@@ -36,6 +36,10 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
   gaussiens restent actifs. La force du renfort attend un plafond au-dessus du seuil. Une
   « Intensité » à 0 ou « Qualité du bloom » éteinte grise le reste (`bloomWaits`,
   `bloomFields.ts`). La qualité lue est celle en vigueur, préréglage compris (`useSettingInForce`).
+- **Flou de mouvement de la scène :** « Qualité du flou de mouvement » éteinte grise tout. Une
+  valeur imposée dans les Réglages (0 ou plus) grise celle qu'elle remplace : force, traînée,
+  fréquence. L'échelle à 0 grise la force ; une force à 0 grise le reste ; une traînée à 0, la
+  fréquence et le mouvement de la caméra (`motionBlurWaits`, `motionBlurFields.ts`).
 - **Profondeur de champ de la scène :** les lamelles attendent une ouverture plus grande que
   l'ouverture maximale ; la distance du flou de profondeur, son rayon ; la progression et la zone
   sans tourbillon, le tourbillon ; l'arrondi de la zone, sa largeur et sa hauteur ; le rayon du

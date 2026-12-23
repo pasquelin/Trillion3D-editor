@@ -97,6 +97,15 @@ describe('the scene’s post-process', () => {
     expect(row('bloomIntensity').getAttribute('aria-disabled')).toBe('true')
   })
 
+  it('writes a motion blur field, greyed while its quality is off', async () => {
+    await draw({ exposure: 1 })
+    fireEvent.click(row('motionBlur.cameraMotion'))
+    await settle()
+    expect(postOf()).toEqual({ exposure: 1, motionBlur: { cameraMotion: false } })
+    await draw({}, { motionBlurQuality: 'off' })
+    expect(row('motionBlur.cameraMotion').getAttribute('aria-disabled')).toBe('true')
+  })
+
   it('adds the depth of field pass when turned on and takes it away when turned off', async () => {
     await draw()
     fireEvent.click(row('depthOfField'))

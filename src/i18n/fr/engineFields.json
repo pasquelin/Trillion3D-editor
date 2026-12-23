@@ -2733,6 +2733,12 @@
           "preFilterMult": "Multiplie la part de luminosité qui dépasse le seuil : plus haut, les lumières vives jettent un halo plus fort.",
           "bufferScale": "Bande ajoutée autour de l’image avant le calcul, en part de sa largeur : trop étroite, un halo coupé par un bord revient par l’autre ; plus large, elle coûte plus cher."
         }
+      },
+      "motionBlur": {
+        "amount": "Longueur des traînées par rapport au chemin parcouru pendant une image, de 0 à 1 : plus haut, ce qui bouge laisse une traînée plus longue. 0 éteint le flou.",
+        "max": "Longueur qu’aucune traînée ne dépasse, en pour cent de la largeur de l’image : elle retient les mouvements très rapides. 0 éteint le flou.",
+        "motionBlurTargetFrameRate": "Le flou se calcule comme si le jeu tournait à cette fréquence : il garde la même longueur sur une machine rapide ou lente. 0 suit la fréquence réelle.",
+        "cameraMotion": "Une caméra qui tourne ou avance brouille aussi le décor. Décoché, seuls les objets qui bougent laissent une traînée."
       }
     },
     "compiler": {
@@ -5630,6 +5636,12 @@
             "preFilterMult": "Force du renfort (×)",
             "bufferScale": "Marge autour de l’image"
           }
+        },
+        "motionBlur": {
+          "amount": "Force",
+          "max": "Traînée la plus longue (%)",
+          "motionBlurTargetFrameRate": "Fréquence de référence (images/s)",
+          "cameraMotion": "Flou du mouvement de la caméra"
         }
       },
       "compiler": {

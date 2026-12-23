@@ -172,6 +172,24 @@ describe('the fields a post writes on a pass', () => {
     expect(glow.intensity).toBe(before)
   })
 
+  it('sets the world’s own motion blur, and gives it back', () => {
+    const { world } = image()
+    const blur = testEngine.effect.motionBlur()
+    world.effects.add(blur)
+    const { amount } = blur
+    const post = createPost(testEngine, world)
+
+    expect(post.apply({ motionBlur: { amount: 0.5, cameraMotion: false } })).toEqual([])
+    expect([blur.amount, blur.cameraMotion]).toEqual([0.5, false])
+    expect(post.apply({ motionBlur: { amount: 3 } })).toEqual([
+      expect.stringMatching(/^motionBlur\.amount: /),
+    ])
+    expect([blur.amount, blur.cameraMotion]).toEqual([amount, true])
+    post.apply({ motionBlur: { max: 1 } })
+    post.undo()
+    expect(blur.max).toBe(5)
+  })
+
   // A structured setting goes through its member both ways: what it held comes back whole.
   it('puts a structured setting back as it was once a post leaves it', () => {
     const { world } = image()

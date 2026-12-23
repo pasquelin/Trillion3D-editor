@@ -482,7 +482,12 @@
         "bloomConvolution": "Choisissez d’abord la méthode « Convolution ».",
         "bloomKernel": "Donnez d’abord une image à « Noyau » : le halo reste gaussien sans elle.",
         "bloomSpread": "Montez d’abord « Intensité de la convolution » et « Dispersion » au-dessus de 0.",
-        "bloomBoost": "Donnez d’abord à « Plafond du renfort » un nombre plus grand que « Seuil du renfort »."
+        "bloomBoost": "Donnez d’abord à « Plafond du renfort » un nombre plus grand que « Seuil du renfort ».",
+        "blurMaxReset": "Remettez d’abord « Traînée maximale imposée » à -1 (Rendu › Effets d’image).",
+        "blurFrameRateReset": "Remettez d’abord « Fréquence cible imposée » à -1 (Rendu › Effets d’image).",
+        "blurScale": "Montez d’abord « Échelle de l’intensité du flou » au-dessus de 0 (Rendu › Effets d’image).",
+        "blurAmount": "Montez d’abord « Force » du flou de mouvement au-dessus de 0.",
+        "blurMax": "Montez d’abord « Traînée la plus longue » au-dessus de 0."
       },
       "toneMapping": "Courbe d’affichage",
       "toneMappingHint": "Ramène la lumière de la scène aux couleurs d’un écran. « Filmique » adoucit les hautes lumières comme une pellicule ; « Aucune » les coupe net.",
@@ -507,6 +512,8 @@
       "radiusHint": "Multiplie la taille de chacun des six niveaux du halo : plus haut, il s’étale plus loin.",
       "bloomKernel": "Noyau",
       "bloomKernelHint": "L’image carrée de la façon dont un point de lumière s’étale, son centre le plus clair : une étoile, une traînée. Un fichier .hdr ou .exr garde un centre bien plus vif que le reste.",
+      "motionBlur": "Flou de mouvement",
+      "motionBlurHint": "Étire ce qui bouge vite, comme l’obturateur ouvert d’une caméra",
       "depthOfField": "Profondeur de champ",
       "depthOfFieldHint": "Fait le point à une distance et laisse fondre le reste",
       "enabled": "Actif",

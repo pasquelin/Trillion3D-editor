@@ -13,8 +13,15 @@
    "details.post.needs.bloomKernel",
    "details.post.needs.bloomSpread",
    "details.post.needs.bloomBoost",
+   "details.post.needs.blurMaxReset",
+   "details.post.needs.blurFrameRateReset",
+   "details.post.needs.blurScale",
+   "details.post.needs.blurAmount",
+   "details.post.needs.blurMax",
    "details.post.bloomKernel",
    "details.post.bloomKernelHint",
+   "details.post.motionBlur",
+   "details.post.motionBlurHint",
    "engineFields.objects.depthOfField.minAperture",
    "engineFields.objects.depthOfField.bladeCount",
    "engineFields.objects.depthOfField.sensorWidth",
@@ -37,6 +44,10 @@
    "engineFields.objects.bloom.convolutionFields.preFilterMax",
    "engineFields.objects.bloom.convolutionFields.preFilterMult",
    "engineFields.objects.bloom.convolutionFields.bufferScale",
+   "engineFields.objects.motionBlur.amount",
+   "engineFields.objects.motionBlur.max",
+   "engineFields.objects.motionBlur.motionBlurTargetFrameRate",
+   "engineFields.objects.motionBlur.cameraMotion",
    "engineFields.labels.objects.depthOfField.minAperture",
    "engineFields.labels.objects.depthOfField.bladeCount",
    "engineFields.labels.objects.depthOfField.sensorWidth",
@@ -59,10 +70,15 @@
    "engineFields.labels.objects.bloom.convolutionFields.preFilterMax",
    "engineFields.labels.objects.bloom.convolutionFields.preFilterMult",
    "engineFields.labels.objects.bloom.convolutionFields.bufferScale",
+   "engineFields.labels.objects.motionBlur.amount",
+   "engineFields.labels.objects.motionBlur.max",
+   "engineFields.labels.objects.motionBlur.motionBlurTargetFrameRate",
+   "engineFields.labels.objects.motionBlur.cameraMotion",
    "engineFields.values.objects.bloom.method.gaussian",
    "engineFields.values.objects.bloom.method.convolution",
    "engineFields.channels.objects.depthOfField.petzvalExclusionBox.0",
-   "engineFields.channels.objects.depthOfField.petzvalExclusionBox.1"
+   "engineFields.channels.objects.depthOfField.petzvalExclusionBox.1",
+   "modules.uses.blurScenes_*"
   ]
  },
  "stale": {},
@@ -2463,7 +2479,12 @@
      "bloomConvolution": "a540f2",
      "bloomKernel": "b4d65e",
      "bloomSpread": "2f0401",
-     "bloomBoost": "f562af"
+     "bloomBoost": "f562af",
+     "blurMaxReset": "e83ba3",
+     "blurFrameRateReset": "e30b1c",
+     "blurScale": "18cea4",
+     "blurAmount": "117487",
+     "blurMax": "c05a47"
     },
     "toneMapping": "d11c88",
     "toneMappingHint": "fbe22b",
@@ -2488,6 +2509,8 @@
     "radiusHint": "aa24a5",
     "bloomKernel": "e54b3c",
     "bloomKernelHint": "25c67a",
+    "motionBlur": "d26aba",
+    "motionBlurHint": "627e44",
     "depthOfField": "171820",
     "depthOfFieldHint": "6dac90",
     "enabled": "6247a0",
@@ -8495,6 +8518,12 @@
       "preFilterMult": "348a7c",
       "bufferScale": "434a87"
      }
+    },
+    "motionBlur": {
+     "amount": "296dff",
+     "max": "a65f16",
+     "motionBlurTargetFrameRate": "e6b3ac",
+     "cameraMotion": "fc7c3a"
     }
    },
    "compiler": {
@@ -11392,6 +11421,12 @@
        "preFilterMult": "a6a321",
        "bufferScale": "ff0737"
       }
+     },
+     "motionBlur": {
+      "amount": "92511b",
+      "max": "70d27d",
+      "motionBlurTargetFrameRate": "7a9c55",
+      "cameraMotion": "f49cd6"
      }
     },
     "compiler": {
@@ -21745,6 +21780,9 @@
     "bloomScenes_one": "eb2513",
     "bloomScenes_many": "eb2513",
     "bloomScenes_other": "eb2513",
+    "blurScenes_one": "6a0e63",
+    "blurScenes_many": "6a0e63",
+    "blurScenes_other": "6a0e63",
     "focusScenes_one": "e5de1f",
     "focusScenes_many": "e5de1f",
     "focusScenes_other": "e5de1f",

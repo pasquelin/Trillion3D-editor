@@ -1,6 +1,6 @@
 import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
 import { isRecord } from '@shared/guards'
-import { engineDefault } from './engineDefaults'
+import { passFields, passValue } from './passFields'
 
 /** The engine's effect pass the scene's depth of field sets (`effect.depthOfField`). */
 const PASS = 'DepthOfField'
@@ -25,22 +25,8 @@ const STEPS: Readonly<Record<string, number>> = {
  * The rest of the lens of the scene's depth of field: every field of the engine's pass its schema
  * lists, with its bounds and what a fresh pass holds; none it only reads (`idle`).
  */
-export function lensFields(schema: EngineSchema): Record<string, FieldSchema> {
-  const table = schema.objectDefaults
-  if (!table) return {}
-  return Object.fromEntries(
-    Object.entries(table.fields?.[PASS] ?? {})
-      .filter(([name, field]) => !field.readOnly && !DRAWN_APART.has(name))
-      .map(([name, field]) => [
-        name,
-        {
-          ...field,
-          default: engineDefault(table, PASS, null, name),
-          ...(STEPS[name] !== undefined && { step: STEPS[name] }),
-        },
-      ]),
-  )
-}
+export const lensFields = (schema: EngineSchema): Record<string, FieldSchema> =>
+  passFields(schema, PASS, STEPS, name => !DRAWN_APART.has(name))
 
 /** What to turn on first, by lens field that waits: said by the row's tooltip. */
 const NEEDS = {
@@ -64,9 +50,7 @@ export function lensWaits(
   schema: EngineSchema,
   values: Readonly<Record<string, unknown>>,
 ): Record<string, string> {
-  const table = schema.objectDefaults
-  if (!table) return {}
-  const held = (name: string) => values[name] ?? engineDefault(table, PASS, null, name)
+  const held = (name: string) => passValue(schema, PASS, values, name)
   const number = (name: string) => Number(held(name))
   const waits: Record<string, string> = {}
   // `bokehModel.ts`: `if (aperture <= widest) return { ...CIRCLE, squeeze }`.
