@@ -35,9 +35,10 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
   Sans noyau, le moteur refuse la convolution : ses réglages attendent l'image, et les flous
   gaussiens restent actifs. Une image illisible compte comme absente : l'infobulle et le journal le
   disent. Pendant la lecture, rien n'est grisé. L'état lu vient de la vue (`stores/bloomKernels.ts`),
-  et la fenêtre des réglages lit la même méthode (`settingFacts.ts`). La force du renfort attend un plafond au-dessus du seuil. Une
-  « Intensité » à 0 ou « Qualité du bloom » éteinte grise le reste (`bloomWaits`,
-  `bloomFields.ts`). La qualité lue est celle en vigueur, préréglage compris (`useSettingInForce`).
+  et la fenêtre des réglages lit la même méthode (`settingFacts.ts`). La force du renfort attend un
+  plafond au-dessus du seuil. Une « Intensité » à 0 ou « Qualité du bloom » éteinte grise le reste
+  (`bloomWaits`, `bloomFields.ts`). La qualité lue est celle en vigueur, préréglage compris
+  (`useSettingInForce`).
 - **Flou de mouvement de la scène :** « Qualité du flou de mouvement » éteinte grise tout. Une
   valeur imposée dans les Réglages (0 ou plus) grise celle qu'elle remplace : force, traînée,
   fréquence. L'échelle à 0 grise la force ; une force à 0 grise le reste ; une traînée à 0, la

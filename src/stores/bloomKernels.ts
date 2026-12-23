@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { KernelReading } from '@/runtime/bloomKernel'
+import { onProjectChange } from './project'
 
 /**
  * Where the reading of each bloom kernel's picture is, by its project path, as the viewport that
@@ -7,6 +8,9 @@ import type { KernelReading } from '@/runtime/bloomKernel'
  * picture no viewport asked for has none.
  */
 const useBloomKernels = create<Readonly<Record<string, KernelReading>>>(() => ({}))
+
+// Another project may hold another picture at the same path.
+onProjectChange(() => useBloomKernels.setState({}, true))
 
 export const noteKernel = (path: string, reading: KernelReading): void =>
   useBloomKernels.setState({ [path]: reading })
