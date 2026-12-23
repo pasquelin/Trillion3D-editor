@@ -5,14 +5,14 @@
     "noWebgpu": "引擎无法在此浏览器中使用 WebGPU 绘制。请在最新版本的 Chrome、Edge 或 Safari 中打开编辑器。",
     "failed": "引擎无法在此视图中启动：输出日志会说明原因。",
     "reference": {
-      "start": "Draw the reference image",
-      "startHint": "Draws the view very slowly and with no computing shortcut, then saves it among the project’s images: a rendering setting is compared with it",
-      "stop": "Stop the reference image",
-      "stopHint": "Stops the drawing under way; nothing is saved",
-      "task": "Reference image: {{name}}",
-      "file": "reference",
-      "saved": "Reference image saved: {{path}}",
-      "failed": "The reference image of {{name}} was not drawn"
+      "start": "绘制参考图像",
+      "startHint": "以极慢速度、不做任何计算简化地绘制视图，然后保存到项目图像中：用于对比渲染设置",
+      "stop": "停止参考图像",
+      "stopHint": "停止正在进行的绘制；不保存任何内容",
+      "task": "参考图像：{{name}}",
+      "file": "参考",
+      "saved": "参考图像已保存：{{path}}",
+      "failed": "{{name}} 的参考图像未能绘制"
     },
     "mode": "编辑器模式：工具列和面板在当前标签页中操作的对象",
     "editorModes": {

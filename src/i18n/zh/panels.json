@@ -61,7 +61,7 @@
       "particleEffect": "在放置位置播放一个粒子系统：在“细节”中选择系统",
       "ambientSound": "在放置位置播放一个声音，越远越小声：在“细节”中选择声音",
       "audioVolume": "一个盒体：在其中为相机添加混响，并使墙那一侧的声音变得沉闷",
-      "fogSphere": "A ball of fog placed in the scene, seen in the game too: its scale gives its size, its settings are in Details",
+      "fogSphere": "放在场景中的一团雾，在游戏中同样可见：缩放决定其大小，设置位于“细节”中",
       "sequencePlayer": "在场景中播放一个关卡序列：启动时、进入触发器时、出现事件时或由脚本启动；在细节中选择序列"
     },
     "noLevel": "打开一个场景，以便在其中放置 Actor。"

@@ -5,14 +5,14 @@
     "noWebgpu": "لا يستطيع المحرّك الرسم باستخدام WebGPU في هذا المتصفح. افتح المحرّر في إصدار محدَّث من Chrome أو Edge أو Safari.",
     "failed": "لم يتمكن المحرّك من بدء التشغيل في هذا العرض: يوضّح سجل المخرجات السبب.",
     "reference": {
-      "start": "Draw the reference image",
-      "startHint": "Draws the view very slowly and with no computing shortcut, then saves it among the project’s images: a rendering setting is compared with it",
-      "stop": "Stop the reference image",
-      "stopHint": "Stops the drawing under way; nothing is saved",
-      "task": "Reference image: {{name}}",
-      "file": "reference",
-      "saved": "Reference image saved: {{path}}",
-      "failed": "The reference image of {{name}} was not drawn"
+      "start": "رسم الصورة المرجعية",
+      "startHint": "يرسم المنظر ببطء شديد ودون اختصارات حسابية، ثم يحفظه ضمن صور المشروع: به يُقارَن إعداد التصيير",
+      "stop": "إيقاف الصورة المرجعية",
+      "stopHint": "يوقف الرسم الجاري؛ لا يُحفظ شيء",
+      "task": "صورة مرجعية: {{name}}",
+      "file": "مرجعية",
+      "saved": "حُفظت الصورة المرجعية: {{path}}",
+      "failed": "لم تُرسم الصورة المرجعية لـ{{name}}"
     },
     "mode": "وضع المحرّر: ما تعمل عليه عمود الأدوات واللوحات في علامة التبويب المفتوحة أمامك",
     "editorModes": {

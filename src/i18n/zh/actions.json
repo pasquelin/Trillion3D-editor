@@ -68,7 +68,7 @@
     },
     "viewport": {
       "screenshot": "视口截图",
-      "referenceImage": "Reference image",
+      "referenceImage": "参考图像",
       "frame": "框显",
       "setCamera": "设置相机",
       "getCamera": "读取相机",
@@ -211,7 +211,7 @@
     "export": {
       "game": "导出游戏（网页）",
       "gameToFolder": "将游戏导出到文件夹",
-      "scene": "Export the scene (glTF)"
+      "scene": "导出场景（glTF）"
     },
     "compile": {
       "model": "编译模型",

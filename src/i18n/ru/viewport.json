@@ -5,14 +5,14 @@
     "noWebgpu": "Движок не может рисовать с WebGPU в этом браузере. Откройте редактор в актуальной версии Chrome, Edge или Safari.",
     "failed": "Движку не удалось запуститься в этом виде: Журнал вывода объясняет почему.",
     "reference": {
-      "start": "Draw the reference image",
-      "startHint": "Draws the view very slowly and with no computing shortcut, then saves it among the project’s images: a rendering setting is compared with it",
-      "stop": "Stop the reference image",
-      "stopHint": "Stops the drawing under way; nothing is saved",
-      "task": "Reference image: {{name}}",
-      "file": "reference",
-      "saved": "Reference image saved: {{path}}",
-      "failed": "The reference image of {{name}} was not drawn"
+      "start": "Отрисовать эталонное изображение",
+      "startHint": "Отрисовывает вид очень медленно и без вычислительных упрощений, затем сохраняет его в изображениях проекта: с ним сравнивают настройку рендеринга",
+      "stop": "Остановить эталонное изображение",
+      "stopHint": "Останавливает текущую отрисовку; ничего не сохраняется",
+      "task": "Эталонное изображение: {{name}}",
+      "file": "эталон",
+      "saved": "Эталонное изображение сохранено: {{path}}",
+      "failed": "Эталонное изображение {{name}} не отрисовано"
     },
     "mode": "Режим редактора: с чем работают колонка инструментов и панели в открытой вкладке",
     "editorModes": {

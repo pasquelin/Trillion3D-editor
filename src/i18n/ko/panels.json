@@ -61,7 +61,7 @@
       "particleEffect": "제자리에서 파티클 시스템을 재생합니다. 디테일에서 시스템을 고르세요.",
       "ambientSound": "제자리에서 사운드를 재생하며, 멀어질수록 점점 작아집니다. 디테일에서 사운드를 고르세요.",
       "audioVolume": "안에 있는 카메라에 리버브를 주고, 벽 너머의 사운드를 먹먹하게 만드는 상자.",
-      "fogSphere": "A ball of fog placed in the scene, seen in the game too: its scale gives its size, its settings are in Details",
+      "fogSphere": "씬에 놓는 안개 덩어리로 게임에서도 보입니다. 스케일이 크기를 정하며 설정은 디테일에 있습니다",
       "sequencePlayer": "씬에서 레벨 시퀀스를 재생합니다. 시작 시, 트리거 진입 시, 이벤트 발생 시 또는 스크립트로 재생하며, 시퀀스는 디테일에서 선택합니다"
     },
     "noLevel": "액터를 배치하려면 씬을 여세요."

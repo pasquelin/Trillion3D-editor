@@ -68,7 +68,7 @@
     },
     "viewport": {
       "screenshot": "Снимок вьюпорта",
-      "referenceImage": "Reference image",
+      "referenceImage": "Эталонное изображение",
       "frame": "Кадрировать",
       "setCamera": "Поставить камеру",
       "getCamera": "Прочитать камеру",
@@ -211,7 +211,7 @@
     "export": {
       "game": "Экспортировать игру (веб)",
       "gameToFolder": "Экспортировать игру в папку",
-      "scene": "Export the scene (glTF)"
+      "scene": "Экспортировать сцену (glTF)"
     },
     "compile": {
       "model": "Скомпилировать модель",

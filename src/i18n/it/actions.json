@@ -68,7 +68,7 @@
     },
     "viewport": {
       "screenshot": "Cattura della vista",
-      "referenceImage": "Reference image",
+      "referenceImage": "Immagine di riferimento",
       "frame": "Inquadra",
       "setCamera": "Posiziona la camera",
       "getCamera": "Leggi la camera",
@@ -211,7 +211,7 @@
     "export": {
       "game": "Esporta il gioco (web)",
       "gameToFolder": "Esporta il gioco in una cartella",
-      "scene": "Export the scene (glTF)"
+      "scene": "Esporta la scena (glTF)"
     },
     "compile": {
       "model": "Compila un modello",
