@@ -23,6 +23,8 @@ const held = vi.hoisted(() => ({
     onDispose?: () => void
   }[],
   suns: [] as { applied: unknown[]; disposed: boolean }[],
+  /** Whether a sun refuses what it is dressed in. */
+  refuses: false,
 }))
 
 vi.mock('./hungPanorama', () => ({
@@ -80,7 +82,10 @@ vi.mock('./skySun', () => ({
     const sun = { applied: [] as unknown[], disposed: false }
     held.suns.push(sun)
     return {
-      apply: (value: unknown) => sun.applied.push(value),
+      apply: (value: unknown) => {
+        if (held.refuses) throw new Error('sun refused')
+        sun.applied.push(value)
+      },
       dispose: () => (sun.disposed = true),
     }
   },
@@ -128,6 +133,7 @@ const settings = (patch: Partial<LevelSettings>): LevelSettings => ({
 
 describe('a level’s sky', () => {
   beforeEach(() => {
+    held.refuses = false
     held.made.length = 0
     held.suns.length = 0
   })
@@ -349,5 +355,13 @@ describe('a level’s sky', () => {
     sky.dispose()
     await sky.settled()
     expect(held.made.every(one => one.disposed)).toBe(true)
+  })
+
+  it('says why a sky could not be hung, and settles all the same', async () => {
+    const { sky, warn } = setup()
+    held.refuses = true
+    sky.apply(settings({ skybox: SKY }))
+    await sky.settled()
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('sun refused'))
   })
 })
