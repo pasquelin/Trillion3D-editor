@@ -17,12 +17,12 @@ import { PostSettingsSection } from './PostSettingsSection'
 const settle = () => act(() => new Promise(resolve => setTimeout(resolve, 0)))
 const postOf = () => useLevelStore.getState().level?.settings.post
 
-async function draw(post?: PostSettings, values: Record<string, string> = {}) {
+async function draw(post?: PostSettings, values: Record<string, string> = {}, preset?: string) {
   useProjectStore.setState({ fs: memoryFileSystem() })
   const level = emptyLevel('Main')
   openLevel('Scenes/Main.scene.json', {
     ...level,
-    settings: { ...level.settings, post, engine: { values } },
+    settings: { ...level.settings, post, engine: { values, quality: { preset } } },
   })
   render(<PostSettingsSection />)
   await settle()
@@ -133,6 +133,19 @@ describe('the scene’s post-process', () => {
   it('greys the barrel’s radius until the barrel has a length', async () => {
     await draw({ depthOfField: { focusDistance: 3 } })
     expect(row('dof.barrelRadius').getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('greys the whole lens while a quality preset draws none of it', async () => {
+    await draw({ depthOfField: { focusDistance: 3 } }, {}, 'smooth')
+    for (const id of ['dofFocus', 'dofAperture', 'dof.sensorWidth'])
+      expect(row(id).getAttribute('aria-disabled')).toBe('true')
+    await draw({ depthOfField: { focusDistance: 3 } })
+    expect(row('dofFocus').getAttribute('aria-disabled')).not.toBe('true')
+  })
+
+  it('says a film camera on air lays its own lens over the scene’s', async () => {
+    await draw({ depthOfField: { focusDistance: 3 } })
+    expect(document.body.textContent).toContain(i18n.t('details.post.filmCameraNote'))
   })
 
   it('makes each switch its own undo step, not one with the switch before it', async () => {

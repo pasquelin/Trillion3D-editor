@@ -521,7 +521,8 @@
       "focusDistance": "Focus distance",
       "focusDistanceHint": "The distance, in metres, at which the image is sharp.",
       "aperture": "Aperture",
-      "apertureHint": "The lens’ opening as an f-number, 1 to 32: the larger, the more of the scene stays sharp."
+      "apertureHint": "The lens’ opening as an f-number, 1 to 32: the larger, the more of the scene stays sharp.",
+      "filmCameraNote": "A camera with a cinema lens that focuses puts its own settings in place of these while it is on air, in play or in a sequence: focus, aperture, widest aperture, blades, sensor width, squeeze and proportions."
     },
     "partition": {
       "title": "HLOD",

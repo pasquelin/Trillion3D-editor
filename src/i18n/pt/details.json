@@ -521,7 +521,8 @@
       "focusDistance": "Distância de foco",
       "focusDistanceHint": "Distância, em metros, na qual a imagem fica nítida.",
       "aperture": "Abertura",
-      "apertureHint": "Abertura da lente em número f, de 1 a 32: quanto maior, mais da cena permanece nítida."
+      "apertureHint": "Abertura da lente em número f, de 1 a 32: quanto maior, mais da cena permanece nítida.",
+      "filmCameraNote": "A camera with a cinema lens that focuses puts its own settings in place of these while it is on air, in play or in a sequence: focus, aperture, widest aperture, blades, sensor width, squeeze and proportions."
     },
     "partition": {
       "title": "HLOD",

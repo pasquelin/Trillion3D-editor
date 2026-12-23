@@ -521,7 +521,8 @@
       "focusDistance": "초점 거리",
       "focusDistanceHint": "이미지가 선명하게 맺히는 거리(m)입니다.",
       "aperture": "조리개",
-      "apertureHint": "렌즈의 조리개를 f-수로 나타냅니다. 1에서 32까지이며, 값이 클수록 장면이 더 많이 선명하게 남습니다."
+      "apertureHint": "렌즈의 조리개를 f-수로 나타냅니다. 1에서 32까지이며, 값이 클수록 장면이 더 많이 선명하게 남습니다.",
+      "filmCameraNote": "A camera with a cinema lens that focuses puts its own settings in place of these while it is on air, in play or in a sequence: focus, aperture, widest aperture, blades, sensor width, squeeze and proportions."
     },
     "partition": {
       "title": "HLOD",

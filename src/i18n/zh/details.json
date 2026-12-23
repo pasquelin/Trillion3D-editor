@@ -521,7 +521,8 @@
       "focusDistance": "对焦距离",
       "focusDistanceHint": "图像保持清晰时的距离，单位为米。",
       "aperture": "光圈",
-      "apertureHint": "镜头的光圈值，以 f 数表示，范围为 1 到 32：数值越大，场景保持清晰的范围就越广。"
+      "apertureHint": "镜头的光圈值，以 f 数表示，范围为 1 到 32：数值越大，场景保持清晰的范围就越广。",
+      "filmCameraNote": "A camera with a cinema lens that focuses puts its own settings in place of these while it is on air, in play or in a sequence: focus, aperture, widest aperture, blades, sensor width, squeeze and proportions."
     },
     "partition": {
       "title": "HLOD",

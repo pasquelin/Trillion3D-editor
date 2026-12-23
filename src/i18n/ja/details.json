@@ -521,7 +521,8 @@
       "focusDistance": "ピント距離",
       "focusDistanceHint": "画像がシャープに見える距離（メートル）です。",
       "aperture": "絞り",
-      "apertureHint": "レンズの絞りをFナンバーで指定します（1から32）。値が大きいほど、シーン全体が鮮明なままになります。"
+      "apertureHint": "レンズの絞りをFナンバーで指定します（1から32）。値が大きいほど、シーン全体が鮮明なままになります。",
+      "filmCameraNote": "A camera with a cinema lens that focuses puts its own settings in place of these while it is on air, in play or in a sequence: focus, aperture, widest aperture, blades, sensor width, squeeze and proportions."
     },
     "partition": {
       "title": "HLOD",
