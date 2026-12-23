@@ -234,6 +234,15 @@ describe('a scene written as glTF', () => {
     expect(shadows).toEqual(['spot false', 'directional false'])
   })
 
+  it('says no focus lost for an orthographic camera, which has none', async () => {
+    const eye = placed(createActor('camera', { name: 'Flat' }), {
+      id: 'flat',
+      ...{ projection: 'orthographic', cine: { focusMethod: 'manual' } },
+    })
+    const { losses } = await exported({ ...emptyLevel('Main'), actors: [eye] })
+    expect(reasons(losses, 'Flat')).toEqual([])
+  })
+
   it('says the scattered props, on a terrain or not', async () => {
     const level: Level = {
       ...emptyLevel('Main'),
