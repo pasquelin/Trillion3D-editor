@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { EngineSchema } from '@/engine/engineSchema'
+import type { KernelReading } from '@/runtime/bloomKernel'
 import type { StagedSetting } from '@/stores/settingsDraft'
 import { NO_CONTENT } from './sceneContent'
+import { gateKey, gateReasons } from './gate'
 import { settingFacts, type FactSources } from './settingFacts'
+import { GATES } from './tables'
 
 /** What this file's cases read of a schema: three groups' worth of settings and their levels. */
 const SCHEMA = {
@@ -302,10 +305,21 @@ describe('the facts outside the engine settings', () => {
     // The engine refuses a convolution without its kernel: the Gaussian blurs are what is drawn.
     const bloom = { method: 'convolution' }
     const bare = level({ post: { bloom } })
-    const given = level({ post: { bloom, bloomKernel: 'Images/Star.hdr' } })
     expect(facts({ level: bare }).post('bloom.method')).toBe('gaussian')
-    expect(facts({ level: given }).post('bloom.method')).toBe('convolution')
-    expect(facts({ level: given, kernelUnread: true }).post('bloom.method')).toBe('gaussian')
+    const drawn = (kernel: KernelReading) => facts({ level: bare, kernel }).post('bloom.method')
+    expect(drawn('read')).toBe('convolution')
+    expect(drawn('failed')).toBe('gaussian')
+    // While it is read, no method's settings are greyed.
+    expect(drawn('reading')).toBeNull()
+    const greyed = (kernel: KernelReading) => {
+      const reasons = gateReasons(GATES, facts({ level: bare, kernel }))
+      return ['bloomCross', 'bloomKeptKernel'].filter(name =>
+        reasons.has(gateKey('settings', name)),
+      )
+    }
+    expect(greyed('reading')).toEqual([])
+    expect(greyed('read')).toEqual(['bloomCross'])
+    expect(greyed('failed')).toEqual(['bloomKeptKernel'])
     expect(
       facts({ level: level({ post: { bloom: { method: 'fft' } } }) }).post('bloom.method'),
     ).toBe('fft')
