@@ -84,6 +84,7 @@ export function PlanarReflectionSections({ actor }: { actor: Mirror }) {
 /** The kinds a mirror draws something of: the only ones worth leaving out of it. */
 const DRAWN: ReadonlySet<ActorKind> = new Set<ActorKind>(['mesh', 'model', 'group'])
 const isDrawn = (one: Actor) => DRAWN.has(one.kind)
+const anyActor = () => true
 
 /** The actors the mirror leaves out of its image: each on a line with its cross, one more chosen
  *  in the list under them. Mirrors edited together that leave out others show none. */
@@ -92,10 +93,12 @@ function HiddenActorsSection({ actor }: { actor: Mirror }) {
   const patch = usePatch(actor)
   const differ = useDiffer(actor)(one => one.hiddenActors ?? [])
   const choices = useActorChoices(isDrawn)
+  // An agent, or a script, may hide one of a kind the list does not offer: named all the same.
+  const named = useActorChoices(anyActor)
   const hidden = actor.hiddenActors ?? []
   const write = (next: string[]) => patch({ hiddenActors: next.length ? next : undefined })
   const nameOf = (id: string) =>
-    choices.find(choice => choice.value === id)?.label ?? t('details.planarReflection.hiddenGone')
+    named.find(choice => choice.value === id)?.label ?? t('details.planarReflection.hiddenGone')
   return (
     <PropertySection
       title={t('details.planarReflection.hidden')}

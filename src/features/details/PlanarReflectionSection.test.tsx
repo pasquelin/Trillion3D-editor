@@ -62,6 +62,16 @@ describe('what a mirror hides', () => {
     await waitFor(() => expect(mirrors()[0]?.hiddenActors).toBeUndefined())
   })
 
+  it('names an actor of a kind the list does not offer', () => {
+    const lamp: Actor = { ...createActor('light'), id: 'lamp', name: 'Lampe' }
+    open(mirror({ hiddenActors: ['lamp'] }), lamp)
+    render(<Shown />)
+    expect(screen.getByRole('button', { name: /Montrer de nouveau Lampe/ })).toBeTruthy()
+    const list = scElement('planarReflection.hidden.add')
+    const offered = [...(list?.querySelectorAll('option') ?? [])].map(option => option.value)
+    expect(offered).not.toContain('lamp')
+  })
+
   it('still shows an actor gone from the scene, for its cross to take it off', async () => {
     open(mirror({ hiddenActors: ['gone'] }))
     render(<Shown />)
