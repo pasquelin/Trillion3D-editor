@@ -21,6 +21,7 @@ function fakeView(reference: object | null = { samples: 64 }) {
       loading: { fault: null },
       onLoading: () => () => undefined,
       reference,
+      awaitPages: vi.fn(async () => undefined),
     },
     lightAsStudio: vi.fn(),
     sync: vi.fn(),
@@ -119,6 +120,20 @@ describe('takeReference', () => {
     await expect(takeReference(SHOT, NO_ASSETS, EVENTS, {})).resolves.toBeInstanceOf(Blob)
   })
 
+  it('takes no picture before the engine has the level’s geometry in', async () => {
+    const view = fakeView()
+    let landed = (): void => {}
+    view.world.awaitPages = vi.fn(
+      () => new Promise<undefined>(resolve => (landed = () => resolve(undefined))),
+    )
+    const shot = takeReference(SHOT, NO_ASSETS, EVENTS, {})
+    await vi.waitFor(() => expect(view.world.awaitPages).toHaveBeenCalled())
+    await new Promise(resolve => setTimeout(resolve, 5))
+    expect(view.screenshot).not.toHaveBeenCalled()
+    landed()
+    await expect(shot).resolves.toBeInstanceOf(Blob)
+  })
+
   it('refuses a world the engine opened without the mode: its picture would be an ordinary one', async () => {
     const view = fakeView(null)
     await expect(takeReference(SHOT, NO_ASSETS, EVENTS, {})).rejects.toThrow('no reference mode')
@@ -131,6 +146,7 @@ it('asks the engine for the mode at the world’s making, and for no other view'
   const made = { project: null, level: null }
   expect(editorWorldOptions({ ...made, reference: 8 })).toMatchObject({
     reference: { factor: 8 },
+    loadingDither: false,
     pixelRatio: 1,
   })
   expect(editorWorldOptions(made)).not.toHaveProperty('reference')

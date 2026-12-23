@@ -1282,3 +1282,12 @@ false`, ni `update` dans `move` ou `follow`) ; la vue que la partie prête aux s
   rend le code de sortie ; le compilateur de l'appelant, quand il en donne un. L'éditeur lui
   passera alors ses deux projets.
 - **Statut** : demandé (moteur #1630).
+
+## Image de référence : les objets qui arrivent y restent en fondu
+
+- **Constat** : un monde ouvert en mode référence et capturé dès `world.awaitPages` rend une image
+  sans ses objets : leur fondu d'arrivée avance avec un temps que ce mode ne fait pas passer.
+- **En attendant** : `editorWorldOptions` coupe `loadingDither` dans le monde de l'image de
+  référence (`src/engine/engineSettings.ts`).
+- **À ajouter au moteur** : dans ce mode, un objet arrivé est dessiné entier.
+- **Statut** : demandé (moteur #1726).
