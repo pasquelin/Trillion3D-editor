@@ -156,7 +156,7 @@ l’enregistre en PNG dans le dossier des images. Chaque pixel est la moyenne de
 entières (`samples` vaut 8 par défaut) ; la réponse donne ce total dans `samplesPerPixel`. Un côté
 demandé seul garde la forme de la vue. Le dessin attend que tout le niveau soit chargé. Il prend
 jusqu’à plusieurs minutes. Un dessin long répond `{ taskId }` : `task_wait` le suit,
-`task_cancelLocalTask` l’arrête. Un autre projet ouvert l’arrête aussi.
+`task_cancelLocalTask` l’arrête. Ouvrir un projet, même le même, l’arrête aussi.
 
 Sans page connectée, l’agent voit quand même la liste complète des outils (le pont garde la
 dernière vue dans `bridge/.cache/`), et chaque appel répond comment ouvrir l’éditeur. Une page en

@@ -143,16 +143,14 @@ describe('the reference image', () => {
     expect(await answer).toMatchObject({ ok: true, data: { cancelled: true } })
   })
 
-  it('goes on when the same project is opened again', async () => {
+  // Its opening lets go of the materials every world wears: the picture would miss them.
+  it('stops when the same project is opened again', async () => {
     const shot = drawing()
     const answer = runAction('viewport.referenceImage', {}, 'mcp')
     await waitFor(() => expect(takeReference).toHaveBeenCalled())
-    fs = memoryFileSystem()
-    openInStore(fs)
-    expect(shot.watch().signal?.aborted).toBe(false)
-    shot.land()
-    expect(await answer).toMatchObject({ ok: true, data: { width: 1000 } })
-    expect(await pictures()).toHaveLength(1)
+    openInStore(memoryFileSystem())
+    expect(shot.watch().signal?.aborted).toBe(true)
+    expect(await answer).toMatchObject({ ok: true, data: { cancelled: true } })
   })
 
   it('gives an agent the engine’s own refusal', async () => {
