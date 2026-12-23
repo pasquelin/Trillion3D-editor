@@ -691,7 +691,7 @@
         "shadowDynamicDeallocationMode": "What a frame at shadowQuality 0 does with the shadow set held, from 0 to 2 (0, the default): 1 frees its pool and tables; 0 and 2 keep them, their cache dropped so that the pages are drawn again when the shadows come back (0 frees only where a many-light shading mode is in use, which this engine does not have). Keeping holds the pool’s memory while the shadows are off; freeing makes the set again when they come back.",
         "shadowCacheInvalidateUseHzb": "Whether a changed placement invalidates only the shadow pages it is not hidden from (true, the default): its bounds are tested page by page against the previous frame’s depth pyramid, and a page it is fully occluded on keeps its cache. Needs the occlusion culling (shadowOcclusionCulling); without it every page its bounds touch is invalidated.",
         "shadowDeferredInvalidationBudget": "Most shadow pages a frame whose deferred invalidation (see shadowInvalidateOnLodDelta) is carried out: -1 (the default) all of them, 0 none; the pages over the budget keep their mark and are invalidated in the frames after.",
-        "shadowInvalidateOnLodDelta": "Whether the shadow pages a cluster is drawn into are invalidated when it is drawn at a coarser level than the shadow view asks because the finer level is not resident yet (false, the default), so that they are drawn again when it is; pairs with shadowDeferredInvalidationBudget, which spreads the invalidations over frames. It is the only streaming channel: off, a cluster entering or leaving residency, or a colour tile arriving, invalidates no page.",
+        "shadowInvalidateOnLodDelta": "Whether the shadow pages a cluster is drawn into are invalidated when it is drawn at a coarser level than the shadow view asks because the finer level is not resident yet, so that they are drawn again when it is; pairs with shadowDeferredInvalidationBudget, which spreads the invalidations over frames. It is the only streaming channel: off, a cluster entering or leaving residency, or a colour tile arriving, invalidates no page. On by default.",
         "shadowCacheFramesStaticThreshold": "Frames (100, the default) a placement that moved must go without moving or being invalidated before its shadows are cached as static again, in the layer a still object is drawn into.",
         "shadowCacheMaxPageAgeSinceLastRequest": "Frames (1000, the default) a shadow page that no pixel asks for any more stays in the pool before it is emptied.",
         "shadowCacheMaxLightAgeSinceLastRequest": "Frames (10, the default) a light that is not seen keeps its shadow maps before they are dropped.",
@@ -1537,7 +1537,6 @@
         "thinWaterTiledSceneColorCopy": "Whether the copy of the scene the water refracts is made only on the tiles that hold water; true by default.",
         "thinWaterWaveOps": "Whether the tiles that hold water are listed with subgroup operations where the device grants them; true by default.",
         "thinWaterDepthPrepass": "Whether the water’s depth is drawn first, ahead of its shading; true by default. The tiles and the refraction mask are made from it.",
-        "thinWaterOptimizedClear": "Whether the water’s depth is cleared over the view alone, not the whole target; true by default.",
         "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Whether the height fog is also laid on the scene seen through the water, at the depth of what lies behind it, when the camera is above the water; false by default. It avoids artifacts when entering and leaving the water in a strong fog, and causes some when the water is looked at from afar.",
         "thinWaterUnderwaterTest": "Whether the camera is tested against the water bodies each image (a body: the volume under the footprint of a water surface, down to mesh.waterBody.depth, or to the geometry of the scene under the surface at the camera when unset; only bodies with mesh.waterBody.underwaterPostProcess are weighed, and not those a WaterExclusionVolume (object.waterExclusion()) excludes where the camera stands in it); true by default. A camera possibly in the water has the clouds composed into the scene seen through the water too, a camera under water has the sky, the fog and the clouds composed before the water. Off, no camera is ever in the water.",
         "thinWaterUnderwaterTraceDistance": "Metres of the sphere swept from the camera up by the same distance to find the water bodies near it; 1 by default. It is inflated to account for waves, which the sweep does not hit.",
@@ -1555,7 +1554,13 @@
         "thinWaterRefractionFresnelCulling": "Fresnel reflectance, from 0 to 1, above which the refraction is skipped; 0 by default, no Fresnel culling.",
         "thinWaterRefractionFresnelCullingFadeRange": "Fresnel range over which the refraction fades out before the Fresnel culling, from 0; 0.2 by default.",
         "thinWaterRefractionDepthCulling": "Metres of water depth below which the refraction is skipped, from 0; 0 by default, no depth culling.",
-        "thinWaterRefractionDepthCullingFadeRange": "Metres of depth over which the refraction fades out before the depth culling, from 0; 1 by default."
+        "thinWaterRefractionDepthCullingFadeRange": "Metres of depth over which the refraction fades out before the depth culling, from 0; 1 by default.",
+        "thinWaterCaustics": "Whether the waves and the ripples gather and spread the sun’s light on the floor of the water: bright patterns move there with them. The mean light of the floor stays the same. It needs a sun that casts shadows, and water carried by the physics’ water. Off by default.",
+        "thinWaterCausticsDepth": "Metres of water at which the light patterns have faded out, from 0; 0 draws none. 12 m by default.",
+        "thinWaterRipples": "Whether small ripples slide over the water the physics’ water carries, with or without waves. They bend the reflections and what is seen through the water, and the light patterns of the floor follow them. They move no floating object. Off by default.",
+        "thinWaterRipplesStrength": "The mean slope of the small ripples, from 0 (smooth water) to 1; 0.2 is a strong breeze. 0.1 by default.",
+        "thinWaterRipplesScale": "Metres, from 0.1 to 1000: the width of the pattern of the small ripples. The longest ripple is a sixth of it. 5 m by default.",
+        "thinWaterRipplesSpeed": "Metres a second, from 0: how fast the small ripples slide; 0 holds them still. 0.25 m/s by default."
       },
       "hairStrands": {
         "hairStrands": "Whether the hair strands (the curves a scene file carries) are drawn and shadowed; false by default, a new project having the feature off. Off, a scene that carries curves loads them as any other object and draws nothing of them.",
@@ -4492,7 +4497,6 @@
           "thinWaterTiledSceneColorCopy": "Thin Water Tiled Scene Color Copy",
           "thinWaterWaveOps": "Thin Water Wave Ops",
           "thinWaterDepthPrepass": "Thin Water Depth Prepass",
-          "thinWaterOptimizedClear": "Thin Water Optimized Clear",
           "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Thin Water Underwater Fog Above Water",
           "thinWaterUnderwaterTest": "Thin Water Underwater Test",
           "thinWaterUnderwaterTraceDistance": "Thin Water Underwater Trace Distance",
@@ -4510,7 +4514,13 @@
           "thinWaterRefractionFresnelCulling": "Thin Water Refraction Fresnel Culling",
           "thinWaterRefractionFresnelCullingFadeRange": "Thin Water Refraction Fresnel Fade",
           "thinWaterRefractionDepthCulling": "Thin Water Refraction Depth Culling",
-          "thinWaterRefractionDepthCullingFadeRange": "Thin Water Refraction Depth Fade"
+          "thinWaterRefractionDepthCullingFadeRange": "Thin Water Refraction Depth Fade",
+          "thinWaterCaustics": "Light Patterns on the Floor",
+          "thinWaterCausticsDepth": "Light Patterns Depth",
+          "thinWaterRipples": "Small Ripples",
+          "thinWaterRipplesStrength": "Small Ripples Strength",
+          "thinWaterRipplesScale": "Small Ripples Size",
+          "thinWaterRipplesSpeed": "Small Ripples Speed"
         },
         "hairStrands": {
           "hairStrands": "Hair Strands",
@@ -8744,7 +8754,10 @@
         "densityVolumesIndirectionGridOn": "Turn on “Indirection Grid” first (Rendering › Effects).",
         "densityVolumesCLODOn": "Turn on “Density Volumes Continuous LOD” first (Rendering › Effects).",
         "lightingCacheOn": "Choose 1 or 2 in “Density Volumes Lighting Cache” first (Rendering › Effects).",
-        "fogInscatteringNot0": "Choose 1 or 2 in “Density Volumes Fog In-Scattering” first (Rendering › Effects)."
+        "fogInscatteringNot0": "Choose 1 or 2 in “Density Volumes Fog In-Scattering” first (Rendering › Effects).",
+        "thinWaterCausticsOn": "Turn on “Light Patterns on the Floor” first (Rendering › Effects).",
+        "thinWaterRipplesOn": "Turn on “Small Ripples” first (Rendering › Effects).",
+        "thinWaterRipplesStrengthAbove0": "Set “Small Ripples Strength” above 0 first (Rendering › Effects)."
       }
     },
     "ragdoll": {
