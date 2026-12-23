@@ -719,7 +719,7 @@
         "blur": "Raise the blur above 0 first."
       },
       "hidden": "Hidden in the Mirror",
-      "hiddenDescription": "What the mirror leaves out of its image. The scene still shows it.",
+      "hiddenDescription": "What the mirror leaves out of its image. The scene still shows it. A polished surface may still reflect the actor through the traced reflections, under the mirror.",
       "hiddenRowHint": "The mirror does not draw this actor, nor what hangs under it; the scene still shows both",
       "hiddenGone": "Actor no longer in the scene",
       "hiddenDiffer": "These mirrors hide different actors: select one alone to edit its list.",

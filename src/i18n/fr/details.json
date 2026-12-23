@@ -715,7 +715,7 @@
         "blur": "Mettez d’abord le flou au-dessus de 0."
       },
       "hidden": "Cachés du miroir",
-      "hiddenDescription": "Ce que le miroir laisse hors de son image. La scène le montre toujours.",
+      "hiddenDescription": "Ce que le miroir laisse hors de son image. La scène le montre toujours. Une surface polie peut encore refléter l’acteur par les reflets calculés, sous le miroir.",
       "hiddenRowHint": "Le miroir ne dessine pas cet acteur, ni ce qui est rangé dessous ; la scène montre toujours les deux",
       "hiddenGone": "Acteur absent de la scène",
       "hiddenDiffer": "Ces miroirs cachent des acteurs différents : sélectionnez-en un seul pour changer sa liste.",
