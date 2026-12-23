@@ -113,7 +113,7 @@ function ownLosses(level: Level): SceneLoss[] {
     // A reader casts every shadow it casts: only the one switched off is another picture.
     if (shadowSwitchedOff(actor)) lost('shadow', actor.name, 'castShadow')
     if (actor.kind === 'camera') {
-      // Its lens focuses in perspective alone (`dressCine`).
+      // Its lens focuses in perspective alone (`isCine`).
       if (actor.projection !== 'orthographic' && focusMethodOf(actor) !== NO_FOCUS)
         lost('camera-look', actor.name, 'focus')
       if (Object.keys(actor.postProcess ?? {}).length > 0)
