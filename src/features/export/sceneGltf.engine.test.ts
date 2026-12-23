@@ -219,6 +219,21 @@ describe('a scene written as glTF', () => {
     ])
   })
 
+  it('says a light’s shadow only when switched off, not when its type is placed without', async () => {
+    const lamp = (type: 'point' | 'spot' | 'directional', castShadow?: boolean) =>
+      placed(lightActor(type, `${type} ${castShadow}`), {
+        id: `${type} ${castShadow}`,
+        ...(castShadow === undefined ? {} : { castShadow }),
+      })
+    const actors = [
+      ...[lamp('point'), lamp('point', true), lamp('spot'), lamp('directional')],
+      ...[lamp('spot', false), lamp('directional', false)],
+    ]
+    const { losses } = await exported({ ...emptyLevel('Main'), actors })
+    const shadows = losses.filter(({ reason }) => reason === 'shadow').map(({ actor }) => actor)
+    expect(shadows).toEqual(['spot false', 'directional false'])
+  })
+
   it('says the scattered props, on a terrain or not', async () => {
     const level: Level = {
       ...emptyLevel('Main'),
