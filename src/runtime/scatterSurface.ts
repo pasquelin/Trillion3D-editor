@@ -15,6 +15,7 @@ import type { AssetSource } from './build'
 import type { DrawnSet } from './foliageSurface'
 import type { TerrainFiles } from './terrainFiles'
 import { workFor } from './worldWork'
+import { messageOf } from '@shared/guards'
 
 /**
  * The props scatter layers place. The poses are AI Desktop Studio's own (`scatterGenerate.ts`),
@@ -66,12 +67,30 @@ export function createScatterSurface(_root: Object3D, host: ScatterHost) {
 
   const drawn = () => [...placed.values()].flatMap(held => held.sets)
 
-  const settle = () => {
+  /** Bumped by each sync and by the end: a wait for heights overtaken places nothing. */
+  let asked = 0
+
+  /** The terrains' heights the props stand on, still to be read; none for props on none. */
+  const unread = (): Promise<unknown>[] =>
+    enabledScatters(latest).length === 0
+      ? []
+      : enabledTerrains(latest)
+          .map(terrain => terrain.heightmap.assetId)
+          .filter(path => !host.files.heightmap(path))
+          .map(path => host.files.loadHeightmap(path))
+
+  const settle = async () => {
     timer = null
+    const mine = asked
     try {
-      place()
+      const heights = unread()
+      // One that cannot be read is said by its terrain (`terrainSurface.ts`): placed without it.
+      if (heights.length > 0) await Promise.allSettled(heights)
+      if (mine === asked) place()
+    } catch (error) {
+      host.warn(`scatter: ${messageOf(error)}`)
     } finally {
-      endWait()
+      if (mine === asked) endWait()
     }
   }
 
@@ -102,9 +121,10 @@ export function createScatterSurface(_root: Object3D, host: ScatterHost) {
   return {
     sync(layers: readonly WorldLayer[]) {
       latest = layers
+      asked += 1
       if (timer) clearTimeout(timer)
       const now = placed.size === 0
-      timer = setTimeout(settle, now ? 0 : SETTLE_MS)
+      timer = setTimeout(() => void settle(), now ? 0 : SETTLE_MS)
       placedNow ??= workFor(host.world)
     },
     /** Hears the props to draw, at once with what stands now, and each time a layer is placed. */
@@ -118,6 +138,7 @@ export function createScatterSurface(_root: Object3D, host: ScatterHost) {
       return scatterPosesOf(layer, layerRegion(layer), ground(layers))
     },
     dispose() {
+      asked += 1
       if (timer) clearTimeout(timer)
       endWait()
       placed.clear()
