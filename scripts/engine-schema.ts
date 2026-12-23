@@ -32,7 +32,7 @@ import { pathToFileURL } from 'node:url'
 import ts from 'typescript'
 import { fieldsWhere, sameMembers } from '../src/shared/collections.ts'
 import { isPlainRecord } from '../src/shared/guards.ts'
-import { ENGINE, ENGINE_TYPES, ROOT } from './engine.ts'
+import { ENGINE, ENGINE_SCRATCH, ENGINE_TYPES, ROOT } from './engine.ts'
 
 const OUT = resolve(ROOT, 'public/engine/schema.json')
 /**
@@ -40,7 +40,7 @@ const OUT = resolve(ROOT, 'public/engine/schema.json')
  * 500 KB the editor's start does without, read by the forms that fall back on them and by agents.
  */
 const DESCRIPTIONS = 'schema-descriptions.json'
-const SCRATCH = resolve(ROOT, 'node_modules/.cache/engine-schema')
+const SCRATCH = resolve(ENGINE_SCRATCH, 'engine-schema')
 
 const ENTRY = `
 export { SETTING_FAMILIES, memberOf } from '${ENGINE}/packages/sdk-core/src/runtime/settingFamilies.ts'

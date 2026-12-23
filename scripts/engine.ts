@@ -19,6 +19,11 @@ export const ROOT = resolve(import.meta.dirname, '..')
 export const ENGINE = resolve(ROOT, '.engine')
 /** The engine's declarations, which the editor's `tsconfig.json` maps `trillion3d` to. */
 export const ENGINE_TYPES = resolve(ROOT, '.engine-types')
+/**
+ * Where the engine's scripts keep their scratch files, in the working copy itself: its
+ * `node_modules` may be a link to another checkout's, which is not theirs to write in.
+ */
+export const ENGINE_SCRATCH = resolve(ENGINE_TYPES, '.cache')
 
 /**
  * The engine folders the editor reads: the browser SDK, its workers and WebAssembly, the maths;
