@@ -341,9 +341,12 @@ export function createViewport(
       if (!viewsWanted) return
       // A brush aims through the view it is pressed in, any pane of the quad layout.
       const viewRay = (x: number, y: number) => quad.rayAt(x, y)
+      // A reference image's world stands beside the scene's, whose views the actions keep.
+      const reached = !made.reference
+      const terrain = createTerrainView(engine, world, canvas, root, scene, viewRay, reached)
       worldViews.push(
-        createTerrainView(engine, world, canvas, root, scene, viewRay),
-        createFoliageView(engine, world, canvas, root, scene, viewRay),
+        terrain,
+        createFoliageView(engine, world, canvas, root, scene, viewRay, terrain.layers, reached),
       )
       if (synced) syncWorldViews(synced)
     })

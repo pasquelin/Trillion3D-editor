@@ -143,6 +143,18 @@ describe('the reference image', () => {
     expect(await answer).toMatchObject({ ok: true, data: { cancelled: true } })
   })
 
+  it('goes on when the same project is opened again', async () => {
+    const shot = drawing()
+    const answer = runAction('viewport.referenceImage', {}, 'mcp')
+    await waitFor(() => expect(takeReference).toHaveBeenCalled())
+    fs = memoryFileSystem()
+    openInStore(fs)
+    expect(shot.watch().signal?.aborted).toBe(false)
+    shot.land()
+    expect(await answer).toMatchObject({ ok: true, data: { width: 1000 } })
+    expect(await pictures()).toHaveLength(1)
+  })
+
   it('gives an agent the engine’s own refusal', async () => {
     takeReference.mockRejectedValue(new Error('The view did not hold its image'))
     expect(await runAction('viewport.referenceImage', {}, 'mcp')).toMatchObject({
