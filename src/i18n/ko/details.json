@@ -18,8 +18,8 @@
       "ambientSound": "앰비언트 사운드",
       "audioVolume": "오디오 볼륨",
       "fogSphere": "안개 구체",
-      "planarReflection": "Planar Reflection",
-      "cubeCapture": "Cube Capture",
+      "planarReflection": "평면 반사",
+      "cubeCapture": "리플렉션 캡처",
       "sequencePlayer": "시퀀스 플레이어"
     },
     "shapes": {
@@ -687,77 +687,77 @@
       }
     },
     "planarReflection": {
-      "title": "Planar Reflection",
-      "description": "An exact mirror for a flat floor, a pool or a window. Lay its frame on the surface: the arrow shows the side that reflects. It reaches 20 metres each way, times its scale. The scene is drawn a second time for it.",
+      "title": "평면 반사",
+      "description": "평평한 바닥, 수조, 유리창을 위한 정확한 거울입니다. 틀을 표면에 놓으세요. 화살표가 반사하는 면을 가리킵니다. 각 방향으로 20m까지 미치며 스케일이 곱해집니다. 이 거울을 위해 씬을 한 번 더 그립니다.",
       "fields": {
-        "screenPercentage": "Image Size (%)",
-        "normalDistortionStrength": "Relief Distortion (m)",
-        "prefilterRoughness": "Blur",
-        "prefilterRoughnessDistance": "Full Blur Distance (m)",
-        "extraFov": "Extra Field of View (°)",
-        "distanceFromPlaneFadeoutStart": "Fade Start Height (m)",
-        "distanceFromPlaneFadeoutEnd": "Fade End Height (m)",
-        "angleFromPlaneFadeStart": "Fade Start Angle (°)",
-        "angleFromPlaneFadeEnd": "Fade End Angle (°)"
+        "screenPercentage": "이미지 크기 (%)",
+        "normalDistortionStrength": "요철에 의한 왜곡 (m)",
+        "prefilterRoughness": "흐림",
+        "prefilterRoughnessDistance": "완전 흐림 거리 (m)",
+        "extraFov": "추가 시야각 (°)",
+        "distanceFromPlaneFadeoutStart": "페이드 시작 높이 (m)",
+        "distanceFromPlaneFadeoutEnd": "페이드 끝 높이 (m)",
+        "angleFromPlaneFadeStart": "페이드 시작 각도 (°)",
+        "angleFromPlaneFadeEnd": "페이드 끝 각도 (°)"
       },
       "fieldHints": {
-        "screenPercentage": "The size of the reflected image, against the view’s: 100 gives the sharpest reflection and costs the most, 25 the fastest",
-        "normalDistortionStrength": "How much the relief of the surface bends the image: raise it for ripples on water, set 0 for a still mirror",
-        "prefilterRoughness": "Softens the image to hide its lower resolution; at 0, it stays raw. A strong blur costs more",
-        "prefilterRoughnessDistance": "How far behind the mirror a thing is seen at the full blur; nearer things stay sharper",
-        "extraFov": "Draws the image wider than the view. Raise it if the edges of the screen lose the reflection on a surface with a strong relief",
-        "distanceFromPlaneFadeoutStart": "A surface this far from the plane starts to lose the reflection",
-        "distanceFromPlaneFadeoutEnd": "A surface farther from the plane than this has none of the reflection: raise it for a floor that is not quite flat",
-        "angleFromPlaneFadeStart": "A surface that leans more than this from the plane starts to lose the reflection",
-        "angleFromPlaneFadeEnd": "A surface that leans more than this from the plane has none of the reflection"
+        "screenPercentage": "뷰 대비 반사 이미지의 크기입니다. 100은 가장 선명하지만 비용이 가장 크고, 25는 가장 빠릅니다",
+        "normalDistortionStrength": "표면의 요철이 이미지를 휘게 하는 정도입니다. 물결을 내려면 높이고, 잔잔한 거울은 0으로 설정하세요",
+        "prefilterRoughness": "낮은 해상도를 가리기 위해 이미지를 부드럽게 합니다. 0이면 원본 그대로입니다. 강한 흐림은 비용이 더 큽니다",
+        "prefilterRoughnessDistance": "거울 뒤로 얼마나 먼 물체가 완전히 흐리게 보이는지 정합니다. 더 가까운 것은 더 선명합니다",
+        "extraFov": "이미지를 뷰보다 넓게 그립니다. 요철이 강한 표면에서 화면 가장자리의 반사가 사라지면 높이세요",
+        "distanceFromPlaneFadeoutStart": "평면에서 이만큼 떨어진 표면부터 반사가 사라지기 시작합니다",
+        "distanceFromPlaneFadeoutEnd": "평면에서 이보다 먼 표면에는 반사가 없습니다. 완전히 평평하지 않은 바닥은 값을 높이세요",
+        "angleFromPlaneFadeStart": "평면에 대해 이 각도보다 더 기운 표면부터 반사가 사라지기 시작합니다",
+        "angleFromPlaneFadeEnd": "평면에 대해 이 각도보다 더 기운 표면에는 반사가 없습니다"
       },
       "needs": {
-        "blur": "Raise the blur above 0 first."
+        "blur": "먼저 흐림을 0보다 높이세요."
       },
-      "hidden": "Hidden in the Mirror",
-      "hiddenDescription": "What the mirror leaves out of its image. The scene still shows it. A polished surface may still reflect the actor through the traced reflections, under the mirror.",
-      "hiddenRowHint": "The mirror does not draw this actor, nor what hangs under it; the scene still shows both",
-      "hiddenGone": "Actor no longer in the scene",
-      "hiddenDiffer": "These mirrors hide different actors: select one alone to edit its list.",
-      "hide": "Hide an Actor",
-      "hideChoose": "Choose an actor",
-      "hideHint": "Adds an actor to the list: the plane of the water the mirror lies on, or a wall that stands in the way",
-      "showAgain": "Show {{name}} in the mirror again",
-      "showAgainHint": "Takes the actor off the list: the mirror draws it again"
+      "hidden": "거울에서 숨김",
+      "hiddenDescription": "거울이 이미지에서 제외하는 것입니다. 씬에는 계속 표시됩니다. 광택 있는 표면은 거울 아래에서 계산된 반사를 통해 액터를 여전히 비출 수 있습니다.",
+      "hiddenRowHint": "거울은 이 액터와 그 아래에 연결된 것을 그리지 않습니다. 씬에는 둘 다 계속 표시됩니다",
+      "hiddenGone": "씬에 더 이상 없는 액터",
+      "hiddenDiffer": "이 거울들은 서로 다른 액터를 숨깁니다. 목록을 편집하려면 하나만 선택하세요.",
+      "hide": "액터 숨기기",
+      "hideChoose": "액터 선택",
+      "hideHint": "목록에 액터를 추가합니다. 거울이 놓인 수면이나 가리는 벽 등입니다",
+      "showAgain": "{{name}} 거울에 다시 표시",
+      "showAgainHint": "목록에서 액터를 제거합니다. 거울이 다시 그립니다"
     },
     "cubeCapture": {
-      "title": "Cube Capture",
-      "description": "The reflections of a room, captured from its middle. Fit the box to the walls with the scale handle: the shiny and rough surfaces inside read them. The engine captures the room by itself when the scene changes.",
+      "title": "리플렉션 캡처",
+      "description": "방 가운데에서 캡처한 반사입니다. 스케일 핸들로 박스를 벽에 맞추세요. 안쪽의 광택 있는 표면과 거친 표면이 이를 읽습니다. 씬이 바뀌면 엔진이 스스로 방을 캡처합니다.",
       "shapes": {
-        "box": "Box",
-        "sphere": "Sphere"
+        "box": "박스",
+        "sphere": "구"
       },
       "fields": {
-        "shape": "Shape",
-        "influenceRadius": "Radius (m)",
-        "boxTransitionDistance": "Fade at the Faces (m)",
-        "brightness": "Brightness",
-        "captureOffset": "Capture Point Offset (m)"
+        "shape": "모양",
+        "influenceRadius": "반경 (m)",
+        "boxTransitionDistance": "면에서의 페이드 (m)",
+        "brightness": "밝기",
+        "captureOffset": "캡처 지점 오프셋 (m)"
       },
       "fieldHints": {
-        "shape": "A box fits a room and follows the scale of the actor. A sphere suits an open place, with a radius of its own",
-        "influenceRadius": "How far round the actor the surfaces read these reflections. The scale does not change it",
-        "boxTransitionDistance": "The reflections fade out over this distance inside the faces: raise it to hide the seam between two rooms",
-        "brightness": "Multiplies the light of these reflections: 1 keeps the light of the room, 0 turns the capture off",
-        "captureOffset": "Moves the point the room is captured from, along the axes of the world: take it out of a piece of furniture that stands in the middle"
+        "shape": "박스는 방에 맞으며 액터의 스케일을 따릅니다. 구는 열린 공간에 적합하며 자체 반경을 가집니다",
+        "influenceRadius": "액터 주변에서 표면이 이 반사를 읽는 거리입니다. 스케일은 이 값을 바꾸지 않습니다",
+        "boxTransitionDistance": "반사는 면 안쪽에서 이 거리에 걸쳐 사라집니다. 두 방 사이의 이음새를 감추려면 높이세요",
+        "brightness": "이 반사의 빛을 곱합니다. 1은 방의 빛을 그대로 두고, 0은 캡처를 끕니다",
+        "captureOffset": "방을 캡처하는 지점을 월드 축을 따라 옮깁니다. 가운데에 있는 가구 밖으로 빼내세요"
       },
       "needs": {
-        "sphere": "Choose the sphere first: a box takes its size from the scale of the actor.",
-        "box": "Choose the box first: a sphere has no faces.",
-        "brightness": "Raise the brightness above 0 first.",
-        "captures": "Turn on « Cube Captures » in the engine settings first.",
-        "visible": "Show the actor first, its parents too: one that is hidden, or left out of an isolation, holds no image.",
-        "scene": "Capture from the scene: a sequence shows its own copy of this actor."
+        "sphere": "먼저 구를 선택하세요. 박스는 액터의 스케일로 크기가 정해집니다.",
+        "box": "먼저 박스를 선택하세요. 구에는 면이 없습니다.",
+        "brightness": "먼저 밝기를 0보다 높이세요.",
+        "captures": "먼저 엔진 설정에서 “큐브 캡처”를 켜세요.",
+        "visible": "먼저 액터와 부모를 표시하세요. 숨겨졌거나 격리에서 제외된 액터는 이미지를 갖지 않습니다.",
+        "scene": "씬에서 캡처하세요. 시퀀스는 이 액터의 자체 복사본을 표시합니다."
       },
-      "captureRow": "Reflections",
-      "capture": "Capture",
-      "captureHint": "Captures the room again now, after a change the reflections do not show yet. The old ones stay on screen until the new ones are ready",
-      "nothing": "No reflection captured. Show the capture and its parents, leave the isolation, and raise its brightness above 0."
+      "captureRow": "반사",
+      "capture": "캡처",
+      "captureHint": "반사에 아직 나타나지 않은 변경 후 방을 지금 다시 캡처합니다. 새 반사가 준비될 때까지 이전 반사가 화면에 남습니다",
+      "nothing": "캡처된 반사가 없습니다. 캡처와 부모를 표시하고, 격리를 해제하고, 밝기를 0보다 높이세요."
     },
     "bodyCapsule": {
       "categories": {

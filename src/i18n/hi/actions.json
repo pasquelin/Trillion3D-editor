@@ -69,7 +69,7 @@
     "viewport": {
       "screenshot": "व्यूपोर्ट कैप्चर करें",
       "referenceImage": "संदर्भ छवि",
-      "captureReflections": "Capture the reflections",
+      "captureReflections": "रिफ़्लेक्शन कैप्चर करें",
       "frame": "फ़्रेम में लाएं",
       "setCamera": "कैमरा सेट करें",
       "getCamera": "कैमरा पढ़ें",

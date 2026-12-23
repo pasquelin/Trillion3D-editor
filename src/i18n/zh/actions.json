@@ -69,7 +69,7 @@
     "viewport": {
       "screenshot": "视口截图",
       "referenceImage": "参考图像",
-      "captureReflections": "Capture the reflections",
+      "captureReflections": "捕获反射",
       "frame": "框显",
       "setCamera": "设置相机",
       "getCamera": "读取相机",

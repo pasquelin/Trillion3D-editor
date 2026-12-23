@@ -69,7 +69,7 @@
     "viewport": {
       "screenshot": "뷰포트 캡처",
       "referenceImage": "참조 이미지",
-      "captureReflections": "Capture the reflections",
+      "captureReflections": "반사 캡처",
       "frame": "화면에 맞추기",
       "setCamera": "카메라 배치",
       "getCamera": "카메라 읽기",

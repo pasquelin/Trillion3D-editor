@@ -124,7 +124,7 @@
       "icons": "Symbole",
       "iconsHint": "Die Darstellungen, die der Editor für alles zeichnet, was das Spiel nie zeigt: Lampen, Kameras, Spielerstarts, Töne, Effekte, Gelenke",
       "volumes": "Volumen",
-      "volumesHint": "The boxes of the triggers and the audio volumes, the circles of the fog spheres, the frames of the mirrors, the volumes of the cube captures",
+      "volumesHint": "Die Kästen der Auslöser und der Audio-Volumen, die Kreise der Nebelkugeln, die Rahmen der Spiegel, die Volumen der Reflexionsaufnahmen",
       "bounds": "Begrenzungsrahmen",
       "boundsHint": "Ein Rahmen um jedes angezeigte Mesh und Modell: der Platz, den es wirklich einnimmt",
       "fog": "Nebel",
