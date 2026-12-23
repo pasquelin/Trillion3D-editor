@@ -1,6 +1,6 @@
 import type { Object3D } from 'trillion3d'
 import type { Engine } from './loadEngine'
-import { asMarker, shadowless, solid } from './markerPaint'
+import { asMarker, solid } from './markerPaint'
 
 /** Metres. A flag about knee high: seen across a level, never mistaken for the avatar standing on it. */
 const POLE = { radius: 0.02, height: 0.9 }
@@ -19,7 +19,8 @@ const FRAME = { fill: '#dfe6f3', edge: '#5a6478' }
  */
 export function playerStartBody(engine: Engine): Object3D {
   const g = engine.geometry
-  const body = asMarker(engine.object.group())
+  // No marker itself: it is the actor's own object, and what hides a marker hides all under it.
+  const body = engine.object.group()
 
   const base = solid(
     engine,
@@ -61,5 +62,5 @@ export function playerStartBody(engine: Engine): Object3D {
 
   for (const part of [base, pole, pennant, facing]) asMarker(part)
   body.add(base, pole, pennant, facing)
-  return shadowless(body)
+  return body
 }

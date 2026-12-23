@@ -29,8 +29,10 @@ import { drawnChange } from './drawnChange'
 import { drawsFile } from './fileUse'
 import { keepMaterialFileOn, unwearMaterialFile } from './materialFiles'
 import { holderOf, placeMount, rigTarget, rigValueOf } from './mounts'
+import { writeCubeCapture } from './cubeCaptures'
 import { writeFogSphere } from './fogSpheres'
 import { leaveForGood } from './objectGone'
+import { hideInMirror, writePlanarReflection } from './planarReflections'
 import { uvPlacement, type UvPlacement } from './uvTiling'
 import { underWay } from './worldWork'
 
@@ -134,6 +136,8 @@ export function createLevelSync(
   options: SyncOptions,
 ) {
   const entries = new Map<string, Entry>()
+  /** What stands for the actors a playing sequence carries, one by each player of it (`standFor`). */
+  const carried = new Map<string, Set<Object3D>>()
   /** Actors a gesture is moving: their object leads, the document follows. */
   const held = new Set<string>()
   /** Models still loading, and new objects on their way: what a capture waits for. */
@@ -310,6 +314,8 @@ export function createLevelSync(
     fit(entry)
     // A skinned mesh built anew bends by its bones from its first image.
     bindSkins()
+    // Nor does a mirror show the new object of an actor it leaves out.
+    hideInMirrors()
   }
 
   /**
@@ -372,6 +378,8 @@ export function createLevelSync(
     }
     applyValues(object, to, entry.own)
     if (to.kind === 'fogSphere') writeFogSphere(engine, object, to)
+    if (to.kind === 'planarReflection') writePlanarReflection(object, to)
+    if (to.kind === 'cubeCapture') writeCubeCapture(object, to)
     // Last: writing the object's fields may have set `onlyOwnerSee` the actor's own way.
     cover(to, object)
   }
@@ -430,6 +438,33 @@ export function createLevelSync(
     }
   }
 
+  /** What each mirror leaves out of its image, as the objects that stand for those actors now, in the
+   *  scene or carried by a sequence: one that stands nowhere is left out of the list. */
+  const hideInMirrors = () => {
+    for (const { actor, object } of entries.values())
+      if (actor.kind === 'planarReflection')
+        hideInMirror(
+          object,
+          (actor.hiddenActors ?? []).flatMap(id => {
+            const placed = entries.get(id)
+            return [...(placed ? [placed.object] : []), ...(carried.get(id) ?? [])]
+          }),
+        )
+  }
+
+  /** `object` stands for the actor `id` a sequence carries, no scene holding it: a mirror that names
+   *  the actor hides it, until what this answers is called. */
+  const standFor = (id: string, object: Object3D): (() => void) => {
+    const standing = carried.get(id) ?? new Set()
+    carried.set(id, standing.add(object))
+    hideInMirrors()
+    return () => {
+      standing.delete(object)
+      if (standing.size === 0) carried.delete(id)
+      hideInMirrors()
+    }
+  }
+
   const sync = (level: Level) => {
     if (stopped) return
     const alive = new Set(level.actors.map(actor => actor.id))
@@ -475,10 +510,12 @@ export function createLevelSync(
       if (entry.onWorld && !entry.building && (born || moved.has(actor.id))) fit(entry, !born)
     }
     bindSkins()
+    hideInMirrors()
   }
 
   return {
     sync,
+    standFor,
     objectOf: (id: string) => entries.get(id)?.object ?? null,
     actorOf: (id: string) => entries.get(id)?.actor ?? null,
     entries: () => entries.values(),

@@ -7,7 +7,10 @@ import { isIesPath, LIGHT_FILE_FIELDS } from './engineFields'
 import { FOG_SPHERE_RANGES } from './fogSphere'
 import { LevelFoliage } from './foliage'
 import { LevelLandscape } from './landscape'
+import { CUBE_CAPTURE_RANGES as CAPTURE } from './cubeCapture'
+import type { HeldRange } from './heldRanges'
 import { upgradedCamera, upgradedLevel } from './levelUpgrade'
+import { PLANAR_REFLECTION_RANGES as MIRROR } from './planarReflection'
 import { AmbientZone, Attenuation, Reverb, SoundGroup } from './sound'
 import { LevelWorld } from './world'
 
@@ -977,6 +980,92 @@ const FogSphereActor = ActorBase.extend({
     ),
 })
 
+/** A number of the engine's own, held to the range the engine holds it to; absent, its default. */
+const held = ({ min, max }: HeldRange, description: string) => {
+  let number = z.number()
+  if (min !== undefined) number = number.min(min)
+  if (max !== undefined) number = number.max(max)
+  return number.optional().describe(description)
+}
+
+/**
+ * A Planar Reflection: a mirror the scene is drawn in again (the engine's
+ * `object.planarReflection`), its plane the actor's own XZ, facing its up (+Y). It reaches 20 metres
+ * each way along X and Z times its scale; what stands near the plane and faces it reads its image.
+ */
+const PlanarReflectionActor = ActorBase.extend({
+  kind: z.literal('planarReflection'),
+  normalDistortionStrength: held(
+    MIRROR.normalDistortionStrength,
+    'How much the relief of the surface (its normal map) bends the image, in metres; 5 by default, 0 a still mirror',
+  ),
+  prefilterRoughness: held(
+    MIRROR.prefilterRoughness,
+    'How much the image is blurred, which hides its low resolution; 0.01 by default, 0 no blur',
+  ),
+  prefilterRoughnessDistance: held(
+    MIRROR.prefilterRoughnessDistance,
+    'Metres behind the mirror at which that blur is whole: nearer things stay sharper; 100 by default',
+  ),
+  screenPercentage: held(
+    MIRROR.screenPercentage,
+    "The image's size, as a percentage of the view's: sharper and slower toward 100; 50 by default",
+  ),
+  extraFov: held(
+    MIRROR.extraFov,
+    'Degrees the image is drawn wider than the view, for a relief that reads past its edges; 0 by default',
+  ),
+  distanceFromPlaneFadeoutStart: held(
+    MIRROR.distanceFromPlaneFadeoutStart,
+    'Metres from the plane at which a surface starts to lose the reflection; 0.6 by default',
+  ),
+  distanceFromPlaneFadeoutEnd: held(
+    MIRROR.distanceFromPlaneFadeoutEnd,
+    'Metres from the plane past which a surface has none of the reflection; 1 by default',
+  ),
+  angleFromPlaneFadeStart: held(
+    MIRROR.angleFromPlaneFadeStart,
+    'Degrees a surface leans from the plane at which it starts to lose the reflection; 20 by default',
+  ),
+  angleFromPlaneFadeEnd: held(
+    MIRROR.angleFromPlaneFadeEnd,
+    'Degrees a surface leans from the plane past which it has none of the reflection; 30 by default',
+  ),
+  hiddenActors: z
+    .array(z.string().min(1))
+    .optional()
+    .describe(
+      'Actors the mirror leaves out of its image, by id, each with everything under it — the water plane it lies on, a wall in the way —; the scene still shows them. The whole list at once',
+    ),
+})
+
+export const CubeCaptureShape = z.enum(['box', 'sphere'])
+
+/**
+ * A Cube Capture: what a room looks like from its middle, taken in the scene, which the surfaces in
+ * its reach read as their reflection where the screen holds none (the engine's
+ * `object.cubeCapture`). A box is the actor's scale, a half size of 1 metre each way at 1; a sphere
+ * has a radius of its own, which no scale stretches.
+ */
+const CubeCaptureActor = ActorBase.extend({
+  kind: z.literal('cubeCapture'),
+  shape: CubeCaptureShape.describe(
+    'What it reaches over: "box" a room, its half sizes in metres the actor\'s scale; "sphere" an open place, influenceRadius round it',
+  ),
+  influenceRadius: held(
+    CAPTURE.influenceRadius,
+    'Metres, a sphere alone: how far it reaches, whatever the scale; 30 by default',
+  ),
+  boxTransitionDistance: held(
+    CAPTURE.boxTransitionDistance,
+    'Metres, a box alone: how far inside its faces its reflections fade out; 1 by default',
+  ),
+  brightness: held(CAPTURE.brightness, "Multiplies the capture's light; 1 by default, 0 none"),
+  captureOffset: Vec3.optional().describe(
+    "Metres from the actor to the point the room is captured from, along the world's axes: out of a piece of furniture that stands in its middle; [0, 0, 0] by default",
+  ),
+})
+
 /** When a sequence player starts its sequence. */
 const SequencePlayerStart = z.enum(['start', 'trigger', 'event', 'script'])
 export const SEQUENCE_PLAYER_STARTS = SequencePlayerStart.options
@@ -1115,6 +1204,8 @@ const ActorUnion = z.discriminatedUnion('kind', [
   AmbientSoundActor,
   AudioVolumeActor,
   FogSphereActor,
+  PlanarReflectionActor,
+  CubeCaptureActor,
   SequencePlayerActor,
 ])
 

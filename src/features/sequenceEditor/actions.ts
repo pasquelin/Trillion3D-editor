@@ -111,7 +111,7 @@ import { cutAt, sectionsAt } from '@/runtime/sequenceEval'
 import { newKey, settledChannel } from '@/runtime/sequenceCurve'
 import { editorAssets } from '@/vfs/projectUrls'
 import { currentValues } from '@/runtime/sequenceValues'
-import { addActors, freshCopies, patchedActor, removeActors } from '@/model/edits'
+import { addActors, freshCopies, patchedActor, removeActors, renameReferences } from '@/model/edits'
 import { comingWith, NewActor, makeActor } from '@/features/level/actions'
 import { askedPatch, checkComponents } from '@/features/level/componentObjects'
 import { readLevelFile } from '@/project/levelFiles'
@@ -2098,7 +2098,7 @@ const EDIT_ACTIONS: ActionDef[] = [
         editLevelDocument(
           SCENE_DOCUMENT,
           `sequenceEditor:spawn:${at}`,
-          current => removeActors(current, ids),
+          current => renameReferences(removeActors(current, ids), fresh),
           false,
         )
       } else {
@@ -2119,7 +2119,7 @@ const EDIT_ACTIONS: ActionDef[] = [
         editLevelDocument(
           SCENE_DOCUMENT,
           `sequenceEditor:possess:${at}`,
-          current => addActors(current, placed),
+          current => addActors(renameReferences(current, fresh), placed),
           false,
         )
         await edit(at, held =>

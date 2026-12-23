@@ -114,7 +114,7 @@ Légende : **MCP seul** veut dire atteignable seulement par `engine.setActorFiel
 | Vues multiples : 4 vues, écran partagé, minicarte | `world.addView({ canvas                                                                            | viewport, camera, renderScale })`, `world.views`          | Une seule vue (`engine/viewportRegistry.ts`) |
 | Navigation volante (WASD) dans l'éditeur                                       | `world.controls.kind = 'fly'`                                                                      | Orbite seulement (à vérifier)                             |
 | Captures haute définition, vignettes du Content Browser                        | `capture.surface(world, { width, height })`, `capture.buffer`                                      | `viewport.screenshot` et `viewport.referenceImage` existent |
-| Rendu vers une texture, réflexion planaire                                     | absent ; `addPlanarReflection` en explorer seulement                                               | —                                                         |
+| Rendu vers une texture, réflexion plane                                        | absent ; `object.planarReflection`, acteur : **fait**                                               | —                                                         |
 
 **Effets et post-process**
 
@@ -218,7 +218,7 @@ Légende : **P** = présent, **Pa** = partiel, **A** = absent.
 
 **API du moteur publiées seulement sur « explorer », à rendre publiques sur `World` (travail moteur) :**
 
-- `addCubeCapture`, `addPlanarReflection` ;
+- `recaptureCubeCaptures` (`addCubeCapture` et `addPlanarReflection` sont publiées : `object.cubeCapture`, `object.planarReflection`, un acteur chacune) ;
 - `addFogVolume`, `addFogSphere`, `addDensityVolume` ;
 - `setSimpleLights`, `setRectLightTexture` ;
 - `physics.overlap`.

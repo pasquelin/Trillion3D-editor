@@ -202,11 +202,44 @@ export function reparent(level: Level, ids: readonly string[], parentId: string 
   return reorderActors(level, ids, parentId, Number.POSITIVE_INFINITY)
 }
 
+/** `actor` with the other actors its own fields name under the ids `renamed` gives them: a joint's
+ *  two bodies, a Sequence Player's trigger and stand-ins, what a mirror leaves out, the bones a
+ *  skinned mesh bends by. */
+function withReferences(actor: Actor, renamed: (id: string) => string): Actor {
+  if (actor.kind === 'sequencePlayer')
+    return {
+      ...actor,
+      ...(actor.trigger && { trigger: renamed(actor.trigger) }),
+      ...(actor.bindings && {
+        bindings: Object.fromEntries(
+          Object.entries(actor.bindings).map(([binding, id]) => [binding, renamed(id)]),
+        ),
+      }),
+    }
+  if (actor.kind === 'planarReflection' && actor.hiddenActors)
+    return { ...actor, hiddenActors: actor.hiddenActors.map(renamed) }
+  if (actor.kind === 'mesh' && actor.skin)
+    return { ...actor, skin: { ...actor.skin, joints: actor.skin.joints.map(renamed) } }
+  if (actor.kind !== 'constraint') return actor
+  return {
+    ...actor,
+    actorA: renamed(actor.actorA),
+    ...(actor.actorB && { actorB: renamed(actor.actorB) }),
+  }
+}
+
+/** The level whose actors name others by the ids `fresh` gives them: an actor that leaves for a
+ *  sequence, or comes back from it, is the same one to a mirror that hides it. */
+export function renameReferences(level: Level, fresh: ReadonlyMap<string, string>): Level {
+  const renamed = (id: string): string => fresh.get(id) ?? id
+  return { ...level, actors: level.actors.map(actor => withReferences(actor, renamed)) }
+}
+
 /**
  * `actors` as new ones: fresh ids for every actor and component, the parents, a joint's two
- * bodies and a Sequence Player's trigger and stand-ins following the copies — so two copies are
- * two separate sets, each joint holding its own pair. An actor named but left out of `actors` is
- * kept. Answers each original's copy id too.
+ * bodies, a Sequence Player's trigger and stand-ins and what a mirror leaves out following the
+ * copies — so two copies are two separate sets, each joint holding its own pair. An actor named but
+ * left out of `actors` is kept. Answers each original's copy id too.
  */
 export function freshCopies(actors: readonly Actor[]): {
   actors: Actor[]
@@ -224,22 +257,7 @@ export function freshCopies(actors: readonly Actor[]): {
         id: newId('c'),
       })),
     }
-    if (copy.kind === 'sequencePlayer')
-      return {
-        ...copy,
-        ...(copy.trigger && { trigger: renamed(copy.trigger) }),
-        ...(copy.bindings && {
-          bindings: Object.fromEntries(
-            Object.entries(copy.bindings).map(([binding, id]) => [binding, renamed(id)]),
-          ),
-        }),
-      }
-    if (copy.kind !== 'constraint') return copy
-    return {
-      ...copy,
-      actorA: renamed(copy.actorA),
-      ...(copy.actorB && { actorB: renamed(copy.actorB) }),
-    }
+    return withReferences(copy, renamed)
   })
   return { actors: copies, fresh }
 }
