@@ -1,5 +1,6 @@
 import type { Object3D, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
+import { boxEdges } from '@/engine/viewAids'
 import type { Actor, ActorOf } from '@/model/level'
 import {
   floatingWater,
@@ -16,7 +17,7 @@ type WaterMesh = ReturnType<Engine['object']['mesh']>
 type Graph = ReturnType<Engine['material']['graph']>
 type ExclusionActor = ActorOf<'waterExclusion'>
 type ExclusionNode = ReturnType<Engine['object']['waterExclusion']>
-type Triple = [number, number, number]
+type WaterSpec = NonNullable<World['physics']['water']>
 
 /** The parameters of the water's graph: written in place, no program built again. */
 const ABSORPTION = 'Absorption'
@@ -94,19 +95,8 @@ export function writeWater(engine: Engine, object: Object3D, actor: WaterActor):
 
 /** A bright blue, as a cut in the water reads against the water and the ground. */
 const EXCLUSION_INK = '#4fc3f7'
-const HALF = 0.5
-
-/** The twelve edges of the engine's unit cube. */
-function cubeEdges(): number[] {
-  const ends = [-HALF, HALF]
-  return ends.flatMap(a =>
-    ends.flatMap(b => [
-      ...[-HALF, a, b, HALF, a, b],
-      ...[a, -HALF, b, a, HALF, b],
-      ...[a, b, -HALF, a, b, HALF],
-    ]),
-  )
-}
+/** The edges of the engine's unit cube, which the actor's scale stretches. */
+const EXCLUSION_EDGES = boxEdges({ x: -0.5, y: -0.5, z: -0.5 }, { x: 0.5, y: 0.5, z: 0.5 })
 
 /** The engine's water exclusion an actor stands for, its box drawn under it in the editor. */
 export function waterExclusionBody(
@@ -115,7 +105,7 @@ export function waterExclusionBody(
   editor: boolean,
 ): Object3D {
   const node = engine.object.waterExclusion(actor.mode)
-  if (editor) node.add(lineMarker(engine, cubeEdges(), EXCLUSION_INK))
+  if (editor) node.add(lineMarker(engine, EXCLUSION_EDGES, EXCLUSION_INK))
   return node
 }
 
@@ -128,13 +118,13 @@ const heightOf = (object: Object3D): number =>
   object.updateWorldMatrix(true, false).matrixWorld.elements[13] ?? 0
 
 /** The water the physics takes of an actor standing at `level`. */
-const floatedIn = (water: WaterSettings, level: number) => ({
+const floatedIn = (water: WaterSettings, level: number): WaterSpec => ({
   level,
   waves: wavesOf(water),
   density: water.density,
   linearDrag: water.linearDrag,
   angularDrag: water.angularDrag,
-  current: [...water.current] as Triple, // three numbers in, three out
+  current: [...water.current],
   yield: water.yield,
   suction: water.suction,
 })

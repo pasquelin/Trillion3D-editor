@@ -1,4 +1,6 @@
+import { sameValues } from '@/helpers/objects'
 import { hexToLinear } from '@shared/color'
+import { DEG } from '@shared/vec3'
 import { actorsById } from './hierarchy'
 import type { Actor, ActorOf, Level, Vec3 } from './level'
 
@@ -138,7 +140,7 @@ export const WATER_PRESETS = {
   },
 } satisfies Record<string, { look: WaterLook; drawing: WaterDrawing }>
 
-export type WaterPreset = keyof typeof WATER_PRESETS
+type WaterPreset = keyof typeof WATER_PRESETS
 
 // `WATER_PRESETS`' own keys, in the order they are offered.
 export const WATER_PRESET_NAMES = Object.keys(WATER_PRESETS) as [WaterPreset, ...WaterPreset[]]
@@ -153,9 +155,7 @@ export function presetOf(actor: WaterActor): WaterPreset | null {
   const water = waterSettings(actor)
   const has = (look: WaterLook) =>
     // The look's own fields, which `water` has all of.
-    (Object.keys(look) as (keyof WaterLook)[]).every(
-      field => String(water[field]) === String(look[field]),
-    )
+    (Object.keys(look) as (keyof WaterLook)[]).every(field => sameValues(water[field], look[field]))
   return WATER_PRESET_NAMES.find(name => has(WATER_PRESETS[name].look)) ?? null
 }
 
@@ -166,8 +166,6 @@ const CENTIMETRES = 100
 /** What the cloudiest water throws back of the light over a centimetre. */
 const CLOUDIEST = 0.01
 
-type Triple = [number, number, number]
-
 /**
  * The water's volume as the engine reads it, per centimetre: what it takes of each colour, so that a
  * white floor `visibility` metres down keeps the tint of the light, and what it throws back of it.
@@ -177,8 +175,8 @@ export function waterVolume({
   visibility,
   cloudiness,
 }: Pick<WaterSettings, 'tint' | 'visibility' | 'cloudiness'>): {
-  absorption: Triple
-  scattering: Triple
+  absorption: Vec3
+  scattering: Vec3
 } {
   const [r, g, b] = hexToLinear(tint)
   const absorbed = (share: number) =>
@@ -211,7 +209,7 @@ const SEA_STATE = [
 export function wavesOf(water: WaterSettings): Wave[] {
   if (water.waveHeight === 0) return []
   return SEA_STATE.map(({ length, height, stray }, rank) => {
-    const heading = ((water.waveDirection + stray) * Math.PI) / 180
+    const heading = (water.waveDirection + stray) * DEG
     return {
       direction: [Math.cos(heading), Math.sin(heading)],
       wavelength: water.waveLength * length,
