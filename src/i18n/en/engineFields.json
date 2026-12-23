@@ -10205,6 +10205,10 @@
     "cameraPost": {
       "vignette": "Darkens the picture’s edges and brings the eye back to the centre: 0 darkens nothing.",
       "sharpness": "Brings out the picture’s detail after the anti-aliasing: 0 leaves it as it is."
+    },
+    "frameCost": {
+      "costs": "Turned on, it costs frame time.",
+      "saves": "It saves frame time."
     }
   }
 }

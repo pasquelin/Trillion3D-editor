@@ -86,7 +86,7 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
   si l'eau est cachée, elle ou un parent, ou si une autre eau les porte : la bulle dit laquelle des deux
   raisons (`waterWait`). « Eau choisie d'abord » se montre avec deux eaux ou plus. Sans le module de
   physique, la flottaison et la boue ne sont pas montrées. L'image sous l'eau éteinte grise la distance
-  jusqu'au fond. Les motifs de lumière attendent une lumière directionnelle affichée qui projette des
+  jusqu'au fond. Une couche opaque à 0 grise sa couleur. Les motifs de lumière attendent une lumière directionnelle affichée qui projette des
   ombres. Les autres attentes viennent des tables de la fenêtre des réglages (`useSettingWaits`,
   `WaterSection.tsx`).
 - **Volume sans eau :** le choix et la liste se montrent avec deux eaux ou plus, ou si un choix est déjà

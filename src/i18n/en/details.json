@@ -790,6 +790,10 @@
         "drawingDetails": {
           "title": "Details of the light and ripples",
           "description": "These settings are shared by all the water of the scene."
+        },
+        "quality": {
+          "title": "Water quality and cost",
+          "description": "These settings are shared by all the water of the scene. Their tooltips say which ones cost frame time."
         }
       },
       "preset": "Look",
@@ -802,7 +806,7 @@
         "murky": "Murky water"
       },
       "size": "Size (m)",
-      "sizeHint": "The width follows the actor’s X axis, the length its Z axis",
+      "sizeHint": "The width follows the actor’s X axis, the length its Z axis. A water that fills the screen costs more frame time",
       "fields": {
         "tint": "Tint",
         "visibility": "Clarity (m)",
@@ -820,15 +824,23 @@
         "suction": "Mud: Suction (Pa)",
         "underwater": "Underwater Image",
         "depth": "Distance to the Bottom (m)",
-        "overlapPriority": "Water Chosen First"
+        "overlapPriority": "Water Chosen First",
+        "waveSpread": "Wave Spread",
+        "wavePhase": "Wave Head Start (°)",
+        "reflectivity": "Reflection Strength",
+        "refractionIndex": "Light Bending",
+        "forwardScattering": "Light Direction in the Water",
+        "behindColor": "Colour Seen Through",
+        "cover": "Opaque Layer",
+        "coverColor": "Layer Colour"
       },
       "fieldHints": {
         "tint": "The colour a white floor takes through the water. A pale tint makes clear water",
         "visibility": "The distance at which the water takes its full tint: raise it to see further into the water",
         "cloudiness": "The light the water sends back before the floor, as mud does: at 0 the water is limpid",
         "roughness": "At 0 the reflections are as sharp as in a mirror; higher, they blur",
-        "waveHeight": "From the surface at rest to the highest crest. At 0 the water is flat",
-        "waveLength": "The distance between two crests of the largest wave; the others are shorter",
+        "waveHeight": "From the surface at rest to the highest crest. At 0 the water is flat and costs less frame time",
+        "waveLength": "The distance between two crests of the largest wave. Short waves on a large water cost frame time",
         "waveDirection": "Where the waves run: 0 follows the world’s X axis, 90 its Z axis",
         "waveSteepness": "At 0 the waves are round; at 1 their crests are sharp",
         "density": "1000 for fresh water, 1025 for sea water. The higher it is, the better objects float",
@@ -837,16 +849,25 @@
         "current": "Carries the floating objects away, along the world’s axes",
         "yield": "The push the mud bears before an object sinks in: 0 for water, 2000 to 5000 for a soft mud",
         "suction": "The force that holds an object leaving the mud: 0 for water, 5000 to 10000 for a mud",
-        "underwater": "Tints and blurs the image when the camera goes under the surface",
+        "underwater": "Tints and blurs the image when the camera goes under the surface. It costs frame time underwater only",
         "depth": "The distance to the bottom, for the underwater image. Empty, the engine looks for the ground under the surface",
-        "overlapPriority": "One water alone carries the waves and the objects: the one with the highest number. A camera inside two waters follows the same rule"
+        "overlapPriority": "One water alone carries the waves and the objects: the one with the highest number. A camera inside two waters follows the same rule",
+        "waveSpread": "At 0 all the waves run the same way; at 1 they cross as at sea",
+        "wavePhase": "Shifts where the waves start: 360 is a full turn",
+        "reflectivity": "The light the surface sends back when seen straight on: 0.25 for water",
+        "refractionIndex": "How much the water distorts what shows through it: 1 distorts nothing, 1.33 is water",
+        "forwardScattering": "Where the light the haze sends back goes: onward above 0, backward below",
+        "behindColor": "Multiplies the colour of what shows through the water: white changes nothing",
+        "cover": "Hides the water under a layer, such as foam or algae: at 1 only the layer shows",
+        "coverColor": "The colour of the foam or the algae"
       },
       "needs": {
         "height": "Give the waves a height first.",
         "first": "Another water carries the waves and the objects: a scene has only one. Raise “Water Chosen First” (Waves) to choose this one.",
         "underwater": "Turn on the underwater image first.",
         "sun": "Place a directional light that casts shadows first: it draws these patterns.",
-        "shown": "This water is hidden: show it, with the groups that hold it."
+        "shown": "This water is hidden: show it, with the groups that hold it.",
+        "cover": "Give the opaque layer a value above 0 first."
       }
     },
     "waterExclusion": {
