@@ -203,3 +203,15 @@ sections, lists, empty state), shared components only, no hand-written UI; anyth
 of the author first. `docs/fr/dependances.md` says what is greyed and why (rule 9 of that
 pattern); `docs/fr/ecarts-moteur.md`, what the engine lacks; `docs/fr/architecture.md`, how the
 editor is built; `docs/fr/audit-*.md`, the audits, one per domain.
+
+## The way to write: ASD-STE100
+
+Every answer to the maintainer, every agent's report and every text of rules follows the principles
+of ASD-STE100 (Simplified Technical English, the aeronautics standard), applied to the text's language:
+- One sentence, one idea. An instruction: 20 words at most. An explanation: 25 words at most.
+- An instruction starts with its verb ("Run…", "Check…").
+- Active voice. The subject says who does what.
+- One word, one meaning. Always the same word for the same thing.
+- No more than 3 nouns in a row. No jargon and no acronym without an explanation.
+- A paragraph: 6 sentences at most. Steps go in a list or a table.
+- The result first, then the useful detail. Nothing superfluous.
