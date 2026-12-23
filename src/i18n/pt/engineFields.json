@@ -5759,7 +5759,7 @@
           "farField": "Objeto distante",
           "hlodInclude": "No HLOD",
           "hlodInstance": "Manter como está no HLOD",
-          "runtimeGrid": "Distância de carregamento",
+          "runtimeGrid": "Grade de carregamento",
           "objects": "Regras por objeto"
         },
         "hlodFields": {
@@ -8310,8 +8310,8 @@
         "whiteBalanceMoved": "Defina primeiro “Temperatura dos brancos” ou “Matiz dos brancos” (Renderização › Efeitos de imagem).",
         "levelBloomZero": "Sem efeito: a intensidade do halo deste nível vale 0. Aumente-a em Detalhes, sem seleção › Halo luminoso › Intensidade.",
         "bloomQualityOn": "Ative primeiro “Qualidade do bloom” (Renderização › Efeitos de imagem).",
-        "levelBloomConvolution": "Sem efeito: estas configurações servem ao método de halo por convolução da cena, depois que a imagem do seu núcleo for lida.",
-        "levelBloomGaussian": "Sem efeito com o bloom por convolução deste nível.",
+        "levelBloomConvolution": "Sem efeito: estas configurações servem ao halo por convolução da cena, depois que a imagem do seu núcleo for lida.",
+        "levelBloomGaussian": "Sem efeito quando o halo da cena é calculado por convolução.",
         "gaussianBlurNeeded": "Ative primeiro “Qualidade do bloom” (Renderização › Efeitos de imagem) ou a exposição local (Renderização › Distância de visão).",
         "motionBlurOn": "Ative primeiro “Qualidade do desfoque de movimento” (Renderização › Efeitos de imagem).",
         "blurAmountReset": "Coloque primeiro “Intensidade forçada do desfoque” de volta em -1 (Renderização › Efeitos de imagem).",

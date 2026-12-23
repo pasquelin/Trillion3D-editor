@@ -2397,7 +2397,7 @@
      "barrel": "becb34",
      "lensBladesDrawn": "bf09cb",
      "lensSwirlDrawn": "6c7e54",
-     "lensBarrelDrawn": "6f3062",
+     "lensBarrelDrawn": "c15a47",
      "lensBarrelShare": "4a1c40",
      "bloomIntensity": "58d9f5",
      "bloomGaussian": "3fa910",
@@ -11505,7 +11505,7 @@
       "farField": "e36d2b",
       "hlodInclude": "04b25e",
       "hlodInstance": "75ef33",
-      "runtimeGrid": "09af67",
+      "runtimeGrid": "232537",
       "objects": "651791"
      },
      "hlodFields": {
@@ -14056,8 +14056,8 @@
      "whiteBalanceMoved": "9a6099",
      "levelBloomZero": "f73b37",
      "bloomQualityOn": "ff4212",
-     "levelBloomConvolution": "4a0a1f",
-     "levelBloomGaussian": "e326a1",
+     "levelBloomConvolution": "931568",
+     "levelBloomGaussian": "d7ad43",
      "gaussianBlurNeeded": "28d50c",
      "motionBlurOn": "4104b5",
      "blurAmountReset": "0b7636",
