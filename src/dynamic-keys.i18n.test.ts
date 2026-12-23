@@ -18,8 +18,10 @@ import { SKY_GROUPS } from '@/features/details/skyRows'
 import { CUBE_CAPTURE_DEFAULTS } from '@/model/cubeCapture'
 import { FOG_SPHERE_DEFAULTS } from '@/model/fogSphere'
 import { PLANAR_REFLECTION_DEFAULTS } from '@/model/planarReflection'
+import { WATER_DEFAULTS, WATER_PRESET_NAMES } from '@/model/water'
 import {
   CubeCaptureShape,
+  WaterExclusionMode,
   CAMERA_PROJECTIONS,
   LIGHTS,
   MATERIAL_KINDS,
@@ -622,6 +624,23 @@ const COMPOSED_KEYS: readonly string[] = [
     `details.cubeCapture.fields.${field}`,
     `details.cubeCapture.fieldHints.${field}`,
   ]),
+  // The Water: its looks, its sections, its rows and what greys them; and what cuts it.
+  ...['water', 'waterExclusion'].flatMap(kind => [
+    `details.kinds.${kind}`,
+    `place.descriptions.${kind}`,
+  ]),
+  ...WATER_PRESET_NAMES.map(preset => `details.water.presets.${preset}`),
+  ...['look', 'waves', 'floating', 'camera'].flatMap(section => [
+    `details.water.sections.${section}.title`,
+    `details.water.sections.${section}.description`,
+  ]),
+  ...[...Object.keys(WATER_DEFAULTS), 'depth'].flatMap(field => [
+    `details.water.fields.${field}`,
+    `details.water.fieldHints.${field}`,
+  ]),
+  ...WaterExclusionMode.options.map(mode => `details.waterExclusion.modes.${mode}`),
+  'details.waterExclusion.fields.mode',
+  'details.waterExclusion.fieldHints.mode',
   // The Sequence Player: placed among the cinematic actors, its starts, its ends and its rows.
   'details.kinds.sequencePlayer',
   'place.descriptions.sequencePlayer',

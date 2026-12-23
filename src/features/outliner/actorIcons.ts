@@ -29,6 +29,8 @@ import {
   mdiTelevisionAmbientLight,
   mdiVectorCurve,
   mdiVideoOutline,
+  mdiWaterOff,
+  mdiWaves,
   mdiWeatherFog,
   mdiWeatherSunny,
 } from '@mdi/js'
@@ -82,6 +84,8 @@ export const KIND_ICONS: Record<ActorKind, string> = {
   fogSphere: mdiWeatherFog,
   planarReflection: mdiMirrorRectangle,
   cubeCapture: mdiPanoramaSphereOutline,
+  water: mdiWaves,
+  waterExclusion: mdiWaterOff,
   sequencePlayer: mdiMovieOpenPlayOutline,
 }
 
@@ -114,6 +118,8 @@ export const KIND_TINTS: Record<ActorKind, { ink: string; tile: string }> = {
   fogSphere: { ink: 'text-domain-effects', tile: 'bg-domain-effects/15' },
   planarReflection: { ink: 'text-domain-effects', tile: 'bg-domain-effects/15' },
   cubeCapture: { ink: 'text-domain-effects', tile: 'bg-domain-effects/15' },
+  water: { ink: 'text-domain-effects', tile: 'bg-domain-effects/15' },
+  waterExclusion: { ink: 'text-domain-effects', tile: 'bg-domain-effects/15' },
   // What it plays wears its hue: a Level Sequence's.
   sequencePlayer: { ink: 'text-domain-sequences', tile: 'bg-domain-sequences/15' },
 }

@@ -1066,6 +1066,103 @@ const CubeCaptureActor = ActorBase.extend({
   ),
 })
 
+/** A number over 0: a size, a length, a density. */
+const aboveZero = z.number().positive().max(100_000).optional()
+/** A share, from none to all. */
+const share = z.number().min(0).max(1).optional()
+const fromZero = z.number().min(0).optional()
+
+/**
+ * A Water: a flat surface at the actor's height, drawn as the engine's thin water and floated in by
+ * the bodies of the game (`world.physics.water`). Absent, a field is a clear lake's
+ * (`WATER_DEFAULTS`). Its light patterns and its small ripples are the scene's engine settings
+ * (`thinWaterCaustics`, `thinWaterRipples`), one for every water.
+ */
+const WaterActor = ActorBase.extend({
+  kind: z.literal('water'),
+  width: aboveZero.describe("Metres along the actor's X; 20 by default"),
+  length: aboveZero.describe("Metres along the actor's Z; 20 by default"),
+  depth: aboveZero.describe(
+    'Metres from the surface to the bottom, for a camera under it alone; absent, the engine finds the ground under it',
+  ),
+  tint: Color.optional().describe(
+    'The colour a white floor takes `visibility` metres down; "#a5d8da" by default',
+  ),
+  visibility: z
+    .number()
+    .min(0.05)
+    .max(1000)
+    .optional()
+    .describe('Metres of water that give a white floor the tint: more is clearer; 6 by default'),
+  cloudiness: share.describe(
+    'How much light the water throws back before the floor, as mud or plankton does, 0 to 1; 0.03 by default',
+  ),
+  roughness: share.describe('How blurred its reflections are, 0 to 1; 0.03 by default'),
+  underwater: z
+    .boolean()
+    .optional()
+    .describe('Whether the image changes when the camera goes under the surface; true by default'),
+  waveHeight: z
+    .number()
+    .min(0)
+    .max(50)
+    .optional()
+    .describe(
+      'Metres from the still surface to the highest crest; 0 a still water; 0.03 by default',
+    ),
+  waveLength: z
+    .number()
+    .min(0.2)
+    .max(1000)
+    .optional()
+    .describe('Metres from crest to crest of the longest wave; 3 by default'),
+  waveDirection: z
+    .number()
+    .optional()
+    .describe('Degrees from the world X toward the world Z the waves run to; 20 by default'),
+  waveSteepness: share.describe('0 round waves, 1 the sharpest crests; 0.3 by default'),
+  density: aboveZero.describe(
+    'kg/m³: a body lighter than it floats; 1000, fresh water, by default, 1025 sea water',
+  ),
+  linearDrag: fromZero.describe('How much the water slows a body down; 0.5 by default'),
+  angularDrag: fromZero.describe('How much the water slows the turning of a body; 0.05 by default'),
+  current: Vec3.optional().describe(
+    'Metres a second along the world axes: the current that carries the bodies; [0, 0, 0] by default',
+  ),
+  yield: fromZero.describe(
+    'Pa, a mud: the push it stands before a body sinks in; 0, water, by default, 2000 to 5000 a soft mud',
+  ),
+  suction: fromZero.describe(
+    'Pa, a mud: what holds a body that comes out of it; 0, water, by default, 5000 to 10000 a mud',
+  ),
+  overlapPriority: z
+    .number()
+    .int()
+    .min(-1000)
+    .max(1000)
+    .optional()
+    .describe(
+      'Its rank: the highest of the scene is the one water the bodies float in, whose waves are drawn, and the one a camera inside several is under; 0 by default',
+    ),
+})
+
+export const WaterExclusionMode = z.enum(['allExceptListed', 'onlyListed'])
+
+/**
+ * A Water Exclusion: a box where no water is drawn and no camera is under water, the inside of a
+ * boat (the engine's `object.waterExclusion`). Its sides in metres are the actor's scale.
+ */
+const WaterExclusionActor = ActorBase.extend({
+  kind: z.literal('waterExclusion'),
+  mode: WaterExclusionMode.describe(
+    'Which waters it cuts: "allExceptListed" every one but those of `waters`; "onlyListed" those of `waters` alone',
+  ),
+  waters: z
+    .array(z.string().min(1))
+    .optional()
+    .describe('The Water actors `mode` speaks of, by id. The whole list at once'),
+})
+
 /** When a sequence player starts its sequence. */
 const SequencePlayerStart = z.enum(['start', 'trigger', 'event', 'script'])
 export const SEQUENCE_PLAYER_STARTS = SequencePlayerStart.options
@@ -1206,6 +1303,8 @@ const ActorUnion = z.discriminatedUnion('kind', [
   FogSphereActor,
   PlanarReflectionActor,
   CubeCaptureActor,
+  WaterActor,
+  WaterExclusionActor,
   SequencePlayerActor,
 ])
 

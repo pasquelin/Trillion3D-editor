@@ -841,6 +841,8 @@ describe('an actor the sequence carries, in Details', () => {
       'constraint',
       'audioVolume',
       'planarReflection',
+      'water',
+      'waterExclusion',
       'sequencePlayer',
     ]
     for (const kind of kinds)
