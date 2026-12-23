@@ -8310,7 +8310,7 @@
         "whiteBalanceMoved": "Defina primeiro “Temperatura dos brancos” ou “Matiz dos brancos” (Renderização › Efeitos de imagem).",
         "levelBloomZero": "Sem efeito: a intensidade do halo deste nível vale 0. Aumente-a em Detalhes, sem seleção › Halo luminoso › Intensidade.",
         "bloomQualityOn": "Ative primeiro “Qualidade do bloom” (Renderização › Efeitos de imagem).",
-        "levelBloomConvolution": "Sem efeito: estas configurações servem ao método de bloom por convolução deste nível.",
+        "levelBloomConvolution": "No effect: these settings are for the level’s convolution bloom method, once its kernel picture is read.",
         "levelBloomGaussian": "Sem efeito com o bloom por convolução deste nível.",
         "gaussianBlurNeeded": "Ative primeiro “Qualidade do bloom” (Renderização › Efeitos de imagem) ou a exposição local (Renderização › Distância de visão).",
         "motionBlurOn": "Ative primeiro “Qualidade do desfoque de movimento” (Renderização › Efeitos de imagem).",

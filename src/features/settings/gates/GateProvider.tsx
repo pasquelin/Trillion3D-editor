@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useLiveQuality } from '@/features/quality/useLiveQuality'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
+import { useKernelReading } from '@/stores/bloomKernels'
 import { useEditorStore } from '@/stores/editor'
 import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
@@ -31,6 +32,7 @@ export function GateProvider({ children }: { children: ReactNode }) {
   const staged = useSettingsDraft(state => state.staged)
   const { state: live } = useLiveQuality()
   const hardwareGroups = live?.hardware?.groups ?? null
+  const kernelUnread = useKernelReading(settings?.post?.bloomKernel) === 'failed'
   const lines = useGateLines()
   const surfaceSnapArmed = useEditorStore(state => state.snapping && state.snaps.surface)
   const sessionFlySpeed = useEditorStore(state => state.flySpeed !== null)
@@ -46,6 +48,7 @@ export function GateProvider({ children }: { children: ReactNode }) {
               level: settings ? { settings, actors: lamps } : null,
               content,
               staged,
+              kernelUnread,
               hardwareGroups,
               lines,
               editor: { surfaceSnapArmed, sessionFlySpeed, hasSelection },
@@ -59,6 +62,7 @@ export function GateProvider({ children }: { children: ReactNode }) {
       lamps,
       content,
       staged,
+      kernelUnread,
       hardwareGroups,
       lines,
       surfaceSnapArmed,

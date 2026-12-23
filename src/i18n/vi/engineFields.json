@@ -8310,7 +8310,7 @@
         "whiteBalanceMoved": "Hãy đặt “Nhiệt độ điểm trắng” hoặc “Sắc độ điểm trắng” trước (Kết xuất › Hiệu ứng hình ảnh).",
         "levelBloomZero": "Không có tác dụng: cường độ Halo luminous của cảnh này bằng 0. Hãy tăng nó trong Chi tiết, khi không có gì được chọn › Halo luminous › Cường độ.",
         "bloomQualityOn": "Hãy bật “Chất lượng bloom” trước (Kết xuất › Hiệu ứng hình ảnh).",
-        "levelBloomConvolution": "Không có tác dụng: các thiết lập này dành cho phương pháp bloom tích chập của cảnh.",
+        "levelBloomConvolution": "No effect: these settings are for the level’s convolution bloom method, once its kernel picture is read.",
         "levelBloomGaussian": "Không có tác dụng với bloom tích chập của cảnh.",
         "gaussianBlurNeeded": "Hãy bật “Chất lượng bloom” (Kết xuất › Hiệu ứng hình ảnh) hoặc phơi sáng cục bộ (Kết xuất › Khoảng cách nhìn) trước.",
         "motionBlurOn": "Hãy bật “Chất lượng làm mờ chuyển động” trước (Kết xuất › Hiệu ứng hình ảnh).",

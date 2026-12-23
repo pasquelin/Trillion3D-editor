@@ -8310,7 +8310,7 @@
         "whiteBalanceMoved": "Önce “Beyaz sıcaklığı” ya da “Beyaz tonu” değerini ayarlayın (Render › Görüntü efektleri).",
         "levelBloomZero": "Etkisiz: bu sahnenin ışık taşması yoğunluğu 0. Ayrıntılar panelinde, hiçbir şey seçili değilken › Işık taşması › Yoğunluk kısmından yükseltin.",
         "bloomQualityOn": "Önce “Işık taşması kalitesi” seçeneğini etkinleştirin (Render › Görüntü efektleri).",
-        "levelBloomConvolution": "Etkisiz: bu ayarlar sahnenin evrişimli ışık taşması yöntemi içindir.",
+        "levelBloomConvolution": "No effect: these settings are for the level’s convolution bloom method, once its kernel picture is read.",
         "levelBloomGaussian": "Sahnenin evrişimli ışık taşmasıyla etkisiz.",
         "gaussianBlurNeeded": "Önce “Işık taşması kalitesi” seçeneğini (Render › Görüntü efektleri) ya da yerel pozlamayı (Render › Görüş mesafesi) etkinleştirin.",
         "motionBlurOn": "Önce “Hareket bulanıklığı kalitesi” seçeneğini etkinleştirin (Render › Görüntü efektleri).",

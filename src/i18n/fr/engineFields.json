@@ -8310,7 +8310,7 @@
         "whiteBalanceMoved": "Réglez d’abord « Température des blancs » ou « Teinte des blancs » (Rendu › Effets d’image).",
         "levelBloomZero": "Sans effet : l’intensité du bloom de ce niveau vaut 0. Montez-la dans Détails, sans sélection › Halo lumineux › Intensité.",
         "bloomQualityOn": "Activez d’abord « Qualité du bloom » (Rendu › Effets d’image).",
-        "levelBloomConvolution": "Sans effet : ces réglages servent à la méthode convolution du bloom du niveau.",
+        "levelBloomConvolution": "Sans effet : ces réglages servent à la méthode convolution du bloom du niveau, une fois l’image de son noyau lue.",
         "levelBloomGaussian": "Sans effet avec le bloom par convolution du niveau.",
         "gaussianBlurNeeded": "Activez d’abord « Qualité du bloom » (Rendu › Effets d’image) ou l’exposition locale (Rendu › Distance de vue).",
         "motionBlurOn": "Activez d’abord « Qualité du flou de mouvement » (Rendu › Effets d’image).",

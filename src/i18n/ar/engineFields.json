@@ -8310,7 +8310,7 @@
         "whiteBalanceMoved": "اضبط أولاً «درجة حرارة البياض» أو «صبغة البياض» (تصيير › تأثيرات الصورة).",
         "levelBloomZero": "بلا أثر: شدة التوهّج في هذا المشهد تساوي 0. ارفعها في التفاصيل، بلا تحديد › توهّج › شدة.",
         "bloomQualityOn": "فعّل أولاً «جودة البلوم» (تصيير › تأثيرات الصورة).",
-        "levelBloomConvolution": "لا تأثير: هذه الإعدادات تخص طريقة التفاف البلوم في المشهد.",
+        "levelBloomConvolution": "No effect: these settings are for the level’s convolution bloom method, once its kernel picture is read.",
         "levelBloomGaussian": "لا تأثير مع طريقة التفاف البلوم في المشهد.",
         "gaussianBlurNeeded": "فعّل أولاً «جودة البلوم» (تصيير › تأثيرات الصورة) أو التعريض المحلي (تصيير › مسافة الرؤية).",
         "motionBlurOn": "فعّل أولاً «جودة ضبابية الحركة» (تصيير › تأثيرات الصورة).",

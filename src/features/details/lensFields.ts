@@ -12,7 +12,8 @@ const PASS = 'DepthOfField'
  */
 const DRAWN_APART: ReadonlySet<string> = new Set(['enabled', 'focusDistance', 'aperture'])
 
-/** What the depth of field starts on when the scene adds it, and what a row's reset puts back. */
+/** What the depth of field starts on when the scene adds it, and what a row's reset puts back: the
+ *  editor's own focus, the engine's 0 drawing no blur. */
 export const FOCUS_DEFAULTS = { focusDistance: 10, aperture: 4 }
 
 /** The notch of the fields whose range says nothing of the scale they are set at. */
@@ -32,6 +33,10 @@ const STEPS: Readonly<Record<string, number>> = {
 export const lensFields = (schema: EngineSchema): Record<string, FieldSchema> =>
   passFields(schema, PASS, STEPS, name => !DRAWN_APART.has(name))
 
+/** The focus and the aperture, whose rows are the editor's own: their bounds from the engine. */
+export const focusFields = (schema: EngineSchema): Record<string, FieldSchema> =>
+  passFields(schema, PASS, STEPS, name => name in FOCUS_DEFAULTS)
+
 /** What to turn on first, by lens field that waits: said by the row's tooltip. */
 const NEEDS = {
   quality: 'engineFields.gates.image.dofOn',
@@ -40,11 +45,46 @@ const NEEDS = {
   swirl: 'details.post.needs.swirl',
   swirlBox: 'details.post.needs.swirlBox',
   barrel: 'details.post.needs.barrel',
+  bladesDrawn: 'details.post.needs.lensBladesDrawn',
+  swirlDrawn: 'details.post.needs.lensSwirlDrawn',
+  barrelDrawn: 'details.post.needs.lensBarrelDrawn',
 }
+
+/** What shapes the swirl once there is one. */
+const SWIRL = ['petzvalFalloff', 'petzvalExclusionBox', 'petzvalExclusionRadius']
 
 /** Whether a matte box holds a flag of some length: it clips the blur as the barrel does. */
 const hasFlag = (box: unknown): boolean =>
   Array.isArray(box) && box.some(flag => isRecord(flag) && Number(flag.length) > 0)
+
+/**
+ * What of the lens the passes in force draw, by the settings that choose them: a quality level may
+ * leave the diaphragm's shape, the swirl or the barrel to none.
+ */
+function drawnBy(inForce: SettingInForce) {
+  const scatter = (side: 'Foreground' | 'Background') => inForce(`depthOfField${side}Scatter`)
+  // `dofPlan.ts`: `mode !== 'off' && radius > least && ratio > 0`.
+  const spends = Number(inForce('depthOfFieldScatterMaxRatio')) > 0
+  const foreground = spends && scatter('Foreground') !== 'off'
+  const background = spends && scatter('Background') !== 'off'
+  const recombines = inForce('depthOfFieldRecombine') !== 'off'
+  // `dofConvolutions.ts`: the foreground's quality is above the low one by the accumulator, the
+  // background's where its scatter occludes it (`backgroundQuality`).
+  const fineForeground = inForce('depthOfFieldAccumulator') !== 'low'
+  const fineBackground = background && scatter('Background') === 'occlusion'
+  return {
+    // `dofPlan.ts`, `bokehOf`: the gather, the slight out of focus part, the sprites.
+    blades:
+      inForce('depthOfFieldGatherBokeh') === true ||
+      (recombines && inForce('depthOfFieldRecombineBokeh') === true) ||
+      ((foreground || background) && inForce('depthOfFieldScatterBokeh') === true),
+    // `dofGatherKernelWgsl.ts`: `if(QUALITY>=1u&&view.petzval.x!=0.0)`, the recombine's gathers
+    // always at the high quality.
+    swirl: fineForeground || fineBackground || recombines,
+    // `dofScatterWgsl.ts`: `if(HIGH&&view.barrel.y>=0.0)`, its only reader.
+    barrel: (foreground && fineForeground) || fineBackground,
+  }
+}
 
 /**
  * The lens fields that change nothing as `values` stand — what the scene sets, over what a fresh
@@ -77,10 +117,16 @@ export function lensWaits(
   if (!Array.isArray(box) || box.some(side => Number(side) <= 0))
     waits.petzvalExclusionRadius = NEEDS.swirlBox
   // `dofGatherKernelWgsl.ts` and `dofScatterWgsl.ts`: `view.petzval.x!=0.0`.
-  if (number('petzvalBokeh') === 0)
-    for (const name of ['petzvalFalloff', 'petzvalExclusionBox', 'petzvalExclusionRadius'])
-      waits[name] = NEEDS.swirl
+  if (number('petzvalBokeh') === 0) for (const name of SWIRL) waits[name] = NEEDS.swirl
   // `dofParams.ts`: `coc.barrelLength > 0 || matte ? coc.barrelLength : -1`, no barrel at -1.
   if (number('barrelLength') <= 0 && !hasFlag(values.matteBox)) waits.barrelRadius = NEEDS.barrel
+  // The outermost cause: no pass in force draws it.
+  const drawn = drawnBy(inForce)
+  const grey = (names: readonly string[], need: string) => {
+    for (const name of names) waits[name] = need
+  }
+  if (!drawn.blades) grey(['minAperture', 'bladeCount'], NEEDS.bladesDrawn)
+  if (!drawn.swirl) grey(['petzvalBokeh', ...SWIRL], NEEDS.swirlDrawn)
+  if (!drawn.barrel) grey(['barrelRadius', 'barrelLength'], NEEDS.barrelDrawn)
   return waits
 }
