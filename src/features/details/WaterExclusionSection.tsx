@@ -9,7 +9,7 @@ type Exclusion = ActorOf<'waterExclusion'>
 
 const isWater = (one: Actor) => one.kind === 'water'
 
-export const waterExclusionFields = ({ mode }: Exclusion): PropertyField[] => [
+const waterExclusionFields = ({ mode }: Exclusion): PropertyField[] => [
   {
     name: 'mode',
     value: mode,

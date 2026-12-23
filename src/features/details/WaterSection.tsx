@@ -65,17 +65,17 @@ const CAMERA: Specs = {
 /** Where a scrub of a depth never set starts, in metres. */
 const FIRST_DEPTH = 2
 
-/** The fields `specs` lists as descriptors; `waits`, what each waits on. */
+/** The fields `specs` lists as descriptors; `waits`, what each waits on in the water it is of. */
 function waterFields(
   actor: WaterActor,
   specs: Specs,
-  waits: (name: WaterField) => string | undefined = () => undefined,
+  waits: (name: WaterField, water: WaterSettings) => string | undefined = () => undefined,
 ): PropertyField[] {
   const water = waterSettings(actor)
   // `specs`' own keys.
   return (Object.keys(specs) as WaterField[]).map(name => {
     const spec = specs[name]
-    const blocked = waits(name)
+    const blocked = waits(name, water)
     return {
       name,
       value: water[name] ?? FIRST_DEPTH,
@@ -88,14 +88,14 @@ function waterFields(
   })
 }
 
-export const waterLookFields = (actor: WaterActor) => waterFields(actor, LOOK)
+const waterLookFields = (actor: WaterActor) => waterFields(actor, LOOK)
 
 /** `floats`: whether the scene's bodies float in this one, whose waves are the only ones drawn. With
  *  no height there is no wave to shape. */
 export const waterWaveFields = (actor: WaterActor, floats: boolean) =>
-  waterFields(actor, WAVES, name => {
+  waterFields(actor, WAVES, (name, water) => {
     if (!floats) return 'details.water.needs.first'
-    return name !== 'waveHeight' && waterSettings(actor).waveHeight === 0
+    return name !== 'waveHeight' && water.waveHeight === 0
       ? 'details.water.needs.height'
       : undefined
   })
@@ -105,10 +105,8 @@ export const waterFloatingFields = (actor: WaterActor, floats: boolean) =>
   waterFields(actor, FLOATING, () => (floats ? undefined : 'details.water.needs.first'))
 
 export const waterCameraFields = (actor: WaterActor) =>
-  waterFields(actor, CAMERA, name =>
-    name === 'depth' && !waterSettings(actor).underwater
-      ? 'details.water.needs.underwater'
-      : undefined,
+  waterFields(actor, CAMERA, (name, water) =>
+    name === 'depth' && !water.underwater ? 'details.water.needs.underwater' : undefined,
   )
 
 /** The Water in the Details panel: its look, its waves, what light does under it, what floats. */
