@@ -17,7 +17,9 @@ export const ShowFlagsInput = z.object({
   volumes: z
     .boolean()
     .optional()
-    .describe('Volumes: the boxes of the trigger and audio volume actors'),
+    .describe(
+      'Volumes: the boxes of the trigger and audio volume actors, and the circles of the fog spheres',
+    ),
   bounds: z
     .boolean()
     .optional()

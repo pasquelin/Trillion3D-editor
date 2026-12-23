@@ -886,7 +886,10 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
      (`capFloor`, `cadence.ts`), et rien ne retient la vue principale d'un monde de se dessiner
      sans retenir les autres (`world.maxFrameRate` plafonne toute la boucle). Un onglet caché reste
      dans la page (`visibility: hidden`) : celui de la séquence, ou celui de la scène derrière lui,
-     se dessinerait à chaque image.
+     se dessinerait à chaque image ;
+  6. une sphère de brouillard se dessine dans toutes les vues du monde (`publishFogSphere` lit celles
+     de la scène entière) : `Camera.hidden` ne l'en ôte pas. Celle qu'une séquence porte paraît
+     aussi dans l'onglet de la scène, sans ses cercles.
 - **En attendant** : la vue de la séquence n'a pas la vue à quatre panneaux (`viewport.ts`,
   `addView`), elle range seulement ses poignées quand elle regarde par un plan, et sa capture
   (`viewport.screenshot`) prête sa caméra à la vue principale le temps de la prise, une prise après
@@ -901,7 +904,8 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
   3. des rectangles de vue dans tout canevas ;
   4. la capture d'une vue ajoutée (`capture.surface(view)`) ;
   5. une vue que l'on suspend (`view.paused`, ou un `maxFrameRate` nul qui ne la dessine plus), la
-     vue principale du monde comprise, les autres vues dessinées.
+     vue principale du monde comprise, les autres vues dessinées ;
+  6. les sphères de brouillard cachées d'une vue (`Camera.hidden`) ôtées de son brouillard.
 - **Statut** : ouvert.
 
 ## Une séquence jouée en jeu sur le joueur
