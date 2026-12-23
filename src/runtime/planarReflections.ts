@@ -6,7 +6,7 @@ import {
   PLANAR_REFLECTION_REACH,
   type PlanarReflectionField,
 } from '@/model/planarReflection'
-import { lineMarker } from './markerAids'
+import { lineMarker, placedEachFrame } from './markerAids'
 
 type MirrorActor = ActorOf<'planarReflection'>
 type MirrorNode = ReturnType<Engine['object']['planarReflection']>
@@ -35,13 +35,35 @@ export function writePlanarReflection(object: Object3D, actor: MirrorActor): voi
   node.settings = { ...numbersOf(actor), hidden: node.settings.hidden }
 }
 
-/** The objects the mirror leaves out of its image: written only where one of them is another. */
-export function hideInMirror(object: Object3D, hidden: readonly Object3D[]): void {
+/** What a mirror leaves out of its image: the objects its actor names, and the editor's own. */
+type LeftOut = { named: readonly Object3D[]; aids: readonly Object3D[] }
+const leftOut = new WeakMap<Object3D, LeftOut>()
+
+/** Writes one of the two lists, only where one of its objects is another: a mirror written anew is
+ *  drawn anew. */
+function leaveOut(object: Object3D, part: keyof LeftOut, objects: readonly Object3D[]): void {
   const node = object as MirrorNode // what `planarReflectionBody` built for this actor
-  const held = node.settings.hidden ?? []
-  if (held.length === hidden.length && held.every((one, at) => one === hidden[at])) return
-  node.settings = { ...node.settings, hidden }
+  const held = leftOut.get(node) ?? { named: [], aids: [] }
+  const before = held[part]
+  if (before.length === objects.length && before.every((one, at) => one === objects[at])) return
+  const next = { ...held, [part]: objects }
+  leftOut.set(node, next)
+  node.settings = { ...node.settings, hidden: [...next.named, ...next.aids] }
 }
+
+/** The objects of the actors the mirror hides. */
+export const hideInMirror = (object: Object3D, hidden: readonly Object3D[]): void =>
+  leaveOut(object, 'named', hidden)
+
+/**
+ * Leaves what the editor draws (`aids`) out of the image of a view's mirrors, before each frame. The
+ * engine keeps a helper out of the captures and the traced rays (`shadowless`), but a mirror reads
+ * its own list alone (`docs/fr/ecarts-moteur.md`).
+ */
+export const createMirrorMarks = (
+  objectOf: (actorId: string) => Object3D | null,
+  aids: () => readonly Object3D[],
+) => placedEachFrame('planarReflection', node => leaveOut(node, 'aids', aids()), objectOf)
 
 /** A pale silver blue, as a mirror reads against a dark floor and a bright one. */
 const MIRROR_INK = '#a9d6e8'

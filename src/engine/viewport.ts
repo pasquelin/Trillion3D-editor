@@ -28,6 +28,7 @@ import { createCameraFocus } from '@/runtime/cameraFocus'
 import { createFocusPlanes } from '@/runtime/focusPlane'
 import { createCaptureMarks, recapture } from '@/runtime/cubeCaptures'
 import { createFogCages } from '@/runtime/fogSpheres'
+import { createMirrorMarks } from '@/runtime/planarReflections'
 import type { PaintedSkies } from '@/runtime/sky/hungPanorama'
 import { createLevelSky } from '@/runtime/sky/levelSky'
 import { readableSkyState } from '@/runtime/sky/skyDress'
@@ -407,6 +408,12 @@ export function createViewport(
   world.beforeFrame(() => fogCages.place())
   const captureMarks = createCaptureMarks(levelSync.objectOf, standIns.standing)
   world.beforeFrame(() => captureMarks.place())
+  // Nor does a mirror show what this view hides of itself: a sequence's stand-ins.
+  const mirrorMarks = createMirrorMarks(levelSync.objectOf, () => [
+    ...markersIn(root),
+    ...unseenByScene,
+  ])
+  world.beforeFrame(() => mirrorMarks.place())
 
   let gizmoMode: GizmoMode = 'translate'
   let gizmoSpace: GizmoSpace = 'world'
@@ -1417,6 +1424,7 @@ export function createViewport(
     focusPlanes.sync(built)
     fogCages.sync(built)
     captureMarks.sync(built)
+    mirrorMarks.sync(built)
     shown = level.actors
       .filter(actor => actor.visible)
       // A group and a bone stand at their origin: their box would be their children's.
