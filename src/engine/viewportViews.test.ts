@@ -3,6 +3,7 @@ import type { Camera, Object3D, Outline, TransformControls, World } from 'trilli
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { at, createActor, emptyLevel } from '@/model/factory'
 import type { Actor, ActorOf, Level, Vec3 } from '@/model/level'
+import { DEFAULT_SHOW_FLAGS } from '@/features/viewport/showFlags'
 import { PAINTED_SKIES } from '@/stores/livePictures'
 import { useProjectStore } from '@/stores/project'
 import { projectOfModules } from '@/testing/project-fixtures'
@@ -195,6 +196,29 @@ afterEach(() => {
   scene?.dispose()
   scene = null
   document.body.replaceChildren()
+})
+
+describe('the show flag of the post-process', () => {
+  // The motion blur's own amount is above 0: a level that sets it to 0 let go would blur.
+  it('takes the bloom and the motion blur off the image, and puts them back in their order', () => {
+    scene = createViewport(testEngine, canvasInPage(), NO_ASSETS, EVENTS)
+    const level = emptyLevel('Main')
+    scene.sync({
+      ...level,
+      settings: { ...level.settings, post: { motionBlur: { amount: 0 }, bloom: { intensity: 2 } } },
+    }, [])
+    const kinds = () => scene?.world.effects.passes.map(pass => pass.kind)
+    const blur = () => scene?.world.effects.passes.find(pass => pass.kind === 'motionBlur')
+    const whole = kinds()
+    expect(whole).toEqual(expect.arrayContaining(['bloom', 'motionBlur']))
+    expect(blur()).toMatchObject({ amount: 0 })
+
+    scene.setShowFlags({ ...DEFAULT_SHOW_FLAGS, postProcess: false })
+    expect(kinds()).toEqual(whole?.filter(kind => kind !== 'bloom' && kind !== 'motionBlur'))
+    scene.setShowFlags(DEFAULT_SHOW_FLAGS)
+    expect(kinds()).toEqual(whole)
+    expect(blur()).toMatchObject({ amount: 0 })
+  })
 })
 
 describe('a sequence’s view of the scene', () => {
