@@ -7,7 +7,7 @@ import { setViewportStatus } from '@/engine/viewportRegistry'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
 import { VIEW_ACTIONS } from '@/features/viewport/viewActions'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
-import { parseLevel, type Actor, type ActorOf } from '@/model/level'
+import { parseLevel, type Actor, type ActorOf, type JsonValue } from '@/model/level'
 import { closeLevel, openLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
@@ -25,7 +25,7 @@ function capture(fields: Partial<ActorOf<'cubeCapture'>> = {}): ActorOf<'cubeCap
 const captures = () =>
   (useLevelStore.getState().level?.actors ?? []).filter(one => one.kind === 'cubeCapture')
 
-const open = (actors: Actor[], engine?: Record<string, unknown>) => {
+const open = (actors: Actor[], engine?: Record<string, JsonValue>) => {
   const level = emptyLevel('Main')
   const settings = engine ? { ...level.settings, engine: { values: engine } } : level.settings
   openLevel('Scenes/Main.scene.json', { ...level, settings, actors })
