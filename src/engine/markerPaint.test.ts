@@ -5,6 +5,7 @@ import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { testEngine as engine } from '@/testing/engine-fixtures'
 import { NO_WORLD } from '@/testing/world-fixtures'
 import { createActor } from '@/model/factory'
+import type { ActorKind } from '@/model/level'
 import { buildActor } from '@/runtime/build'
 import { lightBody } from './lightBodies'
 import { lit, MARKER_NAME, markerOutlines, markersIn, solid } from './markerPaint'
@@ -151,6 +152,33 @@ describe('markers in a level', () => {
 
     expect(markersIn(root).length).toBeGreaterThan(0)
     expect(traverse).not.toHaveBeenCalled()
+  })
+
+  // The engine's captures, traced rays and shadows draw a marker as any object, unless told so.
+  it('keeps every part of every marker out of what lights the scene', () => {
+    const kinds: ActorKind[] = [
+      'camera',
+      'trigger',
+      'playerStart',
+      'armCamera',
+      'cameraRail',
+      'cameraCrane',
+      'bodyCapsule',
+      'constraint',
+      'particleEffect',
+      'ambientSound',
+      'audioVolume',
+      'fogSphere',
+      'planarReflection',
+      'cubeCapture',
+      'sequencePlayer',
+    ]
+    for (const kind of kinds) {
+      const marked = markersIn(buildActor(engine, createActor(kind), NO_ASSETS, EDITING))
+      expect(marked, kind).not.toEqual([])
+      for (const marker of marked)
+        marker.traverse(part => expect(part.editorHelper, kind).toBe(true))
+    }
   })
 
   it('answers what a walk finds as actors come, go and are built again', () => {

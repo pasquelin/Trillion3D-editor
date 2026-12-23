@@ -34,8 +34,8 @@ function shown(editor: boolean) {
     root,
     node,
     marks,
-    draw: (actor: ActorOf<'cubeCapture'>) => {
-      const level = { ...emptyLevel('Room'), actors: [actor] }
+    draw: (actor: ActorOf<'cubeCapture'>, ...others: Actor[]) => {
+      const level = { ...emptyLevel('Room'), actors: [...others, actor] }
       sync.sync(level)
       marks.sync(level)
       marks.place()
@@ -163,5 +163,31 @@ describe('a Cube Capture', () => {
     const point = markersIn(root)[1]
     const m = point?.updateWorldMatrix(true, false).matrixWorld.elements ?? []
     expect(rounded([m[12] ?? NaN, m[13] ?? NaN, m[14] ?? NaN])).toEqual([12, 1, 0])
+  })
+
+  it('shows that point where it is under a parent stretched unevenly, the actor turned', () => {
+    const { root, draw } = shown(true)
+    const parent: Actor = {
+      ...createActor('group'),
+      id: 'house',
+      transform: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [4, 1, 1] },
+    }
+    const turned = capture({
+      parentId: 'house',
+      captureOffset: [2, 1, 0],
+      transform: { position: [0, 0, 0], rotation: [0, 30, 0], scale: [5, 3, 2] },
+    })
+    draw(turned, parent)
+    const point = markersIn(root)[1]
+    const m = point?.updateWorldMatrix(true, false).matrixWorld.elements ?? []
+    expect(rounded([m[12] ?? NaN, m[13] ?? NaN, m[14] ?? NaN])).toEqual([2, 1, 0])
+  })
+
+  it('leaves its own marks out of the pictures it takes', () => {
+    const { root, draw } = shown(true)
+    draw(capture())
+    const marked = markersIn(root)
+    expect(marked).toHaveLength(2)
+    expect(marked.map(marker => marker.visibleInReflections)).toEqual([false, false])
   })
 })

@@ -8,6 +8,7 @@ import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { testEngine as engine } from '@/testing/engine-fixtures'
 import { NO_WORLD } from '@/testing/world-fixtures'
 import { createLevelSync } from './levelSync'
+import { createMirrorMarks } from './planarReflections'
 
 /** The Planar Reflection on the engine's own node: what the actor's fields become, no GPU needed. */
 
@@ -101,5 +102,25 @@ describe('a Planar Reflection', () => {
     const { min, max } = engine.math.box3().setFromObject(frame)
     expect([min.x, max.x, min.z, max.z]).toEqual([-20, 20, -20, 20])
     expect(max.y).toBeGreaterThan(0)
+  })
+
+  it('leaves the editor’s own marks out of its image, with what its actor hides', () => {
+    const { root, draw, sync, node } = shown(true)
+    const actors = [mirror({ hiddenActors: ['water'] }), box('water')]
+    draw(...actors)
+    const marks = createMirrorMarks(sync.objectOf, () => markersIn(root))
+    marks.sync({ ...emptyLevel('Mirror'), actors })
+    marks.place()
+    const water = sync.objectOf('water')
+    expect(markersIn(root)).toHaveLength(1)
+    expect(node().settings.hidden).toEqual([water, ...markersIn(root)])
+
+    // Nothing written while nothing changes: a mirror written anew is drawn anew.
+    const { settings } = node()
+    marks.place()
+    expect(node().settings).toBe(settings)
+
+    draw(mirror(), box('water'))
+    expect(node().settings.hidden).toEqual(markersIn(root))
   })
 })
