@@ -20,6 +20,8 @@
       "fogSphere": "Nebelkugel",
       "planarReflection": "Planare Spiegelung",
       "cubeCapture": "Reflexionsaufnahme",
+      "water": "Wasser",
+      "waterExclusion": "Volumen ohne Wasser",
       "sequencePlayer": "Sequenzabspieler"
     },
     "shapes": {
@@ -758,6 +760,140 @@
       "capture": "Erfassen",
       "captureHint": "Erfasst den Raum jetzt neu, nach einer Änderung, die die Spiegelungen noch nicht zeigen. Die alten bleiben auf dem Bildschirm, bis die neuen fertig sind",
       "nothing": "Keine Spiegelung erfasst. Zeigen Sie die Aufnahme und ihre übergeordneten Akteure an, beenden Sie die Isolierung und erhöhen Sie ihre Helligkeit über 0."
+    },
+    "water": {
+      "sections": {
+        "main": {
+          "title": "Wasser",
+          "description": "Die Höhe des Akteurs ist die der Oberfläche."
+        },
+        "drawing": {
+          "title": "Licht und Kräuselungen aller Gewässer",
+          "description": "Diese Einstellungen gelten für alle Gewässer der Szene."
+        },
+        "waves": {
+          "title": "Wellen",
+          "description": "Sie tragen die schwimmenden Objekte."
+        },
+        "floating": {
+          "title": "Auftrieb",
+          "description": "Ein Objekt mit dynamischer Physik schwimmt, wenn es leichter als das Wasser ist. Außerhalb der gezeichneten Oberfläche schwimmen die Objekte ebenfalls auf dieser Höhe."
+        },
+        "camera": {
+          "title": "Unter Wasser",
+          "description": "Was eine Kamera sieht, die unter die Oberfläche geht."
+        },
+        "advanced": {
+          "title": "Erweitert",
+          "description": "Um das Aussehen zu verfeinern oder um Schlamm zu erzeugen."
+        },
+        "drawingDetails": {
+          "title": "Details zu Licht und Kräuselungen",
+          "description": "Diese Einstellungen gelten für alle Gewässer der Szene."
+        },
+        "quality": {
+          "title": "Qualität und Kosten des Wassers",
+          "description": "Diese Einstellungen gelten für alle Gewässer der Szene. Ihr Tooltip sagt, welche Bildzeit kosten."
+        }
+      },
+      "preset": "Aussehen",
+      "presetOwn": "Benutzerdefiniert",
+      "presetHint": "Setzt Tönung, Klarheit, Wellen und Strömung dieses Wassers. Hat die Szene weitere Gewässer, ändern sich deren Lichtmuster und Kräuselungen nicht",
+      "presets": {
+        "stream": "Bach",
+        "lake": "See",
+        "sea": "Meer",
+        "murky": "Trübes Wasser"
+      },
+      "size": "Größe (m)",
+      "sizeHint": "Die Breite folgt der X-Achse des Akteurs, die Länge seiner Z-Achse. Eine Welle, die mehr als 64-mal kürzer ist als die längste Seite der Gewässer auf gleicher Höhe, wird nicht gezeichnet und trägt nichts. Ein Wasser, das den Bildschirm füllt, kostet mehr Bildzeit",
+      "fields": {
+        "tint": "Tönung",
+        "visibility": "Klarheit (m)",
+        "cloudiness": "Trübung im Wasser",
+        "roughness": "Unschärfe der Spiegelungen",
+        "waveHeight": "Wellenhöhe (m)",
+        "waveLength": "Abstand zwischen den Wellen (m)",
+        "waveDirection": "Wellenrichtung (°)",
+        "waveSteepness": "Spitzheit der Wellen",
+        "density": "Dichte (kg/m³)",
+        "linearDrag": "Bremsung der Bewegung",
+        "angularDrag": "Bremsung der Drehung",
+        "current": "Strömung (m/s)",
+        "yield": "Schlamm: Widerstand (Pa)",
+        "suction": "Schlamm: Sog (Pa)",
+        "underwater": "Bild unter Wasser",
+        "depth": "Abstand bis zum Grund (m)",
+        "overlapPriority": "Vorrangig gewähltes Wasser",
+        "waveSpread": "Streuung der Wellen",
+        "wavePhase": "Vorlauf der Wellen (°)",
+        "reflectivity": "Stärke der Spiegelungen",
+        "refractionIndex": "Ablenkung des Lichts",
+        "forwardScattering": "Richtung des Lichts im Wasser",
+        "behindColor": "Durchscheinende Farbe",
+        "cover": "Deckende Schicht",
+        "coverColor": "Farbe der Schicht"
+      },
+      "fieldHints": {
+        "tint": "Die Farbe, die ein weißer Grund durch das Wasser gesehen annimmt. Eine blasse Tönung ergibt klares Wasser",
+        "visibility": "Die Entfernung, in der das Wasser seine volle Tönung annimmt: Erhöhen Sie sie, um weiter ins Wasser zu sehen",
+        "cloudiness": "Das Licht, das das Wasser vor dem Grund zurückwirft, wie bei Schlamm: Bei 0 ist das Wasser glasklar",
+        "roughness": "Bei 0 sind die Spiegelungen scharf wie in einem Spiegel; bei höheren Werten werden sie unscharf",
+        "waveHeight": "Von der ruhenden Oberfläche bis zum höchsten Wellenkamm. Bei 0 ist das Wasser flach und kostet weniger Bildzeit",
+        "waveLength": "Der Abstand zwischen zwei Kämmen der größten Welle. Kurze Wellen auf einem großen Wasser kosten Bildzeit",
+        "waveDirection": "Die Richtung, in die die Wellen laufen: 0 folgt der X-Achse der Welt, 90 der Z-Achse",
+        "waveSteepness": "Bei 0 sind die Wellen rund; bei 1 sind ihre Kämme spitz",
+        "density": "1000 für Süßwasser, 1025 für Meerwasser. Je höher der Wert, desto besser schwimmen die Objekte",
+        "linearDrag": "Wie stark das Wasser ein Objekt bremst, das sich fortbewegt oder sinkt",
+        "angularDrag": "Wie stark das Wasser ein sich drehendes Objekt bremst",
+        "current": "Trägt die schwimmenden Objekte entlang der Weltachsen mit sich",
+        "yield": "Der Druck, den der Schlamm aushält, bevor ein Objekt einsinkt: 0 für Wasser, 2000 bis 5000 für weichen Schlamm",
+        "suction": "Die Kraft, die ein Objekt festhält, das aus dem Schlamm kommt: 0 für Wasser, 5000 bis 10000 für Schlamm",
+        "underwater": "Färbt und trübt das Bild, wenn die Kamera unter die Oberfläche geht. Das kostet nur unter Wasser Bildzeit",
+        "depth": "Der Abstand bis zum Grund, für das Bild unter Wasser. Ist das Feld leer, sucht die Engine den Boden unter der Oberfläche",
+        "overlapPriority": "Nur ein Wasser trägt die Wellen und die Objekte: das mit der höchsten Zahl. Eine Kamera in zwei Gewässern folgt derselben Regel",
+        "waveSpread": "Bei 0 laufen alle Wellen in dieselbe Richtung; bei 1 kreuzen sie sich wie auf dem Meer",
+        "wavePhase": "Verschiebt den Start der Wellen: 360 ist eine volle Umdrehung",
+        "reflectivity": "Das Licht, das die Oberfläche bei senkrechtem Blick zurückwirft: 0,25 für Wasser",
+        "refractionIndex": "Wie stark das Wasser verzerrt, was man durch es sieht: 1 verzerrt nichts, 1,33 ist Wasser",
+        "forwardScattering": "Wohin das von der Trübung zurückgeworfene Licht geht: über 0 nach vorn, unter 0 nach hinten",
+        "behindColor": "Multipliziert die Farbe dessen, was man durch das Wasser sieht: Weiß ändert nichts",
+        "cover": "Verdeckt das Wasser unter einer Schicht wie Schaum oder Algen: Bei 1 sieht man nur die Schicht",
+        "coverColor": "Die Farbe des Schaums oder der Algen"
+      },
+      "needs": {
+        "height": "Geben Sie zuerst den Wellen eine Höhe.",
+        "first": "Ein anderes Wasser trägt die Wellen und die Objekte: nur eines pro Szene. Erhöhen Sie „Vorrangig gewähltes Wasser“ (Wellen), um dieses zu wählen.",
+        "underwater": "Aktivieren Sie zuerst das Bild unter Wasser.",
+        "sun": "Schalten Sie zuerst die Sonne des Himmels mit ihren Schatten ein, oder platzieren Sie ein gerichtetes Licht, das Schatten wirft: Diese Sonne zeichnet diese Muster.",
+        "shown": "Dieses Wasser ist ausgeblendet: Blenden Sie es ein, zusammen mit den Gruppen, die es enthalten.",
+        "cover": "Geben Sie der deckenden Schicht zuerst einen Wert über 0.",
+        "longer": "Die Wellen sind zu kurz für die Größe der Gewässer auf dieser Höhe. Erhöhen Sie „Abstand zwischen den Wellen (m)“ (Wellen) oder verkleinern Sie das größte dieser Gewässer."
+      }
+    },
+    "waterExclusion": {
+      "title": "Volumen ohne Wasser",
+      "description": "In diesem Quader wird kein Wasser gezeichnet. Seine Seiten folgen der Skalierung des Akteurs, in Metern.",
+      "fields": {
+        "mode": "Ausgeschnittene Gewässer"
+      },
+      "fieldHints": {
+        "mode": "Wählt, ob die Liste unten die Gewässer nennt, die bleiben, oder die, die ausgeschnitten werden"
+      },
+      "modes": {
+        "allExceptListed": "Alle außer der Liste",
+        "onlyListed": "Nur die Liste"
+      },
+      "waters": "Liste der Gewässer",
+      "watersDescription": "Die Gewässer, die die Auswahl oben behält oder ausschneidet.",
+      "watersDiffer": "Diese Volumen haben unterschiedliche Listen.",
+      "waterGone": "Wasser fehlt in der Szene",
+      "waterRowHint": "Dieses Wasser folgt der Auswahl oben",
+      "remove": "{{name}} entfernen",
+      "removeHint": "Das Wasser bleibt in der Szene, es verlässt nur diese Liste",
+      "add": "Wasser hinzufügen",
+      "choose": "Auswählen …",
+      "addHint": "Die bereits in der Szene platzierten Gewässer"
     },
     "bodyCapsule": {
       "categories": {

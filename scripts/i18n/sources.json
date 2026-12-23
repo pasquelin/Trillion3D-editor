@@ -720,6 +720,9 @@
    },
    "camera": {
     "setPostProcess": "f08004"
+   },
+   "water": {
+    "applyPreset": "e93da6"
    }
   },
   "activity": {
@@ -1939,6 +1942,8 @@
     "fogSphere": "6dd212",
     "planarReflection": "5ac172",
     "cubeCapture": "972c7b",
+    "water": "8f821e",
+    "waterExclusion": "919ff2",
     "sequencePlayer": "07d5f4"
    },
    "shapes": {
@@ -2677,6 +2682,140 @@
     "capture": "98fbd7",
     "captureHint": "86b6b2",
     "nothing": "aed93a"
+   },
+   "water": {
+    "sections": {
+     "main": {
+      "title": "8f821e",
+      "description": "9a8bed"
+     },
+     "drawing": {
+      "title": "b46558",
+      "description": "a04493"
+     },
+     "waves": {
+      "title": "41d9d7",
+      "description": "1705f6"
+     },
+     "floating": {
+      "title": "218873",
+      "description": "c62689"
+     },
+     "camera": {
+      "title": "6289bc",
+      "description": "300477"
+     },
+     "advanced": {
+      "title": "0a061d",
+      "description": "ee0346"
+     },
+     "drawingDetails": {
+      "title": "e234db",
+      "description": "a04493"
+     },
+     "quality": {
+      "title": "0b5ef5",
+      "description": "e9b292"
+     }
+    },
+    "preset": "3733ee",
+    "presetOwn": "9b680b",
+    "presetHint": "8db9c9",
+    "presets": {
+     "stream": "f7d0c2",
+     "lake": "2f9568",
+     "sea": "3cfda4",
+     "murky": "c3fa72"
+    },
+    "size": "7f205e",
+    "sizeHint": "8fdfcf",
+    "fields": {
+     "tint": "cb08a9",
+     "visibility": "92aa85",
+     "cloudiness": "988a71",
+     "roughness": "e2f047",
+     "waveHeight": "098955",
+     "waveLength": "3fcb3d",
+     "waveDirection": "46dd0b",
+     "waveSteepness": "79ddf6",
+     "density": "06a55b",
+     "linearDrag": "a6ea1c",
+     "angularDrag": "30d6c8",
+     "current": "430c8b",
+     "yield": "dec8fe",
+     "suction": "f5d1b3",
+     "underwater": "a44cb4",
+     "depth": "c06f58",
+     "overlapPriority": "949130",
+     "waveSpread": "415c9a",
+     "wavePhase": "f02aeb",
+     "reflectivity": "ec4413",
+     "refractionIndex": "473d9e",
+     "forwardScattering": "602907",
+     "behindColor": "cf20f5",
+     "cover": "ce33aa",
+     "coverColor": "35f147"
+    },
+    "fieldHints": {
+     "tint": "4164b8",
+     "visibility": "775ae8",
+     "cloudiness": "cd08da",
+     "roughness": "69e51d",
+     "waveHeight": "13231d",
+     "waveLength": "829d5d",
+     "waveDirection": "1bf6d4",
+     "waveSteepness": "6b7351",
+     "density": "19780b",
+     "linearDrag": "297339",
+     "angularDrag": "410350",
+     "current": "9c0f6c",
+     "yield": "506ed5",
+     "suction": "dcee27",
+     "underwater": "d3f827",
+     "depth": "f3adaa",
+     "overlapPriority": "b135bf",
+     "waveSpread": "9cf789",
+     "wavePhase": "df76af",
+     "reflectivity": "75ffb2",
+     "refractionIndex": "35cb2a",
+     "forwardScattering": "d5facb",
+     "behindColor": "1ff7f4",
+     "cover": "378ae1",
+     "coverColor": "901583"
+    },
+    "needs": {
+     "height": "bbd300",
+     "first": "5ecceb",
+     "underwater": "a51251",
+     "sun": "d67974",
+     "shown": "6954c6",
+     "cover": "6ac692",
+     "longer": "84a28f"
+    }
+   },
+   "waterExclusion": {
+    "title": "919ff2",
+    "description": "9eb12f",
+    "fields": {
+     "mode": "54e933"
+    },
+    "fieldHints": {
+     "mode": "296519"
+    },
+    "modes": {
+     "allExceptListed": "8a7205",
+     "onlyListed": "92a83a"
+    },
+    "waters": "9c24b5",
+    "watersDescription": "afac0f",
+    "watersDiffer": "3a07a5",
+    "waterGone": "b3734a",
+    "waterRowHint": "394ceb",
+    "remove": "d6072f",
+    "removeHint": "b5249d",
+    "add": "4fa71e",
+    "choose": "bfa996",
+    "addHint": "55fc3f"
    },
    "bodyCapsule": {
     "categories": {
@@ -6513,7 +6652,7 @@
      "shadowDynamicDeallocationMode": "343b24",
      "shadowCacheInvalidateUseHzb": "4fed2f",
      "shadowDeferredInvalidationBudget": "17aac4",
-     "shadowInvalidateOnLodDelta": "5e3cca",
+     "shadowInvalidateOnLodDelta": "af7300",
      "shadowCacheFramesStaticThreshold": "2e298e",
      "shadowCacheMaxPageAgeSinceLastRequest": "86edbc",
      "shadowCacheMaxLightAgeSinceLastRequest": "7ca3f1",
@@ -7359,7 +7498,6 @@
      "thinWaterTiledSceneColorCopy": "10b05a",
      "thinWaterWaveOps": "134128",
      "thinWaterDepthPrepass": "ac0d75",
-     "thinWaterOptimizedClear": "a4b11b",
      "thinWaterUnderwaterFogWhenCameraIsAboveWater": "37baf3",
      "thinWaterUnderwaterTest": "558e2f",
      "thinWaterUnderwaterTraceDistance": "111075",
@@ -7377,7 +7515,13 @@
      "thinWaterRefractionFresnelCulling": "ce2913",
      "thinWaterRefractionFresnelCullingFadeRange": "260b66",
      "thinWaterRefractionDepthCulling": "bb51fe",
-     "thinWaterRefractionDepthCullingFadeRange": "4d5a77"
+     "thinWaterRefractionDepthCullingFadeRange": "4d5a77",
+     "thinWaterCaustics": "940285",
+     "thinWaterCausticsDepth": "256adf",
+     "thinWaterRipples": "33c9bf",
+     "thinWaterRipplesStrength": "f709eb",
+     "thinWaterRipplesScale": "8ac369",
+     "thinWaterRipplesSpeed": "56507f"
     },
     "hairStrands": {
      "hairStrands": "202c8a",
@@ -10314,7 +10458,6 @@
       "thinWaterTiledSceneColorCopy": "48a4fc",
       "thinWaterWaveOps": "6e37a1",
       "thinWaterDepthPrepass": "baa1b4",
-      "thinWaterOptimizedClear": "d4d7b5",
       "thinWaterUnderwaterFogWhenCameraIsAboveWater": "e864a0",
       "thinWaterUnderwaterTest": "359e28",
       "thinWaterUnderwaterTraceDistance": "22d3ec",
@@ -10332,7 +10475,13 @@
       "thinWaterRefractionFresnelCulling": "414d19",
       "thinWaterRefractionFresnelCullingFadeRange": "598283",
       "thinWaterRefractionDepthCulling": "117943",
-      "thinWaterRefractionDepthCullingFadeRange": "58e31f"
+      "thinWaterRefractionDepthCullingFadeRange": "58e31f",
+      "thinWaterCaustics": "49057d",
+      "thinWaterCausticsDepth": "43c57c",
+      "thinWaterRipples": "3c5c7d",
+      "thinWaterRipplesStrength": "6cd455",
+      "thinWaterRipplesScale": "7873e1",
+      "thinWaterRipplesSpeed": "9938f5"
      },
      "hairStrands": {
       "hairStrands": "29e5fd",
@@ -14566,7 +14715,11 @@
      "densityVolumesIndirectionGridOn": "787c37",
      "densityVolumesCLODOn": "9b1560",
      "lightingCacheOn": "20acbb",
-     "fogInscatteringNot0": "a2f217"
+     "fogInscatteringNot0": "a2f217",
+     "thinWaterCausticsOn": "ca0933",
+     "sampledSunsOff": "049408",
+     "thinWaterRipplesOn": "d15448",
+     "thinWaterRipplesStrengthAbove0": "4572e1"
     }
    },
    "ragdoll": {
@@ -16014,6 +16167,10 @@
    "cameraPost": {
     "vignette": "52b3ba",
     "sharpness": "dc402d"
+   },
+   "frameCost": {
+    "costs": "5c5beb",
+    "saves": "488c3d"
    }
   },
   "explorer": {
@@ -19877,6 +20034,8 @@
     "fogSphere": "105594",
     "planarReflection": "4dc5f4",
     "cubeCapture": "2ed147",
+    "water": "91f763",
+    "waterExclusion": "1cf6ab",
     "sequencePlayer": "6cc360"
    },
    "noLevel": "e8e0a0"
@@ -21924,6 +22083,12 @@
     "cubeCaptures_one": "92f083",
     "cubeCaptures_many": "92f083",
     "cubeCaptures_other": "92f083",
+    "waters_one": "69c8eb",
+    "waters_many": "69c8eb",
+    "waters_other": "69c8eb",
+    "waterExclusions_one": "0224c2",
+    "waterExclusions_many": "0224c2",
+    "waterExclusions_other": "0224c2",
     "soundFiles_one": "9cf3a1",
     "soundFiles_many": "9cf3a1",
     "soundFiles_other": "9cf3a1",

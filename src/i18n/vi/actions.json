@@ -717,6 +717,9 @@
     },
     "camera": {
       "setPostProcess": "Đặt hậu xử lý của camera"
+    },
+    "water": {
+      "applyPreset": "Tạo diện mạo cho nước"
     }
   }
 }

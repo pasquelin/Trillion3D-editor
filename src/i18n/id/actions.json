@@ -717,6 +717,9 @@
     },
     "camera": {
       "setPostProcess": "Atur pascaproses kamera"
+    },
+    "water": {
+      "applyPreset": "Beri air tampilan"
     }
   }
 }

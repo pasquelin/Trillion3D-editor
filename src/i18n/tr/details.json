@@ -20,6 +20,8 @@
       "fogSphere": "Sis küresi",
       "planarReflection": "Düzlemsel yansıma",
       "cubeCapture": "Yansıma yakalama",
+      "water": "Su",
+      "waterExclusion": "Susuz hacim",
       "sequencePlayer": "Sekans oynatıcı"
     },
     "shapes": {
@@ -758,6 +760,140 @@
       "capture": "Yakala",
       "captureHint": "Yansımaların henüz göstermediği bir değişiklikten sonra odayı şimdi yeniden yakalar. Yenileri hazır olana kadar eskiler ekranda kalır",
       "nothing": "Hiç yansıma yakalanmadı. Yakalamayı ve üst öğelerini gösterin, yalıtımdan çıkın ve parlaklığını 0’ın üzerine çıkarın."
+    },
+    "water": {
+      "sections": {
+        "main": {
+          "title": "Su",
+          "description": "Aktörün yüksekliği yüzeyin yüksekliğidir."
+        },
+        "drawing": {
+          "title": "Tüm suların ışığı ve kırışıklıkları",
+          "description": "Bu ayarlar sahnedeki tüm sular için geçerlidir."
+        },
+        "waves": {
+          "title": "Dalgalar",
+          "description": "Yüzen nesneleri taşırlar."
+        },
+        "floating": {
+          "title": "Yüzme",
+          "description": "Dinamik fizikli bir nesne sudan hafifse yüzer. Çizilen yüzeyin dışında da nesneler bu yükseklikte yüzer."
+        },
+        "camera": {
+          "title": "Su altı",
+          "description": "Yüzeyin altına geçen bir kameranın gördüğü şey."
+        },
+        "advanced": {
+          "title": "Gelişmiş",
+          "description": "Görünümü inceltmek ya da çamur yapmak için."
+        },
+        "drawingDetails": {
+          "title": "Işık ve kırışıklık ayrıntıları",
+          "description": "Bu ayarlar sahnedeki tüm sular için geçerlidir."
+        },
+        "quality": {
+          "title": "Su kalitesi ve maliyeti",
+          "description": "Bu ayarlar sahnedeki tüm sular için geçerlidir. Hangilerinin kare süresine mal olduğunu ipuçları söyler."
+        }
+      },
+      "preset": "Görünüm",
+      "presetOwn": "Özel",
+      "presetHint": "Bu suyun renk tonunu, berraklığını, dalgalarını ve akıntısını yazar. Sahnede başka sular varsa onların ışık desenleri ve kırışıklıkları değişmez",
+      "presets": {
+        "stream": "Dere",
+        "lake": "Göl",
+        "sea": "Deniz",
+        "murky": "Bulanık su"
+      },
+      "size": "Boyut (m)",
+      "sizeHint": "Genişlik aktörün X eksenini, uzunluk Z eksenini izler. Aynı yükseklikteki tüm suların en uzun kenarından 64 kattan fazla kısa olan bir dalga çizilmez ve hiçbir şey taşımaz. Ekranı dolduran bir su daha fazla kare süresine mal olur",
+      "fields": {
+        "tint": "Renk tonu",
+        "visibility": "Berraklık (m)",
+        "cloudiness": "Sudaki pus",
+        "roughness": "Yansıma bulanıklığı",
+        "waveHeight": "Dalga yüksekliği (m)",
+        "waveLength": "Dalgalar arası mesafe (m)",
+        "waveDirection": "Dalga yönü (°)",
+        "waveSteepness": "Dalga sivriliği",
+        "density": "Yoğunluk (kg/m³)",
+        "linearDrag": "Hareket freni",
+        "angularDrag": "Dönme freni",
+        "current": "Akıntı (m/s)",
+        "yield": "Çamur: direnç (Pa)",
+        "suction": "Çamur: emme (Pa)",
+        "underwater": "Su altı görüntüsü",
+        "depth": "Dibe uzaklık (m)",
+        "overlapPriority": "Öncelikli seçilen su",
+        "waveSpread": "Dalga yayılımı",
+        "wavePhase": "Dalga öne kaydırma (°)",
+        "reflectivity": "Yansıma gücü",
+        "refractionIndex": "Işık sapması",
+        "forwardScattering": "Sudaki ışığın yönü",
+        "behindColor": "İçinden görünen renk",
+        "cover": "Opak katman",
+        "coverColor": "Katman rengi"
+      },
+      "fieldHints": {
+        "tint": "Beyaz bir dibin suyun içinden aldığı renk. Soluk bir ton berrak su verir",
+        "visibility": "Suyun tüm rengini aldığı mesafe: suyun içinde daha uzağı görmek için artırın",
+        "cloudiness": "Suyun dipten önce geri gönderdiği ışık, çamurda olduğu gibi: 0’da su tertemizdir",
+        "roughness": "0’da yansımalar aynadaki gibi keskindir; daha yüksekte bulanıklaşır",
+        "waveHeight": "Durgun yüzeyden en yüksek dalga tepesine kadar. 0’da su düzdür ve daha az kare süresine mal olur",
+        "waveLength": "En büyük dalganın iki tepesi arasındaki mesafe. Büyük bir suda kısa dalgalar kare süresine mal olur",
+        "waveDirection": "Dalgaların gittiği yön: 0 dünyanın X eksenini, 90 Z eksenini izler",
+        "waveSteepness": "0’da dalgalar yuvarlaktır; 1’de tepeleri sivridir",
+        "density": "Tatlı su için 1000, deniz suyu için 1025. Değer yükseldikçe nesneler daha iyi yüzer",
+        "linearDrag": "Suyun ilerleyen ya da batan bir nesneyi ne kadar yavaşlattığı",
+        "angularDrag": "Suyun dönen bir nesneyi ne kadar yavaşlattığı",
+        "current": "Yüzen nesneleri dünyanın eksenleri boyunca sürükler",
+        "yield": "Bir nesne batmadan önce çamurun dayandığı itme: su için 0, yumuşak çamur için 2000 ile 5000 arası",
+        "suction": "Çamurdan çıkan bir nesneyi tutan kuvvet: su için 0, çamur için 5000 ile 10000 arası",
+        "underwater": "Kamera yüzeyin altına geçtiğinde görüntüyü renklendirir ve bulandırır. Yalnızca su altında kare süresine mal olur",
+        "depth": "Su altı görüntüsü için dibe olan uzaklık. Boşsa motor yüzeyin altındaki zemini arar",
+        "overlapPriority": "Dalgaları ve nesneleri yalnızca bir su taşır: numarası en büyük olan. İki suyun içindeki kamera da aynı kurala uyar",
+        "waveSpread": "0’da tüm dalgalar aynı yöne gider; 1’de denizdeki gibi kesişir",
+        "wavePhase": "Dalgaların başlangıcını kaydırır: 360 tam bir turdur",
+        "reflectivity": "Yüzeye dik bakıldığında geri gönderdiği ışık: su için 0,25",
+        "refractionIndex": "Suyun içinden görüneni ne kadar çarpıttığı: 1 hiç çarpıtmaz, 1,33 sudur",
+        "forwardScattering": "Pusun geri gönderdiği ışığın gittiği yön: 0’ın üstünde ileri, altında geri",
+        "behindColor": "Suyun içinden görünen şeyin rengini çarpar: beyaz hiçbir şeyi değiştirmez",
+        "cover": "Suyu köpük ya da yosun gibi bir katmanın altında gizler: 1’de yalnızca katman görünür",
+        "coverColor": "Köpüğün ya da yosunun rengi"
+      },
+      "needs": {
+        "height": "Önce dalgalara bir yükseklik verin.",
+        "first": "Dalgaları ve nesneleri başka bir su taşıyor: sahne başına yalnızca bir tane. Bunu seçmek için “Öncelikli seçilen su” (Dalgalar) değerini artırın.",
+        "underwater": "Önce su altı görüntüsünü etkinleştirin.",
+        "sun": "Önce gökyüzünün güneşini gölgeleriyle açın ya da gölge düşüren bir yönlü ışık yerleştirin: bu desenleri o güneş çizer.",
+        "shown": "Bu su gizli: onu ve onu içeren grupları gösterin.",
+        "cover": "Önce opak katmana 0’ın üstünde bir değer verin.",
+        "longer": "Dalgalar bu yükseklikteki suların boyutu için çok kısa. “Dalgalar arası mesafe (m)” (Dalgalar) değerini artırın ya da bu suların en büyüğünü küçültün."
+      }
+    },
+    "waterExclusion": {
+      "title": "Susuz hacim",
+      "description": "Bu kutunun içinde su çizilmez. Kenarları aktörün ölçeğini metre olarak izler.",
+      "fields": {
+        "mode": "Kesilen sular"
+      },
+      "fieldHints": {
+        "mode": "Aşağıdaki listenin korunacak suları mı yoksa kesilecek suları mı adlandırdığını seçer"
+      },
+      "modes": {
+        "allExceptListed": "Liste dışındaki tümü",
+        "onlyListed": "Yalnızca liste"
+      },
+      "waters": "Su listesi",
+      "watersDescription": "Yukarıdaki seçimin koruduğu ya da kestiği sular.",
+      "watersDiffer": "Bu hacimlerin listeleri farklı.",
+      "waterGone": "Su sahnede yok",
+      "waterRowHint": "Bu su yukarıda yapılan seçime uyar",
+      "remove": "{{name}} öğesini kaldır",
+      "removeHint": "Su sahnede kalır, yalnızca bu listeden çıkar",
+      "add": "Su ekle",
+      "choose": "Seç…",
+      "addHint": "Sahneye zaten yerleştirilmiş sular"
     },
     "bodyCapsule": {
       "categories": {
