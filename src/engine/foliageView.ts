@@ -105,8 +105,8 @@ export function createFoliageView(
   viewRay: (x: number, y: number) => ReturnType<Engine['canvasRay']>,
   /** The terrains and scatters of the same world. */
   layers: WorldLayersSync,
-  /** Whether the foliage's actions reach this view: not a world drawn aside, for one image. */
-  reached: boolean,
+  /** The document whose foliage actions reach this view; null for a world drawn aside. */
+  document: string | null,
 ) {
   // The editor camera, as the viewport took it: the panes of the quad layout have their own.
   const main = world.camera
@@ -173,9 +173,10 @@ export function createFoliageView(
     })
     return true
   }
-  const letViewGo = reached
-    ? holdFoliageView({ stats: () => surface.stats(), frameSelection })
-    : null
+  const letViewGo =
+    document === null
+      ? null
+      : holdFoliageView(document, { stats: () => surface.stats(), frameSelection })
 
   /** I held: a click of Paint places one instance. */
   let singleHeld = false
