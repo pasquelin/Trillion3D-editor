@@ -17,10 +17,10 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import ts from 'typescript'
 import { isPlainRecord } from '../src/shared/guards.ts'
-import { ENGINE, ENGINE_TYPES, ROOT } from './engine.ts'
+import { ENGINE, ENGINE_SCRATCH, ENGINE_TYPES, ROOT } from './engine.ts'
 
 const OUT = resolve(ROOT, 'public/engine/material-graph.json')
-const SCRATCH = resolve(ROOT, 'node_modules/.cache/engine-material-graph')
+const SCRATCH = resolve(ENGINE_SCRATCH, 'engine-material-graph')
 const GRAPH = 'packages/sdk-core/src/world/material/graph'
 
 const ENTRY = `
