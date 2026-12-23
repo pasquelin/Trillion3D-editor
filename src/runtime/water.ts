@@ -7,6 +7,7 @@ import {
   carryingWater,
   drawsWave,
   heldWaves,
+  SAME_LEVEL,
   surfaceCuts,
   WATER_DEFAULTS,
   waterSettings,
@@ -150,8 +151,9 @@ type Placed = { actor: Actor; object: Object3D }
 /** A surface no wave carries. */
 const FLAT: readonly [number, number] = [1, 1]
 
-/** Metres between two heights the waves cannot tell apart. */
-const SAME_LEVEL = 1e-3
+const TURN = 2 * Math.PI
+/** Seconds the game and the physics may be apart: more, and the physics did not run. */
+const OUT_OF_STEP = 0.25
 
 /** A water of the scene, and what was last read of its object. */
 type Stand = {
@@ -235,13 +237,24 @@ export function createWaterLink(
 ) {
   /** The water last set, as text; empty while the world's is none of ours. */
   let set = ''
-  /** Its waves, as text, as they were at their start. */
-  let running = ''
+  /** Seconds the waves had run when the water was last set, and those since. Kept here: the engine
+   *  counts from its last step, and what it answers after each set loses up to a step. */
+  let ran = 0
+  let since = 0
   let stands: Stand[] = []
   let cuts: Cut[] = []
 
-  /** `edited`: each surface is cut as it should be. In the game one is cut again only where its
-   *  quads no longer draw its waves: not at each frame a script stretches it, nor where it hides. */
+  /** `waves` as they stand after `ran` seconds: each its own phase, whichever others are there. */
+  const wavesNow = (waves: readonly Wave[]): Wave[] =>
+    waves.map(wave => {
+      // Deep water, as the engine's `Waves`.
+      const pace = Math.sqrt((engine.GRAVITY_PRESETS.earth * TURN) / wave.wavelength)
+      return { ...wave, phase: (wave.phase + pace * ran) % TURN }
+    })
+
+  /** `edited`: each surface is cut as it should be. In the game, or under a handle, one is cut again
+   *  only where its quads no longer draw its waves: not at each frame that stretches it, nor where
+   *  it hides. */
   const carry = (edited: boolean) => {
     const physics = world?.physics
     const floating = carryingWater(
@@ -258,13 +271,14 @@ export function createWaterLink(
     }
     const key = spec ? JSON.stringify(spec) : ''
     if (physics && key !== set) {
-      const run = spec ? JSON.stringify(waves) : ''
-      // The same waves go on from where they are: set again as they were, they would start over at
-      // each frame a script moves their water.
-      const now = spec && run === running ? physics.waterSurface?.wavesNow() : undefined
-      physics.water = spec && now ? { ...spec, waves: now } : spec
+      // The physics did not run as the game did, its files on their way for one: its time is the one
+      // seen.
+      const seen = physics.waterSurface?.time
+      ran += seen !== undefined && Math.abs(since - seen) > OUT_OF_STEP ? seen : since
+      since = 0
+      // Set as they began, the waves would start over at each frame a script moves their water.
+      physics.water = spec && { ...spec, waves: wavesNow(waves) }
       set = key
-      running = run
     }
     const drawn = spec && physics ? physics.waterSurface : null
     for (const { actor, mesh, shows, height, x, z } of stands) {
@@ -286,8 +300,9 @@ export function createWaterLink(
   }
 
   return {
-    /** After an edit, or an object built anew: the scene's actors as they stand. */
-    link(placed: Iterable<Placed>, findObject: (id: string) => Object3D | null) {
+    /** After an edit, or an object built anew: the scene's actors as they stand. `dragged`: a
+     *  gesture goes on, whose end links again. */
+    link(placed: Iterable<Placed>, findObject: (id: string) => Object3D | null, dragged = false) {
       stands = []
       cuts = []
       objectOf = findObject
@@ -300,16 +315,19 @@ export function createWaterLink(
         } else if (actor.kind === 'waterExclusion')
           cuts.push({ actor, node: object as ExclusionNode, shows: showsUnder(object, root) })
       }
-      if (stands.length > 0 || set !== '') carry(true)
+      if (stands.length > 0 || set !== '') carry(!dragged)
       cuts.forEach(writeCut)
     },
-    /** Once a frame of the game: what a script moved, hid or destroyed since. Makes nothing while
-     *  nothing changed; a scene with no water pays one comparison. */
-    follow() {
+    /** Once a frame of the game, of `dt` seconds: what a script moved, hid or destroyed since. Makes
+     *  nothing while nothing changed; a scene with no water pays one comparison. */
+    follow(dt: number) {
       if (stands.length === 0) return
       let changed = false
       for (const stand of stands) if (readStand(stand, root)) changed = true
       if (changed) carry(false)
+      const physics = world?.physics
+      // After the set, as the engine: its waves start at the step before this frame's.
+      if (physics?.enabled && !physics.paused) since += dt * physics.timeScale
       for (const cut of cuts) {
         if (!cut.node._alive) continue
         const shows = showsUnder(cut.node, root)

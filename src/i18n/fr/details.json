@@ -806,7 +806,7 @@
         "murky": "Eau trouble"
       },
       "size": "Taille (m)",
-      "sizeHint": "La largeur suit l’axe X de l’acteur, la longueur son axe Z. Une vague dont la longueur est plus de 64 fois plus petite que le grand côté de l’eau n’est pas dessinée et ne porte rien. Une eau qui remplit l’écran coûte plus de temps d’image",
+      "sizeHint": "La largeur suit l’axe X de l’acteur, la longueur son axe Z. Une vague plus de 64 fois plus courte que le plus grand côté des eaux à la même hauteur n’est pas dessinée et ne porte rien. Une eau qui remplit l’écran coûte plus de temps d’image",
       "fields": {
         "tint": "Teinte",
         "visibility": "Clarté (m)",
@@ -867,7 +867,8 @@
         "underwater": "Activez d’abord l’image sous l’eau.",
         "sun": "Allumez d’abord le soleil du ciel avec ses ombres, ou placez une lumière directionnelle qui projette des ombres : ce soleil dessine ces motifs.",
         "shown": "Cette eau est cachée : affichez-la, avec les groupes qui la contiennent.",
-        "cover": "Donnez d’abord une couche opaque au-dessus de 0."
+        "cover": "Donnez d’abord une couche opaque au-dessus de 0.",
+        "longer": "Les vagues sont trop courtes pour la taille des eaux à cette hauteur. Augmentez « Écart entre les vagues » (Vagues) ou réduisez la plus grande de ces eaux."
       }
     },
     "waterExclusion": {
