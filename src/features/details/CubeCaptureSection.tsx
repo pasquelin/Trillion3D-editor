@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/Button'
+import { ActionField } from '@/components/ActionField'
 import { DescriptorSection } from '@/components/DescriptorSection'
-import { PropertyRow } from '@/components/PropertyRow'
 import { act } from '@/core/actions/registry'
 import { useSettingInForce } from '@/features/settings/gates/useSettingInForce'
 import { captureWait, isDark, type CaptureWait } from '@/features/viewport/captureWait'
@@ -108,16 +107,13 @@ export function CubeCaptureSection({ actor }: { actor: Capture }) {
       onChange={(name, value) => patch({ [name]: value })}
       onPatch={patch}
     >
-      <PropertyRow label={t('details.cubeCapture.captureRow')}>
-        <Button
-          {...HINT_LEFT(t(waits ?? 'details.cubeCapture.captureHint'))}
-          className="w-full"
-          disabled={waits !== undefined}
-          onClick={() => act('viewport.captureReflections', { ids }, 'ui')}
-        >
-          {t('details.cubeCapture.capture')}
-        </Button>
-      </PropertyRow>
+      <ActionField
+        label={t('details.cubeCapture.captureRow')}
+        action={t('details.cubeCapture.capture')}
+        hint={HINT_LEFT(t(waits ?? 'details.cubeCapture.captureHint'))}
+        disabled={waits !== undefined}
+        onAction={() => act('viewport.captureReflections', { ids }, 'ui')}
+      />
     </DescriptorSection>
   )
 }

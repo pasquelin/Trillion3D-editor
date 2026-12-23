@@ -22,6 +22,8 @@ export type PropertyRowProps = {
   shape?: PropertyShape
   /** What the line ends with — a button that acts on the value, never one that replaces it. */
   actions?: ReactNode
+  /** Tooltip attributes already resolved, worn by the name. */
+  hint?: Record<string, string>
 }
 
 /**
@@ -39,13 +41,19 @@ export type PropertyRowProps = {
  * hand; a group draws both families side by side, so one of them drifting is two label columns
  * in the same box.
  */
-export function PropertyRow({ label, children, shape = 'inline', actions }: PropertyRowProps) {
+export function PropertyRow({
+  label,
+  children,
+  shape = 'inline',
+  actions,
+  hint,
+}: PropertyRowProps) {
   // Stacked, the value sits UNDER the name rather than beside it — so there is no column, no
   // rule, no fixed gauge, and no end column to hold either.
   if (shape === 'stacked') {
     return (
       <div className="text-tiny flex min-w-0 flex-col gap-2">
-        <span title={label} className="text-muted shrink-0">
+        <span title={label} className="text-muted shrink-0" {...hint}>
           {label}
         </span>
         <div className="text-text min-w-0">{children}</div>
@@ -61,6 +69,7 @@ export function PropertyRow({ label, children, shape = 'inline', actions }: Prop
       // panel; centred, it floated beside the middle of a wrapped path.
       className={cn(shape === 'wrap' && 'items-start')}
       actions={actions}
+      hint={hint}
     >
       <div
         className={cn(

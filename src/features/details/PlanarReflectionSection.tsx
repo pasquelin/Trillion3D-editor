@@ -1,7 +1,7 @@
 import { mdiClose } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
 import { DescriptorSection } from '@/components/DescriptorSection'
-import { PropertyLine } from '@/components/PropertyLine'
+import { PropertyRow } from '@/components/PropertyRow'
 import { PropertySection } from '@/components/PropertySection'
 import { QuietNote } from '@/components/QuietNote'
 import { SelectField } from '@/components/SelectField'
@@ -113,10 +113,9 @@ function HiddenActorsSection({ actor }: { actor: Mirror }) {
       ) : (
         <>
           {hidden.map(id => (
-            <PropertyLine
+            <PropertyRow
               key={id}
               label={nameOf(id)}
-              root="div"
               hint={HINT_LEFT(t('details.planarReflection.hiddenRowHint'))}
               actions={
                 <ToolButton
@@ -130,7 +129,7 @@ function HiddenActorsSection({ actor }: { actor: Mirror }) {
               }
             >
               {null}
-            </PropertyLine>
+            </PropertyRow>
           ))}
           <SelectField<string>
             label={t('details.planarReflection.hide')}
