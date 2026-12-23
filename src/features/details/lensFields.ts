@@ -48,8 +48,8 @@ const hasFlag = (box: unknown): boolean =>
 
 /**
  * The lens fields that change nothing as `values` stand — what the scene sets, over what a fresh
- * pass holds —, each with the key of what to turn on first; every one,
- * the focus and the aperture included, while the quality in force draws none. Paths are under the engine's
+ * pass holds —, each with the key of what to turn on first; every one, the focus and the aperture
+ * included, while the quality in force draws none. Paths are under the engine's
  * `modules/effects/depthOfField/`.
  */
 export function lensWaits(

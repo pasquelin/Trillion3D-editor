@@ -62,8 +62,8 @@ const SETTING_MODULES: Readonly<Record<string, string>> = {
 
 /**
  * A scene's picture's settings (`settings.post`) only a module reads: its bloom, its motion
- * blur and its depth of field, the effects'. Its exposure, curve, vignette, sharpening and post-process materials are no
- * module's.
+ * blur and its depth of field, the effects'. Its exposure, curve, vignette, sharpening and
+ * post-process materials are no module's.
  */
 const POST_MODULES: Readonly<Record<string, string>> = {
   bloom: 'effects',

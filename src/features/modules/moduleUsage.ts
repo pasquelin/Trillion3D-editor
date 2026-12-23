@@ -1,6 +1,12 @@
 import { projectPathsWhere } from '@/features/content/fileOps'
 import { backdropOf } from '@/features/details/backdrop'
-import { focusesAtDistance, parseLevel, type Actor, type Level } from '@/model/level'
+import {
+  focusesAtDistance,
+  parseLevel,
+  type Actor,
+  type Level,
+  type PostSettings,
+} from '@/model/level'
 import { instanceCount } from '@/model/foliageInstances'
 import { machineOf, NO_MACHINE } from '@/model/machine'
 import { isAvatarPath, readAvatar } from '@/model/avatar'
@@ -41,6 +47,10 @@ type Usage = (project: ProjectContents) => ModuleUse[]
 /** How many of the scenes hold a world layer of `kind`: a terrain, a scatter. */
 const holding = (levels: readonly Level[], kind: WorldLayer['kind']): number =>
   levels.filter(level => layersOf(level).some(layer => layer.kind === kind)).length
+
+/** How many of the scenes set the picture's effect `name` (`settings.post`). */
+const setting = (levels: readonly Level[], name: keyof PostSettings): number =>
+  levels.filter(level => level.settings.post?.[name] !== undefined).length
 
 /** How many of the actors of every scene `test` takes. */
 const counted = (levels: readonly Level[], test: (actor: Actor) => boolean): number =>
@@ -125,18 +135,9 @@ export const MODULE_USAGE: Readonly<Record<string, Usage>> = {
   // Without it the picture has no bloom, no depth of field, no motion blur: the scenes' settings
   // and the cameras' focus stay.
   effects: ({ levels }) => [
-    {
-      use: 'bloomScenes',
-      count: levels.filter(level => level.settings.post?.bloom !== undefined).length,
-    },
-    {
-      use: 'blurScenes',
-      count: levels.filter(level => level.settings.post?.motionBlur !== undefined).length,
-    },
-    {
-      use: 'focusScenes',
-      count: levels.filter(level => level.settings.post?.depthOfField !== undefined).length,
-    },
+    { use: 'bloomScenes', count: setting(levels, 'bloom') },
+    { use: 'blurScenes', count: setting(levels, 'motionBlur') },
+    { use: 'focusScenes', count: setting(levels, 'depthOfField') },
     { use: 'focusCameras', count: counted(levels, focuses) },
   ],
   // Without it a scene has no ground of its own: no terrain built, nothing scattered over it, no
