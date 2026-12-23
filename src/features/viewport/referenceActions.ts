@@ -13,6 +13,7 @@ import { CALL_WAIT_SECONDS } from '@/mcp/protocol'
 import { safeFileName } from '@/model/project'
 import { onDisk } from '@/project/fileOps'
 import { folderFor } from '@/project/roleFolders'
+import { nothing } from '@/runtime/actors'
 import { useEditorStore, writeLog } from '@/stores/editor'
 import { requireLevel, SCENE_DOCUMENT, useLevelStore } from '@/stores/level'
 import { PAINTED_SKIES } from '@/stores/livePictures'
@@ -30,8 +31,6 @@ import { noViewportEdit } from './viewActions'
 /** The task of the reference image under way, for the button that starts and stops it. */
 export const useReferenceTask = create<{ taskId: string | null }>()(() => ({ taskId: null }))
 
-const nothing = () => {}
-
 /** A view nobody clicks nor looks at: it hears no hand, and tells nothing. */
 const UNWATCHED: Omit<ViewportEvents, 'document'> = {
   onPick: nothing,
@@ -47,7 +46,10 @@ const UNWATCHED: Omit<ViewportEvents, 'document'> = {
   model: false,
 }
 
-const SIDE = z.number().int().min(64).max(4096)
+/** The shortest and the longest side of a picture, in pixels. */
+const SHORTEST = 64
+const LONGEST = 4096
+const SIDE = z.number().int().min(SHORTEST).max(LONGEST)
 
 /** The size asked, or the view's own: one side asked alone keeps the view's shape. */
 function sizeFor(
@@ -55,7 +57,7 @@ function sizeFor(
   { width, height }: { width?: number; height?: number },
 ): { width: number; height: number } {
   const shape = view.width / Math.max(1, view.height) || 16 / 9
-  const held = (side: number) => Math.min(4096, Math.max(64, Math.round(side)))
+  const held = (side: number) => Math.min(LONGEST, Math.max(SHORTEST, Math.round(side)))
   if (width) return { width, height: height ?? held(width / shape) }
   if (height) return { width: held(height * shape), height }
   return { width: held(view.width), height: held(view.height) }
@@ -65,7 +67,7 @@ export const REFERENCE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'viewport.referenceImage',
     title: 'actions.viewport.referenceImage',
-    description: `Draws the reference image of the view in front and saves it as a PNG in the project's image folder: each pixel the mean of samples² whole frames (samples 8: 64), the engine's approximations off (render scale 1, no temporal antialiasing, shadows at full detail). Slow, up to several minutes: what a rendering setting is compared with. It shows the level as it opens, seen from the view's camera at its lens: particles and animations at their start, no grid, handle nor selection. width, height: 64 to 4096, the view's own by default. Refused by the engine, with its reason, when the view never settles, the shadows' memory runs short or a planar mirror is in view. Answers { path, width, height, samples }, or { taskId } when it lasts past ${CALL_WAIT_SECONDS} s: task.wait follows it, task.cancelLocalTask stops it. One at a time.`,
+    description: `Draws the reference image of the view in front and saves it as a PNG in the project's image folder: each pixel the mean of samples² whole frames (samples 8: 64), the engine's approximations off (render scale 1, no temporal antialiasing, shadows at full detail). Slow, up to several minutes: what a rendering setting is compared with. It shows the level as it opens, seen from the view's camera at its lens: particles and animations at their start, no grid, handle nor selection. width, height: ${SHORTEST} to ${LONGEST}, the view's own by default. Refused by the engine, with its reason, when the view never settles, the shadows' memory runs short or a planar mirror is in view. Answers { path, width, height, samples }, or { taskId } when it lasts past ${CALL_WAIT_SECONDS} s: task.wait follows it, task.cancelLocalTask stops it. One at a time.`,
     input: z.object({
       width: SIDE.optional(),
       height: SIDE.optional(),
