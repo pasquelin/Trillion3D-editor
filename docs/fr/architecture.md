@@ -165,8 +165,9 @@ quatre-là ne s'éteignent pas depuis l'éditeur et leurs surfaces restent offer
   modèles qui jouent un mouvement ou un graphe, ceux des scènes et ceux des avatars), `animationGraphs`, `motions` (les fichiers de
   mouvement du dossier des animations) et `filmCameras` (les caméras à objectif de cinéma) ; pour
   l'audio, `ambientSounds`, `audioVolumes` et `soundFiles` (les sons d'une séquence ne sont pas
-  comptés : le décompte ne lit aucun fichier de séquence) ; pour les effets d'image, `bloomScenes`
-  et `focusScenes` (les scènes qui règlent un halo, une profondeur de champ) et `focusCameras` (les
+  comptés : le décompte ne lit aucun fichier de séquence) ; pour les effets d'image, `bloomScenes`,
+  `blurScenes` et `focusScenes` (les scènes qui règlent un halo, un flou de mouvement, une
+  profondeur de champ) et `focusCameras` (les
   caméras qui font le point) ; pour le feuillage, `plantedScenes` (les scènes avec au moins une
   instance posée), `unplantedScenes` (celles sans rien de posé qui gardent un type, un volume
   procédural ou un volume bloquant) et `foliageTypes` (les fichiers de type de feuillage). Un
@@ -385,11 +386,11 @@ quatre-là ne s'éteignent pas depuis l'éditeur et leurs surfaces restent offer
   - les réglages de scène d'un module (`SETTING_MODULES`, `moduleOfSetting`, `src/model/kindModules.ts` :
     `sky`, `skybox`, `skyAside` pour le ciel, `gravity` pour la physique) : `level.updateSettings`
     les refuse module éteint. L'image de la scène (`settings.post`) a sa table, `POST_MODULES`
-    (`moduleOfPost`, `modulesOfPost`) : le halo (`bloom`, `bloomKernel`) et la profondeur de champ
+    (`moduleOfPost`, `modulesOfPost`) : le halo (`bloom`, `bloomKernel`), le flou de mouvement (`motionBlur`) et la profondeur de champ
     (`depthOfField`) sont des effets, l'exposition, la courbe, la vignette, la netteté et les
     matières de post-traitement n'en sont pas. `level.updateSettings` ne refuse un `post` que s'il
     change l'un d'eux (écrit tel quel, il ne touche rien ; retiré, il touche le module), et
-    Détails ne montre plus ces deux sections (`PostSettingsSection.tsx`). Les champs du Mode
+    Détails ne montre plus ces trois sections (`PostSettingsSection.tsx`). Les champs du Mode
     de jeu sont aussi suivis : `GAME_MODE_MODULES` (`moduleOfGameMode`) met `startSequence` à
     l'animation, et le panneau Mode de jeu comme `project.update` s'y rangent ;
   - les types de ligne et de bouton qui créent un document (`KindFacts.module`,

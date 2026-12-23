@@ -2733,6 +2733,12 @@
           "preFilterMult": "Multiplies the brightness above the threshold: higher, bright lights throw a stronger glow.",
           "bufferScale": "The strip added around the image before the calculation, as a share of its width: too narrow, a glow cut by one edge comes back at the other; wider, it costs more."
         }
+      },
+      "motionBlur": {
+        "amount": "How long the streaks are against the path covered during one frame, from 0 to 1: higher, what moves leaves a longer streak. 0 turns the blur off.",
+        "max": "The length no streak goes past, in percent of the image’s width: it holds back very fast moves. 0 turns the blur off.",
+        "motionBlurTargetFrameRate": "The blur is worked out as if the game ran at this rate: it keeps one length on a fast or a slow machine. 0 follows the actual rate.",
+        "cameraMotion": "A camera that turns or moves blurs the scenery too. Unticked, only the objects that move leave a streak."
       }
     },
     "compiler": {
@@ -5630,6 +5636,12 @@
             "preFilterMult": "Boost Strength (×)",
             "bufferScale": "Margin Around the Image"
           }
+        },
+        "motionBlur": {
+          "amount": "Amount",
+          "max": "Longest Streak (%)",
+          "motionBlurTargetFrameRate": "Reference Frame Rate (fps)",
+          "cameraMotion": "Camera Motion Blur"
         }
       },
       "compiler": {

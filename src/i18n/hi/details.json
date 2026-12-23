@@ -482,7 +482,12 @@
         "bloomConvolution": "Choose the “Convolution” method first.",
         "bloomKernel": "Give “Kernel” a picture first: the glow stays Gaussian without it.",
         "bloomSpread": "Raise “Convolution Intensity” and “Scatter Dispersion” above 0 first.",
-        "bloomBoost": "First give “Boost Ceiling” a number above “Boost Threshold”."
+        "bloomBoost": "First give “Boost Ceiling” a number above “Boost Threshold”.",
+        "blurMaxReset": "Put “Motion Blur Max Override” back to -1 first (Rendering › Image Effects).",
+        "blurFrameRateReset": "Put “Motion Blur Target FPS Override” back to -1 first (Rendering › Image Effects).",
+        "blurScale": "Raise “Motion Blur Scale” above 0 first (Rendering › Image Effects).",
+        "blurAmount": "Raise the motion blur’s “Amount” above 0 first.",
+        "blurMax": "Raise “Longest Streak” above 0 first."
       },
       "toneMapping": "डिस्प्ले वक्र",
       "toneMappingHint": "सीन की रोशनी को स्क्रीन के रंगों तक लाता है। “फ़िल्मिक” हाइलाइट्स को फ़िल्म की तरह नरम करता है; “कोई नहीं” उन्हें सीधे काट देता है।",
@@ -507,6 +512,8 @@
       "radiusHint": "ब्लूम के छह स्तरों में से हर एक का आकार गुणा करता है: जितना ऊँचा, उतना दूर तक फैलता है।",
       "bloomKernel": "Kernel",
       "bloomKernelHint": "The square picture of how one point of light spreads, brightest at its centre: a star, a streak. An .hdr or .exr file keeps a centre far brighter than the rest.",
+      "motionBlur": "Motion Blur",
+      "motionBlurHint": "Stretches what moves fast, like a camera’s open shutter",
       "depthOfField": "डेप्थ ऑफ़ फ़ील्ड",
       "depthOfFieldHint": "एक दूरी पर फ़ोकस करता है और बाक़ी को धुंधला होने देता है",
       "enabled": "चालू",

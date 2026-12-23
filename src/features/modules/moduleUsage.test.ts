@@ -136,7 +136,7 @@ describe('what a project uses the effects for', () => {
       levels: [
         set({ bloom: { intensity: 2 }, depthOfField: { aperture: 2 } }),
         set({ bloom: {}, exposure: 2 }),
-        set({ vignette: 0 }),
+        set({ vignette: 0, motionBlur: { amount: 0.5 } }),
         levelOf([focusing('manual'), focusing('tracking'), focusing('disable'), camera, flat]),
       ],
       files: [],
@@ -144,6 +144,7 @@ describe('what a project uses the effects for', () => {
 
     expect(usesOf('effects', project)).toEqual([
       { use: 'bloomScenes', count: 2 },
+      { use: 'blurScenes', count: 1 },
       { use: 'focusScenes', count: 1 },
       { use: 'focusCameras', count: 2 },
     ])

@@ -265,7 +265,7 @@ le moteur publié avec eux, et `modules.set` refuse un nom que le moteur n'a pas
   les particules : `effects`, `particleSystems` ; le paysage : `landscapes`, `scatters`, `grass` ;
   l'animation : `sequencePlayers`, `sequences`, `animatedModels`, `animationGraphs`, `motions`,
   `filmCameras` ; l'audio : `ambientSounds`, `audioVolumes`, `soundFiles` ; les effets d'image :
-  `bloomScenes`, `focusScenes`, `focusCameras` ; le feuillage : `plantedScenes`, `unplantedScenes`, `foliageTypes`).
+  `bloomScenes`, `blurScenes`, `focusScenes`, `focusCameras` ; le feuillage : `plantedScenes`, `unplantedScenes`, `foliageTypes`).
 - `modules.set {name, enabled, withDependents?, acknowledgeUse?, saveFirst?, discardUnsaved?}`
   (risque `files`). Allumer rallume aussi les modules qu’il demande. Éteindre est refusé, avec la
   raison, tant que des modules encore allumés le demandent (sauf `withDependents: true`, qui les
@@ -296,7 +296,7 @@ true`). Les onglets ouverts de ses documents (une ressource physique, un ciel, u
   - l’audio refuse tous les `sound.*` et `audio.*` et les actions de la rangée audio de l'éditeur de séquences
     (clips de son) ; `game.sound` et `game.playSound` restent appelables et ne font rien ;
   - les effets d’image refusent `level.updateSettings` quand son `post` change ou retire le halo
-    (`bloom`, `bloomKernel`) ou la profondeur de champ (`depthOfField`) — l’exposition, la courbe, la vignette, la
+    (`bloom`, `bloomKernel`), le flou de mouvement (`motionBlur`) ou la profondeur de champ (`depthOfField`) — l’exposition, la courbe, la vignette, la
     netteté et les matières ne sont pas concernées —, et les champs de profondeur de champ d’une
     caméra, qui demandent aussi l’animation ;
   - le feuillage refuse les actions du mode Feuillage, sauf l’herbe (au paysage) ; `foliage.list`

@@ -1194,6 +1194,8 @@ export const PostSettings = z.object({
    * `convolution` method draws with (`effect.bloom`'s `convolution.kernel`), which needs one.
    */
   bloomKernel: z.string().min(1).optional(),
+  /** The options of `effect.motionBlur` (`amount`, `max`…), on the world's motion blur pass. */
+  motionBlur: engineFields(z.record(z.string(), JsonValue)).optional(),
   /** The options of `effect.depthOfField` (`focusDistance` in metres, `aperture` f-stop…), added as a pass. */
   depthOfField: engineFields(z.record(z.string(), JsonValue)).optional(),
   /** The post-process materials: material files (`.mtlx`) joined to the image. */
@@ -1255,7 +1257,7 @@ export const LevelSettings = z.object({
   killZ: z.number(),
   /** This level's engine settings, over the project's. */
   engine: EngineSettings.optional(),
-  /** Exposure, display curve, vignette, bloom and depth of field of this level. */
+  /** Exposure, display curve, vignette, bloom, motion blur and depth of field of this level. */
   post: PostSettings.optional(),
   /**
    * The interfaces (`.ui.json` project paths) shown over the game when it starts, bottom first.
