@@ -751,12 +751,13 @@
         "box": "Choisissez d’abord la boîte : une sphère n’a pas de faces.",
         "brightness": "Mettez d’abord la luminosité au-dessus de 0.",
         "captures": "Allumez d’abord « Captures de réflexion » dans les réglages du moteur.",
-        "visible": "Montrez d’abord l’acteur : une capture cachée ne tient aucune image.",
+        "visible": "Montrez d’abord l’acteur, et ses parents : caché, ou laissé hors d’un isolement, il ne tient aucune image.",
         "scene": "Capturez depuis la scène : une séquence montre sa propre copie de cet acteur."
       },
       "captureRow": "Reflets",
       "capture": "Capturer",
-      "captureHint": "Capture la pièce de nouveau, après un changement que les reflets ne montrent pas encore. Les anciens restent à l’écran jusqu’à ce que les nouveaux soient prêts"
+      "captureHint": "Capture la pièce de nouveau, après un changement que les reflets ne montrent pas encore. Les anciens restent à l’écran jusqu’à ce que les nouveaux soient prêts",
+      "nothing": "Aucun reflet capturé. Montrez la capture et ses parents, quittez l’isolement, et mettez sa luminosité au-dessus de 0."
     },
     "bodyCapsule": {
       "categories": {

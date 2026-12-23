@@ -58,6 +58,7 @@
    "details.cubeCapture.captureRow",
    "details.cubeCapture.capture",
    "details.cubeCapture.captureHint",
+   "details.cubeCapture.nothing",
    "menus.showFlags.volumesHint",
    "place.descriptions.planarReflection",
    "place.descriptions.cubeCapture",
@@ -2753,12 +2754,13 @@
      "box": "87fa6b",
      "brightness": "d50828",
      "captures": "1a707e",
-     "visible": "fe6cc5",
+     "visible": "6f71e4",
      "scene": "1ffc33"
     },
     "captureRow": "333ccc",
     "capture": "98fbd7",
-    "captureHint": "86b6b2"
+    "captureHint": "86b6b2",
+    "nothing": "aed93a"
    },
    "bodyCapsule": {
     "categories": {

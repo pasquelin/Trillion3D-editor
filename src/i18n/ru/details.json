@@ -755,12 +755,13 @@
         "box": "Choose the box first: a sphere has no faces.",
         "brightness": "Raise the brightness above 0 first.",
         "captures": "Turn on « Cube Captures » in the engine settings first.",
-        "visible": "Show the actor first: a hidden capture holds no image.",
+        "visible": "Show the actor first, its parents too: one that is hidden, or left out of an isolation, holds no image.",
         "scene": "Capture from the scene: a sequence shows its own copy of this actor."
       },
       "captureRow": "Reflections",
       "capture": "Capture",
-      "captureHint": "Captures the room again now, after a change the reflections do not show yet. The old ones stay on screen until the new ones are ready"
+      "captureHint": "Captures the room again now, after a change the reflections do not show yet. The old ones stay on screen until the new ones are ready",
+      "nothing": "No reflection captured. Show the capture and its parents, leave the isolation, and raise its brightness above 0."
     },
     "bodyCapsule": {
       "categories": {
