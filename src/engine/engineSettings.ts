@@ -82,8 +82,9 @@ export const editorWorldOptions = ({
 }: EditorWorldFor): WorldOptions => ({
   ...worldOptionsOf(mergedSettings(project, level)),
   ...EDITOR_WORLD,
-  // Its canvas is the picture: a pixel of one is a pixel of the other, whatever the display.
-  ...(reference ? { reference: { factor: reference }, pixelRatio: 1 } : {}),
+  // Its canvas is the picture: a pixel of one is a pixel of the other, whatever the display. Its
+  // meshes appear at once: the engine's reference frames do not step the time a fade-in runs on.
+  ...(reference ? { reference: { factor: reference }, pixelRatio: 1, loadingDither: false } : {}),
 })
 
 /**

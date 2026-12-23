@@ -86,6 +86,8 @@ export async function takeReference(
     signal?.throwIfAborted()
     onStep?.(1, STEPS)
     await Promise.race([view.settled(), stopped])
+    // Then the engine's own: its geometry cut, joined and read for this view.
+    await Promise.race([view.world.awaitPages(), stopped])
     signal?.throwIfAborted()
     // Settings the engine refused open a world without them (`openEditorWorld`): its picture
     // would be an ordinary one. The world is ready before its session opens, and says its mode
