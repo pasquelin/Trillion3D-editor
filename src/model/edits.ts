@@ -203,7 +203,8 @@ export function reparent(level: Level, ids: readonly string[], parentId: string 
 }
 
 /** `actor` with the other actors its own fields name under the ids `renamed` gives them: a joint's
- *  two bodies, a Sequence Player's trigger and stand-ins, what a mirror leaves out. */
+ *  two bodies, a Sequence Player's trigger and stand-ins, what a mirror leaves out, the bones a
+ *  skinned mesh bends by. */
 function withReferences(actor: Actor, renamed: (id: string) => string): Actor {
   if (actor.kind === 'sequencePlayer')
     return {
@@ -217,6 +218,8 @@ function withReferences(actor: Actor, renamed: (id: string) => string): Actor {
     }
   if (actor.kind === 'planarReflection' && actor.hiddenActors)
     return { ...actor, hiddenActors: actor.hiddenActors.map(renamed) }
+  if (actor.kind === 'mesh' && actor.skin)
+    return { ...actor, skin: { ...actor.skin, joints: actor.skin.joints.map(renamed) } }
   if (actor.kind !== 'constraint') return actor
   return {
     ...actor,

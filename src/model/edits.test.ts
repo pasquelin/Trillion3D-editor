@@ -277,6 +277,22 @@ describe('duplicateActors', () => {
     expect(copy?.kind === 'constraint' && copy.actorB).toBe('outside')
   })
 
+  it('binds a duplicated skinned mesh to the duplicated bones, and keeps a bone left behind', () => {
+    const mesh = actorOf('m')
+    if (mesh.kind !== 'mesh') throw new Error('a mesh was asked for')
+    const skinned: Actor = {
+      ...mesh,
+      skin: { joints: ['hip', 'outside'], inverseBind: Array.from({ length: 32 }, () => 0) },
+    }
+    const level = levelOf([actorOf('hip'), actorOf('outside'), skinned])
+
+    const { level: next, ids } = duplicateActors(level, ['hip', 'm'])
+    const copy = actorById(next, ids[1] ?? '')
+
+    expect(copy?.kind === 'mesh' && copy.skin?.joints).toEqual([ids[0], 'outside'])
+    expect(actorById(next, 'm')).toEqual(skinned)
+  })
+
   it('hands a duplicated Sequence Player its duplicated trigger and stand-ins, keeps the others', () => {
     const made = createActor('sequencePlayer')
     if (made.kind !== 'sequencePlayer') throw new Error('a sequence player was asked for')
