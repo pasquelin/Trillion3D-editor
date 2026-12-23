@@ -73,6 +73,9 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
 - **Chargement et HLOD d’un acteur :** « Garder tel quel » attend « Dans le HLOD » ; un objet d’un modèle sans HLOD a ces deux lignes grisées ; le chargement par zones coupé (`partitionGrid: false`) grise « Chargement » et, en Simple, « Visible jusqu’à » ; un acteur que la construction laisse à part (modèle animé, script ou composant, physique dynamique ou cinématique, source de chargement) a toute la section grisée, avec la raison (`partitionRefusal`).
 - **Chargement et HLOD de la scène (Simple) :** les étapes sont grisées quand le chargement par zones est coupé ou sous le découpage « Hachage spatial » ; « À l’infini » attend que la chaîne de couches soit lue ; « Aperçu » reste grisé tant que le moteur ne cuit pas une scène.
 - **Son :** sans fichier ; air ; transition ; cône ; volume audio ; réverbération.
+- **Sphère de brouillard :** une densité à 0 grise les autres lignes, car les deux se multiplient ; la
+  densité à 0 reste active. La force de la lumière propre attend une couleur autre que le noir
+  (`FogSphereSection.tsx`).
 - **Composants :** actif éteint, aller-retour, réglages de script sans fichier.
 - **Séquence :** transition, pentes, fondus, boucle, sous-piste, caméra, visée (ce qui attend sa
   cible : « Regarder », « Suivre », « Mise au point sur ») ; « Jouée par le joueur » sur un acteur

@@ -4,6 +4,16 @@
     "calibrating": "Première ouverture : le moteur mesure le GPU (quelques secondes, une seule fois)",
     "noWebgpu": "Le moteur ne peut pas dessiner avec WebGPU dans ce navigateur. Ouvrez l’éditeur dans une version à jour de Chrome, Edge ou Safari.",
     "failed": "Le moteur n’a pas pu démarrer dans cette vue : le journal de sortie dit pourquoi.",
+    "reference": {
+      "start": "Dessiner l’image de référence",
+      "startHint": "Dessine la vue très lentement et sans raccourci de calcul, puis l’enregistre dans les images du projet : on y compare un réglage de rendu",
+      "stop": "Arrêter l’image de référence",
+      "stopHint": "Arrête le dessin en cours ; rien n’est enregistré",
+      "task": "Image de référence : {{name}}",
+      "file": "référence",
+      "saved": "Image de référence enregistrée : {{path}}",
+      "failed": "L’image de référence de {{name}} n’a pas été dessinée"
+    },
     "mode": "Mode de l’éditeur : ce que la colonne d’outils et les panneaux travaillent dans l’onglet en face",
     "editorModes": {
       "select": "Mode sélection",

@@ -4,6 +4,16 @@
     "calibrating": "初回の起動：エンジンがGPUを測定しています（数秒、一度だけ）",
     "noWebgpu": "エンジンはこのブラウザーでWebGPUを使って描画できません。最新版のChrome、Edge、Safariでエディターを開いてください。",
     "failed": "エンジンをこのビューで起動できませんでした。理由は出力ログに表示されています。",
+    "reference": {
+      "start": "Draw the reference image",
+      "startHint": "Draws the view very slowly and with no computing shortcut, then saves it among the project’s images: a rendering setting is compared with it",
+      "stop": "Stop the reference image",
+      "stopHint": "Stops the drawing under way; nothing is saved",
+      "task": "Reference image: {{name}}",
+      "file": "reference",
+      "saved": "Reference image saved: {{path}}",
+      "failed": "The reference image of {{name}} was not drawn"
+    },
     "mode": "エディターのモード：ツール列とパネルが、手前のタブで何を操作するかを示します。",
     "editorModes": {
       "select": "選択モード",

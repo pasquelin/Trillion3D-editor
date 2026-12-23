@@ -151,6 +151,13 @@ son travail avec `viewport_screenshot`, qui renvoie une image. Une action refus�
 erreur d’outil qui donne la raison, en anglais. Chaque action lancée par un agent est écrite dans le
 journal (Output Log) de l’éditeur.
 
+`viewport_referenceImage { width?, height?, samples? }` dessine l’image de référence de la vue et
+l’enregistre en PNG dans le dossier des images. Chaque pixel est la moyenne de `samples`² images
+entières (`samples` vaut 8 par défaut) ; la réponse donne ce total dans `samplesPerPixel`. Un côté
+demandé seul garde la forme de la vue. Le dessin attend que tout le niveau soit chargé. Il prend
+jusqu’à plusieurs minutes. Un dessin long répond `{ taskId }` : `task_wait` le suit,
+`task_cancelLocalTask` l’arrête. Un autre projet ouvert l’arrête aussi.
+
 Sans page connectée, l’agent voit quand même la liste complète des outils (le pont garde la
 dernière vue dans `bridge/.cache/`), et chaque appel répond comment ouvrir l’éditeur. Une page en
 train de se recharger est attendue jusqu’à 5 secondes.
@@ -264,8 +271,8 @@ le moteur publié avec eux, et `modules.set` refuse un nom que le moteur n'a pas
   `machines`, `ragdolls`, `ragdollAssets`, `characters` ; le ciel : `skies`, `hungSkies`, `skyFiles` ;
   les particules : `effects`, `particleSystems` ; le paysage : `landscapes`, `scatters`, `grass` ;
   l'animation : `sequencePlayers`, `sequences`, `animatedModels`, `animationGraphs`, `motions`,
-  `filmCameras` ; l'audio : `ambientSounds`, `audioVolumes`, `soundFiles` ; les effets d'image :
-  `bloomScenes`, `blurScenes`, `focusScenes`, `focusCameras` ; le feuillage : `plantedScenes`, `unplantedScenes`, `foliageTypes`).
+  `filmCameras` ; l'audio : `ambientSounds`, `audioVolumes`, `soundFiles` ; le brouillard : `fogSpheres` ;
+  les effets d'image : `bloomScenes`, `blurScenes`, `focusScenes`, `focusCameras` ; le feuillage : `plantedScenes`, `unplantedScenes`, `foliageTypes`).
 - `modules.set {name, enabled, withDependents?, acknowledgeUse?, saveFirst?, discardUnsaved?}`
   (risque `files`). Allumer rallume aussi les modules qu’il demande. Éteindre est refusé, avec la
   raison, tant que des modules encore allumés le demandent (sauf `withDependents: true`, qui les
@@ -344,6 +351,14 @@ une étape d’annulation), `terrain.setMask`, `terrain.addEdit`, `terrain.setGr
 `paintScatterMask` / `deriveScatterMask`, `terrain.heightAt {x, z}`, `terrain.list`,
 `terrain.setLayers` (la liste entière, comme `world.setLayers` d’ADS). `editor.setMode {mode:
 'landscape'}` et `terrain.setBrush` préparent le pinceau pour une personne.
+
+## Export d'une scène en glTF
+
+`export_scene { format?: "glb" | "gltf", folder?, download? }` écrit la scène ouverte, modifications
+non enregistrées comprises. `folder` l'écrit dans un dossier du projet et ne remplace aucun fichier.
+`download: false` la construit seulement. La réponse donne `files`, `written` et `losses` : chaque
+perte a sa raison (`reason`), le nom de l'acteur (`actor`) et le champ (`field`). Dites ces pertes à la
+personne. Le module `gltfExport` éteint refuse l'action.
 
 ## Export web
 

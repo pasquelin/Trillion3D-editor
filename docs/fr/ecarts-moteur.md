@@ -142,6 +142,38 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
 - **À ajouter au moteur** : le maximum de `strength` dans le schéma publié.
 - **Statut** : à demander.
 
+## La sphère de brouillard : ni valeurs ni bornes publiées
+
+- **Constat** : les champs de `object.fogSphere` n'ont ni valeur par défaut ni borne dans le schéma
+  du moteur. Ses constantes (`FOG_SPHERE_DEFAULTS`) ne sont pas exportées non plus.
+- **En attendant** : `src/model/fogSphere.ts` les recopie. `fogSpheres.engine.test.ts` les compare à
+  ce que le moteur résout, et échoue si l'une change.
+- **À ajouter au moteur** : une famille `fogSphere` dans `objects` du schéma publié.
+- **Statut** : à demander.
+
+## L'export glTF d'une scène : ce que le moteur ne peut pas écrire
+
+- **Constat** : `scene.exportGlb` écrit un modèle compilé comme un nœud vide. Ses triangles sont dans
+  la mémoire de la carte graphique, sans copie lisible.
+- **Constat** : le moteur ne signale pas dans `skipped` une sphère de brouillard, le ciel ou le fond.
+- **En attendant** : `sceneGltf.ts` écrit la scène construite à part et ajoute ses propres pertes à
+  celles du moteur (`ownLosses`).
+- **À ajouter au moteur** : la lecture des triangles d'un modèle compilé pour l'export, et une raison
+  dans `skipped` pour chaque objet que glTF ne connaît pas.
+- **Statut** : à demander.
+
+## L'image de référence : ni progression, ni arrêt
+
+- **Constat** : le moteur ne dit pas combien d'échantillons sont dessinés. `world.reference` donne
+  leur nombre total, et la prise n'appelle aucun crochet d'image.
+- **Constat** : `engine.capture.surface` ne prend pas de signal d'arrêt. Seul `world.dispose()` met fin
+  à la prise.
+- **Constat** : le mode se choisit à la création du monde. Une vue ouverte ne peut pas le prendre.
+- **En attendant** : `referenceShot.ts` ouvre un second monde pour la prise. La barre avance par étapes :
+  monde ouvert, niveau chargé, image prise. L'arrêt ferme ce monde.
+- **À ajouter au moteur** : un rappel par échantillon et un `signal` sur la capture de référence.
+- **Statut** : à demander.
+
 ## Le terrain du moteur : ce que l'éditeur ne peut pas encore faire
 
 - **Constat** (lu dans le code du moteur à `2d50a600bb`, par sa session, non mesuré) :
@@ -498,7 +530,7 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
   `material.dispose` passerait par le proxy du matériau et serait copié par `clone()`.
 - **En attendant** : `src/runtime/textureShelf.ts` compte les porteurs de chaque texture ; les
   chemins de l'éditeur libèrent par `disposeMaterial`, sauf le matériau propre d'un maillage, que
-  `letGoOwnMaterial` (`src/runtime/build.ts`, ses images retenues dans `ownSlots`) libère avec ses
+  `letGoOwnMaterial` (`src/runtime/build.ts`, ses images retenues dans `ownMaps`) libère avec ses
   images après l'image de relève ; un `FinalizationRegistry` ne rattrape qu'à la collecte du
   matériau ce qu'un chemin aurait oublié.
 - **À ajouter au moteur** : un événement `dispose` (ou un crochet) sur `Material`, et la libération
@@ -855,7 +887,10 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
      (`capFloor`, `cadence.ts`), et rien ne retient la vue principale d'un monde de se dessiner
      sans retenir les autres (`world.maxFrameRate` plafonne toute la boucle). Un onglet caché reste
      dans la page (`visibility: hidden`) : celui de la séquence, ou celui de la scène derrière lui,
-     se dessinerait à chaque image.
+     se dessinerait à chaque image ;
+  6. une sphère de brouillard se dessine dans toutes les vues du monde (`publishFogSphere` lit celles
+     de la scène entière) : `Camera.hidden` ne l'en ôte pas. Celle qu'une séquence porte paraît
+     aussi dans l'onglet de la scène, sans ses cercles.
 - **En attendant** : la vue de la séquence n'a pas la vue à quatre panneaux (`viewport.ts`,
   `addView`), elle range seulement ses poignées quand elle regarde par un plan, et sa capture
   (`viewport.screenshot`) prête sa caméra à la vue principale le temps de la prise, une prise après
@@ -870,7 +905,8 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
   3. des rectangles de vue dans tout canevas ;
   4. la capture d'une vue ajoutée (`capture.surface(view)`) ;
   5. une vue que l'on suspend (`view.paused`, ou un `maxFrameRate` nul qui ne la dessine plus), la
-     vue principale du monde comprise, les autres vues dessinées.
+     vue principale du monde comprise, les autres vues dessinées ;
+  6. les sphères de brouillard cachées d'une vue (`Camera.hidden`) ôtées de son brouillard.
 - **Statut** : ouvert.
 
 ## Une séquence jouée en jeu sur le joueur

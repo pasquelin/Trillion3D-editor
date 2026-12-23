@@ -163,6 +163,9 @@ Modèle   [▣ Hero                 ▾]  ←  🔍  ↗  ↺
 
 - **Barre de gauche** : la perspective et le mode de vue (éclairé, fil de fer, rayons X,
   éclairage seul, ombres, matériaux, clusters, LOD).
+- **Dessiner l'image de référence** (bas de la barre de gauche) : dessine la vue lentement, sans
+  raccourci de calcul. Une barre dit l'étape atteinte. Le même bouton arrête le dessin. L'image finie
+  va dans le dossier des images du projet. Les particules et les animations y sont à leur début.
 - **Barre de droite** : déplacer (W), tourner (E), mettre à l'échelle (R), axes monde ou local,
   aimantation (G), grille, statistiques du moteur (FPS, temps, mémoire), cadrer la sélection (F).
 - **Clic** : sélectionner. **Maj ou Cmd + clic** : ajouter à la sélection. Un clic pendant
@@ -317,6 +320,12 @@ explosion, impact) se relance dans l'aperçu ; dans le jeu, `game.spawnEffect` l
   qui ne change rien à l'image dans l'état présent se grise, et sa bulle dit quoi faire d'abord : une
   ouverture à 180° grise la direction. Un module ou un émetteur éteint cache ses réglages. Une
   modification se voit tout de suite, dans l'aperçu comme dans le viewport.
+- **Placer des acteurs › Effets visuels** ou **› Volumes** (ou **Acteur › Sphère de brouillard**)
+  pose une **Sphère de brouillard**. Trois cercles montrent sa taille dans la vue. Son rayon est de
+  5 mètres, multiplié par la plus grande échelle de l'acteur. **Détails** règle ses densités, sa
+  couche, sa couleur, sa lumière propre et sa priorité. Le jeu la dessine aussi, sans les cercles.
+  Le moteur cache le brouillard à moins de 10 mètres de la caméra : le réglage
+  `fogSphereStartDistance` change cette distance.
 - **Placer des acteurs › Effets visuels** (ou **Acteur › Effet de particules**, ou un
   `.particles.json` glissé dans le viewport) pose un acteur qui joue un système ; **Détails** choisit
   le système, le démarrage automatique et les valeurs des paramètres pour cet acteur.
@@ -1561,6 +1570,14 @@ n'est attendu que pendant qu'il écrit ses fichiers : tant qu'il calcule (parfoi
 jeu prend le dernier HLOD fini de la scène, et le journal le dit ; ce HLOD n'écrit rien tant que le
 jeu se construit. Un modèle qui attend son tour derrière un HLOD en calcul annule l'export :
 attendez la fin du HLOD, ou arrêtez-le dans la fenêtre Compilation des modèles.
+**Fichier › Exporter la scène** écrit la scène ouverte en glTF, un format que les autres logiciels
+3D lisent. Le `.glb` est un seul fichier. Le `.gltf` est un texte lisible, livré dans un zip avec ses
+données (`.bin`). Le fichier garde les acteurs, leurs parents, les formes, les matières, les images,
+les lumières et les caméras. Le format ne garde pas tout : une fenêtre dit d'abord ce qui sera perdu,
+et le Journal de sortie le garde. Un modèle compilé devient un repère vide : partagez son fichier
+source. Le paysage, les objets dispersés, le feuillage, le ciel, la physique et les sons ne sont pas
+écrits. Une caméra perd sa mise au point et ses effets.
+
 **Fichier › Exporter le projet** produit une archive `.zip` du projet, réimportable.
 **Fichier › Importer un projet (.zip)**, ou un zip de projet déposé dans le Content Browser, demande
 où il va quand un projet est ouvert : **Nouveau projet** en fait un projet à part, ouvert à la

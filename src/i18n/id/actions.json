@@ -68,6 +68,7 @@
     },
     "viewport": {
       "screenshot": "Tangkapan viewport",
+      "referenceImage": "Reference image",
       "frame": "Bingkai",
       "setCamera": "Tempatkan kamera",
       "getCamera": "Baca kamera",
@@ -209,7 +210,8 @@
     },
     "export": {
       "game": "Ekspor game (web)",
-      "gameToFolder": "Ekspor game ke folder"
+      "gameToFolder": "Ekspor game ke folder",
+      "scene": "Export the scene (glTF)"
     },
     "compile": {
       "model": "Kompilasi model",
