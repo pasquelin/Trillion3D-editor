@@ -14,8 +14,9 @@ import { WATER_ACTIONS } from '@/features/water/actions'
 import fieldWords from '@/i18n/fr/engineFields.json'
 import { i18n } from '@/i18n/i18n'
 import { createActor, emptyLevel } from '@/model/factory'
-import type { Actor, JsonValue } from '@/model/level'
+import type { Actor, JsonValue, Sky } from '@/model/level'
 import { presetOf, WATER_DEFAULTS, WATER_PRESETS, type WaterActor } from '@/model/water'
+import { WATER_RANGES } from '@/model/waterRanges'
 import { closeLevel, editLevel, openLevel, undoLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import schema from '../../../public/engine/schema.json'
@@ -37,9 +38,9 @@ function water(fields: Partial<WaterActor> = {}): WaterActor {
   return { ...actor, id: 'lake', ...fields }
 }
 
-const open = (actors: Actor[], values?: Record<string, JsonValue>) => {
+const open = (actors: Actor[], values?: Record<string, JsonValue>, sky: Sky = false) => {
   const level = emptyLevel('Main')
-  const settings = values ? { ...level.settings, engine: { values } } : level.settings
+  const settings = { ...level.settings, sky, ...(values ? { engine: { values } } : {}) }
   openLevel('Scenes/Main.scene.json', { ...level, settings, actors })
 }
 const values = () => useLevelStore.getState().level?.settings.engine?.values
@@ -210,6 +211,30 @@ describe('what a row of a Water waits on', () => {
     expect(greyed('thinWaterCaustics')).toBe(false)
   })
 
+  it('is the sun of the sky, on with its shadows', async () => {
+    open([water()], {}, true)
+    await panel(water())
+    expect(greyed('thinWaterCaustics')).toBe(false)
+    for (const sky of [{ sun: false }, { sun: { castShadow: false } }]) {
+      act(() => open([water()], {}, sky))
+      expect(greyed('thinWaterCaustics')).toBe(true)
+    }
+    act(() => open([water()], {}, { sun: { intensity: 3 } }))
+    expect(greyed('thinWaterCaustics')).toBe(false)
+    act(() => useProjectStore.setState({ project: projectOfModules({ sky: false }) }))
+    expect(greyed('thinWaterCaustics')).toBe(true)
+  })
+
+  it('is no sampled light on the suns, for the light patterns', async () => {
+    const lit = { thinWaterCaustics: true, sampledLights: true }
+    open([water(), sun()], { ...lit, sampledLightsDirectional: false })
+    await panel(water())
+    expect(greyed('thinWaterCaustics')).toBe(false)
+    act(() => open([water(), sun()], { ...lit, sampledLightsDirectional: true }))
+    expect(['thinWaterCaustics', 'thinWaterCausticsDepth'].map(greyed)).toEqual([true, true])
+    expect(tips()).toContain('Éteignez d’abord « Inclure les lumières directionnelles »')
+  })
+
   it('is a strength above 0 for the ripples, as in the settings window', async () => {
     open([water(), sun()], { thinWaterRipples: true, thinWaterRipplesStrength: 0 })
     await panel(water())
@@ -218,6 +243,23 @@ describe('what a row of a Water waits on', () => {
       true,
       true,
     ])
+  })
+})
+
+it('stops a number typed too large at the end of its range', async () => {
+  open([water()])
+  await panel(water())
+  const type = (name: string, value: string) => {
+    const input = control(name)
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value } })
+    fireEvent.blur(input)
+  }
+  type('waveHeight', '500')
+  type('size.x', '9999999')
+  expect(waters()[0]).toMatchObject({
+    waveHeight: WATER_RANGES.waveHeight.max,
+    width: WATER_RANGES.width.max,
   })
 })
 

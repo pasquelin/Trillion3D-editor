@@ -8756,6 +8756,7 @@
         "lightingCacheOn": "Choose 1 or 2 in “Density Volumes Lighting Cache” first (Rendering › Effects).",
         "fogInscatteringNot0": "Choose 1 or 2 in “Density Volumes Fog In-Scattering” first (Rendering › Effects).",
         "thinWaterCausticsOn": "Turn on “Light Patterns on the Floor” first (Rendering › Effects).",
+        "sampledSunsOff": "Turn off “Sampled Lights Directional” first (Rendering › Shadows): the sampled lights then light the sun without these patterns.",
         "thinWaterRipplesOn": "Turn on “Small Ripples” first (Rendering › Effects).",
         "thinWaterRipplesStrengthAbove0": "Set “Small Ripples Strength” above 0 first (Rendering › Effects)."
       }

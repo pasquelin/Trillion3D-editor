@@ -33,7 +33,7 @@ import { writeCubeCapture } from './cubeCaptures'
 import { writeFogSphere } from './fogSpheres'
 import { leaveForGood } from './objectGone'
 import { hideInMirror, writePlanarReflection } from './planarReflections'
-import { createWaterLink, linkExclusions, writeWater } from './water'
+import { createWaterLink, writeWater } from './water'
 import { uvPlacement, type UvPlacement } from './uvTiling'
 import { underWay } from './worldWork'
 
@@ -382,7 +382,7 @@ export function createLevelSync(
     if (to.kind === 'fogSphere') writeFogSphere(engine, object, to)
     if (to.kind === 'planarReflection') writePlanarReflection(object, to)
     if (to.kind === 'cubeCapture') writeCubeCapture(object, to)
-    if (to.kind === 'water') writeWater(engine, object, to)
+    if (to.kind === 'water') writeWater(object, to)
     // Last: writing the object's fields may have set `onlyOwnerSee` the actor's own way.
     cover(to, object)
   }
@@ -469,11 +469,9 @@ export function createLevelSync(
   }
 
   /** The physics' water, the waves that carry the waters drawn, and what each exclusion cuts. */
-  const linkWater = createWaterLink(options.world)
-  const linkWaters = () => {
-    linkWater(entries.values())
-    linkExclusions(entries.values(), id => entries.get(id)?.object ?? null)
-  }
+  const waterLink = createWaterLink(engine, root, options.world)
+  const objectOf = (id: string) => entries.get(id)?.object ?? null
+  const linkWaters = () => waterLink.link(entries.values(), objectOf)
 
   const sync = (level: Level) => {
     if (stopped) return
@@ -527,7 +525,9 @@ export function createLevelSync(
   return {
     sync,
     standFor,
-    objectOf: (id: string) => entries.get(id)?.object ?? null,
+    /** Once a frame of a game: the physics' water where a script left the scene's. */
+    followWaters: waterLink.follow,
+    objectOf,
     actorOf: (id: string) => entries.get(id)?.actor ?? null,
     entries: () => entries.values(),
     hold(id: string, holding: boolean) {
@@ -558,7 +558,7 @@ export function createLevelSync(
         runEach([...entries.keys()], remove)
       } finally {
         // The physics lets go of the water that left with them.
-        linkWater([])
+        waterLink.link([], objectOf)
       }
     },
     /**

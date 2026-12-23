@@ -194,16 +194,22 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
   - Le temps de l'eau reste à 0 sans session de physique
     (`sdk-browser/src/physics/worldPhysicsState.ts:122-123`).
   - Les vagues dessinées et la poussée viennent du même objet : on ne peut pas avoir l'une sans l'autre.
+  - Changer la hauteur de l'eau relance ses vagues à 0 seconde et réveille tous les corps. L'éditeur
+    redonne les phases du moment (`wavesNow`) et ignore un écart de moins d'un millimètre.
+  - Les vagues déplacent les points du maillage. Une grande mer demande donc trop de points :
+    le découpage s'arrête à 256 mailles par côté.
   - Le schéma ne publie ni les champs, ni les valeurs, ni les bornes de `physics.water`,
     `mesh.waterBody` et `object.waterExclusion`.
   - `docs/sdk/lights/thin-water.md:45` écrit `water.waves = world.physics.water` : il faut
     `waterSurface`.
 - **En attendant** : l'eau de plus haute priorité porte la physique (`floatingWater`,
   `src/model/water.ts`). Une eau à une autre hauteur reste plate, sans rides ni motifs de lumière. L'eau
-  est immobile dans la vue. `src/model/water.ts` tient les valeurs du moteur.
+  est immobile dans la vue. `src/model/water.ts` tient les valeurs du moteur et
+  `src/model/waterRanges.ts` les bornes. Une vague de moins de quatre mailles est retirée du dessin et
+  de la flottaison (`heldWaves`) ; les petites rides gardent le détail.
 - **À ajouter au moteur** : plusieurs eaux physiques, avec des bords et une hauteur chacune ; le volume
   sans eau lu par la physique ; `WaterSurface` publiée comme classe ; un temps de l'eau qui avance sans
-  physique ; ces champs dans le schéma publié.
+  physique ; une surface de mer dont les mailles suivent la caméra, pour une grande étendue ; ces champs dans le schéma publié.
 - **Statut** : à demander.
 
 ## L'export glTF d'une scène : ce que le moteur ne peut pas écrire

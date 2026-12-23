@@ -8756,6 +8756,7 @@
         "lightingCacheOn": "Choisissez d’abord 1 ou 2 dans « Cache d’éclairage » (Rendu › Effets).",
         "fogInscatteringNot0": "Choisissez d’abord 1 ou 2 dans « Diffusion dans le brouillard » (Rendu › Effets).",
         "thinWaterCausticsOn": "Activez d’abord « Motifs de lumière au fond » (Rendu › Effets).",
+        "sampledSunsOff": "Éteignez d’abord « Inclure les lumières directionnelles » (Rendu › Ombres) : les lumières échantillonnées éclairent alors le soleil sans ces motifs.",
         "thinWaterRipplesOn": "Activez d’abord « Petites rides » (Rendu › Effets).",
         "thinWaterRipplesStrengthAbove0": "Réglez d’abord « Force des petites rides » au-dessus de 0 (Rendu › Effets)."
       }

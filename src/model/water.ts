@@ -209,7 +209,7 @@ export function waterVolume({
 }
 
 /** A wave as the engine's physics takes it (`WaveSpec`). */
-type Wave = {
+export type Wave = {
   direction: [number, number]
   wavelength: number
   amplitude: number
@@ -243,32 +243,56 @@ export function wavesOf(water: WaterSettings): Wave[] {
 
 /** Quads to the shortest wave: fewer, and its crests show as facets. */
 const QUADS_PER_WAVE = 8
+/** Quads to a wave below which its drawing is another wave's. */
+const FEWEST_QUADS = 4
 /** The most quads along a side: 65 536 on the whole surface. */
 const MOST_QUADS = 256
 
-/** The quads of the water's surface along X and Z: a still water is flat, one is enough. */
-export function surfaceCuts(water: WaterSettings): [number, number] {
-  const waves = wavesOf(water)
-  if (waves.length === 0) return [1, 1]
+/** Whether `quads` along `side` metres of the world draw the wave as itself. */
+export const drawsWave = ({ wavelength }: Wave, side: number, quads: number): boolean =>
+  wavelength * quads >= side * FEWEST_QUADS
+
+/**
+ * `waves` without those a surface whose longest side is `side` metres in the world cannot draw: the
+ * bodies float in none the eye does not see (`docs/fr/ecarts-moteur.md`).
+ */
+export const heldWaves = (waves: readonly Wave[], side: number): Wave[] =>
+  waves.filter(wave => drawsWave(wave, side, MOST_QUADS))
+
+/** The quads of a surface of `x` by `z` metres in the world that `waves` carry: one when none does. */
+export function surfaceCuts(waves: readonly Wave[], x: number, z: number): [number, number] {
   const quad = Math.min(...waves.map(wave => wave.wavelength)) / QUADS_PER_WAVE
   const cuts = (side: number) => Math.min(MOST_QUADS, Math.max(1, Math.ceil(side / quad)))
-  return [cuts(water.width), cuts(water.length)]
+  return [cuts(x), cuts(z)]
 }
 
 /**
- * The water the bodies float in. The engine's physics holds one for the whole world
- * (`docs/fr/ecarts-moteur.md`): of the waters that show, the highest `overlapPriority`, the first
- * of the scene among equals.
+ * The one of `waters` the bodies float in. The engine's physics holds one for the whole world
+ * (`docs/fr/ecarts-moteur.md`): of those that show, the highest `overlapPriority`, the first of the
+ * scene among equals.
  */
-export function floatingWater({ actors }: Pick<Level, 'actors'>): WaterActor | null {
-  const waters = actors.filter((actor): actor is WaterActor => actor.kind === 'water')
-  if (waters.length === 0) return null
-  const byId = actorsById({ actors })
-  const rank = (water: WaterActor) => waterSettings(water).overlapPriority
-  let best: WaterActor | null = null
+export function carryingWater<W>(
+  waters: readonly W[],
+  actorOf: (water: W) => WaterActor,
+  shows: (water: W) => boolean,
+): W | null {
+  const rank = (water: W) => waterSettings(actorOf(water)).overlapPriority
+  let best: W | null = null
   for (const water of waters)
-    if (showsWithParents(water, byId) && (!best || rank(water) > rank(best))) best = water
+    if (shows(water) && (best === null || rank(water) > rank(best))) best = water
   return best
+}
+
+/** The water of a scene as written the bodies float in (`carryingWater`). */
+export function floatingWater(level: Pick<Level, 'actors'>): WaterActor | null {
+  const waters = level.actors.filter((actor): actor is WaterActor => actor.kind === 'water')
+  if (waters.length === 0) return null
+  const byId = actorsById(level)
+  return carryingWater(
+    waters,
+    water => water,
+    water => showsWithParents(water, byId),
+  )
 }
 
 /** Why a water carries neither waves nor bodies: it is hidden, or another water does. */

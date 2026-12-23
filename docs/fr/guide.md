@@ -343,8 +343,9 @@ explosion, impact) se relance dans l'aperçu ; dans le jeu, `game.spawnEffect` l
   **Flottaison**, **Sous l'eau** et **Avancé**. **Avancé** contient aussi tous les réglages de l'eau du
   moteur ; la bulle de chacun dit s'il coûte du temps d'image. La première eau d'une scène allume les motifs de lumière
   et les rides, même collée. Ces deux réglages valent pour toutes les eaux de la scène : un aspect les
-  change seulement si la scène n'a pas d'autre eau. Les motifs demandent une lumière directionnelle qui
-  projette des ombres. Un maillage de physique dynamique flotte s'il est plus léger que l'eau. Un agent
+  change seulement si la scène n'a pas d'autre eau. Les motifs demandent un soleil qui projette
+  des ombres : celui du ciel ou une lumière directionnelle. Une vague plus de 64 fois plus courte que
+  le grand côté de l'eau n'est pas dessinée et ne porte rien. Un maillage de physique dynamique flotte s'il est plus léger que l'eau. Un agent
   lance `water.applyPreset`.
 - **Placer des acteurs › Volumes** (ou **Acteur › Volume sans eau**) pose un **Volume sans eau**. L'eau
   ne se dessine pas dans sa boîte. Attachez-le à la coque d'un bateau pour garder l'intérieur sec.

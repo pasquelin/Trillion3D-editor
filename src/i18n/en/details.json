@@ -806,7 +806,7 @@
         "murky": "Murky water"
       },
       "size": "Size (m)",
-      "sizeHint": "The width follows the actor’s X axis, the length its Z axis. A water that fills the screen costs more frame time",
+      "sizeHint": "The width follows the actor’s X axis, the length its Z axis. A wave more than 64 times shorter than the water’s longest side is not drawn and carries nothing. A water that fills the screen costs more frame time",
       "fields": {
         "tint": "Tint",
         "visibility": "Clarity (m)",
@@ -865,7 +865,7 @@
         "height": "Give the waves a height first.",
         "first": "Another water carries the waves and the objects: a scene has only one. Raise “Water Chosen First” (Waves) to choose this one.",
         "underwater": "Turn on the underwater image first.",
-        "sun": "Place a directional light that casts shadows first: it draws these patterns.",
+        "sun": "Turn on the sky’s sun with its shadows first, or place a directional light that casts shadows: this sun draws these patterns.",
         "shown": "This water is hidden: show it, with the groups that hold it.",
         "cover": "Give the opaque layer a value above 0 first."
       }
