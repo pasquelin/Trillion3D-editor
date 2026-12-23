@@ -4,6 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { at, createActor, emptyLevel } from '@/model/factory'
 import type { Actor, ActorOf, Level, Vec3 } from '@/model/level'
 import { PAINTED_SKIES } from '@/stores/livePictures'
+import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { projectOfModules } from '@/testing/project-fixtures'
 import { isRecord } from '@shared/guards'
@@ -637,5 +638,34 @@ describe('the world of a reference image', () => {
     reference.dispose()
     expect(currentTerrainView()).toBe(terrain)
     expect(requireFoliageView()).toBe(foliage)
+  })
+})
+
+describe('the terrain and foliage views of several tabs', () => {
+  // The last one opened took the scene's place, and left none when it closed.
+  it('answers the ones of the document edited, whichever opened last or closed', async () => {
+    scene = createViewport(testEngine, canvasInPage(), NO_ASSETS, EVENTS)
+    await scene.settled()
+    const [terrain, foliage] = [currentTerrainView(), requireFoliageView()]
+    const expectScene = () => {
+      expect(currentTerrainView()).toBe(terrain)
+      expect(requireFoliageView()).toBe(foliage)
+    }
+
+    const model = { ...EVENTS, model: true, document: 'model:Statue' }
+    const statue = createViewport(testEngine, canvasInPage(), NO_ASSETS, model)
+    const stage = createViewport(testEngine, canvasInPage(), NO_ASSETS, { ...EVENTS, stage: true })
+    await Promise.all([statue.settled(), stage.settled()])
+    expectScene()
+
+    useLevelStore.setState({ document: 'model:Statue' })
+    expect(currentTerrainView()).not.toBeNull()
+    expect(currentTerrainView()).not.toBe(terrain)
+    expect(requireFoliageView()).not.toBe(foliage)
+
+    useLevelStore.setState({ document: EVENTS.document })
+    statue.dispose()
+    stage.dispose()
+    expectScene()
   })
 })
