@@ -4,60 +4,65 @@ import { SliderField } from '@/components/SliderField'
 import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { HINT_LEFT } from '@/helpers/tooltip'
+import { useSettingInForce } from '@/features/settings/gates/useSettingInForce'
 import { useModuleOn } from '@/engine/openProjectModules'
 import { moduleOfPost } from '@/model/kindModules'
 import { ToneMapping, type JsonValue, type PostSettings } from '@/model/level'
 import { useLevelStore } from '@/stores/level'
 import { ChoiceRow, NumberRow, ToggleRow } from '@/components/rows'
+import { BloomRows } from './BloomRows'
+import { FOCUS_DEFAULTS } from './lensFields'
+import { LensRows } from './LensRows'
+import { MotionBlurRows } from './MotionBlurRows'
 
 const DEFAULT_CURVE: NonNullable<PostSettings['toneMapping']> = 'filmic'
 
-/** What each field is where the level sets nothing: the engine's own (`bloomOptions.ts`,
- *  `environment.ts`), also the values a row's reset puts back. */
+/** What each field is where the level sets nothing: the engine's own (`environment.ts`),
+ *  also the values a row's reset puts back. */
 const DEFAULTS = {
   exposure: 1,
   vignette: 0.4,
   sharpness: 0,
-  bloomIntensity: 0.675,
-  bloomThreshold: -1,
-  bloomSize: 4,
-  focusDistance: 10,
-  aperture: 4,
 } as const
 
-const numberOf = (
-  options: Record<string, JsonValue> | undefined,
-  key: string,
-  fallback: number,
-) => {
-  const value = options?.[key]
-  return typeof value === 'number' ? value : fallback
-}
+/** No bloom, motion blur or depth of field: one object, their rows being memoised over it. */
+const NO_OPTIONS: Record<string, JsonValue> = {}
 
 /**
  * The scene's picture, in the scene's Details: the level's `settings.post` as AI Desktop Studio's
  * post-processing section lays it out, one section per effect with its parameters. Each change is
  * `level.updateSettings`, one undo step per gesture. The post-process materials are the next
- * section (`PostMaterialsSection`). The bloom and the depth of field are the effects module's
- * (`moduleOfPost`): not shown while the project switches it off, what the scene holds of them kept.
+ * section (`PostMaterialsSection`). The bloom, the motion blur and the depth of field are the
+ * effects module's (`moduleOfPost`): not shown while the project switches it off, what the scene
+ * holds of them kept.
  */
 export function PostSettingsSection() {
   const { t } = useTranslation()
   const post = useLevelStore(state => state.level?.settings.post)
   const current: PostSettings = post ?? {}
+  // Over the post as it is then: a picture made for the scene lands after other rows were moved.
   const write = (patch: Partial<PostSettings>) =>
-    act('level.updateSettings', { post: { ...current, ...patch } }, 'ui')
-  // A number of one effect's options: read with its default, written beside the others.
-  const num = (group: 'bloom' | 'depthOfField', key: string, fallback: number) => ({
-    value: numberOf(current[group], key, fallback),
-    fallback,
-    onChange: (value: number) => write({ [group]: { ...current[group], [key]: value } }),
-  })
+    act(
+      'level.updateSettings',
+      { post: { ...useLevelStore.getState().level?.settings.post, ...patch } },
+      'ui',
+    )
 
   const auto = current.exposure === undefined || current.exposure === 'auto'
   const lensOn = current.depthOfField !== undefined
   const sharpness = current.sharpness ?? DEFAULTS.sharpness
+  // One reader of the quality drawn for every effect's rows.
+  const inForce = useSettingInForce()
+  /** What the rows of an effect take: its options as the scene holds them, and their writer. */
+  const effect = (name: 'bloom' | 'motionBlur' | 'depthOfField') => ({
+    inForce,
+    values: current[name] ?? NO_OPTIONS,
+    onChange: (values: Record<string, unknown>) =>
+      // `as`: the scene's own JSON, one value of it changed by a row of the engine's schema.
+      write({ [name]: values as Record<string, JsonValue> }),
+  })
   const blooms = useModuleOn(moduleOfPost('bloom'))
+  const blurs = useModuleOn(moduleOfPost('motionBlur'))
   const focuses = useModuleOn(moduleOfPost('depthOfField'))
 
   return (
@@ -135,30 +140,20 @@ export function PostSettingsSection() {
           description={t('details.post.bloomHint')}
           scId="world.post.bloomSection"
         >
-          <NumberRow
-            label={t('details.post.intensity')}
-            {...num('bloom', 'intensity', DEFAULTS.bloomIntensity)}
-            min={0}
-            step={0.05}
-            hint={t('details.post.intensityHint')}
-            scId="world.post.bloomIntensity"
+          <BloomRows
+            {...effect('bloom')}
+            kernel={current.bloomKernel}
+            onKernel={path => write({ bloomKernel: path ?? undefined })}
           />
-          <NumberRow
-            label={t('details.post.threshold')}
-            {...num('bloom', 'threshold', DEFAULTS.bloomThreshold)}
-            min={-1}
-            step={0.05}
-            hint={t('details.post.thresholdHint')}
-            scId="world.post.bloomThreshold"
-          />
-          <NumberRow
-            label={t('details.post.radius')}
-            {...num('bloom', 'sizeScale', DEFAULTS.bloomSize)}
-            min={0}
-            step={0.1}
-            hint={t('details.post.radiusHint')}
-            scId="world.post.bloomSize"
-          />
+        </PropertySection>
+      )}
+      {blurs && (
+        <PropertySection
+          title={t('details.post.motionBlur')}
+          description={t('details.post.motionBlurHint')}
+          scId="world.post.motionBlurSection"
+        >
+          <MotionBlurRows {...effect('motionBlur')} />
         </PropertySection>
       )}
       {focuses && (
@@ -172,35 +167,9 @@ export function PostSettingsSection() {
             value={lensOn}
             hint={t('details.post.enabledHint')}
             scId="world.post.depthOfField"
-            onChange={on =>
-              write({
-                depthOfField: on
-                  ? { focusDistance: DEFAULTS.focusDistance, aperture: DEFAULTS.aperture }
-                  : undefined,
-              })
-            }
+            onChange={on => write({ depthOfField: on ? { ...FOCUS_DEFAULTS } : undefined })}
           />
-          {lensOn && (
-            <>
-              <NumberRow
-                label={t('details.post.focusDistance')}
-                {...num('depthOfField', 'focusDistance', DEFAULTS.focusDistance)}
-                min={0.01}
-                step={0.5}
-                hint={t('details.post.focusDistanceHint')}
-                scId="world.post.dofFocus"
-              />
-              <NumberRow
-                label={t('details.post.aperture')}
-                {...num('depthOfField', 'aperture', DEFAULTS.aperture)}
-                min={1}
-                max={32}
-                step={0.1}
-                hint={t('details.post.apertureHint')}
-                scId="world.post.dofAperture"
-              />
-            </>
-          )}
+          {lensOn && <LensRows {...effect('depthOfField')} />}
         </PropertySection>
       )}
     </>

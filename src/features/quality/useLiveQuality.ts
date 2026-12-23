@@ -4,6 +4,7 @@ import type { QualityState } from '@/engine/engineSettings'
 import { watchViewport } from '@/engine/viewportRegistry'
 import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
+import { sameValues } from '@/helpers/objects'
 
 /** Every group's levels with each setting they write: the same for the life of the engine. */
 export type QualityLevels = NonNullable<QualityState['levels']>
@@ -46,7 +47,13 @@ export function useLiveQuality(): { state: QualityState | null; levels: QualityL
       const key = JSON.stringify(next)
       if (key === shown.current) return
       shown.current = key
-      setState(next)
+      // The benchmark's answer stays the same object while it says the same: what reads it alone is
+      // not worked out again each time the resolution drawn moves.
+      setState(before =>
+        before && sameValues(before.hardware, next.hardware)
+          ? { ...next, hardware: before.hardware }
+          : next,
+      )
     } finally {
       reading.current = false
       if (again.current) {

@@ -17,6 +17,7 @@
       "particleEffect": "Parçacık efekti",
       "ambientSound": "Ortam sesi",
       "audioVolume": "Ses hacmi",
+      "fogSphere": "Sis küresi",
       "sequencePlayer": "Sekans oynatıcı"
     },
     "shapes": {
@@ -470,7 +471,29 @@
       "exposure": "Pozlama",
       "exposureHint": "Aldığı ışığı çarpar: 1 onu olduğu gibi bırakır, 2 onu iki katına çıkarır. Yalnızca otomatik pozlama işareti kaldırılmışken geçerlidir.",
       "needs": {
-        "exposureFixed": "Önce “Otomatik pozlama” işaretini kaldırın."
+        "exposureFixed": "Önce “Otomatik pozlama” işaretini kaldırın.",
+        "lensStoppedDown": "Önce “Diyafram” değerine “Azami diyafram” değerinden büyük bir sayı verin: aksi hâlde lekeler yuvarlak kalır.",
+        "depthBlur": "Önce “Derinlik bulanıklığı yarıçapı” değerini 0’ın üzerine çıkarın.",
+        "swirl": "Önce “Bulanıklık girdabı” için 0’dan farklı bir değer verin.",
+        "swirlBox": "Önce girdapsız alana bir genişlik ve yükseklik verin.",
+        "barrel": "Önce “Tüp uzunluğu” değerini 0’ın üzerine çıkarın.",
+        "lensBladesDrawn": "Önce daha yüksek bir kalite seçin veya “Toplama bokehi” seçeneğini açın (Render › Görüntü efektleri): geçerli kalite lekeleri yuvarlak çizer.",
+        "lensSwirlDrawn": "Önce daha yüksek bir kalite seçin veya “Yeniden birleştirmede hafif odak dışılık” seçeneğini açın (Render › Görüntü efektleri): geçerli kalite girdap çizmez.",
+        "lensBarrelDrawn": "Geçerli kalite tüpün gölgesini çizmez. Daha yüksek bir kalite seçin veya “Arka plan saçılması” için “Oklüzyon” değerini seçin (Render › Görüntü efektleri).",
+        "lensBarrelShare": "Önce “Azami saçılan oran” değerini 0’ın üzerine çıkarın (Render › Görüntü efektleri): aksi hâlde hiçbir şey saçılmaz ve tüp yalnızca orada görünür.",
+        "bloomIntensity": "Önce ışık taşmasının “Yoğunluk” değerini 0’ın üzerine çıkarın.",
+        "bloomGaussian": "Önce “Gauss” yöntemini seçin: evrişim bu ayarı okumaz.",
+        "bloomGaussianIntensity": "Önce “Gauss bulanıklık yoğunluğu” değerini 0’ın üzerine çıkarın.",
+        "bloomConvolution": "Önce “Evrişim” yöntemini seçin.",
+        "bloomKernel": "Önce “Çekirdek” için bir görüntü verin: görüntü olmadan ışık taşması Gauss olarak kalır.",
+        "bloomKernelUnread": "Önce “Çekirdek” için başka bir görüntü seçin: bu görüntü okunamıyor ve ışık taşması Gauss olarak kalıyor. Nedeni günlükte yazar.",
+        "bloomSpread": "Önce “Evrişim yoğunluğu” ve “Yayılma” değerlerini 0’ın üzerine çıkarın.",
+        "bloomBoost": "Önce “Güçlendirme üst sınırı” için “Güçlendirme eşiği” değerinden büyük bir sayı verin.",
+        "blurMaxReset": "Önce “Zorunlu azami iz” değerini yeniden -1 yapın (Render › Görüntü efektleri).",
+        "blurFrameRateReset": "Önce “Zorunlu hedef kare hızı” değerini yeniden -1 yapın (Render › Görüntü efektleri).",
+        "blurScale": "Önce “Hareket bulanıklığı yoğunluk ölçeği” değerini 0’ın üzerine çıkarın (Render › Görüntü efektleri).",
+        "blurAmount": "Önce hareket bulanıklığının “Miktar” değerini 0’ın üzerine çıkarın.",
+        "blurMax": "Önce “En uzun iz” değerini 0’ın üzerine çıkarın."
       },
       "toneMapping": "Görüntüleme eğrisi",
       "toneMappingHint": "Sahnenin ışığını bir ekranın renklerine indirir. “Filmik” yüksek ışıkları film gibi yumuşatır; “Yok” onları keskin biçimde keser.",
@@ -493,6 +516,10 @@
       "thresholdHint": "Bir noktanın parlamaya başladığı parlaklık; -1 her noktanın, ışığıyla orantılı olarak, parlamasına izin verir.",
       "radius": "Yarıçap",
       "radiusHint": "Işık taşması halkasının altı seviyesinin her birinin boyutunu çarpar: ne kadar yüksekse o kadar uzağa yayılır.",
+      "bloomKernel": "Çekirdek",
+      "bloomKernelHint": "Tek bir ışık noktasının nasıl yayıldığını gösteren, en parlak yeri merkezi olan kare görüntü: bir yıldız, bir çizgi. .hdr veya .exr dosyası merkezi geri kalandan çok daha parlak tutar.",
+      "motionBlur": "Hareket bulanıklığı",
+      "motionBlurHint": "Hızlı hareket eden şeyi, kameranın açık deklanşörü gibi uzatır",
       "depthOfField": "Alan derinliği",
       "depthOfFieldHint": "Tek bir mesafeye odaklanır ve gerisini eritir",
       "enabled": "Etkin",
@@ -500,7 +527,8 @@
       "focusDistance": "Odak mesafesi",
       "focusDistanceHint": "Görüntünün keskin göründüğü mesafe, metre cinsinden.",
       "aperture": "Diyafram",
-      "apertureHint": "Objektifin açıklığı, f sayısı olarak, 1 ile 32 arasında: ne kadar büyükse sahnenin o kadar çoğu keskin kalır."
+      "apertureHint": "Objektifin açıklığı, f sayısı olarak, 1 ile 32 arasında: ne kadar büyükse sahnenin o kadar çoğu keskin kalır.",
+      "filmCameraNote": "Netleyen sinema objektifli bir kamera, oyunda veya bir sekansta yayında olduğu sürece bu ayarların yerine kendi ayarlarını koyar: odak, diyafram, azami diyafram, kanatlar, sensör genişliği, anamorfik katsayı ve oranlar."
     },
     "partition": {
       "title": "HLOD",
@@ -621,6 +649,39 @@
         "armYaw": "Kolun taban etrafında ne kadar döndüğü, bir aktörün Y ekseni etrafında dönmesi gibi: pozitif sola doğru, 0 tabanın tam önünde (−Z). Bir sekans bunu Kol yatay dönüşü iziyle canlandırır; geniş bir tarama çekimi için kullanılır",
         "lockMountPitch": "Açıkken montaj kolla birlikte eğilir ve kamerayı kolun gittiği yöne çevirir; kapalıyken yatay kalır",
         "lockMountYaw": "Açıkken montaj kolla birlikte döner ve kamerayı kolun baktığı yöne çevirir; kapalıyken hep tabanın tam önüne bakar"
+      }
+    },
+    "fogSphere": {
+      "title": "Sis küresi",
+      "description": "Merkezde yoğun, kenarda yok olan yuvarlak bir sis. Yarıçapı 5 metre çarpı aktörün en büyük ölçeğidir.",
+      "fields": {
+        "radialDensity": "Merkezdeki yoğunluk",
+        "heightDensity": "Yüksekliğe göre yoğunluk",
+        "heightFalloff": "Yükseklikle azalma",
+        "heightOffset": "Katman yüksekliği",
+        "albedo": "Sis rengi",
+        "scatteringDistribution": "İleri saçılım",
+        "emissive": "Öz ışık",
+        "emissiveIntensity": "Öz ışık gücü",
+        "startDistance": "Başlangıç mesafesi (m)",
+        "sortPriority": "Çizim önceliği"
+      },
+      "fieldHints": {
+        "radialDensity": "Sisin merkezde metre başına ne kadar yoğun olduğu; kürenin kenarında sıfıra iner. 0 değerinde sis görünmez",
+        "heightDensity": "Sisin katman yüksekliğinde metre başına ne kadar yoğun olduğu. Merkezdeki yoğunlukla çarpılır: 0 değerinde sis görünmez",
+        "heightFalloff": "Sisin yukarı çıktıkça ne kadar hızlı inceldiği: küçük bir değer küreyi doldurur, büyük bir değer ince bir katman bırakır",
+        "heightOffset": "Katmanın tam yoğunlukta olduğu yükseklik, küre yarıçapı cinsinden: 0 merkez, -1 en alt, 1 en üst",
+        "albedo": "Sisin geri gönderdiği ışığa verdiği renk tonu: beyaz ışığı olduğu gibi bırakır, siyah soğurur",
+        "scatteringDistribution": "0 değerinde sis ışığı her yöne gönderir; 1’e yaklaştıkça dümdüz geçirir ve içinden görülen bir lamba hale kazanır",
+        "emissive": "Sisin karanlıkta bile kendisinin yaydığı ışığın rengi; siyah olduğunda hiç ışık yaymaz",
+        "emissiveIntensity": "Öz ışığı çarpar: 2 onu iki kat parlak yapar",
+        "startDistance": "Sis, kameraya bu mesafeden daha yakında görünmez. Motorun başlangıçta 10 metre olan “fogSphereStartDistance” ayarı daha büyükse o geçerli olur",
+        "sortPriority": "İki küre üst üste bindiğinde, mesafe ne olursa olsun, düşük öncelikli olan diğerinin arkasına çizilir"
+      },
+      "needs": {
+        "radial": "Önce merkezdeki yoğunluğu 0’ın üzerine çıkarın.",
+        "height": "Önce yüksekliğe göre yoğunluğu 0’ın üzerine çıkarın.",
+        "emissive": "Önce siyahtan farklı bir öz ışık seçin."
       }
     },
     "bodyCapsule": {

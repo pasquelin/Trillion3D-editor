@@ -13,6 +13,7 @@ import {
   buildActor,
   hungActors,
   loadModel,
+  ownMapsRead,
   meshGeometry,
   letGoOwnMaterial,
   meshMaterial,
@@ -28,8 +29,10 @@ import { drawnChange } from './drawnChange'
 import { drawsFile } from './fileUse'
 import { keepMaterialFileOn, unwearMaterialFile } from './materialFiles'
 import { holderOf, placeMount, rigTarget, rigValueOf } from './mounts'
+import { writeFogSphere } from './fogSpheres'
 import { leaveForGood } from './objectGone'
 import { uvPlacement, type UvPlacement } from './uvTiling'
+import { underWay } from './worldWork'
 
 type Entry = {
   actor: Actor
@@ -135,9 +138,14 @@ export function createLevelSync(
   const held = new Set<string>()
   /** Models still loading, and new objects on their way: what a capture waits for. */
   const loading = new Set<Promise<unknown>>()
-  const track = (work: Promise<unknown>) => {
-    const tracked = work.finally(() => loading.delete(tracked))
+  const track = (name: string, work: Promise<unknown>) => {
+    const tracked = work
+      .catch((error: unknown) =>
+        console.warn(`[trillion3d-editor] actor ${name} could not be drawn`, error),
+      )
+      .finally(() => loading.delete(tracked))
     loading.add(tracked)
+    underWay(options.world, tracked)
     return tracked
   }
 
@@ -268,7 +276,8 @@ export function createLevelSync(
       onWorld: readsWorld(actor),
     }
     entries.set(actor.id, entry)
-    track(loaded(object, actor))
+    if (entry.own) underWay(options.world, ownMapsRead(entry.own))
+    track(actor.name, loaded(object, actor))
     return entry
   }
 
@@ -314,12 +323,13 @@ export function createLevelSync(
     const own = ownOf(object)
     const load = loaded(object, actor)
     if (!options.editor) {
-      track(load)
+      track(actor.name, load)
       return replace(entry, object, own, actor)
     }
     entry.building = true
     const turn = ++entry.turn
     track(
+      actor.name,
       load.then(() => {
         // Never in the scene — the view went, a newer one overtook it (a picture painted twice), or
         // its actor left —: its own files go at once.
@@ -361,6 +371,7 @@ export function createLevelSync(
       }
     }
     applyValues(object, to, entry.own)
+    if (to.kind === 'fogSphere') writeFogSphere(engine, object, to)
     // Last: writing the object's fields may have set `onlyOwnerSee` the actor's own way.
     cover(to, object)
   }

@@ -2705,6 +2705,40 @@
         "bladeCount": "Il numero di lamelle del diaframma: danno forma alle macchie di luce sfocate, un poligono con poche lamelle, quasi un disco con molte.",
         "cropAspectRatio": "La forma, larghezza su altezza, a cui l’immagine del sensore viene ritagliata: 2,39 dà il formato cinemascope. A 0, nessun ritaglio.",
         "focusMethod": "Ciò che la camera dà alla profondità di campo finché è la vista del gioco o di una sequenza: «Nessuno» lascia quella della scena; «Manuale» mette a fuoco alla distanza indicata; «Inseguimento di un attore» mantiene nitido un attore ovunque vada; «Disattivata» disattiva la profondità di campo."
+      },
+      "depthOfField": {
+        "minAperture": "Il numero f più piccolo dell’obiettivo. Oltre questo valore le macchie sfocate prendono la forma delle lamelle; a questa apertura o sotto sono rotonde. 0 mantiene le lamelle dritte.",
+        "bladeCount": "Il numero di lamelle del diaframma, da 4 a 16: danno la forma alle macchie di luce sfocate, un poligono con poche lamelle, quasi un disco con molte.",
+        "sensorWidth": "La larghezza del sensore, in millimetri: a parità di angolo di campo, un sensore più largo dà una sfocatura più forte.",
+        "squeezeFactor": "Il fattore di un obiettivo anamorfico: 1 mantiene rotonde le macchie sfocate, con valori più alti si allungano.",
+        "aspectRatioScalar": "Moltiplica le proporzioni dell’immagine da cui il motore ricava l’altezza del sensore: 1 le lascia come sono.",
+        "blurByDepthAmount": "La distanza, in chilometri, a cui la sfocatura di profondità raggiunge metà del suo raggio: più è piccola, più lo sfondo lontano si confonde in fretta.",
+        "depthBlurRadius": "Una sfocatura che cresce con la distanza, qualunque sia la messa a fuoco, come una foschia. Contata in pixel di un’immagine larga 1920; con 0 non ce n’è.",
+        "petzvalBokeh": "La forza di un obiettivo Petzval, che allunga le macchie sfocate attorno al centro dell’immagine. Il segno cambia il verso dell’allungamento; 0 non allunga nulla.",
+        "petzvalFalloff": "La velocità con cui il vortice cresce dal centro verso i bordi: con valori più alti si concentra vicino ai bordi.",
+        "petzvalExclusionBox": "Il rettangolo, al centro dell’immagine, che il vortice lascia intatto: larghezza e altezza, in quota dell’immagine, da 0 a 1.",
+        "petzvalExclusionRadius": "L’arrotondamento degli angoli di questo rettangolo: 0 mantiene gli angoli retti, 1 li arrotonda al massimo.",
+        "barrelRadius": "Il raggio del tubo dell’obiettivo, in centimetri: più è stretto, più taglia le macchie sfocate vicino ai bordi, a occhio di gatto.",
+        "barrelLength": "La lunghezza del tubo dell’obiettivo, in centimetri: più è lungo, più le macchie sfocate sono tagliate vicino ai bordi. Con 0 non c’è tubo."
+      },
+      "bloom": {
+        "method": "Come nasce il bagliore. «Gaussiana» somma sei sfocature rotonde, al costo minimo. «Convoluzione» spande ogni luce secondo l’immagine di un nucleo, per stelle e scie; costa di più e richiede questa immagine.",
+        "gaussianIntensity": "Moltiplica solo il bagliore del metodo gaussiano, oltre a «Intensità»: 0 lo spegne.",
+        "convolutionFields": {
+          "intensity": "Quota della luce dell’immagine che la convoluzione sposta nel bagliore: l’immagine si scurisce altrettanto. 0 spegne la convoluzione.",
+          "scatterDispersion": "Moltiplica la luce che il nucleo sparge fuori dal suo centro: con valori più alti più luce passa nel bagliore; 0 non sparge nulla.",
+          "size": "Larghezza del nucleo rispetto a quella dell’immagine, da 0 a 1: più è grande, più il bagliore si spande lontano e costa di più. Oltre 1, il valore conta come 1.",
+          "preFilterMin": "Luminosità oltre la quale un punto viene rinforzato prima di essere sparso: allora una lampada o il sole producono un bagliore, un muro illuminato no.",
+          "preFilterMax": "Luminosità più alta che un punto rinforzato può raggiungere. Sotto «Soglia del rinforzo», nessun punto viene rinforzato.",
+          "preFilterMult": "Moltiplica la parte di luminosità che supera la soglia: con valori più alti le luci vive producono un bagliore più forte.",
+          "bufferScale": "Fascia aggiunta attorno all’immagine prima del calcolo, in quota della sua larghezza: se è troppo stretta, un bagliore tagliato da un bordo rientra dall’altro; più larga, costa di più."
+        }
+      },
+      "motionBlur": {
+        "amount": "Lunghezza delle scie rispetto al percorso fatto durante un fotogramma, da 0 a 1: con valori più alti ciò che si muove lascia una scia più lunga. 0 spegne la sfocatura.",
+        "max": "Lunghezza che nessuna scia supera, in percentuale della larghezza dell’immagine: trattiene i movimenti molto rapidi. 0 spegne la sfocatura.",
+        "motionBlurTargetFrameRate": "La sfocatura si calcola come se il gioco girasse a questa frequenza: mantiene la stessa lunghezza su una macchina veloce o lenta. 0 segue la frequenza reale.",
+        "cameraMotion": "Una camera che ruota o avanza sfoca anche lo scenario. Se deselezionato, solo gli oggetti in movimento lasciano una scia."
       }
     },
     "compiler": {
@@ -2726,7 +2760,59 @@
       "objectSettings": "Impostazioni di ogni oggetto: impostazioni per tutti, poi regole per quelli che un motivo designa. Per ogni impostazione, vince la prima fonte che la fissa: la prima regola che corrisponde all’oggetto, l’impostazione della scena, i metadati del suo nodo nel file sorgente, poi il valore predefinito. Inserita in JSON. Per impostazione predefinita, sceglie il motore.",
       "lightmapBake": "Precalcola nella scena compilata un volume di luce precalcolata: l’illuminazione indiretta, sistemata in mattoni di armoniche sferiche, viene calcolata tramite path tracing. Disattivato, non viene precalcolato nulla; un oggetto può anche modificarne alcune impostazioni. Per impostazione predefinita, sceglie il motore.",
       "hairEndingPoint": "Aggiunge a ogni curva di una ciocca di capelli (Alembic o USD) un punto di controllo in più, pari a un decimo del suo ultimo segmento oltre la sua estremità, perché la striscia di triangoli conservi quest’ultimo segmento. Disattivato, non viene aggiunto alcun punto. Attivato per impostazione predefinita.",
-      "hairGroups": "Impostazioni dei gruppi di ciocche, inserite in JSON e designate dal loro numero. Due opzioni: la stabilità di rasterizzazione, che evita l’aliasing del gruppo ma può farlo apparire più spesso, e la diffusione dell’illuminazione, che fa prendere ai capelli corti la luce della superficie sotto, come la pelle. Per impostazione predefinita, ogni gruppo segue l’impostazione del progetto."
+      "hairGroups": "Impostazioni dei gruppi di ciocche, inserite in JSON e designate dal loro numero. Due opzioni: la stabilità di rasterizzazione, che evita l’aliasing del gruppo ma può farlo apparire più spesso, e la diffusione dell’illuminazione, che fa prendere ai capelli corti la luce della superficie sotto, come la pelle. Per impostazione predefinita, ogni gruppo segue l’impostazione del progetto.",
+      "meshBuildFields": {
+        "storedTangents": "Attivato, i file del modello conservano le tangenti, che orientano il rilievo delle texture; disattivato (predefinito), l’immagine le ricalcola dai triangoli.",
+        "keptTriangles": "La quota, da 0 a 1, dei triangoli originali che il livello più fine può conservare; sotto 1, il dettaglio più fine viene rimosso (1 per impostazione predefinita).",
+        "trimmedError": "L’errore che il livello più fine deve raggiungere, in percentuale della dimensione della mesh; sopra 0, il dettaglio più fine di questo viene rimosso (0 per impostazione predefinita).",
+        "dropNearCollapsed": "Attivato, un triangolo con due vertici a meno di 200 nanometri l’uno dall’altro viene rimosso prima della costruzione; disattivato (predefinito), solo se coincidono.",
+        "alwaysResidentKib": "Quanta parte della mesh resta in memoria qualunque sia la vista: i suoi livelli più grossolani, in pagine da 32 KiB. 0 (predefinito) ne tiene una pagina, il minimo.",
+        "recomputeNormals": "Attivato (predefinito), l’orientamento di ogni punto viene ricalcolato dai triangoli, e quello del file è ignorato; disattivato, si conserva quello del file. Una mesh animata da uno scheletro conserva sempre il proprio.",
+        "recomputeTangents": "Attivato (predefinito), le tangenti salvate vengono ricalcolate; disattivato, si conservano quelle del file se anche le sue normali lo sono. Letto solo quando le tangenti vengono salvate.",
+        "useMikkTSpace": "Attivato (predefinito), le tangenti ricalcolate seguono il metodo che la maggior parte dei programmi di modellazione usa per cuocere i rilievi; disattivato, ogni punto somma quelle dei suoi triangoli.",
+        "computeWeightedNormals": "Attivato, i triangoli grandi contano più di quelli piccoli nelle normali ricalcolate, il che mantiene ben piatte le facce piane; disattivato (predefinito), tutti contano allo stesso modo.",
+        "skinnedWeldPosition": "Per una mesh animata da uno scheletro: la distanza, in metri, sotto la quale due vertici diventano un solo punto (0,0000002 per impostazione predefinita).",
+        "skinnedWeldNormal": "Per una mesh animata da uno scheletro: quanto possono differire gli orientamenti di due vertici perché vengano saldati (0,00002 per impostazione predefinita). Con valori più alti, gli spigoli vivi si ammorbidiscono.",
+        "skinnedWeldTexture": "Per una mesh animata da uno scheletro: quanto possono differire le coordinate texture di due vertici perché vengano saldati (0,0009765625 per impostazione predefinita).",
+        "voxelRays": "Per una mesh trasformata in voxel: il numero di raggi lanciati attraverso ogni voxel per leggere la superficie, fino a 1024 (64 per impostazione predefinita); con 0 o 1 ne lancia uno solo. Di più: voxel più fedeli, ma più lenti da costruire.",
+        "voxelLevel": "Da quale livello di dettaglio tutto è fatto di voxel. 0 (predefinito): solo dove i voxel sono più fini dei triangoli.",
+        "voxelBackUp": "Di quanti lati di voxel ogni raggio parte all’indietro; una superficie toccata in questo arretramento non conta né come colpita né come mancata (0 per impostazione predefinita). Ignorato con i raggi su tre assi.",
+        "voxelSeparable": "Attivato, i raggi di un voxel seguono solo i suoi tre assi; disattivato (predefinito), partono in tutte le direzioni.",
+        "voxelNdf": "Attivato (predefinito), ogni voxel ricorda quanto divergono le direzioni delle superfici colpite, e la sua illuminazione diventa più opaca quando divergono; disattivato, conserva solo la direzione media.",
+        "voxelOpacity": "Attivato, ogni voxel colpito da un raggio viene mantenuto, senza riportare la sua copertura sui vicini; disattivato (predefinito), la copertura di un voxel rimosso passa ai vicini.",
+        "allowMeshAssemblies": "Attivato, una mesh che il suo file glTF descrive come un assemblaggio di pezzi viene costruita così, con ogni pezzo salvato una sola volta anche se ripetuto; disattivato (predefinito), si disegnano solo i suoi triangoli.",
+        "distanceField": "Attivato (predefinito), viene costruita una mappa volumetrica della distanza dalla superficie: la leggono l’occlusione del cielo, il ray tracing software e l’ombra lontana del sole. Disattivato, la mesh non vi conta.",
+        "distanceFieldScale": "Moltiplica la finezza del campo di questa mesh: sopra 1 conserva meglio le parti sottili e occupa più memoria; con 0 non ne costruisce nessuno (1 per impostazione predefinita).",
+        "distanceFieldTwoSided": "Attivato, il campo tratta ogni triangolo come visibile da entrambi i lati, utile per un fogliame o una superficie aperta. I materiali a due facce lo sono sempre. Disattivato per impostazione predefinita.",
+        "distanceFieldDensity": "Il numero di celle che il campo conta per centimetro di mesh (0,2 per impostazione predefinita): con valori più alti è più preciso e più pesante. Modificarlo ricostruisce tutti i campi.",
+        "distanceFieldMaxResolution": "Il numero massimo di celle del campo lungo un asse (256 per impostazione predefinita); una mesh con finezza pari o inferiore a 1 ne raggiunge solo la metà.",
+        "maxMeshImprints": "Il numero di riprese conservate per coprire la mesh, da 0 a 32 (12 per impostazione predefinita): l’illuminazione indiretta vi legge le sue superfici. Di più: copertura migliore, ma più tempo per catturare e illuminare.",
+        "meshImprintMinDensity": "La quota, da 0 a 1, del suo riquadro che le superfici di un’impronta devono riempire perché venga conservata (0,2 per impostazione predefinita). Con valori più bassi si coprono più superfici piccole.",
+        "meshImprintNormalThreshold": "Quanto una superficie deve essere rivolta verso un’impronta per farne parte: 1, del tutto di fronte; 0, anche di profilo (0,25 per impostazione predefinita).",
+        "displacementMaps": "Le immagini di altezza scavate nei triangoli della mesh durante la compilazione. Richiede «Errore mirato» sopra 0 e una mesh con un solo materiale; una mesh che si deforma resta com’è.",
+        "displacementUvChannel": "Il set di coordinate texture, da 0 a 7, in cui vengono lette le mappe di altezza (0 per impostazione predefinita).",
+        "displacementEdgeSplit": "Come vengono condivisi i punti aggiunti su uno spigolo: uno solo per i due lati, tranne a una cucitura di texture o di materiale, oppure uno per lato ovunque.",
+        "positionPrecision": "La finezza della griglia in cui vengono salvati i punti: ogni unità in più la dimezza, con 0 pari a un centimetro. Vuoto, segue il dettaglio della mesh.",
+        "normalPrecision": "I bit per asse dell’orientamento dei punti, da 1 a 15 (8 per impostazione predefinita): con valori più alti i riflessi sulle superfici lucide sono più lisci e i file più pesanti.",
+        "tangentPrecision": "I bit dell’angolo delle tangenti salvate, da 0 a 12 (7 per impostazione predefinita). Letto solo quando le tangenti vengono salvate.",
+        "objects": "Impostazioni di costruzione proprie di alcuni oggetti del modello, lette nell’ordine dell’elenco."
+      },
+      "objectSettingsFields": {
+        "spatiallyLoaded": "Attivato (predefinito), l’oggetto si carica e si disegna quando la vista si avvicina alla sua cella; disattivato, viene caricato con la scena ed è sempre disegnato.",
+        "skinnedInstance": "Attivato, gli oggetti animati da uno scheletro eseguono un movimento calcolato in anticipo dalla scheda grafica, tutti nella stessa posa, per una folla; disattivato (predefinito), la pagina anima ciascuno di loro.",
+        "drawDistance": "Tra quali distanze dalla vista l’oggetto viene disegnato; più vicino o più lontano scompare. Disattivato (predefinito), è disegnato a qualsiasi distanza.",
+        "farField": "Attivato, l’oggetto entra nel primo disegno grossolano della profondità, che serve a scartare ciò che nasconde: per un grande scenario lontano, come una montagna. Disattivato per impostazione predefinita.",
+        "hlodInclude": "Attivato (predefinito), l’oggetto può entrare nei modelli che sostituiscono da lontano gruppi di oggetti; disattivato, non entra in nessuno, qualunque cosa chieda una regola.",
+        "hlodInstance": "Attivato, l’oggetto conserva la propria mesh in ogni modello, accanto a ciò che vi è unito; disattivato (predefinito), è trattato come gli altri.",
+        "runtimeGrid": "Il nome della griglia di caricamento che l’oggetto segue, tra quelle del modello; vuoto o sconosciuto, la prima. Un oggetto agganciato a un altro segue quella dell’oggetto più in alto.",
+        "objects": "Impostazioni di caricamento e di visualizzazione proprie di alcuni oggetti del modello, lette nell’ordine dell’elenco."
+      },
+      "hlodFields": {
+        "levels": "Forma semplice: il numero di fasi, da 1 a 256, oggetti originali compresi (4 per impostazione predefinita). Ogni fase unisce di più e si vede da più lontano; 1 conserva solo gli oggetti.",
+        "layers": "Forma esperta: l’elenco dei livelli, ognuno con il suo modo di costruire i modelli e il livello che lo segue più lontano.",
+        "assign": "Quali oggetti vanno in quale livello: vince la prima regola che si adatta a un oggetto.",
+        "default": "Il livello di un oggetto che nessuna regola nomina. Nella forma semplice, la parola none lo lascia fuori dai modelli e il campo vuoto lo mette nella prima fase; nella forma esperta, il campo vuoto lo lascia senza modello."
+      }
     },
     "compilerGrid": {
       "name": "Il nome di questa distanza di caricamento, che gli oggetti scelgono; le maiuscole non contano, e non contiene né i due punti né il punto. Solo la prima può restare senza nome: si chiama allora MainPartition.",
@@ -5574,6 +5660,40 @@
           "bladeCount": "Lamelle",
           "cropAspectRatio": "Ritaglio (larghezza/altezza)",
           "focusMethod": "Metodo di messa a fuoco"
+        },
+        "depthOfField": {
+          "minAperture": "Apertura massima (f/)",
+          "bladeCount": "Lamelle",
+          "sensorWidth": "Larghezza del sensore (mm)",
+          "squeezeFactor": "Fattore anamorfico (×)",
+          "aspectRatioScalar": "Scala delle proporzioni (×)",
+          "blurByDepthAmount": "Distanza della sfocatura di profondità (km)",
+          "depthBlurRadius": "Raggio della sfocatura di profondità (px)",
+          "petzvalBokeh": "Vortice della sfocatura",
+          "petzvalFalloff": "Progressione del vortice",
+          "petzvalExclusionBox": "Zona senza vortice",
+          "petzvalExclusionRadius": "Arrotondamento della zona senza vortice",
+          "barrelRadius": "Raggio del barilotto (cm)",
+          "barrelLength": "Lunghezza del barilotto (cm)"
+        },
+        "bloom": {
+          "method": "Metodo",
+          "gaussianIntensity": "Intensità delle sfocature gaussiane",
+          "convolutionFields": {
+            "intensity": "Intensità della convoluzione",
+            "scatterDispersion": "Dispersione",
+            "size": "Dimensione del nucleo (quota dell’immagine)",
+            "preFilterMin": "Soglia del rinforzo",
+            "preFilterMax": "Tetto del rinforzo",
+            "preFilterMult": "Forza del rinforzo (×)",
+            "bufferScale": "Margine attorno all’immagine"
+          }
+        },
+        "motionBlur": {
+          "amount": "Forza",
+          "max": "Scia più lunga (%)",
+          "motionBlurTargetFrameRate": "Frequenza di riferimento (fotogrammi/s)",
+          "cameraMotion": "Sfocatura del movimento della camera"
         }
       },
       "compiler": {
@@ -5595,7 +5715,59 @@
         "objectSettings": "Impostazioni degli oggetti",
         "lightmapBake": "Precalcolo della lightmap",
         "hairEndingPoint": "Punto finale delle ciocche",
-        "hairGroups": "Gruppi di ciocche"
+        "hairGroups": "Gruppi di ciocche",
+        "meshBuildFields": {
+          "storedTangents": "Salva le tangenti",
+          "keptTriangles": "Quota dei triangoli mantenuta",
+          "trimmedError": "Errore mirato (%)",
+          "dropNearCollapsed": "Elimina i triangoli schiacciati",
+          "alwaysResidentKib": "Sempre in memoria (KiB)",
+          "recomputeNormals": "Ricalcola le normali",
+          "recomputeTangents": "Ricalcola le tangenti",
+          "useMikkTSpace": "Tangenti MikkTSpace",
+          "computeWeightedNormals": "Normali pesate",
+          "skinnedWeldPosition": "Saldatura dei punti animati (m)",
+          "skinnedWeldNormal": "Scarto delle normali nella saldatura",
+          "skinnedWeldTexture": "Scarto delle texture nella saldatura",
+          "voxelRays": "Raggi per voxel",
+          "voxelLevel": "Livello dei voxel",
+          "voxelBackUp": "Arretramento dei raggi (voxel)",
+          "voxelSeparable": "Raggi su tre assi",
+          "voxelNdf": "Rugosità dei voxel",
+          "voxelOpacity": "Mantieni la copertura",
+          "allowMeshAssemblies": "Costruisci gli assemblaggi",
+          "distanceField": "Campo di distanza",
+          "distanceFieldScale": "Finezza del campo di distanza (×)",
+          "distanceFieldTwoSided": "Campo di distanza a due facce",
+          "distanceFieldDensity": "Densità del campo (celle per cm)",
+          "distanceFieldMaxResolution": "Risoluzione massima del campo",
+          "maxMeshImprints": "Impronte al massimo",
+          "meshImprintMinDensity": "Riempimento minimo di un’impronta",
+          "meshImprintNormalThreshold": "Orientamento minimo di un’impronta",
+          "displacementMaps": "Mappe di altezza",
+          "displacementUvChannel": "Coordinate delle mappe di altezza",
+          "displacementEdgeSplit": "Spigoli delle mappe di altezza",
+          "positionPrecision": "Precisione delle posizioni",
+          "normalPrecision": "Precisione delle normali (bit)",
+          "tangentPrecision": "Precisione delle tangenti (bit)",
+          "objects": "Regole per oggetto"
+        },
+        "objectSettingsFields": {
+          "spatiallyLoaded": "Caricato per zone",
+          "skinnedInstance": "Animazione condivisa sulla GPU",
+          "drawDistance": "Distanze di visualizzazione",
+          "farField": "Oggetto lontano",
+          "hlodInclude": "Nell’HLOD",
+          "hlodInstance": "Mantieni com’è nell’HLOD",
+          "runtimeGrid": "Griglia di caricamento",
+          "objects": "Regole per oggetto"
+        },
+        "hlodFields": {
+          "levels": "Fasi",
+          "layers": "Livelli",
+          "assign": "Regole di assegnazione",
+          "default": "Livello predefinito"
+        }
       },
       "compilerGrid": {
         "name": "Nome",
@@ -7376,6 +7548,12 @@
             "tracking": "Inseguimento di un attore",
             "disable": "Disattivata"
           }
+        },
+        "bloom": {
+          "method": {
+            "gaussian": "Gaussiana",
+            "convolution": "Convoluzione"
+          }
         }
       },
       "sky": {
@@ -8052,6 +8230,14 @@
             "3": "Forza del dettaglio"
           }
         }
+      },
+      "objects": {
+        "depthOfField": {
+          "petzvalExclusionBox": {
+            "0": "Larghezza senza vortice",
+            "1": "Altezza senza vortice"
+          }
+        }
       }
     },
     "gates": {
@@ -8124,8 +8310,8 @@
         "whiteBalanceMoved": "Imposta prima «Temperatura dei bianchi» o «Tinta dei bianchi» (Rendering › Effetti d’immagine).",
         "levelBloomZero": "Nessun effetto: l’intensità del bagliore di questa scena vale 0. Alzala in Dettagli, senza selezione › Bagliore › Intensità.",
         "bloomQualityOn": "Attiva prima «Qualità del bloom» (Rendering › Effetti d’immagine).",
-        "levelBloomConvolution": "Senza effetto: queste impostazioni servono al metodo di convoluzione del bloom del livello.",
-        "levelBloomGaussian": "Senza effetto con il bloom per convoluzione del livello.",
+        "levelBloomConvolution": "Senza effetto: queste impostazioni servono al bagliore per convoluzione della scena, una volta letta l’immagine del suo nucleo.",
+        "levelBloomGaussian": "Senza effetto quando il bagliore della scena è calcolato per convoluzione.",
         "gaussianBlurNeeded": "Attiva prima «Qualità del bloom» (Rendering › Effetti d’immagine) o l’esposizione locale (Rendering › Distanza di visualizzazione).",
         "motionBlurOn": "Attiva prima «Qualità della sfocatura del movimento» (Rendering › Effetti d’immagine).",
         "blurAmountReset": "Riporta prima «Intensità forzata della sfocatura» a -1 (Rendering › Effetti d’immagine).",

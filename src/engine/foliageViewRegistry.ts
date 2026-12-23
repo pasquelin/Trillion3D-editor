@@ -1,8 +1,9 @@
 import type { createFoliageSurface } from '@/runtime/foliageSurface'
+import { createDocumentViews } from './documentViews'
 
 /**
- * The editor viewport's foliage, for `foliage.stats` and `foliage.frame`: one viewport at a time,
- * and read without loading the view (`foliageView.ts`, which comes with its first viewport).
+ * The foliage of the document edited, for `foliage.stats` and `foliage.frame`: read without
+ * loading the view (`foliageView.ts`, which comes with its first viewport).
  */
 type FoliageView = {
   stats(): ReturnType<ReturnType<typeof createFoliageSurface>['stats']>
@@ -10,17 +11,13 @@ type FoliageView = {
   frameSelection(): boolean
 }
 
-let current: FoliageView | null = null
+const views = createDocumentViews<FoliageView>()
+
+/** Holds a document's foliage view; what it answers lets it go. */
+export const holdFoliageView = views.hold
 
 export function requireFoliageView(): FoliageView {
-  if (!current) throw new Error('The scene viewport is not open')
-  return current
-}
-
-/** `view` is the viewport's from now on; what it answers takes it back, unless another came since. */
-export function holdFoliageView(view: FoliageView): () => void {
-  current = view
-  return () => {
-    if (current === view) current = null
-  }
+  const view = views.edited()
+  if (!view) throw new Error('The scene viewport is not open')
+  return view
 }

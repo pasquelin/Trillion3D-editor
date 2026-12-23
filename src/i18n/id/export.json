@@ -8,6 +8,31 @@
     "compileFailed": "Game tidak diekspor: kompilasi terakhir {{model}} gagal ({{reason}}), dan game akan memuat model yang tidak lagi sesuai dengan sumbernya. Kompilasi ulang, lalu ekspor.",
     "compileCancelled": "Game tidak diekspor: kompilasi terakhir {{model}} dihentikan, dan game akan memuat model yang tidak lagi sesuai dengan sumbernya. Kompilasi ulang, lalu ekspor.",
     "behindHlod": "Game tidak diekspor: kompilasi {{models}} menunggu gilirannya di belakang HLOD dari {{scene}}, yang bisa menghitung selama setengah jam — halaman mengompilasi satu hal dalam satu waktu. Tunggu hingga selesai, atau hentikan di jendela Kompilasi model, lalu ekspor.",
+    "scene": {
+      "title": "Ekspor adegan ke glTF?",
+      "body": "Format glTF tidak menyimpan semua isi adegan ini.",
+      "confirm": "Ekspor",
+      "done": "Adegan diekspor: {{file}}",
+      "more": "{{names}} dan {{more, number}} lainnya",
+      "losses": {
+        "model": "Model yang sudah dikompilasi, ditulis sebagai penanda kosong — bagikan file sumbernya: {{names}}.",
+        "actor-kind": "Aktor yang tidak dikenal glTF, ditulis sebagai penanda kosong: {{names}}.",
+        "behaviour": "Fisika dan komponen yang ditinggalkan: {{names}}.",
+        "light-files": "Lampu yang ditulis tanpa pola, profil, atau gambarnya: {{names}}.",
+        "shadow": "Bayangan dimatikan, yang dapat dinyalakan lagi oleh perangkat lunak lain: {{names}}.",
+        "camera-look": "Kamera yang ditulis tanpa fokus, margin gambar, atau efeknya: {{names}}.",
+        "light-kind": "Lampu yang tidak dikenal glTF, ditinggalkan: {{names}}.",
+        "material-file": "File material yang hanya terbaca sebagian atau tidak sama sekali: {{names}}.",
+        "material-replaced": "Material yang diganti dengan material sederhana terdekat, tanpa graf-nya: {{names}}.",
+        "material-changed": "Material yang ditulis tanpa satu pengaturan atau tekstur: {{names}}.",
+        "picture": "Gambar yang hilang atau tidak terbaca, ditinggalkan: {{names}}.",
+        "landscape": "Lanskap tidak ditulis.",
+        "scatter": "Objek yang disebar tidak ditulis.",
+        "foliage": "Vegetasi tidak ditulis.",
+        "surroundings": "Langit, latar belakang, dan pengaturan gambar tidak ditulis.",
+        "other": "Kehilangan lain yang dilaporkan mesin: {{names}}."
+      }
+    },
     "unsaved": {
       "title": "Simpan sebelum mengekspor?",
       "body": "Ekspor mengambil file seperti yang tersimpan. Dokumen-dokumen ini punya perubahan yang belum disimpan: {{files}}",

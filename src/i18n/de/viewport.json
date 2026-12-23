@@ -4,6 +4,16 @@
     "calibrating": "Erster Besuch: Die Engine misst die GPU (einige Sekunden, nur einmal)",
     "noWebgpu": "Die Engine kann in diesem Browser nicht mit WebGPU zeichnen. Öffnen Sie den Editor in einer aktuellen Version von Chrome, Edge oder Safari.",
     "failed": "Die Engine konnte in dieser Ansicht nicht starten: Das Ausgabeprotokoll sagt, warum.",
+    "reference": {
+      "start": "Referenzbild zeichnen",
+      "startHint": "Zeichnet die Ansicht sehr langsam und ohne Rechenabkürzungen und speichert sie dann bei den Bildern des Projekts: Damit vergleicht man eine Rendering-Einstellung",
+      "stop": "Referenzbild anhalten",
+      "stopHint": "Hält das laufende Zeichnen an; nichts wird gespeichert",
+      "task": "Referenzbild: {{name}}",
+      "file": "Referenz",
+      "saved": "Referenzbild gespeichert: {{path}}",
+      "failed": "Das Referenzbild von {{name}} wurde nicht gezeichnet"
+    },
     "mode": "Editormodus: worauf die Werkzeugspalte und die Panels im vorderen Tab wirken",
     "editorModes": {
       "select": "Auswahlmodus",

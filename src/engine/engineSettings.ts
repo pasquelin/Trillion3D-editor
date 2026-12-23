@@ -65,6 +65,8 @@ export const EDITOR_WORLD: WorldOptions = { controls: 'orbit', loadingIndicator:
 export type EditorWorldFor = {
   project: Pick<Project, 'engine'> | null
   level: Pick<Level, 'settings'> | null
+  /** The samples per pixel and axis of a world made for a reference image alone (`referenceShot.ts`). */
+  reference?: number
 }
 
 /**
@@ -73,9 +75,16 @@ export type EditorWorldFor = {
  * project's and the level's settings — a preset other than `auto` draws with programs of its own.
  * No project and no level: what a new scene opens with.
  */
-export const editorWorldOptions = ({ project, level }: EditorWorldFor): WorldOptions => ({
+export const editorWorldOptions = ({
+  project,
+  level,
+  reference,
+}: EditorWorldFor): WorldOptions => ({
   ...worldOptionsOf(mergedSettings(project, level)),
   ...EDITOR_WORLD,
+  // Its canvas is the picture: a pixel of one is a pixel of the other, whatever the display. Its
+  // meshes appear at once: the engine's reference frames do not step the time a fade-in runs on.
+  ...(reference ? { reference: { factor: reference }, pixelRatio: 1, loadingDither: false } : {}),
 })
 
 /**

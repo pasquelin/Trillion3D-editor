@@ -22,13 +22,16 @@ import { actorIdOf, applyTransform, type AssetSource } from '@/runtime/build'
 import { createLevelSync } from '@/runtime/levelSync'
 import { holderOf } from '@/runtime/mounts'
 import { createStandIns } from '@/runtime/standIns'
+import { kernelFailure } from '@/runtime/bloomKernel'
 import { createPost } from '@/runtime/post'
 import { createCameraFocus } from '@/runtime/cameraFocus'
 import { createFocusPlanes } from '@/runtime/focusPlane'
+import { createFogCages } from '@/runtime/fogSpheres'
 import type { PaintedSkies } from '@/runtime/sky/hungPanorama'
 import { createLevelSky } from '@/runtime/sky/levelSky'
 import { readableSkyState } from '@/runtime/sky/skyDress'
 import { currentScheme } from '@/stores/bindings'
+import { noteKernel } from '@/stores/bloomKernels'
 import { useEditorStore, writeLog } from '@/stores/editor'
 import { listeners } from '@/helpers/listeners'
 import { changedMembers } from '@shared/collections'
@@ -94,6 +97,7 @@ import { worldSight, type Sight } from './sight'
 import { currentViewport } from './viewportRegistry'
 import { conjugate, multiply, type Quat, type V3 } from '@shared/vec3'
 import { sayWorldFaults } from './worldFaults'
+import { underWay, worldSettled } from '@/runtime/worldWork'
 
 /**
  * The level editor's view: a Trillion3D world on a canvas, the level drawn through
@@ -229,6 +233,7 @@ export function createViewport(
   const stopWatching = watchFrames(world, engine)
   // Its loading's faults in the Output Log: no engine indicator says them over the view.
   const viewName =
+    (made.reference && 'The reference image') ||
     (events.avatar && 'The avatar view') ||
     (events.model && 'The model view') ||
     (events.stage && 'The sequence stage') ||
@@ -333,14 +338,17 @@ export function createViewport(
     const built = sceneBuilt(level, projectModules())
     for (const view of worldViews) view.sync(built)
   }
-  void Promise.all([import('./terrainBrush'), import('./foliageView')])
+  const worldViewsMade = Promise.all([import('./terrainBrush'), import('./foliageView')])
     .then(([{ createTerrainView }, { createFoliageView }]) => {
       if (!viewsWanted) return
       // A brush aims through the view it is pressed in, any pane of the quad layout.
       const viewRay = (x: number, y: number) => quad.rayAt(x, y)
+      // A reference image's world and a sequence's stage stand beside their document's own view.
+      const document = made.reference || events.stage ? null : events.document
+      const terrain = createTerrainView(engine, world, canvas, root, scene, viewRay, document)
       worldViews.push(
-        createTerrainView(engine, world, canvas, root, scene, viewRay),
-        createFoliageView(engine, world, canvas, root, scene, viewRay),
+        terrain,
+        createFoliageView(engine, world, canvas, root, scene, viewRay, terrain.layers, document),
       )
       if (synced) syncWorldViews(synced)
     })
@@ -348,12 +356,14 @@ export function createViewport(
     .catch((error: unknown) =>
       writeLog('error', 'engine', `Terrain and foliage cannot be shown: ${messageOf(error)}`),
     )
+  underWay(world, worldViewsMade)
   // A picture saved — by the image editor, an agent, an import — or painted and not saved yet
   // shows at once on what wears it: a mesh's own maps, a terrain's ground; a model compiled again
   // is loaded again. A material file's pictures are `materialLive`'s.
   const stopFiles = events.watchFiles((path, exact) => {
     levelSync.fileChanged(path, exact)
     for (const view of worldViews) view.fileChanged?.(path)
+    post.pictureChanged(path)
     world.invalidate()
   })
   // The player's capsule and the arm its camera hangs on, as ADS draws them while editing.
@@ -379,7 +389,10 @@ export function createViewport(
   const outline: Outline = engine.effect.outline({ objects: [], color: '#346ef2', thickness: 2 })
   world.effects.add(outline)
   // The level's exposure, curve, vignette, bloom and depth of field, as play draws them.
-  const post = createPost(engine, world, assets)
+  const post = createPost(engine, world, assets, (path, reading, why = '') => {
+    noteKernel(path, reading)
+    if (reading === 'failed') writeLog('warning', 'engine', kernelFailure(path, why))
+  })
   let postKey: string | null = null
   // A sequence's camera cut that focuses lays its focus over the level's (`focusThrough`).
   const focus = createCameraFocus(engine, post)
@@ -389,6 +402,8 @@ export function createViewport(
   // tab previews it (`lendFocus`), the one a view looks through where its focus has eased to.
   const focusPlanes = createFocusPlanes(engine, root, levelSync.objectOf, world, focus.focused)
   world.beforeFrame(() => focusPlanes.place())
+  const fogCages = createFogCages(levelSync.objectOf, standIns.standing)
+  world.beforeFrame(() => fogCages.place())
 
   let gizmoMode: GizmoMode = 'translate'
   let gizmoSpace: GizmoSpace = 'world'
@@ -1268,8 +1283,9 @@ export function createViewport(
     world.invalidate()
   }
 
-  /** The world's bloom pass while Post Processing is off, and where it stood in the chain. */
-  let bloomAside: { pass: EffectPass; at: number } | null = null
+  /** The world's own passes while Post Processing is off, and where each stood in the chain, in its
+   *  order: the bloom and the motion blur, which draw with their defaults once a post lets go. */
+  let aside: { pass: EffectPass; at: number }[] = []
   /** The level's exposure, curve, vignette, bloom and depth of field, or none of them. */
   const applyPost = (level: Level) => {
     const nextPost = flags.postProcess ? JSON.stringify(level.settings.post ?? null) : POST_OFF
@@ -1279,16 +1295,15 @@ export function createViewport(
       post.apply(undefined)
       world.toneMapping = 'none'
       world.vignette = 0
-      const passes = world.effects.passes
-      const bloom = passes.find(pass => pass.kind === 'bloom')
-      if (bloom && !bloomAside) {
-        bloomAside = { pass: bloom, at: passes.indexOf(bloom) }
-        world.effects.remove(bloom)
-      }
+      if (aside.length > 0) return
+      aside = world.effects.passes.flatMap((pass, at) =>
+        pass.kind === 'bloom' || pass.kind === 'motionBlur' ? [{ pass, at }] : [],
+      )
+      for (const { pass } of aside) world.effects.remove(pass)
       return
     }
-    if (bloomAside) world.effects.add(bloomAside.pass, bloomAside.at)
-    bloomAside = null
+    for (const { pass, at } of aside) world.effects.add(pass, at)
+    aside = []
     for (const reason of post.apply(level.settings.post))
       writeLog('warning', 'engine', `Level post setting refused: ${reason}`)
   }
@@ -1397,6 +1412,7 @@ export function createViewport(
     levelSync.sync(built)
     lightMarkers.dress(level, levelSync.objectOf)
     focusPlanes.sync(built)
+    fogCages.sync(built)
     shown = level.actors
       .filter(actor => actor.visible)
       // A group and a bone stand at their origin: their box would be their children's.
@@ -1739,6 +1755,14 @@ export function createViewport(
     },
     /** Settles once every model asked for so far has loaded, or failed (which the log reports). */
     idle: levelSync.idle,
+    /**
+     * As `idle`, and all the rest of the level: its materials and pictures, its sky, its landscape
+     * and its foliage near the eye. For a picture nothing refines after, which may wait long.
+     */
+    settled: async () => {
+      await worldSettled(world)
+      await levelSync.lightsReady()
+    },
   }
 
   /**
@@ -1766,6 +1790,8 @@ export function createViewport(
       eye.own.near = near ?? lensRest.near
       eye.projection.refit()
     },
+    /** The size its image is drawn into, in pixels of its canvas. */
+    size: () => ({ width: eye.canvas.width, height: eye.canvas.height }),
     /** The editor camera's lens as it stands. */
     lens: () => ({ fov: eye.own.fov, near: eye.own.near }),
     /** The engine's own lens: what a field given back (`null`) returns to. */
@@ -2091,8 +2117,8 @@ export function createViewport(
       mainEye.close()
       display.dispose()
       // The speed the walk and the flight were given is the session's, gone with its view — a
-      // document's own, not a sequence's stage, which leaves the scene's walk as it is.
-      if (!events.stage) useEditorStore.setState({ flySpeed: null })
+      // document's own, not a sequence's stage nor a reference image, which leave the scene's walk.
+      if (!events.stage && !made.reference) useEditorStore.setState({ flySpeed: null })
       viewsWanted = false
       for (const view of worldViews) view.dispose()
       rigAids.dispose()

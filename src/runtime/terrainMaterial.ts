@@ -1,8 +1,9 @@
-import type { Material, Pin, Terrain, Texture } from 'trillion3d'
+import type { Material, Pin, Terrain, Texture, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { ReliefLayer } from '@/model/world'
 import type { AssetSource } from './build'
 import { orderedLayers } from './groundLayers'
+import { underWay } from './worldWork'
 
 type Graph = ReturnType<Engine['material']['graph']>
 
@@ -40,6 +41,8 @@ export type TerrainTint = { texture: Texture; width: number; height: number }
 
 type MaterialHost = {
   engine: Engine
+  /** The world that waits for its pictures (`worldSettled`). */
+  world: World
   assets: AssetSource
   /** The editor's tint of the painted masks and the region; none in a game. */
   tint: TerrainTint | null
@@ -101,7 +104,7 @@ export function createTerrainMaterial(host: MaterialHost, layer: ReliefLayer): T
   }
 
   const layers = orderedLayers(layer.groundMaterials)
-  if (layers.length > 0) void load()
+  if (layers.length > 0) underWay(host.world, load())
 
   /** The graph's colour alone: white under it, as the studio's splat path sets. */
   function dress(next: Graph) {

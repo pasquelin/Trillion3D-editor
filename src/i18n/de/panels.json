@@ -61,6 +61,7 @@
       "particleEffect": "Spielt ein Partikelsystem dort ab, wo er steht: Wählen Sie das System in Details",
       "ambientSound": "Spielt einen Ton dort ab, wo er steht, und wird mit zunehmender Entfernung leiser: Wählen Sie den Ton in Details",
       "audioVolume": "Ein Quader, der der Kamera im Inneren Hall gibt und die Töne auf der anderen Seite seiner Wände dämpft",
+      "fogSphere": "Eine Nebelkugel in der Szene, auch im Spiel sichtbar: Ihre Skalierung bestimmt die Größe, ihre Einstellungen stehen unter Details",
       "sequencePlayer": "Spielt eine Level-Sequenz in der Szene ab: beim Start, wenn der Spieler einen Auslöser betritt, bei einem Ereignis oder durch ein Skript; wählen Sie die Sequenz in den Details"
     },
     "noLevel": "Öffnen Sie eine Szene, um Akteure darin zu platzieren."
