@@ -5,14 +5,14 @@
     "noWebgpu": "Motor bu tarayıcıda WebGPU ile çizim yapamıyor. Düzenleyiciyi Chrome, Edge ya da Safari’nin güncel bir sürümünde açın.",
     "failed": "Motor bu görünümde başlatılamadı: nedeni Çıktı Günlüğü’nde yazıyor.",
     "reference": {
-      "start": "Draw the reference image",
-      "startHint": "Draws the view very slowly and with no computing shortcut, then saves it among the project’s images: a rendering setting is compared with it",
-      "stop": "Stop the reference image",
-      "stopHint": "Stops the drawing under way; nothing is saved",
-      "task": "Reference image: {{name}}",
-      "file": "reference",
-      "saved": "Reference image saved: {{path}}",
-      "failed": "The reference image of {{name}} was not drawn"
+      "start": "Referans görüntüyü çiz",
+      "startHint": "Görünümü çok yavaş ve hiçbir hesaplama kestirmesi olmadan çizer, sonra projenin görüntüleri arasına kaydeder: bir render ayarı onunla karşılaştırılır",
+      "stop": "Referans görüntüyü durdur",
+      "stopHint": "Sürmekte olan çizimi durdurur; hiçbir şey kaydedilmez",
+      "task": "Referans görüntü: {{name}}",
+      "file": "referans",
+      "saved": "Referans görüntü kaydedildi: {{path}}",
+      "failed": "{{name}} için referans görüntü çizilemedi"
     },
     "mode": "Düzenleyici modu: önündeki sekmede araç sütununun ve panellerin neyle çalışacağı",
     "editorModes": {
