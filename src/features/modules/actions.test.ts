@@ -109,7 +109,7 @@ describe('modules.list', () => {
           requires: ['physics'],
           requiredBy: [],
           enabled: true,
-          uses: {},
+          uses: { waters: 0, waterExclusions: 0 },
         },
       ],
     })

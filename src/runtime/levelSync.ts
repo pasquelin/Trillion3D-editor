@@ -33,6 +33,7 @@ import { writeCubeCapture } from './cubeCaptures'
 import { writeFogSphere } from './fogSpheres'
 import { leaveForGood } from './objectGone'
 import { hideInMirror, writePlanarReflection } from './planarReflections'
+import { createWaterLink, linkExclusions, writeWater } from './water'
 import { uvPlacement, type UvPlacement } from './uvTiling'
 import { underWay } from './worldWork'
 
@@ -316,6 +317,7 @@ export function createLevelSync(
     bindSkins()
     // Nor does a mirror show the new object of an actor it leaves out.
     hideInMirrors()
+    linkWaters()
   }
 
   /**
@@ -380,6 +382,7 @@ export function createLevelSync(
     if (to.kind === 'fogSphere') writeFogSphere(engine, object, to)
     if (to.kind === 'planarReflection') writePlanarReflection(object, to)
     if (to.kind === 'cubeCapture') writeCubeCapture(object, to)
+    if (to.kind === 'water') writeWater(engine, object, to)
     // Last: writing the object's fields may have set `onlyOwnerSee` the actor's own way.
     cover(to, object)
   }
@@ -465,6 +468,13 @@ export function createLevelSync(
     }
   }
 
+  /** The physics' water, the waves that carry the waters drawn, and what each exclusion cuts. */
+  const linkWater = createWaterLink(options.world)
+  const linkWaters = () => {
+    linkWater(entries.values())
+    linkExclusions(entries.values(), id => entries.get(id)?.object ?? null)
+  }
+
   const sync = (level: Level) => {
     if (stopped) return
     const alive = new Set(level.actors.map(actor => actor.id))
@@ -511,6 +521,7 @@ export function createLevelSync(
     }
     bindSkins()
     hideInMirrors()
+    linkWaters()
   }
 
   return {
@@ -543,7 +554,12 @@ export function createLevelSync(
      * of them throws as it goes: the first failure is thrown once all went.
      */
     clear() {
-      runEach([...entries.keys()], remove)
+      try {
+        runEach([...entries.keys()], remove)
+      } finally {
+        // The physics lets go of the water that left with them.
+        linkWater([])
+      }
     },
     /**
      * Ends the sync as its view closes, its world disposed (`closeViewport`): each object lets go

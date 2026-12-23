@@ -20,6 +20,8 @@
       "fogSphere": "Fog Sphere",
       "planarReflection": "Planar Reflection",
       "cubeCapture": "Cube Capture",
+      "water": "Water",
+      "waterExclusion": "Water Exclusion",
       "sequencePlayer": "Sequence Player"
     },
     "shapes": {
@@ -758,6 +760,117 @@
       "capture": "Capture",
       "captureHint": "Captures the room again now, after a change the reflections do not show yet. The old ones stay on screen until the new ones are ready",
       "nothing": "No reflection captured. Show the capture and its parents, leave the isolation, and raise its brightness above 0."
+    },
+    "water": {
+      "sections": {
+        "preset": {
+          "title": "Ready look",
+          "description": "Start from the water closest to yours, then set the details below."
+        },
+        "look": {
+          "title": "Water",
+          "description": "Its size and what shows through it. The surface lies at the actor’s height."
+        },
+        "waves": {
+          "title": "Waves",
+          "description": "They carry the objects that float. They stand still in the view and move in the game."
+        },
+        "drawing": {
+          "title": "Light and ripples",
+          "description": "The light patterns on the floor and the small ripples of the surface. These settings are shared by all the water of the scene."
+        },
+        "floating": {
+          "title": "Floating",
+          "description": "An object with dynamic physics floats when it is lighter than the water. Beyond the drawn surface, objects float at this height too."
+        },
+        "camera": {
+          "title": "Underwater",
+          "description": "What a camera sees once it goes under the surface."
+        }
+      },
+      "preset": "Look",
+      "presetOwn": "Custom",
+      "presetHint": "Writes the tint, the waves, the current, the light patterns and the ripples. The size and place of the water stay",
+      "presets": {
+        "stream": "Stream",
+        "lake": "Lake",
+        "sea": "Sea",
+        "murky": "Murky water"
+      },
+      "fields": {
+        "width": "Width (m)",
+        "length": "Length (m)",
+        "tint": "Tint",
+        "visibility": "Visibility (m)",
+        "cloudiness": "Cloudiness",
+        "roughness": "Roughness",
+        "waveHeight": "Height (m)",
+        "waveLength": "Wavelength (m)",
+        "waveDirection": "Direction (°)",
+        "waveSteepness": "Crests",
+        "density": "Density (kg/m³)",
+        "linearDrag": "Movement Drag",
+        "angularDrag": "Rotation Drag",
+        "current": "Current (m/s)",
+        "yield": "Mud Support (Pa)",
+        "suction": "Mud Suction (Pa)",
+        "underwater": "Underwater Image",
+        "depth": "Depth (m)",
+        "overlapPriority": "Priority"
+      },
+      "fieldHints": {
+        "width": "The size of the surface along the actor’s X axis",
+        "length": "The size of the surface along the actor’s Z axis",
+        "tint": "The colour a white floor takes through the water. A pale tint makes clear water",
+        "visibility": "How much water it takes to reach the full tint: raise it to see further into the water",
+        "cloudiness": "The light the water sends back before the floor, as mud does: at 0 the water is limpid",
+        "roughness": "At 0 the reflections are as sharp as in a mirror; higher, they blur",
+        "waveHeight": "From the surface at rest to the highest crest. At 0 the water is flat",
+        "waveLength": "The distance between two crests of the largest wave; the others are shorter",
+        "waveDirection": "Where the waves run: 0 follows the world’s X axis, 90 its Z axis",
+        "waveSteepness": "At 0 the waves are round; at 1 their crests are sharp",
+        "density": "1000 for fresh water, 1025 for sea water. The higher it is, the better objects float",
+        "linearDrag": "How much the water slows an object that moves or sinks",
+        "angularDrag": "How much the water slows an object that turns",
+        "current": "Carries the floating objects away, along the world’s axes",
+        "yield": "The push the mud bears before an object sinks in: 0 for water, 2000 to 5000 for a soft mud",
+        "suction": "The force that holds an object leaving the mud: 0 for water, 5000 to 10000 for a mud",
+        "underwater": "Tints and blurs the image when the camera goes under the surface",
+        "depth": "The distance to the bottom, for the underwater image. Empty, the engine looks for the ground under the surface",
+        "overlapPriority": "When the scene has several waters, the one with the highest priority carries the waves and the objects. A camera inside two waters follows the same rule"
+      },
+      "needs": {
+        "height": "Give the waves a height first.",
+        "first": "Another water carries the waves and the objects: a scene has only one. Raise the priority of this one, or show it, to choose it.",
+        "underwater": "Turn on the underwater image first.",
+        "caustics": "Turn on the light patterns first.",
+        "ripples": "Turn on the ripples first.",
+        "sun": "Place a directional light that casts shadows first: it draws these patterns."
+      }
+    },
+    "waterExclusion": {
+      "title": "Water Exclusion",
+      "description": "No water is drawn inside this box. Its sides follow the actor’s scale, in metres.",
+      "fields": {
+        "mode": "Waters Cut"
+      },
+      "fieldHints": {
+        "mode": "Chooses whether the list below names the waters to keep or the waters to cut"
+      },
+      "modes": {
+        "allExceptListed": "All but the list",
+        "onlyListed": "Only the list"
+      },
+      "waters": "List of Waters",
+      "watersDescription": "The waters the choice above keeps or cuts.",
+      "watersDiffer": "These volumes have different lists.",
+      "waterGone": "Water missing from the scene",
+      "waterRowHint": "This water follows the choice made above",
+      "remove": "Remove {{name}}",
+      "removeHint": "The water stays in the scene, it only leaves this list",
+      "add": "Add a water",
+      "choose": "Choose…",
+      "addHint": "The waters already placed in the scene"
     },
     "bodyCapsule": {
       "categories": {
