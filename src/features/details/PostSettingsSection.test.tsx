@@ -110,6 +110,9 @@ describe('the scene’s post-process', () => {
     expect(greyed()).toBe(false)
     act(() => noteKernel('Images/Star.hdr', 'read'))
     expect(greyed()).toBe(true)
+    // Another project may hold another picture there.
+    act(() => useProjectStore.setState({ fs: memoryFileSystem() }))
+    expect(greyed()).toBe(false)
   })
 
   it('lands a picture made for the kernel over what the scene holds by then', async () => {
