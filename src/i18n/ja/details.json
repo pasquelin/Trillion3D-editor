@@ -470,7 +470,12 @@
       "exposure": "露出",
       "exposureHint": "受けた光を乗算します。1 ではそのまま、2 では2倍に明るくします。自動露出のチェックを外しているときにのみ有効です。",
       "needs": {
-        "exposureFixed": "「自動露出」のチェックを先に外してください。"
+        "exposureFixed": "「自動露出」のチェックを先に外してください。",
+        "lensStoppedDown": "First give “Aperture” a number above “Widest aperture”: the spots are round otherwise.",
+        "depthBlur": "Raise “Depth blur radius” above 0 first.",
+        "swirl": "Give “Blur swirl” a value other than 0 first.",
+        "swirlBox": "Give the swirl-free area a width and a height first.",
+        "barrel": "Raise “Barrel length” above 0 first."
       },
       "toneMapping": "表示カーブ",
       "toneMappingHint": "シーンの光を画面の色に合わせて調整します。「フィルム調」はフィルムのようにハイライトを柔らかくします。「なし」はハイライトを急に切り捨てます。",

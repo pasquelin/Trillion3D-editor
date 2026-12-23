@@ -470,7 +470,12 @@
       "exposure": "曝光",
       "exposureHint": "将接收到的光线相乘：1 保持不变，2 则使其亮度翻倍。仅在取消勾选“自动曝光”时才起作用。",
       "needs": {
-        "exposureFixed": "请先取消勾选“自动曝光”。"
+        "exposureFixed": "请先取消勾选“自动曝光”。",
+        "lensStoppedDown": "First give “Aperture” a number above “Widest aperture”: the spots are round otherwise.",
+        "depthBlur": "Raise “Depth blur radius” above 0 first.",
+        "swirl": "Give “Blur swirl” a value other than 0 first.",
+        "swirlBox": "Give the swirl-free area a width and a height first.",
+        "barrel": "Raise “Barrel length” above 0 first."
       },
       "toneMapping": "显示曲线",
       "toneMappingHint": "将场景的光线还原为屏幕的色彩。“胶片”会像胶片一样柔化高光；“无”则直接截断高光。",

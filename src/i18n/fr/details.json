@@ -470,7 +470,12 @@
       "exposure": "Exposition",
       "exposureHint": "Multiplie la lumière reçue : 1 la laisse telle quelle, 2 l’éclaire du double. Elle ne compte que lorsque l’exposition automatique est décochée.",
       "needs": {
-        "exposureFixed": "Décochez d’abord « Exposition automatique »."
+        "exposureFixed": "Décochez d’abord « Exposition automatique ».",
+        "lensStoppedDown": "Donnez d’abord à « Ouverture » un nombre plus grand que « Ouverture maximale » : les taches sont rondes sinon.",
+        "depthBlur": "Montez d’abord « Rayon du flou de profondeur » au-dessus de 0.",
+        "swirl": "Donnez d’abord à « Tourbillon du flou » une valeur autre que 0.",
+        "swirlBox": "Donnez d’abord une largeur et une hauteur à la zone sans tourbillon.",
+        "barrel": "Montez d’abord « Longueur du fût » au-dessus de 0."
       },
       "toneMapping": "Courbe d’affichage",
       "toneMappingHint": "Ramène la lumière de la scène aux couleurs d’un écran. « Filmique » adoucit les hautes lumières comme une pellicule ; « Aucune » les coupe net.",

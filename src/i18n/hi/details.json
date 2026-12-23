@@ -470,7 +470,12 @@
       "exposure": "एक्सपोज़र",
       "exposureHint": "प्राप्त रोशनी को गुणा करता है: 1 इसे जैसा है वैसा छोड़ता है, 2 इसे दोगुना कर देता है। यह तभी गिना जाता है जब “ऑटो एक्सपोज़र” अनचेक हो।",
       "needs": {
-        "exposureFixed": "“ऑटो एक्सपोज़र” को पहले अनचेक करें।"
+        "exposureFixed": "“ऑटो एक्सपोज़र” को पहले अनचेक करें।",
+        "lensStoppedDown": "First give “Aperture” a number above “Widest aperture”: the spots are round otherwise.",
+        "depthBlur": "Raise “Depth blur radius” above 0 first.",
+        "swirl": "Give “Blur swirl” a value other than 0 first.",
+        "swirlBox": "Give the swirl-free area a width and a height first.",
+        "barrel": "Raise “Barrel length” above 0 first."
       },
       "toneMapping": "डिस्प्ले वक्र",
       "toneMappingHint": "सीन की रोशनी को स्क्रीन के रंगों तक लाता है। “फ़िल्मिक” हाइलाइट्स को फ़िल्म की तरह नरम करता है; “कोई नहीं” उन्हें सीधे काट देता है।",

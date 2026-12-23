@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { Object3D } from 'trillion3d'
 import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
 import { COMPILER_ITEMS } from '@/features/compile/compilerItems'
+import { lensFields } from '@/features/details/lensFields'
 import { keyableFields } from '@/features/sequenceEditor/keyableFields'
 import { keyedWords } from '@/features/sequenceEditor/trackWords'
 import { childScope, COMMON_VALUES, fieldWords } from '@/features/settings/fieldWords'
@@ -72,6 +73,8 @@ const DRAWN: readonly Words[] = [
     wordsOf(`objects.${name}`, fields, true),
   ),
   ...Object.entries(schema.sky).flatMap(([part, fields]) => wordsOf(`sky.${part}`, fields, true)),
+  // The lens of the scene's depth of field, in its picture's Details.
+  ...wordsOf('objects.depthOfField', lensFields(schema), true),
   // A ragdoll's controls in Details, and its asset's part and joint in the ragdoll asset editor.
   ...Object.entries(schema.ragdoll).flatMap(([part, fields]) =>
     wordsOf(`ragdoll.${part}`, fields, true),

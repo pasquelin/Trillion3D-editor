@@ -470,7 +470,12 @@
       "exposure": "Belichtung",
       "exposureHint": "Multipliziert das empfangene Licht: 1 lässt es unverändert, 2 verdoppelt es. Der Wert wirkt nur, wenn die automatische Belichtung deaktiviert ist.",
       "needs": {
-        "exposureFixed": "Deaktivieren Sie zuerst „Automatische Belichtung“."
+        "exposureFixed": "Deaktivieren Sie zuerst „Automatische Belichtung“.",
+        "lensStoppedDown": "First give “Aperture” a number above “Widest aperture”: the spots are round otherwise.",
+        "depthBlur": "Raise “Depth blur radius” above 0 first.",
+        "swirl": "Give “Blur swirl” a value other than 0 first.",
+        "swirlBox": "Give the swirl-free area a width and a height first.",
+        "barrel": "Raise “Barrel length” above 0 first."
       },
       "toneMapping": "Anzeigekurve",
       "toneMappingHint": "Bringt das Licht der Szene auf die Farben eines Bildschirms. „Filmisch“ mildert die Lichter wie ein Film; „Keine“ schneidet sie hart ab.",

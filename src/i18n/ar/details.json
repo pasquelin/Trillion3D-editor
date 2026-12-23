@@ -476,7 +476,12 @@
       "exposure": "تعريض",
       "exposureHint": "يضاعف الضوء المُستقبَل: 1 يتركه كما هو، و2 يضاعفه. لا يُحتسب إلا عندما يكون التعريض التلقائي غير محدد.",
       "needs": {
-        "exposureFixed": "ألغِ تحديد «التعريض التلقائي» أولًا."
+        "exposureFixed": "ألغِ تحديد «التعريض التلقائي» أولًا.",
+        "lensStoppedDown": "First give “Aperture” a number above “Widest aperture”: the spots are round otherwise.",
+        "depthBlur": "Raise “Depth blur radius” above 0 first.",
+        "swirl": "Give “Blur swirl” a value other than 0 first.",
+        "swirlBox": "Give the swirl-free area a width and a height first.",
+        "barrel": "Raise “Barrel length” above 0 first."
       },
       "toneMapping": "منحنى العرض",
       "toneMappingHint": "يُعيد ضوء المشهد إلى ألوان الشاشة. «فيلمي» يُلطّف الإضاءات العالية كما يفعل الفيلم، و«بلا» تقطعها بحدّة.",

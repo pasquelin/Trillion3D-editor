@@ -2705,6 +2705,21 @@
         "bladeCount": "Le nombre de lames du diaphragme : elles donnent leur forme aux taches de lumière floues, un polygone avec peu de lames, presque un disque avec beaucoup.",
         "cropAspectRatio": "La forme, largeur sur hauteur, à laquelle l’image du capteur est recadrée : 2,39 donne le format cinémascope. À 0, aucun recadrage.",
         "focusMethod": "Ce que la caméra donne à la profondeur de champ tant qu’elle est la vue du jeu ou d’une séquence : « Aucune » laisse celle du niveau ; « Manuelle » fait le point à la distance donnée ; « Suivi d’un acteur » garde un acteur net où qu’il aille ; « Désactivée » coupe la profondeur de champ."
+      },
+      "depthOfField": {
+        "minAperture": "Le plus petit nombre f de l’objectif. Au-delà, les taches floues prennent la forme des lamelles ; à cette ouverture ou en dessous, elles sont rondes. 0 garde des lamelles droites.",
+        "bladeCount": "Le nombre de lames du diaphragme, de 4 à 16 : elles donnent leur forme aux taches de lumière floues, un polygone avec peu de lames, presque un disque avec beaucoup.",
+        "sensorWidth": "La largeur du capteur, en millimètres : à angle de vue égal, un capteur plus large donne un flou plus fort.",
+        "squeezeFactor": "Le facteur d’un objectif anamorphique : 1 garde des taches floues rondes, plus haut elles s’étirent.",
+        "aspectRatioScalar": "Multiplie les proportions de l’image dont le moteur tire la hauteur du capteur : 1 les garde telles quelles.",
+        "blurByDepthAmount": "La distance, en kilomètres, où le flou de profondeur atteint la moitié de son rayon : plus elle est petite, plus le lointain se brouille vite.",
+        "depthBlurRadius": "Un flou qui grandit avec la distance, quelle que soit la mise au point, comme une brume. Compté en pixels d’une image large de 1920 ; 0 n’en met aucun.",
+        "petzvalBokeh": "La force d’un objectif Petzval, qui étire les taches floues autour du centre de l’image. Le signe change le sens de l’étirement ; 0 n’étire rien.",
+        "petzvalFalloff": "À quelle vitesse le tourbillon grandit du centre vers les bords : plus haut, il se concentre près des bords.",
+        "petzvalExclusionBox": "Le rectangle, au milieu de l’image, que le tourbillon laisse intact : sa largeur et sa hauteur, en part de l’image, de 0 à 1.",
+        "petzvalExclusionRadius": "L’arrondi des coins de ce rectangle : 0 garde des angles droits, 1 les arrondit au plus.",
+        "barrelRadius": "Le rayon du tube de l’objectif, en centimètres : plus il est étroit, plus il coupe les taches floues près des bords, en œil de chat.",
+        "barrelLength": "La longueur du tube de l’objectif, en centimètres : plus il est long, plus les taches floues sont coupées près des bords. 0 n’a pas de tube."
       }
     },
     "compiler": {
@@ -5574,6 +5589,21 @@
           "bladeCount": "Lamelles",
           "cropAspectRatio": "Recadrage (largeur/hauteur)",
           "focusMethod": "Méthode de mise au point"
+        },
+        "depthOfField": {
+          "minAperture": "Ouverture maximale (f/)",
+          "bladeCount": "Lamelles",
+          "sensorWidth": "Largeur du capteur (mm)",
+          "squeezeFactor": "Facteur anamorphique (×)",
+          "aspectRatioScalar": "Échelle des proportions (×)",
+          "blurByDepthAmount": "Distance du flou de profondeur (km)",
+          "depthBlurRadius": "Rayon du flou de profondeur (px)",
+          "petzvalBokeh": "Tourbillon du flou",
+          "petzvalFalloff": "Progression du tourbillon",
+          "petzvalExclusionBox": "Zone sans tourbillon",
+          "petzvalExclusionRadius": "Arrondi de la zone sans tourbillon",
+          "barrelRadius": "Rayon du fût (cm)",
+          "barrelLength": "Longueur du fût (cm)"
         }
       },
       "compiler": {
@@ -8050,6 +8080,14 @@
             "1": "Canal vert",
             "2": "Canal bleu",
             "3": "Force du détail"
+          }
+        }
+      },
+      "objects": {
+        "depthOfField": {
+          "petzvalExclusionBox": {
+            "0": "Largeur sans tourbillon",
+            "1": "Hauteur sans tourbillon"
           }
         }
       }

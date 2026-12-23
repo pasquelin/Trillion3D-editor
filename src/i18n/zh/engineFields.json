@@ -2705,6 +2705,21 @@
         "bladeCount": "光圈的叶片数量：它们决定虚化光斑的形状，叶片少时为多边形，叶片多时近似圆盘。",
         "cropAspectRatio": "传感器画面被裁切成的宽高比：2,39 即宽银幕格式。为 0 时不裁切。",
         "focusMethod": "当相机作为游戏或序列的视图时，它为景深提供什么：“无”沿用场景自身的设置；“手动”在给定距离处对焦；“跟踪 Actor”无论 Actor 走到哪里都保持其清晰；“已禁用”则关闭景深。"
+      },
+      "depthOfField": {
+        "minAperture": "The lens’s lowest f-number. Past it, the blurred spots take the blades’ shape; at this aperture or below, they are round. 0 keeps the blades straight.",
+        "bladeCount": "How many blades the diaphragm has, 4 to 16: they shape the blurred spots of light, a polygon with few blades, nearly a disc with many.",
+        "sensorWidth": "The sensor’s width in millimetres: at the same field of view, a wider sensor blurs more.",
+        "squeezeFactor": "An anamorphic lens’s squeeze: 1 keeps the blurred spots round, higher stretches them.",
+        "aspectRatioScalar": "Multiplies the image’s proportions the engine takes the sensor’s height from: 1 keeps them as they are.",
+        "blurByDepthAmount": "The distance, in kilometres, at which the depth blur reaches half its radius: the smaller, the sooner the far world blurs.",
+        "depthBlurRadius": "A blur that grows with distance whatever the focus, like haze. Counted in pixels of an image 1920 wide; 0 adds none.",
+        "petzvalBokeh": "The strength of a Petzval lens, which stretches the blurred spots around the centre of the image. The sign changes the way they stretch; 0 stretches none.",
+        "petzvalFalloff": "How fast the swirl grows from the centre to the edges: higher, it gathers near the edges.",
+        "petzvalExclusionBox": "The rectangle in the middle of the image the swirl leaves alone: its width and height, as shares of the image, 0 to 1.",
+        "petzvalExclusionRadius": "How round the corners of that rectangle are: 0 keeps them square, 1 rounds them the most.",
+        "barrelRadius": "The radius of the lens’s tube, in centimetres: the narrower, the more it cuts the blurred spots near the edges, like a cat’s eye.",
+        "barrelLength": "The length of the lens’s tube, in centimetres: the longer, the more the blurred spots are cut near the edges. 0 has no tube."
       }
     },
     "compiler": {
@@ -5574,6 +5589,21 @@
           "bladeCount": "光圈叶片",
           "cropAspectRatio": "裁切 (宽/高)",
           "focusMethod": "对焦方式"
+        },
+        "depthOfField": {
+          "minAperture": "Widest aperture (f-stop)",
+          "bladeCount": "Diaphragm blades",
+          "sensorWidth": "Sensor width (mm)",
+          "squeezeFactor": "Squeeze factor (×)",
+          "aspectRatioScalar": "Aspect ratio scale (×)",
+          "blurByDepthAmount": "Depth blur distance (km)",
+          "depthBlurRadius": "Depth blur radius (px)",
+          "petzvalBokeh": "Blur swirl",
+          "petzvalFalloff": "Swirl falloff",
+          "petzvalExclusionBox": "Swirl-free area",
+          "petzvalExclusionRadius": "Swirl-free area rounding",
+          "barrelRadius": "Barrel radius (cm)",
+          "barrelLength": "Barrel length (cm)"
         }
       },
       "compiler": {
@@ -8050,6 +8080,14 @@
             "1": "绿色通道",
             "2": "蓝色通道",
             "3": "细节强度"
+          }
+        }
+      },
+      "objects": {
+        "depthOfField": {
+          "petzvalExclusionBox": {
+            "0": "Swirl-free width",
+            "1": "Swirl-free height"
           }
         }
       }
