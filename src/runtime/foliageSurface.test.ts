@@ -218,3 +218,22 @@ describe('the shadows of the grass copies', () => {
     surface.dispose()
   })
 })
+
+it('says why a cell could not be posed', async () => {
+  const warn = vi.fn()
+  const surface = createFoliageSurface(node(), {
+    // Only its groups are asked of it.
+    engine: { object: { group: node } } as unknown as Engine,
+    // `as`: a placement that refuses its pose.
+    scene: { load: async () => ({ ...node(), position: null }) as unknown as Object3D },
+    assets: NO_ASSETS,
+    eye: () => ({ x: 16, y: 0, z: 16 }),
+    onChange: () => {},
+    warn,
+  })
+  surface.sync({
+    types: [foliageType({ id: 'fern', mesh: 'Models/Fern/manifest.json', instances: oneCell(1) })],
+    volumes: [],
+  })
+  await vi.waitFor(() => expect(warn).toHaveBeenCalledWith(expect.stringContaining('Fern')))
+})

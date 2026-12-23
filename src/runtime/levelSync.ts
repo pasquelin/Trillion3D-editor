@@ -139,7 +139,11 @@ export function createLevelSync(
   /** Models still loading, and new objects on their way: what a capture waits for. */
   const loading = new Set<Promise<unknown>>()
   const track = (work: Promise<unknown>) => {
-    const tracked = work.finally(() => loading.delete(tracked))
+    const tracked = work
+      .catch((error: unknown) =>
+        console.warn('[trillion3d-editor] an actor could not be drawn', error),
+      )
+      .finally(() => loading.delete(tracked))
     loading.add(tracked)
     underWay(options.world, tracked)
     return tracked
