@@ -69,7 +69,7 @@
     "viewport": {
       "screenshot": "التقاط منفذ العرض",
       "referenceImage": "صورة مرجعية",
-      "captureReflections": "Capture the reflections",
+      "captureReflections": "التقاط الانعكاسات",
       "frame": "تأطير",
       "setCamera": "ضبط موضع الكاميرا",
       "getCamera": "قراءة الكاميرا",

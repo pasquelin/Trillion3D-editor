@@ -124,7 +124,7 @@
       "icons": "أيقونات",
       "iconsHint": "الأجسام التي يرسمها المحرّر لما لا يظهر في اللعب: المصابيح، والكاميرات، ونقاط بداية اللاعب، والأصوات، والتأثيرات، والمفاصل",
       "volumes": "الأحجام",
-      "volumesHint": "The boxes of the triggers and the audio volumes, the circles of the fog spheres, the frames of the mirrors, the volumes of the cube captures",
+      "volumesHint": "صناديق مناطق التفعيل والأحجام الصوتية، ودوائر كرات الضباب، وإطارات المرايا، وأحجام لقطات الانعكاس",
       "bounds": "صناديق الإحاطة",
       "boundsHint": "صندوق حول كل شبكة وكل نموذج معروض: المساحة التي يشغلها كل منهما فعلًا",
       "fog": "ضباب",

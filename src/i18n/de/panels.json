@@ -62,8 +62,8 @@
       "ambientSound": "Spielt einen Ton dort ab, wo er steht, und wird mit zunehmender Entfernung leiser: Wählen Sie den Ton in Details",
       "audioVolume": "Ein Quader, der der Kamera im Inneren Hall gibt und die Töne auf der anderen Seite seiner Wände dämpft",
       "fogSphere": "Eine Nebelkugel in der Szene, auch im Spiel sichtbar: Ihre Skalierung bestimmt die Größe, ihre Einstellungen stehen unter Details",
-      "planarReflection": "An exact mirror for a flat floor, a pool or a window, seen in the game too: lay it on the surface, its settings are in Details",
-      "cubeCapture": "The reflections of a room, seen in the game too: fit its box to the walls, its settings and the Capture button are in Details",
+      "planarReflection": "Ein exakter Spiegel für einen flachen Boden, ein Becken oder eine Scheibe, auch im Spiel sichtbar: Legen Sie ihn auf die Oberfläche, seine Einstellungen stehen in Details",
+      "cubeCapture": "Die Spiegelungen eines Raums, auch im Spiel sichtbar: Passen Sie seinen Quader an die Wände an, seine Einstellungen und die Schaltfläche Erfassen stehen in Details",
       "sequencePlayer": "Spielt eine Level-Sequenz in der Szene ab: beim Start, wenn der Spieler einen Auslöser betritt, bei einem Ereignis oder durch ein Skript; wählen Sie die Sequenz in den Details"
     },
     "noLevel": "Öffnen Sie eine Szene, um Akteure darin zu platzieren."

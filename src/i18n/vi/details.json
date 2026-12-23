@@ -18,8 +18,8 @@
       "ambientSound": "Âm thanh môi trường",
       "audioVolume": "Khối âm thanh",
       "fogSphere": "Khối cầu sương mù",
-      "planarReflection": "Planar Reflection",
-      "cubeCapture": "Cube Capture",
+      "planarReflection": "Phản chiếu phẳng",
+      "cubeCapture": "Ảnh chụp phản chiếu",
       "sequencePlayer": "Trình phát chuỗi"
     },
     "shapes": {
@@ -687,77 +687,77 @@
       }
     },
     "planarReflection": {
-      "title": "Planar Reflection",
-      "description": "An exact mirror for a flat floor, a pool or a window. Lay its frame on the surface: the arrow shows the side that reflects. It reaches 20 metres each way, times its scale. The scene is drawn a second time for it.",
+      "title": "Phản chiếu phẳng",
+      "description": "Một tấm gương chính xác cho sàn phẳng, hồ nước hoặc cửa kính. Đặt khung của nó lên bề mặt: mũi tên chỉ phía phản chiếu. Nó vươn 20 mét về mỗi phía, nhân với tỉ lệ của nó. Cảnh được vẽ thêm một lần nữa cho nó.",
       "fields": {
-        "screenPercentage": "Image Size (%)",
-        "normalDistortionStrength": "Relief Distortion (m)",
-        "prefilterRoughness": "Blur",
-        "prefilterRoughnessDistance": "Full Blur Distance (m)",
-        "extraFov": "Extra Field of View (°)",
-        "distanceFromPlaneFadeoutStart": "Fade Start Height (m)",
-        "distanceFromPlaneFadeoutEnd": "Fade End Height (m)",
-        "angleFromPlaneFadeStart": "Fade Start Angle (°)",
-        "angleFromPlaneFadeEnd": "Fade End Angle (°)"
+        "screenPercentage": "Kích thước ảnh (%)",
+        "normalDistortionStrength": "Biến dạng theo độ nổi (m)",
+        "prefilterRoughness": "Mờ",
+        "prefilterRoughnessDistance": "Khoảng cách mờ hoàn toàn (m)",
+        "extraFov": "Trường nhìn bổ sung (°)",
+        "distanceFromPlaneFadeoutStart": "Độ cao bắt đầu mờ dần (m)",
+        "distanceFromPlaneFadeoutEnd": "Độ cao kết thúc mờ dần (m)",
+        "angleFromPlaneFadeStart": "Góc bắt đầu mờ dần (°)",
+        "angleFromPlaneFadeEnd": "Góc kết thúc mờ dần (°)"
       },
       "fieldHints": {
-        "screenPercentage": "The size of the reflected image, against the view’s: 100 gives the sharpest reflection and costs the most, 25 the fastest",
-        "normalDistortionStrength": "How much the relief of the surface bends the image: raise it for ripples on water, set 0 for a still mirror",
-        "prefilterRoughness": "Softens the image to hide its lower resolution; at 0, it stays raw. A strong blur costs more",
-        "prefilterRoughnessDistance": "How far behind the mirror a thing is seen at the full blur; nearer things stay sharper",
-        "extraFov": "Draws the image wider than the view. Raise it if the edges of the screen lose the reflection on a surface with a strong relief",
-        "distanceFromPlaneFadeoutStart": "A surface this far from the plane starts to lose the reflection",
-        "distanceFromPlaneFadeoutEnd": "A surface farther from the plane than this has none of the reflection: raise it for a floor that is not quite flat",
-        "angleFromPlaneFadeStart": "A surface that leans more than this from the plane starts to lose the reflection",
-        "angleFromPlaneFadeEnd": "A surface that leans more than this from the plane has none of the reflection"
+        "screenPercentage": "Kích thước ảnh phản chiếu so với khung nhìn: 100 cho phản chiếu sắc nét nhất và tốn nhất, 25 nhanh nhất",
+        "normalDistortionStrength": "Độ nổi của bề mặt làm cong ảnh mạnh đến đâu: tăng lên để có gợn sóng trên nước, đặt 0 cho gương phẳng lặng",
+        "prefilterRoughness": "Làm mềm ảnh để che độ phân giải thấp hơn; ở 0, ảnh giữ nguyên thô. Làm mờ mạnh tốn hơn",
+        "prefilterRoughnessDistance": "Vật ở xa phía sau gương đến mức nào thì được thấy với độ mờ hoàn toàn; vật gần hơn vẫn sắc nét hơn",
+        "extraFov": "Vẽ ảnh rộng hơn khung nhìn. Tăng lên nếu mép màn hình mất phản chiếu trên bề mặt có độ nổi mạnh",
+        "distanceFromPlaneFadeoutStart": "Bề mặt cách mặt phẳng xa chừng này bắt đầu mất phản chiếu",
+        "distanceFromPlaneFadeoutEnd": "Bề mặt cách mặt phẳng xa hơn mức này không còn phản chiếu: tăng lên cho sàn không hoàn toàn phẳng",
+        "angleFromPlaneFadeStart": "Bề mặt nghiêng so với mặt phẳng hơn góc này bắt đầu mất phản chiếu",
+        "angleFromPlaneFadeEnd": "Bề mặt nghiêng so với mặt phẳng hơn góc này không còn phản chiếu"
       },
       "needs": {
-        "blur": "Raise the blur above 0 first."
+        "blur": "Trước tiên, hãy tăng độ mờ lên trên 0."
       },
-      "hidden": "Hidden in the Mirror",
-      "hiddenDescription": "What the mirror leaves out of its image. The scene still shows it. A polished surface may still reflect the actor through the traced reflections, under the mirror.",
-      "hiddenRowHint": "The mirror does not draw this actor, nor what hangs under it; the scene still shows both",
-      "hiddenGone": "Actor no longer in the scene",
-      "hiddenDiffer": "These mirrors hide different actors: select one alone to edit its list.",
-      "hide": "Hide an Actor",
-      "hideChoose": "Choose an actor",
-      "hideHint": "Adds an actor to the list: the plane of the water the mirror lies on, or a wall that stands in the way",
-      "showAgain": "Show {{name}} in the mirror again",
-      "showAgainHint": "Takes the actor off the list: the mirror draws it again"
+      "hidden": "Ẩn trong gương",
+      "hiddenDescription": "Những gì gương không đưa vào ảnh của nó. Cảnh vẫn hiển thị chúng. Bề mặt bóng vẫn có thể phản chiếu actor qua các phản chiếu được tính toán, bên dưới gương.",
+      "hiddenRowHint": "Gương không vẽ actor này, cũng như những gì gắn dưới nó; cảnh vẫn hiển thị cả hai",
+      "hiddenGone": "Actor không còn trong cảnh",
+      "hiddenDiffer": "Các gương này ẩn những actor khác nhau: chỉ chọn một gương để sửa danh sách của nó.",
+      "hide": "Ẩn một actor",
+      "hideChoose": "Chọn một actor",
+      "hideHint": "Thêm một actor vào danh sách: mặt nước mà gương đặt trên đó, hoặc một bức tường cản đường",
+      "showAgain": "Hiện lại {{name}} trong gương",
+      "showAgainHint": "Xóa actor khỏi danh sách: gương vẽ lại nó"
     },
     "cubeCapture": {
-      "title": "Cube Capture",
-      "description": "The reflections of a room, captured from its middle. Fit the box to the walls with the scale handle: the shiny and rough surfaces inside read them. The engine captures the room by itself when the scene changes.",
+      "title": "Ảnh chụp phản chiếu",
+      "description": "Phản chiếu của một căn phòng, chụp từ giữa phòng. Chỉnh hộp khít với tường bằng tay cầm tỉ lệ: các bề mặt bóng và nhám bên trong đọc chúng. Engine tự chụp căn phòng khi cảnh thay đổi.",
       "shapes": {
-        "box": "Box",
-        "sphere": "Sphere"
+        "box": "Hộp",
+        "sphere": "Hình cầu"
       },
       "fields": {
-        "shape": "Shape",
-        "influenceRadius": "Radius (m)",
-        "boxTransitionDistance": "Fade at the Faces (m)",
-        "brightness": "Brightness",
-        "captureOffset": "Capture Point Offset (m)"
+        "shape": "Hình dạng",
+        "influenceRadius": "Bán kính (m)",
+        "boxTransitionDistance": "Mờ dần ở các mặt (m)",
+        "brightness": "Độ sáng",
+        "captureOffset": "Độ lệch điểm chụp (m)"
       },
       "fieldHints": {
-        "shape": "A box fits a room and follows the scale of the actor. A sphere suits an open place, with a radius of its own",
-        "influenceRadius": "How far round the actor the surfaces read these reflections. The scale does not change it",
-        "boxTransitionDistance": "The reflections fade out over this distance inside the faces: raise it to hide the seam between two rooms",
-        "brightness": "Multiplies the light of these reflections: 1 keeps the light of the room, 0 turns the capture off",
-        "captureOffset": "Moves the point the room is captured from, along the axes of the world: take it out of a piece of furniture that stands in the middle"
+        "shape": "Hộp khớp với căn phòng và theo tỉ lệ của actor. Hình cầu hợp với nơi thoáng, có bán kính riêng",
+        "influenceRadius": "Các bề mặt đọc những phản chiếu này trong phạm vi bao xa quanh actor. Tỉ lệ không làm thay đổi giá trị này",
+        "boxTransitionDistance": "Phản chiếu mờ dần trong khoảng cách này bên trong các mặt: tăng lên để che đường nối giữa hai phòng",
+        "brightness": "Nhân ánh sáng của các phản chiếu này: 1 giữ ánh sáng của phòng, 0 tắt ảnh chụp",
+        "captureOffset": "Di chuyển điểm chụp căn phòng theo các trục thế giới: đưa nó ra khỏi món đồ nội thất đứng ở giữa"
       },
       "needs": {
-        "sphere": "Choose the sphere first: a box takes its size from the scale of the actor.",
-        "box": "Choose the box first: a sphere has no faces.",
-        "brightness": "Raise the brightness above 0 first.",
-        "captures": "Turn on « Cube Captures » in the engine settings first.",
-        "visible": "Show the actor first, its parents too: one that is hidden, or left out of an isolation, holds no image.",
-        "scene": "Capture from the scene: a sequence shows its own copy of this actor."
+        "sphere": "Trước tiên, hãy chọn hình cầu: hộp lấy kích thước từ tỉ lệ của actor.",
+        "box": "Trước tiên, hãy chọn hộp: hình cầu không có mặt.",
+        "brightness": "Trước tiên, hãy tăng độ sáng lên trên 0.",
+        "captures": "Trước tiên, hãy bật “Chụp cube” trong cài đặt engine.",
+        "visible": "Trước tiên, hãy hiện actor và cả các actor cha: bị ẩn hoặc nằm ngoài vùng cô lập thì nó không giữ ảnh nào.",
+        "scene": "Hãy chụp từ cảnh: chuỗi hiển thị bản sao riêng của actor này."
       },
-      "captureRow": "Reflections",
-      "capture": "Capture",
-      "captureHint": "Captures the room again now, after a change the reflections do not show yet. The old ones stay on screen until the new ones are ready",
-      "nothing": "No reflection captured. Show the capture and its parents, leave the isolation, and raise its brightness above 0."
+      "captureRow": "Phản chiếu",
+      "capture": "Chụp",
+      "captureHint": "Chụp lại căn phòng ngay bây giờ, sau một thay đổi mà phản chiếu chưa thể hiện. Ảnh cũ vẫn trên màn hình cho đến khi ảnh mới sẵn sàng",
+      "nothing": "Chưa chụp được phản chiếu nào. Hãy hiện ảnh chụp và các actor cha, thoát chế độ cô lập và tăng độ sáng của nó lên trên 0."
     },
     "bodyCapsule": {
       "categories": {

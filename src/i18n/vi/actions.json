@@ -69,7 +69,7 @@
     "viewport": {
       "screenshot": "Chụp khung nhìn",
       "referenceImage": "Ảnh tham chiếu",
-      "captureReflections": "Capture the reflections",
+      "captureReflections": "Chụp phản chiếu",
       "frame": "Căn khung",
       "setCamera": "Đặt camera",
       "getCamera": "Đọc camera",

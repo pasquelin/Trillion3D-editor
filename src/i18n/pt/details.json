@@ -18,8 +18,8 @@
       "ambientSound": "Som ambiente",
       "audioVolume": "Volume de áudio",
       "fogSphere": "Esfera de névoa",
-      "planarReflection": "Planar Reflection",
-      "cubeCapture": "Cube Capture",
+      "planarReflection": "Reflexão planar",
+      "cubeCapture": "Captura de reflexo",
       "sequencePlayer": "Reprodutor de sequência"
     },
     "shapes": {
@@ -687,77 +687,77 @@
       }
     },
     "planarReflection": {
-      "title": "Planar Reflection",
-      "description": "An exact mirror for a flat floor, a pool or a window. Lay its frame on the surface: the arrow shows the side that reflects. It reaches 20 metres each way, times its scale. The scene is drawn a second time for it.",
+      "title": "Reflexão planar",
+      "description": "Um espelho exato para um piso plano, um tanque ou um vidro. Coloque a moldura dele sobre a superfície: a seta mostra o lado que reflete. Ele alcança 20 metros para cada lado, multiplicados pela escala dele. A cena é desenhada uma segunda vez para ele.",
       "fields": {
-        "screenPercentage": "Image Size (%)",
-        "normalDistortionStrength": "Relief Distortion (m)",
-        "prefilterRoughness": "Blur",
-        "prefilterRoughnessDistance": "Full Blur Distance (m)",
-        "extraFov": "Extra Field of View (°)",
-        "distanceFromPlaneFadeoutStart": "Fade Start Height (m)",
-        "distanceFromPlaneFadeoutEnd": "Fade End Height (m)",
-        "angleFromPlaneFadeStart": "Fade Start Angle (°)",
-        "angleFromPlaneFadeEnd": "Fade End Angle (°)"
+        "screenPercentage": "Tamanho da imagem (%)",
+        "normalDistortionStrength": "Distorção pelo relevo (m)",
+        "prefilterRoughness": "Desfoque",
+        "prefilterRoughnessDistance": "Distância do desfoque total (m)",
+        "extraFov": "Campo de visão adicional (°)",
+        "distanceFromPlaneFadeoutStart": "Altura inicial do esmaecimento (m)",
+        "distanceFromPlaneFadeoutEnd": "Altura final do esmaecimento (m)",
+        "angleFromPlaneFadeStart": "Ângulo inicial do esmaecimento (°)",
+        "angleFromPlaneFadeEnd": "Ângulo final do esmaecimento (°)"
       },
       "fieldHints": {
-        "screenPercentage": "The size of the reflected image, against the view’s: 100 gives the sharpest reflection and costs the most, 25 the fastest",
-        "normalDistortionStrength": "How much the relief of the surface bends the image: raise it for ripples on water, set 0 for a still mirror",
-        "prefilterRoughness": "Softens the image to hide its lower resolution; at 0, it stays raw. A strong blur costs more",
-        "prefilterRoughnessDistance": "How far behind the mirror a thing is seen at the full blur; nearer things stay sharper",
-        "extraFov": "Draws the image wider than the view. Raise it if the edges of the screen lose the reflection on a surface with a strong relief",
-        "distanceFromPlaneFadeoutStart": "A surface this far from the plane starts to lose the reflection",
-        "distanceFromPlaneFadeoutEnd": "A surface farther from the plane than this has none of the reflection: raise it for a floor that is not quite flat",
-        "angleFromPlaneFadeStart": "A surface that leans more than this from the plane starts to lose the reflection",
-        "angleFromPlaneFadeEnd": "A surface that leans more than this from the plane has none of the reflection"
+        "screenPercentage": "O tamanho da imagem refletida em relação ao da vista: 100 dá o reflexo mais nítido e custa mais, 25 é o mais rápido",
+        "normalDistortionStrength": "Quanto o relevo da superfície distorce a imagem: aumente para ondulações na água, defina 0 para um espelho parado",
+        "prefilterRoughness": "Suaviza a imagem para esconder a resolução mais baixa; em 0, ela fica sem tratamento. Um desfoque forte custa mais",
+        "prefilterRoughnessDistance": "A que distância atrás do espelho um objeto é visto com o desfoque total; o que está mais perto fica mais nítido",
+        "extraFov": "Desenha a imagem mais larga que a vista. Aumente se as bordas da tela perderem o reflexo em uma superfície com muito relevo",
+        "distanceFromPlaneFadeoutStart": "Uma superfície a esta distância do plano começa a perder o reflexo",
+        "distanceFromPlaneFadeoutEnd": "Uma superfície mais distante do plano que isso não tem mais reflexo: aumente para um piso não totalmente plano",
+        "angleFromPlaneFadeStart": "Uma superfície inclinada mais que este ângulo em relação ao plano começa a perder o reflexo",
+        "angleFromPlaneFadeEnd": "Uma superfície inclinada mais que este ângulo em relação ao plano não tem mais reflexo"
       },
       "needs": {
-        "blur": "Raise the blur above 0 first."
+        "blur": "Primeiro aumente o desfoque acima de 0."
       },
-      "hidden": "Hidden in the Mirror",
-      "hiddenDescription": "What the mirror leaves out of its image. The scene still shows it. A polished surface may still reflect the actor through the traced reflections, under the mirror.",
-      "hiddenRowHint": "The mirror does not draw this actor, nor what hangs under it; the scene still shows both",
-      "hiddenGone": "Actor no longer in the scene",
-      "hiddenDiffer": "These mirrors hide different actors: select one alone to edit its list.",
-      "hide": "Hide an Actor",
-      "hideChoose": "Choose an actor",
-      "hideHint": "Adds an actor to the list: the plane of the water the mirror lies on, or a wall that stands in the way",
-      "showAgain": "Show {{name}} in the mirror again",
-      "showAgainHint": "Takes the actor off the list: the mirror draws it again"
+      "hidden": "Ocultos no espelho",
+      "hiddenDescription": "O que o espelho deixa fora da imagem dele. A cena continua mostrando. Uma superfície polida ainda pode refletir o ator pelos reflexos calculados, sob o espelho.",
+      "hiddenRowHint": "O espelho não desenha este ator nem o que está anexado a ele; a cena continua mostrando ambos",
+      "hiddenGone": "Ator não está mais na cena",
+      "hiddenDiffer": "Estes espelhos ocultam atores diferentes: selecione apenas um para editar a lista dele.",
+      "hide": "Ocultar um ator",
+      "hideChoose": "Escolher um ator",
+      "hideHint": "Adiciona um ator à lista: o plano de água sobre o qual o espelho está, ou uma parede que atrapalha",
+      "showAgain": "Mostrar {{name}} no espelho novamente",
+      "showAgainHint": "Remove o ator da lista: o espelho volta a desenhá-lo"
     },
     "cubeCapture": {
-      "title": "Cube Capture",
-      "description": "The reflections of a room, captured from its middle. Fit the box to the walls with the scale handle: the shiny and rough surfaces inside read them. The engine captures the room by itself when the scene changes.",
+      "title": "Captura de reflexo",
+      "description": "Os reflexos de um cômodo, capturados do meio dele. Ajuste a caixa às paredes com a alça de escala: as superfícies brilhantes e rugosas lá dentro os leem. O motor captura o cômodo sozinho quando a cena muda.",
       "shapes": {
-        "box": "Box",
-        "sphere": "Sphere"
+        "box": "Caixa",
+        "sphere": "Esfera"
       },
       "fields": {
-        "shape": "Shape",
-        "influenceRadius": "Radius (m)",
-        "boxTransitionDistance": "Fade at the Faces (m)",
-        "brightness": "Brightness",
-        "captureOffset": "Capture Point Offset (m)"
+        "shape": "Formato",
+        "influenceRadius": "Raio (m)",
+        "boxTransitionDistance": "Esmaecimento nas faces (m)",
+        "brightness": "Brilho",
+        "captureOffset": "Deslocamento do ponto de captura (m)"
       },
       "fieldHints": {
-        "shape": "A box fits a room and follows the scale of the actor. A sphere suits an open place, with a radius of its own",
-        "influenceRadius": "How far round the actor the surfaces read these reflections. The scale does not change it",
-        "boxTransitionDistance": "The reflections fade out over this distance inside the faces: raise it to hide the seam between two rooms",
-        "brightness": "Multiplies the light of these reflections: 1 keeps the light of the room, 0 turns the capture off",
-        "captureOffset": "Moves the point the room is captured from, along the axes of the world: take it out of a piece of furniture that stands in the middle"
+        "shape": "Uma caixa se ajusta a um cômodo e segue a escala do ator. Uma esfera serve para um lugar aberto, com um raio próprio",
+        "influenceRadius": "A que distância ao redor do ator as superfícies leem estes reflexos. A escala não altera isso",
+        "boxTransitionDistance": "Os reflexos somem ao longo desta distância por dentro das faces: aumente para esconder a emenda entre dois cômodos",
+        "brightness": "Multiplica a luz destes reflexos: 1 mantém a do cômodo, 0 desliga a captura",
+        "captureOffset": "Move o ponto de onde o cômodo é capturado, ao longo dos eixos do mundo: tire-o de um móvel que esteja no meio"
       },
       "needs": {
-        "sphere": "Choose the sphere first: a box takes its size from the scale of the actor.",
-        "box": "Choose the box first: a sphere has no faces.",
-        "brightness": "Raise the brightness above 0 first.",
-        "captures": "Turn on « Cube Captures » in the engine settings first.",
-        "visible": "Show the actor first, its parents too: one that is hidden, or left out of an isolation, holds no image.",
-        "scene": "Capture from the scene: a sequence shows its own copy of this actor."
+        "sphere": "Primeiro escolha a esfera: uma caixa obtém o tamanho dela da escala do ator.",
+        "box": "Primeiro escolha a caixa: uma esfera não tem faces.",
+        "brightness": "Primeiro aumente o brilho acima de 0.",
+        "captures": "Primeiro ative “Capturas de cubo” nas configurações do motor.",
+        "visible": "Primeiro mostre o ator e também os pais dele: oculto, ou fora de um isolamento, ele não contém nenhuma imagem.",
+        "scene": "Capture a partir da cena: uma sequência mostra a própria cópia deste ator."
       },
-      "captureRow": "Reflections",
-      "capture": "Capture",
-      "captureHint": "Captures the room again now, after a change the reflections do not show yet. The old ones stay on screen until the new ones are ready",
-      "nothing": "No reflection captured. Show the capture and its parents, leave the isolation, and raise its brightness above 0."
+      "captureRow": "Reflexos",
+      "capture": "Capturar",
+      "captureHint": "Captura o cômodo novamente agora, após uma mudança que os reflexos ainda não mostram. Os antigos ficam na tela até os novos estarem prontos",
+      "nothing": "Nenhum reflexo capturado. Mostre a captura e os pais dela, saia do isolamento e aumente o brilho dela acima de 0."
     },
     "bodyCapsule": {
       "categories": {

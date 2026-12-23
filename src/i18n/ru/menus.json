@@ -124,7 +124,7 @@
       "icons": "Значки",
       "iconsHint": "Обозначения, которые редактор рисует для того, что в игре не видно: лампы, камеры, старты игрока, звуки, эффекты, шарниры",
       "volumes": "Объёмы",
-      "volumesHint": "The boxes of the triggers and the audio volumes, the circles of the fog spheres, the frames of the mirrors, the volumes of the cube captures",
+      "volumesHint": "Рамки триггеров и аудиообъёмов, круги сфер тумана, рамки зеркал, объёмы захватов отражений",
       "bounds": "Ограничивающие рамки",
       "boundsHint": "Рамка вокруг каждого показанного меша и модели: пространство, которое они на самом деле занимают",
       "fog": "Туман",
