@@ -409,10 +409,7 @@ export function createViewport(
   const captureMarks = createCaptureMarks(levelSync.objectOf, standIns.standing)
   world.beforeFrame(() => captureMarks.place())
   // Nor does a mirror show what this view hides of itself: a sequence's stand-ins.
-  const mirrorMarks = createMirrorMarks(levelSync.objectOf, () => [
-    ...markersIn(root),
-    ...unseenByScene,
-  ])
+  const mirrorMarks = createMirrorMarks(levelSync.objectOf, scene, unseenByScene)
   world.beforeFrame(() => mirrorMarks.place())
 
   let gizmoMode: GizmoMode = 'translate'

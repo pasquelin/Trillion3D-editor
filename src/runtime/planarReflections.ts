@@ -1,5 +1,6 @@
 import type { Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
+import { markersIn } from '@/engine/markerPaint'
 import type { ActorOf } from '@/model/level'
 import {
   PLANAR_REFLECTION_DEFAULTS,
@@ -56,14 +57,22 @@ export const hideInMirror = (object: Object3D, hidden: readonly Object3D[]): voi
   leaveOut(object, 'named', hidden)
 
 /**
- * Leaves what the editor draws (`aids`) out of the image of a view's mirrors, before each frame. The
+ * Leaves the editor's markers, and what the view hides of itself (`unseen`), out of the image of its
+ * mirrors, before each frame. The markers of the whole `scene`: those of the actors a drag carries
+ * hang under its pivot meanwhile, and are listed in the same order wherever they hang. The
  * engine keeps a helper out of the captures and the traced rays (`shadowless`), but a mirror reads
  * its own list alone (`docs/fr/ecarts-moteur.md`).
  */
 export const createMirrorMarks = (
   objectOf: (actorId: string) => Object3D | null,
-  aids: () => readonly Object3D[],
-) => placedEachFrame('planarReflection', node => leaveOut(node, 'aids', aids()), objectOf)
+  scene: Object3D,
+  unseen: readonly Object3D[] = [],
+) =>
+  placedEachFrame(
+    'planarReflection',
+    node => leaveOut(node, 'aids', [...markersIn(scene), ...unseen]),
+    objectOf,
+  )
 
 /** A pale silver blue, as a mirror reads against a dark floor and a bright one. */
 const MIRROR_INK = '#a9d6e8'
