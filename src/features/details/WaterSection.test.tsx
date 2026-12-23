@@ -1,17 +1,24 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import wavesSource from '#engine/packages/sdk-core/src/fluids/waves.ts?raw'
+import waterBodySource from '#engine/packages/sdk-core/src/fluids/waterBody.ts?raw'
+import buoyancySource from '#engine/packages/sdk-core/src/fluids/buoyancy.ts?raw'
+import { GRAPH_OUTPUTS } from '#engine/packages/sdk-core/src/world/material/graph/outputs.ts'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { CLIPBOARD_ACTIONS } from '@/features/level/clipboardActions'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
+import { fieldHint, fieldWords as fieldWordsOf } from '@/features/settings/fieldWords'
+import { FRAME_COST } from '@/features/settings/frameCost'
 import { WATER_ACTIONS } from '@/features/water/actions'
 import fieldWords from '@/i18n/fr/engineFields.json'
 import { i18n } from '@/i18n/i18n'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { Actor, JsonValue } from '@/model/level'
-import { presetOf, WATER_PRESETS, type WaterActor } from '@/model/water'
+import { presetOf, WATER_DEFAULTS, WATER_PRESETS, type WaterActor } from '@/model/water'
 import { closeLevel, editLevel, openLevel, undoLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
+import schema from '../../../public/engine/schema.json'
 import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
 import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
@@ -99,6 +106,8 @@ describe('the rows of a Water', () => {
       'waveLength',
       'waveDirection',
       'waveSteepness',
+      'waveSpread',
+      'wavePhase',
     ])
     expect(waiting(waterWaveFields(water(), null, false))).toEqual([])
     expect(waiting(waterMainFields(water({ waveHeight: 0 }), null))).toEqual([])
@@ -106,7 +115,7 @@ describe('the rows of a Water', () => {
 
   it('grey what a water that carries nothing cannot change, but for its rank', () => {
     expect(waiting(waterMainFields(water(), 'other'))).toEqual(['waveHeight'])
-    expect(waiting(waterWaveFields(water(), 'other', true))).toHaveLength(3)
+    expect(waiting(waterWaveFields(water(), 'other', true))).toHaveLength(5)
     expect(waiting(waterFloatingFields(water(), 'hidden'))).toHaveLength(4)
     expect(waiting(waterCameraFields(water({ underwater: false })))).toEqual(['depth'])
   })
@@ -242,5 +251,111 @@ describe('the first water of a scene, however it comes', () => {
     open([water()])
     editLevel('more', level => ({ ...level, actors: [...level.actors, water({ id: 'pool' })] }))
     expect(values()).toBeUndefined()
+  })
+})
+
+describe('every setting the engine has of the water has its row', () => {
+  /** The members of the engine's interface `name`, read in its own source. */
+  const membersOf = (source: string, name: string) => {
+    const body = source.split(`export interface ${name} {`)[1]?.split('\n}')[0] ?? ''
+    return [...body.matchAll(/^ {2}(\w+)\??:/gm)].map(([, member]) => member ?? '')
+  }
+  /** The rows each setting of a surface is set by; `[]`, the actor's own place and nothing else. */
+  const ROWS: Record<string, string[]> = {
+    direction: ['waveDirection', 'waveSpread'],
+    wavelength: ['waveLength'],
+    amplitude: ['waveHeight'],
+    steepness: ['waveSteepness'],
+    phase: ['wavePhase'],
+    waves: ['waveHeight'],
+    level: [],
+    density: ['density'],
+    linearDrag: ['linearDrag'],
+    angularDrag: ['angularDrag'],
+    current: ['current.x'],
+    yield: ['yield'],
+    suction: ['suction'],
+    underwaterPostProcess: ['underwater'],
+    overlapPriority: ['overlapPriority'],
+    depth: ['depth'],
+  }
+  /** The outputs of a material's graph the engine's water reads, and the row of each. */
+  const OUTPUTS: Record<string, string> = {
+    baseColor: 'coverColor',
+    opacity: 'cover',
+    specular: 'reflectivity',
+    roughness: 'roughness',
+    refraction: 'refractionIndex',
+    scatteringCoefficients: 'cloudiness',
+    absorptionCoefficients: 'visibility',
+    phaseG: 'forwardScattering',
+    colorScaleBehindWater: 'behindColor',
+  }
+  /** Those of any lit surface, which say nothing of a water. A new output is sorted by hand. */
+  const NOT_WATER = [
+    ...['metallic', 'emissive', 'opacityMask', 'normal', 'ambientOcclusion', 'subsurfaceColor'],
+    ...['anisotropy', 'tangent', 'clearCoat', 'clearCoatRoughness', 'worldPositionOffset'],
+    ...['shadingModel', 'pixelDepthOffset', 'cloth', 'displacement', 'clearCoatBottomNormal'],
+    ...['transmittanceColor', 'surfaceCoverage'],
+  ]
+  const everything = async () => {
+    open([water(), water({ id: 'pool' }), sun()])
+    await panel(water())
+    // A fold inside a fold.
+    for (const fold of document.querySelectorAll('button[aria-expanded="false"]'))
+      fireEvent.click(fold)
+  }
+
+  it('of the surface', async () => {
+    const members = [
+      ...membersOf(wavesSource, 'WaveSpec'),
+      ...membersOf(buoyancySource, 'WaterSpec'),
+      ...membersOf(waterBodySource, 'WaterBodyOptions'),
+    ]
+    expect([...new Set(members)].sort()).toEqual(Object.keys(ROWS).sort())
+    await everything()
+    for (const name of Object.values(ROWS).flat()) expect(() => control(name)).not.toThrow()
+  })
+
+  it('of its material', async () => {
+    expect(Object.keys(GRAPH_OUTPUTS).sort()).toEqual(
+      [...Object.keys(OUTPUTS), ...NOT_WATER].sort(),
+    )
+    await everything()
+    for (const name of Object.values(OUTPUTS)) expect(() => control(name)).not.toThrow()
+  })
+
+  it('of the actor itself', async () => {
+    await everything()
+    const fields = Object.keys(WATER_DEFAULTS).filter(name => !['width', 'length'].includes(name))
+    for (const name of fields)
+      expect(() => control(name === 'current' ? 'current.x' : name)).not.toThrow()
+    expect(control('size.x')).toBeTruthy()
+    expect(control('size.z')).toBeTruthy()
+  })
+
+  const family = Object.keys(schema.families.find(one => one.name === 'thinWater')?.fields ?? {})
+
+  it('of the scene', async () => {
+    expect(family.length).toBeGreaterThan(30)
+    await everything()
+    for (const name of family) expect(() => control(name)).not.toThrow()
+  })
+
+  // A new setting is sorted by hand: it costs, it saves, or it stands here.
+  it('and says what it does to the time of an image', () => {
+    const FREE = [
+      ...['WaveOps', 'DepthPrepass', 'UnderwaterTest', 'UnderwaterTraceDistance'],
+      ...['UnderwaterPreciseTraceDistance', 'VelocityOutputPass', 'ShadersSupportFieldShadow'],
+      ...['ShadersSupportPagedShadowFiltering', 'RefractionDistanceCulling'],
+      ...['RefractionDistanceCullingFadeRange', 'RefractionFresnelCulling'],
+      ...['RefractionFresnelCullingFadeRange', 'RefractionDepthCulling'],
+      ...['RefractionDepthCullingFadeRange', 'CausticsDepth', 'RipplesStrength', 'RipplesScale'],
+      'RipplesSpeed',
+    ].map(name => `thinWater${name}`)
+    const sorted = [...Object.keys(FRAME_COST).filter(name => family.includes(name)), ...FREE]
+    expect(sorted.sort()).toEqual([...family].sort())
+    const words = fieldWordsOf('families.thinWater')
+    expect(fieldHint(i18n.t, 'thinWaterCaustics', {}, words)).toContain('coûte du temps d’image')
   })
 })

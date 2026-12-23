@@ -340,7 +340,8 @@ explosion, impact) se relance dans l'aperçu ; dans le jeu, `game.spawnEffect` l
   20 mètres de côté, un mètre au-dessus du sol. Creusez le sol ou montez l'eau pour voir le fond.
   **Détails** montre d'abord l'essentiel : aspect (ruisseau, lac, mer, eau trouble), taille, teinte,
   clarté, hauteur des vagues, motifs de lumière et rides. Le reste est dans quatre replis : **Vagues**,
-  **Flottaison**, **Sous l'eau** et **Avancé**. La première eau d'une scène allume les motifs de lumière
+  **Flottaison**, **Sous l'eau** et **Avancé**. **Avancé** contient aussi tous les réglages de l'eau du
+  moteur ; la bulle de chacun dit s'il coûte du temps d'image. La première eau d'une scène allume les motifs de lumière
   et les rides, même collée. Ces deux réglages valent pour toutes les eaux de la scène : un aspect les
   change seulement si la scène n'a pas d'autre eau. Les motifs demandent une lumière directionnelle qui
   projette des ombres. Un maillage de physique dynamique flotte s'il est plus léger que l'eau. Un agent

@@ -49,6 +49,8 @@ const WAVES: Specs = {
   waveLength: metres(0.2, 0.5),
   waveDirection: { control: 'number', step: 5 },
   waveSteepness: share,
+  waveSpread: share,
+  wavePhase: { control: 'number', step: 5 },
 }
 /** Beside the waves: it chooses the water that carries them. */
 const PRIORITY: Specs = {
@@ -67,6 +69,12 @@ const CAMERA: Specs = {
 const ADVANCED: Specs = {
   cloudiness: share,
   roughness: share,
+  reflectivity: share,
+  refractionIndex: { control: 'slider', min: 1, max: 3, step: 0.01 },
+  forwardScattering: { control: 'slider', min: -0.95, max: 0.95, step: 0.05 },
+  behindColor: { control: 'color' },
+  cover: share,
+  coverColor: { control: 'color' },
 }
 /** What a mud does to a body, no water does. */
 const MUD: Specs = {
@@ -132,7 +140,9 @@ export const waterCameraFields = (actor: WaterActor) =>
 
 /** `physics`: whether the project has any body for a mud to hold. */
 const waterAdvancedFields = (actor: WaterActor, wait: WaterWait | null, physics: boolean) => [
-  ...waterFields(actor, ADVANCED),
+  ...waterFields(actor, ADVANCED, (name, water) =>
+    name === 'coverColor' && water.cover === 0 ? 'details.water.needs.cover' : undefined,
+  ),
   ...(physics ? waterFields(actor, MUD, () => carryWord(wait)) : []),
 ]
 
@@ -188,6 +198,12 @@ export function WaterSections({ actor }: { actor: WaterActor }) {
       />
       <DescriptorSection {...section('advanced', advanced)} defaultOpen={false}>
         <DrawingSection name="drawingDetails" shown={DETAILS} drawing={drawing} />
+        <DrawingSection
+          name="quality"
+          shown={drawing.others}
+          drawing={drawing}
+          defaultOpen={false}
+        />
       </DescriptorSection>
     </>
   )
@@ -219,10 +235,9 @@ function SizeField({ actor }: { actor: WaterActor }) {
   const patch = usePatch(actor)
   const differ = useDiffer(actor)
   const { width, length } = waterSettings(actor)
-  const mixedAxes = [
-    ...(differ(one => waterSettings(one).width) ? ['x' as const] : []),
-    ...(differ(one => waterSettings(one).length) ? ['z' as const] : []),
-  ]
+  const mixedAxes: ('x' | 'z')[] = []
+  if (differ(one => waterSettings(one).width)) mixedAxes.push('x')
+  if (differ(one => waterSettings(one).length)) mixedAxes.push('z')
   return (
     <VectorField<{ x: number; z: number }>
       {...EDIT_GESTURE}
@@ -252,7 +267,8 @@ const DETAILS = [
   'thinWaterRipplesScale',
   'thinWaterRipplesSpeed',
 ] satisfies (keyof WaterDrawing)[]
-const DRAWING = [...SWITCHES, ...DETAILS]
+/** The rows drawn apart from the rest of the engine's family, which `quality` lists whole. */
+const SORTED: ReadonlySet<string> = new Set([...SWITCHES, ...DETAILS])
 const NOTHING: Readonly<Record<string, unknown>> = {}
 
 /** Whether the scene shows a sun whose shadows the engine draws the light patterns with. */
@@ -271,26 +287,28 @@ type Drawing = {
   fields: Record<string, FieldSchema>
   values: Readonly<Record<string, unknown>>
   blocked: Readonly<Record<string, string>>
+  /** Every other setting the engine has of the water: a new one lands here on its own. */
+  others: readonly string[]
 }
 
 /** The scene's light patterns and small ripples: their rows, what it holds, what each waits on. */
 function useWaterDrawing(): Drawing {
   const { t } = useTranslation()
   const schema = useEngineSchema()
-  const waits = useSettingWaits(DRAWING)
+  const family = schema ? familyOf(schema, 'thinWaterCaustics')?.fields : undefined
+  const names = useMemo(() => Object.keys(family ?? {}), [family])
+  const others = useMemo(() => names.filter(name => !SORTED.has(name)), [names])
+  const waits = useSettingWaits(names)
   const own = useLevelStore(state => state.level?.settings.engine?.values) ?? NOTHING
   const project = useProjectStore(state => state.project?.engine?.values) ?? NOTHING
   const sun = useLevelStore(state => state.level !== null && hasCastingSun(state.level))
   const fields = useMemo(() => {
-    const family = schema && familyOf(schema, 'thinWaterCaustics')
     const shown: Record<string, FieldSchema> = {}
-    for (const name of DRAWING) {
-      const field = family?.fields[name]
-      // What a row goes back to is the project's value, where it has one.
-      if (field) shown[name] = name in project ? { ...field, default: project[name] } : field
-    }
+    // What a row goes back to is the project's value, where it has one.
+    for (const [name, field] of Object.entries(family ?? {}))
+      shown[name] = name in project ? { ...field, default: project[name] } : field
     return shown
-  }, [schema, project])
+  }, [family, project])
   const blocked = useMemo(() => {
     const said = Object.fromEntries(Object.entries(waits).map(([name, key]) => [name, t(key)]))
     // The settings window cannot say it: no table of it reads the scene's lights.
@@ -299,17 +317,18 @@ function useWaterDrawing(): Drawing {
       ? said
       : { ...said, thinWaterCaustics: needsSun, thinWaterCausticsDepth: needsSun }
   }, [waits, sun, t])
-  return { fields, values: own, blocked }
+  return { fields, values: own, blocked, others }
 }
 
 type DrawingSectionProps = {
-  name: 'drawing' | 'drawingDetails'
+  name: 'drawing' | 'drawingDetails' | 'quality'
   shown: readonly string[]
   drawing: Drawing
+  defaultOpen?: boolean
 }
 
 /** Some of the scene's settings of its waters, under a title saying they are every water's. */
-function DrawingSection({ name, shown, drawing }: DrawingSectionProps) {
+function DrawingSection({ name, shown, drawing, defaultOpen }: DrawingSectionProps) {
   const { t } = useTranslation()
   const { fields: all, values, blocked } = drawing
   const fields = useMemo(
@@ -326,6 +345,7 @@ function DrawingSection({ name, shown, drawing }: DrawingSectionProps) {
       title={t(`details.water.sections.${name}.title`)}
       description={t(`details.water.sections.${name}.description`)}
       scId={`water.${name}`}
+      defaultOpen={defaultOpen}
     >
       <SchemaForm
         fields={fields}

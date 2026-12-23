@@ -629,13 +629,22 @@ const COMPOSED_KEYS: readonly string[] = [
     `details.kinds.${kind}`,
     `place.descriptions.${kind}`,
   ]),
+  'engineFields.frameCost.costs',
+  'engineFields.frameCost.saves',
   ...WATER_PRESET_NAMES.map(preset => `details.water.presets.${preset}`),
-  ...['main', 'drawing', 'drawingDetails', 'waves', 'floating', 'camera', 'advanced'].flatMap(
-    section => [
-      `details.water.sections.${section}.title`,
-      `details.water.sections.${section}.description`,
-    ],
-  ),
+  ...[
+    'main',
+    'drawing',
+    'drawingDetails',
+    'quality',
+    'waves',
+    'floating',
+    'camera',
+    'advanced',
+  ].flatMap(section => [
+    `details.water.sections.${section}.title`,
+    `details.water.sections.${section}.description`,
+  ]),
   // Its two sides share one row, `details.water.size`.
   ...[...Object.keys(WATER_DEFAULTS), 'depth']
     .filter(field => field !== 'width' && field !== 'length')
