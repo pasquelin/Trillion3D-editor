@@ -125,6 +125,7 @@ const MARKED: ActorKind[] = [
   'fogSphere',
   'planarReflection',
   'cubeCapture',
+  'waterExclusion',
   'sequencePlayer',
 ]
 

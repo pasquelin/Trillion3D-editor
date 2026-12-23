@@ -50,6 +50,7 @@ import { VIEWPORT_ACTIONS } from '@/features/viewport/actions'
 import { BOOKMARK_ACTIONS } from '@/features/viewport/bookmarkActions'
 import { REFERENCE_ACTIONS } from '@/features/viewport/referenceActions'
 import { VIEW_ACTIONS } from '@/features/viewport/viewActions'
+import { WATER_ACTIONS } from '@/features/water/actions'
 import { stageRefusal } from '@/features/sequenceEditor/workingScene'
 import { holdLevelCommands } from '@/stores/level'
 import { registerActions } from './registry'
@@ -100,6 +101,7 @@ export function registerAllActions(): void {
     ...SEQUENCE_ACTIONS,
     ...MATERIAL_ACTIONS,
     ...PARTICLE_ACTIONS,
+    ...WATER_ACTIONS,
     ...SKYBOX_ACTIONS,
     ...DATA_TABLE_ACTIONS,
     ...HLOD_LAYER_ACTIONS,

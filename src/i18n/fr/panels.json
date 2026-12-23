@@ -64,6 +64,8 @@
       "fogSphere": "Une boule de brouillard posée dans la scène, vue aussi dans le jeu : son échelle donne sa taille, ses réglages sont dans Détails",
       "planarReflection": "Un miroir exact pour un sol plat, un bassin ou une vitre, vu aussi dans le jeu : posez-le sur la surface, ses réglages sont dans Détails",
       "cubeCapture": "Les reflets d’une pièce, vus aussi dans le jeu : ajustez sa boîte aux murs, ses réglages et le bouton Capturer sont dans Détails",
+      "water": "Une eau claire où les objets flottent : posez-la au-dessus d’un sol, puis choisissez un ruisseau, un lac ou une mer dans Détails",
+      "waterExclusion": "Une boîte où l’eau ne se dessine pas, pour garder sec l’intérieur d’un bateau : attachez-la à la coque",
       "sequencePlayer": "Joue une séquence de niveau dans la scène : au démarrage, à l’entrée d’un déclencheur, sur un évènement ou par un script ; choisissez la séquence dans Détails"
     },
     "noLevel": "Ouvrez une scène pour y placer des acteurs."

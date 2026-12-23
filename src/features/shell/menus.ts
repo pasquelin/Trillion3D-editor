@@ -829,6 +829,8 @@ export const MENUS: MenuDef[] = [
       placingKind('fogSphere'),
       placingKind('planarReflection'),
       placingKind('cubeCapture'),
+      placingKind('water'),
+      placingKind('waterExclusion'),
       { type: 'heading', label: 'menus.items.audio' },
       {
         type: 'action',

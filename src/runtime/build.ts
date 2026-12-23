@@ -39,7 +39,7 @@ import {
 } from '@/model/engineFields'
 import { isPlainRecord, writeOrNote } from '@shared/guards'
 import { cachedOn } from '@/engines/core/cachedOn'
-import { modelIn } from './actors'
+import { modelIn, ownOf } from './actors'
 import { DEG } from '@shared/vec3'
 import { modelLoaded, modelStale } from './modelLoadHook'
 import { PREVIOUS_FORMAT_VERSION } from '#engine/packages/sdk-core/src/contracts/base.ts'
@@ -51,6 +51,7 @@ import {
 import { cubeCaptureBody } from './cubeCaptures'
 import { fogSphereBody } from './fogSpheres'
 import { planarReflectionBody } from './planarReflections'
+import { waterBody, waterExclusionBody } from './water'
 import { hangBoom, holderOf, mountUnder, type Boom } from './mounts'
 
 /**
@@ -515,6 +516,15 @@ function buildBody(
       return planarReflectionBody(engine, actor, options.editor)
     case 'cubeCapture':
       return cubeCaptureBody(engine, actor, options.editor)
+    case 'water': {
+      const mesh = waterBody(engine, actor)
+      // Its own, with no picture to read: let go with the actor (`letGoOwnMaterial`).
+      const material = ownOf(mesh)
+      if (material) ownMaps.set(material, { slots: [], loaded: Promise.resolve() })
+      return mesh
+    }
+    case 'waterExclusion':
+      return waterExclusionBody(engine, actor, options.editor)
     // Plays, never seen: its sequence writes the scene's actors (`runtime/sequences.ts`).
     case 'sequencePlayer':
       return options.editor ? clapperMarker(engine) : engine.object.group()

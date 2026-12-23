@@ -183,6 +183,29 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
   images sont prêtes ; une famille `cubeCapture` dans `objects` du schéma publié.
 - **Statut** : à demander.
 
+## L'eau : une seule par monde, immobile sans la physique
+
+- **Constat** (lu dans le code du moteur à `5d844346c6`, non mesuré) :
+  - `world.physics.water` est un seul plan sans bord, à une seule hauteur
+    (`sdk-browser/src/physics/worldPhysics.ts:171-181`). Un volume sans eau ne le coupe pas : un objet
+    flotte aussi dans la coque d'un bateau.
+  - `WaterSurface` est publiée comme type seul (`sdk-browser/src/index.ts:59`,
+    `sdk/browser/fluids.ts:42`). Une page ne peut pas en créer une pour une eau à une autre hauteur.
+  - Le temps de l'eau reste à 0 sans session de physique
+    (`sdk-browser/src/physics/worldPhysicsState.ts:122-123`).
+  - Les vagues dessinées et la poussée viennent du même objet : on ne peut pas avoir l'une sans l'autre.
+  - Le schéma ne publie ni les champs, ni les valeurs, ni les bornes de `physics.water`,
+    `mesh.waterBody` et `object.waterExclusion`.
+  - `docs/sdk/lights/thin-water.md:45` écrit `water.waves = world.physics.water` : il faut
+    `waterSurface`.
+- **En attendant** : l'eau de plus haute priorité porte la physique (`floatingWater`,
+  `src/model/water.ts`). Une eau à une autre hauteur reste plate, sans rides ni motifs de lumière. L'eau
+  est immobile dans la vue. `src/model/water.ts` tient les valeurs du moteur.
+- **À ajouter au moteur** : plusieurs eaux physiques, avec des bords et une hauteur chacune ; le volume
+  sans eau lu par la physique ; `WaterSurface` publiée comme classe ; un temps de l'eau qui avance sans
+  physique ; ces champs dans le schéma publié.
+- **Statut** : à demander.
+
 ## L'export glTF d'une scène : ce que le moteur ne peut pas écrire
 
 - **Constat** : `scene.exportGlb` écrit un modèle compilé comme un nœud vide. Ses triangles sont dans

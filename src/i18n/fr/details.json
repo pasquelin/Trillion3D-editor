@@ -20,6 +20,8 @@
       "fogSphere": "Sphère de brouillard",
       "planarReflection": "Réflexion plane",
       "cubeCapture": "Capture de réflexion",
+      "water": "Eau",
+      "waterExclusion": "Volume sans eau",
       "sequencePlayer": "Lecteur de séquence"
     },
     "shapes": {
@@ -758,6 +760,117 @@
       "capture": "Capturer",
       "captureHint": "Capture la pièce de nouveau, après un changement que les reflets ne montrent pas encore. Les anciens restent à l’écran jusqu’à ce que les nouveaux soient prêts",
       "nothing": "Aucun reflet capturé. Montrez la capture et ses parents, quittez l’isolement, et mettez sa luminosité au-dessus de 0."
+    },
+    "water": {
+      "sections": {
+        "preset": {
+          "title": "Aspect prêt à l’emploi",
+          "description": "Partez de l’eau la plus proche de la vôtre, puis réglez le détail plus bas."
+        },
+        "look": {
+          "title": "Eau",
+          "description": "Sa taille et ce qu’on voit à travers. La hauteur de l’acteur est celle de la surface."
+        },
+        "waves": {
+          "title": "Vagues",
+          "description": "Elles portent les objets qui flottent. Elles sont immobiles dans la vue et bougent pendant le jeu."
+        },
+        "drawing": {
+          "title": "Lumière et rides",
+          "description": "Les motifs de lumière sur le fond et les petites rides de la surface. Ces réglages valent pour toutes les eaux de la scène."
+        },
+        "floating": {
+          "title": "Flottaison",
+          "description": "Un objet de physique dynamique flotte s’il est plus léger que l’eau. Hors de la surface dessinée, les objets flottent aussi à cette hauteur."
+        },
+        "camera": {
+          "title": "Sous l’eau",
+          "description": "Ce que voit une caméra qui passe sous la surface."
+        }
+      },
+      "preset": "Aspect",
+      "presetOwn": "Personnalisé",
+      "presetHint": "Écrit la teinte, les vagues, le courant, les motifs de lumière et les rides. La taille et la place de l’eau ne changent pas",
+      "presets": {
+        "stream": "Ruisseau",
+        "lake": "Lac",
+        "sea": "Mer",
+        "murky": "Eau trouble"
+      },
+      "fields": {
+        "width": "Largeur (m)",
+        "length": "Longueur (m)",
+        "tint": "Teinte",
+        "visibility": "Visibilité (m)",
+        "cloudiness": "Turbidité",
+        "roughness": "Rugosité",
+        "waveHeight": "Hauteur (m)",
+        "waveLength": "Longueur d’onde (m)",
+        "waveDirection": "Direction (°)",
+        "waveSteepness": "Crêtes",
+        "density": "Densité (kg/m³)",
+        "linearDrag": "Frein du mouvement",
+        "angularDrag": "Frein de la rotation",
+        "current": "Courant (m/s)",
+        "yield": "Portance de la boue (Pa)",
+        "suction": "Succion de la boue (Pa)",
+        "underwater": "Image sous l’eau",
+        "depth": "Profondeur (m)",
+        "overlapPriority": "Priorité"
+      },
+      "fieldHints": {
+        "width": "La taille de la surface le long de l’axe X de l’acteur",
+        "length": "La taille de la surface le long de l’axe Z de l’acteur",
+        "tint": "La couleur que prend un fond blanc vu à travers l’eau. Une teinte pâle donne une eau claire",
+        "visibility": "L’épaisseur d’eau qui donne toute la teinte : montez-la pour voir plus loin dans l’eau",
+        "cloudiness": "La lumière que l’eau renvoie avant le fond, comme avec de la boue : à 0, l’eau est limpide",
+        "roughness": "À 0, les reflets sont nets comme dans un miroir ; plus haut, ils deviennent flous",
+        "waveHeight": "De la surface au repos à la plus haute crête. À 0, l’eau est plate",
+        "waveLength": "La distance entre deux crêtes de la plus grande vague ; les autres sont plus courtes",
+        "waveDirection": "Le sens où vont les vagues : 0 suit l’axe X du monde, 90 l’axe Z",
+        "waveSteepness": "À 0, les vagues sont rondes ; à 1, leurs crêtes sont pointues",
+        "density": "1000 pour l’eau douce, 1025 pour l’eau de mer. Plus elle est haute, plus les objets flottent",
+        "linearDrag": "Combien l’eau ralentit un objet qui avance ou qui coule",
+        "angularDrag": "Combien l’eau ralentit un objet qui tourne",
+        "current": "Emporte les objets qui flottent, selon les axes du monde",
+        "yield": "La poussée que la boue supporte avant qu’un objet s’enfonce : 0 pour de l’eau, 2000 à 5000 pour une boue molle",
+        "suction": "La force qui retient un objet qui sort de la boue : 0 pour de l’eau, 5000 à 10000 pour une boue",
+        "underwater": "Teinte et trouble l’image quand la caméra passe sous la surface",
+        "depth": "La distance jusqu’au fond, pour l’image sous l’eau. Vide, le moteur cherche le sol sous la surface",
+        "overlapPriority": "Quand la scène a plusieurs eaux, celle qui a la plus haute priorité porte les vagues et les objets. Une caméra dans deux eaux suit la même règle"
+      },
+      "needs": {
+        "height": "Donnez d’abord une hauteur aux vagues.",
+        "first": "Une autre eau porte les vagues et les objets : une seule par scène. Montez la priorité de celle-ci, ou montrez-la, pour la choisir.",
+        "underwater": "Activez d’abord l’image sous l’eau.",
+        "caustics": "Activez d’abord les motifs de lumière.",
+        "ripples": "Activez d’abord les rides.",
+        "sun": "Placez d’abord une lumière directionnelle qui projette des ombres : elle dessine ces motifs."
+      }
+    },
+    "waterExclusion": {
+      "title": "Volume sans eau",
+      "description": "L’eau ne se dessine pas dans cette boîte. Ses côtés suivent l’échelle de l’acteur, en mètres.",
+      "fields": {
+        "mode": "Eaux coupées"
+      },
+      "fieldHints": {
+        "mode": "Choisit si la liste plus bas nomme les eaux à garder ou les eaux à couper"
+      },
+      "modes": {
+        "allExceptListed": "Toutes, sauf la liste",
+        "onlyListed": "La liste seulement"
+      },
+      "waters": "Liste des eaux",
+      "watersDescription": "Les eaux que le choix du dessus garde ou coupe.",
+      "watersDiffer": "Ces volumes ont des listes différentes.",
+      "waterGone": "Eau absente de la scène",
+      "waterRowHint": "Cette eau suit le choix fait plus haut",
+      "remove": "Retirer {{name}}",
+      "removeHint": "L’eau reste dans la scène, elle quitte seulement cette liste",
+      "add": "Ajouter une eau",
+      "choose": "Choisir…",
+      "addHint": "Les eaux déjà placées dans la scène"
     },
     "bodyCapsule": {
       "categories": {
