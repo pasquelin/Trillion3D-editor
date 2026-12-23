@@ -14,7 +14,7 @@ import { WATER_ACTIONS } from '@/features/water/actions'
 import fieldWords from '@/i18n/fr/engineFields.json'
 import { i18n } from '@/i18n/i18n'
 import { createActor, emptyLevel } from '@/model/factory'
-import type { Actor, JsonValue, Sky } from '@/model/level'
+import type { Actor, JsonValue, Sky, Vec3 } from '@/model/level'
 import { presetOf, WATER_DEFAULTS, WATER_PRESETS, type WaterActor } from '@/model/water'
 import { WATER_RANGES } from '@/model/waterRanges'
 import { closeLevel, editLevel, openLevel, undoLevel, useLevelStore } from '@/stores/level'
@@ -202,6 +202,22 @@ describe('what a row of a Water waits on', () => {
     expect(tips()).toContain('Une autre eau')
   })
 
+  it('is longer waves where every water at its height leaves none', async () => {
+    const wide = water({ id: 'sea', width: 500, overlapPriority: -1 })
+    open([water(), wide])
+    await panel(water())
+    const rows = ['waveHeight', 'waveDirection', 'waveLength', 'density']
+    expect(rows.map(greyed)).toEqual([true, true, false, false])
+    expect(tips()).toContain('trop courtes')
+    const high = { ...wide.transform, position: [0, 9, 0] satisfies Vec3 }
+    act(() => open([water(), { ...wide, transform: high }]))
+    expect(rows.map(greyed)).toEqual([false, false, false, false])
+    // The size in the world, scale included.
+    const large = { ...wide.transform, scale: [40, 1, 1] satisfies Vec3 }
+    act(() => open([water({ transform: large })]))
+    expect(greyed('waveHeight')).toBe(true)
+  })
+
   it('is a sun that shows, its parents with it', async () => {
     const house = (visible: boolean): Actor => ({ ...createActor('group'), id: 'house', visible })
     open([water(), house(false), sun({ parentId: 'house' })])
@@ -232,7 +248,7 @@ describe('what a row of a Water waits on', () => {
     expect(greyed('thinWaterCaustics')).toBe(false)
     act(() => open([water(), sun()], { ...lit, sampledLightsDirectional: true }))
     expect(['thinWaterCaustics', 'thinWaterCausticsDepth'].map(greyed)).toEqual([true, true])
-    expect(tips()).toContain('Éteignez d’abord « Inclure les lumières directionnelles »')
+    expect(tips()).toContain('Tant que « Inclure les lumières directionnelles »')
   })
 
   it('is a strength above 0 for the ripples, as in the settings window', async () => {

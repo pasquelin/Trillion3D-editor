@@ -125,8 +125,11 @@ function waterFields(
 const CARRY_WORDS: Record<WaterWait, string> = {
   hidden: 'details.water.needs.shown',
   other: 'details.water.needs.first',
+  large: 'details.water.needs.longer',
 }
 const carryWord = (wait: WaterWait | null) => (wait ? CARRY_WORDS[wait] : undefined)
+/** The bodies float in a water too large for its waves. */
+const floatWord = (wait: WaterWait | null) => carryWord(wait === 'large' ? null : wait)
 
 /** Only the height of the waves waits on something: the water that carries them. */
 export const waterMainFields = (actor: WaterActor, wait: WaterWait | null) =>
@@ -137,14 +140,16 @@ export const waterWaveFields = (actor: WaterActor, wait: WaterWait | null, sever
   ...waterFields(
     actor,
     WAVES,
-    (_, water) =>
-      carryWord(wait) ?? (water.waveHeight === 0 ? 'details.water.needs.height' : undefined),
+    // Longer waves are what a water too large for its own needs.
+    (name, water) =>
+      (name === 'waveLength' ? floatWord(wait) : carryWord(wait)) ??
+      (water.waveHeight === 0 ? 'details.water.needs.height' : undefined),
   ),
   ...(several ? waterFields(actor, PRIORITY) : []),
 ]
 
 export const waterFloatingFields = (actor: WaterActor, wait: WaterWait | null) =>
-  waterFields(actor, FLOATING, () => carryWord(wait))
+  waterFields(actor, FLOATING, () => floatWord(wait))
 
 export const waterCameraFields = (actor: WaterActor) =>
   waterFields(actor, CAMERA, (name, water) =>
@@ -156,7 +161,7 @@ const waterAdvancedFields = (actor: WaterActor, wait: WaterWait | null, physics:
   ...waterFields(actor, ADVANCED, (name, water) =>
     name === 'coverColor' && water.cover === 0 ? 'details.water.needs.cover' : undefined,
   ),
-  ...(physics ? waterFields(actor, MUD, () => carryWord(wait)) : []),
+  ...(physics ? waterFields(actor, MUD, () => floatWord(wait)) : []),
 ]
 
 /**

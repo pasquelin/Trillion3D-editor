@@ -195,7 +195,7 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
     (`sdk-browser/src/physics/worldPhysicsState.ts:122-123`).
   - Les vagues dessinées et la poussée viennent du même objet : on ne peut pas avoir l'une sans l'autre.
   - Changer la hauteur de l'eau relance ses vagues à 0 seconde et réveille tous les corps. L'éditeur
-    redonne les phases du moment (`wavesNow`) et ignore un écart de moins d'un millimètre.
+    compte lui-même le temps des vagues, donne leurs phases et ignore un écart de moins d'un millimètre.
   - Les vagues déplacent les points du maillage. Une grande mer demande donc trop de points :
     le découpage s'arrête à 256 mailles par côté.
   - Le schéma ne publie ni les champs, ni les valeurs, ni les bornes de `physics.water`,

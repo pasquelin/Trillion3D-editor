@@ -84,7 +84,7 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
   reste actif si une seule est possible (`captureWait.ts`, `CubeCaptureSection.tsx`).
 - **Eau :** une hauteur à 0 grise les autres lignes des vagues. Les vagues et la flottaison sont grisées
   si l'eau est cachée, elle ou un parent, ou si une autre eau les porte : la bulle dit laquelle des deux
-  raisons (`waterWait`). « Eau choisie d'abord » se montre avec deux eaux ou plus. Sans le module de
+  raisons (`waterWait`). Si l'eau est trop grande pour ses vagues, leur écart reste seul réglable. « Eau choisie d'abord » se montre avec deux eaux ou plus. Sans le module de
   physique, la flottaison et la boue ne sont pas montrées. L'image sous l'eau éteinte grise la distance
   jusqu'au fond. Une couche opaque à 0 grise sa couleur. Les motifs de lumière
   attendent un soleil qui projette des ombres : celui du ciel, ou une lumière directionnelle
