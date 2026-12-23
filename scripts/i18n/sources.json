@@ -55,6 +55,7 @@
    "menus.items.exportSceneGltf",
    "menus.hints.exportSceneGlb",
    "menus.hints.exportSceneGltf",
+   "menus.showFlags.volumesHint",
    "place.descriptions.fogSphere",
    "modules.uses.fogSpheres_*",
    "viewport.reference.start",
@@ -67,7 +68,25 @@
    "viewport.reference.failed"
   ]
  },
- "stale": {},
+ "stale": {
+  "menus.showFlags.volumesHint": {
+   "0f930f": {
+    "de": "Die Kästen der Auslöser und der Audio-Volumen",
+    "es": "Las cajas de los activadores y de los volúmenes de audio",
+    "hi": "ट्रिगर और ऑडियो वॉल्यूम के बॉक्स",
+    "id": "Kotak pemicu dan volume audio",
+    "it": "I riquadri degli attivatori e dei volumi audio",
+    "ja": "トリガーとオーディオ ボリュームのボックス",
+    "ko": "트리거와 오디오 볼륨의 박스",
+    "pt": "As caixas dos gatilhos e dos volumes de áudio",
+    "ru": "Рамки триггеров и аудиообъёмов",
+    "tr": "Tetikleyicilerin ve ses hacimlerinin kutuları.",
+    "vi": "Các hộp của bộ kích hoạt và của khối âm thanh",
+    "zh": "触发器和音频体积的框",
+    "ar": "صناديق مناطق التفعيل والأحجام الصوتية"
+   }
+  }
+ },
  "sources": {
   "actions": {
    "level": {
@@ -19561,7 +19580,7 @@
     "icons": "3523d1",
     "iconsHint": "0f7306",
     "volumes": "17d055",
-    "volumesHint": "0f930f",
+    "volumesHint": "cfd6c9",
     "bounds": "d1e36e",
     "boundsHint": "6a42a9",
     "fog": "0f6f75",

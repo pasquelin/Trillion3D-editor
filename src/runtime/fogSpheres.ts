@@ -69,12 +69,30 @@ function fogCage(engine: Engine): Object3D {
   return asMarker(engine.object.lineSegments(geometry, engine.material.line({ color: FOG_INK })))
 }
 
+/** A cage undone of its sphere's uneven scale, written when it moved. */
+function placeCage(node: Object3D): void {
+  const cage = cages.get(node)
+  if (!cage) return
+  const m = node.updateWorldMatrix(true, false).matrixWorld.elements
+  const [x, y, z] = roundScale([
+    Math.hypot(m[0], m[1], m[2]),
+    Math.hypot(m[4], m[5], m[6]),
+    Math.hypot(m[8], m[9], m[10]),
+  ])
+  const { scale } = cage
+  if (scale.x !== x || scale.y !== y || scale.z !== z) scale.set(x, y, z)
+}
+
 /**
  * Keeps the circles of a view's fog spheres round, as the fog is: its radius follows the longest
- * axis of its node alone, where a child is stretched along each. Placed before each frame, which a
- * drag of the handles writes ahead of the level.
+ * axis of its node alone, where a child is stretched along each. The level's, and those a sequence
+ * previewed carries (`carried`: the view's stand-ins). Placed before each frame, which a drag of the
+ * handles or a sequence's track writes ahead of the level.
  */
-export function createFogCages(objectOf: (actorId: string) => Object3D | null) {
+export function createFogCages(
+  objectOf: (actorId: string) => Object3D | null,
+  carried: () => Iterable<Object3D> = () => [],
+) {
   let ids: readonly string[] = []
   return {
     sync(level: Level) {
@@ -83,17 +101,9 @@ export function createFogCages(objectOf: (actorId: string) => Object3D | null) {
     place() {
       for (const id of ids) {
         const node = objectOf(id)
-        const cage = node && cages.get(node)
-        if (!cage) continue
-        const m = node.updateWorldMatrix(true, false).matrixWorld.elements
-        const [x, y, z] = roundScale([
-          Math.hypot(m[0], m[1], m[2]),
-          Math.hypot(m[4], m[5], m[6]),
-          Math.hypot(m[8], m[9], m[10]),
-        ])
-        const { scale } = cage
-        if (scale.x !== x || scale.y !== y || scale.z !== z) scale.set(x, y, z)
+        if (node) placeCage(node)
       }
+      for (const node of carried()) placeCage(node)
     },
   }
 }
