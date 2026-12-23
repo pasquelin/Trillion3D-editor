@@ -479,7 +479,7 @@
         "barrel": "Primeiro, aumente “Comprimento do tubo da lente” acima de 0.",
         "lensBladesDrawn": "Primeiro, escolha uma qualidade mais alta ou ative “Bokeh da coleta” (Renderização › Efeitos de imagem): a qualidade em vigor desenha manchas redondas.",
         "lensSwirlDrawn": "Primeiro, escolha uma qualidade mais alta ou ative “Desfoque leve da recombinação” (Renderização › Efeitos de imagem): a qualidade em vigor não desenha o redemoinho.",
-        "lensBarrelDrawn": "Primeiro, escolha uma qualidade mais alta ou dê a “Dispersão do plano de fundo” a oclusão (Renderização › Efeitos de imagem): a qualidade em vigor não desenha a sombra do tubo da lente.",
+        "lensBarrelDrawn": "A qualidade em vigor não desenha a sombra do tubo da lente. Escolha uma qualidade mais alta ou o valor “Oclusão” para “Dispersão do plano de fundo” (Renderização › Efeitos de imagem).",
         "lensBarrelShare": "Primeiro, aumente “Proporção máxima dispersa” acima de 0 (Renderização › Efeitos de imagem): caso contrário, nada é disperso, e o tubo da lente só aparece ali.",
         "bloomIntensity": "Primeiro, aumente a “Intensidade” do halo acima de 0.",
         "bloomGaussian": "Primeiro, escolha o método “Gaussiana”: a convolução não lê esta configuração.",

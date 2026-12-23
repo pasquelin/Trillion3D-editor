@@ -5759,7 +5759,7 @@
           "farField": "Fernes Objekt",
           "hlodInclude": "Im HLOD",
           "hlodInstance": "Unverändert im HLOD behalten",
-          "runtimeGrid": "Ladeentfernung",
+          "runtimeGrid": "Laderaster",
           "objects": "Regeln pro Objekt"
         },
         "hlodFields": {
@@ -8310,8 +8310,8 @@
         "whiteBalanceMoved": "Stellen Sie zuerst „Weißtemperatur“ oder „Weißtönung“ ein (Rendern › Bildeffekte).",
         "levelBloomZero": "Ohne Wirkung: Die Bloom-Intensität dieser Szene beträgt 0. Erhöhen Sie sie in Details, ohne Auswahl › Leuchthalo › Intensität.",
         "bloomQualityOn": "Schalten Sie zuerst „Qualität des Blooms“ ein (Rendern › Bildeffekte).",
-        "levelBloomConvolution": "Ohne Wirkung: Diese Einstellungen gelten für die Faltungsmethode des Blooms der Szene, sobald das Bild ihres Faltungskerns gelesen ist.",
-        "levelBloomGaussian": "Ohne Wirkung beim Bloom per Faltung der Szene.",
+        "levelBloomConvolution": "Ohne Wirkung: Diese Einstellungen gelten für den Bloom der Szene per Faltung, sobald das Bild seines Faltungskerns gelesen ist.",
+        "levelBloomGaussian": "Ohne Wirkung, wenn der Bloom der Szene per Faltung berechnet wird.",
         "gaussianBlurNeeded": "Schalten Sie zuerst „Qualität des Blooms“ (Rendern › Bildeffekte) oder die lokale Belichtung ein (Rendern › Sichtweite).",
         "motionBlurOn": "Schalten Sie zuerst „Qualität der Bewegungsunschärfe“ ein (Rendern › Bildeffekte).",
         "blurAmountReset": "Setzen Sie zuerst „Erzwungene Unschärfestärke“ wieder auf -1 (Rendern › Bildeffekte).",

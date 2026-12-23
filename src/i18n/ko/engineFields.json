@@ -5759,7 +5759,7 @@
           "farField": "원거리 오브젝트",
           "hlodInclude": "HLOD에 포함",
           "hlodInstance": "HLOD에서 그대로 유지",
-          "runtimeGrid": "로드 거리",
+          "runtimeGrid": "로드 격자",
           "objects": "오브젝트별 규칙"
         },
         "hlodFields": {
@@ -8310,8 +8310,8 @@
         "whiteBalanceMoved": "먼저 “화이트 온도” 또는 “화이트 틴트”를 설정하세요 (렌더링 › 이미지 효과).",
         "levelBloomZero": "효과 없음: 이 씬의 블룸 강도가 0입니다. 디테일에서 선택 없음 › 블룸 › 강도를 올리세요.",
         "bloomQualityOn": "먼저 “블룸 품질”을 켜세요 (렌더링 › 이미지 효과).",
-        "levelBloomConvolution": "효과 없음: 이 설정은 커널 이미지를 읽은 뒤 씬의 컨볼루션 블룸 방식에 사용됩니다.",
-        "levelBloomGaussian": "씬의 컨볼루션 블룸에서는 효과가 없습니다.",
+        "levelBloomConvolution": "효과 없음: 이 설정은 씬의 컨볼루션 블룸에 쓰이며, 커널 이미지를 읽은 뒤에 적용됩니다.",
+        "levelBloomGaussian": "씬의 블룸을 컨볼루션으로 계산할 때는 효과가 없습니다.",
         "gaussianBlurNeeded": "먼저 “블룸 품질”(렌더링 › 이미지 효과) 또는 로컬 노출(렌더링 › 시야 거리)을 켜세요.",
         "motionBlurOn": "먼저 “모션 블러 품질”을 켜세요 (렌더링 › 이미지 효과).",
         "blurAmountReset": "먼저 “모션 블러 강도 덮어쓰기”를 -1로 되돌리세요 (렌더링 › 이미지 효과).",

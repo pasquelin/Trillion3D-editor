@@ -479,7 +479,7 @@
         "barrel": "Erhöhen Sie zuerst „Tubuslänge“ über 0.",
         "lensBladesDrawn": "Wählen Sie zuerst eine höhere Qualität oder aktivieren Sie „Bokeh der Sammelstufe“ (Rendern › Bildeffekte): Die wirksame Qualität zeichnet runde Flecken.",
         "lensSwirlDrawn": "Wählen Sie zuerst eine höhere Qualität oder aktivieren Sie „Leichte Unschärfe der Rekombination“ (Rendern › Bildeffekte): Die wirksame Qualität zeichnet den Wirbel nicht.",
-        "lensBarrelDrawn": "Wählen Sie zuerst eine höhere Qualität oder geben Sie „Streuung des Hintergrunds“ die Verdeckung (Rendern › Bildeffekte): Die wirksame Qualität zeichnet den Schatten des Tubus nicht.",
+        "lensBarrelDrawn": "Die wirksame Qualität zeichnet den Schatten des Tubus nicht. Wählen Sie eine höhere Qualität oder den Wert „Okklusion“ für „Streuung des Hintergrunds“ (Rendern › Bildeffekte).",
         "lensBarrelShare": "Erhöhen Sie zuerst „Max. gestreuter Anteil“ über 0 (Rendern › Bildeffekte): Sonst wird nichts gestreut, und nur dort ist der Tubus zu sehen.",
         "bloomIntensity": "Erhöhen Sie zuerst die „Intensität“ des Lichthofs über 0.",
         "bloomGaussian": "Wählen Sie zuerst die Methode „Gaußsch“: Die Faltung liest diese Einstellung nicht.",

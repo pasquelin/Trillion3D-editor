@@ -5759,7 +5759,7 @@
           "farField": "Objek jauh",
           "hlodInclude": "Di HLOD",
           "hlodInstance": "Pertahankan apa adanya di HLOD",
-          "runtimeGrid": "Jarak pemuatan",
+          "runtimeGrid": "Grid pemuatan",
           "objects": "Aturan per objek"
         },
         "hlodFields": {
@@ -8310,8 +8310,8 @@
         "whiteBalanceMoved": "Atur dulu “Suhu putih” atau “Rona putih” (Perenderan › Efek gambar).",
         "levelBloomZero": "Tidak berpengaruh: intensitas halo cahaya adegan ini bernilai 0. Naikkan di Detail, tanpa pilihan › Halo Cahaya › Intensitas.",
         "bloomQualityOn": "Aktifkan dulu “Kualitas bloom” (Perenderan › Efek gambar).",
-        "levelBloomConvolution": "Tidak berpengaruh: pengaturan ini untuk metode konvolusi halo adegan, setelah gambar intinya dibaca.",
-        "levelBloomGaussian": "Tidak berpengaruh dengan bloom konvolusi adegan.",
+        "levelBloomConvolution": "Tidak berpengaruh: pengaturan ini untuk halo konvolusi adegan, setelah gambar intinya dibaca.",
+        "levelBloomGaussian": "Tidak berpengaruh saat halo adegan dihitung dengan konvolusi.",
         "gaussianBlurNeeded": "Aktifkan dulu “Kualitas bloom” (Perenderan › Efek gambar) atau eksposur lokal (Perenderan › Jarak pandang).",
         "motionBlurOn": "Aktifkan dulu “Kualitas blur gerak” (Perenderan › Efek gambar).",
         "blurAmountReset": "Kembalikan dulu “Kekuatan blur yang ditimpa” ke -1 (Perenderan › Efek gambar).",

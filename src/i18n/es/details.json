@@ -479,7 +479,7 @@
         "barrel": "Primero sube «Longitud del tubo» por encima de 0.",
         "lensBladesDrawn": "Primero elige una calidad más alta o activa «Bokeh de la recolección» (Renderizado › Efectos de imagen): la calidad vigente dibuja manchas redondas.",
         "lensSwirlDrawn": "Primero elige una calidad más alta o activa «Desenfoque ligero de recombinación» (Renderizado › Efectos de imagen): la calidad vigente no dibuja el remolino.",
-        "lensBarrelDrawn": "Primero elige una calidad más alta o da la oclusión a «Dispersión del fondo» (Renderizado › Efectos de imagen): la calidad vigente no dibuja la sombra del tubo.",
+        "lensBarrelDrawn": "La calidad vigente no dibuja la sombra del tubo. Elige una calidad más alta o el valor «Oclusión» para «Dispersión del fondo» (Renderizado › Efectos de imagen).",
         "lensBarrelShare": "Primero sube «Proporción máxima dispersada» por encima de 0 (Renderizado › Efectos de imagen): si no, no se dispersa nada, y el tubo solo se ve ahí.",
         "bloomIntensity": "Primero sube la «Intensidad» del halo por encima de 0.",
         "bloomGaussian": "Primero elige el método «Gaussiano»: la convolución no lee este ajuste.",
