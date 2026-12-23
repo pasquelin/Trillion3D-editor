@@ -12,10 +12,8 @@ const works = new WeakMap<object, Set<Promise<unknown>>>()
 export function underWay(world: object | undefined, work: Promise<unknown>): void {
   if (!world) return
   const held = cachedOn(works, world, () => new Set<Promise<unknown>>())
-  const settled: Promise<unknown> = work.then(
-    () => held.delete(settled),
-    () => held.delete(settled),
-  )
+  const done = () => held.delete(settled)
+  const settled: Promise<unknown> = work.then(done, done)
   held.add(settled)
 }
 
@@ -29,5 +27,5 @@ export function workFor(world: object | undefined): () => void {
 /** Settles once nothing is under way for `world`, what each landing started included. */
 export async function worldSettled(world: object): Promise<void> {
   const held = works.get(world)
-  while (held?.size) await Promise.all([...held])
+  while (held?.size) await Promise.all(held)
 }

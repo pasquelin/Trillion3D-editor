@@ -2,6 +2,7 @@ import type { Camera, Material, Mesh, Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { ProjectModules } from '@/engine/projectModules'
 import { cachedOn } from '@/engines/core/cachedOn'
+import { lightActor } from '@/model/factory'
 import type { Actor, ActorKind, ActorOf, Level, MaterialDesc } from '@/model/level'
 import { PHYSICAL_SLOTS, TEXTURE_SLOTS } from '@/model/level'
 import { safeFileName } from '@/model/project'
@@ -77,18 +78,19 @@ const NOT_IN_GLTF: ReadonlySet<ActorKind> = new Set<ActorKind>([
   'bodyCapsule',
 ])
 
-/** The lights glTF knows (KHR_lights_punctual). */
-const GLTF_LIGHTS: ReadonlySet<string> = new Set(['point', 'spot', 'directional'])
-
 /** The scene built aside is drawn by no world: no frame comes, nothing waits on one. */
 const UNDRAWN: FrameWorld = { onFrame: () => () => undefined, invalidate: () => undefined }
 
 /** No model is read: its triangles are in GPU pages, which the engine's writer cannot read. */
 const NO_MODELS = { load: () => Promise.reject(new Error('An export reads no compiled model')) }
 
-/** Whether `actor` is written and its shadow switched off: a light glTF does not know is lost whole. */
-const castsNone = (actor: Actor): boolean =>
-  (actor.kind === 'mesh' || (actor.kind === 'light' && GLTF_LIGHTS.has(actor.light))) &&
+/**
+ * Whether the author switched off a shadow `actor` casts when it is placed: a light whose type is
+ * placed without one (a point light, one glTF does not know) says nothing by casting none.
+ */
+const shadowSwitchedOff = (actor: Actor): boolean =>
+  (actor.kind === 'mesh' ||
+    (actor.kind === 'light' && lightActor(actor.light, actor.name).castShadow)) &&
   !actor.castShadow
 
 /** What of the scene the engine's writer is never handed. */
@@ -109,7 +111,7 @@ function ownLosses(level: Level): SceneLoss[] {
       ] satisfies (keyof typeof actor)[])
         if (actor[field]) lost('light-files', actor.name, field)
     // A reader casts every shadow it casts: only the one switched off is another picture.
-    if (castsNone(actor)) lost('shadow', actor.name, 'castShadow')
+    if (shadowSwitchedOff(actor)) lost('shadow', actor.name, 'castShadow')
     if (actor.kind === 'camera') {
       if (focusMethodOf(actor) !== NO_FOCUS) lost('camera-look', actor.name, 'focus')
       if (Object.keys(actor.postProcess ?? {}).length > 0)
