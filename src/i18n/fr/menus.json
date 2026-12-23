@@ -124,7 +124,7 @@
       "icons": "Icônes",
       "iconsHint": "Les corps que l’éditeur dessine pour ce qui ne se voit pas en jeu : lampes, caméras, départs du joueur, sons, effets, articulations",
       "volumes": "Volumes",
-      "volumesHint": "Les boîtes des déclencheurs et des volumes audio",
+      "volumesHint": "Les boîtes des déclencheurs et des volumes audio, les cercles des sphères de brouillard",
       "bounds": "Boîtes englobantes",
       "boundsHint": "Une boîte autour de chaque maillage et de chaque modèle affichés : la place qu’ils prennent vraiment",
       "fog": "Brouillard",

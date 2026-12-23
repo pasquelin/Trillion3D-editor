@@ -124,7 +124,7 @@
       "icons": "Ikon",
       "iconsHint": "Bentuk yang digambar editor untuk apa yang tidak pernah ditampilkan game: lampu, kamera, titik awal pemain, suara, efek, sendi",
       "volumes": "Volume",
-      "volumesHint": "Kotak pemicu dan volume audio",
+      "volumesHint": "The boxes of the triggers and the audio volumes, the circles of the fog spheres",
       "bounds": "Kotak pembatas",
       "boundsHint": "Sebuah kotak di sekitar setiap mesh dan model yang ditampilkan: ruang yang benar-benar mereka tempati",
       "fog": "Kabut",

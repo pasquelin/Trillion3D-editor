@@ -124,7 +124,7 @@
       "icons": "Biểu tượng",
       "iconsHint": "Các hình khối mà trình chỉnh sửa vẽ cho những thứ không hiện trong trò chơi: đèn, camera, điểm xuất phát người chơi, âm thanh, hiệu ứng, khớp nối",
       "volumes": "Khối",
-      "volumesHint": "Các hộp của bộ kích hoạt và của khối âm thanh",
+      "volumesHint": "The boxes of the triggers and the audio volumes, the circles of the fog spheres",
       "bounds": "Hộp bao quanh",
       "boundsHint": "Một hộp quanh mỗi lưới và mỗi mô hình đang hiện: không gian thực sự mà chúng chiếm",
       "fog": "Sương mù",

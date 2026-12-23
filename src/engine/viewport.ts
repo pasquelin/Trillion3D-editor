@@ -391,7 +391,7 @@ export function createViewport(
   // tab previews it (`lendFocus`), the one a view looks through where its focus has eased to.
   const focusPlanes = createFocusPlanes(engine, root, levelSync.objectOf, world, focus.focused)
   world.beforeFrame(() => focusPlanes.place())
-  const fogCages = createFogCages(levelSync.objectOf)
+  const fogCages = createFogCages(levelSync.objectOf, standIns.standing)
   world.beforeFrame(() => fogCages.place())
 
   let gizmoMode: GizmoMode = 'translate'

@@ -104,4 +104,16 @@ describe('a Fog Sphere', () => {
     expect(axes.map(value => Math.round(value * 1e4) / 1e4)).toEqual([4, 4, 4])
     expect(node().scale.x).toBe(1)
   })
+
+  it('keeps round the circles of one a sequence carries, which no level names', () => {
+    const { root, sync, draw } = shown(true)
+    draw(fog({ transform: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 3, 1] } }))
+    const carried = sync.objectOf('fog')
+    const cages = createFogCages(
+      () => null,
+      () => (carried ? [carried] : []),
+    )
+    cages.place()
+    expect(markersIn(root)[0]?.scale).toMatchObject({ x: 3, y: 1, z: 3 })
+  })
 })
