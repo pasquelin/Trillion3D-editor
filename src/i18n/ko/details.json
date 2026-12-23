@@ -482,7 +482,12 @@
         "bloomConvolution": "Choose the “Convolution” method first.",
         "bloomKernel": "Give “Kernel” a picture first: the glow stays Gaussian without it.",
         "bloomSpread": "Raise “Convolution Intensity” and “Scatter Dispersion” above 0 first.",
-        "bloomBoost": "First give “Boost Ceiling” a number above “Boost Threshold”."
+        "bloomBoost": "First give “Boost Ceiling” a number above “Boost Threshold”.",
+        "blurMaxReset": "Put “Motion Blur Max Override” back to -1 first (Rendering › Image Effects).",
+        "blurFrameRateReset": "Put “Motion Blur Target FPS Override” back to -1 first (Rendering › Image Effects).",
+        "blurScale": "Raise “Motion Blur Scale” above 0 first (Rendering › Image Effects).",
+        "blurAmount": "Raise the motion blur’s “Amount” above 0 first.",
+        "blurMax": "Raise “Longest Streak” above 0 first."
       },
       "toneMapping": "표시 곡선",
       "toneMappingHint": "장면의 빛을 화면의 색에 맞게 줄입니다. “필름”은 필름처럼 하이라이트를 부드럽게 다듬고, “없음”은 하이라이트를 바로 잘라냅니다.",
@@ -507,6 +512,8 @@
       "radiusHint": "블룸의 여섯 단계 각각의 크기를 곱합니다: 값이 높을수록 더 멀리 퍼집니다.",
       "bloomKernel": "Kernel",
       "bloomKernelHint": "The square picture of how one point of light spreads, brightest at its centre: a star, a streak. An .hdr or .exr file keeps a centre far brighter than the rest.",
+      "motionBlur": "Motion Blur",
+      "motionBlurHint": "Stretches what moves fast, like a camera’s open shutter",
       "depthOfField": "피사계 심도",
       "depthOfFieldHint": "한 거리에 초점을 맞추고 나머지는 흐려지게 둡니다",
       "enabled": "활성화",

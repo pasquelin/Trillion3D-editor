@@ -482,7 +482,12 @@
         "bloomConvolution": "Choose the “Convolution” method first.",
         "bloomKernel": "Give “Kernel” a picture first: the glow stays Gaussian without it.",
         "bloomSpread": "Raise “Convolution Intensity” and “Scatter Dispersion” above 0 first.",
-        "bloomBoost": "First give “Boost Ceiling” a number above “Boost Threshold”."
+        "bloomBoost": "First give “Boost Ceiling” a number above “Boost Threshold”.",
+        "blurMaxReset": "Put “Motion Blur Max Override” back to -1 first (Rendering › Image Effects).",
+        "blurFrameRateReset": "Put “Motion Blur Target FPS Override” back to -1 first (Rendering › Image Effects).",
+        "blurScale": "Raise “Motion Blur Scale” above 0 first (Rendering › Image Effects).",
+        "blurAmount": "Raise the motion blur’s “Amount” above 0 first.",
+        "blurMax": "Raise “Longest Streak” above 0 first."
       },
       "toneMapping": "Kurva tampilan",
       "toneMappingHint": "Membawa cahaya adegan ke warna layar. “Filmis” melembutkan sorotan seperti film; “Tidak ada” memotongnya tajam.",
@@ -507,6 +512,8 @@
       "radiusHint": "Mengalikan ukuran masing-masing dari enam tingkat halo: makin tinggi, halo makin jauh menyebar.",
       "bloomKernel": "Kernel",
       "bloomKernelHint": "The square picture of how one point of light spreads, brightest at its centre: a star, a streak. An .hdr or .exr file keeps a centre far brighter than the rest.",
+      "motionBlur": "Motion Blur",
+      "motionBlurHint": "Stretches what moves fast, like a camera’s open shutter",
       "depthOfField": "Kedalaman Bidang",
       "depthOfFieldHint": "Fokus pada satu jarak dan biarkan sisanya memudar",
       "enabled": "Aktif",

@@ -4,6 +4,8 @@ import { SliderField } from '@/components/SliderField'
 import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { HINT_LEFT } from '@/helpers/tooltip'
+import { useSettingInForce } from '@/features/settings/gates/useSettingInForce'
+import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { useModuleOn } from '@/engine/openProjectModules'
 import { moduleOfPost } from '@/model/kindModules'
 import { ToneMapping, type JsonValue, type PostSettings } from '@/model/level'
@@ -11,6 +13,7 @@ import { useLevelStore } from '@/stores/level'
 import { ChoiceRow, NumberRow, ToggleRow } from '@/components/rows'
 import { BloomRows } from './BloomRows'
 import { LensRows } from './LensRows'
+import { MotionBlurRows } from './MotionBlurRows'
 
 const DEFAULT_CURVE: NonNullable<PostSettings['toneMapping']> = 'filmic'
 
@@ -24,7 +27,7 @@ const DEFAULTS = {
   aperture: 4,
 } as const
 
-/** No bloom or depth of field: one object, their rows being memoised over it. */
+/** No bloom, motion blur or depth of field: one object, their rows being memoised over it. */
 const NO_OPTIONS: Record<string, JsonValue> = {}
 
 const numberOf = (
@@ -40,7 +43,7 @@ const numberOf = (
  * The scene's picture, in the scene's Details: the level's `settings.post` as AI Desktop Studio's
  * post-processing section lays it out, one section per effect with its parameters. Each change is
  * `level.updateSettings`, one undo step per gesture. The post-process materials are the next
- * section (`PostMaterialsSection`). The bloom and the depth of field are the effects module's
+ * section (`PostMaterialsSection`). The bloom, the motion blur and the depth of field are the effects module's
  * (`moduleOfPost`): not shown while the project switches it off, what the scene holds of them kept.
  */
 export function PostSettingsSection() {
@@ -63,7 +66,10 @@ export function PostSettingsSection() {
     // `as`: the scene's own JSON, one value of it changed by a row of the engine's schema.
     write({ depthOfField: values as Record<string, JsonValue> })
   const sharpness = current.sharpness ?? DEFAULTS.sharpness
+  // One reader of the quality drawn for every effect's rows.
+  const inForce = useSettingInForce(useEngineSchema())
   const blooms = useModuleOn(moduleOfPost('bloom'))
+  const blurs = useModuleOn(moduleOfPost('motionBlur'))
   const focuses = useModuleOn(moduleOfPost('depthOfField'))
 
   return (
@@ -142,11 +148,26 @@ export function PostSettingsSection() {
           scId="world.post.bloomSection"
         >
           <BloomRows
+            inForce={inForce}
             values={current.bloom ?? NO_OPTIONS}
             // `as`: the scene's own JSON, one value of it changed by a row of the engine's schema.
             onChange={values => write({ bloom: values as Record<string, JsonValue> })}
             kernel={current.bloomKernel}
             onKernel={path => write({ bloomKernel: path ?? undefined })}
+          />
+        </PropertySection>
+      )}
+      {blurs && (
+        <PropertySection
+          title={t('details.post.motionBlur')}
+          description={t('details.post.motionBlurHint')}
+          scId="world.post.motionBlurSection"
+        >
+          <MotionBlurRows
+            inForce={inForce}
+            values={current.motionBlur ?? NO_OPTIONS}
+            // `as`: the scene's own JSON, one value of it changed by a row of the engine's schema.
+            onChange={values => write({ motionBlur: values as Record<string, JsonValue> })}
           />
         </PropertySection>
       )}

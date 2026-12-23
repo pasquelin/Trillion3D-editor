@@ -130,6 +130,10 @@ export const MODULE_USAGE: Readonly<Record<string, Usage>> = {
       count: levels.filter(level => level.settings.post?.bloom !== undefined).length,
     },
     {
+      use: 'blurScenes',
+      count: levels.filter(level => level.settings.post?.motionBlur !== undefined).length,
+    },
+    {
       use: 'focusScenes',
       count: levels.filter(level => level.settings.post?.depthOfField !== undefined).length,
     },

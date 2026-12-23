@@ -6,6 +6,7 @@ import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
 import { COMPILER_ITEMS } from '@/features/compile/compilerItems'
 import { bloomForms } from '@/features/details/bloomFields'
 import { lensFields } from '@/features/details/lensFields'
+import { motionBlurFields } from '@/features/details/motionBlurFields'
 import { keyableFields } from '@/features/sequenceEditor/keyableFields'
 import { keyedWords } from '@/features/sequenceEditor/trackWords'
 import { childScope, COMMON_VALUES, fieldWords } from '@/features/settings/fieldWords'
@@ -76,10 +77,11 @@ const DRAWN: readonly Words[] = [
     wordsOf(`objects.${name}`, fields, true),
   ),
   ...Object.entries(schema.sky).flatMap(([part, fields]) => wordsOf(`sky.${part}`, fields, true)),
-  // The scene's bloom, and the settings of its convolution, in its picture's Details.
+  // The scene's bloom, the settings of its convolution, and its motion blur, in its picture's Details.
   ...wordsOf('objects.bloom', bloom.method, true),
   ...wordsOf('objects.bloom', bloom.gaussian, true),
   ...wordsOf(childScope('objects.bloom', 'convolution'), bloom.convolution, true),
+  ...wordsOf('objects.motionBlur', motionBlurFields(schema), true),
   // The lens of the scene's depth of field, in its picture's Details.
   ...wordsOf('objects.depthOfField', lensFields(schema), true),
   // A ragdoll's controls in Details, and its asset's part and joint in the ragdoll asset editor.

@@ -488,7 +488,12 @@
         "bloomConvolution": "Choose the “Convolution” method first.",
         "bloomKernel": "Give “Kernel” a picture first: the glow stays Gaussian without it.",
         "bloomSpread": "Raise “Convolution Intensity” and “Scatter Dispersion” above 0 first.",
-        "bloomBoost": "First give “Boost Ceiling” a number above “Boost Threshold”."
+        "bloomBoost": "First give “Boost Ceiling” a number above “Boost Threshold”.",
+        "blurMaxReset": "Put “Motion Blur Max Override” back to -1 first (Rendering › Image Effects).",
+        "blurFrameRateReset": "Put “Motion Blur Target FPS Override” back to -1 first (Rendering › Image Effects).",
+        "blurScale": "Raise “Motion Blur Scale” above 0 first (Rendering › Image Effects).",
+        "blurAmount": "Raise the motion blur’s “Amount” above 0 first.",
+        "blurMax": "Raise “Longest Streak” above 0 first."
       },
       "toneMapping": "منحنى العرض",
       "toneMappingHint": "يُعيد ضوء المشهد إلى ألوان الشاشة. «فيلمي» يُلطّف الإضاءات العالية كما يفعل الفيلم، و«بلا» تقطعها بحدّة.",
@@ -513,6 +518,8 @@
       "radiusHint": "يضاعف حجم كل مستوى من مستويات التوهّج الستة: كلما ارتفع، امتدّ أبعد.",
       "bloomKernel": "Kernel",
       "bloomKernelHint": "The square picture of how one point of light spreads, brightest at its centre: a star, a streak. An .hdr or .exr file keeps a centre far brighter than the rest.",
+      "motionBlur": "Motion Blur",
+      "motionBlurHint": "Stretches what moves fast, like a camera’s open shutter",
       "depthOfField": "عمق الميدان",
       "depthOfFieldHint": "يضبط البؤرة على مسافة واحدة ويترك الباقي يذوب",
       "enabled": "مفعّل",

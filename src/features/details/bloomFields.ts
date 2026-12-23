@@ -1,7 +1,7 @@
 import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
 import type { SettingInForce } from '@/features/settings/gates/useSettingInForce'
 import { isRecord } from '@shared/guards'
-import { engineDefault } from './engineDefaults'
+import { passFields, passValue, stepped } from './passFields'
 
 /** The engine's effect pass the scene's bloom sets (`effect.bloom`). */
 const PASS = 'Bloom'
@@ -18,16 +18,9 @@ const STEPS: Readonly<Record<string, number>> = {
   bufferScale: 0.01,
 }
 
-const stepped = (name: string, field: FieldSchema): FieldSchema =>
-  STEPS[name] === undefined ? field : { ...field, step: STEPS[name] }
-
-/** The pass's own field `name` as a form of one row draws it; none until the schema names it. */
-function passField(schema: EngineSchema, name: string): Record<string, FieldSchema> {
-  const table = schema.objectDefaults
-  const field = table?.fields?.[PASS]?.[name]
-  if (!table || !field) return {}
-  return { [name]: { ...stepped(name, field), default: engineDefault(table, PASS, null, name) } }
-}
+/** The pass's own field `name`, as a form of one row draws it. */
+const only = (schema: EngineSchema, name: string) =>
+  passFields(schema, PASS, STEPS, one => one === name)
 
 /** The bloom's fields the editor draws from the engine's schema, by the form that draws them. */
 export type BloomForms = {
@@ -39,11 +32,11 @@ export type BloomForms = {
 }
 
 export const bloomForms = (schema: EngineSchema): BloomForms => ({
-  method: passField(schema, 'method'),
-  gaussian: passField(schema, 'gaussianIntensity'),
+  method: only(schema, 'method'),
+  gaussian: only(schema, 'gaussianIntensity'),
   convolution: Object.fromEntries(
     Object.entries(schema.objectDefaults?.fields?.[PASS]?.convolution?.properties ?? {}).map(
-      ([name, field]) => [name, stepped(name, field)],
+      ([name, field]) => [name, stepped(STEPS, name, field)],
     ),
   ),
 })
@@ -79,10 +72,8 @@ export function bloomWaits(
   inForce: SettingInForce,
 ): BloomWaits {
   const waits: BloomWaits = { pass: {}, convolution: {} }
-  const table = schema.objectDefaults
   const forms = bloomForms(schema)
-  if (!table) return waits
-  const held = (name: string) => values[name] ?? engineDefault(table, PASS, null, name)
+  const held = (name: string) => passValue(schema, PASS, values, name)
   const written = isRecord(values.convolution) ? values.convolution : {}
   const spread = (name: string) => Number(written[name] ?? forms.convolution[name]?.default)
   const greyPass = (names: readonly string[], need: string) => {
