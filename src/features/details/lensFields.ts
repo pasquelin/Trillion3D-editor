@@ -48,6 +48,7 @@ const NEEDS = {
   bladesDrawn: 'details.post.needs.lensBladesDrawn',
   swirlDrawn: 'details.post.needs.lensSwirlDrawn',
   barrelDrawn: 'details.post.needs.lensBarrelDrawn',
+  barrelShare: 'details.post.needs.lensBarrelShare',
 }
 
 /** What shapes the swirl once there is one. */
@@ -73,6 +74,7 @@ function drawnBy(inForce: SettingInForce) {
   const fineForeground = inForce('depthOfFieldAccumulator') !== 'low'
   const fineBackground = background && scatter('Background') === 'occlusion'
   return {
+    spends,
     // `dofPlan.ts`, `bokehOf`: the gather, the slight out of focus part, the sprites.
     blades:
       inForce('depthOfFieldGatherBokeh') === true ||
@@ -127,6 +129,8 @@ export function lensWaits(
   const drawn = drawnBy(inForce)
   if (!drawn.blades) grey(['minAperture', 'bladeCount'], NEEDS.bladesDrawn)
   if (!drawn.swirl) grey(['petzvalBokeh', ...SWIRL], NEEDS.swirlDrawn)
-  if (!drawn.barrel) grey(['barrelRadius', 'barrelLength'], NEEDS.barrelDrawn)
+  // Nothing scattered with a share of 0, whatever the scatter's method.
+  if (!drawn.barrel)
+    grey(['barrelRadius', 'barrelLength'], drawn.spends ? NEEDS.barrelDrawn : NEEDS.barrelShare)
   return waits
 }

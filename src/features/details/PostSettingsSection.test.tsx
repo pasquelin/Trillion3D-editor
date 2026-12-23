@@ -150,6 +150,13 @@ describe('the scene’s post-process', () => {
     expect(postOf()?.depthOfField).toBeUndefined()
   })
 
+  it('keeps the focus above 0, where the engine draws no blur', async () => {
+    await draw({ depthOfField: { focusDistance: 3 } })
+    type(row('dofFocus') as HTMLInputElement, '0')
+    await settle()
+    expect(postOf()?.depthOfField).toEqual({ focusDistance: 0.01 })
+  })
+
   it('writes a lens field beside the focus', async () => {
     await draw({ depthOfField: { focusDistance: 3 } })
     type(row('dof.sensorWidth') as HTMLInputElement, '36')
