@@ -113,6 +113,9 @@ function changesOf(variety: GrassVariety): GrassBladesChanges {
 export function createBladesField(host: BladesFieldHost) {
   const grown = new Map<string, Grown>()
 
+  const say = (options: TerrainGrassOptions, error: unknown) =>
+    host.warn(`grass ${options.name ?? options.layer}: ${messageOf(error)}`)
+
   const letGo = (held: Grown) => {
     held.gone = true
     held.node?.dispose()
@@ -132,7 +135,7 @@ export function createBladesField(host: BladesFieldHost) {
         varieties[index] = variety
         changed = true
       } catch (error) {
-        host.warn(`grass ${wanted.name ?? wanted.layer}: ${messageOf(error)}`)
+        say(wanted, error)
       }
     })
     // A refused variety stays as it was, and is asked again by the next change.
@@ -172,12 +175,10 @@ export function createBladesField(host: BladesFieldHost) {
             // Refused: grown again by the next sync that asks for other options, the field mended.
             held.refused = refused
           }
-          host.warn(`grass ${options.name ?? options.layer}: ${messageOf(error)}`)
+          say(options, error)
         },
       )
-      .catch((error: unknown) =>
-        host.warn(`grass ${options.name ?? options.layer}: ${messageOf(error)}`),
-      )
+      .catch((error: unknown) => say(options, error))
     underWay(host.world, landing)
     return held
   }
