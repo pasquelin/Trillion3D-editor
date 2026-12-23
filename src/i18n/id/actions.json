@@ -68,6 +68,7 @@
     },
     "viewport": {
       "screenshot": "Tangkapan viewport",
+      "referenceImage": "Reference image",
       "frame": "Bingkai",
       "setCamera": "Tempatkan kamera",
       "getCamera": "Baca kamera",

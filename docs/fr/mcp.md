@@ -151,6 +151,11 @@ son travail avec `viewport_screenshot`, qui renvoie une image. Une action refus�
 erreur d’outil qui donne la raison, en anglais. Chaque action lancée par un agent est écrite dans le
 journal (Output Log) de l’éditeur.
 
+`viewport_referenceImage { width?, height?, samples? }` dessine l’image de référence de la vue et
+l’enregistre en PNG dans le dossier des images. Chaque pixel est la moyenne de `samples`² images
+entières (`samples` vaut 8 par défaut). Le dessin prend jusqu’à plusieurs minutes. Un dessin long
+répond `{ taskId }` : `task_wait` le suit, `task_cancelLocalTask` l’arrête.
+
 Sans page connectée, l’agent voit quand même la liste complète des outils (le pont garde la
 dernière vue dans `bridge/.cache/`), et chaque appel répond comment ouvrir l’éditeur. Une page en
 train de se recharger est attendue jusqu’à 5 secondes.

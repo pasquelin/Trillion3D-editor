@@ -68,6 +68,7 @@
     },
     "viewport": {
       "screenshot": "Screenshot",
+      "referenceImage": "Reference image",
       "frame": "Frame",
       "setCamera": "Set camera",
       "getCamera": "Get camera",

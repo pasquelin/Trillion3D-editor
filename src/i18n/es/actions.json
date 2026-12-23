@@ -68,6 +68,7 @@
     },
     "viewport": {
       "screenshot": "Captura del visor",
+      "referenceImage": "Reference image",
       "frame": "Encuadrar",
       "setCamera": "Colocar la cámara",
       "getCamera": "Leer la cámara",
