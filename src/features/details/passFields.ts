@@ -2,7 +2,7 @@ import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
 import { engineDefault } from './engineDefaults'
 
 /** The engine's effect passes the scene's picture sets, by their names in its schema. */
-export type EffectPassName = 'Bloom' | 'DepthOfField' | 'MotionBlur'
+type EffectPassName = 'Bloom' | 'DepthOfField' | 'MotionBlur'
 
 /** `field` with the notch `steps` gives `name`, for a range that says nothing of its scale. */
 export const stepped = (

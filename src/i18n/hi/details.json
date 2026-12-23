@@ -521,7 +521,8 @@
       "focusDistance": "फ़ोकस की दूरी",
       "focusDistanceHint": "वह दूरी, मीटर में, जिस पर इमेज साफ़ होती है।",
       "aperture": "अपर्चर",
-      "apertureHint": "लेंस का अपर्चर f-नंबर में, 1 से 32 तक: अपर्चर जितना बड़ा होगा, सीन का उतना ज़्यादा हिस्सा साफ़ रहेगा।"
+      "apertureHint": "लेंस का अपर्चर f-नंबर में, 1 से 32 तक: अपर्चर जितना बड़ा होगा, सीन का उतना ज़्यादा हिस्सा साफ़ रहेगा।",
+      "filmCameraNote": "A camera with a cinema lens that focuses puts its own settings in place of these while it is on air, in play or in a sequence: focus, aperture, widest aperture, blades, sensor width, squeeze and proportions."
     },
     "partition": {
       "title": "HLOD",

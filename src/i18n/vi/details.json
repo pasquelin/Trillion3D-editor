@@ -521,7 +521,8 @@
       "focusDistance": "Khoảng cách lấy tiêu",
       "focusDistanceHint": "Khoảng cách, tính bằng mét, mà tại đó ảnh rõ nét.",
       "aperture": "Khẩu độ",
-      "apertureHint": "Khẩu độ ống kính, theo số f từ 1 đến 32: giá trị càng lớn thì cảnh càng giữ được nhiều phần rõ nét."
+      "apertureHint": "Khẩu độ ống kính, theo số f từ 1 đến 32: giá trị càng lớn thì cảnh càng giữ được nhiều phần rõ nét.",
+      "filmCameraNote": "A camera with a cinema lens that focuses puts its own settings in place of these while it is on air, in play or in a sequence: focus, aperture, widest aperture, blades, sensor width, squeeze and proportions."
     },
     "partition": {
       "title": "HLOD",
