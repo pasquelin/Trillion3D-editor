@@ -5,7 +5,6 @@ import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { useSettingInForce } from '@/features/settings/gates/useSettingInForce'
-import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { useModuleOn } from '@/engine/openProjectModules'
 import { moduleOfPost } from '@/model/kindModules'
 import { ToneMapping, type JsonValue, type PostSettings } from '@/model/level'
@@ -46,13 +45,17 @@ export function PostSettingsSection() {
 
   const auto = current.exposure === undefined || current.exposure === 'auto'
   const lensOn = current.depthOfField !== undefined
-  const lens = current.depthOfField ?? NO_OPTIONS
-  const writeLens = (values: Record<string, unknown>) =>
-    // `as`: the scene's own JSON, one value of it changed by a row of the engine's schema.
-    write({ depthOfField: values as Record<string, JsonValue> })
   const sharpness = current.sharpness ?? DEFAULTS.sharpness
   // One reader of the quality drawn for every effect's rows.
-  const inForce = useSettingInForce(useEngineSchema())
+  const inForce = useSettingInForce()
+  /** What the rows of an effect take: its options as the scene holds them, and their writer. */
+  const effect = (name: 'bloom' | 'motionBlur' | 'depthOfField') => ({
+    inForce,
+    values: current[name] ?? NO_OPTIONS,
+    onChange: (values: Record<string, unknown>) =>
+      // `as`: the scene's own JSON, one value of it changed by a row of the engine's schema.
+      write({ [name]: values as Record<string, JsonValue> }),
+  })
   const blooms = useModuleOn(moduleOfPost('bloom'))
   const blurs = useModuleOn(moduleOfPost('motionBlur'))
   const focuses = useModuleOn(moduleOfPost('depthOfField'))
@@ -133,10 +136,7 @@ export function PostSettingsSection() {
           scId="world.post.bloomSection"
         >
           <BloomRows
-            inForce={inForce}
-            values={current.bloom ?? NO_OPTIONS}
-            // `as`: the scene's own JSON, one value of it changed by a row of the engine's schema.
-            onChange={values => write({ bloom: values as Record<string, JsonValue> })}
+            {...effect('bloom')}
             kernel={current.bloomKernel}
             onKernel={path => write({ bloomKernel: path ?? undefined })}
           />
@@ -148,12 +148,7 @@ export function PostSettingsSection() {
           description={t('details.post.motionBlurHint')}
           scId="world.post.motionBlurSection"
         >
-          <MotionBlurRows
-            inForce={inForce}
-            values={current.motionBlur ?? NO_OPTIONS}
-            // `as`: the scene's own JSON, one value of it changed by a row of the engine's schema.
-            onChange={values => write({ motionBlur: values as Record<string, JsonValue> })}
-          />
+          <MotionBlurRows {...effect('motionBlur')} />
         </PropertySection>
       )}
       {focuses && (
@@ -169,7 +164,7 @@ export function PostSettingsSection() {
             scId="world.post.depthOfField"
             onChange={on => write({ depthOfField: on ? { ...FOCUS_DEFAULTS } : undefined })}
           />
-          {lensOn && <LensRows inForce={inForce} values={lens} onChange={writeLens} />}
+          {lensOn && <LensRows {...effect('depthOfField')} />}
         </PropertySection>
       )}
     </>

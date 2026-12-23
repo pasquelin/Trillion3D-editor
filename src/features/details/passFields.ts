@@ -33,6 +33,24 @@ export function passFields(
   )
 }
 
+/**
+ * A number of a pass's options `values` for its row: read over `fallback`, what its reset puts
+ * back, and written beside the others.
+ */
+export const passNumber = (
+  values: Readonly<Record<string, unknown>>,
+  name: string,
+  fallback: number,
+  onChange: (values: Record<string, unknown>) => void,
+) => {
+  const held = values[name]
+  return {
+    value: typeof held === 'number' ? held : fallback,
+    fallback,
+    onChange: (value: number) => onChange({ ...values, [name]: value }),
+  }
+}
+
 /** What the pass holds in `name` as the scene's `values` stand: a fresh pass's where it sets none. */
 export const passValue = (
   schema: EngineSchema,
