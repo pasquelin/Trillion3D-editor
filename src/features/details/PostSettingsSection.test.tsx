@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { act, fireEvent, render, scElement } from '@/testing/library-fixtures'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { i18n } from '@/i18n/i18n'
 import fieldWords from '@/i18n/fr/engineFields.json'
 import { registerActions } from '@/core/actions/registry'
@@ -9,10 +9,24 @@ import { LEVEL_ACTIONS } from '@/features/level/actions'
 import { emptyLevel } from '@/model/factory'
 import type { PostSettings } from '@/model/level'
 import { openLevel, redoLevel, undoLevel, useLevelStore } from '@/stores/level'
+import { noteKernel } from '@/stores/bloomKernels'
 import { useProjectStore } from '@/stores/project'
 import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import type { PictureFieldProps } from './PictureField'
 import { PostSettingsSection } from './PostSettingsSection'
+
+/** What the kernel's slot answers with, as it was drawn first: a picture made for it lands late. */
+const { slots } = vi.hoisted(() => {
+  const slots: ((path: string | null) => void)[] = []
+  return { slots }
+})
+vi.mock('./PictureField', () => ({
+  PictureField: ({ onChange }: PictureFieldProps) => {
+    slots.push(onChange)
+    return null
+  },
+}))
 
 const settle = () => act(() => new Promise(resolve => setTimeout(resolve, 0)))
 const postOf = () => useLevelStore.getState().level?.settings.post
@@ -89,7 +103,24 @@ describe('the scene’s post-process', () => {
       method: 'convolution',
       convolution: { size: 0.5, preFilterMin: 3 },
     })
-    expect(row('bloomThreshold').getAttribute('aria-disabled')).toBe('true')
+    // Greyed by what the viewport read, not by the path: a picture it cannot read leaves the
+    // Gaussian blurs drawing.
+    const greyed = () => row('bloomThreshold').getAttribute('aria-disabled') === 'true'
+    act(() => noteKernel('Images/Star.hdr', 'failed'))
+    expect(greyed()).toBe(false)
+    act(() => noteKernel('Images/Star.hdr', 'read'))
+    expect(greyed()).toBe(true)
+  })
+
+  it('lands a picture made for the kernel over what the scene holds by then', async () => {
+    slots.length = 0
+    await draw({ exposure: 1 })
+    const [land] = slots
+    type(row('vignette') as HTMLInputElement, '0.7')
+    await settle()
+    act(() => land?.('Images/Star.hdr'))
+    await settle()
+    expect(postOf()).toEqual({ exposure: 1, vignette: 0.7, bloomKernel: 'Images/Star.hdr' })
   })
 
   it('greys the bloom while the quality in force draws none', async () => {

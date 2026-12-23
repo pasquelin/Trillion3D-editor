@@ -26,7 +26,7 @@ export type SettingFacts = WorldFacts & {
   /** A compiler default of the project, by a dotted path. */
   compiler: (path: string) => unknown
   physics: (name: string) => unknown
-  /** A value of the level's post-process, by a dotted path. */
+  /** A value of the level's post-process, by a dotted path; `bloom.method`, the one drawn. */
   post: (path: string) => unknown
   /** Whether the scene holds a content some settings need (`sceneContent.ts`). */
   scene: (fact: SceneContentFact) => boolean
@@ -51,6 +51,8 @@ export type FactSources = {
   content?: SceneContent
   /** The window's buffer: a row wakes when its master is staged, not once it is applied. */
   staged: Readonly<Record<string, StagedSetting>>
+  /** The bloom's kernel names a picture that cannot be read (`stores/bloomKernels.ts`). */
+  kernelUnread?: boolean
   /** The levels the hardware benchmark gave, `null` until one is known. */
   hardwareGroups: Readonly<Record<string, string>> | null
   lines: Readonly<Record<string, unknown>>
@@ -75,6 +77,11 @@ const POST_DEFAULTS: Readonly<Record<string, unknown>> = {
   'bloom.method': 'gaussian',
   'bloom.intensity': 0.675,
 }
+
+/** Whether the level's convolution has a kernel to draw with: the engine refuses it without one,
+ *  and the Gaussian blurs draw (`bloomOptions.ts`, `refuseKernelless`). */
+const hasKernel = ({ level, kernelUnread }: FactSources): boolean =>
+  Boolean(level?.settings.post?.bloomKernel) && !kernelUnread
 
 /** What a lamp's field is unset: `cloudShadow.ts`, `flag`, `CLOUD_SHADOW_LIGHT_RULES`. */
 const LAMP_DEFAULTS: Readonly<Record<string, unknown>> = { cloudShadowStrength: 1 }
@@ -285,7 +292,12 @@ export function settingFacts(schema: EngineSchema, sources: FactSources): Settin
           : lamps,
     compiler: path => atPath(compilerValues, path) ?? defaultAt(schema.compiler.properties, path),
     physics: name => merged.physics?.[name] ?? schema.objects.physicsWorld[name]?.default,
-    post: path => atPath(sources.level?.settings.post, path) ?? POST_DEFAULTS[path],
+    post: path => {
+      const value = atPath(sources.level?.settings.post, path) ?? POST_DEFAULTS[path]
+      return path === 'bloom.method' && value === 'convolution' && !hasKernel(sources)
+        ? POST_DEFAULTS[path]
+        : value
+    },
     scene: fact => (sources.content ?? NO_CONTENT)[fact],
     dynamicResolution: merged.quality?.resolution?.dynamic === true,
     line: path => sources.lines[path],

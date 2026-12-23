@@ -8310,7 +8310,7 @@
         "whiteBalanceMoved": "पहले “सफ़ेद का तापमान” या “सफ़ेद की रंग-छटा” सेट करें (रेंडरिंग › इमेज इफ़ेक्ट)।",
         "levelBloomZero": "कोई असर नहीं: इस सीन की ब्लूम तीव्रता 0 है। विवरण में, कुछ भी न चुने होने पर › ब्लूम › तीव्रता से इसे बढ़ाएं।",
         "bloomQualityOn": "पहले “ब्लूम की गुणवत्ता” चालू करें (रेंडरिंग › इमेज इफ़ेक्ट)।",
-        "levelBloomConvolution": "कोई असर नहीं: ये सेटिंग सीन की कन्वोल्यूशन ब्लूम विधि के लिए हैं।",
+        "levelBloomConvolution": "No effect: these settings are for the level’s convolution bloom method, once its kernel picture is read.",
         "levelBloomGaussian": "सीन के कन्वोल्यूशन ब्लूम के साथ कोई असर नहीं।",
         "gaussianBlurNeeded": "पहले “ब्लूम की गुणवत्ता” (रेंडरिंग › इमेज इफ़ेक्ट) या लोकल एक्सपोज़र (रेंडरिंग › व्यू की दूरी) चालू करें।",
         "motionBlurOn": "पहले “मोशन ब्लर की गुणवत्ता” चालू करें (रेंडरिंग › इमेज इफ़ेक्ट)।",

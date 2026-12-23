@@ -8310,7 +8310,7 @@
         "whiteBalanceMoved": "请先调整“白点色温”或“白点色调”（渲染 › 图像效果）。",
         "levelBloomZero": "无效果：本关卡的泛光强度为 0。请在细节面板中调高：未选中任何对象 › 泛光 › 强度。",
         "bloomQualityOn": "请先开启“泛光质量”（渲染 › 图像效果）。",
-        "levelBloomConvolution": "无效果：这些设置用于本关卡的卷积泛光方法。",
+        "levelBloomConvolution": "No effect: these settings are for the level’s convolution bloom method, once its kernel picture is read.",
         "levelBloomGaussian": "对本关卡的卷积泛光无效。",
         "gaussianBlurNeeded": "请先开启“泛光质量”（渲染 › 图像效果），或开启局部曝光（渲染 › 视距）。",
         "motionBlurOn": "请先开启“运动模糊质量”（渲染 › 图像效果）。",
