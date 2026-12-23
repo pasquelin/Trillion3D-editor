@@ -8,6 +8,31 @@
     "compileFailed": "Juego no exportado: la última compilación de {{model}} ha fallado ({{reason}}), y el juego enviaría un modelo que ya no coincide con su fuente. Vuelva a compilarlo y después exporte.",
     "compileCancelled": "Juego no exportado: la última compilación de {{model}} se ha detenido, y el juego enviaría un modelo que ya no coincide con su fuente. Vuelva a compilarlo y después exporte.",
     "behindHlod": "Juego no exportado: la compilación de {{models}} espera su turno detrás del HLOD de {{scene}}, que puede tardar media hora en calcularse — la página compila una cosa a la vez. Espere a que termine, o deténgalo en la ventana Compilación de los modelos, y después exporte.",
+    "scene": {
+      "title": "Export the scene as glTF?",
+      "body": "The glTF format does not keep everything of this scene.",
+      "confirm": "Export",
+      "done": "Scene exported: {{file}}",
+      "more": "{{names}} and {{more, number}} more",
+      "losses": {
+        "model": "Compiled models, written as empty nodes — share their source file: {{names}}.",
+        "actor-kind": "Actors glTF does not know, written as empty nodes: {{names}}.",
+        "behaviour": "Physics and components left out: {{names}}.",
+        "light-files": "Lights written without their pattern, profile or picture: {{names}}.",
+        "shadow": "Shadows switched off, which other software may turn back on: {{names}}.",
+        "camera-look": "Cameras written without their focus, their overscan or their image effects: {{names}}.",
+        "light-kind": "Lights glTF does not know, left out: {{names}}.",
+        "material-file": "Material files read in part or not at all: {{names}}.",
+        "material-replaced": "Materials replaced by the closest simple one, without their graph: {{names}}.",
+        "material-changed": "Materials written with a setting or a texture missing: {{names}}.",
+        "picture": "Pictures missing or unreadable, left out: {{names}}.",
+        "landscape": "The landscape is not written.",
+        "scatter": "The scattered props are not written.",
+        "foliage": "The foliage is not written.",
+        "surroundings": "The sky, the background and the image settings are not written.",
+        "other": "Other losses the engine reports: {{names}}."
+      }
+    },
     "unsaved": {
       "title": "¿Guardar antes de exportar?",
       "body": "La exportación toma los archivos tal como están guardados. Estos documentos tienen cambios sin guardar: {{files}}",

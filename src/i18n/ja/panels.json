@@ -61,6 +61,7 @@
       "particleEffect": "配置した場所でパーティクル システムを再生します。詳細でシステムを選択します。",
       "ambientSound": "配置した場所で音声を再生し、遠ざかるほど小さくなります。詳細で音声を選択します。",
       "audioVolume": "内部のカメラにリバーブを与え、壁の向こう側の音をくぐもらせるボックス。",
+      "fogSphere": "A ball of fog placed in the scene, seen in the game too: its scale gives its size, its settings are in Details",
       "sequencePlayer": "シーンでレベル シーケンスを再生します。開始時、プレイヤーがトリガーに入った時、イベント時、またはスクリプトから。シーケンスは詳細で選びます"
     },
     "noLevel": "アクターを配置するには、シーンを開いてください。"

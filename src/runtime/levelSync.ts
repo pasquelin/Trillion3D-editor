@@ -13,6 +13,7 @@ import {
   buildActor,
   hungActors,
   loadModel,
+  ownMapsRead,
   meshGeometry,
   letGoOwnMaterial,
   meshMaterial,
@@ -28,8 +29,10 @@ import { drawnChange } from './drawnChange'
 import { drawsFile } from './fileUse'
 import { keepMaterialFileOn, unwearMaterialFile } from './materialFiles'
 import { holderOf, placeMount, rigTarget, rigValueOf } from './mounts'
+import { writeFogSphere } from './fogSpheres'
 import { leaveForGood } from './objectGone'
 import { uvPlacement, type UvPlacement } from './uvTiling'
+import { underWay } from './worldWork'
 
 type Entry = {
   actor: Actor
@@ -136,8 +139,13 @@ export function createLevelSync(
   /** Models still loading, and new objects on their way: what a capture waits for. */
   const loading = new Set<Promise<unknown>>()
   const track = (work: Promise<unknown>) => {
-    const tracked = work.finally(() => loading.delete(tracked))
+    const tracked = work
+      .catch((error: unknown) =>
+        console.warn('[trillion3d-editor] an actor could not be drawn', error),
+      )
+      .finally(() => loading.delete(tracked))
     loading.add(tracked)
+    underWay(options.world, tracked)
     return tracked
   }
 
@@ -268,6 +276,7 @@ export function createLevelSync(
       onWorld: readsWorld(actor),
     }
     entries.set(actor.id, entry)
+    if (entry.own) underWay(options.world, ownMapsRead(entry.own))
     track(loaded(object, actor))
     return entry
   }
@@ -361,6 +370,7 @@ export function createLevelSync(
       }
     }
     applyValues(object, to, entry.own)
+    if (to.kind === 'fogSphere') writeFogSphere(engine, object, to)
     // Last: writing the object's fields may have set `onlyOwnerSee` the actor's own way.
     cover(to, object)
   }

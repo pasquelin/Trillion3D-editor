@@ -26,6 +26,7 @@ import { kernelFailure } from '@/runtime/bloomKernel'
 import { createPost } from '@/runtime/post'
 import { createCameraFocus } from '@/runtime/cameraFocus'
 import { createFocusPlanes } from '@/runtime/focusPlane'
+import { createFogCages } from '@/runtime/fogSpheres'
 import type { PaintedSkies } from '@/runtime/sky/hungPanorama'
 import { createLevelSky } from '@/runtime/sky/levelSky'
 import { readableSkyState } from '@/runtime/sky/skyDress'
@@ -96,6 +97,7 @@ import { worldSight, type Sight } from './sight'
 import { currentViewport } from './viewportRegistry'
 import { conjugate, multiply, type Quat, type V3 } from '@shared/vec3'
 import { sayWorldFaults } from './worldFaults'
+import { underWay, worldSettled } from '@/runtime/worldWork'
 
 /**
  * The level editor's view: a Trillion3D world on a canvas, the level drawn through
@@ -231,6 +233,7 @@ export function createViewport(
   const stopWatching = watchFrames(world, engine)
   // Its loading's faults in the Output Log: no engine indicator says them over the view.
   const viewName =
+    (made.reference && 'The reference image') ||
     (events.avatar && 'The avatar view') ||
     (events.model && 'The model view') ||
     (events.stage && 'The sequence stage') ||
@@ -335,14 +338,17 @@ export function createViewport(
     const built = sceneBuilt(level, projectModules())
     for (const view of worldViews) view.sync(built)
   }
-  void Promise.all([import('./terrainBrush'), import('./foliageView')])
+  const worldViewsMade = Promise.all([import('./terrainBrush'), import('./foliageView')])
     .then(([{ createTerrainView }, { createFoliageView }]) => {
       if (!viewsWanted) return
       // A brush aims through the view it is pressed in, any pane of the quad layout.
       const viewRay = (x: number, y: number) => quad.rayAt(x, y)
+      // A reference image's world stands beside the scene's, whose views the actions keep.
+      const reached = !made.reference
+      const terrain = createTerrainView(engine, world, canvas, root, scene, viewRay, reached)
       worldViews.push(
-        createTerrainView(engine, world, canvas, root, scene, viewRay),
-        createFoliageView(engine, world, canvas, root, scene, viewRay),
+        terrain,
+        createFoliageView(engine, world, canvas, root, scene, viewRay, terrain.layers, reached),
       )
       if (synced) syncWorldViews(synced)
     })
@@ -350,6 +356,7 @@ export function createViewport(
     .catch((error: unknown) =>
       writeLog('error', 'engine', `Terrain and foliage cannot be shown: ${messageOf(error)}`),
     )
+  underWay(world, worldViewsMade)
   // A picture saved — by the image editor, an agent, an import — or painted and not saved yet
   // shows at once on what wears it: a mesh's own maps, a terrain's ground; a model compiled again
   // is loaded again. A material file's pictures are `materialLive`'s.
@@ -395,6 +402,8 @@ export function createViewport(
   // tab previews it (`lendFocus`), the one a view looks through where its focus has eased to.
   const focusPlanes = createFocusPlanes(engine, root, levelSync.objectOf, world, focus.focused)
   world.beforeFrame(() => focusPlanes.place())
+  const fogCages = createFogCages(levelSync.objectOf, standIns.standing)
+  world.beforeFrame(() => fogCages.place())
 
   let gizmoMode: GizmoMode = 'translate'
   let gizmoSpace: GizmoSpace = 'world'
@@ -1403,6 +1412,7 @@ export function createViewport(
     levelSync.sync(built)
     lightMarkers.dress(level, levelSync.objectOf)
     focusPlanes.sync(built)
+    fogCages.sync(built)
     shown = level.actors
       .filter(actor => actor.visible)
       // A group and a bone stand at their origin: their box would be their children's.
@@ -1745,6 +1755,14 @@ export function createViewport(
     },
     /** Settles once every model asked for so far has loaded, or failed (which the log reports). */
     idle: levelSync.idle,
+    /**
+     * As `idle`, and all the rest of the level: its materials and pictures, its sky, its landscape
+     * and its foliage near the eye. For a picture nothing refines after, which may wait long.
+     */
+    settled: async () => {
+      await worldSettled(world)
+      await levelSync.lightsReady()
+    },
   }
 
   /**
@@ -1772,6 +1790,8 @@ export function createViewport(
       eye.own.near = near ?? lensRest.near
       eye.projection.refit()
     },
+    /** The size its image is drawn into, in pixels of its canvas. */
+    size: () => ({ width: eye.canvas.width, height: eye.canvas.height }),
     /** The editor camera's lens as it stands. */
     lens: () => ({ fov: eye.own.fov, near: eye.own.near }),
     /** The engine's own lens: what a field given back (`null`) returns to. */
@@ -2097,8 +2117,8 @@ export function createViewport(
       mainEye.close()
       display.dispose()
       // The speed the walk and the flight were given is the session's, gone with its view — a
-      // document's own, not a sequence's stage, which leaves the scene's walk as it is.
-      if (!events.stage) useEditorStore.setState({ flySpeed: null })
+      // document's own, not a sequence's stage nor a reference image, which leave the scene's walk.
+      if (!events.stage && !made.reference) useEditorStore.setState({ flySpeed: null })
       viewsWanted = false
       for (const view of worldViews) view.dispose()
       rigAids.dispose()

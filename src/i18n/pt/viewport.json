@@ -4,6 +4,16 @@
     "calibrating": "Primeira abertura: o motor mede a GPU (alguns segundos, uma única vez)",
     "noWebgpu": "O motor não consegue desenhar com WebGPU neste navegador. Abra o editor em uma versão atualizada do Chrome, Edge ou Safari.",
     "failed": "O motor não conseguiu iniciar nesta viewport: o Registro de saída diz por quê.",
+    "reference": {
+      "start": "Draw the reference image",
+      "startHint": "Draws the view very slowly and with no computing shortcut, then saves it among the project’s images: a rendering setting is compared with it",
+      "stop": "Stop the reference image",
+      "stopHint": "Stops the drawing under way; nothing is saved",
+      "task": "Reference image: {{name}}",
+      "file": "reference",
+      "saved": "Reference image saved: {{path}}",
+      "failed": "The reference image of {{name}} was not drawn"
+    },
     "mode": "Modo do editor: o que a coluna de ferramentas e os painéis trabalham na aba à frente",
     "editorModes": {
       "select": "Modo de seleção",

@@ -127,6 +127,7 @@ describe('the level viewport’s tool column', () => {
       'bodyCapsule',
       'particleEffect',
       'ambientSound',
+      'fogSphere',
       'cameraRail',
       'cameraCrane',
     ])
