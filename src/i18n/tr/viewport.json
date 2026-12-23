@@ -4,6 +4,16 @@
     "calibrating": "İlk ziyaret: motor GPU’yu ölçüyor (birkaç saniye, yalnızca bir kez)",
     "noWebgpu": "Motor bu tarayıcıda WebGPU ile çizim yapamıyor. Düzenleyiciyi Chrome, Edge ya da Safari’nin güncel bir sürümünde açın.",
     "failed": "Motor bu görünümde başlatılamadı: nedeni Çıktı Günlüğü’nde yazıyor.",
+    "reference": {
+      "start": "Referans görüntüyü çiz",
+      "startHint": "Görünümü çok yavaş ve hiçbir hesaplama kestirmesi olmadan çizer, sonra projenin görüntüleri arasına kaydeder: bir render ayarı onunla karşılaştırılır",
+      "stop": "Referans görüntüyü durdur",
+      "stopHint": "Sürmekte olan çizimi durdurur; hiçbir şey kaydedilmez",
+      "task": "Referans görüntü: {{name}}",
+      "file": "referans",
+      "saved": "Referans görüntü kaydedildi: {{path}}",
+      "failed": "{{name}} için referans görüntü çizilemedi"
+    },
     "mode": "Düzenleyici modu: önündeki sekmede araç sütununun ve panellerin neyle çalışacağı",
     "editorModes": {
       "select": "Seçim modu",

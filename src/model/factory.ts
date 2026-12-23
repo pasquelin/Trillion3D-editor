@@ -232,6 +232,9 @@ export function createActor(
         transform: at([0, 3, 0]),
         extent: [5, 3, 5],
       }
+    // A Fog Sphere: the engine's own fog, five metres round, half of it above the floor.
+    case 'fogSphere':
+      return { ...base(options.name ?? 'Fog Sphere'), kind, transform: IDENTITY }
     // A Sequence Player: no sequence yet, a metre up where its mark is seen.
     case 'sequencePlayer':
       return { ...base(options.name ?? 'Sequence Player'), kind, transform: at([0, 1, 0]) }

@@ -17,6 +17,7 @@
       "particleEffect": "Efeito de partículas",
       "ambientSound": "Som ambiente",
       "audioVolume": "Volume de áudio",
+      "fogSphere": "Esfera de névoa",
       "sequencePlayer": "Reprodutor de sequência"
     },
     "shapes": {
@@ -470,7 +471,29 @@
       "exposure": "Exposição",
       "exposureHint": "Multiplica a luz recebida: 1 a deixa como está, 2 a clareia o dobro. Ela só conta quando a exposição automática está desmarcada.",
       "needs": {
-        "exposureFixed": "Desmarque primeiro “Exposição automática”."
+        "exposureFixed": "Desmarque primeiro “Exposição automática”.",
+        "lensStoppedDown": "Primeiro, dê a “Abertura” um número maior que “Abertura máxima”: caso contrário, as manchas são redondas.",
+        "depthBlur": "Primeiro, aumente “Raio do desfoque de profundidade” acima de 0.",
+        "swirl": "Primeiro, dê a “Redemoinho do desfoque” um valor diferente de 0.",
+        "swirlBox": "Primeiro, dê uma largura e uma altura à zona sem redemoinho.",
+        "barrel": "Primeiro, aumente “Comprimento do tubo da lente” acima de 0.",
+        "lensBladesDrawn": "Primeiro, escolha uma qualidade mais alta ou ative “Bokeh da coleta” (Renderização › Efeitos de imagem): a qualidade em vigor desenha manchas redondas.",
+        "lensSwirlDrawn": "Primeiro, escolha uma qualidade mais alta ou ative “Desfoque leve da recombinação” (Renderização › Efeitos de imagem): a qualidade em vigor não desenha o redemoinho.",
+        "lensBarrelDrawn": "A qualidade em vigor não desenha a sombra do tubo da lente. Escolha uma qualidade mais alta ou o valor “Oclusão” para “Dispersão do plano de fundo” (Renderização › Efeitos de imagem).",
+        "lensBarrelShare": "Primeiro, aumente “Proporção máxima dispersa” acima de 0 (Renderização › Efeitos de imagem): caso contrário, nada é disperso, e o tubo da lente só aparece ali.",
+        "bloomIntensity": "Primeiro, aumente a “Intensidade” do halo acima de 0.",
+        "bloomGaussian": "Primeiro, escolha o método “Gaussiana”: a convolução não lê esta configuração.",
+        "bloomGaussianIntensity": "Primeiro, aumente “Intensidade dos desfoques gaussianos” acima de 0.",
+        "bloomConvolution": "Primeiro, escolha o método “Convolução”.",
+        "bloomKernel": "Primeiro, dê uma imagem a “Núcleo”: sem ela, o halo continua gaussiano.",
+        "bloomKernelUnread": "Primeiro, escolha outra imagem para “Núcleo”: esta não pode ser lida, e o halo continua gaussiano. O log diz o motivo.",
+        "bloomSpread": "Primeiro, aumente “Intensidade da convolução” e “Dispersão” acima de 0.",
+        "bloomBoost": "Primeiro, dê a “Teto do reforço” um número maior que “Limiar do reforço”.",
+        "blurMaxReset": "Primeiro, volte “Rastro máximo imposto” para -1 (Renderização › Efeitos de imagem).",
+        "blurFrameRateReset": "Primeiro, volte “Taxa-alvo imposta” para -1 (Renderização › Efeitos de imagem).",
+        "blurScale": "Primeiro, aumente “Escala da intensidade do desfoque” acima de 0 (Renderização › Efeitos de imagem).",
+        "blurAmount": "Primeiro, aumente a “Força” do desfoque de movimento acima de 0.",
+        "blurMax": "Primeiro, aumente “Rastro mais longo” acima de 0."
       },
       "toneMapping": "Curva de exibição",
       "toneMappingHint": "Traz a luz da cena para as cores de uma tela. “Fílmico” suaviza os realces como uma película; “Nenhuma” os corta de vez.",
@@ -493,6 +516,10 @@
       "thresholdHint": "Brilho a partir do qual um ponto irradia; -1 deixa irradiar todos os pontos, em proporção à sua luz.",
       "radius": "Raio",
       "radiusHint": "Multiplica o tamanho de cada um dos seis níveis do halo: quanto mais alto, mais ele se espalha.",
+      "bloomKernel": "Núcleo",
+      "bloomKernelHint": "A imagem quadrada de como um ponto de luz se espalha, com o centro mais claro: uma estrela, um rastro. Um arquivo .hdr ou .exr mantém um centro muito mais intenso que o resto.",
+      "motionBlur": "Desfoque de movimento",
+      "motionBlurHint": "Estica o que se move rápido, como o obturador aberto de uma câmera",
       "depthOfField": "Profundidade de campo",
       "depthOfFieldHint": "Foca a uma distância e deixa o resto se dissolver",
       "enabled": "Ativado",
@@ -500,7 +527,8 @@
       "focusDistance": "Distância de foco",
       "focusDistanceHint": "Distância, em metros, na qual a imagem fica nítida.",
       "aperture": "Abertura",
-      "apertureHint": "Abertura da lente em número f, de 1 a 32: quanto maior, mais da cena permanece nítida."
+      "apertureHint": "Abertura da lente em número f, de 1 a 32: quanto maior, mais da cena permanece nítida.",
+      "filmCameraNote": "Uma câmera com lente de cinema que faz o foco coloca as próprias configurações no lugar destas enquanto está no ar, no jogo ou em uma sequência: foco, abertura, abertura máxima, lâminas, largura do sensor, fator anamórfico e proporções."
     },
     "partition": {
       "title": "HLOD",
@@ -621,6 +649,39 @@
         "armYaw": "Quanto o braço gira em torno da base, como um ator gira em torno de Y: positivo para a esquerda, 0 reto à frente da base (−Z). Uma sequência o anima pela sua trilha Giro do braço para uma panorâmica",
         "lockMountPitch": "Ativado, o suporte se inclina com o braço e aponta a câmera no mesmo sentido; desativado, permanece na horizontal",
         "lockMountYaw": "Ativado, o suporte gira com o braço e orienta a câmera no mesmo sentido; desativado, olha sempre reto à frente da base"
+      }
+    },
+    "fogSphere": {
+      "title": "Esfera de névoa",
+      "description": "Uma névoa redonda, densa no centro e nula na borda. Seu raio é de 5 metros, multiplicado pela maior escala do ator.",
+      "fields": {
+        "radialDensity": "Densidade no centro",
+        "heightDensity": "Densidade na altura",
+        "heightFalloff": "Rarefação com a altura",
+        "heightOffset": "Altura da camada",
+        "albedo": "Cor da névoa",
+        "scatteringDistribution": "Espalhamento para a frente",
+        "emissive": "Luz própria",
+        "emissiveIntensity": "Força da luz própria",
+        "startDistance": "Distância inicial (m)",
+        "sortPriority": "Prioridade de desenho"
+      },
+      "fieldHints": {
+        "radialDensity": "A espessura da névoa no centro, por metro; ela diminui até zero na borda da esfera. Em 0, nenhuma névoa aparece",
+        "heightDensity": "A espessura da névoa na altura da camada, por metro. Ela é multiplicada pela densidade no centro: em 0, nenhuma névoa aparece",
+        "heightFalloff": "A velocidade com que a névoa rareia ao subir: um valor pequeno enche a esfera, um grande mantém uma camada fina",
+        "heightOffset": "A altura em que a camada tem a densidade total, em raios da esfera: 0 no centro, -1 bem embaixo, 1 bem no alto",
+        "albedo": "A tonalidade que a névoa dá à luz que ela devolve: o branco a mantém como está, o preto a absorve",
+        "scatteringDistribution": "Em 0, a névoa devolve a luz para todos os lados; perto de 1, ela a deixa seguir reto, e uma lâmpada vista através dela ganha um halo",
+        "emissive": "A cor da luz que a própria névoa emite, mesmo no escuro; em preto, ela não emite nenhuma",
+        "emissiveIntensity": "Multiplica a luz própria: 2 a deixa duas vezes mais intensa",
+        "startDistance": "A névoa não aparece mais perto da câmera que esta distância. A configuração do motor “fogSphereStartDistance”, 10 metros no início, prevalece quando é maior",
+        "sortPriority": "Quando duas esferas se sobrepõem, a de prioridade mais baixa passa para trás da outra, qualquer que seja a distância"
+      },
+      "needs": {
+        "radial": "Primeiro, coloque a densidade no centro acima de 0.",
+        "height": "Primeiro, coloque a densidade na altura acima de 0.",
+        "emissive": "Primeiro, escolha uma luz própria diferente de preto."
       }
     },
     "bodyCapsule": {

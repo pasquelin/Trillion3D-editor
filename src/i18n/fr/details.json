@@ -17,6 +17,7 @@
       "particleEffect": "Effet de particules",
       "ambientSound": "Son ambiant",
       "audioVolume": "Volume audio",
+      "fogSphere": "Sphère de brouillard",
       "sequencePlayer": "Lecteur de séquence"
     },
     "shapes": {
@@ -470,7 +471,29 @@
       "exposure": "Exposition",
       "exposureHint": "Multiplie la lumière reçue : 1 la laisse telle quelle, 2 l’éclaire du double. Elle ne compte que lorsque l’exposition automatique est décochée.",
       "needs": {
-        "exposureFixed": "Décochez d’abord « Exposition automatique »."
+        "exposureFixed": "Décochez d’abord « Exposition automatique ».",
+        "lensStoppedDown": "Donnez d’abord à « Ouverture » un nombre plus grand que « Ouverture maximale » : les taches sont rondes sinon.",
+        "depthBlur": "Montez d’abord « Rayon du flou de profondeur » au-dessus de 0.",
+        "swirl": "Donnez d’abord à « Tourbillon du flou » une valeur autre que 0.",
+        "swirlBox": "Donnez d’abord une largeur et une hauteur à la zone sans tourbillon.",
+        "barrel": "Montez d’abord « Longueur du fût » au-dessus de 0.",
+        "lensBladesDrawn": "Choisissez d’abord une qualité plus haute, ou activez « Bokeh du rassemblement » (Rendu › Effets d’image) : la qualité en vigueur dessine des taches rondes.",
+        "lensSwirlDrawn": "Choisissez d’abord une qualité plus haute, ou activez « Défocus léger de recombinaison » (Rendu › Effets d’image) : la qualité en vigueur ne dessine pas le tourbillon.",
+        "lensBarrelDrawn": "La qualité en vigueur ne dessine pas l’ombre du fût. Choisissez une qualité plus haute, ou la valeur « Occlusion » pour « Diffusion de l’arrière-plan » (Rendu › Effets d’image).",
+        "lensBarrelShare": "Montez d’abord « Part maximale diffusée » au-dessus de 0 (Rendu › Effets d’image) : rien n’est diffusé sinon, et le fût ne se voit que là.",
+        "bloomIntensity": "Montez d’abord « Intensité » du halo au-dessus de 0.",
+        "bloomGaussian": "Choisissez d’abord la méthode « Gaussienne » : la convolution ne lit pas ce réglage.",
+        "bloomGaussianIntensity": "Montez d’abord « Intensité des flous gaussiens » au-dessus de 0.",
+        "bloomConvolution": "Choisissez d’abord la méthode « Convolution ».",
+        "bloomKernel": "Donnez d’abord une image à « Noyau » : le halo reste gaussien sans elle.",
+        "bloomKernelUnread": "Choisissez d’abord une autre image pour « Noyau » : celle-ci ne peut pas être lue, et le halo reste gaussien. Le journal dit pourquoi.",
+        "bloomSpread": "Montez d’abord « Intensité de la convolution » et « Dispersion » au-dessus de 0.",
+        "bloomBoost": "Donnez d’abord à « Plafond du renfort » un nombre plus grand que « Seuil du renfort ».",
+        "blurMaxReset": "Remettez d’abord « Traînée maximale imposée » à -1 (Rendu › Effets d’image).",
+        "blurFrameRateReset": "Remettez d’abord « Fréquence cible imposée » à -1 (Rendu › Effets d’image).",
+        "blurScale": "Montez d’abord « Échelle de l’intensité du flou » au-dessus de 0 (Rendu › Effets d’image).",
+        "blurAmount": "Montez d’abord « Force » du flou de mouvement au-dessus de 0.",
+        "blurMax": "Montez d’abord « Traînée la plus longue » au-dessus de 0."
       },
       "toneMapping": "Courbe d’affichage",
       "toneMappingHint": "Ramène la lumière de la scène aux couleurs d’un écran. « Filmique » adoucit les hautes lumières comme une pellicule ; « Aucune » les coupe net.",
@@ -493,6 +516,10 @@
       "thresholdHint": "Luminosité au-delà de laquelle un point rayonne ; -1 laisse rayonner tous les points, en proportion de leur lumière.",
       "radius": "Rayon",
       "radiusHint": "Multiplie la taille de chacun des six niveaux du halo : plus haut, il s’étale plus loin.",
+      "bloomKernel": "Noyau",
+      "bloomKernelHint": "L’image carrée de la façon dont un point de lumière s’étale, son centre le plus clair : une étoile, une traînée. Un fichier .hdr ou .exr garde un centre bien plus vif que le reste.",
+      "motionBlur": "Flou de mouvement",
+      "motionBlurHint": "Étire ce qui bouge vite, comme l’obturateur ouvert d’une caméra",
       "depthOfField": "Profondeur de champ",
       "depthOfFieldHint": "Fait le point à une distance et laisse fondre le reste",
       "enabled": "Actif",
@@ -500,7 +527,8 @@
       "focusDistance": "Distance de mise au point",
       "focusDistanceHint": "Distance, en mètres, à laquelle l’image est nette.",
       "aperture": "Ouverture",
-      "apertureHint": "Ouverture de l’objectif en nombre f, de 1 à 32 : plus elle est grande, plus la scène reste nette."
+      "apertureHint": "Ouverture de l’objectif en nombre f, de 1 à 32 : plus elle est grande, plus la scène reste nette.",
+      "filmCameraNote": "Une caméra à objectif de cinéma qui fait le point met ses propres réglages à la place de ceux-ci tant qu’elle est à l’antenne, en jeu ou dans une séquence : mise au point, ouverture, ouverture maximale, lamelles, largeur du capteur, facteur anamorphique et proportions."
     },
     "partition": {
       "title": "HLOD",
@@ -621,6 +649,39 @@
         "armYaw": "De combien le bras tourne autour du socle, comme un acteur tourne autour de Y : positif vers la gauche, 0 droit devant le socle (−Z). Une séquence l’anime par sa piste Lacet du bras pour un balayage",
         "lockMountPitch": "Activé, la monture s’incline avec le bras et pointe la caméra dans son sens ; désactivé, elle reste à l’horizontale",
         "lockMountYaw": "Activé, la monture tourne avec le bras et oriente la caméra dans son sens ; désactivé, elle regarde toujours droit devant le socle"
+      }
+    },
+    "fogSphere": {
+      "title": "Sphère de brouillard",
+      "description": "Un brouillard rond, dense au centre et nul au bord. Son rayon est de 5 mètres, multiplié par la plus grande échelle de l’acteur.",
+      "fields": {
+        "radialDensity": "Densité au centre",
+        "heightDensity": "Densité en hauteur",
+        "heightFalloff": "Amincissement en hauteur",
+        "heightOffset": "Hauteur de la couche",
+        "albedo": "Couleur du brouillard",
+        "scatteringDistribution": "Diffusion vers l’avant",
+        "emissive": "Lumière propre",
+        "emissiveIntensity": "Force de la lumière propre",
+        "startDistance": "Distance de départ (m)",
+        "sortPriority": "Priorité d’affichage"
+      },
+      "fieldHints": {
+        "radialDensity": "L’épaisseur du brouillard au centre, par mètre ; elle baisse jusqu’à zéro au bord de la sphère. À 0, aucun brouillard ne se voit",
+        "heightDensity": "L’épaisseur du brouillard à la hauteur de la couche, par mètre. Elle se multiplie avec la densité au centre : à 0, aucun brouillard ne se voit",
+        "heightFalloff": "La vitesse à laquelle le brouillard s’amincit en montant : une petite valeur remplit la sphère, une grande garde une couche mince",
+        "heightOffset": "La hauteur où la couche est à sa pleine densité, en rayons de la sphère : 0 au centre, -1 tout en bas, 1 tout en haut",
+        "albedo": "La teinte que le brouillard donne à la lumière qu’il renvoie : le blanc la garde telle quelle, le noir l’absorbe",
+        "scatteringDistribution": "À 0, le brouillard renvoie la lumière de tous les côtés ; vers 1, il la laisse filer droit et une lampe vue à travers porte un halo",
+        "emissive": "La couleur de la lumière que le brouillard donne lui-même, même dans le noir ; en noir, il n’en donne aucune",
+        "emissiveIntensity": "Multiplie la lumière propre : 2 la rend deux fois plus vive",
+        "startDistance": "Le brouillard ne se voit pas plus près de la caméra que cette distance. Le réglage du moteur « fogSphereStartDistance », 10 mètres au départ, s’impose quand il est plus grand",
+        "sortPriority": "Quand deux sphères se recouvrent, la plus basse priorité passe derrière l’autre, quelle que soit la distance"
+      },
+      "needs": {
+        "radial": "Mettez d’abord la densité au centre au-dessus de 0.",
+        "height": "Mettez d’abord la densité en hauteur au-dessus de 0.",
+        "emissive": "Choisissez d’abord une lumière propre autre que le noir."
       }
     },
     "bodyCapsule": {

@@ -2705,6 +2705,40 @@
         "bladeCount": "El número de láminas del diafragma: dan forma a las manchas de luz desenfocadas, un polígono con pocas láminas, casi un disco con muchas.",
         "cropAspectRatio": "La forma, ancho entre alto, a la que se recorta la imagen del sensor: 2,39 da el formato cinemascope. Con 0, sin recorte.",
         "focusMethod": "Lo que la cámara aporta a la profundidad de campo mientras es la vista del juego o de una secuencia: «Ninguno» deja la de la escena; «A mano» enfoca a la distancia indicada; «Seguimiento de un actor» mantiene nítido a un actor vaya donde vaya; «Desactivado» apaga la profundidad de campo."
+      },
+      "depthOfField": {
+        "minAperture": "El número f más bajo del objetivo. Por encima, las manchas desenfocadas toman la forma de las láminas; con esta apertura o por debajo, son redondas. 0 mantiene las láminas rectas.",
+        "bladeCount": "El número de láminas del diafragma, de 4 a 16: dan forma a las manchas de luz desenfocadas, un polígono con pocas láminas, casi un disco con muchas.",
+        "sensorWidth": "La anchura del sensor, en milímetros: con el mismo ángulo de visión, un sensor más ancho desenfoca más.",
+        "squeezeFactor": "El factor de un objetivo anamórfico: 1 mantiene redondas las manchas desenfocadas; más alto, se estiran.",
+        "aspectRatioScalar": "Multiplica las proporciones de la imagen de las que el motor saca la altura del sensor: 1 las deja como están.",
+        "blurByDepthAmount": "La distancia, en kilómetros, a la que el desenfoque de profundidad alcanza la mitad de su radio: cuanto menor, antes se difumina lo lejano.",
+        "depthBlurRadius": "Un desenfoque que crece con la distancia, sea cual sea el enfoque, como la bruma. Se cuenta en píxeles de una imagen de 1920 de ancho; 0 no añade ninguno.",
+        "petzvalBokeh": "La fuerza de un objetivo Petzval, que estira las manchas desenfocadas alrededor del centro de la imagen. El signo cambia el sentido del estiramiento; 0 no estira nada.",
+        "petzvalFalloff": "La rapidez con que el remolino crece del centro a los bordes: más alto, se concentra cerca de los bordes.",
+        "petzvalExclusionBox": "El rectángulo, en medio de la imagen, que el remolino deja intacto: su anchura y su altura, como parte de la imagen, de 0 a 1.",
+        "petzvalExclusionRadius": "El redondeo de las esquinas de ese rectángulo: 0 las mantiene rectas, 1 las redondea al máximo.",
+        "barrelRadius": "El radio del tubo del objetivo, en centímetros: cuanto más estrecho, más recorta las manchas desenfocadas cerca de los bordes, como un ojo de gato.",
+        "barrelLength": "La longitud del tubo del objetivo, en centímetros: cuanto más largo, más se recortan las manchas desenfocadas cerca de los bordes. 0 no tiene tubo."
+      },
+      "bloom": {
+        "method": "Cómo nace el halo. «Gaussiano» suma seis desenfoques redondos, al menor coste. «Convolución» extiende cada luz según la imagen de un núcleo, para estrellas y estelas; cuesta más y pide esa imagen.",
+        "gaussianIntensity": "Multiplica solo el halo del método gaussiano, además de «Intensidad»: 0 lo apaga.",
+        "convolutionFields": {
+          "intensity": "Parte de la luz de la imagen que la convolución traslada al halo: la imagen se oscurece otro tanto. 0 apaga la convolución.",
+          "scatterDispersion": "Multiplica la luz que el núcleo esparce fuera de su centro: más alto, más luz pasa al halo; 0 no esparce nada.",
+          "size": "Anchura del núcleo respecto a la de la imagen, de 0 a 1: más grande, el halo se extiende más lejos y cuesta más. Por encima de 1, el valor cuenta como 1.",
+          "preFilterMin": "Brillo a partir del cual un punto se refuerza antes de extenderse: una lámpara o el sol lanzan entonces un halo, una pared iluminada no.",
+          "preFilterMax": "El brillo más alto que puede alcanzar un punto reforzado. Por debajo de «Umbral del refuerzo», ningún punto se refuerza.",
+          "preFilterMult": "Multiplica la parte del brillo que supera el umbral: más alto, las luces intensas lanzan un halo más fuerte.",
+          "bufferScale": "Franja añadida alrededor de la imagen antes del cálculo, como parte de su anchura: demasiado estrecha, un halo cortado por un borde vuelve por el otro; más ancha, cuesta más."
+        }
+      },
+      "motionBlur": {
+        "amount": "Longitud de las estelas respecto al camino recorrido durante un fotograma, de 0 a 1: más alto, lo que se mueve deja una estela más larga. 0 apaga el desenfoque.",
+        "max": "Longitud que ninguna estela supera, en porcentaje de la anchura de la imagen: frena los movimientos muy rápidos. 0 apaga el desenfoque.",
+        "motionBlurTargetFrameRate": "El desenfoque se calcula como si el juego funcionara a esta frecuencia: conserva la misma longitud en una máquina rápida o lenta. 0 sigue la frecuencia real.",
+        "cameraMotion": "Una cámara que gira o avanza también desenfoca el decorado. Sin marcar, solo los objetos que se mueven dejan estela."
       }
     },
     "compiler": {
@@ -2726,7 +2760,59 @@
       "objectSettings": "Ajustes de cada objeto: ajustes para todos, y luego reglas para los que designa un patrón. Para cada ajuste, prevalece la primera fuente que lo fije: la primera regla que corresponde al objeto, el ajuste de la escena, los metadatos de su nodo en el archivo de origen y, por último, el valor por defecto. Se introduce en JSON. Por defecto, lo elige el motor.",
       "lightmapBake": "Precalcula en la escena compilada un volumen de luz precalculada: la iluminación indirecta, guardada en bloques de armónicos esféricos, se calcula con path tracing. Desactivado, no se precalcula nada; un objeto también puede modificar algunos de sus ajustes. Por defecto, lo elige el motor.",
       "hairEndingPoint": "Añade a cada curva de un mechón de pelo (Alembic o USD) un punto de control más, una décima parte de su último segmento más allá de su extremo, para que la banda de triángulos conserve ese último segmento. Desactivado, no se añade ningún punto. Activado por defecto.",
-      "hairGroups": "Ajustes de los grupos de mechones, introducidos en JSON y designados por su número. Dos opciones: la estabilidad de rasterización, que evita el escalonado del grupo pero puede hacerlo parecer más grueso, y la difusión de la iluminación, que hace que el pelo corto tome la luz de la superficie de debajo, como la piel. Por defecto, cada grupo sigue el ajuste del proyecto."
+      "hairGroups": "Ajustes de los grupos de mechones, introducidos en JSON y designados por su número. Dos opciones: la estabilidad de rasterización, que evita el escalonado del grupo pero puede hacerlo parecer más grueso, y la difusión de la iluminación, que hace que el pelo corto tome la luz de la superficie de debajo, como la piel. Por defecto, cada grupo sigue el ajuste del proyecto.",
+      "meshBuildFields": {
+        "storedTangents": "Activado, los archivos del modelo conservan las tangentes, que orientan el relieve de las texturas; desactivado (por defecto), la imagen las calcula a partir de los triángulos.",
+        "keptTriangles": "La parte, de 0 a 1, de los triángulos originales que puede conservar el nivel más fino; por debajo de 1, se elimina el detalle más fino (1 por defecto).",
+        "trimmedError": "El error que debe alcanzar el nivel más fino, en porcentaje del tamaño de la malla; por encima de 0, se elimina el detalle más fino que eso (0 por defecto).",
+        "dropNearCollapsed": "Activado, un triángulo con dos esquinas a menos de 200 nanómetros una de otra se elimina antes de la construcción; desactivado (por defecto), solo si coinciden.",
+        "alwaysResidentKib": "Cuánto de la malla permanece en memoria sea cual sea la vista: sus niveles más bastos, en páginas de 32 KiB. 0 (por defecto) conserva una página, el mínimo.",
+        "recomputeNormals": "Activado (por defecto), la orientación de cada punto se rehace a partir de los triángulos y se olvida la del archivo; desactivado, se conserva la del archivo. Una malla animada por un esqueleto conserva siempre la suya.",
+        "recomputeTangents": "Activado (por defecto), las tangentes guardadas se rehacen; desactivado, se conservan las del archivo si también se conservan sus normales. Solo se lee cuando se guardan las tangentes.",
+        "useMikkTSpace": "Activado (por defecto), las tangentes rehechas siguen el método que la mayoría de los programas de modelado usan para hornear sus relieves; desactivado, cada punto suma las de sus triángulos.",
+        "computeWeightedNormals": "Activado, los triángulos grandes cuentan más que los pequeños en las normales rehechas, lo que mantiene bien planas las caras planas; desactivado (por defecto), todos cuentan igual.",
+        "skinnedWeldPosition": "Para una malla animada por un esqueleto: la separación, en metros, por debajo de la cual dos esquinas pasan a ser un solo punto (0,0000002 por defecto).",
+        "skinnedWeldNormal": "Para una malla animada por un esqueleto: cuánto pueden diferir las orientaciones de dos esquinas para que se sigan soldando (0,00002 por defecto). Más alto, las aristas vivas se suavizan.",
+        "skinnedWeldTexture": "Para una malla animada por un esqueleto: cuánto pueden diferir las coordenadas de textura de dos esquinas para que se sigan soldando (0,0009765625 por defecto).",
+        "voxelRays": "Para una malla convertida en vóxeles: cuántos rayos se lanzan a través de cada vóxel para leer la superficie, hasta 1024 (64 por defecto); 0 o 1 lanza uno solo. Más: vóxeles más fieles, pero una construcción más larga.",
+        "voxelLevel": "A partir de qué nivel de detalle todo está hecho de vóxeles. 0 (por defecto): solo donde los vóxeles son más finos que los triángulos.",
+        "voxelBackUp": "Cuántos lados de vóxel hacia atrás empieza cada rayo; una superficie tocada en ese retroceso no cuenta ni como acierto ni como fallo (0 por defecto). Se ignora con los rayos en tres ejes.",
+        "voxelSeparable": "Activado, los rayos de un vóxel solo siguen sus tres ejes; desactivado (por defecto), van en todas las direcciones.",
+        "voxelNdf": "Activado (por defecto), cada vóxel recuerda cuánto se separan las direcciones de las superficies tocadas, y su iluminación se vuelve más mate cuando divergen; desactivado, solo conserva su dirección media.",
+        "voxelOpacity": "Activado, se conserva todo vóxel tocado por un rayo, sin trasladar su cobertura a sus vecinos; desactivado (por defecto), la cobertura de un vóxel eliminado pasa a sus vecinos.",
+        "allowMeshAssemblies": "Activado, una malla que su archivo glTF describe como un ensamblaje de piezas se construye así, con cada pieza guardada una sola vez aunque se repita; desactivado (por defecto), solo se dibujan sus propios triángulos.",
+        "distanceField": "Activado (por defecto), se construye un mapa volumétrico de la distancia a la superficie: lo leen la oclusión del cielo, el trazado de rayos por software y la sombra lejana del sol. Desactivado, la malla no cuenta en ellos.",
+        "distanceFieldScale": "Multiplica la finura del campo de esta malla: por encima de 1, conserva mejor las partes delgadas y ocupa más memoria; 0 no construye ninguno (1 por defecto).",
+        "distanceFieldTwoSided": "Activado, el campo trata cada triángulo como visible por los dos lados, útil para follaje o una superficie abierta. Los materiales de doble cara siempre lo son. Desactivado por defecto.",
+        "distanceFieldDensity": "El número de celdas que el campo cuenta por centímetro de malla (0,2 por defecto): más alto, es más fiel y más pesado. Cambiarlo reconstruye todos los campos.",
+        "distanceFieldMaxResolution": "El mayor número de celdas del campo a lo largo de un eje (256 por defecto); una malla de finura 1 o menos solo alcanza la mitad.",
+        "maxMeshImprints": "El número de capturas guardadas para cubrir la malla, de 0 a 32 (12 por defecto): la iluminación indirecta lee en ellas sus superficies. Más: mejor cubierta, pero más larga de capturar e iluminar.",
+        "meshImprintMinDensity": "La parte, de 0 a 1, de su encuadre que las superficies de una impronta deben llenar para que se conserve (0,2 por defecto). Más bajo, se cubren más superficies pequeñas.",
+        "meshImprintNormalThreshold": "Cuánto debe mirar de frente una superficie a una impronta para formar parte de ella: 1, totalmente de frente; 0, incluso de canto (0,25 por defecto).",
+        "displacementMaps": "Las imágenes de altura talladas en los triángulos de la malla al compilar. Requiere «Error objetivo» por encima de 0 y una malla de un solo material; una malla que se deforma se queda como está.",
+        "displacementUvChannel": "El juego de coordenadas de textura, de 0 a 7, con el que se leen los mapas de altura (0 por defecto).",
+        "displacementEdgeSplit": "Cómo se comparten los puntos añadidos en una arista: uno para los dos lados, salvo en una costura de textura o de material, o uno a cada lado en todas partes.",
+        "positionPrecision": "La finura de la rejilla donde se guardan los puntos: cada unidad más la divide por dos, y 0 equivale a un centímetro. Vacío, sigue el detalle de la malla.",
+        "normalPrecision": "Los bits por eje de la orientación de los puntos, de 1 a 15 (8 por defecto): más alto, reflejos más suaves en superficies pulidas y archivos más pesados.",
+        "tangentPrecision": "Los bits del ángulo de las tangentes guardadas, de 0 a 12 (7 por defecto). Solo se lee cuando se guardan las tangentes.",
+        "objects": "Ajustes de construcción propios de algunos objetos del modelo, leídos en el orden de la lista."
+      },
+      "objectSettingsFields": {
+        "spatiallyLoaded": "Activado (por defecto), el objeto se carga y se dibuja cuando la vista se acerca a su casilla; desactivado, se carga con la escena y siempre se dibuja.",
+        "skinnedInstance": "Activado, los objetos animados por un esqueleto reproducen un movimiento calculado de antemano por la tarjeta gráfica, todos en la misma pose, para una multitud; desactivado (por defecto), la página anima cada uno.",
+        "drawDistance": "Entre qué distancias de la vista se dibuja el objeto; más cerca o más lejos desaparece. Desactivado (por defecto), se dibuja a cualquier distancia.",
+        "farField": "Activado, el objeto entra en el primer dibujo basto de la profundidad, que sirve para descartar lo que oculta: para un gran decorado lejano, como una montaña. Desactivado por defecto.",
+        "hlodInclude": "Activado (por defecto), el objeto puede entrar en las maquetas que sustituyen de lejos a grupos de objetos; desactivado, no entra en ninguna, pida lo que pida una regla.",
+        "hlodInstance": "Activado, el objeto conserva su propia malla en cada maqueta, junto a lo que allí se fusiona; desactivado (por defecto), se trata como los demás.",
+        "runtimeGrid": "El nombre de la rejilla de carga que sigue el objeto, entre las del modelo; vacío o desconocido, la primera. Un objeto unido a otro sigue la del objeto de más arriba.",
+        "objects": "Ajustes de carga y de visualización propios de algunos objetos del modelo, leídos en el orden de la lista."
+      },
+      "hlodFields": {
+        "levels": "Forma simple: el número de niveles, de 1 a 256, incluidos los objetos originales (4 por defecto). Cada nivel fusiona más y se ve desde más lejos; 1 solo conserva los objetos.",
+        "layers": "Forma experta: la lista de capas, cada una con su manera de construir las maquetas y la capa que la sigue más lejos.",
+        "assign": "Qué objetos van en qué capa: gana la primera regla que convenga a un objeto.",
+        "default": "La capa de un objeto que ninguna regla nombra. En la forma simple, la palabra none lo deja fuera de las maquetas y vacío lo pone en el primer nivel; en la forma experta, vacío lo deja sin maqueta."
+      }
     },
     "compilerGrid": {
       "name": "El nombre de esta distancia de carga, por el que eligen los objetos; no distingue mayúsculas y no contiene ni dos puntos ni punto. Solo la primera puede quedar sin nombre: en ese caso se llama MainPartition.",
@@ -5574,6 +5660,40 @@
           "bladeCount": "Láminas",
           "cropAspectRatio": "Recorte (ancho/alto)",
           "focusMethod": "Método de enfoque"
+        },
+        "depthOfField": {
+          "minAperture": "Apertura máxima (f/)",
+          "bladeCount": "Láminas",
+          "sensorWidth": "Anchura del sensor (mm)",
+          "squeezeFactor": "Factor anamórfico (×)",
+          "aspectRatioScalar": "Escala de las proporciones (×)",
+          "blurByDepthAmount": "Distancia del desenfoque de profundidad (km)",
+          "depthBlurRadius": "Radio del desenfoque de profundidad (px)",
+          "petzvalBokeh": "Remolino del desenfoque",
+          "petzvalFalloff": "Progresión del remolino",
+          "petzvalExclusionBox": "Zona sin remolino",
+          "petzvalExclusionRadius": "Redondeo de la zona sin remolino",
+          "barrelRadius": "Radio del tubo (cm)",
+          "barrelLength": "Longitud del tubo (cm)"
+        },
+        "bloom": {
+          "method": "Método",
+          "gaussianIntensity": "Intensidad de los desenfoques gaussianos",
+          "convolutionFields": {
+            "intensity": "Intensidad de la convolución",
+            "scatterDispersion": "Dispersión",
+            "size": "Tamaño del núcleo (parte de la imagen)",
+            "preFilterMin": "Umbral del refuerzo",
+            "preFilterMax": "Techo del refuerzo",
+            "preFilterMult": "Fuerza del refuerzo (×)",
+            "bufferScale": "Margen alrededor de la imagen"
+          }
+        },
+        "motionBlur": {
+          "amount": "Fuerza",
+          "max": "Estela más larga (%)",
+          "motionBlurTargetFrameRate": "Frecuencia de referencia (fotogramas/s)",
+          "cameraMotion": "Desenfoque del movimiento de la cámara"
         }
       },
       "compiler": {
@@ -5595,7 +5715,59 @@
         "objectSettings": "Ajustes de objetos",
         "lightmapBake": "Precálculo de lightmap",
         "hairEndingPoint": "Punto final de los mechones",
-        "hairGroups": "Grupos de mechones"
+        "hairGroups": "Grupos de mechones",
+        "meshBuildFields": {
+          "storedTangents": "Guardar las tangentes",
+          "keptTriangles": "Parte de triángulos conservada",
+          "trimmedError": "Error objetivo (%)",
+          "dropNearCollapsed": "Eliminar triángulos aplastados",
+          "alwaysResidentKib": "Siempre en memoria (KiB)",
+          "recomputeNormals": "Recalcular las normales",
+          "recomputeTangents": "Recalcular las tangentes",
+          "useMikkTSpace": "Tangentes MikkTSpace",
+          "computeWeightedNormals": "Normales ponderadas",
+          "skinnedWeldPosition": "Soldadura de puntos animados (m)",
+          "skinnedWeldNormal": "Diferencia de normal al soldar",
+          "skinnedWeldTexture": "Diferencia de textura al soldar",
+          "voxelRays": "Rayos por vóxel",
+          "voxelLevel": "Nivel de los vóxeles",
+          "voxelBackUp": "Retroceso de los rayos (vóxeles)",
+          "voxelSeparable": "Rayos en tres ejes",
+          "voxelNdf": "Dispersión de normales del vóxel",
+          "voxelOpacity": "Conservar la cobertura",
+          "allowMeshAssemblies": "Construir los ensamblajes",
+          "distanceField": "Campo de distancia",
+          "distanceFieldScale": "Finura del campo de distancia (×)",
+          "distanceFieldTwoSided": "Campo de distancia de doble cara",
+          "distanceFieldDensity": "Densidad del campo (vóxeles por cm)",
+          "distanceFieldMaxResolution": "Resolución máxima del campo",
+          "maxMeshImprints": "Máximo de improntas",
+          "meshImprintMinDensity": "Relleno mínimo de una impronta",
+          "meshImprintNormalThreshold": "Orientación mínima de una impronta",
+          "displacementMaps": "Mapas de altura",
+          "displacementUvChannel": "Coordenadas de los mapas de altura",
+          "displacementEdgeSplit": "Aristas de los mapas de altura",
+          "positionPrecision": "Precisión de las posiciones",
+          "normalPrecision": "Precisión de las normales (bits)",
+          "tangentPrecision": "Precisión de las tangentes (bits)",
+          "objects": "Reglas por objeto"
+        },
+        "objectSettingsFields": {
+          "spatiallyLoaded": "Cargado por zonas",
+          "skinnedInstance": "Animación compartida en la GPU",
+          "drawDistance": "Distancias de visualización",
+          "farField": "Objeto lejano",
+          "hlodInclude": "En el HLOD",
+          "hlodInstance": "Conservar tal cual en el HLOD",
+          "runtimeGrid": "Rejilla de carga",
+          "objects": "Reglas por objeto"
+        },
+        "hlodFields": {
+          "levels": "Niveles",
+          "layers": "Capas",
+          "assign": "Reglas de asignación",
+          "default": "Capa predeterminada"
+        }
       },
       "compilerGrid": {
         "name": "Nombre",
@@ -7376,6 +7548,12 @@
             "tracking": "Seguimiento de un actor",
             "disable": "Desactivado"
           }
+        },
+        "bloom": {
+          "method": {
+            "gaussian": "Gaussiano",
+            "convolution": "Convolución"
+          }
         }
       },
       "sky": {
@@ -8052,6 +8230,14 @@
             "3": "Intensidad del detalle"
           }
         }
+      },
+      "objects": {
+        "depthOfField": {
+          "petzvalExclusionBox": {
+            "0": "Anchura sin remolino",
+            "1": "Altura sin remolino"
+          }
+        }
       }
     },
     "gates": {
@@ -8124,8 +8310,8 @@
         "whiteBalanceMoved": "Ajusta primero «Temperatura de los blancos» o «Matiz de los blancos» (Renderizado › Efectos de imagen).",
         "levelBloomZero": "Sin efecto: la intensidad del halo luminoso de esta escena vale 0. Súbela en Detalles, sin selección › Halo luminoso › Intensidad.",
         "bloomQualityOn": "Activa primero «Calidad del halo luminoso» (Renderizado › Efectos de imagen).",
-        "levelBloomConvolution": "Sin efecto: estos ajustes corresponden al método de convolución del halo luminoso de la escena.",
-        "levelBloomGaussian": "Sin efecto con el halo luminoso por convolución de la escena.",
+        "levelBloomConvolution": "Sin efecto: estos ajustes corresponden al halo luminoso por convolución de la escena, una vez leída la imagen de su núcleo.",
+        "levelBloomGaussian": "Sin efecto cuando el halo luminoso de la escena se calcula por convolución.",
         "gaussianBlurNeeded": "Activa primero «Calidad del halo luminoso» (Renderizado › Efectos de imagen) o la exposición local (Renderizado › Distancia de visión).",
         "motionBlurOn": "Activa primero «Calidad del desenfoque de movimiento» (Renderizado › Efectos de imagen).",
         "blurAmountReset": "Primero vuelve a poner «Intensidad forzada del desenfoque» en -1 (Renderizado › Efectos de imagen).",

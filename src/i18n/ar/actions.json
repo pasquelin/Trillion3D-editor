@@ -68,6 +68,7 @@
     },
     "viewport": {
       "screenshot": "التقاط منفذ العرض",
+      "referenceImage": "صورة مرجعية",
       "frame": "تأطير",
       "setCamera": "ضبط موضع الكاميرا",
       "getCamera": "قراءة الكاميرا",
@@ -209,7 +210,8 @@
     },
     "export": {
       "game": "تصدير اللعبة (ويب)",
-      "gameToFolder": "تصدير اللعبة إلى مجلد"
+      "gameToFolder": "تصدير اللعبة إلى مجلد",
+      "scene": "تصدير المشهد (glTF)"
     },
     "compile": {
       "model": "تصريف نموذج",

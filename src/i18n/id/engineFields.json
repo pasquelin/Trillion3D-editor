@@ -2705,6 +2705,40 @@
         "bladeCount": "Jumlah bilah diafragma: bilah membentuk bercak cahaya yang buram, berupa poligon jika bilahnya sedikit, hampir bulat jika banyak.",
         "cropAspectRatio": "Rasio lebar terhadap tinggi tempat gambar sensor dipotong: 2,39 menghasilkan format scope. Pada 0, tanpa pemotongan.",
         "focusMethod": "Apa yang diberikan kamera pada kedalaman bidang selama ia menjadi tampilan game atau sekuens: “Tidak ada” membiarkan pengaturan adegan; “Secara manual” memfokus pada jarak yang diberikan; “Mengikuti aktor” menjaga aktor tetap tajam ke mana pun ia pergi; “Nonaktif” mematikan kedalaman bidang."
+      },
+      "depthOfField": {
+        "minAperture": "Angka f terkecil lensa. Di atasnya, bintik buram mengikuti bentuk bilah diafragma; pada apertur ini atau di bawahnya, bintiknya bulat. 0 mempertahankan bilah lurus.",
+        "bladeCount": "Jumlah bilah diafragma, dari 4 sampai 16: bilah membentuk bintik cahaya buram, poligon jika bilahnya sedikit, hampir bulat jika banyak.",
+        "sensorWidth": "Lebar sensor, dalam milimeter: pada sudut pandang yang sama, sensor yang lebih lebar memberi blur lebih kuat.",
+        "squeezeFactor": "Faktor lensa anamorfik: 1 mempertahankan bintik buram bulat; makin tinggi, bintiknya makin memanjang.",
+        "aspectRatioScalar": "Mengalikan proporsi gambar yang dipakai mesin untuk menentukan tinggi sensor: 1 membiarkannya apa adanya.",
+        "blurByDepthAmount": "Jarak, dalam kilometer, tempat blur kedalaman mencapai setengah radiusnya: makin kecil, makin cepat bagian yang jauh menjadi kabur.",
+        "depthBlurRadius": "Blur yang membesar seiring jarak, apa pun fokusnya, seperti kabut tipis. Dihitung dalam piksel gambar selebar 1920; 0 tidak menambahkannya.",
+        "petzvalBokeh": "Kekuatan lensa Petzval, yang meregangkan bintik buram mengelilingi pusat gambar. Tanda mengubah arah regangan; 0 tidak meregangkan apa pun.",
+        "petzvalFalloff": "Kecepatan pusaran membesar dari pusat ke tepi: makin tinggi, makin terkumpul di dekat tepi.",
+        "petzvalExclusionBox": "Persegi panjang di tengah gambar yang tidak diubah oleh pusaran: lebar dan tingginya, sebagai proporsi gambar, dari 0 sampai 1.",
+        "petzvalExclusionRadius": "Kebulatan sudut persegi panjang ini: 0 mempertahankan sudut siku, 1 membulatkannya semaksimal mungkin.",
+        "barrelRadius": "Radius tabung lensa, dalam sentimeter: makin sempit, makin banyak bintik buram di dekat tepi yang terpotong, seperti mata kucing.",
+        "barrelLength": "Panjang tabung lensa, dalam sentimeter: makin panjang, makin banyak bintik buram di dekat tepi yang terpotong. 0 berarti tanpa tabung."
+      },
+      "bloom": {
+        "method": "Cara halo terbentuk. “Gauss” menjumlahkan enam blur bulat, dengan biaya terendah. “Konvolusi” menyebarkan tiap cahaya menurut gambar inti, untuk bintang dan garis cahaya; biayanya lebih tinggi dan memerlukan gambar itu.",
+        "gaussianIntensity": "Mengalikan halo metode Gauss saja, selain “Intensitas”: 0 mematikannya.",
+        "convolutionFields": {
+          "intensity": "Bagian cahaya gambar yang dipindahkan konvolusi ke halo: gambar menjadi gelap sebanyak itu. 0 mematikan konvolusi.",
+          "scatterDispersion": "Mengalikan cahaya yang disebarkan inti ke luar pusatnya: makin tinggi, makin banyak cahaya masuk ke halo; 0 tidak menyebarkan apa pun.",
+          "size": "Lebar inti dibandingkan lebar gambar, dari 0 sampai 1: makin besar, halo menyebar makin jauh dan biayanya makin tinggi. Di atas 1, nilainya dihitung sebagai 1.",
+          "preFilterMin": "Kecerahan yang jika dilampaui membuat sebuah titik diperkuat sebelum disebarkan: lampu atau matahari lalu memancarkan halo, dinding yang diterangi tidak.",
+          "preFilterMax": "Kecerahan tertinggi yang dapat dicapai titik yang diperkuat. Di bawah “Ambang penguatan”, tidak ada titik yang diperkuat.",
+          "preFilterMult": "Mengalikan bagian kecerahan yang melampaui ambang: makin tinggi, cahaya terang memancarkan halo yang lebih kuat.",
+          "bufferScale": "Pita yang ditambahkan di sekeliling gambar sebelum perhitungan, sebagai proporsi lebarnya: jika terlalu sempit, halo yang terpotong di satu tepi muncul lagi dari tepi lain; makin lebar, biayanya makin tinggi."
+        }
+      },
+      "motionBlur": {
+        "amount": "Panjang jejak dibandingkan jarak yang ditempuh selama satu frame, dari 0 sampai 1: makin tinggi, benda bergerak meninggalkan jejak lebih panjang. 0 mematikan blur.",
+        "max": "Panjang yang tidak dilampaui jejak mana pun, dalam persen dari lebar gambar: ini menahan gerakan yang sangat cepat. 0 mematikan blur.",
+        "motionBlurTargetFrameRate": "Blur dihitung seolah-olah game berjalan pada kecepatan ini: panjangnya tetap sama di mesin cepat atau lambat. 0 mengikuti kecepatan nyata.",
+        "cameraMotion": "Kamera yang berputar atau maju juga mengaburkan latar. Jika tidak dicentang, hanya objek yang bergerak yang meninggalkan jejak."
       }
     },
     "compiler": {
@@ -2726,7 +2760,59 @@
       "objectSettings": "Pengaturan setiap objek: pengaturan untuk semua, lalu aturan untuk objek yang ditunjuk oleh sebuah pola. Untuk setiap pengaturan, sumber pertama yang menetapkannya menang: aturan pertama yang cocok dengan objek, pengaturan adegan, metadata node-nya dalam file sumber, lalu nilai bawaan. Diisi dalam JSON. Secara bawaan, mesin yang menentukan.",
       "lightmapBake": "Memanggang dalam adegan terkompilasi sebuah volume cahaya terpanggang: iluminasi tidak langsung, disimpan dalam bata harmonik bola, dihitung dengan path tracing. Nonaktif, tidak ada yang dipanggang; sebuah objek juga dapat mengubah sebagian pengaturannya. Secara bawaan, mesin yang menentukan.",
       "hairEndingPoint": "Menambahkan pada setiap kurva helai rambut (Alembic atau USD) satu titik kontrol lagi, sepersepuluh segmen terakhirnya melampaui ujungnya, agar pita segitiga mempertahankan segmen terakhir itu. Nonaktif, tidak ada titik yang ditambahkan. Aktif secara bawaan.",
-      "hairGroups": "Pengaturan grup helai rambut, diisi dalam JSON dan ditunjuk dengan nomornya. Dua opsi: stabilitas rasterisasi, yang mencegah grup bergerigi tetapi bisa membuatnya tampak lebih tebal, dan difusi cahaya, yang membuat rambut pendek menangkap cahaya dari permukaan di bawahnya, seperti kulit. Secara bawaan, setiap grup mengikuti pengaturan proyek."
+      "hairGroups": "Pengaturan grup helai rambut, diisi dalam JSON dan ditunjuk dengan nomornya. Dua opsi: stabilitas rasterisasi, yang mencegah grup bergerigi tetapi bisa membuatnya tampak lebih tebal, dan difusi cahaya, yang membuat rambut pendek menangkap cahaya dari permukaan di bawahnya, seperti kulit. Secara bawaan, setiap grup mengikuti pengaturan proyek.",
+      "meshBuildFields": {
+        "storedTangents": "Jika aktif, file model menyimpan tangen, yang mengarahkan relief tekstur; jika nonaktif (bawaan), gambar menghitungnya kembali dari segitiga.",
+        "keptTriangles": "Bagian, dari 0 sampai 1, dari segitiga asli yang boleh dipertahankan level terhalus; di bawah 1, detail terhalus dibuang (bawaan 1).",
+        "trimmedError": "Galat yang harus dicapai level terhalus, dalam persen dari ukuran mesh; di atas 0, detail yang lebih halus dari itu dibuang (bawaan 0).",
+        "dropNearCollapsed": "Jika aktif, segitiga dengan dua sudut yang berjarak kurang dari 200 nanometer dibuang sebelum pembangunan; jika nonaktif (bawaan), hanya jika keduanya berimpit.",
+        "alwaysResidentKib": "Seberapa banyak mesh yang tetap di memori apa pun tampilannya: level terkasarnya, dalam halaman 32 KiB. 0 (bawaan) menyimpan satu halaman, jumlah minimumnya.",
+        "recomputeNormals": "Jika aktif (bawaan), orientasi setiap titik dibuat ulang dari segitiga, dan orientasi dari file dibuang; jika nonaktif, orientasi file dipertahankan. Mesh yang dianimasikan kerangka selalu mempertahankan miliknya sendiri.",
+        "recomputeTangents": "Jika aktif (bawaan), tangen yang disimpan dibuat ulang; jika nonaktif, tangen dari file dipertahankan apabila normalnya juga dipertahankan. Hanya dibaca saat tangen disimpan.",
+        "useMikkTSpace": "Jika aktif (bawaan), tangen yang dibuat ulang mengikuti metode yang dipakai sebagian besar perangkat lunak pemodelan untuk memanggang relief; jika nonaktif, setiap titik menjumlahkan tangen segitiganya.",
+        "computeWeightedNormals": "Jika aktif, segitiga besar lebih berpengaruh daripada segitiga kecil pada normal yang dibuat ulang, sehingga permukaan datar tetap rata; jika nonaktif (bawaan), semuanya sama berpengaruh.",
+        "skinnedWeldPosition": "Untuk mesh yang dianimasikan kerangka: jarak, dalam meter, yang di bawahnya dua sudut menjadi satu titik (bawaan 0,0000002).",
+        "skinnedWeldNormal": "Untuk mesh yang dianimasikan kerangka: seberapa berbeda orientasi dua sudut boleh agar keduanya dilas (bawaan 0,00002). Makin tinggi, tepi tajam makin lembut.",
+        "skinnedWeldTexture": "Untuk mesh yang dianimasikan kerangka: seberapa berbeda koordinat tekstur dua sudut boleh agar keduanya dilas (bawaan 0,0009765625).",
+        "voxelRays": "Untuk mesh yang diubah menjadi voksel: jumlah sinar yang ditembakkan melalui setiap voksel untuk membaca permukaan, hingga 1024 (bawaan 64); 0 atau 1 hanya menembakkan satu. Lebih banyak: voksel lebih akurat, tetapi lebih lama dibangun.",
+        "voxelLevel": "Mulai level detail mana semuanya dibuat dari voksel. 0 (bawaan): hanya di tempat voksel lebih halus daripada segitiga.",
+        "voxelBackUp": "Berapa sisi voksel ke belakang setiap sinar berangkat; permukaan yang terkena pada jarak mundur ini tidak dihitung sebagai kena maupun meleset (bawaan 0). Diabaikan pada sinar sejajar sumbu.",
+        "voxelSeparable": "Jika aktif, sinar sebuah voksel hanya mengikuti tiga sumbunya; jika nonaktif (bawaan), sinar berangkat ke segala arah.",
+        "voxelNdf": "Jika aktif (bawaan), setiap voksel mengingat seberapa menyebar arah permukaan yang terkena, dan bayangannya menjadi lebih matte saat arahnya berbeda-beda; jika nonaktif, hanya arah rata-ratanya yang disimpan.",
+        "voxelOpacity": "Jika aktif, setiap voksel yang terkena sinar dipertahankan, tanpa memindahkan cakupannya ke voksel tetangga; jika nonaktif (bawaan), cakupan voksel yang dibuang berpindah ke tetangganya.",
+        "allowMeshAssemblies": "Jika aktif, mesh yang dijelaskan file glTF sebagai rakitan bagian dibangun seperti itu, setiap bagian disimpan sekali saja meskipun diulang; jika nonaktif (bawaan), hanya segitiganya sendiri yang digambar.",
+        "distanceField": "Jika aktif (bawaan), peta volume jarak ke permukaan dibangun: oklusi langit, ray tracing perangkat lunak, dan bayangan jauh matahari membacanya. Jika nonaktif, mesh tidak dihitung di situ.",
+        "distanceFieldScale": "Mengalikan kehalusan medan mesh ini: di atas 1, bagian tipis lebih terjaga dan memakai lebih banyak memori; 0 tidak membangunnya sama sekali (bawaan 1).",
+        "distanceFieldTwoSided": "Jika aktif, medan menganggap setiap segitiga terlihat dari dua sisi, berguna untuk vegetasi atau permukaan terbuka. Material dua sisi selalu diperlakukan demikian. Bawaannya nonaktif.",
+        "distanceFieldDensity": "Jumlah sel medan per sentimeter mesh (bawaan 0,2): makin tinggi, makin akurat dan makin berat. Mengubahnya membangun ulang semua medan.",
+        "distanceFieldMaxResolution": "Jumlah sel terbanyak pada medan sepanjang satu sumbu (bawaan 256); mesh dengan kehalusan 1 atau kurang hanya mencapai setengahnya.",
+        "maxMeshImprints": "Jumlah pengambilan yang disimpan untuk menutupi mesh, dari 0 sampai 32 (bawaan 12): pencahayaan tidak langsung membaca permukaannya di sana. Lebih banyak: tertutup lebih baik, tetapi lebih lama ditangkap dan diterangi.",
+        "meshImprintMinDensity": "Bagian bingkai, dari 0 sampai 1, yang harus diisi permukaan sebuah jejak agar jejak itu dipertahankan (bawaan 0,2). Makin rendah, makin banyak permukaan kecil yang tertutupi.",
+        "meshImprintNormalThreshold": "Seberapa langsung sebuah permukaan harus menghadap jejak agar menjadi bagiannya: 1, tepat berhadapan; 0, bahkan dari samping (bawaan 0,25).",
+        "displacementMaps": "Gambar ketinggian yang dipahat ke dalam segitiga mesh saat kompilasi. Memerlukan “Galat target” di atas 0 dan mesh dengan satu material; mesh yang berubah bentuk dibiarkan apa adanya.",
+        "displacementUvChannel": "Set koordinat tekstur, dari 0 sampai 7, tempat peta ketinggian dibaca (bawaan 0).",
+        "displacementEdgeSplit": "Cara titik yang ditambahkan pada tepi dibagi: satu untuk kedua sisi, kecuali di sambungan tekstur atau material, atau satu di setiap sisi di semua tempat.",
+        "positionPrecision": "Kehalusan grid tempat titik disimpan: setiap tambahan satu membaginya dua, dengan 0 bernilai satu sentimeter. Jika kosong, ia mengikuti detail mesh.",
+        "normalPrecision": "Bit per sumbu untuk orientasi titik, dari 1 sampai 15 (bawaan 8): makin tinggi, pantulan pada permukaan mengilap makin halus dan file makin berat.",
+        "tangentPrecision": "Bit untuk sudut tangen yang disimpan, dari 0 sampai 12 (bawaan 7). Hanya dibaca saat tangen disimpan.",
+        "objects": "Pengaturan pembangunan khusus untuk objek tertentu dari model, dibaca sesuai urutan daftar."
+      },
+      "objectSettingsFields": {
+        "spatiallyLoaded": "Jika aktif (bawaan), objek dimuat dan digambar saat tampilan mendekati selnya; jika nonaktif, objek dimuat bersama adegan dan selalu digambar.",
+        "skinnedInstance": "Jika aktif, objek yang dianimasikan kerangka memutar gerakan yang dihitung sebelumnya oleh kartu grafis, semuanya dalam pose yang sama, untuk kerumunan; jika nonaktif (bawaan), halaman menganimasikan masing-masing.",
+        "drawDistance": "Pada rentang jarak berapa dari tampilan objek digambar; lebih dekat atau lebih jauh, objek menghilang. Jika nonaktif (bawaan), objek digambar pada jarak berapa pun.",
+        "farField": "Jika aktif, objek masuk ke gambar kedalaman kasar pertama, yang dipakai untuk menyingkirkan apa yang disembunyikannya: untuk latar besar yang jauh, seperti gunung. Bawaannya nonaktif.",
+        "hlodInclude": "Jika aktif (bawaan), objek dapat masuk ke model yang menggantikan kelompok objek dari kejauhan; jika nonaktif, objek tidak masuk ke model mana pun, apa pun yang diminta aturan.",
+        "hlodInstance": "Jika aktif, objek mempertahankan mesh-nya sendiri di setiap model, di samping apa yang digabungkan di dalamnya; jika nonaktif (bawaan), objek diperlakukan seperti yang lain.",
+        "runtimeGrid": "Nama grid pemuatan yang diikuti objek, di antara grid milik model; jika kosong atau tidak dikenal, grid pertama. Objek yang ditempelkan pada objek lain mengikuti grid objek teratas.",
+        "objects": "Pengaturan pemuatan dan tampilan khusus untuk objek tertentu dari model, dibaca sesuai urutan daftar."
+      },
+      "hlodFields": {
+        "levels": "Bentuk sederhana: jumlah tahap, dari 1 sampai 256, termasuk objek asli (bawaan 4). Setiap tahap menggabungkan lebih banyak dan terlihat dari lebih jauh; 1 hanya menyimpan objek.",
+        "layers": "Bentuk ahli: daftar lapisan, masing-masing dengan caranya membangun model dan lapisan yang melanjutkannya lebih jauh.",
+        "assign": "Objek mana masuk ke lapisan mana: aturan pertama yang cocok dengan sebuah objek yang berlaku.",
+        "default": "Lapisan untuk objek yang tidak disebut aturan mana pun. Pada bentuk sederhana, kata none mengeluarkannya dari model dan kosong menaruhnya di tahap pertama; pada bentuk ahli, kosong membiarkannya tanpa model."
+      }
     },
     "compilerGrid": {
       "name": "Nama jarak pemuatan ini, yang dipilih objek; huruf besar-kecil tidak berpengaruh, dan tidak boleh berisi titik dua maupun titik. Hanya yang pertama boleh tanpa nama: ia kemudian disebut MainPartition.",
@@ -5574,6 +5660,40 @@
           "bladeCount": "Bilah diafragma",
           "cropAspectRatio": "Pemotongan (lebar/tinggi)",
           "focusMethod": "Metode fokus"
+        },
+        "depthOfField": {
+          "minAperture": "Apertur maksimum (f/)",
+          "bladeCount": "Bilah diafragma",
+          "sensorWidth": "Lebar sensor (mm)",
+          "squeezeFactor": "Faktor anamorfik (×)",
+          "aspectRatioScalar": "Skala proporsi (×)",
+          "blurByDepthAmount": "Jarak blur kedalaman (km)",
+          "depthBlurRadius": "Radius blur kedalaman (px)",
+          "petzvalBokeh": "Pusaran blur",
+          "petzvalFalloff": "Perkembangan pusaran",
+          "petzvalExclusionBox": "Zona tanpa pusaran",
+          "petzvalExclusionRadius": "Kebulatan zona tanpa pusaran",
+          "barrelRadius": "Radius tabung lensa (cm)",
+          "barrelLength": "Panjang tabung lensa (cm)"
+        },
+        "bloom": {
+          "method": "Metode",
+          "gaussianIntensity": "Intensitas blur Gauss",
+          "convolutionFields": {
+            "intensity": "Intensitas konvolusi",
+            "scatterDispersion": "Sebaran",
+            "size": "Ukuran inti (proporsi gambar)",
+            "preFilterMin": "Ambang penguatan",
+            "preFilterMax": "Batas atas penguatan",
+            "preFilterMult": "Kekuatan penguatan (×)",
+            "bufferScale": "Margin di sekeliling gambar"
+          }
+        },
+        "motionBlur": {
+          "amount": "Kekuatan",
+          "max": "Jejak terpanjang (%)",
+          "motionBlurTargetFrameRate": "Kecepatan acuan (frame/dtk)",
+          "cameraMotion": "Blur gerakan kamera"
         }
       },
       "compiler": {
@@ -5595,7 +5715,59 @@
         "objectSettings": "Pengaturan objek",
         "lightmapBake": "Pra-bake lightmap",
         "hairEndingPoint": "Titik akhir helai rambut",
-        "hairGroups": "Grup helai rambut"
+        "hairGroups": "Grup helai rambut",
+        "meshBuildFields": {
+          "storedTangents": "Simpan tangen",
+          "keptTriangles": "Porsi segitiga yang dipertahankan",
+          "trimmedError": "Galat target (%)",
+          "dropNearCollapsed": "Hapus segitiga yang hampir runtuh",
+          "alwaysResidentKib": "Selalu di memori (KiB)",
+          "recomputeNormals": "Hitung ulang normal",
+          "recomputeTangents": "Hitung ulang tangen",
+          "useMikkTSpace": "Tangen MikkTSpace",
+          "computeWeightedNormals": "Normal berbobot",
+          "skinnedWeldPosition": "Pengelasan titik animasi (m)",
+          "skinnedWeldNormal": "Selisih normal saat pengelasan",
+          "skinnedWeldTexture": "Selisih tekstur saat pengelasan",
+          "voxelRays": "Sinar per voksel",
+          "voxelLevel": "Level voksel",
+          "voxelBackUp": "Mundur sinar (voksel)",
+          "voxelSeparable": "Sinar sejajar sumbu",
+          "voxelNdf": "Kekasaran voksel",
+          "voxelOpacity": "Pertahankan cakupan",
+          "allowMeshAssemblies": "Bangun rakitan",
+          "distanceField": "Medan jarak",
+          "distanceFieldScale": "Kehalusan medan jarak (×)",
+          "distanceFieldTwoSided": "Medan jarak dua sisi",
+          "distanceFieldDensity": "Kepadatan medan (sel per cm)",
+          "distanceFieldMaxResolution": "Resolusi maksimum medan",
+          "maxMeshImprints": "Jejak paling banyak",
+          "meshImprintMinDensity": "Isian minimum sebuah jejak",
+          "meshImprintNormalThreshold": "Orientasi minimum sebuah jejak",
+          "displacementMaps": "Peta ketinggian",
+          "displacementUvChannel": "Koordinat peta ketinggian",
+          "displacementEdgeSplit": "Tepi peta ketinggian",
+          "positionPrecision": "Presisi posisi",
+          "normalPrecision": "Presisi normal (bit)",
+          "tangentPrecision": "Presisi tangen (bit)",
+          "objects": "Aturan per objek"
+        },
+        "objectSettingsFields": {
+          "spatiallyLoaded": "Dimuat per zona",
+          "skinnedInstance": "Animasi bersama di GPU",
+          "drawDistance": "Jarak tampil",
+          "farField": "Objek jauh",
+          "hlodInclude": "Di HLOD",
+          "hlodInstance": "Pertahankan apa adanya di HLOD",
+          "runtimeGrid": "Grid pemuatan",
+          "objects": "Aturan per objek"
+        },
+        "hlodFields": {
+          "levels": "Tahap",
+          "layers": "Lapisan",
+          "assign": "Aturan penempatan",
+          "default": "Lapisan bawaan"
+        }
       },
       "compilerGrid": {
         "name": "Nama",
@@ -7376,6 +7548,12 @@
             "tracking": "Mengikuti aktor",
             "disable": "Nonaktif"
           }
+        },
+        "bloom": {
+          "method": {
+            "gaussian": "Gauss",
+            "convolution": "Konvolusi"
+          }
         }
       },
       "sky": {
@@ -8052,6 +8230,14 @@
             "3": "Kekuatan detail"
           }
         }
+      },
+      "objects": {
+        "depthOfField": {
+          "petzvalExclusionBox": {
+            "0": "Lebar tanpa pusaran",
+            "1": "Tinggi tanpa pusaran"
+          }
+        }
       }
     },
     "gates": {
@@ -8124,8 +8310,8 @@
         "whiteBalanceMoved": "Atur dulu “Suhu putih” atau “Rona putih” (Perenderan › Efek gambar).",
         "levelBloomZero": "Tidak berpengaruh: intensitas halo cahaya adegan ini bernilai 0. Naikkan di Detail, tanpa pilihan › Halo Cahaya › Intensitas.",
         "bloomQualityOn": "Aktifkan dulu “Kualitas bloom” (Perenderan › Efek gambar).",
-        "levelBloomConvolution": "Tidak berpengaruh: pengaturan ini untuk metode konvolusi bloom adegan.",
-        "levelBloomGaussian": "Tidak berpengaruh dengan bloom konvolusi adegan.",
+        "levelBloomConvolution": "Tidak berpengaruh: pengaturan ini untuk halo konvolusi adegan, setelah gambar intinya dibaca.",
+        "levelBloomGaussian": "Tidak berpengaruh saat halo adegan dihitung dengan konvolusi.",
         "gaussianBlurNeeded": "Aktifkan dulu “Kualitas bloom” (Perenderan › Efek gambar) atau eksposur lokal (Perenderan › Jarak pandang).",
         "motionBlurOn": "Aktifkan dulu “Kualitas blur gerak” (Perenderan › Efek gambar).",
         "blurAmountReset": "Kembalikan dulu “Kekuatan blur yang ditimpa” ke -1 (Perenderan › Efek gambar).",

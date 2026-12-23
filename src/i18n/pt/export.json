@@ -8,6 +8,31 @@
     "compileFailed": "Jogo não exportado: a última compilação de {{model}} falhou ({{reason}}), e o jogo entregaria um modelo que não corresponde mais à sua fonte. Compile-o novamente e depois exporte.",
     "compileCancelled": "Jogo não exportado: a última compilação de {{model}} foi interrompida, e o jogo entregaria um modelo que não corresponde mais à sua fonte. Compile-o novamente e depois exporte.",
     "behindHlod": "Jogo não exportado: a compilação de {{models}} aguarda sua vez atrás do HLOD de {{scene}}, que pode calcular por meia hora — a página compila uma coisa de cada vez. Aguarde que ele termine ou interrompa-o na janela Compilação dos modelos, e depois exporte.",
+    "scene": {
+      "title": "Exportar a cena em glTF?",
+      "body": "O formato glTF não guarda tudo desta cena.",
+      "confirm": "Exportar",
+      "done": "Cena exportada: {{file}}",
+      "more": "{{names}} e mais {{more, number}}",
+      "losses": {
+        "model": "Modelos compilados, gravados como marcadores vazios — compartilhe o arquivo de origem deles: {{names}}.",
+        "actor-kind": "Atores que o glTF não conhece, gravados como marcadores vazios: {{names}}.",
+        "behaviour": "Física e componentes deixados de fora: {{names}}.",
+        "light-files": "Luzes gravadas sem o padrão, o perfil ou a imagem: {{names}}.",
+        "shadow": "Sombras desativadas, que os outros programas podem reativar: {{names}}.",
+        "camera-look": "Câmeras gravadas sem o foco, a margem de imagem ou os efeitos: {{names}}.",
+        "light-kind": "Luzes que o glTF não conhece, deixadas de fora: {{names}}.",
+        "material-file": "Arquivos de material lidos em parte ou nem lidos: {{names}}.",
+        "material-replaced": "Materiais substituídos pelo material simples mais próximo, sem o grafo: {{names}}.",
+        "material-changed": "Materiais gravados com uma configuração ou uma textura a menos: {{names}}.",
+        "picture": "Imagens ausentes ou ilegíveis, deixadas de fora: {{names}}.",
+        "landscape": "A paisagem não é gravada.",
+        "scatter": "Os objetos dispersos não são gravados.",
+        "foliage": "A folhagem não é gravada.",
+        "surroundings": "O céu, o plano de fundo e as configurações da imagem não são gravados.",
+        "other": "Outras perdas apontadas pelo motor: {{names}}."
+      }
+    },
     "unsaved": {
       "title": "Salvar antes de exportar?",
       "body": "A exportação usa os arquivos como estão salvos. Estes documentos têm alterações não salvas: {{files}}",

@@ -21,6 +21,8 @@ const KIND_MODULES: Partial<Record<ActorKind, string>> = {
   // sounds are heard through: the audio's alone. No field of another kind is the audio's.
   ambientSound: 'audio',
   audioVolume: 'audio',
+  // A Fog Sphere is drawn by the fog's passes alone.
+  fogSphere: 'fog',
   // A Sequence Player plays a Level Sequence, the engine's `animation.sequence`: the animation's.
   // A camera, a camera rail and a crane are not: a camera draws and a rig holds it, still, without
   // the module; only their lens and their keys are its.
@@ -61,12 +63,14 @@ const SETTING_MODULES: Readonly<Record<string, string>> = {
 }
 
 /**
- * A scene's picture's settings (`settings.post`) only a module reads: its bloom and its depth of
- * field, the effects'. Its exposure, curve, vignette, sharpening and post-process materials are no
- * module's.
+ * A scene's picture's settings (`settings.post`) only a module reads: its bloom, its motion
+ * blur and its depth of field, the effects'. Its exposure, curve, vignette, sharpening and
+ * post-process materials are no module's.
  */
 const POST_MODULES: Readonly<Record<string, string>> = {
   bloom: 'effects',
+  bloomKernel: 'effects',
+  motionBlur: 'effects',
   depthOfField: 'effects',
 }
 

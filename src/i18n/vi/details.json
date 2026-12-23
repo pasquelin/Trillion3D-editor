@@ -17,6 +17,7 @@
       "particleEffect": "Hiệu ứng hạt",
       "ambientSound": "Âm thanh môi trường",
       "audioVolume": "Khối âm thanh",
+      "fogSphere": "Khối cầu sương mù",
       "sequencePlayer": "Trình phát chuỗi"
     },
     "shapes": {
@@ -470,7 +471,29 @@
       "exposure": "Phơi sáng",
       "exposureHint": "Nhân với lượng sáng nhận được: 1 giữ nguyên, 2 làm sáng gấp đôi. Giá trị này chỉ có tác dụng khi phơi sáng tự động được bỏ chọn.",
       "needs": {
-        "exposureFixed": "Hãy bỏ chọn “Phơi sáng tự động” trước."
+        "exposureFixed": "Hãy bỏ chọn “Phơi sáng tự động” trước.",
+        "lensStoppedDown": "Trước tiên hãy đặt “Khẩu độ” là số lớn hơn “Khẩu độ tối đa”: nếu không, các đốm sẽ tròn.",
+        "depthBlur": "Hãy tăng “Bán kính làm mờ theo độ sâu” lên trên 0 trước.",
+        "swirl": "Hãy đặt “Độ xoáy của vùng mờ” là giá trị khác 0 trước.",
+        "swirlBox": "Hãy đặt chiều rộng và chiều cao cho vùng không xoáy trước.",
+        "barrel": "Hãy tăng “Chiều dài ống kính” lên trên 0 trước.",
+        "lensBladesDrawn": "Hãy chọn chất lượng cao hơn trước, hoặc bật “Bokeh của gom mẫu” (Kết xuất › Hiệu ứng hình ảnh): chất lượng hiện tại vẽ các đốm tròn.",
+        "lensSwirlDrawn": "Hãy chọn chất lượng cao hơn trước, hoặc bật “Làm mờ nhẹ khi tái kết hợp” (Kết xuất › Hiệu ứng hình ảnh): chất lượng hiện tại không vẽ độ xoáy.",
+        "lensBarrelDrawn": "Chất lượng hiện tại không vẽ bóng của ống kính. Hãy chọn chất lượng cao hơn, hoặc giá trị “Che phủ” cho “Phân tán hậu cảnh” (Kết xuất › Hiệu ứng hình ảnh).",
+        "lensBarrelShare": "Hãy tăng “Tỉ lệ tối đa được phân tán” lên trên 0 trước (Kết xuất › Hiệu ứng hình ảnh): nếu không thì không có gì được phân tán, và ống kính chỉ hiện ở đó.",
+        "bloomIntensity": "Hãy tăng “Cường độ” của bloom lên trên 0 trước.",
+        "bloomGaussian": "Hãy chọn phương pháp “Gauss” trước: phép tích chập không đọc thiết lập này.",
+        "bloomGaussianIntensity": "Hãy tăng “Cường độ làm mờ Gauss” lên trên 0 trước.",
+        "bloomConvolution": "Hãy chọn phương pháp “Tích chập” trước.",
+        "bloomKernel": "Hãy chọn một ảnh cho “Nhân” trước: không có ảnh thì bloom vẫn là kiểu Gauss.",
+        "bloomKernelUnread": "Hãy chọn ảnh khác cho “Nhân” trước: ảnh này không đọc được, và bloom vẫn là kiểu Gauss. Nhật ký cho biết lý do.",
+        "bloomSpread": "Hãy tăng “Cường độ tích chập” và “Độ tán xạ” lên trên 0 trước.",
+        "bloomBoost": "Trước tiên hãy đặt “Trần tăng cường” là số lớn hơn “Ngưỡng tăng cường”.",
+        "blurMaxReset": "Hãy đưa “Vệt tối đa ghi đè” về lại -1 trước (Kết xuất › Hiệu ứng hình ảnh).",
+        "blurFrameRateReset": "Hãy đưa “Tốc độ khung hình đích ghi đè” về lại -1 trước (Kết xuất › Hiệu ứng hình ảnh).",
+        "blurScale": "Hãy tăng “Tỉ lệ cường độ làm mờ” lên trên 0 trước (Kết xuất › Hiệu ứng hình ảnh).",
+        "blurAmount": "Hãy tăng “Mức độ” của nhòe chuyển động lên trên 0 trước.",
+        "blurMax": "Hãy tăng “Vệt dài nhất” lên trên 0 trước."
       },
       "toneMapping": "Đường cong hiển thị",
       "toneMappingHint": "Đưa ánh sáng của cảnh về dải màu của màn hình. “Điện ảnh” làm mềm vùng sáng như phim; “Không” cắt chúng ngay.",
@@ -485,7 +508,7 @@
       "sharpenHint": "Mang ra chi tiết tốt thông qua mặt nạ mờ",
       "amount": "Số lượng",
       "amountHint": "Độ mạnh làm sắc nét, từ 0 đến 10: 0 giữ nguyên ảnh.",
-      "bloom": "Halo luminous",
+      "bloom": "Hiệu ứng bloom",
       "bloomHint": "Làm tràn ánh sáng xung quanh bất kỳ cái nào vượt quá ngưỡng",
       "intensity": "Cường độ",
       "intensityHint": "Nhân toàn bộ quầng sáng: 0 sẽ tắt nó, và lượt xử lý khi đó không tốn gì.",
@@ -493,6 +516,10 @@
       "thresholdHint": "Độ sáng vượt qua mức này thì một điểm sẽ phát sáng; -1 cho mọi điểm phát sáng, tỉ lệ với ánh sáng của chúng.",
       "radius": "Bán kính",
       "radiusHint": "Nhân kích thước của từng cấp trong sáu cấp của quầng sáng: giá trị càng cao, quầng sáng lan càng xa.",
+      "bloomKernel": "Nhân",
+      "bloomKernelHint": "Ảnh vuông mô tả cách một điểm sáng lan ra, sáng nhất ở tâm: một ngôi sao, một vệt. Tệp .hdr hoặc .exr giữ phần tâm sáng hơn hẳn phần còn lại.",
+      "motionBlur": "Nhòe chuyển động",
+      "motionBlurHint": "Kéo dài những gì chuyển động nhanh, giống như màn trập máy quay đang mở",
       "depthOfField": "Chiều sâu trường",
       "depthOfFieldHint": "Lấy tiêu điểm ở một khoảng cách và để phần còn lại tan đi",
       "enabled": "Hoạt động",
@@ -500,7 +527,8 @@
       "focusDistance": "Khoảng cách lấy tiêu",
       "focusDistanceHint": "Khoảng cách, tính bằng mét, mà tại đó ảnh rõ nét.",
       "aperture": "Khẩu độ",
-      "apertureHint": "Khẩu độ ống kính, theo số f từ 1 đến 32: giá trị càng lớn thì cảnh càng giữ được nhiều phần rõ nét."
+      "apertureHint": "Khẩu độ ống kính, theo số f từ 1 đến 32: giá trị càng lớn thì cảnh càng giữ được nhiều phần rõ nét.",
+      "filmCameraNote": "Camera có ống kính điện ảnh biết lấy nét sẽ dùng thiết lập riêng thay cho các thiết lập này khi nó đang lên hình, trong lúc chơi hoặc trong một chuỗi: lấy nét, khẩu độ, khẩu độ tối đa, lá khẩu, chiều rộng cảm biến, hệ số anamorphic và tỉ lệ khung."
     },
     "partition": {
       "title": "HLOD",
@@ -621,6 +649,39 @@
         "armYaw": "Cần xoay quanh đế bao nhiêu, như một actor xoay quanh Y: dương sang trái, 0 thẳng phía trước đế (−Z). Một chuỗi cảnh làm hoạt ảnh giá trị này bằng track Độ xoay ngang của cần để quét ngang",
         "lockMountPitch": "Bật thì giá đỡ nghiêng theo cần và hướng camera theo chiều của cần; tắt thì giá đỡ giữ nằm ngang",
         "lockMountYaw": "Bật thì giá đỡ xoay theo cần và hướng camera theo chiều cần chỉ; tắt thì giá đỡ luôn nhìn thẳng phía trước đế"
+      }
+    },
+    "fogSphere": {
+      "title": "Khối cầu sương mù",
+      "description": "Một khối sương tròn, đặc ở tâm và tan hết ở rìa. Bán kính của nó là 5 mét nhân với tỉ lệ lớn nhất của actor.",
+      "fields": {
+        "radialDensity": "Mật độ ở tâm",
+        "heightDensity": "Mật độ theo độ cao",
+        "heightFalloff": "Độ loãng dần theo độ cao",
+        "heightOffset": "Độ cao lớp",
+        "albedo": "Màu sương mù",
+        "scatteringDistribution": "Tán xạ về phía trước",
+        "emissive": "Ánh sáng tự phát",
+        "emissiveIntensity": "Cường độ ánh sáng tự phát",
+        "startDistance": "Khoảng cách bắt đầu (m)",
+        "sortPriority": "Độ ưu tiên hiển thị"
+      },
+      "fieldHints": {
+        "radialDensity": "Sương dày đến mức nào ở tâm, tính trên mỗi mét; nó giảm về không ở rìa khối cầu. Ở 0, không thấy sương",
+        "heightDensity": "Sương dày đến mức nào ở độ cao của lớp, tính trên mỗi mét. Giá trị này nhân với mật độ ở tâm: ở 0, không thấy sương",
+        "heightFalloff": "Sương loãng đi nhanh thế nào khi lên cao: giá trị nhỏ lấp đầy khối cầu, giá trị lớn chỉ giữ một lớp mỏng",
+        "heightOffset": "Độ cao mà lớp sương đạt mật độ đầy đủ, tính theo bán kính khối cầu: 0 ở tâm, -1 ở đáy, 1 ở đỉnh",
+        "albedo": "Sắc màu sương phủ lên ánh sáng nó hắt lại: màu trắng giữ nguyên, màu đen hấp thụ",
+        "scatteringDistribution": "Ở 0, sương hắt ánh sáng về mọi phía như nhau; càng gần 1, ánh sáng càng đi thẳng, và đèn nhìn xuyên qua sương có quầng sáng",
+        "emissive": "Màu ánh sáng do chính sương phát ra, kể cả trong bóng tối; nếu là màu đen, sương không phát sáng",
+        "emissiveIntensity": "Nhân ánh sáng tự phát: 2 làm nó sáng gấp đôi",
+        "startDistance": "Sương không hiện ở gần camera hơn khoảng cách này. Thiết lập “fogSphereStartDistance” của engine, ban đầu là 10 mét, được ưu tiên khi nó lớn hơn",
+        "sortPriority": "Khi hai khối cầu chồng lên nhau, khối có độ ưu tiên thấp hơn được vẽ phía sau khối kia, bất kể khoảng cách"
+      },
+      "needs": {
+        "radial": "Hãy tăng mật độ ở tâm lên trên 0 trước.",
+        "height": "Hãy tăng mật độ theo độ cao lên trên 0 trước.",
+        "emissive": "Hãy chọn ánh sáng tự phát khác màu đen trước."
       }
     },
     "bodyCapsule": {

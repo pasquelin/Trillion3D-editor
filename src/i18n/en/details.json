@@ -17,6 +17,7 @@
       "particleEffect": "Particle Effect",
       "ambientSound": "Ambient Sound",
       "audioVolume": "Audio Volume",
+      "fogSphere": "Fog Sphere",
       "sequencePlayer": "Sequence Player"
     },
     "shapes": {
@@ -470,7 +471,29 @@
       "exposure": "Exposure",
       "exposureHint": "Multiplies the light received: 1 leaves it as it is, 2 doubles it. It counts only while auto exposure is unticked.",
       "needs": {
-        "exposureFixed": "Untick “Auto exposure” first."
+        "exposureFixed": "Untick “Auto exposure” first.",
+        "lensStoppedDown": "First give “Aperture” a number above “Widest aperture”: the spots are round otherwise.",
+        "depthBlur": "Raise “Depth blur radius” above 0 first.",
+        "swirl": "Give “Blur swirl” a value other than 0 first.",
+        "swirlBox": "Give the swirl-free area a width and a height first.",
+        "barrel": "Raise “Barrel length” above 0 first.",
+        "lensBladesDrawn": "Choose a higher quality first, or turn on “Depth of Field Gather Bokeh” (Rendering › Image Effects): the quality in effect draws round spots.",
+        "lensSwirlDrawn": "Choose a higher quality first, or turn on “Depth of Field Recombine” (Rendering › Image Effects): the quality in effect draws no swirl.",
+        "lensBarrelDrawn": "The quality in effect draws no shade of the barrel. Choose a higher quality, or the “Occlusion” value for “Depth of Field Background Scatter” (Rendering › Image Effects).",
+        "lensBarrelShare": "Raise “Depth of Field Scatter Max Ratio” above 0 first (Rendering › Image Effects): nothing is scattered otherwise, and the barrel shows only there.",
+        "bloomIntensity": "Raise the bloom’s “Intensity” above 0 first.",
+        "bloomGaussian": "Choose the “Gaussian” method first: the convolution does not read this setting.",
+        "bloomGaussianIntensity": "Raise “Gaussian Blur Intensity” above 0 first.",
+        "bloomConvolution": "Choose the “Convolution” method first.",
+        "bloomKernel": "Give “Kernel” a picture first: the glow stays Gaussian without it.",
+        "bloomKernelUnread": "Choose another picture for “Kernel” first: this one cannot be read, and the glow stays Gaussian. The log says why.",
+        "bloomSpread": "Raise “Convolution Intensity” and “Scatter Dispersion” above 0 first.",
+        "bloomBoost": "First give “Boost Ceiling” a number above “Boost Threshold”.",
+        "blurMaxReset": "Put “Motion Blur Max Override” back to -1 first (Rendering › Image Effects).",
+        "blurFrameRateReset": "Put “Motion Blur Target FPS Override” back to -1 first (Rendering › Image Effects).",
+        "blurScale": "Raise “Motion Blur Scale” above 0 first (Rendering › Image Effects).",
+        "blurAmount": "Raise the motion blur’s “Amount” above 0 first.",
+        "blurMax": "Raise “Longest Streak” above 0 first."
       },
       "toneMapping": "Display curve",
       "toneMappingHint": "Brings the scene’s light down to a screen’s colours. “Filmic” softens highlights like film; “None” cuts them off.",
@@ -493,6 +516,10 @@
       "thresholdHint": "The brightness past which a point glows; -1 lets every point glow, in proportion to its light.",
       "radius": "Radius",
       "radiusHint": "Multiplies the size of each of the glow’s six levels: higher, it spreads further.",
+      "bloomKernel": "Kernel",
+      "bloomKernelHint": "The square picture of how one point of light spreads, brightest at its centre: a star, a streak. An .hdr or .exr file keeps a centre far brighter than the rest.",
+      "motionBlur": "Motion Blur",
+      "motionBlurHint": "Stretches what moves fast, like a camera’s open shutter",
       "depthOfField": "Depth of Field",
       "depthOfFieldHint": "Focuses at one distance and lets the rest fall away",
       "enabled": "Enabled",
@@ -500,7 +527,8 @@
       "focusDistance": "Focus distance",
       "focusDistanceHint": "The distance, in metres, at which the image is sharp.",
       "aperture": "Aperture",
-      "apertureHint": "The lens’ opening as an f-number, 1 to 32: the larger, the more of the scene stays sharp."
+      "apertureHint": "The lens’ opening as an f-number, 1 to 32: the larger, the more of the scene stays sharp.",
+      "filmCameraNote": "A camera with a cinema lens that focuses puts its own settings in place of these while it is on air, in play or in a sequence: focus, aperture, widest aperture, blades, sensor width, squeeze and proportions."
     },
     "partition": {
       "title": "HLOD",
@@ -621,6 +649,39 @@
         "armYaw": "How far the arm swings round the base, as an actor turns about Y: positive to the left, 0 straight ahead of the base (−Z). A sequence animates it with its Crane Yaw track for a sweep",
         "lockMountPitch": "On, the mount tilts with the arm and points the camera the way it goes; off, it stays level",
         "lockMountYaw": "On, the mount swings with the arm and turns the camera the way it points; off, it keeps facing straight ahead of the base"
+      }
+    },
+    "fogSphere": {
+      "title": "Fog Sphere",
+      "description": "A round fog, thick at its centre and gone at its edge. Its radius is 5 metres times the largest scale of the actor.",
+      "fields": {
+        "radialDensity": "Density at Centre",
+        "heightDensity": "Density by Height",
+        "heightFalloff": "Height Falloff",
+        "heightOffset": "Layer Height",
+        "albedo": "Fog Colour",
+        "scatteringDistribution": "Forward Scattering",
+        "emissive": "Own Light",
+        "emissiveIntensity": "Own Light Strength",
+        "startDistance": "Start Distance (m)",
+        "sortPriority": "Sort Priority"
+      },
+      "fieldHints": {
+        "radialDensity": "How thick the fog is at the centre, per metre; it falls to nothing at the edge of the sphere. At 0, no fog shows at all",
+        "heightDensity": "How thick the fog is at the height of its layer, per metre. It multiplies with the density at the centre: at 0, no fog shows at all",
+        "heightFalloff": "How fast the fog thins out going up: a small value fills the sphere, a large one keeps a thin layer",
+        "heightOffset": "The height where the layer is at its full density, in radii of the sphere: 0 at the centre, -1 at the very bottom, 1 at the very top",
+        "albedo": "The tint the fog gives the light it sends back: white keeps it as it is, black absorbs it",
+        "scatteringDistribution": "At 0, the fog sends light every way alike; toward 1, it lets it run straight on, and a lamp seen through it wears a halo",
+        "emissive": "The colour of the light the fog gives off itself, even in the dark; in black, it gives none",
+        "emissiveIntensity": "Multiplies its own light: 2 makes it twice as bright",
+        "startDistance": "The fog does not show closer to the camera than this. The engine setting “fogSphereStartDistance”, 10 metres at first, wins where it is larger",
+        "sortPriority": "Where two spheres overlap, the lower priority is drawn behind the other, whatever the distance"
+      },
+      "needs": {
+        "radial": "Raise the density at the centre above 0 first.",
+        "height": "Raise the density by height above 0 first.",
+        "emissive": "Choose an own light other than black first."
       }
     },
     "bodyCapsule": {

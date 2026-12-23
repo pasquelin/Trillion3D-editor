@@ -61,6 +61,7 @@
       "particleEffect": "Memainkan sistem partikel di tempat ia berdiri: pilih sistemnya di Detail",
       "ambientSound": "Memainkan suara di tempat ia berdiri, makin pelan saat menjauh: pilih suara di Detail",
       "audioVolume": "Kotak yang memberi gaung pada kamera di dalamnya dan meredam suara di sisi lain dindingnya",
+      "fogSphere": "Bola kabut yang diletakkan di adegan, juga terlihat di game: skalanya menentukan ukurannya, pengaturannya ada di Detail",
       "sequencePlayer": "Memutar sebuah Level Sequence di adegan: saat dimulai, saat pemain masuk ke sebuah pemicu, pada sebuah acara atau dari sebuah skrip; pilih sekuensnya di Detail"
     },
     "noLevel": "Buka adegan untuk menempatkan aktor di dalamnya."

@@ -17,6 +17,7 @@
       "particleEffect": "Efecto de partículas",
       "ambientSound": "Sonido ambiente",
       "audioVolume": "Volumen de audio",
+      "fogSphere": "Esfera de niebla",
       "sequencePlayer": "Reproductor de secuencias"
     },
     "shapes": {
@@ -470,7 +471,29 @@
       "exposure": "Exposición",
       "exposureHint": "Multiplica la luz recibida: 1 la deja tal cual, 2 la duplica. Solo cuenta mientras la exposición automática esté desmarcada.",
       "needs": {
-        "exposureFixed": "Desmarque primero «Exposición automática»."
+        "exposureFixed": "Desmarque primero «Exposición automática».",
+        "lensStoppedDown": "Primero da a «Apertura» un número mayor que «Apertura máxima»: si no, las manchas son redondas.",
+        "depthBlur": "Primero sube «Radio del desenfoque de profundidad» por encima de 0.",
+        "swirl": "Primero da a «Remolino del desenfoque» un valor distinto de 0.",
+        "swirlBox": "Primero da una anchura y una altura a la zona sin remolino.",
+        "barrel": "Primero sube «Longitud del tubo» por encima de 0.",
+        "lensBladesDrawn": "Primero elige una calidad más alta o activa «Bokeh de la recolección» (Renderizado › Efectos de imagen): la calidad vigente dibuja manchas redondas.",
+        "lensSwirlDrawn": "Primero elige una calidad más alta o activa «Desenfoque ligero de recombinación» (Renderizado › Efectos de imagen): la calidad vigente no dibuja el remolino.",
+        "lensBarrelDrawn": "La calidad vigente no dibuja la sombra del tubo. Elige una calidad más alta o el valor «Oclusión» para «Dispersión del fondo» (Renderizado › Efectos de imagen).",
+        "lensBarrelShare": "Primero sube «Proporción máxima dispersada» por encima de 0 (Renderizado › Efectos de imagen): si no, no se dispersa nada, y el tubo solo se ve ahí.",
+        "bloomIntensity": "Primero sube la «Intensidad» del halo por encima de 0.",
+        "bloomGaussian": "Primero elige el método «Gaussiano»: la convolución no lee este ajuste.",
+        "bloomGaussianIntensity": "Primero sube «Intensidad de los desenfoques gaussianos» por encima de 0.",
+        "bloomConvolution": "Primero elige el método «Convolución».",
+        "bloomKernel": "Primero da una imagen a «Núcleo»: sin ella, el halo sigue siendo gaussiano.",
+        "bloomKernelUnread": "Primero elige otra imagen para «Núcleo»: esta no se puede leer, y el halo sigue siendo gaussiano. El registro dice por qué.",
+        "bloomSpread": "Primero sube «Intensidad de la convolución» y «Dispersión» por encima de 0.",
+        "bloomBoost": "Primero da a «Techo del refuerzo» un número mayor que «Umbral del refuerzo».",
+        "blurMaxReset": "Primero devuelve «Estela máxima forzada» a -1 (Renderizado › Efectos de imagen).",
+        "blurFrameRateReset": "Primero devuelve «Velocidad objetivo forzada» a -1 (Renderizado › Efectos de imagen).",
+        "blurScale": "Primero sube «Escala de la intensidad del desenfoque» por encima de 0 (Renderizado › Efectos de imagen).",
+        "blurAmount": "Primero sube la «Fuerza» del desenfoque de movimiento por encima de 0.",
+        "blurMax": "Primero sube «Estela más larga» por encima de 0."
       },
       "toneMapping": "Curva de visualización",
       "toneMappingHint": "Lleva la luz de la escena a los colores de una pantalla. «Fílmica» suaviza las altas luces como una película; «Ninguna» las corta de golpe.",
@@ -493,6 +516,10 @@
       "thresholdHint": "Luminosidad a partir de la cual un punto brilla; -1 hace brillar todos los puntos, en proporción a su luz.",
       "radius": "Radio",
       "radiusHint": "Multiplica el tamaño de cada uno de los seis niveles del resplandor: cuanto mayor sea, más se extiende.",
+      "bloomKernel": "Núcleo",
+      "bloomKernelHint": "La imagen cuadrada de cómo se extiende un punto de luz, con el centro como parte más clara: una estrella, una estela. Un archivo .hdr o .exr conserva un centro mucho más intenso que el resto.",
+      "motionBlur": "Desenfoque de movimiento",
+      "motionBlurHint": "Estira lo que se mueve rápido, como el obturador abierto de una cámara",
       "depthOfField": "Profundidad de campo",
       "depthOfFieldHint": "Enfoca a una distancia y deja que el resto se difumine",
       "enabled": "Activado",
@@ -500,7 +527,8 @@
       "focusDistance": "Distancia de enfoque",
       "focusDistanceHint": "Distancia, en metros, a la que la imagen está nítida.",
       "aperture": "Apertura",
-      "apertureHint": "Apertura del objetivo como número f, de 1 a 32: cuanto mayor sea, más parte de la escena se mantiene nítida."
+      "apertureHint": "Apertura del objetivo como número f, de 1 a 32: cuanto mayor sea, más parte de la escena se mantiene nítida.",
+      "filmCameraNote": "Una cámara con objetivo de cine que enfoca pone sus propios ajustes en lugar de estos mientras está en antena, en el juego o en una secuencia: enfoque, apertura, apertura máxima, láminas, anchura del sensor, factor anamórfico y proporciones."
     },
     "partition": {
       "title": "HLOD",
@@ -621,6 +649,39 @@
         "armYaw": "Cuánto gira el brazo alrededor de la base, como un actor gira alrededor de Y: positivo hacia la izquierda, 0 recto frente a la base (−Z). Una secuencia lo anima con su pista Giro del brazo para un barrido",
         "lockMountPitch": "Activado, la montura se inclina con el brazo y apunta la cámara en su dirección; desactivado, se mantiene horizontal",
         "lockMountYaw": "Activado, la montura gira con el brazo y orienta la cámara en su dirección; desactivado, mira siempre recto frente a la base"
+      }
+    },
+    "fogSphere": {
+      "title": "Esfera de niebla",
+      "description": "Una niebla redonda, densa en el centro y nula en el borde. Su radio es de 5 metros, multiplicado por la mayor escala del actor.",
+      "fields": {
+        "radialDensity": "Densidad en el centro",
+        "heightDensity": "Densidad en altura",
+        "heightFalloff": "Adelgazamiento en altura",
+        "heightOffset": "Altura de la capa",
+        "albedo": "Color de la niebla",
+        "scatteringDistribution": "Dispersión hacia delante",
+        "emissive": "Luz propia",
+        "emissiveIntensity": "Fuerza de la luz propia",
+        "startDistance": "Distancia inicial (m)",
+        "sortPriority": "Prioridad de visualización"
+      },
+      "fieldHints": {
+        "radialDensity": "El espesor de la niebla en el centro, por metro; baja hasta cero en el borde de la esfera. Con 0, no se ve ninguna niebla",
+        "heightDensity": "El espesor de la niebla a la altura de su capa, por metro. Se multiplica por la densidad en el centro: con 0, no se ve ninguna niebla",
+        "heightFalloff": "La rapidez con que la niebla se adelgaza al subir: un valor pequeño llena la esfera, uno grande conserva una capa fina",
+        "heightOffset": "La altura en la que la capa tiene su densidad máxima, en radios de la esfera: 0 en el centro, -1 abajo del todo, 1 arriba del todo",
+        "albedo": "El tono que la niebla da a la luz que devuelve: el blanco la deja igual, el negro la absorbe",
+        "scatteringDistribution": "Con 0, la niebla devuelve la luz por todos lados; cerca de 1, la deja seguir recto y una lámpara vista a través de ella tiene un halo",
+        "emissive": "El color de la luz que la niebla emite por sí misma, incluso en la oscuridad; en negro, no emite ninguna",
+        "emissiveIntensity": "Multiplica la luz propia: 2 la hace el doble de intensa",
+        "startDistance": "La niebla no se ve más cerca de la cámara que esta distancia. El ajuste del motor «fogSphereStartDistance», 10 metros al principio, prevalece cuando es mayor",
+        "sortPriority": "Cuando dos esferas se solapan, la de prioridad más baja se dibuja detrás de la otra, sea cual sea la distancia"
+      },
+      "needs": {
+        "radial": "Primero sube la densidad en el centro por encima de 0.",
+        "height": "Primero sube la densidad en altura por encima de 0.",
+        "emissive": "Primero elige una luz propia distinta del negro."
       }
     },
     "bodyCapsule": {

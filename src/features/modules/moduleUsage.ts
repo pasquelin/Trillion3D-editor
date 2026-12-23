@@ -1,6 +1,12 @@
 import { projectPathsWhere } from '@/features/content/fileOps'
 import { backdropOf } from '@/features/details/backdrop'
-import { focusesAtDistance, parseLevel, type Actor, type Level } from '@/model/level'
+import {
+  focusesAtDistance,
+  parseLevel,
+  type Actor,
+  type Level,
+  type PostSettings,
+} from '@/model/level'
 import { instanceCount } from '@/model/foliageInstances'
 import { machineOf, NO_MACHINE } from '@/model/machine'
 import { isAvatarPath, readAvatar } from '@/model/avatar'
@@ -41,6 +47,11 @@ type Usage = (project: ProjectContents) => ModuleUse[]
 /** How many of the scenes hold a world layer of `kind`: a terrain, a scatter. */
 const holding = (levels: readonly Level[], kind: WorldLayer['kind']): number =>
   levels.filter(level => layersOf(level).some(layer => layer.kind === kind)).length
+
+/** How many of the scenes set one of `names`, what they say of an effect of the picture
+ *  (`settings.post`). */
+const setting = (levels: readonly Level[], ...names: (keyof PostSettings)[]): number =>
+  levels.filter(level => names.some(name => level.settings.post?.[name] !== undefined)).length
 
 /** How many of the actors of every scene `test` takes. */
 const counted = (levels: readonly Level[], test: (actor: Actor) => boolean): number =>
@@ -117,6 +128,10 @@ export const MODULE_USAGE: Readonly<Record<string, Usage>> = {
     { use: 'audioVolumes', count: counted(levels, actor => actor.kind === 'audioVolume') },
     { use: 'soundFiles', count: filesOf(files, 'audio') },
   ],
+  // Without it no fog sphere is drawn, in the scenes nor in the game: the actors stay.
+  fog: ({ levels }) => [
+    { use: 'fogSpheres', count: counted(levels, actor => actor.kind === 'fogSphere') },
+  ],
   // Without them no effect plays, in the scenes nor in the game: the actors and files stay.
   particles: ({ levels, files }) => [
     { use: 'effects', count: counted(levels, actor => actor.kind === 'particleEffect') },
@@ -125,14 +140,9 @@ export const MODULE_USAGE: Readonly<Record<string, Usage>> = {
   // Without it the picture has no bloom, no depth of field, no motion blur: the scenes' settings
   // and the cameras' focus stay.
   effects: ({ levels }) => [
-    {
-      use: 'bloomScenes',
-      count: levels.filter(level => level.settings.post?.bloom !== undefined).length,
-    },
-    {
-      use: 'focusScenes',
-      count: levels.filter(level => level.settings.post?.depthOfField !== undefined).length,
-    },
+    { use: 'bloomScenes', count: setting(levels, 'bloom', 'bloomKernel') },
+    { use: 'blurScenes', count: setting(levels, 'motionBlur') },
+    { use: 'focusScenes', count: setting(levels, 'depthOfField') },
     { use: 'focusCameras', count: counted(levels, focuses) },
   ],
   // Without it a scene has no ground of its own: no terrain built, nothing scattered over it, no

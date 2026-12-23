@@ -1,4 +1,4 @@
-import type { Object3D } from 'trillion3d'
+import type { Object3D, World } from 'trillion3d'
 import type { ScatterLayer, WorldLayer } from '@/model/world'
 import { createCellEdit } from '@/model/foliageInstances'
 import { getHeightAt, type ReliefHeightLayer } from '@/shared/domain/relief'
@@ -14,6 +14,8 @@ import type { Engine } from '@/engine/loadEngine'
 import type { AssetSource } from './build'
 import type { DrawnSet } from './foliageSurface'
 import type { TerrainFiles } from './terrainFiles'
+import { workFor } from './worldWork'
+import { messageOf } from '@shared/guards'
 
 /**
  * The props scatter layers place. The poses are AI Desktop Studio's own (`scatterGenerate.ts`),
@@ -35,6 +37,8 @@ const SETTLE_MS = 250
 
 type ScatterHost = {
   engine: Engine
+  /** The world that waits for its props to be placed (`worldSettled`). */
+  world?: World
   scene: { load(url: string): Promise<Object3D> }
   assets: AssetSource
   files: TerrainFiles
@@ -49,6 +53,12 @@ export function createScatterSurface(_root: Object3D, host: ScatterHost) {
   const listeners = new Set<(sets: readonly DrawnSet[]) => void>()
   let latest: readonly WorldLayer[] = []
   let timer: ReturnType<typeof setTimeout> | null = null
+  /** Ends the wait for the layers asked for, once placed or let go. */
+  let placedNow: (() => void) | null = null
+  const endWait = () => {
+    placedNow?.()
+    placedNow = null
+  }
 
   const ground = (layers: readonly WorldLayer[]): ScatterGround => {
     const terrains = terrainsOf(layers, host.files)
@@ -57,8 +67,34 @@ export function createScatterSurface(_root: Object3D, host: ScatterHost) {
 
   const drawn = () => [...placed.values()].flatMap(held => held.sets)
 
-  const settle = () => {
+  /** Bumped by each sync and by the end: a wait for heights overtaken places nothing. */
+  let asked = 0
+
+  /** The terrains' heights the props stand on, still to be read; none for props on none. */
+  const unread = (): Promise<unknown>[] =>
+    enabledScatters(latest).length === 0
+      ? []
+      : enabledTerrains(latest)
+          .map(terrain => terrain.heightmap.assetId)
+          .filter(path => !host.files.heightmap(path))
+          .map(path => host.files.loadHeightmap(path))
+
+  const settle = async () => {
     timer = null
+    const mine = asked
+    try {
+      const heights = unread()
+      // One that cannot be read is said by its terrain (`terrainSurface.ts`): placed without it.
+      if (heights.length > 0) await Promise.allSettled(heights)
+      if (mine === asked) place()
+    } catch (error) {
+      host.warn(`scatter: ${messageOf(error)}`)
+    } finally {
+      if (mine === asked) endWait()
+    }
+  }
+
+  const place = () => {
     const layers = latest
     const wanted = enabledScatters(layers)
     const ids = new Set(wanted.map(layer => layer.id))
@@ -85,9 +121,11 @@ export function createScatterSurface(_root: Object3D, host: ScatterHost) {
   return {
     sync(layers: readonly WorldLayer[]) {
       latest = layers
+      asked += 1
       if (timer) clearTimeout(timer)
       const now = placed.size === 0
-      timer = setTimeout(settle, now ? 0 : SETTLE_MS)
+      timer = setTimeout(() => void settle(), now ? 0 : SETTLE_MS)
+      placedNow ??= workFor(host.world)
     },
     /** Hears the props to draw, at once with what stands now, and each time a layer is placed. */
     onPlaced(listener: (sets: readonly DrawnSet[]) => void): () => void {
@@ -100,7 +138,9 @@ export function createScatterSurface(_root: Object3D, host: ScatterHost) {
       return scatterPosesOf(layer, layerRegion(layer), ground(layers))
     },
     dispose() {
+      asked += 1
       if (timer) clearTimeout(timer)
+      endWait()
       placed.clear()
       for (const listener of listeners) listener([])
       listeners.clear()

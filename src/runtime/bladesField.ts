@@ -9,6 +9,7 @@ import type {
 import type { Engine } from '@/engine/loadEngine'
 import type { GrassBladesVariety, GrassType } from '@/model/foliage'
 import { messageOf } from '@shared/guards'
+import { underWay } from './worldWork'
 
 /**
  * The grass's blades, the engine's to grow and draw (`terrain.grass`, a variety of `blades`): no
@@ -112,6 +113,9 @@ function changesOf(variety: GrassVariety): GrassBladesChanges {
 export function createBladesField(host: BladesFieldHost) {
   const grown = new Map<string, Grown>()
 
+  const say = (options: TerrainGrassOptions, error: unknown) =>
+    host.warn(`grass ${options.name ?? options.layer}: ${messageOf(error)}`)
+
   const letGo = (held: Grown) => {
     held.gone = true
     held.node?.dispose()
@@ -131,7 +135,7 @@ export function createBladesField(host: BladesFieldHost) {
         varieties[index] = variety
         changed = true
       } catch (error) {
-        host.warn(`grass ${wanted.name ?? wanted.layer}: ${messageOf(error)}`)
+        say(wanted, error)
       }
     })
     // A refused variety stays as it was, and is asked again by the next change.
@@ -149,29 +153,33 @@ export function createBladesField(host: BladesFieldHost) {
       applied: options,
       wanted: options,
     }
-    host.engine.terrain.grass(host.world, terrain, options).then(
-      node => {
-        // Let go while it grew: what landed goes at once.
-        if (held.gone) return node.dispose()
-        held.node = node
-        // Changed while it grew: brought to the latest.
-        bring(held)
-        host.onChange()
-      },
-      error => {
-        if (held.gone) return
-        const refused = JSON.stringify(options)
-        // Mended while it grew: the options last asked for grown at once, each refusal a sync's.
-        if (JSON.stringify(held.wanted) !== refused) {
-          letGo(held)
-          grown.set(pair, grow(pair, terrain, held.wanted))
-        } else {
-          // Refused: grown again by the next sync that asks for other options, the field mended.
-          held.refused = refused
-        }
-        host.warn(`grass ${options.name ?? options.layer}: ${messageOf(error)}`)
-      },
-    )
+    const landing = host.engine.terrain
+      .grass(host.world, terrain, options)
+      .then(
+        node => {
+          // Let go while it grew: what landed goes at once.
+          if (held.gone) return node.dispose()
+          held.node = node
+          // Changed while it grew: brought to the latest.
+          bring(held)
+          host.onChange()
+        },
+        error => {
+          if (held.gone) return
+          const refused = JSON.stringify(options)
+          // Mended while it grew: the options last asked for grown at once, each refusal a sync's.
+          if (JSON.stringify(held.wanted) !== refused) {
+            letGo(held)
+            grown.set(pair, grow(pair, terrain, held.wanted))
+          } else {
+            // Refused: grown again by the next sync that asks for other options, the field mended.
+            held.refused = refused
+          }
+          say(options, error)
+        },
+      )
+      .catch((error: unknown) => say(options, error))
+    underWay(host.world, landing)
     return held
   }
 

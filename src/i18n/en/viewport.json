@@ -4,6 +4,16 @@
     "calibrating": "First visit: the engine measures the GPU (a few seconds, once)",
     "noWebgpu": "The engine cannot draw with WebGPU in this browser. Open the editor in an up-to-date Chrome, Edge or Safari.",
     "failed": "The engine could not start in this view: the Output Log says why.",
+    "reference": {
+      "start": "Draw the reference image",
+      "startHint": "Draws the view very slowly and with no computing shortcut, then saves it among the project’s images: a rendering setting is compared with it",
+      "stop": "Stop the reference image",
+      "stopHint": "Stops the drawing under way; nothing is saved",
+      "task": "Reference image: {{name}}",
+      "file": "reference",
+      "saved": "Reference image saved: {{path}}",
+      "failed": "The reference image of {{name}} was not drawn"
+    },
     "mode": "Editor mode: what the tool column and the panels work on in the tab in front",
     "editorModes": {
       "select": "Selection Mode",

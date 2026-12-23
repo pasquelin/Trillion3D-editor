@@ -8,6 +8,31 @@
     "compileFailed": "Oyun dışa aktarılmadı: {{model}} için son derleme başarısız oldu ({{reason}}); oyun kaynağıyla artık eşleşmeyen bir modeli dağıtırdı. Yeniden derleyin, sonra dışa aktarın.",
     "compileCancelled": "Oyun dışa aktarılmadı: {{model}} için son derleme durduruldu; oyun kaynağıyla artık eşleşmeyen bir modeli dağıtırdı. Yeniden derleyin, sonra dışa aktarın.",
     "behindHlod": "Oyun dışa aktarılmadı: {{models}} derlemesi, {{scene}} sahnesinin HLOD’u arkasında sırasını bekliyor; bu HLOD yarım saate kadar hesaplayabilir, çünkü sayfa aynı anda yalnızca bir şey derler. Bitmesini bekleyin ya da Derleme penceresinde durdurun, sonra dışa aktarın.",
+    "scene": {
+      "title": "Sahne glTF olarak dışa aktarılsın mı?",
+      "body": "glTF biçimi bu sahnedeki her şeyi korumaz.",
+      "confirm": "Dışa aktar",
+      "done": "Sahne dışa aktarıldı: {{file}}",
+      "more": "{{names}} ve {{more, number}} tane daha",
+      "losses": {
+        "model": "Derlenmiş modeller boş düğüm olarak yazıldı; kaynak dosyalarını paylaşın: {{names}}.",
+        "actor-kind": "glTF’nin tanımadığı aktörler boş düğüm olarak yazıldı: {{names}}.",
+        "behaviour": "Fizik ve bileşenler dışarıda bırakıldı: {{names}}.",
+        "light-files": "Işıklar deseni, profili veya görüntüsü olmadan yazıldı: {{names}}.",
+        "shadow": "Kapatılan ve diğer yazılımların yeniden açabileceği gölgeler: {{names}}.",
+        "camera-look": "Kameralar netlemesi, görüntü payı veya görüntü efektleri olmadan yazıldı: {{names}}.",
+        "light-kind": "glTF’nin tanımadığı ışıklar dışarıda bırakıldı: {{names}}.",
+        "material-file": "Kısmen okunan veya hiç okunamayan materyal dosyaları: {{names}}.",
+        "material-replaced": "Grafiği olmadan en yakın basit materyalle değiştirilen materyaller: {{names}}.",
+        "material-changed": "Bir ayarı veya dokusu eksik yazılan materyaller: {{names}}.",
+        "picture": "Eksik veya okunamayan görüntüler dışarıda bırakıldı: {{names}}.",
+        "landscape": "Peyzaj yazılmaz.",
+        "scatter": "Dağıtılan nesneler yazılmaz.",
+        "foliage": "Bitki örtüsü yazılmaz.",
+        "surroundings": "Gökyüzü, arka plan ve görüntü ayarları yazılmaz.",
+        "other": "Motorun bildirdiği diğer kayıplar: {{names}}."
+      }
+    },
     "unsaved": {
       "title": "Dışa aktarmadan önce kaydedilsin mi?",
       "body": "Dışa aktarma, dosyaları kaydedildikleri hâliyle alır. Bu belgelerde kaydedilmemiş değişiklikler var: {{files}}",

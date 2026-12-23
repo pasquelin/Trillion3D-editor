@@ -2705,6 +2705,40 @@
         "bladeCount": "Diyaframın kaç kanadı olduğu: bulanık ışık lekelerinin biçimini belirler; az kanatla çokgen, çok kanatla neredeyse bir daire olur.",
         "cropAspectRatio": "Sensör görüntüsünün kırpıldığı biçim, genişlik bölü yükseklik: 2,39 sinemaskop formatını verir. 0’da kırpma yoktur.",
         "focusMethod": "Kamera oyunun ya da bir sekansın görünümü olduğu sürece alan derinliğine ne verdiği: “Yok” sahnenin ayarını bırakır; “Manuel” verilen mesafeye odaklanır; “Aktör takibi” bir aktörü gittiği her yerde net tutar; “Devre dışı” alan derinliğini kapatır."
+      },
+      "depthOfField": {
+        "minAperture": "Objektifin en küçük f sayısı. Bunun ötesinde bulanık lekeler kanatların şeklini alır; bu diyaframda veya altında yuvarlaktır. 0, kanatları düz tutar.",
+        "bladeCount": "Diyaframdaki kanat sayısı, 4 ile 16 arası: bulanık ışık lekelerine şeklini verirler; az kanatla çokgen, çok kanatla neredeyse daire.",
+        "sensorWidth": "Sensörün milimetre cinsinden genişliği: aynı görüş açısında daha geniş bir sensör daha güçlü bulanıklaştırır.",
+        "squeezeFactor": "Anamorfik objektifin katsayısı: 1 bulanık lekeleri yuvarlak tutar, daha yüksek değerler onları uzatır.",
+        "aspectRatioScalar": "Motorun sensör yüksekliğini aldığı görüntü oranlarını çarpar: 1 onları olduğu gibi bırakır.",
+        "blurByDepthAmount": "Derinlik bulanıklığının yarıçapının yarısına ulaştığı mesafe, kilometre cinsinden: ne kadar küçükse uzaklar o kadar çabuk bulanır.",
+        "depthBlurRadius": "Odak ne olursa olsun mesafeyle büyüyen, pus gibi bir bulanıklık. 1920 genişliğinde bir görüntünün pikselleriyle sayılır; 0 hiç eklemez.",
+        "petzvalBokeh": "Bulanık lekeleri görüntü merkezinin çevresinde uzatan Petzval objektifinin gücü. İşaret, uzama yönünü değiştirir; 0 hiçbir şeyi uzatmaz.",
+        "petzvalFalloff": "Girdabın merkezden kenarlara ne kadar hızlı büyüdüğü: yüksek değerde kenarlara yakın toplanır.",
+        "petzvalExclusionBox": "Girdabın dokunmadığı, görüntünün ortasındaki dikdörtgen: görüntünün payı olarak genişliği ve yüksekliği, 0 ile 1 arası.",
+        "petzvalExclusionRadius": "Bu dikdörtgenin köşelerinin yuvarlaklığı: 0 köşeleri dik tutar, 1 en fazla yuvarlar.",
+        "barrelRadius": "Objektif tüpünün santimetre cinsinden yarıçapı: ne kadar darsa, kenarlara yakın bulanık lekeleri o kadar çok keser, kedi gözü gibi.",
+        "barrelLength": "Objektif tüpünün santimetre cinsinden uzunluğu: ne kadar uzunsa, bulanık lekeler kenarlarda o kadar çok kesilir. 0 değerinde tüp yoktur."
+      },
+      "bloom": {
+        "method": "Işık taşmasının nasıl oluştuğu. “Gauss” en düşük maliyetle altı yuvarlak bulanıklığı toplar. “Evrişim” her ışığı bir çekirdek görüntüsüne göre yayarak yıldızlar ve çizgiler oluşturur; daha pahalıdır ve bu görüntüyü ister.",
+        "gaussianIntensity": "“Yoğunluk” değerine ek olarak yalnızca Gauss yönteminin ışık taşmasını çarpar: 0 onu kapatır.",
+        "convolutionFields": {
+          "intensity": "Evrişimin görüntü ışığının ne kadarını ışık taşmasına aktardığı: görüntü o ölçüde kararır. 0 evrişimi kapatır.",
+          "scatterDispersion": "Çekirdeğin merkezinin dışına yaydığı ışığı çarpar: yüksek değerde ışık taşmasına daha çok ışık geçer; 0 hiç yaymaz.",
+          "size": "Çekirdeğin görüntü genişliğine göre genişliği, 0 ile 1 arası: ne kadar büyükse ışık taşması o kadar uzağa yayılır ve maliyeti artar. 1’in üstü 1 sayılır.",
+          "preFilterMin": "Bir noktanın yayılmadan önce güçlendirildiği parlaklık eşiği: böylece bir lamba veya güneş ışık taşması yapar, aydınlatılmış bir duvar yapmaz.",
+          "preFilterMax": "Güçlendirilmiş bir noktanın ulaşabileceği en yüksek parlaklık. “Güçlendirme eşiği” değerinin altında hiçbir nokta güçlendirilmez.",
+          "preFilterMult": "Eşiğin üzerindeki parlaklığı çarpar: yüksek değerde parlak ışıklar daha güçlü ışık taşması yapar.",
+          "bufferScale": "Hesaplamadan önce görüntünün çevresine, genişliğinin payı olarak eklenen şerit: fazla darsa bir kenarda kesilen ışık taşması diğer kenardan geri gelir; genişse maliyeti artar."
+        }
+      },
+      "motionBlur": {
+        "amount": "İzlerin bir kare boyunca alınan yola göre uzunluğu, 0 ile 1 arası: yüksek değerde hareket eden şey daha uzun iz bırakır. 0 bulanıklığı kapatır.",
+        "max": "Hiçbir izin aşamadığı uzunluk, görüntü genişliğinin yüzdesi olarak: çok hızlı hareketleri sınırlar. 0 bulanıklığı kapatır.",
+        "motionBlurTargetFrameRate": "Bulanıklık, oyun bu hızda çalışıyormuş gibi hesaplanır: hızlı veya yavaş makinede aynı uzunlukta kalır. 0 gerçek hızı izler.",
+        "cameraMotion": "Dönen veya ilerleyen bir kamera çevreyi de bulanıklaştırır. İşaret kaldırılırsa yalnızca hareket eden nesneler iz bırakır."
       }
     },
     "compiler": {
@@ -2726,7 +2760,59 @@
       "objectSettings": "Her nesnenin ayarları: tümü için ayarlar, ardından bir desenin belirttiği nesneler için kurallar. Her ayar için ilk onu belirleyen kaynak geçerlidir: nesneye uyan ilk kural, sahne ayarı, nesnenin kaynak dosyadaki düğümünün meta verileri, sonra varsayılan değer. JSON olarak girilir. Varsayılan olarak motor seçer.",
       "lightmapBake": "Derlenmiş sahnede bir pişirilmiş ışık hacmi oluşturur: küresel harmonik tuğlalarına yerleştirilmiş dolaylı aydınlatma, path tracing yöntemiyle hesaplanır. Kapalıysa hiçbir şey pişirilmez; bir nesne de bazı ayarlarını değiştirebilir. Varsayılan olarak motor seçer.",
       "hairEndingPoint": "Saç telinin (Alembic ya da USD) her eğrisine, son segmentinin onda biri kadar uzantıda bir kontrol noktası daha ekler; böylece üçgen şerit bu son segmenti korur. Kapalıysa hiçbir nokta eklenmez. Varsayılan olarak açık.",
-      "hairGroups": "Saç gruplarının ayarları; JSON olarak girilir ve numaralarıyla belirtilir. İki seçenek var: grubun kenar bozulmasını önleyen ama onu daha kalın gösterebilen raster kararlılığı ve kısa saçların, altındaki yüzeyin, cilt gibi, ışığını almasını sağlayan aydınlatma dağılımı. Varsayılan olarak her grup proje ayarını izler."
+      "hairGroups": "Saç gruplarının ayarları; JSON olarak girilir ve numaralarıyla belirtilir. İki seçenek var: grubun kenar bozulmasını önleyen ama onu daha kalın gösterebilen raster kararlılığı ve kısa saçların, altındaki yüzeyin, cilt gibi, ışığını almasını sağlayan aydınlatma dağılımı. Varsayılan olarak her grup proje ayarını izler.",
+      "meshBuildFields": {
+        "storedTangents": "Açıkken model dosyaları, doku kabartmasını yönlendiren teğetleri saklar; kapalıyken (varsayılan) görüntü onları üçgenlerden yeniden hesaplar.",
+        "keptTriangles": "En ayrıntılı düzeyin kaynak üçgenlerden koruyabileceği pay, 0 ile 1 arası; 1’in altında en ince ayrıntı kaldırılır (varsayılan 1).",
+        "trimmedError": "En ayrıntılı düzeyin ulaşması gereken hata, mesh boyutunun yüzdesi olarak; 0’ın üzerinde bundan ince ayrıntılar kaldırılır (varsayılan 0).",
+        "dropNearCollapsed": "Açıkken iki köşesi birbirine 200 nanometreden yakın olan üçgen, derlemeden önce kaldırılır; kapalıyken (varsayılan) yalnızca köşeler çakışırsa kaldırılır.",
+        "alwaysResidentKib": "Görünüm ne olursa olsun mesh’in ne kadarının bellekte kaldığı: 32 KiB’lık sayfalar hâlinde en kaba düzeyleri. 0 (varsayılan) en azı olan tek sayfayı tutar.",
+        "recomputeNormals": "Açıkken (varsayılan) her noktanın baktığı yön üçgenlerden yeniden oluşturulur ve dosyadaki atılır; kapalıyken dosyadaki korunur. İskeletle hareket ettirilen bir mesh her zaman kendisininkini korur.",
+        "recomputeTangents": "Açıkken (varsayılan) saklanan teğetler yeniden oluşturulur; kapalıyken, normaller de korunuyorsa dosyadakiler korunur. Yalnızca teğetler saklandığında okunur.",
+        "useMikkTSpace": "Açıkken (varsayılan) yeniden oluşturulan teğetler, çoğu modelleme aracının kabartmayı pişirirken kullandığı yöntemi izler; kapalıyken her nokta kendi üçgenlerininkileri toplar.",
+        "computeWeightedNormals": "Açıkken, yeniden oluşturulan normallerde büyük üçgenler küçüklerden daha çok ağırlık taşır ve düz yüzler düz kalır; kapalıyken (varsayılan) hepsi eşit sayılır.",
+        "skinnedWeldPosition": "İskeletle hareket ettirilen bir mesh için: iki köşenin tek noktaya dönüştüğü, metre cinsinden aralık (varsayılan 0,0000002).",
+        "skinnedWeldNormal": "İskeletle hareket ettirilen bir mesh için: iki köşenin yönleri ne kadar farklı olursa hâlâ kaynaklanacağı (varsayılan 0,00002). Yüksek değerde keskin kenarlar yumuşar.",
+        "skinnedWeldTexture": "İskeletle hareket ettirilen bir mesh için: iki köşenin doku koordinatları ne kadar farklı olursa hâlâ kaynaklanacağı (varsayılan 0,0009765625).",
+        "voxelRays": "Voksellere dönüştürülen bir mesh için: yüzeyi okumak üzere her vokselden kaç ışın geçirildiği, en çok 1024 (varsayılan 64); 0 veya 1 tek ışın atar. Daha fazlası: daha doğru vokseller, ama daha uzun derleme.",
+        "voxelLevel": "Her şeyin hangi ayrıntı düzeyinden itibaren voksel olduğu. 0 (varsayılan): yalnızca voksellerin üçgenlerden ince olduğu yerde.",
+        "voxelBackUp": "Her ışının kaç voksel kenarı geriden başladığı; bu aralıkta çarpılan yüzey ne isabet ne de ıska sayılır (varsayılan 0). Eksenlere hizalı ışınlarda dikkate alınmaz.",
+        "voxelSeparable": "Açıkken bir vokselin ışınları yalnızca üç eksenini izler; kapalıyken (varsayılan) her yöne giderler.",
+        "voxelNdf": "Açıkken (varsayılan) her voksel, çarpılan yüzeylerin yönlerinin ne kadar ayrıştığını hatırlar ve ayrıştıkça aydınlatması daha mat olur; kapalıyken yalnızca ortalama yönlerini tutar.",
+        "voxelOpacity": "Açıkken bir ışının çarptığı her voksel korunur, kaplaması komşularına aktarılmaz; kapalıyken (varsayılan) kaldırılan bir vokselin kaplaması komşularına geçer.",
+        "allowMeshAssemblies": "Açıkken, glTF dosyasının parça montajı olarak tanımladığı bir mesh bu şekilde derlenir ve her parça kaç kez yinelense de bir kez saklanır; kapalıyken (varsayılan) yalnızca kendi üçgenleri çizilir.",
+        "distanceField": "Açıkken (varsayılan) yüzeye olan uzaklığın hacimsel bir haritası oluşturulur: gökyüzü oklüzyonu, yazılım ışın izleme ve güneşin uzak gölgesi onu okur. Kapalıyken mesh bunlarda hesaba katılmaz.",
+        "distanceFieldScale": "Bu mesh’in alanının inceliğini çarpar: 1’in üzerinde ince parçaları daha iyi korur ve daha çok bellek kullanır; 0 hiç alan oluşturmaz (varsayılan 1).",
+        "distanceFieldTwoSided": "Açıkken alan her üçgeni iki yüzden de görülüyormuş gibi ele alır; bitki örtüsü veya açık bir yüzey için kullanışlıdır. Çift taraflı materyaller her zaman böyledir. Varsayılan olarak kapalıdır.",
+        "distanceFieldDensity": "Alanın mesh’in santimetresi başına saydığı hücre sayısı (varsayılan 0,2): yükseldikçe daha doğru ve daha ağır olur. Değiştirmek tüm alanları yeniden oluşturur.",
+        "distanceFieldMaxResolution": "Alanın tek bir eksen boyunca sahip olabileceği en çok hücre sayısı (varsayılan 256); alan inceliği 1 veya daha düşük olan bir mesh bunun yarısına ulaşır.",
+        "maxMeshImprints": "Mesh’i kaplamak için kaç çekim saklandığı, 0 ile 32 arası (varsayılan 12): dolaylı aydınlatma yüzeylerini bunlardan okur. Daha fazlası: daha iyi kaplama, ama yakalaması ve aydınlatması daha uzun.",
+        "meshImprintMinDensity": "Bir yüzey kaydının saklanması için yüzeylerinin kendi çerçevesinde doldurması gereken pay, 0 ile 1 arası (varsayılan 0,2). Düştükçe daha çok küçük yüzey kaplanır.",
+        "meshImprintNormalThreshold": "Bir yüzeyin bir kayda dahil olması için ona ne kadar dik bakması gerektiği: 1 tam karşıdan, 0 yandan bile (varsayılan 0,25).",
+        "displacementMaps": "Derlenirken mesh üçgenlerine oyulan yükseklik görüntüleri. 0’ın üzerinde bir “Hedef hata” ve tek materyalli bir mesh ister; şekli bozulan bir mesh olduğu gibi bırakılır.",
+        "displacementUvChannel": "Yükseklik haritalarının okunduğu doku koordinatı seti, 0 ile 7 arası (varsayılan 0).",
+        "displacementEdgeSplit": "Bir kenara eklenen noktaların nasıl paylaşıldığı: doku veya materyal dikişi dışında iki yüz için tek nokta ya da her yerde her yüze bir nokta.",
+        "positionPrecision": "Noktaların saklandığı ızgaranın inceliği: her ek birim onu yarıya indirir, 0 bir santimetredir. Boşsa mesh’in ayrıntısını izler.",
+        "normalPrecision": "Noktaların yönlerinde eksen başına bit sayısı, 1 ile 15 arası (varsayılan 8): yükseldikçe parlak yüzeylerde daha pürüzsüz yansımalar ve daha ağır dosyalar.",
+        "tangentPrecision": "Saklanan teğetlerin açısındaki bit sayısı, 0 ile 12 arası (varsayılan 7). Yalnızca teğetler saklandığında okunur.",
+        "objects": "Modelin bazı nesnelerine özel derleme ayarları, liste sırasıyla okunur."
+      },
+      "objectSettingsFields": {
+        "spatiallyLoaded": "Açıkken (varsayılan) nesne, görünüm hücresine yaklaştıkça yüklenir ve çizilir; kapalıyken sahneyle birlikte yüklenir ve her zaman çizilir.",
+        "skinnedInstance": "Açıkken iskeletle hareket ettirilen nesneler, kalabalık için grafik kartında önceden hesaplanmış bir hareketi hepsi aynı pozda oynatır; kapalıyken (varsayılan) sayfa her birini ayrı canlandırır.",
+        "drawDistance": "Nesnenin görünümden hangi mesafeler arasında çizildiği; daha yakında veya uzakta kaybolur. Kapalıyken (varsayılan) her mesafede çizilir.",
+        "farField": "Açıkken nesne, gizlediği şeyleri atlamaya yarayan ilk kaba derinlik çizimine girer: dağ gibi büyük uzak çevre için. Varsayılan olarak kapalıdır.",
+        "hlodInclude": "Açıkken (varsayılan) nesne, uzaktan nesne gruplarının yerini alan vekillere girebilir; kapalıyken, kural ne isterse istesin hiçbirine girmez.",
+        "hlodInstance": "Açıkken nesne, her vekilde birleştirilenlerin yanında kendi mesh’ini korur; kapalıyken (varsayılan) diğerleri gibi işlenir.",
+        "runtimeGrid": "Nesnenin izlediği yükleme ızgarasının modeldekiler arasındaki adı; boş veya bilinmiyorsa ilki. Başka bir nesneye bağlı nesne, en üsttekininkini izler.",
+        "objects": "Modelin bazı nesnelerine özel yükleme ve görüntüleme ayarları, liste sırasıyla okunur."
+      },
+      "hlodFields": {
+        "levels": "Basit biçim: düzey sayısı, 1 ile 256 arası, nesnelerin kendisi dahil (varsayılan 4). Her düzey daha çok birleştirir ve daha uzaktan görünür; 1 yalnızca nesneleri tutar.",
+        "layers": "Uzman biçimi: katman listesi; her birinin vekilleri derleme yöntemi ve daha uzakta onu izleyen katman.",
+        "assign": "Hangi nesnelerin hangi katmana gittiği: nesneye uyan ilk kural geçerli olur.",
+        "default": "Hiçbir kuralın adlandırmadığı nesnenin katmanı. Basit biçimde none sözcüğü onu vekillerin dışında bırakır, boş değer ise ilk düzeye koyar; uzman biçiminde boş değer onu vekilsiz bırakır."
+      }
     },
     "compilerGrid": {
       "name": "Nesnelerin bu yükleme mesafesini seçtiği ad; büyük/küçük harf önemli değildir ve iki nokta üst üste ya da nokta içermez. Yalnızca ilki adsız kalabilir: o zaman adı MainPartition olur.",
@@ -5574,6 +5660,40 @@
           "bladeCount": "Diyafram kanatları",
           "cropAspectRatio": "Kırpma (genişlik/yükseklik)",
           "focusMethod": "Odak yöntemi"
+        },
+        "depthOfField": {
+          "minAperture": "Azami diyafram (f/)",
+          "bladeCount": "Diyafram kanatları",
+          "sensorWidth": "Sensör genişliği (mm)",
+          "squeezeFactor": "Anamorfik katsayı (×)",
+          "aspectRatioScalar": "Oran ölçeği (×)",
+          "blurByDepthAmount": "Derinlik bulanıklığı mesafesi (km)",
+          "depthBlurRadius": "Derinlik bulanıklığı yarıçapı (px)",
+          "petzvalBokeh": "Bulanıklık girdabı",
+          "petzvalFalloff": "Girdap artışı",
+          "petzvalExclusionBox": "Girdapsız alan",
+          "petzvalExclusionRadius": "Girdapsız alan yuvarlaklığı",
+          "barrelRadius": "Tüp yarıçapı (cm)",
+          "barrelLength": "Tüp uzunluğu (cm)"
+        },
+        "bloom": {
+          "method": "Yöntem",
+          "gaussianIntensity": "Gauss bulanıklık yoğunluğu",
+          "convolutionFields": {
+            "intensity": "Evrişim yoğunluğu",
+            "scatterDispersion": "Yayılma",
+            "size": "Çekirdek boyutu (görüntünün payı)",
+            "preFilterMin": "Güçlendirme eşiği",
+            "preFilterMax": "Güçlendirme üst sınırı",
+            "preFilterMult": "Güçlendirme gücü (×)",
+            "bufferScale": "Görüntü çevresindeki pay"
+          }
+        },
+        "motionBlur": {
+          "amount": "Miktar",
+          "max": "En uzun iz (%)",
+          "motionBlurTargetFrameRate": "Referans kare hızı (fps)",
+          "cameraMotion": "Kamera hareketi bulanıklığı"
         }
       },
       "compiler": {
@@ -5595,7 +5715,59 @@
         "objectSettings": "Nesne ayarları",
         "lightmapBake": "Lightmap ön hesabı",
         "hairEndingPoint": "Saç uç noktası",
-        "hairGroups": "Saç grupları"
+        "hairGroups": "Saç grupları",
+        "meshBuildFields": {
+          "storedTangents": "Teğetleri sakla",
+          "keptTriangles": "Korunan üçgen payı",
+          "trimmedError": "Hedef hata (%)",
+          "dropNearCollapsed": "Ezilmiş üçgenleri kaldır",
+          "alwaysResidentKib": "Her zaman bellekte (KiB)",
+          "recomputeNormals": "Normalleri yeniden hesapla",
+          "recomputeTangents": "Teğetleri yeniden hesapla",
+          "useMikkTSpace": "MikkTSpace teğetleri",
+          "computeWeightedNormals": "Ağırlıklı normaller",
+          "skinnedWeldPosition": "Animasyonlu nokta kaynak mesafesi (m)",
+          "skinnedWeldNormal": "Kaynakta normal farkı",
+          "skinnedWeldTexture": "Kaynakta doku farkı",
+          "voxelRays": "Voksel başına ışın",
+          "voxelLevel": "Voksel düzeyi",
+          "voxelBackUp": "Işın geri payı (voksel)",
+          "voxelSeparable": "Eksenlere hizalı ışınlar",
+          "voxelNdf": "Voksel pürüzlülüğü",
+          "voxelOpacity": "Kaplamayı koru",
+          "allowMeshAssemblies": "Mesh montajlarını derle",
+          "distanceField": "Mesafe alanı",
+          "distanceFieldScale": "Mesafe alanı inceliği (×)",
+          "distanceFieldTwoSided": "Çift taraflı mesafe alanı",
+          "distanceFieldDensity": "Alan yoğunluğu (cm başına voksel)",
+          "distanceFieldMaxResolution": "Azami alan çözünürlüğü",
+          "maxMeshImprints": "Azami yüzey kaydı",
+          "meshImprintMinDensity": "Asgari kayıt doluluğu",
+          "meshImprintNormalThreshold": "Asgari kayıt yönelimi",
+          "displacementMaps": "Yükseklik haritaları",
+          "displacementUvChannel": "Yükseklik haritası koordinatları",
+          "displacementEdgeSplit": "Yükseklik haritası kenarları",
+          "positionPrecision": "Konum hassasiyeti",
+          "normalPrecision": "Normal hassasiyeti (bit)",
+          "tangentPrecision": "Teğet hassasiyeti (bit)",
+          "objects": "Nesne bazında kurallar"
+        },
+        "objectSettingsFields": {
+          "spatiallyLoaded": "Bölgeye göre yüklenir",
+          "skinnedInstance": "GPU’da paylaşılan animasyon",
+          "drawDistance": "Görüntüleme mesafeleri",
+          "farField": "Uzak nesne",
+          "hlodInclude": "HLOD’a dahil",
+          "hlodInstance": "HLOD’da olduğu gibi tut",
+          "runtimeGrid": "Yükleme ızgarası",
+          "objects": "Nesne bazında kurallar"
+        },
+        "hlodFields": {
+          "levels": "Düzeyler",
+          "layers": "Katmanlar",
+          "assign": "Atama kuralları",
+          "default": "Varsayılan katman"
+        }
       },
       "compilerGrid": {
         "name": "Ad",
@@ -7376,6 +7548,12 @@
             "tracking": "Aktör takibi",
             "disable": "Devre dışı"
           }
+        },
+        "bloom": {
+          "method": {
+            "gaussian": "Gauss",
+            "convolution": "Evrişim"
+          }
         }
       },
       "sky": {
@@ -8052,6 +8230,14 @@
             "3": "Ayrıntı gücü"
           }
         }
+      },
+      "objects": {
+        "depthOfField": {
+          "petzvalExclusionBox": {
+            "0": "Girdapsız genişlik",
+            "1": "Girdapsız yükseklik"
+          }
+        }
       }
     },
     "gates": {
@@ -8124,8 +8310,8 @@
         "whiteBalanceMoved": "Önce “Beyaz sıcaklığı” ya da “Beyaz tonu” değerini ayarlayın (Render › Görüntü efektleri).",
         "levelBloomZero": "Etkisiz: bu sahnenin ışık taşması yoğunluğu 0. Ayrıntılar panelinde, hiçbir şey seçili değilken › Işık taşması › Yoğunluk kısmından yükseltin.",
         "bloomQualityOn": "Önce “Işık taşması kalitesi” seçeneğini etkinleştirin (Render › Görüntü efektleri).",
-        "levelBloomConvolution": "Etkisiz: bu ayarlar sahnenin evrişimli ışık taşması yöntemi içindir.",
-        "levelBloomGaussian": "Sahnenin evrişimli ışık taşmasıyla etkisiz.",
+        "levelBloomConvolution": "Etkisiz: bu ayarlar, çekirdek görüntüsü okunduğunda sahnenin evrişimli ışık taşması içindir.",
+        "levelBloomGaussian": "Sahnenin ışık taşması evrişimle hesaplandığında etkisizdir.",
         "gaussianBlurNeeded": "Önce “Işık taşması kalitesi” seçeneğini (Render › Görüntü efektleri) ya da yerel pozlamayı (Render › Görüş mesafesi) etkinleştirin.",
         "motionBlurOn": "Önce “Hareket bulanıklığı kalitesi” seçeneğini etkinleştirin (Render › Görüntü efektleri).",
         "blurAmountReset": "Önce “Zorunlu bulanıklık gücü” değerini -1’e geri getirin (Render › Görüntü efektleri).",

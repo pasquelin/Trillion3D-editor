@@ -17,6 +17,7 @@
       "particleEffect": "Effetto di particelle",
       "ambientSound": "Suono ambientale",
       "audioVolume": "Volume audio",
+      "fogSphere": "Sfera di nebbia",
       "sequencePlayer": "Lettore di sequenze"
     },
     "shapes": {
@@ -470,7 +471,29 @@
       "exposure": "Esposizione",
       "exposureHint": "Moltiplica la luce ricevuta: 1 la lascia così com’è, 2 la raddoppia. Vale solo quando l’esposizione automatica è deselezionata.",
       "needs": {
-        "exposureFixed": "Deseleziona prima «Esposizione automatica»."
+        "exposureFixed": "Deseleziona prima «Esposizione automatica».",
+        "lensStoppedDown": "Dai prima ad «Apertura» un numero maggiore di «Apertura massima»: altrimenti le macchie sono rotonde.",
+        "depthBlur": "Porta prima «Raggio della sfocatura di profondità» sopra 0.",
+        "swirl": "Dai prima a «Vortice della sfocatura» un valore diverso da 0.",
+        "swirlBox": "Dai prima una larghezza e un’altezza alla zona senza vortice.",
+        "barrel": "Porta prima «Lunghezza del barilotto» sopra 0.",
+        "lensBladesDrawn": "Scegli prima una qualità più alta, o attiva «Bokeh della raccolta» (Rendering › Effetti d’immagine): la qualità in vigore disegna macchie rotonde.",
+        "lensSwirlDrawn": "Scegli prima una qualità più alta, o attiva «Sfocatura leggera di ricombinazione» (Rendering › Effetti d’immagine): la qualità in vigore non disegna il vortice.",
+        "lensBarrelDrawn": "La qualità in vigore non disegna l’ombra del barilotto. Scegli una qualità più alta, o il valore «Occlusione» per «Diffusione dello sfondo» (Rendering › Effetti d’immagine).",
+        "lensBarrelShare": "Porta prima «Quota massima diffusa» sopra 0 (Rendering › Effetti d’immagine): altrimenti non viene diffuso nulla, e il barilotto si vede solo lì.",
+        "bloomIntensity": "Porta prima l’«Intensità» del bagliore sopra 0.",
+        "bloomGaussian": "Scegli prima il metodo «Gaussiana»: la convoluzione non legge questa impostazione.",
+        "bloomGaussianIntensity": "Porta prima «Intensità delle sfocature gaussiane» sopra 0.",
+        "bloomConvolution": "Scegli prima il metodo «Convoluzione».",
+        "bloomKernel": "Dai prima un’immagine a «Nucleo»: senza di essa il bagliore resta gaussiano.",
+        "bloomKernelUnread": "Scegli prima un’altra immagine per «Nucleo»: questa non si può leggere, e il bagliore resta gaussiano. Il registro dice perché.",
+        "bloomSpread": "Porta prima «Intensità della convoluzione» e «Dispersione» sopra 0.",
+        "bloomBoost": "Dai prima a «Tetto del rinforzo» un numero maggiore di «Soglia del rinforzo».",
+        "blurMaxReset": "Riporta prima «Scia massima forzata» a -1 (Rendering › Effetti d’immagine).",
+        "blurFrameRateReset": "Riporta prima «Frequenza obiettivo forzata» a -1 (Rendering › Effetti d’immagine).",
+        "blurScale": "Porta prima «Scala dell’intensità della sfocatura» sopra 0 (Rendering › Effetti d’immagine).",
+        "blurAmount": "Porta prima la «Forza» della sfocatura di movimento sopra 0.",
+        "blurMax": "Porta prima «Scia più lunga» sopra 0."
       },
       "toneMapping": "Curva di visualizzazione",
       "toneMappingHint": "Riporta la luce della scena ai colori di uno schermo. «Filmica» ammorbidisce le alte luci come una pellicola; «Nessuna» le taglia di netto.",
@@ -493,6 +516,10 @@
       "thresholdHint": "Luminosità oltre la quale un punto irradia; -1 fa irradiare tutti i punti, in proporzione alla loro luce.",
       "radius": "Raggio",
       "radiusHint": "Moltiplica la dimensione di ciascuno dei sei livelli del bagliore: più è alto, più si estende lontano.",
+      "bloomKernel": "Nucleo",
+      "bloomKernelHint": "L’immagine quadrata del modo in cui un punto di luce si spande, con il centro più chiaro: una stella, una scia. Un file .hdr o .exr mantiene un centro molto più vivo del resto.",
+      "motionBlur": "Sfocatura di movimento",
+      "motionBlurHint": "Allunga ciò che si muove in fretta, come l’otturatore aperto di una camera",
       "depthOfField": "Profondità di campo",
       "depthOfFieldHint": "Mette a fuoco a una distanza e lascia sfumare il resto",
       "enabled": "Attivo",
@@ -500,7 +527,8 @@
       "focusDistance": "Distanza di messa a fuoco",
       "focusDistanceHint": "Distanza, in metri, alla quale l’immagine è nitida.",
       "aperture": "Apertura",
-      "apertureHint": "L’apertura dell’obiettivo in numero f, da 1 a 32: più è grande, più la scena resta nitida."
+      "apertureHint": "L’apertura dell’obiettivo in numero f, da 1 a 32: più è grande, più la scena resta nitida.",
+      "filmCameraNote": "Una camera con obiettivo cinematografico che mette a fuoco sostituisce queste impostazioni con le proprie finché è in onda, nel gioco o in una sequenza: messa a fuoco, apertura, apertura massima, lamelle, larghezza del sensore, fattore anamorfico e proporzioni."
     },
     "partition": {
       "title": "HLOD",
@@ -621,6 +649,39 @@
         "armYaw": "Quanto ruota il braccio attorno alla base, come un attore ruota attorno a Y: positivo verso sinistra, 0 dritto davanti alla base (−Z). Una sequenza la anima con la sua traccia Rotazione del braccio per una panoramica",
         "lockMountPitch": "Attivato, il supporto si inclina con il braccio e punta la camera nella sua direzione; disattivato, resta orizzontale",
         "lockMountYaw": "Attivato, il supporto ruota con il braccio e orienta la camera nella sua direzione; disattivato, guarda sempre dritto davanti alla base"
+      }
+    },
+    "fogSphere": {
+      "title": "Sfera di nebbia",
+      "description": "Una nebbia rotonda, densa al centro e nulla al bordo. Il suo raggio è di 5 metri, moltiplicato per la scala maggiore dell’attore.",
+      "fields": {
+        "radialDensity": "Densità al centro",
+        "heightDensity": "Densità in altezza",
+        "heightFalloff": "Diradamento in altezza",
+        "heightOffset": "Altezza dello strato",
+        "albedo": "Colore della nebbia",
+        "scatteringDistribution": "Diffusione in avanti",
+        "emissive": "Luce propria",
+        "emissiveIntensity": "Forza della luce propria",
+        "startDistance": "Distanza iniziale (m)",
+        "sortPriority": "Priorità di disegno"
+      },
+      "fieldHints": {
+        "radialDensity": "Lo spessore della nebbia al centro, per metro; cala fino a zero al bordo della sfera. A 0 non si vede alcuna nebbia",
+        "heightDensity": "Lo spessore della nebbia all’altezza dello strato, per metro. Si moltiplica per la densità al centro: a 0 non si vede alcuna nebbia",
+        "heightFalloff": "La velocità con cui la nebbia si dirada salendo: un valore piccolo riempie la sfera, uno grande mantiene uno strato sottile",
+        "heightOffset": "L’altezza in cui lo strato ha la sua densità piena, in raggi della sfera: 0 al centro, -1 in fondo, 1 in cima",
+        "albedo": "La tinta che la nebbia dà alla luce che rimanda: il bianco la lascia com’è, il nero la assorbe",
+        "scatteringDistribution": "A 0 la nebbia rimanda la luce in tutte le direzioni; verso 1 la lascia proseguire dritta, e una lampada vista attraverso ha un alone",
+        "emissive": "Il colore della luce che la nebbia emette da sé, anche al buio; in nero non ne emette",
+        "emissiveIntensity": "Moltiplica la luce propria: 2 la rende due volte più viva",
+        "startDistance": "La nebbia non si vede più vicino alla camera di questa distanza. L’impostazione del motore «fogSphereStartDistance», 10 metri all’inizio, prevale quando è maggiore",
+        "sortPriority": "Quando due sfere si sovrappongono, quella con la priorità più bassa passa dietro l’altra, qualunque sia la distanza"
+      },
+      "needs": {
+        "radial": "Porta prima la densità al centro sopra 0.",
+        "height": "Porta prima la densità in altezza sopra 0.",
+        "emissive": "Scegli prima una luce propria diversa dal nero."
       }
     },
     "bodyCapsule": {

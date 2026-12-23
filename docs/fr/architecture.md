@@ -165,8 +165,9 @@ quatre-là ne s'éteignent pas depuis l'éditeur et leurs surfaces restent offer
   modèles qui jouent un mouvement ou un graphe, ceux des scènes et ceux des avatars), `animationGraphs`, `motions` (les fichiers de
   mouvement du dossier des animations) et `filmCameras` (les caméras à objectif de cinéma) ; pour
   l'audio, `ambientSounds`, `audioVolumes` et `soundFiles` (les sons d'une séquence ne sont pas
-  comptés : le décompte ne lit aucun fichier de séquence) ; pour les effets d'image, `bloomScenes`
-  et `focusScenes` (les scènes qui règlent un halo, une profondeur de champ) et `focusCameras` (les
+  comptés : le décompte ne lit aucun fichier de séquence) ; pour le brouillard, `fogSpheres` ; pour
+  les effets d'image, `bloomScenes`, `blurScenes` et `focusScenes` (les scènes qui règlent un halo,
+  un flou de mouvement, une profondeur de champ) et `focusCameras` (les
   caméras qui font le point) ; pour le feuillage, `plantedScenes` (les scènes avec au moins une
   instance posée), `unplantedScenes` (celles sans rien de posé qui gardent un type, un volume
   procédural ou un volume bloquant) et `foliageTypes` (les fichiers de type de feuillage). Un
@@ -176,9 +177,9 @@ quatre-là ne s'éteignent pas depuis l'éditeur et leurs surfaces restent offer
   rallumé), qui l'emporte sur celui de la page, de la qualité et de la scène : un script de jeu, la
   surimpression des statistiques ou un aperçu qui écrit le mot de la page ne rallume rien, et ce mot
   reste dessous, vivant dès que celui de l'éditeur est retiré. `applyProjectModules(monde, modules,
-  avant)` n'écrit que ce qui a changé depuis `avant`, puis redessine le monde (`invalidate`) ; un
+avant)` n'écrit que ce qui a changé depuis `avant`, puis redessine le monde (`invalidate`) ; un
   nom que le moteur de ce monde ne liste pas est laissé au projet. `followProjectModules(monde, {
-  appliqué, garde })` l'applique tout de suite puis à chaque changement du store (un autre projet
+appliqué, garde })` l'applique tout de suite puis à chaque changement du store (un autre projet
   ouvert compris), et rend la fonction qui arrête. `garde` (`keeps`) nomme les modules que le décor
   d'un monde exige quoi qu'en dise le projet : les instruments de l'éditeur gardent le ciel, leur
   lumière d'atelier, soit le monde des captures (`captureStage.ts`, qui garde aussi les particules :
@@ -186,10 +187,10 @@ quatre-là ne s'éteignent pas depuis l'éditeur et leurs surfaces restent offer
   l'aperçu d'un matériau (`materialPreview.ts`, par l'option `keeps` de `previewStage.ts`).
   `keepsParts` (`KeptParts`) nomme, par module, les parties qu'un monde garde quand le projet éteint
   le module, les autres parties suivant le projet : `applyProjectModules(monde, modules, avant,
-  gardées)` écrit alors le mot de l'éditeur comme un module allumé dont les autres parties sont à
+gardées)` écrit alors le mot de l'éditeur comme un module allumé dont les autres parties sont à
   `false` (`{ bloom: false, … }`, `offWord`), non comme un module à `false`. La vue d'édition garde
   ainsi la partie `outline` des effets (`followProjectModules(monde, { keepsParts: { effects:
-  ['outline'] } })`, `viewport.ts`) : projet sans effets d'image, elle ne dessine ni halo, ni
+['outline'] } })`, `viewport.ts`) : projet sans effets d'image, elle ne dessine ni halo, ni
   profondeur de champ, ni flou de mouvement, mais le contour de la sélection reste. Tout autre monde
   suit tous les modules, sans rien garder : les autres aperçus d'assets (`previewStage.ts` :
   particules, ressource physique, onglet ciel), le jeu lancé dans l'éditeur (`usePlayGame.ts`, qui
@@ -312,6 +313,7 @@ quatre-là ne s'éteignent pas depuis l'éditeur et leurs surfaces restent offer
   qui est déclaré pendant qu'il est éteint et n'en dessine rien (l'exposition physique lit même
   l'ouverture d'une profondeur de champ déclarée, dessinée ou non). Les mondes suivent le mot du
   module, la vue d'édition gardant seulement la partie `outline` (`keepsParts`, plus haut).
+
 - **Les surfaces suivent par un seul mécanisme.** Chaque entrée d'un registre porte un `module`
   facultatif, et `moduleOn` décide. Les registres :
   - les panneaux (`PanelSpec.module`, `features/shell/panels.ts`) : un placement d'un module éteint
@@ -341,7 +343,7 @@ quatre-là ne s'éteignent pas depuis l'éditeur et leurs surfaces restent offer
     est à l'animation, la palette du Feuillage à `FOLIAGE_MODE` ;
   - les sortes d'acteur, les champs d'acteur et les modes du joueur (`src/model/kindModules.ts` :
     `moduleOfKind`, `moduleOfField`, `modulesOfNew`, `modulesOfEdit`, `moduleOfPlayerMode`) : le Son
-    ambiant et le Volume audio sont de l'audio, le Lecteur de séquence de l'animation, dont sont
+    ambiant et le Volume audio sont de l'audio, la Sphère de brouillard du brouillard (`fog`), le Lecteur de séquence de l'animation, dont sont
     aussi les champs `animation` et `animator` d'un modèle et ceux d'une caméra qui lisent sa caméra
     de cinéma (`cine`, `focusActor`, `focusOffset`, `focusSmoothing`, `focusPlane`,
     `focusPlaneColor`). Une caméra, un rail et une grue restent à tout le monde : seuls leur
@@ -385,11 +387,11 @@ quatre-là ne s'éteignent pas depuis l'éditeur et leurs surfaces restent offer
   - les réglages de scène d'un module (`SETTING_MODULES`, `moduleOfSetting`, `src/model/kindModules.ts` :
     `sky`, `skybox`, `skyAside` pour le ciel, `gravity` pour la physique) : `level.updateSettings`
     les refuse module éteint. L'image de la scène (`settings.post`) a sa table, `POST_MODULES`
-    (`moduleOfPost`, `modulesOfPost`) : le halo (`bloom`) et la profondeur de champ
+    (`moduleOfPost`, `modulesOfPost`) : le halo (`bloom`, `bloomKernel`), le flou de mouvement (`motionBlur`) et la profondeur de champ
     (`depthOfField`) sont des effets, l'exposition, la courbe, la vignette, la netteté et les
     matières de post-traitement n'en sont pas. `level.updateSettings` ne refuse un `post` que s'il
-    change l'un des deux (écrit tel quel, il ne touche rien ; retiré, il touche le module), et
-    Détails ne montre plus ces deux sections (`PostSettingsSection.tsx`). Les champs du Mode
+    change l'un d'eux (écrit tel quel, il ne touche rien ; retiré, il touche le module), et
+    Détails ne montre plus ces trois sections (`PostSettingsSection.tsx`). Les champs du Mode
     de jeu sont aussi suivis : `GAME_MODE_MODULES` (`moduleOfGameMode`) met `startSequence` à
     l'animation, et le panneau Mode de jeu comme `project.update` s'y rangent ;
   - les types de ligne et de bouton qui créent un document (`KindFacts.module`,
@@ -431,6 +433,7 @@ quatre-là ne s'éteignent pas depuis l'éditeur et leurs surfaces restent offer
   `moduleOn(useProjectModules(), nom)` (ou `useModuleOn(nom)`) et n'ajoute ni liste ni second
   prédicat. Une surface sans `module` n'est jamais cachée. Ce que la scène contient d'un module
   éteint y reste, gardé : seule la surface disparaît.
+
 - **Une action d'un module éteint est refusée.** `ActionDef.module` est un `ModuleTag` (un nom, ou
   plusieurs : refusée une fois chacun éteint), ou une fonction de l'entrée qui rend les modules que
   cet appel touche (`level.addActor` : celui de la sorte et des champs écrits ;
@@ -443,7 +446,7 @@ quatre-là ne s'éteignent pas depuis l'éditeur et leurs surfaces restent offer
   `engine.schema` rend nomme ce module. `settle` (le cœur de `runAction`) la refuse avant
   de l'exécuter, avec une seule phrase partagée (`moduleOffRefusal`, `moduleOff.ts`) qui dit que le
   module est éteint pour ce projet et où le rallumer (`Edit › Modules…`, `modules.set { name,
-  enabled: true }`) ; la personne reçoit la même phrase dans sa langue. Un geste de la vue qui
+enabled: true }`) ; la personne reçoit la même phrase dans sa langue. Un geste de la vue qui
   fait ce qu'une action ferait — le glisser avec Alt, l'appui de Réappliquer — lit le même refus
   (`refusalOfModules`, `registry.ts`) et le dit à la personne (`sayToPerson`). L'action reste dans la
   liste de l'agent. Un fichier d'un module éteint, ouvert depuis le Navigateur de contenu, ou une

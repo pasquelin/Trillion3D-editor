@@ -17,6 +17,7 @@
       "particleEffect": "粒子特效",
       "ambientSound": "环境声音",
       "audioVolume": "音频体积",
+      "fogSphere": "雾球",
       "sequencePlayer": "序列播放器"
     },
     "shapes": {
@@ -470,7 +471,29 @@
       "exposure": "曝光",
       "exposureHint": "将接收到的光线相乘：1 保持不变，2 则使其亮度翻倍。仅在取消勾选“自动曝光”时才起作用。",
       "needs": {
-        "exposureFixed": "请先取消勾选“自动曝光”。"
+        "exposureFixed": "请先取消勾选“自动曝光”。",
+        "lensStoppedDown": "请先将“光圈”设为大于“最大光圈”的数值，否则光斑是圆形的。",
+        "depthBlur": "请先将“深度模糊半径”调到 0 以上。",
+        "swirl": "请先将“模糊漩涡”设为非 0 的值。",
+        "swirlBox": "请先为无漩涡区域设置宽度和高度。",
+        "barrel": "请先将“镜筒长度”调到 0 以上。",
+        "lensBladesDrawn": "请先选择更高的画质，或开启“收集散景”（渲染 › 图像效果）：当前画质只绘制圆形光斑。",
+        "lensSwirlDrawn": "请先选择更高的画质，或开启“重组轻微离焦”（渲染 › 图像效果）：当前画质不绘制漩涡。",
+        "lensBarrelDrawn": "当前画质不绘制镜筒的阴影。请选择更高的画质，或将“背景散布”设为“遮蔽”（渲染 › 图像效果）。",
+        "lensBarrelShare": "请先将“散布最大比例”调到 0 以上（渲染 › 图像效果）：否则不会散布任何内容，而镜筒只在散布处可见。",
+        "bloomIntensity": "请先将泛光的“强度”调到 0 以上。",
+        "bloomGaussian": "请先选择“高斯”方法：卷积不读取此设置。",
+        "bloomGaussianIntensity": "请先将“高斯模糊强度”调到 0 以上。",
+        "bloomConvolution": "请先选择“卷积”方法。",
+        "bloomKernel": "请先为“卷积核”指定一张图像：没有图像时泛光仍为高斯泛光。",
+        "bloomKernelUnread": "请先为“卷积核”选择另一张图像：当前图像无法读取，泛光仍为高斯泛光。原因见日志。",
+        "bloomSpread": "请先将“卷积强度”和“扩散”调到 0 以上。",
+        "bloomBoost": "请先将“增强上限”设为大于“增强阈值”的数值。",
+        "blurMaxReset": "请先将“强制最大拖影长度”改回 -1（渲染 › 图像效果）。",
+        "blurFrameRateReset": "请先将“强制目标帧率”改回 -1（渲染 › 图像效果）。",
+        "blurScale": "请先将“运动模糊强度缩放”调到 0 以上（渲染 › 图像效果）。",
+        "blurAmount": "请先将运动模糊的“数量”调到 0 以上。",
+        "blurMax": "请先将“最长拖影”调到 0 以上。"
       },
       "toneMapping": "显示曲线",
       "toneMappingHint": "将场景的光线还原为屏幕的色彩。“胶片”会像胶片一样柔化高光；“无”则直接截断高光。",
@@ -493,6 +516,10 @@
       "thresholdHint": "只有亮度超过此值的像素才会发光；-1 则让所有像素按其光照强度成比例地发光。",
       "radius": "半径",
       "radiusHint": "按倍数缩放泛光六个层级中每一层的大小：数值越高，光晕扩散得越远。",
+      "bloomKernel": "卷积核",
+      "bloomKernelHint": "表示单个光点如何扩散的方形图像，中心最亮：星芒或光条。.hdr 或 .exr 文件能让中心远比其余部分明亮。",
+      "motionBlur": "运动模糊",
+      "motionBlurHint": "像打开快门的摄像机一样，将快速移动的物体拉长",
       "depthOfField": "景深",
       "depthOfFieldHint": "在某一距离上对焦，让其余部分虚化",
       "enabled": "已启用",
@@ -500,7 +527,8 @@
       "focusDistance": "对焦距离",
       "focusDistanceHint": "图像保持清晰时的距离，单位为米。",
       "aperture": "光圈",
-      "apertureHint": "镜头的光圈值，以 f 数表示，范围为 1 到 32：数值越大，场景保持清晰的范围就越广。"
+      "apertureHint": "镜头的光圈值，以 f 数表示，范围为 1 到 32：数值越大，场景保持清晰的范围就越广。",
+      "filmCameraNote": "带有可对焦电影镜头的相机在游戏或序列中处于播出状态时，会用自身设置代替这些设置：对焦、光圈、最大光圈、叶片、传感器宽度、变形系数和画幅比例。"
     },
     "partition": {
       "title": "HLOD",
@@ -621,6 +649,39 @@
         "armYaw": "摇臂绕底座转动的程度，就像演员绕 Y 轴转动：正值向左，0 为正对底座前方 (−Z)。序列通过摇臂偏航轨道为其制作动画，实现横摇扫视",
         "lockMountPitch": "开启时，云台随摇臂倾斜，并让相机指向摇臂所指的方向；关闭时，云台保持水平",
         "lockMountYaw": "开启时，云台随摇臂转动，并让相机朝向摇臂所指的方向；关闭时，云台始终正对底座前方"
+      }
+    },
+    "fogSphere": {
+      "title": "雾球",
+      "description": "一团圆形的雾，中心浓，边缘消散。其半径为 5 米乘以 Actor 的最大缩放值。",
+      "fields": {
+        "radialDensity": "中心密度",
+        "heightDensity": "高度密度",
+        "heightFalloff": "高度衰减",
+        "heightOffset": "雾层高度",
+        "albedo": "雾颜色",
+        "scatteringDistribution": "前向散射",
+        "emissive": "自发光",
+        "emissiveIntensity": "自发光强度",
+        "startDistance": "起始距离（m）",
+        "sortPriority": "绘制优先级"
+      },
+      "fieldHints": {
+        "radialDensity": "雾在中心处每米的浓度，向球体边缘降为零。设为 0 时看不到任何雾",
+        "heightDensity": "雾在雾层高度处每米的浓度。它与中心密度相乘：设为 0 时看不到任何雾",
+        "heightFalloff": "雾随高度升高变稀的快慢：值小则充满整个球体，值大则只保留薄薄一层",
+        "heightOffset": "雾层达到完整密度的高度，以球体半径为单位：0 为中心，-1 为最底部，1 为最顶部",
+        "albedo": "雾给反射光染上的色调：白色保持原样，黑色将光吸收",
+        "scatteringDistribution": "设为 0 时，雾向各个方向均匀散射光线；越接近 1，光线越直穿而过，透过雾看到的灯会带上光晕",
+        "emissive": "雾自身发出的光的颜色，即使在黑暗中也可见；设为黑色时不发光",
+        "emissiveIntensity": "自发光的倍数：2 使其亮度加倍",
+        "startDistance": "比此距离更靠近相机处不显示雾。引擎设置“fogSphereStartDistance”初始为 10 米，当它更大时以它为准",
+        "sortPriority": "两个球体重叠时，无论距离远近，优先级较低者绘制在另一个后面"
+      },
+      "needs": {
+        "radial": "请先将中心密度调到 0 以上。",
+        "height": "请先将高度密度调到 0 以上。",
+        "emissive": "请先选择黑色以外的自发光颜色。"
       }
     },
     "bodyCapsule": {
