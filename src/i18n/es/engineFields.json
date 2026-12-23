@@ -8310,7 +8310,7 @@
         "whiteBalanceMoved": "Ajusta primero «Temperatura de los blancos» o «Matiz de los blancos» (Renderizado › Efectos de imagen).",
         "levelBloomZero": "Sin efecto: la intensidad del halo luminoso de esta escena vale 0. Súbela en Detalles, sin selección › Halo luminoso › Intensidad.",
         "bloomQualityOn": "Activa primero «Calidad del halo luminoso» (Renderizado › Efectos de imagen).",
-        "levelBloomConvolution": "Sin efecto: estos ajustes corresponden al método de convolución del halo luminoso de la escena.",
+        "levelBloomConvolution": "No effect: these settings are for the level’s convolution bloom method, once its kernel picture is read.",
         "levelBloomGaussian": "Sin efecto con el halo luminoso por convolución de la escena.",
         "gaussianBlurNeeded": "Activa primero «Calidad del halo luminoso» (Renderizado › Efectos de imagen) o la exposición local (Renderizado › Distancia de visión).",
         "motionBlurOn": "Activa primero «Calidad del desenfoque de movimiento» (Renderizado › Efectos de imagen).",

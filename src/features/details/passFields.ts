@@ -51,6 +51,12 @@ export const passNumber = (
   }
 }
 
+/** The bounds `field` has in the engine's schema, for its row. */
+export const passBounds = (field: FieldSchema | undefined) => ({
+  min: field?.minimum,
+  max: field?.maximum,
+})
+
 /** What the pass holds in `name` as the scene's `values` stand: a fresh pass's where it sets none. */
 export const passValue = (
   schema: EngineSchema,

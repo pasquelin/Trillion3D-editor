@@ -40,8 +40,13 @@ export function PostSettingsSection() {
   const { t } = useTranslation()
   const post = useLevelStore(state => state.level?.settings.post)
   const current: PostSettings = post ?? {}
+  // Over the post as it is then: a picture made for the scene lands after other rows were moved.
   const write = (patch: Partial<PostSettings>) =>
-    act('level.updateSettings', { post: { ...current, ...patch } }, 'ui')
+    act(
+      'level.updateSettings',
+      { post: { ...useLevelStore.getState().level?.settings.post, ...patch } },
+      'ui',
+    )
 
   const auto = current.exposure === undefined || current.exposure === 'auto'
   const lensOn = current.depthOfField !== undefined

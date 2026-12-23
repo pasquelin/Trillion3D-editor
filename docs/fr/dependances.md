@@ -12,7 +12,7 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
 | Parties du ciel     | `src/model/skyDrawn.ts`, lignes dans `src/features/details/skyRows.ts`   |
 | Champs de Détails   | `src/features/details/engineCategories.ts`, phrases dans `fieldNeeds.ts` |
 | Champs partagés     | `src/components/fieldDisabled.ts`                                        |
-| Bras de caméra        | `src/features/details/AvatarPartSections.tsx` (`WAITS`)                    |
+| Bras de caméra      | `src/features/details/AvatarPartSections.tsx` (`WAITS`)                  |
 | Broches de matière  | `src/features/material/outputWait.ts`                                    |
 | Barre de magnétisme | `src/components/GreyedGroup.tsx`, gris dans `snap/snapBarWaits.ts`       |
 
@@ -33,7 +33,9 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
 - **Halo de la scène :** la méthode « Gaussienne » grise le noyau et la convolution ; la méthode
   « Convolution », une fois son noyau donné, grise les flous gaussiens, leur seuil et leur rayon.
   Sans noyau, le moteur refuse la convolution : ses réglages attendent l'image, et les flous
-  gaussiens restent actifs. La force du renfort attend un plafond au-dessus du seuil. Une
+  gaussiens restent actifs. Une image illisible compte comme absente : l'infobulle et le journal le
+  disent. Pendant la lecture, rien n'est grisé. L'état lu vient de la vue (`stores/bloomKernels.ts`),
+  et la fenêtre des réglages lit la même méthode (`settingFacts.ts`). La force du renfort attend un plafond au-dessus du seuil. Une
   « Intensité » à 0 ou « Qualité du bloom » éteinte grise le reste (`bloomWaits`,
   `bloomFields.ts`). La qualité lue est celle en vigueur, préréglage compris (`useSettingInForce`).
 - **Flou de mouvement de la scène :** « Qualité du flou de mouvement » éteinte grise tout. Une
@@ -45,7 +47,11 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
   sans tourbillon, le tourbillon ; l'arrondi de la zone, sa largeur et sa hauteur ; le rayon du
   fût, sa longueur ou un volet du pare-soleil. La qualité « Profondeur de champ » éteinte, par sa
   valeur ou par un préréglage, grise tout, mise au point et ouverture comprises (`lensWaits`,
-  `lensFields.ts`). Une caméra à objectif de cinéma qui fait le point remplace, tant qu'elle est à
+  `lensFields.ts`). Une qualité peut aussi ne pas dessiner une partie de l'objectif, comme
+  « balanced » et « fine » (`drawnBy`). Sans aucun des trois réglages « Bokeh » en action, les
+  lamelles et l'ouverture maximale sont grisées. Avec l'accumulateur bas, sans recombinaison ni
+  diffusion par occlusion, le tourbillon est grisé. Le fût attend une diffusion à cette même
+  qualité. Une caméra à objectif de cinéma qui fait le point remplace, tant qu'elle est à
   l'antenne, la mise au point, l'ouverture, l'ouverture maximale, les lamelles, la largeur du
   capteur, le facteur anamorphique et l'échelle des proportions (`HANDED`, `runtime/post.ts`) : une
   note le dit et rien n'est grisé, ces valeurs servant dès qu'elle quitte l'antenne. Sans le module
@@ -95,20 +101,20 @@ Ligne du projet que la scène ouverte règle elle-même : elle reste modifiable 
 autres scènes) ; sa phrase dit que le changement n'a pas d'effet sur la scène ouverte, à changer dans
 « Cette scène seulement » (`settings.gates.levelOverrides`).
 
-| Famille                        | Grisés / affichés |
-| ------------------------------ | ----------------- |
-| `hairStrands`                  | 107 / 108         |
-| `sampledLights`                | 88 / 91           |
-| `shadows`                      | 87 / 219          |
-| `pathTracing`                  | 65 / 66           |
-| `indirectLight`                | 56 / 194          |
-| `skyQuality`                   | 56 / 93           |
-| `ambientOcclusion`             | 47 / 47           |
+| Famille                  | Grisés / affichés |
+| ------------------------ | ----------------- |
+| `hairStrands`            | 107 / 108         |
+| `sampledLights`          | 88 / 91           |
+| `shadows`                | 87 / 219          |
+| `pathTracing`            | 65 / 66           |
+| `indirectLight`          | 56 / 194          |
+| `skyQuality`             | 56 / 93           |
+| `ambientOcclusion`       | 47 / 47           |
 | `densityVolumeRendering` | 46 / 79           |
-| `reflections`                  | 31 / 94           |
-| `screenSpaceTracing`           | 25 / 27           |
-| `exposure`                     | 23 / 30           |
-| `film`                         | 21 / 32           |
+| `reflections`            | 31 / 94           |
+| `screenSpaceTracing`     | 25 / 27           |
+| `exposure`               | 23 / 30           |
+| `film`                   | 21 / 32           |
 
 Hors moteur : Audio (3), Vue 3D (6), Debug (1).
 

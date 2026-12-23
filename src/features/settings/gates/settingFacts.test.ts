@@ -299,6 +299,13 @@ describe('the facts outside the engine settings', () => {
     // Unset, the engine's own: an automatic exposure, and a bloom by its Gaussian method.
     expect(open.post('exposure')).toBe('auto')
     expect(open.post('bloom.method')).toBe('gaussian')
+    // The engine refuses a convolution without its kernel: the Gaussian blurs are what is drawn.
+    const bloom = { method: 'convolution' }
+    const bare = level({ post: { bloom } })
+    const given = level({ post: { bloom, bloomKernel: 'Images/Star.hdr' } })
+    expect(facts({ level: bare }).post('bloom.method')).toBe('gaussian')
+    expect(facts({ level: given }).post('bloom.method')).toBe('convolution')
+    expect(facts({ level: given, kernelUnread: true }).post('bloom.method')).toBe('gaussian')
     expect(
       facts({ level: level({ post: { bloom: { method: 'fft' } } }) }).post('bloom.method'),
     ).toBe('fft')

@@ -8310,7 +8310,7 @@
         "whiteBalanceMoved": "먼저 “화이트 온도” 또는 “화이트 틴트”를 설정하세요 (렌더링 › 이미지 효과).",
         "levelBloomZero": "효과 없음: 이 씬의 블룸 강도가 0입니다. 디테일에서 선택 없음 › 블룸 › 강도를 올리세요.",
         "bloomQualityOn": "먼저 “블룸 품질”을 켜세요 (렌더링 › 이미지 효과).",
-        "levelBloomConvolution": "효과 없음: 이 설정은 씬의 컨볼루션 블룸 방식에 사용됩니다.",
+        "levelBloomConvolution": "No effect: these settings are for the level’s convolution bloom method, once its kernel picture is read.",
         "levelBloomGaussian": "씬의 컨볼루션 블룸에서는 효과가 없습니다.",
         "gaussianBlurNeeded": "먼저 “블룸 품질”(렌더링 › 이미지 효과) 또는 로컬 노출(렌더링 › 시야 거리)을 켜세요.",
         "motionBlurOn": "먼저 “모션 블러 품질”을 켜세요 (렌더링 › 이미지 효과).",

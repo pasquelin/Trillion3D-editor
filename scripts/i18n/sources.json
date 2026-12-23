@@ -6,11 +6,15 @@
    "details.post.needs.swirl",
    "details.post.needs.swirlBox",
    "details.post.needs.barrel",
+   "details.post.needs.lensBladesDrawn",
+   "details.post.needs.lensSwirlDrawn",
+   "details.post.needs.lensBarrelDrawn",
    "details.post.needs.bloomIntensity",
    "details.post.needs.bloomGaussian",
    "details.post.needs.bloomGaussianIntensity",
    "details.post.needs.bloomConvolution",
    "details.post.needs.bloomKernel",
+   "details.post.needs.bloomKernelUnread",
    "details.post.needs.bloomSpread",
    "details.post.needs.bloomBoost",
    "details.post.needs.blurMaxReset",
@@ -171,10 +175,29 @@
    "engineFields.values.objects.bloom.method.convolution",
    "engineFields.channels.objects.depthOfField.petzvalExclusionBox.0",
    "engineFields.channels.objects.depthOfField.petzvalExclusionBox.1",
+   "engineFields.gates.image.levelBloomConvolution",
    "modules.uses.blurScenes_*"
   ]
  },
- "stale": {},
+ "stale": {
+  "engineFields.gates.image.levelBloomConvolution": {
+   "295e1a": {
+    "de": "Ohne Wirkung: Diese Einstellungen gelten für die Faltungsmethode des Blooms der Szene.",
+    "es": "Sin efecto: estos ajustes corresponden al método de convolución del halo luminoso de la escena.",
+    "hi": "कोई असर नहीं: ये सेटिंग सीन की कन्वोल्यूशन ब्लूम विधि के लिए हैं।",
+    "id": "Tidak berpengaruh: pengaturan ini untuk metode konvolusi bloom adegan.",
+    "it": "Senza effetto: queste impostazioni servono al metodo di convoluzione del bloom del livello.",
+    "ja": "効果はありません：これらの設定はシーンのブルームの畳み込み方式で使います。",
+    "ko": "효과 없음: 이 설정은 씬의 컨볼루션 블룸 방식에 사용됩니다.",
+    "pt": "Sem efeito: estas configurações servem ao método de bloom por convolução deste nível.",
+    "ru": "Без эффекта: эти настройки служат методу блума свёрткой на этом уровне.",
+    "tr": "Etkisiz: bu ayarlar sahnenin evrişimli ışık taşması yöntemi içindir.",
+    "vi": "Không có tác dụng: các thiết lập này dành cho phương pháp bloom tích chập của cảnh.",
+    "zh": "无效果：这些设置用于本关卡的卷积泛光方法。",
+    "ar": "لا تأثير: هذه الإعدادات تخص طريقة التفاف البلوم في المشهد."
+   }
+  }
+ },
  "sources": {
   "actions": {
    "level": {
@@ -2566,11 +2589,15 @@
      "swirl": "71ecd3",
      "swirlBox": "c0a00f",
      "barrel": "becb34",
+     "lensBladesDrawn": "bf09cb",
+     "lensSwirlDrawn": "6c7e54",
+     "lensBarrelDrawn": "6f3062",
      "bloomIntensity": "58d9f5",
      "bloomGaussian": "3fa910",
      "bloomGaussianIntensity": "296b2d",
      "bloomConvolution": "a540f2",
      "bloomKernel": "b4d65e",
+     "bloomKernelUnread": "eea69f",
      "bloomSpread": "2f0401",
      "bloomBoost": "f562af",
      "blurMaxReset": "e83ba3",
@@ -14189,7 +14216,7 @@
      "whiteBalanceMoved": "9a6099",
      "levelBloomZero": "f73b37",
      "bloomQualityOn": "ff4212",
-     "levelBloomConvolution": "295e1a",
+     "levelBloomConvolution": "4a0a1f",
      "levelBloomGaussian": "e326a1",
      "gaussianBlurNeeded": "28d50c",
      "motionBlurOn": "4104b5",

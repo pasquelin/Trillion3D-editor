@@ -8310,7 +8310,7 @@
         "whiteBalanceMoved": "Stellen Sie zuerst „Weißtemperatur“ oder „Weißtönung“ ein (Rendern › Bildeffekte).",
         "levelBloomZero": "Ohne Wirkung: Die Bloom-Intensität dieser Szene beträgt 0. Erhöhen Sie sie in Details, ohne Auswahl › Leuchthalo › Intensität.",
         "bloomQualityOn": "Schalten Sie zuerst „Qualität des Blooms“ ein (Rendern › Bildeffekte).",
-        "levelBloomConvolution": "Ohne Wirkung: Diese Einstellungen gelten für die Faltungsmethode des Blooms der Szene.",
+        "levelBloomConvolution": "No effect: these settings are for the level’s convolution bloom method, once its kernel picture is read.",
         "levelBloomGaussian": "Ohne Wirkung beim Bloom per Faltung der Szene.",
         "gaussianBlurNeeded": "Schalten Sie zuerst „Qualität des Blooms“ (Rendern › Bildeffekte) oder die lokale Belichtung ein (Rendern › Sichtweite).",
         "motionBlurOn": "Schalten Sie zuerst „Qualität der Bewegungsunschärfe“ ein (Rendern › Bildeffekte).",

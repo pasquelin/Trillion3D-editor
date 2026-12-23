@@ -1,24 +1,20 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { FieldSchema } from '@/engine/engineSchema'
 import { childScope } from '@/features/settings/fieldWords'
 import type { SettingInForce } from '@/features/settings/gates/useSettingInForce'
 import { NumberRow } from '@/components/rows'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
+import { useKernelReading } from '@/stores/bloomKernels'
 import { isRecord } from '@shared/guards'
 import { bloomForms, bloomWaits, type BloomWaits } from './bloomFields'
-import { passNumber } from './passFields'
+import { passBounds, passNumber } from './passFields'
 import { PassForm } from './PassForm'
 import { PictureField } from './PictureField'
 
 const SCOPE = 'objects.bloom'
 const CONVOLUTION_SCOPE = childScope(SCOPE, 'convolution')
 
-/** What the engine's bloom starts on where the scene sets nothing (`bloomOptions.ts`). */
-const DEFAULTS = { intensity: 0.675, threshold: -1, sizeScale: 4 }
-
-/** Nothing drawn or greyed while the schema is read: one object, their rows being memoised. */
-const NO_FIELDS: Record<string, FieldSchema> = {}
+/** Nothing greyed or set: one object, their rows being memoised. */
 const NO_WAITS: BloomWaits = { pass: {}, convolution: {} }
 const NO_VALUES: Record<string, unknown> = {}
 
@@ -43,23 +39,25 @@ export function BloomRows({ inForce, values, onChange, kernel, onKernel }: Bloom
   const { t } = useTranslation()
   const schema = useEngineSchema()
   const forms = useMemo(() => (schema ? bloomForms(schema) : null), [schema])
+  const reading = useKernelReading(kernel)
   const waits = useMemo(
-    () =>
-      schema && inForce ? bloomWaits(schema, values, kernel !== undefined, inForce) : NO_WAITS,
-    [schema, inForce, values, kernel],
+    () => (schema && inForce ? bloomWaits(schema, values, reading, inForce) : NO_WAITS),
+    [schema, inForce, values, reading],
   )
   const needOf = (name: string) => {
     const need = waits.pass[name]
     return need && t(need)
   }
-  const num = (name: keyof typeof DEFAULTS) => ({
-    ...passNumber(values, name, DEFAULTS[name], onChange),
+  const num = (name: 'intensity' | 'threshold' | 'sizeScale') => ({
+    ...passNumber(values, name, Number(forms?.own[name]?.default), onChange),
+    ...passBounds(forms?.own[name]),
     blocked: needOf(name),
   })
+  if (!forms) return null
   return (
     <>
       <PassForm
-        fields={forms?.method ?? NO_FIELDS}
+        fields={forms.method}
         values={values}
         scId="world.post.bloom"
         waits={waits.pass}
@@ -69,13 +67,12 @@ export function BloomRows({ inForce, values, onChange, kernel, onKernel }: Bloom
       <NumberRow
         label={t('details.post.intensity')}
         {...num('intensity')}
-        min={0}
         step={0.05}
         hint={t('details.post.intensityHint')}
         scId="world.post.bloomIntensity"
       />
       <PassForm
-        fields={forms?.gaussian ?? NO_FIELDS}
+        fields={forms.gaussian}
         values={values}
         scId="world.post.bloom"
         waits={waits.pass}
@@ -85,7 +82,6 @@ export function BloomRows({ inForce, values, onChange, kernel, onKernel }: Bloom
       <NumberRow
         label={t('details.post.threshold')}
         {...num('threshold')}
-        min={-1}
         step={0.05}
         hint={t('details.post.thresholdHint')}
         scId="world.post.bloomThreshold"
@@ -93,7 +89,6 @@ export function BloomRows({ inForce, values, onChange, kernel, onKernel }: Bloom
       <NumberRow
         label={t('details.post.radius')}
         {...num('sizeScale')}
-        min={0}
         step={0.1}
         hint={t('details.post.radiusHint')}
         scId="world.post.bloomSize"
@@ -107,7 +102,7 @@ export function BloomRows({ inForce, values, onChange, kernel, onKernel }: Bloom
         onChange={onKernel}
       />
       <PassForm
-        fields={forms?.convolution ?? NO_FIELDS}
+        fields={forms.convolution}
         values={isRecord(values.convolution) ? values.convolution : NO_VALUES}
         scId="world.post.bloom.convolution"
         waits={waits.convolution}

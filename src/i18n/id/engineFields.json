@@ -8310,7 +8310,7 @@
         "whiteBalanceMoved": "Atur dulu “Suhu putih” atau “Rona putih” (Perenderan › Efek gambar).",
         "levelBloomZero": "Tidak berpengaruh: intensitas halo cahaya adegan ini bernilai 0. Naikkan di Detail, tanpa pilihan › Halo Cahaya › Intensitas.",
         "bloomQualityOn": "Aktifkan dulu “Kualitas bloom” (Perenderan › Efek gambar).",
-        "levelBloomConvolution": "Tidak berpengaruh: pengaturan ini untuk metode konvolusi bloom adegan.",
+        "levelBloomConvolution": "No effect: these settings are for the level’s convolution bloom method, once its kernel picture is read.",
         "levelBloomGaussian": "Tidak berpengaruh dengan bloom konvolusi adegan.",
         "gaussianBlurNeeded": "Aktifkan dulu “Kualitas bloom” (Perenderan › Efek gambar) atau eksposur lokal (Perenderan › Jarak pandang).",
         "motionBlurOn": "Aktifkan dulu “Kualitas blur gerak” (Perenderan › Efek gambar).",

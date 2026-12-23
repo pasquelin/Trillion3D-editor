@@ -6,8 +6,8 @@ import { useModuleOn } from '@/engine/openProjectModules'
 import type { SettingInForce } from '@/features/settings/gates/useSettingInForce'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { moduleOfField } from '@/model/kindModules'
-import { FOCUS_DEFAULTS, lensFields, lensWaits } from './lensFields'
-import { passNumber } from './passFields'
+import { FOCUS_DEFAULTS, focusFields, lensFields, lensWaits } from './lensFields'
+import { passBounds, passNumber } from './passFields'
 import { PassForm } from './PassForm'
 
 /** The scene's depth of field, `settings.post.depthOfField`, and its writer. */
@@ -30,6 +30,7 @@ export function LensRows({ inForce, values, onChange }: LensRowsProps) {
   const schema = useEngineSchema()
   const lensed = useModuleOn(moduleOfField('cine'))
   const fields = useMemo(() => (schema ? lensFields(schema) : {}), [schema])
+  const focus = useMemo(() => (schema ? focusFields(schema) : {}), [schema])
   const waits = useMemo<Record<string, string>>(
     () => (schema && inForce ? lensWaits(schema, values, inForce) : {}),
     [schema, inForce, values],
@@ -38,6 +39,7 @@ export function LensRows({ inForce, values, onChange }: LensRowsProps) {
     const need = waits[name]
     return {
       ...passNumber(values, name, FOCUS_DEFAULTS[name], onChange),
+      ...passBounds(focus[name]),
       blocked: need && t(need),
     }
   }
@@ -47,7 +49,6 @@ export function LensRows({ inForce, values, onChange }: LensRowsProps) {
       <NumberRow
         label={t('details.post.focusDistance')}
         {...num('focusDistance')}
-        min={0.01}
         step={0.5}
         hint={t('details.post.focusDistanceHint')}
         scId="world.post.dofFocus"
@@ -55,8 +56,6 @@ export function LensRows({ inForce, values, onChange }: LensRowsProps) {
       <NumberRow
         label={t('details.post.aperture')}
         {...num('aperture')}
-        min={1}
-        max={32}
         step={0.1}
         hint={t('details.post.apertureHint')}
         scId="world.post.dofAperture"

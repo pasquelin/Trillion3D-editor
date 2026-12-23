@@ -8310,7 +8310,7 @@
         "whiteBalanceMoved": "先に「白の色温度」または「白のティント」を設定してください（レンダリング › 画像エフェクト）。",
         "levelBloomZero": "効果なし：このシーンのブルームの強度は 0 です。詳細（何も選択していない状態）› ブルーム › 強度で上げてください。",
         "bloomQualityOn": "先に「ブルームの品質」をオンにしてください（レンダリング › 画像エフェクト）。",
-        "levelBloomConvolution": "効果はありません：これらの設定はシーンのブルームの畳み込み方式で使います。",
+        "levelBloomConvolution": "No effect: these settings are for the level’s convolution bloom method, once its kernel picture is read.",
         "levelBloomGaussian": "シーンの畳み込みブルームでは効果はありません。",
         "gaussianBlurNeeded": "先に「ブルームの品質」（レンダリング › 画像エフェクト）または局所露出（レンダリング › 表示距離）をオンにしてください。",
         "motionBlurOn": "先に「モーションブラーの品質」をオンにしてください（レンダリング › 画像エフェクト）。",
