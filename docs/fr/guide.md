@@ -163,6 +163,9 @@ Modèle   [▣ Hero                 ▾]  ←  🔍  ↗  ↺
 
 - **Barre de gauche** : la perspective et le mode de vue (éclairé, fil de fer, rayons X,
   éclairage seul, ombres, matériaux, clusters, LOD).
+- **Dessiner l'image de référence** (bas de la barre de gauche) : dessine la vue lentement, sans
+  raccourci de calcul. Une barre dit l'étape atteinte. Le même bouton arrête le dessin. L'image finie
+  va dans le dossier des images du projet. Les particules et les animations y sont à leur début.
 - **Barre de droite** : déplacer (W), tourner (E), mettre à l'échelle (R), axes monde ou local,
   aimantation (G), grille, statistiques du moteur (FPS, temps, mémoire), cadrer la sélection (F).
 - **Clic** : sélectionner. **Maj ou Cmd + clic** : ajouter à la sélection. Un clic pendant

@@ -230,6 +230,7 @@ export function createViewport(
   const stopWatching = watchFrames(world, engine)
   // Its loading's faults in the Output Log: no engine indicator says them over the view.
   const viewName =
+    (made.reference && 'The reference image') ||
     (events.avatar && 'The avatar view') ||
     (events.model && 'The model view') ||
     (events.stage && 'The sequence stage') ||
@@ -1770,6 +1771,8 @@ export function createViewport(
       eye.own.near = near ?? lensRest.near
       eye.projection.refit()
     },
+    /** The size its image is drawn into, in pixels of its canvas. */
+    size: () => ({ width: eye.canvas.width, height: eye.canvas.height }),
     /** The editor camera's lens as it stands. */
     lens: () => ({ fov: eye.own.fov, near: eye.own.near }),
     /** The engine's own lens: what a field given back (`null`) returns to. */
@@ -2095,8 +2098,8 @@ export function createViewport(
       mainEye.close()
       display.dispose()
       // The speed the walk and the flight were given is the session's, gone with its view — a
-      // document's own, not a sequence's stage, which leaves the scene's walk as it is.
-      if (!events.stage) useEditorStore.setState({ flySpeed: null })
+      // document's own, not a sequence's stage nor a reference image, which leave the scene's walk.
+      if (!events.stage && !made.reference) useEditorStore.setState({ flySpeed: null })
       viewsWanted = false
       for (const view of worldViews) view.dispose()
       rigAids.dispose()

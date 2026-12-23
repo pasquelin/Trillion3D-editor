@@ -147,6 +147,11 @@ Good first calls are `editor_state`, `editor_listActions` and `project_templates
 their work with `viewport_screenshot`, which returns a picture. A refused action answers as a tool
 error with its reason, in English. Every action an agent runs is written to the editor's Output Log.
 
+`viewport_referenceImage { width?, height?, samples? }` draws the reference image of the view and
+saves it as a PNG in the image folder. Each pixel is the mean of `samples`² whole frames (`samples` is
+8 by default). The drawing takes up to several minutes. A long one answers `{ taskId }`: `task_wait`
+follows it, `task_cancelLocalTask` stops it.
+
 If no editor page is connected, the agent still sees the full tool list (the bridge keeps the last
 one it saw in `bridge/.cache/`), and each call answers with how to open the editor. A page that is
 reloading is waited for for up to 5 seconds.

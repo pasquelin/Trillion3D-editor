@@ -68,6 +68,7 @@
     },
     "viewport": {
       "screenshot": "التقاط منفذ العرض",
+      "referenceImage": "Reference image",
       "frame": "تأطير",
       "setCamera": "ضبط موضع الكاميرا",
       "getCamera": "قراءة الكاميرا",

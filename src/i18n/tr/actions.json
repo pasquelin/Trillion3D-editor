@@ -68,6 +68,7 @@
     },
     "viewport": {
       "screenshot": "Görünüm alanını yakala",
+      "referenceImage": "Reference image",
       "frame": "Çerçevele",
       "setCamera": "Kamerayı yerleştir",
       "getCamera": "Kamerayı oku",

@@ -1,6 +1,7 @@
 {
  "pending": {
   "all": [
+   "actions.viewport.referenceImage",
    "actions.export.scene",
    "details.kinds.fogSphere",
    "details.fogSphere.title",
@@ -52,7 +53,15 @@
    "menus.hints.exportSceneGlb",
    "menus.hints.exportSceneGltf",
    "place.descriptions.fogSphere",
-   "modules.uses.fogSpheres_*"
+   "modules.uses.fogSpheres_*",
+   "viewport.reference.start",
+   "viewport.reference.startHint",
+   "viewport.reference.stop",
+   "viewport.reference.stopHint",
+   "viewport.reference.task",
+   "viewport.reference.file",
+   "viewport.reference.saved",
+   "viewport.reference.failed"
   ]
  },
  "stale": {},
@@ -126,6 +135,7 @@
    },
    "viewport": {
     "screenshot": "ec3374",
+    "referenceImage": "c49191",
     "frame": "36fdf5",
     "setCamera": "a987b0",
     "getCamera": "b56e97",
@@ -22821,6 +22831,16 @@
    "calibrating": "8a2a3a",
    "noWebgpu": "2914bb",
    "failed": "8a014d",
+   "reference": {
+    "start": "0d7f39",
+    "startHint": "9d902d",
+    "stop": "0baeca",
+    "stopHint": "4fa49d",
+    "task": "389051",
+    "file": "8ed399",
+    "saved": "24a566",
+    "failed": "fc83c2"
+   },
    "mode": "08bc3b",
    "editorModes": {
     "select": "12411e",

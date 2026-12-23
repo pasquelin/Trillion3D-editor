@@ -68,6 +68,7 @@
     },
     "viewport": {
       "screenshot": "ビューポートのキャプチャ",
+      "referenceImage": "Reference image",
       "frame": "フレーム",
       "setCamera": "カメラを配置",
       "getCamera": "カメラを読む",
