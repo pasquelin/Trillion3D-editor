@@ -1,0 +1,115 @@
+// @vitest-environment jsdom
+import '@/testing/setup-fixtures'
+import { fireEvent, render, scElement, screen, waitFor } from '@/testing/library-fixtures'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { registerActions, runAction } from '@/core/actions/registry'
+import { LEVEL_ACTIONS } from '@/features/level/actions'
+import { createActor, emptyLevel, meshActor } from '@/model/factory'
+import { parseLevel, type Actor, type ActorOf } from '@/model/level'
+import { closeLevel, openLevel, useLevelStore } from '@/stores/level'
+import { useProjectStore } from '@/stores/project'
+import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { projectOfModules } from '@/testing/project-fixtures'
+import { planarReflectionFields, PlanarReflectionSections } from './PlanarReflectionSection'
+
+function mirror(fields: Partial<ActorOf<'planarReflection'>> = {}): ActorOf<'planarReflection'> {
+  const actor = createActor('planarReflection')
+  if (actor.kind !== 'planarReflection') throw new Error('not a mirror')
+  return { ...actor, ...fields, id: 'mirror' }
+}
+
+const box = (id: string, name: string): Actor => ({ ...meshActor('box', name), id })
+
+const mirrors = () =>
+  (useLevelStore.getState().level?.actors ?? []).filter(one => one.kind === 'planarReflection')
+
+const open = (...actors: Actor[]) =>
+  openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors })
+
+beforeAll(() => registerActions(LEVEL_ACTIONS))
+
+beforeEach(() => useProjectStore.setState({ fs: memoryFileSystem(), project: null }))
+
+afterEach(() => {
+  closeLevel()
+})
+
+describe('the rows of a Planar Reflection', () => {
+  it('grey the full blur distance while there is no blur, and nothing else', () => {
+    const waiting = (fields: Partial<ActorOf<'planarReflection'>>) =>
+      planarReflectionFields(mirror(fields)).flatMap(row => (row.blocked ? [row.name] : []))
+    expect(waiting({})).toEqual([])
+    expect(waiting({ prefilterRoughness: 0 })).toEqual(['prefilterRoughnessDistance'])
+  })
+})
+
+describe('what a mirror hides', () => {
+  function Shown() {
+    const actor = useLevelStore(state => state.level?.actors[0])
+    return actor?.kind === 'planarReflection' ? <PlanarReflectionSections actor={actor} /> : null
+  }
+
+  it('is chosen in a list of the scene’s objects, and taken off by its cross', async () => {
+    open(mirror(), box('water', 'Lac'), box('wall', 'Mur'))
+    render(<Shown />)
+    const list = scElement('planarReflection.hidden.add')
+    const select = list?.matches('select') ? list : list?.querySelector('select')
+    if (!select) throw new Error('no list of actors')
+    fireEvent.change(select, { target: { value: 'water' } })
+    await waitFor(() => expect(mirrors()[0]?.hiddenActors).toEqual(['water']))
+
+    fireEvent.click(screen.getByRole('button', { name: /Montrer de nouveau Lac/ }))
+    await waitFor(() => expect(mirrors()[0]?.hiddenActors).toBeUndefined())
+  })
+
+  it('still shows an actor gone from the scene, for its cross to take it off', async () => {
+    open(mirror({ hiddenActors: ['gone'] }))
+    render(<Shown />)
+    fireEvent.click(screen.getByRole('button', { name: /Acteur absent de la scène/ }))
+    await waitFor(() => expect(mirrors()[0]?.hiddenActors).toBeUndefined())
+  })
+})
+
+describe('a Planar Reflection in a scene, by the actions an agent runs', () => {
+  it('is placed, edited, copied, undone and saved', async () => {
+    open(box('water', 'Lac'))
+    await runAction(
+      'level.addActor',
+      { kind: 'planarReflection', patch: { hiddenActors: ['water'] } },
+      'mcp',
+    )
+    const [placed] = mirrors()
+    expect(placed?.hiddenActors).toEqual(['water'])
+
+    await runAction('level.updateActor', { id: placed?.id, patch: { screenPercentage: 80 } }, 'mcp')
+    await runAction('level.duplicate', { ids: [placed?.id] }, 'mcp')
+    expect(mirrors()).toHaveLength(2)
+    expect(mirrors()[1]).toMatchObject({ hiddenActors: ['water'], screenPercentage: 80 })
+
+    const { level } = useLevelStore.getState()
+    const saved = parseLevel(JSON.parse(JSON.stringify(level)))
+    expect(saved.ok && saved.level.actors).toEqual(level?.actors)
+
+    await runAction('level.undo', {}, 'mcp')
+    expect(mirrors()).toHaveLength(1)
+    await runAction('level.undo', {}, 'mcp')
+    expect(mirrors()[0]?.screenPercentage).toBeUndefined()
+  })
+
+  it('hides the copy of the water copied with it', async () => {
+    open(box('water', 'Lac'), mirror({ hiddenActors: ['water'] }))
+    await runAction('level.duplicate', { ids: ['water', 'mirror'] }, 'mcp')
+    const actors = useLevelStore.getState().level?.actors ?? []
+    const copy = actors.find(one => one.kind === 'mesh' && one.id !== 'water')
+    expect(mirrors().map(one => one.hiddenActors)).toEqual([['water'], [copy?.id]])
+  })
+
+  it('is refused while the project switches the planar reflections off', async () => {
+    useProjectStore.setState({ project: projectOfModules({ planarReflections: false }) })
+    open()
+    expect(await runAction('level.addActor', { kind: 'planarReflection' }, 'mcp')).toMatchObject({
+      ok: false,
+    })
+    expect(mirrors()).toHaveLength(0)
+  })
+})

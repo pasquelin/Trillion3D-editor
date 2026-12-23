@@ -31,6 +31,7 @@ import { keepMaterialFileOn, unwearMaterialFile } from './materialFiles'
 import { holderOf, placeMount, rigTarget, rigValueOf } from './mounts'
 import { writeFogSphere } from './fogSpheres'
 import { leaveForGood } from './objectGone'
+import { hideInMirror, writePlanarReflection } from './planarReflections'
 import { uvPlacement, type UvPlacement } from './uvTiling'
 import { underWay } from './worldWork'
 
@@ -310,6 +311,8 @@ export function createLevelSync(
     fit(entry)
     // A skinned mesh built anew bends by its bones from its first image.
     bindSkins()
+    // Nor does a mirror show the new object of an actor it leaves out.
+    hideInMirrors()
   }
 
   /**
@@ -372,6 +375,7 @@ export function createLevelSync(
     }
     applyValues(object, to, entry.own)
     if (to.kind === 'fogSphere') writeFogSphere(engine, object, to)
+    if (to.kind === 'planarReflection') writePlanarReflection(object, to)
     // Last: writing the object's fields may have set `onlyOwnerSee` the actor's own way.
     cover(to, object)
   }
@@ -430,6 +434,17 @@ export function createLevelSync(
     }
   }
 
+  /** What each mirror leaves out of its image, as the objects that stand for those actors now: one
+   *  gone from the scene is left out of the list. */
+  const hideInMirrors = () => {
+    for (const { actor, object } of entries.values())
+      if (actor.kind === 'planarReflection')
+        hideInMirror(
+          object,
+          (actor.hiddenActors ?? []).flatMap(id => entries.get(id)?.object ?? []),
+        )
+  }
+
   const sync = (level: Level) => {
     if (stopped) return
     const alive = new Set(level.actors.map(actor => actor.id))
@@ -475,6 +490,7 @@ export function createLevelSync(
       if (entry.onWorld && !entry.building && (born || moved.has(actor.id))) fit(entry, !born)
     }
     bindSkins()
+    hideInMirrors()
   }
 
   return {

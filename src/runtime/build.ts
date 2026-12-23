@@ -49,6 +49,7 @@ import {
   settingFits,
 } from '#engine/packages/sdk-core/src/contracts/settingRules.ts'
 import { fogSphereBody } from './fogSpheres'
+import { planarReflectionBody } from './planarReflections'
 import { hangBoom, holderOf, mountUnder, type Boom } from './mounts'
 
 /**
@@ -509,6 +510,8 @@ function buildBody(
     // Drawn by the engine in the editor and in a game alike.
     case 'fogSphere':
       return fogSphereBody(engine, actor, options.editor)
+    case 'planarReflection':
+      return planarReflectionBody(engine, actor, options.editor)
     // Plays, never seen: its sequence writes the scene's actors (`runtime/sequences.ts`).
     case 'sequencePlayer':
       return options.editor ? clapperMarker(engine) : engine.object.group()

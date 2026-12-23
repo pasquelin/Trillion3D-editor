@@ -151,6 +151,21 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
 - **À ajouter au moteur** : une famille `fogSphere` dans `objects` du schéma publié.
 - **Statut** : à demander.
 
+## La réflexion plane : réglages non publiés, image de référence refusée
+
+- **Constat** (lu dans le code du moteur à `4f0390a98c`, non mesuré) :
+  1. le schéma ne publie ni les champs, ni les valeurs, ni les bornes de `object.planarReflection` ;
+  2. une image de référence refuse une vue où un miroir se voit (`referenceStand.ts`) ;
+  3. seule la vue principale lit les miroirs : les trois autres vues, et l'onglet d'une séquence,
+     ne les montrent pas ;
+  4. le miroir laisse de côté des objets de la scène (`hidden`), jamais un objet d'un monde construit.
+- **En attendant** : `src/model/planarReflection.ts` lit les valeurs et les bornes dans la copie du
+  moteur, par `resolvePlanarReflection`. Rien n'est recopié. Le reste n'a pas de contournement.
+- **À ajouter au moteur** : une famille `planarReflection` dans `objects` du schéma publié ; les
+  miroirs dans une image de référence et dans toutes les vues ; les objets d'un monde construit
+  dans `hidden`.
+- **Statut** : à demander.
+
 ## L'export glTF d'une scène : ce que le moteur ne peut pas écrire
 
 - **Constat** : `scene.exportGlb` écrit un modèle compilé comme un nœud vide. Ses triangles sont dans

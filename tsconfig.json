@@ -36,6 +36,9 @@
       ],
       "#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts": [
         "./.engine-types/sdk-browser/src/modules/terrain/grass/varietyDefaults.d.ts"
+      ],
+      "#engine/packages/sdk-core/src/scene/planarReflection/contracts.ts": [
+        "./.engine-types/sdk-core/src/scene/planarReflection/contracts.d.ts"
       ]
     }
   },
