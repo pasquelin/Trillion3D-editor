@@ -49,6 +49,10 @@ const isMotionBlur = (pass: EffectPass): pass is MotionBlur => pass.kind === 'mo
  *  be. Written again, it keeps the image it had until the new one is in. */
 type KernelPicture = { path: string; image: BloomKernel | null }
 
+/** Why the bloom's convolution does not draw, where the post names no kernel. */
+const KERNELLESS =
+  'method: a convolution needs the picture post.bloomKernel names, the Gaussian blurs draw without it'
+
 /** The pass's fields a film camera writes over the level's as it is handed it: its focus, its
  *  lens and its film (`FilmCamera.depthOfField`). */
 const HANDED = [
@@ -97,6 +101,8 @@ export function createPost(
   let kernelWorn: BloomKernel | null = null
   /** Whether the level's convolution waits for its kernel, the Gaussian blurs drawing until then. */
   let methodWaits = false
+  /** Whether the level's convolution names no kernel: said as it starts to, not at each write. */
+  let kernelless = false
   let lens: DepthOfField | null = null
   /** The same for the depth of field pass, kept from one post to the next: a new pass on every
    *  step of a slider would pop the blur out while it is made. */
@@ -130,6 +136,8 @@ export function createPost(
   const writeBloom = (): string[] => {
     takeBackBloom()
     methodWaits = false
+    const known = kernelless
+    kernelless = false
     const glow = bloom()
     if (!glow || !levelBloom) return []
     if (kernel?.image) wearKernel(glow, kernel.image)
@@ -138,6 +146,8 @@ export function createPost(
     methodWaits = method === 'convolution' && !glow.convolution.kernel
     const wrote = writePassFields(glow, methodWaits ? others : levelBloom)
     bloomRest = wrote.before
+    kernelless = methodWaits && !kernel
+    if (kernelless && !known) wrote.refused.push(KERNELLESS)
     return wrote.refused.map(reason => `bloom.${reason}`)
   }
 

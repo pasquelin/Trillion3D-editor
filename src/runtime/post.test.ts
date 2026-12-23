@@ -276,12 +276,19 @@ describe('a bloom made by a convolution', () => {
     expect(glow.convolution.kernel).toBeUndefined()
   })
 
-  it('never asks for the method without a kernel: a slider says no refusal at each step', () => {
+  it('says once that the convolution names no kernel, not at each step of a slider', () => {
     const { glow, post } = glowing()
 
-    expect(post.apply({ bloom: { method: 'convolution', gaussianIntensity: 2 } })).toEqual([])
+    const bare = (gaussianIntensity: number) =>
+      post.apply({ bloom: { method: 'convolution', gaussianIntensity } })
+    const said = [expect.stringMatching(/^bloom\.method: .*bloomKernel/)]
+    expect(bare(1)).toEqual(said)
+    expect(bare(2)).toEqual([])
     expect(glow.method).toBe('gaussian')
     expect(glow.gaussianIntensity).toBe(2)
+    // Cured, then without its kernel again: said again.
+    expect(post.apply({ bloom: { method: 'gaussian' } })).toEqual([])
+    expect(bare(2)).toEqual(said)
   })
 
   it('says the kernel cannot be read, once, the Gaussian blurs left to draw', async () => {
