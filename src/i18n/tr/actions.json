@@ -68,7 +68,7 @@
     },
     "viewport": {
       "screenshot": "Görünüm alanını yakala",
-      "referenceImage": "Reference image",
+      "referenceImage": "Referans görüntü",
       "frame": "Çerçevele",
       "setCamera": "Kamerayı yerleştir",
       "getCamera": "Kamerayı oku",
@@ -211,7 +211,7 @@
     "export": {
       "game": "Oyunu dışa aktar (web)",
       "gameToFolder": "Oyunu bir klasöre dışa aktar",
-      "scene": "Export the scene (glTF)"
+      "scene": "Sahneyi dışa aktar (glTF)"
     },
     "compile": {
       "model": "Model derle",

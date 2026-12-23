@@ -68,7 +68,7 @@
     },
     "viewport": {
       "screenshot": "뷰포트 캡처",
-      "referenceImage": "Reference image",
+      "referenceImage": "참조 이미지",
       "frame": "화면에 맞추기",
       "setCamera": "카메라 배치",
       "getCamera": "카메라 읽기",
@@ -211,7 +211,7 @@
     "export": {
       "game": "게임 내보내기 (웹)",
       "gameToFolder": "폴더로 게임 내보내기",
-      "scene": "Export the scene (glTF)"
+      "scene": "씬 내보내기 (glTF)"
     },
     "compile": {
       "model": "모델 컴파일",

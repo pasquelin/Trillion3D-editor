@@ -68,7 +68,7 @@
     },
     "viewport": {
       "screenshot": "ビューポートのキャプチャ",
-      "referenceImage": "Reference image",
+      "referenceImage": "参照画像",
       "frame": "フレーム",
       "setCamera": "カメラを配置",
       "getCamera": "カメラを読む",
@@ -211,7 +211,7 @@
     "export": {
       "game": "ゲームを書き出す（Web）",
       "gameToFolder": "ゲームをフォルダーに書き出す",
-      "scene": "Export the scene (glTF)"
+      "scene": "シーンを書き出す（glTF）"
     },
     "compile": {
       "model": "モデルをコンパイル",

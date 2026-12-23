@@ -5,14 +5,14 @@
     "noWebgpu": "Engine không thể vẽ bằng WebGPU trong trình duyệt này. Hãy mở trình chỉnh sửa trong Chrome, Edge hoặc Safari phiên bản mới nhất.",
     "failed": "Engine không thể khởi động trong khung nhìn này: Nhật ký đầu ra cho biết lý do.",
     "reference": {
-      "start": "Draw the reference image",
-      "startHint": "Draws the view very slowly and with no computing shortcut, then saves it among the project’s images: a rendering setting is compared with it",
-      "stop": "Stop the reference image",
-      "stopHint": "Stops the drawing under way; nothing is saved",
-      "task": "Reference image: {{name}}",
-      "file": "reference",
-      "saved": "Reference image saved: {{path}}",
-      "failed": "The reference image of {{name}} was not drawn"
+      "start": "Vẽ ảnh tham chiếu",
+      "startHint": "Vẽ góc nhìn rất chậm và không dùng lối tắt tính toán nào, rồi lưu vào hình ảnh của dự án: dùng để so sánh với một thiết lập kết xuất",
+      "stop": "Dừng ảnh tham chiếu",
+      "stopHint": "Dừng việc vẽ đang diễn ra; không có gì được lưu",
+      "task": "Ảnh tham chiếu: {{name}}",
+      "file": "tham chiếu",
+      "saved": "Đã lưu ảnh tham chiếu: {{path}}",
+      "failed": "Ảnh tham chiếu của {{name}} chưa được vẽ"
     },
     "mode": "Chế độ trình chỉnh sửa: thứ mà cột công cụ và các bảng đang làm việc trên tab ở phía trước",
     "editorModes": {

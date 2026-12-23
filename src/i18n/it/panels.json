@@ -61,7 +61,7 @@
       "particleEffect": "Riproduce un sistema di particelle dove si trova: scegli il sistema in Dettagli",
       "ambientSound": "Riproduce un suono dove si trova, sempre più debole allontanandosi: scegli il suono in Dettagli",
       "audioVolume": "Una scatola che dà un riverbero alla camera al suo interno e attutisce i suoni dall’altro lato delle sue pareti",
-      "fogSphere": "A ball of fog placed in the scene, seen in the game too: its scale gives its size, its settings are in Details",
+      "fogSphere": "Una palla di nebbia posata nella scena, visibile anche nel gioco: la scala ne determina la dimensione, le impostazioni sono in Dettagli",
       "sequencePlayer": "Riproduce una Level Sequence nella scena: all’avvio, quando il giocatore entra in un attivatore, su un evento o da uno script; scegli la sequenza in Dettagli"
     },
     "noLevel": "Apri una scena per posizionarvi degli attori."

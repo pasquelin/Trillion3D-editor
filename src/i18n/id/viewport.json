@@ -5,14 +5,14 @@
     "noWebgpu": "Mesin tidak dapat menggambar dengan WebGPU di browser ini. Buka editor di Chrome, Edge, atau Safari versi terbaru.",
     "failed": "Mesin tidak dapat dimulai di tampilan ini: Output Log menjelaskan alasannya.",
     "reference": {
-      "start": "Draw the reference image",
-      "startHint": "Draws the view very slowly and with no computing shortcut, then saves it among the project’s images: a rendering setting is compared with it",
-      "stop": "Stop the reference image",
-      "stopHint": "Stops the drawing under way; nothing is saved",
-      "task": "Reference image: {{name}}",
-      "file": "reference",
-      "saved": "Reference image saved: {{path}}",
-      "failed": "The reference image of {{name}} was not drawn"
+      "start": "Buat gambar referensi",
+      "startHint": "Menggambar tampilan dengan sangat lambat tanpa jalan pintas perhitungan, lalu menyimpannya di gambar proyek: di situ sebuah pengaturan render dibandingkan",
+      "stop": "Hentikan gambar referensi",
+      "stopHint": "Menghentikan penggambaran yang berjalan; tidak ada yang disimpan",
+      "task": "Gambar referensi: {{name}}",
+      "file": "referensi",
+      "saved": "Gambar referensi disimpan: {{path}}",
+      "failed": "Gambar referensi {{name}} tidak digambar"
     },
     "mode": "Mode editor: apa yang dikerjakan kolom alat dan panel pada tab yang ada di depan",
     "editorModes": {
