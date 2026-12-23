@@ -10,8 +10,10 @@ import { isRecord } from '@shared/guards'
 import { isMesh } from '@/runtime/meshes'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { testEngine } from '@/testing/engine-fixtures'
+import { requireFoliageView } from './foliageViewRegistry'
 import type { Engine } from './loadEngine'
 import { isSeeThrough, markersIn } from './markerPaint'
+import { currentTerrainView } from './terrainViewRegistry'
 import { createViewport, type SceneViewport, type ViewportEvents } from './viewport'
 
 const EVENTS: ViewportEvents = {
@@ -612,5 +614,28 @@ describe('a sequence’s own stage', () => {
 
     expect(order).toEqual(['lent back', 'world gone'])
     off()
+  })
+})
+
+describe('the world of a reference image', () => {
+  // It took the scene's terrain and foliage views' place, and left none when it closed: the brushes
+  // and `foliage.stats` answered no view any more.
+  it('leaves the scene’s terrain and foliage views the ones the actions reach', async () => {
+    scene = createViewport(testEngine, canvasInPage(), NO_ASSETS, EVENTS)
+    await scene.settled()
+    const [terrain, foliage] = [currentTerrainView(), requireFoliageView()]
+    expect(terrain).not.toBeNull()
+
+    const reference = createViewport(testEngine, canvasInPage(), NO_ASSETS, EVENTS, {
+      project: null,
+      level: null,
+      reference: 2,
+    })
+    await reference.settled()
+    expect(currentTerrainView()).toBe(terrain)
+    expect(requireFoliageView()).toBe(foliage)
+    reference.dispose()
+    expect(currentTerrainView()).toBe(terrain)
+    expect(requireFoliageView()).toBe(foliage)
   })
 })
