@@ -385,10 +385,10 @@ quatre-là ne s'éteignent pas depuis l'éditeur et leurs surfaces restent offer
   - les réglages de scène d'un module (`SETTING_MODULES`, `moduleOfSetting`, `src/model/kindModules.ts` :
     `sky`, `skybox`, `skyAside` pour le ciel, `gravity` pour la physique) : `level.updateSettings`
     les refuse module éteint. L'image de la scène (`settings.post`) a sa table, `POST_MODULES`
-    (`moduleOfPost`, `modulesOfPost`) : le halo (`bloom`) et la profondeur de champ
+    (`moduleOfPost`, `modulesOfPost`) : le halo (`bloom`, `bloomKernel`) et la profondeur de champ
     (`depthOfField`) sont des effets, l'exposition, la courbe, la vignette, la netteté et les
     matières de post-traitement n'en sont pas. `level.updateSettings` ne refuse un `post` que s'il
-    change l'un des deux (écrit tel quel, il ne touche rien ; retiré, il touche le module), et
+    change l'un d'eux (écrit tel quel, il ne touche rien ; retiré, il touche le module), et
     Détails ne montre plus ces deux sections (`PostSettingsSection.tsx`). Les champs du Mode
     de jeu sont aussi suivis : `GAME_MODE_MODULES` (`moduleOfGameMode`) met `startSequence` à
     l'animation, et le panneau Mode de jeu comme `project.update` s'y rangent ;

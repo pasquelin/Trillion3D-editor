@@ -6,6 +6,15 @@
    "details.post.needs.swirl",
    "details.post.needs.swirlBox",
    "details.post.needs.barrel",
+   "details.post.needs.bloomIntensity",
+   "details.post.needs.bloomGaussian",
+   "details.post.needs.bloomGaussianIntensity",
+   "details.post.needs.bloomConvolution",
+   "details.post.needs.bloomKernel",
+   "details.post.needs.bloomSpread",
+   "details.post.needs.bloomBoost",
+   "details.post.bloomKernel",
+   "details.post.bloomKernelHint",
    "engineFields.objects.depthOfField.minAperture",
    "engineFields.objects.depthOfField.bladeCount",
    "engineFields.objects.depthOfField.sensorWidth",
@@ -19,6 +28,15 @@
    "engineFields.objects.depthOfField.petzvalExclusionRadius",
    "engineFields.objects.depthOfField.barrelRadius",
    "engineFields.objects.depthOfField.barrelLength",
+   "engineFields.objects.bloom.method",
+   "engineFields.objects.bloom.gaussianIntensity",
+   "engineFields.objects.bloom.convolutionFields.intensity",
+   "engineFields.objects.bloom.convolutionFields.scatterDispersion",
+   "engineFields.objects.bloom.convolutionFields.size",
+   "engineFields.objects.bloom.convolutionFields.preFilterMin",
+   "engineFields.objects.bloom.convolutionFields.preFilterMax",
+   "engineFields.objects.bloom.convolutionFields.preFilterMult",
+   "engineFields.objects.bloom.convolutionFields.bufferScale",
    "engineFields.labels.objects.depthOfField.minAperture",
    "engineFields.labels.objects.depthOfField.bladeCount",
    "engineFields.labels.objects.depthOfField.sensorWidth",
@@ -32,6 +50,17 @@
    "engineFields.labels.objects.depthOfField.petzvalExclusionRadius",
    "engineFields.labels.objects.depthOfField.barrelRadius",
    "engineFields.labels.objects.depthOfField.barrelLength",
+   "engineFields.labels.objects.bloom.method",
+   "engineFields.labels.objects.bloom.gaussianIntensity",
+   "engineFields.labels.objects.bloom.convolutionFields.intensity",
+   "engineFields.labels.objects.bloom.convolutionFields.scatterDispersion",
+   "engineFields.labels.objects.bloom.convolutionFields.size",
+   "engineFields.labels.objects.bloom.convolutionFields.preFilterMin",
+   "engineFields.labels.objects.bloom.convolutionFields.preFilterMax",
+   "engineFields.labels.objects.bloom.convolutionFields.preFilterMult",
+   "engineFields.labels.objects.bloom.convolutionFields.bufferScale",
+   "engineFields.values.objects.bloom.method.gaussian",
+   "engineFields.values.objects.bloom.method.convolution",
    "engineFields.channels.objects.depthOfField.petzvalExclusionBox.0",
    "engineFields.channels.objects.depthOfField.petzvalExclusionBox.1"
   ]
@@ -2427,7 +2456,14 @@
      "depthBlur": "ac853c",
      "swirl": "71ecd3",
      "swirlBox": "c0a00f",
-     "barrel": "becb34"
+     "barrel": "becb34",
+     "bloomIntensity": "58d9f5",
+     "bloomGaussian": "3fa910",
+     "bloomGaussianIntensity": "296b2d",
+     "bloomConvolution": "a540f2",
+     "bloomKernel": "b4d65e",
+     "bloomSpread": "2f0401",
+     "bloomBoost": "f562af"
     },
     "toneMapping": "d11c88",
     "toneMappingHint": "fbe22b",
@@ -2450,6 +2486,8 @@
     "thresholdHint": "8d04a3",
     "radius": "decf70",
     "radiusHint": "aa24a5",
+    "bloomKernel": "e54b3c",
+    "bloomKernelHint": "25c67a",
     "depthOfField": "171820",
     "depthOfFieldHint": "6dac90",
     "enabled": "6247a0",
@@ -8444,6 +8482,19 @@
      "petzvalExclusionRadius": "1290b6",
      "barrelRadius": "429b51",
      "barrelLength": "288e35"
+    },
+    "bloom": {
+     "method": "0256ca",
+     "gaussianIntensity": "ab55ff",
+     "convolutionFields": {
+      "intensity": "9a1fe2",
+      "scatterDispersion": "c2dfd8",
+      "size": "b0ceeb",
+      "preFilterMin": "44d2d1",
+      "preFilterMax": "7796d5",
+      "preFilterMult": "348a7c",
+      "bufferScale": "434a87"
+     }
     }
    },
    "compiler": {
@@ -11328,6 +11379,19 @@
       "petzvalExclusionRadius": "b1d9cb",
       "barrelRadius": "a49190",
       "barrelLength": "3677e3"
+     },
+     "bloom": {
+      "method": "847ff6",
+      "gaussianIntensity": "1fb0bf",
+      "convolutionFields": {
+       "intensity": "d21647",
+       "scatterDispersion": "ba0988",
+       "size": "90dbbd",
+       "preFilterMin": "0fe37e",
+       "preFilterMax": "e4cbd3",
+       "preFilterMult": "a6a321",
+       "bufferScale": "ff0737"
+      }
      }
     },
     "compiler": {
@@ -13129,6 +13193,12 @@
        "manual": "5d995f",
        "tracking": "d88fca",
        "disable": "705105"
+      }
+     },
+     "bloom": {
+      "method": {
+       "gaussian": "5e8400",
+       "convolution": "3d84b6"
       }
      }
     },

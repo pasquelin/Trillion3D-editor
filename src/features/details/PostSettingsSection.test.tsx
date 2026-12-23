@@ -17,10 +17,13 @@ import { PostSettingsSection } from './PostSettingsSection'
 const settle = () => act(() => new Promise(resolve => setTimeout(resolve, 0)))
 const postOf = () => useLevelStore.getState().level?.settings.post
 
-async function draw(post?: PostSettings) {
+async function draw(post?: PostSettings, values: Record<string, string> = {}) {
   useProjectStore.setState({ fs: memoryFileSystem() })
   const level = emptyLevel('Main')
-  openLevel('Scenes/Main.scene.json', { ...level, settings: { ...level.settings, post } })
+  openLevel('Scenes/Main.scene.json', {
+    ...level,
+    settings: { ...level.settings, post, engine: { values } },
+  })
   render(<PostSettingsSection />)
   await settle()
 }
@@ -73,6 +76,25 @@ describe('the scene’s post-process', () => {
     type(row('bloomIntensity') as HTMLInputElement, '0')
     await settle()
     expect(postOf()?.bloom).toEqual({ intensity: 0, method: 'gaussian' })
+  })
+
+  it('writes a convolution setting beside the others, its kernel by the picture’s path', async () => {
+    await draw({
+      bloom: { method: 'convolution', convolution: { size: 0.5 } },
+      bloomKernel: 'Images/Star.hdr',
+    })
+    type(row('bloom.convolution.preFilterMin') as HTMLInputElement, '3')
+    await settle()
+    expect(postOf()?.bloom).toEqual({
+      method: 'convolution',
+      convolution: { size: 0.5, preFilterMin: 3 },
+    })
+    expect(row('bloomThreshold').getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('greys the bloom while the quality in force draws none', async () => {
+    await draw({ bloom: { intensity: 2 } }, { bloomQuality: 'off' })
+    expect(row('bloomIntensity').getAttribute('aria-disabled')).toBe('true')
   })
 
   it('adds the depth of field pass when turned on and takes it away when turned off', async () => {

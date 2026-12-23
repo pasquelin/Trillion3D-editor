@@ -287,7 +287,7 @@ true`). The open tabs of its documents (a ragdoll asset, a sky, a particle syste
   - the audio refuses every `sound.*` and `audio.*` action and the Sequence editor's audio-lane actions
     (sound clips); `game.sound` and `game.playSound` can still be called and do nothing;
   - the image effects refuse `level.updateSettings` when its `post` changes or takes away the bloom
-    (`bloom`) or the depth of field (`depthOfField`) — the exposure, the curve, the vignette, the
+    (`bloom`, `bloomKernel`) or the depth of field (`depthOfField`) — the exposure, the curve, the vignette, the
     sharpening and the materials are not concerned —, and a camera's depth-of-field fields, which
     also need the animation;
   - the foliage refuses the Foliage mode's actions, the grass apart (the terrain's); `foliage.list`

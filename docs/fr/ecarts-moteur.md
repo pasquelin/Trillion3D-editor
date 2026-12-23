@@ -665,7 +665,8 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
 - **En attendant** : `src/runtime/objectFields.ts` les écrit et les relit par leur membre
   (`STRUCTURED_PASS_SETTINGS`, `throughMember`). L'éditeur vérifie la forme de la valeur
   (`checkShape`), le membre ses valeurs. Un post qui s'en va rend les seuls champs qu'il a écrits,
-  tels qu'ils étaient (`namedOf`). Un test échoue dès que `fields()` en prend un.
+  tels qu'ils étaient (`namedOf`). Le noyau de la convolution est une image du projet, nommée à
+  part (`post.bloomKernel`) et donnée au membre une fois lue (`bloomKernel.ts`). Un test échoue dès que `fields()` en prend un.
 - **À ajouter au moteur** : ces réglages par nom dans `fields()`, écrits et lus sous la forme que
   prennent leurs options (les champs qu'ils nomment), une image par son chemin ou sans elle.
 - **Statut** : ouvert.

@@ -9,25 +9,23 @@ import { moduleOfPost } from '@/model/kindModules'
 import { ToneMapping, type JsonValue, type PostSettings } from '@/model/level'
 import { useLevelStore } from '@/stores/level'
 import { ChoiceRow, NumberRow, ToggleRow } from '@/components/rows'
+import { BloomRows } from './BloomRows'
 import { LensRows } from './LensRows'
 
 const DEFAULT_CURVE: NonNullable<PostSettings['toneMapping']> = 'filmic'
 
-/** What each field is where the level sets nothing: the engine's own (`bloomOptions.ts`,
- *  `environment.ts`), also the values a row's reset puts back. */
+/** What each field is where the level sets nothing: the engine's own (`environment.ts`),
+ *  also the values a row's reset puts back. */
 const DEFAULTS = {
   exposure: 1,
   vignette: 0.4,
   sharpness: 0,
-  bloomIntensity: 0.675,
-  bloomThreshold: -1,
-  bloomSize: 4,
   focusDistance: 10,
   aperture: 4,
 } as const
 
-/** No depth of field: one object, the lens rows being memoised over it. */
-const NO_LENS: Record<string, JsonValue> = {}
+/** No bloom or depth of field: one object, their rows being memoised over it. */
+const NO_OPTIONS: Record<string, JsonValue> = {}
 
 const numberOf = (
   options: Record<string, JsonValue> | undefined,
@@ -51,16 +49,16 @@ export function PostSettingsSection() {
   const current: PostSettings = post ?? {}
   const write = (patch: Partial<PostSettings>) =>
     act('level.updateSettings', { post: { ...current, ...patch } }, 'ui')
-  // A number of one effect's options: read with its default, written beside the others.
-  const num = (group: 'bloom' | 'depthOfField', key: string, fallback: number) => ({
-    value: numberOf(current[group], key, fallback),
+  // A number of the depth of field's options: read with its default, written beside the others.
+  const num = (key: string, fallback: number) => ({
+    value: numberOf(current.depthOfField, key, fallback),
     fallback,
-    onChange: (value: number) => write({ [group]: { ...current[group], [key]: value } }),
+    onChange: (value: number) => write({ depthOfField: { ...current.depthOfField, [key]: value } }),
   })
 
   const auto = current.exposure === undefined || current.exposure === 'auto'
   const lensOn = current.depthOfField !== undefined
-  const lens = current.depthOfField ?? NO_LENS
+  const lens = current.depthOfField ?? NO_OPTIONS
   const writeLens = (values: Record<string, unknown>) =>
     // `as`: the scene's own JSON, one value of it changed by a row of the engine's schema.
     write({ depthOfField: values as Record<string, JsonValue> })
@@ -143,29 +141,12 @@ export function PostSettingsSection() {
           description={t('details.post.bloomHint')}
           scId="world.post.bloomSection"
         >
-          <NumberRow
-            label={t('details.post.intensity')}
-            {...num('bloom', 'intensity', DEFAULTS.bloomIntensity)}
-            min={0}
-            step={0.05}
-            hint={t('details.post.intensityHint')}
-            scId="world.post.bloomIntensity"
-          />
-          <NumberRow
-            label={t('details.post.threshold')}
-            {...num('bloom', 'threshold', DEFAULTS.bloomThreshold)}
-            min={-1}
-            step={0.05}
-            hint={t('details.post.thresholdHint')}
-            scId="world.post.bloomThreshold"
-          />
-          <NumberRow
-            label={t('details.post.radius')}
-            {...num('bloom', 'sizeScale', DEFAULTS.bloomSize)}
-            min={0}
-            step={0.1}
-            hint={t('details.post.radiusHint')}
-            scId="world.post.bloomSize"
+          <BloomRows
+            values={current.bloom ?? NO_OPTIONS}
+            // `as`: the scene's own JSON, one value of it changed by a row of the engine's schema.
+            onChange={values => write({ bloom: values as Record<string, JsonValue> })}
+            kernel={current.bloomKernel}
+            onKernel={path => write({ bloomKernel: path ?? undefined })}
           />
         </PropertySection>
       )}
@@ -192,7 +173,7 @@ export function PostSettingsSection() {
             <>
               <NumberRow
                 label={t('details.post.focusDistance')}
-                {...num('depthOfField', 'focusDistance', DEFAULTS.focusDistance)}
+                {...num('focusDistance', DEFAULTS.focusDistance)}
                 min={0.01}
                 step={0.5}
                 hint={t('details.post.focusDistanceHint')}
@@ -200,7 +181,7 @@ export function PostSettingsSection() {
               />
               <NumberRow
                 label={t('details.post.aperture')}
-                {...num('depthOfField', 'aperture', DEFAULTS.aperture)}
+                {...num('aperture', DEFAULTS.aperture)}
                 min={1}
                 max={32}
                 step={0.1}
