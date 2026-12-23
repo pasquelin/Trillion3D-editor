@@ -22,6 +22,7 @@ import { actorIdOf, applyTransform, type AssetSource } from '@/runtime/build'
 import { createLevelSync } from '@/runtime/levelSync'
 import { holderOf } from '@/runtime/mounts'
 import { createStandIns } from '@/runtime/standIns'
+import { kernelFailure } from '@/runtime/bloomKernel'
 import { createPost } from '@/runtime/post'
 import { createCameraFocus } from '@/runtime/cameraFocus'
 import { createFocusPlanes } from '@/runtime/focusPlane'
@@ -29,6 +30,7 @@ import type { PaintedSkies } from '@/runtime/sky/hungPanorama'
 import { createLevelSky } from '@/runtime/sky/levelSky'
 import { readableSkyState } from '@/runtime/sky/skyDress'
 import { currentScheme } from '@/stores/bindings'
+import { noteKernel } from '@/stores/bloomKernels'
 import { useEditorStore, writeLog } from '@/stores/editor'
 import { listeners } from '@/helpers/listeners'
 import { changedMembers } from '@shared/collections'
@@ -380,7 +382,10 @@ export function createViewport(
   const outline: Outline = engine.effect.outline({ objects: [], color: '#346ef2', thickness: 2 })
   world.effects.add(outline)
   // The level's exposure, curve, vignette, bloom and depth of field, as play draws them.
-  const post = createPost(engine, world, assets)
+  const post = createPost(engine, world, assets, (path, reading, why = '') => {
+    noteKernel(path, reading)
+    if (reading === 'failed') writeLog('warning', 'engine', kernelFailure(path, why))
+  })
   let postKey: string | null = null
   // A sequence's camera cut that focuses lays its focus over the level's (`focusThrough`).
   const focus = createCameraFocus(engine, post)
@@ -1269,8 +1274,9 @@ export function createViewport(
     world.invalidate()
   }
 
-  /** The world's bloom pass while Post Processing is off, and where it stood in the chain. */
-  let bloomAside: { pass: EffectPass; at: number } | null = null
+  /** The world's own passes while Post Processing is off, and where each stood in the chain, in its
+   *  order: the bloom and the motion blur, which draw with their defaults once a post lets go. */
+  let aside: { pass: EffectPass; at: number }[] = []
   /** The level's exposure, curve, vignette, bloom and depth of field, or none of them. */
   const applyPost = (level: Level) => {
     const nextPost = flags.postProcess ? JSON.stringify(level.settings.post ?? null) : POST_OFF
@@ -1280,16 +1286,15 @@ export function createViewport(
       post.apply(undefined)
       world.toneMapping = 'none'
       world.vignette = 0
-      const passes = world.effects.passes
-      const bloom = passes.find(pass => pass.kind === 'bloom')
-      if (bloom && !bloomAside) {
-        bloomAside = { pass: bloom, at: passes.indexOf(bloom) }
-        world.effects.remove(bloom)
-      }
+      if (aside.length > 0) return
+      aside = world.effects.passes.flatMap((pass, at) =>
+        pass.kind === 'bloom' || pass.kind === 'motionBlur' ? [{ pass, at }] : [],
+      )
+      for (const { pass } of aside) world.effects.remove(pass)
       return
     }
-    if (bloomAside) world.effects.add(bloomAside.pass, bloomAside.at)
-    bloomAside = null
+    for (const { pass, at } of aside) world.effects.add(pass, at)
+    aside = []
     for (const reason of post.apply(level.settings.post))
       writeLog('warning', 'engine', `Level post setting refused: ${reason}`)
   }

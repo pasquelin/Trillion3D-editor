@@ -226,7 +226,11 @@ describe('a bloom made by a convolution', () => {
     const { world } = image()
     const glow = testEngine.effect.bloom()
     world.effects.add(glow)
-    return { glow, post: createPost(testEngine, world, assets) }
+    const said: string[] = []
+    const post = createPost(testEngine, world, assets, (path, reading) => {
+      said.push(`${path} ${reading}`)
+    })
+    return { glow, said, post }
   }
 
   // The engine refuses the method without its kernel: it waits for the picture, no refusal said.
@@ -272,12 +276,89 @@ describe('a bloom made by a convolution', () => {
     expect(glow.convolution.kernel).toBeUndefined()
   })
 
-  it('says the method is refused where the scene names no kernel', () => {
+  it('never asks for the method without a kernel: a slider says no refusal at each step', () => {
     const { glow, post } = glowing()
 
-    expect(post.apply({ bloom: { method: 'convolution' } })).toEqual([
-      expect.stringMatching(/^bloom\.method: /),
-    ])
+    expect(post.apply({ bloom: { method: 'convolution', gaussianIntensity: 2 } })).toEqual([])
     expect(glow.method).toBe('gaussian')
+    expect(glow.gaussianIntensity).toBe(2)
+  })
+
+  it('says the kernel cannot be read, once, the Gaussian blurs left to draw', async () => {
+    serving({})
+    const { glow, said, post } = glowing()
+    post.apply({ bloom: { method: 'convolution' }, bloomKernel: STAR })
+    await expect.poll(() => said).toEqual([`${STAR} reading`, `${STAR} failed`])
+
+    expect(post.apply({ bloom: { method: 'convolution' }, bloomKernel: STAR })).toEqual([])
+    await settle()
+    expect(said).toHaveLength(2)
+    expect(glow.method).toBe('gaussian')
+  })
+
+  it('lands the kernel alone: what a script set while it was read stays', async () => {
+    serving({ [STAR]: pictureOf(8, 2) })
+    const { glow, post } = glowing()
+    post.apply({ bloom: { method: 'convolution', intensity: 2 }, bloomKernel: STAR })
+    glow.intensity = 5
+    await expect.poll(() => glow.method).toBe('convolution')
+
+    expect(glow.intensity).toBe(5)
+    post.undo()
+    expect(glow.method).toBe('gaussian')
+  })
+
+  it('draws with the picture it had while that one is read again', async () => {
+    serving({ [STAR]: pictureOf(8, 2) })
+    const { glow, post } = glowing()
+    const scene = { bloom: { method: 'convolution' }, bloomKernel: STAR }
+    post.apply(scene)
+    await expect.poll(() => glow.method).toBe('convolution')
+    const read = glow.convolution.kernel
+
+    serving({ [STAR]: pictureOf(4, 2) })
+    post.pictureChanged(STAR)
+    // A slider moved meanwhile writes the bloom again.
+    post.apply(scene)
+    expect(glow.method).toBe('convolution')
+    expect(glow.convolution.kernel).toBe(read)
+    await expect.poll(() => glow.convolution.kernel?.width).toBe(4)
+  })
+
+  it('goes back to the Gaussian blurs where the picture written again cannot be read', async () => {
+    serving({ [STAR]: pictureOf(8, 2) })
+    const { glow, said, post } = glowing()
+    post.apply({ bloom: { method: 'convolution' }, bloomKernel: STAR })
+    await expect.poll(() => glow.method).toBe('convolution')
+
+    serving({})
+    post.pictureChanged(STAR)
+    await expect.poll(() => said.at(-1)).toBe(`${STAR} failed`)
+    expect(glow.method).toBe('gaussian')
+    expect(glow.convolution.kernel).toBeUndefined()
+
+    serving({ [STAR]: pictureOf(4, 2) })
+    post.pictureChanged(STAR)
+    await expect.poll(() => glow.method).toBe('convolution')
+  })
+
+  it('says nothing of a picture that failed once another was named', async () => {
+    const OTHER = 'Images/Other.hdr'
+    serving({ [OTHER]: pictureOf(8, 2) })
+    const { said, post } = glowing()
+    post.apply({ bloom: { method: 'convolution' }, bloomKernel: STAR })
+    post.apply({ bloom: { method: 'convolution' }, bloomKernel: OTHER })
+    await expect.poll(() => said).toContain(`${OTHER} read`)
+    await settle()
+    expect(said).not.toContain(`${STAR} failed`)
+  })
+
+  it('reads no picture for the Gaussian blurs', async () => {
+    serving({ [STAR]: pictureOf(8, 2) })
+    const { glow, said, post } = glowing()
+    post.apply({ bloom: { intensity: 2 }, bloomKernel: STAR })
+    await settle()
+    expect(said).toEqual([])
+    expect(glow.convolution.kernel).toBeUndefined()
   })
 })
