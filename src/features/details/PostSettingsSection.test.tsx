@@ -2,12 +2,15 @@
 import '@/testing/setup-fixtures'
 import { act, fireEvent, render, scElement } from '@/testing/library-fixtures'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { i18n } from '@/i18n/i18n'
+import fieldWords from '@/i18n/fr/engineFields.json'
 import { registerActions } from '@/core/actions/registry'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
 import { emptyLevel } from '@/model/factory'
 import type { PostSettings } from '@/model/level'
 import { openLevel, redoLevel, undoLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
+import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { PostSettingsSection } from './PostSettingsSection'
 
@@ -38,7 +41,12 @@ function type(input: HTMLInputElement, text: string) {
   fireEvent.blur(input)
 }
 
-beforeAll(() => registerActions(LEVEL_ACTIONS))
+beforeAll(async () => {
+  registerActions(LEVEL_ACTIONS)
+  await serveEngineSchema()
+  // Fetched by the first form drawn: here they are on hand, the area’s two sides having names.
+  i18n.addResourceBundle('fr', 'translation', fieldWords, true, true)
+})
 
 describe('the scene’s post-process', () => {
   it('writes a number over the automatic exposure, one undo step', async () => {
@@ -75,6 +83,25 @@ describe('the scene’s post-process', () => {
     fireEvent.click(row('depthOfField'))
     await settle()
     expect(postOf()?.depthOfField).toBeUndefined()
+  })
+
+  it('writes a lens field beside the focus', async () => {
+    await draw({ depthOfField: { focusDistance: 3 } })
+    type(row('dof.sensorWidth') as HTMLInputElement, '36')
+    await settle()
+    expect(postOf()?.depthOfField).toEqual({ focusDistance: 3, sensorWidth: 36 })
+  })
+
+  it('writes the two sides of the swirl-free area as one value', async () => {
+    await draw({ depthOfField: { focusDistance: 3, petzvalBokeh: 2 } })
+    type(row('dof.petzvalExclusionBox.1') as HTMLInputElement, '0.5')
+    await settle()
+    expect(postOf()?.depthOfField).toMatchObject({ petzvalExclusionBox: [0, 0.5] })
+  })
+
+  it('greys the barrel’s radius until the barrel has a length', async () => {
+    await draw({ depthOfField: { focusDistance: 3 } })
+    expect(row('dof.barrelRadius').getAttribute('aria-disabled')).toBe('true')
   })
 
   it('makes each switch its own undo step, not one with the switch before it', async () => {

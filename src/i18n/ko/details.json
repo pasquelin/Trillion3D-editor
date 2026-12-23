@@ -470,7 +470,12 @@
       "exposure": "노출",
       "exposureHint": "받은 빛을 곱합니다: 1이면 그대로 두고, 2면 두 배로 밝힙니다. 자동 노출의 체크를 해제했을 때에만 이 값이 적용됩니다.",
       "needs": {
-        "exposureFixed": "먼저 “자동 노출”의 체크를 해제하세요."
+        "exposureFixed": "먼저 “자동 노출”의 체크를 해제하세요.",
+        "lensStoppedDown": "First give “Aperture” a number above “Widest aperture”: the spots are round otherwise.",
+        "depthBlur": "Raise “Depth blur radius” above 0 first.",
+        "swirl": "Give “Blur swirl” a value other than 0 first.",
+        "swirlBox": "Give the swirl-free area a width and a height first.",
+        "barrel": "Raise “Barrel length” above 0 first."
       },
       "toneMapping": "표시 곡선",
       "toneMappingHint": "장면의 빛을 화면의 색에 맞게 줄입니다. “필름”은 필름처럼 하이라이트를 부드럽게 다듬고, “없음”은 하이라이트를 바로 잘라냅니다.",

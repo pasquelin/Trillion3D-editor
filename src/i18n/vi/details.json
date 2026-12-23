@@ -470,7 +470,12 @@
       "exposure": "Phơi sáng",
       "exposureHint": "Nhân với lượng sáng nhận được: 1 giữ nguyên, 2 làm sáng gấp đôi. Giá trị này chỉ có tác dụng khi phơi sáng tự động được bỏ chọn.",
       "needs": {
-        "exposureFixed": "Hãy bỏ chọn “Phơi sáng tự động” trước."
+        "exposureFixed": "Hãy bỏ chọn “Phơi sáng tự động” trước.",
+        "lensStoppedDown": "First give “Aperture” a number above “Widest aperture”: the spots are round otherwise.",
+        "depthBlur": "Raise “Depth blur radius” above 0 first.",
+        "swirl": "Give “Blur swirl” a value other than 0 first.",
+        "swirlBox": "Give the swirl-free area a width and a height first.",
+        "barrel": "Raise “Barrel length” above 0 first."
       },
       "toneMapping": "Đường cong hiển thị",
       "toneMappingHint": "Đưa ánh sáng của cảnh về dải màu của màn hình. “Điện ảnh” làm mềm vùng sáng như phim; “Không” cắt chúng ngay.",

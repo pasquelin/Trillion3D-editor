@@ -9,6 +9,7 @@ import { moduleOfPost } from '@/model/kindModules'
 import { ToneMapping, type JsonValue, type PostSettings } from '@/model/level'
 import { useLevelStore } from '@/stores/level'
 import { ChoiceRow, NumberRow, ToggleRow } from '@/components/rows'
+import { LensRows } from './LensRows'
 
 const DEFAULT_CURVE: NonNullable<PostSettings['toneMapping']> = 'filmic'
 
@@ -24,6 +25,9 @@ const DEFAULTS = {
   focusDistance: 10,
   aperture: 4,
 } as const
+
+/** No depth of field: one object, the lens rows being memoised over it. */
+const NO_LENS: Record<string, JsonValue> = {}
 
 const numberOf = (
   options: Record<string, JsonValue> | undefined,
@@ -56,6 +60,10 @@ export function PostSettingsSection() {
 
   const auto = current.exposure === undefined || current.exposure === 'auto'
   const lensOn = current.depthOfField !== undefined
+  const lens = current.depthOfField ?? NO_LENS
+  const writeLens = (values: Record<string, unknown>) =>
+    // `as`: the scene's own JSON, one value of it changed by a row of the engine's schema.
+    write({ depthOfField: values as Record<string, JsonValue> })
   const sharpness = current.sharpness ?? DEFAULTS.sharpness
   const blooms = useModuleOn(moduleOfPost('bloom'))
   const focuses = useModuleOn(moduleOfPost('depthOfField'))
@@ -199,6 +207,7 @@ export function PostSettingsSection() {
                 hint={t('details.post.apertureHint')}
                 scId="world.post.dofAperture"
               />
+              <LensRows values={lens} onChange={writeLens} />
             </>
           )}
         </PropertySection>

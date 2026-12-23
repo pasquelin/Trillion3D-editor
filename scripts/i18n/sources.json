@@ -1,5 +1,41 @@
 {
- "pending": {},
+ "pending": {
+  "all": [
+   "details.post.needs.lensStoppedDown",
+   "details.post.needs.depthBlur",
+   "details.post.needs.swirl",
+   "details.post.needs.swirlBox",
+   "details.post.needs.barrel",
+   "engineFields.objects.depthOfField.minAperture",
+   "engineFields.objects.depthOfField.bladeCount",
+   "engineFields.objects.depthOfField.sensorWidth",
+   "engineFields.objects.depthOfField.squeezeFactor",
+   "engineFields.objects.depthOfField.aspectRatioScalar",
+   "engineFields.objects.depthOfField.blurByDepthAmount",
+   "engineFields.objects.depthOfField.depthBlurRadius",
+   "engineFields.objects.depthOfField.petzvalBokeh",
+   "engineFields.objects.depthOfField.petzvalFalloff",
+   "engineFields.objects.depthOfField.petzvalExclusionBox",
+   "engineFields.objects.depthOfField.petzvalExclusionRadius",
+   "engineFields.objects.depthOfField.barrelRadius",
+   "engineFields.objects.depthOfField.barrelLength",
+   "engineFields.labels.objects.depthOfField.minAperture",
+   "engineFields.labels.objects.depthOfField.bladeCount",
+   "engineFields.labels.objects.depthOfField.sensorWidth",
+   "engineFields.labels.objects.depthOfField.squeezeFactor",
+   "engineFields.labels.objects.depthOfField.aspectRatioScalar",
+   "engineFields.labels.objects.depthOfField.blurByDepthAmount",
+   "engineFields.labels.objects.depthOfField.depthBlurRadius",
+   "engineFields.labels.objects.depthOfField.petzvalBokeh",
+   "engineFields.labels.objects.depthOfField.petzvalFalloff",
+   "engineFields.labels.objects.depthOfField.petzvalExclusionBox",
+   "engineFields.labels.objects.depthOfField.petzvalExclusionRadius",
+   "engineFields.labels.objects.depthOfField.barrelRadius",
+   "engineFields.labels.objects.depthOfField.barrelLength",
+   "engineFields.channels.objects.depthOfField.petzvalExclusionBox.0",
+   "engineFields.channels.objects.depthOfField.petzvalExclusionBox.1"
+  ]
+ },
  "stale": {},
  "sources": {
   "actions": {
@@ -2386,7 +2422,12 @@
     "exposure": "6a7494",
     "exposureHint": "d45c5f",
     "needs": {
-     "exposureFixed": "f77883"
+     "exposureFixed": "f77883",
+     "lensStoppedDown": "03a2e1",
+     "depthBlur": "ac853c",
+     "swirl": "71ecd3",
+     "swirlBox": "c0a00f",
+     "barrel": "becb34"
     },
     "toneMapping": "d11c88",
     "toneMappingHint": "fbe22b",
@@ -8388,6 +8429,21 @@
      "bladeCount": "78381b",
      "cropAspectRatio": "c5278f",
      "focusMethod": "07c89f"
+    },
+    "depthOfField": {
+     "minAperture": "8b32a8",
+     "bladeCount": "ea02c2",
+     "sensorWidth": "f9c4a0",
+     "squeezeFactor": "c146cb",
+     "aspectRatioScalar": "276030",
+     "blurByDepthAmount": "9e3c1c",
+     "depthBlurRadius": "1ea7cf",
+     "petzvalBokeh": "b5a958",
+     "petzvalFalloff": "6a8766",
+     "petzvalExclusionBox": "366bbd",
+     "petzvalExclusionRadius": "1290b6",
+     "barrelRadius": "429b51",
+     "barrelLength": "288e35"
     }
    },
    "compiler": {
@@ -11257,6 +11313,21 @@
       "bladeCount": "c477d4",
       "cropAspectRatio": "019753",
       "focusMethod": "bc9721"
+     },
+     "depthOfField": {
+      "minAperture": "c8318e",
+      "bladeCount": "c477d4",
+      "sensorWidth": "1dadd0",
+      "squeezeFactor": "58af47",
+      "aspectRatioScalar": "6170ac",
+      "blurByDepthAmount": "4258b9",
+      "depthBlurRadius": "93cc94",
+      "petzvalBokeh": "aca029",
+      "petzvalFalloff": "d676de",
+      "petzvalExclusionBox": "d66c6a",
+      "petzvalExclusionRadius": "b1d9cb",
+      "barrelRadius": "a49190",
+      "barrelLength": "3677e3"
      }
     },
     "compiler": {
@@ -13733,6 +13804,14 @@
        "1": "c02a25",
        "2": "bc737e",
        "3": "5c93cb"
+      }
+     }
+    },
+    "objects": {
+     "depthOfField": {
+      "petzvalExclusionBox": {
+       "0": "ee5735",
+       "1": "6787c7"
       }
      }
     }
