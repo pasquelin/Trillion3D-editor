@@ -307,11 +307,9 @@ export const VIEW_ACTIONS: ActionDef[] = [
     unavailable: noViewportEdit,
     run: async ({ ids }) => {
       const level = requireLevel()
-      const captures = new Set(
-        level.actors.filter(actor => actor.kind === 'cubeCapture').map(actor => actor.id),
-      )
-      const asked = ids ? actorsAsked(ids, 'capture') : [...captures]
-      const other = asked.find(id => !captures.has(id))
+      const captures = level.actors.flatMap(one => (one.kind === 'cubeCapture' ? [one.id] : []))
+      const asked = ids ? actorsAsked(ids, 'capture') : captures
+      const other = asked.find(id => !captures.includes(id))
       if (other)
         throw new Error(
           `${other} is not a Cube Capture. level.find { kind: "cubeCapture" } lists them.`,

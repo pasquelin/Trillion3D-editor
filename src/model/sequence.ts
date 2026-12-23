@@ -436,8 +436,8 @@ export type SequenceAnimTrack = z.infer<typeof SequenceAnimTrack>
 /**
  * What only a scene holds, never an actor a sequence carries: where its player starts, its
  * volumes — a trigger's events, an audio volume's walls round its sounds —, a joint between its
- * bodies, a group of its actors, a mirror, which names those it leaves out, and a sequence player, which plays a sequence in the scene that
- * holds it.
+ * bodies, a group of its actors, a mirror, which names those it leaves out, and a sequence player,
+ * which plays a sequence in the scene that holds it.
  */
 const SCENE_ONLY: ReadonlySet<string> = new Set<ActorKind>([
   'playerStart',

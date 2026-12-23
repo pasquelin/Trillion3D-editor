@@ -16,7 +16,7 @@ import { sharedFields, useKindPeers, usePatch, useSpawned } from './detailsTarge
 
 type Capture = ActorOf<'cubeCapture'>
 
-const distance = (name: 'influenceRadius' | 'boxTransitionDistance' | 'brightness', step: number) =>
+const numberSpec = (name: keyof typeof CUBE_CAPTURE_RANGES, step: number) =>
   ({ control: 'number', min: 0, ...CUBE_CAPTURE_RANGES[name], step }) satisfies PropertySpec
 
 const SPECS: Record<CubeCaptureField, PropertySpec> = {
@@ -25,20 +25,26 @@ const SPECS: Record<CubeCaptureField, PropertySpec> = {
     options: CubeCaptureShape.options,
     labelPrefix: 'details.cubeCapture.shapes.',
   },
-  influenceRadius: distance('influenceRadius', 0.5),
-  boxTransitionDistance: distance('boxTransitionDistance', 0.1),
-  brightness: distance('brightness', 0.05),
+  influenceRadius: numberSpec('influenceRadius', 0.5),
+  boxTransitionDistance: numberSpec('boxTransitionDistance', 0.1),
+  brightness: numberSpec('brightness', 0.05),
   captureOffset: { control: 'vector3', step: 0.1 },
 }
 
 // In the order they are read: `SPECS`' own keys.
 const FIELDS = Object.keys(SPECS) as CubeCaptureField[]
 
+/** What a capture of no brightness waits on, by its key: it lights nothing. */
+const waitsOnLight = (actor: Capture): string | undefined =>
+  (actor.brightness ?? CUBE_CAPTURE_DEFAULTS.brightness) === 0
+    ? 'details.cubeCapture.needs.brightness'
+    : undefined
+
 /** What a field waits on, by its key: the radius is a sphere's alone, the transition a box's, and a
  *  capture of no brightness lights nothing, so only the brightness changes the picture. */
 function waitsOn(name: CubeCaptureField, actor: Capture): string | undefined {
-  if (name !== 'brightness' && (actor.brightness ?? CUBE_CAPTURE_DEFAULTS.brightness) === 0)
-    return 'details.cubeCapture.needs.brightness'
+  const dark = name === 'brightness' ? undefined : waitsOnLight(actor)
+  if (dark) return dark
   if (name === 'influenceRadius' && actor.shape !== 'sphere')
     return 'details.cubeCapture.needs.sphere'
   if (name === 'boxTransitionDistance' && actor.shape !== 'box')
@@ -77,7 +83,7 @@ export function CubeCaptureSection({ actor }: { actor: Capture }) {
   const spawned = useSpawned(actor)
   const waits =
     off ??
-    (spawned ? 'details.cubeCapture.needs.scene' : waitsOn('captureOffset', actor)) ??
+    (spawned ? 'details.cubeCapture.needs.scene' : waitsOnLight(actor)) ??
     (actor.visible ? undefined : 'details.cubeCapture.needs.visible')
   return (
     <DescriptorSection

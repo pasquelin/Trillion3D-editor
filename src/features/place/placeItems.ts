@@ -110,7 +110,7 @@ export const CATEGORIES: PlaceCategory[] = [
   category('lights'),
   category('shapes'),
   category('volumes'),
-  // Visual Effects, where a Particle Effect, a Fog Sphere, a mirror and a Cube Capture are placed from.
+  // Visual Effects: a Particle Effect, a Fog Sphere, a mirror and a Cube Capture are placed here.
   category('effects'),
   // Where the Ambient Sound and the Audio Volume are found together.
   category('audio'),
