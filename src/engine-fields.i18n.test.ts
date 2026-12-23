@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { Object3D } from 'trillion3d'
 import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
 import { COMPILER_ITEMS } from '@/features/compile/compilerItems'
+import { BRIDGE_FIELDS } from '@/features/compile/options'
 import { bloomForms } from '@/features/details/bloomFields'
 import { lensFields } from '@/features/details/lensFields'
 import { motionBlurFields } from '@/features/details/motionBlurFields'
@@ -66,6 +67,12 @@ function wordsOf(
 
 const bloom = bloomForms(schema)
 
+/** The compiler's options a model's form draws: those the bridge fills are no one's to set. */
+const modelOptions = ({ compiler }: EngineSchema) =>
+  Object.fromEntries(
+    Object.entries(compiler.properties).filter(([name]) => !BRIDGE_FIELDS.includes(name)),
+  )
+
 /**
  * Every engine field the editor draws: the Settings window's runs (the families, the world, the
  * physics world, the compiler), and Details' — each class of object, each part of the sky, a
@@ -77,6 +84,8 @@ const DRAWN: readonly Words[] = [
     wordsOf(`objects.${name}`, fields, true),
   ),
   ...Object.entries(schema.sky).flatMap(([part, fields]) => wordsOf(`sky.${part}`, fields, true)),
+  // The compiler's options as a model's own form opens them (`ModelOptionsForm`), down to the last.
+  ...wordsOf('compiler', modelOptions(schema), true),
   // The scene's bloom, the settings of its convolution, and its motion blur, in its picture's Details.
   ...wordsOf('objects.bloom', bloom.method, true),
   ...wordsOf('objects.bloom', bloom.gaussian, true),
