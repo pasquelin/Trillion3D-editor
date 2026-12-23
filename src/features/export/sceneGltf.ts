@@ -1,7 +1,8 @@
-import type { Mesh, Object3D } from 'trillion3d'
+import type { Camera, Material, Mesh, Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { ProjectModules } from '@/engine/projectModules'
-import type { ActorKind, ActorOf, Level } from '@/model/level'
+import { cachedOn } from '@/engines/core/cachedOn'
+import type { Actor, ActorKind, ActorOf, Level, MaterialDesc } from '@/model/level'
 import { PHYSICAL_SLOTS, TEXTURE_SLOTS } from '@/model/level'
 import { safeFileName } from '@/model/project'
 import { sceneBuilt } from '@/model/sceneBuilt'
@@ -9,12 +10,14 @@ import { layersOf } from '@/model/worldEdits'
 import { instanceCount } from '@/model/foliageInstances'
 import type { FrameWorld } from '@/runtime/afterFrame'
 import { actorIdOf, meshGeometry, ownMapsRead, poseOf, type AssetSource } from '@/runtime/build'
-import { applyLens, lensOf } from '@/runtime/lens'
+import { applyLens, focusMethodOf, lensOf, NO_FOCUS, WIDESCREEN } from '@/runtime/lens'
 import { createLevelSync } from '@/runtime/levelSync'
 import { materialRecipe } from '@/runtime/materialParams'
 import { buildMaterialFile, resolveMaterial } from '@/runtime/materialFiles'
 import { isMesh } from '@/runtime/meshes'
+import { disposeMaterial } from '@/runtime/textureShelf'
 import { placesItsMaps, uvPlacement } from '@/runtime/uvTiling'
+import { enabledScatters, enabledTerrains } from '@shared/domain/world'
 import { messageOf } from '@shared/guards'
 
 /**
@@ -42,9 +45,13 @@ export type OwnReason =
   | 'actor-kind'
   | 'behaviour'
   | 'light-files'
+  | 'shadow'
+  | 'camera-look'
+  | 'material-switch'
   | 'material-file'
   | 'picture'
   | 'landscape'
+  | 'scatter'
   | 'foliage'
   | 'surroundings'
 
@@ -70,11 +77,19 @@ const NOT_IN_GLTF: ReadonlySet<ActorKind> = new Set<ActorKind>([
   'bodyCapsule',
 ])
 
+/** The lights glTF knows (KHR_lights_punctual). */
+const GLTF_LIGHTS: ReadonlySet<string> = new Set(['point', 'spot', 'directional'])
+
 /** The scene built aside is drawn by no world: no frame comes, nothing waits on one. */
 const UNDRAWN: FrameWorld = { onFrame: () => () => undefined, invalidate: () => undefined }
 
 /** No model is read: its triangles are in GPU pages, which the engine's writer cannot read. */
 const NO_MODELS = { load: () => Promise.reject(new Error('An export reads no compiled model')) }
+
+/** Whether `actor` is written and its shadow switched off: a light glTF does not know is lost whole. */
+const castsNone = (actor: Actor): boolean =>
+  (actor.kind === 'mesh' || (actor.kind === 'light' && GLTF_LIGHTS.has(actor.light))) &&
+  !actor.castShadow
 
 /** What of the scene the engine's writer is never handed. */
 function ownLosses(level: Level): SceneLoss[] {
@@ -93,33 +108,100 @@ function ownLosses(level: Level): SceneLoss[] {
         'sourceTexture',
       ] satisfies (keyof typeof actor)[])
         if (actor[field]) lost('light-files', actor.name, field)
+    // A reader casts every shadow it casts: only the one switched off is another picture.
+    if (castsNone(actor)) lost('shadow', actor.name, 'castShadow')
+    if (actor.kind === 'camera') {
+      if (focusMethodOf(actor) !== NO_FOCUS) lost('camera-look', actor.name, 'focus')
+      if (Object.keys(actor.postProcess ?? {}).length > 0)
+        lost('camera-look', actor.name, 'postProcess')
+      if (actor.overscan) lost('camera-look', actor.name, 'overscan')
+    }
   }
-  if (layersOf(level).some(layer => layer.kind === 'relief')) lost('landscape')
+  if (enabledTerrains(layersOf(level)).length > 0) lost('landscape')
+  if (enabledScatters(layersOf(level)).length > 0) lost('scatter')
   if ((level.foliage?.types ?? []).some(type => instanceCount(type.instances) > 0)) lost('foliage')
   // The sky, the background, the exposure and the image effects: glTF has none of them.
   lost('surroundings')
   return losses
 }
 
-/** Dresses `mesh` in the material file its actor names, its maps where the file lays them. */
+/** A material file read and built, with every fault found on the way. */
+type FileBuild = { material: Material; surface: MaterialDesc; faults: readonly string[] }
+
+/** The material files of one export, each built once for every mesh that wears it alike. */
+function createFileBuilds(engine: Engine, assets: AssetSource) {
+  const builds = new Map<string, Promise<FileBuild>>()
+  const made = async (path: string, doubleSided: boolean): Promise<FileBuild> => {
+    const { file, faults } = await resolveMaterial(path, assets)
+    const build = await buildMaterialFile(engine, file, assets, doubleSided)
+    return {
+      material: build.material,
+      surface: file.surface,
+      faults: [...faults, ...build.faults].map(fault => fault.message),
+    }
+  }
+  return {
+    of(path: string, doubleSided: boolean): Promise<FileBuild> {
+      const key = `${doubleSided}|${path}`
+      const known = builds.get(key)
+      if (known) return known
+      const building = made(path, doubleSided)
+      builds.set(key, building)
+      return building
+    },
+    /** Every build let go with its pictures, one still on its way once it lands. */
+    async dispose(): Promise<void> {
+      for (const built of await Promise.allSettled(builds.values()))
+        if (built.status === 'fulfilled') disposeMaterial(built.value.material)
+    },
+  }
+}
+
+/**
+ * Dresses `mesh` in the material file its actor names, its maps where the file lays them; one that
+ * cannot be read leaves the mesh its own material, whose pictures are waited for then.
+ */
 async function wearFile(
   engine: Engine,
   mesh: Mesh,
   actor: ActorOf<'mesh'>,
   path: string,
-  assets: AssetSource,
+  files: ReturnType<typeof createFileBuilds>,
 ): Promise<SceneLoss[]> {
-  const lost = (field: string): SceneLoss => ({ reason: 'material-file', actor: actor.name, field })
+  const lost = (why: string): SceneLoss => ({
+    reason: 'material-file',
+    actor: actor.name,
+    field: `${path}: ${why}`,
+  })
   try {
-    const { file, faults } = await resolveMaterial(path, assets)
-    const build = await buildMaterialFile(engine, file, assets, actor.shape === 'plane')
-    mesh.material = build.material
-    if (placesItsMaps(file.surface))
-      mesh.geometry = meshGeometry(engine, actor, uvPlacement(file.surface), poseOf(mesh))
-    return [...faults, ...build.faults].map(fault => lost(`${path}: ${fault.message}`))
+    const { material, surface, faults } = await files.of(path, actor.shape === 'plane')
+    if (placesItsMaps(surface))
+      mesh.geometry = meshGeometry(engine, actor, uvPlacement(surface), poseOf(mesh))
+    mesh.material = material
+    return faults.map(lost)
   } catch (error) {
-    return [lost(`${path}: ${messageOf(error)}`)]
+    return [lost(messageOf(error)), ...(await ownPictures(mesh, actor))]
   }
+}
+
+/** The material's switches glTF has no word for, which the engine's writer passes over in silence. */
+const switchesLost = (mesh: Mesh, actor: ActorOf<'mesh'>): SceneLoss[] =>
+  ['wireframe', 'flatShading']
+    .filter(field => [mesh.material].flat().some(material => material[field] === true))
+    .map(field => ({ reason: 'material-switch', actor: actor.name, field }))
+
+/** The camera a camera actor carries in the file: a game's is its world's, posed on the actor. */
+function cameraOf(engine: Engine, actor: ActorOf<'camera'>): Camera {
+  const camera = engine.camera.perspective()
+  camera.name = `${actor.name} (camera)`
+  const lens = lensOf(actor)
+  applyLens(camera, lens)
+  // Free, a view writes the shape it is drawn over: no view draws here.
+  const aspect = lens.aspect ?? WIDESCREEN
+  camera.aspect = aspect
+  camera.right = lens.halfHeight * aspect
+  camera.left = -camera.right
+  return camera
 }
 
 /** Waits for the pictures of the material `mesh` was built with, each one not read said. */
@@ -133,21 +215,23 @@ async function ownPictures(mesh: Mesh, actor: ActorOf<'mesh'>): Promise<SceneLos
     .map(([, path]) => ({ reason: 'picture', actor: actor.name, field: path }))
 }
 
-/** The actor each thing the engine may leave out belongs to: a node, a geometry, a material, a map. */
+/** The actors each thing the engine may leave out belongs to, a shared one to several: a node, a geometry, a material, a map. */
 function ownersIn(root: Object3D, nameOf: (id: string) => string | undefined) {
-  const owners = new Map<unknown, string>()
+  const owners = new WeakMap<object, Set<string>>()
+  const own = (item: object, name: string) =>
+    cachedOn(owners, item, () => new Set<string>()).add(name)
   root.traverse(object => {
     const id = actorIdOf(object)
     const name = id ? nameOf(id) : undefined
     if (!name) return
-    owners.set(object, name)
+    own(object, name)
     if (!isMesh(object)) return
-    owners.set(object.geometry, name)
+    own(object.geometry, name)
     for (const material of [object.material].flat()) {
-      owners.set(material, name)
+      own(material, name)
       for (const slot of [...TEXTURE_SLOTS, ...PHYSICAL_SLOTS]) {
         const texture: unknown = material[slot]
-        if (texture) owners.set(texture, name)
+        if (typeof texture === 'object' && texture) own(texture, name)
       }
     }
   })
@@ -170,6 +254,7 @@ export async function sceneAsGltf(
     // Its node alone: no model is loaded for an export.
     drawnElsewhere: () => true,
   })
+  const materials = createFileBuilds(engine, assets)
   try {
     // A material file is read here, and waited for: worn as a game wears it, it lands later.
     sync.sync({
@@ -183,17 +268,12 @@ export async function sceneAsGltf(
       level.actors.map(async actor => {
         const object = sync.objectOf(actor.id)
         if (!object) return []
-        if (actor.kind === 'camera') {
-          // A game's camera is its world's, posed on the actor: here the actor carries one.
-          const camera = engine.camera.perspective()
-          camera.name = `${actor.name} (camera)`
-          applyLens(camera, lensOf(actor))
-          object.add(camera)
-        }
+        if (actor.kind === 'camera') object.add(cameraOf(engine, actor))
         if (actor.kind !== 'mesh' || !isMesh(object)) return []
-        return actor.materialFile
-          ? wearFile(engine, object, actor, actor.materialFile, assets)
-          : ownPictures(object, actor)
+        const unread = actor.materialFile
+          ? await wearFile(engine, object, actor, actor.materialFile, materials)
+          : await ownPictures(object, actor)
+        return [...unread, ...switchesLost(object, actor)]
       }),
     )
     await sync.lightsReady()
@@ -210,12 +290,18 @@ export async function sceneAsGltf(
       files.set(`${base}.gltf`, new TextEncoder().encode(JSON.stringify(written.json)))
       for (const buffer of written.buffers) files.set(`${base}.bin`, buffer)
     }
-    const skipped = written.skipped.map(({ item, reason, field }): SceneLoss => {
-      const actor = owners.get(item)
-      return { reason, ...(actor ? { actor } : {}), ...(field ? { field } : {}) }
+    const skipped = written.skipped.flatMap(({ item, reason, field }): SceneLoss[] => {
+      const loss = { reason, ...(field ? { field } : {}) }
+      const names = [...(owners.get(item) ?? [])]
+      return names.length > 0 ? names.map(actor => ({ ...loss, actor })) : [loss]
     })
     return { files, losses: [...losses, ...dressed.flat(), ...skipped] }
   } finally {
-    sync.clear()
+    // The nodes first, which wear them.
+    try {
+      sync.clear()
+    } finally {
+      await materials.dispose()
+    }
   }
 }
