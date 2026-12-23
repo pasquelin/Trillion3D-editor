@@ -4,13 +4,17 @@ import type { Engine } from '@/engine/loadEngine'
 import { boxEdges } from '@/engine/viewAids'
 import type { Actor, ActorOf } from '@/model/level'
 import {
-  floatingWater,
+  carryingWater,
+  drawsWave,
+  heldWaves,
   surfaceCuts,
+  WATER_DEFAULTS,
   waterSettings,
   waterVolume,
   wavesOf,
   type WaterActor,
   type WaterSettings,
+  type Wave,
 } from '@/model/water'
 import { lineMarker } from './markerAids'
 
@@ -31,16 +35,42 @@ const BEHIND = 'Behind colour'
 const COVER = 'Cover'
 const COVER_COLOUR = 'Cover colour'
 
-/** The graph each water's material wears, and the shape its surface was cut to. */
-const worn = new WeakMap<Object3D, { graph: Graph; cut: string }>()
-
-/** What the surface's geometry reads of the settings. */
-const cutKey = (water: WaterSettings) =>
-  [water.width, water.length, ...surfaceCuts(water)].join(' ')
+/** The graph a water's material wears, and the plane its surface was cut from. */
+type Worn = { graph: Graph; width: number; length: number; cutsX: number; cutsZ: number }
+const worn = new WeakMap<Object3D, Worn>()
 
 /** The surface at rest, flat in the actor's XZ: the engine moves its points as the waves do. */
-const surface = (engine: Engine, water: WaterSettings) =>
-  engine.geometry.plane(water.width, water.length, ...surfaceCuts(water)).rotateX(-Math.PI / 2)
+const surface = (engine: Engine, width: number, length: number, cutsX: number, cutsZ: number) =>
+  engine.geometry.plane(width, length, cutsX, cutsZ).rotateX(-Math.PI / 2)
+
+/** Cuts the surface again where its plane is another. */
+function cutSurface(
+  engine: Engine,
+  mesh: WaterMesh,
+  { width, length }: WaterSettings,
+  [cutsX, cutsZ]: readonly [number, number],
+): void {
+  const held = worn.get(mesh)
+  if (!held) return
+  if (
+    held.width === width &&
+    held.length === length &&
+    held.cutsX === cutsX &&
+    held.cutsZ === cutsZ
+  )
+    return
+  mesh.geometry = surface(engine, width, length, cutsX, cutsZ)
+  Object.assign(held, { width, length, cutsX, cutsZ })
+}
+
+/** Whether the surface as cut draws `waves`, its sides `x` by `z` metres in the world. */
+function drawsWaves(mesh: WaterMesh, waves: readonly Wave[], x: number, z: number): boolean {
+  const held = worn.get(mesh)
+  return (
+    held !== undefined &&
+    waves.every(wave => drawsWave(wave, x, held.cutsX) && drawsWave(wave, z, held.cutsZ))
+  )
+}
 
 /** A graph wired to the engine's water outputs: its material is drawn as thin water. */
 function waterGraph(engine: Engine): Graph {
@@ -75,33 +105,28 @@ function writeLook(mesh: WaterMesh, graph: Graph, water: WaterSettings): void {
   }
 }
 
-/** The mesh a Water actor stands for: its surface in a thin water of its own. */
+/** The mesh a Water actor stands for: its surface in a thin water of its own, flat until the link
+ *  has it carried by waves (`createWaterLink`). */
 export function waterBody(engine: Engine, actor: WaterActor): WaterMesh {
   const water = waterSettings(actor)
+  const { width, length } = water
   const graph = waterGraph(engine)
   const mesh = engine.object.mesh(
-    surface(engine, water),
+    surface(engine, width, length, 1, 1),
     // Seen from under it too.
     engine.material.meshStandard({ graph, side: 'double' }),
   )
   mesh.castShadow = false
-  worn.set(mesh, { graph, cut: cutKey(water) })
+  worn.set(mesh, { graph, width, length, cutsX: 1, cutsZ: 1 })
   writeLook(mesh, graph, water)
   return mesh
 }
 
-/** Writes the actor's fields on the mesh it has: a new shape is the only thing built. */
-export function writeWater(engine: Engine, object: Object3D, actor: WaterActor): void {
+/** Writes the actor's look on the mesh it has: its shape is the link's (`createWaterLink`). */
+export function writeWater(object: Object3D, actor: WaterActor): void {
   const held = worn.get(object)
-  if (!held) return
-  const mesh = object as WaterMesh // `worn` holds what `waterBody` built alone
-  const water = waterSettings(actor)
-  const cut = cutKey(water)
-  if (cut !== held.cut) {
-    mesh.geometry = surface(engine, water)
-    held.cut = cut
-  }
-  writeLook(mesh, held.graph, water)
+  // `worn` holds what `waterBody` built alone.
+  if (held) writeLook(object as WaterMesh, held.graph, waterSettings(actor))
 }
 
 /** A bright blue, as a cut in the water reads against the water and the ground. */
@@ -122,16 +147,64 @@ export function waterExclusionBody(
 
 type Placed = { actor: Actor; object: Object3D }
 
+/** A surface no wave carries. */
+const FLAT: readonly [number, number] = [1, 1]
+
 /** Metres between two heights the waves cannot tell apart. */
 const SAME_LEVEL = 1e-3
 
-const heightOf = (object: Object3D): number =>
-  object.updateWorldMatrix(true, false).matrixWorld.elements[13] ?? 0
+/** A water of the scene, and what was last read of its object. */
+type Stand = {
+  actor: WaterActor
+  mesh: WaterMesh
+  shows: boolean
+  height: number
+  /** Its sides in the world, in metres. */
+  x: number
+  z: number
+}
 
-/** The water the physics takes of an actor standing at `level`. */
-const floatedIn = (water: WaterSettings, level: number): WaterSpec => ({
+type Cut = { actor: ExclusionActor; node: ExclusionNode; shows: boolean }
+
+/** Whether `object` is drawn in the scene of `root`: neither it nor a parent hidden, taken out or
+ *  destroyed. The editor's pivot carries the actors it moves beside `root`, under the same parent. */
+function showsUnder(object: Object3D, root: Object3D): boolean {
+  let node: Object3D | null = object
+  while (node?._alive && node.visible) {
+    if (node === root || node === root.parent) return true
+    node = node.parent
+  }
+  return false
+}
+
+/** The metres of `side` metres of the object, along the axis whose column starts at `at`. */
+const inWorld = (matrix: ArrayLike<number>, at: number, side: number) =>
+  side * Math.hypot(matrix[at] ?? 0, matrix[at + 1] ?? 0, matrix[at + 2] ?? 0)
+
+/** Reads where `stand` is now; whether that changed. A water that does not show is read no further. */
+function readStand(stand: Stand, root: Object3D): boolean {
+  const { mesh } = stand
+  const shows = showsUnder(mesh, root)
+  let changed = shows !== stand.shows
+  stand.shows = shows
+  if (!shows) return changed
+  const matrix = mesh.updateWorldMatrix(true, false).matrixWorld.elements
+  const height = matrix[13] ?? 0
+  const x = inWorld(matrix, 0, stand.actor.width ?? WATER_DEFAULTS.width)
+  const z = inWorld(matrix, 8, stand.actor.length ?? WATER_DEFAULTS.length)
+  // Under a millimetre from the height last read, a slow tide sets no water: that wakes every body.
+  const moved = Math.abs(height - stand.height) >= SAME_LEVEL
+  changed ||= moved || x !== stand.x || z !== stand.z
+  if (moved) stand.height = height
+  stand.x = x
+  stand.z = z
+  return changed
+}
+
+/** The water the physics takes of `water` standing at `level`, carried by `waves`. */
+const floatedIn = (water: WaterSettings, level: number, waves: Wave[]): WaterSpec => ({
   level,
-  waves: wavesOf(water),
+  waves,
   density: water.density,
   linearDrag: water.linearDrag,
   angularDrag: water.angularDrag,
@@ -140,49 +213,110 @@ const floatedIn = (water: WaterSettings, level: number): WaterSpec => ({
   suction: water.suction,
 })
 
-/**
- * Keeps the world's physics and the scene's waters together, after each edit: the one water the
- * bodies float in (`floatingWater`) is the physics' own, and its waves carry the surface drawn, with
- * that of every water lying at the same height. One at another height stays flat: the engine holds
- * one water for the whole world (`docs/fr/ecarts-moteur.md`). A water unchanged is not set again,
- * which would start its waves over.
- */
-export function createWaterLink(world: Partial<Pick<World, 'physics'>> | undefined) {
-  /** The water last set, as text; empty while the world's is none of ours. */
-  let set = ''
-  return (placed: Iterable<Placed>) => {
-    const all = [...placed]
-    const waters = all.filter(({ actor }) => actor.kind === 'water')
-    if (waters.length === 0 && set === '') return
-    const physics = world?.physics
-    if (!physics) return
-    const floating = floatingWater({ actors: all.map(({ actor }) => actor) })
-    const holder = waters.find(({ actor }) => actor === floating)
-    const spec =
-      floating && holder ? floatedIn(waterSettings(floating), heightOf(holder.object)) : null
-    const key = spec ? JSON.stringify(spec) : ''
-    if (key !== set) {
-      physics.water = spec
-      set = key
-    }
-    const drawn = spec ? physics.waterSurface : null
-    for (const { object } of waters) {
-      const mesh = object as WaterMesh // what `waterBody` built for a water actor
-      mesh.waves =
-        drawn && spec && Math.abs(heightOf(object) - spec.level) < SAME_LEVEL ? drawn : null
-    }
-  }
+/** Metres of the longest side of the waters that show at `level`: the waves carry them all. */
+function longestAt(stands: readonly Stand[], level: number): number {
+  let longest = 0
+  for (const { shows, height, x, z } of stands)
+    if (shows && Math.abs(height - level) < SAME_LEVEL) longest = Math.max(longest, x, z)
+  return longest
 }
 
-/** Names each exclusion the waters it is about, as the objects that stand for them now. */
-export function linkExclusions(
-  placed: Iterable<Placed>,
-  objectOf: (id: string) => Object3D | null,
+/**
+ * Keeps the world's physics and the scene's waters together: the one water the bodies float in
+ * (`carryingWater`) is the physics' own, and its waves carry the surface drawn, with that of every
+ * water lying at the same height. One at another height stays flat: the engine holds one water for
+ * the whole world (`docs/fr/ecarts-moteur.md`). A water unchanged is not set again, which would
+ * start its waves over. What cuts a water is told those it names; hidden, it cuts none.
+ */
+export function createWaterLink(
+  engine: Engine,
+  root: Object3D,
+  world: Partial<Pick<World, 'physics'>> | undefined,
 ) {
-  for (const { actor, object } of placed) {
-    if (actor.kind !== 'waterExclusion') continue
-    const node = object as ExclusionNode // what `waterExclusionBody` built for this actor
-    node.mode = actor.mode
-    node.bodies = (actor.waters ?? []).flatMap(id => objectOf(id) ?? [])
+  /** The water last set, as text; empty while the world's is none of ours. */
+  let set = ''
+  /** Its waves, as text, as they were at their start. */
+  let running = ''
+  let stands: Stand[] = []
+  let cuts: Cut[] = []
+
+  /** `edited`: each surface is cut as it should be. In the game one is cut again only where its
+   *  quads no longer draw its waves: not at each frame a script stretches it, nor where it hides. */
+  const carry = (edited: boolean) => {
+    const physics = world?.physics
+    const floating = carryingWater(
+      stands,
+      stand => stand.actor,
+      stand => stand.shows,
+    )
+    let spec: WaterSpec | null = null
+    let waves: Wave[] = []
+    if (floating && physics) {
+      const water = waterSettings(floating.actor)
+      waves = heldWaves(wavesOf(water), longestAt(stands, floating.height))
+      spec = floatedIn(water, floating.height, waves)
+    }
+    const key = spec ? JSON.stringify(spec) : ''
+    if (physics && key !== set) {
+      const run = spec ? JSON.stringify(waves) : ''
+      // The same waves go on from where they are: set again as they were, they would start over at
+      // each frame a script moves their water.
+      const now = spec && run === running ? physics.waterSurface?.wavesNow() : undefined
+      physics.water = spec && now ? { ...spec, waves: now } : spec
+      set = key
+      running = run
+    }
+    const drawn = spec && physics ? physics.waterSurface : null
+    for (const { actor, mesh, shows, height, x, z } of stands) {
+      // Destroyed by a script, it takes nothing more.
+      if (!mesh._alive) continue
+      const carried = drawn && shows && spec && Math.abs(height - spec.level) < SAME_LEVEL
+      const next = carried ? drawn : null
+      if (mesh.waves !== next) mesh.waves = next
+      if (!edited && (!carried || drawsWaves(mesh, waves, x, z))) continue
+      cutSurface(engine, mesh, waterSettings(actor), carried ? surfaceCuts(waves, x, z) : FLAT)
+    }
+  }
+
+  let objectOf: (id: string) => Object3D | null = () => null
+  /** A volume that names no water and cuts those it names alone cuts nothing. */
+  const writeCut = ({ actor, node, shows }: Cut) => {
+    node.mode = shows ? actor.mode : 'onlyListed'
+    node.bodies = shows ? (actor.waters ?? []).flatMap(id => objectOf(id) ?? []) : []
+  }
+
+  return {
+    /** After an edit, or an object built anew: the scene's actors as they stand. */
+    link(placed: Iterable<Placed>, findObject: (id: string) => Object3D | null) {
+      stands = []
+      cuts = []
+      objectOf = findObject
+      for (const { actor, object } of placed) {
+        // The casts: what `waterBody` and `waterExclusionBody` built for these kinds of actor.
+        if (actor.kind === 'water') {
+          const stand = { actor, mesh: object as WaterMesh, shows: false, height: 0, x: 0, z: 0 }
+          readStand(stand, root)
+          stands.push(stand)
+        } else if (actor.kind === 'waterExclusion')
+          cuts.push({ actor, node: object as ExclusionNode, shows: showsUnder(object, root) })
+      }
+      if (stands.length > 0 || set !== '') carry(true)
+      cuts.forEach(writeCut)
+    },
+    /** Once a frame of the game: what a script moved, hid or destroyed since. Makes nothing while
+     *  nothing changed; a scene with no water pays one comparison. */
+    follow() {
+      if (stands.length === 0) return
+      let changed = false
+      for (const stand of stands) if (readStand(stand, root)) changed = true
+      if (changed) carry(false)
+      for (const cut of cuts) {
+        if (!cut.node._alive) continue
+        const shows = showsUnder(cut.node, root)
+        if (shows === cut.shows) continue
+        cut.shows = shows
+        writeCut(cut)
+      }
+    },
   }
 }

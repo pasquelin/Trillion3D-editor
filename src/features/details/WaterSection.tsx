@@ -16,6 +16,7 @@ import { HINT_LEFT } from '@/helpers/tooltip'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { actorsById, showsWithParents } from '@/model/hierarchy'
 import type { Level } from '@/model/level'
+import { fieldsOf, isOn, partsOf } from '@/model/skyParts'
 import {
   presetOf,
   WATER_DEFAULTS,
@@ -28,6 +29,7 @@ import {
   type WaterSettings,
   type WaterWait,
 } from '@/model/water'
+import { WATER_RANGES } from '@/model/waterRanges'
 import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import type { PropertyField, PropertySpec } from '@shared/domain/propertySpec'
@@ -36,50 +38,61 @@ import { useCommonFields, useDiffer, useKindPeers, usePatch } from './detailsTar
 type WaterField = keyof WaterSettings
 type Specs = Partial<Record<WaterField, PropertySpec | null>>
 
-const share: PropertySpec = { control: 'slider', min: 0, max: 1, step: 0.01 }
-const metres = (min: number, step: number): PropertySpec => ({ control: 'number', min, step })
+type Ranged = keyof typeof WATER_RANGES
+
+const number = (name: Ranged, step: number): PropertySpec => ({
+  control: 'number',
+  ...WATER_RANGES[name],
+  step,
+})
+/** For a number both ends of which mean something. */
+const slider = (name: Ranged, step = 0.01): PropertySpec => ({
+  control: 'slider',
+  ...WATER_RANGES[name],
+  step,
+})
 
 /** The fields of each section, in the order they are read; null for a switch. */
 const MAIN: Specs = {
   tint: { control: 'color' },
-  visibility: metres(0.05, 0.5),
-  waveHeight: metres(0, 0.01),
+  visibility: number('visibility', 0.5),
+  waveHeight: number('waveHeight', 0.01),
 }
 const WAVES: Specs = {
-  waveLength: metres(0.2, 0.5),
+  waveLength: number('waveLength', 0.5),
   waveDirection: { control: 'number', step: 5 },
-  waveSteepness: share,
-  waveSpread: share,
+  waveSteepness: slider('waveSteepness'),
+  waveSpread: slider('waveSpread'),
   wavePhase: { control: 'number', step: 5 },
 }
 /** Beside the waves: it chooses the water that carries them. */
 const PRIORITY: Specs = {
-  overlapPriority: { control: 'number', min: -1000, max: 1000, step: 1 },
+  overlapPriority: number('overlapPriority', 1),
 }
 const FLOATING: Specs = {
-  density: metres(1, 25),
-  linearDrag: metres(0, 0.05),
-  angularDrag: metres(0, 0.01),
+  density: number('density', 25),
+  linearDrag: number('linearDrag', 0.05),
+  angularDrag: number('angularDrag', 0.01),
   current: { control: 'vector3', step: 0.1 },
 }
 const CAMERA: Specs = {
   underwater: null,
-  depth: metres(0.1, 0.5),
+  depth: number('depth', 0.5),
 }
 const ADVANCED: Specs = {
-  cloudiness: share,
-  roughness: share,
-  reflectivity: share,
-  refractionIndex: { control: 'slider', min: 1, max: 3, step: 0.01 },
-  forwardScattering: { control: 'slider', min: -0.95, max: 0.95, step: 0.05 },
+  cloudiness: slider('cloudiness'),
+  roughness: slider('roughness'),
+  reflectivity: slider('reflectivity'),
+  refractionIndex: slider('refractionIndex'),
+  forwardScattering: slider('forwardScattering', 0.05),
   behindColor: { control: 'color' },
-  cover: share,
+  cover: slider('cover'),
   coverColor: { control: 'color' },
 }
 /** What a mud does to a body, no water does. */
 const MUD: Specs = {
-  yield: metres(0, 100),
-  suction: metres(0, 100),
+  yield: number('yield', 100),
+  suction: number('suction', 100),
 }
 
 /** Where a scrub of a depth never set starts, in metres. */
@@ -243,7 +256,8 @@ function SizeField({ actor }: { actor: WaterActor }) {
       {...EDIT_GESTURE}
       label={t('details.water.size')}
       value={{ x: width, z: length }}
-      min={0.1}
+      // Both sides have one range.
+      {...WATER_RANGES.width}
       step={1}
       mixedAxes={mixedAxes}
       defaults={{ x: WATER_DEFAULTS.width, z: WATER_DEFAULTS.length }}
@@ -271,8 +285,12 @@ const DETAILS = [
 const SORTED: ReadonlySet<string> = new Set([...SWITCHES, ...DETAILS])
 const NOTHING: Readonly<Record<string, unknown>> = {}
 
-/** Whether the scene shows a sun whose shadows the engine draws the light patterns with. */
-function hasCastingSun(level: Level): boolean {
+/** Whether the scene shows a sun whose shadows the engine draws the light patterns with: the sky's,
+ *  `skyOn` where the project has the sky at all, or a directional light. */
+function hasCastingSun(level: Level, skyOn: boolean): boolean {
+  const { sun } = partsOf(level.settings.sky)
+  // Unset, the sky's sun casts them (`SKY_SCHEMA`).
+  if (skyOn && isOn(sun) && fieldsOf(sun).castShadow !== false) return true
   const byId = actorsById(level)
   return level.actors.some(
     one =>
@@ -301,7 +319,8 @@ function useWaterDrawing(): Drawing {
   const waits = useSettingWaits(names)
   const own = useLevelStore(state => state.level?.settings.engine?.values) ?? NOTHING
   const project = useProjectStore(state => state.project?.engine?.values) ?? NOTHING
-  const sun = useLevelStore(state => state.level !== null && hasCastingSun(state.level))
+  const skyOn = useModuleOn('sky')
+  const sun = useLevelStore(state => state.level !== null && hasCastingSun(state.level, skyOn))
   const fields = useMemo(() => {
     const shown: Record<string, FieldSchema> = {}
     // What a row goes back to is the project's value, where it has one.
@@ -313,9 +332,10 @@ function useWaterDrawing(): Drawing {
     const said = Object.fromEntries(Object.entries(waits).map(([name, key]) => [name, t(key)]))
     // The settings window cannot say it: no table of it reads the scene's lights.
     const needsSun = sun ? undefined : t('details.water.needs.sun')
+    // What a setting says first stays first: a sun would not help while another pass lights them.
     return needsSun === undefined
       ? said
-      : { ...said, thinWaterCaustics: needsSun, thinWaterCausticsDepth: needsSun }
+      : { thinWaterCaustics: needsSun, thinWaterCausticsDepth: needsSun, ...said }
   }, [waits, sun, t])
   return { fields, values: own, blocked, others }
 }
