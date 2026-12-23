@@ -1,15 +1,15 @@
 import type { WorldLayersSync } from '@/runtime/terrainSync'
+import { createDocumentViews } from './documentViews'
 
 /**
- * The editor viewport's terrains and scatters, for what must reach them outside the store: the
+ * The terrains and scatters of the document edited, for what must reach them outside the store: the
  * ground brush shows its weights live before the stroke saves them.
  */
-export type TerrainView = { layers: WorldLayersSync }
+type TerrainView = { layers: WorldLayersSync }
 
-let current: TerrainView | null = null
+const views = createDocumentViews<TerrainView>()
 
-export const currentTerrainView = (): TerrainView | null => current
+/** Holds a document's terrain view; what it answers lets it go. */
+export const holdTerrainView = views.hold
 
-export function setCurrentTerrainView(view: TerrainView | null): void {
-  current = view
-}
+export const currentTerrainView = views.edited
