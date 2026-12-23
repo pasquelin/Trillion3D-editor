@@ -1,5 +1,6 @@
 import { drawsNode, type Isolation } from '@/engines/scene/isolation'
 import { CUBE_CAPTURE_DEFAULTS } from '@/model/cubeCapture'
+import { showsWithParents } from '@/model/hierarchy'
 import type { Actor, ActorOf } from '@/model/level'
 
 /** Why a Cube Capture is not captured: it gives no light, or it is hidden and holds no picture. */
@@ -19,10 +20,6 @@ export function captureWait(
   isolation: Isolation,
 ): CaptureWait | null {
   if (isDark(capture)) return 'dark'
-  let at: Actor | undefined = capture
-  while (at) {
-    if (!drawsNode(isolation, at.id, at.visible)) return 'hidden'
-    at = at.parentId === null ? undefined : actors.get(at.parentId)
-  }
-  return null
+  const shown = (one: Actor) => drawsNode(isolation, one.id, one.visible)
+  return showsWithParents(capture, actors, shown) ? null : 'hidden'
 }

@@ -763,21 +763,17 @@
     },
     "water": {
       "sections": {
-        "preset": {
-          "title": "Aspect prêt à l’emploi",
-          "description": "Partez de l’eau la plus proche de la vôtre, puis réglez le détail plus bas."
-        },
-        "look": {
+        "main": {
           "title": "Eau",
-          "description": "Sa taille et ce qu’on voit à travers. La hauteur de l’acteur est celle de la surface."
+          "description": "La hauteur de l’acteur est celle de la surface."
+        },
+        "drawing": {
+          "title": "Lumière et rides de toutes les eaux",
+          "description": "Ces réglages valent pour toutes les eaux de la scène."
         },
         "waves": {
           "title": "Vagues",
-          "description": "Elles portent les objets qui flottent. Elles sont immobiles dans la vue et bougent pendant le jeu."
-        },
-        "drawing": {
-          "title": "Lumière et rides",
-          "description": "Les motifs de lumière sur le fond et les petites rides de la surface. Ces réglages valent pour toutes les eaux de la scène."
+          "description": "Elles portent les objets qui flottent."
         },
         "floating": {
           "title": "Flottaison",
@@ -786,43 +782,49 @@
         "camera": {
           "title": "Sous l’eau",
           "description": "Ce que voit une caméra qui passe sous la surface."
+        },
+        "advanced": {
+          "title": "Avancé",
+          "description": "Pour affiner l’aspect, ou pour faire de la boue."
+        },
+        "drawingDetails": {
+          "title": "Détail de la lumière et des rides",
+          "description": "Ces réglages valent pour toutes les eaux de la scène."
         }
       },
       "preset": "Aspect",
       "presetOwn": "Personnalisé",
-      "presetHint": "Écrit la teinte, les vagues, le courant, les motifs de lumière et les rides. La taille et la place de l’eau ne changent pas",
+      "presetHint": "Écrit la teinte, la clarté, les vagues et le courant de cette eau. Si la scène a d’autres eaux, leurs motifs de lumière et leurs rides ne changent pas",
       "presets": {
         "stream": "Ruisseau",
         "lake": "Lac",
         "sea": "Mer",
         "murky": "Eau trouble"
       },
+      "size": "Taille (m)",
+      "sizeHint": "La largeur suit l’axe X de l’acteur, la longueur son axe Z",
       "fields": {
-        "width": "Largeur (m)",
-        "length": "Longueur (m)",
         "tint": "Teinte",
-        "visibility": "Visibilité (m)",
-        "cloudiness": "Turbidité",
-        "roughness": "Rugosité",
-        "waveHeight": "Hauteur (m)",
-        "waveLength": "Longueur d’onde (m)",
-        "waveDirection": "Direction (°)",
-        "waveSteepness": "Crêtes",
+        "visibility": "Clarté (m)",
+        "cloudiness": "Voile dans l’eau",
+        "roughness": "Flou des reflets",
+        "waveHeight": "Hauteur des vagues (m)",
+        "waveLength": "Écart entre les vagues (m)",
+        "waveDirection": "Direction des vagues (°)",
+        "waveSteepness": "Pointe des vagues",
         "density": "Densité (kg/m³)",
         "linearDrag": "Frein du mouvement",
         "angularDrag": "Frein de la rotation",
         "current": "Courant (m/s)",
-        "yield": "Portance de la boue (Pa)",
-        "suction": "Succion de la boue (Pa)",
+        "yield": "Boue : résistance (Pa)",
+        "suction": "Boue : succion (Pa)",
         "underwater": "Image sous l’eau",
-        "depth": "Profondeur (m)",
-        "overlapPriority": "Priorité"
+        "depth": "Distance jusqu’au fond (m)",
+        "overlapPriority": "Eau choisie d’abord"
       },
       "fieldHints": {
-        "width": "La taille de la surface le long de l’axe X de l’acteur",
-        "length": "La taille de la surface le long de l’axe Z de l’acteur",
         "tint": "La couleur que prend un fond blanc vu à travers l’eau. Une teinte pâle donne une eau claire",
-        "visibility": "L’épaisseur d’eau qui donne toute la teinte : montez-la pour voir plus loin dans l’eau",
+        "visibility": "La distance où l’eau prend toute sa teinte : montez-la pour voir plus loin dans l’eau",
         "cloudiness": "La lumière que l’eau renvoie avant le fond, comme avec de la boue : à 0, l’eau est limpide",
         "roughness": "À 0, les reflets sont nets comme dans un miroir ; plus haut, ils deviennent flous",
         "waveHeight": "De la surface au repos à la plus haute crête. À 0, l’eau est plate",
@@ -837,15 +839,14 @@
         "suction": "La force qui retient un objet qui sort de la boue : 0 pour de l’eau, 5000 à 10000 pour une boue",
         "underwater": "Teinte et trouble l’image quand la caméra passe sous la surface",
         "depth": "La distance jusqu’au fond, pour l’image sous l’eau. Vide, le moteur cherche le sol sous la surface",
-        "overlapPriority": "Quand la scène a plusieurs eaux, celle qui a la plus haute priorité porte les vagues et les objets. Une caméra dans deux eaux suit la même règle"
+        "overlapPriority": "Une seule eau porte les vagues et les objets : celle qui a le plus grand nombre. Une caméra dans deux eaux suit la même règle"
       },
       "needs": {
         "height": "Donnez d’abord une hauteur aux vagues.",
-        "first": "Une autre eau porte les vagues et les objets : une seule par scène. Montez la priorité de celle-ci, ou montrez-la, pour la choisir.",
+        "first": "Une autre eau porte les vagues et les objets : une seule par scène. Montez « Eau choisie d’abord » (Vagues) pour choisir celle-ci.",
         "underwater": "Activez d’abord l’image sous l’eau.",
-        "caustics": "Activez d’abord les motifs de lumière.",
-        "ripples": "Activez d’abord les rides.",
-        "sun": "Placez d’abord une lumière directionnelle qui projette des ombres : elle dessine ces motifs."
+        "sun": "Placez d’abord une lumière directionnelle qui projette des ombres : elle dessine ces motifs.",
+        "shown": "Cette eau est cachée : affichez-la, avec les groupes qui la contiennent."
       }
     },
     "waterExclusion": {

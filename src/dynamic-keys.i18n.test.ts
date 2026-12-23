@@ -630,14 +630,16 @@ const COMPOSED_KEYS: readonly string[] = [
     `place.descriptions.${kind}`,
   ]),
   ...WATER_PRESET_NAMES.map(preset => `details.water.presets.${preset}`),
-  ...['look', 'waves', 'floating', 'camera'].flatMap(section => [
-    `details.water.sections.${section}.title`,
-    `details.water.sections.${section}.description`,
-  ]),
-  ...[...Object.keys(WATER_DEFAULTS), 'depth'].flatMap(field => [
-    `details.water.fields.${field}`,
-    `details.water.fieldHints.${field}`,
-  ]),
+  ...['main', 'drawing', 'drawingDetails', 'waves', 'floating', 'camera', 'advanced'].flatMap(
+    section => [
+      `details.water.sections.${section}.title`,
+      `details.water.sections.${section}.description`,
+    ],
+  ),
+  // Its two sides share one row, `details.water.size`.
+  ...[...Object.keys(WATER_DEFAULTS), 'depth']
+    .filter(field => field !== 'width' && field !== 'length')
+    .flatMap(field => [`details.water.fields.${field}`, `details.water.fieldHints.${field}`]),
   ...WaterExclusionMode.options.map(mode => `details.waterExclusion.modes.${mode}`),
   'details.waterExclusion.fields.mode',
   'details.waterExclusion.fieldHints.mode',

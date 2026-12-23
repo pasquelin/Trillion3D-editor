@@ -763,21 +763,17 @@
     },
     "water": {
       "sections": {
-        "preset": {
-          "title": "Ready look",
-          "description": "Start from the water closest to yours, then set the details below."
-        },
-        "look": {
+        "main": {
           "title": "Water",
-          "description": "Its size and what shows through it. The surface lies at the actor’s height."
+          "description": "The surface lies at the actor’s height."
+        },
+        "drawing": {
+          "title": "Light and ripples of all the water",
+          "description": "These settings are shared by all the water of the scene."
         },
         "waves": {
           "title": "Waves",
-          "description": "They carry the objects that float. They stand still in the view and move in the game."
-        },
-        "drawing": {
-          "title": "Light and ripples",
-          "description": "The light patterns on the floor and the small ripples of the surface. These settings are shared by all the water of the scene."
+          "description": "They carry the objects that float."
         },
         "floating": {
           "title": "Floating",
@@ -786,43 +782,49 @@
         "camera": {
           "title": "Underwater",
           "description": "What a camera sees once it goes under the surface."
+        },
+        "advanced": {
+          "title": "Advanced",
+          "description": "To refine the look, or to make mud."
+        },
+        "drawingDetails": {
+          "title": "Details of the light and ripples",
+          "description": "These settings are shared by all the water of the scene."
         }
       },
       "preset": "Look",
       "presetOwn": "Custom",
-      "presetHint": "Writes the tint, the waves, the current, the light patterns and the ripples. The size and place of the water stay",
+      "presetHint": "Writes the tint, the clarity, the waves and the current of this water. If the scene has other waters, their light patterns and ripples stay",
       "presets": {
         "stream": "Stream",
         "lake": "Lake",
         "sea": "Sea",
         "murky": "Murky water"
       },
+      "size": "Size (m)",
+      "sizeHint": "The width follows the actor’s X axis, the length its Z axis",
       "fields": {
-        "width": "Width (m)",
-        "length": "Length (m)",
         "tint": "Tint",
-        "visibility": "Visibility (m)",
-        "cloudiness": "Cloudiness",
-        "roughness": "Roughness",
-        "waveHeight": "Height (m)",
-        "waveLength": "Wavelength (m)",
-        "waveDirection": "Direction (°)",
-        "waveSteepness": "Crests",
+        "visibility": "Clarity (m)",
+        "cloudiness": "Haze in the Water",
+        "roughness": "Reflection Blur",
+        "waveHeight": "Wave Height (m)",
+        "waveLength": "Gap Between Waves (m)",
+        "waveDirection": "Wave Direction (°)",
+        "waveSteepness": "Wave Sharpness",
         "density": "Density (kg/m³)",
         "linearDrag": "Movement Drag",
         "angularDrag": "Rotation Drag",
         "current": "Current (m/s)",
-        "yield": "Mud Support (Pa)",
-        "suction": "Mud Suction (Pa)",
+        "yield": "Mud: Resistance (Pa)",
+        "suction": "Mud: Suction (Pa)",
         "underwater": "Underwater Image",
-        "depth": "Depth (m)",
-        "overlapPriority": "Priority"
+        "depth": "Distance to the Bottom (m)",
+        "overlapPriority": "Water Chosen First"
       },
       "fieldHints": {
-        "width": "The size of the surface along the actor’s X axis",
-        "length": "The size of the surface along the actor’s Z axis",
         "tint": "The colour a white floor takes through the water. A pale tint makes clear water",
-        "visibility": "How much water it takes to reach the full tint: raise it to see further into the water",
+        "visibility": "The distance at which the water takes its full tint: raise it to see further into the water",
         "cloudiness": "The light the water sends back before the floor, as mud does: at 0 the water is limpid",
         "roughness": "At 0 the reflections are as sharp as in a mirror; higher, they blur",
         "waveHeight": "From the surface at rest to the highest crest. At 0 the water is flat",
@@ -837,15 +839,14 @@
         "suction": "The force that holds an object leaving the mud: 0 for water, 5000 to 10000 for a mud",
         "underwater": "Tints and blurs the image when the camera goes under the surface",
         "depth": "The distance to the bottom, for the underwater image. Empty, the engine looks for the ground under the surface",
-        "overlapPriority": "When the scene has several waters, the one with the highest priority carries the waves and the objects. A camera inside two waters follows the same rule"
+        "overlapPriority": "One water alone carries the waves and the objects: the one with the highest number. A camera inside two waters follows the same rule"
       },
       "needs": {
         "height": "Give the waves a height first.",
-        "first": "Another water carries the waves and the objects: a scene has only one. Raise the priority of this one, or show it, to choose it.",
+        "first": "Another water carries the waves and the objects: a scene has only one. Raise “Water Chosen First” (Waves) to choose this one.",
         "underwater": "Turn on the underwater image first.",
-        "caustics": "Turn on the light patterns first.",
-        "ripples": "Turn on the ripples first.",
-        "sun": "Place a directional light that casts shadows first: it draws these patterns."
+        "sun": "Place a directional light that casts shadows first: it draws these patterns.",
+        "shown": "This water is hidden: show it, with the groups that hold it."
       }
     },
     "waterExclusion": {
