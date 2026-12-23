@@ -18,6 +18,8 @@
       "ambientSound": "Suono ambientale",
       "audioVolume": "Volume audio",
       "fogSphere": "Sfera di nebbia",
+      "planarReflection": "Riflessione planare",
+      "cubeCapture": "Cattura di riflessione",
       "sequencePlayer": "Lettore di sequenze"
     },
     "shapes": {
@@ -683,6 +685,79 @@
         "height": "Porta prima la densità in altezza sopra 0.",
         "emissive": "Scegli prima una luce propria diversa dal nero."
       }
+    },
+    "planarReflection": {
+      "title": "Riflessione planare",
+      "description": "Uno specchio esatto per un pavimento piatto, una vasca o un vetro. Appoggia la sua cornice sulla superficie: la freccia indica il lato che riflette. Si estende per 20 metri in ogni direzione, moltiplicati per la sua scala. La scena viene disegnata una seconda volta per lui.",
+      "fields": {
+        "screenPercentage": "Dimensione dell’immagine (%)",
+        "normalDistortionStrength": "Distorsione da rilievo (m)",
+        "prefilterRoughness": "Sfocatura",
+        "prefilterRoughnessDistance": "Distanza di sfocatura completa (m)",
+        "extraFov": "Campo visivo aggiuntivo (°)",
+        "distanceFromPlaneFadeoutStart": "Altezza di inizio dissolvenza (m)",
+        "distanceFromPlaneFadeoutEnd": "Altezza di fine dissolvenza (m)",
+        "angleFromPlaneFadeStart": "Angolo di inizio dissolvenza (°)",
+        "angleFromPlaneFadeEnd": "Angolo di fine dissolvenza (°)"
+      },
+      "fieldHints": {
+        "screenPercentage": "La dimensione dell’immagine riflessa rispetto a quella della vista: 100 dà il riflesso più nitido e costa di più, 25 è il più veloce",
+        "normalDistortionStrength": "Quanto il rilievo della superficie deforma l’immagine: aumentalo per le increspature sull’acqua, imposta 0 per uno specchio immobile",
+        "prefilterRoughness": "Ammorbidisce l’immagine per nascondere la risoluzione più bassa; a 0 resta grezza. Una sfocatura forte costa di più",
+        "prefilterRoughnessDistance": "A che distanza dietro lo specchio un oggetto si vede con la sfocatura completa; ciò che è più vicino resta più nitido",
+        "extraFov": "Disegna l’immagine più larga della vista. Aumentalo se i bordi dello schermo perdono il riflesso su una superficie con forte rilievo",
+        "distanceFromPlaneFadeoutStart": "Una superficie a questa distanza dal piano inizia a perdere il riflesso",
+        "distanceFromPlaneFadeoutEnd": "Una superficie più lontana dal piano di questa distanza non ha più riflesso: aumentala per un pavimento non del tutto piatto",
+        "angleFromPlaneFadeStart": "Una superficie inclinata più di questo angolo rispetto al piano inizia a perdere il riflesso",
+        "angleFromPlaneFadeEnd": "Una superficie inclinata più di questo angolo rispetto al piano non ha più riflesso"
+      },
+      "needs": {
+        "blur": "Porta prima la sfocatura sopra 0."
+      },
+      "hidden": "Nascosti allo specchio",
+      "hiddenDescription": "Ciò che lo specchio lascia fuori dalla sua immagine. La scena continua a mostrarlo. Una superficie lucida può ancora riflettere l’attore tramite i riflessi calcolati, sotto lo specchio.",
+      "hiddenRowHint": "Lo specchio non disegna questo attore né ciò che gli è collegato sotto; la scena mostra sempre entrambi",
+      "hiddenGone": "Attore non più presente nella scena",
+      "hiddenDiffer": "Questi specchi nascondono attori diversi: selezionane uno solo per modificare la sua lista.",
+      "hide": "Nascondi un attore",
+      "hideChoose": "Scegli un attore",
+      "hideHint": "Aggiunge un attore alla lista: il piano d’acqua su cui è posato lo specchio, o un muro che disturba",
+      "showAgain": "Mostra di nuovo {{name}} nello specchio",
+      "showAgainHint": "Toglie l’attore dalla lista: lo specchio lo disegna di nuovo"
+    },
+    "cubeCapture": {
+      "title": "Cattura di riflessione",
+      "description": "I riflessi di una stanza, catturati dal suo centro. Adatta la scatola alle pareti con la maniglia di scala: le superfici lucide e ruvide all’interno li leggono. Il motore cattura la stanza da solo quando la scena cambia.",
+      "shapes": {
+        "box": "Scatola",
+        "sphere": "Sfera"
+      },
+      "fields": {
+        "shape": "Forma",
+        "influenceRadius": "Raggio (m)",
+        "boxTransitionDistance": "Dissolvenza alle facce (m)",
+        "brightness": "Luminosità",
+        "captureOffset": "Offset del punto di cattura (m)"
+      },
+      "fieldHints": {
+        "shape": "Una scatola si adatta a una stanza e segue la scala dell’attore. Una sfera è adatta a un luogo aperto, con un raggio proprio",
+        "influenceRadius": "Fino a che distanza dall’attore le superfici leggono questi riflessi. La scala non la modifica",
+        "boxTransitionDistance": "I riflessi svaniscono su questa distanza all’interno delle facce: aumentala per nascondere la giuntura tra due stanze",
+        "brightness": "Moltiplica la luce di questi riflessi: 1 mantiene quella della stanza, 0 spegne la cattura",
+        "captureOffset": "Sposta il punto da cui viene catturata la stanza, lungo gli assi del mondo: toglilo da un mobile posto al centro"
+      },
+      "needs": {
+        "sphere": "Scegli prima la sfera: una scatola prende le dimensioni dalla scala dell’attore.",
+        "box": "Scegli prima la scatola: una sfera non ha facce.",
+        "brightness": "Porta prima la luminosità sopra 0.",
+        "captures": "Attiva prima «Catture cubiche» nelle impostazioni del motore.",
+        "visible": "Mostra prima l’attore e anche i suoi genitori: se è nascosto, o escluso da un isolamento, non contiene alcuna immagine.",
+        "scene": "Cattura dalla scena: una sequenza mostra la propria copia di questo attore."
+      },
+      "captureRow": "Riflessi",
+      "capture": "Cattura",
+      "captureHint": "Cattura di nuovo la stanza adesso, dopo una modifica che i riflessi non mostrano ancora. Quelli vecchi restano sullo schermo finché i nuovi non sono pronti",
+      "nothing": "Nessun riflesso catturato. Mostra la cattura e i suoi genitori, esci dall’isolamento e porta la sua luminosità sopra 0."
     },
     "bodyCapsule": {
       "categories": {

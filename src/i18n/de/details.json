@@ -18,6 +18,8 @@
       "ambientSound": "Umgebungston",
       "audioVolume": "Audio-Volumen",
       "fogSphere": "Nebelkugel",
+      "planarReflection": "Planare Spiegelung",
+      "cubeCapture": "Reflexionsaufnahme",
       "sequencePlayer": "Sequenzabspieler"
     },
     "shapes": {
@@ -683,6 +685,79 @@
         "height": "Erhöhen Sie zuerst die Dichte nach Höhe über 0.",
         "emissive": "Wählen Sie zuerst ein anderes eigenes Licht als Schwarz."
       }
+    },
+    "planarReflection": {
+      "title": "Planare Spiegelung",
+      "description": "Ein exakter Spiegel für einen flachen Boden, ein Becken oder eine Scheibe. Legen Sie seinen Rahmen auf die Oberfläche: Der Pfeil zeigt die spiegelnde Seite. Er reicht 20 Meter in jede Richtung, multipliziert mit seiner Skalierung. Die Szene wird für ihn ein zweites Mal gezeichnet.",
+      "fields": {
+        "screenPercentage": "Bildgröße (%)",
+        "normalDistortionStrength": "Verzerrung durch Relief (m)",
+        "prefilterRoughness": "Weichzeichnen",
+        "prefilterRoughnessDistance": "Distanz für volle Unschärfe (m)",
+        "extraFov": "Zusätzliches Sichtfeld (°)",
+        "distanceFromPlaneFadeoutStart": "Starthöhe der Ausblendung (m)",
+        "distanceFromPlaneFadeoutEnd": "Endhöhe der Ausblendung (m)",
+        "angleFromPlaneFadeStart": "Startwinkel der Ausblendung (°)",
+        "angleFromPlaneFadeEnd": "Endwinkel der Ausblendung (°)"
+      },
+      "fieldHints": {
+        "screenPercentage": "Die Größe des gespiegelten Bildes im Verhältnis zur Ansicht: 100 ergibt die schärfste Spiegelung und kostet am meisten, 25 ist am schnellsten",
+        "normalDistortionStrength": "Wie stark das Relief der Oberfläche das Bild verzerrt: Erhöhen Sie den Wert für Wellen auf Wasser, setzen Sie 0 für einen ruhigen Spiegel",
+        "prefilterRoughness": "Zeichnet das Bild weich, um seine geringere Auflösung zu verbergen; bei 0 bleibt es roh. Starke Unschärfe kostet mehr",
+        "prefilterRoughnessDistance": "Wie weit hinter dem Spiegel ein Objekt mit voller Unschärfe erscheint; Näheres bleibt schärfer",
+        "extraFov": "Zeichnet das Bild breiter als die Ansicht. Erhöhen Sie den Wert, wenn die Bildschirmränder auf einer Oberfläche mit starkem Relief die Spiegelung verlieren",
+        "distanceFromPlaneFadeoutStart": "Eine Oberfläche in diesem Abstand zur Ebene beginnt, die Spiegelung zu verlieren",
+        "distanceFromPlaneFadeoutEnd": "Eine Oberfläche, die weiter als dieser Abstand von der Ebene entfernt ist, hat keine Spiegelung mehr: Erhöhen Sie den Wert für einen nicht ganz flachen Boden",
+        "angleFromPlaneFadeStart": "Eine Oberfläche, die stärker als dieser Winkel gegen die Ebene geneigt ist, beginnt, die Spiegelung zu verlieren",
+        "angleFromPlaneFadeEnd": "Eine Oberfläche, die stärker als dieser Winkel gegen die Ebene geneigt ist, hat keine Spiegelung mehr"
+      },
+      "needs": {
+        "blur": "Erhöhen Sie zuerst die Unschärfe über 0."
+      },
+      "hidden": "Im Spiegel ausgeblendet",
+      "hiddenDescription": "Was der Spiegel aus seinem Bild weglässt. Die Szene zeigt es weiterhin. Eine polierte Oberfläche kann den Akteur unter dem Spiegel noch durch die berechneten Spiegelungen zeigen.",
+      "hiddenRowHint": "Der Spiegel zeichnet weder diesen Akteur noch das, was ihm untergeordnet ist; die Szene zeigt weiterhin beide",
+      "hiddenGone": "Akteur nicht mehr in der Szene",
+      "hiddenDiffer": "Diese Spiegel blenden verschiedene Akteure aus: Wählen Sie nur einen aus, um seine Liste zu ändern.",
+      "hide": "Akteur ausblenden",
+      "hideChoose": "Akteur wählen",
+      "hideHint": "Fügt der Liste einen Akteur hinzu: die Wasserfläche, auf der der Spiegel liegt, oder eine störende Wand",
+      "showAgain": "{{name}} wieder im Spiegel zeigen",
+      "showAgainHint": "Entfernt den Akteur aus der Liste: Der Spiegel zeichnet ihn wieder"
+    },
+    "cubeCapture": {
+      "title": "Reflexionsaufnahme",
+      "description": "Die Spiegelungen eines Raums, aus seiner Mitte erfasst. Passen Sie den Quader mit dem Skaliergriff an die Wände an: Die glänzenden und rauen Oberflächen darin lesen sie. Die Engine erfasst den Raum selbst, wenn sich die Szene ändert.",
+      "shapes": {
+        "box": "Quader",
+        "sphere": "Kugel"
+      },
+      "fields": {
+        "shape": "Form",
+        "influenceRadius": "Radius in m",
+        "boxTransitionDistance": "Ausblendung an den Seiten (m)",
+        "brightness": "Helligkeit",
+        "captureOffset": "Versatz des Aufnahmepunkts (m)"
+      },
+      "fieldHints": {
+        "shape": "Ein Quader passt sich einem Raum an und folgt der Skalierung des Akteurs. Eine Kugel eignet sich für einen offenen Ort und hat einen eigenen Radius",
+        "influenceRadius": "Wie weit um den Akteur die Oberflächen diese Spiegelungen lesen. Die Skalierung ändert das nicht",
+        "boxTransitionDistance": "Die Spiegelungen blenden über diese Distanz innerhalb der Seiten aus: Erhöhen Sie den Wert, um die Naht zwischen zwei Räumen zu verbergen",
+        "brightness": "Multipliziert das Licht dieser Spiegelungen: 1 behält das Licht des Raums, 0 schaltet die Aufnahme aus",
+        "captureOffset": "Verschiebt den Punkt, von dem aus der Raum erfasst wird, entlang der Weltachsen: Holen Sie ihn aus einem Möbelstück heraus, das in der Mitte steht"
+      },
+      "needs": {
+        "sphere": "Wählen Sie zuerst die Kugel: Ein Quader übernimmt seine Größe aus der Skalierung des Akteurs.",
+        "box": "Wählen Sie zuerst den Quader: Eine Kugel hat keine Seiten.",
+        "brightness": "Erhöhen Sie zuerst die Helligkeit über 0.",
+        "captures": "Schalten Sie zuerst „Würfelerfassungen“ in den Engine-Einstellungen ein.",
+        "visible": "Zeigen Sie zuerst den Akteur an, auch seine übergeordneten: Ein ausgeblendeter oder von einer Isolierung ausgeschlossener Akteur enthält kein Bild.",
+        "scene": "Erfassen Sie aus der Szene: Eine Sequenz zeigt ihre eigene Kopie dieses Akteurs."
+      },
+      "captureRow": "Spiegelungen",
+      "capture": "Erfassen",
+      "captureHint": "Erfasst den Raum jetzt neu, nach einer Änderung, die die Spiegelungen noch nicht zeigen. Die alten bleiben auf dem Bildschirm, bis die neuen fertig sind",
+      "nothing": "Keine Spiegelung erfasst. Zeigen Sie die Aufnahme und ihre übergeordneten Akteure an, beenden Sie die Isolierung und erhöhen Sie ihre Helligkeit über 0."
     },
     "bodyCapsule": {
       "categories": {

@@ -11,6 +11,7 @@ import { BOOKMARK_ACTIONS } from '@/features/viewport/bookmarkActions'
 import { useEditedTab } from '@/features/viewport/frontDocument'
 import { VIEW_ACTIONS } from '@/features/viewport/viewActions'
 import { documentId, setDocumentsApi, useFrontDocument } from '@/features/shell/documents'
+import { addActors } from '@/model/edits'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { Level } from '@/model/level'
 import type { Actor } from '@/model/level'
@@ -20,6 +21,7 @@ import { i18n } from '@/i18n/i18n'
 import {
   closeLevel,
   closeLevelDocuments,
+  editLevelDocument,
   holdLevelCommands,
   levelDocumentState,
   modelDocumentKey,
@@ -232,6 +234,26 @@ describe('the scene a sequence works with', () => {
     expect(
       await errorOf('levelSequence.spawnable', { path, bindingIds: [bindingId], spawn: true }),
     ).toMatch(/link the sequence to the open scene/)
+  })
+
+  // What names the actor in the scene follows it there and back: a mirror still leaves it out.
+  it('keeps an actor a mirror hides hidden once it comes back from the sequence', async () => {
+    const mirror = createActor('planarReflection')
+    if (mirror.kind !== 'planarReflection') throw new Error('not a mirror')
+    mirror.hiddenActors = [lens.id, 'wall']
+    const path = await made()
+    editLevelDocument(SCENE_DOCUMENT, 'test', level => addActors(level, [mirror]), false)
+    await ok('levelSequence.bind', { path, actorIds: [lens.id] })
+    const bindingIds = [held(path).bindings[0]?.id]
+    const hidden = () =>
+      levelDocumentState(SCENE_DOCUMENT)?.level?.actors.flatMap(one =>
+        one.kind === 'planarReflection' ? (one.hiddenActors ?? []) : [],
+      )
+
+    await ok('levelSequence.spawnable', { path, bindingIds, spawn: true })
+    await ok('levelSequence.spawnable', { path, bindingIds, spawn: false })
+    expect(held(path).bindings[0]?.actorId).not.toBe(lens.id)
+    expect(hidden()).toEqual([held(path).bindings[0]?.actorId, 'wall'])
   })
 
   // Converted, the actor takes a fresh id, its binding and its cuts following: one ⌘Z may take back
@@ -812,7 +834,15 @@ describe('an actor the sequence carries, in Details', () => {
   it('refuses what only a scene holds, saying so', async () => {
     const path = await made({ scene: null })
 
-    const kinds = ['playerStart', 'trigger', 'group', 'constraint', 'audioVolume', 'sequencePlayer']
+    const kinds = [
+      'playerStart',
+      'trigger',
+      'group',
+      'constraint',
+      'audioVolume',
+      'planarReflection',
+      'sequencePlayer',
+    ]
     for (const kind of kinds)
       expect(await errorOf('levelSequence.spawn', { path, kind })).toContain(
         `A ${kind} is a scene's own`,

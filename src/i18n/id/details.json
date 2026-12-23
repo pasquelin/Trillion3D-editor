@@ -18,6 +18,8 @@
       "ambientSound": "Suara ambien",
       "audioVolume": "Volume audio",
       "fogSphere": "Bola kabut",
+      "planarReflection": "Pantulan planar",
+      "cubeCapture": "Tangkapan pantulan",
       "sequencePlayer": "Pemutar sekuens"
     },
     "shapes": {
@@ -683,6 +685,79 @@
         "height": "Naikkan dulu kepadatan ketinggian di atas 0.",
         "emissive": "Pilih dulu cahaya sendiri selain hitam."
       }
+    },
+    "planarReflection": {
+      "title": "Pantulan planar",
+      "description": "Cermin yang tepat untuk lantai datar, kolam, atau kaca. Letakkan bingkainya pada permukaan: panah menunjukkan sisi yang memantulkan. Jangkauannya 20 meter ke tiap arah, dikalikan skalanya. Adegan digambar sekali lagi untuknya.",
+      "fields": {
+        "screenPercentage": "Ukuran gambar (%)",
+        "normalDistortionStrength": "Distorsi oleh relief (m)",
+        "prefilterRoughness": "Buram",
+        "prefilterRoughnessDistance": "Jarak buram penuh (m)",
+        "extraFov": "Bidang pandang tambahan (°)",
+        "distanceFromPlaneFadeoutStart": "Tinggi awal pemudaran (m)",
+        "distanceFromPlaneFadeoutEnd": "Tinggi akhir pemudaran (m)",
+        "angleFromPlaneFadeStart": "Sudut awal pemudaran (°)",
+        "angleFromPlaneFadeEnd": "Sudut akhir pemudaran (°)"
+      },
+      "fieldHints": {
+        "screenPercentage": "Ukuran gambar pantulan dibanding ukuran tampilan: 100 menghasilkan pantulan paling tajam dan paling berat, 25 paling cepat",
+        "normalDistortionStrength": "Seberapa kuat relief permukaan membengkokkan gambar: naikkan untuk riak di air, atur 0 untuk cermin yang diam",
+        "prefilterRoughness": "Melembutkan gambar untuk menyembunyikan resolusinya yang lebih rendah; pada 0 gambar tetap mentah. Buram yang kuat lebih berat",
+        "prefilterRoughnessDistance": "Seberapa jauh di belakang cermin sebuah benda terlihat dengan buram penuh; yang lebih dekat tetap lebih tajam",
+        "extraFov": "Menggambar gambar lebih lebar daripada tampilan. Naikkan jika tepi layar kehilangan pantulan pada permukaan dengan relief kuat",
+        "distanceFromPlaneFadeoutStart": "Permukaan sejauh ini dari bidang mulai kehilangan pantulan",
+        "distanceFromPlaneFadeoutEnd": "Permukaan yang lebih jauh dari bidang daripada ini tidak memiliki pantulan: naikkan untuk lantai yang tidak sepenuhnya datar",
+        "angleFromPlaneFadeStart": "Permukaan yang miring lebih dari sudut ini terhadap bidang mulai kehilangan pantulan",
+        "angleFromPlaneFadeEnd": "Permukaan yang miring lebih dari sudut ini terhadap bidang tidak memiliki pantulan"
+      },
+      "needs": {
+        "blur": "Naikkan dulu buram di atas 0."
+      },
+      "hidden": "Disembunyikan di cermin",
+      "hiddenDescription": "Yang tidak dimasukkan cermin ke gambarnya. Adegan tetap menampilkannya. Permukaan yang dipoles masih bisa memantulkan aktor lewat pantulan yang dihitung, di bawah cermin.",
+      "hiddenRowHint": "Cermin tidak menggambar aktor ini maupun yang tergantung di bawahnya; adegan tetap menampilkan keduanya",
+      "hiddenGone": "Aktor sudah tidak ada di adegan",
+      "hiddenDiffer": "Cermin-cermin ini menyembunyikan aktor yang berbeda: pilih satu saja untuk mengubah daftarnya.",
+      "hide": "Sembunyikan aktor",
+      "hideChoose": "Pilih aktor",
+      "hideHint": "Menambahkan aktor ke daftar: bidang air tempat cermin berada, atau dinding yang menghalangi",
+      "showAgain": "Tampilkan lagi {{name}} di cermin",
+      "showAgainHint": "Menghapus aktor dari daftar: cermin menggambarnya lagi"
+    },
+    "cubeCapture": {
+      "title": "Tangkapan pantulan",
+      "description": "Pantulan sebuah ruangan, ditangkap dari tengahnya. Sesuaikan kotak ke dinding dengan pegangan skala: permukaan mengilap dan kasar di dalamnya membacanya. Mesin menangkap ruangan sendiri saat adegan berubah.",
+      "shapes": {
+        "box": "Kotak",
+        "sphere": "Bola"
+      },
+      "fields": {
+        "shape": "Bentuk",
+        "influenceRadius": "Radius dalam m",
+        "boxTransitionDistance": "Pemudaran pada sisi (m)",
+        "brightness": "Kecerahan",
+        "captureOffset": "Offset titik tangkapan (m)"
+      },
+      "fieldHints": {
+        "shape": "Kotak pas untuk ruangan dan mengikuti skala aktor. Bola cocok untuk tempat terbuka, dengan radiusnya sendiri",
+        "influenceRadius": "Seberapa jauh di sekitar aktor permukaan membaca pantulan ini. Skala tidak mengubahnya",
+        "boxTransitionDistance": "Pantulan memudar sepanjang jarak ini di dalam sisi: naikkan untuk menyembunyikan sambungan antara dua ruangan",
+        "brightness": "Mengalikan cahaya pantulan ini: 1 mempertahankan cahaya ruangan, 0 mematikan tangkapan",
+        "captureOffset": "Memindahkan titik tangkapan ruangan sepanjang sumbu dunia: keluarkan dari perabot yang berada di tengah"
+      },
+      "needs": {
+        "sphere": "Pilih bola dulu: kotak mengambil ukurannya dari skala aktor.",
+        "box": "Pilih kotak dulu: bola tidak memiliki sisi.",
+        "brightness": "Naikkan dulu kecerahan di atas 0.",
+        "captures": "Aktifkan dulu “Tangkapan kubus” di pengaturan mesin.",
+        "visible": "Tampilkan dulu aktor, juga induknya: aktor yang tersembunyi, atau di luar isolasi, tidak menyimpan gambar.",
+        "scene": "Tangkap dari adegan: sekuens menampilkan salinan aktor ini miliknya sendiri."
+      },
+      "captureRow": "Pantulan",
+      "capture": "Tangkap",
+      "captureHint": "Menangkap ruangan lagi sekarang, setelah perubahan yang belum terlihat di pantulan. Pantulan lama tetap di layar sampai yang baru siap",
+      "nothing": "Tidak ada pantulan yang ditangkap. Tampilkan tangkapan beserta induknya, keluar dari isolasi, dan naikkan kecerahannya di atas 0."
     },
     "bodyCapsule": {
       "categories": {

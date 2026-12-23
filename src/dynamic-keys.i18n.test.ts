@@ -15,8 +15,11 @@ import { NEED_KEYS } from '@/features/details/fieldNeeds'
 import { CHARACTER_NEED_KEYS } from '@/features/character/characterNeeds'
 import { FIELD_WORDS, JOINT_MOTORS, SENSOR_CHOICES } from '@/features/details/propertyFields'
 import { SKY_GROUPS } from '@/features/details/skyRows'
+import { CUBE_CAPTURE_DEFAULTS } from '@/model/cubeCapture'
 import { FOG_SPHERE_DEFAULTS } from '@/model/fogSphere'
+import { PLANAR_REFLECTION_DEFAULTS } from '@/model/planarReflection'
 import {
+  CubeCaptureShape,
   CAMERA_PROJECTIONS,
   LIGHTS,
   MATERIAL_KINDS,
@@ -603,6 +606,21 @@ const COMPOSED_KEYS: readonly string[] = [
   ...Object.keys(FOG_SPHERE_DEFAULTS).flatMap(field => [
     `details.fogSphere.fields.${field}`,
     `details.fogSphere.fieldHints.${field}`,
+  ]),
+  // The Planar Reflection: its rows and what greys them.
+  'details.kinds.planarReflection',
+  'place.descriptions.planarReflection',
+  ...Object.keys(PLANAR_REFLECTION_DEFAULTS).flatMap(field => [
+    `details.planarReflection.fields.${field}`,
+    `details.planarReflection.fieldHints.${field}`,
+  ]),
+  // The Cube Capture: its rows and its two shapes.
+  'details.kinds.cubeCapture',
+  'place.descriptions.cubeCapture',
+  ...CubeCaptureShape.options.map(shape => `details.cubeCapture.shapes.${shape}`),
+  ...Object.keys(CUBE_CAPTURE_DEFAULTS).flatMap(field => [
+    `details.cubeCapture.fields.${field}`,
+    `details.cubeCapture.fieldHints.${field}`,
   ]),
   // The Sequence Player: placed among the cinematic actors, its starts, its ends and its rows.
   'details.kinds.sequencePlayer',

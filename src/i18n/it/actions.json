@@ -69,6 +69,7 @@
     "viewport": {
       "screenshot": "Cattura della vista",
       "referenceImage": "Immagine di riferimento",
+      "captureReflections": "Cattura i riflessi",
       "frame": "Inquadra",
       "setCamera": "Posiziona la camera",
       "getCamera": "Leggi la camera",

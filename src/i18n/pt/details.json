@@ -18,6 +18,8 @@
       "ambientSound": "Som ambiente",
       "audioVolume": "Volume de áudio",
       "fogSphere": "Esfera de névoa",
+      "planarReflection": "Reflexão planar",
+      "cubeCapture": "Captura de reflexo",
       "sequencePlayer": "Reprodutor de sequência"
     },
     "shapes": {
@@ -683,6 +685,79 @@
         "height": "Primeiro, coloque a densidade na altura acima de 0.",
         "emissive": "Primeiro, escolha uma luz própria diferente de preto."
       }
+    },
+    "planarReflection": {
+      "title": "Reflexão planar",
+      "description": "Um espelho exato para um piso plano, um tanque ou um vidro. Coloque a moldura dele sobre a superfície: a seta mostra o lado que reflete. Ele alcança 20 metros para cada lado, multiplicados pela escala dele. A cena é desenhada uma segunda vez para ele.",
+      "fields": {
+        "screenPercentage": "Tamanho da imagem (%)",
+        "normalDistortionStrength": "Distorção pelo relevo (m)",
+        "prefilterRoughness": "Desfoque",
+        "prefilterRoughnessDistance": "Distância do desfoque total (m)",
+        "extraFov": "Campo de visão adicional (°)",
+        "distanceFromPlaneFadeoutStart": "Altura inicial do esmaecimento (m)",
+        "distanceFromPlaneFadeoutEnd": "Altura final do esmaecimento (m)",
+        "angleFromPlaneFadeStart": "Ângulo inicial do esmaecimento (°)",
+        "angleFromPlaneFadeEnd": "Ângulo final do esmaecimento (°)"
+      },
+      "fieldHints": {
+        "screenPercentage": "O tamanho da imagem refletida em relação ao da vista: 100 dá o reflexo mais nítido e custa mais, 25 é o mais rápido",
+        "normalDistortionStrength": "Quanto o relevo da superfície distorce a imagem: aumente para ondulações na água, defina 0 para um espelho parado",
+        "prefilterRoughness": "Suaviza a imagem para esconder a resolução mais baixa; em 0, ela fica sem tratamento. Um desfoque forte custa mais",
+        "prefilterRoughnessDistance": "A que distância atrás do espelho um objeto é visto com o desfoque total; o que está mais perto fica mais nítido",
+        "extraFov": "Desenha a imagem mais larga que a vista. Aumente se as bordas da tela perderem o reflexo em uma superfície com muito relevo",
+        "distanceFromPlaneFadeoutStart": "Uma superfície a esta distância do plano começa a perder o reflexo",
+        "distanceFromPlaneFadeoutEnd": "Uma superfície mais distante do plano que isso não tem mais reflexo: aumente para um piso não totalmente plano",
+        "angleFromPlaneFadeStart": "Uma superfície inclinada mais que este ângulo em relação ao plano começa a perder o reflexo",
+        "angleFromPlaneFadeEnd": "Uma superfície inclinada mais que este ângulo em relação ao plano não tem mais reflexo"
+      },
+      "needs": {
+        "blur": "Primeiro aumente o desfoque acima de 0."
+      },
+      "hidden": "Ocultos no espelho",
+      "hiddenDescription": "O que o espelho deixa fora da imagem dele. A cena continua mostrando. Uma superfície polida ainda pode refletir o ator pelos reflexos calculados, sob o espelho.",
+      "hiddenRowHint": "O espelho não desenha este ator nem o que está anexado a ele; a cena continua mostrando ambos",
+      "hiddenGone": "Ator não está mais na cena",
+      "hiddenDiffer": "Estes espelhos ocultam atores diferentes: selecione apenas um para editar a lista dele.",
+      "hide": "Ocultar um ator",
+      "hideChoose": "Escolher um ator",
+      "hideHint": "Adiciona um ator à lista: o plano de água sobre o qual o espelho está, ou uma parede que atrapalha",
+      "showAgain": "Mostrar {{name}} no espelho novamente",
+      "showAgainHint": "Remove o ator da lista: o espelho volta a desenhá-lo"
+    },
+    "cubeCapture": {
+      "title": "Captura de reflexo",
+      "description": "Os reflexos de um cômodo, capturados do meio dele. Ajuste a caixa às paredes com a alça de escala: as superfícies brilhantes e rugosas lá dentro os leem. O motor captura o cômodo sozinho quando a cena muda.",
+      "shapes": {
+        "box": "Caixa",
+        "sphere": "Esfera"
+      },
+      "fields": {
+        "shape": "Formato",
+        "influenceRadius": "Raio (m)",
+        "boxTransitionDistance": "Esmaecimento nas faces (m)",
+        "brightness": "Brilho",
+        "captureOffset": "Deslocamento do ponto de captura (m)"
+      },
+      "fieldHints": {
+        "shape": "Uma caixa se ajusta a um cômodo e segue a escala do ator. Uma esfera serve para um lugar aberto, com um raio próprio",
+        "influenceRadius": "A que distância ao redor do ator as superfícies leem estes reflexos. A escala não altera isso",
+        "boxTransitionDistance": "Os reflexos somem ao longo desta distância por dentro das faces: aumente para esconder a emenda entre dois cômodos",
+        "brightness": "Multiplica a luz destes reflexos: 1 mantém a do cômodo, 0 desliga a captura",
+        "captureOffset": "Move o ponto de onde o cômodo é capturado, ao longo dos eixos do mundo: tire-o de um móvel que esteja no meio"
+      },
+      "needs": {
+        "sphere": "Primeiro escolha a esfera: uma caixa obtém o tamanho dela da escala do ator.",
+        "box": "Primeiro escolha a caixa: uma esfera não tem faces.",
+        "brightness": "Primeiro aumente o brilho acima de 0.",
+        "captures": "Primeiro ative “Capturas de cubo” nas configurações do motor.",
+        "visible": "Primeiro mostre o ator e também os pais dele: oculto, ou fora de um isolamento, ele não contém nenhuma imagem.",
+        "scene": "Capture a partir da cena: uma sequência mostra a própria cópia deste ator."
+      },
+      "captureRow": "Reflexos",
+      "capture": "Capturar",
+      "captureHint": "Captura o cômodo novamente agora, após uma mudança que os reflexos ainda não mostram. Os antigos ficam na tela até os novos estarem prontos",
+      "nothing": "Nenhum reflexo capturado. Mostre a captura e os pais dela, saia do isolamento e aumente o brilho dela acima de 0."
     },
     "bodyCapsule": {
       "categories": {
