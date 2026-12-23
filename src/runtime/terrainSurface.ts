@@ -38,6 +38,7 @@ import {
   type TerrainTint,
 } from './terrainMaterial'
 import { createTerrainWeights, gridOf, type WeightsView } from './terrainWeights'
+import { underWay } from './worldWork'
 
 /**
  * The terrains a level draws, each the engine's own terrain (`engine.terrain`): components drawn at
@@ -227,7 +228,7 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
       }
       if (view.loading === path) continue
       view.loading = path
-      void host.files
+      const read = host.files
         .loadHeightmap(path)
         .then(() => {
           // The view of now: the layer may have gone and come back while its file was read.
@@ -244,6 +245,7 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
         .finally(() => {
           if (view.loading === path) view.loading = null
         })
+      underWay(host.world, read)
     }
   }
 
@@ -313,6 +315,7 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
     createTerrainMaterial(
       {
         engine,
+        world: host.world,
         assets: host.assets,
         tint: view.tint,
         onReady,
@@ -419,6 +422,7 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
         },
       )
     view.making = { promise, grid, ground }
+    underWay(host.world, promise)
   }
 
   /**

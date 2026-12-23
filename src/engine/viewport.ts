@@ -95,6 +95,7 @@ import { worldSight, type Sight } from './sight'
 import { currentViewport } from './viewportRegistry'
 import { conjugate, multiply, type Quat, type V3 } from '@shared/vec3'
 import { sayWorldFaults } from './worldFaults'
+import { underWay, worldSettled } from '@/runtime/worldWork'
 
 /**
  * The level editor's view: a Trillion3D world on a canvas, the level drawn through
@@ -335,7 +336,7 @@ export function createViewport(
     const built = sceneBuilt(level, projectModules())
     for (const view of worldViews) view.sync(built)
   }
-  void Promise.all([import('./terrainBrush'), import('./foliageView')])
+  const worldViewsMade = Promise.all([import('./terrainBrush'), import('./foliageView')])
     .then(([{ createTerrainView }, { createFoliageView }]) => {
       if (!viewsWanted) return
       // A brush aims through the view it is pressed in, any pane of the quad layout.
@@ -350,6 +351,7 @@ export function createViewport(
     .catch((error: unknown) =>
       writeLog('error', 'engine', `Terrain and foliage cannot be shown: ${messageOf(error)}`),
     )
+  underWay(world, worldViewsMade)
   // A picture saved — by the image editor, an agent, an import — or painted and not saved yet
   // shows at once on what wears it: a mesh's own maps, a terrain's ground; a model compiled again
   // is loaded again. A material file's pictures are `materialLive`'s.
@@ -1744,6 +1746,14 @@ export function createViewport(
     },
     /** Settles once every model asked for so far has loaded, or failed (which the log reports). */
     idle: levelSync.idle,
+    /**
+     * As `idle`, and all the rest of the level: its materials and pictures, its sky, its landscape
+     * and its foliage near the eye. For a picture nothing refines after, which may wait long.
+     */
+    settled: async () => {
+      await worldSettled(world)
+      await levelSync.lightsReady()
+    },
   }
 
   /**

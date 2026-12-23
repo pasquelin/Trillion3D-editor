@@ -13,6 +13,7 @@ import {
   buildActor,
   hungActors,
   loadModel,
+  ownMapsRead,
   meshGeometry,
   letGoOwnMaterial,
   meshMaterial,
@@ -31,6 +32,7 @@ import { holderOf, placeMount, rigTarget, rigValueOf } from './mounts'
 import { writeFogSphere } from './fogSpheres'
 import { leaveForGood } from './objectGone'
 import { uvPlacement, type UvPlacement } from './uvTiling'
+import { underWay } from './worldWork'
 
 type Entry = {
   actor: Actor
@@ -139,6 +141,7 @@ export function createLevelSync(
   const track = (work: Promise<unknown>) => {
     const tracked = work.finally(() => loading.delete(tracked))
     loading.add(tracked)
+    underWay(options.world, tracked)
     return tracked
   }
 
@@ -269,6 +272,7 @@ export function createLevelSync(
       onWorld: readsWorld(actor),
     }
     entries.set(actor.id, entry)
+    if (entry.own) underWay(options.world, ownMapsRead(entry.own))
     track(loaded(object, actor))
     return entry
   }

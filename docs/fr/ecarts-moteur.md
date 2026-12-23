@@ -170,7 +170,7 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
   à la prise.
 - **Constat** : le mode se choisit à la création du monde. Une vue ouverte ne peut pas le prendre.
 - **En attendant** : `referenceShot.ts` ouvre un second monde pour la prise. La barre avance par étapes :
-  monde ouvert, modèles chargés, image prise. L'arrêt ferme ce monde.
+  monde ouvert, niveau chargé, image prise. L'arrêt ferme ce monde.
 - **À ajouter au moteur** : un rappel par échantillon et un `signal` sur la capture de référence.
 - **Statut** : à demander.
 

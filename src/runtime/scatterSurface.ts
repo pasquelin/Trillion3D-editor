@@ -1,4 +1,4 @@
-import type { Object3D } from 'trillion3d'
+import type { Object3D, World } from 'trillion3d'
 import type { ScatterLayer, WorldLayer } from '@/model/world'
 import { createCellEdit } from '@/model/foliageInstances'
 import { getHeightAt, type ReliefHeightLayer } from '@/shared/domain/relief'
@@ -14,6 +14,7 @@ import type { Engine } from '@/engine/loadEngine'
 import type { AssetSource } from './build'
 import type { DrawnSet } from './foliageSurface'
 import type { TerrainFiles } from './terrainFiles'
+import { workFor } from './worldWork'
 
 /**
  * The props scatter layers place. The poses are AI Desktop Studio's own (`scatterGenerate.ts`),
@@ -35,6 +36,8 @@ const SETTLE_MS = 250
 
 type ScatterHost = {
   engine: Engine
+  /** The world that waits for its props to be placed (`worldSettled`). */
+  world?: World
   scene: { load(url: string): Promise<Object3D> }
   assets: AssetSource
   files: TerrainFiles
@@ -49,6 +52,12 @@ export function createScatterSurface(_root: Object3D, host: ScatterHost) {
   const listeners = new Set<(sets: readonly DrawnSet[]) => void>()
   let latest: readonly WorldLayer[] = []
   let timer: ReturnType<typeof setTimeout> | null = null
+  /** Ends the wait for the layers asked for, once placed or let go. */
+  let placedNow: (() => void) | null = null
+  const endWait = () => {
+    placedNow?.()
+    placedNow = null
+  }
 
   const ground = (layers: readonly WorldLayer[]): ScatterGround => {
     const terrains = terrainsOf(layers, host.files)
@@ -59,6 +68,14 @@ export function createScatterSurface(_root: Object3D, host: ScatterHost) {
 
   const settle = () => {
     timer = null
+    try {
+      place()
+    } finally {
+      endWait()
+    }
+  }
+
+  const place = () => {
     const layers = latest
     const wanted = enabledScatters(layers)
     const ids = new Set(wanted.map(layer => layer.id))
@@ -88,6 +105,7 @@ export function createScatterSurface(_root: Object3D, host: ScatterHost) {
       if (timer) clearTimeout(timer)
       const now = placed.size === 0
       timer = setTimeout(settle, now ? 0 : SETTLE_MS)
+      placedNow ??= workFor(host.world)
     },
     /** Hears the props to draw, at once with what stands now, and each time a layer is placed. */
     onPlaced(listener: (sets: readonly DrawnSet[]) => void): () => void {
@@ -101,6 +119,7 @@ export function createScatterSurface(_root: Object3D, host: ScatterHost) {
     },
     dispose() {
       if (timer) clearTimeout(timer)
+      endWait()
       placed.clear()
       for (const listener of listeners) listener([])
       listeners.clear()

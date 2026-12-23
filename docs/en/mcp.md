@@ -149,8 +149,9 @@ error with its reason, in English. Every action an agent runs is written to the 
 
 `viewport_referenceImage { width?, height?, samples? }` draws the reference image of the view and
 saves it as a PNG in the image folder. Each pixel is the mean of `samples`² whole frames (`samples` is
-8 by default). The drawing takes up to several minutes. A long one answers `{ taskId }`: `task_wait`
-follows it, `task_cancelLocalTask` stops it.
+8 by default); the answer gives that total in `samplesPerPixel`. One side asked alone keeps the view's
+shape. The drawing waits for the whole level to load. It takes up to several minutes. A long one answers `{ taskId }`: `task_wait`
+follows it, `task_cancelLocalTask` stops it. Another project opened stops it too.
 
 If no editor page is connected, the agent still sees the full tool list (the bridge keeps the last
 one it saw in `bridge/.cache/`), and each call answers with how to open the editor. A page that is

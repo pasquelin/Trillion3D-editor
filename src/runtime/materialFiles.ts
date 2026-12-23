@@ -41,6 +41,7 @@ import {
   releaseClaim,
   type TextureClaim,
 } from './textureShelf'
+import { underWay } from './worldWork'
 
 /**
  * Material files worn by the scene — material assets, shared by every mesh that names one: the
@@ -692,7 +693,9 @@ function startWearing(
   }
   wearers.add(wearer)
   if (object) byObject.set(object, wearer)
-  return { letGo: () => drop(wearer), built: rebuild(wearer) }
+  const built = rebuild(wearer)
+  underWay(world, built)
+  return { letGo: () => drop(wearer), built }
 }
 
 /**
@@ -759,7 +762,8 @@ export type WornBlendable = {
 
 /**
  * A post-process material file joined to an image (`world.effects.blendables`) with its weight:
- * built, and built again on every change of its file, until it is let go.
+ * built, and built again on every change of its file, until it is let go. `world` waits for its
+ * first build (`worldSettled`).
  */
 export function wearBlendable(
   engine: Engine,
@@ -767,6 +771,7 @@ export function wearBlendable(
   path: string,
   weight: number,
   assets: AssetSource,
+  world?: FrameWorld,
 ): WornBlendable {
   let worn: Material | null = null
   const join = (material: Material) => {
@@ -782,10 +787,11 @@ export function wearBlendable(
     worn = null
   }
   // An image's material is there until `release` lets it go.
-  const { letGo } = startWearing(engine, null, path, false, assets, material => {
+  const { letGo, built } = startWearing(engine, null, path, false, assets, material => {
     leave()
     join(material)
   })
+  underWay(world, built)
   return {
     weigh(next) {
       if (next === weight) return

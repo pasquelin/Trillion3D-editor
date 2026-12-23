@@ -17,8 +17,14 @@ import { nothing } from '@/runtime/actors'
 import { useEditorStore, writeLog } from '@/stores/editor'
 import { requireLevel, SCENE_DOCUMENT, useLevelStore } from '@/stores/level'
 import { PAINTED_SKIES } from '@/stores/livePictures'
-import { aimAtProject, openGameMode, useProjectStore, writableWhileOpen } from '@/stores/project'
-import { startTask, waitForTask } from '@/stores/tasks'
+import {
+  aimAtProject,
+  onProjectChange,
+  openGameMode,
+  useProjectStore,
+  writableWhileOpen,
+} from '@/stores/project'
+import { startTask, useTasks, waitForTask } from '@/stores/tasks'
 import { joinPath } from '@/vfs/types'
 import { editorAssets } from '@/vfs/projectUrls'
 import { noViewportEdit } from './viewActions'
@@ -51,23 +57,30 @@ const SHORTEST = 64
 const LONGEST = 4096
 const SIDE = z.number().int().min(SHORTEST).max(LONGEST)
 
-/** The size asked, or the view's own: one side asked alone keeps the view's shape. */
+/**
+ * The size asked, or the view's own: one side asked alone keeps the view's shape. A side out of
+ * bounds brings the other with it, so the framing holds; only a shape longer than the bounds
+ * themselves (64 to 1) is cut.
+ */
 function sizeFor(
   view: { width: number; height: number },
   { width, height }: { width?: number; height?: number },
 ): { width: number; height: number } {
+  if (width && height) return { width, height }
   const shape = view.width / Math.max(1, view.height) || 16 / 9
-  const held = (side: number) => Math.min(LONGEST, Math.max(SHORTEST, Math.round(side)))
-  if (width) return { width, height: height ?? held(width / shape) }
-  if (height) return { width: held(height * shape), height }
-  return { width: held(view.width), height: held(view.height) }
+  const wide = width ?? (height ? height * shape : view.width || LONGEST)
+  const tall = wide / shape
+  const grown = Math.max(1, SHORTEST / Math.min(wide, tall))
+  const factor = Math.min(grown, LONGEST / Math.max(wide, tall))
+  const held = (side: number) => Math.max(SHORTEST, Math.round(side * factor))
+  return { width: held(wide), height: held(tall) }
 }
 
 export const REFERENCE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'viewport.referenceImage',
     title: 'actions.viewport.referenceImage',
-    description: `Draws the reference image of the view in front and saves it as a PNG in the project's image folder: each pixel the mean of samples² whole frames (samples 8: 64), the engine's approximations off (render scale 1, no temporal antialiasing, shadows at full detail). Slow, up to several minutes: what a rendering setting is compared with. It shows the level as it opens, seen from the view's camera at its lens: particles and animations at their start, no grid, handle nor selection. width, height: ${SHORTEST} to ${LONGEST}, the view's own by default. Refused by the engine, with its reason, when the view never settles, the shadows' memory runs short or a planar mirror is in view. Answers { path, width, height, samples }, or { taskId } when it lasts past ${CALL_WAIT_SECONDS} s: task.wait follows it, task.cancelLocalTask stops it. One at a time.`,
+    description: `Draws the reference image of the view in front and saves it as a PNG in the project's image folder: each pixel the mean of samples² whole frames (samples 8: 64), the engine's approximations off (render scale 1, no temporal antialiasing, shadows at full detail). Slow, up to several minutes: what a rendering setting is compared with. It shows the level as it opens, seen from the view's camera at its lens: particles and animations at their start, no grid, handle nor selection. width, height: ${SHORTEST} to ${LONGEST}, the view's own by default; one alone keeps the view's shape, the size scaled whole where a side would pass the bounds. Refused by the engine, with its reason, when the view never settles, the shadows' memory runs short or a planar mirror is in view. Answers { path, width, height, samples, samplesPerPixel (samples²) }, or { taskId } when it lasts past ${CALL_WAIT_SECONDS} s: task.wait follows it, task.cancelLocalTask, or another project opened, stops it. One at a time.`,
     input: z.object({
       width: SIDE.optional(),
       height: SIDE.optional(),
@@ -113,9 +126,11 @@ export const REFERENCE_ACTIONS: ActionDef[] = [
         const path = await freePath(onDisk(out), joinPath(await folderFor('image', out), file))
         watch.signal?.throwIfAborted()
         await out.write(path, bytes)
-        return { path, ...size, samples: samples * samples }
+        return { path, ...size, samples, samplesPerPixel: samples * samples }
       })
       useReferenceTask.setState({ taskId: task.id })
+      // Its files gone, nothing could be saved: minutes of drawing for no one.
+      const unwatch = onProjectChange(() => useTasks.getState().cancelTask(task.id))
       const answer = task.done
         .then(
           saved => {
@@ -135,7 +150,10 @@ export const REFERENCE_ACTIONS: ActionDef[] = [
             return { failed: messageOf(error) }
           },
         )
-        .finally(() => useReferenceTask.setState({ taskId: null }))
+        .finally(() => {
+          unwatch()
+          useReferenceTask.setState({ taskId: null })
+        })
       // Past the wait an agent hears of a failure from `task.wait`, not from this answer.
       void answer.catch(() => {})
       const standing = await waitForTask(task.id, CALL_WAIT_SECONDS * 1000)
