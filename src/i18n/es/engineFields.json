@@ -691,7 +691,7 @@
         "shadowDynamicDeallocationMode": "Lo que hace un fotograma con calidad de sombra 0 sobre el conjunto de sombras conservado. «0» y «2» conservan la reserva y sus matrices, vaciando la caché para que las páginas se redibujen al volver las sombras; «1» libera la reserva y las matrices, que se rehacen al volver. «0» solo libera con un modo de iluminación de muchas luces, que este motor no tiene. Por defecto: «0».",
         "shadowCacheInvalidateUseHzb": "Decide si una colocación modificada solo invalida las páginas de sombra que no oculta: sus límites se prueban página por página contra la pirámide de profundidad del fotograma anterior, y una página totalmente oculta conserva su caché. Requiere la eliminación de sombras por oclusión; sin ella, cada página tocada por sus límites queda invalidada. Activado por defecto.",
         "shadowDeferredInvalidationBudget": "Número máximo de páginas de sombra que un fotograma procesa entre las invalidaciones diferidas (véase « Invalidación por cambio de LOD »). Más allá de este presupuesto, las páginas conservan su marca y se invalidan en los fotogramas siguientes. -1 procesa todas las páginas; 0 no procesa ninguna. Por defecto: -1, es decir, todas las páginas.",
-        "shadowInvalidateOnLodDelta": "Decide si las páginas de sombra en las que se dibuja un clúster se invalidan cuando este se dibuja a un nivel más grueso que el que pide la vista, por falta de un nivel más fino cargado; se redibujan cuando él mismo se dibuja así. Es el único canal de streaming: desactivado, la entrada o salida de un clúster, o la llegada de una tesela de color, no invalida ninguna página. Desactivado por defecto.",
+        "shadowInvalidateOnLodDelta": "Decide si las sombras se vuelven a dibujar cuando ya se ha cargado la geometría más fina. Mientras se carga el nivel más fino de un modelo, su sombra se dibuja a partir de uno más grueso. Activado (por defecto), las páginas de sombra dibujadas así se vuelven a dibujar cuando llega el nivel más fino; shadowDeferredInvalidationBudget limita cuántas por fotograma. Desactivado, la sombra gruesa permanece hasta que otra cosa cambie esas páginas, como un objeto que se mueve.",
         "shadowCacheFramesStaticThreshold": "Número de fotogramas que una colocación movida debe pasar sin moverse ni ser invalidada antes de que sus sombras vuelvan a la caché estática, en la capa donde se dibuja un objeto inmóvil. Por defecto: 100.",
         "shadowCacheMaxPageAgeSinceLastRequest": "Número de fotogramas durante los que una página de sombra, que ningún píxel pide ya, permanece en la reserva antes de vaciarse. Un valor más alto mantiene las páginas disponibles más tiempo, a costa de la memoria de la reserva. Por defecto: 1000.",
         "shadowCacheMaxLightAgeSinceLastRequest": "Número de fotogramas durante los que una luz que ya no se ve conserva sus mapas de sombra antes de descartarlos. Un valor más alto los conserva más tiempo, a costa de memoria. Por defecto: 10.",
@@ -1537,7 +1537,6 @@
         "thinWaterTiledSceneColorCopy": "La copia de la escena que refracta el agua solo se hace en los mosaicos que contienen agua. Desactivada, esta copia se hace en toda la vista. Activado por defecto.",
         "thinWaterWaveOps": "Los mosaicos que contienen agua se enumeran con operaciones de subgrupos, cuando el dispositivo las admite. Opción técnica: sin efecto si el dispositivo no las admite. Activado por defecto.",
         "thinWaterDepthPrepass": "La profundidad del agua se dibuja primero, antes de su sombreado, y de ella se obtienen los mosaicos y la máscara de refracción. Desactivada, la profundidad no se dibuja antes del sombreado. Activado por defecto.",
-        "thinWaterOptimizedClear": "Borra la profundidad del agua solo en la vista, y no en todo el búfer, lo que reduce el trabajo en cada imagen. Desactivado, se borra todo el búfer. Activado por defecto.",
         "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Cuando la cámara está encima del agua, aplica también la niebla de altura a la escena vista a través del agua, a la profundidad de lo que hay detrás. Evita artefactos al entrar y salir del agua con niebla intensa, pero los crea cuando el agua se ve de lejos. Desactivado por defecto.",
         "thinWaterUnderwaterTest": "En cada imagen, la cámara se prueba contra los volúmenes de agua para saber si está dentro. Solo se tienen en cuenta los volúmenes con un posprocesado bajo el agua, y no aquellos que un volumen de exclusión de agua retira donde está la cámara. Desactivado, la cámara nunca se considera en el agua. Activado por defecto.",
         "thinWaterUnderwaterTraceDistance": "En metros, a partir de 0: longitud del barrido, una esfera desplazada desde la cámara hacia arriba a la misma distancia, para encontrar los volúmenes de agua cercanos. Se infla para tener en cuenta las olas, que el barrido no toca. 1 m por defecto.",
@@ -1555,7 +1554,13 @@
         "thinWaterRefractionFresnelCulling": "De 0 a 1: reflectancia de Fresnel a partir de la cual se omite la refracción; 0 no pone umbral. 0 por defecto.",
         "thinWaterRefractionFresnelCullingFadeRange": "A partir de 0: rango de reflectancia de Fresnel sobre el que la refracción se desvanece antes del umbral de reflectancia. 0,2 por defecto.",
         "thinWaterRefractionDepthCulling": "En metros de agua, a partir de 0: profundidad por debajo de la cual se omite la refracción; 0 no pone umbral de profundidad. 0 m por defecto.",
-        "thinWaterRefractionDepthCullingFadeRange": "En metros, a partir de 0: rango de profundidad sobre el que la refracción se desvanece antes del umbral de profundidad. 1 m por defecto."
+        "thinWaterRefractionDepthCullingFadeRange": "En metros, a partir de 0: rango de profundidad sobre el que la refracción se desvanece antes del umbral de profundidad. 1 m por defecto.",
+        "thinWaterCaustics": "Las olas y los rizos concentran y dispersan la luz del sol sobre el fondo del agua: allí se mueven con ellos dibujos claros. La luz media del fondo no cambia. Hace falta un sol que proyecte sombras y un agua sostenida por el agua de la física. Desactivado por defecto.",
+        "thinWaterCausticsDepth": "En metros de agua, a partir de 0: profundidad a la que los dibujos de luz han desaparecido; 0 no dibuja ninguno. 12 m por defecto.",
+        "thinWaterRipples": "Pequeños rizos se deslizan sobre el agua sostenida por el agua de la física, con o sin olas. Curvan los reflejos y lo que se ve a través del agua, y los dibujos de luz del fondo los siguen. No mueven ningún objeto que flota. Desactivado por defecto.",
+        "thinWaterRipplesStrength": "Lo empinados que son los pequeños rizos: la pendiente típica de sus lados (media cuadrática), de 0 (ninguna) a 1. Con 0,1, el valor por defecto, un lado sube unos 10 cm por metro.",
+        "thinWaterRipplesScale": "En metros, de 0,1 a 1000: anchura del patrón de los pequeños rizos. El rizo más largo mide un sexto de ella. 5 m por defecto.",
+        "thinWaterRipplesSpeed": "En metros por segundo, a partir de 0: velocidad a la que se deslizan los pequeños rizos; 0 los mantiene inmóviles. 0,25 m/s por defecto."
       },
       "hairStrands": {
         "hairStrands": "Dibuja y sombrea los mechones de pelo, es decir, las curvas que puede contener una escena. Desactivado, una escena que los contenga los carga como cualquier objeto, sin dibujar nada de ellos. Desactivado por defecto.",
@@ -4492,7 +4497,6 @@
           "thinWaterTiledSceneColorCopy": "Copia de escena por mosaicos",
           "thinWaterWaveOps": "Operaciones de subgrupo",
           "thinWaterDepthPrepass": "Pase de profundidad previo",
-          "thinWaterOptimizedClear": "Borrado optimizado",
           "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Niebla vista a través del agua",
           "thinWaterUnderwaterTest": "Detecta si la cámara está en el agua",
           "thinWaterUnderwaterTraceDistance": "Distancia de barrido del agua",
@@ -4510,7 +4514,13 @@
           "thinWaterRefractionFresnelCulling": "Umbral de reflectancia de Fresnel",
           "thinWaterRefractionFresnelCullingFadeRange": "Desvanecimiento del umbral de Fresnel",
           "thinWaterRefractionDepthCulling": "Umbral de profundidad del agua",
-          "thinWaterRefractionDepthCullingFadeRange": "Desvanecimiento del umbral de profundidad"
+          "thinWaterRefractionDepthCullingFadeRange": "Desvanecimiento del umbral de profundidad",
+          "thinWaterCaustics": "Dibujos de luz en el fondo",
+          "thinWaterCausticsDepth": "Profundidad de los dibujos de luz",
+          "thinWaterRipples": "Pequeños rizos",
+          "thinWaterRipplesStrength": "Fuerza de los pequeños rizos",
+          "thinWaterRipplesScale": "Tamaño de los pequeños rizos",
+          "thinWaterRipplesSpeed": "Velocidad de los pequeños rizos"
         },
         "hairStrands": {
           "hairStrands": "Dibuja los mechones de pelo",
@@ -8744,7 +8754,11 @@
         "densityVolumesIndirectionGridOn": "Activa primero «Cuadrícula de indirección» (Renderizado › Efectos).",
         "densityVolumesCLODOn": "Activa primero «Nivel de detalle continuo» (Renderizado › Efectos).",
         "lightingCacheOn": "Elige primero 1 o 2 en «Caché de iluminación» (Renderizado › Efectos).",
-        "fogInscatteringNot0": "Elige primero 1 o 2 en «Dispersión en la niebla» (Renderizado › Efectos)."
+        "fogInscatteringNot0": "Elige primero 1 o 2 en «Dispersión en la niebla» (Renderizado › Efectos).",
+        "thinWaterCausticsOn": "Activa primero «Dibujos de luz en el fondo» (Renderizado › Efectos).",
+        "sampledSunsOff": "Mientras «Incluir luces direccionales» (Renderizado › Sombras) está activo, la iluminación por muestreo da la luz del sol sin estos dibujos.",
+        "thinWaterRipplesOn": "Activa primero «Pequeños rizos» (Renderizado › Efectos).",
+        "thinWaterRipplesStrengthAbove0": "Ajusta primero «Fuerza de los pequeños rizos» por encima de 0 (Renderizado › Efectos)."
       }
     },
     "ragdoll": {
@@ -10192,6 +10206,10 @@
     "cameraPost": {
       "vignette": "Oscurece los bordes de la imagen y devuelve la mirada al centro: 0 no oscurece nada.",
       "sharpness": "Realza los detalles de la imagen tras el suavizado de bordes: 0 la deja tal cual."
+    },
+    "frameCost": {
+      "costs": "Activado, cuesta tiempo de imagen.",
+      "saves": "Ahorra tiempo de imagen."
     }
   }
 }

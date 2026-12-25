@@ -470,7 +470,6 @@ const THIN_WATER = [
   'thinWaterTiledSceneColorCopy',
   'thinWaterWaveOps',
   'thinWaterDepthPrepass',
-  'thinWaterOptimizedClear',
   'thinWaterUnderwaterFogWhenCameraIsAboveWater',
   'thinWaterUnderwaterTest',
   'thinWaterUnderwaterTraceDistance',
@@ -489,6 +488,12 @@ const THIN_WATER = [
   'thinWaterRefractionFresnelCullingFadeRange',
   'thinWaterRefractionDepthCulling',
   'thinWaterRefractionDepthCullingFadeRange',
+  'thinWaterCaustics',
+  'thinWaterCausticsDepth',
+  'thinWaterRipples',
+  'thinWaterRipplesStrength',
+  'thinWaterRipplesScale',
+  'thinWaterRipplesSpeed',
 ] as const
 
 const REFRACTION_CULLING = [
@@ -943,6 +948,30 @@ export const VOLUMES_GATES: readonly Gate[] = [
     fields: ['thinWaterReflectionCheckerboard'],
     when: equals('thinWaterReflectionDownsample', 2),
     reason: reason('reflectionDownsample2'),
+  },
+  // `sdk-browser/src/modules/water/caustics/causticsLent.ts`: `!!readThinWaterSetting(rt, 'thinWaterCaustics') && waterWanted(rt) && !samplesSuns(rt)`,
+  // `samplesSuns`, `sdk-browser/src/modules/sampledLights/sampledRead.ts`: `values.sampledLights && values.sampledLightsDirectional`.
+  {
+    fields: ['thinWaterCaustics', 'thinWaterCausticsDepth'],
+    when: any(off('sampledLights'), off('sampledLightsDirectional')),
+    reason: reason('sampledSunsOff'),
+  },
+  {
+    fields: ['thinWaterCausticsDepth'],
+    when: on('thinWaterCaustics'),
+    reason: reason('thinWaterCausticsOn'),
+  },
+  // `sdk-browser/src/modules/water/ripples/ripplesLent.ts`: `!!readThinWaterSetting(rt, 'thinWaterRipples') && waterRuns(rt)`.
+  {
+    fields: ['thinWaterRipplesStrength', 'thinWaterRipplesScale', 'thinWaterRipplesSpeed'],
+    when: on('thinWaterRipples'),
+    reason: reason('thinWaterRipplesOn'),
+  },
+  // `sdk-browser/src/modules/water/ripples/ripples.ts`: a flat ripple has no size and no movement to show.
+  {
+    fields: ['thinWaterRipplesScale', 'thinWaterRipplesSpeed'],
+    when: above('thinWaterRipplesStrength', 0),
+    reason: reason('thinWaterRipplesStrengthAbove0'),
   },
   // `sdk-browser/src/blend/water/waterView.ts`: `if (readThinWaterSetting(rt, 'thinWaterUnderwaterTest')) {`.
   {

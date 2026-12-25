@@ -336,6 +336,20 @@ explosion, impact) se relance dans l'aperçu ; dans le jeu, `game.spawnEffect` l
   Ajustez sa boîte aux murs avec l'échelle, ou choisissez une sphère et son rayon. Un petit repère
   montre le point de capture. Le moteur capture la pièce tout seul quand la scène change. Le bouton
   **Capturer** la capture de nouveau, tout de suite. Un agent lance `viewport.captureReflections`.
+- **Placer des acteurs › Effets visuels** (ou **Acteur › Eau**) pose une **Eau** : un lac clair de
+  20 mètres de côté, un mètre au-dessus du sol. Creusez le sol ou montez l'eau pour voir le fond.
+  **Détails** montre d'abord l'essentiel : aspect (ruisseau, lac, mer, eau trouble), taille, teinte,
+  clarté, hauteur des vagues, motifs de lumière et rides. Le reste est dans quatre replis : **Vagues**,
+  **Flottaison**, **Sous l'eau** et **Avancé**. **Avancé** contient aussi tous les réglages de l'eau du
+  moteur ; la bulle de chacun dit s'il coûte du temps d'image. La première eau d'une scène allume les motifs de lumière
+  et les rides, même collée. Ces deux réglages valent pour toutes les eaux de la scène : un aspect les
+  change seulement si la scène n'a pas d'autre eau. Les motifs demandent un soleil qui projette
+  des ombres : celui du ciel ou une lumière directionnelle. Une vague plus de 64 fois plus courte que
+  le plus grand côté des eaux à la même hauteur n'est pas dessinée et ne porte rien. Un maillage de physique dynamique flotte s'il est plus léger que l'eau. Un agent
+  lance `water.applyPreset`.
+- **Placer des acteurs › Volumes** (ou **Acteur › Volume sans eau**) pose un **Volume sans eau**. L'eau
+  ne se dessine pas dans sa boîte. Attachez-le à la coque d'un bateau pour garder l'intérieur sec.
+  Avec deux eaux ou plus, **Détails** choisit celles qu'il coupe.
 - **Placer des acteurs › Effets visuels** (ou **Acteur › Effet de particules**, ou un
   `.particles.json` glissé dans le viewport) pose un acteur qui joue un système ; **Détails** choisit
   le système, le démarrage automatique et les valeurs des paramètres pour cet acteur.

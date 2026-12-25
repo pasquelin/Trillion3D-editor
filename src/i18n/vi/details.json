@@ -20,6 +20,8 @@
       "fogSphere": "Khối cầu sương mù",
       "planarReflection": "Phản chiếu phẳng",
       "cubeCapture": "Ảnh chụp phản chiếu",
+      "water": "Nước",
+      "waterExclusion": "Khối không có nước",
       "sequencePlayer": "Trình phát chuỗi"
     },
     "shapes": {
@@ -758,6 +760,140 @@
       "capture": "Chụp",
       "captureHint": "Chụp lại căn phòng ngay bây giờ, sau một thay đổi mà phản chiếu chưa thể hiện. Ảnh cũ vẫn trên màn hình cho đến khi ảnh mới sẵn sàng",
       "nothing": "Chưa chụp được phản chiếu nào. Hãy hiện ảnh chụp và các actor cha, thoát chế độ cô lập và tăng độ sáng của nó lên trên 0."
+    },
+    "water": {
+      "sections": {
+        "main": {
+          "title": "Nước",
+          "description": "Chiều cao của actor là chiều cao của mặt nước."
+        },
+        "drawing": {
+          "title": "Ánh sáng và gợn sóng của mọi vùng nước",
+          "description": "Các thiết lập này áp dụng cho mọi vùng nước trong cảnh."
+        },
+        "waves": {
+          "title": "Sóng",
+          "description": "Sóng đỡ các vật thể nổi."
+        },
+        "floating": {
+          "title": "Độ nổi",
+          "description": "Vật thể có vật lý động sẽ nổi nếu nhẹ hơn nước. Ngoài phần mặt nước được vẽ, vật thể cũng nổi ở độ cao này."
+        },
+        "camera": {
+          "title": "Dưới nước",
+          "description": "Những gì camera thấy khi lặn xuống dưới mặt nước."
+        },
+        "advanced": {
+          "title": "Nâng cao",
+          "description": "Để tinh chỉnh diện mạo, hoặc để tạo bùn."
+        },
+        "drawingDetails": {
+          "title": "Chi tiết ánh sáng và gợn sóng",
+          "description": "Các thiết lập này áp dụng cho mọi vùng nước trong cảnh."
+        },
+        "quality": {
+          "title": "Chất lượng và chi phí của nước",
+          "description": "Các thiết lập này áp dụng cho mọi vùng nước trong cảnh. Chú giải công cụ cho biết mục nào tốn thời gian khung hình."
+        }
+      },
+      "preset": "Diện mạo",
+      "presetOwn": "Tùy chỉnh",
+      "presetHint": "Ghi màu nhuộm, độ trong, sóng và dòng chảy của vùng nước đang chọn. Hoa văn ánh sáng và gợn sóng nhỏ thuộc về toàn bộ nước trong cảnh: chúng chỉ thay đổi khi mọi vùng nước đều được chọn",
+      "presets": {
+        "stream": "Suối",
+        "lake": "Hồ",
+        "sea": "Biển",
+        "murky": "Nước đục"
+      },
+      "size": "Kích thước (m)",
+      "sizeHint": "Chiều rộng theo trục X của actor, chiều dài theo trục Z. Sóng ngắn hơn hơn 64 lần so với cạnh dài nhất của mọi vùng nước ở cùng độ cao sẽ không được vẽ và không đỡ gì. Vùng nước phủ kín màn hình tốn nhiều thời gian khung hình hơn",
+      "fields": {
+        "tint": "Màu nhuộm",
+        "visibility": "Độ trong (m)",
+        "cloudiness": "Màn mờ trong nước",
+        "roughness": "Độ nhòe phản chiếu",
+        "waveHeight": "Chiều cao sóng (m)",
+        "waveLength": "Khoảng cách giữa các sóng (m)",
+        "waveDirection": "Hướng sóng (°)",
+        "waveSteepness": "Độ nhọn của sóng",
+        "density": "Mật độ (kg/m³)",
+        "linearDrag": "Lực hãm chuyển động",
+        "angularDrag": "Lực hãm xoay",
+        "current": "Dòng chảy (m/s)",
+        "yield": "Bùn: sức cản (Pa)",
+        "suction": "Bùn: lực hút (Pa)",
+        "underwater": "Hình ảnh dưới nước",
+        "depth": "Khoảng cách đến đáy (m)",
+        "overlapPriority": "Nước được chọn trước",
+        "waveSpread": "Độ phân tán sóng",
+        "wavePhase": "Độ đi trước của sóng (°)",
+        "reflectivity": "Cường độ phản chiếu",
+        "refractionIndex": "Độ bẻ cong ánh sáng",
+        "forwardScattering": "Hướng ánh sáng trong nước",
+        "behindColor": "Màu nhìn xuyên qua",
+        "cover": "Lớp đục",
+        "coverColor": "Màu lớp"
+      },
+      "fieldHints": {
+        "tint": "Màu mà đáy trắng có được khi nhìn qua nước. Màu nhạt cho nước trong",
+        "visibility": "Khoảng cách mà nước đạt trọn màu nhuộm: tăng lên để nhìn xa hơn trong nước",
+        "cloudiness": "Ánh sáng nước phản lại trước khi tới đáy, như với bùn: ở 0 nước trong vắt",
+        "roughness": "Ở 0, hình phản chiếu sắc nét như gương; càng cao càng nhòe",
+        "waveHeight": "Từ mặt nước lặng đến đỉnh sóng cao nhất. Ở 0, nước phẳng và tốn ít thời gian khung hình hơn",
+        "waveLength": "Khoảng cách giữa hai đỉnh của con sóng lớn nhất. Sóng ngắn trên vùng nước lớn tốn thời gian khung hình",
+        "waveDirection": "Hướng sóng đi: 0 theo trục X của thế giới, 90 theo trục Z",
+        "waveSteepness": "Ở 0, sóng tròn; ở 1, đỉnh sóng nhọn",
+        "density": "1000 cho nước ngọt, 1025 cho nước biển. Giá trị càng cao, vật thể càng nổi tốt",
+        "linearDrag": "Nước làm chậm vật đang tiến hoặc đang chìm đến mức nào",
+        "angularDrag": "Nước làm chậm vật đang xoay đến mức nào",
+        "current": "Cuốn các vật thể nổi đi theo trục của thế giới",
+        "yield": "Lực đẩy mà bùn chịu được trước khi vật lún xuống: 0 cho nước, 2000 đến 5000 cho bùn mềm",
+        "suction": "Lực giữ vật đang thoát khỏi bùn: 0 cho nước, 5000 đến 10000 cho bùn",
+        "underwater": "Giữ cho mặt nước vẫn hiển thị khi camera ở bên dưới. Khi tắt, bầu trời che mặt nước này ở những chỗ không có vật thể nào phía trên. Phần còn lại của hình ảnh không bị nhuộm màu",
+        "depth": "Khoảng cách đến đáy, dùng cho hình ảnh dưới nước. Nếu để trống, engine tìm mặt đất dưới mặt nước",
+        "overlapPriority": "Vật thể chỉ nổi trong một vùng nước: vùng đang hiển thị có số lớn nhất, hoặc vùng đầu tiên trong cảnh nếu bằng nhau. Sóng của vùng đó cũng làm chuyển động các vùng nước ở cùng độ cao",
+        "waveSpread": "Ở 0, mọi sóng đi cùng một hướng; ở 1, chúng đan chéo như trên biển",
+        "wavePhase": "Dịch điểm bắt đầu của sóng: 360 là trọn một vòng",
+        "reflectivity": "Ánh sáng mặt nước phản lại khi nhìn thẳng: 0,25 cho nước",
+        "refractionIndex": "Nước làm méo những gì nhìn xuyên qua đến mức nào: 1 không méo, 1,33 là nước",
+        "forwardScattering": "Ánh sáng do màn mờ phản lại đi về đâu: trên 0 về phía trước, dưới 0 về phía sau",
+        "behindColor": "Nhân với màu của những gì nhìn xuyên qua nước: màu trắng không thay đổi gì",
+        "cover": "Che nước dưới một lớp như bọt hoặc tảo: ở 1 chỉ thấy lớp đó",
+        "coverColor": "Màu của bọt hoặc tảo"
+      },
+      "needs": {
+        "height": "Hãy đặt chiều cao cho sóng trước.",
+        "first": "Một vùng nước khác đang đỡ sóng và vật thể: mỗi cảnh chỉ một. Tăng “Nước được chọn trước” (Sóng) để chọn vùng này.",
+        "underwater": "Hãy bật hình ảnh dưới nước trước.",
+        "sun": "Hãy bật mặt trời của bầu trời cùng bóng đổ trước, hoặc đặt một đèn định hướng có đổ bóng: mặt trời đó vẽ các hoa văn này.",
+        "shown": "Vùng nước này đang ẩn: hãy hiện nó cùng các nhóm chứa nó.",
+        "cover": "Hãy đặt cho lớp đục một giá trị lớn hơn 0 trước.",
+        "longer": "Sóng quá ngắn so với kích thước các vùng nước ở độ cao này. Tăng “Khoảng cách giữa các sóng (m)” (Sóng) hoặc thu nhỏ vùng lớn nhất trong số đó."
+      }
+    },
+    "waterExclusion": {
+      "title": "Khối không có nước",
+      "description": "Không vẽ nước bên trong hộp này. Các cạnh theo tỷ lệ của actor, tính bằng mét.",
+      "fields": {
+        "mode": "Vùng nước bị cắt"
+      },
+      "fieldHints": {
+        "mode": "Chọn xem danh sách bên dưới nêu các vùng nước cần giữ hay cần cắt"
+      },
+      "modes": {
+        "allExceptListed": "Tất cả trừ danh sách",
+        "onlyListed": "Chỉ danh sách"
+      },
+      "waters": "Danh sách vùng nước",
+      "watersDescription": "Các vùng nước mà lựa chọn ở trên giữ lại hoặc cắt bỏ.",
+      "watersDiffer": "Các khối này có danh sách khác nhau.",
+      "waterGone": "Vùng nước không có trong cảnh",
+      "waterRowHint": "Vùng nước này theo lựa chọn ở trên",
+      "remove": "Xóa {{name}}",
+      "removeHint": "Vùng nước vẫn ở trong cảnh, chỉ rời khỏi danh sách này",
+      "add": "Thêm vùng nước",
+      "choose": "Chọn…",
+      "addHint": "Các vùng nước đã đặt trong cảnh"
     },
     "bodyCapsule": {
       "categories": {

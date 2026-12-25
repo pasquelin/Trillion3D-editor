@@ -20,6 +20,8 @@
       "fogSphere": "Bola kabut",
       "planarReflection": "Pantulan planar",
       "cubeCapture": "Tangkapan pantulan",
+      "water": "Air",
+      "waterExclusion": "Volume tanpa air",
       "sequencePlayer": "Pemutar sekuens"
     },
     "shapes": {
@@ -758,6 +760,140 @@
       "capture": "Tangkap",
       "captureHint": "Menangkap ruangan lagi sekarang, setelah perubahan yang belum terlihat di pantulan. Pantulan lama tetap di layar sampai yang baru siap",
       "nothing": "Tidak ada pantulan yang ditangkap. Tampilkan tangkapan beserta induknya, keluar dari isolasi, dan naikkan kecerahannya di atas 0."
+    },
+    "water": {
+      "sections": {
+        "main": {
+          "title": "Air",
+          "description": "Tinggi aktor adalah tinggi permukaan."
+        },
+        "drawing": {
+          "title": "Cahaya dan riak semua perairan",
+          "description": "Pengaturan ini berlaku untuk semua perairan di adegan."
+        },
+        "waves": {
+          "title": "Ombak",
+          "description": "Ombak menopang objek yang mengapung."
+        },
+        "floating": {
+          "title": "Pengapungan",
+          "description": "Objek dengan fisika dinamis mengapung jika lebih ringan daripada air. Di luar permukaan yang digambar, objek juga mengapung pada ketinggian ini."
+        },
+        "camera": {
+          "title": "Bawah air",
+          "description": "Yang dilihat kamera saat turun ke bawah permukaan."
+        },
+        "advanced": {
+          "title": "Lanjutan",
+          "description": "Untuk memperhalus tampilan, atau untuk membuat lumpur."
+        },
+        "drawingDetails": {
+          "title": "Detail cahaya dan riak",
+          "description": "Pengaturan ini berlaku untuk semua perairan di adegan."
+        },
+        "quality": {
+          "title": "Kualitas dan biaya air",
+          "description": "Pengaturan ini berlaku untuk semua perairan di adegan. Tooltip masing-masing menyebut mana yang memakan waktu bingkai."
+        }
+      },
+      "preset": "Tampilan",
+      "presetOwn": "Kustom",
+      "presetHint": "Menulis rona, kejernihan, ombak, dan arus air yang dipilih. Pola cahaya dan riak kecil milik semua air di adegan: keduanya hanya berubah saat semua air dipilih",
+      "presets": {
+        "stream": "Sungai kecil",
+        "lake": "Danau",
+        "sea": "Laut",
+        "murky": "Air keruh"
+      },
+      "size": "Ukuran (m)",
+      "sizeHint": "Lebar mengikuti sumbu X aktor, panjang mengikuti sumbu Z-nya. Ombak yang lebih dari 64 kali lebih pendek daripada sisi terpanjang semua perairan pada ketinggian yang sama tidak digambar dan tidak menopang apa pun. Air yang memenuhi layar memakan lebih banyak waktu bingkai",
+      "fields": {
+        "tint": "Rona",
+        "visibility": "Kejernihan (m)",
+        "cloudiness": "Kabut di dalam air",
+        "roughness": "Keburaman pantulan",
+        "waveHeight": "Tinggi ombak (m)",
+        "waveLength": "Jarak antar ombak (m)",
+        "waveDirection": "Arah ombak (°)",
+        "waveSteepness": "Keruncingan ombak",
+        "density": "Kepadatan (kg/m³)",
+        "linearDrag": "Rem gerakan",
+        "angularDrag": "Rem rotasi",
+        "current": "Arus (m/s)",
+        "yield": "Lumpur: ketahanan (Pa)",
+        "suction": "Lumpur: isapan (Pa)",
+        "underwater": "Gambar bawah air",
+        "depth": "Jarak ke dasar (m)",
+        "overlapPriority": "Air yang dipilih dulu",
+        "waveSpread": "Sebaran ombak",
+        "wavePhase": "Majuan ombak (°)",
+        "reflectivity": "Kekuatan pantulan",
+        "refractionIndex": "Pembelokan cahaya",
+        "forwardScattering": "Arah cahaya di dalam air",
+        "behindColor": "Warna yang tembus pandang",
+        "cover": "Lapisan buram",
+        "coverColor": "Warna lapisan"
+      },
+      "fieldHints": {
+        "tint": "Warna yang tampak pada dasar putih jika dilihat lewat air. Rona pucat menghasilkan air yang jernih",
+        "visibility": "Jarak saat air mencapai rona penuhnya: naikkan untuk melihat lebih jauh ke dalam air",
+        "cloudiness": "Cahaya yang dipantulkan air sebelum dasar, seperti pada lumpur: pada 0 air sangat jernih",
+        "roughness": "Pada 0, pantulan setajam cermin; makin tinggi, makin buram",
+        "waveHeight": "Dari permukaan diam ke puncak tertinggi. Pada 0, air datar dan memakan lebih sedikit waktu bingkai",
+        "waveLength": "Jarak antara dua puncak ombak terbesar. Ombak pendek pada perairan besar memakan waktu bingkai",
+        "waveDirection": "Arah gerak ombak: 0 mengikuti sumbu X dunia, 90 sumbu Z",
+        "waveSteepness": "Pada 0, ombak membulat; pada 1, puncaknya runcing",
+        "density": "1000 untuk air tawar, 1025 untuk air laut. Makin tinggi, makin baik objek mengapung",
+        "linearDrag": "Seberapa besar air memperlambat objek yang bergerak maju atau tenggelam",
+        "angularDrag": "Seberapa besar air memperlambat objek yang berputar",
+        "current": "Menghanyutkan objek yang mengapung, mengikuti sumbu dunia",
+        "yield": "Dorongan yang ditahan lumpur sebelum objek terbenam: 0 untuk air, 2000 sampai 5000 untuk lumpur lunak",
+        "suction": "Gaya yang menahan objek yang keluar dari lumpur: 0 untuk air, 5000 sampai 10000 untuk lumpur",
+        "underwater": "Menjaga permukaan air tetap terlihat saat kamera berada di bawahnya. Jika nonaktif, langit menutupi permukaan ini di tempat yang tidak ada objek di atasnya. Bagian gambar lainnya tidak diwarnai",
+        "depth": "Jarak ke dasar, untuk gambar bawah air. Jika kosong, mesin mencari tanah di bawah permukaan",
+        "overlapPriority": "Objek hanya mengapung di satu air: air terlihat dengan angka tertinggi, atau yang pertama di adegan jika sama. Ombaknya juga menggerakkan air pada ketinggian yang sama",
+        "waveSpread": "Pada 0, semua ombak bergerak searah; pada 1, ombak bersilangan seperti di laut",
+        "wavePhase": "Menggeser awal ombak: 360 adalah satu putaran penuh",
+        "reflectivity": "Cahaya yang dipantulkan permukaan saat dilihat tegak lurus: 0,25 untuk air",
+        "refractionIndex": "Seberapa besar air membengkokkan apa yang terlihat melaluinya: 1 tidak membengkokkan, 1,33 adalah air",
+        "forwardScattering": "Arah cahaya yang dipantulkan kabut: ke depan di atas 0, ke belakang di bawah 0",
+        "behindColor": "Mengalikan warna apa yang terlihat lewat air: putih tidak mengubah apa pun",
+        "cover": "Menyembunyikan air di bawah lapisan, seperti busa atau ganggang: pada 1 hanya lapisan yang terlihat",
+        "coverColor": "Warna busa atau ganggang"
+      },
+      "needs": {
+        "height": "Beri dulu tinggi pada ombak.",
+        "first": "Air lain menopang ombak dan objek: hanya satu per adegan. Naikkan “Air yang dipilih dulu” (Ombak) untuk memilih air ini.",
+        "underwater": "Aktifkan dulu gambar bawah air.",
+        "sun": "Nyalakan dulu matahari langit beserta bayangannya, atau tempatkan lampu direksional yang menghasilkan bayangan: matahari itu menggambar pola ini.",
+        "shown": "Air ini tersembunyi: tampilkan, beserta grup yang memuatnya.",
+        "cover": "Beri dulu lapisan buram nilai di atas 0.",
+        "longer": "Ombak terlalu pendek untuk ukuran perairan pada ketinggian ini. Naikkan “Jarak antar ombak (m)” (Ombak) atau perkecil yang terbesar dari perairan ini."
+      }
+    },
+    "waterExclusion": {
+      "title": "Volume tanpa air",
+      "description": "Tidak ada air yang digambar di dalam kotak ini. Sisinya mengikuti skala aktor, dalam meter.",
+      "fields": {
+        "mode": "Perairan yang dipotong"
+      },
+      "fieldHints": {
+        "mode": "Memilih apakah daftar di bawah menyebut perairan yang dipertahankan atau yang dipotong"
+      },
+      "modes": {
+        "allExceptListed": "Semua kecuali daftar",
+        "onlyListed": "Hanya daftar"
+      },
+      "waters": "Daftar perairan",
+      "watersDescription": "Perairan yang dipertahankan atau dipotong oleh pilihan di atas.",
+      "watersDiffer": "Volume ini memiliki daftar yang berbeda.",
+      "waterGone": "Air tidak ada di adegan",
+      "waterRowHint": "Air ini mengikuti pilihan di atas",
+      "remove": "Hapus {{name}}",
+      "removeHint": "Air tetap ada di adegan, hanya keluar dari daftar ini",
+      "add": "Tambahkan air",
+      "choose": "Pilih…",
+      "addHint": "Perairan yang sudah ditempatkan di adegan"
     },
     "bodyCapsule": {
       "categories": {

@@ -1,12 +1,5 @@
-import { mdiClose } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
 import { DescriptorSection } from '@/components/DescriptorSection'
-import { PropertyRow } from '@/components/PropertyRow'
-import { PropertySection } from '@/components/PropertySection'
-import { QuietNote } from '@/components/QuietNote'
-import { SelectField } from '@/components/SelectField'
-import { ToolButton } from '@/components/ToolButton'
-import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import type { Actor, ActorKind, ActorOf } from '@/model/level'
 import {
   PLANAR_REFLECTION_DEFAULTS,
@@ -14,8 +7,7 @@ import {
   type PlanarReflectionField,
 } from '@/model/planarReflection'
 import type { PropertyField, PropertySpec } from '@shared/domain/propertySpec'
-import { useActorChoices } from './actorChoices'
-import { useCarriedNames } from './carriedNames'
+import { ActorListSection } from './ActorListSection'
 import { useCommonFields, useDiffer, usePatch } from './detailsTargets'
 
 type Mirror = ActorOf<'planarReflection'>
@@ -83,65 +75,33 @@ export function PlanarReflectionSections({ actor }: { actor: Mirror }) {
 }
 
 /** The kinds a mirror draws something of: the only ones worth leaving out of it. */
-const DRAWN: ReadonlySet<ActorKind> = new Set<ActorKind>(['mesh', 'model', 'group'])
+const DRAWN: ReadonlySet<ActorKind> = new Set<ActorKind>(['mesh', 'model', 'group', 'water'])
 const isDrawn = (one: Actor) => DRAWN.has(one.kind)
-const anyActor = () => true
 
-/** The actors the mirror leaves out of its image: each on a line with its cross, one more chosen
- *  in the list under them. Mirrors edited together that leave out others show none. */
+/** The actors the mirror leaves out of its image. */
 function HiddenActorsSection({ actor }: { actor: Mirror }) {
   const { t } = useTranslation()
   const patch = usePatch(actor)
   const differ = useDiffer(actor)(one => one.hiddenActors ?? [])
-  const choices = useActorChoices(isDrawn)
-  // An agent, or a script, may hide one of a kind the list does not offer: named all the same.
-  const named = useActorChoices(anyActor)
-  const hidden = actor.hiddenActors ?? []
-  const write = (next: string[]) => patch({ hiddenActors: next.length ? next : undefined })
-  const nameIn = new Map(named.map(({ value, label }) => [value, label]))
-  const carried = useCarriedNames(hidden.filter(id => !nameIn.has(id)))
-  const nameOf = (id: string) =>
-    nameIn.get(id) ?? carried.get(id) ?? t('details.planarReflection.hiddenGone')
   return (
-    <PropertySection
-      title={t('details.planarReflection.hidden')}
-      description={t('details.planarReflection.hiddenDescription')}
+    <ActorListSection
+      ids={actor.hiddenActors ?? []}
+      differ={differ}
+      offered={isDrawn}
+      onChange={ids => patch({ hiddenActors: ids.length ? ids : undefined })}
       scId="planarReflection.hidden"
-    >
-      {differ ? (
-        <QuietNote>{t('details.planarReflection.hiddenDiffer')}</QuietNote>
-      ) : (
-        <>
-          {hidden.map(id => (
-            <PropertyRow
-              key={id}
-              label={nameOf(id)}
-              hint={HINT_LEFT(t('details.planarReflection.hiddenRowHint'))}
-              actions={
-                <ToolButton
-                  icon={mdiClose}
-                  label={t('details.planarReflection.showAgain', { name: nameOf(id) })}
-                  description={t('details.planarReflection.showAgainHint')}
-                  tooltip={TIP_LEFT}
-                  variant="row"
-                  onClick={() => write(hidden.filter(one => one !== id))}
-                />
-              }
-            >
-              {null}
-            </PropertyRow>
-          ))}
-          <SelectField<string>
-            label={t('details.planarReflection.hide')}
-            value={null}
-            unnamedLabel={t('details.planarReflection.hideChoose')}
-            options={choices.filter(choice => !hidden.includes(choice.value))}
-            hint={HINT_LEFT(t('details.planarReflection.hideHint'))}
-            scId="planarReflection.hidden.add"
-            onChange={id => write([...hidden, id])}
-          />
-        </>
-      )}
-    </PropertySection>
+      words={{
+        title: t('details.planarReflection.hidden'),
+        description: t('details.planarReflection.hiddenDescription'),
+        differ: t('details.planarReflection.hiddenDiffer'),
+        gone: t('details.planarReflection.hiddenGone'),
+        rowHint: t('details.planarReflection.hiddenRowHint'),
+        remove: name => t('details.planarReflection.showAgain', { name }),
+        removeHint: t('details.planarReflection.showAgainHint'),
+        add: t('details.planarReflection.hide'),
+        choose: t('details.planarReflection.hideChoose'),
+        addHint: t('details.planarReflection.hideHint'),
+      }}
+    />
   )
 }

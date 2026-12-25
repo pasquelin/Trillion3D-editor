@@ -73,6 +73,8 @@ const NOT_IN_GLTF: ReadonlySet<ActorKind> = new Set<ActorKind>([
   'fogSphere',
   'planarReflection',
   'cubeCapture',
+  'water',
+  'waterExclusion',
   'sequencePlayer',
   'armCamera',
   'cameraRail',

@@ -10,7 +10,7 @@ import { i18n } from '@/i18n/i18n'
 import { isCompiledManifest, placedModel } from '@/model/compiledModel'
 import { createActor } from '@/model/factory'
 import { actorById } from '@/model/hierarchy'
-import { Shape } from '@/model/level'
+import { Shape, type Actor } from '@/model/level'
 import { isSceneOnly } from '@/model/sequence'
 import { actorIdOf } from '@/runtime/build'
 import { writeLog } from '@/stores/editor'
@@ -141,15 +141,24 @@ function landDrop(drop: Dropped, target: DropTarget): void {
   refused(path)
 }
 
+/** `point` raised by the height a new `actor` stands at over the ground. */
+const lifted = (
+  [x, y, z]: [number, number, number],
+  { transform }: Actor,
+): [number, number, number] => [x, y + transform.position[1], z]
+
 /** Where a dropped actor stands: on the surface it fell on, lifted by its own resting height. */
 function restingOn(
   input: Record<string, unknown>,
   point: [number, number, number],
 ): [number, number, number] {
+  // A water stands over the ground it fell on, what cuts it at the same height: flat on it, neither
+  // would show.
+  if (input.kind === 'water' || input.kind === 'waterExclusion')
+    return lifted(point, createActor(input.kind))
   if (input.kind !== 'mesh') return point
   const shape = Shape.catch('box').parse(input.shape)
-  const lift = createActor('mesh', { shape }).transform.position[1]
-  return [point[0], point[1] + lift, point[2]]
+  return lifted(point, createActor('mesh', { shape }))
 }
 
 /** What lands on the actor under the pointer; the other kinds land at the point alone. */

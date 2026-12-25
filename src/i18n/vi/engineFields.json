@@ -691,7 +691,7 @@
         "shadowDynamicDeallocationMode": "Điều một khung hình ở chất lượng bóng 0 làm với tập bóng được giữ lại. “0” và “2” giữ lại vùng dự trữ cùng các mảng của nó, đồng thời xóa bộ nhớ đệm để các trang được vẽ lại khi bóng trở lại; “1” giải phóng vùng dự trữ và các mảng, và chúng được tạo lại khi bóng trở lại. “0” chỉ giải phóng khi ở chế độ chiếu sáng nhiều đèn, mà động cơ này không có. Mặc định là “0”.",
         "shadowCacheInvalidateUseHzb": "Quyết định xem một vị trí đèn đã đổi có chỉ vô hiệu hóa các trang bóng mà nó không che khuất hay không: các biên của nó được kiểm tra từng trang một, so với kim tự tháp độ sâu của khung hình trước, và một trang bị che hoàn toàn giữ lại bộ nhớ đệm của nó. Cần loại bỏ bằng che khuất cho bóng; nếu không có nó, mỗi trang bị biên của nó chạm tới đều bị vô hiệu hóa. Mặc định là bật.",
         "shadowDeferredInvalidationBudget": "Số trang bóng tối đa mà một khung hình xử lý trong số các vô hiệu hóa hoãn lại (xem “Vô hiệu hóa khi đổi mức chi tiết”). Vượt quá ngân sách này, các trang giữ dấu của chúng và được vô hiệu hóa trong các khung hình sau. -1 xử lý tất cả các trang; 0 không xử lý trang nào. Mặc định là -1, tức là tất cả các trang.",
-        "shadowInvalidateOnLodDelta": "Quyết định xem các trang bóng nơi một cluster được vẽ có bị vô hiệu hóa khi nó được vẽ ở một mức thô hơn mức khung nhìn yêu cầu, do không có mức mịn hơn nào được tải; chúng được vẽ lại khi nó được vẽ ở mức đó. Đây là kênh streaming duy nhất: khi tắt, việc một cluster vào hoặc ra, hay việc một ô màu đến, không vô hiệu hóa trang nào. Mặc định là tắt.",
+        "shadowInvalidateOnLodDelta": "Quyết định xem bóng có được vẽ lại sau khi hình học mịn hơn đã tải xong hay không. Trong khi mức mịn hơn của một mô hình đang tải, bóng của nó được vẽ từ một mức thô hơn. Khi bật (mặc định), các trang bóng được vẽ theo cách này sẽ được vẽ lại khi mức mịn hơn đến; shadowDeferredInvalidationBudget giới hạn số trang mỗi khung hình. Khi tắt, bóng thô vẫn giữ nguyên cho đến khi có thứ khác thay đổi các trang đó, chẳng hạn một vật thể di chuyển.",
         "shadowCacheFramesStaticThreshold": "Số khung hình mà một vị trí đã được di chuyển phải trải qua mà không bị di chuyển hay vô hiệu hóa, trước khi bóng của nó được đưa lại vào bộ nhớ đệm tĩnh, trong lớp nơi một đối tượng đứng yên được vẽ. Mặc định là 100.",
         "shadowCacheMaxPageAgeSinceLastRequest": "Số khung hình mà một trang bóng, không còn pixel nào yêu cầu, ở lại trong vùng dự trữ trước khi bị xóa. Giá trị cao hơn giữ các trang sẵn dùng lâu hơn, đổi lại là bộ nhớ của vùng dự trữ. Mặc định là 1000.",
         "shadowCacheMaxLightAgeSinceLastRequest": "Số khung hình mà một đèn không còn được nhìn thấy giữ các bản đồ bóng của nó trước khi chúng bị bỏ. Giá trị cao hơn giữ chúng lâu hơn, đổi lại là bộ nhớ. Mặc định là 10.",
@@ -1537,7 +1537,6 @@
         "thinWaterTiledSceneColorCopy": "Bản sao của cảnh mà nước khúc xạ chỉ được thực hiện trên các ô có chứa nước. Khi tắt, bản sao này thực hiện trên toàn bộ khung nhìn. Mặc định là bật.",
         "thinWaterWaveOps": "Các ô có chứa nước được liệt kê bằng phép toán nhóm con, khi thiết bị hỗ trợ chúng. Tùy chọn kỹ thuật: không có tác dụng nếu thiết bị không hỗ trợ. Mặc định là bật.",
         "thinWaterDepthPrepass": "Độ sâu của nước được vẽ trước, trước khi tô bóng, và các ô cũng như mặt nạ khúc xạ được rút ra từ đó. Khi tắt, độ sâu không được vẽ trước khi tô bóng. Mặc định là bật.",
-        "thinWaterOptimizedClear": "Chỉ xóa độ sâu của nước trên khung nhìn, không xóa toàn bộ mục tiêu, điều này giảm công việc ở mỗi khung hình. Khi tắt, toàn bộ mục tiêu bị xóa. Mặc định là bật.",
         "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Khi camera ở trên mặt nước, cũng áp dụng sương mù theo độ cao cho cảnh nhìn qua nước, ở độ sâu của những gì nằm sau. Tránh các lỗi khi vào và ra khỏi nước trong sương mù dày, nhưng tạo ra lỗi khi nước được nhìn từ xa. Mặc định là tắt.",
         "thinWaterUnderwaterTest": "Mỗi khung hình, camera được kiểm tra với các khối nước để biết có ở trong nước hay không. Chỉ những khối có hậu xử lý dưới nước được tính, không tính các khối mà một khối loại trừ nước loại bỏ ở vị trí camera. Khi tắt, camera không bao giờ được xem là trong nước. Mặc định là bật.",
         "thinWaterUnderwaterTraceDistance": "Tính bằng mét, từ 0: chiều dài của phép quét, một hình cầu được dịch chuyển từ camera lên trên cùng khoảng cách, để tìm các khối nước gần. Nó được phồng ra để tính đến sóng, mà phép quét không chạm tới. Mặc định là 1 m.",
@@ -1555,7 +1554,13 @@
         "thinWaterRefractionFresnelCulling": "Từ 0 đến 1: phản xạ Fresnel vượt quá đó thì khúc xạ bị bỏ qua; 0 không đặt ngưỡng nào. Mặc định là 0.",
         "thinWaterRefractionFresnelCullingFadeRange": "Từ 0 trở lên: khoảng phản xạ Fresnel mà khúc xạ mờ dần trước ngưỡng phản xạ. Mặc định là 0,2.",
         "thinWaterRefractionDepthCulling": "Tính bằng mét nước, từ 0: độ sâu bên dưới đó khúc xạ bị bỏ qua; 0 không đặt ngưỡng độ sâu. Mặc định là 0 m.",
-        "thinWaterRefractionDepthCullingFadeRange": "Tính bằng mét, từ 0: khoảng độ sâu mà khúc xạ mờ dần trước ngưỡng độ sâu. Mặc định là 1 m."
+        "thinWaterRefractionDepthCullingFadeRange": "Tính bằng mét, từ 0: khoảng độ sâu mà khúc xạ mờ dần trước ngưỡng độ sâu. Mặc định là 1 m.",
+        "thinWaterCaustics": "Sóng và gợn sóng gom và tản ánh nắng trên đáy nước: các hoa văn sáng di chuyển ở đó cùng chúng. Độ sáng trung bình của đáy không đổi. Cần một mặt trời có đổ bóng và nước được nước của vật lý đỡ. Mặc định là tắt.",
+        "thinWaterCausticsDepth": "Tính bằng mét nước, từ 0: độ sâu mà hoa văn ánh sáng đã biến mất; 0 thì không vẽ. Mặc định 12 m.",
+        "thinWaterRipples": "Những gợn sóng nhỏ lướt trên nước được nước của vật lý đỡ, có hoặc không có sóng. Chúng bẻ cong hình phản chiếu và những gì nhìn xuyên qua nước, và hoa văn ánh sáng ở đáy đi theo chúng. Chúng không di chuyển vật nổi nào. Mặc định là tắt.",
+        "thinWaterRipplesStrength": "Độ dốc của gợn sóng nhỏ: độ dốc điển hình của các sườn (căn quân phương), từ 0 (không có) đến 1. Ở 0,1, giá trị mặc định, một sườn cao lên khoảng 10 cm mỗi mét.",
+        "thinWaterRipplesScale": "Tính bằng mét, từ 0,1 đến 1000: chiều rộng của hoa văn gợn sóng nhỏ. Gợn dài nhất bằng một phần sáu. Mặc định 5 m.",
+        "thinWaterRipplesSpeed": "Tính bằng mét trên giây, từ 0: tốc độ lướt của gợn sóng nhỏ; 0 giữ chúng đứng yên. Mặc định 0,25 m/s."
       },
       "hairStrands": {
         "hairStrands": "Vẽ và đổ bóng các sợi tóc, tức các đường cong mà một cảnh có thể mang. Khi tắt, một cảnh chứa chúng tải chúng như bất kỳ đối tượng nào, mà không vẽ gì. Mặc định là tắt.",
@@ -4492,7 +4497,6 @@
           "thinWaterTiledSceneColorCopy": "Sao chép cảnh theo ô",
           "thinWaterWaveOps": "Phép toán nhóm con",
           "thinWaterDepthPrepass": "Lượt độ sâu trước",
-          "thinWaterOptimizedClear": "Xóa tối ưu",
           "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Sương mù nhìn qua nước",
           "thinWaterUnderwaterTest": "Phát hiện camera trong nước",
           "thinWaterUnderwaterTraceDistance": "Khoảng cách quét nước",
@@ -4510,7 +4514,13 @@
           "thinWaterRefractionFresnelCulling": "Ngưỡng độ phản xạ Fresnel",
           "thinWaterRefractionFresnelCullingFadeRange": "Mờ dần ngưỡng Fresnel",
           "thinWaterRefractionDepthCulling": "Ngưỡng độ sâu nước",
-          "thinWaterRefractionDepthCullingFadeRange": "Mờ dần ngưỡng độ sâu"
+          "thinWaterRefractionDepthCullingFadeRange": "Mờ dần ngưỡng độ sâu",
+          "thinWaterCaustics": "Hoa văn ánh sáng ở đáy",
+          "thinWaterCausticsDepth": "Độ sâu hoa văn ánh sáng",
+          "thinWaterRipples": "Gợn sóng nhỏ",
+          "thinWaterRipplesStrength": "Cường độ gợn sóng nhỏ",
+          "thinWaterRipplesScale": "Kích thước gợn sóng nhỏ",
+          "thinWaterRipplesSpeed": "Tốc độ gợn sóng nhỏ"
         },
         "hairStrands": {
           "hairStrands": "Vẽ các sợi tóc",
@@ -8744,7 +8754,11 @@
         "densityVolumesIndirectionGridOn": "Bật trước “Lưới gián tiếp” (Kết xuất › Hiệu ứng).",
         "densityVolumesCLODOn": "Bật trước “Mức chi tiết liên tục” (Kết xuất › Hiệu ứng).",
         "lightingCacheOn": "Chọn trước 1 hoặc 2 trong “Bộ nhớ đệm chiếu sáng” (Kết xuất › Hiệu ứng).",
-        "fogInscatteringNot0": "Chọn trước 1 hoặc 2 trong “Tán xạ trong sương mù” (Kết xuất › Hiệu ứng)."
+        "fogInscatteringNot0": "Chọn trước 1 hoặc 2 trong “Tán xạ trong sương mù” (Kết xuất › Hiệu ứng).",
+        "thinWaterCausticsOn": "Hãy bật “Hoa văn ánh sáng ở đáy” (Kết xuất › Hiệu ứng) trước.",
+        "sampledSunsOff": "Khi “Bao gồm đèn định hướng” (Kết xuất › Bóng đổ) đang bật, chiếu sáng theo mẫu cho ánh nắng mà không có các hoa văn này.",
+        "thinWaterRipplesOn": "Hãy bật “Gợn sóng nhỏ” (Kết xuất › Hiệu ứng) trước.",
+        "thinWaterRipplesStrengthAbove0": "Hãy đặt “Cường độ gợn sóng nhỏ” lớn hơn 0 (Kết xuất › Hiệu ứng) trước."
       }
     },
     "ragdoll": {
@@ -10192,6 +10206,10 @@
     "cameraPost": {
       "vignette": "Làm tối các cạnh của ảnh và đưa mắt về giữa: 0 không làm tối gì cả.",
       "sharpness": "Làm lộ rõ chi tiết của ảnh sau khử răng cưa: 0 giữ nguyên như vậy."
+    },
+    "frameCost": {
+      "costs": "Khi bật, nó tốn thời gian khung hình.",
+      "saves": "Nó tiết kiệm thời gian khung hình."
     }
   }
 }

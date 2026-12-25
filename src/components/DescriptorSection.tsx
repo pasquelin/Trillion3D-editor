@@ -16,6 +16,8 @@ export type DescriptorSectionProps = {
   onClear?: (name: string) => void
   /** What this section is called in code, so each of its fields can be named from a script. */
   scId: string
+  /** The rows read before the fields. */
+  before?: ReactNode
   /** What the descriptor carries beyond its plain fields — a material's texture. */
   children?: ReactNode
   /** The bundle the labels are read from, completed by each field's own name. */
@@ -46,6 +48,7 @@ export function DescriptorSection({
   onChange,
   onClear,
   scId,
+  before,
   children,
   labelPrefix = 'inspector.fields.',
   hintPrefix = 'inspector.fieldHints.',
@@ -57,6 +60,7 @@ export function DescriptorSection({
   const { t } = useTranslation()
   const section = (
     <PropertySection title={title} description={description} scId={scId} defaultOpen={defaultOpen}>
+      {before}
       {fields.map(field => (
         <PropertyClipboard
           key={field.name}
