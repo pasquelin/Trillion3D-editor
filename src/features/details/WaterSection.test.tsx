@@ -98,6 +98,27 @@ describe('water.applyPreset', () => {
   })
 })
 
+it('gives an agent every field of the panel by the same command, one undo step', async () => {
+  open([water(), water({ id: 'pool' })])
+  const asked = await runAction('level.actorSchema', { kind: 'water' })
+  for (const name of Object.keys(WATER_DEFAULTS))
+    expect(JSON.stringify(asked)).toContain(`"${name}":{`)
+  const patch = {
+    waveSpread: 0.4,
+    wavePhase: 90,
+    reflectivity: 0.5,
+    refractionIndex: 1.5,
+    forwardScattering: -0.3,
+    behindColor: '#ffeedd',
+    cover: 0.6,
+    coverColor: '#dfe8d0',
+  }
+  await runAction('level.updateActor', { ids: ['lake', 'pool'], patch })
+  expect(waters()).toMatchObject([patch, patch])
+  undoLevel()
+  expect(waters()).toEqual([water(), water({ id: 'pool' })])
+})
+
 describe('the rows of a Water', () => {
   const waiting = (rows: { name: string; blocked?: string }[]) =>
     rows.flatMap(row => (row.blocked ? [row.name] : []))
