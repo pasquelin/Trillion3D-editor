@@ -1099,7 +1099,9 @@ const WaterActor = ActorBase.extend({
   underwater: z
     .boolean()
     .optional()
-    .describe('Whether the image changes when the camera goes under the surface; true by default'),
+    .describe(
+      'Whether its surface stays in view from under it: false, the sky hides it where nothing stands above; true by default. The rest of the image is not tinted',
+    ),
   waveHeight: held(
     WATER_RANGES.waveHeight,
     'Metres from the still surface to the highest crest; 0 a still water; 0.03 by default',
