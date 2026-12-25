@@ -691,7 +691,7 @@
         "shadowDynamicDeallocationMode": "Ciò che fa un fotogramma a qualità ombra 0 dell’insieme di ombre conservato. « 0 » e « 2 » conservano la riserva e i suoi array, svuotando la cache perché le pagine vengano ridisegnate al ritorno delle ombre; « 1 » libera la riserva e gli array, che vengono rifatti al ritorno. « 0 » libera solo con una modalità di illuminazione a molte luci, che questo motore non ha. « 0 » per impostazione predefinita.",
         "shadowCacheInvalidateUseHzb": "Decide se un posizionamento modificato invalida solo le pagine d’ombra che non maschera: i suoi limiti vengono verificati pagina per pagina contro la piramide di profondità del fotogramma precedente, e una pagina interamente mascherata conserva la sua cache. Richiede l’eliminazione per occlusione delle ombre; senza di essa, ogni pagina toccata dai suoi limiti viene invalidata. Attivato per impostazione predefinita.",
         "shadowDeferredInvalidationBudget": "Numero massimo di pagine d’ombra che un fotogramma elabora tra le invalidazioni differite (vedi « Invalidazione al cambio di livello »). Oltre questo budget, le pagine conservano il loro segno e vengono invalidate nei fotogrammi successivi. -1 elabora tutte le pagine; 0 non ne elabora nessuna. -1 per impostazione predefinita, cioè tutte le pagine.",
-        "shadowInvalidateOnLodDelta": "Decide se le pagine d’ombra in cui un cluster viene disegnato vengono invalidate quando lo è a un livello più grossolano di quello richiesto dalla vista, in assenza di un livello più fine caricato; vengono ridisegnate quando lo è. È l’unico canale di streaming: disattivato, l’ingresso o l’uscita di un cluster, o l’arrivo di una tessera di colore, non invalida nessuna pagina. Disattivato per impostazione predefinita.",
+        "shadowInvalidateOnLodDelta": "Decide se le ombre vengono ridisegnate quando la geometria più fine è stata caricata. Mentre si carica il livello più fine di un modello, la sua ombra viene disegnata da uno più grossolano. Attivato (predefinito), le pagine d’ombra disegnate così vengono ridisegnate quando arriva il livello più fine; shadowDeferredInvalidationBudget ne limita il numero per fotogramma. Disattivato, l’ombra più grossolana resta finché qualcos’altro non cambia quelle pagine, per esempio un oggetto che si muove.",
         "shadowCacheFramesStaticThreshold": "Numero di fotogrammi che un posizionamento spostato deve trascorrere senza muoversi né essere invalidato prima che le sue ombre tornino in cache statica, nel livello in cui viene disegnato un oggetto immobile. 100 per impostazione predefinita.",
         "shadowCacheMaxPageAgeSinceLastRequest": "Numero di fotogrammi per cui una pagina d’ombra, che nessun pixel richiede più, resta nella riserva prima di essere svuotata. Un valore più alto mantiene le pagine disponibili più a lungo, a costo della memoria della riserva. 1000 per impostazione predefinita.",
         "shadowCacheMaxLightAgeSinceLastRequest": "Numero di fotogrammi per cui una luce che non è più vista conserva le sue mappe d’ombra prima che vengano abbandonate. Un valore più alto le conserva più a lungo, a costo di memoria. 10 per impostazione predefinita.",
@@ -1537,7 +1537,6 @@
         "thinWaterTiledSceneColorCopy": "La copia della scena che l’acqua rifrange è fatta solo sulle tessere che contengono acqua. Disattivata, questa copia si fa su tutta la vista. Attivato per impostazione predefinita.",
         "thinWaterWaveOps": "Le tessere che contengono acqua sono elencate con operazioni di sottogruppo, quando il dispositivo le supporta. Opzione tecnica: senza effetto se il dispositivo non le supporta. Attivato per impostazione predefinita.",
         "thinWaterDepthPrepass": "La profondità dell’acqua viene disegnata per prima, prima della sua ombreggiatura, e da essa vengono ricavate le tessere e la maschera di rifrazione. Disattivato, la profondità non viene disegnata prima dell’ombreggiatura. Attivato per impostazione predefinita.",
-        "thinWaterOptimizedClear": "Cancella la profondità dell’acqua solo sulla vista, e non su tutto il target, il che riduce il lavoro a ogni fotogramma. Disattivato, l’intero target viene cancellato. Attivato per impostazione predefinita.",
         "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Quando la camera è sopra l’acqua, applica anche la nebbia d’altezza alla scena vista attraverso l’acqua, alla profondità di ciò che sta dietro. Evita degli artefatti entrando e uscendo dall’acqua in una nebbia forte, ma ne crea quando l’acqua è vista da lontano. Disattivato per impostazione predefinita.",
         "thinWaterUnderwaterTest": "Ogni fotogramma la camera viene verificata contro i volumi d’acqua per sapere se vi si trova. Sono presi in considerazione solo i volumi dotati di un post-process sott’acqua, e non quelli che un volume di esclusione dell’acqua toglie dove si trova la camera. Disattivato, la camera non è mai considerata nell’acqua. Attivato per impostazione predefinita.",
         "thinWaterUnderwaterTraceDistance": "In metri, a partire da 0: lunghezza della scansione, una sfera spostata dalla camera verso l’alto della stessa distanza, per trovare i volumi d’acqua vicini. È gonfiata per tenere conto delle onde, che la scansione non tocca. 1 m per impostazione predefinita.",
@@ -1555,7 +1554,13 @@
         "thinWaterRefractionFresnelCulling": "Da 0 a 1: riflettanza di Fresnel oltre la quale la rifrazione viene saltata; 0 non pone alcuna soglia. 0 per impostazione predefinita.",
         "thinWaterRefractionFresnelCullingFadeRange": "A partire da 0: intervallo di riflettanza di Fresnel su cui la rifrazione sfuma prima della soglia di riflettanza. 0,2 per impostazione predefinita.",
         "thinWaterRefractionDepthCulling": "In metri d’acqua, a partire da 0: profondità sotto la quale la rifrazione viene saltata; 0 non pone alcuna soglia di profondità. 0 m per impostazione predefinita.",
-        "thinWaterRefractionDepthCullingFadeRange": "In metri, a partire da 0: intervallo di profondità su cui la rifrazione sfuma prima della soglia di profondità. 1 m per impostazione predefinita."
+        "thinWaterRefractionDepthCullingFadeRange": "In metri, a partire da 0: intervallo di profondità su cui la rifrazione sfuma prima della soglia di profondità. 1 m per impostazione predefinita.",
+        "thinWaterCaustics": "Le onde e le increspature concentrano e disperdono la luce del sole sul fondo dell’acqua: vi si muovono con loro motivi chiari. La luce media del fondo non cambia. Serve un sole che proietti ombre e un’acqua sorretta dall’acqua della fisica. Disattivato per impostazione predefinita.",
+        "thinWaterCausticsDepth": "In metri d’acqua, a partire da 0: profondità a cui i motivi di luce sono scomparsi; 0 non ne disegna alcuno. 12 m per impostazione predefinita.",
+        "thinWaterRipples": "Piccole increspature scivolano sull’acqua sorretta dall’acqua della fisica, con o senza onde. Piegano i riflessi e ciò che si vede attraverso l’acqua, e i motivi di luce del fondo le seguono. Non spostano nessun oggetto che galleggia. Disattivato per impostazione predefinita.",
+        "thinWaterRipplesStrength": "Quanto sono ripide le piccole increspature: la pendenza tipica dei loro fianchi (media quadratica), da 0 (nessuna) a 1. A 0,1, il valore predefinito, un fianco sale di circa 10 cm per metro.",
+        "thinWaterRipplesScale": "In metri, da 0,1 a 1000: larghezza del motivo delle piccole increspature. L’increspatura più lunga ne è un sesto. 5 m per impostazione predefinita.",
+        "thinWaterRipplesSpeed": "In metri al secondo, a partire da 0: velocità con cui scivolano le piccole increspature; 0 le tiene immobili. 0,25 m/s per impostazione predefinita."
       },
       "hairStrands": {
         "hairStrands": "Disegna e ombreggia le ciocche di capelli, cioè le curve che una scena può portare. Disattivato, una scena che le contiene le carica come qualsiasi oggetto, senza disegnarne nulla. Disattivato per impostazione predefinita.",
@@ -4492,7 +4497,6 @@
           "thinWaterTiledSceneColorCopy": "Copia della scena per tessere",
           "thinWaterWaveOps": "Operazioni di sottogruppo",
           "thinWaterDepthPrepass": "Passaggio di profondità preliminare",
-          "thinWaterOptimizedClear": "Cancellazione ottimizzata",
           "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Nebbia vista attraverso l’acqua",
           "thinWaterUnderwaterTest": "Rileva se la camera è nell’acqua",
           "thinWaterUnderwaterTraceDistance": "Distanza di scansione dell’acqua",
@@ -4510,7 +4514,13 @@
           "thinWaterRefractionFresnelCulling": "Soglia della riflettanza di Fresnel",
           "thinWaterRefractionFresnelCullingFadeRange": "Dissolvenza della soglia di Fresnel",
           "thinWaterRefractionDepthCulling": "Soglia di profondità dell’acqua",
-          "thinWaterRefractionDepthCullingFadeRange": "Dissolvenza della soglia di profondità"
+          "thinWaterRefractionDepthCullingFadeRange": "Dissolvenza della soglia di profondità",
+          "thinWaterCaustics": "Motivi di luce sul fondo",
+          "thinWaterCausticsDepth": "Profondità dei motivi di luce",
+          "thinWaterRipples": "Piccole increspature",
+          "thinWaterRipplesStrength": "Forza delle piccole increspature",
+          "thinWaterRipplesScale": "Dimensione delle piccole increspature",
+          "thinWaterRipplesSpeed": "Velocità delle piccole increspature"
         },
         "hairStrands": {
           "hairStrands": "Disegna le ciocche",
@@ -8744,7 +8754,11 @@
         "densityVolumesIndirectionGridOn": "Attiva prima «Griglia di indirezione» (Rendering › Effetti).",
         "densityVolumesCLODOn": "Attiva prima «Livello di dettaglio continuo» (Rendering › Effetti).",
         "lightingCacheOn": "Scegli prima 1 o 2 in «Cache di illuminazione» (Rendering › Effetti).",
-        "fogInscatteringNot0": "Scegli prima 1 o 2 in «Diffusione nella nebbia» (Rendering › Effetti)."
+        "fogInscatteringNot0": "Scegli prima 1 o 2 in «Diffusione nella nebbia» (Rendering › Effetti).",
+        "thinWaterCausticsOn": "Attiva prima «Motivi di luce sul fondo» (Rendering › Effetti).",
+        "sampledSunsOff": "Finché «Includere le luci direzionali» (Rendering › Ombre) è attivo, l’illuminazione a campioni dà la luce del sole senza questi motivi.",
+        "thinWaterRipplesOn": "Attiva prima «Piccole increspature» (Rendering › Effetti).",
+        "thinWaterRipplesStrengthAbove0": "Imposta prima «Forza delle piccole increspature» sopra 0 (Rendering › Effetti)."
       }
     },
     "ragdoll": {
@@ -10192,6 +10206,10 @@
     "cameraPost": {
       "vignette": "Scurisce i bordi dell’immagine e riporta lo sguardo al centro: 0 non scurisce nulla.",
       "sharpness": "Accentua i dettagli dell’immagine dopo l’antialiasing: 0 la lascia com’è."
+    },
+    "frameCost": {
+      "costs": "Se attivo, costa tempo di fotogramma.",
+      "saves": "Fa risparmiare tempo di fotogramma."
     }
   }
 }

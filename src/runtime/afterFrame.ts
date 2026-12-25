@@ -12,7 +12,7 @@ import { runEach } from '@shared/collections'
 export type Held = { dispose(): void }
 
 /** The world what is let go waits on: drawn once more without it before it goes. */
-export type FrameWorld = Pick<World, 'onFrame' | 'invalidate'>
+export type FrameWorld = Pick<World, 'onFrame' | 'invalidate'> & Partial<Pick<World, 'physics'>>
 
 /** A frame's verdict (`FrameMetrics.frameVerdict`), which the engine does not export by name. */
 type Verdict = NonNullable<

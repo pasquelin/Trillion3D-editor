@@ -691,7 +691,7 @@
         "shadowDynamicDeallocationMode": "Was ein Bild mit Schattenqualität 0 mit dem gespeicherten Schattensatz macht. „0“ und „2“ behalten den Seitenpool und seine Texturarrays und leeren den Zwischenspeicher, damit die Seiten beim Zurückkehren der Schatten neu gezeichnet werden; „1“ gibt den Seitenpool und die Texturarrays frei, die beim Zurückkehren neu erstellt werden. „0“ gibt nur mit einem Beleuchtungsmodus für viele Lichter frei, den diese Engine nicht hat. Standardmäßig 0.",
         "shadowCacheInvalidateUseHzb": "Legt fest, ob ein geändertes Objekt nur die Schattenseiten invalidiert, die es nicht verdeckt: Seine Grenzen werden Seite für Seite gegen die Tiefenpyramide des vorherigen Bilds geprüft, und eine vollständig verdeckte Seite behält ihren Zwischenspeicher. Setzt das Verdeckungs-Culling der Schatten voraus; ohne es wird jede Seite, die seine Grenzen berührt, invalidiert. Standardmäßig aktiviert.",
         "shadowDeferredInvalidationBudget": "Höchstzahl der Schattenseiten, die ein Bild unter den verzögerten Invalidierungen verarbeitet (siehe „Invalidierung bei LOD-Wechsel“). Über dieses Budget hinaus behalten die Seiten ihre Markierung und werden in den folgenden Bildern invalidiert. -1 verarbeitet alle Seiten; 0 verarbeitet keine. Standardmäßig -1, also alle Seiten.",
-        "shadowInvalidateOnLodDelta": "Legt fest, ob Schattenseiten invalidiert werden, auf denen ein Cluster in einer gröberen Stufe gezeichnet wird, als die Ansicht verlangt, weil keine feinere Stufe geladen ist; sie werden neu gezeichnet, wenn er so gezeichnet wird. Es ist der einzige Streaming-Kanal: Ist diese Option deaktiviert, invalidiert weder das Laden noch das Entladen eines Clusters noch das Eintreffen einer Farbkachel eine Seite. Standardmäßig deaktiviert.",
+        "shadowInvalidateOnLodDelta": "Legt fest, ob Schatten neu gezeichnet werden, sobald feinere Geometrie geladen ist. Während die feinere Stufe eines Modells lädt, wird sein Schatten aus einer gröberen gezeichnet. Aktiviert (Standard) werden die so gezeichneten Schattenseiten neu gezeichnet, wenn die feinere Stufe eintrifft; shadowDeferredInvalidationBudget begrenzt, wie viele pro Frame. Deaktiviert bleibt der gröbere Schatten, bis etwas anderes diese Seiten ändert, etwa ein Objekt, das sich bewegt.",
         "shadowCacheFramesStaticThreshold": "Anzahl der Bilder, die ein verschobenes Objekt ohne Bewegung und ohne Invalidierung durchlaufen muss, bevor seine Schatten wieder statisch zwischengespeichert werden, in der Ebene, in der ein unbewegtes Objekt gezeichnet wird. Standardmäßig 100.",
         "shadowCacheMaxPageAgeSinceLastRequest": "Anzahl der Bilder, während derer eine Schattenseite, die kein Pixel mehr anfordert, im Pool bleibt, bevor sie geleert wird. Ein höherer Wert hält die Seiten länger verfügbar, auf Kosten des Speichers des Pools. Standardmäßig 1000.",
         "shadowCacheMaxLightAgeSinceLastRequest": "Anzahl der Bilder, während derer ein Licht, das nicht mehr gesehen wird, seine Schattenkarten behält, bevor sie verworfen werden. Ein höherer Wert behält sie länger, auf Kosten des Speichers. Standardmäßig 10.",
@@ -1537,7 +1537,6 @@
         "thinWaterTiledSceneColorCopy": "Die Kopie der Szene, die das Wasser refraktiert, wird nur auf den Kacheln gemacht, die Wasser enthalten. Deaktiviert erfolgt diese Kopie über die ganze Ansicht. Standardmäßig aktiviert.",
         "thinWaterWaveOps": "Die Kacheln, die Wasser enthalten, werden mit Subgruppen-Operationen aufgelistet, sofern das Gerät sie unterstützt. Technische Option: ohne Wirkung, wenn das Gerät sie nicht unterstützt. Standardmäßig aktiviert.",
         "thinWaterDepthPrepass": "Die Tiefe des Wassers wird vor seiner Schattierung zuerst gezeichnet, und die Kacheln wie die Refraktionsmaske werden daraus abgeleitet. Deaktiviert wird die Tiefe nicht vor der Schattierung gezeichnet. Standardmäßig aktiviert.",
-        "thinWaterOptimizedClear": "Löscht die Wassertiefe nur auf der Ansicht und nicht auf dem ganzen Ziel, was die Arbeit bei jedem Bild verringert. Deaktiviert wird das ganze Ziel gelöscht. Standardmäßig aktiviert.",
         "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Wenn die Kamera über dem Wasser ist, wird auch der Höhennebel auf die Szene angewendet, die durch das Wasser gesehen wird, in der Tiefe dessen, was dahinter liegt. Vermeidet Artefakte beim Ein- und Austritt aus dem Wasser in starkem Nebel, erzeugt sie aber, wenn das Wasser aus der Ferne gesehen wird. Standardmäßig deaktiviert.",
         "thinWaterUnderwaterTest": "Bei jedem Bild wird die Kamera gegen die Wasservolumen getestet, um festzustellen, ob sie sich darin befindet. Berücksichtigt werden nur Volumen mit einer Nachbearbeitung unter Wasser, nicht jene, die ein Wasser-Ausschlussvolumen dort entfernt, wo die Kamera steht. Deaktiviert wird die Kamera nie als im Wasser betrachtet. Standardmäßig aktiviert.",
         "thinWaterUnderwaterTraceDistance": "In Metern, ab 0: Länge der Abtastung, einer Kugel, die von der Kamera aus um dieselbe Strecke nach oben verschoben wird, um nahe Wasservolumen zu finden. Sie wird vergrößert, um die Wellen zu berücksichtigen, die die Abtastung nicht trifft. Standardmäßig 1 m.",
@@ -1555,7 +1554,13 @@
         "thinWaterRefractionFresnelCulling": "Von 0 bis 1: Fresnel-Reflektanz, ab der die Refraktion übersprungen wird; 0 setzt keine Schwelle. Standardmäßig 0.",
         "thinWaterRefractionFresnelCullingFadeRange": "Ab 0: Bereich der Fresnel-Reflektanz, über den die Refraktion vor der Reflektanzschwelle ausgeblendet wird. Standardmäßig 0,2.",
         "thinWaterRefractionDepthCulling": "In Metern Wasser, ab 0: Tiefe, unterhalb derer die Refraktion übersprungen wird; 0 setzt keine Tiefenschwelle. Standardmäßig 0 m.",
-        "thinWaterRefractionDepthCullingFadeRange": "In Metern, ab 0: Tiefenbereich, über den die Refraktion vor der Tiefenschwelle ausgeblendet wird. Standardmäßig 1 m."
+        "thinWaterRefractionDepthCullingFadeRange": "In Metern, ab 0: Tiefenbereich, über den die Refraktion vor der Tiefenschwelle ausgeblendet wird. Standardmäßig 1 m.",
+        "thinWaterCaustics": "Wellen und Kräuselungen bündeln und streuen das Sonnenlicht auf dem Gewässergrund: Helle Muster bewegen sich dort mit ihnen. Das mittlere Licht des Grundes ändert sich nicht. Es braucht eine Sonne, die Schatten wirft, und ein Wasser, das vom Wasser der Physik getragen wird. Standardmäßig deaktiviert.",
+        "thinWaterCausticsDepth": "In Metern Wassertiefe, ab 0: die Tiefe, in der die Lichtmuster verschwunden sind; 0 zeichnet keine. Standardmäßig 12 m.",
+        "thinWaterRipples": "Kleine Kräuselungen gleiten über das vom Wasser der Physik getragene Wasser, mit oder ohne Wellen. Sie biegen die Spiegelungen und das, was man durch das Wasser sieht, und die Lichtmuster am Grund folgen ihnen. Sie bewegen kein schwimmendes Objekt. Standardmäßig deaktiviert.",
+        "thinWaterRipplesStrength": "Wie steil die kleinen Kräuselungen sind: die typische Neigung ihrer Flanken (quadratisches Mittel), von 0 (keine) bis 1. Bei 0,1, dem Standard, steigt eine Flanke um etwa 10 cm pro Meter.",
+        "thinWaterRipplesScale": "In Metern, von 0,1 bis 1000: Breite des Musters der kleinen Kräuselungen. Die längste Kräuselung ist ein Sechstel davon. Standardmäßig 5 m.",
+        "thinWaterRipplesSpeed": "In Metern pro Sekunde, ab 0: Geschwindigkeit, mit der die kleinen Kräuselungen gleiten; 0 hält sie still. Standardmäßig 0,25 m/s."
       },
       "hairStrands": {
         "hairStrands": "Zeichnet und beschattet die Haarsträhnen, also die Kurven, die eine Szene tragen kann. Deaktiviert werden Szenen, die sie enthalten, wie jedes andere Objekt geladen, ohne etwas davon zu zeichnen. Standardmäßig deaktiviert.",
@@ -4492,7 +4497,6 @@
           "thinWaterTiledSceneColorCopy": "Szenenkopie in Kacheln",
           "thinWaterWaveOps": "Subgruppen-Operationen",
           "thinWaterDepthPrepass": "Tiefen-Vordurchgang",
-          "thinWaterOptimizedClear": "Optimiertes Löschen",
           "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Nebel durch Wasser gesehen",
           "thinWaterUnderwaterTest": "Erkennt, ob die Kamera im Wasser ist",
           "thinWaterUnderwaterTraceDistance": "Abtastdistanz des Wassers",
@@ -4510,7 +4514,13 @@
           "thinWaterRefractionFresnelCulling": "Fresnel-Reflektanzschwelle",
           "thinWaterRefractionFresnelCullingFadeRange": "Ausblendung der Fresnel-Schwelle",
           "thinWaterRefractionDepthCulling": "Tiefenschwelle des Wassers",
-          "thinWaterRefractionDepthCullingFadeRange": "Ausblendung der Tiefenschwelle"
+          "thinWaterRefractionDepthCullingFadeRange": "Ausblendung der Tiefenschwelle",
+          "thinWaterCaustics": "Lichtmuster am Grund",
+          "thinWaterCausticsDepth": "Tiefe der Lichtmuster",
+          "thinWaterRipples": "Kleine Kräuselungen",
+          "thinWaterRipplesStrength": "Stärke der kleinen Kräuselungen",
+          "thinWaterRipplesScale": "Größe der kleinen Kräuselungen",
+          "thinWaterRipplesSpeed": "Geschwindigkeit der kleinen Kräuselungen"
         },
         "hairStrands": {
           "hairStrands": "Haarsträhnen zeichnen",
@@ -8744,7 +8754,11 @@
         "densityVolumesIndirectionGridOn": "Aktivieren Sie zuerst „Indirektionsgitter“ (Rendern › Effekte).",
         "densityVolumesCLODOn": "Aktivieren Sie zuerst „Kontinuierliche LOD“ (Rendern › Effekte).",
         "lightingCacheOn": "Wählen Sie zuerst 1 oder 2 in „Beleuchtungs-Cache“ (Rendern › Effekte).",
-        "fogInscatteringNot0": "Wählen Sie zuerst 1 oder 2 in „Streuung im Nebel“ (Rendern › Effekte)."
+        "fogInscatteringNot0": "Wählen Sie zuerst 1 oder 2 in „Streuung im Nebel“ (Rendern › Effekte).",
+        "thinWaterCausticsOn": "Aktivieren Sie zuerst „Lichtmuster am Grund“ (Rendern › Effekte).",
+        "sampledSunsOff": "Solange „Gerichtete Lichter einbeziehen“ (Rendern › Schatten) aktiv ist, liefert die Beleuchtung durch Sampling das Sonnenlicht ohne diese Muster.",
+        "thinWaterRipplesOn": "Aktivieren Sie zuerst „Kleine Kräuselungen“ (Rendern › Effekte).",
+        "thinWaterRipplesStrengthAbove0": "Stellen Sie zuerst „Stärke der kleinen Kräuselungen“ auf einen Wert über 0 (Rendern › Effekte)."
       }
     },
     "ragdoll": {
@@ -10192,6 +10206,10 @@
     "cameraPost": {
       "vignette": "Verdunkelt die Ränder des Bildes und lenkt den Blick zurück zur Mitte: 0 verdunkelt nichts.",
       "sharpness": "Hebt die Details des Bildes nach der Kantenglättung hervor: 0 lässt es unverändert."
+    },
+    "frameCost": {
+      "costs": "Aktiviert kostet es Bildzeit.",
+      "saves": "Es spart Bildzeit."
     }
   }
 }

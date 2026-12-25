@@ -183,6 +183,50 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
   images sont prêtes ; une famille `cubeCapture` dans `objects` du schéma publié.
 - **Statut** : à demander.
 
+## L'eau : effacée devant le ciel, et aucune image sous la surface
+
+- **Constat** (vu dans l'éditeur, puis lu dans le code du moteur à `5d844346c6`) :
+  - Une eau sans objet derrière elle disparaît. Le ciel est posé après l'eau quand la caméra est hors
+    de l'eau (`stage: 'after'`, `sdk-browser/src/modules/water/waterView.ts`), et la recouvre. La
+    couche opaque disparaît aussi. Étapes : une scène « Empty », une Water, la caméra à (0, 4, 16)
+    vers (0, 1, 0) ; un sol sous l'eau la fait réapparaître.
+  - `mesh.waterBody.underwaterPostProcess` annonce une matière posée sur l'image quand la caméra est
+    sous la surface. Aucune passe ne la dessine : le champ change seulement l'ordre du ciel, du
+    brouillard et des nuages. Le sol et les objets vus sous l'eau ne prennent ni teinte ni flou.
+- **En attendant** : poser un sol plus large que l'eau. Le texte du champ dit que le reste de l'image
+  n'est pas teinté.
+- **À ajouter au moteur** : l'eau gardée devant le ciel ; l'image teintée et troublée sous la surface.
+- **Statut** : demandé, pasquelin/Trillion3D#1819 (le ciel) et pasquelin/Trillion3D#1820 (sous la surface).
+
+## L'eau : une seule par monde, immobile sans la physique
+
+- **Constat** (lu dans le code du moteur à `5d844346c6`, non mesuré) :
+  - `world.physics.water` est un seul plan sans bord, à une seule hauteur
+    (`sdk-browser/src/physics/worldPhysics.ts:171-181`). Un volume sans eau ne le coupe pas : un objet
+    flotte aussi dans la coque d'un bateau.
+  - `WaterSurface` est publiée comme type seul (`sdk-browser/src/index.ts:59`,
+    `sdk/browser/fluids.ts:42`). Une page ne peut pas en créer une pour une eau à une autre hauteur.
+  - Le temps de l'eau reste à 0 sans session de physique
+    (`sdk-browser/src/physics/worldPhysicsState.ts:122-123`).
+  - Les vagues dessinées et la poussée viennent du même objet : on ne peut pas avoir l'une sans l'autre.
+  - Changer la hauteur de l'eau relance ses vagues à 0 seconde et réveille tous les corps. L'éditeur
+    compte lui-même le temps des vagues, donne leurs phases et ignore un écart de moins d'un millimètre.
+  - Les vagues déplacent les points du maillage. Une grande mer demande donc trop de points :
+    le découpage s'arrête à 256 mailles par côté.
+  - Le schéma ne publie ni les champs, ni les valeurs, ni les bornes de `physics.water`,
+    `mesh.waterBody` et `object.waterExclusion`.
+  - `docs/sdk/lights/thin-water.md:45` écrit `water.waves = world.physics.water` : il faut
+    `waterSurface`.
+- **En attendant** : l'eau de plus haute priorité porte la physique (`floatingWater`,
+  `src/model/water.ts`). Une eau à une autre hauteur reste plate, sans rides ni motifs de lumière. L'eau
+  est immobile dans la vue. `src/model/water.ts` tient les valeurs du moteur et
+  `src/model/waterRanges.ts` les bornes. Une vague de moins de quatre mailles est retirée du dessin et
+  de la flottaison (`heldWaves`) ; les petites rides gardent le détail.
+- **À ajouter au moteur** : plusieurs eaux physiques, avec des bords et une hauteur chacune ; le volume
+  sans eau lu par la physique ; `WaterSurface` publiée comme classe ; un temps de l'eau qui avance sans
+  physique ; une surface de mer dont les mailles suivent la caméra, pour une grande étendue ; ces champs dans le schéma publié.
+- **Statut** : à demander.
+
 ## L'export glTF d'une scène : ce que le moteur ne peut pas écrire
 
 - **Constat** : `scene.exportGlb` écrit un modèle compilé comme un nœud vide. Ses triangles sont dans
@@ -1314,12 +1358,3 @@ false`, ni `update` dans `move` ou `follow`) ; la vue que la partie prête aux s
   rend le code de sortie ; le compilateur de l'appelant, quand il en donne un. L'éditeur lui
   passera alors ses deux projets.
 - **Statut** : demandé (moteur #1630).
-
-## Image de référence : les objets qui arrivent y restent en fondu
-
-- **Constat** : un monde ouvert en mode référence et capturé dès `world.awaitPages` rend une image
-  sans ses objets : leur fondu d'arrivée avance avec un temps que ce mode ne fait pas passer.
-- **En attendant** : `editorWorldOptions` coupe `loadingDither` dans le monde de l'image de
-  référence (`src/engine/engineSettings.ts`).
-- **À ajouter au moteur** : dans ce mode, un objet arrivé est dessiné entier.
-- **Statut** : demandé (moteur #1726).

@@ -12,6 +12,7 @@ import type { HeldRange } from './heldRanges'
 import { upgradedCamera, upgradedLevel } from './levelUpgrade'
 import { PLANAR_REFLECTION_RANGES as MIRROR } from './planarReflection'
 import { AmbientZone, Attenuation, Reverb, SoundGroup } from './sound'
+import { WATER_RANGES } from './waterRanges'
 import { LevelWorld } from './world'
 
 /**
@@ -1066,6 +1067,133 @@ const CubeCaptureActor = ActorBase.extend({
   ),
 })
 
+/**
+ * A Water: a flat surface at the actor's height, drawn as the engine's thin water and floated in by
+ * the bodies of the game (`world.physics.water`). Absent, a field is a clear lake's
+ * (`WATER_DEFAULTS`). Its light patterns and its small ripples are the scene's engine settings
+ * (`thinWaterCaustics`, `thinWaterRipples`), one for every water.
+ */
+const WaterActor = ActorBase.extend({
+  kind: z.literal('water'),
+  width: held(WATER_RANGES.width, "Metres along the actor's X; 20 by default"),
+  length: held(WATER_RANGES.length, "Metres along the actor's Z; 20 by default"),
+  depth: held(
+    WATER_RANGES.depth,
+    'Metres from the surface to the bottom, for a camera under it alone; absent, the engine finds the ground under it',
+  ),
+  tint: Color.optional().describe(
+    'The colour a white floor takes `visibility` metres down; "#a5d8da" by default',
+  ),
+  visibility: held(
+    WATER_RANGES.visibility,
+    'Metres of water that give a white floor the tint: more is clearer; 6 by default',
+  ),
+  cloudiness: held(
+    WATER_RANGES.cloudiness,
+    'How much light the water throws back before the floor, as mud or plankton does, 0 to 1; 0.03 by default',
+  ),
+  roughness: held(
+    WATER_RANGES.roughness,
+    'How blurred its reflections are, 0 to 1; 0.03 by default',
+  ),
+  underwater: z
+    .boolean()
+    .optional()
+    .describe(
+      'Whether its surface stays in view from under it: false, the sky hides it where nothing stands above; true by default. The rest of the image is not tinted',
+    ),
+  waveHeight: held(
+    WATER_RANGES.waveHeight,
+    'Metres from the still surface to the highest crest; 0 a still water; 0.03 by default',
+  ),
+  waveLength: held(
+    WATER_RANGES.waveLength,
+    'Metres from crest to crest of the longest wave; 3 by default',
+  ),
+  waveDirection: z
+    .number()
+    .optional()
+    .describe('Degrees from the world X toward the world Z the waves run to; 20 by default'),
+  waveSteepness: held(
+    WATER_RANGES.waveSteepness,
+    '0 round waves, 1 the sharpest crests; 0.3 by default',
+  ),
+  waveSpread: held(
+    WATER_RANGES.waveSpread,
+    'How far the smaller waves stray from the direction: 0 all run the same way, 1 a natural sea; 1 by default',
+  ),
+  wavePhase: z
+    .number()
+    .optional()
+    .describe('Degrees the waves are ahead by at the start; 0 by default'),
+  reflectivity: held(
+    WATER_RANGES.reflectivity,
+    'How much light the surface mirrors when seen straight on; 0.25, water, by default',
+  ),
+  refractionIndex: held(
+    WATER_RANGES.refractionIndex,
+    'How much the water bends what is seen through it: 1 not at all; 1.33 by default',
+  ),
+  forwardScattering: held(
+    WATER_RANGES.forwardScattering,
+    'Where the light its cloudiness throws back goes: 0 every way, up to 0.95 onward, down to -0.95 back; 0.2 by default',
+  ),
+  behindColor: Color.optional().describe(
+    'A colour what is seen through the water is multiplied by; "#ffffff", none, by default',
+  ),
+  cover: held(
+    WATER_RANGES.cover,
+    'How much an opaque layer hides the water, as foam or algae: 0 none, by default, 1 the layer alone',
+  ),
+  coverColor: Color.optional().describe('The colour of that layer; "#ffffff" by default'),
+  density: held(
+    WATER_RANGES.density,
+    'kg/m³: a body lighter than it floats; 1000, fresh water, by default, 1025 sea water',
+  ),
+  linearDrag: held(WATER_RANGES.linearDrag, 'How much the water slows a body down; 0.5 by default'),
+  angularDrag: held(
+    WATER_RANGES.angularDrag,
+    'How much the water slows the turning of a body; 0.05 by default',
+  ),
+  current: Vec3.optional().describe(
+    'Metres a second along the world axes: the current that carries the bodies; [0, 0, 0] by default',
+  ),
+  yield: held(
+    WATER_RANGES.yield,
+    'Pa, a mud: the push it stands before a body sinks in; 0, water, by default, 2000 to 5000 a soft mud',
+  ),
+  suction: held(
+    WATER_RANGES.suction,
+    'Pa, a mud: what holds a body that comes out of it; 0, water, by default, 5000 to 10000 a mud',
+  ),
+  overlapPriority: z
+    .number()
+    .int()
+    .min(WATER_RANGES.overlapPriority.min)
+    .max(WATER_RANGES.overlapPriority.max)
+    .optional()
+    .describe(
+      'Its rank: the highest of the scene is the one water the bodies float in and whose waves are drawn; 0 by default',
+    ),
+})
+
+export const WaterExclusionMode = z.enum(['allExceptListed', 'onlyListed'])
+
+/**
+ * A Water Exclusion: a box where no water is drawn and no camera is under water, the inside of a
+ * boat (the engine's `object.waterExclusion`). Its sides in metres are the actor's scale.
+ */
+const WaterExclusionActor = ActorBase.extend({
+  kind: z.literal('waterExclusion'),
+  mode: WaterExclusionMode.describe(
+    'Which waters it cuts: "allExceptListed" every one but those of `waters`; "onlyListed" those of `waters` alone',
+  ),
+  waters: z
+    .array(z.string().min(1))
+    .optional()
+    .describe('The Water actors `mode` speaks of, by id. The whole list at once'),
+})
+
 /** When a sequence player starts its sequence. */
 const SequencePlayerStart = z.enum(['start', 'trigger', 'event', 'script'])
 export const SEQUENCE_PLAYER_STARTS = SequencePlayerStart.options
@@ -1206,6 +1334,8 @@ const ActorUnion = z.discriminatedUnion('kind', [
   FogSphereActor,
   PlanarReflectionActor,
   CubeCaptureActor,
+  WaterActor,
+  WaterExclusionActor,
   SequencePlayerActor,
 ])
 

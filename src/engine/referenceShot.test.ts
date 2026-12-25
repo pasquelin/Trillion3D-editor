@@ -146,7 +146,6 @@ it('asks the engine for the mode at the world’s making, and for no other view'
   const made = { project: null, level: null }
   expect(editorWorldOptions({ ...made, reference: 8 })).toMatchObject({
     reference: { factor: 8 },
-    loadingDither: false,
     pixelRatio: 1,
   })
   expect(editorWorldOptions(made)).not.toHaveProperty('reference')

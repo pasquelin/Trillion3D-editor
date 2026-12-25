@@ -51,6 +51,8 @@ import { PictureField } from './PictureField'
 import { CubeCaptureSection } from './CubeCaptureSection'
 import { PlanarReflectionSections } from './PlanarReflectionSection'
 import { TexturesSection } from './TexturesSection'
+import { WaterExclusionSections } from './WaterExclusionSection'
+import { WaterSections } from './WaterSection'
 import {
   cameraFields,
   geometryFields,
@@ -188,6 +190,10 @@ function KindDrawingSections({ actor, spawned }: { actor: Actor; spawned: boolea
       return <PlanarReflectionSections actor={actor} />
     case 'cubeCapture':
       return <CubeCaptureSection actor={actor} />
+    case 'water':
+      return <WaterSections actor={actor} />
+    case 'waterExclusion':
+      return <WaterExclusionSections actor={actor} />
     case 'sequencePlayer':
       return <SequencePlayerSections actor={actor} />
     default:

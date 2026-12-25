@@ -64,6 +64,8 @@
       "fogSphere": "Một khối sương đặt trong cảnh, cũng thấy được trong trò chơi: tỉ lệ quyết định kích thước, thiết lập nằm trong Chi tiết",
       "planarReflection": "Một tấm gương chính xác cho sàn phẳng, hồ nước hoặc cửa kính, thấy được cả trong game: đặt nó lên bề mặt, cài đặt của nó nằm trong Chi tiết",
       "cubeCapture": "Phản chiếu của một căn phòng, thấy được cả trong game: chỉnh hộp khít với tường, cài đặt và nút Chụp nằm trong Chi tiết",
+      "water": "Nước trong để vật thể nổi: đặt nó phía trên mặt đất, rồi chọn suối, hồ hoặc biển trong Chi tiết",
+      "waterExclusion": "Hộp không vẽ nước bên trong, để giữ khô lòng thuyền: gắn nó vào thân thuyền",
       "sequencePlayer": "Phát một level sequence trong cảnh: khi khởi động, khi bước vào một bộ kích hoạt, khi có một sự kiện hoặc bằng một script; chọn chuỗi trong Chi tiết"
     },
     "noLevel": "Mở một cảnh để đặt actor vào đó."

@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 import { wantEngineDescriptions, type FieldSchema } from '@/engine/engineSchema'
 import { wantFieldWords } from '@/i18n/i18n'
+import { FRAME_COST } from './frameCost'
 
 /**
  * Where an engine field finds its words in the bundle (`engineFields.json`): its name under
@@ -171,5 +172,8 @@ export function fieldHint(
   words?: FieldWords,
 ): string | undefined {
   wantEngineDescriptions()
-  return (words && fieldHintWord(t, name, words)) || schema.description?.trim() || undefined
+  const said = (words && fieldHintWord(t, name, words)) || schema.description?.trim()
+  // A world setting alone: a field of an object may bear the same name.
+  const cost = words?.scope.startsWith('families.') ? FRAME_COST[name] : undefined
+  return [said, cost && t(`engineFields.frameCost.${cost}`)].filter(Boolean).join(' ') || undefined
 }

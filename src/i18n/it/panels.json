@@ -64,6 +64,8 @@
       "fogSphere": "Una palla di nebbia posata nella scena, visibile anche nel gioco: la scala ne determina la dimensione, le impostazioni sono in Dettagli",
       "planarReflection": "Uno specchio esatto per un pavimento piatto, una vasca o un vetro, visibile anche nel gioco: posalo sulla superficie, le sue impostazioni sono in Dettagli",
       "cubeCapture": "I riflessi di una stanza, visibili anche nel gioco: adatta la sua scatola alle pareti, le sue impostazioni e il pulsante Cattura sono in Dettagli",
+      "water": "Un’acqua chiara in cui galleggiano gli oggetti: posizionala sopra un terreno, poi scegli un ruscello, un lago o un mare in Dettagli",
+      "waterExclusion": "Una scatola in cui non viene disegnata acqua, per tenere asciutto l’interno di una barca: attaccala allo scafo",
       "sequencePlayer": "Riproduce una Level Sequence nella scena: all’avvio, quando il giocatore entra in un attivatore, su un evento o da uno script; scegli la sequenza in Dettagli"
     },
     "noLevel": "Apri una scena per posizionarvi degli attori."

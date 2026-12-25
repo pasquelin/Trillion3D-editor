@@ -717,6 +717,9 @@
     },
     "camera": {
       "setPostProcess": "カメラのポストプロセスを設定"
+    },
+    "water": {
+      "applyPreset": "水に見た目を与える"
     }
   }
 }

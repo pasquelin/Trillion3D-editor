@@ -717,6 +717,9 @@
     },
     "camera": {
       "setPostProcess": "카메라 후처리 설정"
+    },
+    "water": {
+      "applyPreset": "물에 모양 지정"
     }
   }
 }

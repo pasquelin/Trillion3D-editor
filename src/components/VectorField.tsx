@@ -19,7 +19,8 @@ import { ToolButton } from './ToolButton'
 import { UiIcon } from './UiIcon'
 export type AxisValue = {
   x: number
-  y: number
+  /** Absent for a size on the ground, along X and Z alone. */
+  y?: number
   z?: number
 }
 export type VectorFieldProps<V extends AxisValue> = NumericBounds &

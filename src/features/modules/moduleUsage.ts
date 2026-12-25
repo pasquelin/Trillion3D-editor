@@ -140,6 +140,11 @@ export const MODULE_USAGE: Readonly<Record<string, Usage>> = {
   cubeCaptures: ({ levels }) => [
     { use: 'cubeCaptures', count: counted(levels, actor => actor.kind === 'cubeCapture') },
   ],
+  // Without it no water is drawn: what lies under it shows bare, the actors stay.
+  water: ({ levels }) => [
+    { use: 'waters', count: counted(levels, actor => actor.kind === 'water') },
+    { use: 'waterExclusions', count: counted(levels, actor => actor.kind === 'waterExclusion') },
+  ],
   // Without them no effect plays, in the scenes nor in the game: the actors and files stay.
   particles: ({ levels, files }) => [
     { use: 'effects', count: counted(levels, actor => actor.kind === 'particleEffect') },
