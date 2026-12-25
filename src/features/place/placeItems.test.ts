@@ -44,6 +44,13 @@ describe('what Place Actors offers of a module the project switched off', () => 
     expect(keys({ cubeCaptures: false })).toEqual(all.filter(key => key !== 'cubeCapture'))
   })
 
+  it('leaves out the water and what cuts it while the water is off, and nothing else', () => {
+    const all = keys(undefined)
+
+    expect(all).toEqual(expect.arrayContaining(['water', 'waterExclusion']))
+    expect(keys({ water: false })).toEqual(all.filter(key => !key.startsWith('water')))
+  })
+
   // A camera, its rail and its crane draw and hold still without the module: they stay.
   it('leaves out the Sequence Player while the animation is off, and nothing else', () => {
     const all = keys(undefined)

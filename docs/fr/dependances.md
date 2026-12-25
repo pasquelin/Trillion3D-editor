@@ -82,6 +82,16 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
   grise tout. Un acteur montré par une séquence grise le bouton. Un acteur caché
   aussi : par lui-même, par un parent, ou par la vue. Avec plusieurs captures choisies, le bouton
   reste actif si une seule est possible (`captureWait.ts`, `CubeCaptureSection.tsx`).
+- **Eau :** une hauteur à 0 grise les autres lignes des vagues. Les vagues et la flottaison sont grisées
+  si l'eau est cachée, elle ou un parent, ou si une autre eau les porte : la bulle dit laquelle des deux
+  raisons (`waterWait`). Si l'eau est trop grande pour ses vagues, leur écart reste seul réglable. « Eau choisie d'abord » se montre avec deux eaux ou plus. Sans le module de
+  physique, la flottaison et la boue ne sont pas montrées. L'image sous l'eau éteinte grise la distance
+  jusqu'au fond. Une couche opaque à 0 grise sa couleur. Les motifs de lumière
+  attendent un soleil qui projette des ombres : celui du ciel, ou une lumière directionnelle
+  affichée. Ils sont aussi grisés si les lumières échantillonnées éclairent les soleils. Les autres attentes viennent des tables de la fenêtre des réglages (`useSettingWaits`,
+  `WaterSection.tsx`).
+- **Volume sans eau :** le choix et la liste se montrent avec deux eaux ou plus, ou si un choix est déjà
+  fait (`WaterExclusionSection.tsx`).
 - **Composants :** actif éteint, aller-retour, réglages de script sans fichier.
 - **Séquence :** transition, pentes, fondus, boucle, sous-piste, caméra, visée (ce qui attend sa
   cible : « Regarder », « Suivre », « Mise au point sur ») ; « Jouée par le joueur » sur un acteur

@@ -691,7 +691,7 @@
         "shadowDynamicDeallocationMode": "O que um quadro com qualidade de sombra 0 faz com o conjunto de sombras guardado. “0” e “2” mantêm a reserva e as suas matrizes de textura, esvaziando o cache para que as páginas sejam redesenhadas quando as sombras voltarem; “1” libera a reserva e as matrizes, refeitas na volta. “0” só libera com um modo de iluminação de muitas luzes, que este motor não tem. “0” por padrão.",
         "shadowCacheInvalidateUseHzb": "Decide se uma luz modificada só invalida as páginas de sombra que ela não oculta: os seus limites são testados página por página contra a pirâmide de profundidade do quadro anterior, e uma página totalmente oculta mantém o seu cache. Requer a eliminação por oclusão das sombras; sem ela, cada página atingida pelos seus limites é invalidada. Ativado por padrão.",
         "shadowDeferredInvalidationBudget": "Número máximo de páginas de sombra que um quadro processa entre as invalidações adiadas (ver “Invalidação na mudança de LOD”). Além desse orçamento, as páginas mantêm a sua marca e são invalidadas nos quadros seguintes. -1 processa todas as páginas; 0 não processa nenhuma. -1 por padrão, ou seja, todas as páginas.",
-        "shadowInvalidateOnLodDelta": "Decide se as páginas de sombra onde um cluster é desenhado são invalidadas quando ele é desenhado em um nível mais grosso do que o que a vista pede, por falta de nível mais fino carregado; elas são redesenhadas quando ele é desenhado no nível adequado. É o único canal de streaming: desativado, a entrada ou a saída de um cluster, ou a chegada de um bloco de cor, não invalida nenhuma página. Desativado por padrão.",
+        "shadowInvalidateOnLodDelta": "Decide se as sombras são redesenhadas depois que a geometria mais fina é carregada. Enquanto o nível mais fino de um modelo carrega, sua sombra é desenhada a partir de um mais grosso. Ativado (padrão), as páginas de sombra desenhadas assim são redesenhadas quando o nível mais fino chega; shadowDeferredInvalidationBudget limita quantas por quadro. Desativado, a sombra mais grossa permanece até que outra coisa altere essas páginas, como um objeto que se move.",
         "shadowCacheFramesStaticThreshold": "Número de quadros que uma luz movida precisa passar sem se mexer nem ser invalidada antes que as suas sombras voltem a ser guardadas em cache estático, na camada em que um objeto imóvel é desenhado. 100 por padrão.",
         "shadowCacheMaxPageAgeSinceLastRequest": "Número de quadros durante os quais uma página de sombra, que nenhum pixel pede mais, permanece na reserva antes de ser esvaziada. Um valor maior mantém as páginas disponíveis por mais tempo, ao custo da memória da reserva. 1000 por padrão.",
         "shadowCacheMaxLightAgeSinceLastRequest": "Número de quadros durante os quais uma luz que não é mais vista mantém os seus mapas de sombra antes que sejam descartados. Um valor maior os mantém por mais tempo, ao custo da memória. 10 por padrão.",
@@ -1537,7 +1537,6 @@
         "thinWaterTiledSceneColorCopy": "A cópia da cena que a água refrata é feita apenas nos ladrilhos que contêm água. Desativada, essa cópia é feita sobre toda a vista. Ativado por padrão.",
         "thinWaterWaveOps": "Os ladrilhos que contêm água são listados com operações de subgrupos, quando o dispositivo as concede. Opção técnica: sem efeito se o dispositivo não as conceder. Ativado por padrão.",
         "thinWaterDepthPrepass": "A profundidade da água é desenhada primeiro, antes do seu sombreamento, e os ladrilhos e a máscara de refração são tirados dela. Desativada, a profundidade não é desenhada antes do sombreamento. Ativado por padrão.",
-        "thinWaterOptimizedClear": "Limpa a profundidade da água somente sobre a vista, e não sobre todo o alvo, o que reduz o trabalho a cada quadro. Desativado, o alvo inteiro é limpo. Ativado por padrão.",
         "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Quando a câmera está acima da água, aplica também a névoa de altura à cena vista através da água, na profundidade do que está atrás. Evita artefatos ao entrar e sair da água em uma névoa forte, mas cria-os quando a água é vista de longe. Desativado por padrão.",
         "thinWaterUnderwaterTest": "A cada quadro, a câmera é testada contra os volumes de água para saber se está dentro deles. Somente os volumes dotados de um pós-processamento submerso são considerados, e não aqueles que um volume de exclusão de água retira no lugar onde a câmera está. Desativado, a câmera nunca é considerada na água. Ativado por padrão.",
         "thinWaterUnderwaterTraceDistance": "Em metros, a partir de 0: comprimento da varredura, uma esfera deslocada a partir da câmera para cima na mesma distância, para encontrar os volumes de água próximos. Ela é inflada para levar em conta as ondas, que a varredura não toca. 1 m por padrão.",
@@ -1555,7 +1554,13 @@
         "thinWaterRefractionFresnelCulling": "De 0 a 1: refletância de Fresnel acima da qual a refração é pulada; 0 não impõe nenhum limiar. 0 por padrão.",
         "thinWaterRefractionFresnelCullingFadeRange": "A partir de 0: faixa de refletância de Fresnel sobre a qual a refração se esmaece antes do limiar de refletância. 0,2 por padrão.",
         "thinWaterRefractionDepthCulling": "Em metros de água, a partir de 0: profundidade abaixo da qual a refração é pulada; 0 não impõe nenhum limiar de profundidade. 0 m por padrão.",
-        "thinWaterRefractionDepthCullingFadeRange": "Em metros, a partir de 0: faixa de profundidade sobre a qual a refração se esmaece antes do limiar de profundidade. 1 m por padrão."
+        "thinWaterRefractionDepthCullingFadeRange": "Em metros, a partir de 0: faixa de profundidade sobre a qual a refração se esmaece antes do limiar de profundidade. 1 m por padrão.",
+        "thinWaterCaustics": "As ondas e as ondulações concentram e espalham a luz do sol no fundo da água: padrões claros se movem ali junto com elas. A luz média do fundo não muda. É preciso um sol que projete sombras e uma água sustentada pela água da física. Desativado por padrão.",
+        "thinWaterCausticsDepth": "Em metros de água, a partir de 0: profundidade em que os padrões de luz desapareceram; 0 não desenha nenhum. 12 m por padrão.",
+        "thinWaterRipples": "Pequenas ondulações deslizam sobre a água sustentada pela água da física, com ou sem ondas. Elas curvam os reflexos e o que se vê através da água, e os padrões de luz do fundo as acompanham. Elas não movem nenhum objeto que flutua. Desativado por padrão.",
+        "thinWaterRipplesStrength": "Quão íngremes são as pequenas ondulações: a inclinação típica de seus lados (média quadrática), de 0 (nenhuma) a 1. Em 0,1, o padrão, um lado sobe cerca de 10 cm por metro.",
+        "thinWaterRipplesScale": "Em metros, de 0,1 a 1000: largura do padrão das pequenas ondulações. A ondulação mais longa é um sexto dela. 5 m por padrão.",
+        "thinWaterRipplesSpeed": "Em metros por segundo, a partir de 0: velocidade em que as pequenas ondulações deslizam; 0 as mantém paradas. 0,25 m/s por padrão."
       },
       "hairStrands": {
         "hairStrands": "Desenha e sombreia as mechas de cabelo, isto é, as curvas que uma cena pode conter. Desativado, uma cena que as contém as carrega como qualquer objeto, sem desenhar nada delas. Desativado por padrão.",
@@ -4492,7 +4497,6 @@
           "thinWaterTiledSceneColorCopy": "Cópia de cena em ladrilhos",
           "thinWaterWaveOps": "Operações de subgrupo",
           "thinWaterDepthPrepass": "Passagem de profundidade prévia",
-          "thinWaterOptimizedClear": "Limpeza otimizada",
           "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Névoa vista através da água",
           "thinWaterUnderwaterTest": "Detecta se a câmera está na água",
           "thinWaterUnderwaterTraceDistance": "Distância de varredura da água",
@@ -4510,7 +4514,13 @@
           "thinWaterRefractionFresnelCulling": "Limiar de refletância de Fresnel",
           "thinWaterRefractionFresnelCullingFadeRange": "Esmaecimento do limiar de Fresnel",
           "thinWaterRefractionDepthCulling": "Limiar de profundidade da água",
-          "thinWaterRefractionDepthCullingFadeRange": "Esmaecimento do limiar de profundidade"
+          "thinWaterRefractionDepthCullingFadeRange": "Esmaecimento do limiar de profundidade",
+          "thinWaterCaustics": "Padrões de luz no fundo",
+          "thinWaterCausticsDepth": "Profundidade dos padrões de luz",
+          "thinWaterRipples": "Pequenas ondulações",
+          "thinWaterRipplesStrength": "Força das pequenas ondulações",
+          "thinWaterRipplesScale": "Tamanho das pequenas ondulações",
+          "thinWaterRipplesSpeed": "Velocidade das pequenas ondulações"
         },
         "hairStrands": {
           "hairStrands": "Desenha as mechas",
@@ -8744,7 +8754,11 @@
         "densityVolumesIndirectionGridOn": "Ative primeiro “Grade de indireção” (Renderização › Efeitos).",
         "densityVolumesCLODOn": "Ative primeiro “Nível de detalhe contínuo” (Renderização › Efeitos).",
         "lightingCacheOn": "Escolha primeiro 1 ou 2 em “Cache de iluminação” (Renderização › Efeitos).",
-        "fogInscatteringNot0": "Escolha primeiro 1 ou 2 em “Dispersão na névoa” (Renderização › Efeitos)."
+        "fogInscatteringNot0": "Escolha primeiro 1 ou 2 em “Dispersão na névoa” (Renderização › Efeitos).",
+        "thinWaterCausticsOn": "Ative primeiro “Padrões de luz no fundo” (Renderização › Efeitos).",
+        "sampledSunsOff": "Enquanto “Incluir as luzes direcionais” (Renderização › Sombras) estiver ativo, a iluminação por amostragem dá a luz do sol sem estes padrões.",
+        "thinWaterRipplesOn": "Ative primeiro “Pequenas ondulações” (Renderização › Efeitos).",
+        "thinWaterRipplesStrengthAbove0": "Defina primeiro “Força das pequenas ondulações” acima de 0 (Renderização › Efeitos)."
       }
     },
     "ragdoll": {
@@ -10192,6 +10206,10 @@
     "cameraPost": {
       "vignette": "Escurece as bordas da imagem e traz o olhar de volta ao centro: 0 não escurece nada.",
       "sharpness": "Realça os detalhes da imagem depois do antisserrilhamento: 0 a deixa como está."
+    },
+    "frameCost": {
+      "costs": "Ativado, custa tempo de quadro.",
+      "saves": "Economiza tempo de quadro."
     }
   }
 }

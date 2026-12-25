@@ -33,6 +33,7 @@ import { writeCubeCapture } from './cubeCaptures'
 import { writeFogSphere } from './fogSpheres'
 import { leaveForGood } from './objectGone'
 import { hideInMirror, writePlanarReflection } from './planarReflections'
+import { createWaterLink, writeWater } from './water'
 import { uvPlacement, type UvPlacement } from './uvTiling'
 import { underWay } from './worldWork'
 
@@ -316,6 +317,7 @@ export function createLevelSync(
     bindSkins()
     // Nor does a mirror show the new object of an actor it leaves out.
     hideInMirrors()
+    linkWaters()
   }
 
   /**
@@ -380,6 +382,7 @@ export function createLevelSync(
     if (to.kind === 'fogSphere') writeFogSphere(engine, object, to)
     if (to.kind === 'planarReflection') writePlanarReflection(object, to)
     if (to.kind === 'cubeCapture') writeCubeCapture(object, to)
+    if (to.kind === 'water') writeWater(object, to)
     // Last: writing the object's fields may have set `onlyOwnerSee` the actor's own way.
     cover(to, object)
   }
@@ -465,6 +468,11 @@ export function createLevelSync(
     }
   }
 
+  /** The physics' water, the waves that carry the waters drawn, and what each exclusion cuts. */
+  const waterLink = createWaterLink(engine, root, options.world)
+  const objectOf = (id: string) => entries.get(id)?.object ?? null
+  const linkWaters = () => waterLink.link(entries.values(), objectOf, held.size > 0)
+
   const sync = (level: Level) => {
     if (stopped) return
     const alive = new Set(level.actors.map(actor => actor.id))
@@ -511,17 +519,20 @@ export function createLevelSync(
     }
     bindSkins()
     hideInMirrors()
+    linkWaters()
   }
 
   return {
     sync,
     standFor,
-    objectOf: (id: string) => entries.get(id)?.object ?? null,
+    /** Once a frame of a game: the physics' water where a script left the scene's. */
+    followWaters: waterLink.follow,
+    objectOf,
     actorOf: (id: string) => entries.get(id)?.actor ?? null,
     entries: () => entries.values(),
     hold(id: string, holding: boolean) {
       if (holding) held.add(id)
-      else held.delete(id)
+      else if (held.delete(id) && held.size === 0) linkWaters()
     },
     /** The document caught up with a gesture: its numbers are the object's now. */
     settled(id: string) {
@@ -543,7 +554,12 @@ export function createLevelSync(
      * of them throws as it goes: the first failure is thrown once all went.
      */
     clear() {
-      runEach([...entries.keys()], remove)
+      try {
+        runEach([...entries.keys()], remove)
+      } finally {
+        // The physics lets go of the water that left with them.
+        waterLink.link([], objectOf)
+      }
     },
     /**
      * Ends the sync as its view closes, its world disposed (`closeViewport`): each object lets go

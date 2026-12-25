@@ -64,6 +64,8 @@
       "fogSphere": "Eine Nebelkugel in der Szene, auch im Spiel sichtbar: Ihre Skalierung bestimmt die Größe, ihre Einstellungen stehen unter Details",
       "planarReflection": "Ein exakter Spiegel für einen flachen Boden, ein Becken oder eine Scheibe, auch im Spiel sichtbar: Legen Sie ihn auf die Oberfläche, seine Einstellungen stehen in Details",
       "cubeCapture": "Die Spiegelungen eines Raums, auch im Spiel sichtbar: Passen Sie seinen Quader an die Wände an, seine Einstellungen und die Schaltfläche Erfassen stehen in Details",
+      "water": "Klares Wasser, in dem Objekte schwimmen: Platzieren Sie es über einem Boden und wählen Sie dann in den Details einen Bach, einen See oder ein Meer",
+      "waterExclusion": "Ein Quader, in dem kein Wasser gezeichnet wird, damit das Innere eines Bootes trocken bleibt: Befestigen Sie ihn am Rumpf",
       "sequencePlayer": "Spielt eine Level-Sequenz in der Szene ab: beim Start, wenn der Spieler einen Auslöser betritt, bei einem Ereignis oder durch ein Skript; wählen Sie die Sequenz in den Details"
     },
     "noLevel": "Öffnen Sie eine Szene, um Akteure darin zu platzieren."

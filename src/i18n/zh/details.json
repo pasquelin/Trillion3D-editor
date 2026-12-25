@@ -20,6 +20,8 @@
       "fogSphere": "雾球",
       "planarReflection": "平面反射",
       "cubeCapture": "反射捕获",
+      "water": "水",
+      "waterExclusion": "无水体积",
       "sequencePlayer": "序列播放器"
     },
     "shapes": {
@@ -758,6 +760,140 @@
       "capture": "捕获",
       "captureHint": "在反射尚未体现某项更改后立即重新捕获房间。新反射就绪前，旧反射仍留在屏幕上",
       "nothing": "未捕获到任何反射。请显示该捕获及其父级，退出隔离，并将其亮度调到 0 以上。"
+    },
+    "water": {
+      "sections": {
+        "main": {
+          "title": "水",
+          "description": "Actor 的高度就是水面的高度。"
+        },
+        "drawing": {
+          "title": "所有水体的光与涟漪",
+          "description": "这些设置对场景中的所有水体生效。"
+        },
+        "waves": {
+          "title": "波浪",
+          "description": "波浪托起漂浮的对象。"
+        },
+        "floating": {
+          "title": "浮力",
+          "description": "带动态物理的对象如果比水轻，就会漂浮。在绘制的水面之外，对象也在此高度漂浮。"
+        },
+        "camera": {
+          "title": "水下",
+          "description": "相机进入水面以下后看到的画面。"
+        },
+        "advanced": {
+          "title": "高级",
+          "description": "用于细调外观，或制作泥浆。"
+        },
+        "drawingDetails": {
+          "title": "光与涟漪的细节",
+          "description": "这些设置对场景中的所有水体生效。"
+        },
+        "quality": {
+          "title": "水的质量与开销",
+          "description": "这些设置对场景中的所有水体生效。各项的工具提示说明哪些会消耗帧时间。"
+        }
+      },
+      "preset": "外观",
+      "presetOwn": "自定义",
+      "presetHint": "写入所选水体的色调、清澈度、波浪和水流。光纹和细小涟漪属于场景中的所有水体：只有选中全部水体时才会改变",
+      "presets": {
+        "stream": "溪流",
+        "lake": "湖泊",
+        "sea": "大海",
+        "murky": "浑水"
+      },
+      "size": "大小（m）",
+      "sizeHint": "宽度沿 Actor 的 X 轴，长度沿其 Z 轴。比同一高度所有水体最长边短 64 倍以上的波浪不会绘制，也托不起任何东西。铺满屏幕的水体消耗更多帧时间",
+      "fields": {
+        "tint": "色调",
+        "visibility": "清澈度（m）",
+        "cloudiness": "水中雾感",
+        "roughness": "反射模糊",
+        "waveHeight": "波浪高度（m）",
+        "waveLength": "波浪间距（m）",
+        "waveDirection": "波浪方向（°）",
+        "waveSteepness": "波浪尖锐度",
+        "density": "密度 (kg/m³)",
+        "linearDrag": "移动阻力",
+        "angularDrag": "旋转阻力",
+        "current": "水流（m/s）",
+        "yield": "泥浆：阻力（Pa）",
+        "suction": "泥浆：吸力（Pa）",
+        "underwater": "水下画面",
+        "depth": "到水底的距离（m）",
+        "overlapPriority": "优先选用的水体",
+        "waveSpread": "波浪扩散",
+        "wavePhase": "波浪提前量（°）",
+        "reflectivity": "反射强度",
+        "refractionIndex": "光线偏折",
+        "forwardScattering": "水中光线方向",
+        "behindColor": "透视颜色",
+        "cover": "不透明层",
+        "coverColor": "层颜色"
+      },
+      "fieldHints": {
+        "tint": "透过水看白色水底时呈现的颜色。浅色调得到清澈的水",
+        "visibility": "水呈现完整色调的距离：调高可以看到水中更远处",
+        "cloudiness": "光到达水底前被水反射回来的量，就像泥浆那样：为 0 时水完全清澈",
+        "roughness": "为 0 时反射像镜子一样清晰；数值越高越模糊",
+        "waveHeight": "从静止水面到最高浪尖。为 0 时水面平坦，消耗的帧时间更少",
+        "waveLength": "最大波浪两个浪尖之间的距离。大水体上的短波浪会消耗帧时间",
+        "waveDirection": "波浪前进的方向：0 沿世界 X 轴，90 沿 Z 轴",
+        "waveSteepness": "为 0 时波浪圆润；为 1 时浪尖锐利",
+        "density": "淡水为 1000，海水为 1025。数值越高，对象漂浮得越好",
+        "linearDrag": "水对前进或下沉对象的减速程度",
+        "angularDrag": "水对旋转对象的减速程度",
+        "current": "沿世界坐标轴带走漂浮的对象",
+        "yield": "对象下陷前泥浆能承受的推力：水为 0，软泥为 2000 到 5000",
+        "suction": "拉住正在脱离泥浆的对象的力：水为 0，泥浆为 5000 到 10000",
+        "underwater": "相机位于水面下方时保持水面可见。关闭后，在水面上方没有任何对象的地方，天空会遮住水面。画面的其余部分不会着色",
+        "depth": "到水底的距离，用于水下画面。留空时，引擎寻找水面下的地面",
+        "overlapPriority": "对象只漂浮在一个水体中：可见且编号最大的那个；编号相同时为场景中的第一个。它的波浪也会带动同一高度的水体",
+        "waveSpread": "为 0 时所有波浪朝同一方向；为 1 时像大海一样交错",
+        "wavePhase": "偏移波浪的起点：360 为一整圈",
+        "reflectivity": "正面观看时水面反射回的光：水为 0.25",
+        "refractionIndex": "水对透视内容的扭曲程度：1 不扭曲，1.33 为水",
+        "forwardScattering": "雾感反射回的光去向何处：大于 0 向前，小于 0 向后",
+        "behindColor": "与透过水看到内容的颜色相乘：白色不改变任何东西",
+        "cover": "用泡沫或藻类这样的层盖住水：为 1 时只看得到该层",
+        "coverColor": "泡沫或藻类的颜色"
+      },
+      "needs": {
+        "height": "请先为波浪设置高度。",
+        "first": "另一个水体托起波浪和对象：每个场景只能有一个。调高“优先选用的水体”（波浪）即可选用此水体。",
+        "underwater": "请先开启水下画面。",
+        "sun": "请先开启带阴影的天空太阳，或放置一个投射阴影的平行光：这些光纹由该太阳绘制。",
+        "shown": "此水体已隐藏：请显示它以及包含它的组。",
+        "cover": "请先将不透明层设为大于 0。",
+        "longer": "相对于此高度水体的大小，波浪太短。请调高“波浪间距（m）”（波浪），或缩小其中最大的水体。"
+      }
+    },
+    "waterExclusion": {
+      "title": "无水体积",
+      "description": "此盒体内部不绘制水。其边长按 Actor 的缩放计算，单位为米。",
+      "fields": {
+        "mode": "切除的水体"
+      },
+      "fieldHints": {
+        "mode": "选择下方列表指定要保留的水体还是要切除的水体"
+      },
+      "modes": {
+        "allExceptListed": "列表以外的全部",
+        "onlyListed": "仅列表"
+      },
+      "waters": "水体列表",
+      "watersDescription": "由上面的选项保留或切除的水体。",
+      "watersDiffer": "这些体积的列表不同。",
+      "waterGone": "场景中没有该水体",
+      "waterRowHint": "此水体遵循上面的选择",
+      "remove": "移除 {{name}}",
+      "removeHint": "水体仍留在场景中，只是从此列表移出",
+      "add": "添加水体",
+      "choose": "选择…",
+      "addHint": "场景中已放置的水体"
     },
     "bodyCapsule": {
       "categories": {
