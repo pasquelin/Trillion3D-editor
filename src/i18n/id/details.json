@@ -851,7 +851,7 @@
         "suction": "Gaya yang menahan objek yang keluar dari lumpur: 0 untuk air, 5000 sampai 10000 untuk lumpur",
         "underwater": "Menjaga permukaan air tetap terlihat saat kamera berada di bawahnya. Jika nonaktif, langit menutupi permukaan ini di tempat yang tidak ada objek di atasnya. Bagian gambar lainnya tidak diwarnai",
         "depth": "Jarak ke dasar, untuk gambar bawah air. Jika kosong, mesin mencari tanah di bawah permukaan",
-        "overlapPriority": "Objek hanya mengapung di satu air: air terlihat dengan angka tertinggi, atau yang pertama di adegan jika sama. Ombaknya juga menggerakkan air pada ketinggian yang sama. Kamera di dalam dua perairan mengikuti aturan yang sama",
+        "overlapPriority": "Objek hanya mengapung di satu air: air terlihat dengan angka tertinggi, atau yang pertama di adegan jika sama. Ombaknya juga menggerakkan air pada ketinggian yang sama",
         "waveSpread": "Pada 0, semua ombak bergerak searah; pada 1, ombak bersilangan seperti di laut",
         "wavePhase": "Menggeser awal ombak: 360 adalah satu putaran penuh",
         "reflectivity": "Cahaya yang dipantulkan permukaan saat dilihat tegak lurus: 0,25 untuk air",

@@ -851,7 +851,7 @@
         "suction": "Çamurdan çıkan bir nesneyi tutan kuvvet: su için 0, çamur için 5000 ile 10000 arası",
         "underwater": "Kamera suyun altındayken su yüzeyini görünür tutar. Devre dışıyken, üzerinde hiçbir nesne olmayan yerlerde gökyüzü bu yüzeyi gizler. Görüntünün geri kalanı renklendirilmez",
         "depth": "Su altı görüntüsü için dibe olan uzaklık. Boşsa motor yüzeyin altındaki zemini arar",
-        "overlapPriority": "Nesneler yalnızca bir suda yüzer: görünür olanlardan numarası en büyük olanda, numaralar eşitse sahnedeki ilkinde. Onun dalgaları aynı yükseklikteki suları da hareket ettirir. İki suyun içindeki kamera da aynı kurala uyar",
+        "overlapPriority": "Nesneler yalnızca bir suda yüzer: görünür olanlardan numarası en büyük olanda, numaralar eşitse sahnedeki ilkinde. Onun dalgaları aynı yükseklikteki suları da hareket ettirir",
         "waveSpread": "0’da tüm dalgalar aynı yöne gider; 1’de denizdeki gibi kesişir",
         "wavePhase": "Dalgaların başlangıcını kaydırır: 360 tam bir turdur",
         "reflectivity": "Yüzeye dik bakıldığında geri gönderdiği ışık: su için 0,25",

@@ -851,7 +851,7 @@
         "suction": "La fuerza que retiene un objeto que sale del barro: 0 para agua, de 5000 a 10000 para un barro",
         "underwater": "Mantiene visible la superficie del agua cuando la cámara está debajo. Desactivado, el cielo oculta esta superficie donde no hay ningún objeto por encima. El resto de la imagen no se tiñe",
         "depth": "La distancia hasta el fondo, para la imagen bajo el agua. Si está vacío, el motor busca el suelo bajo la superficie",
-        "overlapPriority": "Los objetos flotan en una sola agua: la visible que tiene el número más alto, o la primera de la escena si son iguales. Sus olas también mueven las aguas que están a la misma altura. Una cámara dentro de dos aguas sigue la misma regla",
+        "overlapPriority": "Los objetos flotan en una sola agua: la visible que tiene el número más alto, o la primera de la escena si son iguales. Sus olas también mueven las aguas que están a la misma altura",
         "waveSpread": "En 0, todas las olas van en el mismo sentido; en 1, se cruzan como en el mar",
         "wavePhase": "Desplaza el inicio de las olas: 360 es una vuelta completa",
         "reflectivity": "La luz que la superficie devuelve vista de frente: 0,25 para el agua",

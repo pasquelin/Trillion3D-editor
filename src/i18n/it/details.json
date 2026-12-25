@@ -851,7 +851,7 @@
         "suction": "La forza che trattiene un oggetto che esce dal fango: 0 per l’acqua, da 5000 a 10000 per un fango",
         "underwater": "Mantiene visibile la superficie dell’acqua quando la telecamera è sotto. Disattivato, il cielo nasconde questa superficie dove nessun oggetto si trova al di sopra. Il resto dell’immagine non viene tinto",
         "depth": "La distanza fino al fondo, per l’immagine sott’acqua. Se è vuoto, il motore cerca il terreno sotto la superficie",
-        "overlapPriority": "Gli oggetti galleggiano in una sola acqua: quella visibile con il numero più alto, o la prima della scena in caso di parità. Le sue onde muovono anche le acque alla stessa altezza. Una telecamera in due acque segue la stessa regola",
+        "overlapPriority": "Gli oggetti galleggiano in una sola acqua: quella visibile con il numero più alto, o la prima della scena in caso di parità. Le sue onde muovono anche le acque alla stessa altezza",
         "waveSpread": "A 0 tutte le onde vanno nella stessa direzione; a 1 si incrociano come in mare",
         "wavePhase": "Sposta la partenza delle onde: 360 è un giro completo",
         "reflectivity": "La luce che la superficie rimanda vista di fronte: 0,25 per l’acqua",

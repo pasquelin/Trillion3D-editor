@@ -851,7 +851,7 @@
         "suction": "Die Kraft, die ein Objekt festhält, das aus dem Schlamm kommt: 0 für Wasser, 5000 bis 10000 für Schlamm",
         "underwater": "Hält die Wasseroberfläche sichtbar, wenn die Kamera darunter ist. Deaktiviert verdeckt der Himmel diese Oberfläche dort, wo kein Objekt darüber liegt. Der Rest des Bildes wird nicht eingefärbt",
         "depth": "Der Abstand bis zum Grund, für das Bild unter Wasser. Ist das Feld leer, sucht die Engine den Boden unter der Oberfläche",
-        "overlapPriority": "Objekte schwimmen nur in einem Wasser: im sichtbaren mit der höchsten Zahl oder bei Gleichstand im ersten der Szene. Seine Wellen bewegen auch die Gewässer auf gleicher Höhe. Eine Kamera in zwei Gewässern folgt derselben Regel",
+        "overlapPriority": "Objekte schwimmen nur in einem Wasser: im sichtbaren mit der höchsten Zahl oder bei Gleichstand im ersten der Szene. Seine Wellen bewegen auch die Gewässer auf gleicher Höhe",
         "waveSpread": "Bei 0 laufen alle Wellen in dieselbe Richtung; bei 1 kreuzen sie sich wie auf dem Meer",
         "wavePhase": "Verschiebt den Start der Wellen: 360 ist eine volle Umdrehung",
         "reflectivity": "Das Licht, das die Oberfläche bei senkrechtem Blick zurückwirft: 0,25 für Wasser",
