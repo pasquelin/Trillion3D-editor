@@ -50,6 +50,14 @@ describe('a Water', () => {
     expect(absorption.every(Number.isFinite)).toBe(true)
   })
 
+  it('is brown when murky, not black: it sends back a good part of the light it stops', () => {
+    const { absorption, scattering } = waterVolume(WATER_PRESETS.murky.look)
+    const sentBack = (channel: 0 | 1) =>
+      scattering[channel] / (scattering[channel] + absorption[channel])
+    expect(sentBack(0)).toBeGreaterThan(0.25)
+    expect(sentBack(1)).toBeGreaterThan(0.25)
+  })
+
   it('has waves as high as asked together, and none when still', () => {
     const heights = wavesOf({ ...WATER_DEFAULTS, waveHeight: 2 }).map(wave => wave.amplitude)
     expect(heights.reduce((sum, height) => sum + height, 0)).toBeCloseTo(2)

@@ -148,9 +148,9 @@ export const WATER_PRESETS = {
   },
   murky: {
     look: {
-      tint: '#7d7a45',
+      tint: '#a39d7a',
       visibility: 1.5,
-      cloudiness: 0.4,
+      cloudiness: 0.8,
       roughness: 0.08,
       waveHeight: 0,
       waveLength: 3,
