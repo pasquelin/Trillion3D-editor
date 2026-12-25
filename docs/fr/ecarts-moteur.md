@@ -196,7 +196,7 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
 - **En attendant** : poser un sol plus large que l'eau. Le texte du champ dit que le reste de l'image
   n'est pas teinté.
 - **À ajouter au moteur** : l'eau gardée devant le ciel ; l'image teintée et troublée sous la surface.
-- **Statut** : à demander.
+- **Statut** : demandé, pasquelin/Trillion3D#1819 (le ciel) et pasquelin/Trillion3D#1820 (sous la surface).
 
 ## L'eau : une seule par monde, immobile sans la physique
 
