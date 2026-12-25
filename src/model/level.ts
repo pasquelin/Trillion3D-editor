@@ -1173,7 +1173,7 @@ const WaterActor = ActorBase.extend({
     .max(WATER_RANGES.overlapPriority.max)
     .optional()
     .describe(
-      'Its rank: the highest of the scene is the one water the bodies float in, whose waves are drawn, and the one a camera inside several is under; 0 by default',
+      'Its rank: the highest of the scene is the one water the bodies float in and whose waves are drawn; 0 by default',
     ),
 })
 

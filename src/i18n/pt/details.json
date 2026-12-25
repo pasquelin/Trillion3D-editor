@@ -851,7 +851,7 @@
         "suction": "A força que segura um objeto que sai da lama: 0 para água, de 5000 a 10000 para uma lama",
         "underwater": "Mantém a superfície da água visível quando a câmera está abaixo dela. Desativado, o céu esconde essa superfície onde nenhum objeto está acima dela. O restante da imagem não é tingido",
         "depth": "A distância até o fundo, para a imagem debaixo d’água. Vazio, o motor procura o chão sob a superfície",
-        "overlapPriority": "Os objetos flutuam em uma só água: a visível de maior número, ou a primeira da cena em caso de empate. Suas ondas também movem as águas na mesma altura. Uma câmera dentro de duas águas segue a mesma regra",
+        "overlapPriority": "Os objetos flutuam em uma só água: a visível de maior número, ou a primeira da cena em caso de empate. Suas ondas também movem as águas na mesma altura",
         "waveSpread": "Em 0, todas as ondas vão no mesmo sentido; em 1, elas se cruzam como no mar",
         "wavePhase": "Desloca o início das ondas: 360 é uma volta completa",
         "reflectivity": "A luz que a superfície devolve vista de frente: 0,25 para água",
