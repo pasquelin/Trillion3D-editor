@@ -183,6 +183,21 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
   images sont prêtes ; une famille `cubeCapture` dans `objects` du schéma publié.
 - **Statut** : à demander.
 
+## L'eau : effacée devant le ciel, et aucune image sous la surface
+
+- **Constat** (vu dans l'éditeur, puis lu dans le code du moteur à `5d844346c6`) :
+  - Une eau sans objet derrière elle disparaît. Le ciel est posé après l'eau quand la caméra est hors
+    de l'eau (`stage: 'after'`, `sdk-browser/src/modules/water/waterView.ts`), et la recouvre. La
+    couche opaque disparaît aussi. Étapes : une scène « Empty », une Water, la caméra à (0, 4, 16)
+    vers (0, 1, 0) ; un sol sous l'eau la fait réapparaître.
+  - `mesh.waterBody.underwaterPostProcess` annonce une matière posée sur l'image quand la caméra est
+    sous la surface. Aucune passe ne la dessine : le champ change seulement l'ordre du ciel, du
+    brouillard et des nuages. Le sol et les objets vus sous l'eau ne prennent ni teinte ni flou.
+- **En attendant** : poser un sol plus large que l'eau. Le texte du champ dit que le reste de l'image
+  n'est pas teinté.
+- **À ajouter au moteur** : l'eau gardée devant le ciel ; l'image teintée et troublée sous la surface.
+- **Statut** : à demander.
+
 ## L'eau : une seule par monde, immobile sans la physique
 
 - **Constat** (lu dans le code du moteur à `5d844346c6`, non mesuré) :

@@ -849,7 +849,7 @@
         "current": "Carries the floating objects away, along the world’s axes",
         "yield": "The push the mud bears before an object sinks in: 0 for water, 2000 to 5000 for a soft mud",
         "suction": "The force that holds an object leaving the mud: 0 for water, 5000 to 10000 for a mud",
-        "underwater": "Tints and blurs the image when the camera goes under the surface. It costs frame time underwater only",
+        "underwater": "Keeps the surface of the water in view when the camera is under it. Off, the sky hides this surface where no object stands above it. The rest of the image is not tinted",
         "depth": "The distance to the bottom, for the underwater image. Empty, the engine looks for the ground under the surface",
         "overlapPriority": "Objects float in one water only: the visible one with the highest number, or the first in the scene if they are equal. Its waves also move the waters at the same height. A camera inside two waters follows the same rule",
         "waveSpread": "At 0 all the waves run the same way; at 1 they cross as at sea",
