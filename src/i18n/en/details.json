@@ -798,7 +798,7 @@
       },
       "preset": "Look",
       "presetOwn": "Custom",
-      "presetHint": "Writes the tint, the clarity, the waves and the current of this water. If the scene has other waters, their light patterns and ripples stay",
+      "presetHint": "Writes the tint, the clarity, the waves and the current of the selected water. The light patterns and small ripples belong to all the water of the scene: they change only when every water is selected",
       "presets": {
         "stream": "Stream",
         "lake": "Lake",
@@ -851,7 +851,7 @@
         "suction": "The force that holds an object leaving the mud: 0 for water, 5000 to 10000 for a mud",
         "underwater": "Tints and blurs the image when the camera goes under the surface. It costs frame time underwater only",
         "depth": "The distance to the bottom, for the underwater image. Empty, the engine looks for the ground under the surface",
-        "overlapPriority": "One water alone carries the waves and the objects: the one with the highest number. A camera inside two waters follows the same rule",
+        "overlapPriority": "Objects float in one water only: the visible one with the highest number, or the first in the scene if they are equal. Its waves also move the waters at the same height. A camera inside two waters follows the same rule",
         "waveSpread": "At 0 all the waves run the same way; at 1 they cross as at sea",
         "wavePhase": "Shifts where the waves start: 360 is a full turn",
         "reflectivity": "The light the surface sends back when seen straight on: 0.25 for water",
