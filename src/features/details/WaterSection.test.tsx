@@ -17,7 +17,14 @@ import { createActor, emptyLevel } from '@/model/factory'
 import type { Actor, JsonValue, Sky, Vec3 } from '@/model/level'
 import { presetOf, WATER_DEFAULTS, WATER_PRESETS, type WaterActor } from '@/model/water'
 import { WATER_RANGES } from '@/model/waterRanges'
-import { closeLevel, editLevel, openLevel, undoLevel, useLevelStore } from '@/stores/level'
+import {
+  closeLevel,
+  editLevel,
+  openLevel,
+  redoLevel,
+  undoLevel,
+  useLevelStore,
+} from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import schema from '../../../public/engine/schema.json'
 import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
@@ -117,6 +124,8 @@ it('gives an agent every field of the panel by the same command, one undo step',
   expect(waters()).toMatchObject([patch, patch])
   undoLevel()
   expect(waters()).toEqual([water(), water({ id: 'pool' })])
+  redoLevel()
+  expect(waters()).toMatchObject([patch, patch])
 })
 
 describe('the rows of a Water', () => {
