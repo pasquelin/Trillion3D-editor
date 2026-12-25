@@ -851,7 +851,7 @@
         "suction": "La force qui retient un objet qui sort de la boue : 0 pour de l’eau, 5000 à 10000 pour une boue",
         "underwater": "Garde la surface de l’eau visible quand la caméra est dessous. Désactivé, le ciel cache cette surface là où aucun objet ne se trouve au-dessus. Le reste de l’image n’est pas teinté",
         "depth": "La distance jusqu’au fond, pour l’image sous l’eau. Vide, le moteur cherche le sol sous la surface",
-        "overlapPriority": "Les objets flottent dans une seule eau : la visible qui a le plus grand nombre, ou la première de la scène en cas d’égalité. Ses vagues déplacent aussi les eaux à la même hauteur. Une caméra dans deux eaux suit la même règle",
+        "overlapPriority": "Les objets flottent dans une seule eau : la visible qui a le plus grand nombre, ou la première de la scène en cas d’égalité. Ses vagues déplacent aussi les eaux à la même hauteur",
         "waveSpread": "À 0, toutes les vagues vont dans le même sens ; à 1, elles se croisent comme en mer",
         "wavePhase": "Décale le départ des vagues : 360 fait un tour complet",
         "reflectivity": "La lumière que la surface renvoie vue de face : 0,25 pour de l’eau",

@@ -851,7 +851,7 @@
         "suction": "Lực giữ vật đang thoát khỏi bùn: 0 cho nước, 5000 đến 10000 cho bùn",
         "underwater": "Giữ cho mặt nước vẫn hiển thị khi camera ở bên dưới. Khi tắt, bầu trời che mặt nước này ở những chỗ không có vật thể nào phía trên. Phần còn lại của hình ảnh không bị nhuộm màu",
         "depth": "Khoảng cách đến đáy, dùng cho hình ảnh dưới nước. Nếu để trống, engine tìm mặt đất dưới mặt nước",
-        "overlapPriority": "Vật thể chỉ nổi trong một vùng nước: vùng đang hiển thị có số lớn nhất, hoặc vùng đầu tiên trong cảnh nếu bằng nhau. Sóng của vùng đó cũng làm chuyển động các vùng nước ở cùng độ cao. Camera nằm trong hai vùng nước theo cùng quy tắc",
+        "overlapPriority": "Vật thể chỉ nổi trong một vùng nước: vùng đang hiển thị có số lớn nhất, hoặc vùng đầu tiên trong cảnh nếu bằng nhau. Sóng của vùng đó cũng làm chuyển động các vùng nước ở cùng độ cao",
         "waveSpread": "Ở 0, mọi sóng đi cùng một hướng; ở 1, chúng đan chéo như trên biển",
         "wavePhase": "Dịch điểm bắt đầu của sóng: 360 là trọn một vòng",
         "reflectivity": "Ánh sáng mặt nước phản lại khi nhìn thẳng: 0,25 cho nước",

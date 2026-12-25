@@ -111,6 +111,7 @@ it('gives an agent every field of the panel by the same command, one undo step',
   for (const name of Object.keys(WATER_DEFAULTS))
     expect(JSON.stringify(asked)).toContain(`"${name}":{`)
   const patch = {
+    depth: 7,
     waveSpread: 0.4,
     wavePhase: 90,
     reflectivity: 0.5,
