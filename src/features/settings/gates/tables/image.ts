@@ -417,6 +417,7 @@ export const IMAGE_GATES: readonly Gate[] = [
       'temporalWaveOps',
       'temporalWaveSize',
       'temporalHalfPrecision',
+      'temporalHistoryValidityBilinear',
       'temporalHistorySampleCount',
       'temporalShadingRejectionSampleCount',
       'temporalVelocityWeightClampingSampleCount',

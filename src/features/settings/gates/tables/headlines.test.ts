@@ -118,6 +118,44 @@ describe('what the audit counted, on a new project', () => {
   })
 })
 
+describe('the probes traced a share an image', () => {
+  const SHARE = 'viewProbeAmortizedTracing'
+  const PERIOD = 'viewProbeAmortizedTracingPeriod'
+  const under = (values: object) => reasonsWith({ project: project({ values }) })
+  const gate = (name: string) => `engineFields.gates.indirectLight.${name}`
+
+  it('offers the switch, and greys its period until it is on', () => {
+    expect(reasonOf(under({}), SHARE)).toBeUndefined()
+    expect(reasonOf(under({}), PERIOD)).toBe(gate('viewProbeAmortizedTracingOn'))
+    expect(reasonOf(under({ [SHARE]: true }), PERIOD)).toBeUndefined()
+  })
+
+  it.each([
+    [{ bounce: false }, 'bounceOn'],
+    [{ finalGatherAlgorithm: 'reservoirs' }, 'finalGatherViewProbes'],
+    [{ viewProbeExactMode: true }, 'viewProbeExactModeOff'],
+    [{ viewProbeTemporal: false }, 'viewProbeTemporalOn'],
+    [{ viewProbeGatherScale: 1.5 }, 'viewProbeGatherScaleUnder15'],
+  ])('greys both where every probe is traced at every image: %j', (values, why) => {
+    const reasons = under({ [SHARE]: true, ...values })
+    expect(reasonOf(reasons, SHARE)).toBe(gate(why))
+    expect(reasonOf(reasons, PERIOD)).toBe(gate(why))
+  })
+
+  it('keeps them where the tracing already takes the rays the gather is held to', () => {
+    const reasons = under({ viewProbeGatherScale: 2, viewProbeTracingResolution: 16 })
+    expect(reasonOf(reasons, SHARE)).toBeUndefined()
+  })
+
+  it('greys the history’s one-read check while the temporal anti-aliasing is off', () => {
+    const name = 'temporalHistoryValidityBilinear'
+    expect(reasonOf(under({}), name)).toBeUndefined()
+    expect(reasonOf(under({ temporalAntialiasing: 'off' }), name)).toBe(
+      'engineFields.gates.image.taaOn',
+    )
+  })
+})
+
 describe('what a quality preset writes', () => {
   const smooth = reasonsWith({ project: project({ quality: { preset: 'smooth' } }) })
 
