@@ -49,8 +49,8 @@ export function writeCubeCapture(object: Object3D, actor: CaptureActor): void {
 }
 
 /**
- * Has the engine capture `object`'s cube again, the old one shown until the new one is whole. A
- * `World` publishes no such order (`docs/fr/ecarts-moteur.md`): the engine captures again one whose
+ * Has the engine capture `object`'s cube again, the old one shown until the new one is whole. The
+ * engine's own order takes every capture of the world (`docs/fr/ecarts-moteur.md`): it captures again one whose
  * point moved, so the point moves by a millionth of a metre, a new one each time.
  */
 export function recapture(object: Object3D, actor: CaptureActor): void {
