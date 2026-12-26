@@ -10,7 +10,7 @@ import { BOUNCE_ON, RAY_TRACING_ON, SCENE_TRACES_ON } from './facts'
 
 const reason = reasonIn('indirectLight')
 
-/** The 166 settings only the dynamic global illumination reads: the family but six read elsewhere and the diagnostics, two more read by the translucent marking. */
+/** The 168 settings only the dynamic global illumination reads: the family but six read elsewhere and the diagnostics, two more read by the translucent marking. */
 const GI: readonly string[] = [
   'viewProbeQuality',
   'viewProbeUpdateSpeed',
@@ -23,6 +23,8 @@ const GI: readonly string[] = [
   'viewProbeSpatialFilterKernel',
   'viewProbeMaxRayIntensity',
   'viewProbeTemporal',
+  'viewProbeAmortizedTracing',
+  'viewProbeAmortizedTracingPeriod',
   'viewProbeClearHistoryEveryFrame',
   'viewProbeExactMode',
   'viewProbeDebugForceTracesMoving',
@@ -216,6 +218,8 @@ const PROBE_PASS: readonly string[] = [
   'viewProbeSpatialFilterKernel',
   'viewProbeMaxRayIntensity',
   'viewProbeTemporal',
+  'viewProbeAmortizedTracing',
+  'viewProbeAmortizedTracingPeriod',
   'viewProbeClearHistoryEveryFrame',
   'viewProbeDebugForceTracesMoving',
   'viewProbeDownsampleFactor',
@@ -293,6 +297,8 @@ const GATHERED: readonly string[] = [
   'viewProbeSpatialFilterKernel',
   'viewProbeMaxRayIntensity',
   'viewProbeTemporal',
+  'viewProbeAmortizedTracing',
+  'viewProbeAmortizedTracingPeriod',
   'viewProbeClearHistoryEveryFrame',
   'viewProbeDebugForceTracesMoving',
   'viewProbeDownsampleFactor',
@@ -520,6 +526,8 @@ export const INDIRECT_LIGHT_GATES: readonly Gate[] = [
       'viewProbeDownsampleFactor',
       'viewProbeTracingResolution',
       'viewProbeGatherScale',
+      'viewProbeAmortizedTracing',
+      'viewProbeAmortizedTracingPeriod',
     ],
     when: off('viewProbeExactMode'),
     reason: reason('viewProbeExactModeOff'),
@@ -584,6 +592,30 @@ export const INDIRECT_LIGHT_GATES: readonly Gate[] = [
     ],
     when: on('viewProbeTemporal'),
     reason: reason('viewProbeTemporalOn'),
+  },
+  // `sdk-browser/src/lighting/bounce/screen/historyWgsl.ts`: `if(clip.w<=0.0||!spFlag(SP_FLAG_TEMPORAL)){return out;}`: with no history, every probe is traced at every image.
+  {
+    fields: ['viewProbeAmortizedTracing', 'viewProbeAmortizedTracingPeriod'],
+    when: on('viewProbeTemporal'),
+    reason: reason('viewProbeTemporalOn'),
+  },
+  // `sdk-core/src/bounce/viewProbeResolve.ts`: `...sharesOf(values, casts, speed, gatherResolution > tracingResolution)`; a tracing raised by the
+  // level, the quality or by hand may already take the sixteen rays a side the gather is held to: not greyed then.
+  {
+    fields: ['viewProbeAmortizedTracing', 'viewProbeAmortizedTracingPeriod'],
+    when: any(
+      below('viewProbeGatherScale', 1.5),
+      equals('viewProbes', 'cinematic'),
+      above('viewProbeQuality', 1),
+      above('viewProbeTracingResolution', 8),
+    ),
+    reason: reason('viewProbeGatherScaleUnder15'),
+  },
+  // `sdk-core/src/bounce/viewProbeResolve.ts`: `tracePeriod: amortized`.
+  {
+    fields: ['viewProbeAmortizedTracingPeriod'],
+    when: on('viewProbeAmortizedTracing'),
+    reason: reason('viewProbeAmortizedTracingOn'),
   },
   // `sdk-browser/src/lighting/bounce/viewProbes/encode.ts`: `if (settings.values.viewProbeImportanceSampling)`.
   {
