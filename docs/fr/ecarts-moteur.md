@@ -164,6 +164,8 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
      ciel, comme en plein air.
 - **En attendant** : `createMirrorMarks` (`src/runtime/planarReflections.ts`) ajoute les repères à la
   liste `hidden` de chaque miroir avant chaque image. Le reste n'a pas de contournement.
+- **Contournement à retirer** : `src/model/planarReflection.ts` lit encore les valeurs et les bornes dans
+  la copie du moteur. Le schéma les publie depuis `1296821edb` (`objectDefaults`).
 - **À ajouter au moteur** : les miroirs dans une image de référence et dans toutes les vues ; les
   objets d'un monde construit dans `hidden` ; `editorHelper` lu par le miroir comme par les captures ;
   la même réponse pour une pièce fermée dans les deux sortes d'unités.
@@ -178,8 +180,10 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
 - **En attendant** : le bouton « Capturer » déplace le point de capture d'un millionième de mètre
   (`recapture`, `src/runtime/cubeCaptures.ts`). Le moteur refait alors cette capture seule, et montre
   l'ancienne image jusqu'à la fin.
+- **Contournement à retirer** : `src/model/cubeCapture.ts` lit encore les valeurs et les bornes dans la
+  copie du moteur. Le schéma les publie depuis `1296821edb` (`objectDefaults`).
 - **À ajouter au moteur** : `world.recaptureCubeCaptures(ids?)`.
-- **Statut** : à demander ; pasquelin/Trillion3D#1739 a apporté l'ordre pour toutes les captures.
+- **Statut** : à demander.
 
 ## L'eau : effacée devant le ciel, et aucune image sous la surface
 
