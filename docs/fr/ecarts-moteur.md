@@ -151,37 +151,35 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
 - **À ajouter au moteur** : une famille `fogSphere` dans `objects` du schéma publié.
 - **Statut** : à demander.
 
-## La réflexion plane : réglages non publiés, image de référence refusée
+## La réflexion plane : image de référence refusée, une seule vue
 
-- **Constat** (lu dans le code du moteur à `4f0390a98c`, non mesuré) :
-  1. le schéma ne publie ni les champs, ni les valeurs, ni les bornes de `object.planarReflection` ;
-  2. une image de référence refuse une vue où un miroir se voit (`referenceStand.ts`) ;
-  3. seule la vue principale lit les miroirs : les trois autres vues, et l'onglet d'une séquence,
+- **Constat** (lu dans le code du moteur à `1296821edb`, non mesuré) :
+  1. une image de référence refuse une vue où un miroir se voit (`referenceStand.ts`) ;
+  2. seule la vue principale lit les miroirs : les trois autres vues, et l'onglet d'une séquence,
      ne les montrent pas ;
-  4. le miroir laisse de côté des objets de la scène (`hidden`), jamais un objet d'un monde construit ;
-  5. le miroir ne lit ni `visibleInReflections` ni `editorHelper` : il montre les repères de l'éditeur
-     (cadres, cages, corps des lumières), que les captures laissent de côté.
-- **En attendant** : `src/model/planarReflection.ts` lit les valeurs et les bornes dans la copie du
-  moteur, par `resolvePlanarReflection`. Rien n'est recopié. `createMirrorMarks`
-  (`src/runtime/planarReflections.ts`) ajoute les repères à la liste `hidden` de chaque miroir avant
-  chaque image. Le reste n'a pas de contournement.
-- **À ajouter au moteur** : une famille `planarReflection` dans `objects` du schéma publié ; les
-  miroirs dans une image de référence et dans toutes les vues ; les objets d'un monde construit
-  dans `hidden` ; `editorHelper` lu par le miroir comme par les captures.
-- **Statut** : à demander.
+  3. le miroir laisse de côté des objets de la scène (`hidden`), jamais un objet d'un monde construit ;
+  4. le miroir ne lit ni `visibleInReflections` ni `editorHelper` : il montre les repères de l'éditeur
+     (cadres, cages, corps des lumières), que les captures laissent de côté ;
+  5. sous des lumières en unités physiques, un métal vu dans le miroir d'une pièce fermée reflète le
+     ciel, comme en plein air.
+- **En attendant** : `createMirrorMarks` (`src/runtime/planarReflections.ts`) ajoute les repères à la
+  liste `hidden` de chaque miroir avant chaque image. Le reste n'a pas de contournement.
+- **À ajouter au moteur** : les miroirs dans une image de référence et dans toutes les vues ; les
+  objets d'un monde construit dans `hidden` ; `editorHelper` lu par le miroir comme par les captures ;
+  la même réponse pour une pièce fermée dans les deux sortes d'unités.
+- **Statut** : demandé, pasquelin/Trillion3D#1739 (l'image de référence, les vues, le monde construit) et
+  pasquelin/Trillion3D#1746 (la pièce fermée) ; `editorHelper` à demander.
 
-## La capture de réflexion : aucun ordre de capture sur `World`
+## La capture de réflexion : aucun ordre pour une seule capture
 
-- **Constat** (lu dans le code du moteur à `4f0390a98c`, non mesuré) : `recaptureCubeCaptures` existe
-  sur la session de l'explorateur, jamais sur un `World`. Le schéma ne publie ni les champs, ni les
-  valeurs, ni les bornes de `object.cubeCapture`. Rien ne dit quand une capture est finie.
+- **Constat** (lu dans le code du moteur à `1296821edb`, non mesuré) : `world.recaptureCubeCaptures()`
+  refait toutes les captures de la scène. Il ne prend pas la liste de celles à refaire, que le bouton
+  « Capturer » et l'action `viewport.captureReflections` acceptent.
 - **En attendant** : le bouton « Capturer » déplace le point de capture d'un millionième de mètre
-  (`recapture`, `src/runtime/cubeCaptures.ts`). Le moteur capture alors de nouveau, et montre
-  l'ancienne image jusqu'à la fin. `src/model/cubeCapture.ts` lit les valeurs et les bornes dans la
-  copie du moteur, par `resolveCubeCapture`.
-- **À ajouter au moteur** : `world.recaptureCubeCaptures(ids?)`, avec une promesse tenue quand les
-  images sont prêtes ; une famille `cubeCapture` dans `objects` du schéma publié.
-- **Statut** : à demander.
+  (`recapture`, `src/runtime/cubeCaptures.ts`). Le moteur refait alors cette capture seule, et montre
+  l'ancienne image jusqu'à la fin.
+- **À ajouter au moteur** : `world.recaptureCubeCaptures(ids?)`.
+- **Statut** : à demander ; pasquelin/Trillion3D#1739 a apporté l'ordre pour toutes les captures.
 
 ## L'eau : effacée devant le ciel, et aucune image sous la surface
 
@@ -198,16 +196,14 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
 - **À ajouter au moteur** : l'eau gardée devant le ciel ; l'image teintée et troublée sous la surface.
 - **Statut** : demandé, pasquelin/Trillion3D#1819 (le ciel) et pasquelin/Trillion3D#1820 (sous la surface).
 
-## L'eau : une seule par monde, immobile sans la physique
+## L'eau : une seule par monde
 
-- **Constat** (lu dans le code du moteur à `5d844346c6`, non mesuré) :
+- **Constat** (lu dans le code du moteur à `1296821edb`, non mesuré) :
   - `world.physics.water` est un seul plan sans bord, à une seule hauteur
-    (`sdk-browser/src/physics/worldPhysics.ts:171-181`). Un volume sans eau ne le coupe pas : un objet
+    (`sdk-browser/src/physics/worldPhysics.ts:175-186`). Un volume sans eau ne le coupe pas : un objet
     flotte aussi dans la coque d'un bateau.
   - `WaterSurface` est publiée comme type seul (`sdk-browser/src/index.ts:59`,
     `sdk/browser/fluids.ts:42`). Une page ne peut pas en créer une pour une eau à une autre hauteur.
-  - Le temps de l'eau reste à 0 sans session de physique
-    (`sdk-browser/src/physics/worldPhysicsState.ts:122-123`).
   - Les vagues dessinées et la poussée viennent du même objet : on ne peut pas avoir l'une sans l'autre.
   - Changer la hauteur de l'eau relance ses vagues à 0 seconde et réveille tous les corps. L'éditeur
     compte lui-même le temps des vagues, donne leurs phases et ignore un écart de moins d'un millimètre.
@@ -215,17 +211,19 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
     le découpage s'arrête à 256 mailles par côté.
   - Le schéma ne publie ni les champs, ni les valeurs, ni les bornes de `physics.water`,
     `mesh.waterBody` et `object.waterExclusion`.
-  - `docs/sdk/lights/thin-water.md:45` écrit `water.waves = world.physics.water` : il faut
-    `waterSurface`.
+  - L'eau d'un modèle chargé ne prend ni petites rides ni motifs de lumière.
+  - L'eau ne reflète aucun objet, même avec `thinWaterReflection` activé.
 - **En attendant** : l'eau de plus haute priorité porte la physique (`floatingWater`,
-  `src/model/water.ts`). Une eau à une autre hauteur reste plate, sans rides ni motifs de lumière. L'eau
-  est immobile dans la vue. `src/model/water.ts` tient les valeurs du moteur et
-  `src/model/waterRanges.ts` les bornes. Une vague de moins de quatre mailles est retirée du dessin et
+  `src/model/water.ts`). Une eau à une autre hauteur reste sans vagues, avec ses petites
+  rides. `src/model/water.ts` tient les valeurs du moteur et `src/model/waterRanges.ts` les bornes.
+  Une vague de moins de quatre mailles est retirée du dessin et
   de la flottaison (`heldWaves`) ; les petites rides gardent le détail.
 - **À ajouter au moteur** : plusieurs eaux physiques, avec des bords et une hauteur chacune ; le volume
-  sans eau lu par la physique ; `WaterSurface` publiée comme classe ; un temps de l'eau qui avance sans
-  physique ; une surface de mer dont les mailles suivent la caméra, pour une grande étendue ; ces champs dans le schéma publié.
-- **Statut** : à demander.
+  sans eau lu par la physique ; `WaterSurface` publiée comme classe ; une surface de mer
+  dont les mailles suivent la caméra, pour une grande étendue ; ces champs dans le schéma publié ; les
+  rides, les motifs et les reflets qui manquent.
+- **Statut** : demandé, pasquelin/Trillion3D#1748 (plusieurs eaux), pasquelin/Trillion3D#1759 (l'eau
+  d'un modèle) et pasquelin/Trillion3D#1743 (les reflets) ; le schéma et la surface de mer sont à demander.
 
 ## L'export glTF d'une scène : ce que le moteur ne peut pas écrire
 
