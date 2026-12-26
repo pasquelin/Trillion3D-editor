@@ -5,7 +5,7 @@ import { mergedSettings } from '@/engine/engineSettings'
 import { emptyLevel } from '@/model/factory'
 import { parseLevel, type QualityResolution } from '@/model/level'
 import { Project } from '@/model/project'
-import { openLevel, redoLevel, undoLevel, useLevelStore } from '@/stores/level'
+import { openLevel, redoLevel, requireLevel, undoLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { ENGINE_ACTIONS } from './actions'
@@ -88,7 +88,7 @@ describe('engine.setSettings on the probes traced a share an image and the histo
     redoLevel()
     expect(held()).toEqual(VALUES)
 
-    const saved = parseLevel(JSON.parse(JSON.stringify(useLevelStore.getState().level)))
+    const saved = parseLevel(JSON.parse(JSON.stringify(requireLevel())))
     expect(saved).toMatchObject({ level: { settings: { engine: { values: VALUES } } } })
   })
 
