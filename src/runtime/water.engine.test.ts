@@ -33,6 +33,12 @@ function exclusion(fields: Partial<ActorOf<'waterExclusion'>>): Actor {
   return { ...actor, ...fields, id: 'box' }
 }
 
+/** The transform of a water whose object stands at `height`. */
+const at = (height: number) => ({
+  ...createActor('water').transform,
+  position: [0, height, 0] satisfies Vec3,
+})
+
 /** The world's physics, which makes the surface of a water as the engine's does: with its class. */
 function shown() {
   const root = engine.object.group()
@@ -41,6 +47,8 @@ function shown() {
   let sets = 0
   const clock = createStepClock(STEP)
   let waterAt = 0
+  /** Seconds the water ran with no physics: the engine counts them by the frame (`runWater`). */
+  let alone = 0
   const physics = {
     enabled: true,
     paused: false,
@@ -51,11 +59,12 @@ function shown() {
     set water(next) {
       sets++
       waterAt = clock.steps
+      alone = 0
       spec = next
       surface = next && (surface?._declare(next) ?? new WaterSurface(next))
     },
     get waterSurface() {
-      surface?.setTime(clock.pace.since(waterAt))
+      surface?.setTime(physics.enabled ? clock.pace.since(waterAt) : alone)
       return surface
     },
   }
@@ -70,7 +79,8 @@ function shown() {
     /** A frame of the game, then the physics'. */
     frame(dt: number) {
       sync.followWaters(dt)
-      clock.frame(dt)
+      if (physics.enabled) clock.frame(dt)
+      else alone += dt
     },
     follow: (dt: number) => sync.followWaters(dt),
     hold: (id: string, on: boolean) => sync.hold(id, on),
@@ -220,6 +230,22 @@ describe('a Water a script moves', () => {
     scene.mesh('lake').position.y = 3
     scene.follow(1 / 60)
     expect(phases()).toEqual(before)
+  })
+
+  it('keeps its waves running while it moves with no physics: the engine’s own time carries them', () => {
+    const scene = shown()
+    scene.physics.enabled = false
+    scene.draw(water('lake'))
+    const phase = () => scene.physics.water?.waves?.[0]?.phase ?? NaN
+    const before = phase()
+    // A handle moves it at each image: each move sets the water, whose time starts over.
+    for (let image = 1; image <= 6; image++) {
+      scene.frame(STEP)
+      scene.draw(water('lake', { transform: at(image / 10) }))
+    }
+    const { wavelength = NaN } = scene.physics.water?.waves?.[0] ?? {}
+    const pace = Math.sqrt((engine.GRAVITY_PRESETS.earth * 2 * Math.PI) / wavelength)
+    expect((phase() - before) / pace).toBeCloseTo(6 * STEP, 5)
   })
 
   it('sets no water for less than a millimetre', () => {

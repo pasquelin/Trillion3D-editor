@@ -23,4 +23,5 @@ export const FRAME_COST: Readonly<Record<string, FrameCost>> = {
   thinWaterRefractionCulling: 'saves',
   thinWaterCaustics: 'costs',
   thinWaterRipples: 'costs',
+  viewProbeAmortizedTracing: 'saves',
 }

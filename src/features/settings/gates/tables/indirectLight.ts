@@ -1,4 +1,17 @@
-import { above, all, among, any, below, differs, equals, lineIs, off, on } from '../conditions'
+import {
+  above,
+  all,
+  among,
+  any,
+  atLeast,
+  atMost,
+  below,
+  differs,
+  equals,
+  lineIs,
+  off,
+  on,
+} from '../conditions'
 import { reasonIn, type Gate } from '../gate'
 import { BOUNCE_ON, RAY_TRACING_ON, SCENE_TRACES_ON } from './facts'
 
@@ -10,7 +23,7 @@ import { BOUNCE_ON, RAY_TRACING_ON, SCENE_TRACES_ON } from './facts'
 
 const reason = reasonIn('indirectLight')
 
-/** The 166 settings only the dynamic global illumination reads: the family but six read elsewhere and the diagnostics, two more read by the translucent marking. */
+/** The settings only the dynamic global illumination reads: the family but six read elsewhere and the diagnostics, two more read by the translucent marking. */
 const GI: readonly string[] = [
   'viewProbeQuality',
   'viewProbeUpdateSpeed',
@@ -23,6 +36,8 @@ const GI: readonly string[] = [
   'viewProbeSpatialFilterKernel',
   'viewProbeMaxRayIntensity',
   'viewProbeTemporal',
+  'viewProbeAmortizedTracing',
+  'viewProbeAmortizedTracingPeriod',
   'viewProbeClearHistoryEveryFrame',
   'viewProbeExactMode',
   'viewProbeDebugForceTracesMoving',
@@ -216,6 +231,8 @@ const PROBE_PASS: readonly string[] = [
   'viewProbeSpatialFilterKernel',
   'viewProbeMaxRayIntensity',
   'viewProbeTemporal',
+  'viewProbeAmortizedTracing',
+  'viewProbeAmortizedTracingPeriod',
   'viewProbeClearHistoryEveryFrame',
   'viewProbeDebugForceTracesMoving',
   'viewProbeDownsampleFactor',
@@ -293,6 +310,8 @@ const GATHERED: readonly string[] = [
   'viewProbeSpatialFilterKernel',
   'viewProbeMaxRayIntensity',
   'viewProbeTemporal',
+  'viewProbeAmortizedTracing',
+  'viewProbeAmortizedTracingPeriod',
   'viewProbeClearHistoryEveryFrame',
   'viewProbeDebugForceTracesMoving',
   'viewProbeDownsampleFactor',
@@ -387,6 +406,44 @@ const GATHERED: readonly string[] = [
   'resampledGatherNearOcclusion',
   'resampledGatherNearOcclusionMaxScreenTraceFraction',
 ]
+
+/** The probes traced a share an image, and the images of their turn. */
+const AMORTIZED: readonly string[] = [
+  'viewProbeAmortizedTracing',
+  'viewProbeAmortizedTracingPeriod',
+]
+
+/**
+ * A pixel's history holds two images or more: the frames over the square root of the speed, used up
+ * to 8, round to two (`sharesOf`, `sdk-core/src/bounce/viewProbeResolve.ts`).
+ */
+const HOLDS_TWO_FRAMES = any(
+  above('viewProbeMaxFramesAccumulated', 4),
+  ...[2, 3, 4].map(frames =>
+    all(
+      equals('viewProbeMaxFramesAccumulated', frames),
+      atMost('viewProbeUpdateSpeed', (frames / 1.5) ** 2),
+    ),
+  ),
+)
+
+/** The quality from which a probe asked for `side` rays a side traces sixteen: the next power of two of nine. */
+const sixteenFrom = (side: number) => atLeast('viewProbeQuality', (9 / side) ** 2)
+
+/**
+ * The probes trace the sixteen rays a side the gather is held to (`resolveViewProbes`,
+ * `sdk-core/src/bounce/viewProbeResolve.ts`): the level's side, or the one written, times the
+ * quality's square root.
+ */
+const TRACES_SIXTEEN = any(
+  all(
+    equals('viewProbeTracingResolution', -1),
+    any(sixteenFrom(8), all(equals('viewProbes', 'cinematic'), sixteenFrom(16))),
+  ),
+  ...Array.from({ length: 16 }, (_, index) =>
+    all(equals('viewProbeTracingResolution', index + 1), sixteenFrom(index + 1)),
+  ),
+)
 
 /** The table's order is what a row quotes: a root comes before what hangs from it. */
 export const INDIRECT_LIGHT_GATES: readonly Gate[] = [
@@ -520,6 +577,8 @@ export const INDIRECT_LIGHT_GATES: readonly Gate[] = [
       'viewProbeDownsampleFactor',
       'viewProbeTracingResolution',
       'viewProbeGatherScale',
+      'viewProbeAmortizedTracing',
+      'viewProbeAmortizedTracingPeriod',
     ],
     when: off('viewProbeExactMode'),
     reason: reason('viewProbeExactModeOff'),
@@ -581,9 +640,30 @@ export const INDIRECT_LIGHT_GATES: readonly Gate[] = [
       'viewProbeFastUpdateFraction',
       'viewProbeMaxFastUpdate',
       'viewProbeOcclusionClampScale',
+      ...AMORTIZED,
     ],
     when: on('viewProbeTemporal'),
     reason: reason('viewProbeTemporalOn'),
+  },
+  // `sdk-browser/src/modules/bounce/viewProbes/frame.ts`, `historyKept`: `!settings.values.viewProbeClearHistoryEveryFrame &&`; `params.ts`: `image.history && amortized ? tracePeriod : 0`.
+  {
+    fields: AMORTIZED,
+    when: off('viewProbeClearHistoryEveryFrame'),
+    reason: reason('viewProbeClearHistoryEveryFrameOff'),
+  },
+  // `sdk-core/src/bounce/viewProbeResolve.ts`: `Math.min(values.viewProbeAmortizedTracingPeriod, maxFramesAccumulated)`.
+  { fields: AMORTIZED, when: HOLDS_TWO_FRAMES, reason: reason('viewProbeFramesHeldTwo') },
+  // `sdk-core/src/bounce/viewProbeResolve.ts`: `...sharesOf(values, casts, speed, gatherResolution > tracingResolution)`.
+  {
+    fields: AMORTIZED,
+    when: any(below('viewProbeGatherScale', 1.5), TRACES_SIXTEEN),
+    reason: reason('viewProbeGatherScaleUnder15'),
+  },
+  // `sdk-core/src/bounce/viewProbeResolve.ts`: `tracePeriod: amortized`.
+  {
+    fields: ['viewProbeAmortizedTracingPeriod'],
+    when: on('viewProbeAmortizedTracing'),
+    reason: reason('viewProbeAmortizedTracingOn'),
   },
   // `sdk-browser/src/lighting/bounce/viewProbes/encode.ts`: `if (settings.values.viewProbeImportanceSampling)`.
   {

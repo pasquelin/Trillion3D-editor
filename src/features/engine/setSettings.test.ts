@@ -3,9 +3,9 @@ import { registerActions, runAction } from '@/core/actions/registry'
 import type { EngineSchema } from '@/engine/engineSchema'
 import { mergedSettings } from '@/engine/engineSettings'
 import { emptyLevel } from '@/model/factory'
-import type { QualityResolution } from '@/model/level'
+import { parseLevel, type QualityResolution } from '@/model/level'
 import { Project } from '@/model/project'
-import { openLevel, useLevelStore } from '@/stores/level'
+import { openLevel, redoLevel, requireLevel, undoLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { ENGINE_ACTIONS } from './actions'
@@ -65,6 +65,36 @@ describe('engine.setSettings while the project switches a module off', () => {
       values: { bounce: false },
     })
     expect(result.ok ? '' : result.error).toBe('')
+  })
+})
+
+describe('engine.setSettings on the probes traced a share an image and the history’s one-read check', () => {
+  const VALUES = {
+    viewProbeAmortizedTracing: true,
+    viewProbeAmortizedTracingPeriod: 8,
+    temporalHistoryValidityBilinear: true,
+  }
+  const held = () => useLevelStore.getState().level?.settings.engine?.values
+  const set = (values: object) => runAction('engine.setSettings', { scope: 'level', values }, 'mcp')
+  beforeEach(() => open())
+
+  it('writes them in one undo step, which the saved scene keeps', async () => {
+    const result = await set(VALUES)
+    expect(result.ok ? '' : result.error).toBe('')
+    expect(held()).toEqual(VALUES)
+
+    undoLevel()
+    expect(held()).toBeUndefined()
+    redoLevel()
+    expect(held()).toEqual(VALUES)
+
+    const saved = parseLevel(JSON.parse(JSON.stringify(requireLevel())))
+    expect(saved).toMatchObject({ level: { settings: { engine: { values: VALUES } } } })
+  })
+
+  it.each([1, 17, 2.5])('refuses a period of %d images', async period => {
+    expect((await set({ viewProbeAmortizedTracingPeriod: period })).ok).toBe(false)
+    expect(held()).toBeUndefined()
   })
 })
 
