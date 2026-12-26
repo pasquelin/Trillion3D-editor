@@ -271,10 +271,11 @@ export function createWaterLink(
     }
     const key = spec ? JSON.stringify(spec) : ''
     if (physics && key !== set) {
-      // The physics did not run as the game did, its files on their way for one: its time is the one
-      // seen.
+      // The engine's time is the one seen where no physics runs, in the edit view for one, and where
+      // it did not run as the game did, its files on their way for one.
       const seen = physics.waterSurface?.time
-      ran += seen !== undefined && Math.abs(since - seen) > OUT_OF_STEP ? seen : since
+      const theirs = !physics.enabled || Math.abs(since - (seen ?? since)) > OUT_OF_STEP
+      ran += theirs ? (seen ?? since) : since
       since = 0
       // Set as they began, the waves would start over at each frame a script moves their water.
       physics.water = spec && { ...spec, waves: wavesNow(waves) }
