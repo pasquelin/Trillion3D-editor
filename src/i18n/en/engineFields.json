@@ -7968,8 +7968,8 @@
             "other": "Other"
           },
           "side": {
-            "0": "Middle",
             "-1": "Left",
+            "0": "Middle",
             "1": "Right"
           }
         },
@@ -8366,6 +8366,8 @@
         "viewProbeSkipHairHitsOff": "Turn off “View Probe Skip Hair Hits” first (Rendering › Indirect Light).",
         "viewProbeTemporalOn": "Turn on “View Probe Temporal” first (Rendering › Indirect Light).",
         "viewProbeAmortizedTracingOn": "Turn on “View Probe Amortized Tracing” first (Rendering › Indirect Light).",
+        "viewProbeClearHistoryEveryFrameOff": "Turn off “View Probe Clear History Every Frame” first (Rendering › Indirect Light).",
+        "viewProbeFramesHeldTwo": "Raise “View Probe Max Frames Accumulated” first, or lower “View Probe Update Speed” (Rendering › Indirect Light).",
         "viewProbeGatherScaleUnder15": "Set “View Probe Gather Scale” under 1.5 first (Rendering › Indirect Light).",
         "viewProbeImportanceSamplingOn": "Turn on “View Probe Importance Sampling” first (Rendering › Indirect Light).",
         "viewProbeImportanceIncomingLightingOn": "Turn on “Importance Incoming Lighting” first (Rendering › Indirect Light).",

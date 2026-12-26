@@ -6,7 +6,7 @@ import { TRANSLATIONS } from '@/i18n'
 import type { Level } from '@/model/level'
 import { isRecord } from '@shared/guards'
 import schemaText from '../../../../../public/engine/schema.json?raw'
-import { gateKey, gateReasons } from '../gate'
+import { gateKey, gateReasons, reasonIn } from '../gate'
 import { settingFacts, type FactSources } from '../settingFacts'
 import { GATES } from '.'
 
@@ -122,7 +122,7 @@ describe('the probes traced a share an image', () => {
   const SHARE = 'viewProbeAmortizedTracing'
   const PERIOD = 'viewProbeAmortizedTracingPeriod'
   const under = (values: object) => reasonsWith({ project: project({ values }) })
-  const gate = (name: string) => `engineFields.gates.indirectLight.${name}`
+  const gate = reasonIn('indirectLight')
 
   it('offers the switch, and greys its period until it is on', () => {
     expect(reasonOf(under({}), SHARE)).toBeUndefined()
@@ -135,16 +135,33 @@ describe('the probes traced a share an image', () => {
     [{ finalGatherAlgorithm: 'reservoirs' }, 'finalGatherViewProbes'],
     [{ viewProbeExactMode: true }, 'viewProbeExactModeOff'],
     [{ viewProbeTemporal: false }, 'viewProbeTemporalOn'],
+    [{ viewProbeClearHistoryEveryFrame: true }, 'viewProbeClearHistoryEveryFrameOff'],
+    [{ viewProbeMaxFramesAccumulated: 1 }, 'viewProbeFramesHeldTwo'],
+    [{ viewProbeMaxFramesAccumulated: 2, viewProbeUpdateSpeed: 4 }, 'viewProbeFramesHeldTwo'],
     [{ viewProbeGatherScale: 1.5 }, 'viewProbeGatherScaleUnder15'],
+    [{ viewProbeGatherScale: 2, viewProbeQuality: 1.2 }, 'viewProbeGatherScaleUnder15'],
+    [
+      { viewProbeGatherScale: 2, viewProbes: 'cinematic', viewProbeTracingResolution: 8 },
+      'viewProbeGatherScaleUnder15',
+    ],
+    [
+      { viewProbeGatherScale: 2, viewProbes: 'cinematic', viewProbeQuality: 0.25 },
+      'viewProbeGatherScaleUnder15',
+    ],
   ])('greys both where every probe is traced at every image: %j', (values, why) => {
     const reasons = under({ [SHARE]: true, ...values })
     expect(reasonOf(reasons, SHARE)).toBe(gate(why))
     expect(reasonOf(reasons, PERIOD)).toBe(gate(why))
   })
 
-  it('keeps them where the tracing already takes the rays the gather is held to', () => {
-    const reasons = under({ viewProbeGatherScale: 2, viewProbeTracingResolution: 16 })
-    expect(reasonOf(reasons, SHARE)).toBeUndefined()
+  it.each([
+    { viewProbeGatherScale: 2, viewProbeTracingResolution: 16 },
+    { viewProbeGatherScale: 2, viewProbeQuality: 2 },
+    { viewProbeGatherScale: 2, viewProbes: 'cinematic' },
+    { viewProbeMaxFramesAccumulated: 2 },
+    { viewProbeMaxFramesAccumulated: 5, viewProbeUpdateSpeed: 100 },
+  ])('keeps them where the engine still traces a share: %j', values => {
+    expect(reasonOf(under(values), SHARE)).toBeUndefined()
   })
 
   it('greys the history’s one-read check while the temporal anti-aliasing is off', () => {

@@ -7968,8 +7968,8 @@
             "other": "Autre"
           },
           "side": {
-            "0": "Milieu",
             "-1": "Gauche",
+            "0": "Milieu",
             "1": "Droite"
           }
         },
@@ -8366,6 +8366,8 @@
         "viewProbeSkipHairHitsOff": "Désactivez d’abord « Ignorer les impacts sur les cheveux » (Rendu › Lumière indirecte).",
         "viewProbeTemporalOn": "Activez d’abord « Lissage temporel des sondes » (Rendu › Lumière indirecte).",
         "viewProbeAmortizedTracingOn": "Activez d’abord « Tracé des sondes réparti » (Rendu › Lumière indirecte).",
+        "viewProbeClearHistoryEveryFrameOff": "Désactivez d’abord « Vider l’historique des sondes » (Rendu › Lumière indirecte).",
+        "viewProbeFramesHeldTwo": "Augmentez d’abord « Images accumulées au maximum », ou baissez « Vitesse de mise à jour » (Rendu › Lumière indirecte).",
         "viewProbeGatherScaleUnder15": "Réglez d’abord « Échelle de collecte des sondes » sous 1,5 (Rendu › Lumière indirecte).",
         "viewProbeImportanceSamplingOn": "Activez d’abord « Échantillonnage par importance » (Rendu › Lumière indirecte).",
         "viewProbeImportanceIncomingLightingOn": "Activez d’abord « Échantillonnage de la lumière reçue » (Rendu › Lumière indirecte).",
