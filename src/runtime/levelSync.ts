@@ -323,7 +323,7 @@ export function createLevelSync(
   /**
    * A new object for `actor`: in a game at once; in the editor once its model is loaded, put in
    * the place of the one drawn in one frame — the engine draws a loaded model removed in the frame
-   * that adds another until that one draws (`db859d3bee`), and a mesh the same way. Then the edits
+   * that adds another until that one draws (`e1a8ecb660`), and a mesh the same way. Then the edits
    * made meanwhile.
    */
   const rebuild = (entry: Entry, actor: Actor) => {

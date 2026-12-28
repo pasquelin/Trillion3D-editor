@@ -13,7 +13,7 @@ l'éditeur compris ; l'historique est dans git.
 - **En attendant** : `src/engine/gizmoLook.ts` (`GIZMO_STYLE`) garde le cube central blanc cassé.
 - **À ajouter au moteur** : une transparence par poignée ; les lignes d'aide d'un axe survolé ; la
   pointe sans tige de l'autre côté d'un axe.
-- **Statut** : en partie fait (`5f12816794`, `TransformStyle`).
+- **Statut** : en partie fait (`bb0b519b94`, `TransformStyle`).
 
 ## Corps des lampes et des caméras (marqueurs d'ADS)
 
@@ -22,7 +22,7 @@ l'éditeur compris ; l'historique est dans git.
 - **En attendant** : `src/engine/lightBodies.ts`, `cameraBody.ts` et `markerPaint.ts` les font de
   maillages du moteur peints par couleurs de sommet.
 - **À ajouter au moteur** : des groupes de matériaux dessinés, un matériau par groupe.
-- **Statut** : en partie fait (`c5ca9e1c49` : sphère partielle, `linePixels`, `editorHelper`).
+- **Statut** : en partie fait (`fd51296d7d` : sphère partielle, `linePixels`, `editorHelper`).
 
 ## Compilateur de modèles dans le navigateur
 
@@ -99,7 +99,7 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
 - **Constat** : un nœud seul d'un modèle compilé ne se dit pas « décoratif » : le compilateur le
   cuit en collisionneur statique.
 - **À ajouter au moteur** : l'option « décoratif » (sans collision) par nœud.
-- **Statut** : en partie fait (`4e82b694e2` : `collision: false` par modèle).
+- **Statut** : en partie fait (`3bcb7defe2` : `collision: false` par modèle).
 
 ## Caméra posée sur le personnage
 
@@ -153,7 +153,7 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
 
 ## La réflexion plane : image de référence refusée, une seule vue
 
-- **Constat** (lu dans le code du moteur à `1296821edb`, non mesuré) :
+- **Constat** (lu dans le code du moteur à `66fff2a788`, non mesuré) :
   1. une image de référence refuse une vue où un miroir se voit (`referenceStand.ts`) ;
   2. seule la vue principale lit les miroirs : les trois autres vues, et l'onglet d'une séquence,
      ne les montrent pas ;
@@ -165,7 +165,7 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
 - **En attendant** : `createMirrorMarks` (`src/runtime/planarReflections.ts`) ajoute les repères à la
   liste `hidden` de chaque miroir avant chaque image. Le reste n'a pas de contournement.
 - **Contournement à retirer** : `src/model/planarReflection.ts` lit encore les valeurs et les bornes dans
-  la copie du moteur. Le schéma les publie depuis `1296821edb` (`objectDefaults`).
+  la copie du moteur. Le schéma les publie depuis `66fff2a788` (`objectDefaults`).
 - **À ajouter au moteur** : les miroirs dans une image de référence et dans toutes les vues ; les
   objets d'un monde construit dans `hidden` ; `editorHelper` lu par le miroir comme par les captures ;
   la même réponse pour une pièce fermée dans les deux sortes d'unités.
@@ -174,20 +174,20 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
 
 ## La capture de réflexion : aucun ordre pour une seule capture
 
-- **Constat** (lu dans le code du moteur à `1296821edb`, non mesuré) : `world.recaptureCubeCaptures()`
+- **Constat** (lu dans le code du moteur à `66fff2a788`, non mesuré) : `world.recaptureCubeCaptures()`
   refait toutes les captures de la scène. Il ne prend pas la liste de celles à refaire, que le bouton
   « Capturer » et l'action `viewport.captureReflections` acceptent.
 - **En attendant** : le bouton « Capturer » déplace le point de capture d'un millionième de mètre
   (`recapture`, `src/runtime/cubeCaptures.ts`). Le moteur refait alors cette capture seule, et montre
   l'ancienne image jusqu'à la fin.
 - **Contournement à retirer** : `src/model/cubeCapture.ts` lit encore les valeurs et les bornes dans la
-  copie du moteur. Le schéma les publie depuis `1296821edb` (`objectDefaults`).
+  copie du moteur. Le schéma les publie depuis `66fff2a788` (`objectDefaults`).
 - **À ajouter au moteur** : `world.recaptureCubeCaptures(ids?)`.
 - **Statut** : à demander.
 
 ## L'eau : effacée devant le ciel, et aucune image sous la surface
 
-- **Constat** (vu dans l'éditeur, puis lu dans le code du moteur à `5d844346c6`) :
+- **Constat** (vu dans l'éditeur, puis lu dans le code du moteur à `a6dd69ab23`) :
   - Une eau sans objet derrière elle disparaît. Le ciel est posé après l'eau quand la caméra est hors
     de l'eau (`stage: 'after'`, `sdk-browser/src/modules/water/waterView.ts`), et la recouvre. La
     couche opaque disparaît aussi. Étapes : une scène « Empty », une Water, la caméra à (0, 4, 16)
@@ -202,7 +202,7 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
 
 ## L'eau : une seule par monde
 
-- **Constat** (lu dans le code du moteur à `1296821edb`, non mesuré) :
+- **Constat** (lu dans le code du moteur à `66fff2a788`, non mesuré) :
   - `world.physics.water` est un seul plan sans bord, à une seule hauteur
     (`sdk-browser/src/physics/worldPhysics.ts:175-186`). Un volume sans eau ne le coupe pas : un objet
     flotte aussi dans la coque d'un bateau.
@@ -254,7 +254,7 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
 
 ## Le terrain du moteur : ce que l'éditeur ne peut pas encore faire
 
-- **Constat** (lu dans le code du moteur à `2d50a600bb`, par sa session, non mesuré) :
+- **Constat** (lu dans le code du moteur à `5831e6bc99`, par sa session, non mesuré) :
   - le niveau de détail et `loadingRange` comptent en unités du terrain, sans l'échelle de son
     nœud : un terrain aux échantillons non carrés s'étire sur un axe ;
   - un composant qui contient le contour d'un trou garde son niveau le plus fin, de très loin ;
@@ -810,7 +810,7 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
 
 ## Réglages de la fenêtre Paramètres que rien n'atteint
 
-- **Constat** (lu au commit `b0acd55fdd`) : ces réglages ne sont nommés que dans leur table de
+- **Constat** (lu au commit `37e834cf30`) : ces réglages ne sont nommés que dans leur table de
   règles, lus nulle part : `shadowCascadeSplitSoftness`, `shadowBlendScale`,
   `sampledLightsHairFastClear`, `sampledLightsLightGroups`, `densityVolumesSparseVoxel`
   et `densityVolumesSparseVoxelPerTileCulling`,
