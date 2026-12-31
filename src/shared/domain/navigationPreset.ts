@@ -100,8 +100,8 @@ export const SCHEME_OF: Record<DeclaredPreset, NavigationScheme> = {
    * falls back to, so choosing it resets the keys to what the registry declares.
    */
   studio: {
-    // The left drag walks, and the rectangle moves to Ctrl+Alt: a
-    // click still selects — the walk waits for the pointer to leave a click's reach.
+    // The left drag walks, and the rectangle moves to Ctrl+Alt: a click still selects — the walk
+    // waits for the pointer to leave a click's reach.
     orbit: ALT_LEFT,
     pan: [...MIDDLE, ...SHIFT_ALT_LEFT],
     dolly: ALT_RIGHT,

@@ -6,7 +6,6 @@ import {
   type BindingOverrides,
   type CommandId,
 } from '@shared/domain/command'
-import { currentPresetId } from '@shared/domain/legacyNavigationPresets'
 import {
   CUSTOM_DOLLIES,
   CUSTOM_LEFT_DRAGS,
@@ -22,6 +21,7 @@ import {
 } from '@shared/domain/navigationPreset'
 import { DEFAULT_MOTION, isSignature, type MotionId, type Signature } from '@shared/domain/shortcut'
 import { defined } from '@shared/guards'
+import { currentNames } from '@shared/legacyNames'
 import { clamp } from '@shared/numeric'
 import { IS_MAC } from '@/helpers/platform'
 import { readStoredJson, writeStored } from '@/helpers/storage'
@@ -29,8 +29,8 @@ import { useEditorStore } from './editor'
 
 /**
  * The keyboard bindings and the viewport navigation, as AI Desktop Studio keeps them: a preset
- * (what the mouse and the keys do in the viewport), a scheme of one's own, the person's remaps, and the
- * four settings of the camera. An editor preference: kept in this browser, in no project.
+ * (what the mouse and the keys do in the viewport), a scheme of one's own, the person's remaps,
+ * and the four settings of the camera. An editor preference: kept in this browser, in no project.
  */
 
 /** The studio's own, as AI Desktop Studio ships it: both editors start with the same keys. */
@@ -71,7 +71,7 @@ const STORAGE_KEY = 't3d-editor.bindings'
 
 /** What storage may hold, each field falling back on its own: one bad value loses only itself. */
 const Stored = z.object({
-  preset: z.preprocess(currentPresetId, z.enum(NAVIGATION_PRESETS)).catch(DEFAULT_PRESET),
+  preset: z.enum(NAVIGATION_PRESETS).catch(DEFAULT_PRESET),
   custom: z
     .object({
       orbit: z.enum(CUSTOM_ORBITS).catch(DEFAULT_CUSTOM.orbit),
@@ -109,7 +109,7 @@ export function initialBindings(): BindingsState {
 }
 
 function load(): BindingsState {
-  const stored = Stored.safeParse(readStoredJson(STORAGE_KEY))
+  const stored = Stored.safeParse(currentNames(Stored, readStoredJson(STORAGE_KEY)))
   // Nothing stored, or a value from elsewhere: the defaults.
   if (!stored.success) return initialBindings()
   const parsed = stored.data
