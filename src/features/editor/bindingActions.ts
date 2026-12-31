@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { bindingOf, COMMAND_REGISTRY, COMMAND_SCOPES, conflicts } from '@shared/domain/command'
-import { currentPresetId } from '@shared/domain/legacyNavigationPresets'
 import {
   CUSTOM_DOLLIES,
   CUSTOM_LEFT_DRAGS,
@@ -116,8 +115,8 @@ export const BINDING_ACTIONS: ActionDef[] = [
     name: 'editor.setNavigationPreset',
     title: 'actions.editor.setNavigationPreset',
     description:
-      'Chooses the scheme of the viewport — its mouse gestures and its shortcuts: studio (the default: LMB drag walks the camera, Ctrl+Alt+LMB drag draws the selection rectangle), walkFly (the same LMB, Alt+LMB orbit, MMB pan, RMB + WASD fly, W E R tools), selectFly (the same, the LMB drag drawing the rectangle), middleOrbit (MMB orbit, Shift+MMB pan, numpad views), keyFly (WASD always fly) or custom (see editor.setNavigation). Under selectFly, middleOrbit and keyFly the LMB drag draws the rectangle; in an orthographic view it always does. The user’s own remaps stay on top.',
-    input: z.object({ preset: z.preprocess(currentPresetId, z.enum(NAVIGATION_PRESETS)) }),
+      'Chooses the scheme of the viewport — its mouse gestures and its shortcuts: studio (the default: LMB drag walks the camera, Ctrl+Alt+LMB drag draws the selection rectangle), walkFly (the same LMB, Alt+LMB orbit, MMB pan, RMB + WASD fly, W E R tools), selectFly (Alt+LMB orbit, Alt+MMB pan, RMB + WASD fly, W E R tools), middleOrbit (MMB orbit, Shift+MMB pan, numpad views), keyFly (WASD always fly) or custom (see editor.setNavigation). Under selectFly, middleOrbit and keyFly the LMB drag draws the rectangle; in an orthographic view it always does. The user’s own remaps stay on top.',
+    input: z.object({ preset: z.enum(NAVIGATION_PRESETS) }),
     risk: 'read',
     run: ({ preset }) => {
       setNavigationPreset(preset)
