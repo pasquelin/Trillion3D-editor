@@ -174,9 +174,9 @@ Modèle   [▣ Hero                 ▾]  ←  🔍  ↗  ↺
   monter ou descendre la souris avance ou recule au ras du sol, la gauche et la droite tournent la
   tête. Le **rectangle de sélection** est alors sur **Ctrl + Alt + glisser gauche** (Maj l'ajoute à
   la sélection) ; il prend ce qu'il touche. Dans une vue orthographique (dessus, face, côté), le
-  glisser gauche trace toujours le rectangle. Les profils Unity, Blender et Roblox gardent le
-  rectangle sur le glisser gauche ; le profil Personnalisé laisse choisir (réglage « Glisser au
-  clic gauche »).
+  glisser gauche trace toujours le rectangle. Les profils « Sélection et vol au clic
+  droit », « Orbite au clic central » et « Vol au clavier » gardent le rectangle sur le glisser
+  gauche ; le profil Personnalisé laisse choisir (réglage « Glisser au clic gauche »).
 - **Navigation** : le profil choisi dans les réglages ; la fenêtre Réglages montre ses gestes.
 
 ## Le paysage (mode Paysage)

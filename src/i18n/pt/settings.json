@@ -76,14 +76,14 @@
     "restoreDefaultHint": "Devolve o valor original, o de antes de qualquer alteração",
     "navigationPreset": {
       "title": "Esquema de navegação",
-      "help": "Qual aplicativo 3D este viewport imita: seus gestos de mouse e seus atalhos. Um esquema só desloca o que o próprio aplicativo faz de outro jeito — todo o resto mantém as teclas do AI Desktop Studio, inclusive aquilo para o qual os outros não têm equivalente. Seus próprios remapeamentos sempre ganham.",
+      "help": "Quais gestos de mouse e quais atalhos controlam esta vista 3D. Um esquema só desloca os gestos e as teclas que são dele — todo o resto mantém as teclas do AI Desktop Studio. Seus próprios remapeamentos sempre ganham.",
       "studio": "AI Desktop Studio",
-      "unreal": "Unreal Engine",
-      "unity": "Unity",
-      "blender": "Blender",
-      "roblox": "Roblox Studio",
+      "walkFly": "Andar e voar com o botão direito",
+      "selectFly": "Selecionar e voar com o botão direito",
+      "middleOrbit": "Orbitar com o botão do meio",
+      "keyFly": "Voar com o teclado",
       "custom": "Personalizado",
-      "hint": "Usa os gestos de viewport de {{name}} na vista 3D",
+      "hint": "Usa os gestos “{{name}}” na vista 3D",
       "customHint": "Componha seu próprio esquema, gesto por gesto"
     },
     "navigationCustomOrbit": {
@@ -115,7 +115,7 @@
     },
     "navigationCustomFly": {
       "title": "Teclas de deslocamento",
-      "help": "Quando WASD pertencem à câmera. Mantidas o tempo todo, as letras deixam de estar disponíveis para os comandos da cena — é por isso que Unity e Unreal exigem um botão.",
+      "help": "Quando WASD pertencem à câmera. Mantidas o tempo todo, as letras deixam de estar disponíveis para os comandos da cena.",
       "anyButton": "Enquanto um botão estiver pressionado",
       "rightButton": "Enquanto o botão direito estiver pressionado",
       "always": "O tempo todo"
@@ -148,7 +148,7 @@
     },
     "orbitUnderCursor": {
       "title": "Orbitar sob o cursor",
-      "help": "A vista gira ao redor do que o ponteiro está sobrevoando no momento em que você começa a girar, em vez de ao redor de um ponto definido antes. Prático para trabalhar de perto sem reenquadrar; surpreendente se você vem do Unity ou do Unreal, que não oferecem essa opção."
+      "help": "A vista gira ao redor do que o ponteiro está sobrevoando no momento em que você começa a girar, em vez de ao redor de um ponto definido antes. Prático para trabalhar de perto sem reenquadrar."
     },
     "flySpeed": {
       "title": "Velocidade de voo",

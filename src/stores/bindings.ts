@@ -6,6 +6,7 @@ import {
   type BindingOverrides,
   type CommandId,
 } from '@shared/domain/command'
+import { currentPresetId } from '@shared/domain/legacyNavigationPresets'
 import {
   CUSTOM_DOLLIES,
   CUSTOM_LEFT_DRAGS,
@@ -28,7 +29,7 @@ import { useEditorStore } from './editor'
 
 /**
  * The keyboard bindings and the viewport navigation, as AI Desktop Studio keeps them: a preset
- * (which application the viewport imitates), a scheme of one's own, the person's remaps, and the
+ * (what the mouse and the keys do in the viewport), a scheme of one's own, the person's remaps, and the
  * four settings of the camera. An editor preference: kept in this browser, in no project.
  */
 
@@ -70,7 +71,7 @@ const STORAGE_KEY = 't3d-editor.bindings'
 
 /** What storage may hold, each field falling back on its own: one bad value loses only itself. */
 const Stored = z.object({
-  preset: z.enum(NAVIGATION_PRESETS).catch(DEFAULT_PRESET),
+  preset: z.preprocess(currentPresetId, z.enum(NAVIGATION_PRESETS)).catch(DEFAULT_PRESET),
   custom: z
     .object({
       orbit: z.enum(CUSTOM_ORBITS).catch(DEFAULT_CUSTOM.orbit),

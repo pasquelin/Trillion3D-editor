@@ -76,14 +76,14 @@
     "restoreDefaultHint": "Özgün değeri, herhangi bir değişiklikten öncekini geri koyar",
     "navigationPreset": {
       "title": "Navigasyon şeması",
-      "help": "Bu görünüm hangi 3B uygulamayı taklit eder: fare hareketleri ve kısayolları. Bir şema sadece uygulaması farklı olan şeyi hareket ettirir — her şey AI Desktop Studio tuşlarını tutar, başkalarının dengi olmayan şey dahil. Kendi yeniden haritalarınız her zaman kazanır.",
+      "help": "Bu 3B görünümü hangi fare hareketlerinin ve kısayolların yönettiği. Bir şema yalnızca kendi hareketlerini ve tuşlarını değiştirir — geri kalan her şey AI Desktop Studio tuşlarını korur. Kendi yeniden atamalarınız her zaman önceliklidir.",
       "studio": "AI Desktop Studio",
-      "unreal": "Unreal Engine",
-      "unity": "Unity",
-      "blender": "Blender",
-      "roblox": "Roblox Studio",
+      "walkFly": "Yürüme ve sağ tıkla uçuş",
+      "selectFly": "Seçim ve sağ tıkla uçuş",
+      "middleOrbit": "Orta tıkla döndürme",
+      "keyFly": "Klavyeyle uçuş",
       "custom": "Özel",
-      "hint": "3B görünümde {{name}} görünüm hareketlerini kullanır",
+      "hint": "3B görünümde “{{name}}” hareketlerini kullanır",
       "customHint": "Kendi şemanızı hareket hareket oluşturun"
     },
     "navigationCustomOrbit": {
@@ -115,7 +115,7 @@
     },
     "navigationCustomFly": {
       "title": "Taşıma tuşları",
-      "help": "WASD kameraya ait olunca. Tutulmuş, harf sahne komutlarına kullanılabilir durdu — bu Unity ve Unreal düğme istemesi nedenidir.",
+      "help": "WASD tuşlarının ne zaman kameraya ait olduğu. Her zaman kameraya aitlerse harfler sahne komutları için kullanılamaz.",
       "anyButton": "Düğme tutulduğu sürece",
       "rightButton": "Sağ düğme tutulduğu sürece",
       "always": "Her zaman"
@@ -148,7 +148,7 @@
     },
     "orbitUnderCursor": {
       "title": "İmlecin altında orbitla",
-      "help": "Görünüm, daha önceden ayarlanmış noktaya değil, döndürmeyi başlattığınızda işaretçi üzerinde olanı orbitlar. Önceden çerçeve olmadan yakında çalışmak için kullanışlı; Unity veya Unreal’den, bu seçenek olmayan, şaşırırsan."
+      "help": "Görünüm, önceden belirlenmiş bir noktanın değil, döndürmeye başladığınızda işaretçinin altında olanın çevresinde döner. Yeniden kadrajlamadan yakından çalışmak için kullanışlıdır."
     },
     "flySpeed": {
       "title": "Uçuş hızı",

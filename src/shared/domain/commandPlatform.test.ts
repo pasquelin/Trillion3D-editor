@@ -19,9 +19,9 @@ describe('the keys of the level’s new commands', () => {
     expect(conflicts(platformDefaults(true))).toEqual([])
   })
 
-  it('gives the Unreal scheme its G for the Game View and ⇧G for Ungroup', () => {
-    expect(SCHEME_OF.unreal.bindings['scene.gameView']).toBe('KeyG')
-    expect(SCHEME_OF.unreal.bindings['scene.ungroup']).toBe('Shift+KeyG')
+  it('gives the walk-and-fly scheme its G for the Game View and ⇧G for Ungroup', () => {
+    expect(SCHEME_OF.walkFly.bindings['scene.gameView']).toBe('KeyG')
+    expect(SCHEME_OF.walkFly.bindings['scene.ungroup']).toBe('Shift+KeyG')
     expect(bindingOf('scene.gameView', {})).toBe('Shift+KeyG')
   })
 })
