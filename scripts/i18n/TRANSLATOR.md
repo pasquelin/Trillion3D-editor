@@ -74,11 +74,11 @@ items, titles): keep those short.
    `{{count, number}}` untouched. Keep `<tags>` if any. Move them where your grammar needs them.
 3. **Never write an ASCII `'` or `"`.** Use `’` for an apostrophe and your language's quotation
    marks, as ADS and the editor do: « » es/it/ru/ar, „ “ de, 「 」 ja, “ ” pt/id/vi/tr/hi/ko/zh.
-4. Names stay as they are: Trillion3D, AI Desktop Studio, Blender, Unity, MCP, WebMCP, WebGPU,
-   glTF, GLB, HDR, HLOD, GPU, JSON, TypeScript, OpenEXR, PNG, RAW, Chrome, Edge,
-   World Machine, Gaea, Jolt, `@game`, file names and extensions (`.foliage.json`, `.r16`, `.exr`),
-   paths, code (`game.on`, `Atomics.waitAsync`), HTTP header names (`Cross-Origin-Opener-Policy`,
-   COOP, COEP), engine values in quotes (« slice », « full »: swap only the quotation marks), axis
+4. Names stay as they are: Trillion3D, AI Desktop Studio, MCP, WebMCP, WebGPU, glTF, GLB, HDR,
+   HLOD, GPU, JSON, TypeScript, OpenEXR, PNG, RAW, Chrome, Edge, World Machine, Gaea, Jolt,
+   `@game`, file names and extensions (`.foliage.json`, `.r16`, `.exr`), paths, code
+   (`game.on`, `Atomics.waitAsync`), HTTP header names (`Cross-Origin-Opener-Policy`, COOP,
+   COEP), engine values in quotes (« slice », « full »: swap only the quotation marks), axis
    names (X, Y, Z, U, V, −X, +Z), folder names (`Models`, `Audio`, `Video`, `Terrain` when the
    French says « dossier … »).
    **Code is copied exactly as the French writes it**, every name in it included — a backticked

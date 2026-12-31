@@ -115,7 +115,7 @@
     },
     "navigationCustomFly": {
       "title": "Teclas de deslocamento",
-      "help": "Quando WASD pertencem à câmera. Mantidas o tempo todo, as letras deixam de estar disponíveis para os comandos da cena.",
+      "help": "Quando WASD pertencem à câmera. Se for o tempo todo, as letras deixam de estar disponíveis para os comandos da cena.",
       "anyButton": "Enquanto um botão estiver pressionado",
       "rightButton": "Enquanto o botão direito estiver pressionado",
       "always": "O tempo todo"

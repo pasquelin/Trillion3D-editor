@@ -105,7 +105,7 @@
       "help": "ホイール以外に、ビューをそれが目的とする場所に近づけるジェスチャー。",
       "altRight": "Alt+右クリック",
       "ctrlMiddle": "Ctrl+ミドルボタン",
-      "rightOntoLeft": "右クリック。左すでに開催"
+      "rightOntoLeft": "右クリック（左ボタンを押したまま）"
     },
     "navigationCustomLeftDrag": {
       "title": "左クリックでドラッグ",
@@ -116,8 +116,8 @@
     "navigationCustomFly": {
       "title": "移動キー",
       "help": "WASDがカメラに属するときを選びます。常に属する場合、これらの文字はシーンのコマンドに使えなくなります。",
-      "anyButton": "ボタンが開催されている間",
-      "rightButton": "右ボタンが開催されている間",
+      "anyButton": "ボタンを押している間",
+      "rightButton": "右ボタンを押している間",
       "always": "常に"
     },
     "navigationGestures": {

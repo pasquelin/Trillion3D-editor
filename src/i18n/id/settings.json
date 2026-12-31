@@ -115,7 +115,7 @@
     },
     "navigationCustomFly": {
       "title": "Tombol gerakan",
-      "help": "Ketika WASD milik kamera. Diadakan selalu, huruf berhenti tersedia untuk perintah adegan.",
+      "help": "Kapan WASD menjadi milik kamera. Jika selalu, huruf-huruf itu tidak lagi tersedia untuk perintah adegan.",
       "anyButton": "Saat tombol dipegang",
       "rightButton": "Saat tombol kanan dipegang",
       "always": "Selalu"
@@ -148,7 +148,7 @@
     },
     "orbitUnderCursor": {
       "title": "Orbit di bawah kursor",
-      "help": "Tampilan berputar di sekitar apa pun yang ditunjuk saat Anda mulai berputar, daripada di sekitar titik yang ditetapkan sebelumnya. Berguna untuk pekerjaan dekat tanpa pengiriman ulang."
+      "help": "Tampilan berputar di sekitar apa pun yang ditunjuk saat Anda mulai berputar, daripada di sekitar titik yang ditetapkan sebelumnya. Berguna untuk bekerja dari dekat tanpa membingkai ulang."
     },
     "flySpeed": {
       "title": "Kecepatan terbang",
