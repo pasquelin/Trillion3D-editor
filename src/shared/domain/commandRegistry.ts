@@ -292,7 +292,7 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     defaultBinding: null,
   }),
   // The six sides. No key of their own: they are the numbered views of the keypad, which only
-  // the Blender scheme spells.
+  // the `middleOrbit` scheme spells.
   command({
     id: 'scene.viewFront',
     scope: 'scene',
@@ -349,7 +349,7 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     helpKey: 'commands.sceneGroup.help',
     defaultBinding: 'Meta+KeyG',
   }),
-  // Unreal's key. The Outliner answers it while it holds the focus: the name is typed there.
+  // The Outliner answers it while it holds the focus: the name is typed there.
   command({
     id: 'scene.rename',
     scope: 'scene',
@@ -385,7 +385,7 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     helpKey: 'commands.sceneDeselect.help',
     defaultBinding: 'Escape',
   }),
-  // Unreal's Ctrl+B; ⌘B on a Mac, where the page hears it too.
+  // Ctrl+B; ⌘B on a Mac, where the page hears it too.
   command({
     id: 'scene.findInContentBrowser',
     scope: 'scene',
@@ -459,7 +459,7 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     helpKey: 'commands.scenePaste.help',
     defaultBinding: 'Meta+KeyV',
   }),
-  // ⌘G's pair, as every editor that groups pairs them; the Unreal scheme gives it Unreal's ⇧G.
+  // ⌘G's pair; the `walkFly` scheme gives it ⇧G.
   command({
     id: 'scene.ungroup',
     scope: 'scene',
@@ -467,7 +467,7 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     helpKey: 'commands.sceneUngroup.help',
     defaultBinding: 'Shift+Meta+KeyG',
   }),
-  // Unreal's keys from here on: the studio has no equivalent of these.
+  // The editor's own keys from here on: the studio has no equivalent of these.
   command({
     id: 'scene.attach',
     scope: 'scene',
@@ -482,7 +482,7 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     helpKey: 'commands.sceneSnapToFloor.help',
     defaultBinding: 'End',
   }),
-  // Unreal's Ctrl+Alt+D, Ctrl+Shift+D and Ctrl+Shift+A, Ctrl being ⌘ here.
+  // Ctrl+Alt+D, Ctrl+Shift+D and Ctrl+Shift+A, Ctrl being ⌘ here.
   command({
     id: 'scene.selectChildren',
     scope: 'scene',
@@ -504,7 +504,7 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     helpKey: 'commands.sceneSelectSameKind.help',
     defaultBinding: 'Shift+Meta+KeyA',
   }),
-  // Unreal's G is the studio's Translate: shifted here, bare again in the Unreal scheme.
+  // G is the studio's Translate: shifted here, bare in the `walkFly` scheme.
   command({
     id: 'scene.gameView',
     scope: 'scene',
@@ -543,7 +543,7 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     helpKey: 'commands.sceneMaximize.help',
     defaultBinding: 'Shift+Space',
   }),
-  // Unreal's Ctrl+Shift+P; the same key ejects, where Unreal leaves Eject unbound.
+  // Ctrl+Shift+P; the same key ejects.
   command({
     id: 'scene.pilot',
     scope: 'scene',
@@ -551,7 +551,7 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     helpKey: 'commands.scenePilot.help',
     defaultBinding: 'Shift+Meta+KeyP',
   }),
-  // Unreal ships both unbound: listed, searchable, waiting for a key.
+  // Both ship unbound: listed, searchable, waiting for a key.
   command({
     id: 'scene.snapToView',
     scope: 'scene',
@@ -566,7 +566,7 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     helpKey: 'commands.sceneLockMovement.help',
     defaultBinding: null,
   }),
-  // Unreal's bookmarks: Ctrl and a digit places one, the digit alone goes back to it. `Ctrl` is the
+  // The bookmarks: Ctrl and a digit places one, the digit alone goes back to it. `Ctrl` is the
   // Mac's own key here — ⌘ and a digit picks a browser tab —; away from a Mac it is `Meta`.
   ...BOOKMARK_DIGITS.map(digit =>
     command({
@@ -586,7 +586,7 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
       defaultBinding: `Digit${digit}`,
     }),
   ),
-  // Unreal's Landscape keys: ] and [ for the brush's size, with Ctrl (⌘) its strength, with
+  // The landscape keys: ] and [ for the brush's size, with Ctrl (⌘) its strength, with
   // Ctrl+Shift its falloff.
   command({
     id: 'landscape.brushBigger',
@@ -1162,7 +1162,7 @@ export const COMMAND_REGISTRY: readonly CommandDescriptor[] = [
     helpKey: 'commands.redo.help',
     defaultBinding: 'Shift+Meta+KeyZ',
   }),
-  // Unreal's Sequence editor keys, heard while a Level Sequence is the tab in front.
+  // The Sequence editor's keys, heard while a Level Sequence is the tab in front.
   command({
     id: 'sequenceEditor.addKey',
     scope: 'sequenceEditor',

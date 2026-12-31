@@ -1,31 +1,31 @@
 import type { BindingOverrides } from './command'
 
 /**
- * How each 3D application people already know drives its viewport, as data — ported from AI
- * Desktop Studio, whose own scheme is `studio`.
+ * The mouse and keyboard schemes that drive the viewport, as data — ported from AI Desktop
+ * Studio, whose own scheme is `studio`. The others are named after what they do.
  *
- * A preset is a PARTIAL layer: it declares only what its application does differently, and
- * everything it says nothing about falls back to the studio's own. That is what lets the editor
- * keep the commands the others have no equivalent for, whichever preset is chosen.
+ * A preset is a PARTIAL layer: it declares only what it does differently, and everything it says
+ * nothing about falls back to the studio's own. That is what keeps every command on a key,
+ * whichever preset is chosen.
  *
  * Resolution, in order: the studio's default, then the preset, then what the person remapped —
  * which always wins. See `resolveBindings`.
  */
-export type NavigationPreset = 'studio' | 'unreal' | 'unity' | 'blender' | 'roblox' | 'custom'
+export type NavigationPreset =
+  'studio' | 'walkFly' | 'selectFly' | 'middleOrbit' | 'keyFly' | 'custom'
 
 export const NAVIGATION_PRESETS: readonly NavigationPreset[] = [
   'studio',
-  'unreal',
-  'unity',
-  'blender',
-  'roblox',
+  'walkFly',
+  'selectFly',
+  'middleOrbit',
+  'keyFly',
   'custom',
 ]
 
 /**
- * When the movement keys belong to the camera. `always` is Roblox's, and it is the one that COSTS
- * something: the letters stop being available to the level's commands, which is precisely why
- * Unity and Unreal gate theirs behind a button.
+ * When the movement keys belong to the camera. `always` is the one that COSTS something: the
+ * letters stop being available to the level's commands, which is why the others ask for a button.
  */
 type FlyMode = 'anyButton' | 'rightButton' | 'always'
 
@@ -55,7 +55,7 @@ export type NavigationScheme = {
    *  which a walk cannot move, draws it on the walk's chord too. */
   marquee: readonly GestureChord[]
   fly: FlyMode
-  /** Only what THIS application binds differently. Everything absent keeps the studio's key. */
+  /** Only what THIS scheme binds differently. Everything absent keeps the studio's key. */
   bindings: BindingOverrides
 }
 
@@ -85,10 +85,10 @@ const PLAIN_LEFT: readonly GestureChord[] = [{ button: 0, alt: false }]
 const CTRL_ALT_LEFT: readonly GestureChord[] = [{ button: 0, alt: true, ctrl: true }]
 /** The left button whatever is held: for a scheme that spends nothing else on it. */
 const ANY_LEFT_ALONE: readonly GestureChord[] = [{ button: 0 }]
-/** Available to custom schemes; Unreal itself does not call its two-button vertical move a pan. */
+/** Available to custom schemes only. */
 const RIGHT_ONTO_LEFT: readonly GestureChord[] = [{ button: 2, held: 0 }]
-/** The three verbs Unity and Unreal put on the same three keys. */
-const UNITY_TOOLS: BindingOverrides = {
+/** The three transform verbs on W E R, for the two schemes that fly on the right button. */
+const W_E_R_TOOLS: BindingOverrides = {
   'scene.translate': 'KeyW',
   'scene.rotate': 'KeyE',
   'scene.scale': 'KeyR',
@@ -100,7 +100,7 @@ export const SCHEME_OF: Record<DeclaredPreset, NavigationScheme> = {
    * falls back to, so choosing it resets the keys to what the registry declares.
    */
   studio: {
-    // The left drag walks, as in the professional editors, and the rectangle moves to Ctrl+Alt: a
+    // The left drag walks, and the rectangle moves to Ctrl+Alt: a
     // click still selects — the walk waits for the pointer to leave a click's reach.
     orbit: ALT_LEFT,
     pan: [...MIDDLE, ...SHIFT_ALT_LEFT],
@@ -110,44 +110,46 @@ export const SCHEME_OF: Record<DeclaredPreset, NavigationScheme> = {
     fly: 'anyButton',
     bindings: {},
   },
-  unreal: {
+  /** The left drag walks, the right button held flies. */
+  walkFly: {
     orbit: ALT_LEFT,
-    // Unreal's middle drag and Maya-style Alt+middle are the same pan here: `MIDDLE` accepts the
-    // modifiers it does not name. LMB+RMB moves vertically in Unreal, which is not a pan.
+    // The middle drag and Alt+middle are the same pan: `MIDDLE` accepts the modifiers it does not
+    // name.
     pan: MIDDLE,
     dolly: ALT_RIGHT,
     walk: PLAIN_LEFT,
     marquee: CTRL_ALT_LEFT,
     fly: 'rightButton',
-    // Alt+P is Unreal's Play In Editor, and the key this editor shipped with. W E R free the G
-    // the studio translates with: Unreal's Game View takes it back, and its Ungroup ⇧G with it.
+    // Alt+P is the Play key this editor shipped with. W E R free the G the studio translates with:
+    // the Game View takes it, and Ungroup ⇧G with it.
     bindings: {
-      ...UNITY_TOOLS,
+      ...W_E_R_TOOLS,
       'scene.play': 'Alt+KeyP',
       'scene.gameView': 'KeyG',
       'scene.ungroup': 'Shift+KeyG',
     },
   },
-  unity: {
+  /** The left drag draws the selection rectangle, the right button held flies. */
+  selectFly: {
     orbit: ALT_LEFT,
     pan: ALT_MIDDLE,
     dolly: ALT_RIGHT,
     walk: [],
     marquee: PLAIN_LEFT,
     fly: 'rightButton',
-    bindings: UNITY_TOOLS,
+    bindings: W_E_R_TOOLS,
   },
   /**
    * The one that orbits on the MIDDLE button, where the others pan with it. Its transform verbs
    * are already the studio's — `G` `R` `S` came from here — so its layer only moves the walk mode
    * and puts the numbered views on the keypad.
    */
-  blender: {
+  middleOrbit: {
     orbit: MIDDLE,
     pan: SHIFT_MIDDLE,
     dolly: CTRL_MIDDLE,
     walk: [],
-    // Nothing else of Blender's is on the left button: Alt+left draws the rectangle too.
+    // Nothing else of this scheme is on the left button: Alt+left draws the rectangle too.
     marquee: ANY_LEFT_ALONE,
     fly: 'anyButton',
     bindings: {
@@ -166,7 +168,7 @@ export const SCHEME_OF: Record<DeclaredPreset, NavigationScheme> = {
    * The only one where the letters are the camera's with nothing held — and so the only one that
    * has to MOVE the command they would otherwise take.
    */
-  roblox: {
+  keyFly: {
     orbit: ALT_LEFT,
     pan: MIDDLE,
     dolly: ALT_RIGHT,
@@ -238,7 +240,10 @@ function sameChord(one: GestureChord, other: GestureChord): boolean {
   )
 }
 
-/** What a pan keeps once the orbit has taken what they share — Blender's chord where nothing. */
+/**
+ * What a pan keeps once the orbit has taken what they share — Shift and the middle button where
+ * nothing is left.
+ */
 function panApartFrom(
   pan: readonly GestureChord[],
   orbit: readonly GestureChord[],
@@ -270,7 +275,7 @@ export function schemeFor(preset: NavigationPreset, custom: CustomNavigation): N
     walk: walks ? PLAIN_LEFT : [],
     marquee: walks || leftOrbit ? CTRL_ALT_LEFT : altLeftTaken ? PLAIN_LEFT : ANY_LEFT_ALONE,
     fly: custom.fly,
-    // The cost of `always` follows the MODE, not the application that asked for it.
+    // The cost of `always` follows the MODE, not the preset that asked for it.
     bindings: custom.fly === 'always' ? DISPLACED_BY_A_PERMANENT_FLIGHT : {},
   }
 }

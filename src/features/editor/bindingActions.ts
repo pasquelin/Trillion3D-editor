@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { bindingOf, COMMAND_REGISTRY, COMMAND_SCOPES, conflicts } from '@shared/domain/command'
+import { currentPresetId } from '@shared/domain/legacyNavigationPresets'
 import {
   CUSTOM_DOLLIES,
   CUSTOM_LEFT_DRAGS,
@@ -100,7 +101,7 @@ export const BINDING_ACTIONS: ActionDef[] = [
     name: 'editor.getBindings',
     title: 'actions.editor.getBindings',
     description:
-      'Returns the keyboard and mouse setup of the editor: the navigation preset (studio = AI Desktop Studio, unreal, unity, blender, roblox, custom), what each mouse gesture does under it, the camera settings, and every command with its current chord, whether the user remapped it and whether it conflicts. Filter by scope (global, scene, explorer) or find what a chord does.',
+      'Returns the keyboard and mouse setup of the editor: the navigation preset (studio = AI Desktop Studio, walkFly, selectFly, middleOrbit, keyFly, custom), what each mouse gesture does under it, the camera settings, and every command with its current chord, whether the user remapped it and whether it conflicts. Filter by scope (global, scene, explorer) or find what a chord does.',
     input: z.object({
       scope: z.enum(COMMAND_SCOPES).optional(),
       chord: z.string().optional().describe(`Only the commands on this chord. ${CHORD_FORMAT}`),
@@ -115,8 +116,8 @@ export const BINDING_ACTIONS: ActionDef[] = [
     name: 'editor.setNavigationPreset',
     title: 'actions.editor.setNavigationPreset',
     description:
-      'Chooses which 3D application the viewport imitates — its mouse gestures and its shortcuts: studio (the default: LMB drag walks the camera, Ctrl+Alt+LMB drag draws the selection rectangle), unreal (the same LMB, Alt+LMB orbit, MMB pan, RMB + WASD fly, W E R tools), unity, blender (MMB orbit, Shift+MMB pan, numpad views), roblox (WASD always fly) or custom (see editor.setNavigation). Under unity, blender and roblox the LMB drag draws the rectangle; in an orthographic view it always does. The user’s own remaps stay on top.',
-    input: z.object({ preset: z.enum(NAVIGATION_PRESETS) }),
+      'Chooses the scheme of the viewport — its mouse gestures and its shortcuts: studio (the default: LMB drag walks the camera, Ctrl+Alt+LMB drag draws the selection rectangle), walkFly (the same LMB, Alt+LMB orbit, MMB pan, RMB + WASD fly, W E R tools), selectFly (the same, the LMB drag drawing the rectangle), middleOrbit (MMB orbit, Shift+MMB pan, numpad views), keyFly (WASD always fly) or custom (see editor.setNavigation). Under selectFly, middleOrbit and keyFly the LMB drag draws the rectangle; in an orthographic view it always does. The user’s own remaps stay on top.',
+    input: z.object({ preset: z.preprocess(currentPresetId, z.enum(NAVIGATION_PRESETS)) }),
     risk: 'read',
     run: ({ preset }) => {
       setNavigationPreset(preset)

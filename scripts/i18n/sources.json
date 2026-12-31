@@ -21606,14 +21606,14 @@
    "restoreDefaultHint": "961948",
    "navigationPreset": {
     "title": "c3269e",
-    "help": "4ddc6a",
+    "help": "a6801a",
     "studio": "4ca80d",
-    "unreal": "04823d",
-    "unity": "e09c59",
-    "blender": "ff8b49",
-    "roblox": "564dba",
+    "walkFly": "1abb3a",
+    "selectFly": "ed480e",
+    "middleOrbit": "df2c4c",
+    "keyFly": "db4f4c",
     "custom": "9b680b",
-    "hint": "1bbfe8",
+    "hint": "07fed9",
     "customHint": "7a093a"
    },
    "navigationCustomOrbit": {
@@ -21645,7 +21645,7 @@
    },
    "navigationCustomFly": {
     "title": "aa3c3a",
-    "help": "acfa4b",
+    "help": "cd1add",
     "anyButton": "e363df",
     "rightButton": "84ce8f",
     "always": "f6ba33"
@@ -21678,7 +21678,7 @@
    },
    "orbitUnderCursor": {
     "title": "79e67e",
-    "help": "fb6cb9"
+    "help": "56caf3"
    },
    "flySpeed": {
     "title": "68eae0",

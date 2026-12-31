@@ -74,8 +74,8 @@ items, titles): keep those short.
    `{{count, number}}` untouched. Keep `<tags>` if any. Move them where your grammar needs them.
 3. **Never write an ASCII `'` or `"`.** Use `’` for an apostrophe and your language's quotation
    marks, as ADS and the editor do: « » es/it/ru/ar, „ “ de, 「 」 ja, “ ” pt/id/vi/tr/hi/ko/zh.
-4. Names stay as they are: Trillion3D, AI Desktop Studio, Blender, Unity, Godot, MCP,
-   WebMCP, WebGPU, glTF, GLB, HDR, HLOD, GPU, JSON, TypeScript, OpenEXR, PNG, RAW, Chrome, Edge,
+4. Names stay as they are: Trillion3D, AI Desktop Studio, Blender, Unity, MCP, WebMCP, WebGPU,
+   glTF, GLB, HDR, HLOD, GPU, JSON, TypeScript, OpenEXR, PNG, RAW, Chrome, Edge,
    World Machine, Gaea, Jolt, `@game`, file names and extensions (`.foliage.json`, `.r16`, `.exr`),
    paths, code (`game.on`, `Atomics.waitAsync`), HTTP header names (`Cross-Origin-Opener-Policy`,
    COOP, COEP), engine values in quotes (« slice », « full »: swap only the quotation marks), axis
@@ -107,10 +107,9 @@ items, titles): keep those short.
     accepted technical loanwords. Chinese: Simplified. Portuguese: Brazilian.
 11. **Never write « Unreal »**: no « like Unreal », no « Unreal’s … », no Unreal property name
     quoted as a reference, even when an earlier translation (`before`, `redo`, `context`) had one.
-    A line explains what its control does; it never cites another editor. The only exceptions are
-    the navigation preset named after it and the navigation lines that compare the presets, where
-    the French itself says « Unreal ». A veiled citation of it (a « reference » editor or engine,
-    in any language) is refused the same way, with no exception: leave the clause out, never
+    A line explains what its control does; it never cites another editor. There is no exception:
+    the navigation presets are named after what they do. A veiled citation of it (a « reference »
+    editor or engine, in any language) is refused the same way: leave the clause out, never
     reword it into another one.
 
 ## Your output: `.i18n-round/out/<lang>/<part>.json`

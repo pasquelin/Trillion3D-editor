@@ -76,14 +76,14 @@
     "restoreDefaultHint": "Stellt den ursprünglichen Wert wieder her, den Wert von vor jeder Änderung",
     "navigationPreset": {
       "title": "Navigationsschema",
-      "help": "Welcher 3D-Anwendung dieser Viewport nachempfunden ist: ihre Mausgesten und ihre Tastenkürzel. Ein Schema verschiebt nur das, was seine eigene Anwendung anders macht — alles Übrige behält die Tasten von AI Desktop Studio, auch das, wofür die anderen keine Entsprechung haben. Ihre eigenen Neubelegungen gewinnen immer.",
+      "help": "Welche Mausgesten und Tastenkürzel diese 3D-Ansicht steuern. Ein Schema verschiebt nur seine eigenen Gesten und Tasten — alles Übrige behält die Tasten von AI Desktop Studio. Ihre eigenen Neubelegungen gewinnen immer.",
       "studio": "AI Desktop Studio",
-      "unreal": "Unreal Engine",
-      "unity": "Unity",
-      "blender": "Blender",
-      "roblox": "Roblox Studio",
+      "walkFly": "Gehen und Flug mit Rechtsklick",
+      "selectFly": "Auswahl und Flug mit Rechtsklick",
+      "middleOrbit": "Drehen mit Mittelklick",
+      "keyFly": "Flug mit der Tastatur",
       "custom": "Benutzerdefiniert",
-      "hint": "Verwendet in der 3D-Ansicht die Viewport-Gesten von {{name}}",
+      "hint": "Verwendet in der 3D-Ansicht die Gesten „{{name}}“",
       "customHint": "Stellen Sie Ihr eigenes Schema zusammen, Geste für Geste"
     },
     "navigationCustomOrbit": {
@@ -115,7 +115,7 @@
     },
     "navigationCustomFly": {
       "title": "Bewegungstasten",
-      "help": "Wann WASD der Kamera gehören. Gehören sie ihr immer, stehen die Buchstaben den Befehlen der Szene nicht mehr zur Verfügung — deshalb verlangen Unity und Unreal eine Taste.",
+      "help": "Wann WASD der Kamera gehören. Gehören sie ihr immer, stehen die Buchstaben den Befehlen der Szene nicht mehr zur Verfügung.",
       "anyButton": "Solange eine Taste gehalten wird",
       "rightButton": "Solange die rechte Taste gehalten wird",
       "always": "Immer"
@@ -148,7 +148,7 @@
     },
     "orbitUnderCursor": {
       "title": "Unter dem Zeiger umkreisen",
-      "help": "Die Ansicht dreht sich um das, worüber der Zeiger steht, wenn Sie mit dem Drehen beginnen, statt um einen früher festgelegten Punkt. Praktisch für nahe Arbeit ohne neues Ausrichten; überraschend, wenn Sie von Unity oder Unreal kommen, die diese Option nicht bieten."
+      "help": "Die Ansicht dreht sich um das, worüber der Zeiger steht, wenn Sie mit dem Drehen beginnen, statt um einen früher festgelegten Punkt. Praktisch für nahe Arbeit ohne neues Ausrichten."
     },
     "flySpeed": {
       "title": "Fluggeschwindigkeit",
