@@ -175,9 +175,10 @@ store.
 - async/await, `cn()` for classes, zod for every input that crosses a boundary.
 - Comments say why, briefly. No commented-out code, no dead exports.
 - Never write « Unreal » in code, comments, tests, action descriptions, UI strings, documents or
-  file names: it is a reference, not something to cite. Say what the thing does. Only the shortcut /
-  navigation preset named after it keeps it, in its code and its settings label; this rule aside,
-  no document names it. Nor is it cited under a veil (« the reference editor », « l’éditeur de
+  file names: it is a reference, not something to cite. Say what the thing does. The navigation
+  presets are named after what they do. Only the table of their former ids
+  (`src/shared/domain/legacyNavigationPresets.ts`) keeps it; this rule and the translators' brief
+  aside, no document names it. Nor is it cited under a veil (« the reference editor », « l’éditeur de
   référence », « the reference engine », « le moteur de référence », « another / foreign engine »,
   « other engines », `euphoria`, its tools `niagara` and `persona`), nor as « the reference » the
   editor is compared with (« as the reference does », « the reference’s … », « the reference
