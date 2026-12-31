@@ -115,7 +115,7 @@
     },
     "navigationCustomFly": {
       "title": "Phím di chuyển",
-      "help": "Khi WASD thuộc về camera. Nếu luôn được giữ, các chữ cái này không còn dùng được cho các lệnh của cảnh.",
+      "help": "Khi WASD thuộc về camera. Nếu lúc nào cũng vậy, các chữ cái này không còn dùng được cho các lệnh của cảnh.",
       "anyButton": "Khi đang giữ một nút",
       "rightButton": "Khi đang giữ nút phải",
       "always": "Luôn luôn"

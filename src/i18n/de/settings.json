@@ -78,10 +78,10 @@
       "title": "Navigationsschema",
       "help": "Welche Mausgesten und Tastenkürzel diese 3D-Ansicht steuern. Ein Schema verschiebt nur seine eigenen Gesten und Tasten — alles Übrige behält die Tasten von AI Desktop Studio. Ihre eigenen Neubelegungen gewinnen immer.",
       "studio": "AI Desktop Studio",
-      "walkFly": "Gehen und Flug mit Rechtsklick",
-      "selectFly": "Auswahl und Flug mit Rechtsklick",
+      "walkFly": "Gehen und Fliegen mit Rechtsklick",
+      "selectFly": "Auswählen und Fliegen mit Rechtsklick",
       "middleOrbit": "Drehen mit Mittelklick",
-      "keyFly": "Flug mit der Tastatur",
+      "keyFly": "Fliegen mit der Tastatur",
       "custom": "Benutzerdefiniert",
       "hint": "Verwendet in der 3D-Ansicht die Gesten „{{name}}“",
       "customHint": "Stellen Sie Ihr eigenes Schema zusammen, Geste für Geste"
