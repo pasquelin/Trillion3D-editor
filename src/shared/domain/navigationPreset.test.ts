@@ -80,28 +80,28 @@ describe('the navigation presets', () => {
     expect(keyOf('scene.scale', 'custom', PERMANENT)).toBe('KeyT')
   })
 
-  it('gives Unity and Unreal their W E R, and Unreal its Play In Editor', () => {
-    for (const preset of ['unity', 'unreal'] satisfies NavigationPreset[]) {
+  it('gives the two right-click flights their W E R, and the walking one its Alt+P', () => {
+    for (const preset of ['selectFly', 'walkFly'] satisfies NavigationPreset[]) {
       expect(keyOf('scene.translate', preset)).toBe('KeyW')
       expect(keyOf('scene.rotate', preset)).toBe('KeyE')
       expect(keyOf('scene.scale', preset)).toBe('KeyR')
     }
-    expect(keyOf('scene.play', 'unreal')).toBe('Alt+KeyP')
-    expect(keyOf('scene.play', 'unity')).toBe('Meta+Enter')
+    expect(keyOf('scene.play', 'walkFly')).toBe('Alt+KeyP')
+    expect(keyOf('scene.play', 'selectFly')).toBe('Meta+Enter')
   })
 
-  it('puts the numbered views of Blender on the keypad, the opposite side under ctrl', () => {
-    expect(keyOf('scene.viewFront', 'blender')).toBe('Numpad1')
-    expect(keyOf('scene.viewBack', 'blender')).toBe('Ctrl+Numpad1')
-    expect(keyOf('scene.viewTop', 'blender')).toBe('Numpad7')
-    expect(keyOf('scene.frame', 'blender')).toBe('NumpadDecimal')
-    expect(keyOf('scene.viewFront', 'unreal')).toBeNull()
+  it('puts the numbered views of the middle orbit on the keypad, the opposite side under ctrl', () => {
+    expect(keyOf('scene.viewFront', 'middleOrbit')).toBe('Numpad1')
+    expect(keyOf('scene.viewBack', 'middleOrbit')).toBe('Ctrl+Numpad1')
+    expect(keyOf('scene.viewTop', 'middleOrbit')).toBe('Numpad7')
+    expect(keyOf('scene.frame', 'middleOrbit')).toBe('NumpadDecimal')
+    expect(keyOf('scene.viewFront', 'walkFly')).toBeNull()
   })
 
-  it("gives the projection ADS's O, and Blender its keypad 5", () => {
+  it("gives the projection ADS's O, and the middle orbit its keypad 5", () => {
     expect(keyOf('scene.projection', 'studio')).toBe('KeyO')
-    expect(keyOf('scene.projection', 'unreal')).toBe('KeyO')
-    expect(keyOf('scene.projection', 'blender')).toBe('Numpad5')
+    expect(keyOf('scene.projection', 'walkFly')).toBe('KeyO')
+    expect(keyOf('scene.projection', 'middleOrbit')).toBe('Numpad5')
   })
 
   it('keeps the studio preset as the one every other falls back to', () => {
@@ -109,19 +109,19 @@ describe('the navigation presets', () => {
     expect(keyOf('scene.translate', 'studio')).toBe('KeyG')
   })
 
-  it('orbits Blender on the middle button, where the others pan with it', () => {
-    expect(SCHEME_OF.blender.orbit).toEqual([{ button: 1 }])
-    expect(SCHEME_OF.unreal.pan).toEqual([{ button: 1 }])
-    expect(SCHEME_OF.unreal.fly).toBe('rightButton')
-    expect(SCHEME_OF.roblox.fly).toBe('always')
+  it('orbits on the middle button in its scheme, where the others pan with it', () => {
+    expect(SCHEME_OF.middleOrbit.orbit).toEqual([{ button: 1 }])
+    expect(SCHEME_OF.walkFly.pan).toEqual([{ button: 1 }])
+    expect(SCHEME_OF.walkFly.fly).toBe('rightButton')
+    expect(SCHEME_OF.keyFly.fly).toBe('always')
   })
 })
 
 describe('the left drag', () => {
-  it('walks under the default and the Unreal schemes only', () => {
-    expect(SCHEME_OF.studio.walk).toEqual(SCHEME_OF.unreal.walk)
+  it('walks under the default and the walk-and-fly schemes only', () => {
+    expect(SCHEME_OF.studio.walk).toEqual(SCHEME_OF.walkFly.walk)
     expect(SCHEME_OF.studio.walk).not.toEqual([])
-    for (const scheme of [SCHEME_OF.unity, SCHEME_OF.blender, SCHEME_OF.roblox])
+    for (const scheme of [SCHEME_OF.selectFly, SCHEME_OF.middleOrbit, SCHEME_OF.keyFly])
       expect(scheme.walk).toEqual([])
   })
 

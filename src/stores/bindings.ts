@@ -21,6 +21,7 @@ import {
 } from '@shared/domain/navigationPreset'
 import { DEFAULT_MOTION, isSignature, type MotionId, type Signature } from '@shared/domain/shortcut'
 import { defined } from '@shared/guards'
+import { currentNames } from '@shared/legacyNames'
 import { clamp } from '@shared/numeric'
 import { IS_MAC } from '@/helpers/platform'
 import { readStoredJson, writeStored } from '@/helpers/storage'
@@ -28,8 +29,8 @@ import { useEditorStore } from './editor'
 
 /**
  * The keyboard bindings and the viewport navigation, as AI Desktop Studio keeps them: a preset
- * (which application the viewport imitates), a scheme of one's own, the person's remaps, and the
- * four settings of the camera. An editor preference: kept in this browser, in no project.
+ * (what the mouse and the keys do in the viewport), a scheme of one's own, the person's remaps,
+ * and the four settings of the camera. An editor preference: kept in this browser, in no project.
  */
 
 /** The studio's own, as AI Desktop Studio ships it: both editors start with the same keys. */
@@ -108,7 +109,7 @@ export function initialBindings(): BindingsState {
 }
 
 function load(): BindingsState {
-  const stored = Stored.safeParse(readStoredJson(STORAGE_KEY))
+  const stored = Stored.safeParse(currentNames(Stored, readStoredJson(STORAGE_KEY)))
   // Nothing stored, or a value from elsewhere: the defaults.
   if (!stored.success) return initialBindings()
   const parsed = stored.data

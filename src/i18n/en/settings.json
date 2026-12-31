@@ -76,14 +76,14 @@
     "restoreDefaultHint": "Puts back the original value, the one from before any change",
     "navigationPreset": {
       "title": "Navigation scheme",
-      "help": "Which 3D application this viewport drives like: its mouse gestures and its shortcuts. A scheme only moves what its own application does differently — everything else keeps AI Desktop Studio’s keys, including what the others have no equivalent for. Your own remaps always win.",
+      "help": "Which mouse gestures and shortcuts drive this 3D view. A scheme only moves the gestures and keys of its own — everything else keeps AI Desktop Studio’s keys. Your own remaps always win.",
       "studio": "AI Desktop Studio",
-      "unreal": "Unreal Engine",
-      "unity": "Unity",
-      "blender": "Blender",
-      "roblox": "Roblox Studio",
+      "walkFly": "Walk and right-click flight",
+      "selectFly": "Select and right-click flight",
+      "middleOrbit": "Middle-click orbit",
+      "keyFly": "Keyboard flight",
       "custom": "Custom",
-      "hint": "Uses {{name}} viewport gestures in the 3D view",
+      "hint": "Uses the “{{name}}” gestures in the 3D view",
       "customHint": "Compose your own scheme, gesture by gesture"
     },
     "navigationCustomOrbit": {
@@ -115,7 +115,7 @@
     },
     "navigationCustomFly": {
       "title": "Movement keys",
-      "help": "When WASD belong to the camera. Held always, the letters stop being available to the scene’s commands — which is why Unity and Unreal ask for a button.",
+      "help": "When WASD belong to the camera. Held always, the letters stop being available to the scene’s commands.",
       "anyButton": "While a button is held",
       "rightButton": "While the right button is held",
       "always": "Always"
@@ -148,7 +148,7 @@
     },
     "orbitUnderCursor": {
       "title": "Orbit under the cursor",
-      "help": "The view turns around whatever the pointer is over when you start rotating, rather than around a point set earlier. Handy for close work with no reframing; surprising if you come from Unity or Unreal, which offer no such option."
+      "help": "The view turns around whatever the pointer is over when you start rotating, rather than around a point set earlier. Handy for close work with no reframing."
     },
     "flySpeed": {
       "title": "Fly speed",
