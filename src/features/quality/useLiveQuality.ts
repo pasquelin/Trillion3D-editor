@@ -22,10 +22,13 @@ export function useLiveQuality(): { state: QualityState | null; levels: QualityL
   const reading = useRef(false)
   /** A change heard during a read: nothing polls any more, so it is read right after. */
   const again = useRef(false)
+  /** Whether a level is open in a page that shows this: a read that ends later writes nothing. */
+  const live = useRef(false)
   const shown = useRef('')
   const known = useRef(false)
 
   const read = useCallback(async () => {
+    if (!live.current) return
     if (reading.current) {
       again.current = true
       return
@@ -34,6 +37,7 @@ export function useLiveQuality(): { state: QualityState | null; levels: QualityL
     try {
       // Refused with no world to read: the panel draws its empty state, at every refresh.
       const result = await runQuietly('engine.quality', { levels: !known.current })
+      if (!live.current) return
       if (!result.ok) {
         shown.current = ''
         setState(null)
@@ -69,6 +73,7 @@ export function useLiveQuality(): { state: QualityState | null; levels: QualityL
       setState(null)
       return
     }
+    live.current = true
     void read()
     const soon = () => void setTimeout(() => void read(), 0)
     const offViewport = watchViewport(() => void read())
@@ -79,6 +84,7 @@ export function useLiveQuality(): { state: QualityState | null; levels: QualityL
       if (next.project?.engine !== before.project?.engine) soon()
     })
     return () => {
+      live.current = false
       offViewport()
       offLevel()
       offProject()
