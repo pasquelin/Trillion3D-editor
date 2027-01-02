@@ -17,6 +17,11 @@
       "particleEffect": "Effetto di particelle",
       "ambientSound": "Suono ambientale",
       "audioVolume": "Volume audio",
+      "fogSphere": "Sfera di nebbia",
+      "planarReflection": "Riflessione planare",
+      "cubeCapture": "Cattura di riflessione",
+      "water": "Acqua",
+      "waterExclusion": "Volume senza acqua",
       "sequencePlayer": "Lettore di sequenze"
     },
     "shapes": {
@@ -387,6 +392,7 @@
     "multipleKinds_other": "{{count, number}} attori di tipo diverso: vengono mostrate solo le proprietà che condividono",
     "multipleValues": "Valori multipli",
     "unset": "Nessuna",
+    "inherited": "Ereditato dal genitore",
     "multipleValuesShort": "—",
     "needs": {
       "on": "Attiva prima {{names}}.",
@@ -469,7 +475,29 @@
       "exposure": "Esposizione",
       "exposureHint": "Moltiplica la luce ricevuta: 1 la lascia così com’è, 2 la raddoppia. Vale solo quando l’esposizione automatica è deselezionata.",
       "needs": {
-        "exposureFixed": "Deseleziona prima «Esposizione automatica»."
+        "exposureFixed": "Deseleziona prima «Esposizione automatica».",
+        "lensStoppedDown": "Dai prima ad «Apertura» un numero maggiore di «Apertura massima»: altrimenti le macchie sono rotonde.",
+        "depthBlur": "Porta prima «Raggio della sfocatura di profondità» sopra 0.",
+        "swirl": "Dai prima a «Vortice della sfocatura» un valore diverso da 0.",
+        "swirlBox": "Dai prima una larghezza e un’altezza alla zona senza vortice.",
+        "barrel": "Porta prima «Lunghezza del barilotto» sopra 0.",
+        "lensBladesDrawn": "Scegli prima una qualità più alta, o attiva «Bokeh della raccolta» (Rendering › Effetti d’immagine): la qualità in vigore disegna macchie rotonde.",
+        "lensSwirlDrawn": "Scegli prima una qualità più alta, o attiva «Sfocatura leggera di ricombinazione» (Rendering › Effetti d’immagine): la qualità in vigore non disegna il vortice.",
+        "lensBarrelDrawn": "La qualità in vigore non disegna l’ombra del barilotto. Scegli una qualità più alta, o il valore «Occlusione» per «Diffusione dello sfondo» (Rendering › Effetti d’immagine).",
+        "lensBarrelShare": "Porta prima «Quota massima diffusa» sopra 0 (Rendering › Effetti d’immagine): altrimenti non viene diffuso nulla, e il barilotto si vede solo lì.",
+        "bloomIntensity": "Porta prima l’«Intensità» del bagliore sopra 0.",
+        "bloomGaussian": "Scegli prima il metodo «Gaussiana»: la convoluzione non legge questa impostazione.",
+        "bloomGaussianIntensity": "Porta prima «Intensità delle sfocature gaussiane» sopra 0.",
+        "bloomConvolution": "Scegli prima il metodo «Convoluzione».",
+        "bloomKernel": "Dai prima un’immagine a «Nucleo»: senza di essa il bagliore resta gaussiano.",
+        "bloomKernelUnread": "Scegli prima un’altra immagine per «Nucleo»: questa non si può leggere, e il bagliore resta gaussiano. Il registro dice perché.",
+        "bloomSpread": "Porta prima «Intensità della convoluzione» e «Dispersione» sopra 0.",
+        "bloomBoost": "Dai prima a «Tetto del rinforzo» un numero maggiore di «Soglia del rinforzo».",
+        "blurMaxReset": "Riporta prima «Scia massima forzata» a -1 (Rendering › Effetti d’immagine).",
+        "blurFrameRateReset": "Riporta prima «Frequenza obiettivo forzata» a -1 (Rendering › Effetti d’immagine).",
+        "blurScale": "Porta prima «Scala dell’intensità della sfocatura» sopra 0 (Rendering › Effetti d’immagine).",
+        "blurAmount": "Porta prima la «Forza» della sfocatura di movimento sopra 0.",
+        "blurMax": "Porta prima «Scia più lunga» sopra 0."
       },
       "toneMapping": "Curva di visualizzazione",
       "toneMappingHint": "Riporta la luce della scena ai colori di uno schermo. «Filmica» ammorbidisce le alte luci come una pellicola; «Nessuna» le taglia di netto.",
@@ -492,6 +520,10 @@
       "thresholdHint": "Luminosità oltre la quale un punto irradia; -1 fa irradiare tutti i punti, in proporzione alla loro luce.",
       "radius": "Raggio",
       "radiusHint": "Moltiplica la dimensione di ciascuno dei sei livelli del bagliore: più è alto, più si estende lontano.",
+      "bloomKernel": "Nucleo",
+      "bloomKernelHint": "L’immagine quadrata del modo in cui un punto di luce si spande, con il centro più chiaro: una stella, una scia. Un file .hdr o .exr mantiene un centro molto più vivo del resto.",
+      "motionBlur": "Sfocatura di movimento",
+      "motionBlurHint": "Allunga ciò che si muove in fretta, come l’otturatore aperto di una camera",
       "depthOfField": "Profondità di campo",
       "depthOfFieldHint": "Mette a fuoco a una distanza e lascia sfumare il resto",
       "enabled": "Attivo",
@@ -499,7 +531,8 @@
       "focusDistance": "Distanza di messa a fuoco",
       "focusDistanceHint": "Distanza, in metri, alla quale l’immagine è nitida.",
       "aperture": "Apertura",
-      "apertureHint": "L’apertura dell’obiettivo in numero f, da 1 a 32: più è grande, più la scena resta nitida."
+      "apertureHint": "L’apertura dell’obiettivo in numero f, da 1 a 32: più è grande, più la scena resta nitida.",
+      "filmCameraNote": "Una camera con obiettivo cinematografico che mette a fuoco sostituisce queste impostazioni con le proprie finché è in onda, nel gioco o in una sequenza: messa a fuoco, apertura, apertura massima, lamelle, larghezza del sensore, fattore anamorfico e proporzioni."
     },
     "partition": {
       "title": "HLOD",
@@ -621,6 +654,246 @@
         "lockMountPitch": "Attivato, il supporto si inclina con il braccio e punta la camera nella sua direzione; disattivato, resta orizzontale",
         "lockMountYaw": "Attivato, il supporto ruota con il braccio e orienta la camera nella sua direzione; disattivato, guarda sempre dritto davanti alla base"
       }
+    },
+    "fogSphere": {
+      "title": "Sfera di nebbia",
+      "description": "Una nebbia rotonda, densa al centro e nulla al bordo. Il suo raggio è di 5 metri, moltiplicato per la scala maggiore dell’attore.",
+      "fields": {
+        "radialDensity": "Densità al centro",
+        "heightDensity": "Densità in altezza",
+        "heightFalloff": "Diradamento in altezza",
+        "heightOffset": "Altezza dello strato",
+        "albedo": "Colore della nebbia",
+        "scatteringDistribution": "Diffusione in avanti",
+        "emissive": "Luce propria",
+        "emissiveIntensity": "Forza della luce propria",
+        "startDistance": "Distanza iniziale (m)",
+        "sortPriority": "Priorità di disegno"
+      },
+      "fieldHints": {
+        "radialDensity": "Lo spessore della nebbia al centro, per metro; cala fino a zero al bordo della sfera. A 0 non si vede alcuna nebbia",
+        "heightDensity": "Lo spessore della nebbia all’altezza dello strato, per metro. Si moltiplica per la densità al centro: a 0 non si vede alcuna nebbia",
+        "heightFalloff": "La velocità con cui la nebbia si dirada salendo: un valore piccolo riempie la sfera, uno grande mantiene uno strato sottile",
+        "heightOffset": "L’altezza in cui lo strato ha la sua densità piena, in raggi della sfera: 0 al centro, -1 in fondo, 1 in cima",
+        "albedo": "La tinta che la nebbia dà alla luce che rimanda: il bianco la lascia com’è, il nero la assorbe",
+        "scatteringDistribution": "A 0 la nebbia rimanda la luce in tutte le direzioni; verso 1 la lascia proseguire dritta, e una lampada vista attraverso ha un alone",
+        "emissive": "Il colore della luce che la nebbia emette da sé, anche al buio; in nero non ne emette",
+        "emissiveIntensity": "Moltiplica la luce propria: 2 la rende due volte più viva",
+        "startDistance": "La nebbia non si vede più vicino alla camera di questa distanza. L’impostazione del motore «fogSphereStartDistance», 10 metri all’inizio, prevale quando è maggiore",
+        "sortPriority": "Quando due sfere si sovrappongono, quella con la priorità più bassa passa dietro l’altra, qualunque sia la distanza"
+      },
+      "needs": {
+        "radial": "Porta prima la densità al centro sopra 0.",
+        "height": "Porta prima la densità in altezza sopra 0.",
+        "emissive": "Scegli prima una luce propria diversa dal nero."
+      }
+    },
+    "planarReflection": {
+      "title": "Riflessione planare",
+      "description": "Uno specchio esatto per un pavimento piatto, una vasca o un vetro. Appoggia la sua cornice sulla superficie: la freccia indica il lato che riflette. Si estende per 20 metri in ogni direzione, moltiplicati per la sua scala. La scena viene disegnata una seconda volta per lui.",
+      "fields": {
+        "screenPercentage": "Dimensione dell’immagine (%)",
+        "normalDistortionStrength": "Distorsione da rilievo (m)",
+        "prefilterRoughness": "Sfocatura",
+        "prefilterRoughnessDistance": "Distanza di sfocatura completa (m)",
+        "extraFov": "Campo visivo aggiuntivo (°)",
+        "distanceFromPlaneFadeoutStart": "Altezza di inizio dissolvenza (m)",
+        "distanceFromPlaneFadeoutEnd": "Altezza di fine dissolvenza (m)",
+        "angleFromPlaneFadeStart": "Angolo di inizio dissolvenza (°)",
+        "angleFromPlaneFadeEnd": "Angolo di fine dissolvenza (°)"
+      },
+      "fieldHints": {
+        "screenPercentage": "La dimensione dell’immagine riflessa rispetto a quella della vista: 100 dà il riflesso più nitido e costa di più, 25 è il più veloce",
+        "normalDistortionStrength": "Quanto il rilievo della superficie deforma l’immagine: aumentalo per le increspature sull’acqua, imposta 0 per uno specchio immobile",
+        "prefilterRoughness": "Ammorbidisce l’immagine per nascondere la risoluzione più bassa; a 0 resta grezza. Una sfocatura forte costa di più",
+        "prefilterRoughnessDistance": "A che distanza dietro lo specchio un oggetto si vede con la sfocatura completa; ciò che è più vicino resta più nitido",
+        "extraFov": "Disegna l’immagine più larga della vista. Aumentalo se i bordi dello schermo perdono il riflesso su una superficie con forte rilievo",
+        "distanceFromPlaneFadeoutStart": "Una superficie a questa distanza dal piano inizia a perdere il riflesso",
+        "distanceFromPlaneFadeoutEnd": "Una superficie più lontana dal piano di questa distanza non ha più riflesso: aumentala per un pavimento non del tutto piatto",
+        "angleFromPlaneFadeStart": "Una superficie inclinata più di questo angolo rispetto al piano inizia a perdere il riflesso",
+        "angleFromPlaneFadeEnd": "Una superficie inclinata più di questo angolo rispetto al piano non ha più riflesso"
+      },
+      "needs": {
+        "blur": "Porta prima la sfocatura sopra 0."
+      },
+      "hidden": "Nascosti allo specchio",
+      "hiddenDescription": "Ciò che lo specchio lascia fuori dalla sua immagine. La scena continua a mostrarlo. Una superficie lucida può ancora riflettere l’attore tramite i riflessi calcolati, sotto lo specchio.",
+      "hiddenRowHint": "Lo specchio non disegna questo attore né ciò che gli è collegato sotto; la scena mostra sempre entrambi",
+      "hiddenGone": "Attore non più presente nella scena",
+      "hiddenDiffer": "Questi specchi nascondono attori diversi: selezionane uno solo per modificare la sua lista.",
+      "hide": "Nascondi un attore",
+      "hideChoose": "Scegli un attore",
+      "hideHint": "Aggiunge un attore alla lista: il piano d’acqua su cui è posato lo specchio, o un muro che disturba",
+      "showAgain": "Mostra di nuovo {{name}} nello specchio",
+      "showAgainHint": "Toglie l’attore dalla lista: lo specchio lo disegna di nuovo"
+    },
+    "cubeCapture": {
+      "title": "Cattura di riflessione",
+      "description": "I riflessi di una stanza, catturati dal suo centro. Adatta la scatola alle pareti con la maniglia di scala: le superfici lucide e ruvide all’interno li leggono. Il motore cattura la stanza da solo quando la scena cambia.",
+      "shapes": {
+        "box": "Scatola",
+        "sphere": "Sfera"
+      },
+      "fields": {
+        "shape": "Forma",
+        "influenceRadius": "Raggio (m)",
+        "boxTransitionDistance": "Dissolvenza alle facce (m)",
+        "brightness": "Luminosità",
+        "captureOffset": "Offset del punto di cattura (m)"
+      },
+      "fieldHints": {
+        "shape": "Una scatola si adatta a una stanza e segue la scala dell’attore. Una sfera è adatta a un luogo aperto, con un raggio proprio",
+        "influenceRadius": "Fino a che distanza dall’attore le superfici leggono questi riflessi. La scala non la modifica",
+        "boxTransitionDistance": "I riflessi svaniscono su questa distanza all’interno delle facce: aumentala per nascondere la giuntura tra due stanze",
+        "brightness": "Moltiplica la luce di questi riflessi: 1 mantiene quella della stanza, 0 spegne la cattura",
+        "captureOffset": "Sposta il punto da cui viene catturata la stanza, lungo gli assi del mondo: toglilo da un mobile posto al centro"
+      },
+      "needs": {
+        "sphere": "Scegli prima la sfera: una scatola prende le dimensioni dalla scala dell’attore.",
+        "box": "Scegli prima la scatola: una sfera non ha facce.",
+        "brightness": "Porta prima la luminosità sopra 0.",
+        "captures": "Attiva prima «Catture cubiche» nelle impostazioni del motore.",
+        "visible": "Mostra prima l’attore e anche i suoi genitori: se è nascosto, o escluso da un isolamento, non contiene alcuna immagine.",
+        "scene": "Cattura dalla scena: una sequenza mostra la propria copia di questo attore."
+      },
+      "captureRow": "Riflessi",
+      "capture": "Cattura",
+      "captureHint": "Cattura di nuovo la stanza adesso, dopo una modifica che i riflessi non mostrano ancora. Quelli vecchi restano sullo schermo finché i nuovi non sono pronti",
+      "nothing": "Nessun riflesso catturato. Mostra la cattura e i suoi genitori, esci dall’isolamento e porta la sua luminosità sopra 0."
+    },
+    "water": {
+      "sections": {
+        "main": {
+          "title": "Acqua",
+          "description": "L’altezza dell’attore è quella della superficie."
+        },
+        "drawing": {
+          "title": "Luce e increspature di tutte le acque",
+          "description": "Queste impostazioni valgono per tutte le acque della scena."
+        },
+        "waves": {
+          "title": "Onde",
+          "description": "Sorreggono gli oggetti che galleggiano."
+        },
+        "floating": {
+          "title": "Galleggiamento",
+          "description": "Un oggetto con fisica dinamica galleggia se è più leggero dell’acqua. Fuori dalla superficie disegnata, gli oggetti galleggiano anche a questa altezza."
+        },
+        "camera": {
+          "title": "Sott’acqua",
+          "description": "Ciò che vede una telecamera che scende sotto la superficie."
+        },
+        "advanced": {
+          "title": "Avanzato",
+          "description": "Per rifinire l’aspetto, o per fare del fango."
+        },
+        "drawingDetails": {
+          "title": "Dettaglio della luce e delle increspature",
+          "description": "Queste impostazioni valgono per tutte le acque della scena."
+        },
+        "quality": {
+          "title": "Qualità e costo dell’acqua",
+          "description": "Queste impostazioni valgono per tutte le acque della scena. Il loro suggerimento dice quali costano tempo di fotogramma."
+        }
+      },
+      "preset": "Aspetto",
+      "presetOwn": "Personalizzato",
+      "presetHint": "Scrive la tinta, la limpidezza, le onde e la corrente dell’acqua selezionata. I motivi di luce e le piccole increspature appartengono a tutta l’acqua della scena: cambiano solo quando tutte le acque sono selezionate",
+      "presets": {
+        "stream": "Ruscello",
+        "lake": "Lago",
+        "sea": "Mare",
+        "murky": "Acqua torbida"
+      },
+      "size": "Dimensione (m)",
+      "sizeHint": "La larghezza segue l’asse X dell’attore, la lunghezza il suo asse Z. Un’onda oltre 64 volte più corta del lato più lungo di tutte le acque alla stessa altezza non viene disegnata e non sorregge nulla. Un’acqua che riempie lo schermo costa più tempo di fotogramma",
+      "fields": {
+        "tint": "Tinta",
+        "visibility": "Limpidezza (m)",
+        "cloudiness": "Velo nell’acqua",
+        "roughness": "Sfocatura dei riflessi",
+        "waveHeight": "Altezza delle onde (m)",
+        "waveLength": "Distanza tra le onde (m)",
+        "waveDirection": "Direzione delle onde (°)",
+        "waveSteepness": "Appuntimento delle onde",
+        "density": "Densità (kg/m³)",
+        "linearDrag": "Freno del movimento",
+        "angularDrag": "Freno della rotazione",
+        "current": "Corrente (m/s)",
+        "yield": "Fango: resistenza (Pa)",
+        "suction": "Fango: risucchio (Pa)",
+        "underwater": "Immagine sott’acqua",
+        "depth": "Distanza fino al fondo (m)",
+        "overlapPriority": "Acqua scelta per prima",
+        "waveSpread": "Dispersione delle onde",
+        "wavePhase": "Anticipo delle onde (°)",
+        "reflectivity": "Forza dei riflessi",
+        "refractionIndex": "Deviazione della luce",
+        "forwardScattering": "Verso della luce nell’acqua",
+        "behindColor": "Colore visto in trasparenza",
+        "cover": "Strato opaco",
+        "coverColor": "Colore dello strato"
+      },
+      "fieldHints": {
+        "tint": "Il colore che prende un fondo bianco visto attraverso l’acqua. Una tinta pallida dà un’acqua chiara",
+        "visibility": "La distanza a cui l’acqua prende tutta la sua tinta: aumentala per vedere più lontano nell’acqua",
+        "cloudiness": "La luce che l’acqua rimanda prima del fondo, come con il fango: a 0 l’acqua è limpida",
+        "roughness": "A 0 i riflessi sono nitidi come in uno specchio; più in alto diventano sfocati",
+        "waveHeight": "Dalla superficie a riposo alla cresta più alta. A 0 l’acqua è piatta e costa meno tempo di fotogramma",
+        "waveLength": "La distanza tra due creste dell’onda più grande. Onde corte su un’acqua grande costano tempo di fotogramma",
+        "waveDirection": "La direzione in cui vanno le onde: 0 segue l’asse X del mondo, 90 l’asse Z",
+        "waveSteepness": "A 0 le onde sono arrotondate; a 1 le loro creste sono appuntite",
+        "density": "1000 per l’acqua dolce, 1025 per l’acqua di mare. Più è alta, meglio galleggiano gli oggetti",
+        "linearDrag": "Quanto l’acqua rallenta un oggetto che avanza o che affonda",
+        "angularDrag": "Quanto l’acqua rallenta un oggetto che ruota",
+        "current": "Trascina gli oggetti che galleggiano, secondo gli assi del mondo",
+        "yield": "La spinta che il fango sopporta prima che un oggetto affondi: 0 per l’acqua, da 2000 a 5000 per un fango molle",
+        "suction": "La forza che trattiene un oggetto che esce dal fango: 0 per l’acqua, da 5000 a 10000 per un fango",
+        "underwater": "Mantiene visibile la superficie dell’acqua quando la telecamera è sotto. Disattivato, il cielo nasconde questa superficie dove nessun oggetto si trova al di sopra. Il resto dell’immagine non viene tinto",
+        "depth": "La distanza fino al fondo, per l’immagine sott’acqua. Se è vuoto, il motore cerca il terreno sotto la superficie",
+        "overlapPriority": "Gli oggetti galleggiano in una sola acqua: quella visibile con il numero più alto, o la prima della scena in caso di parità. Le sue onde muovono anche le acque alla stessa altezza",
+        "waveSpread": "A 0 tutte le onde vanno nella stessa direzione; a 1 si incrociano come in mare",
+        "wavePhase": "Sposta la partenza delle onde: 360 è un giro completo",
+        "reflectivity": "La luce che la superficie rimanda vista di fronte: 0,25 per l’acqua",
+        "refractionIndex": "Quanto l’acqua deforma ciò che si vede attraverso: 1 non deforma nulla, 1,33 è acqua",
+        "forwardScattering": "Dove va la luce che il velo rimanda: in avanti sopra 0, all’indietro sotto",
+        "behindColor": "Moltiplica il colore di ciò che si vede attraverso l’acqua: il bianco non cambia nulla",
+        "cover": "Nasconde l’acqua sotto uno strato, come schiuma o alghe: a 1 si vede solo lo strato",
+        "coverColor": "Il colore della schiuma o delle alghe"
+      },
+      "needs": {
+        "height": "Dai prima un’altezza alle onde.",
+        "first": "Un’altra acqua sorregge le onde e gli oggetti: una sola per scena. Aumenta «Acqua scelta per prima» (Onde) per scegliere questa.",
+        "underwater": "Attiva prima l’immagine sott’acqua.",
+        "sun": "Accendi prima il sole del cielo con le sue ombre, oppure posiziona una luce direzionale che proietti ombre: quel sole disegna questi motivi.",
+        "shown": "Quest’acqua è nascosta: mostrala, insieme ai gruppi che la contengono.",
+        "cover": "Dai prima allo strato opaco un valore superiore a 0.",
+        "longer": "Le onde sono troppo corte per la dimensione delle acque a questa altezza. Aumenta «Distanza tra le onde (m)» (Onde) o riduci la più grande di queste acque."
+      }
+    },
+    "waterExclusion": {
+      "title": "Volume senza acqua",
+      "description": "Dentro questa scatola non viene disegnata acqua. I suoi lati seguono la scala dell’attore, in metri.",
+      "fields": {
+        "mode": "Acque tagliate"
+      },
+      "fieldHints": {
+        "mode": "Sceglie se l’elenco sotto nomina le acque da tenere o le acque da tagliare"
+      },
+      "modes": {
+        "allExceptListed": "Tutte tranne l’elenco",
+        "onlyListed": "Solo l’elenco"
+      },
+      "waters": "Elenco delle acque",
+      "watersDescription": "Le acque che la scelta sopra tiene o taglia.",
+      "watersDiffer": "Questi volumi hanno elenchi diversi.",
+      "waterGone": "Acqua assente dalla scena",
+      "waterRowHint": "Quest’acqua segue la scelta fatta sopra",
+      "remove": "Rimuovi {{name}}",
+      "removeHint": "L’acqua resta nella scena, esce solo da questo elenco",
+      "add": "Aggiungi un’acqua",
+      "choose": "Scegli…",
+      "addHint": "Le acque già posizionate nella scena"
     },
     "bodyCapsule": {
       "categories": {

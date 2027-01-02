@@ -69,20 +69,21 @@
       "skyQuality": "Qualità del cielo",
       "marks": "Segni degli pneumatici",
       "vehicleSounds": "Suoni dei veicoli",
-      "wind": "Vento"
+      "wind": "Vento",
+      "loadingDisplay": "Visualizzazione del caricamento"
     },
     "restoreDefault": "Ripristina il valore predefinito",
     "restoreDefaultHint": "Rimette il valore originale, quello di prima di ogni modifica",
     "navigationPreset": {
       "title": "Schema di navigazione",
-      "help": "Quale applicazione 3D questa vista imita: i suoi gesti del mouse e le sue scorciatoie. Uno schema sposta solo ciò che la sua applicazione fa in modo diverso — tutto il resto mantiene i tasti di AI Desktop Studio, compreso ciò per cui le altre non hanno un equivalente. Le tue rimappature hanno sempre la precedenza.",
+      "help": "Quali gesti del mouse e quali scorciatoie guidano questa vista 3D. Uno schema sposta solo i gesti e i tasti che gli sono propri — tutto il resto mantiene i tasti di AI Desktop Studio. Le tue rimappature hanno sempre la precedenza.",
       "studio": "AI Desktop Studio",
-      "unreal": "Unreal Engine",
-      "unity": "Unity",
-      "blender": "Blender",
-      "roblox": "Roblox Studio",
+      "walkFly": "Camminata e volo con clic destro",
+      "selectFly": "Selezione e volo con clic destro",
+      "middleOrbit": "Orbita con clic centrale",
+      "keyFly": "Volo da tastiera",
       "custom": "Personalizzato",
-      "hint": "Usa i gesti di {{name}} nella vista 3D",
+      "hint": "Usa i gesti «{{name}}» nella vista 3D",
       "customHint": "Componi il tuo schema, gesto per gesto"
     },
     "navigationCustomOrbit": {
@@ -114,7 +115,7 @@
     },
     "navigationCustomFly": {
       "title": "Tasti di spostamento",
-      "help": "Quando i tasti WASD appartengono alla camera. Attivi in permanenza, le lettere non sono più disponibili per i comandi della scena — è per questo che Unity e Unreal richiedono un pulsante.",
+      "help": "Quando i tasti WASD appartengono alla camera. Attivi in permanenza, le lettere non sono più disponibili per i comandi della scena.",
       "anyButton": "Mentre un pulsante è premuto",
       "rightButton": "Mentre il pulsante destro è premuto",
       "always": "Sempre"
@@ -147,7 +148,7 @@
     },
     "orbitUnderCursor": {
       "title": "Orbita sotto il cursore",
-      "help": "La vista gira attorno a ciò che il puntatore sorvola nel momento in cui inizi a ruotare, piuttosto che attorno a un punto fissato prima. Comodo per lavorare da vicino senza dover reinquadrare; spiazzante se vieni da Unity o da Unreal, che non offrono questa opzione."
+      "help": "La vista gira attorno a ciò che il puntatore sorvola nel momento in cui inizi a ruotare, piuttosto che attorno a un punto fissato prima. Comodo per lavorare da vicino senza dover reinquadrare."
     },
     "flySpeed": {
       "title": "Velocità di volo",
@@ -553,6 +554,21 @@
       "audioVolumes_one": "{{count, number}} volume sonoro",
       "audioVolumes_many": "{{count, number}} di volumi audio",
       "audioVolumes_other": "{{count, number}} volumi audio",
+      "fogSpheres_one": "{{count, number}} sfera di nebbia",
+      "fogSpheres_many": "{{count, number}} sfere di nebbia",
+      "fogSpheres_other": "{{count, number}} sfere di nebbia",
+      "mirrors_one": "{{count, number}} specchio",
+      "mirrors_many": "{{count, number}} specchi",
+      "mirrors_other": "{{count, number}} specchi",
+      "cubeCaptures_one": "{{count, number}} cattura di riflessione",
+      "cubeCaptures_many": "{{count, number}} catture di riflessione",
+      "cubeCaptures_other": "{{count, number}} catture di riflessione",
+      "waters_one": "{{count, number}} acqua",
+      "waters_many": "{{count, number}} acque",
+      "waters_other": "{{count, number}} acque",
+      "waterExclusions_one": "{{count, number}} volume senza acqua",
+      "waterExclusions_many": "{{count, number}} volumi senza acqua",
+      "waterExclusions_other": "{{count, number}} volumi senza acqua",
       "soundFiles_one": "{{count, number}} file audio",
       "soundFiles_many": "{{count, number}} di file audio",
       "soundFiles_other": "{{count, number}} file audio",
@@ -592,6 +608,9 @@
       "bloomScenes_one": "{{count, number}} scena con l’alone luminoso regolato",
       "bloomScenes_many": "{{count, number}} di scene con l’alone luminoso regolato",
       "bloomScenes_other": "{{count, number}} scene con l’alone luminoso regolato",
+      "blurScenes_one": "{{count, number}} scena con la sfocatura di movimento impostata",
+      "blurScenes_many": "{{count, number}} scene con la sfocatura di movimento impostata",
+      "blurScenes_other": "{{count, number}} scene con la sfocatura di movimento impostata",
       "focusScenes_one": "{{count, number}} scena con una profondità di campo",
       "focusScenes_many": "{{count, number}} di scene con una profondità di campo",
       "focusScenes_other": "{{count, number}} scene con una profondità di campo",

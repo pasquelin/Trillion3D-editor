@@ -69,20 +69,21 @@
       "skyQuality": "Chất lượng bầu trời",
       "marks": "Vết lốp",
       "vehicleSounds": "Âm thanh phương tiện",
-      "wind": "Gió"
+      "wind": "Gió",
+      "loadingDisplay": "Hiển thị tải"
     },
     "restoreDefault": "Khôi phục giá trị mặc định",
     "restoreDefaultHint": "Trả lại giá trị ban đầu, giá trị trước mọi thay đổi",
     "navigationPreset": {
       "title": "Sơ đồ điều hướng",
-      "help": "Khung nhìn này điều khiển giống ứng dụng 3D nào: các thao tác chuột và phím tắt của nó. Một sơ đồ chỉ đổi những gì ứng dụng của nó làm khác đi — mọi thứ còn lại vẫn giữ phím của AI Desktop Studio, kể cả những gì các ứng dụng kia không có tương đương. Các phím bạn tự gán lại luôn được ưu tiên.",
+      "help": "Những thao tác chuột và phím tắt nào điều khiển khung nhìn 3D này. Một sơ đồ chỉ đổi các thao tác và phím của riêng nó — mọi thứ còn lại vẫn giữ phím của AI Desktop Studio. Các phím bạn tự gán lại luôn được ưu tiên.",
       "studio": "AI Desktop Studio",
-      "unreal": "Unreal Engine",
-      "unity": "Unity",
-      "blender": "Blender",
-      "roblox": "Roblox Studio",
+      "walkFly": "Đi bộ và bay bằng chuột phải",
+      "selectFly": "Chọn và bay bằng chuột phải",
+      "middleOrbit": "Xoay quanh bằng chuột giữa",
+      "keyFly": "Bay bằng bàn phím",
       "custom": "Tùy chỉnh",
-      "hint": "Dùng thao tác khung nhìn của {{name}} trong khung nhìn 3D",
+      "hint": "Dùng các thao tác “{{name}}” trong khung nhìn 3D",
       "customHint": "Tự soạn sơ đồ của riêng bạn, từng thao tác một"
     },
     "navigationCustomOrbit": {
@@ -114,7 +115,7 @@
     },
     "navigationCustomFly": {
       "title": "Phím di chuyển",
-      "help": "Khi WASD thuộc về camera. Nếu luôn được giữ, các chữ cái này không còn dùng được cho các lệnh của cảnh — đó là lý do Unity và Unreal đòi phải giữ một nút.",
+      "help": "Khi WASD thuộc về camera. Nếu lúc nào cũng vậy, các chữ cái này không còn dùng được cho các lệnh của cảnh.",
       "anyButton": "Khi đang giữ một nút",
       "rightButton": "Khi đang giữ nút phải",
       "always": "Luôn luôn"
@@ -147,7 +148,7 @@
     },
     "orbitUnderCursor": {
       "title": "Xoay quanh con trỏ",
-      "help": "Khung nhìn xoay quanh thứ mà con trỏ đang nằm trên khi bạn bắt đầu xoay, thay vì quanh một điểm đã định trước. Tiện khi làm việc sát mà không phải căn khung lại; gây ngỡ ngàng nếu bạn đến từ Unity hoặc Unreal, vốn không có tùy chọn này."
+      "help": "Khung nhìn xoay quanh thứ mà con trỏ đang nằm trên khi bạn bắt đầu xoay, thay vì quanh một điểm đã định trước. Tiện khi làm việc sát mà không phải căn khung lại."
     },
     "flySpeed": {
       "title": "Tốc độ bay",
@@ -553,6 +554,21 @@
       "audioVolumes_one": "{{count, number}} khối âm thanh",
       "audioVolumes_many": "{{count, number}} khối âm thanh",
       "audioVolumes_other": "{{count, number}} khối âm thanh",
+      "fogSpheres_one": "{{count, number}} khối cầu sương mù",
+      "fogSpheres_many": "{{count, number}} khối cầu sương mù",
+      "fogSpheres_other": "{{count, number}} khối cầu sương mù",
+      "mirrors_one": "{{count, number}} gương",
+      "mirrors_many": "{{count, number}} gương",
+      "mirrors_other": "{{count, number}} gương",
+      "cubeCaptures_one": "{{count, number}} ảnh chụp phản chiếu",
+      "cubeCaptures_many": "{{count, number}} ảnh chụp phản chiếu",
+      "cubeCaptures_other": "{{count, number}} ảnh chụp phản chiếu",
+      "waters_one": "{{count, number}} vùng nước",
+      "waters_many": "{{count, number}} vùng nước",
+      "waters_other": "{{count, number}} vùng nước",
+      "waterExclusions_one": "{{count, number}} khối không có nước",
+      "waterExclusions_many": "{{count, number}} khối không có nước",
+      "waterExclusions_other": "{{count, number}} khối không có nước",
       "soundFiles_one": "{{count, number}} tệp âm thanh",
       "soundFiles_many": "{{count, number}} tệp âm thanh",
       "soundFiles_other": "{{count, number}} tệp âm thanh",
@@ -592,6 +608,9 @@
       "bloomScenes_one": "{{count, number}} cảnh có quầng sáng được chỉnh",
       "bloomScenes_many": "{{count, number}} cảnh có quầng sáng được chỉnh",
       "bloomScenes_other": "{{count, number}} cảnh có quầng sáng được chỉnh",
+      "blurScenes_one": "{{count, number}} cảnh đã chỉnh nhòe chuyển động",
+      "blurScenes_many": "{{count, number}} cảnh đã chỉnh nhòe chuyển động",
+      "blurScenes_other": "{{count, number}} cảnh đã chỉnh nhòe chuyển động",
       "focusScenes_one": "{{count, number}} cảnh có độ sâu trường ảnh",
       "focusScenes_many": "{{count, number}} cảnh có độ sâu trường ảnh",
       "focusScenes_other": "{{count, number}} cảnh có độ sâu trường ảnh",

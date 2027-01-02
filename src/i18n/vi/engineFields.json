@@ -387,6 +387,7 @@
         "temporalWaveSize": "Số làn của một nhóm con trong các chương trình Anti-Aliasing theo thời gian: 16, 32 hoặc 64 nếu thiết bị hỗ trợ kích thước đó, 0 để lấy kích thước nhỏ nhất mà nó đưa ra, từ 16 trở lên. Chỉ áp dụng nếu tính toán theo nhóm con được bật. Mặc định là 0.",
         "temporalHalfPrecision": "Cho các chương trình Anti-Aliasing theo thời gian có biến thể kiểu này, như Anti-Aliasing không gian, tính bằng số thực 16 bit trên các thiết bị chấp nhận. Tắt, hoặc trên thiết bị không có tính năng này, thì tính bằng 32 bit; ảnh chỉ lệch tối đa một phần trăm texel. Bật theo mặc định.",
         "temporalHistoryPacked": "Giữ màu của lịch sử Anti-Aliasing theo thời gian ở định dạng 11-11-10, tức bốn byte mỗi pixel, khi thiết bị có thể ghi được. Tắt thì nó giữ số thực 16 bit, tám byte mỗi pixel, với màu xanh và bóng tinh hơn, như preset điện ảnh. Bật theo mặc định.",
+        "temporalHistoryValidityBilinear": "Kiểm tra bằng một lần đọc, thay vì năm, xem lịch sử của Anti-Aliasing theo thời gian còn hợp lệ cho một pixel đang chuyển động hay không. Màu vẫn được đọc như trước. Mép của vùng bị loại bỏ có thể thay đổi đôi chút. Thời gian tiết kiệm được tùy thuộc card đồ họa và có thể bằng không. Mặc định: tắt.",
         "temporalHistorySampleCount": "Số mẫu tối đa mà lịch sử của một pixel màn hình giữ, từ 8 đến 32: càng cao thì ảnh càng ổn định trên các phản chiếu của một ảnh tĩnh, nhưng các điểm sáng chói để lại càng nhiều dư ảnh. Một lịch sử lớn gấp đôi màn hình chỉ giữ một phần tư số mẫu cho mỗi pixel. Mặc định là 16.",
         "temporalShadingRejectionSampleCount": "Số mẫu tối đa mà lịch sử của một pixel giữ sau khi loại bỏ tô bóng toàn phần: càng thấp thì ảnh sau loại bỏ càng sắc nét nhưng kém ổn định trong lúc pixel tích lũy chi tiết mới. Mặc định là 2.",
         "temporalVelocityWeightClampingSampleCount": "Số mẫu mà một pixel giữ trong lịch sử khi nó di chuyển ở tốc độ tham chiếu của chuyển động. Càng cao thì ảnh càng ổn định khi chuyển động, đổi lại là làm mờ ở mỗi lần lấy mẫu lại lịch sử. Mặc định là 4.",
@@ -691,7 +692,7 @@
         "shadowDynamicDeallocationMode": "Điều một khung hình ở chất lượng bóng 0 làm với tập bóng được giữ lại. “0” và “2” giữ lại vùng dự trữ cùng các mảng của nó, đồng thời xóa bộ nhớ đệm để các trang được vẽ lại khi bóng trở lại; “1” giải phóng vùng dự trữ và các mảng, và chúng được tạo lại khi bóng trở lại. “0” chỉ giải phóng khi ở chế độ chiếu sáng nhiều đèn, mà động cơ này không có. Mặc định là “0”.",
         "shadowCacheInvalidateUseHzb": "Quyết định xem một vị trí đèn đã đổi có chỉ vô hiệu hóa các trang bóng mà nó không che khuất hay không: các biên của nó được kiểm tra từng trang một, so với kim tự tháp độ sâu của khung hình trước, và một trang bị che hoàn toàn giữ lại bộ nhớ đệm của nó. Cần loại bỏ bằng che khuất cho bóng; nếu không có nó, mỗi trang bị biên của nó chạm tới đều bị vô hiệu hóa. Mặc định là bật.",
         "shadowDeferredInvalidationBudget": "Số trang bóng tối đa mà một khung hình xử lý trong số các vô hiệu hóa hoãn lại (xem “Vô hiệu hóa khi đổi mức chi tiết”). Vượt quá ngân sách này, các trang giữ dấu của chúng và được vô hiệu hóa trong các khung hình sau. -1 xử lý tất cả các trang; 0 không xử lý trang nào. Mặc định là -1, tức là tất cả các trang.",
-        "shadowInvalidateOnLodDelta": "Quyết định xem các trang bóng nơi một cluster được vẽ có bị vô hiệu hóa khi nó được vẽ ở một mức thô hơn mức khung nhìn yêu cầu, do không có mức mịn hơn nào được tải; chúng được vẽ lại khi nó được vẽ ở mức đó. Đây là kênh streaming duy nhất: khi tắt, việc một cluster vào hoặc ra, hay việc một ô màu đến, không vô hiệu hóa trang nào. Mặc định là tắt.",
+        "shadowInvalidateOnLodDelta": "Quyết định xem bóng có được vẽ lại sau khi hình học mịn hơn đã tải xong hay không. Trong khi mức mịn hơn của một mô hình đang tải, bóng của nó được vẽ từ một mức thô hơn. Khi bật (mặc định), các trang bóng được vẽ theo cách này sẽ được vẽ lại khi mức mịn hơn đến; shadowDeferredInvalidationBudget giới hạn số trang mỗi khung hình. Khi tắt, bóng thô vẫn giữ nguyên cho đến khi có thứ khác thay đổi các trang đó, chẳng hạn một vật thể di chuyển.",
         "shadowCacheFramesStaticThreshold": "Số khung hình mà một vị trí đã được di chuyển phải trải qua mà không bị di chuyển hay vô hiệu hóa, trước khi bóng của nó được đưa lại vào bộ nhớ đệm tĩnh, trong lớp nơi một đối tượng đứng yên được vẽ. Mặc định là 100.",
         "shadowCacheMaxPageAgeSinceLastRequest": "Số khung hình mà một trang bóng, không còn pixel nào yêu cầu, ở lại trong vùng dự trữ trước khi bị xóa. Giá trị cao hơn giữ các trang sẵn dùng lâu hơn, đổi lại là bộ nhớ của vùng dự trữ. Mặc định là 1000.",
         "shadowCacheMaxLightAgeSinceLastRequest": "Số khung hình mà một đèn không còn được nhìn thấy giữ các bản đồ bóng của nó trước khi chúng bị bỏ. Giá trị cao hơn giữ chúng lâu hơn, đổi lại là bộ nhớ. Mặc định là 10.",
@@ -1045,6 +1046,8 @@
         "viewProbeCacheTemporaryAtlasDownsampleFactor": "Hệ số, từ 1 đến 1024, mà atlas của bộ nhớ đệm đầu dò được chia cho atlas tạm thời nơi các đầu dò của thế giới được cập nhật ở mỗi khung hình được truy vết; dung lượng dự trữ là số đầu dò tối đa xếp hàng mỗi khung hình. Càng lớn thì bộ nhớ tạm càng ít, nhưng hàng đợi có thể tràn và để lại các vết giả. Mặc định: 6.",
         "viewProbeMarkDownsampleFactor": "Khi khung hình không cung cấp đầu dò khung nhìn nào (lưới khuếch tán hoặc ánh sáng màn hình thu thập đầu dò, mức bị tắt, hoặc là khung đầu tiên), các ô của bộ nhớ đệm đầu dò mà nó đọc được đánh dấu từ một pixel trên số này, theo mỗi cạnh, từ 1 đến 8. Càng lớn thì ít pixel đánh dấu hơn, nhưng hình học nhỏ có thể nhấp nháy thành đen. Mặc định: 2.",
         "viewProbeInterpolateDownsampleFactor": "Hệ số giảm, từ 1 đến 2, của khung hình mà các ô của bộ nhớ đệm đầu dò được đánh dấu khi không tạo đầu dò khung nhìn nào, trước khi giảm đánh dấu: một pixel trên số này theo mỗi cạnh, xoay theo khung hình. Mặc định: 2.",
+        "viewProbeAmortizedTracing": "Ở mỗi khung hình chỉ dò một phần đầu dò; các đầu dò còn lại dùng lại ánh sáng của khung hình trước. Đầu dò vừa xuất hiện, hoặc có ánh sáng thay đổi, được dò ngay. Ánh sáng gián tiếp có thể theo kịp thay đổi chậm hơn một chút. Mặc định: tắt.",
+        "viewProbeAmortizedTracingPeriod": "Số khung hình, từ 2 đến 16, để mỗi đầu dò được dò một lần. Với 4, mỗi khung hình dò một phần tư số đầu dò. Giá trị cao hơn dò ít tia hơn mỗi khung hình, nhưng ánh sáng gián tiếp theo kịp thay đổi chậm hơn. “Số khung hình tích lũy tối đa” và “Tốc độ cập nhật đầu dò” giới hạn khoảng này. Mặc định: 4.",
         "viewProbeTranslucencyReflectionsProbeCache": "Khi bật, các bề mặt bán trong suốt đánh dấu các ô của bộ nhớ đệm đầu dò mà chúng đọc, từ một khung hình đã giảm: mỗi mảnh đánh dấu các ô quanh điểm của nó. Một tấm kính đặt trước một ô mà vật đục không đọc sẽ như vậy tìm thấy các đầu dò của nó. Khi tắt, chỉ các bề mặt đục đánh dấu, và một vật bán trong suốt có thể đọc các đầu dò chưa bao giờ được truy vết. Mặc định: bật.",
         "viewProbeTranslucencyReflectionsMarkDownsampleFactor": "Hệ số, từ 1 đến 64, mà khung hình được giảm để các bề mặt bán trong suốt đánh dấu bộ nhớ đệm đầu dò; nên dùng lũy thừa của hai. Càng lớn thì ít mảnh đánh dấu hơn, nhưng ô của các tấm nhỏ không được đánh dấu; càng nhỏ thì đánh dấu càng tốn kém. Mức của chuỗi kim tự tháp độ sâu cho kiểm tra che khuất đi theo nó. Mặc định: 4.",
         "viewProbeTranslucencyReflectionsHizOcclusionTest": "Khi bật, một mảnh bán trong suốt bị giấu sau các bề mặt đục, theo kim tự tháp độ sâu, sẽ không đánh dấu gì trong bộ nhớ đệm đầu dò. Khi tắt, nó cũng đánh dấu các ô phía sau một bức tường. Mặc định: bật.",
@@ -1537,7 +1540,6 @@
         "thinWaterTiledSceneColorCopy": "Bản sao của cảnh mà nước khúc xạ chỉ được thực hiện trên các ô có chứa nước. Khi tắt, bản sao này thực hiện trên toàn bộ khung nhìn. Mặc định là bật.",
         "thinWaterWaveOps": "Các ô có chứa nước được liệt kê bằng phép toán nhóm con, khi thiết bị hỗ trợ chúng. Tùy chọn kỹ thuật: không có tác dụng nếu thiết bị không hỗ trợ. Mặc định là bật.",
         "thinWaterDepthPrepass": "Độ sâu của nước được vẽ trước, trước khi tô bóng, và các ô cũng như mặt nạ khúc xạ được rút ra từ đó. Khi tắt, độ sâu không được vẽ trước khi tô bóng. Mặc định là bật.",
-        "thinWaterOptimizedClear": "Chỉ xóa độ sâu của nước trên khung nhìn, không xóa toàn bộ mục tiêu, điều này giảm công việc ở mỗi khung hình. Khi tắt, toàn bộ mục tiêu bị xóa. Mặc định là bật.",
         "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Khi camera ở trên mặt nước, cũng áp dụng sương mù theo độ cao cho cảnh nhìn qua nước, ở độ sâu của những gì nằm sau. Tránh các lỗi khi vào và ra khỏi nước trong sương mù dày, nhưng tạo ra lỗi khi nước được nhìn từ xa. Mặc định là tắt.",
         "thinWaterUnderwaterTest": "Mỗi khung hình, camera được kiểm tra với các khối nước để biết có ở trong nước hay không. Chỉ những khối có hậu xử lý dưới nước được tính, không tính các khối mà một khối loại trừ nước loại bỏ ở vị trí camera. Khi tắt, camera không bao giờ được xem là trong nước. Mặc định là bật.",
         "thinWaterUnderwaterTraceDistance": "Tính bằng mét, từ 0: chiều dài của phép quét, một hình cầu được dịch chuyển từ camera lên trên cùng khoảng cách, để tìm các khối nước gần. Nó được phồng ra để tính đến sóng, mà phép quét không chạm tới. Mặc định là 1 m.",
@@ -1549,13 +1551,22 @@
         "thinWaterPagedShadowFiltering": "Bóng của mặt trời trên nước là vết đầy đủ mà các bề mặt đục nhận được, chứ không phải một mẫu đơn từ bản đồ bóng. Cần “Hỗ trợ lọc bóng”. Mặc định là tắt.",
         "thinWaterCloudShadow": "Mây che bóng mặt trời trên nước. Hữu ích dưới bầu trời có mây, nếu mây phải hiện trên mặt nước. Mặc định là tắt.",
         "thinWaterRefractionDownsample": "Từ 1 đến 2: số lần ít pixel hơn trên mỗi cạnh mà bản sao cảnh bị nước khúc xạ được thực hiện. Giá trị 2 tạo một bản sao nhỏ hơn. Mặc định là 1.",
+        "thinWaterRefractionReads": "Số vị trí tối đa trên ảnh, từ 1 đến 64, mà nước tìm xem tia bị bẻ cong của nó gặp gì dưới mặt nước. Số lớn hơn bám theo đáy tốt hơn. Mặc định là 12.",
+        "thinWaterRefractionStride": "Khoảng cách giữa hai vị trí đó, tính bằng pixel của một khung nhìn cao 1080 pixel, từ 1 đến 120. Khoảng cách nhỏ hơn cho khúc xạ mịn hơn; nó tăng lên khi số vị trí không đủ. Mặc định là 6.",
         "thinWaterRefractionCulling": "Bỏ qua khúc xạ ở những nơi nó ít hiện rõ, theo các ngưỡng khoảng cách, phản xạ Fresnel và độ sâu nước được đặt bên dưới. Mặc định là tắt.",
         "thinWaterRefractionDistanceCulling": "Tính bằng mét, từ 0: khoảng cách từ camera mà vượt quá đó khúc xạ bị bỏ qua. 0 không đặt giới hạn khoảng cách. Mặc định là 0 m.",
         "thinWaterRefractionDistanceCullingFadeRange": "Tính bằng mét, từ 0: độ dài mà khúc xạ mờ dần trước giới hạn khoảng cách, tránh một đường cắt đột ngột. Mặc định là 4 m.",
         "thinWaterRefractionFresnelCulling": "Từ 0 đến 1: phản xạ Fresnel vượt quá đó thì khúc xạ bị bỏ qua; 0 không đặt ngưỡng nào. Mặc định là 0.",
         "thinWaterRefractionFresnelCullingFadeRange": "Từ 0 trở lên: khoảng phản xạ Fresnel mà khúc xạ mờ dần trước ngưỡng phản xạ. Mặc định là 0,2.",
         "thinWaterRefractionDepthCulling": "Tính bằng mét nước, từ 0: độ sâu bên dưới đó khúc xạ bị bỏ qua; 0 không đặt ngưỡng độ sâu. Mặc định là 0 m.",
-        "thinWaterRefractionDepthCullingFadeRange": "Tính bằng mét, từ 0: khoảng độ sâu mà khúc xạ mờ dần trước ngưỡng độ sâu. Mặc định là 1 m."
+        "thinWaterRefractionDepthCullingFadeRange": "Tính bằng mét, từ 0: khoảng độ sâu mà khúc xạ mờ dần trước ngưỡng độ sâu. Mặc định là 1 m.",
+        "thinWaterSteadyBed": "Giữ cho cạnh của những gì nằm dưới nước ổn định và liền mạch khi ảnh được vẽ nhỏ hơn màn hình. Không có tác dụng ở kích thước màn hình. Mặc định tắt.",
+        "thinWaterCaustics": "Sóng và gợn sóng gom và tản ánh nắng trên đáy nước: các hoa văn sáng di chuyển ở đó cùng chúng. Độ sáng trung bình của đáy không đổi. Cần một mặt trời có đổ bóng và nước có sóng hoặc gợn sóng nhỏ. Mặc định là tắt.",
+        "thinWaterCausticsDepth": "Tính bằng mét nước, từ 0: độ sâu mà hoa văn ánh sáng đã biến mất; 0 thì không vẽ. Mặc định 12 m.",
+        "thinWaterRipples": "Những gợn sóng nhỏ lướt trên nước, có hoặc không có sóng. Chúng bẻ cong hình phản chiếu và những gì nhìn xuyên qua nước, và hoa văn ánh sáng ở đáy đi theo chúng. Chúng không di chuyển vật nổi nào. Mặc định là tắt.",
+        "thinWaterRipplesStrength": "Độ dốc của gợn sóng nhỏ: độ dốc điển hình của các sườn (căn quân phương), từ 0 (không có) đến 1. Ở 0,1, giá trị mặc định, một sườn cao lên khoảng 10 cm mỗi mét.",
+        "thinWaterRipplesScale": "Tính bằng mét, từ 0,1 đến 1000: chiều rộng của hoa văn gợn sóng nhỏ. Gợn dài nhất bằng một phần sáu. Mặc định 5 m.",
+        "thinWaterRipplesSpeed": "Tính bằng mét trên giây, từ 0: tốc độ lướt của gợn sóng nhỏ; 0 giữ chúng đứng yên. Mặc định 0,25 m/s."
       },
       "hairStrands": {
         "hairStrands": "Vẽ và đổ bóng các sợi tóc, tức các đường cong mà một cảnh có thể mang. Khi tắt, một cảnh chứa chúng tải chúng như bất kỳ đối tượng nào, mà không vẽ gì. Mặc định là tắt.",
@@ -2171,6 +2182,12 @@
         "windGustStrength": "Mức một cơn gió giật cộng thêm vào tốc độ gió ở lúc mạnh nhất: 1 nhân đôi, 0 không có gió giật.",
         "windGustFrequency": "Trung bình bao nhiêu cơn gió giật mỗi giây, tối đa 10, mỗi cơn tăng rồi giảm êm; 0 là không có cơn nào.",
         "windScale": "Kích thước, tính bằng mét, của các xoáy gió: những vùng không khí mạnh hơn và yếu hơn trôi trên mặt đất."
+      },
+      "loadingDisplay": {
+        "loadingVeil": "Hình ảnh đầu tiên chờ đến khi khung nhìn phía trước được tải: mỗi ô và mỗi lưới gần phía trước camera, hoặc một phiên bản đơn giản đủ gần để thay thế chúng. Khi tắt, mỗi hình ảnh hiện ngay khi được vẽ và thế giới được lấp đầy trên màn hình.",
+        "loadingMist": "Phần ở xa vẫn đang tải nằm trong lớp sương nhẹ, lớp sương lùi dần khi phần đó đến.",
+        "loadingDither": "Một đối tượng đến sau hình ảnh đầu tiên xuất hiện dạng chấm trong 0,2 giây, thay vì xuất hiện ngay một lúc. Hình ảnh đầu tiên, các ảnh chụp và bóng không có dạng chấm. Khi không có gì đang đến, không pixel nào chịu chi phí của cài đặt này.",
+        "loadingRangeStore": "Các dải byte mà thế giới đọc được giữ trong bộ nhớ của trình duyệt khi máy chủ còn đánh dấu chúng là mới. Lần truy cập sau đọc chúng từ đó, không cần yêu cầu. Bộ nhớ có giới hạn, và các dải cũ nhất bị xóa trước. Khi tắt, không có gì được giữ lại."
       }
     },
     "world": {
@@ -2297,6 +2314,7 @@
         "specularShare": "Độ mạnh của các điểm sáng bóng của đèn này. Ở 0, không có điểm sáng nào: hữu ích cho một đèn phụ mà bạn không muốn thấy trên bề mặt.",
         "inverseExposureBlend": "Ở 1, đèn trông mạnh như nhau trong cảnh tối hay sáng; ở 0, nó giữ độ mạnh thật và mờ đi khi độ phơi sáng giảm. Dùng cho một đèn trang trí phải luôn thấy được.",
         "maxDrawDistance": "Vượt quá khoảng cách này tính từ camera, đèn và bóng của nó biến mất ngay lập tức để nhẹ hình ảnh. Ở 0, không có giới hạn.",
+        "loadPriority": "Đèn không tải gì của riêng nó: cài đặt này không thay đổi nó.",
         "inverseSquared": "Khi bật, ánh sáng giảm như trong thực tế, rất nhanh gần đèn (nghịch đảo bình phương), và tắt ở Phạm vi. Khi tắt, chỉ Phạm vi và Số mũ suy giảm có ý nghĩa, còn Cường độ không còn đơn vị.",
         "angularRadius": "Bán kính biểu kiến của mặt trời, tính bằng độ: lớn hơn thì bóng mờ dần khi ra xa vật, điểm sáng loang rộng và đĩa lớn lên trên bầu trời. Khoảng 0,27° cho một mặt trời thật; với một bóng rất nét, 0,01°, vì 0 đưa về kích thước gốc.",
         "softAngle": "Mở rộng điểm sáng của mặt trời trên các bề mặt nhẵn mà không chiếu sáng thêm, như dưới một bầu trời mờ. Bóng không đổi.",
@@ -2431,6 +2449,7 @@
         "affectIndirectLighting": "Cho vật chỗ của nó trong atlas bề mặt: nó dội ánh sáng lên xung quanh và hiện trong những gì các tia đọc từ cảnh. Bỏ chọn thì nó không còn chiếu sáng gián tiếp gì nữa. Mặc định được chọn.",
         "grassUnder": "Vật làm gì với cỏ ở dưới nó. Tự động dọn cỏ khi vật cố định và không trong suốt, và biến thể ngọn cỏ dọn dưới các vật. Dọn sạch luôn dọn, Giữ không bao giờ. Cỏ chỉ bị dọn ở chỗ vật thấp hơn đầu ngọn cỏ.",
         "maxDrawDistance": "Quá khoảng cách này tính từ camera, vật không còn được vẽ, cả trong bóng lẫn trong tia, để nhẹ hình ảnh. Bằng 0 thì không giới hạn.",
+        "loadPriority": "Thứ được tải trước, từ 0 (đầu tiên) đến 255 (cuối cùng). Ở 0 (quan trọng), hình ảnh đầu tiên chờ đối tượng dù nó ở đâu. Ở 255 (hoãn lại), không gì chờ nó. Khi không đặt giá trị, đối tượng theo đối tượng cha, 128 ở gốc. Các lưới bên dưới theo mức ưu tiên của nó.",
         "editorHelper": "Đánh dấu một vật của trình chỉnh sửa, như thân đèn hay thân camera: vật không đổ bóng, không chiếu sáng gián tiếp và nằm ngoài phản xạ và tia sáng."
       },
       "body": {
@@ -2470,7 +2489,8 @@
           "contactEvents": "Sự kiện tiếp xúc (vào, ra) được báo cáo trong một bước: một sự kiện vào vượt quá sẽ bị bỏ và được đếm. Mặc định: 4.096.",
           "threads": "Luồng làm mô phỏng tiến lên, kể cả luồng của worker. Trên 1, trang phải được cách ly theo nguồn gốc chéo (bộ nhớ dùng chung), và không bao giờ nhiều hơn số lõi của máy trừ đi số lõi của chính trang. Mặc định: 8.",
           "softVertices": "Đỉnh của mọi vật thể mềm cùng lúc (vải, dây, khối). Mỗi đỉnh được giải ở mỗi bước: bước tăng theo chúng. Vật thể mềm vượt quá sẽ bị từ chối. Mặc định: 16.384."
-        }
+        },
+        "gpuDebris": "Mô phỏng và vẽ trên card đồ họa các vật thể trang trí có thể hoạt động y như vậy ở đó: hộp, khối cầu hoặc viên nang mà trò chơi không chạm tới. Các vật thể khác vẫn do bộ xử lý mô phỏng. Chỉ đọc một lần, khi tạo thế giới. Mặc định tắt."
       },
       "character": {
         "groundFriction": "Tốc độ (mỗi giây) mà cơ thể xoay về hướng mong muốn trên mặt đất, và lượng tốc độ nó mất khi không còn phím nào được giữ. Mặc định là 8: giá trị càng cao thì quay và dừng càng dứt khoát.",
@@ -2696,6 +2716,40 @@
         "bladeCount": "Số lá của khẩu độ: chúng tạo hình cho các đốm sáng nhòe, là một đa giác nếu ít lá, gần như hình tròn nếu nhiều lá.",
         "cropAspectRatio": "Tỷ lệ chiều rộng trên chiều cao mà hình ảnh của cảm biến được cắt theo: 2,39 cho định dạng cinemascope. Ở 0 thì không cắt.",
         "focusMethod": "Điều mà camera áp cho độ sâu trường ảnh khi nó là góc nhìn của trò chơi hoặc của một chuỗi: “Không” giữ nguyên thiết lập của cảnh; “Thủ công” lấy nét ở khoảng cách đã cho; “Theo dõi Actor” giữ một Actor luôn nét dù nó đi đâu; “Tắt” tắt độ sâu trường ảnh."
+      },
+      "depthOfField": {
+        "minAperture": "Số f nhỏ nhất của ống kính. Vượt quá mức này, các đốm mờ mang hình của lá khẩu; ở khẩu độ này trở xuống, chúng tròn. 0 giữ các lá khẩu thẳng.",
+        "bladeCount": "Số lá của màng khẩu, từ 4 đến 16: chúng tạo hình cho các đốm sáng mờ, là đa giác khi ít lá, gần như hình tròn khi nhiều lá.",
+        "sensorWidth": "Chiều rộng cảm biến tính bằng milimét: với cùng góc nhìn, cảm biến rộng hơn làm mờ mạnh hơn.",
+        "squeezeFactor": "Hệ số anamorphic của ống kính: 1 giữ các đốm mờ tròn, cao hơn sẽ kéo dài chúng.",
+        "aspectRatioScalar": "Nhân tỉ lệ khung hình mà engine dùng để tính chiều cao cảm biến: 1 giữ nguyên.",
+        "blurByDepthAmount": "Khoảng cách, tính bằng kilômét, tại đó làm mờ theo độ sâu đạt một nửa bán kính: càng nhỏ, cảnh ở xa càng sớm bị mờ.",
+        "depthBlurRadius": "Độ mờ tăng theo khoảng cách bất kể lấy nét, như màn sương nhẹ. Tính theo pixel của ảnh rộng 1920; 0 không thêm gì.",
+        "petzvalBokeh": "Cường độ của ống kính Petzval, loại kéo dài các đốm mờ quanh tâm ảnh. Dấu đổi hướng kéo dài; 0 không kéo gì.",
+        "petzvalFalloff": "Độ xoáy tăng nhanh thế nào từ tâm ra rìa: càng cao, nó càng dồn về gần rìa.",
+        "petzvalExclusionBox": "Hình chữ nhật ở giữa ảnh mà độ xoáy không tác động: chiều rộng và chiều cao tính theo phần của ảnh, từ 0 đến 1.",
+        "petzvalExclusionRadius": "Độ bo tròn các góc của hình chữ nhật đó: 0 giữ góc vuông, 1 bo tròn nhiều nhất.",
+        "barrelRadius": "Bán kính thân ống kính, tính bằng xentimét: càng hẹp, nó càng cắt nhiều các đốm mờ gần rìa, như mắt mèo.",
+        "barrelLength": "Chiều dài thân ống kính, tính bằng xentimét: càng dài, các đốm mờ gần rìa càng bị cắt nhiều. 0 là không có thân ống."
+      },
+      "bloom": {
+        "method": "Cách tạo ra bloom. “Gauss” cộng sáu lớp làm mờ tròn với chi phí thấp nhất. “Tích chập” trải mỗi nguồn sáng theo một ảnh nhân, tạo ra hình sao và vệt; cách này tốn hơn và cần ảnh đó.",
+        "gaussianIntensity": "Nhân riêng bloom của phương pháp Gauss, ngoài “Cường độ”: 0 sẽ tắt nó.",
+        "convolutionFields": {
+          "intensity": "Phần ánh sáng của ảnh mà tích chập chuyển vào bloom: ảnh tối đi bấy nhiêu. 0 tắt tích chập.",
+          "scatterDispersion": "Nhân lượng ánh sáng mà nhân trải ra ngoài tâm của nó: càng cao, ánh sáng vào bloom càng nhiều; 0 không trải gì.",
+          "size": "Chiều rộng của nhân so với chiều rộng ảnh, từ 0 đến 1: càng lớn, bloom lan càng xa và càng tốn. Giá trị trên 1 được tính là 1.",
+          "preFilterMin": "Độ sáng mà vượt qua nó, một điểm được tăng cường trước khi trải ra: khi đó đèn hay mặt trời tạo bloom, còn tường được chiếu sáng thì không.",
+          "preFilterMax": "Độ sáng cao nhất một điểm được tăng cường có thể đạt. Dưới “Ngưỡng tăng cường”, không điểm nào được tăng cường.",
+          "preFilterMult": "Nhân phần độ sáng vượt ngưỡng: càng cao, nguồn sáng mạnh tạo bloom càng mạnh.",
+          "bufferScale": "Dải thêm quanh ảnh trước khi tính, theo phần chiều rộng ảnh: quá hẹp thì bloom bị cắt ở một rìa sẽ hiện lại ở rìa kia; rộng hơn thì tốn hơn."
+        }
+      },
+      "motionBlur": {
+        "amount": "Chiều dài vệt so với quãng đường đi được trong một khung hình, từ 0 đến 1: càng cao, vật chuyển động để lại vệt càng dài. 0 tắt làm mờ.",
+        "max": "Chiều dài mà không vệt nào vượt quá, tính theo phần trăm chiều rộng ảnh: nó kìm các chuyển động rất nhanh. 0 tắt làm mờ.",
+        "motionBlurTargetFrameRate": "Độ mờ được tính như thể trò chơi chạy ở tốc độ này: nó giữ cùng một chiều dài trên máy nhanh hay chậm. 0 theo tốc độ thực tế.",
+        "cameraMotion": "Camera xoay hoặc tiến cũng làm nhòe cảnh nền. Bỏ chọn thì chỉ các đối tượng chuyển động mới để lại vệt."
       }
     },
     "compiler": {
@@ -2717,7 +2771,60 @@
       "objectSettings": "Cài đặt của từng vật: các cài đặt cho tất cả, rồi các quy tắc cho những vật mà một mẫu chỉ định. Với mỗi cài đặt, nguồn đầu tiên đặt nó sẽ thắng: quy tắc đầu tiên khớp với vật, cài đặt của cảnh, siêu dữ liệu của nút vật trong tệp nguồn, rồi giá trị mặc định. Nhập bằng JSON. Mặc định do engine chọn.",
       "lightmapBake": "Nướng vào cảnh đã biên dịch một thể tích ánh sáng đã bake: ánh sáng gián tiếp, xếp thành các khối hài hòa cầu, được tính bằng path tracing. Khi tắt, không có gì được nướng; một vật cũng có thể thay đổi vài cài đặt của nó. Mặc định do engine chọn.",
       "hairEndingPoint": "Thêm vào mỗi đường cong của một sợi tóc (Alembic hoặc USD) một điểm điều khiển nữa, bằng một phần mười đoạn cuối của nó vượt quá đầu mút, để dải tam giác giữ được đoạn cuối này. Khi tắt, không thêm điểm nào. Mặc định: bật.",
-      "hairGroups": "Cài đặt của các nhóm tóc, nhập bằng JSON và chỉ định bằng số thứ tự của chúng. Hai tùy chọn: độ ổn định raster hóa, tránh răng cưa của nhóm nhưng có thể làm nó trông dày hơn, và khuếch tán ánh sáng, làm cho tóc ngắn nhận ánh sáng của bề mặt bên dưới, như da. Mặc định: mỗi nhóm theo cài đặt của dự án."
+      "hairGroups": "Cài đặt của các nhóm tóc, nhập bằng JSON và chỉ định bằng số thứ tự của chúng. Hai tùy chọn: độ ổn định raster hóa, tránh răng cưa của nhóm nhưng có thể làm nó trông dày hơn, và khuếch tán ánh sáng, làm cho tóc ngắn nhận ánh sáng của bề mặt bên dưới, như da. Mặc định: mỗi nhóm theo cài đặt của dự án.",
+      "meshBuildFields": {
+        "storedTangents": "Khi bật, tệp mô hình lưu các tiếp tuyến định hướng độ gồ ghề của texture; khi tắt (mặc định), ảnh tính lại chúng từ các tam giác.",
+        "keptTriangles": "Phần tam giác gốc, từ 0 đến 1, mà cấp mịn nhất được giữ; dưới 1, chi tiết mịn nhất bị loại bỏ (mặc định 1).",
+        "trimmedError": "Sai số mà cấp mịn nhất phải đạt, tính theo phần trăm kích thước lưới; trên 0, chi tiết mịn hơn mức đó bị loại bỏ (mặc định 0).",
+        "dropNearCollapsed": "Khi bật, tam giác có hai góc cách nhau dưới 200 nanomét bị loại trước khi dựng; khi tắt (mặc định), chỉ loại khi hai góc trùng nhau.",
+        "alwaysResidentKib": "Phần lưới nằm trong bộ nhớ bất kể góc nhìn: các cấp thô nhất, theo trang 32 KiB. 0 (mặc định) giữ một trang, mức ít nhất.",
+        "recomputeNormals": "Khi bật (mặc định), hướng của mỗi điểm được dựng lại từ các tam giác và bỏ dữ liệu của tệp; khi tắt, giữ dữ liệu của tệp. Lưới được xương điều khiển luôn giữ hướng của chính nó.",
+        "recomputeTangents": "Khi bật (mặc định), các tiếp tuyến đã lưu được dựng lại; khi tắt, giữ tiếp tuyến của tệp nếu pháp tuyến của tệp cũng được giữ. Chỉ được đọc khi có lưu tiếp tuyến.",
+        "useMikkTSpace": "Khi bật (mặc định), tiếp tuyến dựng lại theo phương pháp mà đa số phần mềm dựng mô hình dùng để bake độ gồ ghề; khi tắt, mỗi điểm cộng tiếp tuyến của các tam giác của nó.",
+        "computeWeightedNormals": "Khi bật, tam giác lớn được tính nặng hơn tam giác nhỏ trong pháp tuyến dựng lại, giữ cho mặt phẳng luôn phẳng; khi tắt (mặc định), mọi tam giác như nhau.",
+        "skinnedWeldPosition": "Với lưới được xương điều khiển: khoảng cách, tính bằng mét, mà dưới đó hai góc thành một điểm (mặc định 0,0000002).",
+        "skinnedWeldNormal": "Với lưới được xương điều khiển: hướng của hai góc được lệch nhau bao nhiêu mà vẫn được hàn (mặc định 0,00002). Càng cao, các cạnh sắc càng mềm đi.",
+        "skinnedWeldTexture": "Với lưới được xương điều khiển: tọa độ texture của hai góc được lệch nhau bao nhiêu mà vẫn được hàn (mặc định 0,0009765625).",
+        "voxelRays": "Với lưới được chuyển thành voxel: số tia bắn qua mỗi voxel để đọc bề mặt, tối đa 1024 (mặc định 64); 0 hoặc 1 bắn một tia. Nhiều hơn: voxel chính xác hơn nhưng dựng lâu hơn.",
+        "voxelLevel": "Từ cấp chi tiết nào trở đi mọi thứ là voxel. 0 (mặc định): chỉ ở nơi voxel mịn hơn tam giác.",
+        "voxelBackUp": "Mỗi tia lùi về bao nhiêu cạnh voxel trước khi bắn; bề mặt bị chạm trong đoạn đó không tính là trúng cũng không tính là trượt (mặc định 0). Bị bỏ qua khi dùng tia theo trục.",
+        "voxelSeparable": "Khi bật, tia của voxel chỉ đi theo ba trục của nó; khi tắt (mặc định), tia đi theo mọi hướng.",
+        "voxelNdf": "Khi bật (mặc định), mỗi voxel ghi nhớ hướng của các bề mặt bị chạm phân tán đến mức nào, và ánh sáng của nó mờ lì hơn khi chúng phân kỳ; khi tắt, nó chỉ giữ hướng trung bình.",
+        "voxelOpacity": "Khi bật, mọi voxel bị tia chạm đều được giữ, độ phủ không chuyển cho voxel lân cận; khi tắt (mặc định), độ phủ của voxel bị loại chuyển sang các voxel lân cận.",
+        "allowMeshAssemblies": "Khi bật, lưới mà tệp glTF mô tả là tổ hợp các bộ phận sẽ được dựng theo cách đó, mỗi bộ phận chỉ lưu một lần dù lặp lại bao nhiêu; khi tắt (mặc định), chỉ vẽ các tam giác của chính nó.",
+        "distanceField": "Khi bật (mặc định), một bản đồ thể tích về khoảng cách đến bề mặt được dựng: che phủ bầu trời, dò tia bằng phần mềm và bóng xa của mặt trời đọc bản đồ này. Khi tắt, lưới không được tính trong đó.",
+        "distanceFieldScale": "Nhân độ mịn của trường của lưới này: trên 1, giữ các phần mỏng tốt hơn và tốn thêm bộ nhớ; 0 không dựng trường nào (mặc định 1).",
+        "distanceFieldTwoSided": "Khi bật, trường coi mọi tam giác là nhìn được từ cả hai mặt, hữu ích cho thảm thực vật hoặc bề mặt hở. Vật liệu hai mặt luôn như vậy. Mặc định tắt.",
+        "distanceFieldDensity": "Số ô mà trường đếm trên mỗi xentimét lưới (mặc định 0,2): càng cao càng chính xác và càng nặng. Đổi giá trị sẽ dựng lại mọi trường.",
+        "distanceFieldMaxResolution": "Số ô tối đa của trường dọc theo một trục (mặc định 256); lưới có độ mịn trường từ 1 trở xuống chỉ đạt một nửa.",
+        "distanceFieldMaxCellRadius": "Bán kính bao lớn nhất, tính bằng xentimét, của một ô HLOD được nhận trường (mặc định 100000). Ô lớn hơn không có trường nào. Cần tăng ngang với “Bán kính tối đa của vị trí đặt” trong phần cài đặt.",
+        "maxMeshImprints": "Số lần chụp được giữ để phủ lưới, từ 0 đến 32 (mặc định 12): chiếu sáng gián tiếp đọc bề mặt của lưới từ đó. Nhiều hơn: phủ tốt hơn nhưng chụp và chiếu sáng lâu hơn.",
+        "meshImprintMinDensity": "Phần khung của mình, từ 0 đến 1, mà các bề mặt của một dấu ấn phải lấp đầy để được giữ (mặc định 0,2). Càng thấp, càng nhiều bề mặt nhỏ được phủ.",
+        "meshImprintNormalThreshold": "Bề mặt phải hướng thẳng vào dấu ấn đến mức nào để thuộc về nó: 1 là đối diện hoàn toàn, 0 là kể cả nhìn nghiêng (mặc định 0,25).",
+        "displacementMaps": "Các ảnh độ cao được khắc vào tam giác của lưới khi biên dịch. Cần “Sai số mục tiêu” trên 0 và lưới chỉ có một vật liệu; lưới biến dạng được giữ nguyên.",
+        "displacementUvChannel": "Bộ tọa độ texture, từ 0 đến 7, dùng để đọc các bản đồ độ cao (mặc định 0).",
+        "displacementEdgeSplit": "Cách chia sẻ các điểm thêm trên một cạnh: một điểm cho cả hai mặt, trừ đường nối texture hoặc vật liệu, hoặc mỗi mặt một điểm ở mọi nơi.",
+        "positionPrecision": "Độ mịn của lưới tọa độ dùng để lưu các điểm: mỗi đơn vị thêm chia đôi nó, 0 là một xentimét. Để trống thì theo độ chi tiết của lưới.",
+        "normalPrecision": "Số bit mỗi trục của hướng các điểm, từ 1 đến 15 (mặc định 8): càng cao, phản xạ trên bề mặt bóng càng mượt và tệp càng nặng.",
+        "tangentPrecision": "Số bit cho góc của tiếp tuyến được lưu, từ 0 đến 12 (mặc định 7). Chỉ được đọc khi có lưu tiếp tuyến.",
+        "objects": "Thiết lập dựng riêng cho một số đối tượng của mô hình, đọc theo thứ tự danh sách."
+      },
+      "objectSettingsFields": {
+        "spatiallyLoaded": "Khi bật (mặc định), đối tượng được tải và vẽ khi góc nhìn đến gần ô của nó; khi tắt, nó tải cùng cảnh và luôn được vẽ.",
+        "skinnedInstance": "Khi bật, các đối tượng được xương điều khiển phát một chuyển động đã tính sẵn trên card đồ họa, tất cả cùng một tư thế, dành cho đám đông; khi tắt (mặc định), trang tạo hoạt ảnh cho từng đối tượng.",
+        "drawDistance": "Khoảng cách từ góc nhìn mà trong đó đối tượng được vẽ; gần hơn hoặc xa hơn thì nó biến mất. Khi tắt (mặc định), nó được vẽ ở mọi khoảng cách.",
+        "farField": "Khi bật, đối tượng tham gia lượt vẽ độ sâu thô đầu tiên, dùng để bỏ qua những gì nó che khuất: dành cho cảnh lớn ở xa như núi. Mặc định tắt.",
+        "hlodInclude": "Khi bật (mặc định), đối tượng có thể vào các proxy thay cho nhóm đối tượng khi nhìn từ xa; khi tắt, nó không vào proxy nào, bất kể quy tắc yêu cầu gì.",
+        "hlodInstance": "Khi bật, đối tượng giữ lưới riêng trong mọi proxy, bên cạnh phần được gộp ở đó; khi tắt (mặc định), nó được xử lý như các đối tượng khác.",
+        "runtimeGrid": "Tên của lưới tải mà đối tượng đi theo, trong số các lưới của mô hình; để trống hoặc không tồn tại thì dùng lưới đầu tiên. Đối tượng gắn vào đối tượng khác đi theo lưới của đối tượng trên cùng.",
+        "objects": "Thiết lập tải và hiển thị riêng cho một số đối tượng của mô hình, đọc theo thứ tự danh sách."
+      },
+      "hlodFields": {
+        "levels": "Dạng đơn giản: số cấp, từ 1 đến 256, tính cả các đối tượng gốc (mặc định 4). Mỗi cấp gộp nhiều hơn và hiện từ xa hơn; 1 chỉ giữ các đối tượng.",
+        "layers": "Dạng chuyên gia: danh sách các lớp, mỗi lớp có cách dựng proxy riêng và lớp tiếp theo ở xa hơn.",
+        "assign": "Đối tượng nào vào lớp nào: quy tắc đầu tiên khớp với đối tượng được áp dụng.",
+        "default": "Lớp của đối tượng không được quy tắc nào nêu tên. Ở dạng đơn giản, từ none để nó ngoài các proxy, để trống thì đặt nó ở cấp đầu; ở dạng chuyên gia, để trống thì nó không có proxy."
+      }
     },
     "compilerGrid": {
       "name": "Tên của khoảng cách tải này, mà các vật thể chọn; không phân biệt hoa thường, và không chứa dấu hai chấm hay dấu chấm. Chỉ cái đầu tiên có thể không có tên: khi đó nó được gọi là MainPartition.",
@@ -3247,6 +3354,7 @@
           "temporalWaveSize": "Kích thước nhóm con",
           "temporalHalfPrecision": "Tính toán bán chính xác",
           "temporalHistoryPacked": "Lịch sử nén",
+          "temporalHistoryValidityBilinear": "Kiểm tra lịch sử bằng một lần đọc",
           "temporalHistorySampleCount": "Số mẫu của lịch sử",
           "temporalShadingRejectionSampleCount": "Số mẫu sau loại bỏ",
           "temporalVelocityWeightClampingSampleCount": "Số mẫu khi chuyển động",
@@ -3905,6 +4013,8 @@
           "viewProbeCacheTemporaryAtlasDownsampleFactor": "Giảm atlas tạm thời",
           "viewProbeMarkDownsampleFactor": "Giảm đánh dấu ô",
           "viewProbeInterpolateDownsampleFactor": "Giảm nội suy màn hình",
+          "viewProbeAmortizedTracing": "Dò đầu dò chia đợt",
+          "viewProbeAmortizedTracingPeriod": "Số khung hình mỗi vòng đầu dò",
           "viewProbeTranslucencyReflectionsProbeCache": "Đánh dấu bằng vật bán trong suốt",
           "viewProbeTranslucencyReflectionsMarkDownsampleFactor": "Giảm đánh dấu bán trong suốt",
           "viewProbeTranslucencyReflectionsHizOcclusionTest": "Kiểm tra che khuất khi đánh dấu",
@@ -4397,7 +4507,6 @@
           "thinWaterTiledSceneColorCopy": "Sao chép cảnh theo ô",
           "thinWaterWaveOps": "Phép toán nhóm con",
           "thinWaterDepthPrepass": "Lượt độ sâu trước",
-          "thinWaterOptimizedClear": "Xóa tối ưu",
           "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Sương mù nhìn qua nước",
           "thinWaterUnderwaterTest": "Phát hiện camera trong nước",
           "thinWaterUnderwaterTraceDistance": "Khoảng cách quét nước",
@@ -4409,13 +4518,22 @@
           "thinWaterPagedShadowFiltering": "Lọc bóng trên nước",
           "thinWaterCloudShadow": "Mây đổ bóng lên nước",
           "thinWaterRefractionDownsample": "Giảm độ phân giải khúc xạ",
+          "thinWaterRefractionReads": "Số lần đọc khúc xạ",
+          "thinWaterRefractionStride": "Bước khúc xạ",
           "thinWaterRefractionCulling": "Loại bỏ khúc xạ ít hiện rõ",
           "thinWaterRefractionDistanceCulling": "Khoảng cách giới hạn khúc xạ",
           "thinWaterRefractionDistanceCullingFadeRange": "Mờ dần giới hạn khoảng cách",
           "thinWaterRefractionFresnelCulling": "Ngưỡng độ phản xạ Fresnel",
           "thinWaterRefractionFresnelCullingFadeRange": "Mờ dần ngưỡng Fresnel",
           "thinWaterRefractionDepthCulling": "Ngưỡng độ sâu nước",
-          "thinWaterRefractionDepthCullingFadeRange": "Mờ dần ngưỡng độ sâu"
+          "thinWaterRefractionDepthCullingFadeRange": "Mờ dần ngưỡng độ sâu",
+          "thinWaterSteadyBed": "Đáy nước ổn định",
+          "thinWaterCaustics": "Hoa văn ánh sáng ở đáy",
+          "thinWaterCausticsDepth": "Độ sâu hoa văn ánh sáng",
+          "thinWaterRipples": "Gợn sóng nhỏ",
+          "thinWaterRipplesStrength": "Cường độ gợn sóng nhỏ",
+          "thinWaterRipplesScale": "Kích thước gợn sóng nhỏ",
+          "thinWaterRipplesSpeed": "Tốc độ gợn sóng nhỏ"
         },
         "hairStrands": {
           "hairStrands": "Vẽ các sợi tóc",
@@ -5031,6 +5149,12 @@
           "windGustStrength": "Sức gió giật",
           "windGustFrequency": "Tần số gió giật",
           "windScale": "Kích thước xoáy"
+        },
+        "loadingDisplay": {
+          "loadingVeil": "Chờ khung nhìn trước hình ảnh đầu tiên",
+          "loadingMist": "Sương mù ở xa khi đang tải",
+          "loadingDither": "Xuất hiện dạng chấm",
+          "loadingRangeStore": "Giữ các dải đã đọc cho lần truy cập sau"
         }
       },
       "world": {
@@ -5157,6 +5281,7 @@
           "specularShare": "Phần phản chiếu",
           "inverseExposureBlend": "Theo độ phơi sáng",
           "maxDrawDistance": "Khoảng cách vẽ tối đa (m)",
+          "loadPriority": "Mức ưu tiên tải",
           "inverseSquared": "Suy giảm thực tế",
           "angularRadius": "Kích thước mặt trời (°)",
           "softAngle": "Vệt sáng mềm (°)",
@@ -5291,6 +5416,7 @@
           "affectIndirectLighting": "Chiếu sáng gián tiếp",
           "grassUnder": "Cỏ bên dưới",
           "maxDrawDistance": "Khoảng cách tối đa (m)",
+          "loadPriority": "Mức ưu tiên tải",
           "editorHelper": "Trợ giúp biên tập"
         },
         "body": {
@@ -5330,7 +5456,8 @@
             "contactEvents": "Sự kiện tiếp xúc",
             "threads": "Luồng",
             "softVertices": "Đỉnh vật thể mềm"
-          }
+          },
+          "gpuDebris": "Mảnh vỡ trên card đồ họa"
         },
         "character": {
           "groundFriction": "Ma sát mặt đất",
@@ -5556,6 +5683,40 @@
           "bladeCount": "Lá khẩu",
           "cropAspectRatio": "Cắt khung (rộng/cao)",
           "focusMethod": "Phương pháp lấy nét"
+        },
+        "depthOfField": {
+          "minAperture": "Khẩu độ tối đa (f/)",
+          "bladeCount": "Lá khẩu",
+          "sensorWidth": "Chiều rộng cảm biến (mm)",
+          "squeezeFactor": "Hệ số anamorphic (×)",
+          "aspectRatioScalar": "Thang tỉ lệ khung (×)",
+          "blurByDepthAmount": "Khoảng cách làm mờ theo độ sâu (km)",
+          "depthBlurRadius": "Bán kính làm mờ theo độ sâu (px)",
+          "petzvalBokeh": "Độ xoáy của vùng mờ",
+          "petzvalFalloff": "Độ tăng của xoáy",
+          "petzvalExclusionBox": "Vùng không xoáy",
+          "petzvalExclusionRadius": "Độ bo tròn vùng không xoáy",
+          "barrelRadius": "Bán kính ống kính (cm)",
+          "barrelLength": "Chiều dài ống kính (cm)"
+        },
+        "bloom": {
+          "method": "Phương pháp",
+          "gaussianIntensity": "Cường độ làm mờ Gauss",
+          "convolutionFields": {
+            "intensity": "Cường độ tích chập",
+            "scatterDispersion": "Độ tán xạ",
+            "size": "Kích thước nhân (phần của ảnh)",
+            "preFilterMin": "Ngưỡng tăng cường",
+            "preFilterMax": "Trần tăng cường",
+            "preFilterMult": "Lực tăng cường (×)",
+            "bufferScale": "Lề quanh ảnh"
+          }
+        },
+        "motionBlur": {
+          "amount": "Mức độ",
+          "max": "Vệt dài nhất (%)",
+          "motionBlurTargetFrameRate": "Tốc độ khung hình tham chiếu (fps)",
+          "cameraMotion": "Nhòe do chuyển động camera"
         }
       },
       "compiler": {
@@ -5577,7 +5738,60 @@
         "objectSettings": "Cài đặt đối tượng",
         "lightmapBake": "Nướng lightmap",
         "hairEndingPoint": "Điểm cuối sợi tóc",
-        "hairGroups": "Nhóm tóc"
+        "hairGroups": "Nhóm tóc",
+        "meshBuildFields": {
+          "storedTangents": "Lưu tiếp tuyến",
+          "keptTriangles": "Phần tam giác được giữ",
+          "trimmedError": "Sai số mục tiêu (%)",
+          "dropNearCollapsed": "Loại tam giác bị bẹp",
+          "alwaysResidentKib": "Luôn trong bộ nhớ (KiB)",
+          "recomputeNormals": "Tính lại pháp tuyến",
+          "recomputeTangents": "Tính lại tiếp tuyến",
+          "useMikkTSpace": "Tiếp tuyến MikkTSpace",
+          "computeWeightedNormals": "Pháp tuyến có trọng số",
+          "skinnedWeldPosition": "Khoảng cách hàn điểm hoạt ảnh (m)",
+          "skinnedWeldNormal": "Độ lệch pháp tuyến khi hàn",
+          "skinnedWeldTexture": "Độ lệch texture khi hàn",
+          "voxelRays": "Số tia mỗi voxel",
+          "voxelLevel": "Cấp voxel",
+          "voxelBackUp": "Độ lùi tia (voxel)",
+          "voxelSeparable": "Tia theo ba trục",
+          "voxelNdf": "Độ nhám voxel",
+          "voxelOpacity": "Giữ độ phủ",
+          "allowMeshAssemblies": "Dựng tổ hợp lưới",
+          "distanceField": "Trường khoảng cách",
+          "distanceFieldScale": "Độ mịn trường khoảng cách (×)",
+          "distanceFieldTwoSided": "Trường khoảng cách hai mặt",
+          "distanceFieldDensity": "Mật độ trường (voxel trên mỗi cm)",
+          "distanceFieldMaxResolution": "Độ phân giải trường tối đa",
+          "distanceFieldMaxCellRadius": "Bán kính tối đa của ô HLOD",
+          "maxMeshImprints": "Số dấu ấn tối đa",
+          "meshImprintMinDensity": "Độ lấp đầy tối thiểu của dấu ấn",
+          "meshImprintNormalThreshold": "Độ hướng tối thiểu của dấu ấn",
+          "displacementMaps": "Bản đồ độ cao",
+          "displacementUvChannel": "Tọa độ bản đồ độ cao",
+          "displacementEdgeSplit": "Cạnh bản đồ độ cao",
+          "positionPrecision": "Độ chính xác vị trí",
+          "normalPrecision": "Độ chính xác pháp tuyến (bit)",
+          "tangentPrecision": "Độ chính xác tiếp tuyến (bit)",
+          "objects": "Quy tắc theo đối tượng"
+        },
+        "objectSettingsFields": {
+          "spatiallyLoaded": "Tải theo vùng",
+          "skinnedInstance": "Hoạt ảnh dùng chung trên GPU",
+          "drawDistance": "Khoảng cách hiển thị",
+          "farField": "Đối tượng ở xa",
+          "hlodInclude": "Đưa vào HLOD",
+          "hlodInstance": "Giữ nguyên trong HLOD",
+          "runtimeGrid": "Lưới tải",
+          "objects": "Quy tắc theo đối tượng"
+        },
+        "hlodFields": {
+          "levels": "Cấp độ",
+          "layers": "Lớp",
+          "assign": "Quy tắc phân lớp",
+          "default": "Lớp mặc định"
+        }
       },
       "compilerGrid": {
         "name": "Tên",
@@ -7358,6 +7572,12 @@
             "tracking": "Theo dõi Actor",
             "disable": "Tắt"
           }
+        },
+        "bloom": {
+          "method": {
+            "gaussian": "Gauss",
+            "convolution": "Tích chập"
+          }
         }
       },
       "sky": {
@@ -8034,6 +8254,14 @@
             "3": "Cường độ của chi tiết"
           }
         }
+      },
+      "objects": {
+        "depthOfField": {
+          "petzvalExclusionBox": {
+            "0": "Chiều rộng không xoáy",
+            "1": "Chiều cao không xoáy"
+          }
+        }
       }
     },
     "gates": {
@@ -8104,10 +8332,10 @@
         "acesVersionOne": "Hãy đặt “Phiên bản ACES” thành 1 trước (Kết xuất › Hiệu ứng hình ảnh).",
         "gammaZero": "Hãy đặt lại “Gamma ánh xạ tông” về 0 trước (Kết xuất › Hiệu ứng hình ảnh).",
         "whiteBalanceMoved": "Hãy đặt “Nhiệt độ điểm trắng” hoặc “Sắc độ điểm trắng” trước (Kết xuất › Hiệu ứng hình ảnh).",
-        "levelBloomZero": "Không có tác dụng: cường độ Halo luminous của cảnh này bằng 0. Hãy tăng nó trong Chi tiết, khi không có gì được chọn › Halo luminous › Cường độ.",
+        "levelBloomZero": "Không có tác dụng: cường độ Hiệu ứng bloom của cảnh này bằng 0. Hãy tăng nó trong Chi tiết, khi không có gì được chọn › Hiệu ứng bloom › Cường độ.",
         "bloomQualityOn": "Hãy bật “Chất lượng bloom” trước (Kết xuất › Hiệu ứng hình ảnh).",
-        "levelBloomConvolution": "Không có tác dụng: các thiết lập này dành cho phương pháp bloom tích chập của cảnh.",
-        "levelBloomGaussian": "Không có tác dụng với bloom tích chập của cảnh.",
+        "levelBloomConvolution": "Không có tác dụng: các thiết lập này dành cho bloom tích chập của cảnh, khi ảnh nhân của nó đã được đọc.",
+        "levelBloomGaussian": "Không có tác dụng khi bloom của cảnh được tính bằng tích chập.",
         "gaussianBlurNeeded": "Hãy bật “Chất lượng bloom” (Kết xuất › Hiệu ứng hình ảnh) hoặc phơi sáng cục bộ (Kết xuất › Khoảng cách nhìn) trước.",
         "motionBlurOn": "Hãy bật “Chất lượng làm mờ chuyển động” trước (Kết xuất › Hiệu ứng hình ảnh).",
         "blurAmountReset": "Hãy đặt lại “Cường độ ghi đè làm mờ” về -1 trước (Kết xuất › Hiệu ứng hình ảnh).",
@@ -8145,6 +8373,10 @@
         "viewProbeSkipFoliageHitsOff": "Hãy tắt “Bỏ qua va chạm với thảm thực vật” trước (Kết xuất › Ánh sáng gián tiếp).",
         "viewProbeSkipHairHitsOff": "Hãy tắt “Bỏ qua va chạm với tóc” trước (Kết xuất › Ánh sáng gián tiếp).",
         "viewProbeTemporalOn": "Hãy bật “Làm mịn đầu dò theo thời gian” trước (Kết xuất › Ánh sáng gián tiếp).",
+        "viewProbeAmortizedTracingOn": "Hãy bật “Dò đầu dò chia đợt” (Kết xuất › Ánh sáng gián tiếp) trước.",
+        "viewProbeClearHistoryEveryFrameOff": "Hãy tắt “Xóa lịch sử đầu dò mỗi khung” (Kết xuất › Ánh sáng gián tiếp) trước.",
+        "viewProbeFramesHeldTwo": "Hãy tăng “Số khung hình tích lũy tối đa” (Kết xuất › Ánh sáng gián tiếp) trước.",
+        "viewProbeGatherScaleUnder15": "Hãy đặt “Tỷ lệ thu thập đầu dò” nhỏ hơn 1,5 (Kết xuất › Ánh sáng gián tiếp) trước.",
         "viewProbeImportanceSamplingOn": "Bật trước “Lấy mẫu theo độ quan trọng” (Kết xuất › Ánh sáng gián tiếp).",
         "viewProbeImportanceIncomingLightingOn": "Bật trước “Lấy mẫu ánh sáng nhận được” (Kết xuất › Ánh sáng gián tiếp).",
         "viewProbeSpatialFilterOn": "Bật trước “Bộ lọc không gian của đầu dò” (Kết xuất › Ánh sáng gián tiếp).",
@@ -8540,7 +8772,11 @@
         "densityVolumesIndirectionGridOn": "Bật trước “Lưới gián tiếp” (Kết xuất › Hiệu ứng).",
         "densityVolumesCLODOn": "Bật trước “Mức chi tiết liên tục” (Kết xuất › Hiệu ứng).",
         "lightingCacheOn": "Chọn trước 1 hoặc 2 trong “Bộ nhớ đệm chiếu sáng” (Kết xuất › Hiệu ứng).",
-        "fogInscatteringNot0": "Chọn trước 1 hoặc 2 trong “Tán xạ trong sương mù” (Kết xuất › Hiệu ứng)."
+        "fogInscatteringNot0": "Chọn trước 1 hoặc 2 trong “Tán xạ trong sương mù” (Kết xuất › Hiệu ứng).",
+        "thinWaterCausticsOn": "Hãy bật “Hoa văn ánh sáng ở đáy” (Kết xuất › Hiệu ứng) trước.",
+        "sampledSunsOff": "Khi “Bao gồm đèn định hướng” (Kết xuất › Bóng đổ) đang bật, chiếu sáng theo mẫu cho ánh nắng mà không có các hoa văn này.",
+        "thinWaterRipplesOn": "Hãy bật “Gợn sóng nhỏ” (Kết xuất › Hiệu ứng) trước.",
+        "thinWaterRipplesStrengthAbove0": "Hãy đặt “Cường độ gợn sóng nhỏ” lớn hơn 0 (Kết xuất › Hiệu ứng) trước."
       }
     },
     "ragdoll": {
@@ -9988,6 +10224,10 @@
     "cameraPost": {
       "vignette": "Làm tối các cạnh của ảnh và đưa mắt về giữa: 0 không làm tối gì cả.",
       "sharpness": "Làm lộ rõ chi tiết của ảnh sau khử răng cưa: 0 giữ nguyên như vậy."
+    },
+    "frameCost": {
+      "costs": "Khi bật, nó tốn thời gian khung hình.",
+      "saves": "Nó tiết kiệm thời gian khung hình."
     }
   }
 }

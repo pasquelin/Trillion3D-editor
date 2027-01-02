@@ -71,6 +71,8 @@
    },
    "viewport": {
     "screenshot": "ec3374",
+    "referenceImage": "c49191",
+    "captureReflections": "dee992",
     "frame": "36fdf5",
     "setCamera": "a987b0",
     "getCamera": "b56e97",
@@ -212,7 +214,8 @@
    },
    "export": {
     "game": "6e27ba",
-    "gameToFolder": "1dd062"
+    "gameToFolder": "1dd062",
+    "scene": "4f15ea"
    },
    "compile": {
     "model": "92b2a2",
@@ -717,6 +720,9 @@
    },
    "camera": {
     "setPostProcess": "f08004"
+   },
+   "water": {
+    "applyPreset": "e93da6"
    }
   },
   "activity": {
@@ -1933,6 +1939,11 @@
     "particleEffect": "dcb152",
     "ambientSound": "aab5ba",
     "audioVolume": "049ae8",
+    "fogSphere": "6dd212",
+    "planarReflection": "5ac172",
+    "cubeCapture": "972c7b",
+    "water": "8f821e",
+    "waterExclusion": "919ff2",
     "sequencePlayer": "07d5f4"
    },
    "shapes": {
@@ -2303,6 +2314,7 @@
    "multipleKinds_other": "40bd22",
    "multipleValues": "854f44",
    "unset": "4c7e35",
+   "inherited": "077a35",
    "multipleValuesShort": "e66da5",
    "needs": {
     "on": "c7b383",
@@ -2385,7 +2397,29 @@
     "exposure": "6a7494",
     "exposureHint": "d45c5f",
     "needs": {
-     "exposureFixed": "f77883"
+     "exposureFixed": "f77883",
+     "lensStoppedDown": "03a2e1",
+     "depthBlur": "ac853c",
+     "swirl": "71ecd3",
+     "swirlBox": "c0a00f",
+     "barrel": "becb34",
+     "lensBladesDrawn": "bf09cb",
+     "lensSwirlDrawn": "6c7e54",
+     "lensBarrelDrawn": "c15a47",
+     "lensBarrelShare": "4a1c40",
+     "bloomIntensity": "58d9f5",
+     "bloomGaussian": "3fa910",
+     "bloomGaussianIntensity": "296b2d",
+     "bloomConvolution": "a540f2",
+     "bloomKernel": "b4d65e",
+     "bloomKernelUnread": "eea69f",
+     "bloomSpread": "2f0401",
+     "bloomBoost": "f562af",
+     "blurMaxReset": "e83ba3",
+     "blurFrameRateReset": "e30b1c",
+     "blurScale": "18cea4",
+     "blurAmount": "117487",
+     "blurMax": "c05a47"
     },
     "toneMapping": "d11c88",
     "toneMappingHint": "fbe22b",
@@ -2408,6 +2442,10 @@
     "thresholdHint": "8d04a3",
     "radius": "decf70",
     "radiusHint": "aa24a5",
+    "bloomKernel": "e54b3c",
+    "bloomKernelHint": "25c67a",
+    "motionBlur": "d26aba",
+    "motionBlurHint": "627e44",
     "depthOfField": "171820",
     "depthOfFieldHint": "6dac90",
     "enabled": "6247a0",
@@ -2415,7 +2453,8 @@
     "focusDistance": "35ba15",
     "focusDistanceHint": "7728fb",
     "aperture": "b33980",
-    "apertureHint": "0e251e"
+    "apertureHint": "0e251e",
+    "filmCameraNote": "c30915"
    },
    "partition": {
     "title": "5d818d",
@@ -2537,6 +2576,246 @@
      "lockMountPitch": "5ed1ee",
      "lockMountYaw": "c3c5a4"
     }
+   },
+   "fogSphere": {
+    "title": "6dd212",
+    "description": "41fe1a",
+    "fields": {
+     "radialDensity": "16544b",
+     "heightDensity": "7250db",
+     "heightFalloff": "6019d6",
+     "heightOffset": "ab8d23",
+     "albedo": "5fd5d5",
+     "scatteringDistribution": "4dbc57",
+     "emissive": "be3eea",
+     "emissiveIntensity": "2ec536",
+     "startDistance": "7efafa",
+     "sortPriority": "22788e"
+    },
+    "fieldHints": {
+     "radialDensity": "90dc97",
+     "heightDensity": "af15c4",
+     "heightFalloff": "5b4eb4",
+     "heightOffset": "d7edb5",
+     "albedo": "0d8d34",
+     "scatteringDistribution": "313993",
+     "emissive": "cdff88",
+     "emissiveIntensity": "cbab3b",
+     "startDistance": "208e20",
+     "sortPriority": "1e1e35"
+    },
+    "needs": {
+     "radial": "268300",
+     "height": "9a35f2",
+     "emissive": "56c3fb"
+    }
+   },
+   "planarReflection": {
+    "title": "5ac172",
+    "description": "e42934",
+    "fields": {
+     "screenPercentage": "e3d0da",
+     "normalDistortionStrength": "a9ab0c",
+     "prefilterRoughness": "d13c9e",
+     "prefilterRoughnessDistance": "23373e",
+     "extraFov": "5d9f62",
+     "distanceFromPlaneFadeoutStart": "d8f9cb",
+     "distanceFromPlaneFadeoutEnd": "91f18b",
+     "angleFromPlaneFadeStart": "c59327",
+     "angleFromPlaneFadeEnd": "3036e9"
+    },
+    "fieldHints": {
+     "screenPercentage": "103379",
+     "normalDistortionStrength": "1714dd",
+     "prefilterRoughness": "530613",
+     "prefilterRoughnessDistance": "6c123b",
+     "extraFov": "e13d6c",
+     "distanceFromPlaneFadeoutStart": "562eb9",
+     "distanceFromPlaneFadeoutEnd": "ff621e",
+     "angleFromPlaneFadeStart": "c0198b",
+     "angleFromPlaneFadeEnd": "9d7394"
+    },
+    "needs": {
+     "blur": "11bf49"
+    },
+    "hidden": "1b5909",
+    "hiddenDescription": "b20e91",
+    "hiddenRowHint": "6be189",
+    "hiddenGone": "3449a1",
+    "hiddenDiffer": "e9a3a0",
+    "hide": "fc9555",
+    "hideChoose": "28f623",
+    "hideHint": "7714c1",
+    "showAgain": "f28ef9",
+    "showAgainHint": "a55b26"
+   },
+   "cubeCapture": {
+    "title": "972c7b",
+    "description": "04bbf4",
+    "shapes": {
+     "box": "db14e2",
+     "sphere": "073a01"
+    },
+    "fields": {
+     "shape": "e151ef",
+     "influenceRadius": "de5b54",
+     "boxTransitionDistance": "63bfa8",
+     "brightness": "3f140a",
+     "captureOffset": "cefe28"
+    },
+    "fieldHints": {
+     "shape": "e1b1a1",
+     "influenceRadius": "d77dde",
+     "boxTransitionDistance": "0ccf33",
+     "brightness": "d6b379",
+     "captureOffset": "0fca82"
+    },
+    "needs": {
+     "sphere": "79ca99",
+     "box": "87fa6b",
+     "brightness": "d50828",
+     "captures": "1a707e",
+     "visible": "6f71e4",
+     "scene": "1ffc33"
+    },
+    "captureRow": "333ccc",
+    "capture": "98fbd7",
+    "captureHint": "86b6b2",
+    "nothing": "aed93a"
+   },
+   "water": {
+    "sections": {
+     "main": {
+      "title": "8f821e",
+      "description": "9a8bed"
+     },
+     "drawing": {
+      "title": "b46558",
+      "description": "a04493"
+     },
+     "waves": {
+      "title": "41d9d7",
+      "description": "1705f6"
+     },
+     "floating": {
+      "title": "218873",
+      "description": "c62689"
+     },
+     "camera": {
+      "title": "6289bc",
+      "description": "300477"
+     },
+     "advanced": {
+      "title": "0a061d",
+      "description": "ee0346"
+     },
+     "drawingDetails": {
+      "title": "e234db",
+      "description": "a04493"
+     },
+     "quality": {
+      "title": "0b5ef5",
+      "description": "e9b292"
+     }
+    },
+    "preset": "3733ee",
+    "presetOwn": "9b680b",
+    "presetHint": "95196d",
+    "presets": {
+     "stream": "f7d0c2",
+     "lake": "2f9568",
+     "sea": "3cfda4",
+     "murky": "c3fa72"
+    },
+    "size": "7f205e",
+    "sizeHint": "8fdfcf",
+    "fields": {
+     "tint": "cb08a9",
+     "visibility": "92aa85",
+     "cloudiness": "988a71",
+     "roughness": "e2f047",
+     "waveHeight": "098955",
+     "waveLength": "3fcb3d",
+     "waveDirection": "46dd0b",
+     "waveSteepness": "79ddf6",
+     "density": "06a55b",
+     "linearDrag": "a6ea1c",
+     "angularDrag": "30d6c8",
+     "current": "430c8b",
+     "yield": "dec8fe",
+     "suction": "f5d1b3",
+     "underwater": "a44cb4",
+     "depth": "c06f58",
+     "overlapPriority": "949130",
+     "waveSpread": "415c9a",
+     "wavePhase": "f02aeb",
+     "reflectivity": "ec4413",
+     "refractionIndex": "473d9e",
+     "forwardScattering": "602907",
+     "behindColor": "cf20f5",
+     "cover": "ce33aa",
+     "coverColor": "35f147"
+    },
+    "fieldHints": {
+     "tint": "4164b8",
+     "visibility": "775ae8",
+     "cloudiness": "cd08da",
+     "roughness": "69e51d",
+     "waveHeight": "13231d",
+     "waveLength": "829d5d",
+     "waveDirection": "1bf6d4",
+     "waveSteepness": "6b7351",
+     "density": "19780b",
+     "linearDrag": "297339",
+     "angularDrag": "410350",
+     "current": "9c0f6c",
+     "yield": "506ed5",
+     "suction": "dcee27",
+     "underwater": "be6c1e",
+     "depth": "f3adaa",
+     "overlapPriority": "41a144",
+     "waveSpread": "9cf789",
+     "wavePhase": "df76af",
+     "reflectivity": "75ffb2",
+     "refractionIndex": "35cb2a",
+     "forwardScattering": "d5facb",
+     "behindColor": "1ff7f4",
+     "cover": "378ae1",
+     "coverColor": "901583"
+    },
+    "needs": {
+     "height": "bbd300",
+     "first": "5ecceb",
+     "underwater": "a51251",
+     "sun": "d67974",
+     "shown": "6954c6",
+     "cover": "6ac692",
+     "longer": "84a28f"
+    }
+   },
+   "waterExclusion": {
+    "title": "919ff2",
+    "description": "9eb12f",
+    "fields": {
+     "mode": "54e933"
+    },
+    "fieldHints": {
+     "mode": "296519"
+    },
+    "modes": {
+     "allExceptListed": "8a7205",
+     "onlyListed": "92a83a"
+    },
+    "waters": "9c24b5",
+    "watersDescription": "afac0f",
+    "watersDiffer": "3a07a5",
+    "waterGone": "b3734a",
+    "waterRowHint": "394ceb",
+    "remove": "d6072f",
+    "removeHint": "b5249d",
+    "add": "4fa71e",
+    "choose": "bfa996",
+    "addHint": "55fc3f"
    },
    "bodyCapsule": {
     "categories": {
@@ -6069,6 +6348,7 @@
      "temporalWaveSize": "775e11",
      "temporalHalfPrecision": "f25401",
      "temporalHistoryPacked": "4113ba",
+     "temporalHistoryValidityBilinear": "677b64",
      "temporalHistorySampleCount": "3763c9",
      "temporalShadingRejectionSampleCount": "d52ea4",
      "temporalVelocityWeightClampingSampleCount": "2d245a",
@@ -6373,7 +6653,7 @@
      "shadowDynamicDeallocationMode": "343b24",
      "shadowCacheInvalidateUseHzb": "4fed2f",
      "shadowDeferredInvalidationBudget": "17aac4",
-     "shadowInvalidateOnLodDelta": "5e3cca",
+     "shadowInvalidateOnLodDelta": "e02be7",
      "shadowCacheFramesStaticThreshold": "2e298e",
      "shadowCacheMaxPageAgeSinceLastRequest": "86edbc",
      "shadowCacheMaxLightAgeSinceLastRequest": "7ca3f1",
@@ -6727,6 +7007,8 @@
      "viewProbeCacheTemporaryAtlasDownsampleFactor": "6a97af",
      "viewProbeMarkDownsampleFactor": "deb06b",
      "viewProbeInterpolateDownsampleFactor": "d08761",
+     "viewProbeAmortizedTracing": "bc4a0f",
+     "viewProbeAmortizedTracingPeriod": "5c21cd",
      "viewProbeTranslucencyReflectionsProbeCache": "e77974",
      "viewProbeTranslucencyReflectionsMarkDownsampleFactor": "a864a0",
      "viewProbeTranslucencyReflectionsHizOcclusionTest": "c1df4b",
@@ -7219,7 +7501,6 @@
      "thinWaterTiledSceneColorCopy": "10b05a",
      "thinWaterWaveOps": "134128",
      "thinWaterDepthPrepass": "ac0d75",
-     "thinWaterOptimizedClear": "a4b11b",
      "thinWaterUnderwaterFogWhenCameraIsAboveWater": "37baf3",
      "thinWaterUnderwaterTest": "558e2f",
      "thinWaterUnderwaterTraceDistance": "111075",
@@ -7231,13 +7512,22 @@
      "thinWaterPagedShadowFiltering": "ee9048",
      "thinWaterCloudShadow": "c9f031",
      "thinWaterRefractionDownsample": "43defd",
+     "thinWaterRefractionReads": "55719b",
+     "thinWaterRefractionStride": "1cff29",
      "thinWaterRefractionCulling": "4bdd18",
      "thinWaterRefractionDistanceCulling": "5b2f44",
      "thinWaterRefractionDistanceCullingFadeRange": "5897ea",
      "thinWaterRefractionFresnelCulling": "ce2913",
      "thinWaterRefractionFresnelCullingFadeRange": "260b66",
      "thinWaterRefractionDepthCulling": "bb51fe",
-     "thinWaterRefractionDepthCullingFadeRange": "4d5a77"
+     "thinWaterRefractionDepthCullingFadeRange": "4d5a77",
+     "thinWaterSteadyBed": "5ba015",
+     "thinWaterCaustics": "7006f5",
+     "thinWaterCausticsDepth": "256adf",
+     "thinWaterRipples": "19372b",
+     "thinWaterRipplesStrength": "75a782",
+     "thinWaterRipplesScale": "8ac369",
+     "thinWaterRipplesSpeed": "56507f"
     },
     "hairStrands": {
      "hairStrands": "202c8a",
@@ -7853,6 +8143,12 @@
      "windGustStrength": "b68fe3",
      "windGustFrequency": "cef800",
      "windScale": "427a00"
+    },
+    "loadingDisplay": {
+     "loadingVeil": "09887a",
+     "loadingMist": "cb1630",
+     "loadingDither": "37d334",
+     "loadingRangeStore": "c8438f"
     }
    },
    "world": {
@@ -7979,6 +8275,7 @@
      "specularShare": "863ad7",
      "inverseExposureBlend": "3c6468",
      "maxDrawDistance": "08da19",
+     "loadPriority": "7cc987",
      "inverseSquared": "53315a",
      "angularRadius": "3330da",
      "softAngle": "78377a",
@@ -8113,6 +8410,7 @@
      "affectIndirectLighting": "21b7aa",
      "grassUnder": "3eb1d5",
      "maxDrawDistance": "efda9a",
+     "loadPriority": "778926",
      "editorHelper": "75afaf"
     },
     "body": {
@@ -8152,7 +8450,8 @@
       "contactEvents": "87f595",
       "threads": "82c186",
       "softVertices": "ef1042"
-     }
+     },
+     "gpuDebris": "754681"
     },
     "character": {
      "groundFriction": "a1008f",
@@ -8378,6 +8677,40 @@
      "bladeCount": "78381b",
      "cropAspectRatio": "c5278f",
      "focusMethod": "07c89f"
+    },
+    "depthOfField": {
+     "minAperture": "8b32a8",
+     "bladeCount": "ea02c2",
+     "sensorWidth": "f9c4a0",
+     "squeezeFactor": "c146cb",
+     "aspectRatioScalar": "276030",
+     "blurByDepthAmount": "9e3c1c",
+     "depthBlurRadius": "1ea7cf",
+     "petzvalBokeh": "b5a958",
+     "petzvalFalloff": "6a8766",
+     "petzvalExclusionBox": "366bbd",
+     "petzvalExclusionRadius": "1290b6",
+     "barrelRadius": "429b51",
+     "barrelLength": "288e35"
+    },
+    "bloom": {
+     "method": "0256ca",
+     "gaussianIntensity": "ab55ff",
+     "convolutionFields": {
+      "intensity": "9a1fe2",
+      "scatterDispersion": "c2dfd8",
+      "size": "b0ceeb",
+      "preFilterMin": "44d2d1",
+      "preFilterMax": "7796d5",
+      "preFilterMult": "348a7c",
+      "bufferScale": "434a87"
+     }
+    },
+    "motionBlur": {
+     "amount": "296dff",
+     "max": "a65f16",
+     "motionBlurTargetFrameRate": "e6b3ac",
+     "cameraMotion": "fc7c3a"
     }
    },
    "compiler": {
@@ -8399,7 +8732,60 @@
     "objectSettings": "6c61e5",
     "lightmapBake": "6f5917",
     "hairEndingPoint": "79c810",
-    "hairGroups": "1ecf1c"
+    "hairGroups": "1ecf1c",
+    "meshBuildFields": {
+     "storedTangents": "4b3a7b",
+     "keptTriangles": "76aed7",
+     "trimmedError": "01cc5e",
+     "dropNearCollapsed": "6ce493",
+     "alwaysResidentKib": "0ddd32",
+     "recomputeNormals": "d09916",
+     "recomputeTangents": "02ac4d",
+     "useMikkTSpace": "107d38",
+     "computeWeightedNormals": "35ef9f",
+     "skinnedWeldPosition": "f3af51",
+     "skinnedWeldNormal": "815017",
+     "skinnedWeldTexture": "48921c",
+     "voxelRays": "5ca307",
+     "voxelLevel": "568c3e",
+     "voxelBackUp": "7e1a45",
+     "voxelSeparable": "9f2347",
+     "voxelNdf": "6861f6",
+     "voxelOpacity": "0b8be7",
+     "allowMeshAssemblies": "65578d",
+     "distanceField": "ffe5fc",
+     "distanceFieldScale": "d696c3",
+     "distanceFieldTwoSided": "a0e6d3",
+     "distanceFieldDensity": "ac71ef",
+     "distanceFieldMaxResolution": "031e8f",
+     "distanceFieldMaxCellRadius": "a8c182",
+     "maxMeshImprints": "d97c74",
+     "meshImprintMinDensity": "278fd1",
+     "meshImprintNormalThreshold": "138449",
+     "displacementMaps": "62a895",
+     "displacementUvChannel": "72480f",
+     "displacementEdgeSplit": "185122",
+     "positionPrecision": "8f73dc",
+     "normalPrecision": "d65106",
+     "tangentPrecision": "21385c",
+     "objects": "9f94f7"
+    },
+    "objectSettingsFields": {
+     "spatiallyLoaded": "a9ee90",
+     "skinnedInstance": "fbe1ad",
+     "drawDistance": "08ae19",
+     "farField": "845c21",
+     "hlodInclude": "25af5e",
+     "hlodInstance": "5bb5ee",
+     "runtimeGrid": "3af5a2",
+     "objects": "c10ec3"
+    },
+    "hlodFields": {
+     "levels": "2818c6",
+     "layers": "847d8a",
+     "assign": "ca269b",
+     "default": "dc1f78"
+    }
    },
    "compilerGrid": {
     "name": "69ca15",
@@ -8929,6 +9315,7 @@
       "temporalWaveSize": "d1fb9f",
       "temporalHalfPrecision": "4fed95",
       "temporalHistoryPacked": "8dc738",
+      "temporalHistoryValidityBilinear": "fa90d6",
       "temporalHistorySampleCount": "60448e",
       "temporalShadingRejectionSampleCount": "b0b2e3",
       "temporalVelocityWeightClampingSampleCount": "006b18",
@@ -9587,6 +9974,8 @@
       "viewProbeCacheTemporaryAtlasDownsampleFactor": "da779d",
       "viewProbeMarkDownsampleFactor": "7371bf",
       "viewProbeInterpolateDownsampleFactor": "58c288",
+      "viewProbeAmortizedTracing": "45ec8d",
+      "viewProbeAmortizedTracingPeriod": "2403df",
       "viewProbeTranslucencyReflectionsProbeCache": "f487da",
       "viewProbeTranslucencyReflectionsMarkDownsampleFactor": "bb87da",
       "viewProbeTranslucencyReflectionsHizOcclusionTest": "b22975",
@@ -10079,7 +10468,6 @@
       "thinWaterTiledSceneColorCopy": "48a4fc",
       "thinWaterWaveOps": "6e37a1",
       "thinWaterDepthPrepass": "baa1b4",
-      "thinWaterOptimizedClear": "d4d7b5",
       "thinWaterUnderwaterFogWhenCameraIsAboveWater": "e864a0",
       "thinWaterUnderwaterTest": "359e28",
       "thinWaterUnderwaterTraceDistance": "22d3ec",
@@ -10091,13 +10479,22 @@
       "thinWaterPagedShadowFiltering": "d447cf",
       "thinWaterCloudShadow": "c90586",
       "thinWaterRefractionDownsample": "423746",
+      "thinWaterRefractionReads": "67dfe4",
+      "thinWaterRefractionStride": "66b06b",
       "thinWaterRefractionCulling": "e633d8",
       "thinWaterRefractionDistanceCulling": "58b42a",
       "thinWaterRefractionDistanceCullingFadeRange": "0b78cb",
       "thinWaterRefractionFresnelCulling": "414d19",
       "thinWaterRefractionFresnelCullingFadeRange": "598283",
       "thinWaterRefractionDepthCulling": "117943",
-      "thinWaterRefractionDepthCullingFadeRange": "58e31f"
+      "thinWaterRefractionDepthCullingFadeRange": "58e31f",
+      "thinWaterSteadyBed": "ff46ea",
+      "thinWaterCaustics": "49057d",
+      "thinWaterCausticsDepth": "43c57c",
+      "thinWaterRipples": "3c5c7d",
+      "thinWaterRipplesStrength": "6cd455",
+      "thinWaterRipplesScale": "7873e1",
+      "thinWaterRipplesSpeed": "9938f5"
      },
      "hairStrands": {
       "hairStrands": "29e5fd",
@@ -10713,6 +11110,12 @@
       "windGustStrength": "a62579",
       "windGustFrequency": "daa25e",
       "windScale": "0ce0ac"
+     },
+     "loadingDisplay": {
+      "loadingVeil": "b4b00c",
+      "loadingMist": "9404bb",
+      "loadingDither": "a39ac0",
+      "loadingRangeStore": "1b40e0"
      }
     },
     "world": {
@@ -10839,6 +11242,7 @@
       "specularShare": "698299",
       "inverseExposureBlend": "18032a",
       "maxDrawDistance": "06b44b",
+      "loadPriority": "74f246",
       "inverseSquared": "1caa69",
       "angularRadius": "c975c3",
       "softAngle": "2fe654",
@@ -10973,6 +11377,7 @@
       "affectIndirectLighting": "997d1c",
       "grassUnder": "c90e8d",
       "maxDrawDistance": "06b44b",
+      "loadPriority": "74f246",
       "editorHelper": "a63490"
      },
      "body": {
@@ -11012,7 +11417,8 @@
        "contactEvents": "b17208",
        "threads": "3f076d",
        "softVertices": "1530bd"
-      }
+      },
+      "gpuDebris": "fcb5ed"
      },
      "character": {
       "groundFriction": "b8f330",
@@ -11238,6 +11644,40 @@
       "bladeCount": "c477d4",
       "cropAspectRatio": "019753",
       "focusMethod": "bc9721"
+     },
+     "depthOfField": {
+      "minAperture": "c8318e",
+      "bladeCount": "c477d4",
+      "sensorWidth": "1dadd0",
+      "squeezeFactor": "58af47",
+      "aspectRatioScalar": "6170ac",
+      "blurByDepthAmount": "4258b9",
+      "depthBlurRadius": "93cc94",
+      "petzvalBokeh": "aca029",
+      "petzvalFalloff": "d676de",
+      "petzvalExclusionBox": "d66c6a",
+      "petzvalExclusionRadius": "b1d9cb",
+      "barrelRadius": "a49190",
+      "barrelLength": "3677e3"
+     },
+     "bloom": {
+      "method": "847ff6",
+      "gaussianIntensity": "1fb0bf",
+      "convolutionFields": {
+       "intensity": "d21647",
+       "scatterDispersion": "ba0988",
+       "size": "90dbbd",
+       "preFilterMin": "0fe37e",
+       "preFilterMax": "e4cbd3",
+       "preFilterMult": "a6a321",
+       "bufferScale": "ff0737"
+      }
+     },
+     "motionBlur": {
+      "amount": "92511b",
+      "max": "70d27d",
+      "motionBlurTargetFrameRate": "7a9c55",
+      "cameraMotion": "f49cd6"
      }
     },
     "compiler": {
@@ -11259,7 +11699,60 @@
      "objectSettings": "1a2fd3",
      "lightmapBake": "252a3b",
      "hairEndingPoint": "a82916",
-     "hairGroups": "bbed22"
+     "hairGroups": "bbed22",
+     "meshBuildFields": {
+      "storedTangents": "040620",
+      "keptTriangles": "fe4623",
+      "trimmedError": "92dbfd",
+      "dropNearCollapsed": "36135e",
+      "alwaysResidentKib": "922cda",
+      "recomputeNormals": "da40f0",
+      "recomputeTangents": "dbba89",
+      "useMikkTSpace": "432faa",
+      "computeWeightedNormals": "547646",
+      "skinnedWeldPosition": "02495b",
+      "skinnedWeldNormal": "20dda4",
+      "skinnedWeldTexture": "ced262",
+      "voxelRays": "297655",
+      "voxelLevel": "07b6e4",
+      "voxelBackUp": "62a36f",
+      "voxelSeparable": "96f2d0",
+      "voxelNdf": "a6f567",
+      "voxelOpacity": "a3baf2",
+      "allowMeshAssemblies": "3edb5f",
+      "distanceField": "1cedf3",
+      "distanceFieldScale": "c836e5",
+      "distanceFieldTwoSided": "f318ab",
+      "distanceFieldDensity": "574f4c",
+      "distanceFieldMaxResolution": "34c55d",
+      "distanceFieldMaxCellRadius": "86f38e",
+      "maxMeshImprints": "76ac29",
+      "meshImprintMinDensity": "08d7ff",
+      "meshImprintNormalThreshold": "cf5fb8",
+      "displacementMaps": "18596d",
+      "displacementUvChannel": "7dc703",
+      "displacementEdgeSplit": "3b12a9",
+      "positionPrecision": "e44e62",
+      "normalPrecision": "2bbf6a",
+      "tangentPrecision": "ab7d34",
+      "objects": "651791"
+     },
+     "objectSettingsFields": {
+      "spatiallyLoaded": "4f4d9b",
+      "skinnedInstance": "6bad1d",
+      "drawDistance": "8cf955",
+      "farField": "e36d2b",
+      "hlodInclude": "04b25e",
+      "hlodInstance": "75ef33",
+      "runtimeGrid": "232537",
+      "objects": "651791"
+     },
+     "hlodFields": {
+      "levels": "1ec12a",
+      "layers": "2d6c0c",
+      "assign": "107cad",
+      "default": "5911da"
+     }
     },
     "compilerGrid": {
      "name": "eb2c90",
@@ -13040,6 +13533,12 @@
        "tracking": "d88fca",
        "disable": "705105"
       }
+     },
+     "bloom": {
+      "method": {
+       "gaussian": "5e8400",
+       "convolution": "3d84b6"
+      }
      }
     },
     "sky": {
@@ -13716,6 +14215,14 @@
        "3": "5c93cb"
       }
      }
+    },
+    "objects": {
+     "depthOfField": {
+      "petzvalExclusionBox": {
+       "0": "ee5735",
+       "1": "6787c7"
+      }
+     }
     }
    },
    "gates": {
@@ -13788,8 +14295,8 @@
      "whiteBalanceMoved": "9a6099",
      "levelBloomZero": "f73b37",
      "bloomQualityOn": "ff4212",
-     "levelBloomConvolution": "295e1a",
-     "levelBloomGaussian": "e326a1",
+     "levelBloomConvolution": "931568",
+     "levelBloomGaussian": "d7ad43",
      "gaussianBlurNeeded": "28d50c",
      "motionBlurOn": "4104b5",
      "blurAmountReset": "0b7636",
@@ -13827,6 +14334,10 @@
      "viewProbeSkipFoliageHitsOff": "2cdd7c",
      "viewProbeSkipHairHitsOff": "e209e7",
      "viewProbeTemporalOn": "f0cd0b",
+     "viewProbeAmortizedTracingOn": "14c3a7",
+     "viewProbeClearHistoryEveryFrameOff": "3a5afe",
+     "viewProbeFramesHeldTwo": "3b9527",
+     "viewProbeGatherScaleUnder15": "7acc71",
      "viewProbeImportanceSamplingOn": "8f8e8e",
      "viewProbeImportanceIncomingLightingOn": "7eb7c5",
      "viewProbeSpatialFilterOn": "b71edd",
@@ -14222,7 +14733,11 @@
      "densityVolumesIndirectionGridOn": "787c37",
      "densityVolumesCLODOn": "9b1560",
      "lightingCacheOn": "20acbb",
-     "fogInscatteringNot0": "a2f217"
+     "fogInscatteringNot0": "a2f217",
+     "thinWaterCausticsOn": "ca0933",
+     "sampledSunsOff": "049408",
+     "thinWaterRipplesOn": "d15448",
+     "thinWaterRipplesStrengthAbove0": "4572e1"
     }
    },
    "ragdoll": {
@@ -15670,6 +16185,10 @@
    "cameraPost": {
     "vignette": "52b3ba",
     "sharpness": "dc402d"
+   },
+   "frameCost": {
+    "costs": "5c5beb",
+    "saves": "488c3d"
    }
   },
   "explorer": {
@@ -15719,6 +16238,31 @@
    "compileFailed": "9ec020",
    "compileCancelled": "b0d24c",
    "behindHlod": "b77c91",
+   "scene": {
+    "title": "ade399",
+    "body": "df6532",
+    "confirm": "3bb132",
+    "done": "855ab2",
+    "more": "7187fe",
+    "losses": {
+     "model": "691bfd",
+     "actor-kind": "284b35",
+     "behaviour": "2bec41",
+     "light-files": "204e6d",
+     "shadow": "df685b",
+     "camera-look": "d5c5b3",
+     "light-kind": "1ef041",
+     "material-file": "f95fe7",
+     "material-replaced": "c204b5",
+     "material-changed": "f86a00",
+     "picture": "d053d0",
+     "landscape": "0bbdd2",
+     "scatter": "1b4f15",
+     "foliage": "29c221",
+     "surroundings": "8ef836",
+     "other": "d4ddd9"
+    }
+   },
    "unsaved": {
     "title": "7333f0",
     "body": "20dcb4",
@@ -19302,6 +19846,9 @@
     "noRecentDocuments": "820ac6",
     "importProject": "fcd619",
     "exportProject": "33d066",
+    "exportScene": "fe9ebc",
+    "exportSceneGlb": "ee8d9b",
+    "exportSceneGltf": "cf10f2",
     "closeProject": "835bae",
     "save": "d07667",
     "saveAs": "8123a1",
@@ -19366,6 +19913,8 @@
     "mcpSetup": "981d2b",
     "listActions": "5e8559",
     "exportGameToFolder": "45a9f6",
+    "exportSceneGlb": "bffe9c",
+    "exportSceneGltf": "21a37d",
     "learn": "8911ca",
     "apiReference": "2742fb",
     "examples": "877c46",
@@ -19409,7 +19958,7 @@
     "icons": "3523d1",
     "iconsHint": "0f7306",
     "volumes": "17d055",
-    "volumesHint": "0f930f",
+    "volumesHint": "2d2461",
     "bounds": "d1e36e",
     "boundsHint": "6a42a9",
     "fog": "0f6f75",
@@ -19500,6 +20049,11 @@
     "particleEffect": "8fad50",
     "ambientSound": "931f10",
     "audioVolume": "70afe1",
+    "fogSphere": "105594",
+    "planarReflection": "4dc5f4",
+    "cubeCapture": "2ed147",
+    "water": "91f763",
+    "waterExclusion": "1cf6ab",
     "sequencePlayer": "6cc360"
    },
    "noLevel": "e8e0a0"
@@ -21053,20 +21607,21 @@
     "skyQuality": "658be5",
     "marks": "1e781e",
     "vehicleSounds": "94fdfb",
-    "wind": "330a6f"
+    "wind": "330a6f",
+    "loadingDisplay": "e75da9"
    },
    "restoreDefault": "052296",
    "restoreDefaultHint": "961948",
    "navigationPreset": {
     "title": "c3269e",
-    "help": "4ddc6a",
+    "help": "a6801a",
     "studio": "4ca80d",
-    "unreal": "04823d",
-    "unity": "e09c59",
-    "blender": "ff8b49",
-    "roblox": "564dba",
+    "walkFly": "1abb3a",
+    "selectFly": "ed480e",
+    "middleOrbit": "df2c4c",
+    "keyFly": "db4f4c",
     "custom": "9b680b",
-    "hint": "1bbfe8",
+    "hint": "07fed9",
     "customHint": "7a093a"
    },
    "navigationCustomOrbit": {
@@ -21098,7 +21653,7 @@
    },
    "navigationCustomFly": {
     "title": "aa3c3a",
-    "help": "acfa4b",
+    "help": "cd1add",
     "anyButton": "e363df",
     "rightButton": "84ce8f",
     "always": "f6ba33"
@@ -21131,7 +21686,7 @@
    },
    "orbitUnderCursor": {
     "title": "79e67e",
-    "help": "fb6cb9"
+    "help": "56caf3"
    },
    "flySpeed": {
     "title": "68eae0",
@@ -21537,6 +22092,21 @@
     "audioVolumes_one": "ff808a",
     "audioVolumes_many": "ff808a",
     "audioVolumes_other": "ff808a",
+    "fogSpheres_one": "31f10e",
+    "fogSpheres_many": "31f10e",
+    "fogSpheres_other": "31f10e",
+    "mirrors_one": "210169",
+    "mirrors_many": "210169",
+    "mirrors_other": "210169",
+    "cubeCaptures_one": "92f083",
+    "cubeCaptures_many": "92f083",
+    "cubeCaptures_other": "92f083",
+    "waters_one": "69c8eb",
+    "waters_many": "69c8eb",
+    "waters_other": "69c8eb",
+    "waterExclusions_one": "0224c2",
+    "waterExclusions_many": "0224c2",
+    "waterExclusions_other": "0224c2",
     "soundFiles_one": "9cf3a1",
     "soundFiles_many": "9cf3a1",
     "soundFiles_other": "9cf3a1",
@@ -21576,6 +22146,9 @@
     "bloomScenes_one": "eb2513",
     "bloomScenes_many": "eb2513",
     "bloomScenes_other": "eb2513",
+    "blurScenes_one": "6a0e63",
+    "blurScenes_many": "6a0e63",
+    "blurScenes_other": "6a0e63",
     "focusScenes_one": "e5de1f",
     "focusScenes_many": "e5de1f",
     "focusScenes_other": "e5de1f",
@@ -22680,6 +23253,16 @@
    "calibrating": "8a2a3a",
    "noWebgpu": "2914bb",
    "failed": "8a014d",
+   "reference": {
+    "start": "0d7f39",
+    "startHint": "9d902d",
+    "stop": "0baeca",
+    "stopHint": "4fa49d",
+    "task": "389051",
+    "file": "8ed399",
+    "saved": "24a566",
+    "failed": "fc83c2"
+   },
    "mode": "08bc3b",
    "editorModes": {
     "select": "12411e",

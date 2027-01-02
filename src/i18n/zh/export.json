@@ -8,6 +8,31 @@
     "compileFailed": "游戏未导出：{{model}} 的最近一次编译失败（{{reason}}），游戏会保留该模型在此之前的状态。请重新编译，然后再导出。",
     "compileCancelled": "游戏未导出：{{model}} 的最近一次编译已被停止，游戏会保留该模型在此之前的状态。请重新编译，然后再导出。",
     "behindHlod": "游戏未导出：{{models}} 的编译排在 {{scene}} 的 HLOD 后面等待，后者可能需要计算半小时——页面一次只编译一项。请等它完成，或在“模型编译”窗口中将其停止，然后再导出。",
+    "scene": {
+      "title": "将场景导出为 glTF？",
+      "body": "glTF 格式无法保留此场景的全部内容。",
+      "confirm": "导出",
+      "done": "场景已导出：{{file}}",
+      "more": "{{names}} 以及另外 {{more, number}} 项",
+      "losses": {
+        "model": "编译后的模型写为空节点——请分享它们的源文件：{{names}}。",
+        "actor-kind": "glTF 不支持的 Actor 写为空节点：{{names}}。",
+        "behaviour": "未包含的物理和组件：{{names}}。",
+        "light-files": "写出时缺少图案、配置文件或图像的灯光：{{names}}。",
+        "shadow": "已关闭的阴影（其他软件可能会重新开启）：{{names}}。",
+        "camera-look": "写出时缺少对焦、画面边距或图像效果的相机：{{names}}。",
+        "light-kind": "glTF 不支持且未包含的灯光：{{names}}。",
+        "material-file": "仅部分读取或完全未读取的材质文件：{{names}}。",
+        "material-replaced": "已替换为最接近的简单材质（不含材质图）的材质：{{names}}。",
+        "material-changed": "写出时缺少某项设置或纹理的材质：{{names}}。",
+        "picture": "缺失或无法读取而未包含的图像：{{names}}。",
+        "landscape": "地形不会写出。",
+        "scatter": "散布的物体不会写出。",
+        "foliage": "植被不会写出。",
+        "surroundings": "天空、背景和图像设置不会写出。",
+        "other": "引擎报告的其他损失：{{names}}。"
+      }
+    },
     "unsaved": {
       "title": "导出前保存？",
       "body": "导出会按文件已保存的状态进行。这些文档有未保存的更改：{{files}}",

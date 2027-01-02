@@ -3,6 +3,7 @@ import {
   RENAMED,
   RENAMED_VALUES as ENGINE_RENAMED_VALUES,
 } from '#engine/packages/sdk-core/src/contracts/renamedNames.ts'
+import { LEGACY_NAVIGATION_PRESETS } from './domain/legacyNavigationPresets'
 import { isPlainRecord } from './guards'
 
 /**
@@ -80,11 +81,13 @@ const RENAMED_RECORDS: Readonly<Record<string, { keys: Words; values: Words }>> 
 }
 
 /** The editor's own words a list of its schemas took: an actor's kind, an avatar file's format
- *  and a ragdoll asset file's format (a document's kind is `RENAMED_KEYS`' row). */
+ *  and a ragdoll asset file's format (a document's kind is `RENAMED_KEYS`' row), a navigation
+ *  preset's id. */
 const EDITOR_VALUES: Words = {
   springArm: 'armCamera',
   'trillion3d-pawn': 'trillion3d-avatar',
   'trillion3d.physicsAsset': 'trillion3d.ragdollAsset',
+  ...LEGACY_NAVIGATION_PRESETS,
 }
 
 /** Each field's names before, by its name now (`RENAMED_KEYS` read backwards). */

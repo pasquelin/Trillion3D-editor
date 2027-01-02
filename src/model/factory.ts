@@ -232,6 +232,31 @@ export function createActor(
         transform: at([0, 3, 0]),
         extent: [5, 3, 5],
       }
+    // A Fog Sphere: the engine's own fog, five metres round, half of it above the floor.
+    case 'fogSphere':
+      return { ...base(options.name ?? 'Fog Sphere'), kind, transform: IDENTITY }
+    // A Planar Reflection: lying flat, facing up, as a floor or a pool reads it.
+    case 'planarReflection':
+      return { ...base(options.name ?? 'Planar Reflection'), kind, transform: IDENTITY }
+    // A Cube Capture: a room of 10 × 6 × 10 metres standing on the floor, as an Audio Volume's.
+    case 'cubeCapture':
+      return {
+        ...base(options.name ?? 'Cube Capture'),
+        kind,
+        transform: { position: [0, 3, 0], rotation: [0, 0, 0], scale: [5, 3, 5] },
+        shape: 'box',
+      }
+    // A Water: a clear lake 20 metres square, a metre over the ground it is placed on.
+    case 'water':
+      return { ...base(options.name ?? 'Water'), kind, transform: at([0, 1, 0]) }
+    // A Water Exclusion: the inside of a small boat, half of it under the water.
+    case 'waterExclusion':
+      return {
+        ...base(options.name ?? 'Water Exclusion'),
+        kind,
+        transform: { position: [0, 1, 0], rotation: [0, 0, 0], scale: [2, 2, 5] },
+        mode: 'allExceptListed',
+      }
     // A Sequence Player: no sequence yet, a metre up where its mark is seen.
     case 'sequencePlayer':
       return { ...base(options.name ?? 'Sequence Player'), kind, transform: at([0, 1, 0]) }

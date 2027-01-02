@@ -68,6 +68,8 @@
     },
     "viewport": {
       "screenshot": "Screenshot",
+      "referenceImage": "Reference image",
+      "captureReflections": "Capture the reflections",
       "frame": "Frame",
       "setCamera": "Set camera",
       "getCamera": "Get camera",
@@ -209,7 +211,8 @@
     },
     "export": {
       "game": "Export game (web)",
-      "gameToFolder": "Export game to a folder"
+      "gameToFolder": "Export game to a folder",
+      "scene": "Export the scene (glTF)"
     },
     "compile": {
       "model": "Compile a model",
@@ -714,6 +717,9 @@
     },
     "camera": {
       "setPostProcess": "Set the camera’s post-process"
+    },
+    "water": {
+      "applyPreset": "Give the water a look"
     }
   }
 }

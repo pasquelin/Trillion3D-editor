@@ -8,7 +8,7 @@ import { z } from 'zod'
  * what makes retargeting possible between two files that agree on nothing else, and what leaves a
  * non-humanoid model riggable and animatable by hand.
  *
- * THESE ARE THE VRM AND UNITY NAMES, NOT MIXAMO'S — Mixamo spells `LeftArm`, `LeftForeArm`,
+ * THESE ARE THE VRM NAMES, NOT MIXAMO'S — Mixamo spells `LeftArm`, `LeftForeArm`,
  * `LeftUpLeg`, `LeftToeBase` and `Spine1` where this set says `LeftUpperArm`, `LeftLowerArm`,
  * `LeftUpperLeg`, `LeftToes` and `Chest`. Matching a bone name against a role therefore resolves
  * almost nothing on a real provider file: translating each vendor's convention is `boneRoles.ts`,

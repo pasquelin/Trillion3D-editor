@@ -27,6 +27,7 @@ import { isSceneOnly } from '@/model/sequence'
 import { kindOf, kindReads, slotsOf } from '@/runtime/materialParams'
 import { editsModel, editsModelFile, useLevelStore } from '@/stores/level'
 import type { FieldValue, PropertyField, PropertySpec } from '@shared/domain/propertySpec'
+import { FogSphereSection } from './FogSphereSection'
 import { entersPartition } from '@/features/level/partitionRule'
 import { ActorPartitionSection } from './ActorPartitionSection'
 import { ChangeSceneSection } from './ChangeSceneSection'
@@ -47,7 +48,11 @@ import { CameraPostSection } from '@/features/camera/components/CameraPostSectio
 import { AmbientSoundSection, AudioVolumeSection } from './AmbientSoundSection'
 import { SequencePlayerSections } from './SequencePlayerSection'
 import { PictureField } from './PictureField'
+import { CubeCaptureSection } from './CubeCaptureSection'
+import { PlanarReflectionSections } from './PlanarReflectionSection'
 import { TexturesSection } from './TexturesSection'
+import { WaterExclusionSections } from './WaterExclusionSection'
+import { WaterSections } from './WaterSection'
 import {
   cameraFields,
   geometryFields,
@@ -179,6 +184,16 @@ function KindDrawingSections({ actor, spawned }: { actor: Actor; spawned: boolea
       return <AmbientSoundSection actor={actor} />
     case 'audioVolume':
       return <AudioVolumeSection actor={actor} />
+    case 'fogSphere':
+      return <FogSphereSection actor={actor} />
+    case 'planarReflection':
+      return <PlanarReflectionSections actor={actor} />
+    case 'cubeCapture':
+      return <CubeCaptureSection actor={actor} />
+    case 'water':
+      return <WaterSections actor={actor} />
+    case 'waterExclusion':
+      return <WaterExclusionSections actor={actor} />
     case 'sequencePlayer':
       return <SequencePlayerSections actor={actor} />
     default:

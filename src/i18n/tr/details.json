@@ -17,6 +17,11 @@
       "particleEffect": "Parçacık efekti",
       "ambientSound": "Ortam sesi",
       "audioVolume": "Ses hacmi",
+      "fogSphere": "Sis küresi",
+      "planarReflection": "Düzlemsel yansıma",
+      "cubeCapture": "Yansıma yakalama",
+      "water": "Su",
+      "waterExclusion": "Susuz hacim",
       "sequencePlayer": "Sekans oynatıcı"
     },
     "shapes": {
@@ -387,6 +392,7 @@
     "multipleKinds_other": "{{count, number}} farklı türde aktör: yalnızca ortak özellikleri gösterilir",
     "multipleValues": "Birden çok değer",
     "unset": "Yok",
+    "inherited": "Üst öğeden devralınır",
     "multipleValuesShort": "—",
     "needs": {
       "on": "Önce {{names}} açın.",
@@ -469,7 +475,29 @@
       "exposure": "Pozlama",
       "exposureHint": "Aldığı ışığı çarpar: 1 onu olduğu gibi bırakır, 2 onu iki katına çıkarır. Yalnızca otomatik pozlama işareti kaldırılmışken geçerlidir.",
       "needs": {
-        "exposureFixed": "Önce “Otomatik pozlama” işaretini kaldırın."
+        "exposureFixed": "Önce “Otomatik pozlama” işaretini kaldırın.",
+        "lensStoppedDown": "Önce “Diyafram” değerine “Azami diyafram” değerinden büyük bir sayı verin: aksi hâlde lekeler yuvarlak kalır.",
+        "depthBlur": "Önce “Derinlik bulanıklığı yarıçapı” değerini 0’ın üzerine çıkarın.",
+        "swirl": "Önce “Bulanıklık girdabı” için 0’dan farklı bir değer verin.",
+        "swirlBox": "Önce girdapsız alana bir genişlik ve yükseklik verin.",
+        "barrel": "Önce “Tüp uzunluğu” değerini 0’ın üzerine çıkarın.",
+        "lensBladesDrawn": "Önce daha yüksek bir kalite seçin veya “Toplama bokehi” seçeneğini açın (Render › Görüntü efektleri): geçerli kalite lekeleri yuvarlak çizer.",
+        "lensSwirlDrawn": "Önce daha yüksek bir kalite seçin veya “Yeniden birleştirmede hafif odak dışılık” seçeneğini açın (Render › Görüntü efektleri): geçerli kalite girdap çizmez.",
+        "lensBarrelDrawn": "Geçerli kalite tüpün gölgesini çizmez. Daha yüksek bir kalite seçin veya “Arka plan saçılması” için “Oklüzyon” değerini seçin (Render › Görüntü efektleri).",
+        "lensBarrelShare": "Önce “Azami saçılan oran” değerini 0’ın üzerine çıkarın (Render › Görüntü efektleri): aksi hâlde hiçbir şey saçılmaz ve tüp yalnızca orada görünür.",
+        "bloomIntensity": "Önce ışık taşmasının “Yoğunluk” değerini 0’ın üzerine çıkarın.",
+        "bloomGaussian": "Önce “Gauss” yöntemini seçin: evrişim bu ayarı okumaz.",
+        "bloomGaussianIntensity": "Önce “Gauss bulanıklık yoğunluğu” değerini 0’ın üzerine çıkarın.",
+        "bloomConvolution": "Önce “Evrişim” yöntemini seçin.",
+        "bloomKernel": "Önce “Çekirdek” için bir görüntü verin: görüntü olmadan ışık taşması Gauss olarak kalır.",
+        "bloomKernelUnread": "Önce “Çekirdek” için başka bir görüntü seçin: bu görüntü okunamıyor ve ışık taşması Gauss olarak kalıyor. Nedeni günlükte yazar.",
+        "bloomSpread": "Önce “Evrişim yoğunluğu” ve “Yayılma” değerlerini 0’ın üzerine çıkarın.",
+        "bloomBoost": "Önce “Güçlendirme üst sınırı” için “Güçlendirme eşiği” değerinden büyük bir sayı verin.",
+        "blurMaxReset": "Önce “Zorunlu azami iz” değerini yeniden -1 yapın (Render › Görüntü efektleri).",
+        "blurFrameRateReset": "Önce “Zorunlu hedef kare hızı” değerini yeniden -1 yapın (Render › Görüntü efektleri).",
+        "blurScale": "Önce “Hareket bulanıklığı yoğunluk ölçeği” değerini 0’ın üzerine çıkarın (Render › Görüntü efektleri).",
+        "blurAmount": "Önce hareket bulanıklığının “Miktar” değerini 0’ın üzerine çıkarın.",
+        "blurMax": "Önce “En uzun iz” değerini 0’ın üzerine çıkarın."
       },
       "toneMapping": "Görüntüleme eğrisi",
       "toneMappingHint": "Sahnenin ışığını bir ekranın renklerine indirir. “Filmik” yüksek ışıkları film gibi yumuşatır; “Yok” onları keskin biçimde keser.",
@@ -492,6 +520,10 @@
       "thresholdHint": "Bir noktanın parlamaya başladığı parlaklık; -1 her noktanın, ışığıyla orantılı olarak, parlamasına izin verir.",
       "radius": "Yarıçap",
       "radiusHint": "Işık taşması halkasının altı seviyesinin her birinin boyutunu çarpar: ne kadar yüksekse o kadar uzağa yayılır.",
+      "bloomKernel": "Çekirdek",
+      "bloomKernelHint": "Tek bir ışık noktasının nasıl yayıldığını gösteren, en parlak yeri merkezi olan kare görüntü: bir yıldız, bir çizgi. .hdr veya .exr dosyası merkezi geri kalandan çok daha parlak tutar.",
+      "motionBlur": "Hareket bulanıklığı",
+      "motionBlurHint": "Hızlı hareket eden şeyi, kameranın açık deklanşörü gibi uzatır",
       "depthOfField": "Alan derinliği",
       "depthOfFieldHint": "Tek bir mesafeye odaklanır ve gerisini eritir",
       "enabled": "Etkin",
@@ -499,7 +531,8 @@
       "focusDistance": "Odak mesafesi",
       "focusDistanceHint": "Görüntünün keskin göründüğü mesafe, metre cinsinden.",
       "aperture": "Diyafram",
-      "apertureHint": "Objektifin açıklığı, f sayısı olarak, 1 ile 32 arasında: ne kadar büyükse sahnenin o kadar çoğu keskin kalır."
+      "apertureHint": "Objektifin açıklığı, f sayısı olarak, 1 ile 32 arasında: ne kadar büyükse sahnenin o kadar çoğu keskin kalır.",
+      "filmCameraNote": "Netleyen sinema objektifli bir kamera, oyunda veya bir sekansta yayında olduğu sürece bu ayarların yerine kendi ayarlarını koyar: odak, diyafram, azami diyafram, kanatlar, sensör genişliği, anamorfik katsayı ve oranlar."
     },
     "partition": {
       "title": "HLOD",
@@ -621,6 +654,246 @@
         "lockMountPitch": "Açıkken montaj kolla birlikte eğilir ve kamerayı kolun gittiği yöne çevirir; kapalıyken yatay kalır",
         "lockMountYaw": "Açıkken montaj kolla birlikte döner ve kamerayı kolun baktığı yöne çevirir; kapalıyken hep tabanın tam önüne bakar"
       }
+    },
+    "fogSphere": {
+      "title": "Sis küresi",
+      "description": "Merkezde yoğun, kenarda yok olan yuvarlak bir sis. Yarıçapı 5 metre çarpı aktörün en büyük ölçeğidir.",
+      "fields": {
+        "radialDensity": "Merkezdeki yoğunluk",
+        "heightDensity": "Yüksekliğe göre yoğunluk",
+        "heightFalloff": "Yükseklikle azalma",
+        "heightOffset": "Katman yüksekliği",
+        "albedo": "Sis rengi",
+        "scatteringDistribution": "İleri saçılım",
+        "emissive": "Öz ışık",
+        "emissiveIntensity": "Öz ışık gücü",
+        "startDistance": "Başlangıç mesafesi (m)",
+        "sortPriority": "Çizim önceliği"
+      },
+      "fieldHints": {
+        "radialDensity": "Sisin merkezde metre başına ne kadar yoğun olduğu; kürenin kenarında sıfıra iner. 0 değerinde sis görünmez",
+        "heightDensity": "Sisin katman yüksekliğinde metre başına ne kadar yoğun olduğu. Merkezdeki yoğunlukla çarpılır: 0 değerinde sis görünmez",
+        "heightFalloff": "Sisin yukarı çıktıkça ne kadar hızlı inceldiği: küçük bir değer küreyi doldurur, büyük bir değer ince bir katman bırakır",
+        "heightOffset": "Katmanın tam yoğunlukta olduğu yükseklik, küre yarıçapı cinsinden: 0 merkez, -1 en alt, 1 en üst",
+        "albedo": "Sisin geri gönderdiği ışığa verdiği renk tonu: beyaz ışığı olduğu gibi bırakır, siyah soğurur",
+        "scatteringDistribution": "0 değerinde sis ışığı her yöne gönderir; 1’e yaklaştıkça dümdüz geçirir ve içinden görülen bir lamba hale kazanır",
+        "emissive": "Sisin karanlıkta bile kendisinin yaydığı ışığın rengi; siyah olduğunda hiç ışık yaymaz",
+        "emissiveIntensity": "Öz ışığı çarpar: 2 onu iki kat parlak yapar",
+        "startDistance": "Sis, kameraya bu mesafeden daha yakında görünmez. Motorun başlangıçta 10 metre olan “fogSphereStartDistance” ayarı daha büyükse o geçerli olur",
+        "sortPriority": "İki küre üst üste bindiğinde, mesafe ne olursa olsun, düşük öncelikli olan diğerinin arkasına çizilir"
+      },
+      "needs": {
+        "radial": "Önce merkezdeki yoğunluğu 0’ın üzerine çıkarın.",
+        "height": "Önce yüksekliğe göre yoğunluğu 0’ın üzerine çıkarın.",
+        "emissive": "Önce siyahtan farklı bir öz ışık seçin."
+      }
+    },
+    "planarReflection": {
+      "title": "Düzlemsel yansıma",
+      "description": "Düz bir zemin, havuz ya da cam için birebir bir ayna. Çerçevesini yüzeye yerleştirin: ok yansıtan tarafı gösterir. Ölçeğiyle çarpılmak üzere her yöne 20 metre uzanır. Sahne onun için ikinci kez çizilir.",
+      "fields": {
+        "screenPercentage": "Görüntü boyutu (%)",
+        "normalDistortionStrength": "Kabartmayla bozulma (m)",
+        "prefilterRoughness": "Bulanıklık",
+        "prefilterRoughnessDistance": "Tam bulanıklık mesafesi (m)",
+        "extraFov": "Ek görüş alanı (°)",
+        "distanceFromPlaneFadeoutStart": "Solma başlangıç yüksekliği (m)",
+        "distanceFromPlaneFadeoutEnd": "Solma bitiş yüksekliği (m)",
+        "angleFromPlaneFadeStart": "Solma başlangıç açısı (°)",
+        "angleFromPlaneFadeEnd": "Solma bitiş açısı (°)"
+      },
+      "fieldHints": {
+        "screenPercentage": "Görünüme göre yansıyan görüntünün boyutu: 100 en keskin yansımayı verir ve en pahalısıdır, 25 en hızlısıdır",
+        "normalDistortionStrength": "Yüzeyin kabartmasının görüntüyü ne kadar büktüğü: sudaki dalgacıklar için artırın, durgun bir ayna için 0 yapın",
+        "prefilterRoughness": "Düşük çözünürlüğü gizlemek için görüntüyü yumuşatır; 0 değerinde ham kalır. Güçlü bulanıklık daha pahalıdır",
+        "prefilterRoughnessDistance": "Bir nesnenin aynanın ne kadar arkasında tam bulanıklıkla görüldüğü; daha yakın olanlar daha keskin kalır",
+        "extraFov": "Görüntüyü görünümden daha geniş çizer. Güçlü kabartmalı bir yüzeyde ekran kenarları yansımayı yitiriyorsa artırın",
+        "distanceFromPlaneFadeoutStart": "Düzlemden bu kadar uzaktaki bir yüzey yansımayı yitirmeye başlar",
+        "distanceFromPlaneFadeoutEnd": "Düzlemden bundan daha uzaktaki bir yüzeyde yansıma kalmaz: tam düz olmayan bir zemin için artırın",
+        "angleFromPlaneFadeStart": "Düzleme göre bu açıdan daha eğik bir yüzey yansımayı yitirmeye başlar",
+        "angleFromPlaneFadeEnd": "Düzleme göre bu açıdan daha eğik bir yüzeyde yansıma kalmaz"
+      },
+      "needs": {
+        "blur": "Önce bulanıklığı 0’ın üzerine çıkarın."
+      },
+      "hidden": "Aynada gizlenenler",
+      "hiddenDescription": "Aynanın görüntüsünün dışında bıraktıkları. Sahne bunları göstermeye devam eder. Cilalı bir yüzey, aynanın altında, hesaplanan yansımalar yoluyla aktörü hâlâ yansıtabilir.",
+      "hiddenRowHint": "Ayna bu aktörü ve altına bağlı olanları çizmez; sahne ikisini de göstermeye devam eder",
+      "hiddenGone": "Aktör artık sahnede yok",
+      "hiddenDiffer": "Bu aynalar farklı aktörleri gizliyor: listesini değiştirmek için yalnızca birini seçin.",
+      "hide": "Aktör gizle",
+      "hideChoose": "Aktör seçin",
+      "hideHint": "Listeye bir aktör ekler: aynanın üzerinde durduğu su düzlemi ya da araya giren bir duvar",
+      "showAgain": "{{name}} aynada yeniden gösterilsin",
+      "showAgainHint": "Aktörü listeden çıkarır: ayna onu yeniden çizer"
+    },
+    "cubeCapture": {
+      "title": "Yansıma yakalama",
+      "description": "Bir odanın ortasından yakalanan yansımaları. Kutuyu ölçek tutamacıyla duvarlara oturtun: içindeki parlak ve pürüzlü yüzeyler bunları okur. Sahne değiştiğinde motor odayı kendiliğinden yakalar.",
+      "shapes": {
+        "box": "Kutu",
+        "sphere": "Küre"
+      },
+      "fields": {
+        "shape": "Şekil",
+        "influenceRadius": "Yarıçap (m)",
+        "boxTransitionDistance": "Yüzlerde solma (m)",
+        "brightness": "Parlaklık",
+        "captureOffset": "Yakalama noktası ofseti (m)"
+      },
+      "fieldHints": {
+        "shape": "Kutu bir odaya uyar ve aktörün ölçeğini izler. Küre, kendi yarıçapıyla açık bir yere uygundur",
+        "influenceRadius": "Aktörün çevresinde yüzeylerin bu yansımaları ne kadar uzağa kadar okuduğu. Ölçek bunu değiştirmez",
+        "boxTransitionDistance": "Yansımalar yüzlerin içinde bu mesafe boyunca solar: iki oda arasındaki birleşimi gizlemek için artırın",
+        "brightness": "Bu yansımaların ışığını çarpar: 1 odanın ışığını korur, 0 yakalamayı kapatır",
+        "captureOffset": "Odanın yakalandığı noktayı dünya eksenleri boyunca taşır: onu ortada duran bir mobilyanın içinden çıkarın"
+      },
+      "needs": {
+        "sphere": "Önce küreyi seçin: kutu boyutunu aktörün ölçeğinden alır.",
+        "box": "Önce kutuyu seçin: kürenin yüzü yoktur.",
+        "brightness": "Önce parlaklığı 0’ın üzerine çıkarın.",
+        "captures": "Önce motor ayarlarında “Küp yakalamaları” seçeneğini açın.",
+        "visible": "Önce aktörü ve üst öğelerini gösterin: gizli ya da yalıtımın dışında kalan aktör görüntü tutmaz.",
+        "scene": "Sahneden yakalayın: sekans bu aktörün kendi kopyasını gösterir."
+      },
+      "captureRow": "Yansımalar",
+      "capture": "Yakala",
+      "captureHint": "Yansımaların henüz göstermediği bir değişiklikten sonra odayı şimdi yeniden yakalar. Yenileri hazır olana kadar eskiler ekranda kalır",
+      "nothing": "Hiç yansıma yakalanmadı. Yakalamayı ve üst öğelerini gösterin, yalıtımdan çıkın ve parlaklığını 0’ın üzerine çıkarın."
+    },
+    "water": {
+      "sections": {
+        "main": {
+          "title": "Su",
+          "description": "Aktörün yüksekliği yüzeyin yüksekliğidir."
+        },
+        "drawing": {
+          "title": "Tüm suların ışığı ve kırışıklıkları",
+          "description": "Bu ayarlar sahnedeki tüm sular için geçerlidir."
+        },
+        "waves": {
+          "title": "Dalgalar",
+          "description": "Yüzen nesneleri taşırlar."
+        },
+        "floating": {
+          "title": "Yüzme",
+          "description": "Dinamik fizikli bir nesne sudan hafifse yüzer. Çizilen yüzeyin dışında da nesneler bu yükseklikte yüzer."
+        },
+        "camera": {
+          "title": "Su altı",
+          "description": "Yüzeyin altına geçen bir kameranın gördüğü şey."
+        },
+        "advanced": {
+          "title": "Gelişmiş",
+          "description": "Görünümü inceltmek ya da çamur yapmak için."
+        },
+        "drawingDetails": {
+          "title": "Işık ve kırışıklık ayrıntıları",
+          "description": "Bu ayarlar sahnedeki tüm sular için geçerlidir."
+        },
+        "quality": {
+          "title": "Su kalitesi ve maliyeti",
+          "description": "Bu ayarlar sahnedeki tüm sular için geçerlidir. Hangilerinin kare süresine mal olduğunu ipuçları söyler."
+        }
+      },
+      "preset": "Görünüm",
+      "presetOwn": "Özel",
+      "presetHint": "Seçili suyun renk tonunu, berraklığını, dalgalarını ve akıntısını yazar. Işık desenleri ve küçük kırışıklıklar sahnedeki tüm sulara aittir: yalnızca tüm sular seçildiğinde değişirler",
+      "presets": {
+        "stream": "Dere",
+        "lake": "Göl",
+        "sea": "Deniz",
+        "murky": "Bulanık su"
+      },
+      "size": "Boyut (m)",
+      "sizeHint": "Genişlik aktörün X eksenini, uzunluk Z eksenini izler. Aynı yükseklikteki tüm suların en uzun kenarından 64 kattan fazla kısa olan bir dalga çizilmez ve hiçbir şey taşımaz. Ekranı dolduran bir su daha fazla kare süresine mal olur",
+      "fields": {
+        "tint": "Renk tonu",
+        "visibility": "Berraklık (m)",
+        "cloudiness": "Sudaki pus",
+        "roughness": "Yansıma bulanıklığı",
+        "waveHeight": "Dalga yüksekliği (m)",
+        "waveLength": "Dalgalar arası mesafe (m)",
+        "waveDirection": "Dalga yönü (°)",
+        "waveSteepness": "Dalga sivriliği",
+        "density": "Yoğunluk (kg/m³)",
+        "linearDrag": "Hareket freni",
+        "angularDrag": "Dönme freni",
+        "current": "Akıntı (m/s)",
+        "yield": "Çamur: direnç (Pa)",
+        "suction": "Çamur: emme (Pa)",
+        "underwater": "Su altı görüntüsü",
+        "depth": "Dibe uzaklık (m)",
+        "overlapPriority": "Öncelikli seçilen su",
+        "waveSpread": "Dalga yayılımı",
+        "wavePhase": "Dalga öne kaydırma (°)",
+        "reflectivity": "Yansıma gücü",
+        "refractionIndex": "Işık sapması",
+        "forwardScattering": "Sudaki ışığın yönü",
+        "behindColor": "İçinden görünen renk",
+        "cover": "Opak katman",
+        "coverColor": "Katman rengi"
+      },
+      "fieldHints": {
+        "tint": "Beyaz bir dibin suyun içinden aldığı renk. Soluk bir ton berrak su verir",
+        "visibility": "Suyun tüm rengini aldığı mesafe: suyun içinde daha uzağı görmek için artırın",
+        "cloudiness": "Suyun dipten önce geri gönderdiği ışık, çamurda olduğu gibi: 0’da su tertemizdir",
+        "roughness": "0’da yansımalar aynadaki gibi keskindir; daha yüksekte bulanıklaşır",
+        "waveHeight": "Durgun yüzeyden en yüksek dalga tepesine kadar. 0’da su düzdür ve daha az kare süresine mal olur",
+        "waveLength": "En büyük dalganın iki tepesi arasındaki mesafe. Büyük bir suda kısa dalgalar kare süresine mal olur",
+        "waveDirection": "Dalgaların gittiği yön: 0 dünyanın X eksenini, 90 Z eksenini izler",
+        "waveSteepness": "0’da dalgalar yuvarlaktır; 1’de tepeleri sivridir",
+        "density": "Tatlı su için 1000, deniz suyu için 1025. Değer yükseldikçe nesneler daha iyi yüzer",
+        "linearDrag": "Suyun ilerleyen ya da batan bir nesneyi ne kadar yavaşlattığı",
+        "angularDrag": "Suyun dönen bir nesneyi ne kadar yavaşlattığı",
+        "current": "Yüzen nesneleri dünyanın eksenleri boyunca sürükler",
+        "yield": "Bir nesne batmadan önce çamurun dayandığı itme: su için 0, yumuşak çamur için 2000 ile 5000 arası",
+        "suction": "Çamurdan çıkan bir nesneyi tutan kuvvet: su için 0, çamur için 5000 ile 10000 arası",
+        "underwater": "Kamera suyun altındayken su yüzeyini görünür tutar. Devre dışıyken, üzerinde hiçbir nesne olmayan yerlerde gökyüzü bu yüzeyi gizler. Görüntünün geri kalanı renklendirilmez",
+        "depth": "Su altı görüntüsü için dibe olan uzaklık. Boşsa motor yüzeyin altındaki zemini arar",
+        "overlapPriority": "Nesneler yalnızca bir suda yüzer: görünür olanlardan numarası en büyük olanda, numaralar eşitse sahnedeki ilkinde. Onun dalgaları aynı yükseklikteki suları da hareket ettirir",
+        "waveSpread": "0’da tüm dalgalar aynı yöne gider; 1’de denizdeki gibi kesişir",
+        "wavePhase": "Dalgaların başlangıcını kaydırır: 360 tam bir turdur",
+        "reflectivity": "Yüzeye dik bakıldığında geri gönderdiği ışık: su için 0,25",
+        "refractionIndex": "Suyun içinden görüneni ne kadar çarpıttığı: 1 hiç çarpıtmaz, 1,33 sudur",
+        "forwardScattering": "Pusun geri gönderdiği ışığın gittiği yön: 0’ın üstünde ileri, altında geri",
+        "behindColor": "Suyun içinden görünen şeyin rengini çarpar: beyaz hiçbir şeyi değiştirmez",
+        "cover": "Suyu köpük ya da yosun gibi bir katmanın altında gizler: 1’de yalnızca katman görünür",
+        "coverColor": "Köpüğün ya da yosunun rengi"
+      },
+      "needs": {
+        "height": "Önce dalgalara bir yükseklik verin.",
+        "first": "Dalgaları ve nesneleri başka bir su taşıyor: sahne başına yalnızca bir tane. Bunu seçmek için “Öncelikli seçilen su” (Dalgalar) değerini artırın.",
+        "underwater": "Önce su altı görüntüsünü etkinleştirin.",
+        "sun": "Önce gökyüzünün güneşini gölgeleriyle açın ya da gölge düşüren bir yönlü ışık yerleştirin: bu desenleri o güneş çizer.",
+        "shown": "Bu su gizli: onu ve onu içeren grupları gösterin.",
+        "cover": "Önce opak katmana 0’ın üstünde bir değer verin.",
+        "longer": "Dalgalar bu yükseklikteki suların boyutu için çok kısa. “Dalgalar arası mesafe (m)” (Dalgalar) değerini artırın ya da bu suların en büyüğünü küçültün."
+      }
+    },
+    "waterExclusion": {
+      "title": "Susuz hacim",
+      "description": "Bu kutunun içinde su çizilmez. Kenarları aktörün ölçeğini metre olarak izler.",
+      "fields": {
+        "mode": "Kesilen sular"
+      },
+      "fieldHints": {
+        "mode": "Aşağıdaki listenin korunacak suları mı yoksa kesilecek suları mı adlandırdığını seçer"
+      },
+      "modes": {
+        "allExceptListed": "Liste dışındaki tümü",
+        "onlyListed": "Yalnızca liste"
+      },
+      "waters": "Su listesi",
+      "watersDescription": "Yukarıdaki seçimin koruduğu ya da kestiği sular.",
+      "watersDiffer": "Bu hacimlerin listeleri farklı.",
+      "waterGone": "Su sahnede yok",
+      "waterRowHint": "Bu su yukarıda yapılan seçime uyar",
+      "remove": "{{name}} öğesini kaldır",
+      "removeHint": "Su sahnede kalır, yalnızca bu listeden çıkar",
+      "add": "Su ekle",
+      "choose": "Seç…",
+      "addHint": "Sahneye zaten yerleştirilmiş sular"
     },
     "bodyCapsule": {
       "categories": {

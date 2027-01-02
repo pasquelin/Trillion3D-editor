@@ -27,6 +27,7 @@ import { createPlayerRig } from './character'
 import { createIntents } from './intents'
 import { makeJoints } from './joints'
 import { makeVehicles } from './vehicle'
+import { kernelFailure } from './bloomKernel'
 import { createPost } from './post'
 import { createCameraFocus } from './cameraFocus'
 import { createLevelSky } from './sky/levelSky'
@@ -213,7 +214,9 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     })
     made('sky', () => levelSky.dispose())
     levelSky.apply(level.settings)
-    const post = createPost(engine, world, host.assets)
+    const post = createPost(engine, world, host.assets, (path, reading, why = '') => {
+      if (reading === 'failed') log('warning', kernelFailure(path, why))
+    })
     made('post', () => post.undo())
     for (const reason of post.apply(level.settings.post))
       log('warning', `Level post setting refused: ${reason}`)
@@ -747,6 +750,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
         carried.set(object, node)
         node.restand()
         const drops = [
+          sync.standFor(actor.id, object),
           () => {
             carried.delete(object)
             above?.below.delete(node)
@@ -871,6 +875,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
         rig.step(dt)
         // After the scripts and the rig: a bound actor and the cut camera are the sequence's.
         cinematics.step(dt)
+        // What the scripts and the sequence made of the waters, before the bodies float in them.
+        sync.followWaters(dt)
         animators.step(dt, object => rig.readingOf(object))
         ragdolls.step()
         rig.posed?.()

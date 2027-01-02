@@ -51,6 +51,9 @@ The first visit runs a GPU benchmark: the canvas stays blank for a few seconds.
 | `pnpm dev:fast`                                 | Vite only, when the runtime is already prepared                             |
 | `pnpm bridge` / `pnpm mcp`                      | The MCP bridge on 127.0.0.1:5198 (HTTP) / over stdio                        |
 | `pnpm validate`                                 | Types, the engine objects' gate (`check:joined`), tests and format          |
+| `pnpm test`                                     | Every test file, each in a worker of its own, as the CI runs them           |
+| `pnpm test:fast`                                | The same tests, sooner: the files without a DOM share their workers         |
+| `pnpm test:changed`                             | Of those, the files a change since `develop` reaches                        |
 | `pnpm engine:schema`                            | Regenerates `public/engine/schema.json` from the engine tables              |
 | `pnpm i18n:assemble`                            | Builds the 13 translated languages from French and English                  |
 | `pnpm i18n:round` / `i18n:check` / `i18n:apply` | Translates the lines that changed: the parts, the checker, the merge back   |
@@ -97,7 +100,7 @@ gh workflow run deploy.yml -f deploy=true --ref main
 The build first checks that the pinned engine commit is on GitHub: if it is not, the run fails with
 that reason and nothing is published. It then builds the model compiler a page runs
 (`trillion3d-compiler.wasm`, which the engine does not commit) from a whole checkout of that commit,
-its physics submodule included, with the engine's recipe (`build:compiler-wasm`): stable Rust and
+its physics submodules included, with the engine's recipe (`build:compiler-wasm`): stable Rust and
 its `wasm32-wasip1-threads` target, wasi-sdk 34.0 (checked against its SHA-256) and the runner's
 CMake. The module is cached under the pinned commit, so only a run whose pin moved compiles it (the
 Rust dependencies are cached too); `pnpm build` receives it through `TRILLION3D_COMPILER_WASM` and
@@ -171,6 +174,13 @@ What the server holds, as for the site:
           model/gltf-binary       glb;
       }
       default_type application/octet-stream;
+
+      # One address a page: `/index.html` and `/fr/index.html` are the pages `/` and `/fr/` serve,
+      # sent there for good, so a search engine indexes each page once. Read from `$request_uri`,
+      # the address asked: `index` sends `/` to `/index.html` inside nginx, which never loops here.
+      if ($request_uri ~ ^([^?]*/)index\.html(\?.*)?$) {
+          return 301 $1$2;
+      }
 
       # Vite's hashed files are kept a year — not on an error (no `always` on that header): a
       # missing file must not be remembered as missing.

@@ -69,20 +69,21 @@
       "skyQuality": "Qualité du ciel",
       "marks": "Traces de pneus",
       "vehicleSounds": "Sons des véhicules",
-      "wind": "Vent"
+      "wind": "Vent",
+      "loadingDisplay": "Affichage du chargement"
     },
     "restoreDefault": "Restaurer la valeur par défaut",
     "restoreDefaultHint": "Remet la valeur d’origine, celle d’avant toute modification",
     "navigationPreset": {
       "title": "Schéma de navigation",
-      "help": "Quelle application 3D ce viewport imite : ses gestes de souris et ses raccourcis. Un schéma ne déplace que ce que son application fait autrement — tout le reste garde les touches d’AI Desktop Studio, y compris ce que les autres n’ont pas. Vos propres remappages passent toujours devant.",
+      "help": "Quels gestes de souris et quels raccourcis pilotent cette vue 3D. Un schéma ne déplace que les gestes et les touches qui lui sont propres — tout le reste garde les touches d’AI Desktop Studio. Vos propres remappages passent toujours devant.",
       "studio": "AI Desktop Studio",
-      "unreal": "Unreal Engine",
-      "unity": "Unity",
-      "blender": "Blender",
-      "roblox": "Roblox Studio",
+      "walkFly": "Marche et vol au clic droit",
+      "selectFly": "Sélection et vol au clic droit",
+      "middleOrbit": "Orbite au clic central",
+      "keyFly": "Vol au clavier",
       "custom": "Personnalisé",
-      "hint": "Imite les gestes de {{name}} dans la vue 3D",
+      "hint": "Applique les gestes « {{name}} » dans la vue 3D",
       "customHint": "Composez votre propre schéma, geste par geste"
     },
     "navigationCustomOrbit": {
@@ -114,7 +115,7 @@
     },
     "navigationCustomFly": {
       "title": "Touches de déplacement",
-      "help": "Quand ZQSD appartiennent à la caméra. En permanence, les lettres cessent d’être disponibles pour les commandes de la scène — c’est pourquoi Unity et Unreal exigent un bouton.",
+      "help": "Quand ZQSD appartiennent à la caméra. En permanence, les lettres cessent d’être disponibles pour les commandes de la scène.",
       "anyButton": "Tant qu’un bouton est tenu",
       "rightButton": "Tant que le bouton droit est tenu",
       "always": "En permanence"
@@ -147,7 +148,7 @@
     },
     "orbitUnderCursor": {
       "title": "Tourner sous le curseur",
-      "help": "La vue tourne autour de ce que le pointeur survole au moment où vous commencez à pivoter, plutôt qu’autour d’un point fixé plus tôt. Très pratique pour travailler de près sans jamais recadrer ; déroutant si vous venez d’Unity ou d’Unreal, qui n’ont pas cette option."
+      "help": "La vue tourne autour de ce que le pointeur survole au moment où vous commencez à pivoter, plutôt qu’autour d’un point fixé plus tôt. Très pratique pour travailler de près sans jamais recadrer."
     },
     "flySpeed": {
       "title": "Vitesse de déplacement",
@@ -201,7 +202,7 @@
       "below": "doit être inférieur à {{bound}}",
       "text": "doit être du texte"
     },
-    "valueRefused": "« {{name}} » n’est pas appliqué : {{reason}}",
+    "valueRefused": "« {{name}} » n’est pas appliqué : {{reason}}",
     "valuesOfModuleOff": "Ces réglages ne seront pas appliqués, car leur module vient d’être désactivé : {{names}}",
     "modified": "Modifié, pas encore appliqué",
     "sectionStagedHint": "Cette section a des changements non appliqués",
@@ -553,6 +554,21 @@
       "audioVolumes_one": "{{count, number}} volume audio",
       "audioVolumes_many": "{{count, number}} volumes audio",
       "audioVolumes_other": "{{count, number}} volumes audio",
+      "fogSpheres_one": "{{count, number}} sphère de brouillard",
+      "fogSpheres_many": "{{count, number}} sphères de brouillard",
+      "fogSpheres_other": "{{count, number}} sphères de brouillard",
+      "mirrors_one": "{{count, number}} miroir",
+      "mirrors_many": "{{count, number}} miroirs",
+      "mirrors_other": "{{count, number}} miroirs",
+      "cubeCaptures_one": "{{count, number}} capture de réflexion",
+      "cubeCaptures_many": "{{count, number}} captures de réflexion",
+      "cubeCaptures_other": "{{count, number}} captures de réflexion",
+      "waters_one": "{{count, number}} eau",
+      "waters_many": "{{count, number}} eaux",
+      "waters_other": "{{count, number}} eaux",
+      "waterExclusions_one": "{{count, number}} volume sans eau",
+      "waterExclusions_many": "{{count, number}} volumes sans eau",
+      "waterExclusions_other": "{{count, number}} volumes sans eau",
       "soundFiles_one": "{{count, number}} fichier son",
       "soundFiles_many": "{{count, number}} fichiers son",
       "soundFiles_other": "{{count, number}} fichiers son",
@@ -592,6 +608,9 @@
       "bloomScenes_one": "{{count, number}} scène avec un halo lumineux réglé",
       "bloomScenes_many": "{{count, number}} scènes avec un halo lumineux réglé",
       "bloomScenes_other": "{{count, number}} scènes avec un halo lumineux réglé",
+      "blurScenes_one": "{{count, number}} scène avec un flou de mouvement réglé",
+      "blurScenes_many": "{{count, number}} scènes avec un flou de mouvement réglé",
+      "blurScenes_other": "{{count, number}} scènes avec un flou de mouvement réglé",
       "focusScenes_one": "{{count, number}} scène avec une profondeur de champ",
       "focusScenes_many": "{{count, number}} scènes avec une profondeur de champ",
       "focusScenes_other": "{{count, number}} scènes avec une profondeur de champ",

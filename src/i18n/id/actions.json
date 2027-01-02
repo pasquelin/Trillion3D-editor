@@ -68,6 +68,8 @@
     },
     "viewport": {
       "screenshot": "Tangkapan viewport",
+      "referenceImage": "Gambar referensi",
+      "captureReflections": "Tangkap pantulan",
       "frame": "Bingkai",
       "setCamera": "Tempatkan kamera",
       "getCamera": "Baca kamera",
@@ -209,7 +211,8 @@
     },
     "export": {
       "game": "Ekspor game (web)",
-      "gameToFolder": "Ekspor game ke folder"
+      "gameToFolder": "Ekspor game ke folder",
+      "scene": "Ekspor adegan (glTF)"
     },
     "compile": {
       "model": "Kompilasi model",
@@ -714,6 +717,9 @@
     },
     "camera": {
       "setPostProcess": "Atur pascaproses kamera"
+    },
+    "water": {
+      "applyPreset": "Beri air tampilan"
     }
   }
 }

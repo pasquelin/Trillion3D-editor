@@ -14,13 +14,15 @@ type CreateCurve = (spec: object) => EngineCurve
 
 let createCurve: CreateCurve | null = null
 
+// The engine's own modules, transformed from source: a few seconds alone, past the default 10 s
+// of a hook when the whole suite loads the machine: given their own time, never a timeout.
 beforeAll(async () => {
   const path = '../../.engine/packages/sdk-core/src/world/sequence/curve.ts'
   const loaded: unknown = await import(/* @vite-ignore */ path).catch(() => null)
   const made = loaded && typeof loaded === 'object' && 'createCurve' in loaded && loaded.createCurve
   // `as`: the engine's `createCurve` takes its `CurveSpec`, which this test builds as plain data.
   createCurve = typeof made === 'function' ? (made as CreateCurve) : null
-})
+}, 60_000)
 
 const key = (seconds: number, value: number, change: Partial<SequenceKey> = {}): SequenceKey => ({
   ...newKey(seconds * SECOND, value, 'cubic'),

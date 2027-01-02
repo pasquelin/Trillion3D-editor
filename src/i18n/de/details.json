@@ -17,6 +17,11 @@
       "particleEffect": "Partikeleffekt",
       "ambientSound": "Umgebungston",
       "audioVolume": "Audio-Volumen",
+      "fogSphere": "Nebelkugel",
+      "planarReflection": "Planare Spiegelung",
+      "cubeCapture": "Reflexionsaufnahme",
+      "water": "Wasser",
+      "waterExclusion": "Volumen ohne Wasser",
       "sequencePlayer": "Sequenzabspieler"
     },
     "shapes": {
@@ -387,6 +392,7 @@
     "multipleKinds_other": "{{count, number}} Akteure verschiedener Art: nur ihre gemeinsamen Eigenschaften werden angezeigt",
     "multipleValues": "Mehrere Werte",
     "unset": "Keine",
+    "inherited": "Vom übergeordneten Objekt geerbt",
     "multipleValuesShort": "—",
     "needs": {
       "on": "Aktivieren Sie zuerst {{names}}.",
@@ -469,7 +475,29 @@
       "exposure": "Belichtung",
       "exposureHint": "Multipliziert das empfangene Licht: 1 lässt es unverändert, 2 verdoppelt es. Der Wert wirkt nur, wenn die automatische Belichtung deaktiviert ist.",
       "needs": {
-        "exposureFixed": "Deaktivieren Sie zuerst „Automatische Belichtung“."
+        "exposureFixed": "Deaktivieren Sie zuerst „Automatische Belichtung“.",
+        "lensStoppedDown": "Geben Sie zuerst „Blendenöffnung“ eine größere Zahl als „Größte Blendenöffnung“: Sonst sind die Flecken rund.",
+        "depthBlur": "Erhöhen Sie zuerst „Radius der Tiefenunschärfe“ über 0.",
+        "swirl": "Geben Sie zuerst „Wirbel der Unschärfe“ einen anderen Wert als 0.",
+        "swirlBox": "Geben Sie zuerst dem wirbelfreien Bereich eine Breite und eine Höhe.",
+        "barrel": "Erhöhen Sie zuerst „Tubuslänge“ über 0.",
+        "lensBladesDrawn": "Wählen Sie zuerst eine höhere Qualität oder aktivieren Sie „Bokeh der Sammelstufe“ (Rendern › Bildeffekte): Die wirksame Qualität zeichnet runde Flecken.",
+        "lensSwirlDrawn": "Wählen Sie zuerst eine höhere Qualität oder aktivieren Sie „Leichte Unschärfe der Rekombination“ (Rendern › Bildeffekte): Die wirksame Qualität zeichnet den Wirbel nicht.",
+        "lensBarrelDrawn": "Die wirksame Qualität zeichnet den Schatten des Tubus nicht. Wählen Sie eine höhere Qualität oder den Wert „Okklusion“ für „Streuung des Hintergrunds“ (Rendern › Bildeffekte).",
+        "lensBarrelShare": "Erhöhen Sie zuerst „Max. gestreuter Anteil“ über 0 (Rendern › Bildeffekte): Sonst wird nichts gestreut, und nur dort ist der Tubus zu sehen.",
+        "bloomIntensity": "Erhöhen Sie zuerst die „Intensität“ des Lichthofs über 0.",
+        "bloomGaussian": "Wählen Sie zuerst die Methode „Gaußsch“: Die Faltung liest diese Einstellung nicht.",
+        "bloomGaussianIntensity": "Erhöhen Sie zuerst „Intensität der Gauß-Unschärfen“ über 0.",
+        "bloomConvolution": "Wählen Sie zuerst die Methode „Faltung“.",
+        "bloomKernel": "Geben Sie zuerst „Faltungskern“ ein Bild: Ohne dieses bleibt der Lichthof gaußsch.",
+        "bloomKernelUnread": "Wählen Sie zuerst ein anderes Bild für „Faltungskern“: Dieses kann nicht gelesen werden, und der Lichthof bleibt gaußsch. Das Protokoll nennt den Grund.",
+        "bloomSpread": "Erhöhen Sie zuerst „Intensität der Faltung“ und „Streuung“ über 0.",
+        "bloomBoost": "Geben Sie zuerst „Obergrenze der Verstärkung“ eine größere Zahl als „Schwellwert der Verstärkung“.",
+        "blurMaxReset": "Setzen Sie zuerst „Erzwungene maximale Spurlänge“ auf -1 zurück (Rendern › Bildeffekte).",
+        "blurFrameRateReset": "Setzen Sie zuerst „Erzwungene Zielbildrate“ auf -1 zurück (Rendern › Bildeffekte).",
+        "blurScale": "Erhöhen Sie zuerst „Skalierung der Unschärfestärke“ über 0 (Rendern › Bildeffekte).",
+        "blurAmount": "Erhöhen Sie zuerst die „Stärke“ der Bewegungsunschärfe über 0.",
+        "blurMax": "Erhöhen Sie zuerst „Längste Spur“ über 0."
       },
       "toneMapping": "Anzeigekurve",
       "toneMappingHint": "Bringt das Licht der Szene auf die Farben eines Bildschirms. „Filmisch“ mildert die Lichter wie ein Film; „Keine“ schneidet sie hart ab.",
@@ -492,6 +520,10 @@
       "thresholdHint": "Helligkeit, oberhalb derer ein Punkt leuchtet; -1 lässt alle Punkte leuchten, im Verhältnis zu ihrem Licht.",
       "radius": "Radius",
       "radiusHint": "Multipliziert die Größe jeder der sechs Stufen des Bloom: Je höher, desto weiter breitet er sich aus.",
+      "bloomKernel": "Faltungskern",
+      "bloomKernelHint": "Das quadratische Bild davon, wie sich ein Lichtpunkt ausbreitet, in der Mitte am hellsten: ein Stern, ein Streifen. Eine .hdr- oder .exr-Datei hält die Mitte weit heller als den Rest.",
+      "motionBlur": "Bewegungsunschärfe",
+      "motionBlurHint": "Zieht in die Länge, was sich schnell bewegt, wie der offene Verschluss einer Kamera",
       "depthOfField": "Schärfentiefe",
       "depthOfFieldHint": "Stellt auf eine Entfernung scharf und lässt den Rest verschwimmen",
       "enabled": "Aktiv",
@@ -499,7 +531,8 @@
       "focusDistance": "Fokusentfernung",
       "focusDistanceHint": "Entfernung in Metern, in der das Bild scharf ist.",
       "aperture": "Blendenöffnung",
-      "apertureHint": "Blendenöffnung des Objektivs als f-Zahl, von 1 bis 32: Je größer die Zahl, desto mehr der Szene bleibt scharf."
+      "apertureHint": "Blendenöffnung des Objektivs als f-Zahl, von 1 bis 32: Je größer die Zahl, desto mehr der Szene bleibt scharf.",
+      "filmCameraNote": "Eine Kamera mit fokussierendem Kinoobjektiv setzt ihre eigenen Einstellungen an die Stelle dieser, solange sie auf Sendung ist, im Spiel oder in einer Sequenz: Fokus, Blendenöffnung, größte Blendenöffnung, Lamellen, Sensorbreite, anamorphotischer Faktor und Seitenverhältnis."
     },
     "partition": {
       "title": "HLOD",
@@ -621,6 +654,246 @@
         "lockMountPitch": "Aktiviert, neigt sich die Halterung mit dem Arm und richtet die Kamera in dessen Richtung aus; deaktiviert, bleibt sie waagerecht",
         "lockMountYaw": "Aktiviert, dreht sich die Halterung mit dem Arm und richtet die Kamera in dessen Richtung aus; deaktiviert, blickt sie immer geradeaus vor den Sockel"
       }
+    },
+    "fogSphere": {
+      "title": "Nebelkugel",
+      "description": "Ein runder Nebel, in der Mitte dicht und am Rand verschwunden. Sein Radius beträgt 5 Meter, multipliziert mit der größten Skalierung des Akteurs.",
+      "fields": {
+        "radialDensity": "Dichte in der Mitte",
+        "heightDensity": "Dichte nach Höhe",
+        "heightFalloff": "Ausdünnung nach oben",
+        "heightOffset": "Höhe der Schicht",
+        "albedo": "Nebelfarbe",
+        "scatteringDistribution": "Vorwärtsstreuung",
+        "emissive": "Eigenes Licht",
+        "emissiveIntensity": "Stärke des eigenen Lichts",
+        "startDistance": "Startentfernung (m)",
+        "sortPriority": "Anzeigepriorität"
+      },
+      "fieldHints": {
+        "radialDensity": "Wie dicht der Nebel in der Mitte ist, pro Meter; bis zum Rand der Kugel sinkt er auf null. Bei 0 ist kein Nebel zu sehen",
+        "heightDensity": "Wie dicht der Nebel auf der Höhe seiner Schicht ist, pro Meter. Dieser Wert wird mit der Dichte in der Mitte multipliziert: Bei 0 ist kein Nebel zu sehen",
+        "heightFalloff": "Wie schnell der Nebel nach oben dünner wird: Ein kleiner Wert füllt die Kugel, ein großer ergibt eine dünne Schicht",
+        "heightOffset": "Die Höhe, in der die Schicht ihre volle Dichte hat, in Kugelradien: 0 in der Mitte, -1 ganz unten, 1 ganz oben",
+        "albedo": "Die Tönung, die der Nebel dem zurückgeworfenen Licht gibt: Weiß lässt es unverändert, Schwarz schluckt es",
+        "scatteringDistribution": "Bei 0 wirft der Nebel Licht in alle Richtungen gleich zurück; gegen 1 lässt er es geradeaus weiterlaufen, und eine durch ihn gesehene Lampe trägt einen Hof",
+        "emissive": "Die Farbe des Lichts, das der Nebel selbst abgibt, auch im Dunkeln; bei Schwarz gibt er keines ab",
+        "emissiveIntensity": "Multipliziert das eigene Licht: 2 macht es doppelt so hell",
+        "startDistance": "Näher an der Kamera als diese Entfernung ist der Nebel nicht zu sehen. Die Engine-Einstellung „fogSphereStartDistance“, anfangs 10 Meter, gilt, wenn sie größer ist",
+        "sortPriority": "Wo sich zwei Kugeln überlappen, wird die niedrigere Priorität hinter der anderen gezeichnet, unabhängig von der Entfernung"
+      },
+      "needs": {
+        "radial": "Erhöhen Sie zuerst die Dichte in der Mitte über 0.",
+        "height": "Erhöhen Sie zuerst die Dichte nach Höhe über 0.",
+        "emissive": "Wählen Sie zuerst ein anderes eigenes Licht als Schwarz."
+      }
+    },
+    "planarReflection": {
+      "title": "Planare Spiegelung",
+      "description": "Ein exakter Spiegel für einen flachen Boden, ein Becken oder eine Scheibe. Legen Sie seinen Rahmen auf die Oberfläche: Der Pfeil zeigt die spiegelnde Seite. Er reicht 20 Meter in jede Richtung, multipliziert mit seiner Skalierung. Die Szene wird für ihn ein zweites Mal gezeichnet.",
+      "fields": {
+        "screenPercentage": "Bildgröße (%)",
+        "normalDistortionStrength": "Verzerrung durch Relief (m)",
+        "prefilterRoughness": "Weichzeichnen",
+        "prefilterRoughnessDistance": "Distanz für volle Unschärfe (m)",
+        "extraFov": "Zusätzliches Sichtfeld (°)",
+        "distanceFromPlaneFadeoutStart": "Starthöhe der Ausblendung (m)",
+        "distanceFromPlaneFadeoutEnd": "Endhöhe der Ausblendung (m)",
+        "angleFromPlaneFadeStart": "Startwinkel der Ausblendung (°)",
+        "angleFromPlaneFadeEnd": "Endwinkel der Ausblendung (°)"
+      },
+      "fieldHints": {
+        "screenPercentage": "Die Größe des gespiegelten Bildes im Verhältnis zur Ansicht: 100 ergibt die schärfste Spiegelung und kostet am meisten, 25 ist am schnellsten",
+        "normalDistortionStrength": "Wie stark das Relief der Oberfläche das Bild verzerrt: Erhöhen Sie den Wert für Wellen auf Wasser, setzen Sie 0 für einen ruhigen Spiegel",
+        "prefilterRoughness": "Zeichnet das Bild weich, um seine geringere Auflösung zu verbergen; bei 0 bleibt es roh. Starke Unschärfe kostet mehr",
+        "prefilterRoughnessDistance": "Wie weit hinter dem Spiegel ein Objekt mit voller Unschärfe erscheint; Näheres bleibt schärfer",
+        "extraFov": "Zeichnet das Bild breiter als die Ansicht. Erhöhen Sie den Wert, wenn die Bildschirmränder auf einer Oberfläche mit starkem Relief die Spiegelung verlieren",
+        "distanceFromPlaneFadeoutStart": "Eine Oberfläche in diesem Abstand zur Ebene beginnt, die Spiegelung zu verlieren",
+        "distanceFromPlaneFadeoutEnd": "Eine Oberfläche, die weiter als dieser Abstand von der Ebene entfernt ist, hat keine Spiegelung mehr: Erhöhen Sie den Wert für einen nicht ganz flachen Boden",
+        "angleFromPlaneFadeStart": "Eine Oberfläche, die stärker als dieser Winkel gegen die Ebene geneigt ist, beginnt, die Spiegelung zu verlieren",
+        "angleFromPlaneFadeEnd": "Eine Oberfläche, die stärker als dieser Winkel gegen die Ebene geneigt ist, hat keine Spiegelung mehr"
+      },
+      "needs": {
+        "blur": "Erhöhen Sie zuerst die Unschärfe über 0."
+      },
+      "hidden": "Im Spiegel ausgeblendet",
+      "hiddenDescription": "Was der Spiegel aus seinem Bild weglässt. Die Szene zeigt es weiterhin. Eine polierte Oberfläche kann den Akteur unter dem Spiegel noch durch die berechneten Spiegelungen zeigen.",
+      "hiddenRowHint": "Der Spiegel zeichnet weder diesen Akteur noch das, was ihm untergeordnet ist; die Szene zeigt weiterhin beide",
+      "hiddenGone": "Akteur nicht mehr in der Szene",
+      "hiddenDiffer": "Diese Spiegel blenden verschiedene Akteure aus: Wählen Sie nur einen aus, um seine Liste zu ändern.",
+      "hide": "Akteur ausblenden",
+      "hideChoose": "Akteur wählen",
+      "hideHint": "Fügt der Liste einen Akteur hinzu: die Wasserfläche, auf der der Spiegel liegt, oder eine störende Wand",
+      "showAgain": "{{name}} wieder im Spiegel zeigen",
+      "showAgainHint": "Entfernt den Akteur aus der Liste: Der Spiegel zeichnet ihn wieder"
+    },
+    "cubeCapture": {
+      "title": "Reflexionsaufnahme",
+      "description": "Die Spiegelungen eines Raums, aus seiner Mitte erfasst. Passen Sie den Quader mit dem Skaliergriff an die Wände an: Die glänzenden und rauen Oberflächen darin lesen sie. Die Engine erfasst den Raum selbst, wenn sich die Szene ändert.",
+      "shapes": {
+        "box": "Quader",
+        "sphere": "Kugel"
+      },
+      "fields": {
+        "shape": "Form",
+        "influenceRadius": "Radius in m",
+        "boxTransitionDistance": "Ausblendung an den Seiten (m)",
+        "brightness": "Helligkeit",
+        "captureOffset": "Versatz des Aufnahmepunkts (m)"
+      },
+      "fieldHints": {
+        "shape": "Ein Quader passt sich einem Raum an und folgt der Skalierung des Akteurs. Eine Kugel eignet sich für einen offenen Ort und hat einen eigenen Radius",
+        "influenceRadius": "Wie weit um den Akteur die Oberflächen diese Spiegelungen lesen. Die Skalierung ändert das nicht",
+        "boxTransitionDistance": "Die Spiegelungen blenden über diese Distanz innerhalb der Seiten aus: Erhöhen Sie den Wert, um die Naht zwischen zwei Räumen zu verbergen",
+        "brightness": "Multipliziert das Licht dieser Spiegelungen: 1 behält das Licht des Raums, 0 schaltet die Aufnahme aus",
+        "captureOffset": "Verschiebt den Punkt, von dem aus der Raum erfasst wird, entlang der Weltachsen: Holen Sie ihn aus einem Möbelstück heraus, das in der Mitte steht"
+      },
+      "needs": {
+        "sphere": "Wählen Sie zuerst die Kugel: Ein Quader übernimmt seine Größe aus der Skalierung des Akteurs.",
+        "box": "Wählen Sie zuerst den Quader: Eine Kugel hat keine Seiten.",
+        "brightness": "Erhöhen Sie zuerst die Helligkeit über 0.",
+        "captures": "Schalten Sie zuerst „Würfelerfassungen“ in den Engine-Einstellungen ein.",
+        "visible": "Zeigen Sie zuerst den Akteur an, auch seine übergeordneten: Ein ausgeblendeter oder von einer Isolierung ausgeschlossener Akteur enthält kein Bild.",
+        "scene": "Erfassen Sie aus der Szene: Eine Sequenz zeigt ihre eigene Kopie dieses Akteurs."
+      },
+      "captureRow": "Spiegelungen",
+      "capture": "Erfassen",
+      "captureHint": "Erfasst den Raum jetzt neu, nach einer Änderung, die die Spiegelungen noch nicht zeigen. Die alten bleiben auf dem Bildschirm, bis die neuen fertig sind",
+      "nothing": "Keine Spiegelung erfasst. Zeigen Sie die Aufnahme und ihre übergeordneten Akteure an, beenden Sie die Isolierung und erhöhen Sie ihre Helligkeit über 0."
+    },
+    "water": {
+      "sections": {
+        "main": {
+          "title": "Wasser",
+          "description": "Die Höhe des Akteurs ist die der Oberfläche."
+        },
+        "drawing": {
+          "title": "Licht und Kräuselungen aller Gewässer",
+          "description": "Diese Einstellungen gelten für alle Gewässer der Szene."
+        },
+        "waves": {
+          "title": "Wellen",
+          "description": "Sie tragen die schwimmenden Objekte."
+        },
+        "floating": {
+          "title": "Auftrieb",
+          "description": "Ein Objekt mit dynamischer Physik schwimmt, wenn es leichter als das Wasser ist. Außerhalb der gezeichneten Oberfläche schwimmen die Objekte ebenfalls auf dieser Höhe."
+        },
+        "camera": {
+          "title": "Unter Wasser",
+          "description": "Was eine Kamera sieht, die unter die Oberfläche geht."
+        },
+        "advanced": {
+          "title": "Erweitert",
+          "description": "Um das Aussehen zu verfeinern oder um Schlamm zu erzeugen."
+        },
+        "drawingDetails": {
+          "title": "Details zu Licht und Kräuselungen",
+          "description": "Diese Einstellungen gelten für alle Gewässer der Szene."
+        },
+        "quality": {
+          "title": "Qualität und Kosten des Wassers",
+          "description": "Diese Einstellungen gelten für alle Gewässer der Szene. Ihr Tooltip sagt, welche Bildzeit kosten."
+        }
+      },
+      "preset": "Aussehen",
+      "presetOwn": "Benutzerdefiniert",
+      "presetHint": "Setzt Tönung, Klarheit, Wellen und Strömung des ausgewählten Wassers. Die Lichtmuster und kleinen Kräuselungen gehören zum gesamten Wasser der Szene: Sie ändern sich nur, wenn alle Gewässer ausgewählt sind",
+      "presets": {
+        "stream": "Bach",
+        "lake": "See",
+        "sea": "Meer",
+        "murky": "Trübes Wasser"
+      },
+      "size": "Größe (m)",
+      "sizeHint": "Die Breite folgt der X-Achse des Akteurs, die Länge seiner Z-Achse. Eine Welle, die mehr als 64-mal kürzer ist als die längste Seite der Gewässer auf gleicher Höhe, wird nicht gezeichnet und trägt nichts. Ein Wasser, das den Bildschirm füllt, kostet mehr Bildzeit",
+      "fields": {
+        "tint": "Tönung",
+        "visibility": "Klarheit (m)",
+        "cloudiness": "Trübung im Wasser",
+        "roughness": "Unschärfe der Spiegelungen",
+        "waveHeight": "Wellenhöhe (m)",
+        "waveLength": "Abstand zwischen den Wellen (m)",
+        "waveDirection": "Wellenrichtung (°)",
+        "waveSteepness": "Spitzheit der Wellen",
+        "density": "Dichte (kg/m³)",
+        "linearDrag": "Bremsung der Bewegung",
+        "angularDrag": "Bremsung der Drehung",
+        "current": "Strömung (m/s)",
+        "yield": "Schlamm: Widerstand (Pa)",
+        "suction": "Schlamm: Sog (Pa)",
+        "underwater": "Bild unter Wasser",
+        "depth": "Abstand bis zum Grund (m)",
+        "overlapPriority": "Vorrangig gewähltes Wasser",
+        "waveSpread": "Streuung der Wellen",
+        "wavePhase": "Vorlauf der Wellen (°)",
+        "reflectivity": "Stärke der Spiegelungen",
+        "refractionIndex": "Ablenkung des Lichts",
+        "forwardScattering": "Richtung des Lichts im Wasser",
+        "behindColor": "Durchscheinende Farbe",
+        "cover": "Deckende Schicht",
+        "coverColor": "Farbe der Schicht"
+      },
+      "fieldHints": {
+        "tint": "Die Farbe, die ein weißer Grund durch das Wasser gesehen annimmt. Eine blasse Tönung ergibt klares Wasser",
+        "visibility": "Die Entfernung, in der das Wasser seine volle Tönung annimmt: Erhöhen Sie sie, um weiter ins Wasser zu sehen",
+        "cloudiness": "Das Licht, das das Wasser vor dem Grund zurückwirft, wie bei Schlamm: Bei 0 ist das Wasser glasklar",
+        "roughness": "Bei 0 sind die Spiegelungen scharf wie in einem Spiegel; bei höheren Werten werden sie unscharf",
+        "waveHeight": "Von der ruhenden Oberfläche bis zum höchsten Wellenkamm. Bei 0 ist das Wasser flach und kostet weniger Bildzeit",
+        "waveLength": "Der Abstand zwischen zwei Kämmen der größten Welle. Kurze Wellen auf einem großen Wasser kosten Bildzeit",
+        "waveDirection": "Die Richtung, in die die Wellen laufen: 0 folgt der X-Achse der Welt, 90 der Z-Achse",
+        "waveSteepness": "Bei 0 sind die Wellen rund; bei 1 sind ihre Kämme spitz",
+        "density": "1000 für Süßwasser, 1025 für Meerwasser. Je höher der Wert, desto besser schwimmen die Objekte",
+        "linearDrag": "Wie stark das Wasser ein Objekt bremst, das sich fortbewegt oder sinkt",
+        "angularDrag": "Wie stark das Wasser ein sich drehendes Objekt bremst",
+        "current": "Trägt die schwimmenden Objekte entlang der Weltachsen mit sich",
+        "yield": "Der Druck, den der Schlamm aushält, bevor ein Objekt einsinkt: 0 für Wasser, 2000 bis 5000 für weichen Schlamm",
+        "suction": "Die Kraft, die ein Objekt festhält, das aus dem Schlamm kommt: 0 für Wasser, 5000 bis 10000 für Schlamm",
+        "underwater": "Hält die Wasseroberfläche sichtbar, wenn die Kamera darunter ist. Deaktiviert verdeckt der Himmel diese Oberfläche dort, wo kein Objekt darüber liegt. Der Rest des Bildes wird nicht eingefärbt",
+        "depth": "Der Abstand bis zum Grund, für das Bild unter Wasser. Ist das Feld leer, sucht die Engine den Boden unter der Oberfläche",
+        "overlapPriority": "Objekte schwimmen nur in einem Wasser: im sichtbaren mit der höchsten Zahl oder bei Gleichstand im ersten der Szene. Seine Wellen bewegen auch die Gewässer auf gleicher Höhe",
+        "waveSpread": "Bei 0 laufen alle Wellen in dieselbe Richtung; bei 1 kreuzen sie sich wie auf dem Meer",
+        "wavePhase": "Verschiebt den Start der Wellen: 360 ist eine volle Umdrehung",
+        "reflectivity": "Das Licht, das die Oberfläche bei senkrechtem Blick zurückwirft: 0,25 für Wasser",
+        "refractionIndex": "Wie stark das Wasser verzerrt, was man durch es sieht: 1 verzerrt nichts, 1,33 ist Wasser",
+        "forwardScattering": "Wohin das von der Trübung zurückgeworfene Licht geht: über 0 nach vorn, unter 0 nach hinten",
+        "behindColor": "Multipliziert die Farbe dessen, was man durch das Wasser sieht: Weiß ändert nichts",
+        "cover": "Verdeckt das Wasser unter einer Schicht wie Schaum oder Algen: Bei 1 sieht man nur die Schicht",
+        "coverColor": "Die Farbe des Schaums oder der Algen"
+      },
+      "needs": {
+        "height": "Geben Sie zuerst den Wellen eine Höhe.",
+        "first": "Ein anderes Wasser trägt die Wellen und die Objekte: nur eines pro Szene. Erhöhen Sie „Vorrangig gewähltes Wasser“ (Wellen), um dieses zu wählen.",
+        "underwater": "Aktivieren Sie zuerst das Bild unter Wasser.",
+        "sun": "Schalten Sie zuerst die Sonne des Himmels mit ihren Schatten ein, oder platzieren Sie ein gerichtetes Licht, das Schatten wirft: Diese Sonne zeichnet diese Muster.",
+        "shown": "Dieses Wasser ist ausgeblendet: Blenden Sie es ein, zusammen mit den Gruppen, die es enthalten.",
+        "cover": "Geben Sie der deckenden Schicht zuerst einen Wert über 0.",
+        "longer": "Die Wellen sind zu kurz für die Größe der Gewässer auf dieser Höhe. Erhöhen Sie „Abstand zwischen den Wellen (m)“ (Wellen) oder verkleinern Sie das größte dieser Gewässer."
+      }
+    },
+    "waterExclusion": {
+      "title": "Volumen ohne Wasser",
+      "description": "In diesem Quader wird kein Wasser gezeichnet. Seine Seiten folgen der Skalierung des Akteurs, in Metern.",
+      "fields": {
+        "mode": "Ausgeschnittene Gewässer"
+      },
+      "fieldHints": {
+        "mode": "Wählt, ob die Liste unten die Gewässer nennt, die bleiben, oder die, die ausgeschnitten werden"
+      },
+      "modes": {
+        "allExceptListed": "Alle außer der Liste",
+        "onlyListed": "Nur die Liste"
+      },
+      "waters": "Liste der Gewässer",
+      "watersDescription": "Die Gewässer, die die Auswahl oben behält oder ausschneidet.",
+      "watersDiffer": "Diese Volumen haben unterschiedliche Listen.",
+      "waterGone": "Wasser fehlt in der Szene",
+      "waterRowHint": "Dieses Wasser folgt der Auswahl oben",
+      "remove": "{{name}} entfernen",
+      "removeHint": "Das Wasser bleibt in der Szene, es verlässt nur diese Liste",
+      "add": "Wasser hinzufügen",
+      "choose": "Auswählen …",
+      "addHint": "Die bereits in der Szene platzierten Gewässer"
     },
     "bodyCapsule": {
       "categories": {

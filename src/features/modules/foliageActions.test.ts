@@ -22,7 +22,7 @@ import { createCellEdit } from '@/model/foliageInstances'
 import type { Level } from '@/model/level'
 import { setFoliageInstances } from '@/model/foliageEdits'
 import { ALL_DRAWN } from '@/runtime/foliageSurface'
-import { editLevel, openLevel, undoLevel, useLevelStore } from '@/stores/level'
+import { editLevel, openLevel, SCENE_DOCUMENT, undoLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { parsedProject } from '@/testing/project-fixtures'
@@ -132,7 +132,10 @@ describe('an agent working the placed foliage while the project switches the fol
   // Half its numbers are the grass's, the terrain's: offered as the mode is.
   it('answers foliage.stats, the placed foliage at 0, while the terrain is on', async () => {
     const stats = { placements: 0, visible: 0, budget: 1, densityScale: ALL_DRAWN }
-    const letGo = holdFoliageView({ stats: () => stats, frameSelection: () => false })
+    const letGo = holdFoliageView(SCENE_DOCUMENT, {
+      stats: () => stats,
+      frameSelection: () => false,
+    })
     try {
       const off = await runAction('foliage.stats', {}, 'mcp')
       expect(off).toMatchObject({ ok: true, data: { instances: 0, densityScale: ALL_DRAWN } })

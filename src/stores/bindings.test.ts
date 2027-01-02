@@ -1,5 +1,7 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { bindingOf, commandFor } from '@shared/domain/command'
+import { LEGACY_NAVIGATION_PRESETS } from '@shared/domain/legacyNavigationPresets'
 import { DEFAULT_CUSTOM } from '@shared/domain/navigationPreset'
 import {
   bindCommand,
@@ -19,10 +21,10 @@ beforeEach(() => useBindings.setState(initialBindings()))
 
 describe('resolving the bindings', () => {
   it('layers the preset over command defaults and the remaps over both', () => {
-    const unity = resolveBindings({ 'scene.translate': 'KeyX' }, 'unity', DEFAULT_CUSTOM)
+    const selectFly = resolveBindings({ 'scene.translate': 'KeyX' }, 'selectFly', DEFAULT_CUSTOM)
 
-    expect(unity['scene.rotate']).toBe('KeyE')
-    expect(unity['scene.translate']).toBe('KeyX')
+    expect(selectFly['scene.rotate']).toBe('KeyE')
+    expect(selectFly['scene.translate']).toBe('KeyX')
     expect(bindingOf('scene.translate', resolveBindings({}, 'studio', DEFAULT_CUSTOM))).toBe('KeyG')
   })
 
@@ -34,11 +36,11 @@ describe('resolving the bindings', () => {
     const first = currentOverrides()
     expect(currentOverrides()).toBe(first)
 
-    setNavigationPreset('unreal')
-    const unreal = currentOverrides()
-    expect(unreal).not.toBe(first)
-    expect(unreal['scene.translate']).toBe('KeyW')
-    expect(unreal['scene.play']).toBe('Alt+KeyP')
+    setNavigationPreset('walkFly')
+    const walkFly = currentOverrides()
+    expect(walkFly).not.toBe(first)
+    expect(walkFly['scene.translate']).toBe('KeyW')
+    expect(walkFly['scene.play']).toBe('Alt+KeyP')
 
     setNavigationPreset('custom')
     setCustomNavigation({ fly: 'always' })
@@ -59,7 +61,7 @@ describe('remapping', () => {
 
   it('wins over the preset, whichever is chosen later', () => {
     bindCommand('scene.translate', 'KeyX')
-    setNavigationPreset('blender')
+    setNavigationPreset('middleOrbit')
     expect(bindingOf('scene.translate', currentOverrides())).toBe('KeyX')
 
     resetBindings()
@@ -77,6 +79,19 @@ describe('remapping', () => {
     expect(useBindings.getState().flySpeed).toBe(200)
     expect(useBindings.getState().boostFactor).toBe(1)
   })
+})
+
+describe('a preference stored before the presets took their names', () => {
+  it.each(Object.entries(LEGACY_NAVIGATION_PRESETS))(
+    'opens %s as %s and keeps the rest of it',
+    async (former, preset) => {
+      const rest = { overrides: { 'scene.frame': 'KeyH' }, flySpeed: 12, orbitUnderCursor: true }
+      localStorage.setItem('t3d-editor.bindings', JSON.stringify({ preset: former, ...rest }))
+      vi.resetModules()
+      const { useBindings: reopened } = await import('./bindings')
+      expect(reopened.getState()).toMatchObject({ preset, ...rest })
+    },
+  )
 })
 
 /** A flight reads the raw code, so whatever it claims never reaches a command at all. */

@@ -1,4 +1,4 @@
-import type { Light, LoadedModel, Material, Mesh, Object3D, Texture } from 'trillion3d'
+import type { Light, LoadedModel, LoadOptions, Material, Mesh, Object3D, Texture } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { EngineValues } from '@/engine/engineSettings'
 import type { Actor, ActorOf, Transform, Vec3 } from '@/model/level'
@@ -31,6 +31,7 @@ import { withoutNulls } from '@shared/collections'
 import { allWarned } from '@shared/promises'
 import {
   fieldsOutOfKind,
+  FROM_PARENT_FIELDS,
   iesFileOf,
   MODEL_OBJECT_FIELDS,
   sourceFileOf,
@@ -38,10 +39,19 @@ import {
 } from '@/model/engineFields'
 import { isPlainRecord, writeOrNote } from '@shared/guards'
 import { cachedOn } from '@/engines/core/cachedOn'
-import { modelIn } from './actors'
+import { modelIn, ownOf } from './actors'
 import { DEG } from '@shared/vec3'
 import { modelLoaded, modelStale } from './modelLoadHook'
 import { PREVIOUS_FORMAT_VERSION } from '#engine/packages/sdk-core/src/contracts/base.ts'
+import type { LoadPriority } from '#engine/packages/sdk-core/src/contracts/loadPriority.ts'
+import {
+  prioritySetting,
+  settingFits,
+} from '#engine/packages/sdk-core/src/contracts/settingRules.ts'
+import { cubeCaptureBody } from './cubeCaptures'
+import { fogSphereBody } from './fogSpheres'
+import { planarReflectionBody } from './planarReflections'
+import { waterBody, waterExclusionBody } from './water'
 import { hangBoom, holderOf, mountUnder, type Boom } from './mounts'
 
 /**
@@ -151,10 +161,16 @@ export const poseOf = (object: Object3D): ArrayLike<number> =>
   object.updateWorldMatrix(true, false).matrixWorld.elements
 
 /**
- * The slots each mesh's own material reads its pictures into (`meshMaterial`), while it is held:
- * gone once it is let go (`letGoOwnMaterial`), a picture landing after that freed as it lands.
+ * The slots each mesh's own material reads its pictures into (`meshMaterial`) and when all are
+ * read, while it is held: gone once it is let go (`letGoOwnMaterial`), a picture landing after
+ * that freed as it lands.
  */
-const ownSlots = new WeakMap<Material, readonly string[]>()
+const ownMaps = new WeakMap<Material, { slots: readonly string[]; loaded: Promise<unknown> }>()
+
+/** Resolves once every picture of a mesh's own material is read or given up. */
+export async function ownMapsRead(material: Material): Promise<void> {
+  await ownMaps.get(material)?.loaded
+}
 
 /**
  * A mesh actor's own material at once, of its kind (`materialParams.ts`), with its engine fields
@@ -177,11 +193,10 @@ export function meshMaterial(
     ...checked.refused,
     ...applyMaterialFields(material, actor.engine?.material, parameters),
   ])
-  const slots = maps.map(([slot]) => slot)
-  ownSlots.set(material, slots)
   const loaded = Promise.all(
     maps.map(([slot, path]) => attachMap(engine, material, slot, path, assets)),
   )
+  ownMaps.set(material, { slots: maps.map(([slot]) => slot), loaded })
   return { material, loaded }
 }
 
@@ -193,10 +208,10 @@ const isEngineTexture = (value: unknown): value is Texture =>
  * (`attachMap`), and freeing the material leaves them held. Once: a second call frees nothing.
  */
 export function letGoOwnMaterial(material: Material): void {
-  const slots = ownSlots.get(material)
-  if (!slots) return
-  ownSlots.delete(material)
-  for (const slot of slots) {
+  const own = ownMaps.get(material)
+  if (!own) return
+  ownMaps.delete(material)
+  for (const slot of own.slots) {
     const texture: unknown = material[slot]
     if (isEngineTexture(texture)) texture.dispose()
   }
@@ -214,7 +229,7 @@ async function attachMap(
   const map = await readAsset('texture', path, assets, url => engine.loader.texture(url))
   if (!map) return
   // Its material let go while it was read: nothing else would free it.
-  if (!ownSlots.has(material)) return map.dispose()
+  if (!ownMaps.has(material)) return map.dispose()
   material[slot] = map
 }
 
@@ -350,20 +365,29 @@ const landedFields = new WeakMap<Object3D, Record<string, unknown>>()
 
 /**
  * Writes a compiled model's own engine fields (`MODEL_OBJECT_FIELDS`) on `model`, the root the
- * engine reads them on (`undersideObjects.ts`), through its own checked members: each one left out
- * at what the model held as it landed, so a field taken away needs no new model. Only a value that
- * changed is written: the engine draws again what clears the grass at each write. What the engine
- * refused.
+ * engine reads them on (`undersideObjects.ts`, `loadPriorityOf`), through its own checked members:
+ * each one left out at what the model held as it landed, so a field taken away needs no new model
+ * — its load priority at none, which follows its parent: the 128 it reads back with none written
+ * would hold as its own. Its other fields are written only where their value changed: the engine
+ * draws again what clears the grass at each write. A field from the parent is written at each
+ * call, since it reads back a number, never the word or the none written. What the engine refused.
  */
 function writeModelFields(model: Object3D, fields: unknown): string[] {
   const own = isPlainRecord(fields) ? fields : {}
   const landed = cachedOn(landedFields, model, () =>
-    Object.fromEntries(MODEL_OBJECT_FIELDS.map(name => [name, Reflect.get(model, name)])),
+    Object.fromEntries(
+      MODEL_OBJECT_FIELDS.map(name => [
+        name,
+        FROM_PARENT_FIELDS.has(name) ? null : Reflect.get(model, name),
+      ]),
+    ),
   )
   const refused: string[] = []
   for (const name of MODEL_OBJECT_FIELDS) {
     const value = own[name] ?? landed[name]
-    if (Reflect.get(model, name) !== value)
+    // A field from the parent reads back a number, never the word or the none written: written
+    // each time, which the engine passes over where it holds it already (`assignRule`).
+    if (FROM_PARENT_FIELDS.has(name) || Reflect.get(model, name) !== value)
       writeOrNote(() => Reflect.set(model, name, value), name, refused)
   }
   return refused
@@ -485,6 +509,22 @@ function buildBody(
       // Yellow, an audio volume's colour in the editor.
       return markerGroup(engine, engine.helper.box(box, '#ffff00'))
     }
+    // Drawn by the engine in the editor and in a game alike.
+    case 'fogSphere':
+      return fogSphereBody(engine, actor, options.editor)
+    case 'planarReflection':
+      return planarReflectionBody(engine, actor, options.editor)
+    case 'cubeCapture':
+      return cubeCaptureBody(engine, actor, options.editor)
+    case 'water': {
+      const mesh = waterBody(engine, actor)
+      // Its own, with no picture to read: let go with the actor (`letGoOwnMaterial`).
+      const material = ownOf(mesh)
+      if (material) ownMaps.set(material, { slots: [], loaded: Promise.resolve() })
+      return mesh
+    }
+    case 'waterExclusion':
+      return waterExclusionBody(engine, actor, options.editor)
     // Plays, never seen: its sequence writes the scene's actors (`runtime/sequences.ts`).
     case 'sequencePlayer':
       return options.editor ? clapperMarker(engine) : engine.object.group()
@@ -558,13 +598,32 @@ const MODEL_SOURCE = 't3dModelSource'
 /** A model actor's engine object fields, kept on its group for its model to land with. */
 const MODEL_FIELDS = 't3dModelFields'
 
+/** What loads a compiled model: a world's scene, its load priority asked with it. */
+export type ModelScene = {
+  load(url: string, options?: Pick<LoadOptions, 'priority'>): Promise<LoadedModel>
+}
+
+/** The engine's rule of a priority (`prioritySetting`): off it, the engine refuses the load. */
+const LOAD_PRIORITY_RULE = prioritySetting('loadPriority')
+
+/**
+ * A level's load priority as the load takes it: what the engine's rule fits (`settingFits`), a word
+ * of its scale or a whole number from 0 to 255. Any other value is left out of the load, which the
+ * engine would refuse whole and leave the model unloaded; `writeModelFields` then refuses the field
+ * alone, as for any field.
+ */
+const loadPriorityTaken = (value: unknown): LoadPriority | undefined =>
+  // `settingFits` fits only a word of the scale or a whole number on it: a `LoadPriority`.
+  settingFits(LOAD_PRIORITY_RULE, value) ? (value as LoadPriority) : undefined
+
 /**
  * Streams a compiled model into its actor's group, once the group is in a world's scene:
  * `scene.load` belongs to the world, which `buildActor` does not know. A light's files are read
- * first by the same call, so what waits on it (a swap, a capture) waits on them.
+ * first by the same call, so what waits on it (a swap, a capture) waits on them. Its load
+ * priority goes with the load: written after it lands, a `critical` model would load at 128.
  */
 export async function loadModel(
-  scene: { load(url: string): Promise<LoadedModel> },
+  scene: ModelScene,
   group: Object3D,
   assets: AssetSource,
   wanted: () => boolean = () => true,
@@ -573,7 +632,10 @@ export async function loadModel(
   const source = group.userData[MODEL_SOURCE]
   if (typeof source !== 'string' || !source || !wanted()) return
   try {
-    const model = await scene.load(await assets.url(source))
+    const fields = group.userData[MODEL_FIELDS]
+    const priority = loadPriorityTaken(isPlainRecord(fields) ? fields.loadPriority : undefined)
+    const url = await assets.url(source)
+    const model = await scene.load(url, priority === undefined ? undefined : { priority })
     // The view went, or the object left, while the model streamed: `scene.load` hung it at the
     // scene's root, where it would stay. A world disposed meanwhile is asked nothing for it: the
     // engine lets a disposed world off the models destroyed in it.

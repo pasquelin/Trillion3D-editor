@@ -13,7 +13,7 @@ l'éditeur compris ; l'historique est dans git.
 - **En attendant** : `src/engine/gizmoLook.ts` (`GIZMO_STYLE`) garde le cube central blanc cassé.
 - **À ajouter au moteur** : une transparence par poignée ; les lignes d'aide d'un axe survolé ; la
   pointe sans tige de l'autre côté d'un axe.
-- **Statut** : en partie fait (`5f12816794`, `TransformStyle`).
+- **Statut** : en partie fait (`ed6b95aa35`, `TransformStyle`).
 
 ## Corps des lampes et des caméras (marqueurs d'ADS)
 
@@ -22,7 +22,7 @@ l'éditeur compris ; l'historique est dans git.
 - **En attendant** : `src/engine/lightBodies.ts`, `cameraBody.ts` et `markerPaint.ts` les font de
   maillages du moteur peints par couleurs de sommet.
 - **À ajouter au moteur** : des groupes de matériaux dessinés, un matériau par groupe.
-- **Statut** : en partie fait (`c5ca9e1c49` : sphère partielle, `linePixels`, `editorHelper`).
+- **Statut** : en partie fait (`6e85ba4902` : sphère partielle, `linePixels`, `editorHelper`).
 
 ## Compilateur de modèles dans le navigateur
 
@@ -99,7 +99,7 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
 - **Constat** : un nœud seul d'un modèle compilé ne se dit pas « décoratif » : le compilateur le
   cuit en collisionneur statique.
 - **À ajouter au moteur** : l'option « décoratif » (sans collision) par nœud.
-- **Statut** : en partie fait (`4e82b694e2` : `collision: false` par modèle).
+- **Statut** : en partie fait (`118f3fba77` : `collision: false` par modèle).
 
 ## Caméra posée sur le personnage
 
@@ -142,9 +142,113 @@ to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les
 - **À ajouter au moteur** : le maximum de `strength` dans le schéma publié.
 - **Statut** : à demander.
 
+## La sphère de brouillard : ni valeurs ni bornes publiées
+
+- **Constat** : les champs de `object.fogSphere` n'ont ni valeur par défaut ni borne dans le schéma
+  du moteur. Ses constantes (`FOG_SPHERE_DEFAULTS`) ne sont pas exportées non plus.
+- **En attendant** : `src/model/fogSphere.ts` les recopie. `fogSpheres.engine.test.ts` les compare à
+  ce que le moteur résout, et échoue si l'une change.
+- **À ajouter au moteur** : une famille `fogSphere` dans `objects` du schéma publié.
+- **Statut** : à demander.
+
+## La réflexion plane : image de référence refusée, une seule vue
+
+- **Constat** (lu dans le code du moteur à `aa0a27f010`, non mesuré) :
+  1. une image de référence refuse une vue où un miroir se voit (`referenceStand.ts`) ;
+  2. seule la vue principale lit les miroirs : les trois autres vues, et l'onglet d'une séquence,
+     ne les montrent pas ;
+  3. le miroir laisse de côté des objets de la scène (`hidden`), jamais un objet d'un monde construit ;
+  4. le miroir ne lit ni `visibleInReflections` ni `editorHelper` : il montre les repères de l'éditeur
+     (cadres, cages, corps des lumières), que les captures laissent de côté ;
+  5. sous des lumières en unités physiques, un métal vu dans le miroir d'une pièce fermée reflète le
+     ciel, comme en plein air.
+- **En attendant** : `createMirrorMarks` (`src/runtime/planarReflections.ts`) ajoute les repères à la
+  liste `hidden` de chaque miroir avant chaque image. Le reste n'a pas de contournement.
+- **Contournement à retirer** : `src/model/planarReflection.ts` lit encore les valeurs et les bornes dans
+  la copie du moteur. Le schéma les publie depuis `aa0a27f010` (`objectDefaults`).
+- **À ajouter au moteur** : les miroirs dans une image de référence et dans toutes les vues ; les
+  objets d'un monde construit dans `hidden` ; `editorHelper` lu par le miroir comme par les captures ;
+  la même réponse pour une pièce fermée dans les deux sortes d'unités.
+- **Statut** : demandé, pasquelin/Trillion3D#1739 (l'image de référence, les vues, le monde construit) et
+  pasquelin/Trillion3D#1746 (la pièce fermée) ; `editorHelper` à demander.
+
+## La capture de réflexion : aucun ordre pour une seule capture
+
+- **Constat** (lu dans le code du moteur à `aa0a27f010`, non mesuré) : `world.recaptureCubeCaptures()`
+  refait toutes les captures de la scène. Il ne prend pas la liste de celles à refaire, que le bouton
+  « Capturer » et l'action `viewport.captureReflections` acceptent.
+- **En attendant** : le bouton « Capturer » déplace le point de capture d'un millionième de mètre
+  (`recapture`, `src/runtime/cubeCaptures.ts`). Le moteur refait alors cette capture seule, et montre
+  l'ancienne image jusqu'à la fin.
+- **Contournement à retirer** : `src/model/cubeCapture.ts` lit encore les valeurs et les bornes dans la
+  copie du moteur. Le schéma les publie depuis `aa0a27f010` (`objectDefaults`).
+- **À ajouter au moteur** : `world.recaptureCubeCaptures(ids?)`.
+- **Statut** : à demander.
+
+## L'eau : aucune image sous la surface
+
+- **Constat** (vu dans l'éditeur, puis lu dans le code du moteur à `0879a1c8ef`) :
+  `mesh.waterBody.underwaterPostProcess` annonce une matière posée sur l'image quand la caméra est
+  sous la surface. Aucune passe ne la dessine : le champ change seulement l'ordre du ciel, du
+  brouillard et des nuages. Le sol et les objets vus sous l'eau ne prennent ni teinte ni flou.
+- **En attendant** : le texte du champ dit que le reste de l'image n'est pas teinté.
+- **À ajouter au moteur** : l'image teintée et troublée sous la surface.
+- **Statut** : demandé, pasquelin/Trillion3D#1820.
+
+## L'eau : une seule par monde
+
+- **Constat** (lu dans le code du moteur à `aa0a27f010`, non mesuré) :
+  - `world.physics.water` est un seul plan sans bord, à une seule hauteur
+    (`sdk-browser/src/physics/worldPhysics.ts:175-186`). Un volume sans eau ne le coupe pas : un objet
+    flotte aussi dans la coque d'un bateau.
+  - `WaterSurface` est publiée comme type seul (`sdk-browser/src/index.ts:59`,
+    `sdk/browser/fluids.ts:42`). Une page ne peut pas en créer une pour une eau à une autre hauteur.
+  - Les vagues dessinées et la poussée viennent du même objet : on ne peut pas avoir l'une sans l'autre.
+  - Changer la hauteur de l'eau relance ses vagues à 0 seconde et réveille tous les corps. L'éditeur
+    compte lui-même le temps des vagues, donne leurs phases et ignore un écart de moins d'un millimètre.
+  - Les vagues déplacent les points du maillage. Une grande mer demande donc trop de points :
+    le découpage s'arrête à 256 mailles par côté.
+  - Le schéma ne publie ni les champs, ni les valeurs, ni les bornes de `physics.water`,
+    `mesh.waterBody` et `object.waterExclusion`.
+  - L'eau d'un modèle chargé ne prend ni petites rides ni motifs de lumière.
+- **En attendant** : l'eau de plus haute priorité porte la physique (`floatingWater`,
+  `src/model/water.ts`). Une eau à une autre hauteur reste sans vagues, avec ses petites
+  rides. `src/model/water.ts` tient les valeurs du moteur et `src/model/waterRanges.ts` les bornes.
+  Une vague de moins de quatre mailles est retirée du dessin et
+  de la flottaison (`heldWaves`) ; les petites rides gardent le détail.
+- **À ajouter au moteur** : plusieurs eaux physiques, avec des bords et une hauteur chacune ; le volume
+  sans eau lu par la physique ; `WaterSurface` publiée comme classe ; une surface de mer
+  dont les mailles suivent la caméra, pour une grande étendue ; ces champs dans le schéma publié ; les
+  rides et les motifs qui manquent.
+- **Statut** : demandé, pasquelin/Trillion3D#1748 (plusieurs eaux) et pasquelin/Trillion3D#1759 (l'eau
+  d'un modèle) ; le schéma et la surface de mer sont à demander.
+
+## L'export glTF d'une scène : ce que le moteur ne peut pas écrire
+
+- **Constat** : `scene.exportGlb` écrit un modèle compilé comme un nœud vide. Ses triangles sont dans
+  la mémoire de la carte graphique, sans copie lisible.
+- **Constat** : le moteur ne signale pas dans `skipped` une sphère de brouillard, le ciel ou le fond.
+- **En attendant** : `sceneGltf.ts` écrit la scène construite à part et ajoute ses propres pertes à
+  celles du moteur (`ownLosses`).
+- **À ajouter au moteur** : la lecture des triangles d'un modèle compilé pour l'export, et une raison
+  dans `skipped` pour chaque objet que glTF ne connaît pas.
+- **Statut** : à demander.
+
+## L'image de référence : ni progression, ni arrêt
+
+- **Constat** : le moteur ne dit pas combien d'échantillons sont dessinés. `world.reference` donne
+  leur nombre total, et la prise n'appelle aucun crochet d'image.
+- **Constat** : `engine.capture.surface` ne prend pas de signal d'arrêt. Seul `world.dispose()` met fin
+  à la prise.
+- **Constat** : le mode se choisit à la création du monde. Une vue ouverte ne peut pas le prendre.
+- **En attendant** : `referenceShot.ts` ouvre un second monde pour la prise. La barre avance par étapes :
+  monde ouvert, niveau chargé, image prise. L'arrêt ferme ce monde.
+- **À ajouter au moteur** : un rappel par échantillon et un `signal` sur la capture de référence.
+- **Statut** : à demander.
+
 ## Le terrain du moteur : ce que l'éditeur ne peut pas encore faire
 
-- **Constat** (lu dans le code du moteur à `2d50a600bb`, par sa session, non mesuré) :
+- **Constat** (lu dans le code du moteur à `6648550c8b`, par sa session, non mesuré) :
   - le niveau de détail et `loadingRange` comptent en unités du terrain, sans l'échelle de son
     nœud : un terrain aux échantillons non carrés s'étire sur un axe ;
   - un composant qui contient le contour d'un trou garde son niveau le plus fin, de très loin ;
@@ -498,7 +602,7 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
   `material.dispose` passerait par le proxy du matériau et serait copié par `clone()`.
 - **En attendant** : `src/runtime/textureShelf.ts` compte les porteurs de chaque texture ; les
   chemins de l'éditeur libèrent par `disposeMaterial`, sauf le matériau propre d'un maillage, que
-  `letGoOwnMaterial` (`src/runtime/build.ts`, ses images retenues dans `ownSlots`) libère avec ses
+  `letGoOwnMaterial` (`src/runtime/build.ts`, ses images retenues dans `ownMaps`) libère avec ses
   images après l'image de relève ; un `FinalizationRegistry` ne rattrape qu'à la collecte du
   matériau ce qu'un chemin aurait oublié.
 - **À ajouter au moteur** : un événement `dispose` (ou un crochet) sur `Material`, et la libération
@@ -665,7 +769,8 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
 - **En attendant** : `src/runtime/objectFields.ts` les écrit et les relit par leur membre
   (`STRUCTURED_PASS_SETTINGS`, `throughMember`). L'éditeur vérifie la forme de la valeur
   (`checkShape`), le membre ses valeurs. Un post qui s'en va rend les seuls champs qu'il a écrits,
-  tels qu'ils étaient (`namedOf`). Un test échoue dès que `fields()` en prend un.
+  tels qu'ils étaient (`namedOf`). Le noyau de la convolution est une image du projet, nommée à
+  part (`post.bloomKernel`) et donnée au membre une fois lue (`bloomKernel.ts`). Un test échoue dès que `fields()` en prend un.
 - **À ajouter au moteur** : ces réglages par nom dans `fields()`, écrits et lus sous la forme que
   prennent leurs options (les champs qu'ils nomment), une image par son chemin ou sans elle.
 - **Statut** : ouvert.
@@ -699,7 +804,7 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
 
 ## Réglages de la fenêtre Paramètres que rien n'atteint
 
-- **Constat** (lu au commit `b0acd55fdd`) : ces réglages ne sont nommés que dans leur table de
+- **Constat** (lu au commit `4e326260c2`) : ces réglages ne sont nommés que dans leur table de
   règles, lus nulle part : `shadowCascadeSplitSoftness`, `shadowBlendScale`,
   `sampledLightsHairFastClear`, `sampledLightsLightGroups`, `densityVolumesSparseVoxel`
   et `densityVolumesSparseVoxelPerTileCulling`,
@@ -854,7 +959,10 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
      (`capFloor`, `cadence.ts`), et rien ne retient la vue principale d'un monde de se dessiner
      sans retenir les autres (`world.maxFrameRate` plafonne toute la boucle). Un onglet caché reste
      dans la page (`visibility: hidden`) : celui de la séquence, ou celui de la scène derrière lui,
-     se dessinerait à chaque image.
+     se dessinerait à chaque image ;
+  6. une sphère de brouillard se dessine dans toutes les vues du monde (`publishFogSphere` lit celles
+     de la scène entière) : `Camera.hidden` ne l'en ôte pas. Celle qu'une séquence porte paraît
+     aussi dans l'onglet de la scène, sans ses cercles.
 - **En attendant** : la vue de la séquence n'a pas la vue à quatre panneaux (`viewport.ts`,
   `addView`), elle range seulement ses poignées quand elle regarde par un plan, et sa capture
   (`viewport.screenshot`) prête sa caméra à la vue principale le temps de la prise, une prise après
@@ -869,7 +977,8 @@ Relevé sur l'API épinglée (`RAGDOLL_SCHEMA`, `Ragdoll`, `RagdollPartControl`,
   3. des rectangles de vue dans tout canevas ;
   4. la capture d'une vue ajoutée (`capture.surface(view)`) ;
   5. une vue que l'on suspend (`view.paused`, ou un `maxFrameRate` nul qui ne la dessine plus), la
-     vue principale du monde comprise, les autres vues dessinées.
+     vue principale du monde comprise, les autres vues dessinées ;
+  6. les sphères de brouillard cachées d'une vue (`Camera.hidden`) ôtées de son brouillard.
 - **Statut** : ouvert.
 
 ## Une séquence jouée en jeu sur le joueur

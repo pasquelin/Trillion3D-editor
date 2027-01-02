@@ -33,8 +33,8 @@ const press = (button: number, held: { alt?: boolean; shift?: boolean; ctrl?: bo
 })
 
 describe('reading a gesture off a press', () => {
-  it('walks on the bare left button by default and in the Unreal scheme, the rectangle on Ctrl+Alt', () => {
-    for (const scheme of [SCHEME_OF.studio, SCHEME_OF.unreal]) {
+  it('walks on the bare left button by default and in the walk-and-fly scheme, the rectangle on Ctrl+Alt', () => {
+    for (const scheme of [SCHEME_OF.studio, SCHEME_OF.walkFly]) {
       expect(gestureOf(press(0), scheme)).toBe('walk')
       expect(gestureOf(press(0, { ctrl: true }), scheme)).toBe('walk')
       expect(gestureOf(press(0, { ctrl: true, alt: true }), scheme)).toBe('marquee')
@@ -49,12 +49,12 @@ describe('reading a gesture off a press', () => {
     expect(gestureOf(press(0, { alt: true }), SCHEME_OF.studio, true)).toBe('orbit')
   })
 
-  it('leaves the bare left button to the rectangle under Unity, Blender and Roblox', () => {
-    for (const scheme of [SCHEME_OF.unity, SCHEME_OF.blender, SCHEME_OF.roblox]) {
+  it('leaves the bare left button to the rectangle under the three schemes that do not walk', () => {
+    for (const scheme of [SCHEME_OF.selectFly, SCHEME_OF.middleOrbit, SCHEME_OF.keyFly]) {
       expect(gestureOf(press(0), scheme)).toBe('marquee')
       expect(gestureOf(press(0, { shift: true }), scheme)).toBe('marquee')
     }
-    expect(gestureOf(press(0, { alt: true }), SCHEME_OF.unity)).toBe('orbit')
+    expect(gestureOf(press(0, { alt: true }), SCHEME_OF.selectFly)).toBe('orbit')
   })
 
   it('walks or selects on the left drag of one’s own scheme, as chosen', () => {
@@ -77,18 +77,18 @@ describe('reading a gesture off a press', () => {
     }
   })
 
-  it('orbits on Alt and the left button, dollies on Alt and the right one, in the Unreal scheme', () => {
-    expect(gestureOf(press(0, { alt: true }), SCHEME_OF.unreal)).toBe('orbit')
-    expect(gestureOf(press(2, { alt: true }), SCHEME_OF.unreal)).toBe('dolly')
-    expect(gestureOf(press(1), SCHEME_OF.unreal)).toBe('pan')
+  it('orbits on Alt and the left button, dollies on Alt and the right one, in the walk-and-fly scheme', () => {
+    expect(gestureOf(press(0, { alt: true }), SCHEME_OF.walkFly)).toBe('orbit')
+    expect(gestureOf(press(2, { alt: true }), SCHEME_OF.walkFly)).toBe('dolly')
+    expect(gestureOf(press(1), SCHEME_OF.walkFly)).toBe('pan')
     // The bare right button flies, which is not a gesture of this table.
-    expect(gestureOf(press(2), SCHEME_OF.unreal)).toBeNull()
+    expect(gestureOf(press(2), SCHEME_OF.walkFly)).toBeNull()
   })
 
-  it('reads Blender’s ⌃middle as a dolly before the middle orbit it extends', () => {
-    expect(gestureOf(press(1), SCHEME_OF.blender)).toBe('orbit')
-    expect(gestureOf(press(1, { shift: true }), SCHEME_OF.blender)).toBe('pan')
-    expect(gestureOf(press(1, { ctrl: true }), SCHEME_OF.blender)).toBe('dolly')
+  it('reads the middle-orbit scheme’s ⌃middle as a dolly before the middle orbit it extends', () => {
+    expect(gestureOf(press(1), SCHEME_OF.middleOrbit)).toBe('orbit')
+    expect(gestureOf(press(1, { shift: true }), SCHEME_OF.middleOrbit)).toBe('pan')
+    expect(gestureOf(press(1, { ctrl: true }), SCHEME_OF.middleOrbit)).toBe('dolly')
   })
 
   it('reads a right button onto a left already held from `buttons`', () => {

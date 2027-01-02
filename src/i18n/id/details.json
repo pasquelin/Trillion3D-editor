@@ -17,6 +17,11 @@
       "particleEffect": "Efek partikel",
       "ambientSound": "Suara ambien",
       "audioVolume": "Volume audio",
+      "fogSphere": "Bola kabut",
+      "planarReflection": "Pantulan planar",
+      "cubeCapture": "Tangkapan pantulan",
+      "water": "Air",
+      "waterExclusion": "Volume tanpa air",
       "sequencePlayer": "Pemutar sekuens"
     },
     "shapes": {
@@ -387,6 +392,7 @@
     "multipleKinds_other": "{{count, number}} aktor dari jenis berbeda: hanya properti yang mereka miliki bersama yang ditampilkan",
     "multipleValues": "Beberapa nilai",
     "unset": "Tidak ada",
+    "inherited": "Diwarisi dari induk",
     "multipleValuesShort": "—",
     "needs": {
       "on": "Aktifkan dulu {{names}}.",
@@ -469,7 +475,29 @@
       "exposure": "Eksposur",
       "exposureHint": "Mengalikan cahaya yang diterima: 1 membiarkannya apa adanya, 2 menggandakannya. Ini hanya berpengaruh saat eksposur otomatis tidak dicentang.",
       "needs": {
-        "exposureFixed": "Hapus dulu centang “Eksposur otomatis”."
+        "exposureFixed": "Hapus dulu centang “Eksposur otomatis”.",
+        "lensStoppedDown": "Beri dulu “Apertur” angka yang lebih besar daripada “Apertur maksimum”: jika tidak, bintiknya bulat.",
+        "depthBlur": "Naikkan dulu “Radius blur kedalaman” di atas 0.",
+        "swirl": "Beri dulu “Pusaran blur” nilai selain 0.",
+        "swirlBox": "Beri dulu lebar dan tinggi pada zona tanpa pusaran.",
+        "barrel": "Naikkan dulu “Panjang tabung lensa” di atas 0.",
+        "lensBladesDrawn": "Pilih dulu kualitas yang lebih tinggi, atau aktifkan “Bokeh pengumpulan” (Perenderan › Efek gambar): kualitas yang berlaku menggambar bintik bulat.",
+        "lensSwirlDrawn": "Pilih dulu kualitas yang lebih tinggi, atau aktifkan “Defocus ringan rekombinasi” (Perenderan › Efek gambar): kualitas yang berlaku tidak menggambar pusaran.",
+        "lensBarrelDrawn": "Kualitas yang berlaku tidak menggambar bayangan tabung lensa. Pilih kualitas yang lebih tinggi, atau nilai “Oklusi” untuk “Hamburan latar belakang” (Perenderan › Efek gambar).",
+        "lensBarrelShare": "Naikkan dulu “Proporsi maksimum hamburan” di atas 0 (Perenderan › Efek gambar): jika tidak, tidak ada yang dihamburkan, dan tabung lensa hanya terlihat di situ.",
+        "bloomIntensity": "Naikkan dulu “Intensitas” halo di atas 0.",
+        "bloomGaussian": "Pilih dulu metode “Gauss”: konvolusi tidak membaca pengaturan ini.",
+        "bloomGaussianIntensity": "Naikkan dulu “Intensitas blur Gauss” di atas 0.",
+        "bloomConvolution": "Pilih dulu metode “Konvolusi”.",
+        "bloomKernel": "Beri dulu “Inti” sebuah gambar: tanpa gambar, halo tetap Gauss.",
+        "bloomKernelUnread": "Pilih dulu gambar lain untuk “Inti”: gambar ini tidak dapat dibaca, dan halo tetap Gauss. Log menjelaskan alasannya.",
+        "bloomSpread": "Naikkan dulu “Intensitas konvolusi” dan “Sebaran” di atas 0.",
+        "bloomBoost": "Beri dulu “Batas atas penguatan” angka yang lebih besar daripada “Ambang penguatan”.",
+        "blurMaxReset": "Kembalikan dulu “Jejak maksimum yang ditimpa” ke -1 (Perenderan › Efek gambar).",
+        "blurFrameRateReset": "Kembalikan dulu “Kecepatan target yang ditimpa” ke -1 (Perenderan › Efek gambar).",
+        "blurScale": "Naikkan dulu “Skala intensitas blur gerak” di atas 0 (Perenderan › Efek gambar).",
+        "blurAmount": "Naikkan dulu “Kekuatan” blur gerak di atas 0.",
+        "blurMax": "Naikkan dulu “Jejak terpanjang” di atas 0."
       },
       "toneMapping": "Kurva tampilan",
       "toneMappingHint": "Membawa cahaya adegan ke warna layar. “Filmis” melembutkan sorotan seperti film; “Tidak ada” memotongnya tajam.",
@@ -492,6 +520,10 @@
       "thresholdHint": "Kecerahan yang harus dilampaui agar sebuah titik bersinar; -1 membuat semua titik bersinar, sebanding dengan cahayanya.",
       "radius": "Radius",
       "radiusHint": "Mengalikan ukuran masing-masing dari enam tingkat halo: makin tinggi, halo makin jauh menyebar.",
+      "bloomKernel": "Inti",
+      "bloomKernelHint": "Gambar persegi tentang cara sebuah titik cahaya menyebar, dengan pusat paling terang: bintang, garis cahaya. File .hdr atau .exr mempertahankan pusat yang jauh lebih terang daripada bagian lain.",
+      "motionBlur": "Blur gerak",
+      "motionBlurHint": "Meregangkan benda yang bergerak cepat, seperti rana kamera yang terbuka",
       "depthOfField": "Kedalaman Bidang",
       "depthOfFieldHint": "Fokus pada satu jarak dan biarkan sisanya memudar",
       "enabled": "Aktif",
@@ -499,7 +531,8 @@
       "focusDistance": "Jarak fokus",
       "focusDistanceHint": "Jarak dalam meter tempat gambar tampak tajam.",
       "aperture": "Apertur",
-      "apertureHint": "Bukaan lensa dalam angka f, dari 1 hingga 32: makin besar, makin banyak bagian adegan yang tetap tajam."
+      "apertureHint": "Bukaan lensa dalam angka f, dari 1 hingga 32: makin besar, makin banyak bagian adegan yang tetap tajam.",
+      "filmCameraNote": "Kamera berlensa sinema yang mengatur fokus memakai pengaturannya sendiri sebagai ganti pengaturan ini selama kamera itu aktif, di game atau di sekuens: fokus, apertur, apertur maksimum, bilah diafragma, lebar sensor, faktor anamorfik, dan proporsi."
     },
     "partition": {
       "title": "HLOD",
@@ -621,6 +654,246 @@
         "lockMountPitch": "Aktif, dudukan miring mengikuti lengan dan mengarahkan kamera ke arah yang sama; nonaktif, dudukan tetap mendatar",
         "lockMountYaw": "Aktif, dudukan berputar mengikuti lengan dan mengarahkan kamera ke arah yang sama; nonaktif, dudukan selalu menghadap lurus ke depan alas"
       }
+    },
+    "fogSphere": {
+      "title": "Bola kabut",
+      "description": "Kabut bulat, pekat di pusat dan hilang di tepi. Radiusnya 5 meter, dikalikan skala terbesar aktor.",
+      "fields": {
+        "radialDensity": "Kepadatan di pusat",
+        "heightDensity": "Kepadatan ketinggian",
+        "heightFalloff": "Penipisan menurut ketinggian",
+        "heightOffset": "Ketinggian lapisan",
+        "albedo": "Warna kabut",
+        "scatteringDistribution": "Hamburan ke depan",
+        "emissive": "Cahaya sendiri",
+        "emissiveIntensity": "Kekuatan cahaya sendiri",
+        "startDistance": "Jarak awal (m)",
+        "sortPriority": "Prioritas gambar"
+      },
+      "fieldHints": {
+        "radialDensity": "Ketebalan kabut di pusat, per meter; ketebalannya turun hingga nol di tepi bola. Pada 0, tidak ada kabut yang terlihat",
+        "heightDensity": "Ketebalan kabut pada ketinggian lapisan, per meter. Nilai ini dikalikan dengan kepadatan di pusat: pada 0, tidak ada kabut yang terlihat",
+        "heightFalloff": "Kecepatan kabut menipis saat naik: nilai kecil mengisi bola, nilai besar menyisakan lapisan tipis",
+        "heightOffset": "Ketinggian tempat lapisan mencapai kepadatan penuh, dalam satuan radius bola: 0 di pusat, -1 paling bawah, 1 paling atas",
+        "albedo": "Rona yang diberikan kabut pada cahaya yang dipantulkannya: putih membiarkannya apa adanya, hitam menyerapnya",
+        "scatteringDistribution": "Pada 0, kabut memantulkan cahaya ke segala arah; mendekati 1, kabut membiarkannya lurus terus, dan lampu yang dilihat menembusnya memiliki halo",
+        "emissive": "Warna cahaya yang dipancarkan kabut itu sendiri, bahkan dalam gelap; dengan warna hitam, kabut tidak memancarkan apa pun",
+        "emissiveIntensity": "Mengalikan cahaya sendiri: 2 membuatnya dua kali lebih terang",
+        "startDistance": "Kabut tidak terlihat pada jarak yang lebih dekat ke kamera daripada jarak ini. Pengaturan mesin “fogSphereStartDistance”, 10 meter pada awalnya, berlaku jika nilainya lebih besar",
+        "sortPriority": "Saat dua bola tumpang tindih, bola dengan prioritas lebih rendah berada di belakang yang lain, berapa pun jaraknya"
+      },
+      "needs": {
+        "radial": "Naikkan dulu kepadatan di pusat di atas 0.",
+        "height": "Naikkan dulu kepadatan ketinggian di atas 0.",
+        "emissive": "Pilih dulu cahaya sendiri selain hitam."
+      }
+    },
+    "planarReflection": {
+      "title": "Pantulan planar",
+      "description": "Cermin yang tepat untuk lantai datar, kolam, atau kaca. Letakkan bingkainya pada permukaan: panah menunjukkan sisi yang memantulkan. Jangkauannya 20 meter ke tiap arah, dikalikan skalanya. Adegan digambar sekali lagi untuknya.",
+      "fields": {
+        "screenPercentage": "Ukuran gambar (%)",
+        "normalDistortionStrength": "Distorsi oleh relief (m)",
+        "prefilterRoughness": "Buram",
+        "prefilterRoughnessDistance": "Jarak buram penuh (m)",
+        "extraFov": "Bidang pandang tambahan (°)",
+        "distanceFromPlaneFadeoutStart": "Tinggi awal pemudaran (m)",
+        "distanceFromPlaneFadeoutEnd": "Tinggi akhir pemudaran (m)",
+        "angleFromPlaneFadeStart": "Sudut awal pemudaran (°)",
+        "angleFromPlaneFadeEnd": "Sudut akhir pemudaran (°)"
+      },
+      "fieldHints": {
+        "screenPercentage": "Ukuran gambar pantulan dibanding ukuran tampilan: 100 menghasilkan pantulan paling tajam dan paling berat, 25 paling cepat",
+        "normalDistortionStrength": "Seberapa kuat relief permukaan membengkokkan gambar: naikkan untuk riak di air, atur 0 untuk cermin yang diam",
+        "prefilterRoughness": "Melembutkan gambar untuk menyembunyikan resolusinya yang lebih rendah; pada 0 gambar tetap mentah. Buram yang kuat lebih berat",
+        "prefilterRoughnessDistance": "Seberapa jauh di belakang cermin sebuah benda terlihat dengan buram penuh; yang lebih dekat tetap lebih tajam",
+        "extraFov": "Menggambar gambar lebih lebar daripada tampilan. Naikkan jika tepi layar kehilangan pantulan pada permukaan dengan relief kuat",
+        "distanceFromPlaneFadeoutStart": "Permukaan sejauh ini dari bidang mulai kehilangan pantulan",
+        "distanceFromPlaneFadeoutEnd": "Permukaan yang lebih jauh dari bidang daripada ini tidak memiliki pantulan: naikkan untuk lantai yang tidak sepenuhnya datar",
+        "angleFromPlaneFadeStart": "Permukaan yang miring lebih dari sudut ini terhadap bidang mulai kehilangan pantulan",
+        "angleFromPlaneFadeEnd": "Permukaan yang miring lebih dari sudut ini terhadap bidang tidak memiliki pantulan"
+      },
+      "needs": {
+        "blur": "Naikkan dulu buram di atas 0."
+      },
+      "hidden": "Disembunyikan di cermin",
+      "hiddenDescription": "Yang tidak dimasukkan cermin ke gambarnya. Adegan tetap menampilkannya. Permukaan yang dipoles masih bisa memantulkan aktor lewat pantulan yang dihitung, di bawah cermin.",
+      "hiddenRowHint": "Cermin tidak menggambar aktor ini maupun yang tergantung di bawahnya; adegan tetap menampilkan keduanya",
+      "hiddenGone": "Aktor sudah tidak ada di adegan",
+      "hiddenDiffer": "Cermin-cermin ini menyembunyikan aktor yang berbeda: pilih satu saja untuk mengubah daftarnya.",
+      "hide": "Sembunyikan aktor",
+      "hideChoose": "Pilih aktor",
+      "hideHint": "Menambahkan aktor ke daftar: bidang air tempat cermin berada, atau dinding yang menghalangi",
+      "showAgain": "Tampilkan lagi {{name}} di cermin",
+      "showAgainHint": "Menghapus aktor dari daftar: cermin menggambarnya lagi"
+    },
+    "cubeCapture": {
+      "title": "Tangkapan pantulan",
+      "description": "Pantulan sebuah ruangan, ditangkap dari tengahnya. Sesuaikan kotak ke dinding dengan pegangan skala: permukaan mengilap dan kasar di dalamnya membacanya. Mesin menangkap ruangan sendiri saat adegan berubah.",
+      "shapes": {
+        "box": "Kotak",
+        "sphere": "Bola"
+      },
+      "fields": {
+        "shape": "Bentuk",
+        "influenceRadius": "Radius dalam m",
+        "boxTransitionDistance": "Pemudaran pada sisi (m)",
+        "brightness": "Kecerahan",
+        "captureOffset": "Offset titik tangkapan (m)"
+      },
+      "fieldHints": {
+        "shape": "Kotak pas untuk ruangan dan mengikuti skala aktor. Bola cocok untuk tempat terbuka, dengan radiusnya sendiri",
+        "influenceRadius": "Seberapa jauh di sekitar aktor permukaan membaca pantulan ini. Skala tidak mengubahnya",
+        "boxTransitionDistance": "Pantulan memudar sepanjang jarak ini di dalam sisi: naikkan untuk menyembunyikan sambungan antara dua ruangan",
+        "brightness": "Mengalikan cahaya pantulan ini: 1 mempertahankan cahaya ruangan, 0 mematikan tangkapan",
+        "captureOffset": "Memindahkan titik tangkapan ruangan sepanjang sumbu dunia: keluarkan dari perabot yang berada di tengah"
+      },
+      "needs": {
+        "sphere": "Pilih bola dulu: kotak mengambil ukurannya dari skala aktor.",
+        "box": "Pilih kotak dulu: bola tidak memiliki sisi.",
+        "brightness": "Naikkan dulu kecerahan di atas 0.",
+        "captures": "Aktifkan dulu “Tangkapan kubus” di pengaturan mesin.",
+        "visible": "Tampilkan dulu aktor, juga induknya: aktor yang tersembunyi, atau di luar isolasi, tidak menyimpan gambar.",
+        "scene": "Tangkap dari adegan: sekuens menampilkan salinan aktor ini miliknya sendiri."
+      },
+      "captureRow": "Pantulan",
+      "capture": "Tangkap",
+      "captureHint": "Menangkap ruangan lagi sekarang, setelah perubahan yang belum terlihat di pantulan. Pantulan lama tetap di layar sampai yang baru siap",
+      "nothing": "Tidak ada pantulan yang ditangkap. Tampilkan tangkapan beserta induknya, keluar dari isolasi, dan naikkan kecerahannya di atas 0."
+    },
+    "water": {
+      "sections": {
+        "main": {
+          "title": "Air",
+          "description": "Tinggi aktor adalah tinggi permukaan."
+        },
+        "drawing": {
+          "title": "Cahaya dan riak semua perairan",
+          "description": "Pengaturan ini berlaku untuk semua perairan di adegan."
+        },
+        "waves": {
+          "title": "Ombak",
+          "description": "Ombak menopang objek yang mengapung."
+        },
+        "floating": {
+          "title": "Pengapungan",
+          "description": "Objek dengan fisika dinamis mengapung jika lebih ringan daripada air. Di luar permukaan yang digambar, objek juga mengapung pada ketinggian ini."
+        },
+        "camera": {
+          "title": "Bawah air",
+          "description": "Yang dilihat kamera saat turun ke bawah permukaan."
+        },
+        "advanced": {
+          "title": "Lanjutan",
+          "description": "Untuk memperhalus tampilan, atau untuk membuat lumpur."
+        },
+        "drawingDetails": {
+          "title": "Detail cahaya dan riak",
+          "description": "Pengaturan ini berlaku untuk semua perairan di adegan."
+        },
+        "quality": {
+          "title": "Kualitas dan biaya air",
+          "description": "Pengaturan ini berlaku untuk semua perairan di adegan. Tooltip masing-masing menyebut mana yang memakan waktu bingkai."
+        }
+      },
+      "preset": "Tampilan",
+      "presetOwn": "Kustom",
+      "presetHint": "Menulis rona, kejernihan, ombak, dan arus air yang dipilih. Pola cahaya dan riak kecil milik semua air di adegan: keduanya hanya berubah saat semua air dipilih",
+      "presets": {
+        "stream": "Sungai kecil",
+        "lake": "Danau",
+        "sea": "Laut",
+        "murky": "Air keruh"
+      },
+      "size": "Ukuran (m)",
+      "sizeHint": "Lebar mengikuti sumbu X aktor, panjang mengikuti sumbu Z-nya. Ombak yang lebih dari 64 kali lebih pendek daripada sisi terpanjang semua perairan pada ketinggian yang sama tidak digambar dan tidak menopang apa pun. Air yang memenuhi layar memakan lebih banyak waktu bingkai",
+      "fields": {
+        "tint": "Rona",
+        "visibility": "Kejernihan (m)",
+        "cloudiness": "Kabut di dalam air",
+        "roughness": "Keburaman pantulan",
+        "waveHeight": "Tinggi ombak (m)",
+        "waveLength": "Jarak antar ombak (m)",
+        "waveDirection": "Arah ombak (°)",
+        "waveSteepness": "Keruncingan ombak",
+        "density": "Kepadatan (kg/m³)",
+        "linearDrag": "Rem gerakan",
+        "angularDrag": "Rem rotasi",
+        "current": "Arus (m/s)",
+        "yield": "Lumpur: ketahanan (Pa)",
+        "suction": "Lumpur: isapan (Pa)",
+        "underwater": "Gambar bawah air",
+        "depth": "Jarak ke dasar (m)",
+        "overlapPriority": "Air yang dipilih dulu",
+        "waveSpread": "Sebaran ombak",
+        "wavePhase": "Majuan ombak (°)",
+        "reflectivity": "Kekuatan pantulan",
+        "refractionIndex": "Pembelokan cahaya",
+        "forwardScattering": "Arah cahaya di dalam air",
+        "behindColor": "Warna yang tembus pandang",
+        "cover": "Lapisan buram",
+        "coverColor": "Warna lapisan"
+      },
+      "fieldHints": {
+        "tint": "Warna yang tampak pada dasar putih jika dilihat lewat air. Rona pucat menghasilkan air yang jernih",
+        "visibility": "Jarak saat air mencapai rona penuhnya: naikkan untuk melihat lebih jauh ke dalam air",
+        "cloudiness": "Cahaya yang dipantulkan air sebelum dasar, seperti pada lumpur: pada 0 air sangat jernih",
+        "roughness": "Pada 0, pantulan setajam cermin; makin tinggi, makin buram",
+        "waveHeight": "Dari permukaan diam ke puncak tertinggi. Pada 0, air datar dan memakan lebih sedikit waktu bingkai",
+        "waveLength": "Jarak antara dua puncak ombak terbesar. Ombak pendek pada perairan besar memakan waktu bingkai",
+        "waveDirection": "Arah gerak ombak: 0 mengikuti sumbu X dunia, 90 sumbu Z",
+        "waveSteepness": "Pada 0, ombak membulat; pada 1, puncaknya runcing",
+        "density": "1000 untuk air tawar, 1025 untuk air laut. Makin tinggi, makin baik objek mengapung",
+        "linearDrag": "Seberapa besar air memperlambat objek yang bergerak maju atau tenggelam",
+        "angularDrag": "Seberapa besar air memperlambat objek yang berputar",
+        "current": "Menghanyutkan objek yang mengapung, mengikuti sumbu dunia",
+        "yield": "Dorongan yang ditahan lumpur sebelum objek terbenam: 0 untuk air, 2000 sampai 5000 untuk lumpur lunak",
+        "suction": "Gaya yang menahan objek yang keluar dari lumpur: 0 untuk air, 5000 sampai 10000 untuk lumpur",
+        "underwater": "Menjaga permukaan air tetap terlihat saat kamera berada di bawahnya. Jika nonaktif, langit menutupi permukaan ini di tempat yang tidak ada objek di atasnya. Bagian gambar lainnya tidak diwarnai",
+        "depth": "Jarak ke dasar, untuk gambar bawah air. Jika kosong, mesin mencari tanah di bawah permukaan",
+        "overlapPriority": "Objek hanya mengapung di satu air: air terlihat dengan angka tertinggi, atau yang pertama di adegan jika sama. Ombaknya juga menggerakkan air pada ketinggian yang sama",
+        "waveSpread": "Pada 0, semua ombak bergerak searah; pada 1, ombak bersilangan seperti di laut",
+        "wavePhase": "Menggeser awal ombak: 360 adalah satu putaran penuh",
+        "reflectivity": "Cahaya yang dipantulkan permukaan saat dilihat tegak lurus: 0,25 untuk air",
+        "refractionIndex": "Seberapa besar air membengkokkan apa yang terlihat melaluinya: 1 tidak membengkokkan, 1,33 adalah air",
+        "forwardScattering": "Arah cahaya yang dipantulkan kabut: ke depan di atas 0, ke belakang di bawah 0",
+        "behindColor": "Mengalikan warna apa yang terlihat lewat air: putih tidak mengubah apa pun",
+        "cover": "Menyembunyikan air di bawah lapisan, seperti busa atau ganggang: pada 1 hanya lapisan yang terlihat",
+        "coverColor": "Warna busa atau ganggang"
+      },
+      "needs": {
+        "height": "Beri dulu tinggi pada ombak.",
+        "first": "Air lain menopang ombak dan objek: hanya satu per adegan. Naikkan “Air yang dipilih dulu” (Ombak) untuk memilih air ini.",
+        "underwater": "Aktifkan dulu gambar bawah air.",
+        "sun": "Nyalakan dulu matahari langit beserta bayangannya, atau tempatkan lampu direksional yang menghasilkan bayangan: matahari itu menggambar pola ini.",
+        "shown": "Air ini tersembunyi: tampilkan, beserta grup yang memuatnya.",
+        "cover": "Beri dulu lapisan buram nilai di atas 0.",
+        "longer": "Ombak terlalu pendek untuk ukuran perairan pada ketinggian ini. Naikkan “Jarak antar ombak (m)” (Ombak) atau perkecil yang terbesar dari perairan ini."
+      }
+    },
+    "waterExclusion": {
+      "title": "Volume tanpa air",
+      "description": "Tidak ada air yang digambar di dalam kotak ini. Sisinya mengikuti skala aktor, dalam meter.",
+      "fields": {
+        "mode": "Perairan yang dipotong"
+      },
+      "fieldHints": {
+        "mode": "Memilih apakah daftar di bawah menyebut perairan yang dipertahankan atau yang dipotong"
+      },
+      "modes": {
+        "allExceptListed": "Semua kecuali daftar",
+        "onlyListed": "Hanya daftar"
+      },
+      "waters": "Daftar perairan",
+      "watersDescription": "Perairan yang dipertahankan atau dipotong oleh pilihan di atas.",
+      "watersDiffer": "Volume ini memiliki daftar yang berbeda.",
+      "waterGone": "Air tidak ada di adegan",
+      "waterRowHint": "Air ini mengikuti pilihan di atas",
+      "remove": "Hapus {{name}}",
+      "removeHint": "Air tetap ada di adegan, hanya keluar dari daftar ini",
+      "add": "Tambahkan air",
+      "choose": "Pilih…",
+      "addHint": "Perairan yang sudah ditempatkan di adegan"
     },
     "bodyCapsule": {
       "categories": {

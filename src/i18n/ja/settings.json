@@ -69,20 +69,21 @@
       "skyQuality": "空の品質",
       "marks": "タイヤ痕",
       "vehicleSounds": "車両の音",
-      "wind": "風"
+      "wind": "風",
+      "loadingDisplay": "読み込み表示"
     },
     "restoreDefault": "デフォルト値を復元",
     "restoreDefaultHint": "元の値を戻します。変更前のものです。",
     "navigationPreset": {
       "title": "ナビゲーションスキーム",
-      "help": "どのような3Dアプリケーションこのビューポートはのように動作します。マウスのジェスチャーとショートカット。スキームはそれ自身のアプリケーションが異なることを行うもの移動します。他はすべてAI Desktop Studioのキーを保持します。他の人が相当している物は何もありません。あなた自身の再マップは常に勝ちます。",
+      "help": "この3Dビューを操作するマウスジェスチャーとショートカットを選びます。スキームが変えるのは、それ自身のジェスチャーとキーだけです。それ以外はすべてAI Desktop Studioのキーのままです。自分で割り当て直したキーが常に優先されます。",
       "studio": "AI Desktop Studio",
-      "unreal": "Unreal Engine",
-      "unity": "Unity",
-      "blender": "Blender",
-      "roblox": "Roblox Studio",
+      "walkFly": "歩行と右クリック飛行",
+      "selectFly": "選択と右クリック飛行",
+      "middleOrbit": "中クリックで回転",
+      "keyFly": "キーボード飛行",
       "custom": "カスタム",
-      "hint": "3Dビューで{{name}}ビューポートジェスチャーを使う",
+      "hint": "3Dビューで「{{name}}」のジェスチャーを使います",
       "customHint": "ジェスチャーごとに、独自のスキームを組み立てます"
     },
     "navigationCustomOrbit": {
@@ -104,7 +105,7 @@
       "help": "ホイール以外に、ビューをそれが目的とする場所に近づけるジェスチャー。",
       "altRight": "Alt+右クリック",
       "ctrlMiddle": "Ctrl+ミドルボタン",
-      "rightOntoLeft": "右クリック。左すでに開催"
+      "rightOntoLeft": "右クリック（左ボタンを押したまま）"
     },
     "navigationCustomLeftDrag": {
       "title": "左クリックでドラッグ",
@@ -114,9 +115,9 @@
     },
     "navigationCustomFly": {
       "title": "移動キー",
-      "help": "WASDがカメラに属するとき。常に開催。文字はシーンのコマンドで利用できなくなります。このため、UnityとUnrealはボタンを要求します。",
-      "anyButton": "ボタンが開催されている間",
-      "rightButton": "右ボタンが開催されている間",
+      "help": "WASDがカメラに属するときを選びます。常に属する場合、これらの文字はシーンのコマンドに使えなくなります。",
+      "anyButton": "ボタンを押している間",
+      "rightButton": "右ボタンを押している間",
       "always": "常に"
     },
     "navigationGestures": {
@@ -147,7 +148,7 @@
     },
     "orbitUnderCursor": {
       "title": "カーソルの下で軌道",
-      "help": "ビューは、前に設定された点ではなく、回転を開始するときのポインターが終わるもの周りを回転させます。綿密な仕事に便利。リフレーミングはありません。UnityやUnrealから来た場合、意外です。そのようなオプションを提供します。"
+      "help": "ビューは、前もって決めた点ではなく、回転を始めたときにポインターの下にあるものを中心に回ります。フレーミングし直さずに近くで作業するときに便利です。"
     },
     "flySpeed": {
       "title": "飛ぶ速度",
@@ -553,6 +554,21 @@
       "audioVolumes_one": "オーディオ ボリューム {{count, number}} 個",
       "audioVolumes_many": "オーディオ ボリューム {{count, number}} 個",
       "audioVolumes_other": "オーディオ ボリューム {{count, number}} 個",
+      "fogSpheres_one": "{{count, number}} 個のフォグスフィア",
+      "fogSpheres_many": "{{count, number}} 個のフォグスフィア",
+      "fogSpheres_other": "{{count, number}} 個のフォグスフィア",
+      "mirrors_one": "鏡 {{count, number}} 個",
+      "mirrors_many": "鏡 {{count, number}} 個",
+      "mirrors_other": "鏡 {{count, number}} 個",
+      "cubeCaptures_one": "反射キャプチャ {{count, number}} 個",
+      "cubeCaptures_many": "反射キャプチャ {{count, number}} 個",
+      "cubeCaptures_other": "反射キャプチャ {{count, number}} 個",
+      "waters_one": "{{count, number}} 個の水",
+      "waters_many": "{{count, number}} 個の水",
+      "waters_other": "{{count, number}} 個の水",
+      "waterExclusions_one": "{{count, number}} 個の水のないボリューム",
+      "waterExclusions_many": "{{count, number}} 個の水のないボリューム",
+      "waterExclusions_other": "{{count, number}} 個の水のないボリューム",
       "soundFiles_one": "サウンドファイル {{count, number}} 個",
       "soundFiles_many": "サウンドファイル {{count, number}} 個",
       "soundFiles_other": "サウンドファイル {{count, number}} 個",
@@ -592,6 +608,9 @@
       "bloomScenes_one": "ブルームを設定したシーン {{count, number}} 件",
       "bloomScenes_many": "ブルームを設定したシーン {{count, number}} 件",
       "bloomScenes_other": "ブルームを設定したシーン {{count, number}} 件",
+      "blurScenes_one": "モーションブラーを設定したシーン {{count, number}} 件",
+      "blurScenes_many": "モーションブラーを設定したシーン {{count, number}} 件",
+      "blurScenes_other": "モーションブラーを設定したシーン {{count, number}} 件",
       "focusScenes_one": "被写界深度のあるシーン {{count, number}} 件",
       "focusScenes_many": "被写界深度のあるシーン {{count, number}} 件",
       "focusScenes_other": "被写界深度のあるシーン {{count, number}} 件",

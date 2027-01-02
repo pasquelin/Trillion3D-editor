@@ -17,6 +17,11 @@
       "particleEffect": "Hiệu ứng hạt",
       "ambientSound": "Âm thanh môi trường",
       "audioVolume": "Khối âm thanh",
+      "fogSphere": "Khối cầu sương mù",
+      "planarReflection": "Phản chiếu phẳng",
+      "cubeCapture": "Ảnh chụp phản chiếu",
+      "water": "Nước",
+      "waterExclusion": "Khối không có nước",
       "sequencePlayer": "Trình phát chuỗi"
     },
     "shapes": {
@@ -387,6 +392,7 @@
     "multipleKinds_other": "{{count, number}} actor thuộc các loại khác nhau: chỉ hiện các thuộc tính chung của chúng",
     "multipleValues": "Nhiều giá trị",
     "unset": "Không",
+    "inherited": "Kế thừa từ đối tượng cha",
     "multipleValuesShort": "—",
     "needs": {
       "on": "Hãy bật {{names}} trước.",
@@ -469,7 +475,29 @@
       "exposure": "Phơi sáng",
       "exposureHint": "Nhân với lượng sáng nhận được: 1 giữ nguyên, 2 làm sáng gấp đôi. Giá trị này chỉ có tác dụng khi phơi sáng tự động được bỏ chọn.",
       "needs": {
-        "exposureFixed": "Hãy bỏ chọn “Phơi sáng tự động” trước."
+        "exposureFixed": "Hãy bỏ chọn “Phơi sáng tự động” trước.",
+        "lensStoppedDown": "Trước tiên hãy đặt “Khẩu độ” là số lớn hơn “Khẩu độ tối đa”: nếu không, các đốm sẽ tròn.",
+        "depthBlur": "Hãy tăng “Bán kính làm mờ theo độ sâu” lên trên 0 trước.",
+        "swirl": "Hãy đặt “Độ xoáy của vùng mờ” là giá trị khác 0 trước.",
+        "swirlBox": "Hãy đặt chiều rộng và chiều cao cho vùng không xoáy trước.",
+        "barrel": "Hãy tăng “Chiều dài ống kính” lên trên 0 trước.",
+        "lensBladesDrawn": "Hãy chọn chất lượng cao hơn trước, hoặc bật “Bokeh của gom mẫu” (Kết xuất › Hiệu ứng hình ảnh): chất lượng hiện tại vẽ các đốm tròn.",
+        "lensSwirlDrawn": "Hãy chọn chất lượng cao hơn trước, hoặc bật “Làm mờ nhẹ khi tái kết hợp” (Kết xuất › Hiệu ứng hình ảnh): chất lượng hiện tại không vẽ độ xoáy.",
+        "lensBarrelDrawn": "Chất lượng hiện tại không vẽ bóng của ống kính. Hãy chọn chất lượng cao hơn, hoặc giá trị “Che phủ” cho “Phân tán hậu cảnh” (Kết xuất › Hiệu ứng hình ảnh).",
+        "lensBarrelShare": "Hãy tăng “Tỉ lệ tối đa được phân tán” lên trên 0 trước (Kết xuất › Hiệu ứng hình ảnh): nếu không thì không có gì được phân tán, và ống kính chỉ hiện ở đó.",
+        "bloomIntensity": "Hãy tăng “Cường độ” của bloom lên trên 0 trước.",
+        "bloomGaussian": "Hãy chọn phương pháp “Gauss” trước: phép tích chập không đọc thiết lập này.",
+        "bloomGaussianIntensity": "Hãy tăng “Cường độ làm mờ Gauss” lên trên 0 trước.",
+        "bloomConvolution": "Hãy chọn phương pháp “Tích chập” trước.",
+        "bloomKernel": "Hãy chọn một ảnh cho “Nhân” trước: không có ảnh thì bloom vẫn là kiểu Gauss.",
+        "bloomKernelUnread": "Hãy chọn ảnh khác cho “Nhân” trước: ảnh này không đọc được, và bloom vẫn là kiểu Gauss. Nhật ký cho biết lý do.",
+        "bloomSpread": "Hãy tăng “Cường độ tích chập” và “Độ tán xạ” lên trên 0 trước.",
+        "bloomBoost": "Trước tiên hãy đặt “Trần tăng cường” là số lớn hơn “Ngưỡng tăng cường”.",
+        "blurMaxReset": "Hãy đưa “Vệt tối đa ghi đè” về lại -1 trước (Kết xuất › Hiệu ứng hình ảnh).",
+        "blurFrameRateReset": "Hãy đưa “Tốc độ khung hình đích ghi đè” về lại -1 trước (Kết xuất › Hiệu ứng hình ảnh).",
+        "blurScale": "Hãy tăng “Tỉ lệ cường độ làm mờ” lên trên 0 trước (Kết xuất › Hiệu ứng hình ảnh).",
+        "blurAmount": "Hãy tăng “Mức độ” của nhòe chuyển động lên trên 0 trước.",
+        "blurMax": "Hãy tăng “Vệt dài nhất” lên trên 0 trước."
       },
       "toneMapping": "Đường cong hiển thị",
       "toneMappingHint": "Đưa ánh sáng của cảnh về dải màu của màn hình. “Điện ảnh” làm mềm vùng sáng như phim; “Không” cắt chúng ngay.",
@@ -484,7 +512,7 @@
       "sharpenHint": "Mang ra chi tiết tốt thông qua mặt nạ mờ",
       "amount": "Số lượng",
       "amountHint": "Độ mạnh làm sắc nét, từ 0 đến 10: 0 giữ nguyên ảnh.",
-      "bloom": "Halo luminous",
+      "bloom": "Hiệu ứng bloom",
       "bloomHint": "Làm tràn ánh sáng xung quanh bất kỳ cái nào vượt quá ngưỡng",
       "intensity": "Cường độ",
       "intensityHint": "Nhân toàn bộ quầng sáng: 0 sẽ tắt nó, và lượt xử lý khi đó không tốn gì.",
@@ -492,6 +520,10 @@
       "thresholdHint": "Độ sáng vượt qua mức này thì một điểm sẽ phát sáng; -1 cho mọi điểm phát sáng, tỉ lệ với ánh sáng của chúng.",
       "radius": "Bán kính",
       "radiusHint": "Nhân kích thước của từng cấp trong sáu cấp của quầng sáng: giá trị càng cao, quầng sáng lan càng xa.",
+      "bloomKernel": "Nhân",
+      "bloomKernelHint": "Ảnh vuông mô tả cách một điểm sáng lan ra, sáng nhất ở tâm: một ngôi sao, một vệt. Tệp .hdr hoặc .exr giữ phần tâm sáng hơn hẳn phần còn lại.",
+      "motionBlur": "Nhòe chuyển động",
+      "motionBlurHint": "Kéo dài những gì chuyển động nhanh, giống như màn trập máy quay đang mở",
       "depthOfField": "Chiều sâu trường",
       "depthOfFieldHint": "Lấy tiêu điểm ở một khoảng cách và để phần còn lại tan đi",
       "enabled": "Hoạt động",
@@ -499,7 +531,8 @@
       "focusDistance": "Khoảng cách lấy tiêu",
       "focusDistanceHint": "Khoảng cách, tính bằng mét, mà tại đó ảnh rõ nét.",
       "aperture": "Khẩu độ",
-      "apertureHint": "Khẩu độ ống kính, theo số f từ 1 đến 32: giá trị càng lớn thì cảnh càng giữ được nhiều phần rõ nét."
+      "apertureHint": "Khẩu độ ống kính, theo số f từ 1 đến 32: giá trị càng lớn thì cảnh càng giữ được nhiều phần rõ nét.",
+      "filmCameraNote": "Camera có ống kính điện ảnh biết lấy nét sẽ dùng thiết lập riêng thay cho các thiết lập này khi nó đang lên hình, trong lúc chơi hoặc trong một chuỗi: lấy nét, khẩu độ, khẩu độ tối đa, lá khẩu, chiều rộng cảm biến, hệ số anamorphic và tỉ lệ khung."
     },
     "partition": {
       "title": "HLOD",
@@ -621,6 +654,246 @@
         "lockMountPitch": "Bật thì giá đỡ nghiêng theo cần và hướng camera theo chiều của cần; tắt thì giá đỡ giữ nằm ngang",
         "lockMountYaw": "Bật thì giá đỡ xoay theo cần và hướng camera theo chiều cần chỉ; tắt thì giá đỡ luôn nhìn thẳng phía trước đế"
       }
+    },
+    "fogSphere": {
+      "title": "Khối cầu sương mù",
+      "description": "Một khối sương tròn, đặc ở tâm và tan hết ở rìa. Bán kính của nó là 5 mét nhân với tỉ lệ lớn nhất của actor.",
+      "fields": {
+        "radialDensity": "Mật độ ở tâm",
+        "heightDensity": "Mật độ theo độ cao",
+        "heightFalloff": "Độ loãng dần theo độ cao",
+        "heightOffset": "Độ cao lớp",
+        "albedo": "Màu sương mù",
+        "scatteringDistribution": "Tán xạ về phía trước",
+        "emissive": "Ánh sáng tự phát",
+        "emissiveIntensity": "Cường độ ánh sáng tự phát",
+        "startDistance": "Khoảng cách bắt đầu (m)",
+        "sortPriority": "Độ ưu tiên hiển thị"
+      },
+      "fieldHints": {
+        "radialDensity": "Sương dày đến mức nào ở tâm, tính trên mỗi mét; nó giảm về không ở rìa khối cầu. Ở 0, không thấy sương",
+        "heightDensity": "Sương dày đến mức nào ở độ cao của lớp, tính trên mỗi mét. Giá trị này nhân với mật độ ở tâm: ở 0, không thấy sương",
+        "heightFalloff": "Sương loãng đi nhanh thế nào khi lên cao: giá trị nhỏ lấp đầy khối cầu, giá trị lớn chỉ giữ một lớp mỏng",
+        "heightOffset": "Độ cao mà lớp sương đạt mật độ đầy đủ, tính theo bán kính khối cầu: 0 ở tâm, -1 ở đáy, 1 ở đỉnh",
+        "albedo": "Sắc màu sương phủ lên ánh sáng nó hắt lại: màu trắng giữ nguyên, màu đen hấp thụ",
+        "scatteringDistribution": "Ở 0, sương hắt ánh sáng về mọi phía như nhau; càng gần 1, ánh sáng càng đi thẳng, và đèn nhìn xuyên qua sương có quầng sáng",
+        "emissive": "Màu ánh sáng do chính sương phát ra, kể cả trong bóng tối; nếu là màu đen, sương không phát sáng",
+        "emissiveIntensity": "Nhân ánh sáng tự phát: 2 làm nó sáng gấp đôi",
+        "startDistance": "Sương không hiện ở gần camera hơn khoảng cách này. Thiết lập “fogSphereStartDistance” của engine, ban đầu là 10 mét, được ưu tiên khi nó lớn hơn",
+        "sortPriority": "Khi hai khối cầu chồng lên nhau, khối có độ ưu tiên thấp hơn được vẽ phía sau khối kia, bất kể khoảng cách"
+      },
+      "needs": {
+        "radial": "Hãy tăng mật độ ở tâm lên trên 0 trước.",
+        "height": "Hãy tăng mật độ theo độ cao lên trên 0 trước.",
+        "emissive": "Hãy chọn ánh sáng tự phát khác màu đen trước."
+      }
+    },
+    "planarReflection": {
+      "title": "Phản chiếu phẳng",
+      "description": "Một tấm gương chính xác cho sàn phẳng, hồ nước hoặc cửa kính. Đặt khung của nó lên bề mặt: mũi tên chỉ phía phản chiếu. Nó vươn 20 mét về mỗi phía, nhân với tỉ lệ của nó. Cảnh được vẽ thêm một lần nữa cho nó.",
+      "fields": {
+        "screenPercentage": "Kích thước ảnh (%)",
+        "normalDistortionStrength": "Biến dạng theo độ nổi (m)",
+        "prefilterRoughness": "Mờ",
+        "prefilterRoughnessDistance": "Khoảng cách mờ hoàn toàn (m)",
+        "extraFov": "Trường nhìn bổ sung (°)",
+        "distanceFromPlaneFadeoutStart": "Độ cao bắt đầu mờ dần (m)",
+        "distanceFromPlaneFadeoutEnd": "Độ cao kết thúc mờ dần (m)",
+        "angleFromPlaneFadeStart": "Góc bắt đầu mờ dần (°)",
+        "angleFromPlaneFadeEnd": "Góc kết thúc mờ dần (°)"
+      },
+      "fieldHints": {
+        "screenPercentage": "Kích thước ảnh phản chiếu so với khung nhìn: 100 cho phản chiếu sắc nét nhất và tốn nhất, 25 nhanh nhất",
+        "normalDistortionStrength": "Độ nổi của bề mặt làm cong ảnh mạnh đến đâu: tăng lên để có gợn sóng trên nước, đặt 0 cho gương phẳng lặng",
+        "prefilterRoughness": "Làm mềm ảnh để che độ phân giải thấp hơn; ở 0, ảnh giữ nguyên thô. Làm mờ mạnh tốn hơn",
+        "prefilterRoughnessDistance": "Vật ở xa phía sau gương đến mức nào thì được thấy với độ mờ hoàn toàn; vật gần hơn vẫn sắc nét hơn",
+        "extraFov": "Vẽ ảnh rộng hơn khung nhìn. Tăng lên nếu mép màn hình mất phản chiếu trên bề mặt có độ nổi mạnh",
+        "distanceFromPlaneFadeoutStart": "Bề mặt cách mặt phẳng xa chừng này bắt đầu mất phản chiếu",
+        "distanceFromPlaneFadeoutEnd": "Bề mặt cách mặt phẳng xa hơn mức này không còn phản chiếu: tăng lên cho sàn không hoàn toàn phẳng",
+        "angleFromPlaneFadeStart": "Bề mặt nghiêng so với mặt phẳng hơn góc này bắt đầu mất phản chiếu",
+        "angleFromPlaneFadeEnd": "Bề mặt nghiêng so với mặt phẳng hơn góc này không còn phản chiếu"
+      },
+      "needs": {
+        "blur": "Trước tiên, hãy tăng độ mờ lên trên 0."
+      },
+      "hidden": "Ẩn trong gương",
+      "hiddenDescription": "Những gì gương không đưa vào ảnh của nó. Cảnh vẫn hiển thị chúng. Bề mặt bóng vẫn có thể phản chiếu actor qua các phản chiếu được tính toán, bên dưới gương.",
+      "hiddenRowHint": "Gương không vẽ actor này, cũng như những gì gắn dưới nó; cảnh vẫn hiển thị cả hai",
+      "hiddenGone": "Actor không còn trong cảnh",
+      "hiddenDiffer": "Các gương này ẩn những actor khác nhau: chỉ chọn một gương để sửa danh sách của nó.",
+      "hide": "Ẩn một actor",
+      "hideChoose": "Chọn một actor",
+      "hideHint": "Thêm một actor vào danh sách: mặt nước mà gương đặt trên đó, hoặc một bức tường cản đường",
+      "showAgain": "Hiện lại {{name}} trong gương",
+      "showAgainHint": "Xóa actor khỏi danh sách: gương vẽ lại nó"
+    },
+    "cubeCapture": {
+      "title": "Ảnh chụp phản chiếu",
+      "description": "Phản chiếu của một căn phòng, chụp từ giữa phòng. Chỉnh hộp khít với tường bằng tay cầm tỉ lệ: các bề mặt bóng và nhám bên trong đọc chúng. Engine tự chụp căn phòng khi cảnh thay đổi.",
+      "shapes": {
+        "box": "Hộp",
+        "sphere": "Hình cầu"
+      },
+      "fields": {
+        "shape": "Hình dạng",
+        "influenceRadius": "Bán kính (m)",
+        "boxTransitionDistance": "Mờ dần ở các mặt (m)",
+        "brightness": "Độ sáng",
+        "captureOffset": "Độ lệch điểm chụp (m)"
+      },
+      "fieldHints": {
+        "shape": "Hộp khớp với căn phòng và theo tỉ lệ của actor. Hình cầu hợp với nơi thoáng, có bán kính riêng",
+        "influenceRadius": "Các bề mặt đọc những phản chiếu này trong phạm vi bao xa quanh actor. Tỉ lệ không làm thay đổi giá trị này",
+        "boxTransitionDistance": "Phản chiếu mờ dần trong khoảng cách này bên trong các mặt: tăng lên để che đường nối giữa hai phòng",
+        "brightness": "Nhân ánh sáng của các phản chiếu này: 1 giữ ánh sáng của phòng, 0 tắt ảnh chụp",
+        "captureOffset": "Di chuyển điểm chụp căn phòng theo các trục thế giới: đưa nó ra khỏi món đồ nội thất đứng ở giữa"
+      },
+      "needs": {
+        "sphere": "Trước tiên, hãy chọn hình cầu: hộp lấy kích thước từ tỉ lệ của actor.",
+        "box": "Trước tiên, hãy chọn hộp: hình cầu không có mặt.",
+        "brightness": "Trước tiên, hãy tăng độ sáng lên trên 0.",
+        "captures": "Trước tiên, hãy bật “Chụp cube” trong cài đặt engine.",
+        "visible": "Trước tiên, hãy hiện actor và cả các actor cha: bị ẩn hoặc nằm ngoài vùng cô lập thì nó không giữ ảnh nào.",
+        "scene": "Hãy chụp từ cảnh: chuỗi hiển thị bản sao riêng của actor này."
+      },
+      "captureRow": "Phản chiếu",
+      "capture": "Chụp",
+      "captureHint": "Chụp lại căn phòng ngay bây giờ, sau một thay đổi mà phản chiếu chưa thể hiện. Ảnh cũ vẫn trên màn hình cho đến khi ảnh mới sẵn sàng",
+      "nothing": "Chưa chụp được phản chiếu nào. Hãy hiện ảnh chụp và các actor cha, thoát chế độ cô lập và tăng độ sáng của nó lên trên 0."
+    },
+    "water": {
+      "sections": {
+        "main": {
+          "title": "Nước",
+          "description": "Chiều cao của actor là chiều cao của mặt nước."
+        },
+        "drawing": {
+          "title": "Ánh sáng và gợn sóng của mọi vùng nước",
+          "description": "Các thiết lập này áp dụng cho mọi vùng nước trong cảnh."
+        },
+        "waves": {
+          "title": "Sóng",
+          "description": "Sóng đỡ các vật thể nổi."
+        },
+        "floating": {
+          "title": "Độ nổi",
+          "description": "Vật thể có vật lý động sẽ nổi nếu nhẹ hơn nước. Ngoài phần mặt nước được vẽ, vật thể cũng nổi ở độ cao này."
+        },
+        "camera": {
+          "title": "Dưới nước",
+          "description": "Những gì camera thấy khi lặn xuống dưới mặt nước."
+        },
+        "advanced": {
+          "title": "Nâng cao",
+          "description": "Để tinh chỉnh diện mạo, hoặc để tạo bùn."
+        },
+        "drawingDetails": {
+          "title": "Chi tiết ánh sáng và gợn sóng",
+          "description": "Các thiết lập này áp dụng cho mọi vùng nước trong cảnh."
+        },
+        "quality": {
+          "title": "Chất lượng và chi phí của nước",
+          "description": "Các thiết lập này áp dụng cho mọi vùng nước trong cảnh. Chú giải công cụ cho biết mục nào tốn thời gian khung hình."
+        }
+      },
+      "preset": "Diện mạo",
+      "presetOwn": "Tùy chỉnh",
+      "presetHint": "Ghi màu nhuộm, độ trong, sóng và dòng chảy của vùng nước đang chọn. Hoa văn ánh sáng và gợn sóng nhỏ thuộc về toàn bộ nước trong cảnh: chúng chỉ thay đổi khi mọi vùng nước đều được chọn",
+      "presets": {
+        "stream": "Suối",
+        "lake": "Hồ",
+        "sea": "Biển",
+        "murky": "Nước đục"
+      },
+      "size": "Kích thước (m)",
+      "sizeHint": "Chiều rộng theo trục X của actor, chiều dài theo trục Z. Sóng ngắn hơn hơn 64 lần so với cạnh dài nhất của mọi vùng nước ở cùng độ cao sẽ không được vẽ và không đỡ gì. Vùng nước phủ kín màn hình tốn nhiều thời gian khung hình hơn",
+      "fields": {
+        "tint": "Màu nhuộm",
+        "visibility": "Độ trong (m)",
+        "cloudiness": "Màn mờ trong nước",
+        "roughness": "Độ nhòe phản chiếu",
+        "waveHeight": "Chiều cao sóng (m)",
+        "waveLength": "Khoảng cách giữa các sóng (m)",
+        "waveDirection": "Hướng sóng (°)",
+        "waveSteepness": "Độ nhọn của sóng",
+        "density": "Mật độ (kg/m³)",
+        "linearDrag": "Lực hãm chuyển động",
+        "angularDrag": "Lực hãm xoay",
+        "current": "Dòng chảy (m/s)",
+        "yield": "Bùn: sức cản (Pa)",
+        "suction": "Bùn: lực hút (Pa)",
+        "underwater": "Hình ảnh dưới nước",
+        "depth": "Khoảng cách đến đáy (m)",
+        "overlapPriority": "Nước được chọn trước",
+        "waveSpread": "Độ phân tán sóng",
+        "wavePhase": "Độ đi trước của sóng (°)",
+        "reflectivity": "Cường độ phản chiếu",
+        "refractionIndex": "Độ bẻ cong ánh sáng",
+        "forwardScattering": "Hướng ánh sáng trong nước",
+        "behindColor": "Màu nhìn xuyên qua",
+        "cover": "Lớp đục",
+        "coverColor": "Màu lớp"
+      },
+      "fieldHints": {
+        "tint": "Màu mà đáy trắng có được khi nhìn qua nước. Màu nhạt cho nước trong",
+        "visibility": "Khoảng cách mà nước đạt trọn màu nhuộm: tăng lên để nhìn xa hơn trong nước",
+        "cloudiness": "Ánh sáng nước phản lại trước khi tới đáy, như với bùn: ở 0 nước trong vắt",
+        "roughness": "Ở 0, hình phản chiếu sắc nét như gương; càng cao càng nhòe",
+        "waveHeight": "Từ mặt nước lặng đến đỉnh sóng cao nhất. Ở 0, nước phẳng và tốn ít thời gian khung hình hơn",
+        "waveLength": "Khoảng cách giữa hai đỉnh của con sóng lớn nhất. Sóng ngắn trên vùng nước lớn tốn thời gian khung hình",
+        "waveDirection": "Hướng sóng đi: 0 theo trục X của thế giới, 90 theo trục Z",
+        "waveSteepness": "Ở 0, sóng tròn; ở 1, đỉnh sóng nhọn",
+        "density": "1000 cho nước ngọt, 1025 cho nước biển. Giá trị càng cao, vật thể càng nổi tốt",
+        "linearDrag": "Nước làm chậm vật đang tiến hoặc đang chìm đến mức nào",
+        "angularDrag": "Nước làm chậm vật đang xoay đến mức nào",
+        "current": "Cuốn các vật thể nổi đi theo trục của thế giới",
+        "yield": "Lực đẩy mà bùn chịu được trước khi vật lún xuống: 0 cho nước, 2000 đến 5000 cho bùn mềm",
+        "suction": "Lực giữ vật đang thoát khỏi bùn: 0 cho nước, 5000 đến 10000 cho bùn",
+        "underwater": "Giữ cho mặt nước vẫn hiển thị khi camera ở bên dưới. Khi tắt, bầu trời che mặt nước này ở những chỗ không có vật thể nào phía trên. Phần còn lại của hình ảnh không bị nhuộm màu",
+        "depth": "Khoảng cách đến đáy, dùng cho hình ảnh dưới nước. Nếu để trống, engine tìm mặt đất dưới mặt nước",
+        "overlapPriority": "Vật thể chỉ nổi trong một vùng nước: vùng đang hiển thị có số lớn nhất, hoặc vùng đầu tiên trong cảnh nếu bằng nhau. Sóng của vùng đó cũng làm chuyển động các vùng nước ở cùng độ cao",
+        "waveSpread": "Ở 0, mọi sóng đi cùng một hướng; ở 1, chúng đan chéo như trên biển",
+        "wavePhase": "Dịch điểm bắt đầu của sóng: 360 là trọn một vòng",
+        "reflectivity": "Ánh sáng mặt nước phản lại khi nhìn thẳng: 0,25 cho nước",
+        "refractionIndex": "Nước làm méo những gì nhìn xuyên qua đến mức nào: 1 không méo, 1,33 là nước",
+        "forwardScattering": "Ánh sáng do màn mờ phản lại đi về đâu: trên 0 về phía trước, dưới 0 về phía sau",
+        "behindColor": "Nhân với màu của những gì nhìn xuyên qua nước: màu trắng không thay đổi gì",
+        "cover": "Che nước dưới một lớp như bọt hoặc tảo: ở 1 chỉ thấy lớp đó",
+        "coverColor": "Màu của bọt hoặc tảo"
+      },
+      "needs": {
+        "height": "Hãy đặt chiều cao cho sóng trước.",
+        "first": "Một vùng nước khác đang đỡ sóng và vật thể: mỗi cảnh chỉ một. Tăng “Nước được chọn trước” (Sóng) để chọn vùng này.",
+        "underwater": "Hãy bật hình ảnh dưới nước trước.",
+        "sun": "Hãy bật mặt trời của bầu trời cùng bóng đổ trước, hoặc đặt một đèn định hướng có đổ bóng: mặt trời đó vẽ các hoa văn này.",
+        "shown": "Vùng nước này đang ẩn: hãy hiện nó cùng các nhóm chứa nó.",
+        "cover": "Hãy đặt cho lớp đục một giá trị lớn hơn 0 trước.",
+        "longer": "Sóng quá ngắn so với kích thước các vùng nước ở độ cao này. Tăng “Khoảng cách giữa các sóng (m)” (Sóng) hoặc thu nhỏ vùng lớn nhất trong số đó."
+      }
+    },
+    "waterExclusion": {
+      "title": "Khối không có nước",
+      "description": "Không vẽ nước bên trong hộp này. Các cạnh theo tỷ lệ của actor, tính bằng mét.",
+      "fields": {
+        "mode": "Vùng nước bị cắt"
+      },
+      "fieldHints": {
+        "mode": "Chọn xem danh sách bên dưới nêu các vùng nước cần giữ hay cần cắt"
+      },
+      "modes": {
+        "allExceptListed": "Tất cả trừ danh sách",
+        "onlyListed": "Chỉ danh sách"
+      },
+      "waters": "Danh sách vùng nước",
+      "watersDescription": "Các vùng nước mà lựa chọn ở trên giữ lại hoặc cắt bỏ.",
+      "watersDiffer": "Các khối này có danh sách khác nhau.",
+      "waterGone": "Vùng nước không có trong cảnh",
+      "waterRowHint": "Vùng nước này theo lựa chọn ở trên",
+      "remove": "Xóa {{name}}",
+      "removeHint": "Vùng nước vẫn ở trong cảnh, chỉ rời khỏi danh sách này",
+      "add": "Thêm vùng nước",
+      "choose": "Chọn…",
+      "addHint": "Các vùng nước đã đặt trong cảnh"
     },
     "bodyCapsule": {
       "categories": {

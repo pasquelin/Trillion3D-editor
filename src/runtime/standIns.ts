@@ -1,9 +1,16 @@
-import type { LoadedModel, Object3D } from 'trillion3d'
+import type { Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { Actor } from '@/model/level'
 import { runEach } from '@shared/collections'
 import { nothing, ownOf } from './actors'
-import { buildActor, hungActors, loadModel, type AssetSource, type BuildOptions } from './build'
+import {
+  buildActor,
+  hungActors,
+  loadModel,
+  type AssetSource,
+  type BuildOptions,
+  type ModelScene,
+} from './build'
 import { holderOf } from './mounts'
 import { destroyForGood } from './objectGone'
 import type { Presence } from './sequenceSpec'
@@ -23,7 +30,7 @@ type StandIn = {
 /** Where stand-ins are built, and what for. */
 type StandInPlace = {
   engine: Engine
-  scene: { load(url: string): Promise<LoadedModel> }
+  scene: ModelScene
   /** The node it hangs on: the root of what a sequence spawns, or another stand-in's mount. */
   parent: Object3D
   assets: AssetSource

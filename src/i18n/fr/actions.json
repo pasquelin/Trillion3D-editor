@@ -68,6 +68,8 @@
     },
     "viewport": {
       "screenshot": "Capture du viewport",
+      "referenceImage": "Image de référence",
+      "captureReflections": "Capturer les reflets",
       "frame": "Cadrer",
       "setCamera": "Placer la caméra",
       "getCamera": "Lire la caméra",
@@ -209,7 +211,8 @@
     },
     "export": {
       "game": "Exporter le jeu (web)",
-      "gameToFolder": "Exporter le jeu dans un dossier"
+      "gameToFolder": "Exporter le jeu dans un dossier",
+      "scene": "Exporter la scène (glTF)"
     },
     "compile": {
       "model": "Compiler un modèle",
@@ -714,6 +717,9 @@
     },
     "camera": {
       "setPostProcess": "Régler le post-traitement de la caméra"
+    },
+    "water": {
+      "applyPreset": "Donner un aspect à l’eau"
     }
   }
 }

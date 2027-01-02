@@ -4,8 +4,10 @@ import { actionNamed, runAction } from '@/core/actions/registry'
 import { registerAllActions } from '@/core/actions/catalog'
 import { languagePreference, setLanguagePreference } from '@/i18n/i18n'
 import type { Project } from '@/model/project'
+import { useBindings } from '@/stores/bindings'
 import { useSettings } from '@/stores/appearance'
 import { useProjectStore } from '@/stores/project'
+import { LEGACY_NAVIGATION_PRESETS } from '@shared/domain/legacyNavigationPresets'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { SETTING_REGISTRY } from './registry'
 
@@ -53,6 +55,16 @@ describe('the settings an agent sets through editor.setSetting', () => {
     expect(useSettings.getState().settings.appearance.accent).toBe('#ff8800')
     await set('appearance.accent', null)
     expect(useSettings.getState().settings.appearance.accent).toBeUndefined()
+  })
+
+  it('takes a navigation preset under its former id, and answers with the one of today', async () => {
+    for (const [former, preset] of Object.entries(LEGACY_NAVIGATION_PRESETS)) {
+      expect(await set('three.navigationPreset', former)).toMatchObject({
+        ok: true,
+        data: { value: preset },
+      })
+      expect(useBindings.getState().preset).toBe(preset)
+    }
   })
 
   it('refuses what the line does not offer, and a line that does not exist', async () => {

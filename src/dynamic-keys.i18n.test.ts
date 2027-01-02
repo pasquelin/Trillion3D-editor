@@ -15,7 +15,13 @@ import { NEED_KEYS } from '@/features/details/fieldNeeds'
 import { CHARACTER_NEED_KEYS } from '@/features/character/characterNeeds'
 import { FIELD_WORDS, JOINT_MOTORS, SENSOR_CHOICES } from '@/features/details/propertyFields'
 import { SKY_GROUPS } from '@/features/details/skyRows'
+import { CUBE_CAPTURE_DEFAULTS } from '@/model/cubeCapture'
+import { FOG_SPHERE_DEFAULTS } from '@/model/fogSphere'
+import { PLANAR_REFLECTION_DEFAULTS } from '@/model/planarReflection'
+import { WATER_DEFAULTS, WATER_PRESET_NAMES } from '@/model/water'
 import {
+  CubeCaptureShape,
+  WaterExclusionMode,
   CAMERA_PROJECTIONS,
   LIGHTS,
   MATERIAL_KINDS,
@@ -590,6 +596,62 @@ const COMPOSED_KEYS: readonly string[] = [
   'details.kinds.particleEffect',
   'place.descriptions.particleEffect',
   'place.categories.effects',
+  // What a scene written as glTF loses, a line per family (`sceneActions.ts`).
+  ...[
+    ...['model', 'actor-kind', 'behaviour', 'light-files', 'light-kind', 'material-file'],
+    ...['material-replaced', 'material-changed', 'picture', 'landscape', 'foliage'],
+    ...['shadow', 'camera-look', 'scatter', 'surroundings', 'other'],
+  ].map(family => `export.scene.losses.${family}`),
+  // The Fog Sphere: its rows and what greys them.
+  'details.kinds.fogSphere',
+  'place.descriptions.fogSphere',
+  ...Object.keys(FOG_SPHERE_DEFAULTS).flatMap(field => [
+    `details.fogSphere.fields.${field}`,
+    `details.fogSphere.fieldHints.${field}`,
+  ]),
+  // The Planar Reflection: its rows and what greys them.
+  'details.kinds.planarReflection',
+  'place.descriptions.planarReflection',
+  ...Object.keys(PLANAR_REFLECTION_DEFAULTS).flatMap(field => [
+    `details.planarReflection.fields.${field}`,
+    `details.planarReflection.fieldHints.${field}`,
+  ]),
+  // The Cube Capture: its rows and its two shapes.
+  'details.kinds.cubeCapture',
+  'place.descriptions.cubeCapture',
+  ...CubeCaptureShape.options.map(shape => `details.cubeCapture.shapes.${shape}`),
+  ...Object.keys(CUBE_CAPTURE_DEFAULTS).flatMap(field => [
+    `details.cubeCapture.fields.${field}`,
+    `details.cubeCapture.fieldHints.${field}`,
+  ]),
+  // The Water: its looks, its sections, its rows and what greys them; and what cuts it.
+  ...['water', 'waterExclusion'].flatMap(kind => [
+    `details.kinds.${kind}`,
+    `place.descriptions.${kind}`,
+  ]),
+  'engineFields.frameCost.costs',
+  'engineFields.frameCost.saves',
+  ...WATER_PRESET_NAMES.map(preset => `details.water.presets.${preset}`),
+  ...[
+    'main',
+    'drawing',
+    'drawingDetails',
+    'quality',
+    'waves',
+    'floating',
+    'camera',
+    'advanced',
+  ].flatMap(section => [
+    `details.water.sections.${section}.title`,
+    `details.water.sections.${section}.description`,
+  ]),
+  // Its two sides share one row, `details.water.size`.
+  ...[...Object.keys(WATER_DEFAULTS), 'depth']
+    .filter(field => field !== 'width' && field !== 'length')
+    .flatMap(field => [`details.water.fields.${field}`, `details.water.fieldHints.${field}`]),
+  ...WaterExclusionMode.options.map(mode => `details.waterExclusion.modes.${mode}`),
+  'details.waterExclusion.fields.mode',
+  'details.waterExclusion.fieldHints.mode',
   // The Sequence Player: placed among the cinematic actors, its starts, its ends and its rows.
   'details.kinds.sequencePlayer',
   'place.descriptions.sequencePlayer',

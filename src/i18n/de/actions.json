@@ -68,6 +68,8 @@
     },
     "viewport": {
       "screenshot": "Bildschirmfoto des Viewports",
+      "referenceImage": "Referenzbild",
+      "captureReflections": "Spiegelungen erfassen",
       "frame": "Einrahmen",
       "setCamera": "Kamera platzieren",
       "getCamera": "Kamera lesen",
@@ -209,7 +211,8 @@
     },
     "export": {
       "game": "Spiel exportieren (Web)",
-      "gameToFolder": "Spiel in einen Ordner exportieren"
+      "gameToFolder": "Spiel in einen Ordner exportieren",
+      "scene": "Szene exportieren (glTF)"
     },
     "compile": {
       "model": "Modell kompilieren",
@@ -714,6 +717,9 @@
     },
     "camera": {
       "setPostProcess": "Nachbearbeitung der Kamera einstellen"
+    },
+    "water": {
+      "applyPreset": "Dem Wasser ein Aussehen geben"
     }
   }
 }

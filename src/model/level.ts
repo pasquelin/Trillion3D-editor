@@ -4,10 +4,15 @@ import { withoutKey } from '@shared/collections'
 import { defined } from '@shared/guards'
 import { engineFields } from '@shared/legacyNames'
 import { isIesPath, LIGHT_FILE_FIELDS } from './engineFields'
+import { FOG_SPHERE_RANGES } from './fogSphere'
 import { LevelFoliage } from './foliage'
 import { LevelLandscape } from './landscape'
+import { CUBE_CAPTURE_RANGES as CAPTURE } from './cubeCapture'
+import type { HeldRange } from './heldRanges'
 import { upgradedCamera, upgradedLevel } from './levelUpgrade'
+import { PLANAR_REFLECTION_RANGES as MIRROR } from './planarReflection'
 import { AmbientZone, Attenuation, Reverb, SoundGroup } from './sound'
+import { WATER_RANGES } from './waterRanges'
 import { LevelWorld } from './world'
 
 /**
@@ -905,6 +910,290 @@ const AudioVolumeActor = ActorBase.extend({
   ),
 })
 
+/**
+ * A Fog Sphere: a ball of fog placed in the scene (the engine's `object.fogSphere`), seen in the
+ * editor and in the game. Its radius is five metres times its largest scale; its fog also thins out
+ * with height, along its own up.
+ */
+const FogSphereActor = ActorBase.extend({
+  kind: z.literal('fogSphere'),
+  radialDensity: z
+    .number()
+    .min(0)
+    .optional()
+    .describe(
+      "How thick the fog is at the sphere's centre, per metre, thinning out to nothing at its surface; 1 by default, 0 shows no fog at all",
+    ),
+  heightDensity: z
+    .number()
+    .min(0)
+    .optional()
+    .describe(
+      'How thick the fog layered by height is at heightOffset, per metre; 1 by default, 0 shows no fog at all: the two densities multiply',
+    ),
+  heightFalloff: z
+    .number()
+    .min(FOG_SPHERE_RANGES.heightFalloff.min)
+    .optional()
+    .describe(
+      'How fast the fog thins out going up: a small value fills the sphere, a large one keeps a thin layer; 1000 by default',
+    ),
+  heightOffset: z
+    .number()
+    .optional()
+    .describe(
+      'The height the layer stands at, in radii of the sphere: 0 its centre (the default), -1 its bottom, 1 its top',
+    ),
+  scatteringDistribution: z
+    .number()
+    .min(FOG_SPHERE_RANGES.scatteringDistribution.min)
+    .max(FOG_SPHERE_RANGES.scatteringDistribution.max)
+    .optional()
+    .describe(
+      'Where the fog sends the light: 0 every way alike, toward 0.999 straight on, a halo round a light seen through it; 0.2 by default',
+    ),
+  albedo: Color.optional().describe(
+    'The colour the fog gives the light it scatters; white by default',
+  ),
+  emissive: Color.optional().describe(
+    'The colour of the light the fog gives off by itself; black by default, none',
+  ),
+  emissiveIntensity: z
+    .number()
+    .min(0)
+    .optional()
+    .describe('How strong that light is: it multiplies emissive; 1 by default'),
+  startDistance: z
+    .number()
+    .min(0)
+    .optional()
+    .describe(
+      'Metres from the eye before which the fog does not show; 0 by default. The engine setting fogSphereStartDistance (10 by default) holds every sphere above its own value',
+    ),
+  sortPriority: z
+    .number()
+    .int()
+    .min(FOG_SPHERE_RANGES.sortPriority.min)
+    .max(FOG_SPHERE_RANGES.sortPriority.max)
+    .optional()
+    .describe(
+      'Where fog spheres overlap: a lower one is drawn behind a higher one, whatever their distance; 0 by default',
+    ),
+})
+
+/** A number of the engine's own, held to the range the engine holds it to; absent, its default. */
+const held = ({ min, max }: HeldRange, description: string) => {
+  let number = z.number()
+  if (min !== undefined) number = number.min(min)
+  if (max !== undefined) number = number.max(max)
+  return number.optional().describe(description)
+}
+
+/**
+ * A Planar Reflection: a mirror the scene is drawn in again (the engine's
+ * `object.planarReflection`), its plane the actor's own XZ, facing its up (+Y). It reaches 20 metres
+ * each way along X and Z times its scale; what stands near the plane and faces it reads its image.
+ */
+const PlanarReflectionActor = ActorBase.extend({
+  kind: z.literal('planarReflection'),
+  normalDistortionStrength: held(
+    MIRROR.normalDistortionStrength,
+    'How much the relief of the surface (its normal map) bends the image, in metres; 5 by default, 0 a still mirror',
+  ),
+  prefilterRoughness: held(
+    MIRROR.prefilterRoughness,
+    'How much the image is blurred, which hides its low resolution; 0.01 by default, 0 no blur',
+  ),
+  prefilterRoughnessDistance: held(
+    MIRROR.prefilterRoughnessDistance,
+    'Metres behind the mirror at which that blur is whole: nearer things stay sharper; 100 by default',
+  ),
+  screenPercentage: held(
+    MIRROR.screenPercentage,
+    "The image's size, as a percentage of the view's: sharper and slower toward 100; 50 by default",
+  ),
+  extraFov: held(
+    MIRROR.extraFov,
+    'Degrees the image is drawn wider than the view, for a relief that reads past its edges; 0 by default',
+  ),
+  distanceFromPlaneFadeoutStart: held(
+    MIRROR.distanceFromPlaneFadeoutStart,
+    'Metres from the plane at which a surface starts to lose the reflection; 0.6 by default',
+  ),
+  distanceFromPlaneFadeoutEnd: held(
+    MIRROR.distanceFromPlaneFadeoutEnd,
+    'Metres from the plane past which a surface has none of the reflection; 1 by default',
+  ),
+  angleFromPlaneFadeStart: held(
+    MIRROR.angleFromPlaneFadeStart,
+    'Degrees a surface leans from the plane at which it starts to lose the reflection; 20 by default',
+  ),
+  angleFromPlaneFadeEnd: held(
+    MIRROR.angleFromPlaneFadeEnd,
+    'Degrees a surface leans from the plane past which it has none of the reflection; 30 by default',
+  ),
+  hiddenActors: z
+    .array(z.string().min(1))
+    .optional()
+    .describe(
+      'Actors the mirror leaves out of its image, by id, each with everything under it — the water plane it lies on, a wall in the way —; the scene still shows them. The whole list at once',
+    ),
+})
+
+export const CubeCaptureShape = z.enum(['box', 'sphere'])
+
+/**
+ * A Cube Capture: what a room looks like from its middle, taken in the scene, which the surfaces in
+ * its reach read as their reflection where the screen holds none (the engine's
+ * `object.cubeCapture`). A box is the actor's scale, a half size of 1 metre each way at 1; a sphere
+ * has a radius of its own, which no scale stretches.
+ */
+const CubeCaptureActor = ActorBase.extend({
+  kind: z.literal('cubeCapture'),
+  shape: CubeCaptureShape.describe(
+    'What it reaches over: "box" a room, its half sizes in metres the actor\'s scale; "sphere" an open place, influenceRadius round it',
+  ),
+  influenceRadius: held(
+    CAPTURE.influenceRadius,
+    'Metres, a sphere alone: how far it reaches, whatever the scale; 30 by default',
+  ),
+  boxTransitionDistance: held(
+    CAPTURE.boxTransitionDistance,
+    'Metres, a box alone: how far inside its faces its reflections fade out; 1 by default',
+  ),
+  brightness: held(CAPTURE.brightness, "Multiplies the capture's light; 1 by default, 0 none"),
+  captureOffset: Vec3.optional().describe(
+    "Metres from the actor to the point the room is captured from, along the world's axes: out of a piece of furniture that stands in its middle; [0, 0, 0] by default",
+  ),
+})
+
+/**
+ * A Water: a flat surface at the actor's height, drawn as the engine's thin water and floated in by
+ * the bodies of the game (`world.physics.water`). Absent, a field is a clear lake's
+ * (`WATER_DEFAULTS`). Its light patterns and its small ripples are the scene's engine settings
+ * (`thinWaterCaustics`, `thinWaterRipples`), one for every water.
+ */
+const WaterActor = ActorBase.extend({
+  kind: z.literal('water'),
+  width: held(WATER_RANGES.width, "Metres along the actor's X; 20 by default"),
+  length: held(WATER_RANGES.length, "Metres along the actor's Z; 20 by default"),
+  depth: held(
+    WATER_RANGES.depth,
+    'Metres from the surface to the bottom, for a camera under it alone; absent, the engine finds the ground under it',
+  ),
+  tint: Color.optional().describe(
+    'The colour a white floor takes `visibility` metres down; "#a5d8da" by default',
+  ),
+  visibility: held(
+    WATER_RANGES.visibility,
+    'Metres of water that give a white floor the tint: more is clearer; 6 by default',
+  ),
+  cloudiness: held(
+    WATER_RANGES.cloudiness,
+    'How much light the water throws back before the floor, as mud or plankton does, 0 to 1; 0.03 by default',
+  ),
+  roughness: held(
+    WATER_RANGES.roughness,
+    'How blurred its reflections are, 0 to 1; 0.03 by default',
+  ),
+  underwater: z
+    .boolean()
+    .optional()
+    .describe(
+      'Whether its surface stays in view from under it: false, the sky hides it where nothing stands above; true by default. The rest of the image is not tinted',
+    ),
+  waveHeight: held(
+    WATER_RANGES.waveHeight,
+    'Metres from the still surface to the highest crest; 0 a still water; 0.03 by default',
+  ),
+  waveLength: held(
+    WATER_RANGES.waveLength,
+    'Metres from crest to crest of the longest wave; 3 by default',
+  ),
+  waveDirection: z
+    .number()
+    .optional()
+    .describe('Degrees from the world X toward the world Z the waves run to; 20 by default'),
+  waveSteepness: held(
+    WATER_RANGES.waveSteepness,
+    '0 round waves, 1 the sharpest crests; 0.3 by default',
+  ),
+  waveSpread: held(
+    WATER_RANGES.waveSpread,
+    'How far the smaller waves stray from the direction: 0 all run the same way, 1 a natural sea; 1 by default',
+  ),
+  wavePhase: z
+    .number()
+    .optional()
+    .describe('Degrees the waves are ahead by at the start; 0 by default'),
+  reflectivity: held(
+    WATER_RANGES.reflectivity,
+    'How much light the surface mirrors when seen straight on; 0.25, water, by default',
+  ),
+  refractionIndex: held(
+    WATER_RANGES.refractionIndex,
+    'How much the water bends what is seen through it: 1 not at all; 1.33 by default',
+  ),
+  forwardScattering: held(
+    WATER_RANGES.forwardScattering,
+    'Where the light its cloudiness throws back goes: 0 every way, up to 0.95 onward, down to -0.95 back; 0.2 by default',
+  ),
+  behindColor: Color.optional().describe(
+    'A colour what is seen through the water is multiplied by; "#ffffff", none, by default',
+  ),
+  cover: held(
+    WATER_RANGES.cover,
+    'How much an opaque layer hides the water, as foam or algae: 0 none, by default, 1 the layer alone',
+  ),
+  coverColor: Color.optional().describe('The colour of that layer; "#ffffff" by default'),
+  density: held(
+    WATER_RANGES.density,
+    'kg/m³: a body lighter than it floats; 1000, fresh water, by default, 1025 sea water',
+  ),
+  linearDrag: held(WATER_RANGES.linearDrag, 'How much the water slows a body down; 0.5 by default'),
+  angularDrag: held(
+    WATER_RANGES.angularDrag,
+    'How much the water slows the turning of a body; 0.05 by default',
+  ),
+  current: Vec3.optional().describe(
+    'Metres a second along the world axes: the current that carries the bodies; [0, 0, 0] by default',
+  ),
+  yield: held(
+    WATER_RANGES.yield,
+    'Pa, a mud: the push it stands before a body sinks in; 0, water, by default, 2000 to 5000 a soft mud',
+  ),
+  suction: held(
+    WATER_RANGES.suction,
+    'Pa, a mud: what holds a body that comes out of it; 0, water, by default, 5000 to 10000 a mud',
+  ),
+  overlapPriority: z
+    .number()
+    .int()
+    .min(WATER_RANGES.overlapPriority.min)
+    .max(WATER_RANGES.overlapPriority.max)
+    .optional()
+    .describe(
+      'Its rank: the highest of the scene is the one water the bodies float in and whose waves are drawn; 0 by default',
+    ),
+})
+
+export const WaterExclusionMode = z.enum(['allExceptListed', 'onlyListed'])
+
+/**
+ * A Water Exclusion: a box where no water is drawn and no camera is under water, the inside of a
+ * boat (the engine's `object.waterExclusion`). Its sides in metres are the actor's scale.
+ */
+const WaterExclusionActor = ActorBase.extend({
+  kind: z.literal('waterExclusion'),
+  mode: WaterExclusionMode.describe(
+    'Which waters it cuts: "allExceptListed" every one but those of `waters`; "onlyListed" those of `waters` alone',
+  ),
+  waters: z
+    .array(z.string().min(1))
+    .optional()
+    .describe('The Water actors `mode` speaks of, by id. The whole list at once'),
+})
+
 /** When a sequence player starts its sequence. */
 const SequencePlayerStart = z.enum(['start', 'trigger', 'event', 'script'])
 export const SEQUENCE_PLAYER_STARTS = SequencePlayerStart.options
@@ -1042,6 +1331,11 @@ const ActorUnion = z.discriminatedUnion('kind', [
   ParticleEffectActor,
   AmbientSoundActor,
   AudioVolumeActor,
+  FogSphereActor,
+  PlanarReflectionActor,
+  CubeCaptureActor,
+  WaterActor,
+  WaterExclusionActor,
   SequencePlayerActor,
 ])
 
@@ -1189,6 +1483,13 @@ export const PostSettings = z.object({
   sharpness: z.number().min(0).max(10).optional(),
   /** The options of `effect.bloom` (`intensity`, `threshold`, `sizeScale`…), on the world's bloom pass. */
   bloom: engineFields(z.record(z.string(), JsonValue)).optional(),
+  /**
+   * The picture of how a point of light spreads, by project path: the kernel the bloom's
+   * `convolution` method draws with (`effect.bloom`'s `convolution.kernel`), which needs one.
+   */
+  bloomKernel: z.string().min(1).optional(),
+  /** The options of `effect.motionBlur` (`amount`, `max`…), on the world's motion blur pass. */
+  motionBlur: engineFields(z.record(z.string(), JsonValue)).optional(),
   /** The options of `effect.depthOfField` (`focusDistance` in metres, `aperture` f-stop…), added as a pass. */
   depthOfField: engineFields(z.record(z.string(), JsonValue)).optional(),
   /** The post-process materials: material files (`.mtlx`) joined to the image. */
@@ -1250,7 +1551,7 @@ export const LevelSettings = z.object({
   killZ: z.number(),
   /** This level's engine settings, over the project's. */
   engine: EngineSettings.optional(),
-  /** Exposure, display curve, vignette, bloom and depth of field of this level. */
+  /** Exposure, display curve, vignette, bloom, motion blur and depth of field of this level. */
   post: PostSettings.optional(),
   /**
    * The interfaces (`.ui.json` project paths) shown over the game when it starts, bottom first.

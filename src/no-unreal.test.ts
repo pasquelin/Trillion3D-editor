@@ -5,8 +5,9 @@ import { TRANSLATIONS } from './i18n'
 /**
  * Unreal is the editor's design reference, never something it cites: no « comme Unreal », no
  * « Unreal's X », no Unreal property name quoted as a reference — a line says what its control or
- * its code does. The one exception is the navigation / shortcut preset named after it, in its
- * code and its label: no document names it but `AGENTS.md`, which states this rule.
+ * its code does. The navigation / shortcut presets are named after what they do, so no setting
+ * names it either: the one exception is the table of the ids they were stored under before, and
+ * no document names it but `AGENTS.md`, which states this rule.
  *
  * Nor is it cited under a veil (« the reference editor », « the reference engine », « another
  * engine », « l’éditeur de référence », « le moteur de référence »), nor by the name of its
@@ -99,33 +100,20 @@ const TOOLS: Record<string, string> = import.meta.glob(
   { query: '?raw', import: 'default', eager: true },
 )
 
-/** The files allowed to name it. Each one is about the preset, or is this rule. */
+/** The former preset ids, mapped to today's: the only source that writes them. */
+const LEGACY_TABLE = 'src/shared/domain/legacyNavigationPresets.ts'
+/** The files allowed to name it: the table of the former ids, and this rule. */
 const ALLOWED_FILES = new Set([
-  // The preset itself: its id `'unreal'` and the gestures and keys its scheme sets.
-  'src/shared/domain/navigationPreset.ts',
-  // The default key map: its comments name the Unreal keys it shares (the author's exception).
-  'src/shared/domain/commandRegistry.ts',
-  // The tests of that preset's keys and gestures (`SCHEME_OF.unreal`, `setNavigationPreset`).
-  'src/shared/domain/navigationPreset.test.ts',
-  'src/shared/domain/commandPlatform.test.ts',
-  'src/engine/navigationMath.test.ts',
-  'src/stores/bindings.test.ts',
-  // The agent-facing descriptions of `editor.bindings` and `editor.setNavigationPreset` list the
-  // preset ids an agent may pass.
-  'src/features/editor/bindingActions.ts',
-  // The translators' brief: it states the rule and its one exception.
+  // The ids a saved preference or an agent's call may still carry, mapped to today's.
+  LEGACY_TABLE,
+  // The translators' brief: it states the rule.
   'scripts/i18n/TRANSLATOR.md',
 ])
 
-/** The translation keys allowed to name it, in every language. */
-const ALLOWED_KEYS = new Set([
-  // The preset's label in the navigation list (Studio, Unreal Engine, Unity, Blender, Roblox).
-  'settings.navigationPreset.unreal',
-  // Two navigation settings beside the presets, AI Desktop Studio's own lines word for word (ISO):
-  // they lose the name in ADS first, then here.
-  'settings.navigationCustomFly.help',
-  'settings.orbitUnderCursor.help',
-])
+/** The other products the presets were named after: no setting names one, in any language. */
+const FORMER_PRESET_NAMES = /unreal|\bunity\b|\bblender\b|roblox/i
+/** Of those, the one no source of the editor has another reason to write (no file format). */
+const ROBLOX = /roblox/i
 
 /** `./features/x.ts` and `/scripts/x.ts`, as the repository names them. */
 const repoPath = (path: string) => path.replace(/^\.\//, 'src/').replace(/^\//, '')
@@ -302,7 +290,7 @@ const shownBy = (hit: (text: string, language: string, key: string) => boolean) 
   )
 
 describe('the word « Unreal »', () => {
-  it('is written in no source of the editor but the navigation preset named after it', () => {
+  it('is written in no source of the editor but the table of the former preset ids', () => {
     expectWrittenNowhere(UNREAL, path => path.startsWith('src/') && !ALLOWED_FILES.has(path))
   })
 
@@ -314,17 +302,31 @@ describe('the word « Unreal »', () => {
     expect(files.map(([path]) => path).filter(path => UNREAL.test(path))).toEqual([])
   })
 
-  it('is shown by no translation but the preset’s label, in any language', () => {
-    const found = shownBy((text, _language, key) => UNREAL.test(text) && !ALLOWED_KEYS.has(key))
-    expect(found).toEqual([])
+  it('is shown by no translation, in any language', () => {
+    expect(shownBy(text => UNREAL.test(text))).toEqual([])
   })
 
   it('keeps no allowance that no longer names it', () => {
     const texts = new Map(files)
     const stale = [...ALLOWED_FILES].filter(path => !UNREAL.test(texts.get(path) ?? ''))
-    const keys = flatten(TRANSLATIONS.fr)
-    const staleKeys = [...ALLOWED_KEYS].filter(key => !UNREAL.test(keys.get(key) ?? ''))
-    expect([...stale, ...staleKeys]).toEqual([])
+    expect(stale).toEqual([])
+  })
+})
+
+describe('the products the navigation presets were named after', () => {
+  it('are named by no setting, in any language, neither its key nor its text', () => {
+    const found = shownBy(
+      (text, _language, key) =>
+        key.startsWith('settings.') &&
+        (FORMER_PRESET_NAMES.test(text) || FORMER_PRESET_NAMES.test(key)),
+    )
+    expect(found).toEqual([])
+  })
+
+  it('are no id of a preset, nor written beside the table of the former ids', () => {
+    const presets = 'src/shared/domain/navigationPreset.ts'
+    expect(mentions(presets, FORMER_PRESET_NAMES)).toEqual([])
+    expectWrittenNowhere(ROBLOX, path => path !== LEGACY_TABLE)
   })
 })
 

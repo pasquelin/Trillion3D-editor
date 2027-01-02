@@ -36,6 +36,15 @@
       ],
       "#engine/packages/sdk-browser/src/modules/terrain/grass/varietyDefaults.ts": [
         "./.engine-types/sdk-browser/src/modules/terrain/grass/varietyDefaults.d.ts"
+      ],
+      "#engine/packages/sdk-core/src/scene/planarReflection/contracts.ts": [
+        "./.engine-types/sdk-core/src/scene/planarReflection/contracts.d.ts"
+      ],
+      "#engine/packages/sdk-core/src/scene/cubeCapture/contracts.ts": [
+        "./.engine-types/sdk-core/src/scene/cubeCapture/contracts.d.ts"
+      ],
+      "#engine/packages/sdk-browser/src/modules/cubeCaptures/schedule.ts": [
+        "./.engine-types/sdk-browser/src/modules/cubeCaptures/schedule.d.ts"
       ]
     }
   },

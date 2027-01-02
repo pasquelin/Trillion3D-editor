@@ -66,7 +66,7 @@ Légende : **MCP seul** veut dire atteignable seulement par `engine.setActorFiel
 | Atmosphère, soleil, sky light, nuages                      | `world.scene.sky = { atmosphere, sun, skyLight, heightFog, clouds }` (`docs/sdk/lights/sky-module.md`) ou `world.modules.set('sky', …)` | `LevelSettings.sky` par partie et `LevelSettings.skybox` à côté, écrits par `runtime/sky/levelSky.ts` dans la vue, en Play et à l'export |
 | Brouillard de hauteur et volumétrique                      | `heightFog { color, density, heightFalloff, baseHeight, maxOpacity, volumetric }` + famille `volumetricFog`                             | Famille exposée, contenu `heightFog` absent                                                                                              |
 | Environnement image (IBL diffuse)                          | `scene.environment: Texture`, famille `ambientCubemap`                                                                                  | Absent. L'IBL spéculaire par envmap n'existe pas dans le moteur (README)                                                                 |
-| Volumes de brouillard locaux, volumes hétérogènes (`.vdb`) | `addFogVolume`, `addFogSphere`, `addDensityVolume` : **explorer seulement**, absents du type public `World`                  | Inaccessibles. C'est au moteur de les publier, l'éditeur ne doit pas lire ses internes (`docs/sdk/principles.md` §1)                     |
+| Volumes de brouillard, volumes hétérogènes (`.vdb`)        | `addFogVolume`, `addDensityVolume` : **explorer seulement**. La sphère de brouillard est publique (`object.fogSphere`)       | Sphère de brouillard : **fait**, acteur du même nom. Le reste est inaccessible (`docs/sdk/principles.md` §1)                             |
 | Matériau volume                                            | `material.volume({ albedo, extinction, graph })`                                                                                        | Absent                                                                                                                                   |
 
 **Objets et maillages**
@@ -113,8 +113,8 @@ Légende : **MCP seul** veut dire atteignable seulement par `engine.setActorFiel
 | Exposition manuelle « physique »                                               | `exposureSettings` (`exposureMethod: 'manual'`, `exposureCameraShutterSpeed`, `exposureCameraIso`) | Famille exposée, pas par caméra                           |
 | Vues multiples : 4 vues, écran partagé, minicarte | `world.addView({ canvas                                                                            | viewport, camera, renderScale })`, `world.views`          | Une seule vue (`engine/viewportRegistry.ts`) |
 | Navigation volante (WASD) dans l'éditeur                                       | `world.controls.kind = 'fly'`                                                                      | Orbite seulement (à vérifier)                             |
-| Captures haute définition, vignettes du Content Browser                        | `capture.surface(world, { width, height })`, `capture.buffer`                                      | `viewport.screenshot` existe ; captures hors vue absentes |
-| Rendu vers une texture, réflexion planaire                                     | absent ; `addPlanarReflection` en explorer seulement                                               | —                                                         |
+| Captures haute définition, vignettes du Content Browser                        | `capture.surface(world, { width, height })`, `capture.buffer`                                      | `viewport.screenshot` et `viewport.referenceImage` existent |
+| Rendu vers une texture, réflexion plane                                        | absent ; `object.planarReflection`, acteur : **fait**                                               | —                                                         |
 
 **Effets et post-process**
 
@@ -134,7 +134,7 @@ Légende : **MCP seul** veut dire atteignable seulement par `engine.setActorFiel
 | Joints : 12 sortes, moteurs, ruptures                                      | `joint.hinge                                                                                                                    | slider                                                         | …(a, b, opts)`+`world.physics.add(j)`, événement `on('break')`      | Absents |
 | Véhicules                                                                  | `vehicle.car                                                                                                                    | motorcycle                                                     | tracked(body, spec)`, `VEHICLE_SPECS`, `world.controls = 'vehicle'` | Absents |
 | Corps mous : tissu, corde, volume                                          | `mesh.physics = { type: 'cloth'                                                                                                 | 'rope'                                                         | 'volume', pins, … }`                                                | Absents |
-| Eau et flottaison                                                          | `world.physics.water: WaterSpec`, `Waves`, `mesh.waves`, `mesh.waterBody`, `object.waterExclusion`                              | Absents                                                        |
+| Eau et flottaison                                                          | `world.physics.water: WaterSpec`, `Waves`, `mesh.waves`, `mesh.waterBody`, `object.waterExclusion`                              | Acteurs **Eau** et **Volume sans eau**                         |
 | Personnage                                                                 | environ 45 réglages du contrôleur (accroupi, nage, vol, pente, marche)                                                          | 3 seulement (`walkSpeed`, `jumpSpeed`, `jumps`)                |
 | Monde physique                                                             | `world.physics.paused`, `timeScale`, `world.budget.physics`                                                                     | 3 champs (`simulationRange`, `step`, `restitutionThreshold`)   |
 | Requêtes pour les scripts                                                  | `world.raycast(at, { exact, shape, collision })` ; `overlap` hors du type public (à vérifier)                                   | Aucune dans `game.d.ts`                                        |
@@ -218,7 +218,7 @@ Légende : **P** = présent, **Pa** = partiel, **A** = absent.
 
 **API du moteur publiées seulement sur « explorer », à rendre publiques sur `World` (travail moteur) :**
 
-- `addCubeCapture`, `addPlanarReflection` ;
+- `recaptureCubeCaptures` (`addCubeCapture` et `addPlanarReflection` sont publiées : `object.cubeCapture`, `object.planarReflection`, un acteur chacune) ;
 - `addFogVolume`, `addFogSphere`, `addDensityVolume` ;
 - `setSimpleLights`, `setRectLightTexture` ;
 - `physics.overlap`.

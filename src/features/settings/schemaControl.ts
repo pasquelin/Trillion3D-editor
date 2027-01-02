@@ -138,7 +138,8 @@ function rgbOf(value: unknown): readonly number[] {
   return r === undefined || g === undefined || b === undefined ? WHITE : [r, g, b]
 }
 
-/** The first plainly drawable alternative of an `anyOf`, or the schema itself. */
+/** The first plainly drawable alternative of an `anyOf`, with the field's own words, default,
+ *  unit, scale (`marks`) and parent (`inherited`); or the schema itself. */
 export function simpleOf(schema: FieldSchema): FieldSchema {
   if (!schema.anyOf) return schema
   const plain = schema.anyOf.find(
@@ -151,8 +152,32 @@ export function simpleOf(schema: FieldSchema): FieldSchema {
     description: schema.description ?? plain.description,
     default: schema.default ?? plain.default,
     ...(unit && { unit }),
+    ...(schema.marks && { marks: schema.marks }),
+    ...(schema.inherited && { inherited: true }),
   }
 }
+
+/** A word of a scale (`marks`) as the number it stands for; any other value as it is. */
+const marked = (schema: FieldSchema, value: unknown): unknown =>
+  typeof value === 'string' && schema.marks && Object.hasOwn(schema.marks, value)
+    ? schema.marks[value]
+    : value
+
+/**
+ * `values` as their rows show them, each word of a scale (`marks`) as its number: what a selection
+ * is compared by, so `high` on one object and 64 on another are one value, not several.
+ */
+export const markedValues = (
+  fields: Record<string, FieldSchema>,
+  values: Record<string, unknown>,
+): Record<string, unknown> =>
+  Object.fromEntries(
+    Object.entries(values).map(([name, value]) => {
+      const schema = fields[name]
+      // Only a word stands for a number: the schema is narrowed for no other value.
+      return [name, schema && typeof value === 'string' ? marked(simpleOf(schema), value) : value]
+    }),
+  )
 
 /** The units of an angle, or of a turn's speed, a form shows and takes in degrees. */
 const RADIANS: ReadonlySet<string | undefined> = new Set(['radians', 'radiansPerSecond'])
@@ -191,15 +216,16 @@ const inDegreesShown = (schema: FieldSchema): boolean =>
 
 /**
  * A field of `schema` (`simpleOf` it first) holding `value` as both forms show it, and their rows'
- * clipboard holds it: an angle the engine counts in radians (its `unit`) in degrees, its value,
- * default and bounds turned — `exact`, its value unrounded, as a copy pastes it back —; any other
- * as it is, the same objects handed back.
+ * clipboard holds it: a word of a scale (`marks`) as its number; an angle the engine counts in
+ * radians (its `unit`) in degrees, its value, default and bounds turned — `exact`, its value
+ * unrounded, as a copy pastes it back —; any other as it is, the same objects handed back.
  */
 export function shownField(
   schema: FieldSchema,
-  value: unknown,
+  held: unknown,
   exact = false,
 ): { schema: FieldSchema; value: unknown } {
+  const value = marked(schema, held)
   if (!inDegreesShown(schema)) return { schema, value }
   const turned = typeof value !== 'number' ? value : exact ? exactDegrees(value) : toDegrees(value)
   return { schema: inDegrees(schema), value: turned }

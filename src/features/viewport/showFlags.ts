@@ -17,7 +17,9 @@ export const ShowFlagsInput = z.object({
   volumes: z
     .boolean()
     .optional()
-    .describe('Volumes: the boxes of the trigger and audio volume actors'),
+    .describe(
+      'Volumes: the boxes of the trigger and audio volume actors, the circles of the fog spheres, the frames of the mirrors, the volumes of the cube captures and the boxes of the water exclusions',
+    ),
   bounds: z
     .boolean()
     .optional()
@@ -60,4 +62,11 @@ export const DEFAULT_SHOW_FLAGS: ShowFlags = {
 }
 
 /** Actor kinds whose marker is a VOLUME rather than an icon: the box is all they are seen by. */
-export const VOLUME_KINDS: ReadonlySet<string> = new Set(['trigger', 'audioVolume'])
+export const VOLUME_KINDS: ReadonlySet<string> = new Set([
+  'trigger',
+  'audioVolume',
+  'fogSphere',
+  'planarReflection',
+  'cubeCapture',
+  'waterExclusion',
+])

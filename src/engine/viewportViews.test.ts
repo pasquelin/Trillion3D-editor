@@ -3,15 +3,19 @@ import type { Camera, Object3D, Outline, TransformControls, World } from 'trilli
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { at, createActor, emptyLevel } from '@/model/factory'
 import type { Actor, ActorOf, Level, Vec3 } from '@/model/level'
+import { DEFAULT_SHOW_FLAGS } from '@/features/viewport/showFlags'
 import { PAINTED_SKIES } from '@/stores/livePictures'
+import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { projectOfModules } from '@/testing/project-fixtures'
 import { isRecord } from '@shared/guards'
 import { isMesh } from '@/runtime/meshes'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { testEngine } from '@/testing/engine-fixtures'
+import { requireFoliageView } from './foliageViewRegistry'
 import type { Engine } from './loadEngine'
 import { isSeeThrough, markersIn } from './markerPaint'
+import { currentTerrainView } from './terrainViewRegistry'
 import { createViewport, type SceneViewport, type ViewportEvents } from './viewport'
 
 const EVENTS: ViewportEvents = {
@@ -195,6 +199,35 @@ afterEach(() => {
   scene?.dispose()
   scene = null
   document.body.replaceChildren()
+})
+
+describe('the show flag of the post-process', () => {
+  // The motion blur's own amount is above 0: a level that sets it to 0 let go would blur.
+  it('takes the bloom and the motion blur off the image, and puts them back in their order', () => {
+    scene = createViewport(testEngine, canvasInPage(), NO_ASSETS, EVENTS)
+    const level = emptyLevel('Main')
+    scene.sync(
+      {
+        ...level,
+        settings: {
+          ...level.settings,
+          post: { motionBlur: { amount: 0 }, bloom: { intensity: 2 } },
+        },
+      },
+      [],
+    )
+    const kinds = () => scene?.world.effects.passes.map(pass => pass.kind)
+    const blur = () => scene?.world.effects.passes.find(pass => pass.kind === 'motionBlur')
+    const whole = kinds()
+    expect(whole).toEqual(expect.arrayContaining(['bloom', 'motionBlur']))
+    expect(blur()).toMatchObject({ amount: 0 })
+
+    scene.setShowFlags({ ...DEFAULT_SHOW_FLAGS, postProcess: false })
+    expect(kinds()).toEqual(whole?.filter(kind => kind !== 'bloom' && kind !== 'motionBlur'))
+    scene.setShowFlags(DEFAULT_SHOW_FLAGS)
+    expect(kinds()).toEqual(whole)
+    expect(blur()).toMatchObject({ amount: 0 })
+  })
 })
 
 describe('a sequence’s view of the scene', () => {
@@ -612,5 +645,57 @@ describe('a sequence’s own stage', () => {
 
     expect(order).toEqual(['lent back', 'world gone'])
     off()
+  })
+})
+
+describe('the world of a reference image', () => {
+  // It took the scene's terrain and foliage views' place, and left none when it closed: the brushes
+  // and `foliage.stats` answered no view any more.
+  it('leaves the scene’s terrain and foliage views the ones the actions reach', async () => {
+    scene = createViewport(testEngine, canvasInPage(), NO_ASSETS, EVENTS)
+    await scene.settled()
+    const [terrain, foliage] = [currentTerrainView(), requireFoliageView()]
+    expect(terrain).not.toBeNull()
+
+    const reference = createViewport(testEngine, canvasInPage(), NO_ASSETS, EVENTS, {
+      project: null,
+      level: null,
+      reference: 2,
+    })
+    await reference.settled()
+    expect(currentTerrainView()).toBe(terrain)
+    expect(requireFoliageView()).toBe(foliage)
+    reference.dispose()
+    expect(currentTerrainView()).toBe(terrain)
+    expect(requireFoliageView()).toBe(foliage)
+  })
+})
+
+describe('the terrain and foliage views of several tabs', () => {
+  // The last one opened took the scene's place, and left none when it closed.
+  it('answers the ones of the document edited, whichever opened last or closed', async () => {
+    scene = createViewport(testEngine, canvasInPage(), NO_ASSETS, EVENTS)
+    await scene.settled()
+    const [terrain, foliage] = [currentTerrainView(), requireFoliageView()]
+    const expectScene = () => {
+      expect(currentTerrainView()).toBe(terrain)
+      expect(requireFoliageView()).toBe(foliage)
+    }
+
+    const model = { ...EVENTS, model: true, document: 'model:Statue' }
+    const statue = createViewport(testEngine, canvasInPage(), NO_ASSETS, model)
+    const stage = createViewport(testEngine, canvasInPage(), NO_ASSETS, { ...EVENTS, stage: true })
+    await Promise.all([statue.settled(), stage.settled()])
+    expectScene()
+
+    useLevelStore.setState({ document: 'model:Statue' })
+    expect(currentTerrainView()).not.toBeNull()
+    expect(currentTerrainView()).not.toBe(terrain)
+    expect(requireFoliageView()).not.toBe(foliage)
+
+    useLevelStore.setState({ document: EVENTS.document })
+    statue.dispose()
+    stage.dispose()
+    expectScene()
   })
 })

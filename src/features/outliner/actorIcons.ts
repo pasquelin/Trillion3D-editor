@@ -15,6 +15,8 @@ import {
   mdiLightbulbOn,
   mdiLightbulbOutline,
   mdiLinkVariant,
+  mdiMirrorRectangle,
+  mdiPanoramaSphereOutline,
   mdiMovieOpenPlayOutline,
   mdiPill,
   mdiShapeOutline,
@@ -27,6 +29,9 @@ import {
   mdiTelevisionAmbientLight,
   mdiVectorCurve,
   mdiVideoOutline,
+  mdiWaterOff,
+  mdiWaves,
+  mdiWeatherFog,
   mdiWeatherSunny,
 } from '@mdi/js'
 import type { Actor, ActorKind, LightType, Shape } from '@/model/level'
@@ -76,6 +81,11 @@ export const KIND_ICONS: Record<ActorKind, string> = {
   particleEffect: mdiCreation,
   ambientSound: mdiSpeaker,
   audioVolume: mdiSurroundSound,
+  fogSphere: mdiWeatherFog,
+  planarReflection: mdiMirrorRectangle,
+  cubeCapture: mdiPanoramaSphereOutline,
+  water: mdiWaves,
+  waterExclusion: mdiWaterOff,
   sequencePlayer: mdiMovieOpenPlayOutline,
 }
 
@@ -105,6 +115,11 @@ export const KIND_TINTS: Record<ActorKind, { ink: string; tile: string }> = {
   particleEffect: { ink: 'text-domain-effects', tile: 'bg-domain-effects/15' },
   ambientSound: { ink: 'text-domain-audio', tile: 'bg-domain-audio/15' },
   audioVolume: { ink: 'text-domain-audio', tile: 'bg-domain-audio/15' },
+  fogSphere: { ink: 'text-domain-effects', tile: 'bg-domain-effects/15' },
+  planarReflection: { ink: 'text-domain-effects', tile: 'bg-domain-effects/15' },
+  cubeCapture: { ink: 'text-domain-effects', tile: 'bg-domain-effects/15' },
+  water: { ink: 'text-domain-effects', tile: 'bg-domain-effects/15' },
+  waterExclusion: { ink: 'text-domain-effects', tile: 'bg-domain-effects/15' },
   // What it plays wears its hue: a Level Sequence's.
   sequencePlayer: { ink: 'text-domain-sequences', tile: 'bg-domain-sequences/15' },
 }

@@ -450,7 +450,13 @@ function modelView() {
   const root = engine.object.group()
   scene.add(root)
   const asked: ((model: LoadedModel) => void)[] = []
-  const models = { load: () => new Promise<LoadedModel>(resolve => asked.push(resolve)) }
+  const options: unknown[] = []
+  const models = {
+    load: (_url: string, given?: unknown) => {
+      options.push(given)
+      return new Promise<LoadedModel>(resolve => asked.push(resolve))
+    },
+  }
   const sync = createLevelSync(engine, models, root, NO_ASSETS, { editor: true, world: NO_WORLD })
   const land = async () => {
     await settle()
@@ -460,7 +466,7 @@ function modelView() {
     await settle()
     return one
   }
-  return { scene, sync, land }
+  return { scene, sync, land, options }
 }
 
 describe('a model whose object leaves the scene for good', () => {
@@ -974,6 +980,53 @@ describe('what a model does to the grass under it', () => {
     await settle()
     expect(modelOf(sync, rock.id)).toBe(model)
     expect(model.mobility).toBe(engine.object.group().mobility)
+  })
+
+  // `loadPriorityOf`: its meshes load by its root's priority where they hold none of their own.
+  // What the editor writes on the root is read, the engine turning a word into its number.
+  it('takes its load priority on its root as it lands, then in place, and none once taken away', async () => {
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const set = vi.spyOn(Reflect, 'set')
+    const { sync, land } = modelView()
+    const rock = { ...modelActor(CRATE), engine: { object: { loadPriority: 'high' } } }
+    sync.sync(levelOf(rock))
+    const { model } = await land()
+    const written = () =>
+      set.mock.calls.filter(([on, key]) => on === model && key === 'loadPriority').at(-1)?.[2]
+    expect(written()).toBe('high')
+
+    sync.sync(levelOf({ ...rock, engine: { object: { loadPriority: 200 } } }))
+    expect(written()).toBe(200)
+    // Taken away: none written, which follows its parent, never a number of its own.
+    sync.sync(levelOf({ ...rock, engine: {} }))
+    await settle()
+    expect(modelOf(sync, rock.id)).toBe(model)
+    expect(written()).toBeNull()
+    expect(warned).not.toHaveBeenCalled()
+  })
+
+  // Written only once it lands, a `critical` model would stream at the 128 of none.
+  it('asks its load priority of the load itself, and none where it holds none', async () => {
+    const { sync, options } = modelView()
+    const rock = { ...modelActor(CRATE), engine: { object: { loadPriority: 'critical' } } }
+    const crate = modelActor(BOX)
+    sync.sync(levelOf(rock, crate))
+    await settle()
+    expect(options).toEqual([{ priority: 'critical' }, undefined])
+  })
+
+  // The engine refuses a load asked off its scale whole: the model would never show.
+  it('loads a model whose load priority is off the scale, without it', async () => {
+    const { sync, options, land } = modelView()
+    const rock = { ...modelActor(CRATE), engine: { object: { loadPriority: 300 } } }
+    const pebble = { ...modelActor(BOX), engine: { object: { loadPriority: 'urgent' } } }
+    sync.sync(levelOf(rock, pebble))
+    await settle()
+    expect(options).toEqual([undefined, undefined])
+    const first = await land()
+    const second = await land()
+    expect(modelOf(sync, rock.id)).toBe(first.model)
+    expect(modelOf(sync, pebble.id)).toBe(second.model)
   })
 })
 

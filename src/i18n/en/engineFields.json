@@ -387,6 +387,7 @@
         "temporalWaveSize": "The lanes a subgroup holds in the temporal anti-aliasing’s wave programs: 16, 32 or 64 where the device runs that size, 0 (the default) the device’s smallest size from 16. Applies where temporalWaveOps is true.",
         "temporalHalfPrecision": "Whether the temporal anti-aliasing’s programs that have a 16-bit float variant (its spatial anti-aliaser) compute in it, where the device grants 16-bit shader floats (true by default); false, or a device without them, computes in 32 bits. The image differs by a hundredth of a texel at most.",
         "temporalHistoryPacked": "Whether the temporal anti-aliasing’s history keeps its colour in the 11-11-10 format where the device stores to it, four bytes a pixel (true by default); false keeps half floats, eight bytes a pixel, a finer blue and shadows: the cinematic preset’s value. Read when the pass is made, and made again when it changes.",
+        "temporalHistoryValidityBilinear": "Checks in one read, in place of five, whether the temporal anti-aliasing’s history still holds for a moving pixel. The colour is read as before. The edge of a rejected area may change a little. The time saved depends on the graphics card and may be none. Off by default.",
         "temporalHistorySampleCount": "The most samples a display pixel’s history holds in the temporal anti-aliasing, 8 to 32 (16 by default): higher is steadier on highlights of a still image but ghosts more on fireflies. A history at twice the display’s size holds a quarter of it a history pixel.",
         "temporalShadingRejectionSampleCount": "The most samples a display pixel’s history keeps after a total shading rejection (2 by default): lower is clearer after a rejection but less steady while the pixel accumulates its new details.",
         "temporalVelocityWeightClampingSampleCount": "The samples a history pixel keeps once its pixel moves at temporalVelocityWeightClampingPixelSpeed (4 by default): higher is steadier on a movement at the cost of blur from each resampling of the history.",
@@ -691,7 +692,7 @@
         "shadowDynamicDeallocationMode": "What a frame at shadowQuality 0 does with the shadow set held, from 0 to 2 (0, the default): 1 frees its pool and tables; 0 and 2 keep them, their cache dropped so that the pages are drawn again when the shadows come back (0 frees only where a many-light shading mode is in use, which this engine does not have). Keeping holds the pool’s memory while the shadows are off; freeing makes the set again when they come back.",
         "shadowCacheInvalidateUseHzb": "Whether a changed placement invalidates only the shadow pages it is not hidden from (true, the default): its bounds are tested page by page against the previous frame’s depth pyramid, and a page it is fully occluded on keeps its cache. Needs the occlusion culling (shadowOcclusionCulling); without it every page its bounds touch is invalidated.",
         "shadowDeferredInvalidationBudget": "Most shadow pages a frame whose deferred invalidation (see shadowInvalidateOnLodDelta) is carried out: -1 (the default) all of them, 0 none; the pages over the budget keep their mark and are invalidated in the frames after.",
-        "shadowInvalidateOnLodDelta": "Whether the shadow pages a cluster is drawn into are invalidated when it is drawn at a coarser level than the shadow view asks because the finer level is not resident yet (false, the default), so that they are drawn again when it is; pairs with shadowDeferredInvalidationBudget, which spreads the invalidations over frames. It is the only streaming channel: off, a cluster entering or leaving residency, or a colour tile arriving, invalidates no page.",
+        "shadowInvalidateOnLodDelta": "Whether shadows are drawn again once finer geometry has loaded. While the finer level of a model loads, its shadow is drawn from a coarser one. On (the default), the shadow pages drawn this way are drawn again when the finer level arrives; shadowDeferredInvalidationBudget limits how many a frame. Off, the coarser shadow stays until something else changes those pages, such as an object that moves.",
         "shadowCacheFramesStaticThreshold": "Frames (100, the default) a placement that moved must go without moving or being invalidated before its shadows are cached as static again, in the layer a still object is drawn into.",
         "shadowCacheMaxPageAgeSinceLastRequest": "Frames (1000, the default) a shadow page that no pixel asks for any more stays in the pool before it is emptied.",
         "shadowCacheMaxLightAgeSinceLastRequest": "Frames (10, the default) a light that is not seen keeps its shadow maps before they are dropped.",
@@ -1045,6 +1046,8 @@
         "viewProbeCacheTemporaryAtlasDownsampleFactor": "The factor, from 1 to 1024 (6 by default), the probe cache’s atlas is divided by for the temporary atlas the world probes one image updates are traced into: the pool over it is the most probes an image queues at a small budget (four times the budget past it). Larger, less transient memory, but a queue that may overflow and show artifacts.",
         "viewProbeMarkDownsampleFactor": "Where the image casts no view probe (the diffuse grid or the light of the screen itself gathers it, the level is off, or it is the first image), the cells of the probe cache it reads are marked from one pixel in this many along each side of the image already downsampled by viewProbeInterpolateDownsampleFactor (2 by default, from 1 to 8; the pixel turns with the frame): larger marks fewer pixels, but small geometry may flicker black.",
         "viewProbeInterpolateDownsampleFactor": "The downsampling, from 1 to 2 (2 by default), of the image that the cells of the probe cache are marked from where the image casts no view probe, before viewProbeMarkDownsampleFactor: one pixel in this many along each side, turning with the frame.",
+        "viewProbeAmortizedTracing": "Traces only a share of the probes at each image; the others take the light of the last image again. A probe that has just appeared, or whose light changes, is traced at once. The indirect light may follow a change a little more slowly. Off by default.",
+        "viewProbeAmortizedTracingPeriod": "The number of images, from 2 to 16, over which each probe is traced once. At 4, each image traces a quarter of the probes. A higher value traces fewer rays an image, but the indirect light follows changes more slowly. “View Probe Max Frames Accumulated” and “View Probe Update Speed” limit this length. 4 by default.",
         "viewProbeTranslucencyReflectionsProbeCache": "Whether the translucent surfaces mark the cells of the probe cache they read: their meshes are drawn once more, at the image downsampled by viewProbeTranslucencyReflectionsMarkDownsampleFactor, and each fragment marks the cells round its point, so that a pane in front of a cell no opaque pixel reads still finds its probes; false, only the opaque surfaces mark and a translucent surface may read probes that were never traced.",
         "viewProbeTranslucencyReflectionsMarkDownsampleFactor": "The factor, from 1 to 64 (4 by default; a power of two advised), the image is downsampled by for the translucent surfaces to mark the probe cache from: larger marks fewer fragments but leaves cells of small panes unmarked; smaller costs more fragments. The depth pyramid level of the occlusion test follows it.",
         "viewProbeTranslucencyReflectionsHizOcclusionTest": "Whether a translucent fragment hidden behind the opaque surfaces, by the depth pyramid, marks nothing in the probe cache; false, it marks the cells even behind a wall.",
@@ -1537,7 +1540,6 @@
         "thinWaterTiledSceneColorCopy": "Whether the copy of the scene the water refracts is made only on the tiles that hold water; true by default.",
         "thinWaterWaveOps": "Whether the tiles that hold water are listed with subgroup operations where the device grants them; true by default.",
         "thinWaterDepthPrepass": "Whether the water’s depth is drawn first, ahead of its shading; true by default. The tiles and the refraction mask are made from it.",
-        "thinWaterOptimizedClear": "Whether the water’s depth is cleared over the view alone, not the whole target; true by default.",
         "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Whether the height fog is also laid on the scene seen through the water, at the depth of what lies behind it, when the camera is above the water; false by default. It avoids artifacts when entering and leaving the water in a strong fog, and causes some when the water is looked at from afar.",
         "thinWaterUnderwaterTest": "Whether the camera is tested against the water bodies each image (a body: the volume under the footprint of a water surface, down to mesh.waterBody.depth, or to the geometry of the scene under the surface at the camera when unset; only bodies with mesh.waterBody.underwaterPostProcess are weighed, and not those a WaterExclusionVolume (object.waterExclusion()) excludes where the camera stands in it); true by default. A camera possibly in the water has the clouds composed into the scene seen through the water too, a camera under water has the sky, the fog and the clouds composed before the water. Off, no camera is ever in the water.",
         "thinWaterUnderwaterTraceDistance": "Metres of the sphere swept from the camera up by the same distance to find the water bodies near it; 1 by default. It is inflated to account for waves, which the sweep does not hit.",
@@ -1549,13 +1551,22 @@
         "thinWaterPagedShadowFiltering": "Whether the sun’s shadow on the water is the full trace the opaque surfaces get, not one sample of the shadow map; false by default. Needs thinWaterShadersSupportPagedShadowFiltering.",
         "thinWaterCloudShadow": "Whether the clouds shade the sun on the water; false by default.",
         "thinWaterRefractionDownsample": "Times fewer pixels a side (1 or 2) the copy of the scene the water refracts is made at; 1 by default.",
+        "thinWaterRefractionReads": "The most places of the image, from 1 to 64, where the water looks for what its bent ray meets under the surface. More of them follow the bed better. 12 by default.",
+        "thinWaterRefractionStride": "The gap between two of those places, in pixels of a view 1080 pixels high, from 1 to 120. A smaller gap gives a finer refraction; it widens where the places are too few. 6 by default.",
         "thinWaterRefractionCulling": "Whether the refraction is skipped where it shows little (see the distance, Fresnel and depth cullings below); false by default.",
         "thinWaterRefractionDistanceCulling": "Metres from the camera past which the refraction is skipped, from 0; 0 by default, no distance culling.",
         "thinWaterRefractionDistanceCullingFadeRange": "Metres over which the refraction fades out before the distance culling, from 0; 4 by default.",
         "thinWaterRefractionFresnelCulling": "Fresnel reflectance, from 0 to 1, above which the refraction is skipped; 0 by default, no Fresnel culling.",
         "thinWaterRefractionFresnelCullingFadeRange": "Fresnel range over which the refraction fades out before the Fresnel culling, from 0; 0.2 by default.",
         "thinWaterRefractionDepthCulling": "Metres of water depth below which the refraction is skipped, from 0; 0 by default, no depth culling.",
-        "thinWaterRefractionDepthCullingFadeRange": "Metres of depth over which the refraction fades out before the depth culling, from 0; 1 by default."
+        "thinWaterRefractionDepthCullingFadeRange": "Metres of depth over which the refraction fades out before the depth culling, from 0; 1 by default.",
+        "thinWaterSteadyBed": "Keeps the edges of what lies under the water steady and unbroken when the image is drawn smaller than the display. No effect at the display’s size. Off by default.",
+        "thinWaterCaustics": "Whether the waves and the ripples gather and spread the sun’s light on the floor of the water: bright patterns move there with them. The mean light of the floor stays the same. It needs a sun that casts shadows, and water with waves or small ripples. Off by default.",
+        "thinWaterCausticsDepth": "Metres of water at which the light patterns have faded out, from 0; 0 draws none. 12 m by default.",
+        "thinWaterRipples": "Whether small ripples slide over the water, with or without waves. They bend the reflections and what is seen through the water, and the light patterns of the floor follow them. They move no floating object. Off by default.",
+        "thinWaterRipplesStrength": "How steep the small ripples are: the typical slope of their sides (root mean square), from 0 (none) to 1. At 0.1, the default, a side rises about 10 cm per metre.",
+        "thinWaterRipplesScale": "Metres, from 0.1 to 1000: the width of the pattern of the small ripples. The longest ripple is a sixth of it. 5 m by default.",
+        "thinWaterRipplesSpeed": "Metres a second, from 0: how fast the small ripples slide; 0 holds them still. 0.25 m/s by default."
       },
       "hairStrands": {
         "hairStrands": "Whether the hair strands (the curves a scene file carries) are drawn and shadowed; false by default, a new project having the feature off. Off, a scene that carries curves loads them as any other object and draws nothing of them.",
@@ -2171,6 +2182,12 @@
         "windGustStrength": "How much a gust adds to the wind’s speed at its height: 1 doubles it, 0 gives no gust.",
         "windGustFrequency": "Gusts a second on average, at most 10, each rising and falling smoothly; 0 gives none.",
         "windScale": "The size, in metres, of the wind’s swirls: the patches of stronger and weaker air that drift over the ground."
+      },
+      "loadingDisplay": {
+        "loadingVeil": "The first image waits until the view ahead is loaded: each cell and mesh ahead near the camera, or a simplified version close enough to replace it. Off, each image shows as soon as it is drawn, and the world fills in on screen.",
+        "loadingMist": "The distant part still loading stays in a light mist, which draws back as it arrives.",
+        "loadingDither": "An object that arrives after the first image appears in a dither for 0.2 seconds, instead of all at once. The first image, the captures and the shadows have no dither. With no arrival under way, no pixel pays for this setting.",
+        "loadingRangeStore": "The byte ranges the world reads stay in the browser’s storage while their server marks them fresh. The next visit reads them from there, with no request. The storage is bounded, and the oldest ranges go first. Off, nothing is kept."
       }
     },
     "world": {
@@ -2297,6 +2314,7 @@
         "specularShare": "How strong this light’s glossy highlights are. At 0, no highlight: handy for a fill light you don’t want to see on surfaces.",
         "inverseExposureBlend": "At 1, the lamp looks as strong in a dark scene as in a bright one; at 0, it keeps its real strength and fades when the exposure drops. For a decorative light that must always show.",
         "maxDrawDistance": "Past this distance from the camera, the light and its shadow vanish at once, to lighten the image. At 0, no limit.",
+        "loadPriority": "A light loads nothing of its own: this setting does not change it.",
         "inverseSquared": "Ticked, the light drops as in reality, fast near the lamp, and ends at the Range. Unticked, only Range and Falloff exponent count, and Intensity has no unit any more.",
         "angularRadius": "The sun’s apparent radius, in degrees: larger, the shadow blurs away from the object, the highlight widens and the disk grows in the sky. About 0.27° for a real sun; for a very sharp shadow, 0.01°, as 0 goes back to the original size.",
         "softAngle": "Widens the sun’s highlight on smooth surfaces without lighting more, as under a veiled sky. The shadow does not change.",
@@ -2431,6 +2449,7 @@
         "affectIndirectLighting": "Gives the object its place in the surface atlas: it bounces its light onto what surrounds it and shows in what the rays read of the scene. Unchecked, it no longer lights anything indirectly. Checked by default.",
         "grassUnder": "What the object does to the grass under it. Auto clears the grass when the object is fixed and not see-through, and the blade variety clears under objects. Clear always clears it, Keep never does. Grass is cleared only where the object comes lower than the blade tips.",
         "maxDrawDistance": "Past this distance from the camera, the object is no longer drawn, nor in shadows or rays, to lighten the image. At 0, no limit.",
+        "loadPriority": "What loads first, from 0 (first) to 255 (last). At 0 (critical), the first image waits for the object wherever it stands. At 255 (deferred), nothing waits for it. With no value set, the object follows its parent, 128 at the root. The meshes under it follow its priority.",
         "editorHelper": "Marks an object of the editor, like a lamp’s or a camera’s body: it casts no shadow, lights nothing indirectly and stays out of reflections and rays."
       },
       "body": {
@@ -2470,7 +2489,8 @@
           "contactEvents": "Contact events (enter, leave) reported in one step: an enter past it is dropped and counted. 4,096 by default.",
           "threads": "Threads that step the simulation, the worker’s included. Above 1 the page must be cross-origin isolated (shared memory), and never more than the machine’s cores minus the page’s own. 8 by default.",
           "softVertices": "Vertices of every soft body at once (cloths, ropes, volumes). Each is solved every step: the step grows with them. A soft body past it is refused. 16,384 by default."
-        }
+        },
+        "gpuDebris": "Simulates and draws on the graphics card the decorative bodies that can behave the same there: a box, a sphere or a capsule the game does not touch. The others stay simulated by the processor. Read once, as the world is made. Off by default."
       },
       "character": {
         "groundFriction": "How fast, per second, the body takes the wanted direction on the ground, and how much speed it loses once no key is held. 8 by default: higher turns and stops it more sharply.",
@@ -2696,6 +2716,40 @@
         "bladeCount": "How many blades the diaphragm has: they shape the blurred spots of light, a polygon with few blades, nearly a disc with many.",
         "cropAspectRatio": "The width over height the sensor’s picture is cropped to: 2.39 gives the scope format. At 0, no crop.",
         "focusMethod": "What the camera gives the depth of field while it is the view of the game or of a sequence: « None » leaves the level’s; « Manual » focuses at the distance given; « Tracking » keeps an actor sharp wherever it goes; « Off » turns the depth of field off."
+      },
+      "depthOfField": {
+        "minAperture": "The lens’s lowest f-number. Past it, the blurred spots take the blades’ shape; at this aperture or below, they are round. 0 keeps the blades straight.",
+        "bladeCount": "How many blades the diaphragm has, 4 to 16: they shape the blurred spots of light, a polygon with few blades, nearly a disc with many.",
+        "sensorWidth": "The sensor’s width in millimetres: at the same field of view, a wider sensor blurs more.",
+        "squeezeFactor": "An anamorphic lens’s squeeze: 1 keeps the blurred spots round, higher stretches them.",
+        "aspectRatioScalar": "Multiplies the image’s proportions the engine takes the sensor’s height from: 1 keeps them as they are.",
+        "blurByDepthAmount": "The distance, in kilometres, at which the depth blur reaches half its radius: the smaller, the sooner the far world blurs.",
+        "depthBlurRadius": "A blur that grows with distance whatever the focus, like haze. Counted in pixels of an image 1920 wide; 0 adds none.",
+        "petzvalBokeh": "The strength of a Petzval lens, which stretches the blurred spots around the centre of the image. The sign changes the way they stretch; 0 stretches none.",
+        "petzvalFalloff": "How fast the swirl grows from the centre to the edges: higher, it gathers near the edges.",
+        "petzvalExclusionBox": "The rectangle in the middle of the image the swirl leaves alone: its width and height, as shares of the image, 0 to 1.",
+        "petzvalExclusionRadius": "How round the corners of that rectangle are: 0 keeps them square, 1 rounds them the most.",
+        "barrelRadius": "The radius of the lens’s tube, in centimetres: the narrower, the more it cuts the blurred spots near the edges, like a cat’s eye.",
+        "barrelLength": "The length of the lens’s tube, in centimetres: the longer, the more the blurred spots are cut near the edges. 0 has no tube."
+      },
+      "bloom": {
+        "method": "How the glow is made. “Gaussian” sums six round blurs, at the least cost. “Convolution” spreads every light by a kernel picture, for stars and streaks; it costs more and needs that picture.",
+        "gaussianIntensity": "Multiplies the glow of the Gaussian method alone, on top of “Intensity”: 0 turns it off.",
+        "convolutionFields": {
+          "intensity": "How much of the image’s light the convolution moves into the glow: the image darkens by as much. 0 turns the convolution off.",
+          "scatterDispersion": "Multiplies the light the kernel spreads outside its centre: higher, more light goes into the glow; 0 spreads none.",
+          "size": "The kernel’s width against the image’s, from 0 to 1: larger, the glow spreads further and costs more. Past 1, the value counts as 1.",
+          "preFilterMin": "The brightness past which a point is boosted before it is spread: a lamp or the sun then throws a glow, a lit wall does not.",
+          "preFilterMax": "The highest brightness a boosted point can reach. Below “Boost Threshold”, no point is boosted.",
+          "preFilterMult": "Multiplies the brightness above the threshold: higher, bright lights throw a stronger glow.",
+          "bufferScale": "The strip added around the image before the calculation, as a share of its width: too narrow, a glow cut by one edge comes back at the other; wider, it costs more."
+        }
+      },
+      "motionBlur": {
+        "amount": "How long the streaks are against the path covered during one frame, from 0 to 1: higher, what moves leaves a longer streak. 0 turns the blur off.",
+        "max": "The length no streak goes past, in percent of the image’s width: it holds back very fast moves. 0 turns the blur off.",
+        "motionBlurTargetFrameRate": "The blur is worked out as if the game ran at this rate: it keeps one length on a fast or a slow machine. 0 follows the actual rate.",
+        "cameraMotion": "A camera that turns or moves blurs the scenery too. Unticked, only the objects that move leave a streak."
       }
     },
     "compiler": {
@@ -2717,7 +2771,60 @@
       "objectSettings": "Each object’s settings: the settings for every object, and objects, rules setting them for the objects a match names. For each setting of an object the first that names it wins: the first rule matching it, the scene’s setting, its node’s own glTF extras under the setting’s name, the default.",
       "lightmapBake": "Whether the compiled scene gets a baked light volume — its indirect light baked in bricks, a sparse grid of spherical harmonics samples, by path tracing — and how it is baked: true the default settings, false or none no bake, or an object naming the settings it changes. The sky light is shone only where `skyLight` names one (no captured sky reaches a compile job).",
       "hairEndingPoint": "Whether each curve of a hair groom (an Alembic curves object, a USD BasisCurves) is given one control point more at its end, a tenth of its last segment past its last point, so that the strip of triangles drawn from the points keeps the last segment of the curve; false gives none (default true).",
-      "hairGroups": "Settings for the groups of a hair groom, an object whose keys are group numbers (the whole numbers the curves of a scene are cut into groups by) and whose values are objects of two booleans: stableRasterization (the group does not alias, and may look thicker) and scatterSceneLighting (short hair takes the light of the surface under it, as skin does). A setting left out follows the project setting (hairStableRasterization, hairScatterSceneLighting), as does a group not named."
+      "hairGroups": "Settings for the groups of a hair groom, an object whose keys are group numbers (the whole numbers the curves of a scene are cut into groups by) and whose values are objects of two booleans: stableRasterization (the group does not alias, and may look thicker) and scatterSceneLighting (short hair takes the light of the surface under it, as skin does). A setting left out follows the project setting (hairStableRasterization, hairScatterSceneLighting), as does a group not named.",
+      "meshBuildFields": {
+        "storedTangents": "On, the model’s files keep the tangents, which orient the textures’ relief; off (the default), the image works them out from the triangles.",
+        "keptTriangles": "The share, from 0 to 1, of the source’s triangles the finest level may keep; below 1, the finest detail is removed (1 by default).",
+        "trimmedError": "The error the finest level must reach, in percent of the mesh’s size; above 0, detail finer than that is removed (0 by default).",
+        "dropNearCollapsed": "On, a triangle with two corners within 200 nanometres of each other is removed before the build; off (the default), only when they are one point.",
+        "alwaysResidentKib": "How much of the mesh stays in memory whatever the view: its coarsest levels, in pages of 32 KiB. 0 (the default) keeps one page, the least.",
+        "recomputeNormals": "On (the default), the direction each point faces is rebuilt from the triangles and the file’s is dropped; off, the file’s is kept. A mesh moved by a skeleton always keeps its own.",
+        "recomputeTangents": "On (the default), the stored tangents are rebuilt; off, the file’s are kept when its normals are kept too. Read only when tangents are stored.",
+        "useMikkTSpace": "On (the default), rebuilt tangents follow the method most modelling tools bake their relief with; off, each point sums those of its triangles.",
+        "computeWeightedNormals": "On, large triangles count for more than small ones in the rebuilt normals, which keeps flat faces flat; off (the default), all count alike.",
+        "skinnedWeldPosition": "For a mesh moved by a skeleton: the gap, in metres, under which two corners become one point (0.0000002 by default).",
+        "skinnedWeldNormal": "For a mesh moved by a skeleton: how far the directions of two corners may differ and still be welded (0.00002 by default). Higher, sharp edges soften.",
+        "skinnedWeldTexture": "For a mesh moved by a skeleton: how far the texture coordinates of two corners may differ and still be welded (0.0009765625 by default).",
+        "voxelRays": "For a mesh turned into voxels: how many rays are cast through each voxel to read the surface, up to 1024 (64 by default); 0 or 1 casts one. More: truer voxels, but a longer build.",
+        "voxelLevel": "From which level of detail everything is voxels. 0 (the default): only where voxels are finer than the triangles.",
+        "voxelBackUp": "How many voxel sides back each ray starts; a surface hit within that stretch counts neither as a hit nor as a miss (0 by default). Ignored with axis-aligned rays.",
+        "voxelSeparable": "On, a voxel’s rays follow its three axes alone; off (the default), they go in every direction.",
+        "voxelNdf": "On (the default), each voxel remembers how far the directions of the surfaces hit spread, and its lighting turns more matte when they diverge; off, it keeps their mean direction alone.",
+        "voxelOpacity": "On, every voxel a ray hit is kept, its coverage not handed to its neighbours; off (the default), a removed voxel’s coverage goes to its neighbours.",
+        "allowMeshAssemblies": "On, a mesh its glTF file describes as an assembly of parts is built that way, each part stored once however often it repeats; off (the default), only its own triangles are drawn.",
+        "distanceField": "On (the default), a volume map of the distance to the surface is built: the sky’s occlusion, the software ray tracing and the sun’s far shadow read it. Off, the mesh does not count in them.",
+        "distanceFieldScale": "Multiplies how fine this mesh’s field is: above 1, it keeps thin parts better and takes more memory; 0 builds none (1 by default).",
+        "distanceFieldTwoSided": "On, the field treats every triangle as seen from both sides, useful for foliage or an open surface. Double-sided materials always are. Off by default.",
+        "distanceFieldDensity": "How many cells the field counts per centimetre of mesh (0.2 by default): higher, it is truer and heavier. Changing it rebuilds every field.",
+        "distanceFieldMaxResolution": "The most cells the field has along one axis (256 by default); a mesh of scale 1 or less reaches half of it.",
+        "distanceFieldMaxCellRadius": "The largest bounding radius, in centimetres, of an HLOD cell that gets a field (100000 by default). A larger cell gets none: raise it as much as the settings’ “Mesh Field Max Object Radius”.",
+        "maxMeshImprints": "How many captures are kept to cover the mesh, from 0 to 32 (12 by default): indirect lighting reads its surfaces from them. More: better covered, but longer to capture and to light.",
+        "meshImprintMinDensity": "The share, from 0 to 1, of its frame an imprint’s surfaces must fill for it to be kept (0.2 by default). Lower, more small surfaces are covered.",
+        "meshImprintNormalThreshold": "How squarely a surface must face an imprint to belong to it: 1, fully facing; 0, even edge-on (0.25 by default).",
+        "displacementMaps": "The height pictures carved into the mesh’s triangles as it compiles. Needs “Target Error” above 0 and a mesh of one material; a mesh that deforms is left as it is.",
+        "displacementUvChannel": "The set of texture coordinates, from 0 to 7, the height maps are read at (0 by default).",
+        "displacementEdgeSplit": "How the points added on an edge are shared: one for both sides, except at a texture or material seam, or one a side everywhere.",
+        "positionPrecision": "How fine the grid is that points are stored on: each unit more halves it, 0 being one centimetre. Empty, it follows the mesh’s detail.",
+        "normalPrecision": "The bits an axis of the points’ directions, from 1 to 15 (8 by default): higher, smoother reflections on polished surfaces, and heavier files.",
+        "tangentPrecision": "The bits of the stored tangents’ angle, from 0 to 12 (7 by default). Read only when tangents are stored.",
+        "objects": "Build settings of their own for some of the model’s objects, read in the list’s order."
+      },
+      "objectSettingsFields": {
+        "spatiallyLoaded": "On (the default), the object loads and draws as the view nears its cell; off, it loads with the scene and is always drawn.",
+        "skinnedInstance": "On, objects moved by a skeleton play a motion worked out ahead on the graphics card, all in one pose, for a crowd; off (the default), the page animates each of them.",
+        "drawDistance": "Between which distances from the view the object is drawn, nearer or farther it goes. Off (the default), it is drawn at any distance.",
+        "farField": "On, the object enters the first coarse depth draw, which serves to skip what it hides: for large far scenery, such as a mountain. Off by default.",
+        "hlodInclude": "On (the default), the object may enter the stand-ins that replace groups of objects from afar; off, it enters none, whatever a rule asks.",
+        "hlodInstance": "On, the object keeps its own mesh in every stand-in, beside what is merged there; off (the default), it is treated like the others.",
+        "runtimeGrid": "The name of the loading grid the object follows, among the model’s; empty or unknown, the first. An object attached to another follows that of the topmost one.",
+        "objects": "Loading and drawing settings of their own for some of the model’s objects, read in the list’s order."
+      },
+      "hlodFields": {
+        "levels": "Simple form: how many levels, from 1 to 256, the objects themselves included (4 by default). Each level merges more and shows from farther; 1 keeps the objects alone.",
+        "layers": "Expert form: the list of layers, each with its way of building the stand-ins and the layer that follows it farther away.",
+        "assign": "Which objects go in which layer: the first rule that fits an object wins.",
+        "default": "The layer of an object no rule names. In the simple form, the word none leaves it out of the stand-ins and empty puts it at the first level; in the expert form, empty leaves it without a stand-in."
+      }
     },
     "compilerGrid": {
       "name": "The name objects pick this loading distance by; case does not matter, and it holds no colon or full stop. Only the first one may stay unnamed: it is then called MainPartition.",
@@ -3247,6 +3354,7 @@
           "temporalWaveSize": "Temporal Wave Size",
           "temporalHalfPrecision": "Temporal Half Precision",
           "temporalHistoryPacked": "Temporal History Packed",
+          "temporalHistoryValidityBilinear": "Temporal History Validity in One Read",
           "temporalHistorySampleCount": "Temporal History Sample Count",
           "temporalShadingRejectionSampleCount": "Temporal Shading Rejection Sample Count",
           "temporalVelocityWeightClampingSampleCount": "Temporal Velocity Weight Clamping Sample Count",
@@ -3905,6 +4013,8 @@
           "viewProbeCacheTemporaryAtlasDownsampleFactor": "Probe Cache Temporary Atlas Downsample Factor",
           "viewProbeMarkDownsampleFactor": "Mark Downsample Factor",
           "viewProbeInterpolateDownsampleFactor": "Interpolate Downsample Factor",
+          "viewProbeAmortizedTracing": "View Probe Amortized Tracing",
+          "viewProbeAmortizedTracingPeriod": "View Probe Amortized Tracing Period",
           "viewProbeTranslucencyReflectionsProbeCache": "Translucency Reflections Probe Cache",
           "viewProbeTranslucencyReflectionsMarkDownsampleFactor": "Translucency Reflections Mark Downsample Factor",
           "viewProbeTranslucencyReflectionsHizOcclusionTest": "Translucency Reflections HiZ Occlusion Test",
@@ -4397,7 +4507,6 @@
           "thinWaterTiledSceneColorCopy": "Thin Water Tiled Scene Color Copy",
           "thinWaterWaveOps": "Thin Water Wave Ops",
           "thinWaterDepthPrepass": "Thin Water Depth Prepass",
-          "thinWaterOptimizedClear": "Thin Water Optimized Clear",
           "thinWaterUnderwaterFogWhenCameraIsAboveWater": "Thin Water Underwater Fog Above Water",
           "thinWaterUnderwaterTest": "Thin Water Underwater Test",
           "thinWaterUnderwaterTraceDistance": "Thin Water Underwater Trace Distance",
@@ -4409,13 +4518,22 @@
           "thinWaterPagedShadowFiltering": "Thin Water paged shadow map Filtering",
           "thinWaterCloudShadow": "Thin Water Cloud Shadow",
           "thinWaterRefractionDownsample": "Thin Water Refraction Downsample",
+          "thinWaterRefractionReads": "Refraction Reads",
+          "thinWaterRefractionStride": "Refraction Step",
           "thinWaterRefractionCulling": "Thin Water Refraction Culling",
           "thinWaterRefractionDistanceCulling": "Thin Water Refraction Distance Culling",
           "thinWaterRefractionDistanceCullingFadeRange": "Thin Water Refraction Distance Fade",
           "thinWaterRefractionFresnelCulling": "Thin Water Refraction Fresnel Culling",
           "thinWaterRefractionFresnelCullingFadeRange": "Thin Water Refraction Fresnel Fade",
           "thinWaterRefractionDepthCulling": "Thin Water Refraction Depth Culling",
-          "thinWaterRefractionDepthCullingFadeRange": "Thin Water Refraction Depth Fade"
+          "thinWaterRefractionDepthCullingFadeRange": "Thin Water Refraction Depth Fade",
+          "thinWaterSteadyBed": "Steady Bed",
+          "thinWaterCaustics": "Light Patterns on the Floor",
+          "thinWaterCausticsDepth": "Light Patterns Depth",
+          "thinWaterRipples": "Small Ripples",
+          "thinWaterRipplesStrength": "Small Ripples Strength",
+          "thinWaterRipplesScale": "Small Ripples Size",
+          "thinWaterRipplesSpeed": "Small Ripples Speed"
         },
         "hairStrands": {
           "hairStrands": "Hair Strands",
@@ -5031,6 +5149,12 @@
           "windGustStrength": "Gust strength",
           "windGustFrequency": "Gust frequency",
           "windScale": "Swirl size"
+        },
+        "loadingDisplay": {
+          "loadingVeil": "Wait for the view before the first image",
+          "loadingMist": "Mist over the distance while loading",
+          "loadingDither": "Dithered appearance",
+          "loadingRangeStore": "Keep read ranges for the next visit"
         }
       },
       "world": {
@@ -5157,6 +5281,7 @@
           "specularShare": "Highlight share",
           "inverseExposureBlend": "Exposure follow",
           "maxDrawDistance": "Max distance (m)",
+          "loadPriority": "Load priority",
           "inverseSquared": "Inverse square",
           "angularRadius": "Sun size (°)",
           "softAngle": "Soft highlight (°)",
@@ -5291,6 +5416,7 @@
           "affectIndirectLighting": "Indirect lighting",
           "grassUnder": "Grass under",
           "maxDrawDistance": "Max distance (m)",
+          "loadPriority": "Load priority",
           "editorHelper": "Editor helper"
         },
         "body": {
@@ -5330,7 +5456,8 @@
             "contactEvents": "Contact events",
             "threads": "Threads",
             "softVertices": "Soft body vertices"
-          }
+          },
+          "gpuDebris": "Debris on the graphics card"
         },
         "character": {
           "groundFriction": "Ground friction",
@@ -5556,6 +5683,40 @@
           "bladeCount": "Diaphragm blades",
           "cropAspectRatio": "Crop aspect ratio",
           "focusMethod": "Focus method"
+        },
+        "depthOfField": {
+          "minAperture": "Widest aperture (f-stop)",
+          "bladeCount": "Diaphragm blades",
+          "sensorWidth": "Sensor width (mm)",
+          "squeezeFactor": "Squeeze factor (×)",
+          "aspectRatioScalar": "Aspect ratio scale (×)",
+          "blurByDepthAmount": "Depth blur distance (km)",
+          "depthBlurRadius": "Depth blur radius (px)",
+          "petzvalBokeh": "Blur swirl",
+          "petzvalFalloff": "Swirl falloff",
+          "petzvalExclusionBox": "Swirl-free area",
+          "petzvalExclusionRadius": "Swirl-free area rounding",
+          "barrelRadius": "Barrel radius (cm)",
+          "barrelLength": "Barrel length (cm)"
+        },
+        "bloom": {
+          "method": "Method",
+          "gaussianIntensity": "Gaussian Blur Intensity",
+          "convolutionFields": {
+            "intensity": "Convolution Intensity",
+            "scatterDispersion": "Scatter Dispersion",
+            "size": "Kernel Size (share of the image)",
+            "preFilterMin": "Boost Threshold",
+            "preFilterMax": "Boost Ceiling",
+            "preFilterMult": "Boost Strength (×)",
+            "bufferScale": "Margin Around the Image"
+          }
+        },
+        "motionBlur": {
+          "amount": "Amount",
+          "max": "Longest Streak (%)",
+          "motionBlurTargetFrameRate": "Reference Frame Rate (fps)",
+          "cameraMotion": "Camera Motion Blur"
         }
       },
       "compiler": {
@@ -5577,7 +5738,60 @@
         "objectSettings": "Object Settings",
         "lightmapBake": "Lightmap Bake",
         "hairEndingPoint": "Hair Ending Point",
-        "hairGroups": "Hair Groups"
+        "hairGroups": "Hair Groups",
+        "meshBuildFields": {
+          "storedTangents": "Store Tangents",
+          "keptTriangles": "Share of Triangles Kept",
+          "trimmedError": "Target Error (%)",
+          "dropNearCollapsed": "Remove Collapsed Triangles",
+          "alwaysResidentKib": "Always in Memory (KiB)",
+          "recomputeNormals": "Recompute Normals",
+          "recomputeTangents": "Recompute Tangents",
+          "useMikkTSpace": "MikkTSpace Tangents",
+          "computeWeightedNormals": "Weighted Normals",
+          "skinnedWeldPosition": "Skinned Weld Distance (m)",
+          "skinnedWeldNormal": "Skinned Weld Normal Gap",
+          "skinnedWeldTexture": "Skinned Weld Texture Gap",
+          "voxelRays": "Rays per Voxel",
+          "voxelLevel": "Voxel Level",
+          "voxelBackUp": "Ray Back-Up (voxels)",
+          "voxelSeparable": "Axis-Aligned Rays",
+          "voxelNdf": "Voxel Normal Spread",
+          "voxelOpacity": "Keep Coverage",
+          "allowMeshAssemblies": "Build Mesh Assemblies",
+          "distanceField": "Distance Field",
+          "distanceFieldScale": "Distance Field Scale (×)",
+          "distanceFieldTwoSided": "Two-Sided Distance Field",
+          "distanceFieldDensity": "Field Density (voxels per cm)",
+          "distanceFieldMaxResolution": "Maximum Field Resolution",
+          "distanceFieldMaxCellRadius": "Maximum HLOD Cell Radius",
+          "maxMeshImprints": "Maximum Mesh Imprints",
+          "meshImprintMinDensity": "Minimum Imprint Coverage",
+          "meshImprintNormalThreshold": "Minimum Imprint Facing",
+          "displacementMaps": "Height Maps",
+          "displacementUvChannel": "Height Map Coordinates",
+          "displacementEdgeSplit": "Height Map Edges",
+          "positionPrecision": "Position Precision",
+          "normalPrecision": "Normal Precision (bits)",
+          "tangentPrecision": "Tangent Precision (bits)",
+          "objects": "Rules by Object"
+        },
+        "objectSettingsFields": {
+          "spatiallyLoaded": "Spatially Loaded",
+          "skinnedInstance": "Shared GPU Animation",
+          "drawDistance": "Draw Distances",
+          "farField": "Far Field",
+          "hlodInclude": "Included in HLOD",
+          "hlodInstance": "Kept as It Is in HLOD",
+          "runtimeGrid": "Loading Grid",
+          "objects": "Rules by Object"
+        },
+        "hlodFields": {
+          "levels": "Levels",
+          "layers": "Layers",
+          "assign": "Assignment Rules",
+          "default": "Default Layer"
+        }
       },
       "compilerGrid": {
         "name": "Name",
@@ -7358,6 +7572,12 @@
             "tracking": "Tracking",
             "disable": "Off"
           }
+        },
+        "bloom": {
+          "method": {
+            "gaussian": "Gaussian",
+            "convolution": "Convolution"
+          }
         }
       },
       "sky": {
@@ -8034,6 +8254,14 @@
             "3": "Detail strength"
           }
         }
+      },
+      "objects": {
+        "depthOfField": {
+          "petzvalExclusionBox": {
+            "0": "Swirl-free width",
+            "1": "Swirl-free height"
+          }
+        }
       }
     },
     "gates": {
@@ -8106,8 +8334,8 @@
         "whiteBalanceMoved": "Set “White Temperature” or “White Tint” first (Rendering › Image Effects).",
         "levelBloomZero": "No effect: this level’s bloom intensity is 0. Raise it in Details, with nothing selected › Bloom › Intensity.",
         "bloomQualityOn": "Turn on “Bloom Quality” first (Rendering › Image Effects).",
-        "levelBloomConvolution": "No effect: these settings are for the level’s convolution bloom method.",
-        "levelBloomGaussian": "No effect with the level’s convolution bloom.",
+        "levelBloomConvolution": "No effect: these settings are for the scene’s bloom by convolution, once its kernel picture is read.",
+        "levelBloomGaussian": "No effect when the scene’s bloom is made by convolution.",
         "gaussianBlurNeeded": "Turn on “Bloom Quality” first (Rendering › Image Effects) or local exposure (Rendering › View Distance).",
         "motionBlurOn": "Turn on “Motion Blur Quality” first (Rendering › Image Effects).",
         "blurAmountReset": "Put “Motion Blur Amount Override” back to -1 first (Rendering › Image Effects).",
@@ -8145,6 +8373,10 @@
         "viewProbeSkipFoliageHitsOff": "Turn off “View Probe Skip Foliage Hits” first (Rendering › Indirect Light).",
         "viewProbeSkipHairHitsOff": "Turn off “View Probe Skip Hair Hits” first (Rendering › Indirect Light).",
         "viewProbeTemporalOn": "Turn on “View Probe Temporal” first (Rendering › Indirect Light).",
+        "viewProbeAmortizedTracingOn": "Turn on “View Probe Amortized Tracing” first (Rendering › Indirect Light).",
+        "viewProbeClearHistoryEveryFrameOff": "Turn off “View Probe Clear History Every Frame” first (Rendering › Indirect Light).",
+        "viewProbeFramesHeldTwo": "Raise “View Probe Max Frames Accumulated” first (Rendering › Indirect Light).",
+        "viewProbeGatherScaleUnder15": "Set “View Probe Gather Scale” under 1.5 first (Rendering › Indirect Light).",
         "viewProbeImportanceSamplingOn": "Turn on “View Probe Importance Sampling” first (Rendering › Indirect Light).",
         "viewProbeImportanceIncomingLightingOn": "Turn on “Importance Incoming Lighting” first (Rendering › Indirect Light).",
         "viewProbeSpatialFilterOn": "Turn on “View Probe Spatial Filter” first (Rendering › Indirect Light).",
@@ -8540,7 +8772,11 @@
         "densityVolumesIndirectionGridOn": "Turn on “Indirection Grid” first (Rendering › Effects).",
         "densityVolumesCLODOn": "Turn on “Density Volumes Continuous LOD” first (Rendering › Effects).",
         "lightingCacheOn": "Choose 1 or 2 in “Density Volumes Lighting Cache” first (Rendering › Effects).",
-        "fogInscatteringNot0": "Choose 1 or 2 in “Density Volumes Fog In-Scattering” first (Rendering › Effects)."
+        "fogInscatteringNot0": "Choose 1 or 2 in “Density Volumes Fog In-Scattering” first (Rendering › Effects).",
+        "thinWaterCausticsOn": "Turn on “Light Patterns on the Floor” first (Rendering › Effects).",
+        "sampledSunsOff": "While “Sampled Lights Directional” (Rendering › Shadows) is on, the sampled lighting gives the sun’s light without these patterns.",
+        "thinWaterRipplesOn": "Turn on “Small Ripples” first (Rendering › Effects).",
+        "thinWaterRipplesStrengthAbove0": "Set “Small Ripples Strength” above 0 first (Rendering › Effects)."
       }
     },
     "ragdoll": {
@@ -9988,6 +10224,10 @@
     "cameraPost": {
       "vignette": "Darkens the picture’s edges and brings the eye back to the centre: 0 darkens nothing.",
       "sharpness": "Brings out the picture’s detail after the anti-aliasing: 0 leaves it as it is."
+    },
+    "frameCost": {
+      "costs": "Turned on, it costs frame time.",
+      "saves": "It saves frame time."
     }
   }
 }

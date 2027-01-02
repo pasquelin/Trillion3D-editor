@@ -69,20 +69,21 @@
       "skyQuality": "Sky quality",
       "marks": "Tyre marks",
       "vehicleSounds": "Vehicle sounds",
-      "wind": "Wind"
+      "wind": "Wind",
+      "loadingDisplay": "Loading display"
     },
     "restoreDefault": "Restore the default value",
     "restoreDefaultHint": "Puts back the original value, the one from before any change",
     "navigationPreset": {
       "title": "Navigation scheme",
-      "help": "Which 3D application this viewport drives like: its mouse gestures and its shortcuts. A scheme only moves what its own application does differently — everything else keeps AI Desktop Studio’s keys, including what the others have no equivalent for. Your own remaps always win.",
+      "help": "Which mouse gestures and shortcuts drive this 3D view. A scheme only moves the gestures and keys of its own — everything else keeps AI Desktop Studio’s keys. Your own remaps always win.",
       "studio": "AI Desktop Studio",
-      "unreal": "Unreal Engine",
-      "unity": "Unity",
-      "blender": "Blender",
-      "roblox": "Roblox Studio",
+      "walkFly": "Walk and right-click flight",
+      "selectFly": "Select and right-click flight",
+      "middleOrbit": "Middle-click orbit",
+      "keyFly": "Keyboard flight",
       "custom": "Custom",
-      "hint": "Uses {{name}} viewport gestures in the 3D view",
+      "hint": "Uses the “{{name}}” gestures in the 3D view",
       "customHint": "Compose your own scheme, gesture by gesture"
     },
     "navigationCustomOrbit": {
@@ -114,7 +115,7 @@
     },
     "navigationCustomFly": {
       "title": "Movement keys",
-      "help": "When WASD belong to the camera. Held always, the letters stop being available to the scene’s commands — which is why Unity and Unreal ask for a button.",
+      "help": "When WASD belong to the camera. Held always, the letters stop being available to the scene’s commands.",
       "anyButton": "While a button is held",
       "rightButton": "While the right button is held",
       "always": "Always"
@@ -147,7 +148,7 @@
     },
     "orbitUnderCursor": {
       "title": "Orbit under the cursor",
-      "help": "The view turns around whatever the pointer is over when you start rotating, rather than around a point set earlier. Handy for close work with no reframing; surprising if you come from Unity or Unreal, which offer no such option."
+      "help": "The view turns around whatever the pointer is over when you start rotating, rather than around a point set earlier. Handy for close work with no reframing."
     },
     "flySpeed": {
       "title": "Fly speed",
@@ -553,6 +554,21 @@
       "audioVolumes_one": "{{count, number}} audio volume",
       "audioVolumes_many": "{{count, number}} audio volumes",
       "audioVolumes_other": "{{count, number}} audio volumes",
+      "fogSpheres_one": "{{count, number}} fog sphere",
+      "fogSpheres_many": "{{count, number}} fog spheres",
+      "fogSpheres_other": "{{count, number}} fog spheres",
+      "mirrors_one": "{{count, number}} mirror",
+      "mirrors_many": "{{count, number}} mirrors",
+      "mirrors_other": "{{count, number}} mirrors",
+      "cubeCaptures_one": "{{count, number}} cube capture",
+      "cubeCaptures_many": "{{count, number}} cube captures",
+      "cubeCaptures_other": "{{count, number}} cube captures",
+      "waters_one": "{{count, number}} water",
+      "waters_many": "{{count, number}} waters",
+      "waters_other": "{{count, number}} waters",
+      "waterExclusions_one": "{{count, number}} water exclusion",
+      "waterExclusions_many": "{{count, number}} water exclusions",
+      "waterExclusions_other": "{{count, number}} water exclusions",
       "soundFiles_one": "{{count, number}} sound file",
       "soundFiles_many": "{{count, number}} sound files",
       "soundFiles_other": "{{count, number}} sound files",
@@ -592,6 +608,9 @@
       "bloomScenes_one": "{{count, number}} scene with its bloom set",
       "bloomScenes_many": "{{count, number}} scenes with their bloom set",
       "bloomScenes_other": "{{count, number}} scenes with their bloom set",
+      "blurScenes_one": "{{count, number}} scene with its motion blur set",
+      "blurScenes_many": "{{count, number}} scenes with their motion blur set",
+      "blurScenes_other": "{{count, number}} scenes with their motion blur set",
       "focusScenes_one": "{{count, number}} scene with a depth of field",
       "focusScenes_many": "{{count, number}} scenes with a depth of field",
       "focusScenes_other": "{{count, number}} scenes with a depth of field",

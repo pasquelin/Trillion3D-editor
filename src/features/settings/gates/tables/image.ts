@@ -417,6 +417,7 @@ export const IMAGE_GATES: readonly Gate[] = [
       'temporalWaveOps',
       'temporalWaveSize',
       'temporalHalfPrecision',
+      'temporalHistoryValidityBilinear',
       'temporalHistorySampleCount',
       'temporalShadingRejectionSampleCount',
       'temporalVelocityWeightClampingSampleCount',
@@ -943,20 +944,20 @@ export const IMAGE_GATES: readonly Gate[] = [
   // `sdk-browser/src/post/effects/bloom/bloomAsk.ts`: `if (bloom.method !== 'convolution') return`.
   {
     fields: ['bloomResolutionShare', 'bloomKeptKernel'],
-    when: post('bloom.method', { equals: 'convolution' }),
+    when: post('bloom.method', { among: ['convolution', null] }),
     reason: reason('levelBloomConvolution'),
   },
   // `sdk-browser/src/post/effects/bloom/bloomSet.ts`: `if (bloom.method !== 'convolution') {` (`writeBlur`, which reads the cross, is the gaussian path).
   {
     fields: ['bloomCross'],
-    when: post('bloom.method', { equals: 'gaussian' }),
+    when: post('bloom.method', { among: ['gaussian', null] }),
     reason: reason('levelBloomGaussian'),
   },
   // `sdk-browser/src/post/effects/bloom/bloomSet.ts`: `if (bloom.method !== 'convolution') {`; `sdk-browser/src/post/finish/frame.ts`: `blurSettings(rt),`.
   {
     fields: ['gaussianFastBlurThreshold', 'gaussianSampleScale', 'gaussianLoopMode'],
     when: any(
-      all(differs('bloomQuality', 'off'), post('bloom.method', { equals: 'gaussian' })),
+      all(differs('bloomQuality', 'off'), post('bloom.method', { among: ['gaussian', null] })),
       all(
         above('localExposureBlurBlend', 0),
         any(

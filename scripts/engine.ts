@@ -19,6 +19,12 @@ export const ROOT = resolve(import.meta.dirname, '..')
 export const ENGINE = resolve(ROOT, '.engine')
 /** The engine's declarations, which the editor's `tsconfig.json` maps `trillion3d` to. */
 export const ENGINE_TYPES = resolve(ROOT, '.engine-types')
+/**
+ * Where the engine's scripts keep their scratch files, in the working copy itself: its
+ * `node_modules`, `.engine` and `.engine-types` may be links to another checkout's, which are not
+ * theirs to write in. This folder never is one.
+ */
+export const ENGINE_SCRATCH = resolve(ROOT, '.engine-scratch')
 
 /**
  * The engine folders the editor reads: the browser SDK, its workers and WebAssembly, the maths;
@@ -27,6 +33,8 @@ export const ENGINE_TYPES = resolve(ROOT, '.engine-types')
  * editor's program; what those import among their neighbours is the engine's to choose.
  */
 const SPARSE = ['packages', 'scripts']
+/** The physics library, a submodule of the engine that the engine's own modules import. */
+const PHYSICS = 'packages/physics-jolt-wasm'
 
 type Pin = { repository: string; commit: string }
 
@@ -79,9 +87,12 @@ async function checkoutPinned() {
   } catch {
     // A fresh folder has no commit yet.
   }
-  if (head === commit) return
-  git('fetch', '--quiet', '--depth', '1', '--filter=blob:none', 'origin', commit)
-  git('checkout', '--quiet', '--detach', '--force', 'FETCH_HEAD')
+  if (head !== commit) {
+    git('fetch', '--quiet', '--depth', '1', '--filter=blob:none', 'origin', commit)
+    git('checkout', '--quiet', '--detach', '--force', 'FETCH_HEAD')
+  }
+  // Not recursive: only the native compiler reads the library's own submodule, the Jolt sources.
+  git('submodule', 'update', '--init', '--force', '--depth', '1', '--quiet', PHYSICS)
 }
 
 /**

@@ -17,6 +17,11 @@
       "particleEffect": "Efeito de partículas",
       "ambientSound": "Som ambiente",
       "audioVolume": "Volume de áudio",
+      "fogSphere": "Esfera de névoa",
+      "planarReflection": "Reflexão planar",
+      "cubeCapture": "Captura de reflexo",
+      "water": "Água",
+      "waterExclusion": "Volume sem água",
       "sequencePlayer": "Reprodutor de sequência"
     },
     "shapes": {
@@ -387,6 +392,7 @@
     "multipleKinds_other": "{{count, number}} atores de tipos diferentes: só as propriedades que eles têm em comum são mostradas",
     "multipleValues": "Valores múltiplos",
     "unset": "Nenhuma",
+    "inherited": "Herdado do pai",
     "multipleValuesShort": "—",
     "needs": {
       "on": "Ative primeiro {{names}}.",
@@ -469,7 +475,29 @@
       "exposure": "Exposição",
       "exposureHint": "Multiplica a luz recebida: 1 a deixa como está, 2 a clareia o dobro. Ela só conta quando a exposição automática está desmarcada.",
       "needs": {
-        "exposureFixed": "Desmarque primeiro “Exposição automática”."
+        "exposureFixed": "Desmarque primeiro “Exposição automática”.",
+        "lensStoppedDown": "Primeiro, dê a “Abertura” um número maior que “Abertura máxima”: caso contrário, as manchas são redondas.",
+        "depthBlur": "Primeiro, aumente “Raio do desfoque de profundidade” acima de 0.",
+        "swirl": "Primeiro, dê a “Redemoinho do desfoque” um valor diferente de 0.",
+        "swirlBox": "Primeiro, dê uma largura e uma altura à zona sem redemoinho.",
+        "barrel": "Primeiro, aumente “Comprimento do tubo da lente” acima de 0.",
+        "lensBladesDrawn": "Primeiro, escolha uma qualidade mais alta ou ative “Bokeh da coleta” (Renderização › Efeitos de imagem): a qualidade em vigor desenha manchas redondas.",
+        "lensSwirlDrawn": "Primeiro, escolha uma qualidade mais alta ou ative “Desfoque leve da recombinação” (Renderização › Efeitos de imagem): a qualidade em vigor não desenha o redemoinho.",
+        "lensBarrelDrawn": "A qualidade em vigor não desenha a sombra do tubo da lente. Escolha uma qualidade mais alta ou o valor “Oclusão” para “Dispersão do plano de fundo” (Renderização › Efeitos de imagem).",
+        "lensBarrelShare": "Primeiro, aumente “Proporção máxima dispersa” acima de 0 (Renderização › Efeitos de imagem): caso contrário, nada é disperso, e o tubo da lente só aparece ali.",
+        "bloomIntensity": "Primeiro, aumente a “Intensidade” do halo acima de 0.",
+        "bloomGaussian": "Primeiro, escolha o método “Gaussiana”: a convolução não lê esta configuração.",
+        "bloomGaussianIntensity": "Primeiro, aumente “Intensidade dos desfoques gaussianos” acima de 0.",
+        "bloomConvolution": "Primeiro, escolha o método “Convolução”.",
+        "bloomKernel": "Primeiro, dê uma imagem a “Núcleo”: sem ela, o halo continua gaussiano.",
+        "bloomKernelUnread": "Primeiro, escolha outra imagem para “Núcleo”: esta não pode ser lida, e o halo continua gaussiano. O log diz o motivo.",
+        "bloomSpread": "Primeiro, aumente “Intensidade da convolução” e “Dispersão” acima de 0.",
+        "bloomBoost": "Primeiro, dê a “Teto do reforço” um número maior que “Limiar do reforço”.",
+        "blurMaxReset": "Primeiro, volte “Rastro máximo imposto” para -1 (Renderização › Efeitos de imagem).",
+        "blurFrameRateReset": "Primeiro, volte “Taxa-alvo imposta” para -1 (Renderização › Efeitos de imagem).",
+        "blurScale": "Primeiro, aumente “Escala da intensidade do desfoque” acima de 0 (Renderização › Efeitos de imagem).",
+        "blurAmount": "Primeiro, aumente a “Força” do desfoque de movimento acima de 0.",
+        "blurMax": "Primeiro, aumente “Rastro mais longo” acima de 0."
       },
       "toneMapping": "Curva de exibição",
       "toneMappingHint": "Traz a luz da cena para as cores de uma tela. “Fílmico” suaviza os realces como uma película; “Nenhuma” os corta de vez.",
@@ -492,6 +520,10 @@
       "thresholdHint": "Brilho a partir do qual um ponto irradia; -1 deixa irradiar todos os pontos, em proporção à sua luz.",
       "radius": "Raio",
       "radiusHint": "Multiplica o tamanho de cada um dos seis níveis do halo: quanto mais alto, mais ele se espalha.",
+      "bloomKernel": "Núcleo",
+      "bloomKernelHint": "A imagem quadrada de como um ponto de luz se espalha, com o centro mais claro: uma estrela, um rastro. Um arquivo .hdr ou .exr mantém um centro muito mais intenso que o resto.",
+      "motionBlur": "Desfoque de movimento",
+      "motionBlurHint": "Estica o que se move rápido, como o obturador aberto de uma câmera",
       "depthOfField": "Profundidade de campo",
       "depthOfFieldHint": "Foca a uma distância e deixa o resto se dissolver",
       "enabled": "Ativado",
@@ -499,7 +531,8 @@
       "focusDistance": "Distância de foco",
       "focusDistanceHint": "Distância, em metros, na qual a imagem fica nítida.",
       "aperture": "Abertura",
-      "apertureHint": "Abertura da lente em número f, de 1 a 32: quanto maior, mais da cena permanece nítida."
+      "apertureHint": "Abertura da lente em número f, de 1 a 32: quanto maior, mais da cena permanece nítida.",
+      "filmCameraNote": "Uma câmera com lente de cinema que faz o foco coloca as próprias configurações no lugar destas enquanto está no ar, no jogo ou em uma sequência: foco, abertura, abertura máxima, lâminas, largura do sensor, fator anamórfico e proporções."
     },
     "partition": {
       "title": "HLOD",
@@ -621,6 +654,246 @@
         "lockMountPitch": "Ativado, o suporte se inclina com o braço e aponta a câmera no mesmo sentido; desativado, permanece na horizontal",
         "lockMountYaw": "Ativado, o suporte gira com o braço e orienta a câmera no mesmo sentido; desativado, olha sempre reto à frente da base"
       }
+    },
+    "fogSphere": {
+      "title": "Esfera de névoa",
+      "description": "Uma névoa redonda, densa no centro e nula na borda. Seu raio é de 5 metros, multiplicado pela maior escala do ator.",
+      "fields": {
+        "radialDensity": "Densidade no centro",
+        "heightDensity": "Densidade na altura",
+        "heightFalloff": "Rarefação com a altura",
+        "heightOffset": "Altura da camada",
+        "albedo": "Cor da névoa",
+        "scatteringDistribution": "Espalhamento para a frente",
+        "emissive": "Luz própria",
+        "emissiveIntensity": "Força da luz própria",
+        "startDistance": "Distância inicial (m)",
+        "sortPriority": "Prioridade de desenho"
+      },
+      "fieldHints": {
+        "radialDensity": "A espessura da névoa no centro, por metro; ela diminui até zero na borda da esfera. Em 0, nenhuma névoa aparece",
+        "heightDensity": "A espessura da névoa na altura da camada, por metro. Ela é multiplicada pela densidade no centro: em 0, nenhuma névoa aparece",
+        "heightFalloff": "A velocidade com que a névoa rareia ao subir: um valor pequeno enche a esfera, um grande mantém uma camada fina",
+        "heightOffset": "A altura em que a camada tem a densidade total, em raios da esfera: 0 no centro, -1 bem embaixo, 1 bem no alto",
+        "albedo": "A tonalidade que a névoa dá à luz que ela devolve: o branco a mantém como está, o preto a absorve",
+        "scatteringDistribution": "Em 0, a névoa devolve a luz para todos os lados; perto de 1, ela a deixa seguir reto, e uma lâmpada vista através dela ganha um halo",
+        "emissive": "A cor da luz que a própria névoa emite, mesmo no escuro; em preto, ela não emite nenhuma",
+        "emissiveIntensity": "Multiplica a luz própria: 2 a deixa duas vezes mais intensa",
+        "startDistance": "A névoa não aparece mais perto da câmera que esta distância. A configuração do motor “fogSphereStartDistance”, 10 metros no início, prevalece quando é maior",
+        "sortPriority": "Quando duas esferas se sobrepõem, a de prioridade mais baixa passa para trás da outra, qualquer que seja a distância"
+      },
+      "needs": {
+        "radial": "Primeiro, coloque a densidade no centro acima de 0.",
+        "height": "Primeiro, coloque a densidade na altura acima de 0.",
+        "emissive": "Primeiro, escolha uma luz própria diferente de preto."
+      }
+    },
+    "planarReflection": {
+      "title": "Reflexão planar",
+      "description": "Um espelho exato para um piso plano, um tanque ou um vidro. Coloque a moldura dele sobre a superfície: a seta mostra o lado que reflete. Ele alcança 20 metros para cada lado, multiplicados pela escala dele. A cena é desenhada uma segunda vez para ele.",
+      "fields": {
+        "screenPercentage": "Tamanho da imagem (%)",
+        "normalDistortionStrength": "Distorção pelo relevo (m)",
+        "prefilterRoughness": "Desfoque",
+        "prefilterRoughnessDistance": "Distância do desfoque total (m)",
+        "extraFov": "Campo de visão adicional (°)",
+        "distanceFromPlaneFadeoutStart": "Altura inicial do esmaecimento (m)",
+        "distanceFromPlaneFadeoutEnd": "Altura final do esmaecimento (m)",
+        "angleFromPlaneFadeStart": "Ângulo inicial do esmaecimento (°)",
+        "angleFromPlaneFadeEnd": "Ângulo final do esmaecimento (°)"
+      },
+      "fieldHints": {
+        "screenPercentage": "O tamanho da imagem refletida em relação ao da vista: 100 dá o reflexo mais nítido e custa mais, 25 é o mais rápido",
+        "normalDistortionStrength": "Quanto o relevo da superfície distorce a imagem: aumente para ondulações na água, defina 0 para um espelho parado",
+        "prefilterRoughness": "Suaviza a imagem para esconder a resolução mais baixa; em 0, ela fica sem tratamento. Um desfoque forte custa mais",
+        "prefilterRoughnessDistance": "A que distância atrás do espelho um objeto é visto com o desfoque total; o que está mais perto fica mais nítido",
+        "extraFov": "Desenha a imagem mais larga que a vista. Aumente se as bordas da tela perderem o reflexo em uma superfície com muito relevo",
+        "distanceFromPlaneFadeoutStart": "Uma superfície a esta distância do plano começa a perder o reflexo",
+        "distanceFromPlaneFadeoutEnd": "Uma superfície mais distante do plano que isso não tem mais reflexo: aumente para um piso não totalmente plano",
+        "angleFromPlaneFadeStart": "Uma superfície inclinada mais que este ângulo em relação ao plano começa a perder o reflexo",
+        "angleFromPlaneFadeEnd": "Uma superfície inclinada mais que este ângulo em relação ao plano não tem mais reflexo"
+      },
+      "needs": {
+        "blur": "Primeiro aumente o desfoque acima de 0."
+      },
+      "hidden": "Ocultos no espelho",
+      "hiddenDescription": "O que o espelho deixa fora da imagem dele. A cena continua mostrando. Uma superfície polida ainda pode refletir o ator pelos reflexos calculados, sob o espelho.",
+      "hiddenRowHint": "O espelho não desenha este ator nem o que está anexado a ele; a cena continua mostrando ambos",
+      "hiddenGone": "Ator não está mais na cena",
+      "hiddenDiffer": "Estes espelhos ocultam atores diferentes: selecione apenas um para editar a lista dele.",
+      "hide": "Ocultar um ator",
+      "hideChoose": "Escolher um ator",
+      "hideHint": "Adiciona um ator à lista: o plano de água sobre o qual o espelho está, ou uma parede que atrapalha",
+      "showAgain": "Mostrar {{name}} no espelho novamente",
+      "showAgainHint": "Remove o ator da lista: o espelho volta a desenhá-lo"
+    },
+    "cubeCapture": {
+      "title": "Captura de reflexo",
+      "description": "Os reflexos de um cômodo, capturados do meio dele. Ajuste a caixa às paredes com a alça de escala: as superfícies brilhantes e rugosas lá dentro os leem. O motor captura o cômodo sozinho quando a cena muda.",
+      "shapes": {
+        "box": "Caixa",
+        "sphere": "Esfera"
+      },
+      "fields": {
+        "shape": "Formato",
+        "influenceRadius": "Raio (m)",
+        "boxTransitionDistance": "Esmaecimento nas faces (m)",
+        "brightness": "Brilho",
+        "captureOffset": "Deslocamento do ponto de captura (m)"
+      },
+      "fieldHints": {
+        "shape": "Uma caixa se ajusta a um cômodo e segue a escala do ator. Uma esfera serve para um lugar aberto, com um raio próprio",
+        "influenceRadius": "A que distância ao redor do ator as superfícies leem estes reflexos. A escala não altera isso",
+        "boxTransitionDistance": "Os reflexos somem ao longo desta distância por dentro das faces: aumente para esconder a emenda entre dois cômodos",
+        "brightness": "Multiplica a luz destes reflexos: 1 mantém a do cômodo, 0 desliga a captura",
+        "captureOffset": "Move o ponto de onde o cômodo é capturado, ao longo dos eixos do mundo: tire-o de um móvel que esteja no meio"
+      },
+      "needs": {
+        "sphere": "Primeiro escolha a esfera: uma caixa obtém o tamanho dela da escala do ator.",
+        "box": "Primeiro escolha a caixa: uma esfera não tem faces.",
+        "brightness": "Primeiro aumente o brilho acima de 0.",
+        "captures": "Primeiro ative “Capturas de cubo” nas configurações do motor.",
+        "visible": "Primeiro mostre o ator e também os pais dele: oculto, ou fora de um isolamento, ele não contém nenhuma imagem.",
+        "scene": "Capture a partir da cena: uma sequência mostra a própria cópia deste ator."
+      },
+      "captureRow": "Reflexos",
+      "capture": "Capturar",
+      "captureHint": "Captura o cômodo novamente agora, após uma mudança que os reflexos ainda não mostram. Os antigos ficam na tela até os novos estarem prontos",
+      "nothing": "Nenhum reflexo capturado. Mostre a captura e os pais dela, saia do isolamento e aumente o brilho dela acima de 0."
+    },
+    "water": {
+      "sections": {
+        "main": {
+          "title": "Água",
+          "description": "A altura do ator é a da superfície."
+        },
+        "drawing": {
+          "title": "Luz e ondulações de todas as águas",
+          "description": "Estes ajustes valem para todas as águas da cena."
+        },
+        "waves": {
+          "title": "Ondas",
+          "description": "Elas sustentam os objetos que flutuam."
+        },
+        "floating": {
+          "title": "Flutuação",
+          "description": "Um objeto com física dinâmica flutua quando é mais leve que a água. Além da superfície desenhada, os objetos também flutuam nesta altura."
+        },
+        "camera": {
+          "title": "Debaixo d’água",
+          "description": "O que uma câmera vê quando passa para baixo da superfície."
+        },
+        "advanced": {
+          "title": "Avançado",
+          "description": "Para refinar a aparência, ou para fazer lama."
+        },
+        "drawingDetails": {
+          "title": "Detalhe da luz e das ondulações",
+          "description": "Estes ajustes valem para todas as águas da cena."
+        },
+        "quality": {
+          "title": "Qualidade e custo da água",
+          "description": "Estes ajustes valem para todas as águas da cena. A dica de cada um diz quais custam tempo de quadro."
+        }
+      },
+      "preset": "Aparência",
+      "presetOwn": "Personalizado",
+      "presetHint": "Grava a tonalidade, a clareza, as ondas e a corrente da água selecionada. Os padrões de luz e as pequenas ondulações pertencem a toda a água da cena: só mudam quando todas as águas estão selecionadas",
+      "presets": {
+        "stream": "Riacho",
+        "lake": "Lago",
+        "sea": "Mar",
+        "murky": "Água turva"
+      },
+      "size": "Tamanho (m)",
+      "sizeHint": "A largura segue o eixo X do ator, o comprimento o seu eixo Z. Uma onda mais de 64 vezes mais curta que o maior lado de todas as águas na mesma altura não é desenhada e não sustenta nada. Uma água que enche a tela custa mais tempo de quadro",
+      "fields": {
+        "tint": "Tonalidade",
+        "visibility": "Clareza (m)",
+        "cloudiness": "Névoa na água",
+        "roughness": "Desfoque dos reflexos",
+        "waveHeight": "Altura das ondas (m)",
+        "waveLength": "Distância entre as ondas (m)",
+        "waveDirection": "Direção das ondas (°)",
+        "waveSteepness": "Agudeza das ondas",
+        "density": "Densidade (kg/m³)",
+        "linearDrag": "Freio do movimento",
+        "angularDrag": "Freio da rotação",
+        "current": "Corrente (m/s)",
+        "yield": "Lama: resistência (Pa)",
+        "suction": "Lama: sucção (Pa)",
+        "underwater": "Imagem debaixo d’água",
+        "depth": "Distância até o fundo (m)",
+        "overlapPriority": "Água escolhida primeiro",
+        "waveSpread": "Dispersão das ondas",
+        "wavePhase": "Avanço das ondas (°)",
+        "reflectivity": "Força dos reflexos",
+        "refractionIndex": "Desvio da luz",
+        "forwardScattering": "Sentido da luz na água",
+        "behindColor": "Cor vista através",
+        "cover": "Camada opaca",
+        "coverColor": "Cor da camada"
+      },
+      "fieldHints": {
+        "tint": "A cor que um fundo branco ganha visto através da água. Uma tonalidade pálida dá uma água clara",
+        "visibility": "A distância em que a água assume toda a sua tonalidade: aumente-a para ver mais longe dentro da água",
+        "cloudiness": "A luz que a água devolve antes do fundo, como acontece com a lama: em 0 a água é cristalina",
+        "roughness": "Em 0, os reflexos são nítidos como num espelho; acima disso, ficam desfocados",
+        "waveHeight": "Da superfície em repouso até a crista mais alta. Em 0, a água é plana e custa menos tempo de quadro",
+        "waveLength": "A distância entre duas cristas da maior onda. Ondas curtas numa água grande custam tempo de quadro",
+        "waveDirection": "O sentido para onde vão as ondas: 0 segue o eixo X do mundo, 90 o eixo Z",
+        "waveSteepness": "Em 0, as ondas são arredondadas; em 1, as cristas são pontiagudas",
+        "density": "1000 para água doce, 1025 para água do mar. Quanto mais alta, melhor os objetos flutuam",
+        "linearDrag": "Quanto a água freia um objeto que avança ou que afunda",
+        "angularDrag": "Quanto a água freia um objeto que gira",
+        "current": "Carrega os objetos que flutuam, seguindo os eixos do mundo",
+        "yield": "O empurrão que a lama suporta antes de um objeto afundar: 0 para água, de 2000 a 5000 para uma lama mole",
+        "suction": "A força que segura um objeto que sai da lama: 0 para água, de 5000 a 10000 para uma lama",
+        "underwater": "Mantém a superfície da água visível quando a câmera está abaixo dela. Desativado, o céu esconde essa superfície onde nenhum objeto está acima dela. O restante da imagem não é tingido",
+        "depth": "A distância até o fundo, para a imagem debaixo d’água. Vazio, o motor procura o chão sob a superfície",
+        "overlapPriority": "Os objetos flutuam em uma só água: a visível de maior número, ou a primeira da cena em caso de empate. Suas ondas também movem as águas na mesma altura",
+        "waveSpread": "Em 0, todas as ondas vão no mesmo sentido; em 1, elas se cruzam como no mar",
+        "wavePhase": "Desloca o início das ondas: 360 é uma volta completa",
+        "reflectivity": "A luz que a superfície devolve vista de frente: 0,25 para água",
+        "refractionIndex": "Quanto a água distorce o que se vê através dela: 1 não distorce nada, 1,33 é água",
+        "forwardScattering": "Para onde vai a luz que a névoa devolve: para a frente acima de 0, para trás abaixo",
+        "behindColor": "Multiplica a cor do que se vê através da água: o branco não muda nada",
+        "cover": "Esconde a água sob uma camada, como espuma ou algas: em 1 só se vê a camada",
+        "coverColor": "A cor da espuma ou das algas"
+      },
+      "needs": {
+        "height": "Dê primeiro uma altura às ondas.",
+        "first": "Outra água sustenta as ondas e os objetos: apenas uma por cena. Aumente “Água escolhida primeiro” (Ondas) para escolher esta.",
+        "underwater": "Ative primeiro a imagem debaixo d’água.",
+        "sun": "Ligue primeiro o sol do céu com suas sombras, ou coloque uma luz direcional que projete sombras: esse sol desenha estes padrões.",
+        "shown": "Esta água está oculta: mostre-a, junto com os grupos que a contêm.",
+        "cover": "Dê primeiro à camada opaca um valor acima de 0.",
+        "longer": "As ondas são curtas demais para o tamanho das águas nesta altura. Aumente “Distância entre as ondas (m)” (Ondas) ou reduza a maior dessas águas."
+      }
+    },
+    "waterExclusion": {
+      "title": "Volume sem água",
+      "description": "Nenhuma água é desenhada dentro desta caixa. Os lados seguem a escala do ator, em metros.",
+      "fields": {
+        "mode": "Águas cortadas"
+      },
+      "fieldHints": {
+        "mode": "Escolhe se a lista abaixo nomeia as águas a manter ou as águas a cortar"
+      },
+      "modes": {
+        "allExceptListed": "Todas menos a lista",
+        "onlyListed": "Somente a lista"
+      },
+      "waters": "Lista de águas",
+      "watersDescription": "As águas que a escolha acima mantém ou corta.",
+      "watersDiffer": "Estes volumes têm listas diferentes.",
+      "waterGone": "Água ausente da cena",
+      "waterRowHint": "Esta água segue a escolha feita acima",
+      "remove": "Remover {{name}}",
+      "removeHint": "A água continua na cena, apenas sai desta lista",
+      "add": "Adicionar uma água",
+      "choose": "Escolher…",
+      "addHint": "As águas já colocadas na cena"
     },
     "bodyCapsule": {
       "categories": {

@@ -61,7 +61,7 @@ server and `vite build` rebuild it from the sources whenever its stamp is stale
 ## Protocol
 
 What stands is written here; an order the author gives in a session holds for that mission and
-wins over this file. He judges what he sees in the editor, and decides the missions, a push, a
+wins over this file. He judges what he sees in the editor, and decides the missions and a
 release. Every technical choice is the lead session's alone: take the best, say it in one line, go
 on.
 
@@ -88,18 +88,20 @@ already described) and every word a person reads, wording and translations
 a sort). Never the lead's top model (`fable`), so never a fork, which takes the lead's plan for
 its own: a reviewer is a fresh agent told to review only.
 
-1. A lot that is clean (rule 7) is committed and merged onto local `develop` at once, its tree and
-   branch removed. Nothing is pushed, opened as a pull request or released without the author's
-   word. Commits carry no trailer, co-author, tool name or forced identity.
+1. A lot that is written is committed, its branch pushed and opened as a draft pull request to
+   `develop` without asking; the lead goes on with other work while GitHub tests it. Reviewed
+   (rule 7) and its CI green, never before, it is merged onto `develop`, its tree and branch
+   removed. A release and `main` wait for the author's word. Commits carry no
+   trailer, co-author, tool name or forced identity.
 2. Kill only your own processes, by PID; never `pkill`, `killall` or a pattern.
 3. `window.trillion3d.runAction(name, input)` drives the editor like an agent does. Projects live
    in the browser (OPFS + IndexedDB) and are shared between tabs: never delete one you did not
    create.
 4. **Tests and checks are few.** Reading the code finds a cause; a run only confirms a change
-   already built. While a lot is written, its own test files are the only tests run. The gate runs
-   once per lot, on the head that merges:
-   `pnpm typecheck && pnpm check:joined && pnpm test --maxWorkers=4 && pnpm format:check`
-   (`pnpm validate`, with the cap). What passed is not run again unless its code changed. What a
+   already built. While a lot is written, its own test files are the only tests run. **The gate is
+   the CI of the pull request**, which runs the whole of `pnpm validate`: the full suite is not run
+   here to prove a lot. A red is read in the CI's log, reproduced here by its one test file, cured
+   and pushed again. What passed is not run again unless its code changed. What a
    test cannot prove (look, layout, engine rendering) is checked in the real app, once, by the
    lead, when the lot is ready.
 5. Keep the request's scope; note follow-ups instead of widening it. A defect is no follow-up: one
@@ -109,7 +111,7 @@ its own: a reviewer is a fresh agent told to review only.
 7. **Before a lot merges**, on its whole diff: the `simplify` skill, then the `code-review` skill,
    by agents that wrote none of it. Every defect a round finds is fixed; the rounds repeat while
    one finds a serious defect (a crash, lost data, a visibly wrong result), then stop. Keep lots
-   small: a big lot's review never comes back empty. Then the gate (rule 4) and the merge (rule
+   small: a big lot's review never comes back empty. Then the green CI (rule 4) and the merge (rule
    1); the new lines are translated in one round, on `develop`, once the lots are in.
 
 A rule keeps its number: other files may cite it. Before you stop, nothing of yours is left: trees,
@@ -173,9 +175,10 @@ store.
 - async/await, `cn()` for classes, zod for every input that crosses a boundary.
 - Comments say why, briefly. No commented-out code, no dead exports.
 - Never write « Unreal » in code, comments, tests, action descriptions, UI strings, documents or
-  file names: it is a reference, not something to cite. Say what the thing does. Only the shortcut /
-  navigation preset named after it keeps it, in its code and its settings label; this rule aside,
-  no document names it. Nor is it cited under a veil (« the reference editor », « l’éditeur de
+  file names: it is a reference, not something to cite. Say what the thing does. The navigation
+  presets are named after what they do. Only the table of their former ids
+  (`src/shared/domain/legacyNavigationPresets.ts`) keeps it; this rule and the translators' brief
+  aside, no document names it. Nor is it cited under a veil (« the reference editor », « l’éditeur de
   référence », « the reference engine », « le moteur de référence », « another / foreign engine »,
   « other engines », `euphoria`, its tools `niagara` and `persona`), nor as « the reference » the
   editor is compared with (« as the reference does », « the reference’s … », « the reference
@@ -201,3 +204,15 @@ sections, lists, empty state), shared components only, no hand-written UI; anyth
 of the author first. `docs/fr/dependances.md` says what is greyed and why (rule 9 of that
 pattern); `docs/fr/ecarts-moteur.md`, what the engine lacks; `docs/fr/architecture.md`, how the
 editor is built; `docs/fr/audit-*.md`, the audits, one per domain.
+
+## The way to write: ASD-STE100
+
+Every answer to the maintainer, every agent's report and every text of rules follows the principles
+of ASD-STE100 (Simplified Technical English, the aeronautics standard), applied to the text's language:
+- One sentence, one idea. An instruction: 20 words at most. An explanation: 25 words at most.
+- An instruction starts with its verb ("Run…", "Check…").
+- Active voice. The subject says who does what.
+- One word, one meaning. Always the same word for the same thing.
+- No more than 3 nouns in a row. No jargon and no acronym without an explanation.
+- A paragraph: 6 sentences at most. Steps go in a list or a table.
+- The result first, then the useful detail. Nothing superfluous.

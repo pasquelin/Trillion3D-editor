@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { HEX_COLOR } from '@shared/domain/color'
+import { currentNames } from '@shared/legacyNames'
 import { defineAction, runPart, type ActionDef } from '@/core/actions/registry'
 import { inputFor } from '@/stores/settingsDraft'
 import { descriptorAt, SETTING_REGISTRY } from './registry'
@@ -7,9 +8,10 @@ import type { SettingDescriptor } from './settingDescriptor'
 
 /** Any value a line of Settings can hold. */
 const Scalar = z.union([z.string(), z.number(), z.boolean()])
+type Scalar = z.infer<typeof Scalar>
 
 /** What a line of Settings takes, read from its descriptor as its control reads it. */
-function valueOf(descriptor: SettingDescriptor): z.ZodType {
+function valueOf(descriptor: SettingDescriptor): z.ZodType<Scalar> {
   switch (descriptor.kind) {
     case 'boolean':
       return z.boolean()
@@ -28,12 +30,18 @@ function valueOf(descriptor: SettingDescriptor): z.ZodType {
       // action the line writes through.
       const values = descriptor.options?.map(option => option.value)
       return values
-        ? Scalar.refine(value => values.includes(value), {
-            message: `one of ${values.map(value => JSON.stringify(value)).join(', ')}`,
+        ? z.literal(values, {
+            error: `one of ${values.map(value => JSON.stringify(value)).join(', ')}`,
           })
         : Scalar
     }
   }
+}
+
+/** `value` as its line takes it, a word of its list sent under an earlier name included. */
+function readValue(descriptor: SettingDescriptor, value: Scalar) {
+  const schema = valueOf(descriptor)
+  return schema.safeParse(currentNames(schema, value))
 }
 
 const SETTING_PATHS = SETTING_REGISTRY.map(descriptor => descriptor.path)
@@ -57,7 +65,7 @@ export const SETTINGS_ACTIONS: ActionDef[] = [
             context.addIssue({ code: 'custom', path: ['value'], message: `${path} has no default` })
           return
         }
-        const fits = valueOf(descriptor).safeParse(value)
+        const fits = readValue(descriptor, value)
         if (!fits.success)
           for (const issue of fits.error.issues)
             context.addIssue({ code: 'custom', path: ['value'], message: issue.message })
@@ -67,7 +75,8 @@ export const SETTINGS_ACTIONS: ActionDef[] = [
       const descriptor = descriptorAt(path)
       if (!descriptor) throw new Error(`No setting ${path}`)
       const { target, write, fallback } = descriptor.source
-      const chosen = value ?? fallback
+      const chosen =
+        value === null || value === undefined ? fallback : readValue(descriptor, value).data
       if (write) await write(chosen)
       else await runPart(target.action, inputFor(target, chosen), source)
       return { path, value: chosen ?? null }

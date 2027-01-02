@@ -1,4 +1,4 @@
-import type { Geometry, LoadedModel, Material, Mesh, Object3D } from 'trillion3d'
+import type { Geometry, Material, Mesh, Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { parentsFirst } from '@/model/hierarchy'
 import type { Actor, ActorOf, Level } from '@/model/level'
@@ -13,6 +13,7 @@ import {
   buildActor,
   hungActors,
   loadModel,
+  ownMapsRead,
   meshGeometry,
   letGoOwnMaterial,
   meshMaterial,
@@ -20,6 +21,7 @@ import {
   wearActorFile,
   type AssetSource,
   type BuildOptions,
+  type ModelScene,
 } from './build'
 import { freeAfterFrame, isDisposed, type FrameWorld } from './afterFrame'
 import { lightPlaced, lightReady } from './lightFiles'
@@ -27,8 +29,13 @@ import { drawnChange } from './drawnChange'
 import { drawsFile } from './fileUse'
 import { keepMaterialFileOn, unwearMaterialFile } from './materialFiles'
 import { holderOf, placeMount, rigTarget, rigValueOf } from './mounts'
+import { writeCubeCapture } from './cubeCaptures'
+import { writeFogSphere } from './fogSpheres'
 import { leaveForGood } from './objectGone'
+import { hideInMirror, writePlanarReflection } from './planarReflections'
+import { createWaterLink, writeWater } from './water'
 import { uvPlacement, type UvPlacement } from './uvTiling'
+import { underWay } from './worldWork'
 
 type Entry = {
   actor: Actor
@@ -124,19 +131,26 @@ function carryRig(from: Object3D, to: Object3D): void {
  */
 export function createLevelSync(
   engine: Engine,
-  scene: { load(url: string): Promise<LoadedModel> },
+  scene: ModelScene,
   root: Object3D,
   assets: AssetSource,
   options: SyncOptions,
 ) {
   const entries = new Map<string, Entry>()
+  /** What stands for the actors a playing sequence carries, one by each player of it (`standFor`). */
+  const carried = new Map<string, Set<Object3D>>()
   /** Actors a gesture is moving: their object leads, the document follows. */
   const held = new Set<string>()
   /** Models still loading, and new objects on their way: what a capture waits for. */
   const loading = new Set<Promise<unknown>>()
-  const track = (work: Promise<unknown>) => {
-    const tracked = work.finally(() => loading.delete(tracked))
+  const track = (name: string, work: Promise<unknown>) => {
+    const tracked = work
+      .catch((error: unknown) =>
+        console.warn(`[trillion3d-editor] actor ${name} could not be drawn`, error),
+      )
+      .finally(() => loading.delete(tracked))
     loading.add(tracked)
+    underWay(options.world, tracked)
     return tracked
   }
 
@@ -267,7 +281,8 @@ export function createLevelSync(
       onWorld: readsWorld(actor),
     }
     entries.set(actor.id, entry)
-    track(loaded(object, actor))
+    if (entry.own) underWay(options.world, ownMapsRead(entry.own))
+    track(actor.name, loaded(object, actor))
     return entry
   }
 
@@ -300,12 +315,15 @@ export function createLevelSync(
     fit(entry)
     // A skinned mesh built anew bends by its bones from its first image.
     bindSkins()
+    // Nor does a mirror show the new object of an actor it leaves out.
+    hideInMirrors()
+    linkWaters()
   }
 
   /**
    * A new object for `actor`: in a game at once; in the editor once its model is loaded, put in
    * the place of the one drawn in one frame — the engine draws a loaded model removed in the frame
-   * that adds another until that one draws (`db859d3bee`), and a mesh the same way. Then the edits
+   * that adds another until that one draws (`b709cfc5e0`), and a mesh the same way. Then the edits
    * made meanwhile.
    */
   const rebuild = (entry: Entry, actor: Actor) => {
@@ -313,12 +331,13 @@ export function createLevelSync(
     const own = ownOf(object)
     const load = loaded(object, actor)
     if (!options.editor) {
-      track(load)
+      track(actor.name, load)
       return replace(entry, object, own, actor)
     }
     entry.building = true
     const turn = ++entry.turn
     track(
+      actor.name,
       load.then(() => {
         // Never in the scene — the view went, a newer one overtook it (a picture painted twice), or
         // its actor left —: its own files go at once.
@@ -360,6 +379,10 @@ export function createLevelSync(
       }
     }
     applyValues(object, to, entry.own)
+    if (to.kind === 'fogSphere') writeFogSphere(engine, object, to)
+    if (to.kind === 'planarReflection') writePlanarReflection(object, to)
+    if (to.kind === 'cubeCapture') writeCubeCapture(object, to)
+    if (to.kind === 'water') writeWater(object, to)
     // Last: writing the object's fields may have set `onlyOwnerSee` the actor's own way.
     cover(to, object)
   }
@@ -418,6 +441,38 @@ export function createLevelSync(
     }
   }
 
+  /** What each mirror leaves out of its image, as the objects that stand for those actors now, in the
+   *  scene or carried by a sequence: one that stands nowhere is left out of the list. */
+  const hideInMirrors = () => {
+    for (const { actor, object } of entries.values())
+      if (actor.kind === 'planarReflection')
+        hideInMirror(
+          object,
+          (actor.hiddenActors ?? []).flatMap(id => {
+            const placed = entries.get(id)
+            return [...(placed ? [placed.object] : []), ...(carried.get(id) ?? [])]
+          }),
+        )
+  }
+
+  /** `object` stands for the actor `id` a sequence carries, no scene holding it: a mirror that names
+   *  the actor hides it, until what this answers is called. */
+  const standFor = (id: string, object: Object3D): (() => void) => {
+    const standing = carried.get(id) ?? new Set()
+    carried.set(id, standing.add(object))
+    hideInMirrors()
+    return () => {
+      standing.delete(object)
+      if (standing.size === 0) carried.delete(id)
+      hideInMirrors()
+    }
+  }
+
+  /** The physics' water, the waves that carry the waters drawn, and what each exclusion cuts. */
+  const waterLink = createWaterLink(engine, root, options.world)
+  const objectOf = (id: string) => entries.get(id)?.object ?? null
+  const linkWaters = () => waterLink.link(entries.values(), objectOf, held.size > 0)
+
   const sync = (level: Level) => {
     if (stopped) return
     const alive = new Set(level.actors.map(actor => actor.id))
@@ -463,16 +518,21 @@ export function createLevelSync(
       if (entry.onWorld && !entry.building && (born || moved.has(actor.id))) fit(entry, !born)
     }
     bindSkins()
+    hideInMirrors()
+    linkWaters()
   }
 
   return {
     sync,
-    objectOf: (id: string) => entries.get(id)?.object ?? null,
+    standFor,
+    /** Once a frame of a game: the physics' water where a script left the scene's. */
+    followWaters: waterLink.follow,
+    objectOf,
     actorOf: (id: string) => entries.get(id)?.actor ?? null,
     entries: () => entries.values(),
     hold(id: string, holding: boolean) {
       if (holding) held.add(id)
-      else held.delete(id)
+      else if (held.delete(id) && held.size === 0) linkWaters()
     },
     /** The document caught up with a gesture: its numbers are the object's now. */
     settled(id: string) {
@@ -494,7 +554,12 @@ export function createLevelSync(
      * of them throws as it goes: the first failure is thrown once all went.
      */
     clear() {
-      runEach([...entries.keys()], remove)
+      try {
+        runEach([...entries.keys()], remove)
+      } finally {
+        // The physics lets go of the water that left with them.
+        waterLink.link([], objectOf)
+      }
     },
     /**
      * Ends the sync as its view closes, its world disposed (`closeViewport`): each object lets go

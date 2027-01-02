@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { EngineSchema, FieldSchema, ObjectDefaults } from '@/engine/engineSchema'
-import { lightActor, meshActor } from '@/model/factory'
+import { createActor, lightActor, meshActor } from '@/model/factory'
 import schemaJson from '../../../public/engine/schema.json'
 import { withEngineDefaults } from './engineDefaults'
 
@@ -76,5 +76,20 @@ describe('an engine row before anything is set', () => {
     const sun = withEngineDefaults(own, lightActor('directional', 'Sun'), 'light', shadow)
     expect(bulb.shadowDistance?.default).toBeUndefined()
     expect(sun.shadowDistance?.default).toBe(40)
+  })
+
+  // `loadPriorityOf`: an object with none written loads by its parent's; 128 is the root's alone.
+  it('shows a load priority left unwritten as its parent’s, never the root’s 128', () => {
+    const own = { loadPriority: schema.objects.object.loadPriority ?? {} }
+    const light = { loadPriority: schema.objects.light.loadPriority ?? {} }
+    const rows = [
+      withEngineDefaults(schema, meshActor('box', 'Crate'), 'object', own),
+      withEngineDefaults(schema, lightActor('point', 'Bulb'), 'light', light),
+      withEngineDefaults(schema, createActor('model', { name: 'Rock' }), 'object', own),
+    ]
+    for (const fields of rows) {
+      expect(fields.loadPriority?.default).toBeUndefined()
+      expect(fields.loadPriority?.inherited).toBe(true)
+    }
   })
 })

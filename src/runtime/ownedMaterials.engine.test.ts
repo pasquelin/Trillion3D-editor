@@ -40,6 +40,8 @@ type EngineParts = {
 
 let parts: EngineParts | null = null
 
+// The engine's own modules, transformed from source: a few seconds alone, past the default 10 s
+// of a hook when the whole suite loads the machine: given their own time, never a timeout.
 beforeAll(async () => {
   const base = '../../.engine/packages/sdk-core/src/world'
   const load = (path: string): Promise<Record<string, unknown> | null> =>
@@ -51,7 +53,7 @@ beforeAll(async () => {
   if (!tracks || !object) return
   // `as`: the engine's own modules, typed by the members this test calls.
   parts = { createSequence: tracks.createSequence, Object3D: object.Object3D } as EngineParts
-})
+}, 60_000)
 
 const ROCK = 'Materials/Rock.mtlx'
 const PICTURE = 'Textures/Rock.png'

@@ -69,20 +69,21 @@
       "skyQuality": "天空质量",
       "marks": "胎痕",
       "vehicleSounds": "车辆声音",
-      "wind": "风"
+      "wind": "风",
+      "loadingDisplay": "加载显示"
     },
     "restoreDefault": "恢复默认值",
     "restoreDefaultHint": "放回原来的值，也就是任何修改之前的那一个",
     "navigationPreset": {
       "title": "导航方案",
-      "help": "这个视口模仿哪一款三维应用程序：它的鼠标手势和它的快捷键。一套方案只改动它自己那款应用程序做法不同的部分——其余一切仍然沿用 AI Desktop Studio 的按键，包括别的软件没有对应操作的那些。你自己的重新映射永远优先。",
+      "help": "用哪些鼠标手势和快捷键操作这个 3D 视图。一套方案只改动它自己的手势和按键——其余一切仍然沿用 AI Desktop Studio 的按键。你自己的重新映射永远优先。",
       "studio": "AI Desktop Studio",
-      "unreal": "Unreal Engine",
-      "unity": "Unity",
-      "blender": "Blender",
-      "roblox": "Roblox Studio",
+      "walkFly": "行走与右键飞行",
+      "selectFly": "选择与右键飞行",
+      "middleOrbit": "中键环绕",
+      "keyFly": "键盘飞行",
       "custom": "自定义",
-      "hint": "在 3D 视图中使用 {{name}} 的视口手势",
+      "hint": "在 3D 视图中使用“{{name}}”的手势",
       "customHint": "逐个手势组合出你自己的方案"
     },
     "navigationCustomOrbit": {
@@ -114,7 +115,7 @@
     },
     "navigationCustomFly": {
       "title": "移动按键",
-      "help": "什么时候 WASD 归相机所有。若始终归它，这些字母就不能再用于场景的命令——这正是 Unity 和 Unreal 要求先按住一个按键的原因。",
+      "help": "什么时候 WASD 归相机所有。若始终归它，这些字母就不能再用于场景的命令。",
       "anyButton": "按住任意按键时",
       "rightButton": "按住右键时",
       "always": "始终"
@@ -147,7 +148,7 @@
     },
     "orbitUnderCursor": {
       "title": "围绕光标下方旋转",
-      "help": "视图围绕你开始转动时指针所指的东西转，而不是围绕更早定下的一个点。近距离作业时不用反复取景，非常方便；如果你来自 Unity 或 Unreal，会觉得意外，它们没有这个选项。"
+      "help": "视图围绕你开始转动时指针所指的东西转，而不是围绕更早定下的一个点。近距离作业时不用反复取景，非常方便。"
     },
     "flySpeed": {
       "title": "飞行速度",
@@ -553,6 +554,21 @@
       "audioVolumes_one": "{{count, number}} 个音频体积",
       "audioVolumes_many": "{{count, number}} 个音频体积",
       "audioVolumes_other": "{{count, number}} 个音频体积",
+      "fogSpheres_one": "{{count, number}} 个雾球",
+      "fogSpheres_many": "{{count, number}} 个雾球",
+      "fogSpheres_other": "{{count, number}} 个雾球",
+      "mirrors_one": "{{count, number}} 面镜子",
+      "mirrors_many": "{{count, number}} 面镜子",
+      "mirrors_other": "{{count, number}} 面镜子",
+      "cubeCaptures_one": "{{count, number}} 个反射捕获",
+      "cubeCaptures_many": "{{count, number}} 个反射捕获",
+      "cubeCaptures_other": "{{count, number}} 个反射捕获",
+      "waters_one": "{{count, number}} 个水体",
+      "waters_many": "{{count, number}} 个水体",
+      "waters_other": "{{count, number}} 个水体",
+      "waterExclusions_one": "{{count, number}} 个无水体积",
+      "waterExclusions_many": "{{count, number}} 个无水体积",
+      "waterExclusions_other": "{{count, number}} 个无水体积",
       "soundFiles_one": "{{count, number}} 个声音文件",
       "soundFiles_many": "{{count, number}} 个声音文件",
       "soundFiles_other": "{{count, number}} 个声音文件",
@@ -592,6 +608,9 @@
       "bloomScenes_one": "{{count, number}} 个已设置泛光的场景",
       "bloomScenes_many": "{{count, number}} 个已设置泛光的场景",
       "bloomScenes_other": "{{count, number}} 个已设置泛光的场景",
+      "blurScenes_one": "{{count, number}} 个设置了运动模糊的场景",
+      "blurScenes_many": "{{count, number}} 个设置了运动模糊的场景",
+      "blurScenes_other": "{{count, number}} 个设置了运动模糊的场景",
       "focusScenes_one": "{{count, number}} 个带景深的场景",
       "focusScenes_many": "{{count, number}} 个带景深的场景",
       "focusScenes_other": "{{count, number}} 个带景深的场景",

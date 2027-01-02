@@ -68,6 +68,8 @@
     },
     "viewport": {
       "screenshot": "Chụp khung nhìn",
+      "referenceImage": "Ảnh tham chiếu",
+      "captureReflections": "Chụp phản chiếu",
       "frame": "Căn khung",
       "setCamera": "Đặt camera",
       "getCamera": "Đọc camera",
@@ -209,7 +211,8 @@
     },
     "export": {
       "game": "Xuất game (web)",
-      "gameToFolder": "Xuất game vào một thư mục"
+      "gameToFolder": "Xuất game vào một thư mục",
+      "scene": "Xuất cảnh (glTF)"
     },
     "compile": {
       "model": "Biên dịch một mô hình",
@@ -714,6 +717,9 @@
     },
     "camera": {
       "setPostProcess": "Đặt hậu xử lý của camera"
+    },
+    "water": {
+      "applyPreset": "Tạo diện mạo cho nước"
     }
   }
 }

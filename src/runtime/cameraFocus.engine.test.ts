@@ -329,6 +329,8 @@ describe('a blend between two shots', () => {
  */
 let played: ((spec: SequenceSpec) => EngineSequence) | null = null
 
+// The engine's own modules, transformed from source: a few seconds alone, past the default 10 s
+// of a hook when the whole suite loads the machine: given their own time, never a timeout.
 beforeAll(async () => {
   const base = '../../.engine/packages/sdk-core/src/world'
   const load = (path: string): Promise<Record<string, unknown> | null> =>
@@ -344,7 +346,7 @@ beforeAll(async () => {
     Object3D: new () => Object3D
   }
   played = spec => createSequence(new Root(), spec)
-})
+}, 60_000)
 
 /** The film camera's `field`, as a sequence's field track keys it. */
 const lensKind = (field: string): TrackKind => ({

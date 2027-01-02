@@ -69,20 +69,21 @@
       "skyQuality": "Gökyüzü kalitesi",
       "marks": "Lastik izleri",
       "vehicleSounds": "Araç sesleri",
-      "wind": "Rüzgâr"
+      "wind": "Rüzgâr",
+      "loadingDisplay": "Yükleme görünümü"
     },
     "restoreDefault": "Varsayılan değeri geri yükle",
     "restoreDefaultHint": "Özgün değeri, herhangi bir değişiklikten öncekini geri koyar",
     "navigationPreset": {
       "title": "Navigasyon şeması",
-      "help": "Bu görünüm hangi 3B uygulamayı taklit eder: fare hareketleri ve kısayolları. Bir şema sadece uygulaması farklı olan şeyi hareket ettirir — her şey AI Desktop Studio tuşlarını tutar, başkalarının dengi olmayan şey dahil. Kendi yeniden haritalarınız her zaman kazanır.",
+      "help": "Bu 3B görünümü hangi fare hareketlerinin ve kısayolların yönettiği. Bir şema yalnızca kendi hareketlerini ve tuşlarını değiştirir — geri kalan her şey AI Desktop Studio tuşlarını korur. Kendi yeniden atamalarınız her zaman önceliklidir.",
       "studio": "AI Desktop Studio",
-      "unreal": "Unreal Engine",
-      "unity": "Unity",
-      "blender": "Blender",
-      "roblox": "Roblox Studio",
+      "walkFly": "Yürüme ve sağ tıkla uçuş",
+      "selectFly": "Seçim ve sağ tıkla uçuş",
+      "middleOrbit": "Orta tıkla döndürme",
+      "keyFly": "Klavyeyle uçuş",
       "custom": "Özel",
-      "hint": "3B görünümde {{name}} görünüm hareketlerini kullanır",
+      "hint": "3B görünümde “{{name}}” hareketlerini kullanır",
       "customHint": "Kendi şemanızı hareket hareket oluşturun"
     },
     "navigationCustomOrbit": {
@@ -114,7 +115,7 @@
     },
     "navigationCustomFly": {
       "title": "Taşıma tuşları",
-      "help": "WASD kameraya ait olunca. Tutulmuş, harf sahne komutlarına kullanılabilir durdu — bu Unity ve Unreal düğme istemesi nedenidir.",
+      "help": "WASD tuşlarının ne zaman kameraya ait olduğu. Her zaman kameraya aitlerse harfler sahne komutları için kullanılamaz.",
       "anyButton": "Düğme tutulduğu sürece",
       "rightButton": "Sağ düğme tutulduğu sürece",
       "always": "Her zaman"
@@ -147,7 +148,7 @@
     },
     "orbitUnderCursor": {
       "title": "İmlecin altında orbitla",
-      "help": "Görünüm, daha önceden ayarlanmış noktaya değil, döndürmeyi başlattığınızda işaretçi üzerinde olanı orbitlar. Önceden çerçeve olmadan yakında çalışmak için kullanışlı; Unity veya Unreal’den, bu seçenek olmayan, şaşırırsan."
+      "help": "Görünüm, önceden belirlenmiş bir noktanın değil, döndürmeye başladığınızda işaretçinin altında olanın çevresinde döner. Yeniden kadrajlamadan yakından çalışmak için kullanışlıdır."
     },
     "flySpeed": {
       "title": "Uçuş hızı",
@@ -553,6 +554,21 @@
       "audioVolumes_one": "{{count, number}} ses hacmi",
       "audioVolumes_many": "{{count, number}} ses hacmi",
       "audioVolumes_other": "{{count, number}} ses hacmi",
+      "fogSpheres_one": "{{count, number}} sis küresi",
+      "fogSpheres_many": "{{count, number}} sis küresi",
+      "fogSpheres_other": "{{count, number}} sis küresi",
+      "mirrors_one": "{{count, number}} ayna",
+      "mirrors_many": "{{count, number}} ayna",
+      "mirrors_other": "{{count, number}} ayna",
+      "cubeCaptures_one": "{{count, number}} yansıma yakalama",
+      "cubeCaptures_many": "{{count, number}} yansıma yakalama",
+      "cubeCaptures_other": "{{count, number}} yansıma yakalama",
+      "waters_one": "{{count, number}} su",
+      "waters_many": "{{count, number}} su",
+      "waters_other": "{{count, number}} su",
+      "waterExclusions_one": "{{count, number}} susuz hacim",
+      "waterExclusions_many": "{{count, number}} susuz hacim",
+      "waterExclusions_other": "{{count, number}} susuz hacim",
       "soundFiles_one": "{{count, number}} ses dosyası",
       "soundFiles_many": "{{count, number}} ses dosyası",
       "soundFiles_other": "{{count, number}} ses dosyası",
@@ -592,6 +608,9 @@
       "bloomScenes_one": "{{count, number}} ışık halesi ayarlı sahne",
       "bloomScenes_many": "{{count, number}} ışık halesi ayarlı sahne",
       "bloomScenes_other": "{{count, number}} ışık halesi ayarlı sahne",
+      "blurScenes_one": "Hareket bulanıklığı ayarlı {{count, number}} sahne",
+      "blurScenes_many": "Hareket bulanıklığı ayarlı {{count, number}} sahne",
+      "blurScenes_other": "Hareket bulanıklığı ayarlı {{count, number}} sahne",
       "focusScenes_one": "{{count, number}} alan derinlikli sahne",
       "focusScenes_many": "{{count, number}} alan derinlikli sahne",
       "focusScenes_other": "{{count, number}} alan derinlikli sahne",

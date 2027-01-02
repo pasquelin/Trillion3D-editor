@@ -73,6 +73,11 @@ const CONSTRAINT = actor('constraint')
 const PARTICLE_EFFECT = actor('particleEffect')
 const AMBIENT_SOUND = actor('ambientSound')
 const AUDIO_VOLUME = actor('audioVolume')
+const FOG_SPHERE = actor('fogSphere')
+const PLANAR_REFLECTION = actor('planarReflection')
+const CUBE_CAPTURE = actor('cubeCapture')
+const WATER = actor('water')
+const WATER_EXCLUSION = actor('waterExclusion')
 const SEQUENCE_PLAYER = actor('sequencePlayer')
 // The cinematic rigs, each with its camera on it: the rail a camera glides along, the crane's arm.
 const CAMERA_RAIL = actor('cameraRail')
@@ -89,6 +94,11 @@ export const ALL_ITEMS: PlaceItem[] = [
   PARTICLE_EFFECT,
   AMBIENT_SOUND,
   AUDIO_VOLUME,
+  FOG_SPHERE,
+  PLANAR_REFLECTION,
+  CUBE_CAPTURE,
+  WATER,
+  WATER_EXCLUSION,
   SEQUENCE_PLAYER,
   CAMERA_RAIL,
   CAMERA_CRANE,
@@ -104,7 +114,7 @@ export const CATEGORIES: PlaceCategory[] = [
   category('lights'),
   category('shapes'),
   category('volumes'),
-  // Visual Effects, where a Particle Effect actor is placed from.
+  // Visual Effects: a Particle Effect, a Fog Sphere, a mirror, a Cube Capture and a Water are placed here.
   category('effects'),
   // Where the Ambient Sound and the Audio Volume are found together.
   category('audio'),
@@ -127,8 +137,8 @@ export const ITEMS_BY_CATEGORY: Record<string, PlaceItem[]> = {
   ],
   lights: LIGHT_ITEMS,
   shapes: SHAPE_ITEMS,
-  volumes: [TRIGGER, CONSTRAINT, AUDIO_VOLUME],
-  effects: [PARTICLE_EFFECT],
+  volumes: [TRIGGER, CONSTRAINT, AUDIO_VOLUME, FOG_SPHERE, CUBE_CAPTURE, WATER_EXCLUSION],
+  effects: [WATER, PARTICLE_EFFECT, FOG_SPHERE, PLANAR_REFLECTION, CUBE_CAPTURE],
   audio: [AMBIENT_SOUND, AUDIO_VOLUME],
   cinematic: [SEQUENCE_PLAYER, CAMERA, CAMERA_RAIL, CAMERA_CRANE],
 }
